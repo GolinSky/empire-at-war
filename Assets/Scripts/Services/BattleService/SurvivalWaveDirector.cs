@@ -22,6 +22,7 @@ namespace EmpireAtWar.Services.Battle
 
         private readonly SurvivalModel _model;
         private readonly SurvivalWaveData _data;
+        private readonly SurvivalWaveComposer _composer;
         private readonly BattleDefinition _battle;
         private readonly SkirmishStateModel _state;
         private readonly PlayerFactoryLookup _spawner;
@@ -42,11 +43,11 @@ namespace EmpireAtWar.Services.Battle
         private float _settleTime;
         private float _nextIdleRetryTime;
 
-        public SurvivalWaveDirector(SurvivalModel model, SurvivalWaveData data, BattleDefinition battle,
+        public SurvivalWaveDirector(SurvivalModel model, SurvivalWaveData data, SurvivalWaveComposer composer, BattleDefinition battle,
             SkirmishStateModel state, PlayerFactoryLookup spawner, IEdgeSpawnPoints points,
             IEntityLocator entities, IStationRegistry stations, IUnitOrderService orders, IMapModelObserver map)
         {
-            _model = model; _data = data; _battle = battle; _state = state; _spawner = spawner;
+            _model = model; _data = data; _composer = composer; _battle = battle; _state = state; _spawner = spawner;
             _points = points; _entities = entities; _stations = stations; _orders = orders; _map = map;
             _enemy = battle.Players.Single(player => player.Role == PlayerRole.WaveAttacker).Slot.Id;
             _humans = battle.Humans.Select(human => human.Slot.Id).ToArray();
@@ -87,11 +88,10 @@ namespace EmpireAtWar.Services.Battle
             if (!TryGetDefendedStation(out PlayerId defender)) { _model.Lose(); return; }
             _model.Advance(Time.deltaTime);
             if (_model.Phase != SurvivalPhase.WaveActive) return;
-            SurvivalWave wave = _data.GetWave(_battle.Survival.EnemyFaction, _model.WaveIndex);
             if (_wave != _model.WaveIndex)
             {
                 _wave = _model.WaveIndex; _spawned = 0; _points.BeginBatch(); _commanded.Clear();
-                foreach (SurvivalWaveEntry entry in wave.Entries)
+                foreach (SurvivalWaveEntry entry in _composer.Compose(_battle.Survival.EnemyFaction, _wave))
                 {
                     int quantity = _data.ScaleQuantity(entry.Quantity, _defenders);
                     for (int count = 0; count < quantity; count++) _pending.Enqueue(entry.Unit);
@@ -100,7 +100,7 @@ namespace EmpireAtWar.Services.Battle
             if (_pending.Count > 0)
             {
                 UnitTypeId unit = _pending.Peek();
-                if (_points.TryGet(_enemy, unit, _spawned % wave.SpawnGroupCount, out Vector3 position))
+                if (_points.TryGet(_enemy, unit, _spawned % _composer.GetSpawnGroupCount(_model.WaveIndex), out Vector3 position))
                 {
                     _spawner.Spawn(_enemy, unit, position);
                     _pending.Dequeue(); _spawned++; _settleTime = 1f;

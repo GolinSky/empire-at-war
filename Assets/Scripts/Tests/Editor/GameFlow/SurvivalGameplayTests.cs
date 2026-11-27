@@ -8,6 +8,7 @@ using UnityEditor;
 using NUnit.Framework;
 using EmpireAtWar.Components.Ship.Movement;
 using EmpireAtWar.Services.IdGeneration;
+using EmpireAtWar.Services.Battle;
 using UnityEngine;
 
 namespace EmpireAtWar.Tests.Editor
@@ -16,60 +17,30 @@ namespace EmpireAtWar.Tests.Editor
     public sealed class SurvivalGameplayTests
     {
         [Test]
-        public void AuthoredWaves_CoverEveryFactionWithFiveValidWaves()
+        public void ComposedWaves_FieldEveryUnlockedShipFromTheAttackerRoster()
         {
-            var data = AssetDatabase.LoadAssetAtPath<SurvivalWaveData>("Assets/Settings/Data/Battles/SurvivalWaveData.asset");
             var catalog = AssetDatabase.LoadAssetAtPath<FactionCatalog>(AssetDatabase.GUIDToAssetPath(
                 AssetDatabase.FindAssets("t:FactionCatalog").Single()));
-            Assert.That(data.Factions.Count, Is.EqualTo(catalog.Factions.Count));
+            var composer = new SurvivalWaveComposer(catalog);
             foreach (var faction in catalog.Factions)
             {
-                var configured = data.Factions.Single(entry => entry.Faction == faction.FactionType);
-                Assert.That(configured.Waves.Count, Is.EqualTo(SurvivalModel.WAVE_COUNT));
-                foreach (var wave in configured.Waves)
+                for (int wave = 1; wave <= SurvivalModel.WAVE_COUNT; wave++)
                 {
-                    Assert.That(wave.SpawnGroupCount, Is.InRange(1, 4));
-                    Assert.That(wave.Entries, Is.Not.Empty);
-                    foreach (var entry in wave.Entries)
+                    var entries = composer.Compose(faction.FactionType, wave);
+                    var ships = entries.Where(entry => entry.Unit.IsShip).ToArray();
+                    Assert.That(ships.Select(entry => entry.Unit.ShipType), Is.EquivalentTo(faction.Ships
+                        .Where(entry => entry.Value.AvailableLevel <= wave).Select(entry => entry.Key)),
+                        $"{faction.FactionType}, wave {wave}");
+                    Assert.That(entries.All(entry => entry.Quantity > 0), Is.True);
+                    foreach (var ship in ships.Where(entry => faction.Ships[entry.Unit.ShipType].IsUnique))
+                        Assert.That(ship.Quantity, Is.EqualTo(1), ship.Unit.ToString());
+                    foreach (var squadron in entries.Where(entry => entry.Unit.IsSquadron))
                     {
-                        Assert.That(entry.Quantity, Is.GreaterThan(0));
-                        Assert.That(entry.Unit.IsShip ? faction.Ships.ContainsKey(entry.Unit.ShipType) :
-                            faction.Squadrons.ContainsKey(entry.Unit.SquadronType), Is.True, entry.Unit.ToString());
+                        var data = faction.Squadrons[squadron.Unit.SquadronType];
+                        Assert.That(data.AvailableLevel, Is.LessThanOrEqualTo(wave), squadron.Unit.ToString());
+                        Assert.That(data.IsUnique, Is.False, squadron.Unit.ToString());
                     }
-                }
-            }
-        }
-
-        [Test]
-        public void AuthoredWaves_IncludeEveryUnlockedShipWithEqualTierCounts()
-        {
-            var data = AssetDatabase.LoadAssetAtPath<SurvivalWaveData>("Assets/Settings/Data/Battles/SurvivalWaveData.asset");
-            var catalog = AssetDatabase.LoadAssetAtPath<FactionCatalog>(AssetDatabase.GUIDToAssetPath(
-                AssetDatabase.FindAssets("t:FactionCatalog").Single()));
-            foreach (var faction in catalog.Factions)
-            {
-                var waves = data.Factions.Single(entry => entry.Faction == faction.FactionType).Waves;
-                for (int level = 1; level <= waves.Count; level++)
-                {
-                    var ships = waves[level - 1].Entries.Where(entry => entry.Unit.IsShip)
-                        .ToDictionary(entry => entry.Unit.ShipType, entry => entry.Quantity);
-                    Assert.That(ships.Keys, Is.EquivalentTo(faction.Ships
-                        .Where(entry => entry.Value.AvailableLevel <= level).Select(entry => entry.Key)),
-                        $"{faction.FactionType}, wave {level}");
-                    for (int tier = 1; tier <= level; tier++)
-                    {
-                        int expected = 2 * catalog.Factions.Max(candidate => candidate.Ships
-                            .Count(entry => entry.Value.AvailableLevel == tier));
-                        Assert.That(ships.Where(entry => faction.Ships[entry.Key].AvailableLevel == tier)
-                            .Sum(entry => entry.Value), Is.EqualTo(expected),
-                            $"{faction.FactionType}, wave {level}, tier {tier}");
-                    }
-                    foreach (var hero in faction.Ships.Where(entry => entry.Value.IsHero
-                                 && entry.Value.AvailableLevel <= level))
-                        Assert.That(ships[hero.Key], Is.EqualTo(1));
-                    if (level > 1)
-                        foreach (var previous in waves[level - 2].Entries.Where(entry => entry.Unit.IsShip))
-                            Assert.That(ships[previous.Unit.ShipType], Is.EqualTo(previous.Quantity));
+                    Assert.That(composer.GetSpawnGroupCount(wave), Is.InRange(1, wave));
                 }
             }
         }

@@ -34,6 +34,7 @@ namespace EmpireAtWar.Services.VContainer
             builder.Register<BattleAutosave>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<SurvivalAutosave>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.RegisterInstance(waves);
+            builder.Register<SurvivalWaveComposer>(Lifetime.Singleton);
             builder.RegisterInstance(new SurvivalModel(waves.FirstPreparationSeconds, waves.PreparationSeconds));
             builder.Register<SurvivalOutcomeRule>(Lifetime.Singleton).As<IBattleOutcomeRule>();
             builder.Register<CenteredStationFacing>(Lifetime.Singleton).AsImplementedInterfaces();
