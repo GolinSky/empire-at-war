@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using EmpireAtWar.Components.Ui;
 using EmpireAtWar.Components.Ui.Tooltip;
 using EmpireAtWar.Controllers.Factions;
+using EmpireAtWar.Models.Factions;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -24,9 +25,15 @@ namespace EmpireAtWar.Entities.Faction.Ui
         [SerializeField] private RectTransform structureCards;
         [SerializeField] private TMP_Text title;
 
+        [Header("Temporary research layout")]
+        [Tooltip("Use the six-column Research layout. Uncheck before starting a battle to use the original layout.")]
+        [SerializeField] private bool useLargeResearchTiles;
+        [SerializeField] private LargeResearchTiles largeResearchTiles;
+
         private readonly MenuAttention _research = new();
         private readonly MenuAttention _structures = new();
         private float _popupChromeHeight;
+        private float _originalPopupWidth;
 
         public RectTransform ResearchCards => researchCards;
         public TooltipTrigger ResearchTooltip => researchTooltip;
@@ -37,6 +44,9 @@ namespace EmpireAtWar.Entities.Faction.Ui
         public void Initialize()
         {
             _popupChromeHeight = popup.rect.height - structureCards.rect.height;
+            _originalPopupWidth = popup.rect.width;
+            if (useLargeResearchTiles)
+                largeResearchTiles.Configure(researchCards, researchBuffs);
             researchButton.onClick.AddListener(ToggleResearch);
             structuresButton.onClick.AddListener(ToggleStructures);
             closeButton.onClick.AddListener(Close);
@@ -55,7 +65,22 @@ namespace EmpireAtWar.Entities.Faction.Ui
 
         public void SetPopupParent(Transform parent) => popup.SetParent(parent, false);
 
-        public ResearchBuffIcon CreateResearchBuff() => Instantiate(researchBuffTemplate, researchBuffs);
+        public ResearchBuffIcon CreateResearchBuff()
+        {
+            ResearchBuffIcon buff = Instantiate(researchBuffTemplate, researchBuffs);
+            if (useLargeResearchTiles)
+                buff.UseLargeTile();
+            return buff;
+        }
+
+        internal void ApplyResearchTile(FactionUnitUi card)
+        {
+            if (useLargeResearchTiles)
+                largeResearchTiles.ApplyCard(card);
+        }
+
+        internal Sprite GetResearchStatusIcon(ResearchType type, Sprite original) =>
+            useLargeResearchTiles ? largeResearchTiles.GetStatusIcon(type) : original;
 
         public void SetAvailable(bool available)
         {
@@ -90,6 +115,8 @@ namespace EmpireAtWar.Entities.Faction.Ui
         {
             if (!IsOpen) return;
             popup.gameObject.SetActive(false);
+            if (useLargeResearchTiles)
+                largeResearchTiles.SetPopupWidth(popup, researchCards, false, _originalPopupWidth);
             OpenChanged?.Invoke(false);
         }
 
@@ -107,6 +134,8 @@ namespace EmpireAtWar.Entities.Faction.Ui
             title.text = research ? "Research" : "Structures";
             RectTransform cards = research ? researchCards : structureCards;
             float buffHeight = research ? researchBuffs.rect.height : 0f;
+            if (useLargeResearchTiles)
+                largeResearchTiles.SetPopupWidth(popup, researchCards, research, _originalPopupWidth);
             popup.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, _popupChromeHeight + cards.rect.height + buffHeight);
             researchBuffs.gameObject.SetActive(research);
             researchCards.gameObject.SetActive(research);

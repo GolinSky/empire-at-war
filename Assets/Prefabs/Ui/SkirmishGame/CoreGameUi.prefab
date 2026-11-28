@@ -7593,6 +7593,7 @@ GameObject:
   - component: {fileID: 8287887705338463486}
   - component: {fileID: 9041509812122826587}
   - component: {fileID: 4321911287618513716}
+  - component: {fileID: 7899246340901403502}
   m_Layer: 5
   m_Name: CoreGameUi
   m_TagString: Untagged
@@ -7735,6 +7736,45 @@ MonoBehaviour:
   researchTooltip: {fileID: 1925578473737444522}
   structureCards: {fileID: 7371384756013480033}
   title: {fileID: 7989887184884661958}
+  useLargeResearchTiles: 0
+  largeResearchTiles: {fileID: 7899246340901403502}
+--- !u!114 &7899246340901403502
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3334306297959759462}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a110e6eab4f2d764ea32c80e8bcabc07, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Entities.Faction.Ui.LargeResearchTiles
+  researchGrid: {fileID: 6903053408427513881}
+  headerDivider: {fileID: 3442982096572956169}
+  levelIcon: {fileID: 21300000, guid: 1cc082df3f8bc094fb6bf92f0e86e426, type: 3}
+  cardIcons:
+  - {fileID: 21300000, guid: b3fa5926701c8134ba688fb7d4b40ff6, type: 3}
+  - {fileID: 21300000, guid: 14113ca0f020aff4b88ad03eac1cd208, type: 3}
+  - {fileID: 21300000, guid: 2410fc316f4e6384aa3aadc99df08a63, type: 3}
+  - {fileID: 21300000, guid: af7a57e32c76e3345a29b97a05062738, type: 3}
+  - {fileID: 21300000, guid: 1f1b0f55985ef2340978f5591e4aa3ea, type: 3}
+  - {fileID: 21300000, guid: 2d94e3af59698564a860296ca6e8f95c, type: 3}
+  - {fileID: 21300000, guid: da75f5bf44420cd408ac566a9ec1f67a, type: 3}
+  - {fileID: 21300000, guid: 8c6105d715a39e34ab13dbdf8918dba7, type: 3}
+  - {fileID: 21300000, guid: a84b242053e68a347a00b5b6230c650c, type: 3}
+  - {fileID: 21300000, guid: 89d1ac9ec5717b44eba707ab29ce5822, type: 3}
+  statusIcons:
+  - {fileID: 21300000, guid: 371697721f00f4540b61ded5a852dc61, type: 3}
+  - {fileID: 21300000, guid: d4065c35d01a7a94f9cba08a22807c12, type: 3}
+  - {fileID: 21300000, guid: df7c904d9ab12b041a85e38a99e1151a, type: 3}
+  - {fileID: 21300000, guid: 1afdc94393aef1840932f28abd2b2afa, type: 3}
+  - {fileID: 21300000, guid: 2268b9705ac048e4eb0243595674bbc8, type: 3}
+  - {fileID: 21300000, guid: 4a7ec3db68153f4428ef232c9cac6ea8, type: 3}
+  - {fileID: 21300000, guid: a352766468bc6a640bdda35d4daa99fb, type: 3}
+  - {fileID: 21300000, guid: c7c25a48fa3f33f47b8bf3e19ee38ea0, type: 3}
+  - {fileID: 21300000, guid: e577132f87c76034bb852b5934abbc01, type: 3}
+  - {fileID: 21300000, guid: c6d916380074aa94cb47ebf8571449e2, type: 3}
 --- !u!1 &3372056662016664056
 GameObject:
   m_ObjectHideFlags: 0

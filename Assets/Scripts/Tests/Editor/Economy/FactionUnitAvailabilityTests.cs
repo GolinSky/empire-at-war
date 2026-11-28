@@ -29,13 +29,16 @@ namespace EmpireAtWar.Tests.Editor
     [Category("BattleInput")]
     public sealed class FactionUnitAvailabilityTests
     {
-        [TestCase(SelectionType.Base, false)]
-        [TestCase(SelectionType.Base, true)]
-        [TestCase(SelectionType.MiningFacility, false)]
-        [TestCase(SelectionType.None, false)]
-        [TestCase(SelectionType.Ship, false)]
-        [TestCase(SelectionType.DefendPlatform, false)]
-        public void ProductionCards_AreRoutedToTheCorrectMenus(SelectionType selectionType, bool secondStation)
+        [TestCase(SelectionType.Base, false, false)]
+        [TestCase(SelectionType.Base, true, false)]
+        [TestCase(SelectionType.Base, false, true)]
+        [TestCase(SelectionType.Base, true, true)]
+        [TestCase(SelectionType.MiningFacility, false, false)]
+        [TestCase(SelectionType.None, false, false)]
+        [TestCase(SelectionType.Ship, false, false)]
+        [TestCase(SelectionType.DefendPlatform, false, false)]
+        public void ProductionCards_AreRoutedToTheCorrectMenus(
+            SelectionType selectionType, bool secondStation, bool useLargeResearchTiles)
         {
             const string FACTION_ASSETS = "Assets/Settings/Data/Factions/";
             const string SHARED_ASSETS = FACTION_ASSETS + "Shared/";
@@ -55,6 +58,10 @@ namespace EmpireAtWar.Tests.Editor
             {
                 view.SetContentLayout(root.GetComponent<UiPlacement>().FactionLayout);
                 view.SetProductionMenus(hud.ProductionMenus);
+                var menus = hud.ProductionMenus;
+                var serializedMenus = new SerializedObject(menus);
+                serializedMenus.FindProperty("useLargeResearchTiles").boolValue = useLargeResearchTiles;
+                serializedMenus.ApplyModifiedPropertiesWithoutUndo();
                 var model = new PlayerFactionModel(levels, roster)
                 {
                     SelectionType = selectionType,
@@ -126,7 +133,8 @@ namespace EmpireAtWar.Tests.Editor
                         ShipUnitRequest => (2f, new Color32(214, 164, 121, 255)),
                         _ => (1f, new Color32(210, 169, 94, 255))
                     };
-                    Assert.That(background.OutlineWidth, Is.EqualTo(width), card.RequestId);
+                    bool hasLargeTile = useLargeResearchTiles && card.transform.parent == menus.ResearchCards;
+                    Assert.That(background.OutlineWidth, Is.EqualTo(hasLargeTile ? 0f : width), card.RequestId);
                     Assert.That((Color32)background.OutlineColor, Is.EqualTo(color), card.RequestId);
                     var fill = (card.FactionData.IsHero, card.Request) switch
                     {
@@ -137,6 +145,18 @@ namespace EmpireAtWar.Tests.Editor
                     Assert.That((Color32)background.color, Is.EqualTo(fill), card.RequestId);
 
                     var serializedCard = new SerializedObject(card);
+                    var icon = (Image)serializedCard.FindProperty("unitIconImage").objectReferenceValue;
+                    if (hasLargeTile)
+                    {
+                        Assert.That(icon.sprite, Is.Not.SameAs(card.FactionData.Icon), card.RequestId);
+                        Assert.That(icon.sprite.rect.width, Is.EqualTo(icon.sprite.rect.height), card.RequestId);
+                        Assert.That(icon.rectTransform.rect.width, Is.EqualTo(icon.rectTransform.rect.height), card.RequestId);
+                        Assert.That(icon.rectTransform.rect.width, Is.GreaterThan(48f), card.RequestId);
+                    }
+                    else
+                    {
+                        Assert.That(icon.sprite, Is.SameAs(card.FactionData.Icon), card.RequestId);
+                    }
                     var dot = (MPImage)serializedCard.FindProperty("queuedHighlight").objectReferenceValue;
                     Assert.That(dot.gameObject.activeSelf, Is.False, card.RequestId);
                     Assert.That(dot.rectTransform.parent, Is.EqualTo(card.transform), card.RequestId);
@@ -168,19 +188,26 @@ namespace EmpireAtWar.Tests.Editor
                 if (selectionType == SelectionType.Base && !secondStation)
                     VerifyRosterFilters(view, cards);
 
-                var menus = hud.ProductionMenus;
-                var serializedMenus = new SerializedObject(menus);
                 var popup = (RectTransform)serializedMenus.FindProperty("popup").objectReferenceValue;
                 var buffRow = (RectTransform)serializedMenus.FindProperty("researchBuffs").objectReferenceValue;
                 ResearchBuffIcon[] buffs = buffRow.GetComponentsInChildren<ResearchBuffIcon>(true)
                     .Where(buff => buff.gameObject.activeSelf).ToArray();
                 Assert.That(buffs.Length, Is.EqualTo(research.ResearchTypes.Count));
+                Sprite productionStatusIcon = roster.ResearchLines[ResearchType.IncreasedProduction].Tiers[0].FactionData.Icon;
+                if (useLargeResearchTiles)
+                {
+                    var layout = new SerializedObject(serializedMenus.FindProperty("largeResearchTiles").objectReferenceValue);
+                    productionStatusIcon = (Sprite)layout.FindProperty("statusIcons")
+                        .GetArrayElementAtIndex((int)ResearchType.IncreasedProduction).objectReferenceValue;
+                }
+                Assert.That(productionStatusIcon, Is.Not.Null);
                 var productionBuff = new SerializedObject(buffs.Single(buff =>
                     ((Image)new SerializedObject(buff).FindProperty("icon").objectReferenceValue).sprite ==
-                    roster.ResearchLines[ResearchType.IncreasedProduction].Tiers[0].FactionData.Icon));
+                    productionStatusIcon));
                 var productionTier = (TMP_Text)productionBuff.FindProperty("tier").objectReferenceValue;
                 Assert.That(productionTier.text, Is.EqualTo("–"));
                 float initialPopupHeight = popup.rect.height;
+                float initialPopupWidth = popup.rect.width;
                 var researchButton = (Button)serializedMenus.FindProperty("researchButton").objectReferenceValue;
                 var structuresButton = (Button)serializedMenus.FindProperty("structuresButton").objectReferenceValue;
                 GameObject researchMarker = researchButton.transform.Find("ReadyIndicator").gameObject;
@@ -191,6 +218,10 @@ namespace EmpireAtWar.Tests.Editor
                 menus.SetAvailable(true);
                 researchButton.onClick.Invoke();
                 Assert.That(buffRow.gameObject.activeSelf, Is.True);
+                if (useLargeResearchTiles)
+                    Assert.That(popup.rect.width, Is.GreaterThan(initialPopupWidth));
+                else
+                    Assert.That(popup.rect.width, Is.EqualTo(initialPopupWidth).Within(.01f));
                 Assert.That(menus.ResearchCards.anchoredPosition.y,
                     Is.LessThanOrEqualTo(buffRow.anchoredPosition.y - buffRow.rect.height));
                 var researchGrid = menus.ResearchCards.GetComponent<GridLayoutGroup>();
@@ -204,6 +235,7 @@ namespace EmpireAtWar.Tests.Editor
                 structuresButton.onClick.Invoke();
                 Assert.That(buffRow.gameObject.activeSelf, Is.False);
                 Assert.That(popup.rect.height, Is.EqualTo(initialPopupHeight).Within(0.01f));
+                Assert.That(popup.rect.width, Is.EqualTo(initialPopupWidth).Within(.01f));
                 Assert.That(structuresMarker.activeSelf, Is.False);
                 menus.Close();
                 view.RefreshAvailability(10000f, false);

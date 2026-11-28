@@ -1006,6 +1006,82 @@ namespace EmpireAtWar.Tests.Editor
             scheduler.Step(0f);
         }
 
+        [TestCase(EnemyProductionStrategy.MAX_ACTIVE_COMBAT_RESEARCH - 1, true)]
+        [TestCase(EnemyProductionStrategy.MAX_ACTIVE_COMBAT_RESEARCH, false)]
+        public void CombatResearch_WaitsWhileTheActiveLimitIsReached(int running, bool expectsResearch)
+        {
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition = CopyDefinition(FactionType.Empire);
+
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                factionModel.CurrentLevel = 5;
+                FactionResearchModel research = new FactionResearchModel(CreateRoster(definition));
+                foreach (ResearchType income in new[] { ResearchType.IncreasedProduction, ResearchType.IncreasedStationIncome })
+                    while (research.TryGetNextTier(income, out _))
+                        research.Complete(income);
+                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), MAX_UNIT_CAPACITY);
+                EnemyUnitLimitModel unitLimitModel = new EnemyUnitLimitModel();
+                ReserveEconomicFloor(factionModel, unitLimitModel, factionModel.MiningFactions.First().Value.MaxCount);
+                ReserveDefensePlatform(factionModel, unitLimitModel);
+                // With its capture wings out and no ships listed, the AI has no fleet to rebuild first.
+                ReserveCaptureWings(factionModel, unitLimitModel);
+
+                // The cheapest combat tiers are the ones running, so the next pick is another line.
+                ResearchType[] combatLines = research.ResearchTypes
+                    .Where(type => type is not (ResearchType.IncreasedProduction or ResearchType.IncreasedStationIncome))
+                    .OrderBy(type => research.TryGetNextTier(type, out ResearchTierData tier) ? tier.FactionData.Price : 0)
+                    .ToArray();
+                var purchaseProcessor = new RecordingPurchaseProcessor();
+                foreach (ResearchType line in combatLines.Take(running))
+                    purchaseProcessor.RunningBuilds.Add(line.ToString());
+                research.TryGetNextTier(combatLines[running], out ResearchTierData nextTier);
+
+                // The money pays for the next tier only and stops short of a second station.
+                var entities = new EntityLocator();
+                var scheduler = new EnemyAiScheduler(new ReplayNotifier<BattleState>(BattleState.Running));
+                scheduler.Initialize();
+                var strategy = new EnemyProductionStrategy(
+                    factionModel: factionModel,
+                    research: research,
+                    purchaseProcessor: purchaseProcessor,
+                    requestFactory: new UnitRequestFactory(),
+                    economyModel: new EconomyModelStub(nextTier.FactionData.Price),
+                    stateProvider: new StateProviderStub(),
+                    decisionModel: new EnemyProductionDecisionModel(),
+                    unitLimitModel: unitLimitModel,
+                    reinforcementData: reinforcementData,
+                    enemyStructurePlacementService: new StructurePlacementServiceStub(),
+                    productionAccess: new OperationalProductionAccess(),
+                    forceBuilder: new ForceCompositionBuilder(entities,
+                        new UnitCombatProfileCatalog(null, null, null, null), new AiWorldSnapshot(entities)),
+                    profileCatalog: AddSquadronProfiles(new UnitCombatProfileCatalog(null, null, null, null), definition),
+                    counterModel: new EnemyCounterProductionModel(new NeutralShipClassMatchups()),
+                    intelRegistry: new TeamIntelRegistry(),
+                    owner: TestPlayers.CreateDuel(EnemyAiDifficulty.Medium).Get(TestPlayers.Enemy),
+                    stationPressure: new EnemyStationPressureTracker(),
+                    scheduler: scheduler,
+                    squadrons: new NoPatrolSquadronCommander(),
+                    secondStation: new SecondStationLevelModel());
+
+                strategy.Start();
+                strategy.Tick(0f);
+                scheduler.Step(0f);
+
+                ResearchUnitRequest[] bought = purchaseProcessor.Purchases.OfType<ResearchUnitRequest>().ToArray();
+                Assert.That(bought.Length, Is.EqualTo(expectsResearch ? 1 : 0),
+                    string.Join(", ", purchaseProcessor.Purchases.Select(purchase => purchase.Id)));
+                if (expectsResearch)
+                    Assert.That(bought[0].Key, Is.EqualTo(combatLines[running]));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
         [Test]
         public void StationIncomeResearch_WinsOverAvailableMiningResearch_AndQueuesOnce()
         {
@@ -1697,8 +1773,11 @@ namespace EmpireAtWar.Tests.Editor
             public bool PriorityConstructionPending { get; set; }
             public bool HasPlatformInProgress { get; set; }
 
-            public bool CanQueue(string requestId, int maxCount) => true;
-            public float GetQueueRemainingTime(string requestId) => 0f;
+            /// <summary>Request IDs reported as still in production.</summary>
+            public HashSet<string> RunningBuilds { get; } = new HashSet<string>();
+
+            public bool CanQueue(string requestId, int maxCount) => !RunningBuilds.Contains(requestId);
+            public float GetQueueRemainingTime(string requestId) => RunningBuilds.Contains(requestId) ? 1f : 0f;
 
             public void ReserveExternalPipeline(string requestId) { }
             public void ReleaseExternalPipeline(string requestId) { }

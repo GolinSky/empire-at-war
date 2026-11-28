@@ -104,6 +104,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   tooltipTrigger: {fileID: 6138838567896221846}
   unitPriceText: {fileID: 2925843535256204605}
+  priceHolder: {fileID: 8078137218953711670}
   unitNameText: {fileID: 576410006027803130}
   tierText: {fileID: 296264282637977761}
   unitIconImage: {fileID: 4859507491399935640}

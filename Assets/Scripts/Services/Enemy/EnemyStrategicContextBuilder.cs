@@ -1599,7 +1599,10 @@ namespace EmpireAtWar.Services.Enemy
             Vector3? withdrawPoint = FindWithdrawPoint(origin, home);
             // W49: a group already retreating keeps the point it retreats to until it gets there.
             bool retreating = _groupScoped && !_stationPressure.HasPressure && IsRetreating(ownShips);
-            if (retreating && _retreatPoint.HasValue) withdrawPoint = _retreatPoint;
+            // A kept point whose route now crosses hostile ground is dropped for a new one (2026-11-28: retreats kept
+            // heading through the centre the enemy had taken).
+            if (retreating && _retreatPoint.HasValue && !CrossesHostileGround(origin, _retreatPoint.Value))
+                withdrawPoint = _retreatPoint;
             else _retreatPoint = withdrawPoint;
             bool reachedRetreatPoint = !retreating || !_retreatPoint.HasValue ||
                 PlanarDistance(origin, _retreatPoint.Value) <= FleetCohesion.RADIUS;
@@ -2785,8 +2788,11 @@ namespace EmpireAtWar.Services.Enemy
             foreach (AiWorldSnapshot.Entry station in _worldSnapshot.Bases)
                 if (_playerRoster.IsAllied(_owner.Id, station.Owner) &&
                     PlanarDistance(origin, station.Position) <= LOCAL_ENGAGEMENT_RADIUS) return null;
-            Vector3 best = home;
-            float bestDistance = PlanarDistance(origin, home);
+            // 2026-11-28: the nearest held zone in a straight line was often across the map, through the centre and
+            // the zones the enemy held; ~37 of ~130 Rebel losses died on the way. A point behind hostile ground is
+            // skipped; with none left the group does not withdraw.
+            Vector3? best = CrossesHostileGround(origin, home) ? (Vector3?)null : home;
+            float bestDistance = best.HasValue ? PlanarDistance(origin, home) : float.PositiveInfinity;
             foreach (ReinforcementZone zone in _zones.Zones)
             {
                 if (zone.IsContested || zone.Owner.IsNone || !_playerRoster.IsAllied(_owner.Id, zone.Owner)) continue;
@@ -2794,11 +2800,44 @@ namespace EmpireAtWar.Services.Enemy
                 if (_zoneObjectives.HasHostileNear(zone.Center, zone.Radius)) continue;
                 float distance = PlanarDistance(origin, zone.Center);
                 if (distance >= bestDistance) continue;
-                best = ToVector(ToPoint(zone.Center));
+                Vector3 point = ToVector(ToPoint(zone.Center));
+                if (CrossesHostileGround(origin, point)) continue;
+                best = point;
                 bestDistance = distance;
             }
-            if (bestDistance <= FleetCohesion.RADIUS || IsCutOff(origin, best)) return null;
+            if (!best.HasValue || bestDistance <= FleetCohesion.RADIUS || IsCutOff(origin, best.Value)) return null;
             return best;
+        }
+
+        /// <summary>
+        /// The straight route passes through a zone a hostile team holds or within <see cref="LOCAL_ENGAGEMENT_RADIUS"/>
+        /// of a hostile station. Ground the group already stands in does not count: it is leaving it.
+        /// </summary>
+        private bool CrossesHostileGround(Vector3 origin, Vector3 destination)
+        {
+            foreach (ReinforcementZone zone in _zones.Zones)
+                if (!zone.Owner.IsNone && _playerRoster.IsHostile(_owner.Id, zone.Owner) &&
+                    IsRouteThrough(origin, destination, zone.Center, zone.Radius)) return true;
+            foreach (AiWorldSnapshot.Entry station in _worldSnapshot.Bases)
+                if (_playerRoster.IsHostile(_owner.Id, station.Owner) &&
+                    IsRouteThrough(origin, destination, station.Position, LOCAL_ENGAGEMENT_RADIUS)) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// The planar segment from <paramref name="origin"/> to <paramref name="destination"/> comes within
+        /// <paramref name="radius"/> of <paramref name="centre"/>; false when the origin is already inside.
+        /// </summary>
+        internal static bool IsRouteThrough(Vector3 origin, Vector3 destination, Vector3 centre, float radius)
+        {
+            if (PlanarDistance(origin, centre) <= radius) return false;
+            Vector3 segment = destination - origin;
+            segment.y = 0f;
+            Vector3 offset = centre - origin;
+            offset.y = 0f;
+            float lengthSquared = segment.sqrMagnitude;
+            float along = lengthSquared > 0f ? Mathf.Clamp01(Vector3.Dot(offset, segment) / lengthSquared) : 0f;
+            return PlanarDistance(origin + segment * along, centre) <= radius;
         }
 
         /// <summary>

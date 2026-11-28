@@ -274,6 +274,8 @@ namespace EmpireAtWar.Entities.Faction.Ui
         {
             FactionUnitUi unitUi = Instantiate(row == unitsRow ? stationUnitPrefab : factionUnitPrefab, row);
             unitUi.SetData(unitRequest.FactionData, this, unitRequest);
+            if (row == _productionMenus.ResearchCards)
+                _productionMenus.ApplyResearchTile(unitUi);
             if (unitRequest is ShipUnitRequest or SquadronUnitRequest)
                 unitUi.SetClassFrame(_presenter.GetUnitClass(unitRequest));
             tooltipHover.Register(unitUi.TooltipTrigger);
@@ -316,7 +318,8 @@ namespace EmpireAtWar.Entities.Faction.Ui
         {
             int count = _research.GetCompletedTiers(type);
             ResearchTierData tier = _roster.ResearchLines[type].Tiers[Math.Max(0, count - 1)];
-            _researchBuffs[type].Render(type, tier.FactionData.Icon, count);
+            Sprite icon = _productionMenus.GetResearchStatusIcon(type, tier.FactionData.Icon);
+            _researchBuffs[type].Render(type, icon, count);
         }
 
         private void CreateLevelUnit()

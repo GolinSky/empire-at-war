@@ -31,6 +31,8 @@ namespace EmpireAtWar.Services.Enemy
         private const int SHIPS_PER_SQUADRON = 2;
         private const int MINIMUM_CAPTURE_WINGS = 3;
         private const float COMBAT_RESEARCH_INTERVAL = 30f;
+        /// <summary>Combat research in production at once; the other pipelines stay free for ships and platforms.</summary>
+        public const int MAX_ACTIVE_COMBAT_RESEARCH = 2;
         private const float STATION_PLACEMENT_RETRY_SECONDS = 10f;
         private const int MAX_LEVEL1_CORVETTES = 2;
         /// <summary>Bombers are wanted only to raid: at most this many per known hostile mine.</summary>
@@ -1512,6 +1514,11 @@ namespace EmpireAtWar.Services.Enemy
         {
             selectedType = default;
             selectedTier = null;
+            if (!raisesIncome && CountCombatResearchInProduction() >= MAX_ACTIVE_COMBAT_RESEARCH)
+            {
+                return false;
+            }
+
             foreach (ResearchType researchType in _research.ResearchTypes)
             {
                 if (!_research.TryGetNextTier(researchType, out ResearchTierData tier) ||
@@ -1533,6 +1540,22 @@ namespace EmpireAtWar.Services.Enemy
             }
 
             return selectedTier != null;
+        }
+
+        /// <summary>A line in production still offers the tier being built as its next tier.</summary>
+        private int CountCombatResearchInProduction()
+        {
+            int count = 0;
+            foreach (ResearchType researchType in _research.ResearchTypes)
+            {
+                if (_research.TryGetNextTier(researchType, out ResearchTierData tier) && !RaisesIncome(tier) &&
+                    _purchaseProcessor.GetQueueRemainingTime(researchType.ToString()) > 0f)
+                {
+                    count++;
+                }
+            }
+
+            return count;
         }
 
         private static int IncomePriority(ResearchType type) => type switch
