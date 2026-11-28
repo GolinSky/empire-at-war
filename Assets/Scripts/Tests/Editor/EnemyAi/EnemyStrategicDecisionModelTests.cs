@@ -700,6 +700,26 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(model.Evaluate(held).State, Is.EqualTo(EnemyStrategicState.Consolidate));
         }
 
+        // 2026-11-27: a held centre with no assault gate hunts only when the fleet clearly outmatches the enemy (the
+        // context builder then opens CanHuntFleet); a fleet that is only stronger keeps the centre.
+        [Test]
+        public void SecuredCentre_WithoutAssault_HuntsOnlyAtThePressAdvantage()
+        {
+            EnemyAiDifficultyProfile profile = EnemyAiDifficultyProfile.Get(EnemyAiDifficulty.Medium);
+            float press = profile.RequiredAttackRatio * EnemyStrategicDecisionModel.PRESS_ADVANTAGE_SCALE;
+            EnemyStrategicSnapshot clearly = CreateSnapshot(BattleVictoryCondition.DestroyEnemyFleet,
+                EnemyAiDifficulty.Medium, 28, 10, 3, press * 2f, hasCaptureTarget: false,
+                canAssaultBase: false, canHuntFleet: true, hasSecuredCentre: true);
+            Assert.That(new EnemyStrategicDecisionModel().Evaluate(clearly).State,
+                Is.EqualTo(EnemyStrategicState.HuntFleet));
+
+            EnemyStrategicSnapshot onlyStronger = CreateSnapshot(BattleVictoryCondition.DestroyEnemyFleet,
+                EnemyAiDifficulty.Medium, 28, 10, 3, (profile.RequiredAttackRatio + press) / 2f,
+                hasCaptureTarget: false, canAssaultBase: false, canHuntFleet: true, hasSecuredCentre: true);
+            Assert.That(new EnemyStrategicDecisionModel().Evaluate(onlyStronger).State,
+                Is.EqualTo(EnemyStrategicState.Consolidate));
+        }
+
         // S1 / S2: stations die in every mode. Against the enemy fleet a hunt target away from a station comes first;
         // with none (the fleet sits at its station) the station is assaulted.
         [TestCase(true, EnemyStrategicState.HuntFleet)]

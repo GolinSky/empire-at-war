@@ -151,9 +151,11 @@ namespace EmpireAtWar.Services.Enemy
                 case EnemyStrategicState.RaidStructures: target = context.RaidTarget; break;
                 default: return true;
             }
-            // S6: joining an allied assault needs no capital strike group; the allied ships are the strike.
+            // S6: joining an allied assault needs no capital strike group; the allied ships are the strike. S4: the end
+            // game sends the whole fleet too (Execute), so it is assembled from the whole fleet: the capitals may still
+            // wait in the build queue at the field cap (2026-11-27 online match: 0 landed, offense stayed off).
             IReadOnlyList<IShipEntity> capitals = decision.State == EnemyStrategicState.AssaultBase &&
-                !context.Snapshot.JoinsAllyAssault ? context.AssaultCapitals : null;
+                !IsWholeFleetAssault(context) ? context.AssaultCapitals : null;
             if (target == null) return true;
             return _attackForce.Assemble(context, target, decision.CommittedShipCount, capitals) &&
                 (capitals == null || _attackForce.Ships.Count >= EnemyFactionModel.MINIMUM_ASSAULT_CAPITALS);

@@ -264,6 +264,13 @@ namespace EmpireAtWar.Services.Enemy
                 rally = context.CaptureTarget;
                 return true;
             }
+            // A group holding for a request (armada intercept, defend, allied call) gets its reinforcements where it
+            // fights: 2026-11-27 they landed at a far mining site while the main force fought at the centre.
+            if (group.Decision.State == EnemyStrategicState.Hold && group.MarkerPoint is Vector3 marker)
+            {
+                rally = marker;
+                return true;
+            }
             if (group.Decision.State is (EnemyStrategicState.GuardSite or EnemyStrategicState.Consolidate) && context.GuardPosition is Vector3 guard)
             {
                 rally = guard;

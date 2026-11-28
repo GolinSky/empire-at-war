@@ -213,7 +213,7 @@ namespace EmpireAtWar.Services.Enemy
         private bool IsArmadaHeadingFor(Vector3 centre, float radius)
         {
             foreach (HostileArmada armada in _picture.Armadas)
-                if (armada.ThreatensAsset && PlanarDistance(armada.AssetPosition, centre) <=
+                if (armada.ThreatensHeldAsset && PlanarDistance(armada.AssetPosition, centre) <=
                     radius + EnemyZoneObjectiveCollector.ZONE_DEFENDER_MARGIN) return true;
             return false;
         }

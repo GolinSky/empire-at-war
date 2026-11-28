@@ -74,6 +74,8 @@ namespace EmpireAtWar.Services.Enemy
         // A3: every zone a force retreated or stalled from, with the time it is blocked until.
         private readonly Dictionary<string, float> _blockedUntil = new Dictionary<string, float>();
         private readonly HashSet<string> _blockedZoneIds = new HashSet<string>();
+        // Why the last allocation sent every zone force home (zoneAlloc telemetry); "none" when the allocator decided.
+        private string _recall = "none";
         private readonly List<string> _expiredBlocks = new List<string>();
         private string _lastAllocation;
 
@@ -183,15 +185,23 @@ namespace EmpireAtWar.Services.Enemy
                 _allocator.BlockedZoneIds = _blockedZoneIds;
                 _allocator.WeakTarget = SelectWeakTarget(zones);
                 _allocator.Allocate(zones, _poolForces, _current, _distance, behind, _assignment);
-                // S4: in the end game the whole fleet strikes: every zone force returns to the main force.
-                if (press && _contextBuilder.EndGameSituation)
+                _recall = "none";
+                // S4: in the end game the whole fleet strikes: every zone force returns to the main force. Only while
+                // that strike runs: 2026-11-27 the main force could not assault, sat at the centre, and every relay was
+                // left with 0 ships and never retaken.
+                if (press && _contextBuilder.EndGameSituation &&
+                    _reserve.Decision.State is EnemyStrategicState.AssaultBase or EnemyStrategicState.HuntFleet)
+                {
+                    _recall = "endGameStrike";
                     for (int i = 0; i < _assignment.Count; i++) _assignment[i] = EnemyZoneAllocator.RESERVE;
+                }
                 if (stationPressure)
                     for (int i = 0; i < _assignment.Count; i++)
                         if (_assignment[i] != _current[i]) _assignment[i] = EnemyZoneAllocator.RESERVE;
                 // A lost station or a last stand: every force comes home and the fleet gathers before it moves again.
                 if (turtle || lastStand)
                 {
+                    _recall = turtle ? "turtle" : "lastStand";
                     for (int i = 0; i < _assignment.Count; i++) _assignment[i] = EnemyZoneAllocator.RESERVE;
                     _pool.ClearAllyZoneStrike();
                 }
@@ -627,14 +637,14 @@ namespace EmpireAtWar.Services.Enemy
             int gather = _allocator.GatherZone;
             Vector3 staging = _contextBuilder.ReserveStagingPoint ?? home;
             text.Append(FormattableString.Invariant(
-                $"pool={_poolShips.Count};reserve={_reserve.Ships.Count};gather={(gather == EnemyZoneAllocator.RESERVE ? "none" : zones[gather].Id)};staging=({staging.x:F0} {staging.z:F0});behind={behind};lastStand={IsLastStand};scout={(ScoutTarget.HasValue ? FormattableString.Invariant($"({ScoutTarget.Value.x:F0} {ScoutTarget.Value.z:F0})") : "none")};plannedWave={PlannedWaveTarget.HasValue};zones="));
+                $"pool={_poolShips.Count};reserve={_reserve.Ships.Count};gather={(gather == EnemyZoneAllocator.RESERVE ? "none" : zones[gather].Id)};staging=({staging.x:F0} {staging.z:F0});behind={behind};lastStand={IsLastStand};scout={(ScoutTarget.HasValue ? FormattableString.Invariant($"({ScoutTarget.Value.x:F0} {ScoutTarget.Value.z:F0})") : "none")};plannedWave={PlannedWaveTarget.HasValue};recall={_recall};zones="));
             for (int zone = 0; zone < zones.Count; zone++)
             {
                 int assigned = 0;
                 foreach (int target in _assignment)
                     if (target == zone) assigned++;
                 text.Append(FormattableString.Invariant(
-                    $"{zones[zone].Id}:ships{assigned}:defenders{zones[zone].Defenders.UnitCount}:statics{zones[zone].StaticDefenders}:plan={_allocator.GetPlan(zone)}:garrison={_allocator.GetGarrison(zone)}{(zones[zone].IsDenied ? ":" + zones[zone].DenyReason : "")} "));
+                    $"{zones[zone].Id}:ships{assigned}:defenders{zones[zone].Defenders.UnitCount}:statics{zones[zone].StaticDefenders}:plan={_allocator.GetPlan(zone)}:garrison={_allocator.GetGarrison(zone)}{(zones[zone].IsDenied ? ":" + zones[zone].DenyReason : "")}{(_blockedZoneIds.Contains(zones[zone].Id) ? ":blocked" : "")} "));
             }
             string allocation = text.ToString();
             if (allocation == _lastAllocation) return;

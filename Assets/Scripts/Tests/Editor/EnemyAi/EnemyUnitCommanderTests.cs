@@ -1874,6 +1874,30 @@ namespace EmpireAtWar.Tests.Editor
             finally { UnityEngine.Object.DestroyImmediate(view); }
         }
 
+        // 2026-11-27 online match: every capital waited in the build queue at the field cap. The end-game assault sends
+        // the whole fleet, so it assembles from it; a capital strike outside the end game still needs landed capitals.
+        [TestCase(true)]
+        [TestCase(false)]
+        public void AssaultBase_WithNoLandedCapitals_AssemblesOnlyInTheEndGame(bool endGame)
+        {
+            var first = new FakeShip(Vector3.zero, 1);
+            var second = new FakeShip(Vector3.right, 2);
+            GameObject view = new GameObject("Base");
+            try
+            {
+                var station = new FakeEntity(new FakeHealthModel(view.transform) { Hull = 100f, Shields = 0f },
+                    TestPlayers.Human, 3);
+                var decision = new EnemyStrategicDecision(state: EnemyStrategicState.AssaultBase,
+                    committedShipCount: 2, reason: "test");
+                EnemyStrategicContext context = Context(new IShipEntity[] { first, second }, baseTarget: station,
+                    assaultCapitals: Array.Empty<IShipEntity>(), isEndGame: endGame);
+                var executor = new EnemyTaskForceExecutor(new FakeOrderService(), UnlimitedFocusFireSlots.Instance);
+
+                Assert.That(executor.CanAssemble(decision, context), Is.EqualTo(endGame));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(view); }
+        }
+
         [Test]
         public void HuntFleet_SelectedAntiFighterCounterActivelyEngagesDefenders()
         {

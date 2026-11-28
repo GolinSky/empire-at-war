@@ -1114,6 +1114,14 @@ namespace EmpireAtWar.Services.Enemy
             // A response is kept for ARMADA_RESPONSE_HOLD_SECONDS: gather and intercept flipped every 3–40 s (W37).
             if (_armadaMarker != null && now - _armadaResponseSince < ARMADA_RESPONSE_HOLD_SECONDS)
                 intercept = _armadaMarker.Type == TacticalMarkerType.Attack;
+            // A lost zone is only retaken by an intercept the ships win alone: no own platform is left to hold under.
+            if (!intercept && armada.AssetKind == ArmadaAssetKind.LostZone)
+            {
+                _armadaMarker = null;
+                _armadaResponseSince = float.NegativeInfinity;
+                RecordArmadaResponse("response=none;lostZoneOutmatched");
+                return null;
+            }
             TacticalMarkerType type = intercept ? TacticalMarkerType.Attack : TacticalMarkerType.Defend;
             if (_armadaMarker == null || _armadaMarker.Type != type) _armadaResponseSince = now;
             Vector3 point = intercept ? armada.Centre : armada.AssetPosition;
@@ -1347,7 +1355,7 @@ namespace EmpireAtWar.Services.Enemy
             float advantage = float.PositiveInfinity;
             foreach (HostileArmada armada in _teamPicture.Armadas)
             {
-                if (!armada.ThreatensAsset ||
+                if (!armada.ThreatensHeldAsset ||
                     !HostileArmadaTracker.IsArmada(armada, CombatMatchup.Advantage(_fleetForce, armada.Strength)))
                     continue;
                 float value = RateAgainstArmada(_fleetForce, fleetValue, armada, true);
@@ -1655,10 +1663,11 @@ namespace EmpireAtWar.Services.Enemy
             bool allyAssault = allyAssaultStation != null;
             bool skipsCentre = endGame || allyAssault;
             // S3: the gate counts capitals over the whole fleet; the strike itself still needs them in this group.
-            // Finished capitals held in the queue count too: at the field cap they land only as ships die, and the
-            // 2026-11-27 online match sat at the centre for 10 minutes with 10+ of them waiting (capitals=0).
+            // End game: finished capitals held in the queue count too. That assault sends the whole fleet, and at the
+            // field cap the capitals land only as ships die (2026-11-27 online match: 10 minutes at the centre with
+            // 10+ waiting, capitals=0). A capital strike outside the end game needs them landed, so it does not count them.
             int gateCapitals = preferStrategicObjectives
-                ? Math.Max(_assaultCapitals.Count, FleetAssaultCapitals) + _faction.HeldAssaultCapitals
+                ? Math.Max(_assaultCapitals.Count, FleetAssaultCapitals) + (endGame ? _faction.HeldAssaultCapitals : 0)
                 : _assaultCapitals.Count;
             bool assaultPlanned = assaultRaw >= 1f && (allyAssault || _faction.HasAssaultReinforcementPlan &&
                 (hasZoneMajority || hasDecisiveSurplus || endGame));
@@ -1668,12 +1677,16 @@ namespace EmpireAtWar.Services.Enemy
                 (assaultPlanned || keepsAssault);
             AssaultGate = FormattableString.Invariant(
                 $"capitals={_assaultCapitals.Count};fleetCapitals={FleetAssaultCapitals};heldCapitals={_faction.HeldAssaultCapitals};reinforcementPlan={_faction.HasAssaultReinforcementPlan};zoneMajority={hasZoneMajority};decisiveSurplus={hasDecisiveSurplus};keep={keepsAssault};assaultRaw={assaultRaw:F2};objective={_gameModel.VictoryCondition};securedCentre={securedCentre};stationPressure={_stationPressure.HasPressure};hostBase={_productionAccess.HasHostBase};reserveShips={ownShips.Count};press={PressSituation};endGame={endGame};allyAssault={allyAssault};canAssault={canAssault}");
-            bool canHunt = enemyFleetTarget != null && (!securedCentre || canAssault) &&
-                !IsNearHostileBase(enemyFleetTarget.GetFacade<IEntityTransformFacade>().Transform.position) &&
-                RateAtTarget(enemyFleetTarget, tradeCorrection) >=
-                EnemyAiDifficultyProfile.Get(_owner.Difficulty).HuntAdvantage;
-            float retreatLine = EnemyAiDifficultyProfile.Get(_owner.Difficulty).RetreatAdvantage;
+            EnemyAiDifficultyProfile profile = EnemyAiDifficultyProfile.Get(_owner.Difficulty);
+            float retreatLine = profile.RetreatAdvantage;
             _advantageSmoother.Sample(localRaw, fleetRaw, now, !_localThreatForce.IsEmpty, hasFleetThreat, retreatLine);
+            // A held centre keeps the fleet home unless it may assault, or it clearly outmatches the enemy (the decision
+            // model's press rule): 2026-11-27, 28 ships at 5-85x sat at the centre for 10 minutes with no capitals.
+            bool pressesAdvantage = _advantageSmoother.Fleet >=
+                profile.RequiredAttackRatio * EnemyStrategicDecisionModel.PRESS_ADVANTAGE_SCALE;
+            bool canHunt = enemyFleetTarget != null && (!securedCentre || canAssault || pressesAdvantage) &&
+                !IsNearHostileBase(enemyFleetTarget.GetFacade<IEntityTransformFacade>().Transform.position) &&
+                RateAtTarget(enemyFleetTarget, tradeCorrection) >= profile.HuntAdvantage;
             if (_localThreat != null && _advantageSmoother.Local <= retreatLine)
                 _localThreat = FindLastStandTarget(origin, now) ?? _localThreat;
             GameEntity assaultTarget = enemyBaseTarget == null ? null : FindAssaultTarget(enemyBaseTarget, origin, now);

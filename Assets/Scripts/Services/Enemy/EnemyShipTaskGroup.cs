@@ -36,6 +36,8 @@ namespace EmpireAtWar.Services.Enemy
         public EnemyStrategicContext Context { get; private set; }
         public EnemyStrategicDecision Decision { get; private set; }
         public bool HasMarkerRequest { get; private set; }
+        /// <summary>Point of the request the group answers this cycle (intercept: the armada; defend: the asset).</summary>
+        public Vector3? MarkerPoint { get; private set; }
         /// <summary>
         /// The main force answers an allied station's defense request or a hostile armada: the allocator leaves its
         /// ships alone until the answer ends.
@@ -123,6 +125,7 @@ namespace EmpireAtWar.Services.Enemy
                 next.State != EnemyStrategicState.Hold && next.State != EnemyStrategicState.RebuildFleet ||
                 Ships.Count != _executedShipCount;
             HasMarkerRequest = request != null;
+            MarkerPoint = request != null ? request.Point : (Vector3?)null;
             Context.StateHeldSeconds = DecisionModel.StateHeldSeconds;
             string group = _groupId.ToString();
             // An allied request, a rally, a turtle or any state that is no fight ends the cycle (G10, G13).

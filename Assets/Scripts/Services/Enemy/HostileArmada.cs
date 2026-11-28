@@ -19,6 +19,8 @@ namespace EmpireAtWar.Services.Enemy
         public ArmadaAssetKind AssetKind { get; internal set; }
         public Vector3 AssetPosition { get; internal set; }
         public bool ThreatensAsset => AssetKind != ArmadaAssetKind.None;
+        /// <summary>The armada threatens a station or zone the team still holds (not a recently lost zone).</summary>
+        public bool ThreatensHeldAsset => AssetKind is ArmadaAssetKind.Station or ArmadaAssetKind.HeldZone;
         /// <summary>Capital, battlecruiser and dreadnought ships in the group.</summary>
         public float CapitalShips => Strength.Units(ShipClass.Capital) + Strength.Units(ShipClass.BattleCruiser) +
             Strength.Units(ShipClass.Dreadnought);

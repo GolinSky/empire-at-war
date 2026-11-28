@@ -21,6 +21,13 @@ namespace EmpireAtWar.Services.Enemy
         private const float THREAT_RADIUS_SQUARED = THREAT_RADIUS * THREAT_RADIUS;
         /// <summary>A station's own size, added to the armada threat reach around it.</summary>
         private const float STATION_ASSET_RADIUS = 500f;
+        /// <summary>
+        /// A zone the team lost stays an armada asset this long, so an intercept already running continues into a
+        /// retake (2026-11-27: the answer stopped the moment the relay flipped, and the relay was never retaken).
+        /// </summary>
+        public const float LOST_ZONE_RETAKE_SECONDS = 120f;
+        private readonly HashSet<ReinforcementZone> _teamHeldZones = new HashSet<ReinforcementZone>();
+        private readonly Dictionary<ReinforcementZone, float> _zoneLostAt = new Dictionary<ReinforcementZone, float>();
 
         private readonly IPlayerRoster _roster;
         private readonly IReinforcementZoneSource _zones;
@@ -165,8 +172,18 @@ namespace EmpireAtWar.Services.Enemy
                 if (_roster.IsAllied(RepresentativePlayer, station.Owner))
                     _armadaAssets.Add(new ArmadaAsset(station.Position, STATION_ASSET_RADIUS, ArmadaAssetKind.Station));
             foreach (ReinforcementZone zone in _zones.Zones)
+            {
                 if (!zone.Owner.IsNone && _roster.IsAllied(RepresentativePlayer, zone.Owner))
+                {
+                    _teamHeldZones.Add(zone);
+                    _zoneLostAt.Remove(zone);
                     _armadaAssets.Add(new ArmadaAsset(zone.Center, zone.Radius, ArmadaAssetKind.HeldZone));
+                    continue;
+                }
+                if (_teamHeldZones.Remove(zone)) _zoneLostAt[zone] = now;
+                if (_zoneLostAt.TryGetValue(zone, out float lostAt) && now - lostAt < LOST_ZONE_RETAKE_SECONDS)
+                    _armadaAssets.Add(new ArmadaAsset(zone.Center, zone.Radius, ArmadaAssetKind.LostZone));
+            }
             _armadas.Update(_armadaShips, _addArmadaShip, _armadaAssets, now);
         }
 
