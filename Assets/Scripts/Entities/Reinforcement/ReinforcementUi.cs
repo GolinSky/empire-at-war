@@ -15,11 +15,17 @@ namespace EmpireAtWar.Entities.Reinforcement
 {
     public class ReinforcementUi : BaseUi, IReinforcementVisitor
     {
+        private const int MAX_VISIBLE_ROWS = 4;
+        private const float MIN_PANEL_WIDTH = 294f;
+        private const float PANEL_HORIZONTAL_INSET = 40f;
+        private const float PANEL_VERTICAL_INSET = 74f;
+
         private IReinforcementModelObserver _model;
         private IReinforcementPresenter _presenter;
 
         [SerializeField] private Transform spawnTransform;
         [SerializeField] private ScrollRect unitScroll;
+        [SerializeField] private GridLayoutGroup unitGrid;
         [SerializeField] private TooltipHoverView tooltipHover;
         [SerializeField] private Button closeButton;
         [SerializeField] private CanvasGroup panelCanvasGroup;
@@ -53,6 +59,7 @@ namespace EmpireAtWar.Entities.Reinforcement
             _model.OnCapacityChanged += UpdateCapacityData;
             foreach (KeyValuePair<UnitRequest, int> entry in _model.Reserve)
                 UpdateReserve(entry.Key, entry.Value);
+            RefreshPanelSize();
             _isInitialized = true;
         }
 
@@ -115,6 +122,7 @@ namespace EmpireAtWar.Entities.Reinforcement
                 _spawnUnitUiDictionary.Add(key, spawnShipUi);
                 spawnShipUi.SetUnitCount(count);
                 ActivateUnitUi(spawnShipUi);
+                RefreshPanelSize();
             }
             RefreshTutorialMarks();
         }
@@ -202,7 +210,34 @@ namespace EmpireAtWar.Entities.Reinforcement
         public void OnRelease(ISpawnShipUi spawnShipUi)
         {
             _spawnUnitUiDictionary.Remove(UnitLimitKey.From(spawnShipUi.Request));
+            RefreshPanelSize();
             RefreshTutorialMarks();
+        }
+
+        private void RefreshPanelSize()
+        {
+            int cardCount = _spawnUnitUiDictionary.Count;
+            int columns = cardCount switch
+            {
+                <= 3 => 3,
+                <= 8 => 4,
+                <= 15 => 5,
+                _ => 6
+            };
+            int rows = (cardCount + columns - 1) / columns;
+            int visibleRows = Mathf.Min(rows, MAX_VISIBLE_ROWS);
+
+            unitGrid.constraintCount = columns;
+            float width = columns * unitGrid.cellSize.x + (columns - 1) * unitGrid.spacing.x;
+            float height = visibleRows * unitGrid.cellSize.y + Mathf.Max(0, visibleRows - 1) * unitGrid.spacing.y;
+            ((RectTransform)panelCanvasGroup.transform).sizeDelta =
+                new Vector2(Mathf.Max(MIN_PANEL_WIDTH, width + PANEL_HORIZONTAL_INSET), height + PANEL_VERTICAL_INSET);
+
+            if (rows <= MAX_VISIBLE_ROWS)
+            {
+                unitScroll.StopMovement();
+                unitScroll.content.anchoredPosition = Vector2.zero;
+            }
         }
 
         // Structures have no unit capacity cost, so only ships and squadrons are gated.

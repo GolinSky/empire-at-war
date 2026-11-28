@@ -1,7 +1,9 @@
+using System.Linq;
 using EmpireAtWar;
 using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Factions;
+using EmpireAtWar.Models.Reinforcement;
 using MPUIKIT;
 using NUnit.Framework;
 using TMPro;
@@ -19,6 +21,81 @@ namespace EmpireAtWar.Tests.Editor
     {
         private const string PREFAB_PATH =
             "Assets/Prefabs/Ui/Reinforcement/ShipReinforcementUi.prefab";
+        private const string PANEL_PATH =
+            "Assets/Prefabs/Ui/Reinforcement/ReinforcementUi.prefab";
+
+        [Test]
+        public void PanelFitsDistinctCardsAndShrinksWhenCardsLeave()
+        {
+            var data = AssetDatabase.LoadAssetAtPath<ReinforcementData>(
+                "Assets/Settings/Data/Reinforcement/ReinforcementData.asset");
+            var faction = AssetDatabase.LoadAssetAtPath<FactionDefinition>(
+                "Assets/Settings/Data/Factions/Republic/RepublicFaction.asset");
+            GameObject root = PrefabUtility.LoadPrefabContents(PANEL_PATH);
+            try
+            {
+                var view = root.GetComponent<ReinforcementUi>();
+                var model = new ReinforcementModel(data);
+                view.SetData(data);
+                view.SetModel(model);
+                view.AssignPresenter(new ReinforcementPresenter());
+                view.Initialize();
+
+                var serializedView = new SerializedObject(view);
+                var scroll = (ScrollRect)serializedView.FindProperty("unitScroll").objectReferenceValue;
+                var grid = (GridLayoutGroup)serializedView.FindProperty("unitGrid").objectReferenceValue;
+                var panelGroup = (CanvasGroup)serializedView.FindProperty("panelCanvasGroup").objectReferenceValue;
+                var panel = (RectTransform)panelGroup.transform;
+                var capacityText = (TMP_Text)serializedView.FindProperty("unitCapacityText").objectReferenceValue;
+                var headerIcon = (RectTransform)panel.Find("Head/FleetCapacityIcon");
+                Bounds headerIconBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(panel, headerIcon);
+                Bounds capacityBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(panel, capacityText.rectTransform);
+                Assert.That(headerIconBounds.max.x, Is.LessThan(capacityBounds.min.x));
+                Assert.That(headerIconBounds.center.y, Is.EqualTo(capacityBounds.center.y).Within(1f));
+                var requests = faction.Ships.Select(entry => (UnitRequest)new ShipUnitRequest(entry.Value, entry.Key))
+                    .Concat(faction.Squadrons.Select(entry => new SquadronUnitRequest(entry.Value, entry.Key)))
+                    .Take(25).ToArray();
+                Assert.That(requests, Has.Length.EqualTo(25));
+                Assert.That(grid.transform, Is.SameAs(scroll.content));
+                Assert.That(scroll.viewport.rect.height, Is.EqualTo(0).Within(0.01f));
+
+                foreach (var request in requests)
+                {
+                    if (request is ShipUnitRequest ship) model.UpdateShipData(ship);
+                    if (request is SquadronUnitRequest squadron) model.UpdateSquadronData(squadron);
+                }
+
+                model.AddReinforcement(requests[0]);
+                Vector2 compactSize = panel.sizeDelta;
+                model.AddReinforcement(requests[0]);
+                Assert.That(panel.sizeDelta, Is.EqualTo(compactSize));
+                Assert.That(scroll.content.childCount, Is.EqualTo(1));
+
+                for (int i = 1; i < requests.Length; i++)
+                    model.AddReinforcement(requests[i]);
+                Assert.That(panel.sizeDelta.x, Is.GreaterThan(compactSize.x));
+                Assert.That(panel.sizeDelta.y, Is.GreaterThan(compactSize.y));
+                Assert.That(grid.constraintCount, Is.EqualTo(6));
+                Assert.That(scroll.viewport.rect.height, Is.EqualTo(4 * grid.cellSize.y + 3 * grid.spacing.y));
+                LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.content);
+                Assert.That(scroll.content.rect.height, Is.GreaterThan(scroll.viewport.rect.height));
+                scroll.verticalNormalizedPosition = 0f;
+                Assert.That(scroll.content.anchoredPosition.y, Is.GreaterThan(0f));
+
+                for (int i = requests.Length - 1; i > 0; i--)
+                {
+                    GameObject card = scroll.content.GetChild(i).gameObject;
+                    view.OnRelease(card.GetComponent<SpawnShipUi>());
+                    Object.DestroyImmediate(card);
+                }
+                Assert.That(panel.sizeDelta, Is.EqualTo(compactSize));
+                Assert.That(scroll.content.anchoredPosition, Is.EqualTo(Vector2.zero));
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
 
         [TestCase(PointerEventData.InputButton.Left, 1)]
         [TestCase(PointerEventData.InputButton.Right, 0)]
@@ -121,6 +198,14 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(capacityText.enableAutoSizing, Is.False, "unitCapacityText must use a fixed font size.");
                 Assert.That(countText.enableAutoSizing, Is.False, "unitCountText must use a fixed font size.");
 
+                var card = (RectTransform)root.transform;
+                var icon = (RectTransform)card.Find("FleetCapacityIcon");
+                Bounds iconBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(card, icon);
+                Bounds valueBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(card, capacityText.rectTransform);
+                Assert.That(iconBounds.min.y, Is.GreaterThan(card.rect.yMin));
+                Assert.That(iconBounds.max.x, Is.LessThan(valueBounds.min.x));
+                Assert.That(iconBounds.center.y, Is.EqualTo(valueBounds.center.y).Within(1f));
+
                 MPImage mpImage = root.GetComponent<MPImage>();
                 Assert.That(mpImage, Is.Not.Null, "Root background must feature an MPImage component.");
                 Assert.That(mpImage.DrawShape, Is.EqualTo(DrawShape.Rectangle), "Root MPImage must use Rectangle shape.");
@@ -136,6 +221,13 @@ namespace EmpireAtWar.Tests.Editor
             public int Placements { get; private set; }
             public void Handle(ISpawnShipUi view) => Placements++;
             public void OnRelease(ISpawnShipUi view) { }
+        }
+
+        private sealed class ReinforcementPresenter : IReinforcementPresenter
+        {
+            public void TrySpawnReinforcement(UnitRequest request) { }
+            public void Show() { }
+            public void Hide() { }
         }
     }
 }
