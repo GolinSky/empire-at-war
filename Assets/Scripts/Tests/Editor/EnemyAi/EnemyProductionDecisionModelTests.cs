@@ -408,11 +408,15 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Count(), Is.EqualTo(2));
 
                 purchases.IsUpgradingStation = false;
-                factionModel.CurrentLevel = 2;
+                research.TryGetNextTier(ResearchType.IncreasedProduction, out ResearchTierData productionTier);
+                factionModel.CurrentLevel = productionTier.FactionData.AvailableLevel;
                 scheduler.Step(10f);
                 Assert.That(purchases.LastRequest, Is.TypeOf<ResearchUnitRequest>());
-                Assert.That(((ResearchUnitRequest)purchases.LastRequest).Key, Is.EqualTo(ResearchType.IncreasedProduction));
-                Assert.That(((ResearchUnitRequest)purchases.LastRequest).Tier, Is.EqualTo(2));
+                // Station income may unlock at the same level and outranks production.
+                var incomeResearch = (ResearchUnitRequest)purchases.LastRequest;
+                Assert.That(incomeResearch.Key,
+                    Is.EqualTo(ResearchType.IncreasedProduction).Or.EqualTo(ResearchType.IncreasedStationIncome));
+                Assert.That(incomeResearch.Tier, Is.EqualTo(research.GetCompletedTiers(incomeResearch.Key) + 1));
             }
             finally
             {

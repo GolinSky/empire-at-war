@@ -513,8 +513,8 @@ MonoBehaviour:
             <Name>k__BackingField: Increased Production I
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 1
-            <Price>k__BackingField: 250
-            <BuildTime>k__BackingField: 10
+            <Price>k__BackingField: 400
+            <BuildTime>k__BackingField: 30
             <UnitCapacity>k__BackingField: 0
             <Icon>k__BackingField: {fileID: 21300000, guid: 1ef035bcae2fad145ab8ce8fa5776004,
               type: 3}
@@ -532,9 +532,9 @@ MonoBehaviour:
             isUnique: 0
             <Name>k__BackingField: Increased Production II
             <MaxCount>k__BackingField: 1
-            <AvailableLevel>k__BackingField: 2
-            <Price>k__BackingField: 500
-            <BuildTime>k__BackingField: 15
+            <AvailableLevel>k__BackingField: 3
+            <Price>k__BackingField: 1200
+            <BuildTime>k__BackingField: 90
             <UnitCapacity>k__BackingField: 0
             <Icon>k__BackingField: {fileID: 21300000, guid: 1ef035bcae2fad145ab8ce8fa5776004,
               type: 3}
@@ -556,8 +556,8 @@ MonoBehaviour:
             <Name>k__BackingField: Improved Weapons I
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 2
-            <Price>k__BackingField: 1000
-            <BuildTime>k__BackingField: 15
+            <Price>k__BackingField: 1500
+            <BuildTime>k__BackingField: 45
             <UnitCapacity>k__BackingField: 0
             <Icon>k__BackingField: {fileID: 21300000, guid: 84c93b9211168f64bb4f04d91c77bf0a,
               type: 3}
@@ -576,8 +576,8 @@ MonoBehaviour:
             <Name>k__BackingField: Improved Weapons II
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 3
-            <Price>k__BackingField: 1500
-            <BuildTime>k__BackingField: 20
+            <Price>k__BackingField: 2500
+            <BuildTime>k__BackingField: 90
             <UnitCapacity>k__BackingField: 0
             <Icon>k__BackingField: {fileID: 21300000, guid: 84c93b9211168f64bb4f04d91c77bf0a,
               type: 3}
@@ -595,9 +595,9 @@ MonoBehaviour:
             isUnique: 0
             <Name>k__BackingField: Improved Weapons III
             <MaxCount>k__BackingField: 1
-            <AvailableLevel>k__BackingField: 4
-            <Price>k__BackingField: 2000
-            <BuildTime>k__BackingField: 25
+            <AvailableLevel>k__BackingField: 5
+            <Price>k__BackingField: 4500
+            <BuildTime>k__BackingField: 180
             <UnitCapacity>k__BackingField: 0
             <Icon>k__BackingField: {fileID: 21300000, guid: 84c93b9211168f64bb4f04d91c77bf0a,
               type: 3}
@@ -619,8 +619,8 @@ MonoBehaviour:
             <Name>k__BackingField: Enhanced Shields I
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 2
-            <Price>k__BackingField: 1000
-            <BuildTime>k__BackingField: 15
+            <Price>k__BackingField: 1500
+            <BuildTime>k__BackingField: 45
             <UnitCapacity>k__BackingField: 0
             <Icon>k__BackingField: {fileID: 21300000, guid: 46e861879378cc441bb7260e899b7559,
               type: 3}
@@ -639,8 +639,8 @@ MonoBehaviour:
             <Name>k__BackingField: Enhanced Shields II
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 3
-            <Price>k__BackingField: 1500
-            <BuildTime>k__BackingField: 20
+            <Price>k__BackingField: 2500
+            <BuildTime>k__BackingField: 90
             <UnitCapacity>k__BackingField: 0
             <Icon>k__BackingField: {fileID: 21300000, guid: 46e861879378cc441bb7260e899b7559,
               type: 3}
@@ -658,9 +658,9 @@ MonoBehaviour:
             isUnique: 0
             <Name>k__BackingField: Enhanced Shields III
             <MaxCount>k__BackingField: 1
-            <AvailableLevel>k__BackingField: 4
-            <Price>k__BackingField: 2000
-            <BuildTime>k__BackingField: 25
+            <AvailableLevel>k__BackingField: 5
+            <Price>k__BackingField: 4500
+            <BuildTime>k__BackingField: 180
             <UnitCapacity>k__BackingField: 0
             <Icon>k__BackingField: {fileID: 21300000, guid: 46e861879378cc441bb7260e899b7559,
               type: 3}
@@ -682,8 +682,8 @@ MonoBehaviour:
             <Name>k__BackingField: Enhanced Engines I
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 2
-            <Price>k__BackingField: 1000
-            <BuildTime>k__BackingField: 15
+            <Price>k__BackingField: 1200
+            <BuildTime>k__BackingField: 40
             <UnitCapacity>k__BackingField: 0
             <Icon>k__BackingField: {fileID: 21300000, guid: 129f6cb74bcbfd146abb8dcd483d2864,
               type: 3}
@@ -702,8 +702,8 @@ MonoBehaviour:
             <Name>k__BackingField: Enhanced Engines II
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 3
-            <Price>k__BackingField: 1500
-            <BuildTime>k__BackingField: 20
+            <Price>k__BackingField: 2000
+            <BuildTime>k__BackingField: 75
             <UnitCapacity>k__BackingField: 0
             <Icon>k__BackingField: {fileID: 21300000, guid: 129f6cb74bcbfd146abb8dcd483d2864,
               type: 3}
@@ -721,9 +721,9 @@ MonoBehaviour:
             isUnique: 0
             <Name>k__BackingField: Enhanced Engines III
             <MaxCount>k__BackingField: 1
-            <AvailableLevel>k__BackingField: 4
-            <Price>k__BackingField: 2000
-            <BuildTime>k__BackingField: 25
+            <AvailableLevel>k__BackingField: 5
+            <Price>k__BackingField: 3500
+            <BuildTime>k__BackingField: 150
             <UnitCapacity>k__BackingField: 0
             <Icon>k__BackingField: {fileID: 21300000, guid: 129f6cb74bcbfd146abb8dcd483d2864,
               type: 3}
@@ -745,8 +745,8 @@ MonoBehaviour:
             <Name>k__BackingField: Improved Defenses I
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 1
-            <Price>k__BackingField: 950
-            <BuildTime>k__BackingField: 15
+            <Price>k__BackingField: 1200
+            <BuildTime>k__BackingField: 40
             <UnitCapacity>k__BackingField: 0
             <Icon>k__BackingField: {fileID: 21300000, guid: fd2f2005d81ff1545af20e1feec39c0e,
               type: 3}
@@ -764,9 +764,9 @@ MonoBehaviour:
             isUnique: 0
             <Name>k__BackingField: Improved Defenses II
             <MaxCount>k__BackingField: 1
-            <AvailableLevel>k__BackingField: 2
-            <Price>k__BackingField: 1500
-            <BuildTime>k__BackingField: 20
+            <AvailableLevel>k__BackingField: 3
+            <Price>k__BackingField: 2500
+            <BuildTime>k__BackingField: 90
             <UnitCapacity>k__BackingField: 0
             <Icon>k__BackingField: {fileID: 21300000, guid: fd2f2005d81ff1545af20e1feec39c0e,
               type: 3}
@@ -784,9 +784,9 @@ MonoBehaviour:
             isUnique: 0
             <Name>k__BackingField: Improved Defenses III
             <MaxCount>k__BackingField: 1
-            <AvailableLevel>k__BackingField: 3
-            <Price>k__BackingField: 2800
-            <BuildTime>k__BackingField: 25
+            <AvailableLevel>k__BackingField: 5
+            <Price>k__BackingField: 4500
+            <BuildTime>k__BackingField: 180
             <UnitCapacity>k__BackingField: 0
             <Icon>k__BackingField: {fileID: 21300000, guid: fd2f2005d81ff1545af20e1feec39c0e,
               type: 3}
@@ -808,8 +808,8 @@ MonoBehaviour:
             <Name>k__BackingField: Reinforced Structures
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 2
-            <Price>k__BackingField: 1000
-            <BuildTime>k__BackingField: 20
+            <Price>k__BackingField: 1500
+            <BuildTime>k__BackingField: 60
             <UnitCapacity>k__BackingField: 0
             <Icon>k__BackingField: {fileID: 21300000, guid: b73f9718576eb694bb3badc9b47afc43,
               type: 3}
@@ -829,9 +829,9 @@ MonoBehaviour:
             isUnique: 0
             <Name>k__BackingField: Increased Station Income I
             <MaxCount>k__BackingField: 1
-            <AvailableLevel>k__BackingField: 4
-            <Price>k__BackingField: 250
-            <BuildTime>k__BackingField: 10
+            <AvailableLevel>k__BackingField: 3
+            <Price>k__BackingField: 600
+            <BuildTime>k__BackingField: 45
             <UnitCapacity>k__BackingField: 0
             <Icon>k__BackingField: {fileID: 21300000, guid: 5555e458b6d140f9aeeee10a133cb94b,
               type: 3}
@@ -848,9 +848,9 @@ MonoBehaviour:
             isUnique: 0
             <Name>k__BackingField: Increased Station Income II
             <MaxCount>k__BackingField: 1
-            <AvailableLevel>k__BackingField: 5
-            <Price>k__BackingField: 500
-            <BuildTime>k__BackingField: 15
+            <AvailableLevel>k__BackingField: 4
+            <Price>k__BackingField: 1500
+            <BuildTime>k__BackingField: 90
             <UnitCapacity>k__BackingField: 0
             <Icon>k__BackingField: {fileID: 21300000, guid: 5555e458b6d140f9aeeee10a133cb94b,
               type: 3}
@@ -871,8 +871,8 @@ MonoBehaviour:
             <Name>k__BackingField: Orbital Weapons I
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 2
-            <Price>k__BackingField: 1500
-            <BuildTime>k__BackingField: 20
+            <Price>k__BackingField: 2000
+            <BuildTime>k__BackingField: 45
             <UnitCapacity>k__BackingField: 0
             <Icon>k__BackingField: {fileID: 21300000, guid: 632f1f446bdb46678c7eeeced2c6917d,
               type: 3}
@@ -887,8 +887,8 @@ MonoBehaviour:
             <Name>k__BackingField: Orbital Weapons II
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 3
-            <Price>k__BackingField: 2500
-            <BuildTime>k__BackingField: 25
+            <Price>k__BackingField: 3500
+            <BuildTime>k__BackingField: 75
             <UnitCapacity>k__BackingField: 0
             <Icon>k__BackingField: {fileID: 21300000, guid: 632f1f446bdb46678c7eeeced2c6917d,
               type: 3}
@@ -903,8 +903,8 @@ MonoBehaviour:
             <Name>k__BackingField: Orbital Weapons III
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 4
-            <Price>k__BackingField: 3500
-            <BuildTime>k__BackingField: 30
+            <Price>k__BackingField: 5000
+            <BuildTime>k__BackingField: 105
             <UnitCapacity>k__BackingField: 0
             <Icon>k__BackingField: {fileID: 21300000, guid: 632f1f446bdb46678c7eeeced2c6917d,
               type: 3}
@@ -919,8 +919,8 @@ MonoBehaviour:
             <Name>k__BackingField: Orbital Weapons IV
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 5
-            <Price>k__BackingField: 5000
-            <BuildTime>k__BackingField: 35
+            <Price>k__BackingField: 7500
+            <BuildTime>k__BackingField: 150
             <UnitCapacity>k__BackingField: 0
             <Icon>k__BackingField: {fileID: 21300000, guid: 632f1f446bdb46678c7eeeced2c6917d,
               type: 3}
@@ -935,8 +935,8 @@ MonoBehaviour:
             <Name>k__BackingField: Orbital Weapons V
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 5
-            <Price>k__BackingField: 9750
-            <BuildTime>k__BackingField: 40
+            <Price>k__BackingField: 12000
+            <BuildTime>k__BackingField: 210
             <UnitCapacity>k__BackingField: 0
             <Icon>k__BackingField: {fileID: 21300000, guid: 632f1f446bdb46678c7eeeced2c6917d,
               type: 3}
@@ -955,9 +955,9 @@ MonoBehaviour:
             isUnique: 0
             <Name>k__BackingField: Field Repairs
             <MaxCount>k__BackingField: 1
-            <AvailableLevel>k__BackingField: 3
-            <Price>k__BackingField: 15000
-            <BuildTime>k__BackingField: 100
+            <AvailableLevel>k__BackingField: 4
+            <Price>k__BackingField: 18000
+            <BuildTime>k__BackingField: 180
             <UnitCapacity>k__BackingField: 0
             <Icon>k__BackingField: {fileID: 21300000, guid: 38de4e8d48bc5ef40a05bce0a73b598e,
               type: 3}
@@ -976,8 +976,8 @@ MonoBehaviour:
             <Name>k__BackingField: Fortified Structures I
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 1
-            <Price>k__BackingField: 500
-            <BuildTime>k__BackingField: 30
+            <Price>k__BackingField: 800
+            <BuildTime>k__BackingField: 45
             <UnitCapacity>k__BackingField: 0
             <Icon>k__BackingField: {fileID: 21300000, guid: 3ff66a9c1b175d843b4d7f0d774d8742,
               type: 3}
@@ -999,8 +999,8 @@ MonoBehaviour:
             <Name>k__BackingField: Fortified Structures II
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 2
-            <Price>k__BackingField: 1000
-            <BuildTime>k__BackingField: 45
+            <Price>k__BackingField: 1600
+            <BuildTime>k__BackingField: 75
             <UnitCapacity>k__BackingField: 0
             <Icon>k__BackingField: {fileID: 21300000, guid: 3ff66a9c1b175d843b4d7f0d774d8742,
               type: 3}
@@ -1022,8 +1022,8 @@ MonoBehaviour:
             <Name>k__BackingField: Fortified Structures III
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 3
-            <Price>k__BackingField: 2000
-            <BuildTime>k__BackingField: 60
+            <Price>k__BackingField: 3000
+            <BuildTime>k__BackingField: 105
             <UnitCapacity>k__BackingField: 0
             <Icon>k__BackingField: {fileID: 21300000, guid: 3ff66a9c1b175d843b4d7f0d774d8742,
               type: 3}
@@ -1045,8 +1045,8 @@ MonoBehaviour:
             <Name>k__BackingField: Fortified Structures IV
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 4
-            <Price>k__BackingField: 3500
-            <BuildTime>k__BackingField: 80
+            <Price>k__BackingField: 5000
+            <BuildTime>k__BackingField: 150
             <UnitCapacity>k__BackingField: 0
             <Icon>k__BackingField: {fileID: 21300000, guid: 3ff66a9c1b175d843b4d7f0d774d8742,
               type: 3}
@@ -1068,8 +1068,8 @@ MonoBehaviour:
             <Name>k__BackingField: Fortified Structures V
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 5
-            <Price>k__BackingField: 6000
-            <BuildTime>k__BackingField: 120
+            <Price>k__BackingField: 8000
+            <BuildTime>k__BackingField: 210
             <UnitCapacity>k__BackingField: 0
             <Icon>k__BackingField: {fileID: 21300000, guid: 3ff66a9c1b175d843b4d7f0d774d8742,
               type: 3}

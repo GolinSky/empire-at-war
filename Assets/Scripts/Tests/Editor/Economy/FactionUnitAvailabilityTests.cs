@@ -212,7 +212,10 @@ namespace EmpireAtWar.Tests.Editor
                 research.Complete(ResearchType.IncreasedProduction);
                 Assert.That(productionTier.text, Is.EqualTo("I"));
                 Assert.That(researchMarker.activeSelf, Is.False, "The next tier is still locked.");
-                model.CompleteLevelUpgrade();
+                int unlockLevel = roster.ResearchLines[ResearchType.IncreasedProduction].Tiers[1].FactionData
+                    .AvailableLevel;
+                while (model.CurrentLevel < unlockLevel)
+                    model.CompleteLevelUpgrade();
                 var unlockedTier = menus.ResearchCards.GetComponentsInChildren<FactionUnitUi>(true)
                     .Single(card => card.Request is ResearchUnitRequest { Key: ResearchType.IncreasedProduction });
                 Assert.That(unlockedTier.gameObject.activeSelf, Is.True);
