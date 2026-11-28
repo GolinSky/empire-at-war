@@ -330,9 +330,9 @@ MonoBehaviour:
         <Name>k__BackingField: Xyston-class Star Destroyer
         <MaxCount>k__BackingField: 2
         <AvailableLevel>k__BackingField: 5
-        <Price>k__BackingField: 14000
+        <Price>k__BackingField: 20000
         <BuildTime>k__BackingField: 80
-        <UnitCapacity>k__BackingField: 15
+        <UnitCapacity>k__BackingField: 25
         <Icon>k__BackingField: {fileID: 21300000, guid: 344ab43239374da438ba8d36fe4c2dd7,
           type: 3}
     - key: 221
