@@ -316,8 +316,8 @@ MonoBehaviour:
         <Name>k__BackingField: Belbullab-22 Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 300
-        <BuildTime>k__BackingField: 5
+        <Price>k__BackingField: 350
+        <BuildTime>k__BackingField: 9
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: 6475693b4e9a23943aa6f6d43d698437,
           type: 3}
@@ -332,8 +332,8 @@ MonoBehaviour:
         <Name>k__BackingField: Advanced Droid Bomber Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 300
-        <BuildTime>k__BackingField: 8
+        <Price>k__BackingField: 400
+        <BuildTime>k__BackingField: 10
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: 0148d1e047b1c024494b31fb02e655ed,
           type: 3}
@@ -348,7 +348,7 @@ MonoBehaviour:
         <Name>k__BackingField: Vulture Droid Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 180
+        <Price>k__BackingField: 300
         <BuildTime>k__BackingField: 8
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: 9fcb02cde6a89f84a91b532e31af44f4,
@@ -364,7 +364,7 @@ MonoBehaviour:
         <Name>k__BackingField: "Jango Fett \u2014 Slave I"
         <MaxCount>k__BackingField: 1
         <AvailableLevel>k__BackingField: 2
-        <Price>k__BackingField: 1500
+        <Price>k__BackingField: 1700
         <BuildTime>k__BackingField: 25
         <UnitCapacity>k__BackingField: 2
         <Icon>k__BackingField: {fileID: 21300000, guid: f3ead6a21f6b16e43b11d8b28a159db2,
@@ -380,7 +380,7 @@ MonoBehaviour:
         <Name>k__BackingField: "Asajj Ventress \u2014 Ginivex"
         <MaxCount>k__BackingField: 1
         <AvailableLevel>k__BackingField: 2
-        <Price>k__BackingField: 1500
+        <Price>k__BackingField: 1700
         <BuildTime>k__BackingField: 25
         <UnitCapacity>k__BackingField: 2
         <Icon>k__BackingField: {fileID: 21300000, guid: cc23652a48fda724ea466faf46c57032,
@@ -396,7 +396,7 @@ MonoBehaviour:
         <Name>k__BackingField: "Sev'rance Tann \u2014 Ginivex"
         <MaxCount>k__BackingField: 1
         <AvailableLevel>k__BackingField: 2
-        <Price>k__BackingField: 1500
+        <Price>k__BackingField: 1700
         <BuildTime>k__BackingField: 25
         <UnitCapacity>k__BackingField: 2
         <Icon>k__BackingField: {fileID: 21300000, guid: 2ad40480f52fcfd4ba5458a7fe8aee1a,
@@ -412,8 +412,8 @@ MonoBehaviour:
         <Name>k__BackingField: Hyena-class Bomber Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 3
-        <Price>k__BackingField: 400
-        <BuildTime>k__BackingField: 10
+        <Price>k__BackingField: 475
+        <BuildTime>k__BackingField: 12
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: cbb36475babac7c448e384cde9579370,
           type: 3}

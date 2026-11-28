@@ -75,14 +75,14 @@ MonoBehaviour:
   hangarBays:
   - squadronType: 100
     reserve: 8
-    maxActive: 2
+    maxActive: 1
   - squadronType: 106
-    reserve: 8
-    maxActive: 2
+    reserve: 6
+    maxActive: 1
   - squadronType: 102
-    reserve: 8
-    maxActive: 2
-  <HangarMaxActive>k__BackingField: 1
+    reserve: 9
+    maxActive: 1
+  <HangarMaxActive>k__BackingField: 3
   <HangarInitialDelay>k__BackingField: 4
   <HangarLaunchInterval>k__BackingField: 1
   weaponLoadout:

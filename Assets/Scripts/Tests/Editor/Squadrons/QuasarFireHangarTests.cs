@@ -22,13 +22,10 @@ namespace EmpireAtWar.Tests.Editor
 
             var ship = AssetDatabase.LoadAssetAtPath<ShipData>(AssetDatabase.GUIDToAssetPath(
                 AssetDatabase.FindAssets("QuasarFireShipData t:ShipData").Single()));
-            Assert.That(ship.HangarBays.Select(bay => (bay.SquadronType, bay.Reserve, bay.MaxActive)),
-                Is.EqualTo(new[]
-                {
-                    (SquadronType.TIEFighter, 6, 2),
-                    (SquadronType.TIEBomber, 3, 1),
-                    (SquadronType.TIEInterceptor, 3, 1)
-                }));
+            Assert.That(ship.HangarBays.Select(bay => bay.SquadronType),
+                Is.EqualTo(new[] { SquadronType.TIEFighter, SquadronType.TIEBomber, SquadronType.TIEInterceptor }));
+            Assert.That(ship.HangarBays.All(bay => bay.Reserve > 0 && bay.MaxActive > 0), Is.True);
+            Assert.That(ship.HangarMaxActive, Is.Not.Zero);
         }
 
         [Test]

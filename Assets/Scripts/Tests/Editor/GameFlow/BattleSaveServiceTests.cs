@@ -324,8 +324,9 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(header.Version, Is.EqualTo(BattleSaveHeader.CURRENT_VERSION));
             Assert.That(ship.Hangar.Reserve, Is.EqualTo(new[]
             {
-                shipData.HangarBays[0].Reserve - 1,
-                shipData.HangarBays[1].Reserve - 3,
+                // HangarStockMigration never leaves a bay below empty.
+                Math.Max(0, shipData.HangarBays[0].Reserve - 1),
+                Math.Max(0, shipData.HangarBays[1].Reserve - 3),
                 shipData.HangarBays[2].Reserve
             }));
             Assert.That(ship.Hangar.Cooldown, Is.EqualTo(6f));

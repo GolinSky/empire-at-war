@@ -52,8 +52,8 @@ MonoBehaviour:
   abilities: 05000000
   hangarBays:
   - squadronType: 200
-    reserve: 4
-    maxActive: 2
+    reserve: 3
+    maxActive: 1
   - squadronType: 201
     reserve: 2
     maxActive: 1

@@ -1,0 +1,125 @@
+{
+  "comment": "Proposal for EmpireAtWarDocumentation/Review/Bugs/Squadron_Faction_Identity_Rebalance.md. laserBolt = laser damage per hit vs a fighter, after the damage matrix. hull/shields = starting values; the tuner keeps each unit's shield share. boltRange = limits for laserBolt while tuning (faction identity: Rebel highest, CIS lowest).",
+  "groups": {
+    "lineFighters": {
+      "anchor": "TIEFighter",
+      "units": {
+        "XWing": {
+          "price": 500,
+          "laserBolt": 91.1,
+          "hull": 401,
+          "shields": 134,
+          "boltRange": [
+            78,
+            110
+          ]
+        },
+        "ARC170": {
+          "price": 450,
+          "laserBolt": 56.3,
+          "hull": 261,
+          "shields": 23,
+          "boltRange": [
+            45,
+            70
+          ]
+        },
+        "V19Torrent": {
+          "price": 400,
+          "laserBolt": 56.3,
+          "hull": 215,
+          "shields": 19,
+          "boltRange": [
+            45,
+            70
+          ]
+        },
+        "TIEFighter": {
+          "price": 350,
+          "laserBolt": 56.3,
+          "hull": 123,
+          "shields": 0,
+          "boltRange": [
+            45,
+            70
+          ]
+        },
+        "TIEBrute": {
+          "price": 400,
+          "laserBolt": 69.9,
+          "hull": 135,
+          "shields": 0,
+          "boltRange": [
+            45,
+            70
+          ]
+        },
+        "TIEAvenger": {
+          "price": 500,
+          "laserBolt": 56.3,
+          "hull": 204,
+          "shields": 26,
+          "boltRange": [
+            45,
+            70
+          ]
+        },
+        "Vulture": {
+          "price": 300,
+          "laserBolt": 31.5,
+          "hull": 100,
+          "shields": 0,
+          "boltRange": [
+            24,
+            40
+          ]
+        }
+      }
+    },
+    "interceptors": {
+      "anchor": "TIEInterceptor",
+      "units": {
+        "AWing": {
+          "price": 750,
+          "laserBolt": 186,
+          "hull": 390,
+          "shields": 129,
+          "boltRange": [
+            160,
+            240
+          ]
+        },
+        "VWing": {
+          "price": 625,
+          "laserBolt": 140.0,
+          "hull": 181,
+          "shields": 15,
+          "boltRange": [
+            100,
+            170
+          ]
+        },
+        "TIEInterceptor": {
+          "price": 550,
+          "laserBolt": 115.5,
+          "hull": 122,
+          "shields": 0,
+          "boltRange": [
+            100,
+            170
+          ]
+        },
+        "Belbullab22": {
+          "price": 350,
+          "laserBolt": 38.6,
+          "hull": 34,
+          "shields": 0,
+          "boltRange": [
+            30,
+            70
+          ]
+        }
+      }
+    }
+  }
+}

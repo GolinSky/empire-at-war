@@ -247,6 +247,8 @@ Code complete; only user acceptance left. Gates → [[TODOs/User_Acceptance_Queu
 
 ### Bugs
 
+- [ ] **Squadron faction identity rebalance (price, strength, deployment)** → [[Review/Bugs/Squadron_Faction_Identity_Rebalance]]
+  - 2026-11-28: CIS had ~2× value per credit. Built `Tools/SquadronRebalance/PairTuner.py` (fair price from tie counts); applied tuned fighter/interceptor stats (fair prices within 3%), weapon bolts, bomber warheads, prices + build time = price / 40, hero prices, station bays `3/9`, carriers equalized by ship size (ship cap 1/2/3/4). Corrected: Acclamator was fine; CIS carriers launched the fewest (9). Tests: Squadrons, Combat, Balance, Economy, Ships, GameFlow, EnemyAi pass. Gate: user battle check. Not committed.
 - [ ] **Enemy AI rebuild after wipe, reserve past the fleet cap, Executor deploy, refund telemetry** → [[Review/Bugs/Enemy_AI_Rebuild_And_Reserve]]
   - 2026-11-26: from the 20:55 player-build battle (Rebel P1 zero-ship stall, Empire AI 606k bank). Role rebuild pool, reserve = 1 fleet past the cap with FIFO landing, aggregated `capitalRefunded` + 60 s pause. `EnemyAi` 769/769 and `RealEntityCompositionTests` 37/37 passed; in-game check left. Hit-and-run tactics split off.
 - [ ] **Carrier role on ships with 0 squadrons (12 ships keep `UnitRole.Carrier`; `IsCarrier` ignores `HangarMaxActive`)** → [[Review/Bugs/Carrier_Role_On_Zero_Squadron_Ships]] — 2026-11-26: fixed (both `IsCarrier` checks + 12 ships + 3 texts); related tests passed; tooltip check left.

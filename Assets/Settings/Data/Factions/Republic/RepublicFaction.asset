@@ -316,8 +316,8 @@ MonoBehaviour:
         <Name>k__BackingField: ARC-170 Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 5
-        <Price>k__BackingField: 550
-        <BuildTime>k__BackingField: 8
+        <Price>k__BackingField: 450
+        <BuildTime>k__BackingField: 11
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: 14a57369a6b0b6447917d19a5a8114c8,
           type: 3}
@@ -332,8 +332,8 @@ MonoBehaviour:
         <Name>k__BackingField: BTL-B Y-Wing Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 2
-        <Price>k__BackingField: 650
-        <BuildTime>k__BackingField: 8
+        <Price>k__BackingField: 550
+        <BuildTime>k__BackingField: 14
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: 8aec8fa8b8581064dbf2721ad11585bb,
           type: 3}
@@ -348,8 +348,8 @@ MonoBehaviour:
         <Name>k__BackingField: NTB-630 Naval Bomber Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 550
-        <BuildTime>k__BackingField: 8
+        <Price>k__BackingField: 500
+        <BuildTime>k__BackingField: 13
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: 83b847ad5990b534c940f6bcc1abfbf1,
           type: 3}
@@ -364,8 +364,8 @@ MonoBehaviour:
         <Name>k__BackingField: V-19 Torrent Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 450
-        <BuildTime>k__BackingField: 6
+        <Price>k__BackingField: 400
+        <BuildTime>k__BackingField: 10
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: 47bb7927ce6b11a40a4930c0e6e95426,
           type: 3}
@@ -380,8 +380,8 @@ MonoBehaviour:
         <Name>k__BackingField: V-Wing Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 5
-        <Price>k__BackingField: 750
-        <BuildTime>k__BackingField: 15
+        <Price>k__BackingField: 625
+        <BuildTime>k__BackingField: 16
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: 6db48aa8ac87e0e4faf79f796d5b3f37,
           type: 3}
@@ -412,7 +412,7 @@ MonoBehaviour:
         <Name>k__BackingField: "Obi-Wan Kenobi \u2014 Eta-2 Actis"
         <MaxCount>k__BackingField: 1
         <AvailableLevel>k__BackingField: 3
-        <Price>k__BackingField: 2000
+        <Price>k__BackingField: 1600
         <BuildTime>k__BackingField: 25
         <UnitCapacity>k__BackingField: 2
         <Icon>k__BackingField: {fileID: 21300000, guid: 6de8ee785958456fa2a7a988106d3be1,
@@ -428,7 +428,7 @@ MonoBehaviour:
         <Name>k__BackingField: "Mace Windu \u2014 Eta-2 Actis"
         <MaxCount>k__BackingField: 1
         <AvailableLevel>k__BackingField: 4
-        <Price>k__BackingField: 2000
+        <Price>k__BackingField: 1600
         <BuildTime>k__BackingField: 25
         <UnitCapacity>k__BackingField: 2
         <Icon>k__BackingField: {fileID: 21300000, guid: 98a9def4b3404d5a843243b37768b618,
@@ -444,7 +444,7 @@ MonoBehaviour:
         <Name>k__BackingField: "Anakin Skywalker \u2014 Eta-2 Actis"
         <MaxCount>k__BackingField: 1
         <AvailableLevel>k__BackingField: 3
-        <Price>k__BackingField: 2000
+        <Price>k__BackingField: 1600
         <BuildTime>k__BackingField: 25
         <UnitCapacity>k__BackingField: 2
         <Icon>k__BackingField: {fileID: 21300000, guid: 7a6957f9f1c843079f92b6cff955f684,

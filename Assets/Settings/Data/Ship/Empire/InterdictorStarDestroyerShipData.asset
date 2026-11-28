@@ -61,9 +61,9 @@ MonoBehaviour:
   abilities: 2700000039000000
   hangarBays:
   - squadronType: 200
-    reserve: 2
-    maxActive: 1
-  <HangarMaxActive>k__BackingField: 1
+    reserve: 15
+    maxActive: 2
+  <HangarMaxActive>k__BackingField: 2
   <HangarInitialDelay>k__BackingField: 4
   <HangarLaunchInterval>k__BackingField: 1
   weaponLoadout:

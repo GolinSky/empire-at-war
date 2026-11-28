@@ -1281,7 +1281,7 @@ MonoBehaviour:
     scope: 2
     faction: 0
     unit: Belbullab22
-    damageMultiplier: 0.7333
+    damageMultiplier: 0.5719
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: Belbullab22 squadron rebalance damage target.
@@ -1976,7 +1976,7 @@ MonoBehaviour:
     scope: 2
     faction: 3
     unit: TIEFighter
-    damageMultiplier: 2.1
+    damageMultiplier: 2.5022
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 'Previous battery: TIEFighter squadron rebalance damage target. Consolidated
@@ -1996,7 +1996,7 @@ MonoBehaviour:
     scope: 2
     faction: 3
     unit: TIEBrute
-    damageMultiplier: 0.8741259
+    damageMultiplier: 1.0862
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 'Previous battery: TIEBrute squadron rebalance damage target. Consolidated
@@ -2016,7 +2016,7 @@ MonoBehaviour:
     scope: 2
     faction: 3
     unit: TIEAvenger
-    damageMultiplier: 2.55
+    damageMultiplier: 2.5022
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 'Previous battery: TIEAvenger squadron rebalance damage target. Consolidated
@@ -2134,7 +2134,7 @@ MonoBehaviour:
     scope: 2
     faction: 3
     unit: TIEInterceptor
-    damageMultiplier: 4.8
+    damageMultiplier: 5.1333
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 'Previous battery: TIEInterceptor squadron rebalance damage target. Consolidated
@@ -2154,7 +2154,7 @@ MonoBehaviour:
     scope: 2
     faction: 0
     unit: VWing
-    damageMultiplier: 7.3
+    damageMultiplier: 6.2222
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 'Previous battery: VWing squadron rebalance damage target. Consolidated
@@ -2174,7 +2174,7 @@ MonoBehaviour:
     scope: 2
     faction: 2
     unit: AWing
-    damageMultiplier: 10.9
+    damageMultiplier: 8.2667
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 'Previous battery: AWing squadron rebalance damage target. Consolidated
@@ -2692,7 +2692,7 @@ MonoBehaviour:
     scope: 2
     faction: 3
     unit: DarthVaderTIEAdvanced
-    damageMultiplier: 2.1
+    damageMultiplier: 2.5022
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 'Previous battery: Standard TIE laser tuning with explicit Vader squadron

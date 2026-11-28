@@ -682,3 +682,10 @@ created: "2026-10-29\r"
 - [ ] [[Review/Features/Squadron_Bay_Rotation_Plan]] — In-game: ship-wide active squadron cap (Bulwark = 1), bays rotate; 0-cap ships launch nothing.
 - [ ] [[Review/Bugs/Attack_Order_Hold_In_Range]] — Mixed-group attack on a station/capital; fleeing-target pursuit; no run-away or map-edge legs.
 - [ ] [[Review/Bugs/Carrier_Role_On_Zero_Squadron_Ships]] — Build-menu tooltip of Executor, Imperator, Mandator, Rothana, Bulwark I/Mk II (and the other 0-squadron ships) shows no "Carrier" tag; Rothana/Bulwark role text has no "carrier".
+
+
+## Squadron Faction Identity Rebalance
+
+- [ ] [[Review/Bugs/Squadron_Faction_Identity_Rebalance]] — Skirmish, equal credits: X-Wings vs TIE Fighters vs Vultures vs ARC-170s trade evenly; Rebels feel tanky with hard hits, TIEs fast and fragile, CIS swarms win by numbers.
+- [ ] [[Review/Bugs/Squadron_Faction_Identity_Rebalance]] — Carriers of the same size launch the same number at once across factions; stations launch 3; FPS and vision fine with Republic/CIS carriers launching more.
+- [ ] [[Review/Bugs/Squadron_Faction_Identity_Rebalance]] — Build times feel right (A-Wing 19 s, V-Wing 16 s); bombers and heroes at new prices (not DuelSim-checked).
