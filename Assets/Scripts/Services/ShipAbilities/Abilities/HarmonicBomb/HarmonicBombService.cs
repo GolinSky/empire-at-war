@@ -99,6 +99,8 @@ namespace EmpireAtWar.Services.ShipAbilities
 
         private void ApplyBlast(Bomb bomb)
         {
+            // A damage callback that threw on the last blast left its hits here; never replay them on this bomb.
+            _hits.Clear();
             // Snapshot before damage callbacks can remove or pool entities and their members.
             foreach (IEntity entity in _entities.Entities)
             {

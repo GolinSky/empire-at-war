@@ -3,7 +3,7 @@ tags:
   - rules
   - tests
   - combat
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 # RUNTIME_STATE_SAFETY
 
@@ -55,10 +55,20 @@ grep -A1 -E "^[A-Za-z.]*Exception:" Player.log | grep -E "Exception|^  at " | so
 - Paths: `%USERPROFILE%\AppData\LocalLow\GolinSkyCompany\EmpireAtWar\Player.log` (previous run: `Player-prev.log`).
 - In online matches, the host runs combat and AI → the host's log and `BattleTelemetry/*_ai.csv` decide.
 
+## Fixed In The 2026-11-28 Sweep
+
+- `HarmonicBombService.ApplyBlast`: a throwing damage callback left `_hits` filled → the next bomb dealt the old hits again. Now clears `_hits` first. Test: `HarmonicBombTests.ThrowingDamageCallback_NextBombDoesNotReplayTheOldHits`.
+- `OnlineMatchService.ClearRecovery`: nulled `_recovery` but kept `_recovering` (`SendHello` reads `_recovery.MatchId` while it is set). Now clears both. Test: `OnlineMatchRecoveryTests.ClearingRecovery_DuringARejoin_EndsTheRejoin`.
+- Scan method: flag-guarded reads (`_flag && _ref.` / `_flag ? _ref.`) whose `_ref = null` method never writes the flag; loops in `Tick`/`LateTick` classes that clear a member list only after the loop.
+
 ## Known Risks (not fixed)
 
 - `RadarScanService.ApplyPendingTargets`: a throwing add/remove replays every frame. Clearing in `finally` would drop the remaining changes, so it is left as is.
-- `HostShipRouteSender.Flush`, `HostVisionRevealSender.Flush`: same replay pattern, low risk (Mirror `Send` rarely throws).
+- `FleetCommandService.Tick`: a throwing `SetFleetCommand` listener leaves `_affected` stale → the buff toggles again every 1 s.
+- `ShipAmbienceService.ApplyChanges`: an entity without a transform facade replays every frame; ship ambience audio only.
+- `HarmonicBombService.Advance`: a throwing blast skips `_effects.Detonate` → the bomb marker stays visible.
+- `HostShipRouteSender.Flush`, `HostVisionRevealSender.Flush`, `HostFocusFireSender.Tick`: same replay pattern, low risk (Mirror `Send` rarely throws).
+- Safe reference: `EnemyFactionController.DeployDefenseWave` clears its scratch maps in `finally`.
 
 ## Files
 

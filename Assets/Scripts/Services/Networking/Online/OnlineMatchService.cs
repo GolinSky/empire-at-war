@@ -467,7 +467,9 @@ namespace EmpireAtWar.Services.Networking.Online
 
         private void ClearRecovery()
         {
+            // _recovering promises _recovery is set (SendHello reads _recovery.MatchId): clear both together.
             _recovery = null;
+            _recovering = false;
             RecoveryFromStartup = false;
             RecoveryStatus = string.Empty;
             try { _recoveryStore.Clear(); }

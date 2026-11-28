@@ -97,6 +97,31 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        // A damage callback that throws must not leave this bomb's hits for the next bomb to deal again.
+        [Test]
+        public void ThrowingDamageCallback_NextBombDoesNotReplayTheOldHits()
+        {
+            PlayerRoster roster = TestPlayers.CreateTeamGame();
+            VisionService vision = new VisionService(roster, false);
+            _bombs = CreateService(roster, vision, new DetonationAudio());
+            ShipAbilityDefinition definition = AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>(
+                "Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(ShipAbilityId.HarmonicBomb);
+            var settings = (HarmonicBombSettings)definition.Settings;
+            Wing thrower = AddWing(TestPlayers.Enemy, 0f);
+            thrower.ThrowsOnNextHit = true;
+            Wing victim = AddWing(TestPlayers.Enemy, 0f);
+            _bombs.Drop(TestPlayers.Human, Vector3.zero, definition.Duration, settings);
+            _poolRoot = GameObject.Find("Harmonic Bombs");
+
+            Assert.Throws<InvalidOperationException>(() => _bombs.Advance(definition.Duration + 1f));
+            Assert.That(victim.Hits, Is.Empty, "The blast stopped at the throwing callback.");
+
+            _bombs.Drop(TestPlayers.Human, new Vector3(5000f, 0f, 0f), definition.Duration, settings);
+            _bombs.Advance(definition.Duration + 1f);
+
+            Assert.That(victim.Hits, Is.Empty, "A bomb far away must not deal the first bomb's damage.");
+        }
+
         private bool Enough() => _bombs.HasEnoughTargets(TestPlayers.Human, Vector3.zero, 35f, 3);
 
         private HarmonicBombService CreateService(PlayerRoster roster, VisionService vision, DetonationAudio audio) =>
@@ -168,8 +193,17 @@ namespace EmpireAtWar.Tests.Editor
 
             public void Kill() => throw new InvalidOperationException("Seismic Charge must use the damage system.");
 
-            public void ApplyDamage(float damage, DamageType damageType, int id) =>
+            public bool ThrowsOnNextHit { get; set; }
+
+            public void ApplyDamage(float damage, DamageType damageType, int id)
+            {
+                if (ThrowsOnNextHit)
+                {
+                    ThrowsOnNextHit = false;
+                    throw new InvalidOperationException("Damage callback failed.");
+                }
                 Hits.Add((damage, damageType, id));
+            }
 
             public ShipClass ShipClass => ShipClass.Fighter;
             public bool IsDestroyed => false;

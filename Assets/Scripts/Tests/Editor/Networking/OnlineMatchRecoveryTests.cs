@@ -238,6 +238,19 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(Get<ReconnectReservations>("_reservations").Expired(float.MaxValue), Is.Empty);
         }
 
+        // _recovering promises a saved record: SendHello reads _recovery.MatchId while it is set.
+        [Test]
+        public void ClearingRecovery_DuringARejoin_EndsTheRejoin()
+        {
+            RememberSession();
+            Set("_recovering", true);
+
+            _online.MarkMatchEnded();
+
+            Assert.That(_online.HasRecovery, Is.False);
+            Assert.That(Get<bool>("_recovering"), Is.False);
+        }
+
         [Test]
         public void AcceptedLobbyState_CancelsConnectionTimeout()
         {
