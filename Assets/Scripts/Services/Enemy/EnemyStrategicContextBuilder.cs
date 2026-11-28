@@ -1655,8 +1655,11 @@ namespace EmpireAtWar.Services.Enemy
             bool allyAssault = allyAssaultStation != null;
             bool skipsCentre = endGame || allyAssault;
             // S3: the gate counts capitals over the whole fleet; the strike itself still needs them in this group.
+            // Finished capitals held in the queue count too: at the field cap they land only as ships die, and the
+            // 2026-11-27 online match sat at the centre for 10 minutes with 10+ of them waiting (capitals=0).
             int gateCapitals = preferStrategicObjectives
-                ? Math.Max(_assaultCapitals.Count, FleetAssaultCapitals) : _assaultCapitals.Count;
+                ? Math.Max(_assaultCapitals.Count, FleetAssaultCapitals) + _faction.HeldAssaultCapitals
+                : _assaultCapitals.Count;
             bool assaultPlanned = assaultRaw >= 1f && (allyAssault || _faction.HasAssaultReinforcementPlan &&
                 (hasZoneMajority || hasDecisiveSurplus || endGame));
             bool canAssault = preferStrategicObjectives && (centre == null || securedCentre || skipsCentre) &&
@@ -1664,7 +1667,7 @@ namespace EmpireAtWar.Services.Enemy
                 (allyAssault || gateCapitals >= EnemyFactionModel.MINIMUM_ASSAULT_CAPITALS) &&
                 (assaultPlanned || keepsAssault);
             AssaultGate = FormattableString.Invariant(
-                $"capitals={_assaultCapitals.Count};fleetCapitals={FleetAssaultCapitals};reinforcementPlan={_faction.HasAssaultReinforcementPlan};zoneMajority={hasZoneMajority};decisiveSurplus={hasDecisiveSurplus};keep={keepsAssault};assaultRaw={assaultRaw:F2};objective={_gameModel.VictoryCondition};securedCentre={securedCentre};stationPressure={_stationPressure.HasPressure};hostBase={_productionAccess.HasHostBase};reserveShips={ownShips.Count};press={PressSituation};endGame={endGame};allyAssault={allyAssault};canAssault={canAssault}");
+                $"capitals={_assaultCapitals.Count};fleetCapitals={FleetAssaultCapitals};heldCapitals={_faction.HeldAssaultCapitals};reinforcementPlan={_faction.HasAssaultReinforcementPlan};zoneMajority={hasZoneMajority};decisiveSurplus={hasDecisiveSurplus};keep={keepsAssault};assaultRaw={assaultRaw:F2};objective={_gameModel.VictoryCondition};securedCentre={securedCentre};stationPressure={_stationPressure.HasPressure};hostBase={_productionAccess.HasHostBase};reserveShips={ownShips.Count};press={PressSituation};endGame={endGame};allyAssault={allyAssault};canAssault={canAssault}");
             bool canHunt = enemyFleetTarget != null && (!securedCentre || canAssault) &&
                 !IsNearHostileBase(enemyFleetTarget.GetFacade<IEntityTransformFacade>().Transform.position) &&
                 RateAtTarget(enemyFleetTarget, tradeCorrection) >=

@@ -424,6 +424,7 @@ namespace EmpireAtWar.Entities.EnemyFaction.Controllers
                 deployWave: defendHome && holdReserve ? _deployDefenseWave : null,
                 maxBlockedHoldSeconds: MAX_DEPLOYMENT_HOLD_SECONDS, shipDeployOrder: _smallestShipFirst);
             Model.HeldShips = _builds.CountHeldShips();
+            Model.HeldAssaultCapitals = Model.CurrentLevel >= 4 ? CountHeldAssaultCapitals() : 0;
         }
 
         // Loops instead of LINQ: AdvanceBuilds runs every AI tick.
@@ -433,6 +434,17 @@ namespace EmpireAtWar.Entities.EnemyFaction.Controllers
             for (int i = 0; i < builds.Count; i++)
                 if (builds[i].IsReadyForDeployment && builds[i].Request is ShipUnitRequest) return true;
             return false;
+        }
+
+        private int CountHeldAssaultCapitals()
+        {
+            int count = 0;
+            IReadOnlyList<EnemyPendingBuild> builds = _builds.Builds;
+            for (int i = 0; i < builds.Count; i++)
+                if (builds[i].TimeLeft <= 0f && builds[i].Request is ShipUnitRequest ship &&
+                    Model.IsAssaultCapital(ship.Key, _profiles.Get(UnitTypeId.Ship(ship.Key)).ShipClass))
+                    count++;
+            return count;
         }
 
         private bool HasAssaultCapitalBuilding()

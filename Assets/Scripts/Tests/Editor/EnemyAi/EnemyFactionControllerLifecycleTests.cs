@@ -1131,6 +1131,68 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        // 2026-11-27 online match: capitals finished at the field cap waited in the queue while the assault gate counted
+        // only landed ones, so the AI never attacked. The controller now reports held assault capitals to the gate.
+        [Test]
+        public void HeldAssaultCapital_IsReportedToTheAssaultGate()
+        {
+            var data = ScriptableObject.CreateInstance<ReinforcementData>();
+            var shipObject = new GameObject("Held capital ship");
+            try
+            {
+                SetBackingField(data, nameof(ReinforcementData.MaxUnitCapacity), 1000);
+                var roster = new FactionRoster(LoadSharedData<FactionCatalog>().Get(FactionType.Empire),
+                    LoadSharedData<MiningFacilityCatalog>(), LoadSharedData<DefendPlatformCatalog>(),
+                    LoadSharedData<SuperWeaponCatalog>());
+                KeyValuePair<ShipType, FactionData> capital =
+                    roster.Ships.FirstOrDefault(ship => ship.Value.AvailableLevel >= 4);
+                Assert.That(capital.Value, Is.Not.Null, "The Empire roster unlocks a ship at level 4 or later.");
+                var model = new EnemyFactionModel(null, roster) { CurrentLevel = 4 };
+                var factory = new TrackingShipFactory(shipObject.AddComponent<ShipEntity>());
+                var controller = new EnemyFactionController(
+                    aiState: new TaskAiState { Rally = new Vector3(0f, 0f, 1500f) },
+                    model: model,
+                    shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
+                    economyProvider: new TrackingEconomyProvider(), wallet: new TrackingWallet(),
+                    shipSpawnPoints: new ForwardShipSpawnPoints { ForwardOpen = true },
+                    unitLimitModel: new EnemyUnitLimitModel(), reinforcementData: data,
+                    enemyStructurePlacementService: new UnavailableStructurePlacement(),
+                    productionAccess: new OperationalProductionAccess { HasHostBaseOverride = false },
+                    squadronLauncher: null, squadronCommander: null,
+                    owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
+                    playerRegistry: new PlayerRegistry(), stationFactory: null,
+                    profiles: RosterCatalog(roster, capital.Key),
+                    secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance,
+                    economyModel: null);
+
+                controller.Purchase(new ShipUnitRequest(capital.Value, capital.Key));
+                Assert.That(model.HeldAssaultCapitals, Is.Zero, "A capital still in production is not held.");
+                controller.Advance(capital.Value.BuildTime);
+
+                Assert.That(factory.Created, Is.Empty, "No body to land beside: the capital waits in the queue.");
+                Assert.That(model.HeldAssaultCapitals, Is.EqualTo(1));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(shipObject);
+                UnityEngine.Object.DestroyImmediate(data);
+            }
+        }
+
+        /// <summary>The given type rates as a capital, every other roster ship as a frigate.</summary>
+        private static UnitCombatProfileCatalog RosterCatalog(FactionRoster roster, ShipType capital)
+        {
+            var catalog = new UnitCombatProfileCatalog(null, null, null, null);
+            var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
+                .GetField("_profiles", PRIVATE_INSTANCE).GetValue(catalog);
+            foreach (ShipType ship in roster.Ships.Keys)
+                profiles.Add(UnitTypeId.Ship(ship), new UnitCombatProfile(
+                    ship == capital ? ShipClass.Capital : ShipClass.Frigate, 1f, 0f,
+                    new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots],
+                    new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>()));
+            return catalog;
+        }
+
         /// <summary>Every ship of the given type rates as a capital; other types are unknown to the catalog.</summary>
         private static UnitCombatProfileCatalog CapitalCatalog(ShipType capital)
         {
