@@ -23,6 +23,7 @@ namespace EmpireAtWar.Services.ShipAbilities
             public float Radius;
             public float Damage;
             public float FighterDamageMultiplier;
+            public float ShipDamage;
             public DamageType DamageType;
             public HarmonicBombView Marker;
         }
@@ -53,6 +54,7 @@ namespace EmpireAtWar.Services.ShipAbilities
             bomb.Radius = settings.Radius;
             bomb.Damage = settings.Damage;
             bomb.FighterDamageMultiplier = settings.FighterDamageMultiplier;
+            bomb.ShipDamage = settings.ShipDamage;
             bomb.DamageType = settings.DamageType;
             bomb.Marker = _effects.Drop(position, settings.ViewPrefab);
             _bombs.Add(bomb);
@@ -116,8 +118,8 @@ namespace EmpireAtWar.Services.ShipAbilities
                             bomb.Damage * bomb.FighterDamageMultiplier));
                     }
                 }
-                else if ((entity.GetFacade<IEntityTransformFacade>().Transform.position - bomb.Position).sqrMagnitude
-                         <= bomb.Radius * bomb.Radius)
+                else if (Vector3.Distance(entity.GetFacade<IEntityTransformFacade>().Transform.position, bomb.Position)
+                         <= bomb.Radius + ShipAbilityRange.FootprintRadius(entity))
                 {
                     IReadOnlyList<IReadOnlyHardPointModel> hardPoints = entity.HealthModel.HardPointModels;
                     int id = 0;
@@ -127,7 +129,7 @@ namespace EmpireAtWar.Services.ShipAbilities
                         id = i;
                         break;
                     }
-                    _hits.Add((entity, health, null, 0, id, bomb.Damage));
+                    _hits.Add((entity, health, null, 0, id, bomb.ShipDamage));
                 }
             }
 

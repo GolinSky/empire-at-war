@@ -25,5 +25,7 @@ namespace EmpireAtWar.Components.AttackComponent
         PrecisionStrike = 16,
         /// <summary>Xyston superlaser: neutral matrix row; SuperlaserSettings applies its own per-class damage scale.</summary>
         Superlaser = 17,
+        /// <summary>Seismic Charge shockwave: double damage to shields, full hull damage to every class but heroes.</summary>
+        SeismicCharge = 18,
     }
 }

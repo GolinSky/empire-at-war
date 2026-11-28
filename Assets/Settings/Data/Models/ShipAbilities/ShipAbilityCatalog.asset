@@ -446,8 +446,8 @@ MonoBehaviour:
         icon: {fileID: 21300000, guid: ee7b79f13d927674cb535bcd3d3a2042, type: 3}
         displayName: Seismic Charge
         description: Drop a stationary charge. After 1.5 seconds its shockwave hits
-          enemies within 210 units for 360 damage, doubled against fighter squadrons
-          before defenses. Ready again 20 seconds after activation.
+          enemies within 210 units for 720 damage to each fighter and 1200 to each
+          ship. Ready again 20 seconds after activation.
         duration: 1.5
         recoveryDelay: 18.5
         canCancel: 0
@@ -836,7 +836,8 @@ MonoBehaviour:
         radius: 210
         damage: 360
         fighterDamageMultiplier: 2
-        damageType: 9
+        shipDamage: 1200
+        damageType: 18
         minimumTargets: 3
         viewPrefab: {fileID: 2672410178665344242, guid: bc5edc30e2c06774dbe9b04d9ffdecbf,
           type: 3}

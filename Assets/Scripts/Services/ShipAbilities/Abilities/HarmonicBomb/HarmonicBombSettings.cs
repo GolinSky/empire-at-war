@@ -12,13 +12,16 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
         [SerializeField] private float radius = 210f;
         [SerializeField] private float damage = 360f;
         [SerializeField] private float fighterDamageMultiplier = 2f;
-        [SerializeField] private DamageType damageType = DamageType.HypervelocityGun;
+        [Tooltip("Damage to each ship or station whose hull is inside the radius.")]
+        [SerializeField] private float shipDamage = 1200f;
+        [SerializeField] private DamageType damageType = DamageType.SeismicCharge;
         [SerializeField] private int minimumTargets = 3;
         [SerializeField] private HarmonicBombView viewPrefab;
 
         public float Radius => radius;
         public float Damage => damage;
         public float FighterDamageMultiplier => fighterDamageMultiplier;
+        public float ShipDamage => shipDamage;
         public DamageType DamageType => damageType;
         public HarmonicBombView ViewPrefab => viewPrefab;
 

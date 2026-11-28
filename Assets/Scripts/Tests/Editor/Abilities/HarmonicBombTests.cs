@@ -26,6 +26,7 @@ namespace EmpireAtWar.Tests.Editor
         private readonly EntityLocator _entities = new EntityLocator();
         private HarmonicBombService _bombs;
         private GameObject _poolRoot;
+        private readonly List<GameObject> _hullObjects = new();
 
         [Test]
         public void DetonationDamagesEachHostileMemberInsideTheSphereOncePerBomb()
@@ -60,10 +61,10 @@ namespace EmpireAtWar.Tests.Editor
             movedIn.Units[0].Position = Vector3.zero;
             _bombs.Advance(0.5f);
             _bombs.Advance(5f);
-            Assert.That(center.Hits, Is.EqualTo(new[] { (720f, DamageType.HypervelocityGun, 0),
-                (720f, DamageType.HypervelocityGun, 0) }));
-            Assert.That(edge.Hits, Is.EqualTo(new[] { (720f, DamageType.HypervelocityGun, 1),
-                (720f, DamageType.HypervelocityGun, 1) }));
+            Assert.That(center.Hits, Is.EqualTo(new[] { (720f, DamageType.SeismicCharge, 0),
+                (720f, DamageType.SeismicCharge, 0) }));
+            Assert.That(edge.Hits, Is.EqualTo(new[] { (720f, DamageType.SeismicCharge, 1),
+                (720f, DamageType.SeismicCharge, 1) }));
             Assert.That(movedIn.Hits.Count, Is.EqualTo(2));
             Assert.That(hero.Hits.Count, Is.EqualTo(2));
             Assert.That(outside.Hits, Is.Empty);
@@ -122,6 +123,30 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(victim.Hits, Is.Empty, "A bomb far away must not deal the first bomb's damage.");
         }
 
+        [Test]
+        public void DetonationHitsEveryHostileShipWhoseHullReachesTheBlast()
+        {
+            PlayerRoster roster = TestPlayers.CreateTeamGame();
+            VisionService vision = new VisionService(roster, false);
+            _bombs = CreateService(roster, vision, new DetonationAudio());
+            ShipAbilityDefinition definition = AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>(
+                "Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(ShipAbilityId.HarmonicBomb);
+            var settings = (HarmonicBombSettings)definition.Settings;
+            const float FOOTPRINT = 120f;
+            Hull touching = AddHull(TestPlayers.Enemy, settings.Radius + FOOTPRINT * 0.9f, FOOTPRINT);
+            Hull clear = AddHull(TestPlayers.Enemy, settings.Radius + FOOTPRINT * 1.1f, FOOTPRINT);
+            Hull ally = AddHull(TestPlayers.Ally, 0f, FOOTPRINT);
+            _bombs.Drop(TestPlayers.Human, Vector3.zero, definition.Duration, settings);
+            _poolRoot = GameObject.Find("Harmonic Bombs");
+
+            _bombs.Advance(definition.Duration + 1f);
+
+            Assert.That(settings.ShipDamage, Is.GreaterThan(0f));
+            Assert.That(touching.Hits, Is.EqualTo(new[] { (settings.ShipDamage, DamageType.SeismicCharge, 0) }));
+            Assert.That(clear.Hits, Is.Empty);
+            Assert.That(ally.Hits, Is.Empty);
+        }
+
         private bool Enough() => _bombs.HasEnoughTargets(TestPlayers.Human, Vector3.zero, 35f, 3);
 
         private HarmonicBombService CreateService(PlayerRoster roster, VisionService vision, DetonationAudio audio) =>
@@ -147,6 +172,35 @@ namespace EmpireAtWar.Tests.Editor
         {
             if (_poolRoot != null) UnityEngine.Object.DestroyImmediate(_poolRoot);
             foreach (IEntity entity in new List<IEntity>(_entities.Entities)) _entities.RemoveEntity(entity);
+            foreach (GameObject hull in _hullObjects) UnityEngine.Object.DestroyImmediate(hull);
+            _hullObjects.Clear();
+        }
+
+        private Hull AddHull(PlayerId owner, float distance, float footprint)
+        {
+            GameObject view = new GameObject("Seismic Charge Test Hull");
+            view.transform.position = Vector3.right * distance;
+            _hullObjects.Add(view);
+            Hull hull = new Hull(view.transform, footprint);
+            _entities.AddEntity(new Entity(new Wing(owner, Array.Empty<float>()), _entities,
+                new IEntityFacade[] { hull }, owner, _entities.Entities.Count + 1,
+                Array.Empty<IPooledEntityEvents>(), Array.Empty<IHangarLaunchEvents>()));
+            return hull;
+        }
+
+        private sealed class Hull : IHealthFacade, IEntityTransformFacade, INavigationFootprintFacade
+        {
+            public List<(float, DamageType, int)> Hits { get; } = new();
+            public Transform Transform { get; }
+            public float NavigationRadius { get; }
+
+            public Hull(Transform transform, float navigationRadius)
+            {
+                Transform = transform;
+                NavigationRadius = navigationRadius;
+            }
+
+            public void ApplyDamage(float damage, DamageType damageType, int id) => Hits.Add((damage, damageType, id));
         }
 
         private Wing AddWing(PlayerId owner, params float[] distances) =>
