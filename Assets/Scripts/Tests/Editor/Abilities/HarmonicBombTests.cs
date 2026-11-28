@@ -108,19 +108,24 @@ namespace EmpireAtWar.Tests.Editor
             ShipAbilityDefinition definition = AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>(
                 "Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(ShipAbilityId.HarmonicBomb);
             var settings = (HarmonicBombSettings)definition.Settings;
-            Wing thrower = AddWing(TestPlayers.Enemy, 0f);
-            thrower.ThrowsOnNextHit = true;
-            Wing victim = AddWing(TestPlayers.Enemy, 0f);
+            // Both wings throw once: whichever the locator yields first stops the blast and the other
+            // stays queued with its throw armed, so a replay would surface as an exception.
+            Wing first = AddWing(TestPlayers.Enemy, 0f);
+            Wing second = AddWing(TestPlayers.Enemy, 0f);
+            first.ThrowsOnNextHit = true;
+            second.ThrowsOnNextHit = true;
             _bombs.Drop(TestPlayers.Human, Vector3.zero, definition.Duration, settings);
             _poolRoot = GameObject.Find("Harmonic Bombs");
 
             Assert.Throws<InvalidOperationException>(() => _bombs.Advance(definition.Duration + 1f));
-            Assert.That(victim.Hits, Is.Empty, "The blast stopped at the throwing callback.");
+            Assert.That(first.ThrowsOnNextHit ^ second.ThrowsOnNextHit, Is.True,
+                "The blast stopped at the first throwing callback.");
 
             _bombs.Drop(TestPlayers.Human, new Vector3(5000f, 0f, 0f), definition.Duration, settings);
-            _bombs.Advance(definition.Duration + 1f);
-
-            Assert.That(victim.Hits, Is.Empty, "A bomb far away must not deal the first bomb's damage.");
+            Assert.DoesNotThrow(() => _bombs.Advance(definition.Duration + 1f),
+                "A bomb far away must not deal the first bomb's damage.");
+            Assert.That(first.Hits, Is.Empty);
+            Assert.That(second.Hits, Is.Empty);
         }
 
         [Test]
