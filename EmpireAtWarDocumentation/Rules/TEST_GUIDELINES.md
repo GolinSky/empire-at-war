@@ -44,6 +44,7 @@ updated: 2026-11-21
 - NUnit: `Does.Contain(x).And.Contain(y)` on an enum array resolves to the string overload → use `Is.SupersetOf(new[] { x, y })`.
 - Transient `ScriptableObject` used across `AssetDatabase.Refresh` → set `hideFlags = HideFlags.DontUnloadUnusedAsset`, destroy in `finally`.
 - Scheduler/performance tests: assert limits, order and eventual completion, never a wall-clock budget.
+- New field paired with a target/reference → test every clear path (reset, remove, release, target destroyed + rebuild) for every `AttackType`. Batch processors → test that a throwing request is not replayed. See [[Rules/RUNTIME_STATE_SAFETY]].
 
 ## Reference Fixtures
 

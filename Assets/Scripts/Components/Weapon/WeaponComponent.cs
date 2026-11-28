@@ -90,7 +90,8 @@ namespace EmpireAtWar.Components.Weapon
         private int[] _facingWeights = Array.Empty<int>();
         private readonly WeaponFacingSolver _facingSolver = new WeaponFacingSolver();
         private AttackData _mainAttackData = null;
-        // The main target came from a direct attack order (AttackType.OrderedTarget).
+        // The main target came from a direct attack order (AttackType.OrderedTarget). Written only by SetMainTarget
+        // together with _mainAttackData: a flag left set after its target cleared froze all target selection (2026-11-27).
         private bool _mainIsOrdered;
         // A visible hostile ship is near, refreshed with the group sort (see IgnoresStrikecraft).
         private bool _shipsNear;
@@ -289,8 +290,7 @@ namespace EmpireAtWar.Components.Weapon
             _targetPositions.Clear();
             _turningSalvos.Clear();
             _attackDataList.Clear();
-            _mainAttackData = null;
-            _mainIsOrdered = false;
+            SetMainTarget(null, false);
             _shipsNear = false;
         }
 
@@ -341,8 +341,7 @@ namespace EmpireAtWar.Components.Weapon
             mainType = wasMain ? _mainIsOrdered ? AttackType.OrderedTarget : AttackType.MainTarget : (AttackType?)null;
             if (wasMain)
             {
-                _mainAttackData = null;
-                _mainIsOrdered = false;
+                SetMainTarget(null, false);
             }
             bool removed = wasMain;
             for (int i = _attackDataList.Count - 1; i >= 0; i--)
@@ -381,8 +380,7 @@ namespace EmpireAtWar.Components.Weapon
                 case AttackType.OrderedTarget:
                 {
                     AttackData previousMain = _mainAttackData;
-                    _mainAttackData = attackData;
-                    _mainIsOrdered = attackType == AttackType.OrderedTarget;
+                    SetMainTarget(attackData, attackType == AttackType.OrderedTarget);
                     Subscribe(attackData);
 
                     bool isListed = !HasSameSource(attackData);
@@ -400,6 +398,12 @@ namespace EmpireAtWar.Components.Weapon
 
         private bool CanAcquire(AttackData group) =>
             !group.IsDestroyed && group.CanAcquireTarget && _visionService.IsVisible(_owner, group.TargetEntity);
+
+        private void SetMainTarget(AttackData attackData, bool isOrdered)
+        {
+            _mainAttackData = attackData;
+            _mainIsOrdered = isOrdered;
+        }
 
         private bool IsStrikecraftOrdered => _mainIsOrdered && _mainAttackData.TargetClass.IsStrikecraft();
 
@@ -667,8 +671,7 @@ namespace EmpireAtWar.Components.Weapon
         private void ApplyReset()
         {
             AttackData previousMain = _mainAttackData;
-            _mainAttackData = null;
-            _mainIsOrdered = false;
+            SetMainTarget(null, false);
             UnsubscribeIfUnused(previousMain);
             SwitchMainCandidates(null, false);
         }
@@ -1161,7 +1164,7 @@ namespace EmpireAtWar.Components.Weapon
                 if (_mainAttackData.IsDestroyed)
                 {
                     AttackData destroyedMain = _mainAttackData;
-                    _mainAttackData = null;
+                    SetMainTarget(null, false);
                     UnsubscribeIfUnused(destroyedMain);
                     AttackSequenceDiagnostics.RecordTargetInvalidation();
                 }

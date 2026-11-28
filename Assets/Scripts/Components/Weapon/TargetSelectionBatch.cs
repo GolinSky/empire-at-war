@@ -69,11 +69,29 @@ namespace EmpireAtWar.Components.Weapon
 
         public void Unregister(IWeaponHitResolver owner) => _origins.Unregister(owner);
 
+        /// <summary>
+        /// Runs and clears every request. The requests are cleared even when one throws: a request left in the list is
+        /// re-run every frame, so one bad weapon stopped target selection for every weapon until the match ended
+        /// (2026-11-27 Player.log). The exception still propagates.
+        /// </summary>
         public void Process()
         {
             LastCandidateCount = 0;
             if (_targetSelectionRequests.Count == 0) return;
 
+            try
+            {
+                ProcessRequests();
+            }
+            finally
+            {
+                _targetSelectionRequests.Clear();
+                ClearCaptured();
+            }
+        }
+
+        private void ProcessRequests()
+        {
             CaptureTargetSelections();
 
             if (_targetSelectionRequests.Count < JOB_SELECTION_THRESHOLD)
@@ -90,8 +108,6 @@ namespace EmpireAtWar.Components.Weapon
                     }
                 }
 
-                _targetSelectionRequests.Clear();
-                ClearCaptured();
                 return;
             }
 
@@ -164,8 +180,6 @@ namespace EmpireAtWar.Components.Weapon
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             AttackSequenceDiagnostics.RecordTargetSelectionBatchTime(selectionStart, _targetSelectionRequests.Count);
 #endif
-            _targetSelectionRequests.Clear();
-            ClearCaptured();
         }
 
         private void CaptureTargetSelections()

@@ -463,6 +463,45 @@ namespace EmpireAtWar.Tests.Weapon
             Assert.That(_weapon.IgnoresStrikecraft(heavy), Is.True);
         }
 
+        // 2026-11-27 Player.log: an ordered main target destroyed before the candidate rebuild left the order flag set
+        // with no main target, so every target selection batch threw in IsStrikecraftOrdered.
+        [Test]
+        public void DestroyedOrderedMainTarget_ClearsTheOrder()
+        {
+            WeaponHardPoint heavy = ConfigureMounts(1, TargetPreference.Ships)[0];
+            AttackData squadron = Group(1, ShipClass.Bomber);
+            squadron.Units[0].Transform.position = Vector3.forward * 10f;
+            _weapon.AddTarget(squadron, AttackType.OrderedTarget);
+            Assert.That(_weapon.GetSelectionPreference(heavy), Is.EqualTo(TargetPreference.Any));
+
+            ((HealthStub)squadron.TargetHealth).Destroy();
+            Invoke("EnsureCandidates");
+
+            Assert.That(_weapon.GetSelectionPreference(heavy), Is.EqualTo(TargetPreference.Ships));
+            Assert.That(_weapon.IgnoresStrikecraft(heavy), Is.False);
+        }
+
+        // One throwing request must not stay queued: it was re-run every frame and froze target selection for every
+        // weapon until the match ended. The exception itself still surfaces.
+        [Test]
+        public void TargetSelectionBatch_ThrowingRequest_IsNotReplayed()
+        {
+            ConfigureMounts(1, TargetPreference.Ships);
+            AttackData group = Group(1);
+            group.Units[0].Transform.position = Vector3.forward * 10f;
+            _weapon.AddTarget(group, AttackType.Base);
+            // Corrupt state on purpose: an order flag with no main target makes the selection read throw.
+            typeof(WeaponComponent).GetField("_mainIsOrdered", PRIVATE_INSTANCE).SetValue(_weapon, true);
+            _weapon.Tick();
+            TargetSelectionBatch batch = (TargetSelectionBatch)typeof(CombatAttackCoordinator)
+                .GetField("_targetSelection", PRIVATE_INSTANCE).GetValue(_coordinator);
+            Assert.That(batch.RequestCount, Is.EqualTo(1));
+
+            Assert.Throws<NullReferenceException>(() => batch.Process());
+
+            Assert.That(batch.RequestCount, Is.Zero, "The failed request is dropped; the weapon queues a new one.");
+        }
+
         // Spread fire puts a group holding more than an even share of the ship's guns in the doomed tier: guns take it
         // only when nothing else of their preference is in reach (WeaponTargetSelectionJob.MatchesPass).
         [Test]
