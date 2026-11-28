@@ -70,6 +70,9 @@ namespace EmpireAtWar.Tests.Editor
                 model.AddReinforcement(requests[0]);
                 Assert.That(panel.sizeDelta, Is.EqualTo(compactSize));
                 Assert.That(scroll.content.childCount, Is.EqualTo(1));
+                LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.content);
+                var firstCard = (RectTransform)scroll.content.GetChild(0);
+                Assert.That(firstCard.offsetMin.x, Is.EqualTo(grid.padding.left).Within(0.01f));
 
                 for (int i = 1; i < requests.Length; i++)
                     model.AddReinforcement(requests[i]);
