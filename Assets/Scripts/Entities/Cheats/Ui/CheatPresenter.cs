@@ -16,6 +16,8 @@ namespace EmpireAtWar.Presenters.Cheats
 {
     public sealed class CheatPresenter : IInitializable, ILateDisposable
     {
+        private const bool SUPER_WEAPON_COOLDOWN_DISABLED_BY_DEFAULT = true;
+
         private readonly ICheatView _view;
         private readonly ICheatService _cheatService;
         private readonly CheatWorldService _worldCheats;
@@ -74,12 +76,16 @@ namespace EmpireAtWar.Presenters.Cheats
                 _view.SetShips(Array.Empty<ShipType>());
             }
 
+            _cheatService.SetSuperWeaponCooldownDisabled(SUPER_WEAPON_COOLDOWN_DISABLED_BY_DEFAULT);
+            _view.SetSuperWeaponCooldownDisabled(SUPER_WEAPON_COOLDOWN_DISABLED_BY_DEFAULT);
+
             _view.FactionSelected += SelectFaction;
             _view.AddMoneyRequested += AddMoney;
             _view.AddReinforcementRequested += AddReinforcement;
             _view.SpawnForceRequested += SpawnForce;
             _view.GrantSuperWeaponRequested += GrantSuperWeapon;
             _view.GrantAllSuperWeaponsRequested += GrantAllSuperWeapons;
+            _view.SuperWeaponCooldownToggled += SetSuperWeaponCooldownDisabled;
             _view.RangeDebugToggled += SetRangeDebug;
             _view.DestroyOwnShipsRequested += DestroyOwnShips;
             _view.DestroyOwnSquadronsRequested += DestroyOwnSquadrons;
@@ -102,6 +108,7 @@ namespace EmpireAtWar.Presenters.Cheats
             _view.SpawnForceRequested -= SpawnForce;
             _view.GrantSuperWeaponRequested -= GrantSuperWeapon;
             _view.GrantAllSuperWeaponsRequested -= GrantAllSuperWeapons;
+            _view.SuperWeaponCooldownToggled -= SetSuperWeaponCooldownDisabled;
             _view.RangeDebugToggled -= SetRangeDebug;
             _view.DestroyOwnShipsRequested -= DestroyOwnShips;
             _view.DestroyOwnSquadronsRequested -= DestroyOwnSquadrons;
@@ -175,6 +182,14 @@ namespace EmpireAtWar.Presenters.Cheats
             _view.SetStatus(granted == types.Length
                 ? "All superweapons are ready to fire."
                 : $"Granted {granted} of {types.Length}; the rest were already charging or ready.");
+        }
+
+        private void SetSuperWeaponCooldownDisabled(bool isDisabled)
+        {
+            _cheatService.SetSuperWeaponCooldownDisabled(isDisabled);
+            _view.SetStatus(isDisabled
+                ? "Orbital cooldown off: a ready strike can fire at once."
+                : "Orbital cooldown on.");
         }
 
         private void SetRangeDebug(bool isEnabled)

@@ -36,6 +36,10 @@ namespace EmpireAtWar.Views.Cheats
 
         event Action GrantAllSuperWeaponsRequested;
 
+        event Action<bool> SuperWeaponCooldownToggled;
+
+        void SetSuperWeaponCooldownDisabled(bool isDisabled);
+
         event Action<bool> RangeDebugToggled;
 
         event Action<bool> NetworkStatusToggled;

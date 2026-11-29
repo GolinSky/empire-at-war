@@ -29,6 +29,8 @@ namespace EmpireAtWar.Services.Cheats
 
         bool GrantSuperWeapon(SuperWeaponType type);
 
+        void SetSuperWeaponCooldownDisabled(bool isDisabled);
+
         void SetRangeDebug(bool isEnabled);
 
         int DestroyOwnShips();
@@ -135,6 +137,11 @@ namespace EmpireAtWar.Services.Cheats
             _superWeaponModel.StartCharging(type);
             _superWeaponModel.CompleteCharging(type);
             return true;
+        }
+
+        public void SetSuperWeaponCooldownDisabled(bool isDisabled)
+        {
+            _superWeaponModel.SetCooldownDisabled(isDisabled);
         }
 
         public void SetRangeDebug(bool isEnabled)

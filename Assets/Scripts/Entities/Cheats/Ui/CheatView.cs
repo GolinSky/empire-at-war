@@ -66,6 +66,7 @@ namespace EmpireAtWar.Views.Cheats
 
         private bool _isExpanded;
         private bool _showRanges;
+        private bool _superWeaponCooldownDisabled;
         private bool _networkStatusAvailable;
         private bool _showNetworkStatus;
         private Vector2 _scrollPosition;
@@ -92,6 +93,8 @@ namespace EmpireAtWar.Views.Cheats
         public event Action<SuperWeaponType> GrantSuperWeaponRequested;
 
         public event Action GrantAllSuperWeaponsRequested;
+
+        public event Action<bool> SuperWeaponCooldownToggled;
 
         public event Action<bool> RangeDebugToggled;
 
@@ -147,6 +150,11 @@ namespace EmpireAtWar.Views.Cheats
         public void SetPlatforms(IReadOnlyList<DefendPlatformType> platforms)
         {
             _platforms = platforms;
+        }
+
+        public void SetSuperWeaponCooldownDisabled(bool isDisabled)
+        {
+            _superWeaponCooldownDisabled = isDisabled;
         }
 
         public void SetNetworkStatusAvailable(bool available)
@@ -386,6 +394,14 @@ namespace EmpireAtWar.Views.Cheats
 
         private void DrawSuperWeaponsTab()
         {
+            bool cooldownDisabled = GUILayout.Toggle(_superWeaponCooldownDisabled, "No cooldown between orbital strikes");
+            if (cooldownDisabled != _superWeaponCooldownDisabled)
+            {
+                _superWeaponCooldownDisabled = cooldownDisabled;
+                SuperWeaponCooldownToggled?.Invoke(_superWeaponCooldownDisabled);
+            }
+
+            GUILayout.Space(8f);
             GUILayout.Label("Grant a ready-to-fire charge");
             foreach (SuperWeaponType type in SUPER_WEAPONS)
             {

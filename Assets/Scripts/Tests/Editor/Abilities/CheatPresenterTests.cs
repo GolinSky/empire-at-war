@@ -104,6 +104,19 @@ namespace EmpireAtWar.Tests.Editor
                 Is.SameAs(_catalog.Get(selectedFaction).Ships[ShipType.Tector]));
         }
 
+        [Test]
+        public void Initialize_TurnsOrbitalCooldownOffByDefault_AndToggleTurnsItBackOn()
+        {
+            _presenter.Initialize();
+
+            Assert.That(_service.SuperWeaponCooldownDisabled, Is.True);
+            Assert.That(_view.SuperWeaponCooldownDisabled, Is.True);
+
+            _view.ToggleSuperWeaponCooldown(false);
+
+            Assert.That(_service.SuperWeaponCooldownDisabled, Is.False);
+        }
+
         private static FactionDefinition CreateFaction(FactionType type)
         {
             var faction = ScriptableObject.CreateInstance<FactionDefinition>();
@@ -124,6 +137,8 @@ namespace EmpireAtWar.Tests.Editor
             }
             public void AddMoney(float amount) => throw new NotSupportedException();
             public bool GrantSuperWeapon(SuperWeaponType type) => throw new NotSupportedException();
+            public bool? SuperWeaponCooldownDisabled { get; private set; }
+            public void SetSuperWeaponCooldownDisabled(bool isDisabled) => SuperWeaponCooldownDisabled = isDisabled;
             public void SetRangeDebug(bool isEnabled) => throw new NotSupportedException();
             public int DestroyOwnShips() => throw new NotSupportedException();
             public int DestroyOwnSquadrons() => throw new NotSupportedException();
@@ -158,6 +173,10 @@ namespace EmpireAtWar.Tests.Editor
             public event Action<string> AddMoneyRequested { add { } remove { } }
             public event Action<SuperWeaponType> GrantSuperWeaponRequested { add { } remove { } }
             public event Action GrantAllSuperWeaponsRequested { add { } remove { } }
+            public event Action<bool> SuperWeaponCooldownToggled;
+            public bool? SuperWeaponCooldownDisabled { get; private set; }
+            public void SetSuperWeaponCooldownDisabled(bool isDisabled) => SuperWeaponCooldownDisabled = isDisabled;
+            public void ToggleSuperWeaponCooldown(bool isDisabled) => SuperWeaponCooldownToggled(isDisabled);
             public event Action<bool> RangeDebugToggled { add { } remove { } }
             public event Action<bool> NetworkStatusToggled { add { } remove { } }
             public void SetNetworkStatusAvailable(bool available) { }

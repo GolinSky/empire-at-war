@@ -506,6 +506,30 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
+        public void Model_CooldownDisabled_FiresAgainAtOnceAndEndsRunningCooldown()
+        {
+            SuperWeaponModel model = new SuperWeaponModel();
+            model.StartCharging(SuperWeaponType.IonCannon);
+            model.CompleteCharging(SuperWeaponType.IonCannon);
+            model.Consume(SuperWeaponType.IonCannon);
+            model.StartCharging(SuperWeaponType.IonCannon);
+            model.CompleteCharging(SuperWeaponType.IonCannon);
+            Assert.That(model.CanFire(SuperWeaponType.IonCannon), Is.False);
+
+            model.SetCooldownDisabled(true);
+            Assert.That(model.CanFire(SuperWeaponType.IonCannon), Is.True);
+
+            model.Consume(SuperWeaponType.IonCannon);
+            Assert.That(model.GetCooldownRemaining(SuperWeaponType.IonCannon), Is.Zero);
+
+            model.SetCooldownDisabled(false);
+            model.StartCharging(SuperWeaponType.IonCannon);
+            model.CompleteCharging(SuperWeaponType.IonCannon);
+            model.Consume(SuperWeaponType.IonCannon);
+            Assert.That(model.GetCooldownRemaining(SuperWeaponType.IonCannon), Is.GreaterThan(0f));
+        }
+
+        [Test]
         public void Model_AllThreeWeaponsCanFireWithoutWaitingForEachOther()
         {
             SuperWeaponModel model = new SuperWeaponModel();

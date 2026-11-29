@@ -21,6 +21,9 @@ namespace EmpireAtWar.Entities.SuperWeapons
         public event Action<SuperWeaponType, SuperWeaponState> OnStateChanged;
         public bool IsRestoring { get; private set; }
 
+        /// <summary>Cheat: firing starts no cooldown, so a weapon can fire again as soon as it is ready.</summary>
+        public bool IsCooldownDisabled { get; private set; }
+
         public SuperWeaponState GetState(SuperWeaponType type)
         {
             return _states.TryGetValue(type, out SuperWeaponState state) ? state : SuperWeaponState.Unavailable;
@@ -53,7 +56,14 @@ namespace EmpireAtWar.Entities.SuperWeapons
             }
 
             Transition(type, SuperWeaponState.Ready, SuperWeaponState.Unavailable);
-            _cooldownLeft[type] = COOLDOWN_DURATION;
+            if (!IsCooldownDisabled) _cooldownLeft[type] = COOLDOWN_DURATION;
+        }
+
+        /// <summary>Turning the cooldown off also ends every cooldown in progress.</summary>
+        public void SetCooldownDisabled(bool isDisabled)
+        {
+            IsCooldownDisabled = isDisabled;
+            if (isDisabled) Tick(float.PositiveInfinity);
         }
 
         /// <summary>Loads a saved state and remaining cooldown for one weapon.</summary>
