@@ -52,6 +52,9 @@
 
 ### Bugs
 
+- [ ] **Mac: rainbow artifacts on ship explosions / wrecks** → [[TODOs/Bugs/Mac_Death_Vfx_Rainbow_Artifacts]]
+  - 2026-11-29: **blocked on a Mac screenshot** (plus chip, quality preset, timing). Suspects: shockwave refraction, wreck hull shader, explosion particles; no fault found from source on Windows. No code changed.
+
 - [ ] **Battle facing, attack-move groups and Xyston targeting (#1 #2 #3 #5)** → [[TODOs/Bugs/Battle_Facing_AttackMove_And_Xyston_Fixes]]
   - 2026-11-26: plan created from dev/Editor logs 2026-11-24–26 (last battle was a release build: no `_ai_orders.csv`). Attack-order stern turns gone since `85614d1dc` (0 / 160 samples); Attack-Move still turns away (settle hops, ~30% target churn). Xyston closes in at 602–667 < 667 engage (aft mains rule); superlaser auto-cast ranks class above the ordered target. Not started; decisions D1–D4 open.
   - 2026-11-26: fixes re-checked against source and logs; plan rewritten. #3 is hold ↔ approach flapping (main-battery test has no held margin; 861 / 27,260 legs re-issued). #1 settle hops fly backwards because the planner moves an occupied goal up to 4 hull radii, unchecked. 83% of Attack-Move "stern" samples have no target (en route). Churn 19%, mostly target deaths → stickiness deferred. #5 fix also changes Ion Pulse → new D5. No code changed, no tests run.
