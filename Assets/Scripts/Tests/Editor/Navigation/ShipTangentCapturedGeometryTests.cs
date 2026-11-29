@@ -24,7 +24,7 @@ namespace EmpireAtWar.Tests.Editor
             AssertCapturedRouteBuilds(1696, ShipTangentRouteJob.FAILURE_ARC_REPAIR);
         }
 
-        [Test]
+        [Test, Explicit("Slow captured-battle replay (~11 s); runs in the explicit Navigation sweep")]
         public void Battle7145_TouchingSameSideFilletsKeepTheirContactTangent()
         {
             // Two same-side fillets meet the midpoint of a short leg; one lies inside the other,
@@ -32,7 +32,7 @@ namespace EmpireAtWar.Tests.Editor
             AssertCapturedRouteBuilds(7145, ShipTangentRouteJob.FAILURE_NO_TANGENT);
         }
 
-        [Test]
+        [Test, Explicit("Slow captured-battle replay (~11 s); runs in the explicit Navigation sweep")]
         public void Battle10694_NearlyCollinearCornerIsNotReinsertedUntilTheRepairLimit()
         {
             // The leg past an overlapping disk pierces it by ~0.005 units; its corner turns 8e-5 rad.

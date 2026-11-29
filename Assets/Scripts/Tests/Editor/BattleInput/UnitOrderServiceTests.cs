@@ -492,6 +492,29 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
+        public void AttackMove_ShortOrder_BackRowShipPastItsSlotHoldsInsteadOfFlyingBack()
+        {
+            FakeEntity capital = Entity(1, TestPlayers.Human);
+            FakeEntity artillery = Entity(2, TestPlayers.Human);
+            capital.Command.HullTier = 5;
+            artillery.Command.HullTier = 4;
+            artillery.Command.IsBackRow = true;
+            capital.Command.NavigationRadius = 150f;
+            artillery.Command.NavigationRadius = 60f;
+            capital.Command.WorldPosition = new Vector3(-200f, 0f, 0f);
+            artillery.Command.WorldPosition = new Vector3(200f, 0f, 0f);
+            // Closer than the back row's depth behind the point.
+            Vector3 point = new Vector3(0f, 0f, 100f);
+
+            _unitOrderService.IssueAttackMove(new IEntity[] { capital, artillery }, point);
+
+            Assert.That(capital.Command.LastPoint.z, Is.EqualTo(point.z).Within(0.01f),
+                "The front line still stands on the point.");
+            Assert.That(artillery.Command.LastPoint, Is.EqualTo(artillery.Command.WorldPosition),
+                "Its row slot is behind it: the ship holds where it stands.");
+        }
+
+        [Test]
         public void AttackMove_RepeatedNearby_KeepsEachShipsSlotOffset()
         {
             FakeEntity[] ships = { Entity(1, TestPlayers.Human), Entity(2, TestPlayers.Human), Entity(3, TestPlayers.Human) };

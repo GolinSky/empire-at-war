@@ -165,8 +165,8 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [TestCase(100)]
-        [TestCase(500)]
-        [TestCase(1000)]
+        [TestCase(500, Explicit = true, Reason = "Larger profiling size; the 100-entity case covers the allocation contract")]
+        [TestCase(1000, Explicit = true, Reason = "Larger profiling size; the 100-entity case covers the allocation contract")]
         public void Profile_Collection(int entityCount)
         {
             var allocationRecorder = UnityEngine.Profiling.Recorder.Get("GC.Alloc");

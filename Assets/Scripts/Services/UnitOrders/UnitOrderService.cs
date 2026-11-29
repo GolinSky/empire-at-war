@@ -408,6 +408,7 @@ namespace EmpireAtWar.Services.UnitOrders
             List<Vector3> slots = TryReuseAttackMoveLayout(entities, commands, point) ??
                 AttackMoveRows(commands, point);
             if (entities.Count > 0) RememberAttackMoveLayout(entities, point, slots);
+            HoldUnitsPastTheirSlot(commands, point, slots);
             AttackMoveEngagement engagement = new AttackMoveEngagement();
             PaceCluster[] clusters = pace == MovePace.Formation
                 ? CreateAttackMoveClusters(entities, commands, point)
@@ -663,6 +664,23 @@ namespace EmpireAtWar.Services.UnitOrders
             for (int i = 0; i < destinations.Count; i++)
                 slots.Add(new Vector3(destinations[i].X, commands[i].WorldPosition.y, destinations[i].Z));
             return slots;
+        }
+
+        // A row slot lies behind the point along the group heading. On a short order a unit can already stand
+        // between its slot and the point (a back-row Victory I turned 180 degrees to fly back to its row): it then
+        // holds where it stands.
+        private static void HoldUnitsPastTheirSlot(IReadOnlyList<IAttackMoveFacade> commands, Vector3 point,
+            List<Vector3> slots)
+        {
+            Vector3 center = Vector3.zero;
+            for (int i = 0; i < commands.Count; i++) center += commands[i].WorldPosition;
+            Vector3 heading = PlanarGeometry.Flatten(point - center / commands.Count);
+            for (int i = 0; i < commands.Count; i++)
+            {
+                Vector3 position = commands[i].WorldPosition;
+                if (Vector3.Dot(heading, slots[i] - position) < 0f && Vector3.Dot(heading, point - position) > 0f)
+                    slots[i] = position;
+            }
         }
 
         private void Publish(UnitActionId action, IReadOnlyList<IEntity> receivers,

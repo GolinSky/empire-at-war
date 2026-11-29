@@ -93,7 +93,7 @@ using ILifecycleTickable = EmpireAtWar.Lifecycle.ITickable;
 
 namespace EmpireAtWar.Tests.Editor
 {
-    [Category("Core")]
+    [Category("Composition")]
     public sealed class RealEntityCompositionTests
     {
         private const string PROJECT_PREFAB_PATH = "Assets/Resources/ProjectContext.prefab";
@@ -748,6 +748,25 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(abilities.Slots.Single(slot => slot.Id == ShipAbilityId.XystonSuperlaser).State,
                 Is.EqualTo(ShipAbilityState.Ready));
             Assert.That(entity.GetFacade<ICompositeBeamFacade>().Muzzle, Is.EqualTo(ship.CompositeBeamMuzzle));
+        }
+
+        [TestCase(ShipType.Resurgent)]
+        [TestCase(ShipType.ISDII)]
+        [Category("Abilities")]
+        public void SpawnedShip_EveryAbilityIsPressable(ShipType shipType)
+        {
+            BuildSaveProject();
+            MapLayout layout = BuildSaveBattle();
+            HumanPlayerScope human = _battle.GetComponentsInChildren<HumanPlayerScope>(true).Single();
+            PlayerSlot owner = human.Container.Resolve<PlayerSlot>();
+            ShipEntity ship = human.Container.Resolve<ShipFactory>().Create(owner.Id, shipType,
+                layout.GetStationPosition(owner.Id));
+            IEntity entity = _battle.Container.Resolve<IEntityLocator>().GetEntity(ship.EntityId);
+            foreach (ShipAbilitySlot slot in entity.GetFacade<IShipAbilityFacade>().Slots)
+            {
+                Assert.That(slot.IsAvailable, Is.True, slot.Id + " available");
+                Assert.That(slot.CanPress, Is.True, slot.Id + " pressable");
+            }
         }
 
         [Test]

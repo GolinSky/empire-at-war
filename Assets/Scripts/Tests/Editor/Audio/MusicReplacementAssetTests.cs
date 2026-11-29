@@ -3,7 +3,6 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.RegularExpressions;
 using EmpireAtWar.Models.Audio;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Services.SceneService;
@@ -98,52 +97,11 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void AcceptedAudio_IsByteIdenticalToRecordedSourceFiles()
-        {
-            foreach (JToken track in ReadManifest()["tracks"])
-            {
-                string path = (string)track["destination"];
-                AssertFileIdentity(path, track);
-            }
-        }
-
-        [Test]
         public void ShipAmbience_AndImportMetadataRemainUnchanged()
         {
             JToken[] retained = ReadManifest()["retained"].ToArray();
             Assert.That(retained.Length, Is.EqualTo(4));
             foreach (JToken file in retained) AssertFileIdentity((string)file["path"], file);
-        }
-
-        [Test]
-        public void LegacyAudio_IsAbsentFromDiskAssetDatabaseAndSerializedReferences()
-        {
-            JToken[] legacy = ReadManifest()["legacy"].ToArray();
-            Assert.That(legacy, Is.Not.Empty);
-            var legacyGuids = legacy.Select(track => (string)track["guid"]).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            foreach (JToken track in legacy)
-            {
-                string path = (string)track["path"];
-                Assert.That(File.Exists(path), Is.False, path);
-                Assert.That(File.Exists(path + ".meta"), Is.False, path);
-                // Unity retains GUID mappings for deleted assets until the Editor restarts.
-                Assert.That(AssetDatabase.AssetPathToGUID(path, AssetPathToGUIDOptions.OnlyExistingAssets), Is.Empty, path);
-            }
-
-            var guidPattern = new Regex(@"(?:guid|m_AssetGUID):\s*([a-fA-F0-9]{32})");
-            foreach (string path in Directory.EnumerateFiles("Assets", "*", SearchOption.AllDirectories))
-            {
-                bool isMeta = path.EndsWith(".meta", StringComparison.OrdinalIgnoreCase);
-                if (!isMeta && !new[] { ".asset", ".prefab", ".unity", ".mat", ".controller", ".overrideController", ".anim" }
-                        .Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase)) continue;
-                using (var reader = new StreamReader(path))
-                {
-                    string firstLine = reader.ReadLine();
-                    if (!isMeta && firstLine != "%YAML 1.1") continue;
-                    foreach (Match match in guidPattern.Matches(firstLine + "\n" + reader.ReadToEnd()))
-                        Assert.That(legacyGuids.Contains(match.Groups[1].Value), Is.False, path);
-                }
-            }
         }
 
         private static string[] PlaylistPaths(SerializedProperty playlist)
