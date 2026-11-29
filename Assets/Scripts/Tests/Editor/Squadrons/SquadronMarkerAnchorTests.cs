@@ -22,7 +22,7 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(anchor.Advance(centroid, FRAME), Is.False);
             }
 
-            Assert.That((centroid - anchor.Position).magnitude, Is.LessThan(SPEED * 0.25f));
+            Assert.That((centroid - anchor.Position).magnitude, Is.LessThan(SPEED * SquadronMarkerAnchor.SMOOTH_TIME * 1.25f));
         }
 
         [Test]

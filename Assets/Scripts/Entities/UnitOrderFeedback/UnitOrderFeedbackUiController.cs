@@ -1,4 +1,6 @@
 using static EmpireAtWar.Utils.FormationConversion;
+using System.Collections.Generic;
+using EmpireAtWar.Components.Squadrons.Icon;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
@@ -28,6 +30,7 @@ namespace EmpireAtWar.Entities.UnitOrderFeedback
         private readonly IShipAbilityTargeting _abilities;
         private readonly SuperWeaponTargetingModel _superWeapons;
         private readonly ShipAbilityCatalog _abilityCatalog;
+        private readonly IBattleMarkerLayer _markerLayer;
         private UnitOrderFeedbackUi _ui;
         private IEntity _feedbackTarget;
         // Attack-move marks a point, not an entity.
@@ -45,8 +48,10 @@ namespace EmpireAtWar.Entities.UnitOrderFeedback
             IUnitOrderService unitOrderService, ILocalPlayer localPlayer,
             UnitActionTargetingModel targeting, IOrderCursorService orderCursor,
             IPointerInput pointerInput, IShipAbilityTargeting abilities,
-            SuperWeaponTargetingModel superWeapons, ShipAbilityCatalog abilityCatalog) : base(uiService, cancelRouter)
+            SuperWeaponTargetingModel superWeapons, ShipAbilityCatalog abilityCatalog,
+            IBattleMarkerLayer markerLayer) : base(uiService, cancelRouter)
         {
+            _markerLayer = markerLayer;
             _abilities = abilities;
             _superWeapons = superWeapons;
             _abilityCatalog = abilityCatalog;
@@ -102,8 +107,21 @@ namespace EmpireAtWar.Entities.UnitOrderFeedback
                 return;
             }
 
-            _ui.SetTargetOrderPosition(_cameraService.WorldToScreenPoint(
-                _feedbackTarget.GetFacade<IEntityTransformFacade>().Transform.position));
+            _ui.SetTargetOrderPosition(GetTargetScreenPosition(_feedbackTarget));
+        }
+
+        // A squadron is marked on its icon; the fighters themselves are too small and scattered to read.
+        private Vector2 GetTargetScreenPosition(IEntity target)
+        {
+            IReadOnlyList<IBattleMarker> markers = _markerLayer.Markers;
+            for (int i = 0; i < markers.Count; i++)
+            {
+                IBattleMarker marker = markers[i];
+                if (marker.IsSquadron && marker.IsShown && marker.EntityId == target.Id)
+                    return marker.ScreenRect.center;
+            }
+
+            return _cameraService.WorldToScreenPoint(target.GetFacade<IEntityTransformFacade>().Transform.position);
         }
 
         private Sprite GetCursorIcon(OrderCursor cursor) => cursor switch
@@ -123,9 +141,7 @@ namespace EmpireAtWar.Entities.UnitOrderFeedback
         {
             _feedbackTarget = target;
             _feedbackPoint = null;
-            _ui.PlayTargetOrder(_cameraService.WorldToScreenPoint(
-                target.GetFacade<IEntityTransformFacade>().Transform.position), action, actionIcon,
-                TargetFeedbackCompleted);
+            _ui.PlayTargetOrder(GetTargetScreenPosition(target), action, actionIcon, TargetFeedbackCompleted);
         }
 
         private void HandleAbilityTargetAccepted(ShipAbilityId id, IEntity target) =>

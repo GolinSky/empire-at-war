@@ -2,10 +2,10 @@ using UnityEngine;
 
 namespace EmpireAtWar.Components.Squadrons.Icon
 {
-    /// <summary>Low-passes the fighter centroid; the icon follows the squadron without cruise-speed or tether lag.</summary>
+    /// <summary>Low-passes the fighter centroid; the icon drifts after the squadron instead of copying dogfight jitter.</summary>
     internal sealed class SquadronMarkerAnchor
     {
-        private const float SMOOTH_TIME = 0.15f;
+        internal const float SMOOTH_TIME = 0.4f;
         private const float TELEPORT_DISTANCE = 150f;
         private Vector3 _lastCentroid;
         private Vector3 _velocity;

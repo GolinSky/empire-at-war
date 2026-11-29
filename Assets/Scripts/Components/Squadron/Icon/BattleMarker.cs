@@ -8,7 +8,7 @@ namespace EmpireAtWar.Components.Squadrons.Icon
 {
     public sealed class BattleMarker : IBattleMarker, IDisposable
     {
-        private const float SMOOTH_TIME = 0.1f;
+        private const float SMOOTH_TIME = 0.25f;
         private readonly IBattleMarkerLayer _layer;
         private readonly RectTransform _root;
         private readonly Image _frame;
