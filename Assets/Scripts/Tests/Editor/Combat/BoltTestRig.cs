@@ -81,7 +81,14 @@ namespace EmpireAtWar.Tests.Weapon
             public IHardPointModel[] GetShipUnits(HardPointType type) => Array.Empty<IHardPointModel>();
             public Vector3 GetImpactPosition(Vector3 origin, Vector3 target, DamageType type) =>
                 HasShields ? new Vector3(0f, 0f, Mathf.Max(origin.z, 40f)) : target;
-            public bool ShowShieldImpact(Vector3 position, float damage) => false;
+            public int ShieldImpactCount { get; private set; }
+            public int SustainedShieldImpactCount { get; private set; }
+            public bool ShowShieldImpact(Vector3 position, float damage)
+            {
+                ShieldImpactCount++;
+                return false;
+            }
+            public void SustainShieldImpact(Vector3 position, float damage) => SustainedShieldImpactCount++;
         }
     }
 }

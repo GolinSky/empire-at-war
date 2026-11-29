@@ -13,6 +13,10 @@ namespace EmpireAtWar.ViewComponents.Weapon
         private static readonly int BEAM_LENGTH = Shader.PropertyToID("_BeamLength");
         private static readonly int CORE_COLOR = Shader.PropertyToID("_CoreColor");
         private static readonly int BODY_COLOR = Shader.PropertyToID("_BodyColor");
+        // World endpoints let the shader hold a minimum on-screen width; contact flares the beam end.
+        private static readonly int BEAM_START = Shader.PropertyToID("_BeamStart");
+        private static readonly int BEAM_END = Shader.PropertyToID("_BeamEnd");
+        private static readonly int BEAM_CONTACT = Shader.PropertyToID("_BeamContact");
         // HDR peaks of the HeavyLaserBeam material (core 3.5, body 2.2); the beam colour sets only the hue.
         private const float CORE_INTENSITY = 3.5f;
         private const float BODY_INTENSITY = 2.2f;
@@ -23,6 +27,8 @@ namespace EmpireAtWar.ViewComponents.Weapon
         [SerializeField] private ParticleSystem muzzleEffect;
         [SerializeField] private ParticleSystem contactEffect;
         [SerializeField] private ParticleSystem hullSparks;
+        [Tooltip("Flare where the beam meets a shield; hull contact uses hullSparks instead.")]
+        [SerializeField] private ParticleSystem shieldContactEffect;
         [SerializeField] private Light muzzleLight;
 
         private MaterialPropertyBlock _properties;
@@ -62,6 +68,7 @@ namespace EmpireAtWar.ViewComponents.Weapon
             muzzleLight.transform.position = origin;
             contactEffect.transform.position = end;
             hullSparks.transform.position = end;
+            shieldContactEffect.transform.position = end;
 
             if (!_stopping && !_discharged && age >= CHARGE_DURATION)
             {
@@ -74,6 +81,7 @@ namespace EmpireAtWar.ViewComponents.Weapon
             {
                 SetEmission(contactEffect, hasContact);
                 SetEmission(hullSparks, hasContact && armorContact);
+                SetEmission(shieldContactEffect, hasContact && !armorContact);
             }
 
             float flicker = 1f + 0.025f * Mathf.Sin(age * 93f) + 0.015f * Mathf.Sin(age * 137f);
@@ -81,6 +89,9 @@ namespace EmpireAtWar.ViewComponents.Weapon
             _properties.SetFloat(BEAM_AGE, age);
             _properties.SetFloat(BEAM_FADE, 1f - fade);
             _properties.SetFloat(BEAM_LENGTH, Vector3.Distance(origin, end));
+            _properties.SetVector(BEAM_START, origin);
+            _properties.SetVector(BEAM_END, end);
+            _properties.SetFloat(BEAM_CONTACT, hasContact && !_stopping ? 1f : 0f);
             beam.SetPropertyBlock(_properties);
             float charge = Mathf.Clamp01(age / CHARGE_DURATION);
             float discharge = Mathf.Max(0f, 1f - Mathf.Abs(age - CHARGE_DURATION) / 0.08f);
@@ -99,6 +110,7 @@ namespace EmpireAtWar.ViewComponents.Weapon
             muzzleEffect.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             contactEffect.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             hullSparks.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            shieldContactEffect.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         }
 
         public void ResetVisuals()
@@ -107,6 +119,7 @@ namespace EmpireAtWar.ViewComponents.Weapon
             muzzleEffect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             contactEffect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             hullSparks.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            shieldContactEffect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             muzzleLight.enabled = false;
             _active = false;
             _stopping = false;
@@ -120,7 +133,7 @@ namespace EmpireAtWar.ViewComponents.Weapon
         {
             if (_tintedEffects == null)
             {
-                _tintedEffects = new[] { chargeEffect, muzzleEffect, contactEffect, hullSparks };
+                _tintedEffects = new[] { chargeEffect, muzzleEffect, contactEffect, hullSparks, shieldContactEffect };
                 _authoredEffectColors = new Color[_tintedEffects.Length];
                 for (int i = 0; i < _tintedEffects.Length; i++)
                     _authoredEffectColors[i] = _tintedEffects[i].main.startColor.color;

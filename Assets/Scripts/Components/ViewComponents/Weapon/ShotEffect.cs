@@ -77,6 +77,13 @@ namespace EmpireAtWar.ViewComponents.Weapon
             _impactPresenter.Play(_impactTarget, _impactSurface, position, direction, _impactSize, _impactDamage);
         }
 
+        /// <summary>Keeps a held contact visible on the target after the first impact.</summary>
+        protected void SustainImpact(Vector3 position)
+        {
+            if (_impactTarget == null) return;
+            _impactPresenter.Sustain(_impactTarget, _impactDamageType, position, _impactDamage);
+        }
+
         protected Vector3 ResolveAimPoint(Vector3 origin, Vector3 target)
         {
             return _impactTarget == null ? target :

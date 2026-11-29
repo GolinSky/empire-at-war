@@ -24,7 +24,7 @@ Counts are fixture source files carrying a category in the class header. A file 
 | `Balance` | 12 |
 | `BattleInput` | 31 |
 | `Capture` | 11 |
-| `Combat` | 24 |
+| `Combat` | 25 |
 | `Core` | 27 |
 | `Economy` | 12 |
 | `EnemyAi` | 19 |
@@ -177,6 +177,7 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [CombatModifiersTests.cs](../../Assets/Scripts/Tests/Editor/Combat/CombatModifiersTests.cs)
 - [HitAccumulatorTests.cs](../../Assets/Scripts/Tests/Editor/Combat/HitAccumulatorTests.cs)
 - [OverkillTargetingTests.cs](../../Assets/Scripts/Tests/Editor/Combat/OverkillTargetingTests.cs)
+- [ShieldImpactBufferTests.cs](../../Assets/Scripts/Tests/Editor/Combat/ShieldImpactBufferTests.cs)
 - [ShieldSurfaceClipParityTests.cs](../../Assets/Scripts/Tests/Editor/Combat/ShieldSurfaceClipParityTests.cs)
 - [ShotEffectPoolLifecycleTests.cs](../../Assets/Scripts/Tests/Editor/Combat/ShotEffectPoolLifecycleTests.cs)
 - [TargetOriginCaptureTests.cs](../../Assets/Scripts/Tests/Editor/Combat/TargetOriginCaptureTests.cs)

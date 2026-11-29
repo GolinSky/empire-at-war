@@ -24,17 +24,20 @@ Shader "EmpireAtWar/Ship Shield"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
             #define MAX_IMPACTS 8
-            // Ring width, and how far the ring travels before the impact fades, as fractions of the impact radius.
+            // Ring width, and how far a ring travels in one period, as fractions of the impact radius.
             #define WAVE_WIDTH_RATIO 0.3
             #define WAVE_REACH 1.5
+            // A spot hit again keeps glowing and sends out one ring per period; a single hit sends one ring.
+            #define RING_PERIOD 0.5
+            #define GLOW_STRENGTH 0.6
             CBUFFER_START(UnityPerMaterial)
                 half4 _ShieldColor;
                 float _Brightness, _FadeDuration;
             CBUFFER_END
-            // xyz: object-space hit point on the shell, w: hit time.
+            // xyz: object-space contact point on the shell, w: time the spot appeared.
             float4 _Impacts[MAX_IMPACTS];
-            // World-unit radius per impact, set from the hit's damage, so equal hits look equal on any shield size.
-            float _ImpactRadii[MAX_IMPACTS];
+            // x: world-unit radius set from the hit's damage, y: time of the spot's latest hit.
+            float4 _ImpactParams[MAX_IMPACTS];
             float _DisplacementRatio, _MaxDisplacement;
             int _ImpactCount;
             float _ShieldTime;
@@ -43,20 +46,27 @@ Shader "EmpireAtWar/Ship Shield"
             struct Attributes { float3 positionOS : POSITION; float3 normalOS : NORMAL; };
             struct Varyings { float4 positionCS : SV_POSITION; float3 surfaceOS : TEXCOORD0; };
 
-            void EvaluateImpact(float3 surface, int index, out float patch, out float wave, out float fade)
+            void EvaluateImpact(float3 surface, int index, out float glow, out float ring)
             {
-                float age = max(0.0, _ShieldTime - _Impacts[index].w);
+                float start = _Impacts[index].w;
+                float lastHit = _ImpactParams[index].y;
+                float sinceStart = max(0.0, _ShieldTime - start);
+                float sinceHit = max(0.0, _ShieldTime - lastHit);
                 float duration = max(0.001, _FadeDuration);
-                fade = (1.0 - smoothstep(0.0, duration, age)) * smoothstep(0.0, min(0.06, duration * 0.1), age);
-                float radius = max(0.001, _ImpactRadii[index]);
+                float fadeIn = smoothstep(0.0, min(0.06, duration * 0.1), sinceStart);
+                // Steady while hits keep landing, fades over the duration after the last one.
+                float fade = (1.0 - smoothstep(0.0, duration, sinceHit)) * fadeIn;
+                float radius = max(0.001, _ImpactParams[index].x);
                 // Straight-line distance in world units; the shell is tight, so it stays close to the surface path.
                 float distance = length((surface - _Impacts[index].xyz) * _ShieldAxes);
-                patch = 1.0 - smoothstep(0.0, radius, distance);
-                // The ring keeps full strength across the patch and dies out by WAVE_REACH radii.
-                float phase = (distance - age * radius * WAVE_REACH / duration) / (radius * WAVE_WIDTH_RATIO);
-                float envelope = 1.0 - smoothstep(0.0, 1.0, abs(phase));
+                glow = (1.0 - smoothstep(0.0, radius, distance)) * fade;
+                // Latest ring released at or before the last hit; no new rings once hits stop.
+                float released = min(floor(sinceStart / RING_PERIOD), floor((lastHit - start) / RING_PERIOD));
+                float age = sinceStart - max(0.0, released) * RING_PERIOD;
+                float phase = (distance - age * radius * WAVE_REACH / RING_PERIOD) / (radius * WAVE_WIDTH_RATIO);
                 float reach = 1.0 - smoothstep(radius, radius * WAVE_REACH, distance);
-                wave = sin(phase * TWO_PI) * envelope * reach;
+                // One crest per ring.
+                ring = saturate(cos(phase * PI)) * step(abs(phase), 0.5) * reach * fadeIn;
             }
 
             Varyings Vert(Attributes input)
@@ -66,26 +76,30 @@ Shader "EmpireAtWar/Ship Shield"
                 float displacement = 0.0;
                 for (int i = 0; i < _ImpactCount; i++)
                 {
-                    float patch, wave, fade;
-                    EvaluateImpact(output.surfaceOS, i, patch, wave, fade);
-                    displacement += wave * fade * _ImpactRadii[i] * _DisplacementRatio;
+                    float glow, ring;
+                    EvaluateImpact(output.surfaceOS, i, glow, ring);
+                    displacement = max(displacement, ring * _ImpactParams[i].x * _DisplacementRatio);
                 }
                 float3 positionWS = TransformObjectToWorld(input.positionOS);
-                positionWS += TransformObjectToWorldNormal(input.normalOS) * clamp(displacement, -_MaxDisplacement, _MaxDisplacement);
+                positionWS += TransformObjectToWorldNormal(input.normalOS) * min(displacement, _MaxDisplacement);
                 output.positionCS = TransformWorldToHClip(positionWS);
                 return output;
             }
 
             half4 Frag(Varyings input) : SV_Target
             {
-                float visibility = 0.0;
+                // Soft union for glows and max for rings, so overlapping spots never saturate into a blob.
+                float uncovered = 1.0;
+                float rings = 0.0;
                 float3 surface = input.surfaceOS;
                 for (int i = 0; i < _ImpactCount; i++)
                 {
-                    float patch, wave, fade;
-                    EvaluateImpact(surface, i, patch, wave, fade);
-                    visibility += (patch + abs(wave)) * fade;
+                    float glow, ring;
+                    EvaluateImpact(surface, i, glow, ring);
+                    uncovered *= 1.0 - glow;
+                    rings = max(rings, ring);
                 }
+                float visibility = (1.0 - uncovered) * GLOW_STRENGTH + rings;
                 return half4(_ShieldColor.rgb * _Brightness, saturate(visibility * _ShieldColor.a));
             }
             ENDHLSL

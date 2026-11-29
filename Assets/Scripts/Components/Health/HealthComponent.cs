@@ -336,5 +336,10 @@ namespace EmpireAtWar.Components.Ship.Health
             }
             return true;
         }
+
+        public void SustainShieldImpact(Vector3 position, float damage)
+        {
+            if (_shield != null && !_isReleased) _shield.ShowImpact(position, damage);
+        }
     }
 }

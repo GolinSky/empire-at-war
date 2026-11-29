@@ -9,7 +9,6 @@ namespace EmpireAtWar.ViewComponents.Health
 {
     public sealed class Shield : MonoBehaviour, IShieldView
     {
-        private const int MAX_IMPACTS = 8;
         // Impact radius in world units grows with the square root of the hit's damage:
         // laser (6) ~2.4, turbolaser (20) ~4.5, heavy turbolaser (50) ~7.1, beam (150) ~12.2.
         private const float RADIUS_PER_SQRT_DAMAGE = 1f;
@@ -17,10 +16,19 @@ namespace EmpireAtWar.ViewComponents.Health
         private const float MAX_IMPACT_RADIUS = 16f;
         // Vertex bulge as a fraction of the impact radius.
         private const float DISPLACEMENT_RATIO = 0.08f;
+        private static readonly int IMPACTS = Shader.PropertyToID("_Impacts");
+        private static readonly int IMPACT_PARAMS = Shader.PropertyToID("_ImpactParams");
+        private static readonly int IMPACT_COUNT = Shader.PropertyToID("_ImpactCount");
+        private static readonly int SHIELD_TIME = Shader.PropertyToID("_ShieldTime");
+        private static readonly int SHIELD_AXES = Shader.PropertyToID("_ShieldAxes");
+        private static readonly int SHIELD_COLOR = Shader.PropertyToID("_ShieldColor");
+        private static readonly int BRIGHTNESS = Shader.PropertyToID("_Brightness");
+        private static readonly int FADE_DURATION = Shader.PropertyToID("_FadeDuration");
+        private static readonly int DISPLACEMENT_RATIO_ID = Shader.PropertyToID("_DisplacementRatio");
+        private static readonly int MAX_DISPLACEMENT = Shader.PropertyToID("_MaxDisplacement");
 
         [SerializeField] private MeshRenderer shieldRenderer;
-        private readonly Vector4[] _impacts = new Vector4[MAX_IMPACTS];
-        private readonly float[] _impactRadii = new float[MAX_IMPACTS];
+        private readonly ShieldImpactBuffer _impacts = new ShieldImpactBuffer();
         private MaterialPropertyBlock _properties;
 
         [SerializeField, ColorUsage(true, true)] private Color color = new Color(0.15f, 0.65f, 1f, 0.65f);
@@ -35,8 +43,6 @@ namespace EmpireAtWar.ViewComponents.Health
         // Burst-ready copy of hullPlanes. Every tracked shot clips against all planes (1024 per baked hull) each frame.
         private NativeArray<float4x4> _planes;
         private NativeArray<float> _clipEnter;
-
-        private int _impactCount;
 
         private bool _active;
 
@@ -58,7 +64,7 @@ namespace EmpireAtWar.ViewComponents.Health
             _active = active;
             if (!active)
             {
-                _impactCount = 0;
+                _impacts.Clear();
                 shieldRenderer.enabled = false;
             }
         }
@@ -74,7 +80,7 @@ namespace EmpireAtWar.ViewComponents.Health
             }
             _meshBounds = mesh.bounds;
             shieldRenderer.localBounds = _meshBounds;
-            _impactCount = 0;
+            _impacts.Clear();
             shieldRenderer.enabled = false;
         }
 
@@ -138,63 +144,51 @@ namespace EmpireAtWar.ViewComponents.Health
         {
             if (!_active) return;
             Vector3 local = shieldRenderer.transform.InverseTransformPoint(position);
-            if (_impactCount == MAX_IMPACTS)
-            {
-                System.Array.Copy(_impacts, 1, _impacts, 0, MAX_IMPACTS - 1);
-                System.Array.Copy(_impactRadii, 1, _impactRadii, 0, MAX_IMPACTS - 1);
-                _impactCount--;
-            }
-
-            _impacts[_impactCount] = new Vector4(local.x, local.y, local.z, Time.time);
-            _impactRadii[_impactCount] = Mathf.Clamp(RADIUS_PER_SQRT_DAMAGE * Mathf.Sqrt(damage),
-                MIN_IMPACT_RADIUS, MAX_IMPACT_RADIUS);
-            _impactCount++;
-            UpdateMaterial();
+            float radius = Mathf.Clamp(RADIUS_PER_SQRT_DAMAGE * Mathf.Sqrt(damage), MIN_IMPACT_RADIUS,
+                MAX_IMPACT_RADIUS);
+            _impacts.Add(local, radius, Time.time, GetAxes());
+            // The material is written once per frame in LateUpdate, however many hits land.
+            shieldRenderer.enabled = true;
         }
 
         private void LateUpdate()
         {
-            if (!_active || _impactCount == 0) return;
-            int liveCount = 0;
-            for (int i = 0; i < _impactCount; i++)
-            {
-                if (Time.time - _impacts[i].w >= fadeDuration) continue;
-                _impacts[liveCount] = _impacts[i];
-                _impactRadii[liveCount] = _impactRadii[i];
-                liveCount++;
-            }
+            if (!_active || _impacts.Count == 0) return;
+            _impacts.Prune(Time.time, fadeDuration);
+            shieldRenderer.enabled = _impacts.Count > 0;
+            if (_impacts.Count > 0) UpdateMaterial();
+        }
 
-            _impactCount = liveCount;
-            shieldRenderer.enabled = _impactCount > 0;
-            if (_impactCount > 0) UpdateMaterial();
+        private Vector3 GetAxes()
+        {
+            Vector3 axes = shieldRenderer.transform.lossyScale;
+            return new Vector3(Mathf.Abs(axes.x), Mathf.Abs(axes.y), Mathf.Abs(axes.z));
         }
 
         private void UpdateMaterial()
         {
-            if (_properties == null) _properties = new MaterialPropertyBlock();
-            Vector3 axes = shieldRenderer.transform.lossyScale;
-            axes = new Vector3(Mathf.Abs(axes.x), Mathf.Abs(axes.y), Mathf.Abs(axes.z));
-            float maxRadius = 0f;
-            for (int i = 0; i < _impactCount; i++)
-                maxRadius = Mathf.Max(maxRadius, _impactRadii[i]);
-            float maxDisplacement = maxRadius * DISPLACEMENT_RATIO;
-            _properties.SetVectorArray("_Impacts", _impacts);
-            _properties.SetFloatArray("_ImpactRadii", _impactRadii);
-            _properties.SetInt("_ImpactCount", _impactCount);
-            _properties.SetFloat("_ShieldTime", Time.time);
-            _properties.SetVector("_ShieldAxes", axes);
-            _properties.SetColor("_ShieldColor", color);
-            _properties.SetFloat("_Brightness", brightness);
-            _properties.SetFloat("_FadeDuration", fadeDuration);
-            _properties.SetFloat("_DisplacementRatio", DISPLACEMENT_RATIO);
-            _properties.SetFloat("_MaxDisplacement", maxDisplacement);
+            if (_properties == null)
+            {
+                // Constants stay in the block; SetPropertyBlock resends the whole block each frame.
+                _properties = new MaterialPropertyBlock();
+                _properties.SetColor(SHIELD_COLOR, color);
+                _properties.SetFloat(BRIGHTNESS, brightness);
+                _properties.SetFloat(FADE_DURATION, fadeDuration);
+                _properties.SetFloat(DISPLACEMENT_RATIO_ID, DISPLACEMENT_RATIO);
+            }
+
+            Vector3 axes = GetAxes();
+            float maxDisplacement = _impacts.MaxRadius * DISPLACEMENT_RATIO;
+            _impacts.WriteTo(_properties, IMPACTS, IMPACT_PARAMS, IMPACT_COUNT);
+            _properties.SetFloat(SHIELD_TIME, Time.time);
+            _properties.SetVector(SHIELD_AXES, axes);
+            _properties.SetFloat(MAX_DISPLACEMENT, maxDisplacement);
             shieldRenderer.SetPropertyBlock(_properties);
             // GPU displacement needs bounds beyond the undeformed shell.
             shieldRenderer.localBounds = new Bounds(_meshBounds.center, _meshBounds.size + new Vector3(
                 2f * maxDisplacement / axes.x,
                 2f * maxDisplacement / axes.y,
                 2f * maxDisplacement / axes.z));
-            shieldRenderer.enabled = true;
         }
     }
 }

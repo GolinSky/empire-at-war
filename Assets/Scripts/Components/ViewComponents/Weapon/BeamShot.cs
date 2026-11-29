@@ -7,6 +7,9 @@ namespace EmpireAtWar.ViewComponents.Weapon
     /// <summary>Beam that grows from the muzzle to the target, then holds. Used by beam hardpoints and the Proton Beam ability.</summary>
     public class BeamShot : ShotEffect
     {
+        // Matches the ability damage tick; each pulse refreshes the shield contact spot so its rings keep coming.
+        private const float SHIELD_CONTACT_INTERVAL = 0.2f;
+
         [SerializeField] private LineRenderer beam;
         [SerializeField] private ParticleSystem hitEffect;
         [Tooltip("Optional layered presentation; unassigned beam prefabs retain their existing visuals.")]
@@ -25,6 +28,7 @@ namespace EmpireAtWar.ViewComponents.Weapon
         private float _stopTime;
         private Color _beamColor;
         private float _currentHoldDuration;
+        private float _nextShieldContactTime;
 
         public float FadeDuration => fadeDuration;
 
@@ -128,6 +132,13 @@ namespace EmpireAtWar.ViewComponents.Weapon
                 _isHitPlaying = true;
                 if (HasArmorImpact) hitEffect.Play(true);
                 CompleteImpact(end, _lastAimPoint - _lastOrigin);
+                _nextShieldContactTime = Time.time + SHIELD_CONTACT_INTERVAL;
+            }
+            else if (_isHitPlaying && !IsImpactTargetDestroyed && Time.time >= _nextShieldContactTime)
+            {
+                // Pulses only reach a live shield; once shields drop, the armor effects below take over.
+                SustainImpact(end);
+                _nextShieldContactTime = Time.time + SHIELD_CONTACT_INTERVAL;
             }
 
             if (_isHitPlaying)

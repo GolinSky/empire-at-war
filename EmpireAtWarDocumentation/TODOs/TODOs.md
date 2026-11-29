@@ -54,9 +54,6 @@
 
 - [ ] **Enemy AI battle review 2026-11-29 (Interdictor anchored loop, platforms only at the cap, slow ally help, reserve not deployed, state flapping, order spam)** → [[TODOs/Bugs/Enemy_AI_Battle_Review_2026-11-29]]; overlaps [[TODOs/Bugs/Enemy_AI_Audit_Fixes]]
   - 2026-11-29: plan only, from the 17:10 Empire vs Rebels log. 9 findings F1–F9 with proposed fixes; decisions D1–D3 open. No code changed, no tests run.
-- [ ] **Shield impact spam, beam-on-shield rings, laser white line at distance, tractor beam look** → [[TODOs/Bugs/Shield_And_Beam_Vfx_Fixes]]
-  - 2026-11-29: plan only. One shield slot per contact spot (merge + repeating rings), beam re-pulses the shield every 0.2 s + shield contact effect, laser core coverage fade + 3 px minimum width, tractor beam wider with no core. Decided: beam colours stay (D1); tractor beam = white glow, no inner line (D2). No code changed, no tests run.
-
 - [ ] **Tractor Beam not interactable (Resurgent on spawn; hardpoint-bound abilities audit)** → [[TODOs/Bugs/Tractor_Beam_Not_Interactable]] — 2026-11-29: blocked on repro details; all 15 tractor ships have the hardpoint, spawn test passes.
 - [ ] **Mac: rainbow artifacts on ship explosions / wrecks** → [[TODOs/Bugs/Mac_Death_Vfx_Rainbow_Artifacts]]
   - 2026-11-29: **blocked on a Mac screenshot** (plus chip, quality preset, timing). Suspects: shockwave refraction, wreck hull shader, explosion particles; no fault found from source on Windows. No code changed.
@@ -258,6 +255,8 @@ Code complete; only user acceptance left. Gates → [[TODOs/User_Acceptance_Queu
 
 ### Bugs
 
+- [ ] **Shield impact spam, beam-on-shield rings, laser white line at distance, tractor beam look** → [[Review/Bugs/Shield_And_Beam_Vfx_Fixes]]
+  - 2026-11-29: implemented. Shield contact spots (merge, no eviction, repeating rings, 1 material write/frame); beams re-pulse shields every 0.2 s + `ShieldContact` flare; laser 3 px min width in shader + core fade at distance; tractor wide (3.5) white glow, no core. Tests: Combat, Health, Composition, TractorBeamSettingsTests pass. Gate: in-game look.
 - [ ] **Squadron faction identity rebalance (price, strength, deployment)** → [[Review/Bugs/Squadron_Faction_Identity_Rebalance]]
   - 2026-11-28: CIS had ~2× value per credit. Built `Tools/SquadronRebalance/PairTuner.py` (fair price from tie counts); applied tuned fighter/interceptor stats (fair prices within 3%), weapon bolts, bomber warheads, prices + build time = price / 40, hero prices, station bays `3/9`, carriers equalized by ship size (ship cap 1/2/3/4). Corrected: Acclamator was fine; CIS carriers launched the fewest (9). Tests: Squadrons, Combat, Balance, Economy, Ships, GameFlow, EnemyAi pass. Gate: user battle check. Not committed.
 - [ ] **Enemy AI rebuild after wipe, reserve past the fleet cap, Executor deploy, refund telemetry** → [[Review/Bugs/Enemy_AI_Rebuild_And_Reserve]]

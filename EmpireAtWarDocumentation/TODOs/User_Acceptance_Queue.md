@@ -691,3 +691,10 @@ created: "2026-10-29\r"
 - [ ] [[Review/Bugs/Squadron_Faction_Identity_Rebalance]] — Skirmish, equal credits: X-Wings vs TIE Fighters vs Vultures vs ARC-170s trade evenly; Rebels feel tanky with hard hits, TIEs fast and fragile, CIS swarms win by numbers.
 - [ ] [[Review/Bugs/Squadron_Faction_Identity_Rebalance]] — Carriers of the same size launch the same number at once across factions; stations launch 3; FPS and vision fine with Republic/CIS carriers launching more.
 - [ ] [[Review/Bugs/Squadron_Faction_Identity_Rebalance]] — Build times feel right (A-Wing 19 s, V-Wing 16 s); bombers and heroes at new prices (not DuelSim-checked).
+
+## Shield And Beam VFX Fixes
+
+- [ ] [[Review/Bugs/Shield_And_Beam_Vfx_Fixes]] — Capital ship under fire from 3+ ships: shield shows calm glow + spaced rings, no blob, no popping.
+- [ ] [[Review/Bugs/Shield_And_Beam_Vfx_Fixes]] — Laser beam ability (e.g. Xyston superlaser) on a shielded ship: rings and contact flare last the whole beam; no repeated shield-hit sound.
+- [ ] [[Review/Bugs/Shield_And_Beam_Vfx_Fixes]] — Zoomed-out camera: laser beams read as their colour (blue, red, Executor) with no thin white line or shimmer.
+- [ ] [[Review/Bugs/Shield_And_Beam_Vfx_Fixes]] — Tractor beam: wide, soft, see-through white glow, no inner line; clearly not a laser.

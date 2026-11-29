@@ -45,5 +45,12 @@ namespace EmpireAtWar.Components.Weapon
                 shield.ShowShieldImpact(position, damage)) return;
             Play(surface, position, direction, size);
         }
+
+        /// <summary>Refreshes a held contact on the target's shield; armor contact has its own sustained effects.</summary>
+        public void Sustain(IHealthModelObserver target, DamageType damageType, Vector3 position, float damage)
+        {
+            if (ResolveSurface(target, damageType) == ImpactSurface.Shield && target is IShieldTarget shield)
+                shield.SustainShieldImpact(position, damage);
+        }
     }
 }

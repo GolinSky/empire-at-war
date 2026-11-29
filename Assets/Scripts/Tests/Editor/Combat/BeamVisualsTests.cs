@@ -1,5 +1,6 @@
 using System.Reflection;
 using EmpireAtWar.Components.AttackComponent;
+using EmpireAtWar.Components.Weapon;
 using EmpireAtWar.ViewComponents.Weapon;
 using NUnit.Framework;
 using UnityEngine;
@@ -15,6 +16,7 @@ namespace EmpireAtWar.Tests.Weapon
         private LineRenderer _beam;
         private ParticleSystem _contact;
         private ParticleSystem _sparks;
+        private ParticleSystem _shieldContact;
 
         [SetUp]
         public void SetUp()
@@ -24,6 +26,7 @@ namespace EmpireAtWar.Tests.Weapon
             _visuals = _root.AddComponent<BeamVisuals>();
             _contact = CreateParticles("Contact");
             _sparks = CreateParticles("Sparks");
+            _shieldContact = CreateParticles("Shield contact");
             GameObject lightObject = new GameObject("Muzzle light");
             lightObject.transform.SetParent(_root.transform);
             SetField(_visuals, "beam", _beam);
@@ -31,6 +34,7 @@ namespace EmpireAtWar.Tests.Weapon
             SetField(_visuals, "muzzleEffect", CreateParticles("Muzzle"));
             SetField(_visuals, "contactEffect", _contact);
             SetField(_visuals, "hullSparks", _sparks);
+            SetField(_visuals, "shieldContactEffect", _shieldContact);
             SetField(_visuals, "muzzleLight", lightObject.AddComponent<Light>());
         }
 
@@ -72,11 +76,55 @@ namespace EmpireAtWar.Tests.Weapon
             _visuals.Tick(Vector3.zero, Vector3.forward * 100f, true, false);
             Assert.That(_contact.isEmitting, Is.True);
             Assert.That(_sparks.isEmitting, Is.False);
+            Assert.That(_shieldContact.isEmitting, Is.True);
             _visuals.Tick(Vector3.zero, Vector3.forward * 100f, true, true);
             Assert.That(_sparks.isEmitting, Is.True);
+            Assert.That(_shieldContact.isEmitting, Is.False);
             _visuals.Tick(Vector3.zero, Vector3.forward * 100f, true, false);
             Assert.That(_contact.isEmitting, Is.True);
             Assert.That(_sparks.isEmitting, Is.False);
+            Assert.That(_shieldContact.isEmitting, Is.True);
+            _visuals.Tick(Vector3.zero, Vector3.forward * 100f, false, false);
+            Assert.That(_shieldContact.isEmitting, Is.False, "No contact, no shield flare.");
+        }
+
+        [Test]
+        public void BeamShot_KeepsPulsingShieldContactWhileHolding_AndStopsOnArmorOrDestruction()
+        {
+            var health = new BoltTestRig.VisualHealth { HasShields = true };
+            BeamShot shot = CreateBeamShot();
+            ImpactEffectPresenter impacts = BoltTestRig.Impacts(new BoltTestRig.RecordingImpactView());
+            shot.PrepareImpact(impacts, health, DamageType.Laser, 150f, 1f, true);
+            GameObject target = new GameObject("Beam target");
+            target.transform.SetParent(_root.transform);
+            target.transform.position = Vector3.forward * 100f;
+            shot.PlayBeam(_root.transform, target.transform, 6f, new WeaponProfile());
+            SetField(shot, "_startTime", Time.time - 1f);
+
+            UpdateBeam(shot);
+            Assert.That(health.ShieldImpactCount, Is.EqualTo(1), "Growth completes with one full impact.");
+            Assert.That(health.SustainedShieldImpactCount, Is.Zero);
+            UpdateBeam(shot);
+            Assert.That(health.SustainedShieldImpactCount, Is.Zero, "Pulses wait for their interval.");
+
+            for (int pulse = 1; pulse <= 3; pulse++)
+            {
+                SetField(shot, "_nextShieldContactTime", Time.time);
+                UpdateBeam(shot);
+                Assert.That(health.SustainedShieldImpactCount, Is.EqualTo(pulse));
+            }
+            Assert.That(health.ShieldImpactCount, Is.EqualTo(1), "Pulses never replay the impact (sound).");
+
+            health.HasShields = false;
+            SetField(shot, "_nextShieldContactTime", Time.time);
+            UpdateBeam(shot);
+            Assert.That(health.SustainedShieldImpactCount, Is.EqualTo(3), "Armor contact sends no shield pulses.");
+
+            health.HasShields = true;
+            health.IsDestroyed = true;
+            SetField(shot, "_nextShieldContactTime", Time.time);
+            UpdateBeam(shot);
+            Assert.That(health.SustainedShieldImpactCount, Is.EqualTo(3), "A destroyed target gets no pulses.");
         }
 
         [Test]
@@ -101,22 +149,31 @@ namespace EmpireAtWar.Tests.Weapon
         [Test]
         public void BeamShot_WaitsForResidualsAndRestartsWithoutChangingDamageDuration()
         {
-            BeamShot shot = _root.AddComponent<BeamShot>();
-            SetField(shot, "beam", _beam);
-            SetField(shot, "hitEffect", CreateParticles("Legacy impact"));
-            SetField(shot, "visuals", _visuals);
+            BeamShot shot = CreateBeamShot();
             shot.PlayBeam(_root.transform, _root.transform, 0.5f, new WeaponProfile());
             Assert.That(shot.DamageDuration, Is.EqualTo(0.5f));
             shot.StopBeam();
             MethodInfo complete = typeof(BeamShot).GetMethod("IsVisualComplete", BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.That(complete.Invoke(shot, null), Is.False);
             SetField(_visuals, "_stoppedAt", Time.time - 0.7f);
-            typeof(BeamShot).GetMethod("UpdateBeam", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(shot, null);
+            UpdateBeam(shot);
             Assert.That(complete.Invoke(shot, null), Is.True);
             shot.PlayBeam(_root.transform, _root.transform, 0.5f, new WeaponProfile());
             Assert.That(_beam.enabled, Is.True);
             Assert.That(_visuals.IsComplete, Is.False);
         }
+
+        private BeamShot CreateBeamShot()
+        {
+            BeamShot shot = _root.AddComponent<BeamShot>();
+            SetField(shot, "beam", _beam);
+            SetField(shot, "hitEffect", CreateParticles("Legacy impact"));
+            SetField(shot, "visuals", _visuals);
+            return shot;
+        }
+
+        private static void UpdateBeam(BeamShot shot) =>
+            typeof(BeamShot).GetMethod("UpdateBeam", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(shot, null);
 
         private ParticleSystem CreateParticles(string name)
         {
