@@ -30,6 +30,7 @@ Shader "EmpireAtWar/Ship Shield"
             // A spot hit again keeps glowing and sends out one ring per period; a single hit sends one ring.
             #define RING_PERIOD 0.5
             #define GLOW_STRENGTH 0.6
+            #define RING_STRENGTH 0.7
             CBUFFER_START(UnityPerMaterial)
                 half4 _ShieldColor;
                 float _Brightness, _FadeDuration;
@@ -65,8 +66,11 @@ Shader "EmpireAtWar/Ship Shield"
                 float age = sinceStart - max(0.0, released) * RING_PERIOD;
                 float phase = (distance - age * radius * WAVE_REACH / RING_PERIOD) / (radius * WAVE_WIDTH_RATIO);
                 float reach = 1.0 - smoothstep(radius, radius * WAVE_REACH, distance);
-                // One crest per ring.
-                ring = saturate(cos(phase * PI)) * step(abs(phase), 0.5) * reach * fadeIn;
+                // One soft crest per ring; it starts at RING_STRENGTH and fades out as it travels.
+                float crest = saturate(cos(phase * PI));
+                crest *= crest * step(abs(phase), 0.5);
+                float remaining = 1.0 - saturate(age / RING_PERIOD);
+                ring = crest * remaining * remaining * RING_STRENGTH * reach * fadeIn;
             }
 
             Varyings Vert(Attributes input)
