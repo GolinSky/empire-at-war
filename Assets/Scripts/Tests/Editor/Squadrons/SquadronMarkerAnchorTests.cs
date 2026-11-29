@@ -10,7 +10,27 @@ namespace EmpireAtWar.Tests.Editor
         private const float FRAME = 0.016f;
 
         [Test]
-        public void ConstantSpeedTravelKeepsTheLagSmall()
+        public void ManoeuvringInsideTheLeashOnlyDriftsTheAnchor()
+        {
+            var anchor = new SquadronMarkerAnchor();
+            anchor.Reset(Vector3.zero);
+            const float RADIUS = 15f;
+            const float FIGHTER_SPEED = 60f;
+            const int FRAMES = 400;
+            float travelled = 0f;
+            for (int i = 1; i <= FRAMES; i++)
+            {
+                float angle = FIGHTER_SPEED / RADIUS * FRAME * i;
+                Vector3 before = anchor.Position;
+                anchor.Advance(new Vector3(Mathf.Sin(angle), 0f, 1f - Mathf.Cos(angle)) * RADIUS, FRAME);
+                travelled += Vector3.Distance(before, anchor.Position);
+            }
+
+            Assert.That(travelled / (FRAMES * FRAME), Is.LessThanOrEqualTo(SquadronMarkerAnchor.DRIFT_SPEED * 1.01f));
+        }
+
+        [Test]
+        public void ConstantSpeedTravelKeepsTheLagBounded()
         {
             var anchor = new SquadronMarkerAnchor();
             anchor.Reset(Vector3.zero);
@@ -22,7 +42,7 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(anchor.Advance(centroid, FRAME), Is.False);
             }
 
-            Assert.That((centroid - anchor.Position).magnitude, Is.LessThan(SPEED * SquadronMarkerAnchor.SMOOTH_TIME * 1.25f));
+            Assert.That((centroid - anchor.Position).magnitude, Is.LessThan(SquadronMarkerAnchor.LEASH_DISTANCE + SPEED * SquadronMarkerAnchor.SMOOTH_TIME * 1.25f));
         }
 
         [Test]
