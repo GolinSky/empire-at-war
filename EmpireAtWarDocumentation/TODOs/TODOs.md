@@ -52,6 +52,12 @@
 
 ### Bugs
 
+- [ ] **Enemy AI battle review 2026-11-29 (Interdictor anchored loop, platforms only at the cap, slow ally help, reserve not deployed, state flapping, order spam)** → [[TODOs/Bugs/Enemy_AI_Battle_Review_2026-11-29]]; overlaps [[TODOs/Bugs/Enemy_AI_Audit_Fixes]]
+  - 2026-11-29: plan only, from the 17:10 Empire vs Rebels log. 9 findings F1–F9 with proposed fixes; decisions D1–D3 open. No code changed, no tests run.
+- [ ] **Shield impact spam, beam-on-shield rings, laser white line at distance, tractor beam look** → [[TODOs/Bugs/Shield_And_Beam_Vfx_Fixes]]
+  - 2026-11-29: plan only. One shield slot per contact spot (merge + repeating rings), beam re-pulses the shield every 0.2 s + shield contact effect, laser core coverage fade + 3 px minimum width, tractor beam wider with no core. Decided: beam colours stay (D1); tractor beam = white glow, no inner line (D2). No code changed, no tests run.
+
+- [ ] **Tractor Beam not interactable (Resurgent on spawn; hardpoint-bound abilities audit)** → [[TODOs/Bugs/Tractor_Beam_Not_Interactable]] — 2026-11-29: blocked on repro details; all 15 tractor ships have the hardpoint, spawn test passes.
 - [ ] **Mac: rainbow artifacts on ship explosions / wrecks** → [[TODOs/Bugs/Mac_Death_Vfx_Rainbow_Artifacts]]
   - 2026-11-29: **blocked on a Mac screenshot** (plus chip, quality preset, timing). Suspects: shockwave refraction, wreck hull shader, explosion particles; no fault found from source on Windows. No code changed.
 
@@ -230,6 +236,8 @@
 Code complete; only user acceptance left. Gates → [[TODOs/User_Acceptance_Queue]]. Policy → root `AGENTS.md` Plan Lifecycle step 4.
 
 ### Features
+
+- [ ] **Weapon opening volley stagger (all mounts of a ship opened fire on one frame; seen on Executor)** → [[Review/Features/Weapon_Opening_Volley_Stagger|Weapon Opening Volley Stagger]] — 2026-11-29: implemented; idle mounts start 0–0.75 s apart on a target change, reloading mounts unaffected. `Combat` 367/367. User battle check pending.
 
 - [ ] **Enemy AI hit-and-run vs capitals (strike group attacks a hostile big ship, pulls back together to repairer/station/main fleet, recovers, strikes again; also when defending the station)** → [[Review/Features/Enemy_AI_Hit_And_Run|Enemy AI Hit And Run]] — 2026-11-26: implemented (cycle model, striker selection, safe point, executor orders, disengage block, fleet-emergency buying, settings asset). EditMode: `EnemyAi` 843/843, `CombatMatchupTests` 44/44, `RealEntityCompositionTests` 37/37, `VContainerCompositionTests` 7/7. Not written: real-runner Navigation tests, production-strategy and context-builder tests for the new paths. User in-game check and threshold tuning pending. Related: [[Review/Bugs/Enemy_AI_Rebuild_And_Reserve]].
 - [ ] **Squadron icon clustering rebuild (screen-space matrix grid, smooth, ship-aware, cheap)** → [[Review/Features/Squadron_Icon_Clustering_Rebuild|Squadron Icon Clustering Rebuild]] — 2026-11-18: phases 1–6 implemented and compiled (tests not run); remaining: user capture, station hull obstacles, optional mesh batching.

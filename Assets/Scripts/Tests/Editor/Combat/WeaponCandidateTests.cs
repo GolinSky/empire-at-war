@@ -73,6 +73,22 @@ namespace EmpireAtWar.Tests.Weapon
         }
 
         [Test]
+        public void NewContact_IdleMountsOpenWithinSpread_ReloadingMountIsNotDelayed()
+        {
+            List<WeaponHardPoint> mounts = ConfigureMounts(4);
+            typeof(WeaponHardPoint).GetField("_turnEndTime", PRIVATE_INSTANCE)
+                .SetValue(mounts[0], float.PositiveInfinity);
+            Assert.That(mounts[0].IsBusy, Is.True);
+
+            _weapon.AddTarget(Group(1), AttackType.Base);
+
+            float[] retryAt = (float[])Field("_retryAt");
+            Assert.That(retryAt[0], Is.Zero, "A busy mount fires the moment it is ready again.");
+            for (int i = 1; i < retryAt.Length; i++)
+                Assert.That(retryAt[i], Is.InRange(Time.time, Time.time + WeaponComponent.OPENING_SPREAD));
+        }
+
+        [Test]
         public void HardPointApproach_UsesPlanarMountRangeAndFocusedTarget()
         {
             List<WeaponHardPoint> mounts = ConfigureMounts(1);
@@ -113,6 +129,7 @@ namespace EmpireAtWar.Tests.Weapon
             AttackData group = Group(1);
             group.Units[0].Transform.position = Vector3.forward * 10f;
             _weapon.AddTarget(group, AttackType.Base);
+            SkipOpeningSpread();
             _weapon.Tick();
             TargetSelectionBatch batch = (TargetSelectionBatch)typeof(CombatAttackCoordinator)
                 .GetField("_targetSelection", PRIVATE_INSTANCE).GetValue(_coordinator);
@@ -397,6 +414,16 @@ namespace EmpireAtWar.Tests.Weapon
             return mounts;
         }
 
+        // Idle mounts wait a random part of the opening spread after a target change; tests fire at once.
+        private void SkipOpeningSpread()
+        {
+            float[] retryAt = (float[])Field("_retryAt");
+            Array.Clear(retryAt, 0, retryAt.Length);
+            // The first tick's ships-near refresh is a target change too and would spread the mounts again.
+            typeof(WeaponComponent).GetField("_groupSortAt", PRIVATE_INSTANCE)
+                .SetValue(_weapon, float.PositiveInfinity);
+        }
+
         private static void SetYawArc(WeaponHardPoint mount, float min, float max)
         {
             FloatRange arc = new FloatRange();
@@ -492,6 +519,7 @@ namespace EmpireAtWar.Tests.Weapon
             _weapon.AddTarget(group, AttackType.Base);
             // Corrupt state on purpose: an order flag with no main target makes the selection read throw.
             typeof(WeaponComponent).GetField("_mainIsOrdered", PRIVATE_INSTANCE).SetValue(_weapon, true);
+            SkipOpeningSpread();
             _weapon.Tick();
             TargetSelectionBatch batch = (TargetSelectionBatch)typeof(CombatAttackCoordinator)
                 .GetField("_targetSelection", PRIVATE_INSTANCE).GetValue(_coordinator);

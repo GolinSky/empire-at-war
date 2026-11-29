@@ -218,6 +218,8 @@ created: "2026-10-29\r"
 
 ## Gameplay and Balance
 
+- [ ] [[Review/Features/Weapon_Opening_Volley_Stagger]] — In battle, order an Executor (and one smaller ship) onto a target in range: guns open over ~0.75 s, not in one frame, and stay rolling. Decide flat 0.75 s vs reload-scaled spread; check fighter attack runs do not feel late.
+
 - [ ] [[Done/Features/Artillery_Ship_Standoff_Plan]] — In battle, confirm approach and retreat for the five artillery ships with individual and formation Attack. Check main/secondary facing, auto-power, shorter launcher tradeoff, partial and full launcher loss, restoration, moving targets and blocked routes. Include a 4+ ship formation Attack (far-side slots) and a blocked approach against a stationary target. Spot-check ordinary behavior on Profundity and AttackMove/Guard/Hunt.
 - [ ] [[Done/Features/Artillery_Ship_Standoff_Plan]] — Compare matched baseline/changed Editor and Windows Development Player fleet captures: same seed, counts, orders and map; record revisions and dirty files. Check path requests, `NavigationPathSearch`, `NavigationNearestReachable`, steady-state allocations, and CPU median/p95/p99.
 

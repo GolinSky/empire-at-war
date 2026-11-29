@@ -37,6 +37,8 @@ namespace EmpireAtWar.Components.Weapon
         // so retries spread across frames. Target changes cancel the wait.
         private const float MIN_RETRY_INTERVAL = 0.25f;
         private const float MAX_RETRY_INTERVAL = 0.5f;
+        // Seconds over which a ship's idle mounts open fire after its targets change.
+        internal const float OPENING_SPREAD = 0.75f;
         // How often listed enemies are re-sorted nearest first; ships stagger it so sorts spread across frames.
         private const float GROUP_SORT_INTERVAL = 1f;
         // Facing weights are DPS in tenths, so the solver keeps integer scores.
@@ -1014,7 +1016,9 @@ namespace EmpireAtWar.Components.Weapon
 
         private void CancelWaits()
         {
-            Array.Clear(_retryAt, 0, _retryAt.Length);
+            // Idle mounts start spread out instead of in one frame; a reloading mount still fires as its reload ends.
+            for (int i = 0; i < _retryAt.Length; i++)
+                _retryAt[i] = hardPoints[i].IsBusy ? 0f : Time.time + UnityEngine.Random.Range(0f, OPENING_SPREAD);
         }
 
         // Pooled targets (squadrons) report IsDestroyed false again after a respawn, so their dead groups leave the
