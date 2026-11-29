@@ -661,6 +661,25 @@ namespace EmpireAtWar.Tests.Editor
                 hasLocalThreat: localAdvantage < 1f)).State, Is.EqualTo(expected));
         }
 
+        // 2026-11-29 F6: a new capture under a local fight needs a clear local margin over the retreat line.
+        [Test]
+        public void NewCapture_UnderANearlyLostLocalFightIsNotStarted()
+        {
+            float line = EnemyAiDifficultyProfile.Get(EnemyAiDifficulty.UltraHard).RetreatAdvantage;
+            float thin = line * (1f + EnemyStrategicDecisionModel.CAPTURE_LOCAL_MARGIN) * 0.5f;
+            float clear = line * EnemyStrategicDecisionModel.CAPTURE_LOCAL_MARGIN * 1.5f;
+
+            EnemyStrategicDecision thinFight = new EnemyStrategicDecisionModel().Evaluate(CreateSnapshot(
+                BattleVictoryCondition.DestroyOpponentBase, EnemyAiDifficulty.UltraHard, 3, 3, 1, 1f,
+                hasLocalThreat: true, localAdvantage: thin), captureDetachment: true);
+            EnemyStrategicDecision clearFight = new EnemyStrategicDecisionModel().Evaluate(CreateSnapshot(
+                BattleVictoryCondition.DestroyOpponentBase, EnemyAiDifficulty.UltraHard, 3, 3, 1, 1f,
+                hasLocalThreat: true, localAdvantage: clear), captureDetachment: true);
+
+            Assert.That(thinFight.State, Is.Not.EqualTo(EnemyStrategicState.CaptureZone));
+            Assert.That(clearFight.State, Is.EqualTo(EnemyStrategicState.CaptureZone));
+        }
+
         [Test]
         public void CaptureDetachment_KeepsCapturingWhileCombatGroupCanRaidMines()
         {

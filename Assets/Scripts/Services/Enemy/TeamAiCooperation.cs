@@ -129,12 +129,23 @@ namespace EmpireAtWar.Services.Enemy
         /// True when <paramref name="responder"/> has a fresh, available main force and a fresh request from another
         /// ally can be won by everyone who answers: the defenders at the station plus every available allied main
         /// force reach <paramref name="minimumAdvantage"/> over the attackers. Every such main force answers, so two
-        /// weak fleets go together instead of one staying away.
+        /// weak fleets go together instead of one staying away. The request <paramref name="answering"/> already
+        /// answers stays its assignment while it is fresh, won or not: 2026-11-29 F3 an answer dropped 20 s before the
+        /// allied station fell.
         /// </summary>
         public bool TryGetDefenseAssignment(PlayerId responder, float now, float minimumAdvantage,
-            out PlayerId requester, out Vector3 station)
+            out PlayerId requester, out Vector3 station, PlayerId answering = default)
         {
             if (_strikes.TryGetValue(responder, out Strike own) && IsAvailable(own, now))
+            {
+                if (!answering.IsNone && answering != responder &&
+                    _defenseRequests.TryGetValue(answering, out DefenseRequest current) &&
+                    now - current.RequestedAt <= STALE_SECONDS)
+                {
+                    requester = answering;
+                    station = current.Station;
+                    return true;
+                }
                 foreach (KeyValuePair<PlayerId, DefenseRequest> request in _defenseRequests)
                 {
                     if (request.Key == responder || now - request.Value.RequestedAt > STALE_SECONDS ||
@@ -143,6 +154,7 @@ namespace EmpireAtWar.Services.Enemy
                     station = request.Value.Station;
                     return true;
                 }
+            }
             requester = PlayerId.None;
             station = default;
             return false;

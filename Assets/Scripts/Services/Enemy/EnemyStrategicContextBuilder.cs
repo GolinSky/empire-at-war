@@ -924,11 +924,13 @@ namespace EmpireAtWar.Services.Enemy
             if (_stationPressure.HasPressure || now < _allyDefenseReleasedUntil ||
                 !_teamPicture.Cooperation.TryGetDefenseAssignment(_owner.Id, now,
                     EnemyAiDifficultyProfile.Get(_owner.Difficulty).RetreatAdvantage, out PlayerId requester,
-                    out Vector3 station))
+                    out Vector3 station, _answeringRequester))
             {
                 _allyDefenseIdleSince = float.NaN;
+                _answeringRequester = PlayerId.None;
                 return null;
             }
+            _answeringRequester = requester;
             long id = -100L - requester.Index;
             if (_allyDefenseMarker == null || _allyDefenseMarker.Id != id ||
                 (_allyDefenseMarker.Point - station).sqrMagnitude > 1f)
@@ -944,6 +946,7 @@ namespace EmpireAtWar.Services.Enemy
             if (!release) return _allyDefenseMarker;
             _allyDefenseReleasedUntil = now + ALLY_DEFENSE_RELEASE_SECONDS;
             _allyDefenseIdleSince = float.NaN;
+            _answeringRequester = PlayerId.None;
             attacker = null;
             return null;
         }
@@ -954,6 +957,8 @@ namespace EmpireAtWar.Services.Enemy
         public const float ALLY_DEFENSE_RELEASE_SECONDS = TeamAiCooperation.ZONE_STRIKE_SECONDS;
         private float _allyDefenseIdleSince = float.NaN;
         private float _allyDefenseReleasedUntil = float.NegativeInfinity;
+        // The allied station this main force answers; None while it answers none (F3 latch).
+        private PlayerId _answeringRequester;
         private string _lastAllyDefense;
 
         /// <summary>The known, visible hostile ship within <see cref="LOCAL_ENGAGEMENT_RADIUS"/> of the station nearest it.</summary>

@@ -142,7 +142,7 @@ namespace EmpireAtWar.Services.Enemy
                 !_production.CanQueue(type.ToString(), data.MaxCount) ||
                 data.AvailableLevel > _factionModel.CurrentLevel ||
                 _economyModel.Money < data.Price * MONEY_RESERVE_MULTIPLIER ||
-                _spent + data.Price > _economyModel.TotalEarned * MAX_SPEND_SHARE ||
+                !IsWithinSpendShare(_spent, data.Price, _economyModel.TotalEarned, _factionModel.IsAtUnitCap) ||
                 !_economyModel.TrySpend(data.Price))
                 return false;
 
@@ -153,6 +153,13 @@ namespace EmpireAtWar.Services.Enemy
             Debug.Log($"[EnemyAI:SuperWeapon] BattleTime={BattleClock.CurrentElapsed:F1}, Player={_owner.Id}:{_owner.Faction}, Purchased {type}, Cost={data.Price}, Money={_economyModel.Money}, SpentShare={_spent / _economyModel.TotalEarned:F2}");
             return true;
         }
+
+        /// <summary>
+        /// Superweapons take at most <see cref="MAX_SPEND_SHARE"/> of the earnings, except at the unit cap: money there
+        /// buys no ship, so the share no longer keeps fleets even (2026-11-29 F8: 307k banked at 120/120, share 0.11).
+        /// </summary>
+        internal static bool IsWithinSpendShare(float spent, float price, float totalEarned, bool atUnitCap) =>
+            atUnitCap || spent + price <= totalEarned * MAX_SPEND_SHARE;
 
         /// <summary>Waits like a player who has to notice the ready weapon and pick a target before firing.</summary>
         private void TryFireAfterDelay(SuperWeaponType type)

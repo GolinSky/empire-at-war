@@ -15,6 +15,8 @@ namespace EmpireAtWar.Components.Ship.Movement
         float PaceSpeed { get; }
         /// <summary>Top speed without engine damage; sets the pace cluster's straggler floor.</summary>
         float UndamagedPaceSpeed { get; }
+        /// <summary>A gravity well holds the ship in place: moves are ignored, turning still works.</summary>
+        bool IsAnchored { get; }
 
         void MoveToPosition(Vector3 targetPosition, bool preserveCourse = false);
 

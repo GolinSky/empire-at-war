@@ -835,11 +835,10 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
-        // A stationless capital refunded for want of an escort pauses capital purchases, so the AI does not buy and
-        // refund in a loop; past the pause, an escorted capital is bought again.
-        [TestCase(true, false)]
-        [TestCase(false, true)]
-        public void RefundedStationlessCapital_PausesCapitalPurchases(bool refundedJustNow, bool buysCapital)
+        // 2026-11-29 F5: without an own station no assault capital is bought, even beside an escort body: the body may
+        // be gone when the long build ends (65 failed landings and 3 refunds).
+        [Test]
+        public void StationlessAi_BuysNoAssaultCapitalEvenWithAnEscortBody()
         {
             ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Recusant);
@@ -851,9 +850,6 @@ namespace EmpireAtWar.Tests.Editor
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 factionModel.CurrentLevel = 5;
-                factionModel.LastCapitalRefundAt = refundedJustNow
-                    ? BattleClock.CurrentElapsed
-                    : BattleClock.CurrentElapsed - EnemyProductionStrategy.CAPITAL_REFUND_PAUSE_SECONDS - 1f;
                 var limits = new EnemyUnitLimitModel();
                 ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
                 ReserveDefensePlatform(factionModel, limits);
@@ -866,7 +862,7 @@ namespace EmpireAtWar.Tests.Editor
                     new StateProviderStub { ActiveShipCount = EnemyForwardSpawnAnchors.CAPITAL_ESCORT_SHIPS });
 
                 Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Any(ship => ship.Key == ShipType.Recusant),
-                    Is.EqualTo(buysCapital));
+                    Is.False);
             }
             finally
             {
@@ -923,6 +919,43 @@ namespace EmpireAtWar.Tests.Editor
                     new OpenDefensePlacement(), new OperationalProductionAccess(), UniformValueCatalog(definition));
 
                 Assert.That(purchases.Purchases.OfType<DefendPlatformUnitRequest>().Any(), Is.EqualTo(!inProgress));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        // 2026-11-29 F2 (D1): platforms past the first ones while ships still fit, unless the money cannot pay both.
+        [TestCase(true)]
+        [TestCase(false)]
+        public void PlatformsBeyondTheFirst_OnlyWhenMoneyPaysShipAndPlatform(bool rich)
+        {
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition =
+                CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                factionModel.CurrentLevel = 5;
+                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
+                var limits = new EnemyUnitLimitModel();
+                ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
+                ReserveDefensePlatform(factionModel, limits);
+                ReserveCaptureWings(factionModel, limits);
+                FactionData munificent = factionModel.ShipFactionData[ShipType.Munificent];
+                for (int i = 0; i < 10; i++)
+                    limits.Adopt(GetUnitId<ShipUnitRequest>(ShipType.Munificent.ToString()), munificent.UnitCapacity);
+                float platformPrice = factionModel.DefendPlatforms.Values.Max(platform => platform.Price);
+                var placement = new OpenDefensePlacement();
+
+                RunOneEvaluation(definition, factionModel, limits, reinforcementData,
+                    rich ? 1e7f : platformPrice + 1f, new RecordingPurchaseProcessor(), placement,
+                    new OperationalProductionAccess(), UniformValueCatalog(definition));
+
+                Assert.That(placement.DefenseSearches, Is.GreaterThan(0));
+                Assert.That(placement.LastFirstOnly, Is.EqualTo(!rich));
             }
             finally
             {
@@ -1156,7 +1189,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(false, true)]
         [TestCase(true, true)]
         [TestCase(true, false)]
-        public void CriticalStation_BuysSquadronOnlyWhenItCanArriveInTime(bool hasUnlockedShip, bool timely)
+        public void CriticalStation_BuysTimelySquadronElseALateShip(bool hasUnlockedShip, bool timely)
         {
             ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
             FactionDefinition definition = CopyDefinition(FactionType.Republic,
@@ -1225,7 +1258,8 @@ namespace EmpireAtWar.Tests.Editor
                 if (timely)
                     Assert.That(purchases.LastRequest, Is.TypeOf<SquadronUnitRequest>());
                 else
-                    Assert.That(purchases.RequestCount, Is.Zero);
+                    // 2026-11-29 F4: nothing arrives in time → the quickest paid ship still defends the station.
+                    Assert.That(purchases.LastRequest, Is.TypeOf<ShipUnitRequest>());
             }
             finally
             {
@@ -1721,9 +1755,13 @@ namespace EmpireAtWar.Tests.Editor
         private sealed class OpenDefensePlacement : IEnemyStructurePlacementService
         {
             public bool IsRecovering => false;
+            public int DefenseSearches { get; private set; }
+            public bool LastFirstOnly { get; private set; }
 
             public bool TryGetDefensePosition(bool allowExtra, bool firstOnly, bool bigPlatform, out Vector3 position)
             {
+                DefenseSearches++;
+                LastFirstOnly = firstOnly;
                 position = Vector3.zero;
                 return true;
             }

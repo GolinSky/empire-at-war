@@ -113,6 +113,17 @@ namespace EmpireAtWar.Tests.Editor
             public void Fire(PlayerId issuer, SuperWeaponType type, IEntity target) => Target = target;
         }
 
+        // 2026-11-29 F8: at the unit cap the earnings share no longer holds superweapons back.
+        [Test]
+        public void Enemy_SpendShareLimitsSuperWeaponsOnlyBelowTheUnitCap()
+        {
+            const float earned = 1000f;
+            float price = earned;
+            Assert.That(EnemySuperWeaponController.IsWithinSpendShare(0f, price, earned, false), Is.False);
+            Assert.That(EnemySuperWeaponController.IsWithinSpendShare(0f, price, earned, true), Is.True);
+            Assert.That(EnemySuperWeaponController.IsWithinSpendShare(0f, 0f, earned, false), Is.True);
+        }
+
         [Test]
         public void Enemy_WaitsForItsDifficultyDelayBeforeFiring()
         {

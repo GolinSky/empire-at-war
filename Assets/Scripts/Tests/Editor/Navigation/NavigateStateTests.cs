@@ -48,6 +48,7 @@ namespace EmpireAtWar.Tests.Editor
             public float CurrentSpeed => 1f;
             public float PaceSpeed => 1f;
             public float UndamagedPaceSpeed => 1f;
+            public bool IsAnchored => false;
             public void SetSpeedCap(float cap) { }
             public Vector3 LastWorldDestination { get; private set; }
             public int WorldMoveCount { get; private set; }

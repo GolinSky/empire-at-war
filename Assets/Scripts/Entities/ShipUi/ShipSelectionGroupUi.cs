@@ -178,10 +178,6 @@ namespace EmpireAtWar.Entities.ShipUi
 
         private void UpdateSummaryHealth()
         {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            SelectionPerfProbe.CountSummaryHealth(_shipCount);
-            using var probeScope = SelectionPerfProbe.SUMMARY_HEALTH_MARKER.Auto();
-#endif
             float hull = 0f;
             float shields = 0f;
             foreach (ShipUiEntry ship in _ships)

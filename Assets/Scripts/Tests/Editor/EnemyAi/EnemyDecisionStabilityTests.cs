@@ -21,6 +21,24 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(smoother.Fleet, Is.EqualTo(0.6f));
         }
 
+        // 2026-11-29 F6: a contact flickering at the local radius keeps the rating and its smoothing.
+        [Test]
+        public void Smoothing_ShortThreatGapKeepsTheRatingAndALongGapResetsIt()
+        {
+            var smoother = new EnemyAdvantageSmoother();
+            smoother.Sample(0.5f, 1f, 0f);
+            smoother.Sample(100f, 1f, 1f, hasLocalThreat: false);
+            Assert.That(smoother.Local, Is.EqualTo(0.5f), "A short gap is the same contact.");
+            smoother.Sample(3f, 1f, 2f);
+            Assert.That(smoother.Local, Is.GreaterThan(0.5f).And.LessThan(3f), "Its return is smoothed, not fresh.");
+
+            float gone = 2f + EnemyAdvantageSmoother.LOCAL_THREAT_GRACE_SECONDS;
+            smoother.Sample(100f, 1f, gone, hasLocalThreat: false);
+            Assert.That(smoother.Local, Is.EqualTo(100f), "A long gap ends the contact.");
+            smoother.Sample(3f, 1f, gone + 1f);
+            Assert.That(smoother.Local, Is.EqualTo(3f));
+        }
+
         [Test]
         public void Smoothing_AppliesDropsImmediatelyAndDampsRecovery()
         {

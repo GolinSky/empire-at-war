@@ -49,8 +49,6 @@ namespace EmpireAtWar.Services.Enemy
         /// <summary>Ships more than this many levels below the station level are no longer bought.</summary>
         private const int SHIP_TIER_SPAN = 1;
         private const float MINER_REBUY_INTERVAL = 10f;
-        /// <summary>After a stationless capital is refunded, no other is bought for this long: no buy-refund loop.</summary>
-        public const float CAPITAL_REFUND_PAUSE_SECONDS = 60f;
 
         private readonly IEnemyPurchaseProcessor _purchaseProcessor;
         private readonly IUnitRequestFactory _requestFactory;
@@ -265,6 +263,10 @@ namespace EmpireAtWar.Services.Enemy
             bool hasShip = hasDefenseShip ||
                            !critical && !hasCounter && !hasSquadronFallback && canOrderShips && TrySelectShip(shipCount,
                                out ship, requireAffordable: buyNow);
+            // F4: with nothing that arrives in time, the quickest paid ship still defends the falling station.
+            if (critical && !hasCounter && !hasShip && !hasSquadronFallback && canOrderShips &&
+                TrySelectShip(shipCount, out ship, requireAffordable: true, allowLateDefender: true))
+                hasShip = true;
             bool hasShipOption = hasCounter || hasShip || hasSquadronFallback;
             FactionData shipChoice = hasCounter ? counterData : hasShip ? ship.Value : squadron.Value;
             // W46: a choice that does not fit the free capacity keeps being saved for, but money for both it and an
@@ -291,11 +293,16 @@ namespace EmpireAtWar.Services.Enemy
             bool canBuildShip = hasShipOption && IsAffordable(shipChoice) && FitsRemainingCapacity(shipChoice);
             // A fleet at the unit limit cannot spend on ships, so held zones take further platforms.
             bool shipBlockedByCapacity = hasShipOption && IsAffordable(shipChoice) && !canBuildShip;
-            // Platforms never outbid the fleet: while a ship can be bought, only the first platform of the station ring
-            // or of a held zone is placed, and none while a team station is under pressure.
+            // No platforms while a team station is under pressure and a ship can be bought.
             bool platformsBlockedByPressure = canBuildShip && _stateProvider.HasTeamStationPressure;
-            // P5: also while a ship type fits the free capacity but none can be paid yet: the money goes to the fleet.
-            bool firstPlatformsOnly = hasShipOption ? !shipBlockedByCapacity : canOrderShips && HasFittingShipType();
+            // P5: ships that fit the free capacity come first while the fleet is below its minimum or the money cannot
+            // pay both the ship and the platform: then only the first platform of the station ring or of a held zone
+            // is placed. Otherwise platforms grow with the faction level (2026-11-29 F2, D1: ships first if poor).
+            bool shipsCompeteForMoney = hasShipOption ? !shipBlockedByCapacity : canOrderShips && HasFittingShipType();
+            bool fundsShipAndPlatform = hasShipOption && hasDefenseSelection &&
+                                        _economyModel.Money >= shipChoice.Price + defense.Value.Price;
+            bool firstPlatformsOnly = shipsCompeteForMoney &&
+                                      (_decisionModel.NeedsMinimumFleet(shipCount) || !fundsShipAndPlatform);
             // One platform queued or under construction at a time; its tier interval already filtered the selection (W50).
             // A repair platform is never a first platform: it only joins armed ones (its position was checked at selection).
             bool isRepairPlatform = hasDefenseSelection && EnemyRepairPlatformRule.IsRepairPlatform(defense.Key);
@@ -862,7 +869,8 @@ namespace EmpireAtWar.Services.Enemy
             int shipCount,
             out KeyValuePair<ShipType, FactionData> selected,
             bool requireAffordable = false,
-            bool capitalOnly = false)
+            bool capitalOnly = false,
+            bool allowLateDefender = false)
         {
             selected = default;
             bool found = false;
@@ -871,6 +879,8 @@ namespace EmpireAtWar.Services.Enemy
             KeyValuePair<ShipType, FactionData> bestPerSlot = default;
             float bestSlotValue = 0f;
             int dearest = 0;
+            KeyValuePair<ShipType, FactionData> lateDefender = default;
+            float lateArrival = float.PositiveInfinity;
             foreach (KeyValuePair<ShipType, FactionData> option
                      in _factionModel.ShipFactionData)
             {
@@ -910,8 +920,16 @@ namespace EmpireAtWar.Services.Enemy
                 {
                     if (combatValuePerCredit <= 0f) continue;
                     float arrival = GetArrivalSeconds(unitType, option.Value);
-                    if (float.IsPositiveInfinity(arrival) || !(arrival <= _stationPressure.EstimatedTimeToLossSeconds))
+                    if (float.IsPositiveInfinity(arrival)) continue;
+                    if (!(arrival <= _stationPressure.EstimatedTimeToLossSeconds))
+                    {
+                        if (arrival < lateArrival)
+                        {
+                            lateDefender = option;
+                            lateArrival = arrival;
+                        }
                         continue;
+                    }
                     _criticalShips.Add((option, arrival, combatValuePerCredit,
                         _profileCatalog.Get(unitType).GetCombatValue() / Math.Max(1, option.Value.UnitCapacity)));
                     continue;
@@ -932,7 +950,18 @@ namespace EmpireAtWar.Services.Enemy
                 }
             }
 
-            if (_stationPressure.IsStationCritical) return TrySelectCriticalShip(out selected);
+            if (_stationPressure.IsStationCritical)
+            {
+                if (TrySelectCriticalShip(out selected)) return true;
+                // 2026-11-29 F4: nothing arrives before the estimated loss → the quickest paid defender still goes when
+                // asked; a late ship beats a lost station with the money banked (23k unspent while a Rebel station fell).
+                if (!allowLateDefender || !requireAffordable || float.IsPositiveInfinity(lateArrival)) return false;
+                selected = lateDefender;
+                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "criticalLateDefender",
+                    FormattableString.Invariant(
+                        $"unit={lateDefender.Key};etaSeconds={lateArrival:F1};timeToLoss={_stationPressure.EstimatedTimeToLossSeconds:F1}"));
+                return true;
+            }
             // At the unit cap with money for the dearest candidate, a freed slot goes to the best value per slot (W34 b).
             if (found && _capacityBlocked && bestSlotValue > 0f && _economyModel.Money >= dearest)
                 selected = bestPerSlot;
@@ -1615,14 +1644,13 @@ namespace EmpireAtWar.Services.Enemy
             CanLandShip(shipId);
 
         /// <summary>
-        /// W56: with no living own station an assault capital lands only beside the group body, whose forward anchor needs
-        /// <see cref="EnemyForwardSpawnAnchors.CAPITAL_ESCORT_SHIPS"/> own ships; with fewer it is not bought, nor for
-        /// <see cref="CAPITAL_REFUND_PAUSE_SECONDS"/> after one was refunded.
+        /// W56: with no living own station an assault capital lands only beside the group body, which may be gone when
+        /// its long build ends. So without an own station no assault capital is bought (2026-11-29 F5: 65 failed
+        /// MC80Justice landings and 3 refunds after the Rebel station fell); ships bought before still land beside the
+        /// body or are refunded.
         /// </summary>
         private bool CanLandShip(UnitTypeId shipId) =>
             _productionAccess.ProductionHost == _owner.Id && _productionAccess.HasHostBase ||
-            _stateProvider.ActiveShipCount >= EnemyForwardSpawnAnchors.CAPITAL_ESCORT_SHIPS &&
-            BattleClock.CurrentElapsed >= _factionModel.LastCapitalRefundAt + CAPITAL_REFUND_PAUSE_SECONDS ||
             !_factionModel.IsAssaultCapital(shipId.ShipType, _profileCatalog.Get(shipId).ShipClass);
 
         private bool IsAvailable(FactionData data)

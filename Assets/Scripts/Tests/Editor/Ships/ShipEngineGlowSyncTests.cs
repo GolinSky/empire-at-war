@@ -187,6 +187,7 @@ namespace EmpireAtWar.Tests.Editor
             public float CurrentSpeed => 0f;
             public float PaceSpeed => 1f;
             public float UndamagedPaceSpeed => 1f;
+            public bool IsAnchored => false;
             public float NavigationSpeed => 1f;
 
             public event Action<Vector3> DestinationChanged { add { } remove { } }

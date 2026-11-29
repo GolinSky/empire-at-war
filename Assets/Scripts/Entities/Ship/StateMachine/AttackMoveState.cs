@@ -126,7 +126,8 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
                 }
                 else if (IsOnGoal()) _hasArrived = true;
                 else if (HasEnemyInRange()) StopShort();
-                else if (Time.time >= _nextMoveRetryTime)
+                // An anchored ship cannot leave: it only turns toward its contacts below.
+                else if (!_movement.IsAnchored && Time.time >= _nextMoveRetryTime)
                 {
                     // Stopped short of the slot: try again instead of holding where the failed plan left it.
                     _nextMoveRetryTime = Time.time + MOVE_RETRY_INTERVAL;

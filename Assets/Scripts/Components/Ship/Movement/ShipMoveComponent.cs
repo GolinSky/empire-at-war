@@ -160,6 +160,7 @@ namespace EmpireAtWar.Components.Ship.Movement
         public float PaceSpeed => Model.Phase == MovementPhase.Arriving || _modifiers.IsIonDisabled ||
             _modifiers.IsAnchored ? float.PositiveInfinity : Model.BaseSpeed;
         public float UndamagedPaceSpeed => Model.UndamagedSpeed;
+        public bool IsAnchored => _modifiers.IsAnchored;
         public bool IsArriving => Model.Phase == MovementPhase.Arriving;
         public float CurrentSpeed => _motion.CurrentSpeed;
         public float NavigationCurrentSpeed => _motion.CurrentSpeed;

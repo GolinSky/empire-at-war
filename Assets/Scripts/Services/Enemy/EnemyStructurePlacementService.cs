@@ -242,16 +242,16 @@ namespace EmpireAtWar.Services.Enemy
             (zone.CapturingPlayer == PlayerId.None || !_relations.IsHostile(_owner.Id, zone.CapturingPlayer));
 
         /// <summary>
-        /// Platforms ringing the living base: one from level 2, two from level 4 (one with <paramref name="firstOnly"/>),
-        /// <see cref="STATION_PLATFORMS_AT_CAP"/> from level 4 while ships wait on the unit limit.
+        /// Platforms ringing the living base from level 2: 1 + level / 2 (one with <paramref name="firstOnly"/>), at least
+        /// <see cref="STATION_PLATFORMS_AT_CAP"/> from level 4 while ships wait on the unit limit (2026-11-29 F2, D1).
         /// </summary>
         private bool TryGetStationRingPosition(bool firstOnly, bool allowExtra, out Vector3 position)
         {
             position = default;
             if (!_productionAccess.HasHostBase || _productionAccess.ProductionHost != _owner.Id) return false;
             int level = _factionModel.CurrentLevel;
-            int wanted = level >= STATION_SECOND_PLATFORM_LEVEL && !firstOnly ? allowExtra ? STATION_PLATFORMS_AT_CAP : 2 :
-                level >= STATION_PLATFORM_LEVEL ? 1 : 0;
+            int wanted = level < STATION_PLATFORM_LEVEL ? 0 : firstOnly ? 1 : Mathf.Max(1 + level / 2,
+                allowExtra && level >= STATION_SECOND_PLATFORM_LEVEL ? STATION_PLATFORMS_AT_CAP : 0);
             if (!TryGetStationCenter(out Vector3 station)) return false;
             float radius = GetStationRadius();
             if (CountPlatforms(station, GetFirstRingRadius(radius) + RING_COUNT * RING_SPACING) >= wanted)
@@ -278,10 +278,14 @@ namespace EmpireAtWar.Services.Enemy
             return false;
         }
 
-        /// <summary>2 at the centre, 1 elsewhere; up to <see cref="MAX_ZONE_PLATFORMS"/> while ships wait on the unit limit.</summary>
-        private static int GetZoneLimit(ReinforcementZone zone, ReinforcementZone centre,
+        /// <summary>
+        /// 2 at the centre, 1 elsewhere (2 from level 4); up to <see cref="MAX_ZONE_PLATFORMS"/> while ships wait on the
+        /// unit limit.
+        /// </summary>
+        private int GetZoneLimit(ReinforcementZone zone, ReinforcementZone centre,
             bool allowExtra) =>
-            allowExtra ? MAX_ZONE_PLATFORMS : zone == centre ? CENTRE_PLATFORMS : ZONE_PLATFORMS;
+            allowExtra ? MAX_ZONE_PLATFORMS : zone == centre ? CENTRE_PLATFORMS :
+            _factionModel.CurrentLevel >= STATION_SECOND_PLATFORM_LEVEL ? CENTRE_PLATFORMS : ZONE_PLATFORMS;
 
         // Only a settled zone (held long enough, uncontested) takes a platform (W50).
         private bool TryGetHeldZonePosition(ReinforcementZone zone, int platforms, int limit,

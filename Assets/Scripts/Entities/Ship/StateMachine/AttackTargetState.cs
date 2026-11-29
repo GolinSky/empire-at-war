@@ -275,6 +275,16 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
                 return;
             }
 
+            // A gravity well holds the hull: no approach or stall retry, only turning toward the target. Guns in
+            // reach of the target or of any nearby contact keep firing (2026-11-29 Interdictor stallRetry loop).
+            if (_shipMoveComponent.IsAnchored)
+            {
+                bool inReach = _isHolding ? IsInHeldReach : IsInReach;
+                HoldAndLookAtTarget(inReach ? "anchoredInReach" : "anchored");
+                HasReachedRange = inReach;
+                return;
+            }
+
             // A large ship's circular footprint can extend far beyond its nearest hardpoints.
             if (_attackData != null &&
                 (_mainTarget.ShipClass == ShipClass.BattleCruiser || _mainTarget.ShipClass == ShipClass.Dreadnought) &&

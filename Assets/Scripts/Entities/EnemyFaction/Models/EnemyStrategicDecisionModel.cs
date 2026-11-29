@@ -213,6 +213,11 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models
         public const float MIN_DEFENSE_SHARE = 0.34f;
         /// <summary>Defenders sent per unit of attacker strength, so the detachment outmatches the raid.</summary>
         public const float DEFENSE_MARGIN = 1.5f;
+        /// <summary>
+        /// A new capture under a local fight needs this multiple of the retreat line locally, so the group does not
+        /// disengage on arrival (2026-11-29 F6: capture groups retreated 4–12 s after they were sent).
+        /// </summary>
+        public const float CAPTURE_LOCAL_MARGIN = 2f;
 
         private static readonly EnemyStrategicRule[] _rules =
         {
@@ -346,6 +351,9 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models
                 // W48: outside the opening a fleet below the retreat line gathers instead of capturing or raiding.
                 if (snapshot.IsLateGame && snapshot.FleetAdvantage < profile.RetreatAdvantage &&
                     rule.State is EnemyStrategicState.CaptureZone or EnemyStrategicState.RaidStructures) continue;
+                if (rule.State == EnemyStrategicState.CaptureZone &&
+                    (!_hasLastState || _lastState != EnemyStrategicState.CaptureZone) && snapshot.HasLocalThreat &&
+                    snapshot.LocalAdvantage < profile.RetreatAdvantage * CAPTURE_LOCAL_MARGIN) continue;
                 float score = rule.Score(snapshot, profile);
                 if (_hasLastState && (rule.State == _lastState || _lastState == EnemyStrategicState.Consolidate &&
                         rule.State == EnemyStrategicState.GuardSite))
@@ -420,7 +428,11 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models
             RunnerUpScore = runnerUp;
             // W49: every non-urgent switch waits MIN_STATE_SECONDS while the current state still has its reason. Idle
             // states (Hold, RebuildFleet) have nothing to keep: a new task starts at once.
-            bool lastStillValid = _lastState switch
+            // F6 (2026-11-29): EngageLocal ↔ GuardSite always waits the minimum time; a contact flickering at the
+            // local radius flipped 26 of 46 such switches within 10 s.
+            bool fightOrGuardPair = _lastState is EnemyStrategicState.EngageLocal or EnemyStrategicState.GuardSite &&
+                                    state is EnemyStrategicState.EngageLocal or EnemyStrategicState.GuardSite;
+            bool lastStillValid = fightOrGuardPair || _lastState switch
             {
                 EnemyStrategicState.EngageLocal or EnemyStrategicState.RetreatValue => snapshot.HasLocalThreat,
                 EnemyStrategicState.Hold or EnemyStrategicState.RebuildFleet => false,

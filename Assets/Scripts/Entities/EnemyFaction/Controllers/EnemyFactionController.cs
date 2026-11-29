@@ -716,6 +716,7 @@ namespace EmpireAtWar.Entities.EnemyFaction.Controllers
                         return;
                     }
                     bool plannedWave = false;
+                    bool hasDropPoint = _dropPoint.HasValue;
                     if (_dropPoint is Vector3 drop)
                     {
                         // D3: beside the group ship that fights on its way.
@@ -732,6 +733,16 @@ namespace EmpireAtWar.Entities.EnemyFaction.Controllers
                     }
                     // Ships arrive at the home of whichever team base builds them, borrowed from an ally or not.
                     PlayerId home = GetDeploymentHost();
+                    // D2 (2026-11-29 F3): answering an allied station, a finished ship lands on that ally's rear rings
+                    // instead of flying 3000+ from its own station.
+                    if (!defendHome && !hasDropPoint && !plannedWave && _productionAccess.CanProduce &&
+                        _aiState.TryGetAllyDefenseLanding(out PlayerId allyHost, out Vector3 allyStation))
+                    {
+                        home = allyHost;
+                        rally = allyStation;
+                        hasRally = true;
+                        defendHome = true;
+                    }
                     float heldSeconds = _builds.GetDeploymentBlockedSeconds(shipUnitRequest);
                     Vector3 position;
                     bool foundPosition;
@@ -897,12 +908,11 @@ namespace EmpireAtWar.Entities.EnemyFaction.Controllers
         }
 
         /// <summary>
-        /// Starts the stationless-capital purchase pause and reports refunds at most once per
-        /// <see cref="CAPITAL_REFUND_REPORT_SECONDS"/>; the row counts every refund since the previous row.
+        /// Reports stationless-capital refunds at most once per <see cref="CAPITAL_REFUND_REPORT_SECONDS"/>; the row
+        /// counts every refund since the previous row.
         /// </summary>
         private void RecordCapitalRefund(ShipUnitRequest shipUnitRequest, float heldSeconds)
         {
-            Model.LastCapitalRefundAt = BattleClock.CurrentElapsed;
             _capitalRefundsSinceReport++;
             if (Time.time < _nextCapitalRefundReport) return;
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "capitalRefunded",

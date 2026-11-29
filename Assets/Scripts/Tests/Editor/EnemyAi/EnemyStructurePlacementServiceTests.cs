@@ -54,6 +54,7 @@ namespace EmpireAtWar.Tests.Editor
         private EntityLocator _entities;
         private PlayerRoster _zoneRoster;
         private long _nextEntityId;
+        private EnemyFactionModel _factionModel;
 
         [SetUp]
         public void SetUp()
@@ -96,7 +97,7 @@ namespace EmpireAtWar.Tests.Editor
                 owner: roster.Get(TestPlayers.Enemy), stationPrefab: _stationPrefab,
                 productionAccess: _baseAccess, recovery: _recovery, zoneSource: _zoneSource,
                 world: new AiWorldSnapshot(_entities),
-                factionModel: new EnemyFactionModel(null, CreateRoster()), relations: roster);
+                factionModel: _factionModel = new EnemyFactionModel(null, CreateRoster()), relations: roster);
         }
 
         // The Separatist roster buys XQ6 platforms; satellites and battle asteroids are capture-site facilities.
@@ -371,6 +372,27 @@ namespace EmpireAtWar.Tests.Editor
                 "The centre takes a second platform when ships do not compete.");
             Assert.That(_enemyStructurePlacementService.TryGetDefensePosition(false, true, out _), Is.False,
                 "While a ship can be bought only first platforms are placed.");
+        }
+
+        // 2026-11-29 F2 (D1): from level 4 every held zone takes a second platform before the unit cap.
+        [Test]
+        public void DefensePosition_FromLevelFour_ARelayTakesASecondPlatform()
+        {
+            _map.SetBounds(-1000f, 1000f);
+            // No living base: only zone limits decide.
+            _baseAccess.Base.IsDestroyed = true;
+            Vector3 relay = new Vector3(400f, 0f, 0f);
+            AddZone(TestPlayers.Enemy, relay);
+            AddPlatform(relay + new Vector3(70f, 0f, 0f));
+
+            SettleHeldZones();
+            Assert.That(_enemyStructurePlacementService.TryGetDefensePosition(false, out _), Is.False,
+                "Below level 4 a relay keeps one platform.");
+            _factionModel.CurrentLevel = 4;
+            Assert.That(_enemyStructurePlacementService.TryGetDefensePosition(false, out Vector3 second), Is.True);
+            Assert.That(Vector3.Distance(second, relay), Is.LessThan(second.magnitude));
+            Assert.That(_enemyStructurePlacementService.TryGetDefensePosition(false, true, out _), Is.False,
+                "While ships compete for the money only first platforms are placed.");
         }
 
         [Test]

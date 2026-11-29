@@ -195,6 +195,15 @@ namespace EmpireAtWar.Services.Enemy
                     _recall = "endGameStrike";
                     for (int i = 0; i < _assignment.Count; i++) _assignment[i] = EnemyZoneAllocator.RESERVE;
                 }
+                // 2026-11-29 F3: an allied station under pressure gets the whole fleet: every zone force that does not
+                // hold a zone under attack joins the answering main force (6 of 17 ships answered, the station fell).
+                if (!_reserve.AllyDefenseRequester.IsNone)
+                {
+                    _recall = "allyDefense";
+                    for (int i = 0; i < _assignment.Count; i++)
+                        if (_assignment[i] != EnemyZoneAllocator.RESERVE && !zones[_assignment[i]].IsHeldUnderAttack)
+                            _assignment[i] = EnemyZoneAllocator.RESERVE;
+                }
                 if (stationPressure)
                     for (int i = 0; i < _assignment.Count; i++)
                         if (_assignment[i] != _current[i]) _assignment[i] = EnemyZoneAllocator.RESERVE;

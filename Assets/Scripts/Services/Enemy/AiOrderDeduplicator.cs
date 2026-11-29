@@ -10,17 +10,24 @@ namespace EmpireAtWar.Services.Enemy
 {
     /// <summary>
     /// AI order filter (round 5, E9): a move, attack-move or attack is sent again to a ship only when its target
-    /// changes or its destination moves more than <see cref="SAME_POINT_DISTANCE"/>. A ship whose move or attack-move
+    /// changes or its destination moves more than <see cref="SAME_POINT_DISTANCE"/> (for a running move, also more
+    /// than <see cref="RUNNING_POINT_SHARE"/> of its remaining distance). A ship whose move or attack-move
     /// ended gets it again at once (order repair); an attack on the same target that ended waits
     /// <see cref="REISSUE_SECONDS"/>, which breaks Attack → None loops. An attack with formation offsets is filtered
     /// the same way and also passes when the ship's slot moves (X6). An attack whose ship now attacks another target
     /// is not a repeat (X5). Other orders pass through and reset the ship's memory. A ship fighting a warship that hit
     /// it on its attack-move keeps that fight: every order except a retreat skips it, so its group keeps going without
-    /// it (W66, D3).
+    /// it (W66, D3). A ship anchored by its own gravity well gets no move-type order (move, attack-move, guard,
+    /// waypoints, hunt): the ship would refuse it (2026-11-29 F1).
     /// </summary>
     public sealed class AiOrderDeduplicator : IUnitOrderService
     {
         public const float SAME_POINT_DISTANCE = 50f;
+        /// <summary>
+        /// A running move or attack-move also keeps its point while the new one lies within this share of the ship's
+        /// remaining distance to it (2026-11-29 F7: AI ships got 6–7 orders per ship-minute).
+        /// </summary>
+        public const float RUNNING_POINT_SHARE = 0.25f;
         public const float REISSUE_SECONDS = 10f;
         private const int PRUNE_SIZE = 256;
 
@@ -71,7 +78,7 @@ namespace EmpireAtWar.Services.Enemy
         public void IssueHardPointAttack(IReadOnlyList<IEntity> receivers, IEntity target, int hardPointId,
             MovePace pace = MovePace.Formation)
         {
-            if (!Pass(receivers)) return;
+            if (!Pass(receivers, movesShip: false)) return;
             using (Tag()) _orders.IssueHardPointAttack(_receivers.ToArray(), target, hardPointId, pace);
         }
 
@@ -89,7 +96,7 @@ namespace EmpireAtWar.Services.Enemy
 
         public void IssueStop(IReadOnlyList<IEntity> receivers)
         {
-            if (!Pass(receivers)) return;
+            if (!Pass(receivers, movesShip: false)) return;
             using (Tag()) _orders.IssueStop(_receivers.ToArray());
         }
 
@@ -147,6 +154,7 @@ namespace EmpireAtWar.Services.Enemy
             _receivers.Clear();
             foreach (IEntity receiver in receivers)
             {
+                if (type != UnitOrderType.Attack && IsAnchored(receiver)) continue;
                 if (IsRepeat(receiver, type, target, point, now)) continue;
                 _issued[receiver] = (type, target, point, now);
                 _receivers.Add(receiver);
@@ -166,6 +174,7 @@ namespace EmpireAtWar.Services.Enemy
             _destinations.Clear();
             for (int i = 0; i < receivers.Count; i++)
             {
+                if (type != UnitOrderType.Attack && IsAnchored(receivers[i])) continue;
                 if (IsRepeat(receivers[i], type, target, destinations[i], now, target != null)) continue;
                 _issued[receivers[i]] = (type, target, destinations[i], now);
                 _receivers.Add(receivers[i]);
@@ -176,12 +185,14 @@ namespace EmpireAtWar.Services.Enemy
         }
 
         /// <summary>Orders that are not filtered: every receiver; resets their memory.</summary>
-        private bool Pass(IReadOnlyList<IEntity> receivers, IReadOnlyList<Vector3> offsets = null)
+        /// <param name="movesShip">The order needs the ship to move: anchored ships are left out.</param>
+        private bool Pass(IReadOnlyList<IEntity> receivers, IReadOnlyList<Vector3> offsets = null, bool movesShip = true)
         {
             _receivers.Clear();
             _destinations.Clear();
             for (int i = 0; i < receivers.Count; i++)
             {
+                if (movesShip && IsAnchored(receivers[i])) continue;
                 _issued.Remove(receivers[i]);
                 _receivers.Add(receivers[i]);
                 if (offsets != null) _destinations.Add(offsets[i]);
@@ -229,11 +240,19 @@ namespace EmpireAtWar.Services.Enemy
             bool comparePoint = false)
         {
             if (!_issued.TryGetValue(receiver, out var last) || last.Type != type) return false;
+            bool hasOrders = receiver.TryGetFacade(out IUnitOrderObserverFacade orders);
+            float tolerance = SAME_POINT_DISTANCE;
+            if (type is UnitOrderType.Move or UnitOrderType.AttackMove && hasOrders && orders.CurrentOrder == type &&
+                receiver.TryGetFacade(out IEntityTransformFacade transform))
+            {
+                Vector3 position = transform.Transform.position;
+                float remaining = new Vector2(last.Point.x - position.x, last.Point.z - position.z).magnitude;
+                tolerance = Mathf.Max(tolerance, remaining * RUNNING_POINT_SHARE);
+            }
             bool samePoint = (new Vector2(last.Point.x - point.x, last.Point.z - point.z)).sqrMagnitude <=
-                             SAME_POINT_DISTANCE * SAME_POINT_DISTANCE;
+                             tolerance * tolerance;
             bool same = type == UnitOrderType.Attack ? last.Target == target && (!comparePoint || samePoint) : samePoint;
             if (!same) return false;
-            bool hasOrders = receiver.TryGetFacade(out IUnitOrderObserverFacade orders);
             // X5: a ship now attacking another target (another issuer re-targeted it) still needs this attack.
             bool attackingOther = hasOrders && type == UnitOrderType.Attack &&
                                   orders.CurrentOrder == UnitOrderType.Attack && orders.AttackTarget != null &&
@@ -244,6 +263,9 @@ namespace EmpireAtWar.Services.Enemy
             if (!repeat) _resent = true;
             return repeat;
         }
+
+        private static bool IsAnchored(IEntity receiver) =>
+            receiver.TryGetFacade(out ICombatModifiersFacade modifiers) && modifiers.Modifiers.IsAnchored;
 
         private void Forget(IReadOnlyList<IEntity> receivers)
         {

@@ -129,6 +129,30 @@ namespace EmpireAtWar.Tests.Editor
                 "Alone the remaining fleet would lose: it does not go.");
         }
 
+        // 2026-11-29 F3: an answer already under way holds until the request ends, even when the odds turn.
+        [Test]
+        public void Defense_AnAnswerUnderWayHoldsWhileTheRequestIsFresh()
+        {
+            var cooperation = new TeamAiCooperation();
+            var requester = new PlayerId(0);
+            cooperation.PublishStrike(LOW, Force(1), FOCUS, Vector3.zero, true, 0f);
+            cooperation.RequestDefense(requester, Vector3.zero, 0f, attackers: Force(6), defenders: Force(1));
+
+            Assert.That(cooperation.TryGetDefenseAssignment(LOW, 1f, MIN_ADVANTAGE, out _, out _), Is.False,
+                "A lost cause is not taken up.");
+            Assert.That(cooperation.TryGetDefenseAssignment(LOW, 1f, MIN_ADVANTAGE, out PlayerId answered, out _,
+                answering: requester), Is.True, "An answer under way is not dropped.");
+            Assert.That(answered, Is.EqualTo(requester));
+
+            cooperation.ClearDefense(requester);
+            Assert.That(cooperation.TryGetDefenseAssignment(LOW, 1f, MIN_ADVANTAGE, out _, out _,
+                answering: requester), Is.False, "The answer ends with the request.");
+            cooperation.RequestDefense(requester, Vector3.zero, 2f);
+            cooperation.PublishStrike(LOW, Force(1), FOCUS, Vector3.zero, false, 2f);
+            Assert.That(cooperation.TryGetDefenseAssignment(LOW, 2f, MIN_ADVANTAGE, out _, out _,
+                answering: requester), Is.False, "Own station pressure ends it.");
+        }
+
         [Test]
         public void ArmadaStrength_AddsEveryAvailableAllyWhateverItsFocus()
         {

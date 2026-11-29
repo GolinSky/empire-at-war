@@ -30,8 +30,6 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models
         public int HeldShips { get; set; }
         /// <summary>Finished assault capitals waiting in the build queue to land. Set by the controller.</summary>
         public int HeldAssaultCapitals { get; set; }
-        /// <summary>Battle time of the last assault capital refunded for want of an escort body (W56); set by the controller.</summary>
-        public float LastCapitalRefundAt { get; set; } = float.NegativeInfinity;
 
         /// <summary>The main station has no further level to buy.</summary>
         public bool IsAtTopLevel => GetCurrentLevelFactionData() == null;

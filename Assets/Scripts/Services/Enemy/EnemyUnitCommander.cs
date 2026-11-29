@@ -54,6 +54,18 @@ namespace EmpireAtWar.Services.Enemy
         /// <summary>The team holds an outer zone; until then finished ships deploy one at a time.</summary>
         bool HoldsOuterZone => true;
         bool TryGetReinforcementRally(out Vector3 rally, out bool defendHome);
+
+        /// <summary>
+        /// D2 (2026-11-29 F3): the main force defends an allied AI's pressured station: finished ships land beside that
+        /// station (<paramref name="host"/> is its owner) instead of flying across the map. False otherwise.
+        /// </summary>
+        bool TryGetAllyDefenseLanding(out PlayerId host, out Vector3 station)
+        {
+            host = PlayerId.None;
+            station = default;
+            return false;
+        }
+
         /// <summary>The relay a rally landing would pick may take an assault capital (W38).</summary>
         bool IsCapitalRallySafe(Vector3 rally) => true;
         void FillDefenseDeploymentThreats(PlacementThreatSnapshot threats) =>
@@ -211,6 +223,20 @@ namespace EmpireAtWar.Services.Enemy
 
         public bool TryGetReinforcementRally(out Vector3 rally, out bool defendHome) =>
             ResolveReinforcementRally(out rally, out defendHome, out _);
+
+        public bool TryGetAllyDefenseLanding(out PlayerId host, out Vector3 station)
+        {
+            foreach (EnemyShipTaskGroup group in _taskGroups.Groups)
+            {
+                if (!group.IsMainForce || group.AllyDefenseRequester.IsNone || !group.MarkerPoint.HasValue) continue;
+                host = group.AllyDefenseRequester;
+                station = group.MarkerPoint.Value;
+                return true;
+            }
+            host = PlayerId.None;
+            station = default;
+            return false;
+        }
 
         private bool ResolveReinforcementRally(out Vector3 rally, out bool defendHome, out bool plannedWave)
         {

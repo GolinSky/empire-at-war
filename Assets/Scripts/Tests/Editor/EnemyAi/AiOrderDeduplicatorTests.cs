@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Components.Combat;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.BaseEntity.Orders;
@@ -163,6 +164,91 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(orders.Issued, Is.EqualTo(new[] { "AttackMove:1", "Stop:1", "AttackMove:1" }));
         }
 
+        // 2026-11-29 F1: a ship held by its own gravity well refuses moves; the filter does not send them.
+        [Test]
+        public void AnchoredShip_GetsNoMoveTypeOrdersButStillAttacks()
+        {
+            var orders = new RecordingOrders();
+            var filter = new AiOrderDeduplicator(orders);
+            var anchored = new OrderedEntity(UnitOrderType.None);
+            anchored.Modifiers.AddMovementAnchor();
+            var free = new OrderedEntity(UnitOrderType.None);
+            var target = new OrderedEntity(UnitOrderType.None);
+            IEntity[] both = { anchored, free };
+
+            filter.IssueAttackMove(both, Vector3.zero);
+            filter.IssueMove(both, new[] { Vector3.zero, Vector3.zero });
+            filter.IssueGuard(both, target);
+            filter.IssueHunt(new IEntity[] { anchored });
+            filter.IssueAttack(both, target);
+
+            Assert.That(orders.Issued, Is.EqualTo(new[] { "AttackMove:1", "Move:1", "Guard:1", "Attack:2" }));
+            Assert.That(orders.Receivers[0], Is.EqualTo(new IEntity[] { free }));
+        }
+
+        // 2026-11-29 F7: a far-off running move keeps its point for a shift small against the way still to go.
+        [Test]
+        public void RunningMove_SmallShiftAgainstTheRemainingWayIsNotSent()
+        {
+            var view = new GameObject("Ordered ship");
+            try
+            {
+                var orders = new RecordingOrders();
+                var filter = new AiOrderDeduplicator(orders);
+                var ship = new PlacedEntity(UnitOrderType.AttackMove, view.transform);
+                const float remaining = 1000f;
+                float small = remaining * AiOrderDeduplicator.RUNNING_POINT_SHARE * 0.5f;
+                float large = remaining * AiOrderDeduplicator.RUNNING_POINT_SHARE * 2f;
+                Assert.That(small, Is.GreaterThan(AiOrderDeduplicator.SAME_POINT_DISTANCE));
+
+                filter.IssueAttackMove(new IEntity[] { ship }, new Vector3(remaining, 0f, 0f));
+                filter.IssueAttackMove(new IEntity[] { ship }, new Vector3(remaining, 0f, small));
+                Assert.That(orders.Issued, Is.EqualTo(new[] { "AttackMove:1" }));
+
+                filter.IssueAttackMove(new IEntity[] { ship }, new Vector3(remaining, 0f, large));
+                Assert.That(orders.Issued, Is.EqualTo(new[] { "AttackMove:1", "AttackMove:1" }));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(view);
+            }
+        }
+
+        private sealed class PlacedEntity : IEntity, IUnitOrderObserverFacade, IEntityTransformFacade
+        {
+            private static long _nextId = 1000;
+
+            public long Id { get; } = ++_nextId;
+            public IHealthModelObserver HealthModel => null;
+            public PlayerId Owner => TestPlayers.Enemy;
+            public UnitOrderType CurrentOrder { get; }
+            public IEntity AttackTarget => null;
+            public Transform Transform { get; }
+
+            public PlacedEntity(UnitOrderType currentOrder, Transform transform)
+            {
+                CurrentOrder = currentOrder;
+                Transform = transform;
+            }
+
+            public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade
+            {
+                TryGetFacade(out TFacade facade);
+                return facade;
+            }
+
+            public bool TryGetFacade<TFacade>(out TFacade facade) where TFacade : IEntityFacade
+            {
+                if (this is TFacade self)
+                {
+                    facade = self;
+                    return true;
+                }
+                facade = default;
+                return false;
+            }
+        }
+
         private sealed class RecordingOrders : IUnitOrderService
         {
             public List<string> Issued { get; } = new List<string>();
@@ -199,8 +285,10 @@ namespace EmpireAtWar.Tests.Editor
             public void IssueRetreat(IReadOnlyList<IEntity> receivers, Vector3 point) => Record("Retreat", receivers);
         }
 
-        private sealed class OrderedEntity : IEntity, IUnitOrderObserverFacade
+        private sealed class OrderedEntity : IEntity, IUnitOrderObserverFacade, ICombatModifiersFacade
         {
+            public CombatModifiers Modifiers { get; } = new CombatModifiers();
+
             private static long _nextId;
 
             public long Id { get; } = ++_nextId;

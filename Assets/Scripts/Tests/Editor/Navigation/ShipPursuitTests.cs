@@ -1641,6 +1641,29 @@ namespace EmpireAtWar.Tests.Movement
         }
 
         [Test]
+        public void AnchoredAttack_HoldsAndTurnsWithoutApproachLegs()
+        {
+            AttackTargetState state = new AttackTargetState(null, _weapon, _movement, FreeFocusFireClaim.Instance);
+            _movement.IsAnchored = true;
+            state.SetData(_target, Vector3.zero, UnitOrderModel.NO_HARD_POINT);
+            for (int i = 0; i < 40; i++) state.Tick(0.1f);
+
+            Assert.That(_movement.MoveCount, Is.Zero, "An anchored ship must not plan approach or stall-retry legs.");
+            Assert.That(_movement.LookTarget, Is.SameAs(_target));
+            Assert.That(state.HasReachedRange, Is.False, "A target out of reach is not reached.");
+
+            _target.Transform.position = Vector3.right * 70f;
+            state.Tick(0.1f);
+            Assert.That(_movement.HeldTarget, Is.SameAs(_target));
+            Assert.That(state.HasReachedRange, Is.True);
+
+            _target.Transform.position = Vector3.right * 500f;
+            _movement.IsAnchored = false;
+            state.Tick(0.1f);
+            Assert.That(_movement.MoveCount, Is.EqualTo(1), "Once the well ends the ship approaches again.");
+        }
+
+        [Test]
         public void AbilityFacing_NewOrdersWaitAndCastsAreRefusedUntilFacingEnds()
         {
             AbilityCaster caster = new AbilityCaster(_target, _movement, ShipAbilityId.BoostEnginePower);
@@ -1885,6 +1908,7 @@ namespace EmpireAtWar.Tests.Movement
             public float CurrentSpeed { get; set; } = 10f;
             public float PaceSpeed { get; set; } = 10f;
             public float UndamagedPaceSpeed { get; set; } = 10f;
+            public bool IsAnchored { get; set; }
             public float SpeedCap { get; private set; } = float.PositiveInfinity;
             public void SetSpeedCap(float cap) => SpeedCap = cap;
             public void MoveToPosition(Vector3 position, bool preserveCourse = false)
