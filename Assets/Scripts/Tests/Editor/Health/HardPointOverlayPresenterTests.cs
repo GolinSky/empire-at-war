@@ -66,6 +66,9 @@ namespace EmpireAtWar.Tests.Editor
             // The big hull's icon sits under the cursor; the ship flying above it is nearer the camera.
             FakeEntity big = CreateShip(1, Vector3.zero);
             FakeEntity above = CreateShip(2, new Vector3(500f, 500f, 0f));
+            above.Transform.position = new Vector3(0f, 50f, 0f);
+            _query.Hulls.Add(above);
+            _query.Hulls.Add(big);
             _query.Target = big;
             _presenter.Tick();
             Assert.That(_model.TryGetHovered(out IEntity first, out _), Is.True);
@@ -76,6 +79,27 @@ namespace EmpireAtWar.Tests.Editor
 
             Assert.That(_model.InspectedShip, Is.SameAs(above));
             Assert.That(_model.TryGetHovered(out _, out _), Is.False);
+        }
+
+        [Test]
+        public void SameHeightOverlapKeepsTheHoveredIconWhileTheFrontHullFlips()
+        {
+            FakeEntity first = CreateShip(1, Vector3.zero);
+            FakeEntity second = CreateShip(2, new Vector3(500f, 500f, 0f));
+            _query.Hulls.Add(first);
+            _query.Hulls.Add(second);
+            _query.Target = first;
+            _presenter.Tick();
+
+            for (int frame = 0; frame < 4; frame++)
+            {
+                _query.Target = frame % 2 == 0 ? second : first;
+                _presenter.Tick();
+
+                Assert.That(_model.TryGetHovered(out IEntity hovered, out int hardPointId), Is.True);
+                Assert.That(hovered, Is.SameAs(first));
+                Assert.That(hardPointId, Is.Zero);
+            }
         }
 
         [Test]
@@ -228,7 +252,12 @@ namespace EmpireAtWar.Tests.Editor
                 throw new NotSupportedException();
 
             public bool IsMarkerAvailable(SelectionEntry selection) => throw new NotSupportedException();
-            public void CollectAt(Vector2 screenPosition, IList<SelectionEntry> results) => throw new NotSupportedException();
+            public List<IEntity> Hulls { get; } = new List<IEntity>();
+
+            public void CollectAt(Vector2 screenPosition, IList<SelectionEntry> results)
+            {
+                foreach (IEntity hull in Hulls) results.Add(new SelectionEntry(hull, null));
+            }
 
             public void CollectSameShipType(SelectionEntry selected, ICollection<SelectionEntry> results) =>
                 throw new NotSupportedException();

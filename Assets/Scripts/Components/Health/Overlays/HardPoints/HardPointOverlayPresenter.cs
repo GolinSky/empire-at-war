@@ -28,6 +28,8 @@ namespace EmpireAtWar.Components.Ship.Health.HardPointOverlay
         private const float REFERENCE_CAMERA_DEPTH = 600f;
         private const float MIN_MARKER_SCALE = 0.6f;
         private const float MAX_MARKER_SCALE = 1.4f;
+        /// <summary>World units a ship in front may rise above the inspected one and still count as level with it.</summary>
+        private const float SAME_HEIGHT_TOLERANCE = 1f;
 
         private readonly IHardPointOverlayView _view;
         private readonly ISelectionQuery _selectionQuery;
@@ -44,6 +46,7 @@ namespace EmpireAtWar.Components.Ship.Health.HardPointOverlay
         private readonly List<float> _markerSpacings = new List<float>();
         private readonly List<int> _markerIds = new List<int>();
         private readonly List<int> _hoverCandidates = new List<int>();
+        private readonly List<SelectionEntry> _hullsUnderCursor = new List<SelectionEntry>();
         private float _markerHitHalfSize;
         /// <summary>Last inspected ship whose markers are still fading out; they keep tracking its hull.</summary>
         private IEntity _fadingShip;
@@ -105,8 +108,10 @@ namespace EmpireAtWar.Components.Ship.Health.HardPointOverlay
             IEntity ship = _model.InspectedShip;
             int hovered = UnitOrderModel.NO_HARD_POINT;
             // Retain inspection only while actually over an icon, never over a displaced layout region, and
-            // only while no other unit is in front: a big hull's icons must not hide the ships flying above it.
-            if (ship != null && IsVisible(ship) && (!hasUnderCursor || underCursor.Entity.Id == ship.Id))
+            // only while no other unit flies above it: a big hull's icons must not hide the ships above it.
+            // A ship overlapping at the same height does not take over, so near-equal hulls never flicker.
+            if (ship != null && IsVisible(ship) && (!hasUnderCursor || underCursor.Entity.Id == ship.Id ||
+                                                    IsSameHeightOverlap(ship, underCursor.Entity, cursor)))
                 hovered = FindMarkerAt(ship, cursor);
             if (hovered == UnitOrderModel.NO_HARD_POINT)
             {
@@ -311,6 +316,23 @@ namespace EmpireAtWar.Components.Ship.Health.HardPointOverlay
             int index = _markerIds.IndexOf(id);
             position = index < 0 ? default : _markerPositions[index];
             return index >= 0;
+        }
+
+        private bool IsSameHeightOverlap(IEntity inspected, IEntity front, Vector2 cursor)
+        {
+            if (!front.TryGetFacade(out IEntityTransformFacade frontTransform)) return false;
+            float rise = frontTransform.Transform.position.y -
+                         inspected.GetFacade<IEntityTransformFacade>().Transform.position.y;
+            if (rise > SAME_HEIGHT_TOLERANCE) return false;
+
+            _hullsUnderCursor.Clear();
+            _selectionQuery.CollectAt(cursor, _hullsUnderCursor);
+            for (int index = 0; index < _hullsUnderCursor.Count; index++)
+            {
+                if (_hullsUnderCursor[index].Entity.Id == inspected.Id) return true;
+            }
+
+            return false;
         }
 
         private IEntity AsInspectable(IEntity entity) =>

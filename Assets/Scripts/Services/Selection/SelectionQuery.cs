@@ -250,7 +250,9 @@ namespace EmpireAtWar.Services.Battle
                 return a.IsUnit ? -1 : 1;
             }
 
-            return a.Distance.CompareTo(b.Distance);
+            int comparison = a.Distance.CompareTo(b.Distance);
+            // Raycast hit order is unspecified; equal hulls must resolve the same way every frame.
+            return comparison != 0 ? comparison : a.Entry.Entity.Id.CompareTo(b.Entry.Entity.Id);
         }
 
         public void CollectSameShipType(SelectionEntry selected, ICollection<SelectionEntry> results)
