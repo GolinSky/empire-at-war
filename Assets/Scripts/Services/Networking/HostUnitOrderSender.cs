@@ -5,6 +5,7 @@ using EmpireAtWar.Entities.BaseEntity.Orders;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Networking.Messages;
 using EmpireAtWar.Services.Networking.Online;
+using EmpireAtWar.Services.PlayerCommands;
 using Mirror;
 
 namespace EmpireAtWar.Services.Networking
@@ -18,8 +19,8 @@ namespace EmpireAtWar.Services.Networking
         private readonly IEntityLocator _entities;
         private readonly OnlineMatchService _online;
         private readonly NetworkTickService _ticks;
-        private readonly Dictionary<long, (IUnitOrderReplicaFacade Orders, UnitOrderType Order, int Revision)> _sent =
-            new Dictionary<long, (IUnitOrderReplicaFacade, UnitOrderType, int)>();
+        private readonly Dictionary<long, (IUnitOrderReplicaFacade Orders, UnitOrderType Order, int Revision, long TargetId)>
+            _sent = new Dictionary<long, (IUnitOrderReplicaFacade, UnitOrderType, int, long)>();
         private readonly List<long> _changed = new List<long>();
 
         public HostUnitOrderSender(IEntityLocator entities, OnlineMatchService online, NetworkTickService ticks)
@@ -47,11 +48,15 @@ namespace EmpireAtWar.Services.Networking
 
         public void SendBaseline(NetworkConnectionToClient connection)
         {
-            foreach (KeyValuePair<long, (IUnitOrderReplicaFacade Orders, UnitOrderType Order, int Revision)> entry in _sent)
+            foreach (KeyValuePair<long, (IUnitOrderReplicaFacade Orders, UnitOrderType Order, int Revision, long TargetId)>
+                         entry in _sent)
             {
                 UnitOrderType order = entry.Value.Orders.CurrentOrder;
                 if (order != UnitOrderType.None)
-                    connection.Send(new UnitOrderStateMessage { EntityId = entry.Key, Order = order });
+                    connection.Send(new UnitOrderStateMessage
+                    {
+                        EntityId = entry.Key, Order = order, TargetId = TargetIdOf(entry.Value.Orders)
+                    });
             }
         }
 
@@ -59,7 +64,7 @@ namespace EmpireAtWar.Services.Networking
         private void Track(IEntity entity)
         {
             if (!_sent.ContainsKey(entity.Id) && entity.TryGetFacade(out IUnitOrderReplicaFacade orders))
-                _sent.Add(entity.Id, (orders, UnitOrderType.None, orders.OrderRevision));
+                _sent.Add(entity.Id, (orders, UnitOrderType.None, orders.OrderRevision, UnitOrderCommand.NO_TARGET));
         }
 
         private void Untrack(IEntity entity) => _sent.Remove(entity.Id);
@@ -67,10 +72,12 @@ namespace EmpireAtWar.Services.Networking
         private void Flush()
         {
             _changed.Clear();
-            foreach (KeyValuePair<long, (IUnitOrderReplicaFacade Orders, UnitOrderType Order, int Revision)> entry in _sent)
+            foreach (KeyValuePair<long, (IUnitOrderReplicaFacade Orders, UnitOrderType Order, int Revision, long TargetId)>
+                         entry in _sent)
             {
                 IUnitOrderReplicaFacade orders = entry.Value.Orders;
-                if (orders.CurrentOrder != entry.Value.Order || orders.OrderRevision != entry.Value.Revision)
+                if (orders.CurrentOrder != entry.Value.Order || orders.OrderRevision != entry.Value.Revision ||
+                    TargetIdOf(orders) != entry.Value.TargetId)
                     _changed.Add(entry.Key);
             }
 
@@ -79,13 +86,17 @@ namespace EmpireAtWar.Services.Networking
                 var sent = _sent[entityId];
                 UnitOrderType order = sent.Orders.CurrentOrder;
                 int revision = sent.Orders.OrderRevision;
+                long targetId = TargetIdOf(sent.Orders);
                 if (_online.HasBegun)
                     HostBroadcast.ToClients(_online, new UnitOrderStateMessage
                     {
-                        EntityId = entityId, Order = order, IsNewOrder = revision != sent.Revision
+                        EntityId = entityId, Order = order, TargetId = targetId, IsNewOrder = revision != sent.Revision
                     });
-                _sent[entityId] = (sent.Orders, order, revision);
+                _sent[entityId] = (sent.Orders, order, revision, targetId);
             }
         }
+
+        private static long TargetIdOf(IUnitOrderReplicaFacade orders) =>
+            orders.AttackTarget == null ? UnitOrderCommand.NO_TARGET : orders.AttackTarget.Id;
     }
 }

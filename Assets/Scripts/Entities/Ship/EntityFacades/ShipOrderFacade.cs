@@ -40,8 +40,8 @@ namespace EmpireAtWar.Entities.Ship.EntityFacades
         public IEntity AttackTarget => _orders.AttackTarget;
         public int OrderRevision => _orders.OrderRevision;
 
-        public void ApplyReplicaOrder(UnitOrderType order, bool isNewOrder) =>
-            _orders.ApplyReplicaOrder(order, isNewOrder);
+        public void ApplyReplicaOrder(UnitOrderType order, IEntity attackTarget, bool isNewOrder) =>
+            _orders.ApplyReplicaOrder(order, attackTarget, isNewOrder);
 
         public ShipOrderFacade(IShipMovement movement, ShipOrderRunner orders, ShipMoveModel moveModel, IShipData data)
         {

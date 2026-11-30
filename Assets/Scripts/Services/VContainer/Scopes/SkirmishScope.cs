@@ -238,6 +238,7 @@ namespace EmpireAtWar.Services.VContainer
             builder.Register<UnitRosterTooltips>(Lifetime.Singleton);
             builder.Register<ForceCompositionBuilder>(Lifetime.Singleton);
             builder.Register<AutoPowerCombatSnapshot>(Lifetime.Singleton);
+            builder.Register<AbilityTargetCoordinator>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             if (Battle.Mode != GameMode.BattleSimulation)
                 builder.Register<PlayerAutoPowerService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<SuperWeaponTargetingModel>(Lifetime.Singleton);

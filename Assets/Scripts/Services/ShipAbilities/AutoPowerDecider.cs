@@ -17,6 +17,7 @@ namespace EmpireAtWar.Services.ShipAbilities
     {
         private readonly ShipAbilityService _abilities;
         private readonly AutoPowerCombatSnapshot _combat;
+        private readonly AbilityTargetCoordinator _targets;
         private readonly ShipAbilityAutoUse _autoUse;
         private readonly AutoPowerTuning _tuning;
         private readonly Func<IShipAbilityFacade, ShipAbilityId, IEntity, bool> _activate;
@@ -25,19 +26,20 @@ namespace EmpireAtWar.Services.ShipAbilities
 
         /// <param name="activate">Starts the ability: a request from a player, a direct start for the host AI.</param>
         /// <param name="cancel">Ends a lasting ability whose stop rule says so, the same way.</param>
-        public AutoPowerDecider(ShipAbilityService abilities, AutoPowerCombatSnapshot combat, ShipAbilityAutoUse autoUse,
-            AutoPowerTuning tuning, Func<IShipAbilityFacade, ShipAbilityId, IEntity, bool> activate,
+        public AutoPowerDecider(ShipAbilityService abilities, AutoPowerCombatSnapshot combat,
+            AbilityTargetCoordinator targets, ShipAbilityAutoUse autoUse, AutoPowerTuning tuning, Func<IShipAbilityFacade, ShipAbilityId, IEntity, bool> activate,
             Func<IShipAbilityFacade, ShipAbilityId, bool> cancel)
         {
             _abilities = abilities;
             _combat = combat;
+            _targets = targets;
             _autoUse = autoUse;
             _tuning = tuning;
             _activate = activate;
             _cancel = cancel;
         }
 
-        public void Capture() => _combat.Capture();
+        public void Capture() => _combat.CaptureIfStale();
 
         public void Suspend(long id) => GetMonitor(id).Suspend();
 
@@ -80,21 +82,18 @@ namespace EmpireAtWar.Services.ShipAbilities
                     if (slot.State == ShipAbilityState.Active && _autoUse.ShouldStop(caster, slot.Definition) &&
                         _cancel(caster, slot.Id))
                         return Report(entity, caster, automation, AutoPowerReason.StopRuleCancelled, slot, shieldLoss, true);
-            // Weapons may stack on an active shield boost, and a shield boost on any other active ability;
-            // every other role waits while an ability runs.
+            // Target abilities (tractor beam, lasers) are separate systems: they neither block another ability nor
+            // wait for one. Weapons may stack on an active shield boost, and a shield boost on any other active
+            // ability; every other role waits while an ability runs.
             bool shieldsBoosted = false;
             bool otherActive = false;
             foreach (ShipAbilitySlot slot in caster.Slots)
             {
-                if (slot.State != ShipAbilityState.Active) continue;
+                if (slot.State != ShipAbilityState.Active || slot.Definition.AutoPower == AutoPowerRole.Target) continue;
                 if (slot.Definition.AutoPower == AutoPowerRole.Shields) shieldsBoosted = true;
                 else otherActive = true;
             }
-            if (shieldsBoosted && otherActive)
-            {
-                monitor.ResetConfirmation();
-                return Report(entity, caster, automation, AutoPowerReason.AbilitiesRunning, null, shieldLoss, false);
-            }
+            bool busy = shieldsBoosted && otherActive;
             if (monitor.IsHeld(now))
                 return Report(entity, caster, automation, AutoPowerReason.ManualHold, null, shieldLoss, false);
             for (int i = 0; i < caster.Slots.Count && !shieldsBoosted && !otherActive; i++)
@@ -104,7 +103,7 @@ namespace EmpireAtWar.Services.ShipAbilities
                     !monitor.IsWarmedUp(now, slot.Definition.AutoUseStartDelay) ||
                     !_autoUse.ShouldActivate(caster, slot.Definition)) continue;
                 // A targeted rule ability takes the same target an auto-power role would.
-                IEntity ruleTarget = slot.Definition.RequiresEnemyTarget ? _combat.FindTarget(caster, slot.Definition) : null;
+                IEntity ruleTarget = slot.Definition.RequiresEnemyTarget ? _targets.FindTarget(caster, slot) : null;
                 if ((ruleTarget != null || !slot.Definition.RequiresEnemyTarget) && _activate(caster, slot.Id, ruleTarget))
                     return Report(entity, caster, automation, AutoPowerReason.RuleActivated, slot, shieldLoss, true);
             }
@@ -113,12 +112,14 @@ namespace EmpireAtWar.Services.ShipAbilities
             AutoPowerSituation situation = _combat.Assess(caster, automation, shieldLoss, IsTravelling(entity));
             AutoPowerRole only = shieldsBoosted ? AutoPowerRole.Weapons
                 : otherActive ? AutoPowerRole.Shields : AutoPowerRole.None;
-            AutoPowerRole decision = Choose(caster, monitor, now, situation, only, out _, out _, out AutoPowerRole wanted);
+            AutoPowerRole decision = Choose(caster, monitor, now, situation, only, busy, out _, out _,
+                out AutoPowerRole wanted);
             if (decision == AutoPowerRole.None)
             {
                 monitor.Confirm(AutoPowerRole.None);
-                return Report(entity, caster, automation, wanted == AutoPowerRole.None
-                    ? AutoPowerReason.NothingWanted : AutoPowerReason.WantedNotReady, wanted, null, shieldLoss, situation, false);
+                return Report(entity, caster, automation, busy ? AutoPowerReason.AbilitiesRunning
+                    : wanted == AutoPowerRole.None ? AutoPowerReason.NothingWanted : AutoPowerReason.WantedNotReady,
+                    wanted, null, shieldLoss, situation, false);
             }
             // A drained shield with a warship in reach cannot wait for a second check.
             bool urgent = situation.Urgent && decision == AutoPowerRole.Shields;
@@ -127,7 +128,8 @@ namespace EmpireAtWar.Services.ShipAbilities
                     shieldLoss, situation, false);
             monitor.ResetConfirmation();
             // Recheck right before spending: the target or readiness can change between checks.
-            if (Choose(caster, monitor, now, situation, only, out ShipAbilitySlot chosen, out IEntity target, out _) != decision)
+            if (Choose(caster, monitor, now, situation, only, busy, out ShipAbilitySlot chosen, out IEntity target,
+                    out _) != decision)
                 return Report(entity, caster, automation, AutoPowerReason.RecheckChanged, decision, null,
                     shieldLoss, situation, false);
             bool started = _activate(caster, chosen.Id, target);
@@ -151,22 +153,24 @@ namespace EmpireAtWar.Services.ShipAbilities
         }
 
         // First wanted role with a ready slot; a recovering power never swaps Shields for Weapons or back.
-        // only: the one role allowed beside an active ability (None = any). A slot inside its start delay is skipped.
+        // only: the one role allowed beside an active ability (None = any); busy: no role is. Target is always
+        // allowed. A slot inside its start delay is skipped.
         // wanted: the first role the situation asks for, ready or not.
         private AutoPowerRole Choose(IShipAbilityFacade caster, AutoPowerMonitor monitor, float now,
-            AutoPowerSituation situation, AutoPowerRole only, out ShipAbilitySlot chosen, out IEntity target,
+            AutoPowerSituation situation, AutoPowerRole only, bool busy, out ShipAbilitySlot chosen, out IEntity target,
             out AutoPowerRole wanted)
         {
             wanted = AutoPowerRole.None;
             foreach (AutoPowerRole role in AutoPowerSituation.Priority)
             {
-                if (!situation.Wants(role) || only != AutoPowerRole.None && role != only) continue;
+                if (!situation.Wants(role) ||
+                    role != AutoPowerRole.Target && (busy || only != AutoPowerRole.None && role != only)) continue;
                 if (wanted == AutoPowerRole.None) wanted = role;
                 foreach (ShipAbilitySlot slot in caster.Slots)
                 {
                     if (slot.Definition.AutoPower != role || !slot.CanActivate ||
                         !monitor.IsWarmedUp(now, slot.Definition.AutoUseStartDelay)) continue;
-                    target = slot.Definition.RequiresEnemyTarget ? _combat.FindTarget(caster, slot.Definition) : null;
+                    target = slot.Definition.RequiresEnemyTarget ? _targets.FindTarget(caster, slot) : null;
                     if (slot.Definition.RequiresEnemyTarget && target == null) continue;
                     chosen = slot;
                     return role;

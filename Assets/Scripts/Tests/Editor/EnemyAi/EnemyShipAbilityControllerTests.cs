@@ -34,10 +34,13 @@ namespace EmpireAtWar.Tests.Editor
 
         // Default definitions have no auto-power role; the test abilities carry an auto-use rule instead.
         private EnemyShipAbilityController CreateController(IEntityLocator entities, PlayerRoster roster,
-            ShipAbilityService service) =>
-            new EnemyShipAbilityController(entities, service, roster.Get(TestPlayers.Enemy),
-                new ShipAbilityAutoUse(null),
-                new AutoPowerCombatSnapshot(entities, roster, service, null, null, _catalog), _catalog);
+            ShipAbilityService service)
+        {
+            var combat = new AutoPowerCombatSnapshot(entities, roster, service, null, null, _catalog);
+            return new EnemyShipAbilityController(entities, service, roster.Get(TestPlayers.Enemy),
+                new ShipAbilityAutoUse(null), combat,
+                new AbilityTargetCoordinator(entities, service, combat, _catalog), _catalog);
+        }
 
         private static ShipAbilityDefinition CreateRuleDefinition(ShipAbilitySettings settings,
             bool requiresEnemyTarget = false)
@@ -175,6 +178,30 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        // Tractor beam and lasers are separate systems; any other running ability still holds the next one back.
+        [TestCase(AutoPowerRole.Target, ShipAbilityState.Active)]
+        [TestCase(AutoPowerRole.Weapons, ShipAbilityState.Ready)]
+        public void RunningTargetAbility_DoesNotHoldBackAnotherAbility(AutoPowerRole runningRole,
+            ShipAbilityState expectedSecond)
+        {
+            ShipAbilityDefinition running = CreateRuleDefinition(new AlwaysSettings());
+            typeof(ShipAbilityDefinition).GetField("autoPower", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(running, runningRole);
+            FakeCommand caster = new FakeCommand(running, second: CreateRuleDefinition(new AlwaysSettings()));
+            EntityLocator entities = new EntityLocator();
+            entities.AddEntity(caster.Entity);
+            PlayerRoster roster = TestPlayers.CreateDuel(EnemyAiDifficulty.UltraHard);
+            ShipAbilityService service = new ShipAbilityService(new RecordingFactory(), roster,
+                new VisionService(roster, fogEnabled: false));
+            EnemyShipAbilityController controller = CreateController(entities, roster, service);
+            Assert.That(service.TryActivate(caster, caster.Slots[0].Id, null), Is.True);
+
+            controller.Tick();
+
+            Assert.That(caster.Slots[1].State, Is.EqualTo(expectedSecond));
+            service.LateDispose();
+        }
+
         [Test]
         public void LockSFoils_CloseWhileTravellingAndReopenWhenTravelEnds()
         {
@@ -297,12 +324,13 @@ namespace EmpireAtWar.Tests.Editor
             public float RadarRange => 20f;
 
             public FakeCommand(ShipAbilityDefinition definition,
-                ShipAbilityId id = ShipAbilityId.BoostShieldPower)
+                ShipAbilityId id = ShipAbilityId.BoostShieldPower, ShipAbilityDefinition second = null)
             {
                 Health = new FakeHealth(null, 0f);
                 Entity = new FakeEntity(id: 1, owner: TestPlayers.Enemy, health: Health, command: this);
-                Slots = new[] { new ShipAbilitySlot(id: id,
-                    definition: definition, owner: this) };
+                var first = new ShipAbilitySlot(id: id, definition: definition, owner: this);
+                Slots = second == null ? new[] { first }
+                    : new[] { first, new ShipAbilitySlot(id: ShipAbilityId.BoostWeaponPower, definition: second, owner: this) };
             }
         }
 

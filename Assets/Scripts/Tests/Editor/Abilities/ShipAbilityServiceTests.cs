@@ -74,7 +74,9 @@ namespace EmpireAtWar.Tests.Editor
                 var service = new ShipAbilityService(new SingleAbilityFactory(new ConcentrateFireAbility(entities, settings)),
                     roster, new VisionService(roster, fogEnabled: false));
                 var combat = new AutoPowerCombatSnapshot(entities, null, service, null, null, catalog);
-                Assert.That(combat.FindTarget(caster, definition), Is.SameAs(orderedDistance <= 10f ? ordered : null));
+                var targets = new AbilityTargetCoordinator(entities, service, combat, catalog);
+                Assert.That(targets.FindTarget(caster, caster.Slots[0]),
+                    Is.SameAs(orderedDistance <= 10f ? ordered : null));
 
                 service.Execute(new[] { caster.Entity }, caster.Slots[0].Id, nearby, cancel: false, automatic: automatic);
 

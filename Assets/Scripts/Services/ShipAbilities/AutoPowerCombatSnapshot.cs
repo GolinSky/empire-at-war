@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
-using EmpireAtWar.Entities.BaseEntity.Orders;
 using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
 using EmpireAtWar.Entities.Ship.Abilities;
 using EmpireAtWar.Entities.Units;
@@ -32,6 +31,7 @@ namespace EmpireAtWar.Services.ShipAbilities
         private readonly ForceCompositionBuilder _forces;
         private readonly AutoPowerTuning _tuning;
         private float _maxTargetFootprint;
+        private float _capturedAt = float.NegativeInfinity;
 
         /// <summary>One snapshot serves every owner: each assessment reads the caster's own owner.</summary>
         public AutoPowerCombatSnapshot(IEntityLocator entities, IPlayerRelations relations, ShipAbilityService abilities,
@@ -45,8 +45,18 @@ namespace EmpireAtWar.Services.ShipAbilities
             _tuning = catalog.AutoPower;
         }
 
+        /// <summary>
+        /// Every owner asks once per decision interval; one capture serves them all, so a capture younger than
+        /// the interval is kept.
+        /// </summary>
+        public void CaptureIfStale()
+        {
+            if (Time.time - _capturedAt >= _tuning.DecisionInterval) Capture();
+        }
+
         public void Capture()
         {
+            _capturedAt = Time.time;
             _units.Clear();
             _stations.Clear();
             _maxTargetFootprint = 0f;
@@ -76,66 +86,17 @@ namespace EmpireAtWar.Services.ShipAbilities
         }
 
         /// <summary>
-        /// A live attack-order target is the only candidate: in range and valid for the ability → it, otherwise no
-        /// target (wait, or skip an ability that can never hit it). Without one, the ability's own ranking or the
-        /// nearest hostile in range.
+        /// Live units, and stations on request, around the caster out to the ability's widest reach; the exact
+        /// range is the caller's check. The list is reused by the next collection.
         /// </summary>
-        public IEntity FindTarget(IShipAbilityFacade caster, ShipAbilityDefinition definition)
-        {
-            IUnitOrderObserverFacade order = caster.Entity.GetFacade<IUnitOrderObserverFacade>();
-            IEntity ordered = order.CurrentOrder == UnitOrderType.Attack ? order.AttackTarget : null;
-            // Remote clients may not know the ordered entity; authority resolves it from the actual order.
-            if (ordered != null && IsLive(ordered))
-                return _abilities.CanTarget(caster, definition, ordered) &&
-                    ShipAbilityRange.IsInRange(caster, ordered, definition.Range)
-                        ? ordered
-                        : null;
-            if (definition.Settings is IShipAbilityTargetPriority priority)
-                return FindPriorityTarget(caster, definition, priority);
-            IEntity target = null;
-            bool targetStrikecraft = true;
-            float nearest = float.PositiveInfinity;
-            float searchRange = ShipAbilityRange.MaximumDistance(ShipAbilityRange.FootprintRadius(caster.Entity),
-                _maxTargetFootprint, definition.Range);
-            CollectNearby(caster.WorldPosition, searchRange);
-            foreach ((IEntity entity, Vector3 position) in _nearby)
-            {
-                if (!_abilities.CanTarget(caster, definition, entity) ||
-                    !ShipAbilityRange.IsInRange(caster, entity, definition.Range)) continue;
-                bool strikecraft = entity.HealthModel.ShipClass.IsStrikecraft();
-                float distance = PlanarGeometry.Distance(caster.WorldPosition, position);
-                if (strikecraft && !targetStrikecraft || strikecraft == targetStrikecraft && distance >= nearest)
-                    continue;
-                target = entity;
-                targetStrikecraft = strikecraft;
-                nearest = distance;
-            }
-            return target;
-        }
-
-        // Highest priority in range, stations included, then the nearest.
-        private IEntity FindPriorityTarget(IShipAbilityFacade caster, ShipAbilityDefinition definition,
-            IShipAbilityTargetPriority priority)
+        internal List<(IEntity Entity, Vector3 Position)> CollectTargets(IShipAbilityFacade caster, float range,
+            bool includeStations)
         {
             float searchRange = ShipAbilityRange.MaximumDistance(ShipAbilityRange.FootprintRadius(caster.Entity),
-                _maxTargetFootprint, definition.Range);
+                _maxTargetFootprint, range);
             CollectNearby(caster.WorldPosition, searchRange);
-            CollectNearbyStations(caster.WorldPosition, searchRange);
-            IEntity target = null;
-            int best = int.MinValue;
-            float nearest = float.PositiveInfinity;
-            foreach ((IEntity entity, Vector3 position) in _nearby)
-            {
-                if (!_abilities.CanTarget(caster, definition, entity) ||
-                    !ShipAbilityRange.IsInRange(caster, entity, definition.Range)) continue;
-                int rank = priority.GetTargetPriority(entity);
-                float distance = PlanarGeometry.Distance(caster.WorldPosition, position);
-                if (rank < best || rank == best && distance >= nearest) continue;
-                target = entity;
-                best = rank;
-                nearest = distance;
-            }
-            return target;
+            if (includeStations) CollectNearbyStations(caster.WorldPosition, searchRange);
+            return _nearby;
         }
 
         public AutoPowerRole Decide(IShipAbilityFacade caster, IShipAutoPowerFacade automation,
@@ -266,7 +227,7 @@ namespace EmpireAtWar.Services.ShipAbilities
             return false;
         }
 
-        private bool IsLive(IEntity entity) =>
+        internal bool IsLive(IEntity entity) =>
             _entities.TryGetEntity(entity.Id, out IEntity registered) && ReferenceEquals(entity, registered) &&
             !entity.HealthModel.IsDestroyed;
     }

@@ -28,7 +28,8 @@ namespace EmpireAtWar.Services.ShipAbilities
 
         public PlayerAutoPowerService(IEntityLocator entities, ILocalPlayer player, ISettingsService settings,
             SkirmishStateModel battle, ShipAbilityService abilities,
-            AutoPowerCombatSnapshot combat, ShipAbilityCatalog catalog, ShipAbilityAutoUse autoUse)
+            AutoPowerCombatSnapshot combat, AbilityTargetCoordinator targets, ShipAbilityCatalog catalog,
+            ShipAbilityAutoUse autoUse)
         {
             _entities = entities;
             _player = player;
@@ -36,7 +37,7 @@ namespace EmpireAtWar.Services.ShipAbilities
             _battle = battle;
             _abilities = abilities;
             _tuning = catalog.AutoPower;
-            _decider = new AutoPowerDecider(abilities, combat, autoUse, _tuning, abilities.TryRequestActivation,
+            _decider = new AutoPowerDecider(abilities, combat, targets, autoUse, _tuning, abilities.TryRequestActivation,
                 abilities.TryRequestCancel);
             _abilities.ManualAction += HandleManualAction;
             _entities.EntityRemoved += HandleRemoved;

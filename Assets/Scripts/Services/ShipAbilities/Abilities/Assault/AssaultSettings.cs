@@ -10,6 +10,8 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
         [SerializeField] private CombatStatModifier statModifier;
 
         public CombatStatModifier StatModifier => statModifier;
+        // The bonus applies to the target the ship is attacking.
+        public override bool WaitsForOrderedTarget => true;
 
         public override IShipAbility CreateAbility(ShipAbilityDependencies dependencies) =>
             new AssaultAbility(this);

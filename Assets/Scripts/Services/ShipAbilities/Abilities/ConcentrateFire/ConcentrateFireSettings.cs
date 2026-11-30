@@ -15,6 +15,8 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
         public CombatStatModifier AllyStatModifier => allyStatModifier;
         public float CommandRadius => commandRadius;
         public float TargetDamageMultiplier => targetDamageMultiplier;
+        // The bonus applies to the target the ship is attacking.
+        public override bool WaitsForOrderedTarget => true;
 
         public override IShipAbility CreateAbility(ShipAbilityDependencies dependencies) =>
             new ConcentrateFireAbility(dependencies.Entities, this);

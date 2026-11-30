@@ -17,6 +17,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
         public float SpeedMultiplier => speedMultiplier;
         internal override HardPointType RequiredSubsystem => HardPointType.TractorBeam;
         public WeaponProfile Beam => beam;
+        public override AbilityTargetSharing TargetSharing => AbilityTargetSharing.Exclusive;
 
         /// <summary>Only ships of a lower class than the caster; strikecraft and structures are immune.</summary>
         public bool CanTarget(ShipClass caster, ShipClass target) =>

@@ -18,7 +18,8 @@ namespace EmpireAtWar.Entities.Squadrons.EntityFacades
         public IEntity AttackTarget => _squadron.AttackTarget;
         public int OrderRevision => _squadron.OrderRevision;
 
-        public void ApplyReplicaOrder(UnitOrderType order, bool isNewOrder) =>
+        // Squadrons replay the host's attacks (ClientCombatEventReceiver): their attack target is already local.
+        public void ApplyReplicaOrder(UnitOrderType order, IEntity attackTarget, bool isNewOrder) =>
             _squadron.ApplyReplicaOrder(order, isNewOrder);
 
         public Vector3 WorldPosition => _squadron.WorldPosition;

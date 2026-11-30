@@ -42,12 +42,19 @@ verification: source-and-assets
 - 2026-11-07 extension (ships only): every catalog ability has a role. Target `1,6,7,8,9,16,22,25`; Engage `19,35,36,42,50,51,52`; Defensive `2,39`; Cloak `11`; Travel `4,14,21,30,37,40`. `18` Lock S-Foils (squadron toggle) and `54` Seismic Charge stay `None`.
 - Role conditions (`AutoPowerSituation.Wants`): Cloak → heavy shield loss + hull <`35%` + visible hostile in radar; Defensive → heavy loss + shields <`60%` + hostile; Target → acceptable hostile in ability range; Engage → meaningful engaged force (heavy loss does not block); Travel → Move/WaypointMove/Retreat order and no visible hostile in radar.
 - Selection: first wanted role in `Cloak → Defensive → Shields/Weapons → Target → Engage → Travel` with a ready slot. A recovering Shields/Weapons power never swaps to the other power, but lower non-power roles may still fire.
-- Targeted auto-power prefers the explicit Attack target if it passes visibility, ability targeting and range checks. Assault, Concentrate Fire and Lucky Shot skip automatic activation when an existing Attack target cannot be used. Other abilities may fall back to nearby eligible hostiles, with warships first.
+- Automatic targets come from one service, `AbilityTargetCoordinator`, for the player and every AI (2026-11-30).
+  - Player's choice first: open target pick or a cast approach (`UseAbility`) → no automatic targeted start on that ship.
+  - Attack target valid and in range → used by every ability.
+  - Attack target valid, out of range → laser beams (Superlaser, Laser Beam, Proton Beam, Composite Beam), Assault and Concentrate Fire wait; other abilities pick their own target at once.
+  - Attack target not valid for the ability → own pick.
+  - Own pick: ability ranking, else warships before strikecraft, then nearest.
+  - Tractor Beam: one automatic beam per enemy ship, all owners. A manual pick is always allowed.
+  - Laser beams: station or structure → no limit; ship → skipped once the expected damage already aimed at it covers its shields + hull. An ordered target ignores both limits.
 - Automatic Concentrate Fire may direct idle, AttackMove or Hunt units. Allies already on Attack keep that target, formation and hardpoint. Manual Concentrate Fire can redirect allies from an existing Attack order.
 - Settings → Gameplay → “Ships use power abilities automatically”: default on, applied through saved settings. A controls per-ship preference; global off retains it.
 - Single selected ship → automatic starts paused; multi-selection → automatic starts continue. Group A: any eligible ship off → all on; otherwise all off.
 - Automatic decisions run in `IPostTickable`, after UI input. Automatic requests go through `TryRequestActivation`; authority rechecks range and current Attack intent. Manual `Press` can begin a cast approach. Turning automation off affects future starts.
-- Any active slot blocks automatic starts. Manual `Press` delays new starts by `2 s`; selection/automation suspension preserves that deadline.
+- An active slot blocks automatic starts, except `Target`-role abilities (Tractor Beam, lasers): they neither block nor wait for another ability. Manual `Press` delays new starts by `2 s`; selection/automation suspension preserves that deadline.
 - Ability icons observe lifecycle-only `ShipAbilitySlot.StateChanged` for immediate state changes; ordinary UI Update renders timers without repeated group scans.
 - `ShipAbilityCatalog.AutoPower` owns tuning: `0.5 s` decisions, `4` casters/frame, `3 s` shield window, `25%` positive shield loss, shields below `60%`, hull below `35%`, `2` matching checks.
 - Priority: last-stand Weapons → Shields → normal Weapons. Chosen power unavailable/recovering → no fallback.

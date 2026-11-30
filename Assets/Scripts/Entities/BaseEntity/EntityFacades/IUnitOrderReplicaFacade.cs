@@ -9,9 +9,12 @@ namespace EmpireAtWar.Entities.BaseEntity.EntityFacades
     public interface IUnitOrderReplicaFacade : IEntityFacade
     {
         UnitOrderType CurrentOrder { get; }
+        /// <summary>Host: the attack-order target sent with the order (automatic abilities on clients read it).</summary>
+        IEntity AttackTarget { get; }
         int OrderRevision { get; }
 
-        /// <summary>Client: the host's order; <paramref name="isNewOrder"/> when it was just given (voice lines).</summary>
-        void ApplyReplicaOrder(UnitOrderType order, bool isNewOrder);
+        /// <summary>Client: the host's order and attack target; <paramref name="isNewOrder"/> when it was just given
+        /// (voice lines).</summary>
+        void ApplyReplicaOrder(UnitOrderType order, IEntity attackTarget, bool isNewOrder);
     }
 }

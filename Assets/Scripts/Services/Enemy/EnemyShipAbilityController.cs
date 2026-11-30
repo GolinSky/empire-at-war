@@ -36,15 +36,15 @@ namespace EmpireAtWar.Services.Enemy
         private bool _hasDecided;
 
         public EnemyShipAbilityController(IEntityLocator entities, ShipAbilityService shipAbilityService,
-            PlayerSlot owner, ShipAbilityAutoUse autoUse, AutoPowerCombatSnapshot combat, ShipAbilityCatalog catalog,
-            SimulationModel simulation = null)
+            PlayerSlot owner, ShipAbilityAutoUse autoUse, AutoPowerCombatSnapshot combat,
+            AbilityTargetCoordinator targets, ShipAbilityCatalog catalog, SimulationModel simulation = null)
         {
             _owner = owner;
             _entities = entities;
             _simulation = simulation;
             _tuning = catalog.AutoPower;
             // The AI runs on the host: its abilities start and end directly instead of being requested.
-            _decider = new AutoPowerDecider(shipAbilityService, combat, autoUse, _tuning, shipAbilityService.TryActivate,
+            _decider = new AutoPowerDecider(shipAbilityService, combat, targets, autoUse, _tuning, shipAbilityService.TryActivate,
                 shipAbilityService.TryOwnerCancel);
         }
 

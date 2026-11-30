@@ -7,8 +7,12 @@ using UnityEngine;
 namespace EmpireAtWar.Services.ShipAbilities.Abilities
 {
     [Serializable]
-    public sealed class CompositeBeamSettings : ShipAbilitySettings, IShipAbilityTargetRule
+    public sealed class CompositeBeamSettings : ShipAbilitySettings, IShipAbilityTargetRule, IShipAbilityDamageEstimate
     {
+        public override AbilityTargetSharing TargetSharing => AbilityTargetSharing.UntilLethal;
+        public override bool WaitsForOrderedTarget => true;
+        public float EstimateDamage(IEntity target) => damage;
+
         [SerializeField] private float damage;
 
         public float Damage => damage;

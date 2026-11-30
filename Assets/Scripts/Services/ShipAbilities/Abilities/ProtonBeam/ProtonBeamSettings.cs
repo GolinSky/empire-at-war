@@ -1,12 +1,17 @@
 using System;
 using EmpireAtWar.Components.AttackComponent;
+using EmpireAtWar.Entities.BaseEntity;
 using UnityEngine;
 
 namespace EmpireAtWar.Services.ShipAbilities.Abilities
 {
     [Serializable]
-    public sealed class ProtonBeamSettings : ShipAbilitySettings
+    public sealed class ProtonBeamSettings : ShipAbilitySettings, IShipAbilityDamageEstimate
     {
+        public override AbilityTargetSharing TargetSharing => AbilityTargetSharing.UntilLethal;
+        public override bool WaitsForOrderedTarget => true;
+        public float EstimateDamage(IEntity target) => damage;
+
         [SerializeField] private DamageType damageType = DamageType.Beam;
 
         [SerializeField] private float damage;

@@ -8,6 +8,8 @@ namespace EmpireAtWar.Services.Networking.Messages
     {
         public long EntityId;
         public UnitOrderType Order;
+        /// <summary>Attack-order target id; <c>UnitOrderCommand.NO_TARGET</c> without one.</summary>
+        public long TargetId;
         public bool IsNewOrder;
     }
 }

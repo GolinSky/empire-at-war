@@ -1,9 +1,13 @@
 using System.Collections.Generic;
 using System.Reflection;
+using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.BaseEntity.Orders;
 using EmpireAtWar.Services.Networking;
+using EmpireAtWar.Models.Health;
+using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Networking.Messages;
+using EmpireAtWar.Services.PlayerCommands;
 using Mirror;
 using NUnit.Framework;
 using UnityEngine;
@@ -19,10 +23,13 @@ namespace EmpireAtWar.Tests.Editor
         public void Baseline_UsesCurrentOrderBeforeNextReplicationTick(UnitOrderType previous, UnitOrderType current)
         {
             var sender = new HostUnitOrderSender(null, null, null);
-            var orders = (Dictionary<long, (IUnitOrderReplicaFacade Orders, UnitOrderType Order, int Revision)>)
+            var orders =
+                (Dictionary<long, (IUnitOrderReplicaFacade Orders, UnitOrderType Order, int Revision, long TargetId)>)
                 typeof(HostUnitOrderSender).GetField("_sent", BindingFlags.Instance | BindingFlags.NonPublic)
                     .GetValue(sender);
-            orders.Add(42, (new OrderFacade { CurrentOrder = current }, previous, 0));
+            IEntity target = current == UnitOrderType.Attack ? new TargetEntity(77) : null;
+            orders.Add(42, (new OrderFacade { CurrentOrder = current, AttackTarget = target }, previous, 0,
+                UnitOrderCommand.NO_TARGET));
             var messages = new List<UnitOrderStateMessage>();
             void Capture(NetworkDiagnostics.MessageInfo info)
             {
@@ -47,6 +54,8 @@ namespace EmpireAtWar.Tests.Editor
                     Assert.That(messages[0].EntityId, Is.EqualTo(42));
                     Assert.That(messages[0].Order, Is.EqualTo(current));
                     Assert.That(messages[0].IsNewOrder, Is.False);
+                    // Clients need the attack-order target for automatic ability picks (B7).
+                    Assert.That(messages[0].TargetId, Is.EqualTo(target == null ? UnitOrderCommand.NO_TARGET : target.Id));
                 }
             }
             finally
@@ -58,11 +67,34 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        private sealed class TargetEntity : IEntity
+        {
+            public TargetEntity(long id) => Id = id;
+
+            public long Id { get; }
+            public IHealthModelObserver HealthModel => null;
+            public PlayerId Owner => default;
+
+            public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade => throw new System.NotSupportedException();
+
+            public bool TryGetFacade<TFacade>(out TFacade facade) where TFacade : IEntityFacade
+            {
+                facade = default;
+                return false;
+            }
+        }
+
         private sealed class OrderFacade : IUnitOrderReplicaFacade
         {
             public UnitOrderType CurrentOrder { get; set; }
+            public IEntity AttackTarget { get; set; }
             public int OrderRevision => 1;
-            public void ApplyReplicaOrder(UnitOrderType order, bool isNewOrder) => CurrentOrder = order;
+
+            public void ApplyReplicaOrder(UnitOrderType order, IEntity attackTarget, bool isNewOrder)
+            {
+                CurrentOrder = order;
+                AttackTarget = attackTarget;
+            }
         }
     }
 }

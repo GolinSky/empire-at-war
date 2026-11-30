@@ -21,8 +21,8 @@ using UnityEngine;
 namespace EmpireAtWar.Tests.Editor
 {
     /// <summary>
-    /// Malevolence Ion Pulse auto target: a live attack-order target only (wait when out of range); without one,
-    /// station, then Dreadnought > BattleCruiser > Capital, in range only.
+    /// Malevolence Ion Pulse auto target: the attack-order target when it is in range; otherwise station, then
+    /// Dreadnought > BattleCruiser > Capital, in range only. Only abilities bound to the order (lasers) wait for it.
     /// </summary>
     [Category("Abilities")]
     public sealed class IonPulseTargetPriorityTests
@@ -91,37 +91,37 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void AttackTargetOutOfRange_WaitsDespiteAHigherPriorityTargetInRange()
+        public void AttackTargetOutOfRange_PicksTheBestTargetInRange()
         {
-            AddStation(RANGE * 0.5f);
+            IEntity station = AddStation(RANGE * 0.5f);
             AddShip(ShipClass.Dreadnought, RANGE * 0.2f);
             _caster.AttackTarget = AddShip(ShipClass.Capital, RANGE * 1.5f);
 
-            Assert.That(FindTarget(), Is.Null);
+            Assert.That(FindTarget(), Is.SameAs(station));
         }
 
         [Test]
-        public void AttackTargetTheAbilityCannotHit_SkipsDespiteAValidTargetInRange()
+        public void AttackTargetTheAbilityCannotHit_PicksAValidTargetInRange()
         {
-            AddShip(ShipClass.Dreadnought, RANGE * 0.2f);
+            IEntity dreadnought = AddShip(ShipClass.Dreadnought, RANGE * 0.2f);
             _caster.AttackTarget = AddShip(ShipClass.Fighter, RANGE * 0.1f);
 
-            Assert.That(FindTarget(), Is.Null);
+            Assert.That(FindTarget(), Is.SameAs(dreadnought));
         }
 
         [Test]
-        public void AbilityWithoutRanking_AttackTargetOutOfRange_WaitsDespiteANearerTarget()
+        public void AbilityWithoutRanking_AttackTargetOutOfRange_TakesTheNearerTargetUntilItIsInRange()
         {
             var unranked = new ShipAbilityDefinition();
             Type type = typeof(ShipAbilityDefinition);
             BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
             type.GetField("requiresEnemyTarget", flags).SetValue(unranked, true);
             type.GetField("range", flags).SetValue(unranked, RANGE);
-            AddShip(ShipClass.Frigate, RANGE * 0.2f);
+            IEntity nearer = AddShip(ShipClass.Frigate, RANGE * 0.2f);
             IEntity ordered = AddShip(ShipClass.Frigate, RANGE * 1.5f);
             _caster.AttackTarget = ordered;
 
-            Assert.That(FindTarget(unranked), Is.Null);
+            Assert.That(FindTarget(unranked), Is.SameAs(nearer));
 
             ordered.GetFacade<IEntityTransformFacade>().Transform.position = Vector3.right * (RANGE * 0.8f);
             Assert.That(FindTarget(unranked), Is.SameAs(ordered));
@@ -149,7 +149,29 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void Superlaser_AttackOrderOnACorvette_StaysSilentDespiteACapitalInRange()
+        public void Superlaser_AttackOrderOnACorvette_PicksACapitalInRange()
+        {
+            IEntity capital = AddShip(ShipClass.Capital, RANGE * 0.5f);
+            _caster.AttackTarget = AddShip(ShipClass.Corvette, RANGE * 0.2f);
+
+            Assert.That(FindTarget(CreateSuperlaser()), Is.SameAs(capital));
+        }
+
+        [Test]
+        public void Superlaser_AttackTargetOutOfRange_WaitsDespiteATargetInRange()
+        {
+            AddShip(ShipClass.Capital, RANGE * 0.5f);
+            IEntity ordered = AddShip(ShipClass.Capital, RANGE * 1.5f);
+            _caster.AttackTarget = ordered;
+            ShipAbilityDefinition superlaser = CreateSuperlaser();
+
+            Assert.That(FindTarget(superlaser), Is.Null);
+
+            ordered.GetFacade<IEntityTransformFacade>().Transform.position = Vector3.right * (RANGE * 0.8f);
+            Assert.That(FindTarget(superlaser), Is.SameAs(ordered));
+        }
+
+        private static ShipAbilityDefinition CreateSuperlaser()
         {
             var superlaser = new ShipAbilityDefinition();
             Type type = typeof(ShipAbilityDefinition);
@@ -157,10 +179,7 @@ namespace EmpireAtWar.Tests.Editor
             type.GetField("settings", flags).SetValue(superlaser, new SuperlaserSettings());
             type.GetField("requiresEnemyTarget", flags).SetValue(superlaser, true);
             type.GetField("range", flags).SetValue(superlaser, RANGE);
-            AddShip(ShipClass.Capital, RANGE * 0.5f);
-            _caster.AttackTarget = AddShip(ShipClass.Corvette, RANGE * 0.2f);
-
-            Assert.That(FindTarget(superlaser), Is.Null);
+            return superlaser;
         }
 
         private IEntity FindTarget(ShipAbilityDefinition definition = null)
@@ -169,7 +188,9 @@ namespace EmpireAtWar.Tests.Editor
             var service = new ShipAbilityService(new NoAbilityFactory(), roster, new VisionService(roster, fogEnabled: false));
             var combat = new AutoPowerCombatSnapshot(_entities, roster, service, null, null, _catalog);
             combat.Capture();
-            return combat.FindTarget(_caster, definition ?? _definition);
+            var targets = new AbilityTargetCoordinator(_entities, service, combat, _catalog);
+            return targets.FindTarget(_caster,
+                new ShipAbilitySlot(_caster, definition ?? _definition, ShipAbilityId.IonPulse));
         }
 
         private IEntity AddShip(ShipClass shipClass, float distance)

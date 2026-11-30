@@ -185,10 +185,14 @@ namespace EmpireAtWar.Services.ShipAbilities
                     if (slot.Definition.RequiresEnemyTarget)
                     {
                         IUnitOrderObserverFacade order = casters[i].GetFacade<IUnitOrderObserverFacade>();
-                        // The attack-order target is the only automatic target: out of range or not valid for the
-                        // ability, the ability waits; it picks by its own rule once the order ends.
-                        if (order.CurrentOrder == UnitOrderType.Attack && order.AttackTarget != null)
-                            automaticTarget = order.AttackTarget;
+                        // Same rule as AbilityTargetCoordinator, from the authority's order: an attack-order target
+                        // in range wins; out of range, abilities bound to it wait and the others keep their pick.
+                        if (order.CurrentOrder == UnitOrderType.Attack && order.AttackTarget != null &&
+                            CanTarget(command, slot.Definition, order.AttackTarget))
+                        {
+                            if (IsInRange(slot, order.AttackTarget)) automaticTarget = order.AttackTarget;
+                            else if (slot.Definition.Settings is { WaitsForOrderedTarget: true }) continue;
+                        }
                         if (!CanTarget(command, slot.Definition, automaticTarget) || !IsInRange(slot, automaticTarget))
                             continue;
                     }

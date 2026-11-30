@@ -72,16 +72,21 @@ namespace EmpireAtWar.Entities.Ship.Orders
         // Online clients show the host's order; ships there never run their own (see ApplyReplicaOrder).
         public UnitOrderType CurrentOrder => _replicaOrder ??
             (_pendingAbilityTarget != null ? UnitOrderType.UseAbility : _orders.Current);
-        public IEntity AttackTarget =>
-            !_replicaOrder.HasValue && CurrentOrder == UnitOrderType.Attack ? _orders.Target : null;
+        public IEntity AttackTarget => _replicaOrder.HasValue
+            ? _replicaOrder == UnitOrderType.Attack ? _replicaAttackTarget : null
+            : CurrentOrder == UnitOrderType.Attack ? _orders.Target : null;
         public int OrderRevision => _orders.Revision;
         /// <summary>Attack-move ship stopped on the way to fight a warship that hit it (W66: the AI group reads this).</summary>
         /// <summary>Online client: the host just gave this ship a new order.</summary>
         public event Action<UnitOrderType> ReplicaOrderIssued;
 
-        public void ApplyReplicaOrder(UnitOrderType order, bool isNewOrder)
+        // Online client: the host's attack-order target, so automatic abilities pick by the same rule as the host.
+        private IEntity _replicaAttackTarget;
+
+        public void ApplyReplicaOrder(UnitOrderType order, IEntity attackTarget, bool isNewOrder)
         {
             _replicaOrder = order;
+            _replicaAttackTarget = attackTarget;
             if (isNewOrder) ReplicaOrderIssued?.Invoke(order);
         }
         public bool IsAbilityFacing { get; private set; }

@@ -2,6 +2,7 @@ using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Networking.Messages;
+using EmpireAtWar.Services.PlayerCommands;
 using Mirror;
 
 namespace EmpireAtWar.Services.Networking
@@ -20,12 +21,14 @@ namespace EmpireAtWar.Services.Networking
 
         public void LateDispose() => NetworkClient.UnregisterHandler<UnitOrderStateMessage>();
 
-        // An entity the client has not spawned yet (or already removed) is skipped.
+        // An entity the client has not spawned yet (or already removed) is skipped; so is an unknown target.
         private void OnOrder(UnitOrderStateMessage message)
         {
-            if (_entities.TryGetEntity(message.EntityId, out IEntity entity) &&
-                entity.TryGetFacade(out IUnitOrderReplicaFacade orders))
-                orders.ApplyReplicaOrder(message.Order, message.IsNewOrder);
+            if (!_entities.TryGetEntity(message.EntityId, out IEntity entity) ||
+                !entity.TryGetFacade(out IUnitOrderReplicaFacade orders)) return;
+            IEntity target = null;
+            if (message.TargetId != UnitOrderCommand.NO_TARGET) _entities.TryGetEntity(message.TargetId, out target);
+            orders.ApplyReplicaOrder(message.Order, target, message.IsNewOrder);
         }
     }
 }

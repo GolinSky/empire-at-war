@@ -9,8 +9,13 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
 {
     /// <summary>Spinal superlaser: one sustained beam from the bound muzzle against frigates and larger, stations and structures.</summary>
     [Serializable]
-    public sealed class SuperlaserSettings : ShipAbilitySettings, IShipAbilityTargetRule, IShipAbilityTargetPriority
+    public sealed class SuperlaserSettings : ShipAbilitySettings, IShipAbilityTargetRule, IShipAbilityTargetPriority,
+        IShipAbilityDamageEstimate
     {
+        public override AbilityTargetSharing TargetSharing => AbilityTargetSharing.UntilLethal;
+        public override bool WaitsForOrderedTarget => true;
+        public float EstimateDamage(IEntity target) => damage * GetDamageMultiplier(target);
+
         [SerializeField] private DamageType damageType = DamageType.Superlaser;
         [SerializeField] private float damage;
         [SerializeField] private Color beamColor = new Color(1f, 0.12f, 0.08f, 1f);

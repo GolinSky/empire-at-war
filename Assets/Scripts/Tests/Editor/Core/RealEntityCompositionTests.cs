@@ -680,7 +680,8 @@ namespace EmpireAtWar.Tests.Editor
             var battle = _battle.Container.Resolve<SkirmishStateModel>();
             battle.SetState(BattleState.Running);
             var autoUse = _battle.Container.Resolve<ShipAbilityAutoUse>();
-            var service = new PlayerAutoPowerService(entities, local, settings, battle, abilities, combat, catalog, autoUse);
+            var service = new PlayerAutoPowerService(entities, local, settings, battle, abilities, combat,
+                new AbilityTargetCoordinator(entities, abilities, combat, catalog), catalog, autoUse);
             HealthModel health = ship.transform.parent.GetComponent<EntityLifetimeScope>().Container.Resolve<HealthModel>();
             return new AutoPowerRuntime(service, abilities, entities, caster, entities.GetEntity(hostile.EntityId), settings,
                 (SelectionContext)selection.PlayerSelectionContext, health, catalog);

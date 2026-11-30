@@ -30,6 +30,12 @@ verification: Source and fixtures reviewed, Unity recompiled, two assets
 
 ## Rules
 
+- Automatic target pick (2026-11-30): only `AbilityTargetCoordinator.FindTarget(caster, slot)` chooses; `AutoPowerDecider` (player and AI) calls it. Target rules → [[GameDesign/Abilities_And_Superweapons#Automatic player ship powers]].
+  - `AbilityTargetClaims`: running claims from `ShipAbilityService.StateChanged` (`ITargetedShipAbility`), reservations for picked targets (`2 × decisionInterval`), released on stop and `IEntityLocator.EntityRemoved`.
+  - Per ability: `ShipAbilitySettings.TargetSharing` (`Shared` / `Exclusive` / `UntilLethal`), `WaitsForOrderedTarget`, `IShipAbilityDamageEstimate`.
+  - `ShipAbilityService.Execute(automatic)` applies the same attack-target rule from the authority's order.
+  - `AutoPowerCombatSnapshot.CaptureIfStale()` → one capture per `decisionInterval` for all owners.
+
 - Target preview and submission use the same eligibility. Out-of-range casters require a cast-order facade to approach.
 - Every slot requires non-null settings. Readiness uses `HasRequiredSubsystem`; missing settings fail instead of granting availability.
 - Both `ShipAbilityService` constructors require an injected `IVisionService`. Standalone callers explicitly select fog behavior.

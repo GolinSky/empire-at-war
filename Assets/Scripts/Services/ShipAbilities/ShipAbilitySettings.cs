@@ -13,6 +13,13 @@ namespace EmpireAtWar.Services.ShipAbilities
     {
         internal virtual HardPointType RequiredSubsystem => HardPointType.Any;
         internal virtual bool CanActivateWhileCloaked => false;
+        /// <summary>How many automatic casts one target may take; see <see cref="AbilityTargetCoordinator"/>.</summary>
+        public virtual AbilityTargetSharing TargetSharing => AbilityTargetSharing.Shared;
+        /// <summary>
+        /// Automatic use holds the ability for the ship's attack-order target until it is in range, instead of
+        /// picking another target meanwhile.
+        /// </summary>
+        public virtual bool WaitsForOrderedTarget => false;
 
         internal bool HasRequiredSubsystem(IHealthModelObserver health)
         {
