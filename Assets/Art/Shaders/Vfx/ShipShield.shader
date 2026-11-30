@@ -35,7 +35,7 @@ Shader "EmpireAtWar/Ship Shield"
             #define BOOST_BASE_ALPHA 0.12
             #define BOOST_BAND_ALPHA 0.5
             #define BOOST_BAND_COUNT 3.0
-            #define BOOST_BAND_PERIOD 0.9
+            #define BOOST_BAND_PERIOD 1.8
             CBUFFER_START(UnityPerMaterial)
                 half4 _ShieldColor;
                 float _Brightness, _FadeDuration;
