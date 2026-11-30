@@ -603,6 +603,25 @@ namespace EmpireAtWar.Tests.Movement
         }
 
         [Test]
+        public void Plan_ReservedDestinationCloserThanTheRingSpacing_StaysInsteadOfFlyingBack()
+        {
+            // The ring slot facing the ship lies 2 radii from the point: 3 units behind a ship that is 5 away.
+            FakeAgent ship = new FakeAgent(Vector3.zero, 0f, 4f, 10f, 90f);
+            ShipNavigationService service = CreateService();
+            Vector3 destination = new Vector3(5f, 0f, 0f);
+            FakeAgent occupyingShip = new FakeAgent(destination, 0f, 4f, 10f, 90f);
+            service.Register(occupyingShip, destination);
+            service.Register(ship, ship.NavigationPosition);
+
+            ShipNavigationPlan plan = service.Plan(ship, Vector3.right, destination,
+                System.Array.Empty<RadarContact>(), 0.5f, ship.NavigationRadius, _mapRange);
+
+            Assert.That(plan.IsStationary || Vector3.Distance(plan.Destination, destination) <
+                Vector3.Distance(ship.NavigationPosition, destination), Is.True,
+                "A substitute spot never lies farther from the requested point than the ship already is.");
+        }
+
+        [Test]
         public void Plan_RoutesAroundOverlappingObstacleCluster()
         {
             RadarContact[] cluster =

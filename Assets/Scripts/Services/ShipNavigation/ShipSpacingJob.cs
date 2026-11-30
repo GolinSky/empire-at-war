@@ -13,8 +13,10 @@ namespace EmpireAtWar.Services.ShipNavigation
         // Overlap below this share of the pair's contact distance is left alone: navigation circles are larger
         // than the hulls, and nudging held ships for a few metres moved them out of their firing positions.
         internal const float MIN_PENETRATION_FRACTION = 0.1f;
-        // A bow-on holder needs ~90° for any sideways slide; larger turns are refused and the pair stays overlapped.
-        internal const float MAX_SETTLE_TURN_DEGREES = 100f;
+        // A hop behind the beam is refused and the pair stays overlapped: a route that starts behind the beam
+        // pivots in place first, so the hull turned its stern to the target for a short hop (battle 2026-11-30:
+        // 45 of 164 settles were 90-135° off the bow).
+        internal const float MAX_SETTLE_TURN_DEGREES = 90f;
 
         [ReadOnly] public NativeArray<ShipSpacingInput> Inputs;
         [ReadOnly] public NativeParallelHashMap<int2, int2> Ranges;

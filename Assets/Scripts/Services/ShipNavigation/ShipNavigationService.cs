@@ -11,6 +11,7 @@ using EmpireAtWar.Components.Ship.Movement;
 using EmpireAtWar.Models.SkirmishCamera;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Timing;
+using EmpireAtWar.Utils;
 using UnityEngine;
 using VContainer;
 using EmpireAtWar.Lifecycle;
@@ -268,12 +269,12 @@ namespace EmpireAtWar.Services.ShipNavigation
             {
                 // An unreachable order is not a failure: the ship heads for the
                 // reachable spot closest to what was asked for.
-                if (TryPlanNear(agent, registrationId, forward, requestedDestination,
+                if (TryPlanNear(agent, registrationId, forward, requestedDestination, requestedDestination,
                         DESTINATION_CANDIDATE_RING_COUNT, pathGraph, heightTolerance, clearance, mapRange,
                         out ShipRoutePlan routePlan) ||
                     pathGraph.TryGetNearestReachable(GetFallbackProbe(agent, requestedDestination),
                         agent.NavigationHeight, out Vector3 nearestReachable) &&
-                    TryPlanNear(agent, registrationId, forward, nearestReachable,
+                    TryPlanNear(agent, registrationId, forward, nearestReachable, requestedDestination,
                         FALLBACK_CANDIDATE_RING_COUNT, pathGraph, heightTolerance, clearance, mapRange,
                         out routePlan))
                 {
@@ -334,11 +335,15 @@ namespace EmpireAtWar.Services.ShipNavigation
         // answered by the cached graph regions, so failures cost no search.
         // Each ring is tried from the slot facing the ship outward and the first routable
         // slot wins, so a blocked order ends on the ship's side of the obstacle.
+        // A substitute spot farther from the requested point than the ship already is gets skipped: with the ship
+        // closer than the ring spacing, the slot "on the ship's side" lies behind it, and the ship turned around
+        // and flew away from the point it was sent to (battle 2026-11-30: attack approach legs, 76 back for 129 ahead).
         private bool TryPlanNear(
             IShipNavigationAgent agent,
             int registrationId,
             Vector3 forward,
             Vector3 center,
+            Vector3 requestedDestination,
             int ringCount,
             IShipPathGraph pathGraph,
             float heightTolerance,
@@ -348,7 +353,7 @@ namespace EmpireAtWar.Services.ShipNavigation
         {
             using (BattleProfilerMarkers.NavigationCandidates.Auto())
             {
-                return TryPlanNearCandidates(agent, registrationId, forward, center, ringCount,
+                return TryPlanNearCandidates(agent, registrationId, forward, center, requestedDestination, ringCount,
                     pathGraph, heightTolerance, clearance, mapRange, out routePlan);
             }
         }
@@ -358,6 +363,7 @@ namespace EmpireAtWar.Services.ShipNavigation
             int registrationId,
             Vector3 forward,
             Vector3 center,
+            Vector3 requestedDestination,
             int ringCount,
             IShipPathGraph pathGraph,
             float heightTolerance,
@@ -366,6 +372,8 @@ namespace EmpireAtWar.Services.ShipNavigation
             out ShipRoutePlan routePlan)
         {
             Vector3 origin = agent.NavigationPosition;
+            float distanceToRequest = PlanarGeometry.DistanceSquared(origin, requestedDestination);
+            bool isFallbackCenter = center != requestedDestination;
             float candidateSpacing = agent.NavigationRadius * 2f;
             float facingAngle = Mathf.Atan2(origin.z - center.z, origin.x - center.x);
             routePlan = default;
@@ -399,6 +407,12 @@ namespace EmpireAtWar.Services.ShipNavigation
                         clearance,
                         mapRange,
                         out destination);
+                }
+
+                if ((candidateIndex > 0 || isFallbackCenter) &&
+                    PlanarGeometry.DistanceSquared(destination, requestedDestination) >= distanceToRequest)
+                {
+                    continue;
                 }
 
                 if (!ShipAvoidancePlanner.IsPointClear(
