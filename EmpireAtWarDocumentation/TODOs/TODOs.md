@@ -70,8 +70,8 @@
   - 2026-11-29: plan only, from the 17:10 Empire vs Rebels log. 9 findings F1–F9 with proposed fixes; decisions D1–D3 open. No code changed, no tests run.
 - [ ] **Multiplayer screen opens behind the Play screen (saved rejoin record; tester report: dead Multiplayer button)** → [[TODOs/Bugs/Multiplayer_Screen_Opens_Behind_Play]] — 2026-11-30: plan only, cause read from source, not reproduced. BF6 key loss ruled out. Open: Backspace report, rejoin record expiry (D1).
 - [ ] **Tractor Beam not interactable (Resurgent on spawn; hardpoint-bound abilities audit)** → [[TODOs/Bugs/Tractor_Beam_Not_Interactable]] — 2026-11-29: blocked on repro details; all 15 tractor ships have the hardpoint, spawn test passes.
-- [ ] **Mac: rainbow artifacts on ship explosions / wrecks** → [[TODOs/Bugs/Mac_Death_Vfx_Rainbow_Artifacts]]
-  - 2026-11-29: **blocked on a Mac screenshot** (plus chip, quality preset, timing). Suspects: shockwave refraction, wreck hull shader, explosion particles; no fault found from source on Windows. No code changed.
+- [ ] **Mac: neon blocks during wreck dissolve** → [[TODOs/Bugs/Mac_Death_Vfx_Rainbow_Artifacts]]
+  - 2026-12-01: Fixed forward dissolve discard ordering. Imported shader verified on Apple M2 / Metal with Executor and ISD I. Wreck material tests passed (189/189). Windows player regression check pending.
 
 - [ ] **Battle facing, attack-move groups and Xyston targeting (#1 #2 #3 #5)** → [[TODOs/Bugs/Battle_Facing_AttackMove_And_Xyston_Fixes]]
   - 2026-11-26: plan created from dev/Editor logs 2026-11-24–26 (last battle was a release build: no `_ai_orders.csv`). Attack-order stern turns gone since `85614d1dc` (0 / 160 samples); Attack-Move still turns away (settle hops, ~30% target churn). Xyston closes in at 602–667 < 667 engage (aft mains rule); superlaser auto-cast ranks class above the ordered target. Not started; decisions D1–D4 open.

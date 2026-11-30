@@ -252,7 +252,8 @@ tags:
 ### Custom shader fixes · 2026-11-16
 
 - Disabled hazard flash uses zero strength and may have zero radius: evaluate its Gaussian only when `_Flash.w > 0`; otherwise contribute zero.
-- `ClipWreck` must preserve alpha, appearance-time and torn-triangle clipping before its zero-dissolve early return. At zero progress, nonnegative value noise cannot discard a pixel; all four passes share this include.
+- All wreck passes share `EvaluateWreckDissolve`. Clip base alpha, appearance time and torn triangles before the zero-progress return. Return positive remaining distance at zero progress.
+- Apply the signed dissolve clip after lighting and fog in Forward to prevent neon blocks on Metal. Shadow, depth and depth-normals clip immediately using the same distance. Verified on Executor and ISD I, Apple M2.
 - Wreck Forward writes stencil bit 4 (`WriteMask 4`) to hide capture/reinforcement markers behind visible hulls; preserve outline bit 8. User retained wreck team rim and current fog-grid minification.
 - Particle compatibility uses material-local fragment `SOFTPARTICLES_ON`; preserve material-authored keyword retention and legacy blend math. Convert depth by perspective/orthographic projection, as in `TurbolaserBolt`.
 - Inspect compiled code before removing apparent duplicate work: Coruscant D3D already removes overwritten colour/emission but retains mesh base alpha/smoothness. Decor `_CLUSTER_LIGHT_LOOP` changes main-light attenuation and must remain.

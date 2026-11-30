@@ -5,7 +5,7 @@
 // The wreck renders the ship's own meshes. The shader cuts them across the ship's long axis into 2-5 parts:
 //   part = how many cuts lie before the vertex along _WreckAxis (0..4), all in world space.
 //   Unused cut slots hold a huge value, so no vertex lies past them.
-// A triangle that crosses a cut gets a fractional part id after interpolation; ClipWreck discards
+// A triangle that crosses a cut gets a fractional part id after interpolation; EvaluateWreckDissolve discards
 // those pixels, which leaves a torn edge instead of triangles stretched across the gap.
 // Each part then separates along the axis, tilts, rolls and sinks. Everything is a pure function
 // of time: nothing is updated from C# after the spawn.
@@ -126,10 +126,10 @@ float GetWreckDissolveProgress(float part)
     return saturate(progress * lerp(1.0, 1.3, GetPartRandom(part)));
 }
 
-// Returns how much of the burning dissolve edge covers this pixel (0..1). Discards the pixel before the
-// wreck appears, on triangles torn by a cut (fractional part id), and where the dissolve ate the hull.
+// Returns the burning edge coverage (0..1) and the signed distance used by each pass for its dissolve clip.
+// Alpha cutouts, hidden wrecks and triangles torn by a cut are discarded immediately.
 // restPositionOS is the undeformed position, so the noise pattern sticks to the hull.
-half ClipWreck(float3 restPositionOS, float interpolatedPart, float2 uv)
+half EvaluateWreckDissolve(float3 restPositionOS, float interpolatedPart, float2 uv, out float remaining)
 {
 #if defined(_ALPHATEST_ON)
     clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).a * _BaseColor.a - _Cutoff);
@@ -139,12 +139,14 @@ half ClipWreck(float3 restPositionOS, float interpolatedPart, float2 uv)
 
     float progress = GetWreckDissolveProgress(round(interpolatedPart));
     if (progress == 0.0)
+    {
+        remaining = 1.0;
         return 0.0h;
+    }
 
     float3 noisePosition = restPositionOS * GetObjectScale() * _WreckDissolveNoiseScale;
     float noise = WreckValueNoise(noisePosition) * 0.65 + WreckValueNoise(noisePosition * 2.7) * 0.35;
-    float remaining = noise - progress * 1.01;
-    clip(remaining);
+    remaining = noise - progress * 1.01;
     return 1.0h - saturate(remaining / max(_WreckDissolveEdgeWidth, 0.001));
 }
 

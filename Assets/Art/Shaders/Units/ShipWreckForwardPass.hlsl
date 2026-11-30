@@ -111,7 +111,8 @@ half4 ShipWreckPassFragment(WreckVaryings input, FRONT_FACE_TYPE frontFace : FRO
     UNITY_SETUP_INSTANCE_ID(input);
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
 
-    half dissolveEdge = ClipWreck(input.restPositionOS, input.part, input.uv);
+    float remaining;
+    half dissolveEdge = EvaluateWreckDissolve(input.restPositionOS, input.part, input.uv, remaining);
     bool isFrontFace = IS_FRONT_VFACE(frontFace, true, false);
     Varyings lit = ToLitVaryings(input, isFrontFace);
 
@@ -142,6 +143,8 @@ half4 ShipWreckPassFragment(WreckVaryings input, FRONT_FACE_TYPE frontFace : FRO
     half4 color = UniversalFragmentPBR(inputData, surface);
     color.rgb = MixFog(color.rgb, inputData.fogCoord);
     color.a = 1.0h;
+    // Discarding dissolved pixels before PBR produces neon blocks on Metal.
+    clip(remaining);
     return color;
 }
 

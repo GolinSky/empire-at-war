@@ -77,6 +77,13 @@ WreckDepthVaryings ShipWreckDepthVertex(WreckDepthAttributes input)
     return WreckDepthVertexCommon(input, positionWS);
 }
 
+void ClipWreck(float3 restPositionOS, float part, float2 uv)
+{
+    float remaining;
+    EvaluateWreckDissolve(restPositionOS, part, uv, remaining);
+    clip(remaining);
+}
+
 half4 ShipWreckShadowFragment(WreckDepthVaryings input) : SV_Target
 {
     UNITY_SETUP_INSTANCE_ID(input);

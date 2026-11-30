@@ -1,64 +1,77 @@
 ---
 category: Bugs
-status: blocked
+status: in-progress
 created: 2026-11-29
+updated: 2026-12-01
+tags:
+  - Custom
 ---
 # Mac Death VFX Rainbow Artifacts
 
 ## Goal
 
-- Remove rainbow-coloured artifacts seen on Mac on ship explosions or wrecks.
-- Windows does not show them.
+- Identify and fix the neon blocks on dissolving wrecks on macOS/Metal.
 
-## Status
+## Reproduction
 
-- **Blocked:** needs a Mac screenshot. No Mac hardware available to the agent; cause not found by reading source on Windows (2026-11-29).
-- No code changed. No tests run.
+- Verified 2026-12-01 on Apple M2, macOS Editor Play Mode, Metal, Unity `6000.4.7f1`, URP `17.4.0`.
+- Offline Skirmish, `URP-HighFidelity`, 77% render scale, FSR 1, HDR on, MSAA 1×. Reproduced on repeated Executor kills.
 
-## Needed From User
+1. Start a Skirmish with Economy enabled. Focus the Game view and open Cheats with **Left Control + Shift + F12**. Hold **Fn/Globe** as well if the Mac top row controls media.
+2. Open **Ships**, choose **Empire → Executor**, then **Spawn at Default Zone**.
+3. Center the camera on the Executor and destroy only that ship. Select only the Executor in the Game view, reopen Cheats, and use **Ships → −50% Hull** until it dies. The automated repro used the same cheat spawn path and called the spawned ship's `IEntityDestroyFacade.Destroy()` directly.
+4. Keep the wreck in view. Expect normal color just before 22 s of wreck age. Watch at 24–28 s for neon magenta, yellow, green and cyan blocks mixed with the orange dissolve edges.
 
-1. Screenshot (or short video) of the artifact on Mac.
-2. Shape: coloured fringes around the blast / solid coloured blocks or squares / sparkling pixels on the wreck hull.
-3. Mac chip: Apple Silicon (M1+) or Intel.
-4. Quality preset in game settings (`URP-Low` … `URP-Ultra`).
-5. Timing: only at the moment of death (~2.4 s shockwave), or the whole wreck lifetime.
+## Verified Findings
 
-## Suspects
+- Before dissolve, at 21.5 s, the captured wreck was clean. Colored blocks were visible at 24.5 s, 26.0 s and 27.5 s, sometimes obscuring the remaining hull.
+- `ExecutorWreckData`: lifetime 30 s, dissolve duration 8 s, heat duration 8 s. Dissolve begins at 22 s, with per-part variation in how quickly it finishes.
+- Setting `_WreckDissolveEdgeColor` to black on all 15 runtime wreck materials removed the authored orange edge glow. The neon blocks remained.
+- Disabling camera post-processing removed most of the halo. Colored blocks remained, so the bad pixels are present before post-processing.
+- Blocks survived switching FSR 1 to Bilinear at 77% and running at 100% render scale. Upscaling affects how they look, but is unnecessary to reproduce them.
+- Console reported zero errors. No Metal fault, hang or command buffer error was found in the Editor log. Runtime overrides were restored and the diagnostic match was stopped. No game assets or shaders were edited.
+- `_TeamColors` warning was confirmed at runtime. Unity retained 8 vector entries while `TeamColorService.Initialize()` tried to upload 16. The Executor used palette index 0, within the retained entries. Treat the truncation as a separate issue. The repro did not require a Unity restart.
 
-Three effects run when a ship dies. All three read as platform-equal in source; ranked by likelihood.
+## Verified forward-pass fix · 2026-12-01
 
-### 1. Shockwave refraction
+- Apple M2 / Metal, High Fidelity, frozen Executor and camera. Compared temporary in-memory shaders on the same runtime materials at 24.5, 26.0 and 27.5 s. Original forward pass → neon blocks at all three ages. Deferred dissolve discard → clean holes and orange edges at all three.
+- In the forward pass, compute and retain signed `remaining` and edge intensity before lighting. Add the edge emission as usual. Call `clip(remaining)` immediately before returning the final color. Use a positive distance when progress is zero. Keep the existing early base-alpha, appearance-time and torn-triangle clips.
+- Share the dissolve calculation with shadow, depth and depth-normals. Those passes can keep their early discard. Only the timing of the forward dissolve discard changed in the successful comparison.
+- [Same-frame comparisons at three ages](file:///Users/golinsky/Projects/empire-at-war/Logs/RenderAudit/20261201-Executor-Dissolve/forward-discard-comparison.png)
+- The comparison isolates discard ordering in the lit pass. The specific GPU operation producing the bad color is unknown. Diagnostic shaders were released and Play Mode stopped.
 
-- Files: `Assets/Art/Shaders/Vfx/ShockwaveRefraction.shader`, `ShockwaveRefractionPass.cs`, `ShockwaveRefractionFeature.cs`, `ShockwaveView.cs`.
-- Only effect that splits R/G/B on purpose: `_Chromatic` 0.1 in `UnitShockwave.mat` → three samples at different offsets.
-- Half-res copy of the frame after transparents → `_ShockwaveSceneColor`. HDR fireball pixels sampled per channel → pure red/green/blue blobs, bloom amplifies them.
-- Known on Windows: strength 0.3 / chromatic 0.3 → rainbow streaks ([[Rules/BATTLE_PERFORMANCE_GUIDELINES#Death shockwave refraction · 2026-11-25]]).
-- Checked, no fault found: UV flip (`_ProjectionParams.x`; D3D and Metal both UV-top), `clip` before `sqrt`, copy writes the whole target, MSAA 1 on all HDR presets.
-- Unverified: copy/draw pass behaviour on Apple tile-based GPUs (load/store of colour and depth between the two passes).
+## Production verification · 2026-12-01
 
-### 2. Wreck hull
+- Imported `EmpireAtWar/Ship Wreck` in Unity 6000.4.7f1. Captured fresh Executor and ISD I kills on M2 / Metal at 21.5, 24.5, 26.0 and 27.5 s. Both wrecks dissolved cleanly with orange edges. Unity reported zero shader messages for both sets of runtime materials (15 and 27).
+- [Imported shader on both wrecks](file:///Users/golinsky/Projects/empire-at-war/Logs/RenderAudit/20261201-Executor-Dissolve/production-metal.png)
+- `WreckMaterialSyncTests` (Health, EditMode): 189 passed, 0 failed or skipped. Material properties, mesh bindings and cut settings keep their existing contracts.
+- M2 Editor, frozen Executor at 26 s, 90 frames per phase. Median whole-frame GPU times in run order: original 52.0 ms, fixed 50.8 ms, fixed 50.4 ms, original 53.6 ms. Only 6–12 distinct timing samples per phase. No slowdown observed in this scene; pass-specific cost remains unmeasured.
+- Reusable clipping rule recorded in [[Rules/BATTLE_PERFORMANCE_GUIDELINES#Custom shader fixes · 2026-11-16]].
 
-- Files: `Assets/Art/Shaders/Units/ShipWreck.shader`, `ShipWreckForwardPass.hlsl`, `ShipWreckDeformation.hlsl`, `ShipHullDamage.hlsl`.
-- Wreck-only paths: `Cull Off` with flipped back-face normals, HDR `_WreckHeatColor` / `_WreckDissolveEdgeColor`, hull damage at level 1 on every pixel.
-- NaN theory: D3D `saturate(NaN)` → 0, Metal may keep NaN → HDR buffer → bloom spreads coloured blocks. No NaN source found: `normalize`, `pow`, `sqrt` inputs all guarded.
-- `half` theory: Apple Silicon may run `half` as real 16-bit (not confirmed for this Unity version). No value above 65,504 found in `half` variables.
-- Depth theory: DepthOnly/DepthNormals passes repeat the vertex deformation; Metal fast-math could give slightly different positions than the forward pass → speckled holes if depth priming is on. Depth priming setting not checked.
+## Earlier Working Hypotheses
 
-### 3. Explosion particles
+- The repeatable dissolve timing and blocky pixels suggest a rendering bug in the wreck path on Metal. The exact pass and first bad value are still unverified. The run did not establish a hardware fault.
+- Inspect `ClipWreck`, shared by the forward, shadow, depth and depth-normals passes. Check for invalid or non-finite color or lighting values and for a mismatch between the color and depth outputs after clipping. Shader precision and render-target handling remain hypotheses.
+- Death shockwave refraction was the first suspect because it splits RGB. The death wave lasts 2.4 s, and the repro starts around 22 s of wreck age. Explosion particles were also an early suspect based on the original report. Current evidence points to the dissolve path.
+- The 2026-11-29 report did not see the artifact on Windows. The matched Executor repro was run only on macOS.
 
-- `CinematicExplosion2.mat`, `CinematicSmoke1.mat`, `HardpointExplosionFire.mat`: stock URP particle shader, `_SOFTPARTICLES_ON`, `_FADING_ON`, emission ≈ 12.
-- `ParticleLegacyUnlit.shader`: soft particles read `_CameraDepthTexture`.
-- Flipbook mipmaps were enabled 2026-11-26 (`Explosion1/2_EmissiveScattering`, `SmokeMask`) → frame bleed at small mips is possible, but not Mac-specific.
+## Evidence
 
-## Next Steps
+- [Before dissolve, 21.5 s](file:///Users/golinsky/Projects/empire-at-war/Logs/RenderAudit/20261201-Executor-Dissolve/before.png)
+- [During dissolve, 27.5 s](file:///Users/golinsky/Projects/empire-at-war/Logs/RenderAudit/20261201-Executor-Dissolve/during.png)
+- [Edge glow disabled](file:///Users/golinsky/Projects/empire-at-war/Logs/RenderAudit/20261201-Executor-Dissolve/edge-glow-disabled.png)
+- [Post-processing disabled](file:///Users/golinsky/Projects/empire-at-war/Logs/RenderAudit/20261201-Executor-Dissolve/post-processing-disabled.png)
+- [Native resolution](file:///Users/golinsky/Projects/empire-at-war/Logs/RenderAudit/20261201-Executor-Dissolve/native-resolution.png)
+- Captures are machine-local in the repository's ignored `Logs/RenderAudit/20261201-Executor-Dissolve/` directory.
 
-1. Get the screenshot and answers above → pick the suspect.
-2. If still unclear: add a temporary cheat/dev toggle that skips the shockwave in `UnitExplosionService.Spawn` → user tests on Mac. Rainbow gone → suspect 1.
-3. Suspect 1 → try `_Chromatic` 0 on Mac first; then clamp sampled scene colour before the split.
-4. Suspect 2 → sanitize NaN before `UniversalFragmentPBR` output; check depth priming on the three renderers.
-5. Verify on Mac (user), then record the fix in `Rules/BATTLE_PERFORMANCE_GUIDELINES`.
+## Files
 
-## Edge Cases
+- `Assets/Art/Shaders/Units/ShipWreckDeformation.hlsl` → `EvaluateWreckDissolve`, `GetWreckDissolveProgress`.
+- `Assets/Art/Shaders/Units/ShipWreckForwardPass.hlsl` → surface shading and dissolve edge emission.
+- `Assets/Art/Shaders/Units/ShipWreckDepthPasses.hlsl` → shared clipping for shadow, depth and depth-normals.
+- `Assets/Settings/Data/Models/Wrecks/Empire/ExecutorWreckData.asset` → wreck timing and edge color.
+- `Assets/Scripts/Services/Player/TeamColorService.cs`, `Assets/Art/Shaders/Units/ShipLitInput.hlsl` → palette upload and lookup.
 
-- `URP-Performant`: HDR off, MSAA 2 → different camera target format; note if the artifact appears only there.
-- Shockwave is skipped in fog and above 8 active waves → artifact that persists without a wave points to suspects 2 or 3.
+## TODO
+
+- Check the imported shader on a Windows player.
