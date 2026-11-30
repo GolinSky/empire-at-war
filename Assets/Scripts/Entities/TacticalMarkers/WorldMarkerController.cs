@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Audio;
@@ -7,6 +8,7 @@ using EmpireAtWar.Services.Camera;
 using EmpireAtWar.Services.Player;
 using EmpireAtWar.Services.TacticalMarkers;
 using UnityEngine;
+using UnityEngine.Audio;
 
 namespace EmpireAtWar.Entities.TacticalMarkers
 {
@@ -22,6 +24,7 @@ namespace EmpireAtWar.Entities.TacticalMarkers
         private readonly IAudioService _audio;
         private readonly TacticalMarkerReplies _replies;
         private readonly PlayerDisplayNames _names;
+        private readonly AudioMixer _mixer;
         // Markers older than this on arrival came from a late-join snapshot and are shown silently.
         private const float FRESH_MARKER_SECONDS = 0.5f;
         private readonly Dictionary<long, WorldMarkerView> _active = new Dictionary<long, WorldMarkerView>();
@@ -33,16 +36,19 @@ namespace EmpireAtWar.Entities.TacticalMarkers
         public WorldMarkerController(ITacticalMarkerObserver markers, TacticalMarkerSettings settings,
             ILocalPlayer local, IPlayerColors colors, ICameraService camera, IBattleNotifications notifications,
             IAudioService audio, TacticalMarkerReplies replies,
-            PlayerDisplayNames names)
+            PlayerDisplayNames names, AudioMixer mixer)
         {
             _markers = markers; _settings = settings; _local = local; _colors = colors;
             _camera = camera; _notifications = notifications; _audio = audio; _replies = replies;
-            _names = names;
+            _names = names; _mixer = mixer;
         }
 
         public void Initialize(WorldMarkerView prefab, AudioSource source)
         {
             _prefab = prefab; _source = source; _initialized = true;
+            // The radial UI loads from an Addressables bundle that carries its own mixer copy, which the
+            // volume settings never reach; route the cue through the injected mixer instead.
+            _source.outputAudioMixerGroup = _mixer.FindMatchingGroups("Sfx").Single(group => group.name == "Sfx");
             _markers.Added += Added; _markers.Removed += Removed; _replies.Replied += Replied;
             foreach (TacticalMarker marker in _markers.Markers) Added(marker);
         }
