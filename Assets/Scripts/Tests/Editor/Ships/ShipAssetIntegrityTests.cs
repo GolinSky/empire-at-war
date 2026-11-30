@@ -2,6 +2,8 @@ using System.Linq;
 using EmpireAtWar.Components.Ship.Cloak;
 using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.Entities.BaseEntity;
+using EmpireAtWar.Entities.DefendPlatform;
+using EmpireAtWar.Entities.SpaceStation;
 using EmpireAtWar.Entities.Ship.Data;
 using EmpireAtWar.Editor.Balance;
 using EmpireAtWar.Entities.Units;
@@ -39,6 +41,32 @@ namespace EmpireAtWar.Tests.Editor
                     if (models[i].UnlockLevel <= 1)
                         Assert.That(health[i], Is.GreaterThan(0f), unit.Caption + " / " + mounts[i].name);
             }
+        }
+
+        [Test]
+        public void SavedStationsAndDefendPlatforms_HardpointsTakeLargerHullShareThanShips()
+        {
+            string settingsPath = AssetDatabase.GUIDToAssetPath(
+                AssetDatabase.FindAssets("t:HardPointHealthSettings").Single());
+            HardPointHealthBudget budget = AssetDatabase.LoadAssetAtPath<HardPointHealthSettings>(settingsPath).CreateBudget();
+            EntityComponentData[] structures = AssetDatabase.FindAssets("t:SpaceStationData")
+                .Select(guid => AssetDatabase.LoadAssetAtPath<SpaceStationData>(AssetDatabase.GUIDToAssetPath(guid)).ComponentData)
+                .Concat(AssetDatabase.FindAssets("t:DefendPlatformData")
+                    .Select(guid => AssetDatabase.LoadAssetAtPath<DefendPlatformData>(AssetDatabase.GUIDToAssetPath(guid)).ComponentData))
+                .ToArray();
+            Assert.That(structures, Is.Not.Empty);
+            foreach (EntityComponentData data in structures)
+            {
+                Assert.That(data.UsesHullHardPointBudget, Is.True);
+                Assert.That(data.ShipClass, Is.EqualTo(ShipClass.Structure));
+            }
+
+            // Same hull and mounts: a structure's hardpoints must outlast a ship's, whatever the tuned ratios are.
+            HardPointModel[] mounts = { new HardPointModel(HardPointType.Weapon, 0), new HardPointModel(HardPointType.ShieldGenerator, 1) };
+            float structureTotal = budget.Calculate(10000f, ShipClass.Structure, mounts).Sum();
+            float shipTotal = budget.Calculate(10000f, ShipClass.Capital, mounts).Sum();
+            Assert.That(structureTotal, Is.GreaterThan(shipTotal));
+            Assert.That(structureTotal, Is.GreaterThan(10000f), "Hardpoints must not all fall before the hull.");
         }
 
         [Test]

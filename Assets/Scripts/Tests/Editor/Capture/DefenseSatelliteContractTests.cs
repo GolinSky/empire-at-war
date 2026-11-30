@@ -82,10 +82,8 @@ namespace EmpireAtWar.Tests.Editor
                 if (point.FindProperty("spawnDestroyedExplosion").boolValue)
                     Assert.That(point.FindProperty("destroyedVfxAnchor").objectReferenceValue, Is.Not.Null);
 
-                var stats = data.ComponentData.HardPointHealth.Single(entry => entry.HardPointType == mount.HardPointType);
-                Assert.That(stats.Health, Is.GreaterThan(0f));
-                Assert.That(stats.HullDamageMultiplier, Is.GreaterThan(0f));
             }
+            Assert.That(data.ComponentData.UsesHullHardPointBudget, Is.True, "Satellite turrets take their health from the hull budget.");
             var sites = AssetDatabase.LoadAssetAtPath<CaptureSiteData>(
                 "Assets/Settings/Data/Models/CaptureSites/CaptureSiteData.asset");
             Assert.That(sites.GetAllowedFacilities(CaptureSiteKind.Satellite), Contains.Item(facility));

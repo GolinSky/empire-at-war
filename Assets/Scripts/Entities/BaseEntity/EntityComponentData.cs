@@ -24,9 +24,12 @@ namespace EmpireAtWar.Entities.BaseEntity
         [field: SerializeField] public float Shields { get; private set; }
         [field: SerializeField] public float ShieldRegenerateValue { get; private set; }
         [field: SerializeField] public float ShieldRegenerateDelay { get; private set; }
+        [Tooltip("Split the hull budget across hardpoints like ships do (HardPointHealthSettings structure ratio). " +
+                 "Off: hardpoints take the fixed per-type values below.")]
+        [SerializeField] private bool useHullHardPointBudget;
         [SerializeField] private List<HardPointHealth> hardPointHealth = new List<HardPointHealth>();
         public IReadOnlyList<HardPointHealth> HardPointHealth => hardPointHealth;
-        public bool UsesHullHardPointBudget => false;
+        public bool UsesHullHardPointBudget => useHullHardPointBudget;
 
         [Header("Radar Settings")]
         [Tooltip("Radius in which the structure detects enemies. Matches VisionRange.")]

@@ -322,7 +322,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             if (count < 0) count = unit.HardPoints.Count;
             // Keep the hull budget while giving the targeted mounts 10 HP and the remaining capacity to engines.
-            unit.HealthBudget = new HardPointHealthBudget(1f, Enumerable.Repeat(1f, HardPointHealthBudget.DefaultTypeWeights.Length).ToArray(),
+            unit.HealthBudget = new HardPointHealthBudget(1f, 1f, Enumerable.Repeat(1f, HardPointHealthBudget.DefaultTypeWeights.Length).ToArray(),
                 new float[HardPointHealthBudget.DefaultClassMinimums.Length]);
             if (unit.HardPoints.Count == count)
                 unit.HardPoints.Add(new SimHardPointDefinition { Type = HardPointType.Engines, Name = "Engines" });
