@@ -373,6 +373,51 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(orders.Issued, Is.EqualTo(new[] { "Retreat:1", "AttackMove:1" }));
         }
 
+        // 2026-11-30 turn-back fix N3: an order the ship got elsewhere (its own hand-off, another issuer, or this
+        // filter before RetainOnly forgot it) also holds AI orders of another type or target for the dwell.
+        [Test]
+        public void ShipsOwnRecentOrder_HoldsAnotherOrderUntilItIsOld()
+        {
+            var orders = new RecordingOrders();
+            var filter = new AiOrderDeduplicator(orders, () => 0f);
+            var target = new OrderedEntity(UnitOrderType.None);
+            var ship = new FightingEntity
+            {
+                CurrentOrder = UnitOrderType.Attack, AttackTarget = target,
+                CurrentOrderAge = AiOrderDeduplicator.ORDER_DWELL_SECONDS * 0.5f
+            };
+            IEntity[] receivers = { ship };
+
+            filter.IssueAttackMove(receivers, Vector3.zero);
+            filter.IssueAttack(receivers, new OrderedEntity(UnitOrderType.None));
+            Assert.That(orders.Issued, Is.Empty);
+            Assert.That(ship.KeptReasons, Is.EqualTo(new[] { "dwell", "dwell" }));
+
+            filter.IssueAttack(receivers, target);
+            Assert.That(orders.Issued, Is.EqualTo(new[] { "Attack:1" }), "The order it already runs is no switch.");
+
+            ship.CurrentOrderAge = AiOrderDeduplicator.ORDER_DWELL_SECONDS;
+            filter.IssueAttackMove(receivers, Vector3.zero);
+            Assert.That(orders.Issued, Is.EqualTo(new[] { "Attack:1", "AttackMove:1" }));
+        }
+
+        [Test]
+        public void ShipsOwnRecentOrder_ThatEndedOrLostItsTarget_HoldsNothing()
+        {
+            var orders = new RecordingOrders();
+            var filter = new AiOrderDeduplicator(orders, () => 0f);
+            var idle = new FightingEntity { CurrentOrderAge = 0f };
+            var lost = new OrderedEntity(UnitOrderType.None);
+            lost.Health.IsDestroyed = true;
+            var killer = new FightingEntity
+                { CurrentOrder = UnitOrderType.Attack, AttackTarget = lost, CurrentOrderAge = 0f };
+
+            filter.IssueAttackMove(new IEntity[] { idle }, Vector3.zero);
+            filter.IssueAttackMove(new IEntity[] { killer }, Vector3.zero);
+
+            Assert.That(orders.Issued, Is.EqualTo(new[] { "AttackMove:1", "AttackMove:1" }));
+        }
+
         [Test]
         public void IsTowardFight_WithinNinetyDegreesOfTheEnemyBearing()
         {
@@ -389,7 +434,8 @@ namespace EmpireAtWar.Tests.Editor
             public IHealthModelObserver HealthModel => null;
             public PlayerId Owner => TestPlayers.Enemy;
             public UnitOrderType CurrentOrder { get; set; } = UnitOrderType.None;
-            public IEntity AttackTarget => null;
+            public IEntity AttackTarget { get; set; }
+            public float CurrentOrderAge { get; set; } = float.MaxValue;
             public Vector3 WorldPosition => Vector3.zero;
             public Vector3? NearestEnemy { get; set; }
             public IEntity InReach { get; set; }

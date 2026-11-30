@@ -9,7 +9,52 @@ created: 2026-11-30
 
 - A ship with an enemy in weapon reach never shows it the stern and never flies a turn-back leg.
 - Covers Attack, Attack-Move, Guard and AI order hand-offs.
-- Status: investigation + plan only (2026-11-30). No code changed, no tests run.
+
+## Status and Next Steps (2026-11-30, after the 18:10 battle)
+
+### Done
+
+| Fix | State | Proven in a log |
+|---|---|---|
+| Telemetry: `heading`, `plan`, `turn`, `attackMove`, `kept` rows | committed `a18cdc906` | yes |
+| Attack-move pull-back never behind the ship (R1) | committed `a18cdc906` | yes: 14:32 |
+| Facing target in range first + sticky (R7) | committed `a18cdc906` | yes: switches 1,310 → 633 |
+| Brake, pivot, go; no start arc > 180° (R8, R9) | committed `a18cdc906` | yes: arcs > 180° = 0 |
+| AI keeps a fighting ship's order | committed `a18cdc906` | partly |
+| Planner never substitutes a spot farther than the ship (R10) | committed `b9851ef4a` | yes: 55 → 15 → 1 |
+| Spacing hop limit 100° → 90° | committed `b9851ef4a` | yes: 45 → 6 |
+| AI order dwell 8 s (S1, R11) | committed `8ad5155b3` | yes, short battle: switches 77 → 26 per min |
+| Substitute spot not behind the bow (S3) | committed `8ad5155b3` | yes: 15 → 1 |
+| Dwell reads the ship's own order age (N3) | committed (see N3) | no battle yet |
+
+- Backward pivots with enemies on radar: 497 (14:32) → 417 → 327 → 7.2 per min in 18:10 (19.2 per min in 17:32).
+- Player ships in 18:10: 2 backward pivots, both after own attack-move orders.
+- Not proven: late-battle behaviour (18:10 lasted 5.6 min, 108 ships).
+
+### Next
+
+1. [x] **N1 Commit** S1 + S3: `8ad5155b3`.
+2. **N2 Full battle** ≥ 20 min, Editor or Development build → rerun `an8.py` checks against the targets table in `Proposed Solution`. Also check: `kept=dwell` rows after a `self` order; residual `strikeOverflow` → `Attack retarget=new` < 5.
+3. **N3 Dwell gaps** (74 of the 146 remaining switches), one rule, 2026-11-30:
+   - [x] `ShipOrderRunner._orderAge` (reset in `Issue`, `+= deltaTime` in `Tick`) → `IShipEngagementFacade.CurrentOrderAge` (on the ship-only facade, not `IUnitOrderObserverFacade`: 6 test fakes avoided).
+   - [x] `AiOrderDeduplicator.Dwells` compares the new order with the ship's running order (`CurrentOrder`, `AttackTarget`). Dwell holds when this filter sent it < 8 s ago, or the ship's order is < 8 s old from any issuer (not `None`, not `UseAbility`). Exceptions unchanged: same order, attack target lost/cloaked, attack on an enemy in held reach, retreat.
+   - [x] Ship's own order ↔ AI order (46): covered by the order age.
+   - [x] `strikeOverflow` → `Attack retarget=new` (28): not traced; both suspects (`RetainOnly` dropped `_dwell`, second filter instance) are covered because the age lives on the ship. Verify in N2.
+   - Tests: `ShipsOwnRecentOrder_HoldsAnotherOrderUntilItIsOld`, `ShipsOwnRecentOrder_ThatEndedOrLostItsTarget_HoldsNothing`. Run: `AiOrderDeduplicatorTests` 20/20, `EnemyAi` 912/912, `Ships` 645/645.
+   - Edge: a player order on an AI-owned ship never happens; a ship's own hand-off (`complete` → `AttackMove`) now holds AI orders 8 s.
+4. **N4 S2 sticky strike / overflow roles**: only if N3 leaves strike/overflow switches. Wait for the other session's `EnemyTaskForceExecutor` edits.
+5. **N5 Flip metric**: `facingDot` flips on stopped ships are a reference-contact change (11 of 13 player flips). Count turn-aways from `heading` + `turn` rows instead.
+6. **N6 Leftovers to watch**, no change planned: attack `leg:approach` to a target behind the ship (12 in 5.6 min), guard follow (7), stall retry bearing growing without limit.
+
+### Accepted, no fix
+
+- Stern-on arrival at an attack-move slot (stop rule kept by the user).
+- `hold` → `Retreat` switches inside the dwell.
+
+### Close-out
+
+- Review state when: N2 meets the targets, related tests pass, no known bug left.
+- User gate then: attack-move a mixed group into a fight, re-issue it, nobody loops or flies back.
 
 ## Evidence
 
@@ -157,6 +202,151 @@ created: 2026-11-30
 - F1–F5 implemented and committed with P0/P1 telemetry and pivot start. Open: F6 (battle log + user battle).
 - Tests: `Combat` 384/384, `Navigation` 440/440, `EnemyAi` 907/907, `Ships` 636/636. No battle run.
 - No reusable guidance extracted yet: wait for the F6 log check.
+
+## Log Check 2026-11-30 16:22 battle (after commit `a18cdc906`)
+
+- File: `Loading_20261130_162229_ai_orders.csv` (25.5 min, 349 ships). User verdict: worse, ships rotate and move back.
+- Backward goals barely fell: in-place pivots > 90° with enemies on radar 417 (14:32 battle: 497 backward plans). F2 turned every one into a visible stop + rotate + fly back.
+- Worked: start arcs > 180° gone (max 180); facing switches 633 (was 1,310); `kept` 2,819 AI orders.
+
+### R10 Planner swaps a goal ahead for one behind (confirmed, new)
+
+- `ShipNavigationService.TryPlanNearCandidates` (`ShipNavigationService.cs:356`) + `GetDestinationCandidate` (`:616`): occupied goal → ring slots at `2 × NavigationRadius` and `4 ×` around the request, first slot on the ship's side.
+- Hop shorter than the ring spacing → the "ship's side" slot lies behind the ship.
+- Tector `…1025` t=525: holds nose-on at 626; `leg:approach dest=(2047,1797)` (129 ahead) → `plan dest=(1857,1723)` (76 behind), `pivot=174` → flies back to 701, stern-on → `leg:approach` again → `stallRetry` → `pivot=179`. Same at ISDI `…1075`, Tector `…1083`.
+- Count (goal ahead → plan behind, shift > 30): 55; `leg:approach` 24, attack-move `enter` 16, `move:pullBack` 9, `closeIn` 3, `stallRetry` 2. Player0: 8.
+- Only settles check the moved goal (`SETTLE_GOAL_TOLERANCE_FACTOR` in `ShipMoveComponent.Plan`); other moves accept any ring slot.
+
+### Fixes after this log (2026-11-30, uncommitted)
+
+- [x] R10: `ShipNavigationService.TryPlanNearCandidates` skips a substitute spot (ring slot or fallback centre) that is not closer to the requested point than the ship → plan stationary, ship stays. Test `Plan_ReservedDestinationCloserThanTheRingSpacing_StaysInsteadOfFlyingBack`.
+- [x] Settle: `ShipSpacingJob.MAX_SETTLE_TURN_DEGREES` 100 → 90; a hop behind the beam is refused, the pair stays overlapped.
+- Tests run: `Navigation` 441/441, `Combat` 384/384. No battle run.
+- Edge: a stationary plan in `AttackTargetState` → `RetryStalledMove` every 0.5 s with a bearing rotated ±20°, ±40°, … (unbounded). Watch `leg:stallRetry` in the next log.
+- Verify in next log: goal ahead → plan behind = 0 (was 55); settle plans > 90° off the bow = 0 (was 45).
+
+### Log Check 2026-11-30 17:32 battle (planner + settle fixes, uncommitted)
+
+- File: `Loading_20261130_173247_ai_orders.csv` (17.0 min, 261 ships).
+
+| Check | 16:22 | 17:32 |
+|---|---|---|
+| Planner swap, goal ahead → plan behind | 55 (P0 8) | 15 (P0 0) |
+| Settle plans > 90° off the bow | 45 | 6 |
+| Pivots > 90° with enemies on radar | 417 (P0 27) | 327 (P0 3) |
+| – after a settle | 42 | 1 |
+| – attack `leg:approach` | 88 | 48 |
+| – AI `AttackMove` order | 146 | 190 |
+| – AI `Guard` order | 52 | 44 |
+| Nose → stern flips per minute | 23.3 (P0 54 total) | 29.1 (P0 22 total) |
+| Start arcs > 180° | 0 | 0 |
+| `leg:stallRetry` | 16 | 21 |
+
+- Remaining 15 swaps: substitute is closer to the request than the ship but still behind the beam.
+
+### R11 AI flips one ship between Attack and AttackMove (confirmed, main remaining cause)
+
+- AI order-type switches within 5 s: 1,312 on 184 of 251 ships; 850 with enemies on radar.
+- `AttackMove path=strikeOverflow` ↔ `Attack retarget=new`: 377. Code: `EnemyTaskForceExecutor.IssueStrikeAttack` → `SplitStrikeOverflow` + `IssueOverflowAttackMove` (`EnemyTaskForceExecutor.cs:1163`): a ship moves between the strike list and the overflow list from one pass to the next.
+- `path=hold` (`HoldAtPoint`, `:858`) ↔ `Guard` / `Retreat` / `Attack`: ~180.
+- Attack target ping-pong A → B → A within 15 s: 59 on 20 ships (16:22 battle: 14), 43 of them `retarget=new` twice.
+- Gladiator `…1140` (Player2): 67 orders; t=602–640 `Attack 258` (200 ahead) ↔ `Attack 670` (944 behind) every 2–8 s → pivot -145°, back, again.
+- `AiOrderDeduplicator` keep rule misses these: the ship's nearest enemy is not yet in held reach, or the new target counts as "toward the fight".
+- `EnemyTaskForceExecutor.cs` has uncommitted edits from another session (Enemy AI battle review).
+
+### Log Check 2026-11-30 18:10 battle (S1 dwell + S3, uncommitted; S4 committed `b9851ef4a`)
+
+- File: `Loading_20261130_181006_ai_orders.csv`. Short: 5.6 min, 108 ships → compare per minute only; late-battle behaviour not covered.
+
+| Metric | 17:32 | 18:10 |
+|---|---|---|
+| AI order-type switches within 5 s, per min | 77.1 | 26.3 (146 total) |
+| Attack target A → B → A within 15 s, per min | 3.5 | 1.1 (6 total) |
+| Pivots > 90° with enemies on radar, per min | 19.2 | 7.2 (40 total; P0 2, both own attack-move orders) |
+| – after an AI `AttackMove` order | 190 | 10 |
+| Planner swap ahead → behind | 15 | 1 |
+| Nose → stern flips per min | 29.1 | 14.2 |
+| `kept` rows | 2,260 | 1,177 (`kept=dwell` 1,047) |
+| Orders per ship-minute | 1.04 | 1.73 |
+| Max orders on one ship | 90 | 27 |
+
+- Residual switches (146): one side issued by the ship itself (`self`: replacement attack, attack-move to the fight) → 46; `hold` → `Retreat` 16 (allowed); `strikeOverflow` → `Attack retarget=new`, both by the executor, 28 → dwell memory lost (`RetainOnly` drops ships that left the group) or a second filter instance; not traced.
+- P0 flips 13: 11 on stopped ships with no `turn`/`plan` row → `facingDot` reference contact changed, hull did not turn (metric artifact).
+- Open: confirm on a full-length battle; orders per ship-minute did not fall.
+
+### Why the strike/overflow split flips (code reading, not measured)
+
+- `GetStrikeLimit` = `min(scaled cap, slots held by these ships + team free slots)` → changes every pass as any team ship claims or releases a slot.
+- Demoted ship → `IssueAttackMove` → `AttackTargetState.Exit` → `IFocusFireClaim.Release` → a slot frees → next pass the limit grows → same ship promoted → `Attack retarget=new` (`_strikeTargets.Remove` made `previous` null).
+- `StrikeRank` keeps slot holders (rank 1) but not ships that already attack the target without a slot.
+- `AiOrderDeduplicator.IsRepeat` compares only against the same order type → an alternating pair always passes.
+
+## Proposed Solution (R11, 2026-11-30; S1, S3, S4 implemented)
+
+### Progress 2026-11-30 (S1, S3, S4)
+
+- S4: committed `b9851ef4a` (planner substitute + settle 90°).
+- S1 + S3: implemented, uncommitted. Tests: `EnemyAi` 912/912, `Navigation` 442/442, `Ships` 636/636. No battle run.
+- Telemetry: `kept` rows now `kept=engaged refused=<order>` or `kept=dwell refused=<order>` (`IShipEngagementFacade.NoteOrderKept(refused, reason)`).
+- Next: battle → log → targets table below; S2 only if switches cluster at 8 s.
+
+### S1 Order dwell in `AiOrderDeduplicator` (primary; file is clean)
+
+- [x] A ship that got an AI order keeps it for `ORDER_DWELL_SECONDS` 8 s: another order type, or another attack target, is skipped and logged as `kept=dwell`.
+- [x] Passes inside the dwell: `Retreat`; the ship no longer runs that order (`CurrentOrder` ≠ the sent type, or `AttackTarget` ≠ the sent target); the attack target is destroyed or cloaked; an attack on an enemy already in held reach.
+- [x] One rule covers every pair: `strikeOverflow` ↔ `Attack` (377), `hold` ↔ `Guard`/`Retreat`/`Attack` (~180), target A → B → A (59).
+- Implemented: `_dwell` per ship (type, target, time), set by every passed order incl. `Retreat` and `Stop`; same type passes (point changes stay with `IsRepeat`). Retreat starts a dwell → hold/guard after a retreat waits until the retreat ends.
+- Clock: `AiOrderDeduplicator(orders, Func<float> clock)`; the one-arg constructor uses `Time.time` (executor unchanged).
+- Tests: `RunningOrder_AnotherOrderTypeWaitsOutTheDwell`, `RunningAttack_AnotherTargetWaitsOutTheDwell`, `Dwell_EndsAtOnceWhenTheOrderEndsOrTheTargetIsLost`, `Dwell_RetreatAndAnAttackOnAnEnemyInReachPassAtOnce`, `Retreat_HoldsOtherOrdersUntilItEnds`; `AnotherOrder_ResetsTheMemory` steps the clock past the dwell (contract changed).
+- Edge: hit-and-run strike after `strikePullBack` waits until the retreat order ends (or 8 s).
+- Why here: single AI issue path, no executor edits, no clash with the other session.
+- Cost: an AI ship reacts to a new plan up to 8 s late. Retreat is never delayed.
+- Tests: `AiOrderDeduplicatorTests` (`EnemyAi`): alternating pair inside the dwell skipped; passes after it; each exception passes.
+
+### S2 Sticky strike / overflow roles in `EnemyTaskForceExecutor` (root cause; file has another session's edits)
+
+- [ ] `StrikeRank`: a ship already on `Attack` against this target ranks with slot holders → never demoted while it attacks.
+- [ ] Overflow ship promoted only when it is not fighting (no enemy in held reach) and the free slot lasted ≥ 2 passes.
+- [ ] Ties broken by entity id, not by live distance.
+- [ ] Keep `_strikeTargets[ship]` across a demotion → re-promotion logs `slot`, not `new`.
+- Do after S1 and after the other session's executor work is committed.
+
+### S3 Substitute spot never behind the beam (15 left)
+
+- [x] `ShipNavigationService.TryPlanNearCandidates`: skip a substitute behind the bow when the requested point is ahead of it (`IsSwappedBehindTheBow`). Test `IsSwappedBehindTheBow_OnlyWhenThePointIsAheadAndTheSubstituteBehind`.
+- Changed from the proposal: "> 90° off the bearing ship → requested point" is a no-op. A spot closer to the point than the ship always lies within 90° of that bearing (R10 check already implies it). The 15 swaps are measured against the bow, so the rule uses the hull's forward.
+
+### S4 Housekeeping
+
+- [x] Commit the planner + settle fixes (`ShipNavigationService.cs`, `ShipSpacingJob.cs`, test): `b9851ef4a`.
+
+### Targets for the next log
+
+| Metric | 17:32 | Target |
+|---|---|---|
+| AI order-type switches within 5 s | 1,312 | < 100 |
+| Attack target A → B → A within 15 s | 59 | 0 |
+| Pivots > 90° after an AI `AttackMove` order, enemies on radar | 190 | < 60 |
+| Planner swap ahead → behind | 15 | 0 |
+| Orders per ship (max) | 67 | < 20 |
+
+### Order
+
+1. S4 commit.
+2. S1 + S3 → `EnemyAi`, `Navigation`.
+3. Battle → log.
+4. S2 only if S1 leaves switches at the dwell boundary (every 8 s).
+
+### Other sources of pivots > 90° with enemies on radar (417)
+
+| Count | Source | Code |
+|---|---|---|
+| 146 | AI `AttackMove` order | `EnemyTaskForceExecutor` paths; `AiOrderDeduplicator` keeps only ships with an enemy in held reach |
+| 88 | attack `leg:approach` (24 of them R10) | `AttackTargetState.UpdateMoveState` → `MoveToPursuitDestination` |
+| 52 + 21 | AI `Guard` order, guard follow | `GuardState.Follow`, `ShipEngagement.Pursue` |
+| 42 | spacing settle; 45 of 164 planned settles > 90° off the bow; 94 flips (was 36) | `ShipSpacingJob.MAX_SETTLE_TURN_DEGREES` 100; pivot route = hop, so the loop guard no longer refuses |
+| 15 + 11 | pull-back, close-in | `AttackMoveState.FollowPullBack`, `Tick` |
+| 6 | `stallRetry` | `AttackTargetState.RetryStalledMove` |
 
 ## Fix Plan (decided 2026-11-30)
 

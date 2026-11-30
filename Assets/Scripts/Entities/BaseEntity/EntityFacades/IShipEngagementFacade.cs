@@ -17,6 +17,11 @@ namespace EmpireAtWar.Entities.BaseEntity.EntityFacades
         /// <summary>The enemy is inside this ship's held weapon reach.</summary>
         bool IsInHeldReach(IEntity enemy);
 
+        /// <summary>
+        /// Seconds since the ship's current order was issued, by any issuer (AI, player or the ship itself).
+        /// </summary>
+        float CurrentOrderAge { get; }
+
         /// <summary>Telemetry only: an order of <paramref name="refused"/> type was not sent to this ship.</summary>
         /// <param name="reason"><c>engaged</c> (enemy in held reach) or <c>dwell</c> (order too recent).</param>
         void NoteOrderKept(UnitOrderType refused, string reason);

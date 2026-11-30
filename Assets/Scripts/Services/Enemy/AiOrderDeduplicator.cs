@@ -22,7 +22,8 @@ namespace EmpireAtWar.Services.Enemy
     /// order (2026-11-30 turn-back fix F4): a move-type order passes only toward that fight (its point within 90° of
     /// the nearest enemy in reach) or as an attack on an enemy already in reach; a retreat always passes. A ship keeps
     /// an order for <see cref="ORDER_DWELL_SECONDS"/> (2026-11-30 turn-back fix S1): another order type or attack target
-    /// waits, which stops the strike/overflow, hold/guard and target A → B → A flips.
+    /// waits, which stops the strike/overflow, hold/guard and target A → B → A flips. A ship's own recent order from
+    /// any issuer holds the same way (N3: <see cref="IShipEngagementFacade.CurrentOrderAge"/>).
     /// </summary>
     public sealed class AiOrderDeduplicator : IUnitOrderService
     {
@@ -286,20 +287,26 @@ namespace EmpireAtWar.Services.Enemy
         }
 
         /// <summary>
-        /// S1: the receiver got another order type, or an attack on another target, less than
-        /// <see cref="ORDER_DWELL_SECONDS"/> ago and still runs it. An attack on an enemy in held reach passes.
+        /// S1: the receiver runs another order type, or an attack on another target, that started less than
+        /// <see cref="ORDER_DWELL_SECONDS"/> ago: sent by this filter, or (N3) any order a ship got from another issuer
+        /// (itself, the player, a second filter, or this filter before <see cref="RetainOnly"/> dropped it). An attack
+        /// on an enemy in held reach passes.
         /// </summary>
         private bool Dwells(IEntity receiver, UnitOrderType type, IEntity target, float now)
         {
-            if (!_dwell.TryGetValue(receiver, out var last) || now - last.At >= ORDER_DWELL_SECONDS) return false;
-            if (type == last.Type && (type != UnitOrderType.Attack || target == last.Target)) return false;
-            // The order ended or something else replaced it.
-            if (!receiver.TryGetFacade(out IUnitOrderObserverFacade orders) || orders.CurrentOrder != last.Type)
-                return false;
-            if (last.Type == UnitOrderType.Attack && (orders.AttackTarget != last.Target ||
-                                                      last.Target.HealthModel.IsDestroyed || last.Target.IsCloaked()))
-                return false;
+            if (!receiver.TryGetFacade(out IUnitOrderObserverFacade orders)) return false;
+            UnitOrderType current = orders.CurrentOrder;
             bool hasFight = receiver.TryGetFacade(out IShipEngagementFacade fight);
+            bool sentHere = _dwell.TryGetValue(receiver, out var last) && now - last.At < ORDER_DWELL_SECONDS &&
+                            last.Type == current && (current != UnitOrderType.Attack || last.Target == orders.AttackTarget);
+            bool startedRecently = hasFight && fight.CurrentOrderAge < ORDER_DWELL_SECONDS &&
+                                   current is not (UnitOrderType.None or UnitOrderType.UseAbility);
+            if (!sentHere && !startedRecently) return false;
+            if (type == current && (type != UnitOrderType.Attack || target == orders.AttackTarget)) return false;
+            if (current == UnitOrderType.Attack && (orders.AttackTarget == null ||
+                                                    orders.AttackTarget.HealthModel.IsDestroyed ||
+                                                    orders.AttackTarget.IsCloaked()))
+                return false;
             if (type == UnitOrderType.Attack && target != null && hasFight && fight.IsInHeldReach(target)) return false;
             if (hasFight) fight.NoteOrderKept(type, "dwell");
             return true;

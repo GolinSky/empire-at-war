@@ -68,6 +68,8 @@ namespace EmpireAtWar.Entities.Ship.Orders
         // Set when an attack-move ends; any new order clears it.
         private bool _watchesForFight;
         private float _fightWatchTimer;
+        // Seconds since the last Issue; the AI order dwell reads it (2026-11-30 turn-back fix N3).
+        private float _orderAge;
 
         // Online clients show the host's order; ships there never run their own (see ApplyReplicaOrder).
         public UnitOrderType CurrentOrder => _replicaOrder ??
@@ -152,6 +154,7 @@ namespace EmpireAtWar.Entities.Ship.Orders
 
         public void Tick(float deltaTime)
         {
+            _orderAge += deltaTime;
             if (IsAbilityFacing)
             {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -477,6 +480,7 @@ namespace EmpireAtWar.Entities.Ship.Orders
         {
             _movement.CancelCombatHold();
             _watchesForFight = false;
+            _orderAge = 0f;
             if (_orders.Current != UnitOrderType.None || _pendingAbilityTarget != null)
                 RecordOrder("cancel", $"Replaced by {type}.");
             _pendingAbilityTarget = null;
@@ -569,6 +573,8 @@ namespace EmpireAtWar.Entities.Ship.Orders
 
         public bool TryGetNearestEnemyInHeldReach(out Vector3 enemyPosition) =>
             ShipEngagement.TryGetNearestInHeldReach(_radar, _movement, _weapon, out enemyPosition);
+
+        public float CurrentOrderAge => _orderAge;
 
         public bool IsInHeldReach(IEntity enemy) => ShipEngagement.CanEngage(enemy, _movement, _weapon, isHolding: true);
 
