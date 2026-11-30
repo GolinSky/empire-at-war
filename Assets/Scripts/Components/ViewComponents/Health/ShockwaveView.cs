@@ -33,18 +33,42 @@ namespace EmpireAtWar.ViewComponents.Health
 
         public bool IsAlive => _age < duration;
 
+        /// <summary>Seconds from <see cref="Play"/> until the wave fades out.</summary>
+        public float Duration => duration;
+
         /// <summary>World bounds of the sphere and the wider fire ring at the current size.</summary>
         public Bounds Bounds => new Bounds(transform.position, transform.localScale * FIRE_RING_SCALE);
-
-        private void Awake()
-        {
-            _block = new MaterialPropertyBlock();
-        }
 
         private void OnDisable()
         {
             SetOnScreen(false);
         }
+
+        /// <summary>Hides the sphere and fire ring; a hidden sphere is culled, so the refraction pass skips it.</summary>
+        public void SetVisible(bool visible)
+        {
+            sphere.forceRenderingOff = !visible;
+            fireRing.forceRenderingOff = !visible;
+        }
+
+        /// <summary>Sphere radius <paramref name="age"/> seconds after a wave around a hull of <paramref name="hullRadius"/> starts.</summary>
+        public float RadiusAt(float age, float hullRadius)
+        {
+            float progress = Mathf.Clamp01(age / duration);
+            // Ease-out: the wave bursts out fast, then slows as it spreads.
+            float eased = 1f - (1f - progress) * (1f - progress);
+            return Mathf.Lerp(hullRadius * startRadius, FinalRadius(hullRadius), eased);
+        }
+
+        /// <summary>Seconds until the sphere reaches <paramref name="radius"/>; <see cref="Duration"/> if it never does.</summary>
+        public float AgeAt(float radius, float hullRadius)
+        {
+            float eased = Mathf.InverseLerp(hullRadius * startRadius, FinalRadius(hullRadius), radius);
+            return (1f - Mathf.Sqrt(1f - eased)) * duration;
+        }
+
+        private float FinalRadius(float hullRadius) =>
+            hullRadius + Mathf.Min(hullRadius * (endRadius - 1f), maxReachPastHull);
 
         public void SetOnScreen(bool onScreen)
         {
@@ -55,6 +79,7 @@ namespace EmpireAtWar.ViewComponents.Health
 
         public void Play(Vector3 center, float hullRadius)
         {
+            _block ??= new MaterialPropertyBlock();
             _hullRadius = hullRadius;
             _age = 0f;
             transform.SetPositionAndRotation(center, Quaternion.identity);
@@ -76,10 +101,7 @@ namespace EmpireAtWar.ViewComponents.Health
         private void Apply()
         {
             float progress = Mathf.Clamp01(_age / duration);
-            // Ease-out: the wave bursts out fast, then slows as it spreads.
-            float eased = 1f - (1f - progress) * (1f - progress);
-            float finalRadius = _hullRadius + Mathf.Min(_hullRadius * (endRadius - 1f), maxReachPastHull);
-            float radius = Mathf.Lerp(_hullRadius * startRadius, finalRadius, eased);
+            float radius = RadiusAt(_age, _hullRadius);
             // The unit sphere mesh has radius 0.5.
             transform.localScale = Vector3.one * (radius * 2f);
             _block.SetFloat(_progressId, progress);

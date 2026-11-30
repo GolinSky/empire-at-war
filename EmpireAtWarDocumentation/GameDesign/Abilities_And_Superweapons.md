@@ -71,14 +71,16 @@ verification: source-and-assets
 
 - Jango and Boba Fett share catalog ID `54` (`ShipAbilityId.HarmonicBomb`). Manual activation instantly drops a stationary charge at the caster’s current position; no enemy selection or approach order.
 - Fuse `1.5 s` + recovery `18.5 s` → `20 s` between activations. Save/load discards in-flight effects and restores the surviving caster’s remaining fuse plus recovery as cooldown.
-- Detonation snapshots eligible enemies once within an inclusive `210`-unit sphere using 3D distance. No falloff. Each non-squadron health entity takes `360` base damage once; each live squadron member inside takes `720` (`×2`), including fighters, bombers, interceptors and hero members.
+- Detonation starts a travelling wave (2026-11-30). Its front reaches `210` units ≈ `1.0 s` after detonation (ease-out); each tick hits targets in the band `(previous front, front]`, once per bomb. No falloff. Fighters: 3D distance from the bomb. Ships/stations: centre distance − hull footprint (`ShipAbilityRange.FootprintRadius`), clamped ≥ 0. Non-squadron targets take `ShipDamage` once; each live squadron member takes `Damage × FighterDamageMultiplier`.
+- A fighter that leaves before the front arrives, or enters behind it, is not hit. Wave radius has one source: the bomb's nested `ShockwaveView` (`HarmonicBombView.WaveRadiusAt`). Visual overshoot past `210` (to `252`) deals no damage.
 - Allies are immune. Ships and structures with health facades can be hit; heroes have no special immunity. `DamageType.HypervelocityGun` uses existing shields/armor rules, so base damage is not guaranteed hull loss.
 - Snapshot before damage callbacks; recheck entity registration/identity, destruction and member identity/generation before each hit. No collider-based duplicate damage or Physics query.
 - AI and player autofire require three visible, uncloaked hostile members in range. Manual drops have no enemy-count requirement; detonation can hit unseen enemies.
 - Battle-owned pooled charges survive caster movement, death and despawn. Local area vision controls drawing; battle disposal/reset returns charges and views.
 - Successful local activation plays the pilot’s voice line; each fuse expiry requests `EXP_SIZEMIC_CHARGE_2.WAV` once at the fixed position, including an empty blast, without extra predelay.
-- Pooled visual: three flat quads with shared additive URP Unlit Shader Graph; core `0.15 s`, main ring `0.08–0.60 s`, secondary starts `0.14 s`, all fade by `0.80 s`. Maximum ring radius matches the damage sphere’s `210`-unit horizontal section.
-- Source, saved bindings, Unity compilation and isolated render verified `2026-11-11`; no tests run. In-battle acceptance pending. Evidence → [[Done/Features/Harmonic_Bomb_Ability]].
+- Pooled visual (2026-11-30): fuse = core pulse (`0–1.0 s`) → ignition swell `4 → 8`, intensity `2 → 10` (`0.4 s`) → collapse to a point (`0.1 s`); detonation = white flash `0.15 s`; wave = nested `SeismicShockwave` (variant of `UnitShockwave`: ship-death distortion + blue `SeismicShockwaveRing.mat` fire ring, `1.7 s`, radius `0.05 → 1.2 ×` blast radius) + thin cyan leading-edge ring on the damage front.
+- The distortion copies the frame only while the wave is fog-visible and inside the camera frustum (`ShockwaveView.SetOnScreen`). Not counted in `UnitExplosionService.MAX_ACTIVE_SHOCKWAVES`.
+- Evidence → [[Done/Features/Harmonic_Bomb_Ability]], [[Review/Features/Seismic_Charge_Travelling_Wave]]. In-battle acceptance pending.
 
 ### Checked current ability examples
 

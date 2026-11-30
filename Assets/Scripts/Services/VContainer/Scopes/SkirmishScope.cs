@@ -223,7 +223,8 @@ namespace EmpireAtWar.Services.VContainer
                 .AsImplementedInterfaces().AsSelf();
             AssetRegistrations.RegisterShared<ShipUiData>(builder, Assets);
             AssetRegistrations.RegisterShared<ShipAbilityCatalog>(builder, Assets);
-            builder.Register<HarmonicBombEffects>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+            builder.Register<HarmonicBombEffects>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf()
+                .WithParameter(cameraService.SceneCamera);
             builder.Register<HarmonicBombService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<RepairService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<FieldRepairService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();

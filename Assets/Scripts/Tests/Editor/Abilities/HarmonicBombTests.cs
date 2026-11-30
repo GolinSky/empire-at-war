@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
 using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Components.Hangar;
 using EmpireAtWar.Components.Ship.Health;
@@ -17,6 +19,7 @@ using EmpireAtWar.Services.Vision;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace EmpireAtWar.Tests.Editor
 {
@@ -59,12 +62,14 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(center.Hits, Is.Empty);
             Assert.That(audio.Cues, Is.Empty);
             movedIn.Units[0].Position = Vector3.zero;
-            _bombs.Advance(0.5f);
-            _bombs.Advance(5f);
-            Assert.That(center.Hits, Is.EqualTo(new[] { (720f, DamageType.SeismicCharge, 0),
-                (720f, DamageType.SeismicCharge, 0) }));
-            Assert.That(edge.Hits, Is.EqualTo(new[] { (720f, DamageType.SeismicCharge, 1),
-                (720f, DamageType.SeismicCharge, 1) }));
+            _bombs.Advance(definition.Duration - 1f);
+            _bombs.Advance(settings.ViewPrefab.WaveDuration);
+            float fighterDamage = settings.Damage * settings.FighterDamageMultiplier;
+            Assert.That(fighterDamage, Is.GreaterThan(0f));
+            Assert.That(center.Hits, Is.EqualTo(new[] { (fighterDamage, DamageType.SeismicCharge, 0),
+                (fighterDamage, DamageType.SeismicCharge, 0) }));
+            Assert.That(edge.Hits, Is.EqualTo(new[] { (fighterDamage, DamageType.SeismicCharge, 1),
+                (fighterDamage, DamageType.SeismicCharge, 1) }));
             Assert.That(movedIn.Hits.Count, Is.EqualTo(2));
             Assert.That(hero.Hits.Count, Is.EqualTo(2));
             Assert.That(outside.Hits, Is.Empty);
@@ -144,7 +149,8 @@ namespace EmpireAtWar.Tests.Editor
             _bombs.Drop(TestPlayers.Human, Vector3.zero, definition.Duration, settings);
             _poolRoot = GameObject.Find("Harmonic Bombs");
 
-            _bombs.Advance(definition.Duration + 1f);
+            _bombs.Advance(definition.Duration);
+            _bombs.Advance(settings.ViewPrefab.WaveDuration);
 
             Assert.That(settings.ShipDamage, Is.GreaterThan(0f));
             Assert.That(touching.Hits, Is.EqualTo(new[] { (settings.ShipDamage, DamageType.SeismicCharge, 0) }));
@@ -152,11 +158,127 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(ally.Hits, Is.Empty);
         }
 
+        [Test]
+        public void EdgeTargetIsHitWhenTheFrontArrivesNotAtDetonation()
+        {
+            (ShipAbilityDefinition definition, HarmonicBombSettings settings) = CreateBombService();
+            float distance = settings.Radius * 0.9f;
+            float arrival = ArrivalAge(settings, distance);
+            Wing edge = AddWing(TestPlayers.Enemy, distance);
+            _bombs.Drop(TestPlayers.Human, Vector3.zero, definition.Duration, settings);
+            _poolRoot = GameObject.Find("Harmonic Bombs");
+
+            _bombs.Advance(definition.Duration);
+            Assert.That(edge.Hits, Is.Empty, "The front has not travelled at detonation.");
+            _bombs.Advance(arrival * 0.9f);
+            Assert.That(edge.Hits, Is.Empty, "The front has not reached the target yet.");
+            _bombs.Advance(arrival * 0.2f);
+            Assert.That(edge.Hits.Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void SmallStepsHitEachTargetOnce()
+        {
+            (ShipAbilityDefinition definition, HarmonicBombSettings settings) = CreateBombService();
+            float radius = settings.Radius;
+            Wing wing = AddWing(TestPlayers.Enemy, 0f, radius * 0.25f, radius * 0.5f, radius * 0.75f, radius);
+            Hull hull = AddHull(TestPlayers.Enemy, radius, 40f);
+            _bombs.Drop(TestPlayers.Human, Vector3.zero, definition.Duration, settings);
+            _poolRoot = GameObject.Find("Harmonic Bombs");
+
+            const float STEP = 0.01f;
+            for (float time = 0f; time < definition.Duration + settings.ViewPrefab.WaveDuration; time += STEP)
+                _bombs.Advance(STEP);
+
+            Assert.That(wing.Hits.Select(hit => hit.Item3), Is.EquivalentTo(new[] { 0, 1, 2, 3, 4 }));
+            Assert.That(hull.Hits.Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void TargetThatLeavesBeforeTheFrontArrivesIsNotHit()
+        {
+            (ShipAbilityDefinition definition, HarmonicBombSettings settings) = CreateBombService();
+            float distance = settings.Radius * 0.9f;
+            Wing fleeing = AddWing(TestPlayers.Enemy, distance);
+            _bombs.Drop(TestPlayers.Human, Vector3.zero, definition.Duration, settings);
+            _poolRoot = GameObject.Find("Harmonic Bombs");
+
+            _bombs.Advance(definition.Duration);
+            _bombs.Advance(ArrivalAge(settings, distance) * 0.5f);
+            fleeing.Units[0].Position = Vector3.right * (settings.Radius * 2f);
+            _bombs.Advance(settings.ViewPrefab.WaveDuration);
+
+            Assert.That(fleeing.Hits, Is.Empty);
+        }
+
+        [Test]
+        public void ShipIsHitWhenTheFrontReachesItsHullNotItsCentre()
+        {
+            (ShipAbilityDefinition definition, HarmonicBombSettings settings) = CreateBombService();
+            const float FOOTPRINT = 120f;
+            float hullDistance = settings.Radius * 0.4f;
+            Hull hull = AddHull(TestPlayers.Enemy, hullDistance + FOOTPRINT, FOOTPRINT);
+            float hullArrival = ArrivalAge(settings, hullDistance);
+            Assert.That(ArrivalAge(settings, hullDistance + FOOTPRINT), Is.GreaterThan(hullArrival * 1.1f));
+            _bombs.Drop(TestPlayers.Human, Vector3.zero, definition.Duration, settings);
+            _poolRoot = GameObject.Find("Harmonic Bombs");
+
+            _bombs.Advance(definition.Duration);
+            _bombs.Advance(hullArrival * 0.9f);
+            Assert.That(hull.Hits, Is.Empty);
+            _bombs.Advance(hullArrival * 0.2f);
+            Assert.That(hull.Hits, Is.EqualTo(new[] { (settings.ShipDamage, DamageType.SeismicCharge, 0) }));
+        }
+
+        [Test]
+        public void ClearMidWaveStopsLaterHits()
+        {
+            (ShipAbilityDefinition definition, HarmonicBombSettings settings) = CreateBombService();
+            Wing center = AddWing(TestPlayers.Enemy, 0f);
+            Wing edge = AddWing(TestPlayers.Enemy, settings.Radius * 0.9f);
+            _bombs.Drop(TestPlayers.Human, Vector3.zero, definition.Duration, settings);
+            _poolRoot = GameObject.Find("Harmonic Bombs");
+
+            _bombs.Advance(definition.Duration);
+            Assert.That(center.Hits.Count, Is.EqualTo(1));
+            // Clearing disposes the view pool, which destroys the bomb view and its root.
+            LogAssert.Expect(LogType.Error, new Regex("Destroy may not be called from edit mode"));
+            LogAssert.Expect(LogType.Error, new Regex("Destroy may not be called from edit mode"));
+            _bombs.Clear();
+            _bombs.Advance(settings.ViewPrefab.WaveDuration);
+
+            Assert.That(center.Hits.Count, Is.EqualTo(1));
+            Assert.That(edge.Hits, Is.Empty);
+        }
+
+        private (ShipAbilityDefinition, HarmonicBombSettings) CreateBombService()
+        {
+            PlayerRoster roster = TestPlayers.CreateTeamGame();
+            VisionService vision = new VisionService(roster, false);
+            _bombs = CreateService(roster, vision, new DetonationAudio());
+            ShipAbilityDefinition definition = AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>(
+                "Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(ShipAbilityId.HarmonicBomb);
+            return (definition, (HarmonicBombSettings)definition.Settings);
+        }
+
+        // Seconds after detonation until the front reaches the distance, read from the bomb's own shockwave.
+        private static float ArrivalAge(HarmonicBombSettings settings, float distance)
+        {
+            float age = settings.ViewPrefab.Shockwave.AgeAt(distance, settings.Radius);
+            Assert.That(age, Is.GreaterThan(0f).And.LessThan(settings.ViewPrefab.WaveDuration));
+            return age;
+        }
+
         private bool Enough() => _bombs.HasEnoughTargets(TestPlayers.Human, Vector3.zero, 35f, 3);
 
-        private HarmonicBombService CreateService(PlayerRoster roster, VisionService vision, DetonationAudio audio) =>
-            new HarmonicBombService(_entities, roster, vision,
-                new HarmonicBombEffects(vision, TestPlayers.CreateLocalPlayer(roster), audio));
+        private HarmonicBombService CreateService(PlayerRoster roster, VisionService vision, DetonationAudio audio)
+        {
+            GameObject camera = new GameObject("Seismic Charge Test Camera");
+            _hullObjects.Add(camera);
+            return new HarmonicBombService(_entities, roster, vision,
+                new HarmonicBombEffects(vision, TestPlayers.CreateLocalPlayer(roster), audio,
+                    camera.AddComponent<UnityEngine.Camera>()));
+        }
 
         private sealed class DetonationAudio : IWorldSfxService
         {

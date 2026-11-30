@@ -13,13 +13,24 @@ using UnityEngine;
 
 namespace EmpireAtWar.Services.ShipAbilities
 {
+    /// <summary>
+    /// Seismic Charges: a fuse, then a wave whose front (read from the view's shockwave) damages each hostile
+    /// fighter and ship once as it reaches them, up to the blast radius.
+    /// </summary>
     public sealed class HarmonicBombService : ITickable, ILateDisposable
     {
+        // Hit-set member id for a ship or station, which takes one hit per bomb.
+        private const int SHIP_MEMBER_ID = -1;
+
         private sealed class Bomb
         {
             public PlayerId Owner;
             public Vector3 Position;
             public float Fuse;
+            // Seconds since detonation; negative while the fuse runs.
+            public float WaveAge;
+            public float PreviousFront;
+            public readonly HashSet<(long EntityId, int MemberId, int Generation)> Hit = new();
             public float Radius;
             public float Damage;
             public float FighterDamageMultiplier;
@@ -51,12 +62,15 @@ namespace EmpireAtWar.Services.ShipAbilities
             bomb.Owner = owner;
             bomb.Position = position;
             bomb.Fuse = fuse;
+            bomb.WaveAge = -1f;
+            bomb.PreviousFront = -1f;
+            bomb.Hit.Clear();
             bomb.Radius = settings.Radius;
             bomb.Damage = settings.Damage;
             bomb.FighterDamageMultiplier = settings.FighterDamageMultiplier;
             bomb.ShipDamage = settings.ShipDamage;
             bomb.DamageType = settings.DamageType;
-            bomb.Marker = _effects.Drop(position, settings.ViewPrefab);
+            bomb.Marker = _effects.Drop(position, fuse, settings.ViewPrefab);
             _bombs.Add(bomb);
         }
 
@@ -89,19 +103,39 @@ namespace EmpireAtWar.Services.ShipAbilities
             for (int i = _bombs.Count - 1; i >= 0; i--)
             {
                 Bomb bomb = _bombs[i];
-                bomb.Fuse -= deltaTime;
-                if (bomb.Fuse > 0f) continue;
-                _bombs.RemoveAt(i);
-                ApplyBlast(bomb);
-                _effects.Detonate(bomb.Marker, bomb.Radius, bomb.Owner, bomb.Position);
-                bomb.Marker = null;
-                _idleBombs.Push(bomb);
+                if (bomb.WaveAge < 0f)
+                {
+                    bomb.Fuse -= deltaTime;
+                    if (bomb.Fuse > 0f) continue;
+                    // Time left over past the fuse already counts toward the wave.
+                    bomb.WaveAge = -bomb.Fuse;
+                    _effects.Detonate(bomb.Marker, bomb.Radius, bomb.Owner, bomb.Position);
+                }
+                else
+                {
+                    bomb.WaveAge += deltaTime;
+                }
+
+                HarmonicBombView marker = bomb.Marker;
+                float front = Mathf.Min(marker.WaveRadiusAt(bomb.WaveAge, bomb.Radius), bomb.Radius);
+                bool isDone = front >= bomb.Radius || bomb.WaveAge >= marker.WaveDuration;
+                if (isDone)
+                {
+                    _bombs.RemoveAt(i);
+                    bomb.Marker = null;
+                    _idleBombs.Push(bomb);
+                }
+                ApplyWaveBand(bomb, front);
             }
         }
 
-        private void ApplyBlast(Bomb bomb)
+        // Damages each hostile target the front crossed since the last tick, once per bomb.
+        private void ApplyWaveBand(Bomb bomb, float front)
         {
-            // A damage callback that threw on the last blast left its hits here; never replay them on this bomb.
+            float previous = bomb.PreviousFront;
+            // Advance the front and mark targets hit before any damage callback can throw, so nothing is dealt twice.
+            bomb.PreviousFront = front;
+            // A damage callback that threw on the last band left its hits here; never replay them.
             _hits.Clear();
             // Snapshot before damage callbacks can remove or pool entities and their members.
             foreach (IEntity entity in _entities.Entities)
@@ -113,14 +147,20 @@ namespace EmpireAtWar.Services.ShipAbilities
                     foreach (IHardPointModel member in squadron.Members)
                     {
                         if (member.IsDestroyed ||
-                            (member.Position - bomb.Position).sqrMagnitude > bomb.Radius * bomb.Radius) continue;
+                            !IsInBand((member.Position - bomb.Position).magnitude, previous, front) ||
+                            !bomb.Hit.Add((entity.Id, member.Id, member.Generation))) continue;
                         _hits.Add((entity, health, member, member.Generation, member.Id,
                             bomb.Damage * bomb.FighterDamageMultiplier));
                     }
                 }
-                else if (Vector3.Distance(entity.GetFacade<IEntityTransformFacade>().Transform.position, bomb.Position)
-                         <= bomb.Radius + ShipAbilityRange.FootprintRadius(entity))
+                else
                 {
+                    // The front reaches a ship when it touches the hull footprint, not the centre.
+                    float centreDistance = Vector3.Distance(
+                        entity.GetFacade<IEntityTransformFacade>().Transform.position, bomb.Position);
+                    float hullDistance = Mathf.Max(0f, centreDistance - ShipAbilityRange.FootprintRadius(entity));
+                    if (!IsInBand(hullDistance, previous, front) || !bomb.Hit.Add((entity.Id, SHIP_MEMBER_ID, 0)))
+                        continue;
                     IReadOnlyList<IReadOnlyHardPointModel> hardPoints = entity.HealthModel.HardPointModels;
                     int id = 0;
                     for (int i = 0; i < hardPoints.Count; i++)
@@ -144,6 +184,10 @@ namespace EmpireAtWar.Services.ShipAbilities
             }
             _hits.Clear();
         }
+
+        // The band (previous, front]; a negative previous front means the wave has just formed and includes distance 0.
+        private static bool IsInBand(float distance, float previous, float front) =>
+            distance <= front && distance > previous;
 
         public void Clear()
         {

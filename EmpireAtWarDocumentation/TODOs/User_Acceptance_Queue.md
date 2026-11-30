@@ -229,7 +229,8 @@ created: "2026-10-29\r"
 
 
 - [ ] [[Done/Features/Harmonic_Bomb_Ability]] — With both Fetts, verify stationary drop, 1.5 s fuse, 20 s activation cooldown, one spherical hit per eligible unit/member, allied immunity and 360/720 base damage under existing shield/armor rules; include caster death during the fuse.
-- [ ] [[Done/Features/Harmonic_Bomb_Ability]] — Review the blue planar main/secondary rings, white-blue core, 210-unit radius, fog visibility and overlapping/pool reuse at battle zoom levels and quality presets (Performant retains HDR off).
+- [ ] [[Review/Features/Seismic_Charge_Travelling_Wave]] — Wave timing feels fair vs fighters: front reaches 210 at ~1 s; fighters near the edge flying out may escape; each unit is hit once as the front arrives.
+- [ ] [[Review/Features/Seismic_Charge_Travelling_Wave]] — From the battle camera: fuse pulse → ignition → collapse reads clearly; distortion reads as a flat blast; blue fire ring colour and cyan leading edge; fog hiding and overlapping drops at zoom levels and quality presets.
 - [ ] [[Done/Features/Harmonic_Bomb_Ability]] — Check three-visible-member autofire, moving targets, and save/load during the fuse (pending bomb discarded; remaining cooldown retained).
 - [ ] [[Done/Features/Harmonic_Bomb_Ability]] — Listen to each pilot’s activation voice and one positional seismic blast per detonation, including empty/overlapping drops.
 
