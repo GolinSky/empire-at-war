@@ -46,6 +46,69 @@ created: 2026-11-30
 5. **N5 Flip metric**: `facingDot` flips on stopped ships are a reference-contact change (11 of 13 player flips). Count turn-aways from `heading` + `turn` rows instead.
 6. **N6 Leftovers to watch**, no change planned: attack `leg:approach` to a target behind the ship (12 in 5.6 min), guard follow (7), stall retry bearing growing without limit.
 
+### Log Check 2026-11-30 18:44 battle (commits `8ad5155b3`, `b2aebdcf8`)
+
+- File: `Loading_20261130_184442_ai_orders.csv` (9.7 min, 169 ships). Still shorter than the 20 min asked in N2.
+
+| Metric | 17:32 | 18:10 | 18:44 | Target |
+|---|---|---|---|---|
+| AI order-type switches within 5 s, per min | 77.1 | 26.3 | 9.8 (95) | < 100 total: met |
+| Attack target A → B → A within 15 s | 59 | 6 | 4 | 0: not met |
+| Pivots > 90° with enemies on radar, per min | 19.2 | 7.2 | 11.0 (107) | – |
+| – after an AI `AttackMove` order | 190 | 10 | 51 | < 60: met |
+| – player ships | 3 | 2 | 0 | – |
+| Planner swap ahead → behind | 15 | 1 | 0 | 0: met |
+| Max orders on one ship | 90 | 27 | 48 | < 20: not met |
+| `leg:stallRetry` | 21 | 4 | 6 | – |
+
+- Remaining `strikeOverflow` → `Attack retarget=new` switches (46): pass through the "target in held reach" exception after 1–5 s of `kept=dwell`; the plans go forward (`goalAngle` -3, 54). Not turn-backs.
+- AI-order pivots > 90° (91): 81 with no enemy in gun range (redeployment: `strikeOverflow` 24, `capture` 14, Retreat 12, Guard 11). With an enemy in gun range: 10 (Guard 5, Retreat 4, `hold` 1).
+- High order counts per ship are kill → next target chains (ship's own `AttackMove`, then AI `Attack`), 3–5 s apart.
+- New cost: the AI re-sends a refused order every ~0.5 s → 3,566 `kept` rows in 9.7 min (368 per min). Log volume only; log once per dwell if it matters.
+- N3 done (`b2aebdcf8`: dwell also reads `IShipEngagementFacade.CurrentOrderAge`). N4 (S2) not needed on this evidence. N5 (flip metric) open.
+
+### Log Check 2026-11-30 18:56 battle (full length, user played Rebels)
+
+- File: `Loading_20261130_185636_ai_orders.csv` (34.5 min, 444 ships; Player0 77 Rebel ships, 214 own attack-move + 121 attack orders). N2 done.
+
+| Metric | 17:32 | 18:56 |
+|---|---|---|
+| AI order-type switches within 5 s, per min | 77.1 | 5.1 (175) |
+| Attack target A → B → A within 15 s | 59 | 5 |
+| Pivots > 90° with enemies on radar, per min | 19.2 | 17.0 (587) |
+| – after an AI `AttackMove` order, per min | 11.2 | 8.7 (299) |
+| – AI `Guard` order + guard follow | 47 | 122 |
+| Planner swap ahead → behind | 15 | 8 (P0 0) |
+| Orders per ship-minute | 1.04 | 0.45 |
+| `kept` rows | 2,260 | 14,751 |
+
+- Player ships: 16 pivots > 90° with enemies on radar: 10 after own attack-move orders (expected), 5 after `move:pullBack`.
+
+### R12 Bow hunts between out-of-reach facing targets (confirmed, player ships)
+
+- Player facing switches: 1,153 (`inReach` 424, `outOfReach` 729); 349 out-of-reach switches come < 3 s after the previous one. MC75 `…565`: 115 switches.
+- `turn:reverse` in look mode on player ships: 503 (329 below 45°) → visible bow wobble. Turns ≥ 90° with enemies on radar: 58 (18 after a facing switch, 17 untriggered in `AttackMoveState`, 12 in `IdleState`).
+- Cause: F1 stickiness holds only a target in held reach. With nothing in reach `AttackMoveEngagement.SelectTarget` re-picks every `SEARCH_INTERVAL` 0.25 s by fewest attackers / nearest.
+- Proposed: keep an out-of-reach facing target while it is alive and still reported by the group; replace it only when an enemy comes into reach or it is lost.
+- [x] Fix (2026-11-30): `AttackMoveEngagement.KeepsFacing(current, isInHeldReach, hasEnemyInHeldReach)` keeps a reported live target while it is in held reach or no non-strikecraft enemy is (`AttackMoveState.HasEnemyInHeldReach`). Test `KeepsFacing_WhileTheTargetIsReportedAliveAndInHeldReachOrNoEnemyIs` (replaces `KeepsFacing_OnlyWhile…`: contract changed).
+- Edge: a strikecraft coming into reach does not replace a far facing target.
+- Verify in log: player out-of-reach `facing:` switches < 3 s apart → ~0 (was 349); `turn:reverse` in look mode (was 503).
+
+### R13 Cleared pull-back sends a stopped ship to its slot (confirmed, P1 leftover)
+
+- Dauntless `…411` t=891.7: stopped nose-on (`facingDot` 0.95); pull-back cleared → `move:pullBack` goal = slot, 785 away at -119° → pivot, fly off; 2.8 s later pulled back again → second pivot.
+- All ships: 142 moves on a cleared pull-back (9 > 90° off the bow), 267 on a pull-back (11 > 90°). Player: 40 + 38 (2 + 3 > 90°).
+- Proposed: a ship that already stopped (`_hasArrived`) with a group contact reported does not re-plan when the pull-back changes; only flying ships follow it.
+- [x] Fix (2026-11-30): `AttackMoveState.FollowPullBack` returns at once when `_hasArrived && _facingTarget != null && !IsMoving` (a facing target exists whenever the group reports a live enemy). Test `AttackMove_StoppedShipFacingAnEnemyIgnoresAClearedPullBack`.
+- Edge: the stale `_goal` stays; stopped-short ships never ran `FollowPullBack` and still close in via `move:closeIn`.
+- Verify in log: `move:pullBack` rows with `arrived=1` before them → 0.
+
+### Progress 2026-11-30 (R12, R13)
+
+- Implemented and committed `c69f192de` (R12, R13).
+- Tests run: `AttackMoveEngagementTests` 19/19, `ShipPursuitTests` 103/103. Full `Combat` / `Navigation` categories not run.
+- Next: battle log (R12/R13 checks above) → N5 flip metric → close-out.
+
 ### Accepted, no fix
 
 - Stern-on arrival at an attack-move slot (stop rule kept by the user).
