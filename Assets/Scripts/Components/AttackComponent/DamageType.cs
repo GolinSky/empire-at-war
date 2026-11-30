@@ -19,7 +19,7 @@ namespace EmpireAtWar.Components.AttackComponent
         FighterLaser = 13,
         /// <summary>Interceptor guns: best against bombers, weaker than fighter guns against fighters and ships.</summary>
         InterceptorLaser = 14,
-        /// <summary>Hero strikecraft guns: beat every squadron, hurt corvettes, and hit other heroes normally.</summary>
+        /// <summary>Hero strikecraft guns: beat every squadron, hurt corvettes, and hit other heroes at half damage.</summary>
         HeroLaser = 15,
         /// <summary>Precision ability damage: bypasses shields and hardpoints to strike the hull directly.</summary>
         PrecisionStrike = 16,

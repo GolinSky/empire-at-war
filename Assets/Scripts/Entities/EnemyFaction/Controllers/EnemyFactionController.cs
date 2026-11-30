@@ -287,6 +287,15 @@ namespace EmpireAtWar.Entities.EnemyFaction.Controllers
             if (!_builds.Builds.Any(build => build.Request == unitRequest)) _defenseFlags.Remove(unitRequest);
         }
 
+        public void PurchaseAllySiegePlatform(UnitRequest unitRequest)
+        {
+            _allySiegeBuilds.Add(unitRequest);
+            Purchase(unitRequest);
+            if (!_builds.Builds.Any(build => build.Request == unitRequest)) _allySiegeBuilds.Remove(unitRequest);
+        }
+
+        private readonly HashSet<UnitRequest> _allySiegeBuilds = new HashSet<UnitRequest>();
+
         public void Tick()
         {
             if (!_outerWingCountSent)
@@ -340,6 +349,8 @@ namespace EmpireAtWar.Entities.EnemyFaction.Controllers
             int free = Math.Max(0, _reinforcementData.MaxUnitCapacity - _unitLimitModel.CurrentUnitCapacity);
             float capacityCredits = slots > 0f ? free * price / slots : 0f;
             float readySeconds = (types > 0 ? buildTime / types : 0f) + GetPipelineWaitSeconds();
+            Model.MustSpend = EnemyMustSpendRule.MustSpend(Model.IsAtUnitCap, _economyModel.Money,
+                EnemyMustSpendRule.FleetReplacementCost(price, slots, _reinforcementData.MaxUnitCapacity));
             return new EnemyReinforcementBudget(_economyModel.Money, capacityCredits, readySeconds);
         }
 
@@ -424,6 +435,7 @@ namespace EmpireAtWar.Entities.EnemyFaction.Controllers
                 deployWave: defendHome && holdReserve ? _deployDefenseWave : null,
                 maxBlockedHoldSeconds: MAX_DEPLOYMENT_HOLD_SECONDS, shipDeployOrder: _smallestShipFirst);
             Model.HeldShips = _builds.CountHeldShips();
+            Model.ReserveReadyCapacity = _builds.CountReadyCombatCapacity();
             Model.HeldAssaultCapitals = Model.CurrentLevel >= 4 ? CountHeldAssaultCapitals() : 0;
         }
 
@@ -886,11 +898,13 @@ namespace EmpireAtWar.Entities.EnemyFaction.Controllers
         /// <summary>
         /// A reserve unit lands only into live fleet capacity. Freed capacity goes first-come to the oldest unit that
         /// waits for it (an Executor after the next losses): others land meanwhile only when both fit. A station defense
-        /// skips that order, never the cap.
+        /// skips that order, never the cap. G4: outside a station defense or a losing fight only the field share of the
+        /// cap is fielded; a flagship may use the room above it.
         /// </summary>
         private bool CanDeployByCapacity(UnitRequest request, bool defendHome)
         {
-            int max = _reinforcementData.MaxUnitCapacity;
+            int max = EnemyFieldCapacityRule.GetFieldCapacity(_reinforcementData.MaxUnitCapacity,
+                request.FactionData.UnitCapacity, defendHome || _aiState.IsFightingUnequal);
             int live = _unitLimitModel.DeployedUnitCapacity;
             int capacity = request.FactionData.UnitCapacity;
             if (live + capacity > max)
@@ -1083,6 +1097,7 @@ namespace EmpireAtWar.Entities.EnemyFaction.Controllers
 
             _builds.Clear();
             _defenseFlags.Clear();
+            _allySiegeBuilds.Clear();
         }
 
         /// <summary>
@@ -1093,7 +1108,13 @@ namespace EmpireAtWar.Entities.EnemyFaction.Controllers
         private bool TryGetStructurePosition(UnitRequest request, out Vector3 position)
         {
             bool found;
-            if (request is DefendPlatformUnitRequest platform && EnemyRepairPlatformRule.IsRepairPlatform(platform.Key))
+            // G5.4: an ally-siege platform goes behind the besieged allied station; once the siege is over it is placed
+            // as an ordinary platform.
+            if (request is DefendPlatformUnitRequest siegePlatform && _allySiegeBuilds.Remove(request) &&
+                _enemyStructurePlacementService.TryGetAllySiegePlatformPosition(
+                    EnemyRepairPlatformRule.IsRepairPlatform(siegePlatform.Key), out position))
+                found = true;
+            else if (request is DefendPlatformUnitRequest platform && EnemyRepairPlatformRule.IsRepairPlatform(platform.Key))
                 found = _enemyStructurePlacementService.TryGetRepairPlatformPosition(out position);
             else if (request is DefendPlatformUnitRequest)
             {

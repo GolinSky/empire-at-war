@@ -24,7 +24,8 @@ namespace EmpireAtWar.Services.Enemy
             float speed = 0f,
             float price = 0f,
             FactionType? faction = null,
-            UnitRole roles = UnitRole.None)
+            UnitRole roles = UnitRole.None,
+            IReadOnlyList<AbilityDamageRate> abilities = null)
         {
             float[] hullDps = new float[ForceComposition.ClassSlots];
             float[] shieldDps = new float[ForceComposition.ClassSlots];
@@ -65,6 +66,27 @@ namespace EmpireAtWar.Services.Enemy
                     }
                 }
             }
+
+            // G8.2: damage abilities (the Xyston superlaser) fight too; a beam always hits.
+            if (abilities != null)
+                foreach (AbilityDamageRate ability in abilities)
+                {
+                    bool piercing = damageMatrix.IsShieldPiercing(ability.DamageType);
+                    foreach (ShipClass target in ForceComposition.Classes)
+                    {
+                        int index = (int)target;
+                        float hitDps = ability.DamagePerSecond * ability.ClassMultiplier(target);
+                        float hullHitDps = hitDps * damageMatrix.GetDamageMultiplier(ability.DamageType, target);
+                        if (piercing) piercingDps[index] += hullHitDps;
+                        else
+                        {
+                            hullDps[index] += hullHitDps;
+                            shieldDps[index] += hitDps * (target.IsStrikecraft()
+                                ? damageMatrix.GetSquadronShieldMultiplier(ability.DamageType)
+                                : damageMatrix.GetShipShieldMultiplier(ability.DamageType));
+                        }
+                    }
+                }
 
             return new UnitCombatProfile(shipClass, hull, shields, hullDps, shieldDps, piercingDps, hangar, shieldRegen,
                 speed, price, roles);

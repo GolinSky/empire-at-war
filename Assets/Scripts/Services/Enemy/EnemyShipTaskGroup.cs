@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
 using EmpireAtWar.Models.Players;
@@ -82,12 +83,10 @@ namespace EmpireAtWar.Services.Enemy
             EnemyStrategicDecision next = DecisionModel.Evaluate(Context.Snapshot, IsCaptureDetachment, now: now, commit: false);
             if (IsMainForce && next.State == EnemyStrategicState.CaptureZone)
                 next = new EnemyStrategicDecision(next.Reason, next.State, Ships.Count);
-            bool outnumbered = Context.Snapshot.EnemyShipCount >= 3 &&
-                               Context.Snapshot.EnemyShipCount >= 2 * Ships.Count;
-            // A raid is rated against the defenders at its target, so the enemy's total ship count does not block it.
-            bool canAssemble = (!outnumbered || next.State == EnemyStrategicState.RaidStructures) &&
-                Executor.CanAssemble(next, Context);
-            Context.AssaultGate += $";canAssemble={canAssemble};outnumbered={outnumbered}";
+            // G1 (2026-11-30): no ship-count gate. Offense rules already need fleet strength from the damage matrix;
+            // counting ships kept a 13-capital ally at the centre for 30 min while its human ally sieged a base.
+            bool canAssemble = Executor.CanAssemble(next, Context);
+            Context.AssaultGate += $";canAssemble={canAssemble}";
             next = DecisionModel.Evaluate(Context.Snapshot, IsCaptureDetachment, allowOffense: canAssemble, now: now);
             if (IsMainForce && next.State == EnemyStrategicState.CaptureZone)
                 next = new EnemyStrategicDecision(next.Reason, next.State, Ships.Count);
@@ -110,6 +109,16 @@ namespace EmpireAtWar.Services.Enemy
             // W47 AllyCombined: a free main force joins an allied player's combined zone strike.
             if (request == null && IsMainForce)
                 request = ContextBuilder.SelectAllyZoneStrike(next.State, out requestReason);
+            // N3 (2026-11-30 battle): a group that meets another armada on its way changes goal: it fights that force
+            // (or the decision pulls it back) and takes the request up again once the fight is over.
+            if (request != null && request.Type != TacticalMarkerType.Retreat && IsFightingElsewhere(request.Point))
+            {
+                Context.AssaultGate += ";requestDeferred=localFight";
+                request = null;
+                requestReason = null;
+                requestTarget = null;
+                allyDefense = false;
+            }
             if (Turtle && request != null && request.Type != TacticalMarkerType.Retreat) request = null;
             if (LastStand) request = null;
             IsAnsweringTeam = request != null && requestReason != null;
@@ -152,6 +161,10 @@ namespace EmpireAtWar.Services.Enemy
             _hasDecision = true;
             if (Context.Snapshot.RecoveryMode && RecoveryStartedAt < 0f) RecoveryStartedAt = now;
             if (!Context.Snapshot.RecoveryMode) RecoveryStartedAt = -1f;
+            // G5: the main force assaulting a station joins its team's assault plan; anything else leaves it.
+            if (IsMainForce && request == null && Decision.State == EnemyStrategicState.AssaultBase)
+                ContextBuilder.UpdateTeamAssault(Context, now);
+            else if (IsMainForce) ContextBuilder.LeaveTeamAssault();
             if (request != null)
                 Executor.ExecuteMarker(request,
                     requestTarget ?? (ContextBuilder.AlliedMarkers != null &&
@@ -166,6 +179,20 @@ namespace EmpireAtWar.Services.Enemy
             // X9: a force holding while its body assembles is not stalled on its capture.
             ContextBuilder.ReportCaptureExecution(Executor.IsAssemblingCapture ? null : executedObjective, now);
             if (executedObjective != null) reservedObjectives.Add(executedObjective.Id);
+        }
+
+        /// <summary>
+        /// N3: the group has a local threat that is not part of the request: farther from the request point than the
+        /// request radius plus the fleet cohesion radius (an ally station's attackers stand within the request radius).
+        /// </summary>
+        private bool IsFightingElsewhere(Vector3 requestPoint)
+        {
+            GameEntity threat = Context.LocalThreatTarget;
+            if (!Context.Snapshot.HasLocalThreat || threat == null || threat.HealthModel.IsDestroyed ||
+                !threat.TryGetFacade(out IEntityTransformFacade transform)) return false;
+            Vector3 offset = transform.Transform.position - requestPoint;
+            offset.y = 0f;
+            return offset.magnitude > AllyAiMarkerSource.REQUEST_RADIUS + FleetCohesion.RADIUS;
         }
 
         /// <summary>

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using EmpireAtWar.Components.Ship.WeaponPowerBeacons;
 using EmpireAtWar.Components.TeamColor;
 using EmpireAtWar.Editor.Ship;
 using EmpireAtWar.Entities.DefendPlatform;
@@ -96,10 +97,7 @@ namespace EmpireAtWar.Editor.Rendering
                 view = root.AddComponent<UnitRenderStateComponent>();
             }
 
-            // Authoring-time collection only: the result is stored as explicit serialized references.
-            // Engine glows are left out: their renderer user value carries the glow fade (ShipEngineGlowComponent).
-            MeshRenderer[] renderers = root.GetComponentsInChildren<MeshRenderer>(true)
-                .Where(renderer => !ShipEngineGlowSetup.UsesEngineGlow(renderer)).ToArray();
+            MeshRenderer[] renderers = TeamColoredRenderers(root);
             SerializedObject serializedView = new SerializedObject(view);
             SerializedProperty rendererList = serializedView.FindProperty(MESH_RENDERERS_PROPERTY);
             rendererList.arraySize = renderers.Length;
@@ -110,6 +108,19 @@ namespace EmpireAtWar.Editor.Rendering
 
             serializedView.ApplyModifiedPropertiesWithoutUndo();
             return renderers.Length;
+        }
+
+        /// <summary>
+        /// Renderers the unit render state colors. Authoring-time collection only: the result is stored as explicit
+        /// serialized references. Engine glows and alert lamps are left out: their renderer user value carries the glow
+        /// fade (ShipEngineGlowComponent) or the blink (WeaponPowerBeaconComponent).
+        /// </summary>
+        public static MeshRenderer[] TeamColoredRenderers(GameObject root)
+        {
+            var lamps = new HashSet<MeshRenderer>(root.GetComponentsInChildren<WeaponPowerBeaconComponent>(true)
+                .SelectMany(component => component.GetComponentsInChildren<MeshRenderer>(true)));
+            return root.GetComponentsInChildren<MeshRenderer>(true)
+                .Where(renderer => !ShipEngineGlowSetup.UsesEngineGlow(renderer) && !lamps.Contains(renderer)).ToArray();
         }
 
         /// <summary>

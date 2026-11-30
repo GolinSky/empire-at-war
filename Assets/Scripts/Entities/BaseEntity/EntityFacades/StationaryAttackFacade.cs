@@ -7,10 +7,12 @@ using UnityEngine;
 
 namespace EmpireAtWar.Entities.BaseEntity.EntityFacades
 {
-    public sealed class StationaryAttackFacade : IFocusFireFacade, IHardPointAttackFacade, IStopFacade
+    public sealed class StationaryAttackFacade : IFocusFireFacade, IHardPointAttackFacade, IStopFacade, IWeaponReachFacade
     {
         private readonly IWeaponComponent _weapon;
         private readonly IAttackDataFactory _attackDataFactory;
+
+        public float WeaponRange => _weapon.AttackDistance;
 
         public StationaryAttackFacade(IWeaponComponent weapon,
             IAttackDataFactory attackDataFactory)

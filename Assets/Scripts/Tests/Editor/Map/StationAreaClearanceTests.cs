@@ -1,3 +1,4 @@
+using System.Linq;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.Map.Generation;
@@ -18,15 +19,16 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(FactionType.Empire)]
         [TestCase(FactionType.Rebellion)]
         [TestCase(FactionType.Separatist)]
-        public void StationPrefab_BindsItsOnlySolidColliderAsNavigationHull(FactionType faction)
+        public void StationPrefab_BindsItsHullBoxAsNavigationHull(FactionType faction)
         {
             string path = $"Assets/Prefabs/Models/Stations/{faction}/{faction}SpaceStationView.prefab";
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             StationEntity station = prefab.GetComponent<StationEntity>();
-            Collider[] colliders = prefab.GetComponentsInChildren<Collider>(true);
+            // Level meshes carry concave MeshColliders for pointer picks; the hull box is the only other collider.
+            Collider[] boxes = prefab.GetComponentsInChildren<Collider>(true)
+                .Where(collider => !(collider is MeshCollider)).ToArray();
 
-            Assert.That(colliders, Has.Length.EqualTo(1));
-            Assert.That(station.HullCollider, Is.SameAs(colliders[0]));
+            Assert.That(boxes, Is.EqualTo(new Collider[] { station.HullCollider }));
             Assert.That(station.HullCollider.isTrigger, Is.False);
             Assert.That(station.HullCollider.enabled, Is.True);
         }

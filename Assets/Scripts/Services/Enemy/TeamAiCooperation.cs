@@ -24,6 +24,11 @@ namespace EmpireAtWar.Services.Enemy
         // Responder → the requester whose zone strike it answers: one at a time.
         private readonly Dictionary<PlayerId, PlayerId> _zoneStrikeAnswers = new Dictionary<PlayerId, PlayerId>();
         private readonly ForceComposition _combined = new ForceComposition();
+        /// <summary>G5: one team assault per hostile station id.</summary>
+        private readonly Dictionary<long, TeamAssault> _assaults = new Dictionary<long, TeamAssault>();
+        private readonly List<long> _staleAssaults = new List<long>();
+        /// <summary>A flank or lead waits at its staging point at most this long for the other side.</summary>
+        public const float ASSAULT_STAGE_TIMEOUT_SECONDS = 60f;
 
         public PlayerId FocusEnemy { get; set; }
 
@@ -228,8 +233,115 @@ namespace EmpireAtWar.Services.Enemy
         /// <summary>The responder has a higher-priority task: it stops answering its zone strike.</summary>
         public void ReleaseZoneStrike(PlayerId responder) => _zoneStrikeAnswers.Remove(responder);
 
+        /// <summary>
+        /// G5: <paramref name="player"/> assaults the hostile station <paramref name="stationId"/> from
+        /// <paramref name="approach"/>. The first fresh AI is the lead; a later one flanks from the opposite side. A
+        /// human siege (<paramref name="humanSiegeFrom"/>) is the lead: every AI flanks it. <paramref name="bearing"/> is
+        /// the unit direction from the station toward the lead; the role is <see cref="TeamAssaultRole.None"/> while
+        /// the AI assaults alone.
+        /// </summary>
+        public TeamAssaultRole JoinAssault(PlayerId player, long stationId, Vector3 station, Vector3 approach,
+            Vector3? humanSiegeFrom, float now, out Vector3 bearing)
+        {
+            if (!_assaults.TryGetValue(stationId, out TeamAssault assault))
+            {
+                assault = new TeamAssault { StartedAt = now };
+                _assaults.Add(stationId, assault);
+            }
+            PruneMembers(assault, now);
+            assault.Members[player] = new AssaultMember { PublishedAt = now, Staged = IsStaged(assault, player) };
+            if (humanSiegeFrom.HasValue)
+            {
+                assault.Lead = PlayerId.None;
+                assault.HumanLead = true;
+                assault.Bearing = Planar(humanSiegeFrom.Value - station, approach - station);
+            }
+            else
+            {
+                if (assault.HumanLead || assault.Lead.IsNone || !assault.Members.ContainsKey(assault.Lead))
+                {
+                    assault.HumanLead = false;
+                    assault.Lead = player;
+                    assault.FinalLegStarted = false;
+                    assault.StartedAt = now;
+                }
+                if (assault.Lead == player) assault.Bearing = Planar(approach - station, Vector3.forward);
+            }
+            bearing = assault.Bearing;
+            // L6 (2026-11-30 battle): the staging clock starts when the assault becomes a team assault, not when the
+            // first AI attacked alone (its old start had already used up the timeout, so nobody staged).
+            bool coordinated = assault.HumanLead || assault.Members.Count >= 2;
+            if (coordinated && !assault.Coordinated)
+            {
+                assault.StartedAt = now;
+                assault.FinalLegStarted = false;
+            }
+            assault.Coordinated = coordinated;
+            if (assault.HumanLead) return TeamAssaultRole.Flank;
+            if (!coordinated) return TeamAssaultRole.None;
+            return assault.Lead == player ? TeamAssaultRole.Lead : TeamAssaultRole.Flank;
+        }
+
+        /// <summary>The AI reached (or left) its staging point for the assault on <paramref name="stationId"/>.</summary>
+        public void ReportStaged(PlayerId player, long stationId, bool staged)
+        {
+            if (!_assaults.TryGetValue(stationId, out TeamAssault assault) ||
+                !assault.Members.TryGetValue(player, out AssaultMember member)) return;
+            member.Staged = staged;
+            assault.Members[player] = member;
+        }
+
+        /// <summary>
+        /// G5: the final leg starts together: once every fresh AI of the assault is staged, a human lead is already in
+        /// the fight, or <see cref="ASSAULT_STAGE_TIMEOUT_SECONDS"/> passed. It stays started for the assault's life.
+        /// </summary>
+        public bool CanStartFinalLeg(long stationId, float now)
+        {
+            if (!_assaults.TryGetValue(stationId, out TeamAssault assault)) return true;
+            if (assault.FinalLegStarted) return true;
+            bool allStaged = true;
+            foreach (KeyValuePair<PlayerId, AssaultMember> member in assault.Members)
+                if (now - member.Value.PublishedAt <= STALE_SECONDS) allStaged &= member.Value.Staged;
+            assault.FinalLegStarted = allStaged || now - assault.StartedAt >= ASSAULT_STAGE_TIMEOUT_SECONDS;
+            return assault.FinalLegStarted;
+        }
+
+        /// <summary>The AI no longer assaults a station: it leaves every team assault.</summary>
+        public void LeaveAssault(PlayerId player)
+        {
+            _staleAssaults.Clear();
+            foreach (KeyValuePair<long, TeamAssault> pair in _assaults)
+            {
+                pair.Value.Members.Remove(player);
+                if (pair.Value.Members.Count == 0) _staleAssaults.Add(pair.Key);
+            }
+            foreach (long id in _staleAssaults) _assaults.Remove(id);
+        }
+
+        private static bool IsStaged(TeamAssault assault, PlayerId player) =>
+            assault.Members.TryGetValue(player, out AssaultMember member) && member.Staged;
+
+        private readonly List<PlayerId> _staleMembers = new List<PlayerId>();
+
+        private void PruneMembers(TeamAssault assault, float now)
+        {
+            _staleMembers.Clear();
+            foreach (KeyValuePair<PlayerId, AssaultMember> member in assault.Members)
+                if (now - member.Value.PublishedAt > STALE_SECONDS) _staleMembers.Add(member.Key);
+            foreach (PlayerId player in _staleMembers) assault.Members.Remove(player);
+        }
+
+        private static Vector3 Planar(Vector3 direction, Vector3 fallback)
+        {
+            direction.y = 0f;
+            if (direction.sqrMagnitude > 1e-4f) return direction.normalized;
+            fallback.y = 0f;
+            return fallback.sqrMagnitude > 1e-4f ? fallback.normalized : Vector3.forward;
+        }
+
         public void RemovePlayer(PlayerId player)
         {
+            LeaveAssault(player);
             _reservations.Remove(player);
             _strikes.Remove(player);
             _defenseRequests.Remove(player);
@@ -268,6 +380,23 @@ namespace EmpireAtWar.Services.Enemy
             public Vector3 Center;
             public bool Available;
             public float PublishedAt;
+        }
+
+        private sealed class TeamAssault
+        {
+            public readonly Dictionary<PlayerId, AssaultMember> Members = new Dictionary<PlayerId, AssaultMember>();
+            public PlayerId Lead;
+            public bool HumanLead;
+            public Vector3 Bearing = Vector3.forward;
+            public float StartedAt;
+            public bool FinalLegStarted;
+            public bool Coordinated;
+        }
+
+        private struct AssaultMember
+        {
+            public float PublishedAt;
+            public bool Staged;
         }
 
         private sealed class ZoneStrike

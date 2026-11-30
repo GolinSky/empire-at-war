@@ -28,6 +28,10 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models
         /// <summary>The chosen ship is affordable but does not fit the free unit capacity. Set by production.</summary>
         public bool IsAtUnitCap { get; set; }
         public int HeldShips { get; set; }
+        /// <summary>Population of finished combat units waiting in the build queue to land (G7). Set by the controller.</summary>
+        public int ReserveReadyCapacity { get; set; }
+        /// <summary>G3: reserve full and money for a fleet replacement; the fleet must attack. Set by the controller.</summary>
+        public bool MustSpend { get; set; }
         /// <summary>Finished assault capitals waiting in the build queue to land. Set by the controller.</summary>
         public int HeldAssaultCapitals { get; set; }
 

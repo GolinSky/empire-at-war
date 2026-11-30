@@ -28,6 +28,17 @@ namespace EmpireAtWar.Services.Enemy
         bool TryGetDefensePosition(bool allowExtra, bool firstOnly, bool bigPlatform, out Vector3 position) =>
             TryGetDefensePosition(allowExtra, firstOnly, out position);
 
+        /// <summary>
+        /// G5.4 (D3): a point behind a besieged allied station (on the side away from its attackers). A
+        /// <paramref name="repair"/> platform only while no own repairer covers that station; armed platforms up to the
+        /// per-site limit. False when no allied station is besieged.
+        /// </summary>
+        bool TryGetAllySiegePlatformPosition(bool repair, out Vector3 position)
+        {
+            position = default;
+            return false;
+        }
+
         /// <summary>Beside an own armed platform that no own repairer covers yet.</summary>
         bool TryGetRepairPlatformPosition(out Vector3 position)
         {

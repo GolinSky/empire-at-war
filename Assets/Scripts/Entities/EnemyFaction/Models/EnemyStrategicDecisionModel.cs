@@ -109,6 +109,17 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models
         /// </summary>
         public EnemyStrikePhase StrikePhase { get; }
 
+        /// <summary>
+        /// G9: live strength mark of this force over the known focus-team ships; 1 is even, the clamp maximum when none
+        /// are known. Advises only (low weight): it feeds the full-cap landing (G4), never vetoes a decision.
+        /// </summary>
+        public float StrengthRatio { get; }
+
+        /// <summary>
+        /// G3: the paid reserve is full and the money pays a fleet replacement: the force always attacks, losses accepted.
+        /// </summary>
+        public bool MustSpend { get; }
+
         public EnemyStrategicSnapshot(
             BattleVictoryCondition victoryCondition,
             EnemyAiDifficulty difficulty,
@@ -133,8 +144,11 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models
             bool canAssaultBase = false, bool canHuntFleet = false, bool hasSecuredCentre = false,
             bool canDisengage = false, bool raidWhenBehind = false, bool isLateGame = false,
             bool hasReachedRetreatPoint = true, float tradeCorrection = 1f, bool isEndGame = false,
-            bool joinsAllyAssault = false, EnemyStrikePhase strikePhase = EnemyStrikePhase.Idle)
+            bool joinsAllyAssault = false, EnemyStrikePhase strikePhase = EnemyStrikePhase.Idle,
+            float strengthRatio = CombatMatchup.MAX_ADVANTAGE, bool mustSpend = false)
         {
+            StrengthRatio = strengthRatio;
+            MustSpend = mustSpend;
             StrikePhase = strikePhase;
             IsEndGame = isEndGame;
             JoinsAllyAssault = joinsAllyAssault;
@@ -218,6 +232,15 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models
         /// disengage on arrival (2026-11-29 F6: capture groups retreated 4–12 s after they were sent).
         /// </summary>
         public const float CAPTURE_LOCAL_MARGIN = 2f;
+        /// <summary>
+        /// L7 (2026-11-30 battle): a must-spend fleet hunts the enemy fleet first only from an even fight on; below it the
+        /// zone, income and base come first (a hunt at 0.70 fed the fleet to a 30-ship armada).
+        /// </summary>
+        public const float MUST_SPEND_HUNT_ADVANTAGE = 1f;
+        /// <summary>
+        /// L3: a retreat stays latched at most this long; 2026-11-30 a latch ran 312 s and covered a whole allied siege.
+        /// </summary>
+        public const float MAX_RETREAT_LATCH_SECONDS = 45f;
 
         private static readonly EnemyStrategicRule[] _rules =
         {
@@ -229,6 +252,26 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models
                 (s, p) => ResponseCurve.When(s.HasOwnBase) *
                           (s.HasStationPressure ? 1f :
                               ResponseCurve.AtLeast(s.BaseThreatRatio, p.DefenseThreatRatio))),
+            // G3 (D2): a rich AI at the cap always attacks, one place then the next; the enemy fleet first, then a zone to
+            // take, then hostile income, then the base. Losses are accepted: the reserve and money turn into ships.
+            // L1: a joined allied assault already is the offensive task; must-spend never pulls the fleet off it.
+            new EnemyStrategicRule(EnemyStrategicState.HuntFleet, 0.88f,
+                "Must spend: the reserve is full, so the whole fleet attacks the enemy fleet.",
+                (s, p) => ResponseCurve.When(s.MustSpend && !s.JoinsAllyAssault && s.EnemyShipCount > 0 &&
+                    s.FleetAdvantage >= MUST_SPEND_HUNT_ADVANTAGE)),
+            new EnemyStrategicRule(EnemyStrategicState.CaptureZone, 0.87f,
+                "Must spend: the reserve is full, so the whole fleet takes a zone.",
+                (s, p) => ResponseCurve.When(s.MustSpend && !s.JoinsAllyAssault && s.HasCaptureTarget)),
+            new EnemyStrategicRule(EnemyStrategicState.RaidStructures, 0.86f,
+                "Must spend: the reserve is full, so the whole fleet raids hostile income.",
+                (s, p) => ResponseCurve.When(s.MustSpend && !s.JoinsAllyAssault && s.HasRaidTarget)),
+            new EnemyStrategicRule(EnemyStrategicState.AssaultBase, 0.85f,
+                "Must spend: the reserve is full, so the whole fleet assaults the enemy base.",
+                (s, p) => ResponseCurve.When(s.MustSpend && !s.JoinsAllyAssault && s.HasEnemyBaseTarget &&
+                    s.FleetAdvantage >= MUST_SPEND_HUNT_ADVANTAGE)),
+            new EnemyStrategicRule(EnemyStrategicState.HuntFleet, 0.845f,
+                "Must spend: nothing else is left to attack, so the whole fleet attacks the enemy fleet.",
+                (s, p) => ResponseCurve.When(s.MustSpend && !s.JoinsAllyAssault && s.EnemyShipCount > 0)),
             // Stations die in every mode: a station keeps building ships, so no victory condition switches assault off.
             // End game and an allied assault skip the centre (user rule 2026-11-25).
             new EnemyStrategicRule(EnemyStrategicState.AssaultBase, 0.76f,
@@ -336,11 +379,15 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models
                 _hasLastState && _hadBase && !snapshot.HasOwnBase ? "stationLost" : "none";
             foreach (EnemyStrategicRule rule in _rules)
             {
-                if (rule.State == EnemyStrategicState.AssaultBase && !snapshot.CanAssaultBase ||
-                    rule.State == EnemyStrategicState.HuntFleet && !snapshot.CanHuntFleet) continue;
+                bool mustSpendOffense = snapshot.MustSpend && rule.State is EnemyStrategicState.AssaultBase or
+                    EnemyStrategicState.HuntFleet or EnemyStrategicState.RaidStructures or EnemyStrategicState.CaptureZone;
+                // G3: a must-spend fleet skips the strength gates of offense and the idle states.
+                if (snapshot.MustSpend && rule.State is EnemyStrategicState.Hold or EnemyStrategicState.GuardSite) continue;
+                if (!mustSpendOffense && (rule.State == EnemyStrategicState.AssaultBase && !snapshot.CanAssaultBase ||
+                    rule.State == EnemyStrategicState.HuntFleet && !snapshot.CanHuntFleet)) continue;
                 if (snapshot.HasSecuredCentre && snapshot.HasCaptureTarget &&
                     rule.State == EnemyStrategicState.RaidStructures) continue;
-                if (!allowOffense && (rule.State == EnemyStrategicState.HuntFleet ||
+                if (!allowOffense && !snapshot.MustSpend && (rule.State == EnemyStrategicState.HuntFleet ||
                     rule.State == EnemyStrategicState.AssaultBase || rule.State == EnemyStrategicState.RaidStructures)) continue;
                 if (captureDetachment &&
                     rule.State != EnemyStrategicState.CaptureZone &&
@@ -349,9 +396,9 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models
                     rule.State != EnemyStrategicState.RebuildFleet &&
                     rule.State != EnemyStrategicState.Hold) continue;
                 // W48: outside the opening a fleet below the retreat line gathers instead of capturing or raiding.
-                if (snapshot.IsLateGame && snapshot.FleetAdvantage < profile.RetreatAdvantage &&
+                if (!mustSpendOffense && snapshot.IsLateGame && snapshot.FleetAdvantage < profile.RetreatAdvantage &&
                     rule.State is EnemyStrategicState.CaptureZone or EnemyStrategicState.RaidStructures) continue;
-                if (rule.State == EnemyStrategicState.CaptureZone &&
+                if (!mustSpendOffense && rule.State == EnemyStrategicState.CaptureZone &&
                     (!_hasLastState || _lastState != EnemyStrategicState.CaptureZone) && snapshot.HasLocalThreat &&
                     snapshot.LocalAdvantage < profile.RetreatAdvantage * CAPTURE_LOCAL_MARGIN) continue;
                 float score = rule.Score(snapshot, profile);
@@ -390,7 +437,7 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models
             string reason = best.Reason;
             if (state == EnemyStrategicState.AssaultBase && snapshot.JoinsAllyAssault)
                 reason = "Joining an allied assault.";
-            if (state == EnemyStrategicState.GuardSite && snapshot.HasSecuredCentre)
+            if (state == EnemyStrategicState.GuardSite && snapshot.HasSecuredCentre && !snapshot.MustSpend)
             {
                 state = EnemyStrategicState.Consolidate;
                 reason = "Hold the centre while developing owned zones.";
@@ -398,7 +445,10 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models
             bool standAndFight = snapshot.OwnShipCount > 0 && snapshot.HasLocalThreat &&
                 snapshot.LocalAdvantage <= profile.RetreatAdvantage;
             // A running hit-and-run cycle already pulls its strike ships back: the group keeps its fight.
-            bool disengage = standAndFight && snapshot.CanDisengage && snapshot.StrikePhase == EnemyStrikePhase.Idle;
+            // G3: a must-spend fleet accepts losses and never pulls back.
+            // L3: the live rating must agree; the smoothed one lags (2026-11-30: raw 1.13, smoothed 0.27 → 94 s retreat).
+            bool disengage = standAndFight && snapshot.CanDisengage && snapshot.StrikePhase == EnemyStrikePhase.Idle &&
+                !snapshot.MustSpend && snapshot.LocalRaw <= profile.RetreatAdvantage;
             if (disengage)
             {
                 // Pull back only as far as the gathering point; the state hold below stops a flip back.
@@ -418,7 +468,8 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models
                 Bypass = "defend";
             // W49: a retreat runs until the group reaches its gathering point; only urgent switches stop it.
             bool retreatLatched = Bypass == "none" && _hasLastState && _lastState == EnemyStrategicState.RetreatValue &&
-                state != EnemyStrategicState.RetreatValue && !snapshot.HasReachedRetreatPoint && snapshot.OwnShipCount > 0;
+                state != EnemyStrategicState.RetreatValue && !snapshot.HasReachedRetreatPoint && snapshot.OwnShipCount > 0 &&
+                !snapshot.MustSpend && !snapshot.JoinsAllyAssault && StateHeldSeconds < MAX_RETREAT_LATCH_SECONDS;
             if (retreatLatched)
             {
                 state = EnemyStrategicState.RetreatValue;
@@ -475,6 +526,10 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models
             EnemyAiDifficultyProfile profile)
         {
             int ownShipCount = snapshot.OwnShipCount;
+            // G3: the whole fleet goes.
+            if (snapshot.MustSpend && state is EnemyStrategicState.HuntFleet or EnemyStrategicState.AssaultBase or
+                    EnemyStrategicState.RaidStructures or EnemyStrategicState.CaptureZone)
+                return ownShipCount;
             if (state == EnemyStrategicState.DefendBase)
             {
                 if (snapshot.IsStationCritical) return ownShipCount;

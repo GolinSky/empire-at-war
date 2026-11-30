@@ -248,7 +248,10 @@ namespace EmpireAtWar.Tests.Editor
                     Is.LessThanOrEqualTo(Effectiveness(gun, ShipClass.Fighter) * 0.5f + 0.0001f), gun.ToString());
             }
 
-            Assert.That(Effectiveness(DamageType.HeroLaser, ShipClass.HeroStrikecraft), Is.GreaterThanOrEqualTo(0.8f));
+            foreach (DamageType gun in new[] { DamageType.Laser, DamageType.PointDefense, DamageType.FighterLaser,
+                         DamageType.InterceptorLaser })
+                Assert.That(Effectiveness(DamageType.HeroLaser, ShipClass.HeroStrikecraft),
+                    Is.GreaterThan(Effectiveness(gun, ShipClass.HeroStrikecraft)), gun.ToString());
             foreach (ShipClass squadron in new[] { ShipClass.Fighter, ShipClass.Bomber, ShipClass.Interceptor })
                 Assert.That(Effectiveness(DamageType.HeroLaser, squadron),
                     Is.GreaterThan(Effectiveness(DamageType.FighterLaser, squadron)));

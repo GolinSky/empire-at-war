@@ -340,6 +340,35 @@ namespace EmpireAtWar.Services.Enemy
             return false;
         }
 
+        /// <summary>G5.4: known hostiles this close to an allied station mean it is under siege.</summary>
+        public const float ALLY_SIEGE_RANGE = 2000f;
+        /// <summary>G5.4: own armed platforms placed at one besieged allied station at most.</summary>
+        public const int ALLY_SIEGE_PLATFORMS = 3;
+
+        public bool TryGetAllySiegePlatformPosition(bool repair, out Vector3 position)
+        {
+            PrepareSearch();
+            _world.EnsureCurrent();
+            _placementSource = repair ? "allySiegeRepair" : "allySiege";
+            float stationRadius = GetStationRadius();
+            float reach = GetFirstRingRadius(stationRadius) + RING_COUNT * RING_SPACING;
+            foreach (AiWorldSnapshot.Entry station in _world.Bases)
+            {
+                if (station.Owner == _owner.Id || _relations.IsHostile(_owner.Id, station.Owner) ||
+                    station.Entity.HealthModel.IsDestroyed ||
+                    !_threats.HasThreatWithin(station.Position.x, station.Position.z, ALLY_SIEGE_RANGE)) continue;
+                if (repair ? IsCoveredByOwnRepairer(station.Position)
+                        : CountPlatforms(station.Position, reach) >= ALLY_SIEGE_PLATFORMS) continue;
+                var hostile = _threats.GetLocalCentroid(station.Position.x, station.Position.z, ALLY_SIEGE_RANGE);
+                _awayFrom = new Vector2(hostile.X - station.Position.x, hostile.Z - station.Position.z);
+                bool found = TryGetPositionNear(station.Position, stationRadius, out position);
+                _awayFrom = null;
+                if (found) return true;
+            }
+            position = default;
+            return false;
+        }
+
         private bool IsCoveredByOwnRepairer(Vector3 position)
         {
             foreach (AiWorldSnapshot.Entry structure in _world.Structures)

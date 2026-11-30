@@ -1,3 +1,5 @@
+using EmpireAtWar.Models.Health;
+using EmpireAtWar.Components.AttackComponent;
 using static EmpireAtWar.Utils.FormationConversion;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Controllers.Game;
@@ -44,6 +46,11 @@ namespace EmpireAtWar.Services.Enemy
         bool IsStationCritical => false;
         /// <summary>A station of this AI or of an allied AI is under pressure.</summary>
         bool HasTeamStationPressure => false;
+        /// <summary>
+        /// G4: the fleet is in a fight it would lose at its field share: a team station under pressure, a fleet or
+        /// local fight below even, or a fleet emergency. The whole fleet cap then lands.
+        /// </summary>
+        bool IsFightingUnequal => false;
         /// <summary>
         /// Copies the hostile armada that threatens a team asset and outmatches the team's fleet while no team station is
         /// under pressure; false when there is none.
@@ -191,6 +198,10 @@ namespace EmpireAtWar.Services.Enemy
         public bool HoldsOuterZone => _contextBuilder.HoldsOuterZone();
         public bool IsStationCritical => _contextBuilder.StationCritical;
         public bool HasTeamStationPressure => _contextBuilder.TeamStationPressure;
+        public bool IsFightingUnequal => HasTeamStationPressure || TryGetFleetEmergency(out _, out _) ||
+            HasDecision && LastSnapshot.OwnShipCount > 0 && (LastSnapshot.FleetAdvantage < 1f ||
+                LastSnapshot.StrengthRatio < 1f || LastSnapshot.MustSpend ||
+                LastSnapshot.HasLocalThreat && LastSnapshot.LocalAdvantage < 1f);
         public bool TryCopyOutmatchingArmada(ForceComposition armada) => _contextBuilder.TryCopyOutmatchingArmada(armada);
 
         public void FillDefenseDeploymentThreats(PlacementThreatSnapshot threats) =>
@@ -610,12 +621,24 @@ namespace EmpireAtWar.Services.Enemy
                 PruneDeadShips(_ships);
                 _taskGroups.Allocate(_ships, _reservedCaptureObjectives, _cycleHasPressure, Time.time);
             }
+            if (_contextBuilder.TryFindScuttleShip(_ships, out GameEntity scuttled)) Scuttle(scuttled);
             _contextBuilder.TeamCooperation.PublishReservations(_owner.Id, _reservedCaptureObjectives);
             if (_cyclePatrolShip != null && _entityLocator.TryGetEntity(_cyclePatrolShip.EntityId, out GameEntity patrolEntity) &&
                 !patrolEntity.HealthModel.IsDestroyed)
             {
                 _ships.Add(_cyclePatrolShip);
             }
+        }
+
+        /// <summary>G3: a crippled, lonely ship is destroyed so its population lands a working one.</summary>
+        private void Scuttle(GameEntity ship)
+        {
+            IHealthModelObserver health = ship.HealthModel;
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "scuttle",
+                FormattableString.Invariant($"entity={ship.Id};hull={health.Hull:F0}"));
+            // Precision strike goes straight to the hull; twice the remaining hull and shields ends the ship.
+            ship.GetFacade<IHealthFacade>().ApplyDamage(2f * (health.Hull + health.Shields) + 1f,
+                DamageType.PrecisionStrike, 0);
         }
 
         private void PruneDeadShips(List<IShipEntity> ships)

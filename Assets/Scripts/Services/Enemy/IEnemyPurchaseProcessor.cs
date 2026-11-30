@@ -33,5 +33,8 @@ namespace EmpireAtWar.Services.Enemy
         /// <see cref="IEnemyStructurePlacementService.TryGetDefensePosition(bool, bool, bool, out UnityEngine.Vector3)"/>).
         /// </summary>
         void PurchaseDefense(UnitRequest unitRequest, bool allowExtra, bool firstOnly) => Purchase(unitRequest);
+
+        /// <summary>G5.4: a platform placed behind a besieged allied station when it is built.</summary>
+        void PurchaseAllySiegePlatform(UnitRequest unitRequest) => Purchase(unitRequest);
     }
 }

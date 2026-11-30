@@ -1526,6 +1526,72 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        // G8 (2026-11-30): a rich AI with its minimum fleet buys an available hero wing outside the wing cap; below the
+        // minimum fleet it buys ships first.
+        [TestCase(true)]
+        [TestCase(false)]
+        public void HeroWing_IsBoughtOnceTheMinimumFleetStands(bool hasMinimumFleet)
+        {
+            var reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition = CopyDefinition(FactionType.Empire, ShipType.Tartan);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                factionModel.CurrentLevel = 5;
+                SquadronType hero = definition.Squadrons.Keys.FirstOrDefault(key =>
+                    key == SquadronType.DarthVaderTIEAdvanced || key == SquadronType.BobaFettSlaveI);
+                Assume.That(definition.Squadrons.ContainsKey(hero), "The Empire fields a hero wing.");
+                UnitCombatProfileCatalog catalog = UniformValueCatalog(definition);
+                var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
+                    .GetField("_profiles", PRIVATE_INSTANCE).GetValue(catalog);
+                profiles[UnitTypeId.Squadron(hero)] = new UnitCombatProfile(ShipClass.HeroStrikecraft, 100f, 0f,
+                    new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots],
+                    new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
+                var unitLimits = new EnemyUnitLimitModel();
+                FactionData tartan = definition.Ships[ShipType.Tartan];
+                if (hasMinimumFleet)
+                    for (int i = 0; i < 3; i++)
+                        unitLimits.Adopt(UnitLimitKey.For<ShipUnitRequest>(ShipType.Tartan.ToString()), tartan.UnitCapacity);
+                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), MAX_UNIT_CAPACITY);
+                var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
+                var entities = new EntityLocator();
+                var scheduler = new EnemyAiScheduler(new ReplayNotifier<BattleState>(BattleState.Running));
+                scheduler.Initialize();
+                var strategy = new EnemyProductionStrategy(
+                    factionModel: factionModel,
+                    research: CreateCompletedResearch(definition),
+                    purchaseProcessor: purchases,
+                    requestFactory: new UnitRequestFactory(),
+                    economyModel: new EconomyModelStub(1000000f),
+                    stateProvider: new StateProviderStub(),
+                    decisionModel: new EnemyProductionDecisionModel(),
+                    unitLimitModel: unitLimits,
+                    reinforcementData: reinforcementData,
+                    enemyStructurePlacementService: new StructurePlacementServiceStub(),
+                    productionAccess: new OperationalProductionAccess(),
+                    forceBuilder: new ForceCompositionBuilder(entities, catalog, new AiWorldSnapshot(entities)),
+                    profileCatalog: catalog,
+                    counterModel: null,
+                    intelRegistry: new TeamIntelRegistry(),
+                    owner: TestPlayers.CreateDuel(EnemyAiDifficulty.UltraHard).Get(TestPlayers.Enemy),
+                    stationPressure: new EnemyStationPressureTracker(),
+                    scheduler: scheduler,
+                    squadrons: new NoPatrolSquadronCommander(),
+                    secondStation: new SecondStationLevelModel());
+
+                strategy.Start();
+                scheduler.Step(10f);
+
+                bool firstIsHero = purchases.Purchases.FirstOrDefault() is SquadronUnitRequest first && first.Key == hero;
+                Assert.That(firstIsHero, Is.EqualTo(hasMinimumFleet));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
         // W1: a standing second station below the main station's level gets its next upgrade; at the main level it gets none.
         [TestCase(1, true)]
         [TestCase(3, false)]

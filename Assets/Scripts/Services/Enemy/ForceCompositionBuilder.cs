@@ -100,6 +100,8 @@ namespace EmpireAtWar.Services.Enemy
         /// <summary>The rated profile of a unit type: damage, durability, speed and price.</summary>
         public UnitCombatProfile GetProfile(UnitTypeId unitTypeId) => _catalog.Get(unitTypeId);
 
+        public UnitStrengthMark GetStrengthMark(UnitTypeId unitTypeId) => _catalog.GetStrengthMark(unitTypeId);
+
         /// <summary>
         /// Adds a station at its current health, rated by the weapons its installed, standing hardpoints fire (W62).
         /// A station never moves: it counts in fights at it, never in fleet strength.

@@ -5,7 +5,7 @@ namespace EmpireAtWar.Entities.Units
         Fighter = 0,
         Bomber = 1,
         Interceptor = 7,
-        /// <summary>Hero strikecraft: resists ship guns and ordinary squadrons; hero lasers hit it normally.</summary>
+        /// <summary>Hero strikecraft: resists ship guns and ordinary squadrons; hero lasers hit it hardest, at half damage.</summary>
         HeroStrikecraft = 9,
         Corvette = 2,
         Frigate = 3,

@@ -39,9 +39,10 @@ namespace EmpireAtWar.Editor
         public static readonly ShipAbilityId[] IonAbilities = { ShipAbilityId.IonPulse, ShipAbilityId.IonShot };
         /// <summary>
         /// Abilities that make a ship anti-capital whatever its guns: Malevolence's ion pulse disables a capital ship and
-        /// strips its shields, and targets dreadnoughts first.
+        /// strips its shields, and targets dreadnoughts first; the Xyston superlaser is a capital-killing beam.
         /// </summary>
-        public static readonly ShipAbilityId[] AntiCapitalAbilities = { ShipAbilityId.IonPulse };
+        public static readonly ShipAbilityId[] AntiCapitalAbilities =
+            { ShipAbilityId.IonPulse, ShipAbilityId.XystonSuperlaser };
         /// <summary>Carrier needs at least this many hangar bays; one bay is a few escorts, not a carrier.</summary>
         public const int MIN_CARRIER_BAYS = 2;
 

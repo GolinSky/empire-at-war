@@ -143,6 +143,9 @@ namespace EmpireAtWar.Services.Enemy
 
         public bool CanAssemble(EnemyStrategicDecision decision, EnemyStrategicContext context)
         {
+            // L2 (2026-11-30 battle): a joined allied siege needs no force that beats the station alone (the allied
+            // ships are the strike), and a must-spend attack accepts losses. Both attack with what they have.
+            if (AttacksNow(decision.State, context)) return true;
             GameEntity target;
             switch (decision.State)
             {
@@ -224,14 +227,24 @@ namespace EmpireAtWar.Services.Enemy
                     ExecuteCapture(decision, context, now ?? Time.time);
                     return;
                 case EnemyStrategicState.HuntFleet:
-                    IssueAttackOrHunt(context, decision.CommittedShipCount, context.EnemyFleetTarget);
+                    IssueAttackOrHunt(context, decision.CommittedShipCount, context.EnemyFleetTarget,
+                        attackNow: AttacksNow(decision.State, context));
                     return;
                 case EnemyStrategicState.AssaultBase:
+                    // G5: a team assault gathers each side at its staging point; the final leg starts together.
+                    if (context.AssaultStaging.HasValue)
+                    {
+                        HoldAtPoint(context, context.Ships, 0, context.AssaultStaging.Value, "path=assaultStage");
+                        context.OrderDestination = context.AssaultStaging;
+                        ActionReason = "Team assault: staging until the other side is in place.";
+                        return;
+                    }
                     // S1a / S1b: clear the station's surroundings and fight on the way; S4 / S6: the end game and an
                     // allied assault send every ship, not only the capitals.
                     IssueAttackOrHunt(context, decision.CommittedShipCount, context.AssaultTarget ?? context.EnemyBaseTarget,
                         allowHunt: false, eligibleShips: IsWholeFleetAssault(context) ? null : context.AssaultCapitals,
-                        keepTargets: true, pushTarget: context.EnemyBaseTarget);
+                        keepTargets: true, pushTarget: context.EnemyBaseTarget,
+                        attackNow: AttacksNow(decision.State, context));
                     return;
                 case EnemyStrategicState.EngageLocal:
                     ExecuteLocalEngagement(decision, context);
@@ -241,7 +254,8 @@ namespace EmpireAtWar.Services.Enemy
                     ExecuteSiteGuard(context);
                     return;
                 case EnemyStrategicState.RaidStructures:
-                    IssueAttackOrHunt(context, decision.CommittedShipCount, context.RaidTarget, allowHunt: false);
+                    IssueAttackOrHunt(context, decision.CommittedShipCount, context.RaidTarget, allowHunt: false,
+                        attackNow: AttacksNow(decision.State, context));
                     return;
                 case EnemyStrategicState.DefendBase:
                     ExecuteDefense(decision, context);
@@ -317,8 +331,99 @@ namespace EmpireAtWar.Services.Enemy
             return false;
         }
 
+        /// <summary>
+        /// G6: a transfer flies as a convoy (formation pace) that fires in passing and stops only for a blocking force.
+        /// The first leg goes round known hostiles when the straight route is unsafe; the next order from the waypoint
+        /// takes the rest of the way.
+        /// </summary>
+        private void IssueTransit(EnemyStrategicContext context, IReadOnlyList<GameEntity> receivers, Vector3 destination)
+        {
+            if (receivers.Count == 0) return;
+            Vector3 center = Vector3.zero;
+            int located = 0;
+            for (int i = 0; i < receivers.Count; i++)
+            {
+                if (!receivers[i].TryGetFacade(out IEntityTransformFacade transform)) continue;
+                center += transform.Transform.position;
+                located++;
+            }
+            if (located == 0)
+            {
+                _unitOrderService.IssueAttackMove(receivers, destination, MovePace.Transit);
+                return;
+            }
+            center /= located;
+            // A detour keeps its waypoint until the group reaches it: a new one each cycle would re-send the order.
+            bool sameLeg = _transitVia.HasValue && PlanarDistance(_transitDestination, destination) <= ORDER_POINT_KEEP_DISTANCE &&
+                PlanarDistance(center, _transitVia.Value) > FleetCohesion.RADIUS;
+            if (!sameLeg)
+            {
+                Vector3 via = context.RouteVia(center, destination);
+                _transitVia = PlanarDistance(via, destination) > ORDER_POINT_KEEP_DISTANCE ? via : (Vector3?)null;
+                _transitDestination = destination;
+            }
+            _unitOrderService.IssueAttackMove(receivers, _transitVia ?? destination, MovePace.Transit);
+        }
+
+        /// <summary>G5.3: the rear point lies this far beyond the attacker's own weapon reach.</summary>
+        private const float REAR_APPROACH_MARGIN = 400f;
+        private long _rearMarkerId = long.MinValue;
+        private Vector3 _rearPoint;
+        private bool _rearReached;
+
+        /// <summary>
+        /// G5.3: true while the force still flies to the point behind the attackers (on the far side from the allied
+        /// station); false once it got there, is within the attacker's reach, or is already in a fight. N1 (2026-11-30
+        /// battle): the point is fixed once per request, not per nearest attacker (it jumped 3000+ as the nearest
+        /// attacker changed), and a force already fighting never starts or keeps flanking (21 of 24 ships died).
+        /// </summary>
+        private bool NeedsRearApproach(EnemyStrategicContext context, TacticalMarker marker, GameEntity attacker,
+            out Vector3 rear)
+        {
+            rear = default;
+            if (context.Ships.Count == 0 || !attacker.TryGetFacade(out IEntityTransformFacade transform)) return false;
+            Vector3 attackerPosition = transform.Transform.position;
+            float standOff = (attacker.TryGetFacade(out IUnitCombatObserverFacade combat) ? combat.WeaponRange : 0f) +
+                REAR_APPROACH_MARGIN;
+            if (_rearMarkerId != marker.Id)
+            {
+                _rearMarkerId = marker.Id;
+                _rearReached = context.Snapshot.HasLocalThreat;
+                Vector3 away = attackerPosition - marker.Point;
+                away.y = 0f;
+                if (away.sqrMagnitude < 1f) _rearReached = true;
+                else _rearPoint = attackerPosition + away.normalized * standOff;
+            }
+            if (_rearReached) return false;
+            if (context.Snapshot.HasLocalThreat)
+            {
+                _rearReached = true;
+                return false;
+            }
+            Vector3 center = Vector3.zero;
+            foreach (IShipEntity ship in context.Ships) center += ship.WorldPosition;
+            center /= context.Ships.Count;
+            if (PlanarDistance(center, _rearPoint) <= FleetCohesion.RADIUS ||
+                PlanarDistance(center, attackerPosition) <= standOff)
+            {
+                _rearReached = true;
+                return false;
+            }
+            rear = _rearPoint;
+            return true;
+        }
+
+        private Vector3? _transitVia;
+        private Vector3 _transitDestination;
+
+        /// <summary>L2 / L7: a joined allied siege or a must-spend offense attacks without the solo-strength gate.</summary>
+        private static bool AttacksNow(EnemyStrategicState state, EnemyStrategicContext context) =>
+            state == EnemyStrategicState.AssaultBase && context.Snapshot.JoinsAllyAssault ||
+            context.Snapshot.MustSpend && state is EnemyStrategicState.AssaultBase or EnemyStrategicState.HuntFleet or
+                EnemyStrategicState.RaidStructures;
+
         private static bool IsWholeFleetAssault(EnemyStrategicContext context) =>
-            context.Snapshot.IsEndGame || context.Snapshot.JoinsAllyAssault;
+            context.Snapshot.IsEndGame || context.Snapshot.JoinsAllyAssault || context.Snapshot.MustSpend;
 
         /// <summary>
         /// Where a point-based state sends the ships: the capture target, the gather or guard point, or the retreat
@@ -618,7 +723,7 @@ namespace EmpireAtWar.Services.Enemy
                 foreach (IShipEntity ship in _body)
                     movers.Add(context.Receivers[ship]);
                 using (ShipOrderTelemetry.Detail("path=captureRoute"))
-                    _unitOrderService.IssueAttackMove(movers, context.CaptureTarget);
+                    IssueTransit(context, movers, context.CaptureTarget);
                 ActionReason = "Route around the hostile-held centre before attacking the blocking structure.";
                 FinishCaptureAssignments(context, anchor, count);
                 return;
@@ -720,7 +825,7 @@ namespace EmpireAtWar.Services.Enemy
             }
             foreach (Vector3 point in changedPoints)
                 using (ShipOrderTelemetry.Detail("path=capture"))
-                    _unitOrderService.IssueAttackMove(captureGroups[point], point);
+                    IssueTransit(context, captureGroups[point], point);
             if (changedPoints.Count > 0)
                 ActionReason = sameTarget ? "Recovering idle or newly available ships outside the capture area." :
                     "New capture objective; approach with a bounded combat diversion.";
@@ -790,7 +895,7 @@ namespace EmpireAtWar.Services.Enemy
             }
             if (receivers != null)
                 using (ShipOrderTelemetry.Detail(path))
-                    _unitOrderService.IssueAttackMove(receivers, point);
+                    _unitOrderService.IssueAttackMove(receivers, point, MovePace.Transit);
         }
 
         /// <param name="attackTarget">Hostile unit of an Attack marker; null attacks-moves to the point.</param>
@@ -807,6 +912,19 @@ namespace EmpireAtWar.Services.Enemy
             _markerTarget = attackTarget;
             _body.Clear();
             _stragglers.Clear();
+            // G5.3: the station's owner defends at the station; an answering ally comes in behind the attackers.
+            if (marker.Type == TacticalMarkerType.Defend && attackTarget != null &&
+                NeedsRearApproach(context, marker, attackTarget, out Vector3 rear))
+            {
+                _markerShips.Clear();
+                var all = new List<GameEntity>(context.Ships.Count);
+                foreach (IShipEntity ship in context.Ships) all.Add(context.Receivers[ship]);
+                ActionReason = "Ally defense: flanking the attackers' rear.";
+                context.OrderDestination = rear;
+                using (ShipOrderTelemetry.Detail("path=defenseRear"))
+                    IssueTransit(context, all, rear);
+                return;
+            }
             var receivers = new List<GameEntity>();
             foreach (IShipEntity ship in context.Ships)
             {
@@ -832,7 +950,7 @@ namespace EmpireAtWar.Services.Enemy
                 case TacticalMarkerType.Attack:
                 case TacticalMarkerType.Defend:
                     using (ShipOrderTelemetry.Detail("path=marker"))
-                        _unitOrderService.IssueAttackMove(receivers, marker.Point);
+                        IssueTransit(context, receivers, marker.Point);
                     break;
                 default:
                     _unitOrderService.IssueMove(receivers, marker.Point);
@@ -911,7 +1029,8 @@ namespace EmpireAtWar.Services.Enemy
 
         private void IssueAttackOrHunt(EnemyStrategicContext context,
             int committed, GameEntity target, bool allowHunt = true, bool assemble = true,
-            IReadOnlyList<IShipEntity> eligibleShips = null, bool keepTargets = false, GameEntity pushTarget = null)
+            IReadOnlyList<IShipEntity> eligibleShips = null, bool keepTargets = false, GameEntity pushTarget = null,
+            bool attackNow = false)
         {
             int count = Math.Min(committed, context.Ships.Count);
             if (target == null && !allowHunt)
@@ -938,7 +1057,9 @@ namespace EmpireAtWar.Services.Enemy
             IShipEntity anchor = SplitBody(attackers, count);
             // A force that was ready for this target keeps attacking while most of the body stays together.
             int requiredQuarters = _wasReady && _readyTarget == target ? READY_KEEP_QUARTERS : READY_START_QUARTERS;
-            bool ready = !targeted || _body.Count * 4 >= count * requiredQuarters && _attackForce.IsReady(context, _body);
+            // L7: an attack that goes now does not stop its body to wait for counters (9 ships idled 30 s on Guard).
+            bool ready = !targeted || attackNow ||
+                _body.Count * 4 >= count * requiredQuarters && _attackForce.IsReady(context, _body);
             _wasReady = ready && targeted;
             _readyTarget = target;
             if (targeted && ready)

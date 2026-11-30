@@ -1,3 +1,4 @@
+using EmpireAtWar.Components.Ship.Health;
 using static EmpireAtWar.Utils.FormationConversion;
 using EmpireAtWar.Utils;
 using EmpireAtWar.Models.Players;
@@ -93,6 +94,13 @@ namespace EmpireAtWar.Services.Enemy
         public string AssaultGate { get; set; } = "";
         /// <summary>Where the local fight was rated: <c>body</c>, <c>all</c> or <c>death</c> (W43 telemetry).</summary>
         public string LocalOrigin { get; set; } = "all";
+        /// <summary>
+        /// G6.3: the first leg of a transfer from a point to a destination: a detour waypoint round known hostile forces,
+        /// hostile relays and static defense, or the destination itself when the straight route is safe or no detour is.
+        /// </summary>
+        public Func<Vector3, Vector3, Vector3> RouteVia { get; set; } = (from, to) => to;
+        /// <summary>G5: where the team assault holds this force before the joint final leg; null to attack now.</summary>
+        public Vector3? AssaultStaging { get; set; }
 
         public EnemyStrategicContext(
             IReadOnlyList<IShipEntity> ships,
@@ -1442,6 +1450,7 @@ namespace EmpireAtWar.Services.Enemy
                 _teamPicture.Cooperation.RequestDefense(_owner.Id, station, now, _baseThreatForce, _stationDefenders);
             }
             else _teamPicture.Cooperation.ClearDefense(_owner.Id);
+            AssessHumanAllyStations(now);
             UpdateArmadaSituation(ships, origin, now);
             _groupScoped = false;
             _ownShips.Clear();
@@ -1513,7 +1522,7 @@ namespace EmpireAtWar.Services.Enemy
                 GetHomeWithoutStation(origin);
             // S6: a main force joins allied human ships fighting at a hostile station; own station pressure wins.
             GameEntity allyAssaultStation = preferStrategicObjectives && !_stationPressure.HasPressure
-                ? FindAllyAssaultStation(origin) : null;
+                ? FindAllyAssaultStation(origin, Time.time) : null;
             PlayerId focusEnemy;
             if (allyAssaultStation == null) focusEnemy = FindFocusEnemy(home);
             else
@@ -1684,7 +1693,7 @@ namespace EmpireAtWar.Services.Enemy
                 (allyAssault || gateCapitals >= EnemyFactionModel.MINIMUM_ASSAULT_CAPITALS) &&
                 (assaultPlanned || keepsAssault);
             AssaultGate = FormattableString.Invariant(
-                $"capitals={_assaultCapitals.Count};fleetCapitals={FleetAssaultCapitals};heldCapitals={_faction.HeldAssaultCapitals};reinforcementPlan={_faction.HasAssaultReinforcementPlan};zoneMajority={hasZoneMajority};decisiveSurplus={hasDecisiveSurplus};keep={keepsAssault};assaultRaw={assaultRaw:F2};objective={_gameModel.VictoryCondition};securedCentre={securedCentre};stationPressure={_stationPressure.HasPressure};hostBase={_productionAccess.HasHostBase};reserveShips={ownShips.Count};press={PressSituation};endGame={endGame};allyAssault={allyAssault};canAssault={canAssault}");
+                $"capitals={_assaultCapitals.Count};fleetCapitals={FleetAssaultCapitals};heldCapitals={_faction.HeldAssaultCapitals};reinforcementPlan={_faction.HasAssaultReinforcementPlan};zoneMajority={hasZoneMajority};decisiveSurplus={hasDecisiveSurplus};keep={keepsAssault};assaultRaw={assaultRaw:F2};objective={_gameModel.VictoryCondition};securedCentre={securedCentre};stationPressure={_stationPressure.HasPressure};hostBase={_productionAccess.HasHostBase};reserveShips={ownShips.Count};press={PressSituation};endGame={endGame};allyAssault={allyAssault};canAssault={canAssault};reserveReady={_faction.ReserveReadyCapacity};{SiegeTelemetry}");
             EnemyAiDifficultyProfile profile = EnemyAiDifficultyProfile.Get(_owner.Difficulty);
             float retreatLine = profile.RetreatAdvantage;
             _advantageSmoother.Sample(localRaw, fleetRaw, now, !_localThreatForce.IsEmpty, hasFleetThreat, retreatLine);
@@ -1698,6 +1707,10 @@ namespace EmpireAtWar.Services.Enemy
             if (_localThreat != null && _advantageSmoother.Local <= retreatLine)
                 _localThreat = FindLastStandTarget(origin, now) ?? _localThreat;
             GameEntity assaultTarget = enemyBaseTarget == null ? null : FindAssaultTarget(enemyBaseTarget, origin, now);
+            float strengthRatio = RateStrengthMark(ownShips, focusEnemy, now);
+            // G3: only the main force is sent; an own station under pressure keeps the normal defense rules.
+            bool mustSpend = preferStrategicObjectives && _faction.MustSpend && !_stationPressure.HasPressure;
+            AssaultGate += FormattableString.Invariant($";mark={strengthRatio:F2};mustSpend={mustSpend}");
             EnemyStrategicSnapshot snapshot = new EnemyStrategicSnapshot(
                 victoryCondition: _gameModel.VictoryCondition,
                 difficulty: _owner.Difficulty,
@@ -1731,7 +1744,9 @@ namespace EmpireAtWar.Services.Enemy
                 hasReachedRetreatPoint: reachedRetreatPoint,
                 tradeCorrection: tradeCorrection,
                 isEndGame: endGame,
-                joinsAllyAssault: allyAssault);
+                joinsAllyAssault: allyAssault,
+                strengthRatio: strengthRatio,
+                mustSpend: mustSpend);
             _receivers.Clear();
             _shipForces.Clear();
             _targetForces.Clear();
@@ -1800,6 +1815,7 @@ namespace EmpireAtWar.Services.Enemy
                 heldShips: _faction.HeldShips,
                 teamHeldZones: teamHeldZones)
             {
+                RouteVia = _routeVia ??= GetRouteVia,
                 IsZoneForce = AssignedZoneId != null,
                 AssaultTarget = assaultTarget,
                 AssaultGate = AssaultGate,
@@ -2602,6 +2618,42 @@ namespace EmpireAtWar.Services.Enemy
             return true;
         }
 
+        /// <summary>G6.3: detour offsets from the route midpoint, in <see cref="LOCAL_ENGAGEMENT_RADIUS"/> units.</summary>
+        private static readonly float[] DETOUR_OFFSETS = { 1.5f, 3f };
+        private Func<Vector3, Vector3, Vector3> _routeVia;
+
+        /// <summary>
+        /// G6.3: the destination when the straight route is safe or short; else the first waypoint beside the route
+        /// midpoint from which both legs are safe; else the destination (the transit order fights through).
+        /// </summary>
+        private Vector3 GetRouteVia(Vector3 origin, Vector3 destination)
+        {
+            Vector3 segment = destination - origin;
+            segment.y = 0f;
+            float length = segment.magnitude;
+            if (length < 2f * LOCAL_ENGAGEMENT_RADIUS) return destination;
+            string reason = _objectiveSafetyReason;
+            try
+            {
+                if (IsRouteSafe(origin, destination, 0f, false)) return destination;
+                Vector3 side = new Vector3(-segment.z, 0f, segment.x) / length;
+                Vector3 middle = origin + segment * 0.5f;
+                foreach (float offset in DETOUR_OFFSETS)
+                    for (int sign = -1; sign <= 1; sign += 2)
+                    {
+                        Vector3 via = middle + side * (sign * offset * LOCAL_ENGAGEMENT_RADIUS);
+                        if (_navigation.IsPositionClear(via, 0f, includeReservations: false) &&
+                            IsRouteSafe(origin, via, 0f, false) && IsRouteSafe(via, destination, 0f, false))
+                            return via;
+                    }
+                return destination;
+            }
+            finally
+            {
+                _objectiveSafetyReason = reason;
+            }
+        }
+
         /// <summary>Known hostiles at the origin, along the route or near the destination are beatable.</summary>
         private bool IsRouteSafe(Vector3 origin, Vector3 destination, float radius, bool escaping, float safetyScale = 1f)
         {
@@ -2625,13 +2677,28 @@ namespace EmpireAtWar.Services.Enemy
             return IsThreatSafe(_objectiveThreat, safetyScale, escaping);
         }
 
-        /// <summary>Armed hostile structures (satellites, defend platforms) are not units, so intel never lists them.</summary>
+        /// <summary>
+        /// Armed hostile structures (satellites, defend platforms) are not units, so intel never lists them. G6.3: a
+        /// relay a hostile human holds spawns fresh ships, so the route keeps out of it unless it is the destination.
+        /// </summary>
         private bool IsInsideStaticDefense(Vector3 origin, Vector3 destination, float radius)
         {
             IReadOnlyList<AiWorldSnapshot.Entry> structures = _worldSnapshot.RaidStructures;
             Vector3 segment = destination - origin;
             segment.y = 0f;
             float lengthSquared = segment.sqrMagnitude;
+            IReadOnlyList<ReinforcementZone> zones = _zones.Zones;
+            for (int i = 0; i < zones.Count; i++)
+            {
+                ReinforcementZone zone = zones[i];
+                if (zone.Owner.IsNone || !_playerRoster.IsHostile(_owner.Id, zone.Owner) ||
+                    _playerRoster.Get(zone.Owner).IsAi ||
+                    PlanarDistance(destination, zone.Center) <= zone.Radius + radius) continue;
+                Vector3 offset = zone.Center - origin;
+                offset.y = 0f;
+                float t = lengthSquared > 0f ? Mathf.Clamp01(Vector3.Dot(offset, segment) / lengthSquared) : 0f;
+                if (PlanarDistance(zone.Center, origin + segment * t) <= zone.Radius + radius) return true;
+            }
             for (int i = 0; i < structures.Count; i++)
             {
                 AiWorldSnapshot.Entry entry = structures[i];
@@ -2790,6 +2857,9 @@ namespace EmpireAtWar.Services.Enemy
         private Vector3? FindWithdrawPoint(Vector3 origin, Vector3 home)
         {
             if (_ownShips.Count == 0 || _localThreatForce.IsEmpty || _stationPressure.HasPressure) return null;
+            // N4 (2026-11-30 battle): a fleet already under the hostiles' guns dies on the way out (9 ships lost
+            // retreating at 150 s); it fights where it stands instead.
+            if (IsFleetUnderFire(Time.time)) return null;
             foreach (AiWorldSnapshot.Entry station in _worldSnapshot.Bases)
                 if (_playerRoster.IsAllied(_owner.Id, station.Owner) &&
                     PlanarDistance(origin, station.Position) <= LOCAL_ENGAGEMENT_RADIUS) return null;
@@ -2903,51 +2973,315 @@ namespace EmpireAtWar.Services.Enemy
             return false;
         }
 
-        /// <summary>S6: allied human ships at a hostile station that make it an allied assault.</summary>
-        private const int ALLY_ASSAULT_MIN_SHIPS = 3;
+        /// <summary>
+        /// G9: summed live offense mark of <paramref name="ships"/> over the summed live defense mark of the known ships of
+        /// <paramref name="focusEnemy"/>'s team; <see cref="CombatMatchup.MAX_ADVANTAGE"/> when none are known.
+        /// </summary>
+        private float RateStrengthMark(IReadOnlyList<IShipEntity> ships, PlayerId focusEnemy, float now)
+        {
+            float own = 0f;
+            for (int i = 0; i < ships.Count; i++)
+            {
+                if (!_entityLocator.TryGetEntity(ships[i].EntityId, out GameEntity ship) ||
+                    !ship.TryGetFacade(out IUnitTypeFacade type)) continue;
+                IHealthModelObserver health = ship.HealthModel;
+                UnitStrengthMark mark = _forceBuilder.GetStrengthMark(type.UnitTypeId);
+                own += mark.Offense * mark.LiveShare(health.Hull, health.Shields,
+                    ForceCompositionBuilder.GetOffenseScale(health));
+            }
+            float hostile = 0f;
+            if (focusEnemy != PlayerId.None)
+                foreach (HostileSighting sighting in _intel.Sightings)
+                {
+                    if (!sighting.UnitTypeId.IsShip || !_playerRoster.IsAllied(focusEnemy, sighting.Owner) ||
+                        _intel.GetConfidence(sighting, now) <= 0f) continue;
+                    UnitStrengthMark mark = _forceBuilder.GetStrengthMark(sighting.UnitTypeId);
+                    hostile += mark.Defense * mark.LiveShare(sighting.Hull, sighting.Shields, sighting.OffenseScale);
+                }
+            return hostile <= 0f ? CombatMatchup.MAX_ADVANTAGE : Mathf.Min(CombatMatchup.MAX_ADVANTAGE, own / hostile);
+        }
 
         /// <summary>
-        /// S6: the hostile station nearest <paramref name="origin"/> with at least <see cref="ALLY_ASSAULT_MIN_SHIPS"/>
-        /// allied human ships inside <see cref="BASE_EXCLUSION_MARGIN"/> of it; null when no human pushes a station.
+        /// G3 scuttle: the first of <paramref name="ships"/> that <see cref="EnemyScuttleRule"/> allows to destroy, so its
+        /// population lands a working ship; false when none.
         /// </summary>
-        private GameEntity FindAllyAssaultStation(Vector3 origin)
+        public bool TryFindScuttleShip(IReadOnlyList<IShipEntity> ships, out GameEntity scuttled)
         {
-            GameEntity best = null;
-            float bestDistance = float.PositiveInfinity;
-            foreach (AiWorldSnapshot.Entry station in _worldSnapshot.Bases)
+            scuttled = null;
+            bool populationNeeded = _stationPressure.HasPressure || _faction.ReserveReadyCapacity > 0;
+            if (!populationNeeded) return false;
+            float now = Time.time;
+            for (int i = 0; i < ships.Count; i++)
             {
-                if (!_playerRoster.IsHostile(_owner.Id, station.Owner) || station.Entity.HealthModel.IsDestroyed) continue;
-                // N2: a joined assault stays joined while one allied human ship still fights there; the
-                // 3-ship entry test flickered and swung the fleet between bases 2500 apart (2026-11-26).
-                if (station.Entity == _allyAssaultStation && CountAlliedHumanShips(station.Position, 1) >= 1)
-                    return _allyAssaultStation;
-                float distance = PlanarDistance(origin, station.Position);
-                if (distance >= bestDistance ||
-                    CountAlliedHumanShips(station.Position, ALLY_ASSAULT_MIN_SHIPS) < ALLY_ASSAULT_MIN_SHIPS) continue;
-                best = station.Entity;
-                bestDistance = distance;
+                if (!_entityLocator.TryGetEntity(ships[i].EntityId, out GameEntity ship) ||
+                    ship.HealthModel.IsDestroyed || !ship.TryGetFacade(out IUnitTypeFacade type) ||
+                    !type.UnitTypeId.IsShip ||
+                    !_faction.ShipFactionData.TryGetValue(type.UnitTypeId.ShipType, out FactionData data)) continue;
+                IHardPointModel[] engines = ship.HealthModel.GetShipUnits(HardPointType.Engines);
+                bool enginesDestroyed = engines.Length > 0;
+                for (int e = 0; e < engines.Length && enginesDestroyed; e++) enginesDestroyed = engines[e].IsDestroyed;
+                if (!enginesDestroyed) continue;
+                Vector3 position = ship.GetFacade<IEntityTransformFacade>().Transform.position;
+                if (!EnemyScuttleRule.ShouldScuttle(true, data.IsUnique, true, IsAloneAmongAllies(ship, position),
+                        IsNearFightOrAsset(position, now))) continue;
+                scuttled = ship;
+                return true;
             }
-            _allyAssaultStation = best;
-            return best;
+            return false;
         }
 
-        private GameEntity _allyAssaultStation;
-
-        /// <summary>Allied human ships within <see cref="BASE_EXCLUSION_MARGIN"/> of <paramref name="position"/>, up to <paramref name="limit"/>.</summary>
-        private int CountAlliedHumanShips(Vector3 position, int limit)
+        private bool IsAloneAmongAllies(GameEntity ship, Vector3 position)
         {
             IReadOnlyList<AiWorldSnapshot.Entry> units = _worldSnapshot.LivingUnits;
-            int humanShips = 0;
-            for (int i = 0; i < units.Count && humanShips < limit; i++)
+            for (int i = 0; i < units.Count; i++)
+                if (units[i].Id != ship.Id && units[i].UnitTypeId.IsShip &&
+                    _playerRoster.IsAllied(_owner.Id, units[i].Owner) &&
+                    PlanarDistance(units[i].Position, position) <= FleetCohesion.RADIUS) return false;
+            return true;
+        }
+
+        private bool IsNearFightOrAsset(Vector3 position, float now)
+        {
+            foreach (HostileSighting sighting in _intel.Sightings)
+                if (_intel.GetConfidence(sighting, now) > 0f &&
+                    PlanarDistance(ToVector(sighting.Position), position) <= LOCAL_ENGAGEMENT_RADIUS) return true;
+            IReadOnlyList<AiWorldSnapshot.Entry> structures = _worldSnapshot.Structures;
+            for (int i = 0; i < structures.Count; i++)
+                if (_playerRoster.IsAllied(_owner.Id, structures[i].Owner) &&
+                    PlanarDistance(structures[i].Position, position) <= LOCAL_ENGAGEMENT_RADIUS) return true;
+            IReadOnlyList<AiWorldSnapshot.Entry> bases = _worldSnapshot.Bases;
+            for (int i = 0; i < bases.Count; i++)
+                if (_playerRoster.IsAllied(_owner.Id, bases[i].Owner) &&
+                    PlanarDistance(bases[i].Position, position) <= LOCAL_ENGAGEMENT_RADIUS) return true;
+            return false;
+        }
+
+        /// <summary>G5: staging stand-off beyond the station's own reach.</summary>
+        private const float ASSAULT_STAGE_MARGIN = 400f;
+
+        /// <summary>
+        /// G5: joins the team assault on the context's hostile station. The lead stages on its own bearing, a flank on the
+        /// opposite side (of the lead AI or of a sieging human); both hold there until the joint final leg starts.
+        /// </summary>
+        public void UpdateTeamAssault(EnemyStrategicContext context, float now)
+        {
+            context.AssaultStaging = null;
+            GameEntity station = context.EnemyBaseTarget;
+            if (station == null || station.HealthModel.IsDestroyed || context.Ships.Count == 0)
+            {
+                LeaveTeamAssault();
+                return;
+            }
+            Vector3 stationPosition = station.GetFacade<IEntityTransformFacade>().Transform.position;
+            Vector3 approach = ToVector(CalculateFleetCenter(context.Ships));
+            Vector3? humanSiegeFrom = context.Snapshot.JoinsAllyAssault && _siegeLatch.StationId == station.Id
+                ? GetAlliedHumanCentre(stationPosition) : null;
+            TeamAiCooperation cooperation = _teamPicture.Cooperation;
+            TeamAssaultRole role = cooperation.JoinAssault(_owner.Id, station.Id, stationPosition, approach,
+                humanSiegeFrom, now, out Vector3 bearing);
+            context.AssaultGate += $";teamAssault={role}";
+            if (role == TeamAssaultRole.None) return;
+            float standOff = (station.TryGetFacade(out IStationHullFacade hull) ? hull.GetHullRadius(stationPosition) : 0f) +
+                GetWeaponRange(station) + ASSAULT_STAGE_MARGIN;
+            Vector3 staging = stationPosition + (role == TeamAssaultRole.Lead ? bearing : -bearing) * standOff;
+            // L6: a force already inside the stand-off is in the fight; it is never pulled back out to stage.
+            bool staged = PlanarDistance(approach, staging) <= FleetCohesion.RADIUS ||
+                PlanarDistance(approach, stationPosition) <= standOff;
+            cooperation.ReportStaged(_owner.Id, station.Id, staged);
+            if (!cooperation.CanStartFinalLeg(station.Id, now)) context.AssaultStaging = staging;
+            context.AssaultGate += $";staged={staged};finalLeg={context.AssaultStaging == null}";
+        }
+
+        public void LeaveTeamAssault() => _teamPicture.Cooperation.LeaveAssault(_owner.Id);
+
+        /// <summary>Centre of the allied human ships within two engagement radii of the station; null when none.</summary>
+        private Vector3? GetAlliedHumanCentre(Vector3 station)
+        {
+            Vector3 sum = Vector3.zero;
+            int count = 0;
+            for (int i = 0; i < _allyHumanShips.Count; i++)
+            {
+                Vector3 position = _allyHumanShips[i].GetFacade<IEntityTransformFacade>().Transform.position;
+                if (PlanarDistance(position, station) > 2f * LOCAL_ENGAGEMENT_RADIUS) continue;
+                sum += position;
+                count++;
+            }
+            return count == 0 ? null : sum / count;
+        }
+
+        private readonly Dictionary<PlayerId, EnemyStationPressureTracker> _humanStationPressure =
+            new Dictionary<PlayerId, EnemyStationPressureTracker>();
+        private readonly ForceComposition _humanStationAttackers = new ForceComposition();
+        private readonly ForceComposition _humanStationDefenders = new ForceComposition();
+        private Vector3 _humanStationCenter;
+        private Predicate<HostileSighting> _includeHumanStationThreat;
+
+        /// <summary>
+        /// L4 (2026-11-30 battle): human allies never ask for help, so each AI asks the team on their behalf. A human
+        /// ally's station under pressure (losing durability or a visible attacker at it) gets a team defense request
+        /// keyed by its owner; the free AI main forces answer it like an AI ally's request.
+        /// </summary>
+        private void AssessHumanAllyStations(float now)
+        {
+            IReadOnlyList<AiWorldSnapshot.Entry> bases = _worldSnapshot.Bases;
+            for (int i = 0; i < bases.Count; i++)
+            {
+                AiWorldSnapshot.Entry station = bases[i];
+                if (station.Owner == _owner.Id || !_playerRoster.IsAllied(_owner.Id, station.Owner) ||
+                    _playerRoster.Get(station.Owner).IsAi) continue;
+                IHealthModelObserver health = station.Entity.HealthModel;
+                if (health.IsDestroyed)
+                {
+                    _teamPicture.Cooperation.ClearDefense(station.Owner);
+                    continue;
+                }
+                if (!_humanStationPressure.TryGetValue(station.Owner, out EnemyStationPressureTracker pressure))
+                    _humanStationPressure.Add(station.Owner, pressure = new EnemyStationPressureTracker());
+                float maximum = (health.HullPercentage > 0f ? health.Hull / health.HullPercentage : 0f) +
+                    (health.ShieldPercentage > 0f ? health.Shields / health.ShieldPercentage : 0f);
+                GameEntity attacker = FindStationAttacker(station.Position, now, out _);
+                pressure.Update(station.Id, health.Hull + health.Shields, Mathf.Max(maximum, 1f), now,
+                    attacker == null ? 0L : attacker.Id);
+                if (!pressure.HasPressure)
+                {
+                    _teamPicture.Cooperation.ClearDefense(station.Owner);
+                    continue;
+                }
+                _humanStationCenter = station.Position;
+                _includeHumanStationThreat ??= sighting => _playerRoster.IsHostile(_owner.Id, sighting.Owner) &&
+                    PlanarDistance(ToVector(sighting.Position), _humanStationCenter) <= LOCAL_ENGAGEMENT_RADIUS;
+                _forceBuilder.BuildKnown(_humanStationAttackers, _intel, now, _includeHumanStationThreat);
+                BuildOwnNear(_humanStationDefenders, station.Position, LOCAL_ENGAGEMENT_RADIUS);
+                _teamPicture.Cooperation.RequestDefense(station.Owner, station.Position, now, _humanStationAttackers,
+                    _humanStationDefenders);
+            }
+        }
+
+        /// <summary>
+        /// N4: at least half the group's ships stand inside the weapon reach of a known hostile ship: a retreat now
+        /// turns its back to guns that already reach it.
+        /// </summary>
+        private bool IsFleetUnderFire(float now)
+        {
+            int underFire = 0;
+            for (int i = 0; i < _ownShips.Count; i++)
+            {
+                IShipEntity ship = _ownShips[i];
+                foreach (HostileSighting sighting in _intel.Sightings)
+                {
+                    if (!sighting.UnitTypeId.IsShip || !_playerRoster.IsHostile(_owner.Id, sighting.Owner) ||
+                        _intel.GetConfidence(sighting, now) <= 0f ||
+                        !_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity hostile) ||
+                        hostile.HealthModel.IsDestroyed ||
+                        !hostile.TryGetFacade(out IUnitCombatObserverFacade combat) ||
+                        PlanarDistance(ship.WorldPosition, ToVector(sighting.Position)) >
+                        combat.WeaponRange + ship.NavigationRadius) continue;
+                    underFire++;
+                    break;
+                }
+            }
+            return underFire * 2 >= _ownShips.Count;
+        }
+
+        private readonly EnemyAllySiegeLatch _siegeLatch = new EnemyAllySiegeLatch();
+        private readonly List<GameEntity> _allyHumanShips = new List<GameEntity>();
+
+        /// <summary>G2 telemetry: <c>siege=orders|damage|fight;humanShips=n;siegeStation=id</c>.</summary>
+        private string SiegeTelemetry => _siegeLatch.StationId == 0 ? "siege=none" :
+            FormattableString.Invariant(
+                $"siege={_siegeLatch.Evidence.ToString().Replace(", ", "|").ToLowerInvariant()};humanShips={_siegeLatch.HumanShips};siegeStation={_siegeLatch.StationId}");
+
+        /// <summary>
+        /// G2 (2026-11-30): the hostile station allied human ships siege, nearest <paramref name="origin"/> first; null
+        /// when none. Evidence: attack orders on the station, its platforms or its defenders; fire on the station or a
+        /// platform; a sustained fight with defenders in front of it. Reach comes from weapon ranges, not a constant.
+        /// </summary>
+        private GameEntity FindAllyAssaultStation(Vector3 origin, float now)
+        {
+            _allyHumanShips.Clear();
+            IReadOnlyList<AiWorldSnapshot.Entry> units = _worldSnapshot.LivingUnits;
+            for (int i = 0; i < units.Count; i++)
             {
                 AiWorldSnapshot.Entry unit = units[i];
-                if (unit.Owner == _owner.Id || !unit.UnitTypeId.IsShip ||
-                    !_playerRoster.IsAllied(_owner.Id, unit.Owner) || _playerRoster.Get(unit.Owner).IsAi ||
-                    PlanarDistance(unit.Position, position) > BASE_EXCLUSION_MARGIN) continue;
+                if (unit.Owner != _owner.Id && unit.UnitTypeId.IsShip && _playerRoster.IsAllied(_owner.Id, unit.Owner) &&
+                    !_playerRoster.Get(unit.Owner).IsAi)
+                    _allyHumanShips.Add(unit.Entity);
+            }
+            GameEntity latched = null;
+            IReadOnlyList<AiWorldSnapshot.Entry> bases = _worldSnapshot.Bases;
+            for (int i = 0; i < bases.Count && _allyHumanShips.Count > 0; i++)
+            {
+                AiWorldSnapshot.Entry station = bases[i];
+                if (!_playerRoster.IsHostile(_owner.Id, station.Owner) || station.Entity.HealthModel.IsDestroyed) continue;
+                AllySiegeEvidence evidence = GetSiegeEvidence(station, out int humanShips);
+                _siegeLatch.Observe(station.Id, evidence, humanShips, PlanarDistance(origin, station.Position), now);
+                if (station.Id == _siegeLatch.StationId) latched = station.Entity;
+            }
+            long siegeId = _siegeLatch.Resolve(now);
+            if (siegeId == 0) return null;
+            if (latched != null && latched.Id == siegeId) return latched;
+            for (int i = 0; i < bases.Count; i++)
+                if (bases[i].Id == siegeId) return bases[i].Entity;
+            return null;
+        }
+
+        private AllySiegeEvidence GetSiegeEvidence(AiWorldSnapshot.Entry station, out int humanShips)
+        {
+            AllySiegeEvidence evidence = AllySiegeEvidence.None;
+            humanShips = 0;
+            float hullRadius = station.Entity.TryGetFacade(out IStationHullFacade hull)
+                ? hull.GetHullRadius(station.Position) : 0f;
+            float stationReach = GetWeaponRange(station.Entity);
+            for (int i = 0; i < _allyHumanShips.Count; i++)
+            {
+                GameEntity human = _allyHumanShips[i];
+                AllySiegeEvidence shipEvidence = AllySiegeEvidence.None;
+                bool hasCombat = human.TryGetFacade(out IUnitCombatObserverFacade combat);
+                // L8 (2026-11-30 battle): an attack order counts only from a ship that sees the station's defense area
+                // (its radar reaches it); an order given across the map flagged a siege 250 s before any damage.
+                if (hasCombat && human.TryGetFacade(out IUnitOrderObserverFacade orders) &&
+                    orders.CurrentOrder == UnitOrderType.Attack && orders.AttackTarget != null &&
+                    PlanarDistance(human.GetFacade<IEntityTransformFacade>().Transform.position, station.Position) <=
+                    hullRadius + stationReach + combat.RadarRange &&
+                    IsStationSide(orders.AttackTarget, station, hullRadius, stationReach, out _))
+                    shipEvidence |= AllySiegeEvidence.Orders;
+                if (hasCombat && combat.Target != null &&
+                    IsStationSide(combat.Target, station, hullRadius, stationReach, out float targetDistance))
+                {
+                    GameEntity target = combat.Target;
+                    bool structure = target == station.Entity || target.TryGetFacade(out IStructureKindFacade kind) &&
+                        kind.Kind == StructureKind.DefendPlatform;
+                    if (structure) shipEvidence |= AllySiegeEvidence.Damage;
+                    else if (PlanarDistance(human.GetFacade<IEntityTransformFacade>().Transform.position,
+                                 station.Position) >= targetDistance)
+                        shipEvidence |= AllySiegeEvidence.Fight;
+                }
+                if (shipEvidence == AllySiegeEvidence.None) continue;
+                evidence |= shipEvidence;
                 humanShips++;
             }
-            return humanShips;
+            return evidence;
         }
+
+        /// <summary>
+        /// The station itself, or a hostile unit of its owner's team inside its own or the station's weapon reach of the
+        /// station hull (a platform or a defender).
+        /// </summary>
+        private bool IsStationSide(GameEntity target, AiWorldSnapshot.Entry station, float hullRadius, float stationReach,
+            out float distance)
+        {
+            distance = 0f;
+            if (target == station.Entity) return true;
+            if (target.HealthModel.IsDestroyed || !_playerRoster.IsHostile(_owner.Id, target.Owner) ||
+                !_playerRoster.IsAllied(station.Owner, target.Owner) ||
+                !target.TryGetFacade(out IEntityTransformFacade transform)) return false;
+            distance = PlanarDistance(transform.Transform.position, station.Position);
+            return distance <= hullRadius + Mathf.Max(stationReach, GetWeaponRange(target));
+        }
+
+        private static float GetWeaponRange(GameEntity entity) =>
+            entity.TryGetFacade(out IUnitCombatObserverFacade combat) ? combat.WeaponRange :
+            entity.TryGetFacade(out IWeaponReachFacade reach) ? reach.WeaponRange : 0f;
 
         /// <summary>
         /// S1a / S1b assault target order: a hostile ship fighting near the fleet and no farther from the station than the

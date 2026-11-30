@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Models.Factions;
+using EmpireAtWar.Models.Reinforcement;
 
 namespace EmpireAtWar.Entities.EnemyFaction.Models
 {
@@ -83,6 +84,19 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models
                     count++;
             }
             return count;
+        }
+
+        /// <summary>Population of finished ships and squadrons still waiting to land.</summary>
+        public int CountReadyCombatCapacity()
+        {
+            int capacity = 0;
+            for (int i = 0; i < _builds.Count; i++)
+            {
+                UnitRequest request = _builds[i].Request;
+                if (_builds[i].TimeLeft <= 0f && ReinforcementModel.UsesCapacity(request))
+                    capacity += request.FactionData.UnitCapacity;
+            }
+            return capacity;
         }
 
         public float GetRemainingTime(string requestId)

@@ -631,6 +631,7 @@ namespace EmpireAtWar.Tests.Editor
 
         // User 2026-11-26: the AI buys past the fleet cap into a reserve; reserve ships land only into live capacity, and
         // freed capacity goes first to the oldest waiting ship (an Executor), so smaller ships cannot take every slot.
+        // A losing fight fields the whole cap (G4), so the cap itself is the limit here.
         [Test]
         public void ReserveShips_LandIntoLiveCapacity_OldestWaitingShipFirst()
         {
@@ -645,7 +646,7 @@ namespace EmpireAtWar.Tests.Editor
                 var limits = new EnemyUnitLimitModel();
                 var spawnPoints = new BlockedShipSpawnPoints { IsBlocked = false };
                 var factory = new TrackingShipFactory(shipObject.AddComponent<ShipEntity>());
-                var controller = new EnemyFactionController(aiState: new IdleAiState(), model: new EnemyFactionModel(null, null),
+                var controller = new EnemyFactionController(aiState: new IdleAiState(fightingUnequal: true), model: new EnemyFactionModel(null, null),
                     shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
                     economyProvider: new TrackingEconomyProvider(), wallet: new TrackingWallet(), shipSpawnPoints: spawnPoints,
                     unitLimitModel: limits, reinforcementData: data,
@@ -678,6 +679,54 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(factory.Created, Is.EqualTo(new[]
                     { ShipType.Recusant, ShipType.Munificent, ShipType.Venator, ShipType.Arquitens }));
                 Assert.That(controller.PendingBuilds, Is.Empty);
+                Assert.That(limits.DeployedUnitCapacity, Is.LessThanOrEqualTo(MAX_UNIT_CAPACITY));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(shipObject);
+                UnityEngine.Object.DestroyImmediate(data);
+            }
+        }
+
+        // G4 (D4, 2026-11-30): normal play fields only the field share of the cap; the rest waits as paid reserve. A
+        // flagship lands into the room above the share, and a losing fight fields the whole cap.
+        [TestCase(false, false, false)]
+        [TestCase(false, true, true)]
+        [TestCase(true, false, true)]
+        public void ReserveShips_FieldTheShareOfTheCapUntilAFightIsUnequal(bool fightingUnequal, bool flagship,
+            bool expectLanded)
+        {
+            var data = ScriptableObject.CreateInstance<ReinforcementData>();
+            var shipObject = new GameObject("Field share test ship");
+            try
+            {
+                const int MAX_UNIT_CAPACITY = 100;
+                SetBackingField(data, nameof(ReinforcementData.MaxUnitCapacity), MAX_UNIT_CAPACITY);
+                int share = EnemyFieldCapacityRule.GetFieldCapacity(MAX_UNIT_CAPACITY, 1, false);
+                Assume.That(share, Is.LessThan(MAX_UNIT_CAPACITY - EnemyFieldCapacityRule.FLAGSHIP_CAPACITY));
+                FactionData fillData = CreateShipData(unitCapacity: share);
+                FactionData lastData = CreateShipData(unitCapacity: flagship ? EnemyFieldCapacityRule.FLAGSHIP_CAPACITY : 1);
+                var limits = new EnemyUnitLimitModel();
+                var factory = new TrackingShipFactory(shipObject.AddComponent<ShipEntity>());
+                var controller = new EnemyFactionController(aiState: new IdleAiState(fightingUnequal),
+                    model: new EnemyFactionModel(null, null),
+                    shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
+                    economyProvider: new TrackingEconomyProvider(), wallet: new TrackingWallet(),
+                    shipSpawnPoints: new BlockedShipSpawnPoints { IsBlocked = false },
+                    unitLimitModel: limits, reinforcementData: data,
+                    enemyStructurePlacementService: new UnavailableStructurePlacement(),
+                    productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
+                    squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
+                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: null,
+                    secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
+                controller.Purchase(new ShipUnitRequest(fillData, ShipType.Recusant));
+                controller.Advance(1f);
+                Assert.That(limits.DeployedUnitCapacity, Is.EqualTo(share));
+
+                controller.Purchase(new ShipUnitRequest(lastData, ShipType.Munificent));
+                controller.Advance(1f);
+
+                Assert.That(factory.Created.Contains(ShipType.Munificent), Is.EqualTo(expectLanded));
                 Assert.That(limits.DeployedUnitCapacity, Is.LessThanOrEqualTo(MAX_UNIT_CAPACITY));
             }
             finally
@@ -1404,6 +1453,8 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class IdleAiState : IEnemyAiStateProvider
         {
+            public IdleAiState(bool fightingUnequal = false) => IsFightingUnequal = fightingUnequal;
+            public bool IsFightingUnequal { get; }
             public EnemyStrategicState CurrentState => EnemyStrategicState.Hold;
             public int ActiveShipCount => 0;
             public bool TryGetReinforcementRally(out Vector3 rally, out bool defendHome)

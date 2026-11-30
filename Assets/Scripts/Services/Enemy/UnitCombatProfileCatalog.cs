@@ -10,6 +10,8 @@ using EmpireAtWar.Entities.Squadrons.Data;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Mvc;
+using EmpireAtWar.Services.ShipAbilities;
+using EmpireAtWar.Services.ShipAbilities.Abilities;
 
 namespace EmpireAtWar.Services.Enemy
 {
@@ -31,16 +33,32 @@ namespace EmpireAtWar.Services.Enemy
             new Dictionary<DefendPlatformType, UnitCombatProfile>();
         private FactionCatalog _factions;
 
+        private readonly ShipAbilityCatalog _abilities;
+        private readonly List<AbilityDamageRate> _abilityRates = new List<AbilityDamageRate>();
+
         public UnitCombatProfileCatalog(
             IAssetService assetService,
             ShipsData shipsData,
             WeaponsData weaponsData,
-            DamageMatrixData damageMatrix)
+            DamageMatrixData damageMatrix,
+            ShipAbilityCatalog abilities = null)
         {
+            _abilities = abilities;
             _assetService = assetService;
             _shipsData = shipsData;
             _weaponsData = weaponsData;
             _damageMatrix = damageMatrix;
+        }
+
+        private readonly Dictionary<UnitTypeId, UnitStrengthMark> _marks = new Dictionary<UnitTypeId, UnitStrengthMark>();
+
+        /// <summary>G9: the cached strength mark of a unit type, built once from its profile.</summary>
+        public UnitStrengthMark GetStrengthMark(UnitTypeId unitTypeId)
+        {
+            if (_marks.TryGetValue(unitTypeId, out UnitStrengthMark mark)) return mark;
+            mark = UnitStrengthMark.From(Get(unitTypeId));
+            _marks.Add(unitTypeId, mark);
+            return mark;
         }
 
         public UnitCombatProfile Get(UnitTypeId unitTypeId)
@@ -76,8 +94,38 @@ namespace EmpireAtWar.Services.Enemy
             return UnitCombatProfileFactory.Create(data.ShipClass, data.Hull, data.Shields,
                 data.WeaponLoadout, _weaponsData, _damageMatrix, hangar,
                 shieldRegen: data.ShieldRegenerateValue / data.ShieldRegenerateDelay, speed: data.Speed,
-                price: GetShipPrice(shipType), faction: GetShipFaction(shipType), roles: data.Roles);
+                price: GetShipPrice(shipType), faction: GetShipFaction(shipType), roles: data.Roles,
+                abilities: GetAbilityRates(data));
         }
+
+        /// <summary>
+        /// G8.2: damage abilities the profile rates. Only the superlaser so far; other damage abilities (G8.3) are
+        /// listed in the plan and still unrated.
+        /// </summary>
+        private IReadOnlyList<AbilityDamageRate> GetAbilityRates(ShipData data)
+        {
+            if (_abilities == null) return null;
+            _abilityRates.Clear();
+            foreach (ShipAbilityId id in data.Abilities)
+            {
+                ShipAbilityDefinition definition = _abilities.Get(id);
+                if (definition.Settings is SuperlaserSettings superlaser)
+                    _abilityRates.Add(new AbilityDamageRate(superlaser.DamageType, superlaser.Damage,
+                        definition.Duration + definition.RecoveryDelay, target => SuperlaserMultiplier(superlaser, target)));
+            }
+            return _abilityRates.Count == 0 ? null : _abilityRates.ToArray();
+        }
+
+        private static float SuperlaserMultiplier(SuperlaserSettings superlaser, ShipClass target) => target switch
+        {
+            ShipClass.Structure => superlaser.VsStructure,
+            ShipClass.Dreadnought => superlaser.VsDreadnought,
+            ShipClass.BattleCruiser => superlaser.VsBattleCruiser,
+            ShipClass.Capital => superlaser.VsCapital,
+            ShipClass.HeavyCruiser => superlaser.VsHeavyCruiser,
+            ShipClass.Cruiser => superlaser.VsCruiser,
+            _ => superlaser.VsOther
+        };
 
         /// <summary>
         /// A structure rated from the weapons it fires now (a station's live hardpoints): no stored loadout exists for

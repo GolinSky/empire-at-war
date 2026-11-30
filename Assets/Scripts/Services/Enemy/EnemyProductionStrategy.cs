@@ -220,6 +220,8 @@ namespace EmpireAtWar.Services.Enemy
                 EnemyForwardSpawnAnchors.CAPITAL_ESCORT_SHIPS, HasLandableAffordableCapital());
             if (TryBuyPatrolWing()) return;
             int shipCount = CountReservedShips();
+            if (TryBuyHeroWing(shipCount)) return;
+            if (TryBuyAllySiegePlatform()) return;
             int miningFacilityCount = CountReservedMiningFacilities();
             int defensePlatformCount = CountReservedDefensePlatforms();
             bool canPlaceStructure = _enemyStructurePlacementService.TryGetPosition(out _);
@@ -306,7 +308,8 @@ namespace EmpireAtWar.Services.Enemy
             // One platform queued or under construction at a time; its tier interval already filtered the selection (W50).
             // A repair platform is never a first platform: it only joins armed ones (its position was checked at selection).
             bool isRepairPlatform = hasDefenseSelection && EnemyRepairPlatformRule.IsRepairPlatform(defense.Key);
-            bool canBuildDefense = !_purchaseProcessor.HasPlatformInProgress &&
+            // L5 (2026-11-30 battle: 118k banked at the cap): a must-spend AI builds platforms in parallel.
+            bool canBuildDefense = (!_purchaseProcessor.HasPlatformInProgress || _factionModel.MustSpend) &&
                 !platformsBlockedByPressure && hasDefenseSelection && IsAffordable(defense.Value) &&
                 (isRepairPlatform
                     ? !firstPlatformsOnly
@@ -806,9 +809,11 @@ namespace EmpireAtWar.Services.Enemy
                     requireAffordable);
             }
 
+            // G4.3 (2026-11-30): slots are priced against the live fleet cap, not the free remainder: at 1 free slot a
+            // 25-population flagship cost 25× a 1-slot unit and was never picked (Executor, Viscount, MC80, Xyston).
             if (!_counterModel.TrySelect(_ownForce, _hostileForce, _candidates, out int index,
                     _economyModel.Money,
-                    PurchaseCapacityLimit - _unitLimitModel.CurrentUnitCapacity,
+                    _reinforcementData.MaxUnitCapacity,
                     emergency, timeToLoss))
             {
                 return false;
@@ -1321,6 +1326,74 @@ namespace EmpireAtWar.Services.Enemy
             RecordExtraPurchase(request);
             _purchaseProcessor.Purchase(request);
             return true;
+        }
+
+        /// <summary>G5.4: money of this many platform prices makes the AI rich enough to fortify an ally's station.</summary>
+        private const float ALLY_SIEGE_RICH_FACTOR = 4f;
+
+        /// <summary>
+        /// G5.4 (D3, no money transfer): a rich AI builds platforms behind a besieged allied station, a repair platform
+        /// first, then the best armed platform it can pay for. One platform at a time; not under own station pressure.
+        /// </summary>
+        private bool TryBuyAllySiegePlatform()
+        {
+            if (_stationPressure.HasPressure || PriorityConstructionPending || _purchaseProcessor.HasPlatformInProgress)
+                return false;
+            KeyValuePair<DefendPlatformType, FactionData> repair = default;
+            KeyValuePair<DefendPlatformType, FactionData> armed = default;
+            bool hasRepair = false;
+            bool hasArmed = false;
+            foreach (KeyValuePair<DefendPlatformType, FactionData> option in _factionModel.DefendPlatforms)
+            {
+                if (!IsAvailable(option.Value) || !IsAffordable(option.Value) ||
+                    !(_factionModel.MustSpend || _economyModel.Money >= ALLY_SIEGE_RICH_FACTOR * option.Value.Price) ||
+                    !CanReserve<DefendPlatformUnitRequest>(option.Key.ToString(), option.Value)) continue;
+                if (EnemyRepairPlatformRule.IsRepairPlatform(option.Key))
+                {
+                    repair = option;
+                    hasRepair = true;
+                }
+                else if (!hasArmed || option.Value.Price > armed.Value.Price)
+                {
+                    armed = option;
+                    hasArmed = true;
+                }
+            }
+            KeyValuePair<DefendPlatformType, FactionData> choice;
+            if (hasRepair && _enemyStructurePlacementService.TryGetAllySiegePlatformPosition(true, out _)) choice = repair;
+            else if (hasArmed && _enemyStructurePlacementService.TryGetAllySiegePlatformPosition(false, out _))
+                choice = armed;
+            else return false;
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "allySiegePlatform",
+                FormattableString.Invariant($"unit={choice.Key};price={choice.Value.Price};money={_economyModel.Money:F1}"));
+            UnitRequest request = _requestFactory.ConstructUnitRequest(choice.Value, choice.Key);
+            RecordExtraPurchase(request);
+            _purchaseProcessor.PurchaseAllySiegePlatform(request);
+            return true;
+        }
+
+        /// <summary>
+        /// G8 (2026-11-30): every available hero wing is bought once the money pays for it and rebought after its loss,
+        /// outside the wing cap and the strikecraft-specialist skip of counter picks (heroes were never bought). Not
+        /// before the minimum fleet and not while the station is critical or a priority build waits.
+        /// </summary>
+        private bool TryBuyHeroWing(int shipCount)
+        {
+            if (_stationPressure.IsStationCritical || PriorityConstructionPending ||
+                _decisionModel.NeedsMinimumFleet(shipCount)) return false;
+            foreach (KeyValuePair<SquadronType, FactionData> option in _factionModel.SquadronFactionData)
+            {
+                if (_profileCatalog.Get(UnitTypeId.Squadron(option.Key)).ShipClass != ShipClass.HeroStrikecraft ||
+                    !IsAvailable(option.Value) || !IsAffordable(option.Value) ||
+                    !CanReserve<SquadronUnitRequest>(option.Key.ToString(), option.Value)) continue;
+                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "heroPurchase",
+                    FormattableString.Invariant($"unit={option.Key};price={option.Value.Price};money={_economyModel.Money:F1}"));
+                UnitRequest request = _requestFactory.ConstructUnitRequest(option.Value, option.Key);
+                RecordExtraPurchase(request);
+                _purchaseProcessor.Purchase(request);
+                return true;
+            }
+            return false;
         }
 
         /// <summary>

@@ -813,6 +813,108 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(decision.State, Is.EqualTo(EnemyStrategicState.AssaultBase));
         }
 
+        // G3 (2026-11-30): a rich AI at the cap attacks even when outmatched, with the whole fleet; it never holds or
+        // pulls back. L7: below an even fight a zone comes before the enemy fleet; the fleet is the last target.
+        [TestCase(true, true, 0.5f, EnemyStrategicState.CaptureZone)]
+        [TestCase(true, false, 0.5f, EnemyStrategicState.HuntFleet)]
+        [TestCase(true, true, 1.5f, EnemyStrategicState.HuntFleet)]
+        [TestCase(false, true, 0.5f, EnemyStrategicState.CaptureZone)]
+        [TestCase(false, false, 0.5f, EnemyStrategicState.AssaultBase)]
+        public void MustSpend_AttacksWithTheWholeFleetEvenWhenOutmatched(bool enemyShips, bool captureTarget,
+            float fleetAdvantage, EnemyStrategicState expected)
+        {
+            EnemyStrategicDecision decision = new EnemyStrategicDecisionModel().Evaluate(
+                CreateSnapshot(BattleVictoryCondition.DestroyEnemyFleet, EnemyAiDifficulty.UltraHard,
+                    ownShipCount: 10, enemyShipCount: enemyShips ? 12 : 0, ownedCapturableZoneCount: 2,
+                    fleetAdvantage: fleetAdvantage, hasCaptureTarget: captureTarget, canAssaultBase: false,
+                    canHuntFleet: false, mustSpend: true));
+
+            Assert.That(decision.State, Is.EqualTo(expected));
+            Assert.That(decision.CommittedShipCount, Is.EqualTo(10));
+        }
+
+        [Test]
+        public void MustSpend_DoesNotDisengageFromALosingLocalFight()
+        {
+            EnemyAiDifficultyProfile profile = EnemyAiDifficultyProfile.Get(EnemyAiDifficulty.UltraHard);
+            EnemyStrategicSnapshot Snapshot(bool mustSpend) => new EnemyStrategicSnapshot(
+                BattleVictoryCondition.DestroyEnemyFleet, EnemyAiDifficulty.UltraHard, ownShipCount: 6,
+                enemyShipCount: 8, ownedCapturableZoneCount: 1, fleetAdvantage: 0.5f, baseThreatRatio: 0f,
+                hasCaptureTarget: false, hasEnemyBaseTarget: true, hasOwnBase: true,
+                localAdvantage: profile.RetreatAdvantage * 0.5f, hasLocalThreat: true, canDisengage: true,
+                canHuntFleet: true, mustSpend: mustSpend);
+
+            Assert.That(new EnemyStrategicDecisionModel().Evaluate(Snapshot(false)).State,
+                Is.EqualTo(EnemyStrategicState.RetreatValue), "Without must-spend the outmatched fleet pulls back.");
+            Assert.That(new EnemyStrategicDecisionModel().Evaluate(Snapshot(true)).State,
+                Is.Not.EqualTo(EnemyStrategicState.RetreatValue));
+        }
+
+        // L1 (2026-11-30 battle): must-spend pulled the ally off a winning allied siege to hunt the fleet.
+        [Test]
+        public void MustSpend_KeepsAJoinedAlliedAssault()
+        {
+            EnemyStrategicDecision decision = new EnemyStrategicDecisionModel().Evaluate(
+                CreateSnapshot(BattleVictoryCondition.DestroyEnemyFleet, EnemyAiDifficulty.UltraHard,
+                    ownShipCount: 10, enemyShipCount: 25, ownedCapturableZoneCount: 2,
+                    fleetAdvantage: 2f, hasCaptureTarget: true, joinsAllyAssault: true, mustSpend: true));
+
+            Assert.That(decision.State, Is.EqualTo(EnemyStrategicState.AssaultBase));
+            Assert.That(decision.CommittedShipCount, Is.EqualTo(10));
+        }
+
+        // L3 (2026-11-30 battle): the smoothed local rating lagged (raw 1.13, smoothed 0.27) and started a retreat.
+        [Test]
+        public void Disengage_NeedsTheLiveLocalRatingBelowTheRetreatLine()
+        {
+            EnemyAiDifficultyProfile profile = EnemyAiDifficultyProfile.Get(EnemyAiDifficulty.UltraHard);
+            EnemyStrategicSnapshot Snapshot(float raw) => new EnemyStrategicSnapshot(
+                BattleVictoryCondition.DestroyEnemyFleet, EnemyAiDifficulty.UltraHard, ownShipCount: 6,
+                enemyShipCount: 8, ownedCapturableZoneCount: 1, fleetAdvantage: 1f, baseThreatRatio: 0f,
+                hasCaptureTarget: false, hasEnemyBaseTarget: true, hasOwnBase: true,
+                localAdvantage: profile.RetreatAdvantage * 0.5f, localRaw: raw, hasLocalThreat: true, canDisengage: true);
+
+            Assert.That(new EnemyStrategicDecisionModel().Evaluate(Snapshot(profile.RetreatAdvantage * 0.5f)).State,
+                Is.EqualTo(EnemyStrategicState.RetreatValue));
+            Assert.That(new EnemyStrategicDecisionModel().Evaluate(Snapshot(profile.RetreatAdvantage * 2f)).State,
+                Is.Not.EqualTo(EnemyStrategicState.RetreatValue));
+        }
+
+        // L3: a latched retreat ends after MAX_RETREAT_LATCH_SECONDS, and at once for a joined allied assault.
+        [TestCase(false)]
+        [TestCase(true)]
+        public void RetreatLatch_EndsAfterItsCapOrForAnAlliedAssault(bool joinsAllyAssault)
+        {
+            EnemyAiDifficultyProfile profile = EnemyAiDifficultyProfile.Get(EnemyAiDifficulty.UltraHard);
+            var model = new EnemyStrategicDecisionModel();
+            model.Evaluate(new EnemyStrategicSnapshot(BattleVictoryCondition.DestroyEnemyFleet, EnemyAiDifficulty.UltraHard,
+                ownShipCount: 6, enemyShipCount: 8, ownedCapturableZoneCount: 1, fleetAdvantage: 1f,
+                baseThreatRatio: 0f, hasCaptureTarget: false, hasEnemyBaseTarget: true, hasOwnBase: true,
+                localAdvantage: profile.RetreatAdvantage * 0.5f, hasLocalThreat: true, canDisengage: true), now: 0f);
+            EnemyStrategicSnapshot calm = new EnemyStrategicSnapshot(BattleVictoryCondition.DestroyEnemyFleet,
+                EnemyAiDifficulty.UltraHard, ownShipCount: 6, enemyShipCount: 8, ownedCapturableZoneCount: 1,
+                fleetAdvantage: 2f, baseThreatRatio: 0f, hasCaptureTarget: true, hasEnemyBaseTarget: true,
+                hasOwnBase: true, hasReachedRetreatPoint: false, canAssaultBase: true,
+                joinsAllyAssault: joinsAllyAssault);
+
+            EnemyStrategicState early = model.Evaluate(calm,
+                now: EnemyStrategicDecisionModel.MIN_STATE_SECONDS + 1f).State;
+            Assert.That(early == EnemyStrategicState.RetreatValue, Is.EqualTo(!joinsAllyAssault));
+            Assert.That(model.Evaluate(calm, now: EnemyStrategicDecisionModel.MAX_RETREAT_LATCH_SECONDS + 1f).State,
+                Is.Not.EqualTo(EnemyStrategicState.RetreatValue));
+        }
+
+        [Test]
+        public void MustSpend_StationPressureStillDefends()
+        {
+            EnemyStrategicDecision decision = new EnemyStrategicDecisionModel().Evaluate(
+                CreateSnapshot(BattleVictoryCondition.DestroyEnemyFleet, EnemyAiDifficulty.UltraHard,
+                    ownShipCount: 10, enemyShipCount: 5, ownedCapturableZoneCount: 2, fleetAdvantage: 2f,
+                    hasStationPressure: true, mustSpend: true));
+
+            Assert.That(decision.State, Is.EqualTo(EnemyStrategicState.DefendBase));
+        }
+
         private static EnemyStrategicSnapshot CreateSnapshot(
             BattleVictoryCondition victoryCondition,
             EnemyAiDifficulty difficulty,
@@ -832,7 +934,8 @@ namespace EmpireAtWar.Tests.Editor
             bool hasSafeRetreat = true,
             bool hasEconomyRaidTarget = false,
             bool isStationCritical = false, bool canAssaultBase = true, bool canHuntFleet = true,
-            bool hasSecuredCentre = false, bool isEndGame = false, bool joinsAllyAssault = false)
+            bool hasSecuredCentre = false, bool isEndGame = false, bool joinsAllyAssault = false,
+            bool mustSpend = false)
         {
             return new EnemyStrategicSnapshot(
                 victoryCondition: victoryCondition,
@@ -857,7 +960,7 @@ namespace EmpireAtWar.Tests.Editor
                 canAssaultBase: canAssaultBase, canHuntFleet: canHuntFleet,
                 hasSecuredCentre: hasSecuredCentre, hasGuardSite: hasSecuredCentre,
                 isCentreGuardGoal: hasSecuredCentre && !canAssaultBase,
-                isEndGame: isEndGame, joinsAllyAssault: joinsAllyAssault);
+                isEndGame: isEndGame, joinsAllyAssault: joinsAllyAssault, mustSpend: mustSpend);
         }
     }
 }

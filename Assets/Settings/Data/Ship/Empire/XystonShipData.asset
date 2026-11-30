@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: XystonShipData
   m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Entities.Ship.ShipData
   <MinMoveCoefficient>k__BackingField: 0.4
-  usesArtilleryStandoff: 0
+  usesArtilleryStandoff: 1
   <ShowBattleMarker>k__BackingField: 0
   visionHull:
   - {x: -70.87517, y: -98.919304}
@@ -70,4 +70,4 @@ MonoBehaviour:
     count: 6
   - weaponType: 128
     count: 5
-  roles: 552
+  roles: 5672
