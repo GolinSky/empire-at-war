@@ -22,7 +22,7 @@ tags:
 - 2026-11-30: plan only, from a source review. No code changed, no tests run.
 - 2026-11-30: user decided `D1`–`D4` (below). Order: centralized system first, target rules on top of it.
 - 2026-11-30: assumptions `A1`–`A5` confirmed. Coordinator, claims, target rules, `D1` and `D4` implemented → see `Progress`.
-- 2026-11-30: `B7` online code done (attack target replicated). Open: `B5` decision, two-machine online check, user battle check.
+- 2026-11-30: `B7` online code done (attack target replicated). `B5` done: Laser Beam role `Target` (data). Open: `Abilities` + `ExecutorShipTests` run for `B5`, two-machine online check, user battle check.
 
 ## Progress (2026-11-30)
 
@@ -60,9 +60,10 @@ tags:
 
 ### Remaining
 
-- [ ] `B5` Laser Beam (`LaserBeam = 10`, `ExecutorLaserBeam = 33`, role `Weapons`) on a lone ordered station → user decision:
-  - Option 1: role `Target` (data only) → fires at any hostile in range like Proton Beam, including strikecraft when nothing else is near.
-  - Option 2: an attack order on a station counts as an engagement → also triggers weapon power boosts during a station siege.
+- [x] `B5`, 2026-11-30: user chose Option 1. `ShipAbilityCatalog.asset`: `LaserBeam = 10` and `ExecutorLaserBeam = 33` `autoPower` `Weapons` (2) → `Target` (3). Only the Executor carries a Laser Beam (`33`); id `10` is unused. Both use `ProtonBeamSettings` → `UntilLethal`, `WaitsForOrderedTarget` already apply.
+  - Effect: an ordered station → waits for range, then fires; no order → own pick (warships first, strikecraft only when nothing else is in range).
+  - Rejected Option 2 (station siege counts as engaged): would also fire Boost Weapon Power / Power to Main Batteries on ~44 ship types during sieges → a balance change.
+  - Verified: Unity reads both entries as `Target` after refresh + reserialize. Tests not run: runner busy with another session (`Abilities`, `ExecutorShipTests` pending).
 - [x] Online (`B7`) code, 2026-11-30: `UnitOrderStateMessage.TargetId` carries the host's attack-order target; `HostUnitOrderSender` resends on target change; `ClientUnitOrderReceiver` → `IUnitOrderReplicaFacade.ApplyReplicaOrder(order, attackTarget, isNewOrder)`; `ShipOrderRunner.AttackTarget` returns the replica target on clients. Client coordinator now applies the same `D1` rule as the host → no refused re-requests.
   - Changed from Phase 4: client keeps its own pick (host re-validates) instead of a host-assigned target; no "open request" guard. Why: with the same rule on both sides refusals are rare, and the 2-check confirmation already spaces requests ≥ 1 s.
   - Squadrons ignore the field: they already replay the host's attacks (`ClientCombatEventReceiver.OnAttack`).

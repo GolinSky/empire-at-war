@@ -43,7 +43,7 @@ MonoBehaviour:
         isToggle: 0
         requiresEnemyTarget: 1
         range: 500
-        autoPower: 2
+        autoPower: 3
         autoUseStartDelay: 0
         settings:
           rid: 7607833764655792234
@@ -59,7 +59,7 @@ MonoBehaviour:
         isToggle: 0
         requiresEnemyTarget: 1
         range: 1500
-        autoPower: 2
+        autoPower: 3
         autoUseStartDelay: 0
         settings:
           rid: 7607833764655792233
