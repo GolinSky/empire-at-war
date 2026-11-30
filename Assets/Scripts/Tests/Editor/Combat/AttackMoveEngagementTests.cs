@@ -237,21 +237,26 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void KeepsFacing_OnlyWhileTheTargetIsReportedAliveAndInHeldReach()
+        public void KeepsFacing_WhileTheTargetIsReportedAliveAndInHeldReachOrNoEnemyIs()
         {
             AttackMoveEngagement engagement = new AttackMoveEngagement();
             FakeEntity target = new FakeEntity(1);
             int member = engagement.Join();
             engagement.Report(member, new IEntity[] { target });
+            Func<bool> enemyInReach = () => true;
+            Func<bool> noEnemyInReach = () => false;
 
-            Assert.That(engagement.KeepsFacing(target, ANY), Is.True);
-            Assert.That(engagement.KeepsFacing(null, ANY), Is.False);
-            Assert.That(engagement.KeepsFacing(target, enemy => false), Is.False, "Out of held reach.");
+            Assert.That(engagement.KeepsFacing(target, ANY, enemyInReach), Is.True);
+            Assert.That(engagement.KeepsFacing(null, ANY, noEnemyInReach), Is.False);
+            Assert.That(engagement.KeepsFacing(target, enemy => false, enemyInReach), Is.False,
+                "Out of held reach while another enemy is in it.");
+            Assert.That(engagement.KeepsFacing(target, enemy => false, noEnemyInReach), Is.True,
+                "Out of held reach with no enemy in it: no hunting between far targets.");
             target.Health.IsDestroyedValue = true;
-            Assert.That(engagement.KeepsFacing(target, ANY), Is.False, "Destroyed.");
+            Assert.That(engagement.KeepsFacing(target, ANY, noEnemyInReach), Is.False, "Destroyed.");
             target.Health.IsDestroyedValue = false;
             engagement.Report(member, Array.Empty<IEntity>());
-            Assert.That(engagement.KeepsFacing(target, ANY), Is.False, "No longer reported.");
+            Assert.That(engagement.KeepsFacing(target, ANY, noEnemyInReach), Is.False, "No longer reported.");
         }
 
         [Test]

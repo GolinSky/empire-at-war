@@ -43,6 +43,7 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
         private readonly IRadarComponent _radar;
         private readonly Func<IEntity, float> _rangeTo;
         private readonly Func<IEntity, bool> _isInHeldReach;
+        private readonly Func<bool> _hasEnemyInHeldReach;
         private readonly Func<IEntity, int> _priority;
         private readonly IShipThreatSense _threats;
         private AttackMoveEngagement _nextEngagement;
@@ -100,6 +101,7 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
             _threats = threats;
             _rangeTo = enemy => _movement.GetRange(enemy.GetFacade<IEntityTransformFacade>().Transform.position);
             _isInHeldReach = enemy => ShipEngagement.CanEngage(enemy, _movement, _weapon, isHolding: true);
+            _hasEnemyInHeldReach = HasEnemyInHeldReach;
             _priority = enemy => AttackMoveEngagement.ShipFacingRank(
                 ShipEngagement.CanEngage(enemy, _movement, _weapon), ShipEngagement.IsPreferred(enemy, _weapon),
                 ShipEngagement.ThreatRank(enemy, threats));
@@ -203,8 +205,9 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
             {
                 _nextSearchTime = Time.time + SEARCH_INTERVAL;
                 _hasSearched = true;
-                // Sticky: an in-reach facing target is kept until it dies, leaves the group's contacts or reach.
-                IEntity next = _engagement.KeepsFacing(_facingTarget, _isInHeldReach)
+                // Sticky: a facing target is kept until it dies or leaves the group's contacts; an in-reach one also
+                // until it leaves reach, an out-of-reach one until another enemy comes into reach.
+                IEntity next = _engagement.KeepsFacing(_facingTarget, _isInHeldReach, _hasEnemyInHeldReach)
                     ? _facingTarget
                     : _engagement.SelectTarget(_member, _rangeTo, NOT_PREFERRED, priority: _priority);
                 if (next == null && _facingTarget != null) _movement.CancelCombatHold();
@@ -239,6 +242,10 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
         // A ship ahead stopped short: this slot moves back by the same amount, so rows keep their spacing.
         private bool FollowPullBack()
         {
+            // Only flying ships follow it. A ship already stopped and facing an enemy holds where it is: a shrinking or
+            // cleared pull-back otherwise sent it to a slot off its bow (18:56 battle: Dauntless pivoted -119°
+            // to a slot 785 away, then was pulled back again 2.8 s later).
+            if (_hasArrived && _facingTarget != null && !_movement.IsMoving) return false;
             Vector3 goal = GetGoal();
             if (PlanarGeometry.Distance(goal, _goal) <= _movement.NavigationRadius) return false;
             _goal = goal;

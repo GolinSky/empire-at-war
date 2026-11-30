@@ -1193,6 +1193,36 @@ namespace EmpireAtWar.Tests.Movement
         }
 
         [Test]
+        public void AttackMove_StoppedShipFacingAnEnemyIgnoresAClearedPullBack()
+        {
+            const BindingFlags PRIVATE_INSTANCE = BindingFlags.Instance | BindingFlags.NonPublic;
+            AttackMoveEngagement engagement = new AttackMoveEngagement();
+            int front = engagement.Join();
+            engagement.SetPullBack(front, 0f, 1000f, 0f, 0f, 300f);
+            // Beyond reach: the ship holds on its pulled-back goal and only faces the enemy.
+            _target.Transform.position = Vector3.forward * 600f + Vector3.right * 300f;
+            Radar radar = new Radar();
+            radar.Enemies.Add(_target);
+            AttackMoveState state = new AttackMoveState(_movement, _weapon, radar, new FakeShipThreats());
+            state.SetData(Vector3.forward * 900f, engagement);
+            state.Enter();
+            _movement.FinishLeg();
+            FieldInfo nextSearch = typeof(AttackMoveState).GetField("_nextSearchTime", PRIVATE_INSTANCE);
+            nextSearch.SetValue(state, float.NegativeInfinity);
+            state.Tick(0.1f);
+            Assert.That(state.IsEngaging, Is.True);
+            int moves = _movement.MoveCount;
+
+            engagement.ClearPullBack(front);
+            nextSearch.SetValue(state, float.NegativeInfinity);
+            state.Tick(0.1f);
+
+            Assert.That(_movement.MoveCount, Is.EqualTo(moves), "No pivot toward the slot off its bow.");
+            Assert.That(_movement.IsMoving, Is.False);
+            state.Exit();
+        }
+
+        [Test]
         public void AttackMove_ShipAlreadyInReachStaysWhereItIsEvenWithItsSlotBehindIt()
         {
             const BindingFlags PRIVATE_INSTANCE = BindingFlags.Instance | BindingFlags.NonPublic;

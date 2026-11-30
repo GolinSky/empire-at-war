@@ -185,11 +185,14 @@ namespace EmpireAtWar.Entities.BaseEntity.Orders
             (inReach ? SHIP_IN_REACH_RANK : 0) + (preferred ? SHIP_PREFERRED_RANK : 0) + threatRank;
 
         /// <summary>
-        /// The member keeps facing <paramref name="current"/> while it is alive, still reported by the group and in
-        /// held reach; only then does it search again (battle 2026-11-30: 1,310 facing switches, 123 within 1 s).
+        /// The member keeps facing <paramref name="current"/> while it is alive and still reported by the group, and
+        /// either it is in held reach or no enemy is (<paramref name="hasEnemyInHeldReach"/>); otherwise it searches
+        /// again. An in-reach target is kept until it leaves reach (battle 2026-11-30: 1,310 facing switches, 123
+        /// within 1 s); an out-of-reach one until an enemy comes into reach (18:56 battle: 729 out-of-reach switches,
+        /// 349 within 3 s, the bow hunting between them).
         /// </summary>
-        public bool KeepsFacing(IEntity current, Func<IEntity, bool> isInHeldReach) =>
-            current != null && Contains(current) && isInHeldReach(current);
+        public bool KeepsFacing(IEntity current, Func<IEntity, bool> isInHeldReach, Func<bool> hasEnemyInHeldReach) =>
+            current != null && Contains(current) && (isInHeldReach(current) || !hasEnemyInHeldReach());
 
         /// <summary>
         /// Claims a live enemy: preferred enemies first, then the highest <paramref name="priority"/> (for ships:
