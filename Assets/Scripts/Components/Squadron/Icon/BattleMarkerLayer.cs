@@ -101,7 +101,7 @@ namespace EmpireAtWar.Components.Squadrons.Icon
             Image frame = CreateImage("Frame", rect, 0f);
             frame.rectTransform.sizeDelta = new Vector2(0f, -SHIP_FRAME_VERTICAL_INSET);
             frame.material = _frameMaterial;
-            frame.gameObject.AddComponent<SquadronFrameMeshEffect>().UseTeamFrame = true;
+            frame.gameObject.AddComponent<SquadronFrameMeshEffect>();
             Image icon = CreateImage("Icon", rect, 5.5f * SHIP_MARKER_SCALE);
             icon.material = _iconMaterial;
             icon.sprite = sprite;

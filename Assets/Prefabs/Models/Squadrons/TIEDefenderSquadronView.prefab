@@ -231,9 +231,7 @@ MonoBehaviour:
   frameImage: {fileID: 8531289213836407507}
   iconImage: {fileID: 3067859644130083888}
   screenSize: 72
-  clickSize: 132
   screenOffset: 60
-  followSharpness: 12
 --- !u!114 &1941409513834162775
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -298,6 +296,9 @@ MonoBehaviour:
   <SquadronIcon>k__BackingField: {fileID: 5677469074847963331}
   <SFoils>k__BackingField: {fileID: 0}
   <GravityWellEmitter>k__BackingField: {fileID: 0}
+  <Cloak>k__BackingField: {fileID: 0}
+  <WeaponPowerBeacons>k__BackingField: {fileID: 0}
+  <RepairRange>k__BackingField: {fileID: 0}
   <Injectables>k__BackingField:
   - {fileID: 8671135114803352699}
   - {fileID: 4352288916249696107}
@@ -866,7 +867,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -0, y: -0}
+  m_SizeDelta: {x: 0, y: -15.6}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8324024118321022256
 CanvasRenderer:
