@@ -36,7 +36,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 72, y: 72}
+  m_SizeDelta: {x: 64, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &753753437505409483
 GameObject:
@@ -342,7 +342,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: -15.6}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4679040292722335643
 CanvasRenderer:
@@ -686,7 +686,7 @@ MonoBehaviour:
   iconRoot: {fileID: 7548816761299224886}
   frameImage: {fileID: 1419663863001216448}
   iconImage: {fileID: 3582424458304647773}
-  screenSize: 72
+  screenSize: 64
   screenOffset: 60
 --- !u!114 &394562340815382415
 MonoBehaviour:

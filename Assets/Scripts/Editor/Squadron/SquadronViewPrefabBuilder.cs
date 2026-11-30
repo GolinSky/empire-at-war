@@ -29,7 +29,7 @@ namespace EmpireAtWar.Editor.Squadrons
 
         private const float GUN_HALF_ARC = 12f;
         private const float EDITOR_SLOT_SPACING = 2f;
-        private const float ICON_SIZE = 72f;
+        private const float ICON_SIZE = 64f;
         private const float ICON_FRAME_STROKE = 1.5f;
         private const float ICON_FRAME_CORNER_RADIUS = 3f;
         private const float ICON_PADDING = 6.75f;

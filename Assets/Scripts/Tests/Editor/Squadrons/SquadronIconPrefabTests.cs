@@ -62,8 +62,9 @@ namespace EmpireAtWar.Tests.Editor
                 Graphic frame = (Graphic)new SerializedObject(icon).FindProperty("frameImage").objectReferenceValue;
                 if (frame.material.shader.name == FRAME_SHADER)
                     Assert.That(frame.GetComponent<SquadronFrameMeshEffect>(), Is.Not.Null, path);
-                // Same plate proportions as the ship marker frame (24 px inset on a 110.9 px marker).
-                Assert.That(frame.rectTransform.sizeDelta, Is.EqualTo(new Vector2(0f, -15.6f)), path);
+                // The frame fills the square marker root, so the plate is square like the ship marker's.
+                Assert.That(frame.rectTransform.sizeDelta, Is.EqualTo(Vector2.zero), path);
+                Assert.That(marker.sizeDelta.x, Is.EqualTo(marker.sizeDelta.y), path);
                 Image unitIcon = (Image)new SerializedObject(icon).FindProperty("iconImage").objectReferenceValue;
                 Assert.That(unitIcon, Is.Not.Null, path);
                 Assert.That(unitIcon.enabled, Is.True, path);

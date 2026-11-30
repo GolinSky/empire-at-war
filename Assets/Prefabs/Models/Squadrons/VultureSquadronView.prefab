@@ -1303,7 +1303,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: -15.6}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6281209001378281943
 CanvasRenderer:
@@ -2667,7 +2667,7 @@ MonoBehaviour:
   iconRoot: {fileID: 402233826614057879}
   frameImage: {fileID: 7775465845011014696}
   iconImage: {fileID: 5133055958357241684}
-  screenSize: 72
+  screenSize: 64
   screenOffset: 60
 --- !u!114 &2157226560756004583
 MonoBehaviour:
@@ -5795,7 +5795,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 72, y: 72}
+  m_SizeDelta: {x: 64, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1001 &231465934572700863
 PrefabInstance:

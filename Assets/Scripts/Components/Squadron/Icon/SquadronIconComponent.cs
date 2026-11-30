@@ -18,7 +18,7 @@ namespace EmpireAtWar.Components.Squadrons.Icon
         [SerializeField] private RectTransform iconRoot;
         [SerializeField] private Image frameImage;
         [SerializeField] private Image iconImage;
-        [SerializeField, Min(1f)] private float screenSize = 72f;
+        [SerializeField, Min(1f)] private float screenSize = 64f;
         [SerializeField] private float screenOffset = 60f;
 
         private readonly SquadronMarkerAnchor _anchor = new SquadronMarkerAnchor();

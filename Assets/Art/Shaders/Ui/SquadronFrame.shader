@@ -3,7 +3,7 @@ Shader "EmpireAtWar/UI/Squadron Frame"
     Properties
     {
         [PerRendererData] _MainTex ("Texture", 2D) = "white" {}
-        _PlateColor ("Plate Color", Color) = (0.063, 0.102, 0.161, 0.98)
+        _PlateColor ("Plate Color", Color) = (0.204, 0.275, 0.373, 0.98)
         _SelectionColor ("Selection Glow Color", Color) = (1, 1, 1, 0.85)
         _GlowWidth ("Selection Glow Width", Float) = 8
         _StencilComp ("Stencil Comparison", Float) = 8
@@ -68,18 +68,20 @@ Shader "EmpireAtWar/UI/Squadron Frame"
                 // Rounded plate inside the frame quad; the quad margin outside it holds the selection glow.
                 float2 aspect = halfSize / minHalf;
                 float radius = 0.14;
-                float2 edge = (abs(uv - 0.5) - float2(0.445, 0.405)) * aspect + radius;
+                // The plate fills the frame rect exactly, so a square rect draws a square plate.
+                float2 edge = (abs(uv - 0.5) - 0.5) * aspect + radius;
                 float plateDistance = length(max(edge, 0)) + min(max(edge.x, edge.y), 0) - radius;
                 float platePixels = plateDistance / max(fwidth(plateDistance), 0.00001);
                 float plate = saturate(0.5 - platePixels);
                 // Vertex alpha carries selection.
                 float selected = step(0.75, i.color.a);
 
-                // Team-coloured rim; selection tints the plate.
-                float edgeBlend = saturate(1.75 + platePixels);
+                // Idle: slate plate, team-coloured rim. Selected: team-coloured plate, white rim.
+                float edgeBlend = saturate(3 + platePixels);
                 half4 fillColor = _PlateColor;
-                fillColor.rgb = lerp(fillColor.rgb, half3(0.16, 0.045, 0.45), 0.13 * selected);
-                half4 plateColor = lerp(fillColor, half4(i.color.rgb, 1), edgeBlend);
+                fillColor.rgb = lerp(fillColor.rgb, i.color.rgb, selected);
+                half3 rimColor = lerp(i.color.rgb, half3(1, 1, 1), selected);
+                half4 plateColor = lerp(fillColor, half4(rimColor, 1), edgeBlend);
                 float plateAlpha = plate * plateColor.a;
                 half4 result = half4(plateColor.rgb * plateAlpha, plateAlpha);
 

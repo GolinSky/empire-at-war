@@ -175,7 +175,7 @@ namespace EmpireAtWar.Tests.Editor
             anchor.transform.position = position;
             var icon = new GameObject("Marker", typeof(RectTransform));
             var marker = new BattleMarker(_layer, (RectTransform)icon.transform, null, null,
-                visualSize: isSquadron ? 72f : 110.88f, screenOffset: isSquadron ? 60f : 80f, isSquadron: isSquadron)
+                visualSize: isSquadron ? 64f : 128f, screenOffset: isSquadron ? 60f : 80f, isSquadron: isSquadron)
             {
                 AnchorTransform = anchor.transform,
                 SampleVisibility = () => { }
