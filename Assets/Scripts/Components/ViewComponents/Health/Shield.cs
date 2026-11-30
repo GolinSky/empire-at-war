@@ -29,8 +29,8 @@ namespace EmpireAtWar.ViewComponents.Health
         private static readonly int BOOST_LEVEL = Shader.PropertyToID("_BoostLevel");
         private static readonly int BOOST_ORIGIN = Shader.PropertyToID("_BoostOrigin");
         private static readonly int BOOST_LENGTH = Shader.PropertyToID("_BoostLength");
-        // Seconds for the boosted shell to fade in or out.
-        private const float BOOST_FADE_SECONDS = 0.6f;
+        // Seconds for the boosted shell to fade in or out; eased so it never pops.
+        private const float BOOST_FADE_SECONDS = 1f;
 
         [SerializeField] private MeshRenderer shieldRenderer;
         private readonly ShieldImpactBuffer _impacts = new ShieldImpactBuffer();
@@ -72,9 +72,11 @@ namespace EmpireAtWar.ViewComponents.Health
             _active = active;
             if (!active)
             {
+                // Shields drop to 0 and come back under fire: the boosted shell fades out instead of snapping off.
+                // A released shield (boost already cleared) goes dark at once, so a reused view starts clean.
                 _impacts.Clear();
-                _boostLevel = 0f;
-                shieldRenderer.enabled = false;
+                if (!_boosted) _boostLevel = 0f;
+                shieldRenderer.enabled = _boostLevel > 0f;
             }
         }
 
@@ -165,8 +167,8 @@ namespace EmpireAtWar.ViewComponents.Health
 
         private void LateUpdate()
         {
-            if (!_active) return;
-            _boostLevel = Mathf.MoveTowards(_boostLevel, _boosted ? 1f : 0f, Time.deltaTime / BOOST_FADE_SECONDS);
+            _boostLevel = Mathf.MoveTowards(_boostLevel, _boosted && _active ? 1f : 0f,
+                Time.deltaTime / BOOST_FADE_SECONDS);
             if (_impacts.Count == 0 && _boostLevel <= 0f)
             {
                 shieldRenderer.enabled = false;
@@ -201,7 +203,7 @@ namespace EmpireAtWar.ViewComponents.Health
             _properties.SetFloat(SHIELD_TIME, Time.time);
             _properties.SetVector(SHIELD_AXES, axes);
             _properties.SetFloat(MAX_DISPLACEMENT, maxDisplacement);
-            _properties.SetFloat(BOOST_LEVEL, _boostLevel);
+            _properties.SetFloat(BOOST_LEVEL, Mathf.SmoothStep(0f, 1f, _boostLevel));
             // Bands start just past the bow (local +z) and travel the hull length to the stern.
             _properties.SetVector(BOOST_ORIGIN, _meshBounds.center + Vector3.forward * _meshBounds.extents.z * 1.5f);
             _properties.SetFloat(BOOST_LENGTH, _meshBounds.size.z);
