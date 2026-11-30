@@ -160,7 +160,7 @@ namespace EmpireAtWar.Tests.Editor
             public float HullTop => 0f;
             public Collider HullBoxCollider { get; set; }
             public float GetHullRadius(Vector3 center) => 100f;
-            public bool IsHullBox(Collider collider) => collider == HullBoxCollider;
+            public bool IsHullBox(Collider collider) => collider != null && collider == HullBoxCollider;
         }
 
         private sealed class FakeMarkerLayer : IBattleMarkerLayer
