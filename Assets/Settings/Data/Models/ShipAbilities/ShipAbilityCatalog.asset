@@ -446,7 +446,7 @@ MonoBehaviour:
         icon: {fileID: 21300000, guid: ee7b79f13d927674cb535bcd3d3a2042, type: 3}
         displayName: Seismic Charge
         description: Drop a stationary charge. After 1.5 seconds it detonates and
-          its shockwave spreads over about 1 second, hitting each enemy within 210
+          its shockwave spreads over about 1 second, hitting each enemy within 420
           units once as it arrives for 720 damage to each fighter and 1200 to each
           ship. Ready again 20 seconds after activation.
         duration: 1.5
@@ -834,7 +834,7 @@ MonoBehaviour:
       type: {class: HarmonicBombSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
         asm: Assembly-CSharp}
       data:
-        radius: 210
+        radius: 420
         damage: 360
         fighterDamageMultiplier: 2
         shipDamage: 1200

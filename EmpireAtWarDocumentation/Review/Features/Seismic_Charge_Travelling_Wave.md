@@ -16,8 +16,9 @@ updated: 2026-11-30
 ## Outcome (2026-11-30)
 
 - Implemented; code complete. Only user acceptance left → gates in [[TODOs/User_Acceptance_Queue]].
-- Front reaches `210` at `0.991 s` after detonation (read from the saved prefab); wave visual ends at `1.7 s`, radius `252`.
-- Front speed at the `210` edge ≈ `118 u/s`; fastest fighter `CombatSpeed` ≈ `101 u/s` → a fighter can escape only by already being near the edge and flying out.
+- Radius doubled `210 → 420` (user, 2026-11-30; `ShipAbilityCatalog.asset` + description). Wave curve scales with the radius → travel time unchanged; values below for `210` double in distance and speed.
+- Front reaches the radius at `0.991 s` after detonation (read from the saved prefab); wave visual ends at `1.7 s`, at `1.2 ×` radius (`504` for `420`).
+- Front speed at the edge ≈ `0.56 × radius` per s (`236 u/s` at `420`); fastest fighter `CombatSpeed` ≈ `101 u/s` → a fighter can escape only by already being near the edge and flying out. `HarmonicBombTests` 9/9 after the change.
 - Verification (EditMode, standard, explicit off): `HarmonicBombTests` 9/9, `SerializedReferenceTests` 2/2, `Composition` 40/40, `Combat` 384/384.
 - Not done: preview-scene renders (folded into the user visual gate). No agent Play Mode.
 
