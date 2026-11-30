@@ -23,6 +23,10 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(ShipType.C9979)]
         [TestCase(ShipType.Centax)]
         [TestCase(ShipType.Pelta)]
+        [TestCase(ShipType.Lupus)]
+        [TestCase(ShipType.QuasarFire)]
+        [TestCase(ShipType.Arquitens)]
+        [TestCase(ShipType.ArquitensImperialCruiser)]
         public void SmallShip_OptsInAndUsesItsCatalogIcon(ShipType shipType)
         {
             Assert.That(GetShipData(shipType).ShowBattleMarker, Is.True);
