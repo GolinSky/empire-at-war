@@ -82,7 +82,7 @@ created: 2026-11-30
 
 - P2 → priority threshold `≥ 60`. Data check: 18 weapon profiles at `60`, 2 at `90` → rule applies to non-weapon cues only; weapon shots stay throttled at any priority.
 - P3 → keep ducking for unit replies and announcements; `voiceDuckGain 0.6`.
-- P5 → ease + `maxInstances` now; arrival effect and jump-in cue stay open until assets are picked (no jump-in clip exists; only `HyperspaceExit.wav`).
+- P5 → ease + `maxInstances` now; arrival effect stays open until an asset is picked. Jump-in cue dropped: `HyperspaceExit.wav` on arrival is the intended hyperjump sound.
 
 ## Implementation (2026-11-30)
 
@@ -120,7 +120,7 @@ created: 2026-11-30
 ### P5 — Hyperjump
 
 - [x] `hyperSpaceEase` → `OutQuint` (15) on the 77 ship prefabs → fast entry, visible slow-down.
-- [ ] Play a jump-in cue when the jump starts; keep the exit thump on arrival. Blocked: no jump-in clip.
+- [x] ~~Play a jump-in cue when the jump starts.~~ Dropped (user, 2026-11-30): `HyperspaceExit.wav` is the intended arrival cue; it already plays on `HyperSpaceCompleted`. No jump-in cue.
 - [ ] Add an arrival effect (flash or streak) at the landing point. Blocked: asset choice (new, or `ppfxHyperspeed`).
 - [x] Raise hyperspace `maxInstances` `3 → 6`.
 
@@ -150,5 +150,5 @@ created: 2026-11-30
 
 - [x] User: answer the three decisions (P2, P3, P5).
 - [x] Implement P1–P4 and P5 ease/instances.
-- [ ] User: pick jump-in clip and arrival effect asset; then implement both.
+- [ ] User: pick arrival effect asset (new, or `ppfxHyperspeed`); then implement it.
 - [ ] User acceptance in a battle (see above); tune `voiceDuckGain` and `MIX_SMOOTH_TIME` by ear.

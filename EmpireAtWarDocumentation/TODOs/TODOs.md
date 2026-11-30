@@ -54,7 +54,7 @@
 ### Bugs
 
 - [ ] **Audio: quiet battle SFX and hyperjump not seen/heard (mix normalizer, engine budget, start throttle, ducking; linear jump tween, arrival-only cue)** → [[TODOs/Bugs/Audio_Quiet_Sfx_And_Hyperjump]]
-  - 2026-11-30: P1–P4 + P5 ease/instances implemented and committed; `Audio` 135/135. Open: hyperjump arrival effect and jump-in cue (need assets), in-game acceptance.
+  - 2026-11-30: P1–P4 + P5 ease/instances implemented and committed; `Audio` 135/135. Open: hyperjump arrival effect (needs asset), in-game acceptance. Jump-in cue dropped: `HyperspaceExit.wav` on arrival is the intended sound.
   - 2026-11-30: plan only; findings from source and assets, no battle run, no tests run.
 - [ ] **Enemy AI battle review 2026-11-29 (Interdictor anchored loop, platforms only at the cap, slow ally help, reserve not deployed, state flapping, order spam)** → [[TODOs/Bugs/Enemy_AI_Battle_Review_2026-11-29]]; overlaps [[TODOs/Bugs/Enemy_AI_Audit_Fixes]]
   - 2026-11-29: F1–F8 code + tests done (EnemyAi 861/861); open: F9 preload (needs Player capture), F8 weak-ship replacement, F7 `settle:refused`, in-game acceptance.
