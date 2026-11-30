@@ -3,7 +3,7 @@ Shader "EmpireAtWar/UI/Squadron Frame"
     Properties
     {
         [PerRendererData] _MainTex ("Texture", 2D) = "white" {}
-        _PlateColor ("Plate Color", Color) = (0.204, 0.275, 0.373, 0.98)
+        _PlateColor ("Plate Color", Color) = (0.075, 0.082, 0.098, 0.95)
         _SelectionColor ("Selection Glow Color", Color) = (1, 1, 1, 0.85)
         _GlowWidth ("Selection Glow Width", Float) = 8
         _StencilComp ("Stencil Comparison", Float) = 8
@@ -76,7 +76,7 @@ Shader "EmpireAtWar/UI/Squadron Frame"
                 // Vertex alpha carries selection.
                 float selected = step(0.75, i.color.a);
 
-                // Idle: slate plate, team-coloured rim. Selected: team-coloured plate, white rim.
+                // Idle: charcoal plate (light hull art reads best on it), team-coloured rim. Selected: team-coloured plate, white rim.
                 float edgeBlend = saturate(3 + platePixels);
                 half4 fillColor = _PlateColor;
                 fillColor.rgb = lerp(fillColor.rgb, i.color.rgb, selected);
