@@ -18,6 +18,31 @@ namespace EmpireAtWar.Tests.Editor
         private static readonly Func<IEntity, bool> ANY = enemy => true;
 
         [Test]
+        public void PulledGoal_MovesBackAlongTheOwnApproachAndNeverBehindTheShip()
+        {
+            // Flying +Z from (0,0) to the slot (0,1000).
+            AttackMoveEngagement.GetPulledGoal(0f, 0f, 0f, 1000f, 0f, 300f, out float x, out float z);
+            Assert.That(new[] { x, z }, Is.EqualTo(new[] { 0f, 700f }).Within(0.01f), "Shortfall along the approach.");
+
+            AttackMoveEngagement.GetPulledGoal(0f, 0f, 0f, 1000f, 300f, 300f, out x, out z);
+            Assert.That(new[] { x, z }, Is.EqualTo(new[] { 0f, 700f }).Within(0.01f),
+                "The sideways part of another ship's shortfall does not move the goal off the approach line.");
+
+            AttackMoveEngagement.GetPulledGoal(0f, 800f, 0f, 1000f, 0f, 3800f, out x, out z);
+            Assert.That(new[] { x, z }, Is.EqualTo(new[] { 0f, 800f }).Within(0.01f),
+                "A shortfall longer than the distance left stops the ship where it is, not behind it.");
+
+            AttackMoveEngagement.GetPulledGoal(0f, 0f, 0f, 1000f, 300f, 0f, out x, out z);
+            Assert.That(new[] { x, z }, Is.EqualTo(new[] { 0f, 1000f }).Within(0.01f), "Across the approach: slot kept.");
+
+            AttackMoveEngagement.GetPulledGoal(0f, 0f, 0f, 1000f, 0f, -300f, out x, out z);
+            Assert.That(new[] { x, z }, Is.EqualTo(new[] { 0f, 1000f }).Within(0.01f), "Never past the slot.");
+
+            AttackMoveEngagement.GetPulledGoal(0f, 1000f, 0f, 1000f, 0f, 300f, out x, out z);
+            Assert.That(new[] { x, z }, Is.EqualTo(new[] { 0f, 1000f }).Within(0.01f), "On the slot: stays.");
+        }
+
+        [Test]
         public void PullBack_AppliesOnlyToSlotsBehindTheStoppedMemberAndLeaveClearsIt()
         {
             var engagement = new AttackMoveEngagement();
@@ -66,6 +91,53 @@ namespace EmpireAtWar.Tests.Editor
                 "Ships in other height layers pass over or under it.");
             Assert.That(engagement.TryGetPullBack(frigate, 0f, 800f, -391f + AttackMoveEngagement.SAME_LAYER_HEIGHT,
                 out _, out _), Is.True);
+        }
+
+        // G6 (2026-11-30): a transit attack-move flies past contacts; a blocking force that holds it long enough turns
+        // the whole group into a normal attack-move.
+        [Test]
+        public void Transit_FallsBackToANormalAttackMoveAfterALongBlock()
+        {
+            Assert.That(new AttackMoveEngagement().IsTransit(0f), Is.False);
+            var engagement = new AttackMoveEngagement(transit: true);
+            Assert.That(engagement.IsTransit(0f), Is.True);
+
+            engagement.ReportTransitBlocked(10f);
+            Assert.That(engagement.IsTransit(10f + AttackMoveEngagement.TRANSIT_BLOCK_SECONDS * 0.5f), Is.True);
+            for (float now = 10f; now <= 10f + AttackMoveEngagement.TRANSIT_BLOCK_SECONDS; now += 1f)
+                engagement.ReportTransitBlocked(now);
+            Assert.That(engagement.IsTransit(10f + AttackMoveEngagement.TRANSIT_BLOCK_SECONDS), Is.False);
+        }
+
+        // N2 (2026-11-30 battle): a member shot from any side ends the transit for the whole group at once.
+        [Test]
+        public void Transit_EndsForTheWholeGroupWhenAMemberIsShot()
+        {
+            var engagement = new AttackMoveEngagement(transit: true);
+            engagement.EndTransit();
+
+            Assert.That(engagement.IsTransit(0f), Is.False);
+            Assert.That(engagement.IsTransit(1000f), Is.False, "It stays a normal attack-move.");
+        }
+
+        [Test]
+        public void Transit_ABreakInTheBlockRestartsTheClock()
+        {
+            var engagement = new AttackMoveEngagement(transit: true);
+            engagement.ReportTransitBlocked(0f);
+            float later = AttackMoveEngagement.TRANSIT_BLOCK_GAP_SECONDS + 1f;
+            engagement.ReportTransitBlocked(later);
+
+            Assert.That(engagement.IsTransit(AttackMoveEngagement.TRANSIT_BLOCK_SECONDS + 1f), Is.True,
+                "The block restarted after the gap.");
+        }
+
+        [Test]
+        public void Transit_OnlyACapitalOrEnoughShipsAheadBlock()
+        {
+            Assert.That(AttackMoveEngagement.TransitBlocks(1, false), Is.False, "One small ship never stops a transit.");
+            Assert.That(AttackMoveEngagement.TransitBlocks(AttackMoveEngagement.TRANSIT_BLOCKING_SHIPS, false), Is.True);
+            Assert.That(AttackMoveEngagement.TransitBlocks(1, true), Is.True);
         }
 
         [Test]
@@ -144,7 +216,42 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(engagement.SelectTarget(member, BY_ID, ANY, priority: priority), Is.SameAs(inReach));
             Func<IEntity, bool> isPreferred = enemy => enemy == far;
             Assert.That(engagement.SelectTarget(member, BY_ID, isPreferred, priority: priority), Is.SameAs(far),
-                "The preferred class still comes first.");
+                "With a preferred filter (squadron callers) the preferred class still comes first.");
+        }
+
+        [Test]
+        public void SelectTarget_ShipFacingRankPutsReachBeforePreferredBeforeThreat()
+        {
+            AttackMoveEngagement engagement = new AttackMoveEngagement();
+            FakeEntity inReach = new FakeEntity(3);
+            FakeEntity preferred = new FakeEntity(1);
+            FakeEntity threat = new FakeEntity(2);
+            int member = engagement.Join();
+            engagement.Report(member, new IEntity[] { inReach, preferred, threat });
+            Func<IEntity, int> rank = enemy => AttackMoveEngagement.ShipFacingRank(enemy == inReach,
+                enemy == preferred, enemy == threat ? 2 : 0);
+
+            Assert.That(engagement.SelectTarget(member, BY_ID, enemy => false, priority: rank), Is.SameAs(inReach));
+            engagement.Report(member, new IEntity[] { preferred, threat });
+            Assert.That(engagement.SelectTarget(member, BY_ID, enemy => false, priority: rank), Is.SameAs(preferred));
+        }
+
+        [Test]
+        public void KeepsFacing_OnlyWhileTheTargetIsReportedAliveAndInHeldReach()
+        {
+            AttackMoveEngagement engagement = new AttackMoveEngagement();
+            FakeEntity target = new FakeEntity(1);
+            int member = engagement.Join();
+            engagement.Report(member, new IEntity[] { target });
+
+            Assert.That(engagement.KeepsFacing(target, ANY), Is.True);
+            Assert.That(engagement.KeepsFacing(null, ANY), Is.False);
+            Assert.That(engagement.KeepsFacing(target, enemy => false), Is.False, "Out of held reach.");
+            target.Health.IsDestroyedValue = true;
+            Assert.That(engagement.KeepsFacing(target, ANY), Is.False, "Destroyed.");
+            target.Health.IsDestroyedValue = false;
+            engagement.Report(member, Array.Empty<IEntity>());
+            Assert.That(engagement.KeepsFacing(target, ANY), Is.False, "No longer reported.");
         }
 
         [Test]

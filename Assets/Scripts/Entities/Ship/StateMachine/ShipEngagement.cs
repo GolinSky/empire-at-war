@@ -49,6 +49,28 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
         public static bool IsWarship(IEntity enemy) =>
             enemy.HealthModel.ShipClass.HullTier() > 0 && enemy.TryGetFacade(out IUnitOrderObserverFacade _);
 
+        /// <summary>The nearest non-strikecraft enemy on radar inside held weapon reach; false when none.</summary>
+        public static bool TryGetNearestInHeldReach(IRadarComponent radar, IShipMovement movement,
+            IWeaponComponent weapon, out Vector3 enemyPosition)
+        {
+            enemyPosition = default;
+            float nearest = float.PositiveInfinity;
+            var enemies = radar.Enemies;
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                IEntity enemy = enemies[i];
+                if (enemy.HealthModel.ShipClass.IsStrikecraft() ||
+                    !CanEngage(enemy, movement, weapon, isHolding: true)) continue;
+                Vector3 position = enemy.GetFacade<IEntityTransformFacade>().Transform.position;
+                float range = movement.GetRange(position);
+                if (range >= nearest) continue;
+                nearest = range;
+                enemyPosition = position;
+            }
+
+            return !float.IsPositiveInfinity(nearest);
+        }
+
         /// <summary>2 = attacks a team station, 1 = attacks this ship, 0 = neither.</summary>
         public static int ThreatRank(IEntity enemy, IShipThreatSense threats) =>
             threats.IsAttackingTeamStation(enemy) ? STATION_ATTACKER_RANK :

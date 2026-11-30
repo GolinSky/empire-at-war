@@ -104,6 +104,7 @@ namespace EmpireAtWar.Components.Ship.Movement
         private bool _wasMoving;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         private string _settleEvent;
+        private string _planEvent;
 #endif
 
         public int SpacingRevision => _spacingRevision;
@@ -137,6 +138,19 @@ namespace EmpireAtWar.Components.Ship.Movement
             return null;
 #endif
         }
+
+        public string TakePlanEvent()
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            string pending = _planEvent;
+            _planEvent = null;
+            return pending;
+#else
+            return null;
+#endif
+        }
+
+        public string TakeTurnEvent() => _motion?.TakeTurnEvent();
 
         public event Action<Vector3> DestinationChanged;
 
@@ -354,6 +368,41 @@ namespace EmpireAtWar.Components.Ship.Movement
             _settleEvent = string.Format(System.Globalization.CultureInfo.InvariantCulture,
                 "settle:{0} requested=({1:F0},{2:F0}) planned=({3:F0},{4:F0}) hopToTarget={5:F0}",
                 refused ? "refused" : "planned", requested.x, requested.z, planned.x, planned.z, angle);
+#endif
+        }
+
+        // Telemetry only: how the route leaves the hull. goalAngle = goal bearing off the bow (+ right, - left);
+        // pivot = in-place turn before the first piece; side/sweep/radius = the first arc (side "line" when none).
+        [System.Diagnostics.Conditional("UNITY_EDITOR"), System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
+        private void NotePlan(ShipNavigationPlan plan, bool preserveCourse)
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            Vector3 forward = PlanarGeometry.Flatten(transform.forward);
+            Vector3 hop = PlanarGeometry.Flatten(plan.Destination - transform.position);
+            float goalAngle = hop.sqrMagnitude > Mathf.Epsilon ? Vector3.SignedAngle(forward, hop, Vector3.up) : 0f;
+            float pivot = Vector3.SignedAngle(forward, plan.Route.InitialTangent, Vector3.up);
+            string side = "line";
+            float sweep = 0f;
+            float radius = 0f;
+            for (int i = 0; i < plan.Route.Pieces.Count; i++)
+            {
+                ShipRoutePiece piece = plan.Route.Pieces[i];
+                if (piece.Curvature == 0f)
+                {
+                    if (piece.Length > 1f) break;
+                    continue;
+                }
+                side = piece.Curvature > 0f ? "right" : "left";
+                sweep = Mathf.Abs(piece.Length * piece.Curvature) * Mathf.Rad2Deg;
+                radius = 1f / Mathf.Abs(piece.Curvature);
+                break;
+            }
+            _planEvent = string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "plan dest=({0:F0},{1:F0}) hop={2:F0} route={3:F0} goalAngle={4:F0} pivot={5:F0} side={6} sweep={7:F0} " +
+                "radius={8:F0} speed={9:F1} preserve={10} settling={11} start={12}",
+                plan.Destination.x, plan.Destination.z, hop.magnitude, plan.Route.Length, goalAngle, pivot, side, sweep,
+                radius, _motion.CurrentSpeed, preserveCourse ? 1 : 0, _isSettling ? 1 : 0,
+                plan.Route.StartCandidates ?? "none");
 #endif
         }
 
@@ -623,6 +672,7 @@ namespace EmpireAtWar.Components.Ship.Movement
                 return;
             }
             Vector3 plannedDestination = plan.Destination;
+            NotePlan(plan, preserveCourse);
             Model.Accept(plannedDestination.ToNumerics());
             _motion.PlayPath(plan, Model.Speed, Model.RotationSpeed,
                 Model.TurnAcceleration, Model.BodyRotationMaxAngle, () =>

@@ -17,6 +17,10 @@ namespace EmpireAtWar.Components.Ship.Movement
         public float Length { get; }
         public Vector3 InitialTangent => _pieces[0].InitialTangent;
         public Vector3[] Samples => _samples ?? (_samples = BuildSamples());
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        /// <summary>Telemetry only: the start-arc sides the builder weighed and why each was rejected, or null.</summary>
+        public string StartCandidates { get; set; }
+#endif
 
         public ShipRoute(IReadOnlyList<ShipRoutePiece> pieces) : this(CopyPieces(pieces)) { }
 

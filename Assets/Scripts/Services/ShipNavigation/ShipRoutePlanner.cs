@@ -31,6 +31,9 @@ namespace EmpireAtWar.Services.ShipNavigation
 
     internal static class ShipRoutePlanner
     {
+        // A first leg more than this many degrees off the bow is behind the beam.
+        private const float PIVOT_START_ANGLE = 90f;
+
         public static ShipRoutePlan Build(
             IShipNavigationAgent agent,
             Vector3 forward,
@@ -67,12 +70,21 @@ namespace EmpireAtWar.Services.ShipNavigation
                 IsAvailable = true, RegistrationId = registrationId, CurrentSpeed = agent.NavigationCurrentSpeed,
                 Clearance = clearance, Height = agent.NavigationHeight
             };
-            ShipRoute route = ShipTangentRouteBuilder.Build(pathGraph, waypoints, forward, minimumTurnRadius, allowEscape, context);
+            ShipRoute route = ShipTangentRouteBuilder.Build(pathGraph, waypoints, forward, minimumTurnRadius, allowEscape,
+                context, IsPivotStart(forward, waypoints[1] - waypoints[0]));
             float turnDuration = Vector3.Angle(forward, route.InitialTangent) <= 1f ? 0f : ShipRotationKinematics.CalculateTurnDuration(
                 Quaternion.LookRotation(PlanarGeometry.NormalizeDirection(forward, Vector3.forward), Vector3.up),
                 route.InitialTangent, Mathf.Max(agent.NavigationRotationSpeed, Mathf.Epsilon));
             return new ShipRoutePlan(route, destination, waypoints.Count > 2 ? waypoints[1] : (Vector3?)null, turnDuration);
         }
+
+        /// <summary>
+        /// A route that starts behind the beam turns in place and then flies straight: brake, pivot, go. A start arc
+        /// to a point astern is a wide loop whose side is a coin flip. A ship under way brakes first
+        /// (<c>ShipMoveComponent</c> brakes when the route does not leave along the bow) and pivots from rest.
+        /// </summary>
+        internal static bool IsPivotStart(Vector3 forward, Vector3 firstLeg) =>
+            Vector3.Angle(PlanarGeometry.Flatten(forward), PlanarGeometry.Flatten(firstLeg)) > PIVOT_START_ANGLE;
 
         private static ShipRoutePlan BuildStationaryPlan(Vector3 origin, Vector3 forward)
         {

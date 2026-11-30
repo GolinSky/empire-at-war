@@ -779,7 +779,7 @@ namespace EmpireAtWar.Tests.Movement
         }
 
         [Test]
-        public void Plan_DestinationBehind_StartsForward()
+        public void Plan_DestinationBehindAtRest_PivotsAndFliesStraight()
         {
             FakeAgent ship = new FakeAgent(Vector3.zero, 0f, 5f, 10f, 30f);
             ShipNavigationService service = CreateService();
@@ -793,28 +793,44 @@ namespace EmpireAtWar.Tests.Movement
                 0.5f,
                 ship.NavigationRadius,
                 _mapRange);
-            Vector3 earlyPosition =
-                plan.Route.EvaluateNormalizedDistance(0.05f, out _);
 
-            Assert.That(plan.TurnDuration, Is.Zero);
-            Assert.That(plan.Detour.HasValue, Is.False);
-            Assert.That(
-                Vector3.Dot(earlyPosition, Vector3.forward),
-                Is.GreaterThan(0f));
-            Assert.That(
-                Mathf.Abs(plan.Trajectory[plan.Trajectory.Length / 2].x),
-                Is.GreaterThan(1f));
+            Assert.That(plan.TurnDuration, Is.GreaterThan(0f), "The hull turns in place first.");
+            Assert.That(Vector3.Angle(plan.Route.InitialTangent, Vector3.back), Is.LessThan(0.5f));
+            Assert.That(plan.Route.Length, Is.EqualTo(40f).Within(0.01f), "No start arc: a straight leg.");
         }
 
         [Test]
-        public void Plan_ObstacleAheadAndDestinationBehind_UsesClearTightTurn()
+        public void Plan_DestinationBehindUnderWay_PivotsAndFliesStraight()
+        {
+            // Brake, pivot, go: a ship under way flies no loop to a point behind it (ShipMoveComponent brakes first).
+            FakeAgent ship = new FakeAgent(Vector3.zero, 0f, 5f, 10f, 30f) { NavigationCurrentSpeed = 10f };
+            ShipNavigationService service = CreateService();
+            service.Register(ship, ship.NavigationPosition);
+
+            ShipNavigationPlan plan = service.Plan(
+                ship,
+                Vector3.forward,
+                Vector3.back * 40f,
+                System.Array.Empty<RadarContact>(),
+                0.5f,
+                ship.NavigationRadius,
+                _mapRange);
+
+            Assert.That(plan.TurnDuration, Is.GreaterThan(0f), "The hull turns in place first.");
+            Assert.That(plan.Detour.HasValue, Is.False);
+            Assert.That(Vector3.Angle(plan.Route.InitialTangent, Vector3.back), Is.LessThan(0.5f));
+            Assert.That(plan.Route.Length, Is.EqualTo(40f).Within(0.01f), "No start arc: a straight leg.");
+        }
+
+        [Test]
+        public void Plan_ObstacleAheadAndDestinationBehindUnderWay_PivotsAwayFromTheObstacle()
         {
             FakeAgent ship = new FakeAgent(
                 Vector3.zero,
                 0f,
                 2f,
                 10f,
-                30f);
+                30f) { NavigationCurrentSpeed = 10f };
             RadarContact obstacle = new RadarContact(
                 Vector3.forward * 8f,
                 3f,
@@ -831,13 +847,10 @@ namespace EmpireAtWar.Tests.Movement
                 0.5f,
                 ship.NavigationRadius,
                 _mapRange);
-            Vector3 earlyPosition =
-                plan.Route.EvaluateNormalizedDistance(0.05f, out _);
 
-            Assert.That(plan.TurnDuration, Is.Zero);
-            Assert.That(
-                Vector3.Dot(earlyPosition, Vector3.forward),
-                Is.GreaterThan(0f));
+            Assert.That(plan.TurnDuration, Is.GreaterThan(0f), "The hull turns in place first.");
+            Assert.That(Vector3.Angle(plan.Route.InitialTangent, Vector3.back), Is.LessThan(0.5f),
+                "No arc toward the obstacle ahead.");
             Assert.That(
                 IsRouteClear(
                     plan.Route,
@@ -1659,7 +1672,7 @@ namespace EmpireAtWar.Tests.Movement
             public ShipHullSpan NavigationHullSpan { get; }
             public float NavigationRadius { get; }
             public float NavigationSpeed { get; }
-            public float NavigationCurrentSpeed => 0f;
+            public float NavigationCurrentSpeed { get; set; }
             public float NavigationRotationSpeed { get; }
             public bool IgnoresMapObstacles { get; set; }
 

@@ -15,7 +15,8 @@ namespace EmpireAtWar.Entities.Ship.EntityFacades
     public sealed class ShipOrderFacade : IMoveFacade, IAttackFacade, IHardPointAttackFacade,
         IAttackMoveFacade, IStopFacade, IGuardFacade, IWaypointMoveFacade,
         IHuntFacade, IRetreatFacade, IUnitOrderObserverFacade, IAbilityFacingFacade,
-        IShipAbilityCastFacade, INavigationFootprintFacade, IShipArrivalFacade, IUnitOrderReplicaFacade
+        IShipAbilityCastFacade, INavigationFootprintFacade, IShipArrivalFacade, IUnitOrderReplicaFacade,
+        IShipEngagementFacade
     {
         private readonly IShipMovement _movement;
         private readonly ShipMoveModel _moveModel;
@@ -39,6 +40,10 @@ namespace EmpireAtWar.Entities.Ship.EntityFacades
         public UnitOrderType CurrentOrder => _orders.CurrentOrder;
         public IEntity AttackTarget => _orders.AttackTarget;
         public int OrderRevision => _orders.OrderRevision;
+        public bool TryGetNearestEnemyInHeldReach(out Vector3 enemyPosition) =>
+            _orders.TryGetNearestEnemyInHeldReach(out enemyPosition);
+        public bool IsInHeldReach(IEntity enemy) => _orders.IsInHeldReach(enemy);
+        public void NoteOrderKept(UnitOrderType refused) => _orders.NoteOrderKept(refused);
 
         public void ApplyReplicaOrder(UnitOrderType order, IEntity attackTarget, bool isNewOrder) =>
             _orders.ApplyReplicaOrder(order, attackTarget, isNewOrder);

@@ -5,6 +5,24 @@ namespace EmpireAtWar.Components.Ship.Movement
 {
     public static class ShipRotationKinematics
     {
+        // A turn under way keeps its side while the other side is still this far away: near 180 degrees the shorter
+        // side is noise, and a target crossing astern reversed the turn mid-way (battle 2026-11-30: 223 reversals
+        // with more than 135 degrees left).
+        public const float COMMITTED_TURN_DEGREES = 150f;
+
+        /// <summary>
+        /// Signed yaw left to <paramref name="targetDirection"/> (+ right). A hull already turning keeps its side
+        /// while the shorter way back is over <see cref="COMMITTED_TURN_DEGREES"/>: it then turns past 180 degrees.
+        /// </summary>
+        public static float GetRemainingYaw(Vector3 forward, Vector3 targetDirection, float angularVelocity)
+        {
+            float remaining = Vector3.SignedAngle(forward, targetDirection, Vector3.up);
+            if (angularVelocity != 0f && Mathf.Sign(angularVelocity) != Mathf.Sign(remaining) &&
+                Mathf.Abs(remaining) > COMMITTED_TURN_DEGREES)
+                remaining += 360f * Mathf.Sign(angularVelocity);
+            return remaining;
+        }
+
         public static float CalculateMinimumTurnRadius(
             float speed,
             float degreesPerSecond)
@@ -57,10 +75,10 @@ namespace EmpireAtWar.Components.Ship.Movement
                 return current;
             }
 
-            float remainingAngle = Vector3.SignedAngle(
+            float remainingAngle = GetRemainingYaw(
                 current * Vector3.forward,
                 targetDirection,
-                Vector3.up);
+                angularVelocity);
             float velocityStep = acceleration * deltaTime;
             if (Mathf.Abs(remainingAngle) < 0.1f &&
                 Mathf.Abs(angularVelocity) < velocityStep)

@@ -14,21 +14,27 @@ namespace EmpireAtWar.Services.ShipNavigation
         // An endpoint on an obstacle's clearance edge joins the mesh through a link this short;
         // a turn rounded there, or a start circle this small, is an in-place turn with a heading kink.
         private const float MIN_TURN_RADIUS = 0.05f;
+        // A start arc sweeping more than this turns the long way round (battle 2026-11-30: 430 of 5,590 plans,
+        // up to 344°); the hull pivots toward the first leg instead.
+        private const float MAX_START_SWEEP = math.PI;
 
+        /// <param name="pivotStart">
+        /// No start arc: the route leaves straight toward its first corner and the hull turns in place first.
+        /// </param>
         public static ShipRoute Build(IShipPathGraph graph, IReadOnlyList<Vector3> waypoints,
             Vector3 forward, float turnRadius, bool allowEscape,
-            ShipTangentFailureSnapshot.AgentContext context = default)
+            ShipTangentFailureSnapshot.AgentContext context = default, bool pivotStart = false)
         {
             // Dropping an endpoint link can leave a disk repair with no consistent side;
             // the uncollapsed corners still route there, with an in-place turn at the link.
             long buildId = ++_nextBuildId;
-            return Build(graph, waypoints, forward, turnRadius, allowEscape, true, buildId, context) ??
-                Build(graph, waypoints, forward, turnRadius, allowEscape, false, buildId, context);
+            return Build(graph, waypoints, forward, turnRadius, allowEscape, true, buildId, context, pivotStart) ??
+                Build(graph, waypoints, forward, turnRadius, allowEscape, false, buildId, context, pivotStart);
         }
 
         private static ShipRoute Build(IShipPathGraph graph, IReadOnlyList<Vector3> waypoints,
             Vector3 forward, float turnRadius, bool allowEscape, bool collapseLinks, long buildId,
-            ShipTangentFailureSnapshot.AgentContext context)
+            ShipTangentFailureSnapshot.AgentContext context, bool pivotStart)
         {
             using var circleStorage = new NativeList<ShipRouteCircle>(waypoints.Count + 4, Allocator.TempJob);
             var circles = circleStorage;
@@ -106,7 +112,10 @@ namespace EmpireAtWar.Services.ShipNavigation
             // The longer turn direction is kept as a fallback: if the shorter start arc is
             // blocked, the ship turns the other way instead of stopping to turn in place.
             ShipRouteCircle alternateStart = default;
-            if (first == 0 && math.distancesq(start, goal) > ShipRouteGeometry.EPSILON)
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            string startCandidates = pivotStart ? "pivot" : null;
+#endif
+            if (!pivotStart && first == 0 && math.distancesq(start, goal) > ShipRouteGeometry.EPSILON)
             {
                 // Try both turn directions; turning towards the first corner's wrap side
                 // can sweep almost a full circle when that corner lies on the other side.
@@ -114,8 +123,15 @@ namespace EmpireAtWar.Services.ShipNavigation
                 float shortest = float.MaxValue;
                 for (int sign = -1; sign <= 1; sign += 2)
                 {
-                    if (!TryStartCircle(graph, start, direction, circles[1], sign, turnRadius, directEscape,
-                            out ShipRouteCircle circle, out float length)) continue;
+                    string rejected = TryStartCircle(graph, start, direction, circles[1], sign, turnRadius,
+                        directEscape, out ShipRouteCircle circle, out float length, out float sweep);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                    startCandidates += string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                        "{0}{1}:r={2:F0},len={3:F0},sweep={4:F0}{5}", startCandidates == null ? null : ";",
+                        sign < 0 ? "left" : "right", circle.Radius, length, math.degrees(sweep),
+                        rejected == null ? null : "," + rejected);
+#endif
+                    if (rejected != null) continue;
                     if (length >= shortest)
                     {
                         alternateStart = circle;
@@ -152,12 +168,21 @@ namespace EmpireAtWar.Services.ShipNavigation
             }
             if (first > 0) FilletEscapeJoin(graph, pieces, turnRadius, height);
             if (pieces.Length == 0) pieces.Add(ShipRouteGeometry.Line(start, goal, height));
-            return new ShipRoute(pieces.AsArray());
+            var route = new ShipRoute(pieces.AsArray());
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            route.StartCandidates = startCandidates;
+#endif
+            return route;
         }
 
-        private static bool TryStartCircle(IShipPathGraph graph, float2 start, float2 direction,
+        /// <returns>
+        /// Null when the circle is usable; otherwise why not: <c>blocked</c> (an obstacle at the start side),
+        /// <c>noTangent</c>, or <c>longWay</c> (sweep over <see cref="MAX_START_SWEEP"/>). Bounds and the escape arc are
+        /// checked later by the job.
+        /// </returns>
+        private static string TryStartCircle(IShipPathGraph graph, float2 start, float2 direction,
             ShipRouteCircle target, int sign, float turnRadius, bool allowEscape,
-            out ShipRouteCircle circle, out float length)
+            out ShipRouteCircle circle, out float length, out float sweep)
         {
             float2 normal = ShipRouteGeometry.Right(direction) * sign;
             float radius = LimitRadius(graph, start, normal, turnRadius, allowEscape);
@@ -169,12 +194,14 @@ namespace EmpireAtWar.Services.ShipNavigation
                     denominator - ShipRouteGeometry.EPSILON));
             circle = new ShipRouteCircle(start + normal * radius, radius, sign);
             length = 0f;
-            if (radius <= MIN_TURN_RADIUS ||
-                !ShipRouteGeometry.Tangent(circle, target, out float2 exit, out float2 entry)) return false;
-            float sweep = ShipRouteGeometry.Sweep(start - circle.Center, exit - circle.Center, sign);
+            sweep = 0f;
+            if (radius <= MIN_TURN_RADIUS) return "blocked";
+            if (!ShipRouteGeometry.Tangent(circle, target, out float2 exit, out float2 entry)) return "noTangent";
+            sweep = ShipRouteGeometry.Sweep(start - circle.Center, exit - circle.Center, sign);
             if (sweep < -ShipRouteGeometry.EPSILON) sweep += 2f * math.PI;
-            length = math.max(0f, sweep) * radius + math.distance(exit, entry);
-            return true;
+            sweep = math.max(0f, sweep);
+            length = sweep * radius + math.distance(exit, entry);
+            return sweep > MAX_START_SWEEP ? "longWay" : null;
         }
 
         // The funnel polyline lies in walkable triangles; the follower turns in place at each corner.

@@ -18,30 +18,33 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
     /// never chases. Front rows stop first, rear rows close until they reach range. When nothing stays in reach while
     /// the group still sees enemies, it flies on toward the slot. Its guns are spread over the enemies
     /// (<see cref="IWeaponComponent.SetSpreadFire"/>): no enemy is made the main target. Stopped, it holds and turns
-    /// toward the enemy the shared <see cref="AttackMoveEngagement"/> gives it: the loadout's preferred enemies first,
-    /// then enemies in weapon reach, then threat, then the one fewest of the group face. The order ends once the
-    /// group reports no enemy.
+    /// toward the enemy the shared <see cref="AttackMoveEngagement"/> gives it: enemies in weapon reach first, then the
+    /// loadout's preferred enemies, then threat, then the one fewest of the group face; it keeps that enemy while it
+    /// stays in held reach. The order ends once the
+    /// group reports no enemy. G6 transit (<see cref="AttackMoveEngagement.IsTransit"/>): away from the destination the
+    /// ship flies on past contacts and fires in passing; only a force in reach ahead that blocks the route stops it.
     /// </summary>
     public sealed class AttackMoveState : IBaseState
     {
         // Seconds between facing-target searches, with a random first delay. A whole attack-move group otherwise
         // searches and claims on the order's frame (~28 ms for 178 ships) and again when their shared targets die.
         private const float SEARCH_INTERVAL = 0.25f;
-        // Facing priority of an enemy already in weapon reach; above every threat rank.
-        private const int IN_REACH_PRIORITY = 3;
         // A stop within this many navigation radii of the slot is the arrival: the planner moves an occupied slot
         // up to two candidate rings (2 radii apart) away. Farther, the plan failed or fell back near the start
         // (battle 2026-11-27: a VenatorII held 1,292 away, a fresh Rothana 894 away).
         private const float ARRIVAL_RADIUS_FACTOR = 5f;
         // Seconds between new tries to reach a slot the last plan did not reach.
         private const float MOVE_RETRY_INTERVAL = 2f;
+        // The preferred class is part of the ship facing rank (AttackMoveEngagement.ShipFacingRank), not a filter.
+        private static readonly Func<IEntity, bool> NOT_PREFERRED = _ => false;
 
         private readonly IShipMovement _movement;
         private readonly IWeaponComponent _weapon;
         private readonly IRadarComponent _radar;
         private readonly Func<IEntity, float> _rangeTo;
-        private readonly Func<IEntity, bool> _isPreferred;
+        private readonly Func<IEntity, bool> _isInHeldReach;
         private readonly Func<IEntity, int> _priority;
+        private readonly IShipThreatSense _threats;
         private AttackMoveEngagement _nextEngagement;
         private AttackMoveEngagement _engagement;
         // The enemy the ship turns to on its slot; its guns pick their own targets.
@@ -64,7 +67,29 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         internal IEntity EngagementTarget => _facingTarget;
+        private string _pendingEvent;
+
+        /// <summary>Telemetry only: the goal, stop and facing-target changes since the last call, or null.</summary>
+        public string TakeAttackMoveEvent()
+        {
+            string pending = _pendingEvent;
+            _pendingEvent = null;
+            return pending;
+        }
 #endif
+
+        // Telemetry only: goal = where the ship heads now; several events of one tick are joined with " | ".
+        [System.Diagnostics.Conditional("UNITY_EDITOR"), System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
+        private void Note(string what)
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            string entry = string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "{0} goal=({1:F0},{2:F0}) goalDist={3:F0} slotDist={4:F0} stoppedShort={5} arrived={6}", what, _goal.x,
+                _goal.z, _movement.GetRange(_goal), _movement.GetRange(_destination), _isStoppedShort ? 1 : 0,
+                _hasArrived ? 1 : 0);
+            _pendingEvent = _pendingEvent == null ? entry : _pendingEvent + " | " + entry;
+#endif
+        }
 
         public AttackMoveState(IShipMovement movement, IWeaponComponent weapon, IRadarComponent radar,
             IShipThreatSense threats)
@@ -72,10 +97,12 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
             _movement = movement;
             _weapon = weapon;
             _radar = radar;
+            _threats = threats;
             _rangeTo = enemy => _movement.GetRange(enemy.GetFacade<IEntityTransformFacade>().Transform.position);
-            _isPreferred = enemy => ShipEngagement.IsPreferred(enemy, _weapon);
-            _priority = enemy => (ShipEngagement.CanEngage(enemy, _movement, _weapon) ? IN_REACH_PRIORITY : 0) +
-                                 ShipEngagement.ThreatRank(enemy, threats);
+            _isInHeldReach = enemy => ShipEngagement.CanEngage(enemy, _movement, _weapon, isHolding: true);
+            _priority = enemy => AttackMoveEngagement.ShipFacingRank(
+                ShipEngagement.CanEngage(enemy, _movement, _weapon), ShipEngagement.IsPreferred(enemy, _weapon),
+                ShipEngagement.ThreatRank(enemy, threats));
         }
 
         public void SetData(Vector3 destination, AttackMoveEngagement engagement)
@@ -95,17 +122,27 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
             _member = _engagement.Join();
             _weapon.SetSpreadFire(true);
             _goal = GetGoal();
-            if (HasEnemyInHeldReach())
+            if (ShouldHold())
             {
                 // Already in reach of an enemy: it fights from here, even when its slot is behind it (a new order
                 // turned whole groups around to fly back to their rows). No pull-back: it may stand past its slot.
                 if (_movement.IsMoving) _movement.Stop();
                 _hasArrived = true;
                 _isStoppedShort = !IsOnGoal();
+                Note("enter:hold");
             }
-            // A ship stopped on its slot stays put: a re-plan this short only loops around it.
-            else if (_movement.IsMoving || _movement.GetRange(_goal) > _movement.NavigationRadius)
+            // A ship on its goal stays put: a re-plan this short only loops around it. A pulled-back goal is never
+            // behind the ship, so a ship already past it stops where it is.
+            else if (_movement.GetRange(_goal) > _movement.NavigationRadius)
+            {
                 _movement.MoveToPosition(_goal);
+                Note("enter:move");
+            }
+            else
+            {
+                if (_movement.IsMoving) _movement.Stop();
+                Note("enter:stay");
+            }
             _nextMoveRetryTime = Time.time + MOVE_RETRY_INTERVAL;
             _nextSearchTime = Time.time + UnityEngine.Random.value * SEARCH_INTERVAL;
         }
@@ -120,22 +157,32 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
                 if (_movement.IsMoving)
                 {
                     // Flying with the group until an enemy is in this ship's own firing range: it fights from there.
-                    if (!isSearchDue || !HasEnemyInRange()) return;
+                    if (!isSearchDue || !ShouldStop()) return;
                     _movement.Stop();
                     StopShort();
+                    Note("stop:enemyInRange");
                 }
-                else if (IsOnGoal()) _hasArrived = true;
-                else if (HasEnemyInRange()) StopShort();
+                else if (IsOnGoal())
+                {
+                    _hasArrived = true;
+                    Note("arrived");
+                }
+                else if (ShouldStop())
+                {
+                    StopShort();
+                    Note("stop:enemyInRangeAtRest");
+                }
                 // An anchored ship cannot leave: it only turns toward its contacts below.
                 else if (!_movement.IsAnchored && Time.time >= _nextMoveRetryTime)
                 {
                     // Stopped short of the slot: try again instead of holding where the failed plan left it.
                     _nextMoveRetryTime = Time.time + MOVE_RETRY_INTERVAL;
                     _movement.MoveToPosition(_goal);
+                    Note("move:retry");
                     return;
                 }
             }
-            else if (_isStoppedShort && isSearchDue && !HasEnemyInHeldReach())
+            else if (_isStoppedShort && isSearchDue && !ShouldHold())
             {
                 // The enemies in range are gone or out of it: close in toward the slot again, never past it.
                 _isStoppedShort = false;
@@ -146,16 +193,25 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
                     _hasArrived = false;
                     _facingTarget = null;
                     _movement.MoveToPosition(_goal);
+                    Note("move:closeIn");
                     return;
                 }
+                Note("closeIn:onGoal");
             }
 
             if (isSearchDue)
             {
                 _nextSearchTime = Time.time + SEARCH_INTERVAL;
                 _hasSearched = true;
-                IEntity next = _engagement.SelectTarget(_member, _rangeTo, _isPreferred, priority: _priority);
+                // Sticky: an in-reach facing target is kept until it dies, leaves the group's contacts or reach.
+                IEntity next = _engagement.KeepsFacing(_facingTarget, _isInHeldReach)
+                    ? _facingTarget
+                    : _engagement.SelectTarget(_member, _rangeTo, NOT_PREFERRED, priority: _priority);
                 if (next == null && _facingTarget != null) _movement.CancelCombatHold();
+                if (next != _facingTarget)
+                    Note(string.Format(System.Globalization.CultureInfo.InvariantCulture, "facing:{0}->{1} inReach={2}",
+                        _facingTarget?.Id ?? 0L, next?.Id ?? 0L,
+                        next != null && _isInHeldReach(next) ? 1 : 0));
                 _facingTarget = next;
             }
 
@@ -186,6 +242,14 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
             Vector3 goal = GetGoal();
             if (PlanarGeometry.Distance(goal, _goal) <= _movement.NavigationRadius) return false;
             _goal = goal;
+            // The pulled-back goal is where the ship already is (it is past it): it waits here, no turn-back.
+            if (_movement.GetRange(_goal) <= _movement.NavigationRadius)
+            {
+                if (_movement.IsMoving) _movement.Stop();
+                Note("pullBack:stay");
+                return false;
+            }
+
             if (_hasArrived)
             {
                 _hasArrived = false;
@@ -193,17 +257,63 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
             }
 
             _movement.MoveToPosition(_goal);
+            Note("move:pullBack");
             return true;
         }
 
         private bool IsOnGoal() =>
             _movement.GetRange(_goal) <= _movement.NavigationRadius * ARRIVAL_RADIUS_FACTOR;
 
-        private Vector3 GetGoal() =>
-            _engagement.TryGetPullBack(_member, _destination.x, _destination.z, _movement.CurrentPosition.y,
-                out float pullX, out float pullZ)
-                ? new Vector3(_destination.x - pullX, _destination.y, _destination.z - pullZ)
-                : _destination;
+        private Vector3 GetGoal()
+        {
+            Vector3 position = _movement.CurrentPosition;
+            if (!_engagement.TryGetPullBack(_member, _destination.x, _destination.z, position.y, out float pullX,
+                    out float pullZ)) return _destination;
+            AttackMoveEngagement.GetPulledGoal(position.x, position.z, _destination.x, _destination.z, pullX, pullZ,
+                out float goalX, out float goalZ);
+            return new Vector3(goalX, _destination.y, goalZ);
+        }
+
+        private bool InTransit() => _engagement.IsTransit(Time.time) &&
+            _movement.GetRange(_destination) > _weapon.AttackDistance;
+
+        private bool ShouldStop() => InTransit() ? IsRouteBlocked(isHolding: false) : HasEnemyInRange();
+
+        private bool ShouldHold() => InTransit() ? IsRouteBlocked(isHolding: true) : HasEnemyInHeldReach();
+
+        // G6: enemies in reach ahead (toward the destination) block a transit. N2: an enemy in reach that shoots this ship
+        // ends the transit for the whole group, from any side.
+        private bool IsRouteBlocked(bool isHolding)
+        {
+            Vector3 position = _movement.CurrentPosition;
+            Vector3 heading = _destination - position;
+            var enemies = _radar.Enemies;
+            int ahead = 0;
+            bool capitalAhead = false;
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                IEntity enemy = enemies[i];
+                ShipClass enemyClass = enemy.HealthModel.ShipClass;
+                if (enemyClass.IsStrikecraft() || enemy.HealthModel.IsDestroyed || !enemy.HealthModel.HasUnits) continue;
+                Vector3 enemyPosition = enemy.GetFacade<IEntityTransformFacade>().Transform.position;
+                bool inReach = isHolding
+                    ? ShipEngagement.CanEngage(enemy, _movement, _weapon, isHolding: true)
+                    : ShipEngagement.IsInRange(_movement, _weapon, enemy, enemyPosition);
+                if (!inReach) continue;
+                if (_threats.IsAttackingSelf(enemy))
+                {
+                    _engagement.EndTransit();
+                    return true;
+                }
+                Vector3 offset = enemyPosition - position;
+                if (offset.x * heading.x + offset.z * heading.z <= 0f) continue;
+                ahead++;
+                capitalAhead |= enemyClass.HullTier() >= ShipClass.Capital.HullTier();
+            }
+            bool blocked = AttackMoveEngagement.TransitBlocks(ahead, capitalAhead);
+            if (blocked) _engagement.ReportTransitBlocked(Time.time);
+            return blocked;
+        }
 
         // An enemy (not strikecraft) inside firing range with the main batteries reaching it bow-on: most guns fire.
         private bool HasEnemyInRange()

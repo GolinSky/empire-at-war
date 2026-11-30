@@ -172,6 +172,10 @@ namespace EmpireAtWar.Entities.Ship.Orders
                 ShipOrderTelemetry.Record(_telemetrySource, _abilityCaster, _orders, _movement, _weapon, _radar,
                     "settle", settleEvent, _stateMachine.CurrentState.GetType().Name,
                     attacking ? _attackTargetState.AttackDiagnostics : "");
+            RecordMovementEvent("plan", (_movement as IShipMovementDiagnostics)?.TakePlanEvent());
+            RecordMovementEvent("turn", (_movement as IShipMovementDiagnostics)?.TakeTurnEvent());
+            if (_stateMachine.CurrentState == _attackMoveState)
+                RecordMovementEvent("attackMove", _attackMoveState.TakeAttackMoveEvent());
 #endif
             if (_stateMachine.CurrentState.IsComplete) CompleteOrder();
             WatchForFight(deltaTime);
@@ -563,6 +567,14 @@ namespace EmpireAtWar.Entities.Ship.Orders
 
         public float GetEngagementRange(ShipClass targetClass) => _weapon.GetEngagementRange(targetClass);
 
+        public bool TryGetNearestEnemyInHeldReach(out Vector3 enemyPosition) =>
+            ShipEngagement.TryGetNearestInHeldReach(_radar, _movement, _weapon, out enemyPosition);
+
+        public bool IsInHeldReach(IEntity enemy) => ShipEngagement.CanEngage(enemy, _movement, _weapon, isHolding: true);
+
+        /// <summary>Telemetry only: the AI did not send <paramref name="refused"/> because this ship is fighting.</summary>
+        public void NoteOrderKept(UnitOrderType refused) => RecordOrder("kept", "kept=engaged refused=" + refused);
+
         private Vector3 GetFightApproach() =>
             GetFightApproach(_attackTargetState.LastTargetPosition, _attackTargetState.LastTargetClass.Value);
 
@@ -677,6 +689,21 @@ namespace EmpireAtWar.Entities.Ship.Orders
             if (approach == _movement.CurrentPosition) return;
             RecordOrder("fightWatch", $"Enemy {enemy.Id} on radar beyond reach; attack-moving to it.");
             Issue(UnitOrderType.AttackMove, ToPoint(approach), engagement: new AttackMoveEngagement());
+        }
+
+        // Telemetry only: route plans, in-place turns and attack-move goal changes, with the facing target of the state.
+        [System.Diagnostics.Conditional("UNITY_EDITOR"), System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
+        private void RecordMovementEvent(string kind, string movementEvent)
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (movementEvent == null) return;
+            bool attacking = _stateMachine.CurrentState == _attackTargetState;
+            ShipOrderTelemetry.Record(_telemetrySource, _abilityCaster, _orders, _movement, _weapon, _radar, kind,
+                movementEvent, _stateMachine.CurrentState.GetType().Name,
+                attacking ? _attackTargetState.AttackDiagnostics : "",
+                _stateMachine.CurrentState == _attackMoveState ? _attackMoveState.EngagementTarget : null,
+                attacking ? _attackTargetState.IsHoldingAtRange : null);
+#endif
         }
 
         [System.Diagnostics.Conditional("UNITY_EDITOR"), System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]

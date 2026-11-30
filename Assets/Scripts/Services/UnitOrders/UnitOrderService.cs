@@ -409,8 +409,8 @@ namespace EmpireAtWar.Services.UnitOrders
                 AttackMoveRows(commands, point);
             if (entities.Count > 0) RememberAttackMoveLayout(entities, point, slots);
             HoldUnitsPastTheirSlot(commands, point, slots);
-            AttackMoveEngagement engagement = new AttackMoveEngagement();
-            PaceCluster[] clusters = pace == MovePace.Formation
+            AttackMoveEngagement engagement = new AttackMoveEngagement(transit: pace == MovePace.Transit);
+            PaceCluster[] clusters = pace != MovePace.Loose
                 ? CreateAttackMoveClusters(entities, commands, point)
                 : null;
             for (int i = 0; i < commands.Count; i++)

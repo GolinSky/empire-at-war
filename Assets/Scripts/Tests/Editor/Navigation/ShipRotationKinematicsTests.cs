@@ -469,6 +469,43 @@ namespace EmpireAtWar.Tests.Movement
         }
 
         [Test]
+        public void StepYaw_TargetCrossingAsternMidTurnDoesNotReverseTheTurn()
+        {
+            // Turning right toward a point 170 degrees right; the target then crosses astern to 170 degrees left.
+            Quaternion rotation = Quaternion.identity;
+            float angularVelocity = 0f;
+            Vector3 rightAstern = Quaternion.Euler(0f, 170f, 0f) * Vector3.forward;
+            for (int i = 0; i < 10; i++)
+                rotation = ShipRotationKinematics.StepYaw(rotation, rightAstern, ref angularVelocity, 30f, 30f, 0.1f);
+            Assert.That(angularVelocity, Is.GreaterThan(0f));
+            // The hull is ~15 degrees right now: this target lies ~170 degrees to its left.
+            Vector3 crossed = Quaternion.Euler(0f, -155f, 0f) * Vector3.forward;
+            Assert.That(Vector3.SignedAngle(rotation * Vector3.forward, crossed, Vector3.up), Is.LessThan(-150f));
+
+            for (int i = 0; i < 400 && angularVelocity != 0f; i++)
+            {
+                rotation = ShipRotationKinematics.StepYaw(rotation, crossed, ref angularVelocity, 30f, 30f, 0.1f);
+                Assert.That(angularVelocity, Is.GreaterThanOrEqualTo(0f), "The turn keeps its side.");
+            }
+
+            Assert.That(Vector3.Angle(rotation * Vector3.forward, crossed), Is.LessThan(0.1f));
+        }
+
+        [Test]
+        public void GetRemainingYaw_ReversesOnlyWhenTheOtherSideIsShort()
+        {
+            Vector3 leftAstern = Quaternion.Euler(0f, -170f, 0f) * Vector3.forward;
+            Vector3 leftAbeam = Quaternion.Euler(0f, -100f, 0f) * Vector3.forward;
+
+            Assert.That(ShipRotationKinematics.GetRemainingYaw(Vector3.forward, leftAstern, 10f),
+                Is.EqualTo(190f).Within(0.01f), "Turning right: keeps turning right past 180 degrees.");
+            Assert.That(ShipRotationKinematics.GetRemainingYaw(Vector3.forward, leftAstern, 0f),
+                Is.EqualTo(-170f).Within(0.01f), "Not turning: the shorter side.");
+            Assert.That(ShipRotationKinematics.GetRemainingYaw(Vector3.forward, leftAbeam, 10f),
+                Is.EqualTo(-100f).Within(0.01f), "Under the committed limit: reverses.");
+        }
+
+        [Test]
         public void CalculateBankFromYawRate_TracksActualTurnRate()
         {
             float bank = ShipRotationKinematics.CalculateBankFromYawRate(

@@ -44,6 +44,24 @@ namespace EmpireAtWar.Components.Ship.Movement
         private bool _isBraking;
         private bool _isReplicaRoute;
         private Vector3[] _displayedRoute = Array.Empty<Vector3>();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        // Telemetry only: a turn of at least this many degrees is logged when it starts.
+        private const float TURN_EVENT_DEGREES = 45f;
+        private int _turnSide;
+        private string _turnEvent;
+#endif
+
+        /// <summary>Telemetry only: the last in-place turn start or mid-turn reversal since the previous call, or null.</summary>
+        public string TakeTurnEvent()
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            string pending = _turnEvent;
+            _turnEvent = null;
+            return pending;
+#else
+            return null;
+#endif
+        }
 
         /// <summary>The route the line shows; empty when there is none.</summary>
         public Vector3[] DisplayedRoute => _displayedRoute;
@@ -354,8 +372,32 @@ namespace EmpireAtWar.Components.Ship.Movement
                 _nextTurnPiece++;
         }
 
+        // Telemetry only: which way the hull turns in place (+ right, - left) and every change of side mid-turn.
+        [System.Diagnostics.Conditional("UNITY_EDITOR"), System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
+        private void NoteTurn(Vector3 direction)
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            float remaining = ShipRotationKinematics.GetRemainingYaw(_rootTransform.forward,
+                PlanarGeometry.Flatten(direction), _angularVelocity);
+            if (Mathf.Abs(remaining) < 1f)
+            {
+                _turnSide = 0;
+                return;
+            }
+            int side = remaining > 0f ? 1 : -1;
+            if (side == _turnSide) return;
+            bool started = _turnSide == 0;
+            _turnSide = side;
+            if (started && Mathf.Abs(remaining) < TURN_EVENT_DEGREES) return;
+            _turnEvent = string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "turn:{0} remaining={1:F0} yawRate={2:F1} mode={3}", started ? "start" : "reverse", remaining,
+                _angularVelocity, _route != null ? "route" : "look");
+#endif
+        }
+
         private void StepRotation(Vector3 direction, float deltaTime)
         {
+            NoteTurn(direction);
             _rootTransform.rotation = ShipRotationKinematics.StepYaw(
                 _rootTransform.rotation,
                 direction,

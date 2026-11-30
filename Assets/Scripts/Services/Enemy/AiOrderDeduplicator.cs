@@ -18,7 +18,9 @@ namespace EmpireAtWar.Services.Enemy
     /// is not a repeat (X5). Other orders pass through and reset the ship's memory. A ship fighting a warship that hit
     /// it on its attack-move keeps that fight: every order except a retreat skips it, so its group keeps going without
     /// it (W66, D3). A ship anchored by its own gravity well gets no move-type order (move, attack-move, guard,
-    /// waypoints, hunt): the ship would refuse it (2026-11-29 F1).
+    /// waypoints, hunt): the ship would refuse it (2026-11-29 F1). A ship with an enemy in held weapon reach keeps its
+    /// order (2026-11-30 turn-back fix F4): a move-type order passes only toward that fight (its point within 90° of
+    /// the nearest enemy in reach) or as an attack on an enemy already in reach; a retreat always passes.
     /// </summary>
     public sealed class AiOrderDeduplicator : IUnitOrderService
     {
@@ -78,7 +80,7 @@ namespace EmpireAtWar.Services.Enemy
         public void IssueHardPointAttack(IReadOnlyList<IEntity> receivers, IEntity target, int hardPointId,
             MovePace pace = MovePace.Formation)
         {
-            if (!Pass(receivers, movesShip: false)) return;
+            if (!Pass(receivers, UnitOrderType.Attack, null, movesShip: false)) return;
             using (Tag()) _orders.IssueHardPointAttack(_receivers.ToArray(), target, hardPointId, pace);
         }
 
@@ -96,31 +98,31 @@ namespace EmpireAtWar.Services.Enemy
 
         public void IssueStop(IReadOnlyList<IEntity> receivers)
         {
-            if (!Pass(receivers, movesShip: false)) return;
+            if (!Pass(receivers, UnitOrderType.None, null, movesShip: false)) return;
             using (Tag()) _orders.IssueStop(_receivers.ToArray());
         }
 
         public void IssueGuard(IReadOnlyList<IEntity> receivers, IEntity friendly)
         {
-            if (!Pass(receivers)) return;
+            if (!Pass(receivers, UnitOrderType.Guard, PositionOf(friendly))) return;
             using (Tag()) _orders.IssueGuard(_receivers.ToArray(), friendly);
         }
 
         public void IssueGuard(IReadOnlyList<IEntity> receivers, IEntity friendly, IReadOnlyList<Vector3> offsets)
         {
-            if (!Pass(receivers, offsets)) return;
+            if (!Pass(receivers, UnitOrderType.Guard, PositionOf(friendly), offsets)) return;
             using (Tag()) _orders.IssueGuard(_receivers.ToArray(), friendly, _destinations.ToArray());
         }
 
         public void IssueWaypointMove(IReadOnlyList<IEntity> receivers, IReadOnlyList<Vector3> waypoints)
         {
-            if (!Pass(receivers)) return;
+            if (!Pass(receivers, UnitOrderType.WaypointMove, waypoints.Count > 0 ? (Vector3?)waypoints[0] : null)) return;
             using (Tag()) _orders.IssueWaypointMove(_receivers.ToArray(), waypoints);
         }
 
         public void IssueHunt(IReadOnlyList<IEntity> receivers)
         {
-            if (!Pass(receivers)) return;
+            if (!Pass(receivers, UnitOrderType.Hunt, null)) return;
             using (Tag()) _orders.IssueHunt(_receivers.ToArray());
         }
 
@@ -156,6 +158,7 @@ namespace EmpireAtWar.Services.Enemy
             {
                 if (type != UnitOrderType.Attack && IsAnchored(receiver)) continue;
                 if (IsRepeat(receiver, type, target, point, now)) continue;
+                if (KeepsFight(receiver, type, target, target == null ? point : (Vector3?)null)) continue;
                 _issued[receiver] = (type, target, point, now);
                 _receivers.Add(receiver);
             }
@@ -176,6 +179,8 @@ namespace EmpireAtWar.Services.Enemy
             {
                 if (type != UnitOrderType.Attack && IsAnchored(receivers[i])) continue;
                 if (IsRepeat(receivers[i], type, target, destinations[i], now, target != null)) continue;
+                // An attack's destinations are formation offsets: its fight check uses the target.
+                if (KeepsFight(receivers[i], type, target, target == null ? destinations[i] : (Vector3?)null)) continue;
                 _issued[receivers[i]] = (type, target, destinations[i], now);
                 _receivers.Add(receivers[i]);
                 _destinations.Add(destinations[i]);
@@ -185,14 +190,17 @@ namespace EmpireAtWar.Services.Enemy
         }
 
         /// <summary>Orders that are not filtered: every receiver; resets their memory.</summary>
-        /// <param name="movesShip">The order needs the ship to move: anchored ships are left out.</param>
-        private bool Pass(IReadOnlyList<IEntity> receivers, IReadOnlyList<Vector3> offsets = null, bool movesShip = true)
+        /// <param name="point">Where the order sends the ship; null when it has no point (a fighting ship keeps its
+        /// order).</param>
+        /// <param name="movesShip">The order needs the ship to move: anchored and fighting ships are left out.</param>
+        private bool Pass(IReadOnlyList<IEntity> receivers, UnitOrderType type, Vector3? point,
+            IReadOnlyList<Vector3> offsets = null, bool movesShip = true)
         {
             _receivers.Clear();
             _destinations.Clear();
             for (int i = 0; i < receivers.Count; i++)
             {
-                if (movesShip && IsAnchored(receivers[i])) continue;
+                if (movesShip && (IsAnchored(receivers[i]) || KeepsFight(receivers[i], type, null, point))) continue;
                 _issued.Remove(receivers[i]);
                 _receivers.Add(receivers[i]);
                 if (offsets != null) _destinations.Add(offsets[i]);
@@ -263,6 +271,32 @@ namespace EmpireAtWar.Services.Enemy
             if (!repeat) _resent = true;
             return repeat;
         }
+
+        /// <summary>
+        /// F4: the receiver fights an enemy in held reach and the order would take it elsewhere. An attack on an enemy
+        /// already in reach passes; otherwise the order's point (the attack target's position) must lie within 90° of
+        /// the nearest enemy in reach. No point → kept.
+        /// </summary>
+        private static bool KeepsFight(IEntity receiver, UnitOrderType type, IEntity attackTarget, Vector3? point)
+        {
+            if (!receiver.TryGetFacade(out IShipEngagementFacade fight) ||
+                !fight.TryGetNearestEnemyInHeldReach(out Vector3 enemy)) return false;
+            if (attackTarget != null)
+            {
+                if (fight.IsInHeldReach(attackTarget)) return false;
+                point = PositionOf(attackTarget);
+            }
+            if (point.HasValue && IsTowardFight(fight.WorldPosition, enemy, point.Value)) return false;
+            fight.NoteOrderKept(type);
+            return true;
+        }
+
+        /// <summary>The point lies within 90° of the bearing from <paramref name="position"/> to the enemy.</summary>
+        public static bool IsTowardFight(Vector3 position, Vector3 enemy, Vector3 point) =>
+            (point.x - position.x) * (enemy.x - position.x) + (point.z - position.z) * (enemy.z - position.z) >= 0f;
+
+        private static Vector3? PositionOf(IEntity entity) =>
+            entity.TryGetFacade(out IEntityTransformFacade transform) ? (Vector3?)transform.Transform.position : null;
 
         private static bool IsAnchored(IEntity receiver) =>
             receiver.TryGetFacade(out ICombatModifiersFacade modifiers) && modifiers.Modifiers.IsAnchored;

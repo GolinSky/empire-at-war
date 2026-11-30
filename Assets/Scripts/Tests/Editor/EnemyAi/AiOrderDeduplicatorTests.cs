@@ -214,6 +214,106 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        // 2026-11-30 turn-back fix F4: a ship with an enemy in held reach keeps its order unless sent toward the fight.
+        [Test]
+        public void FightingShip_KeepsItsOrderUnlessTheNewPointLiesTowardTheFight()
+        {
+            var orders = new RecordingOrders();
+            var filter = new AiOrderDeduplicator(orders);
+            var ship = new FightingEntity { NearestEnemy = new Vector3(0f, 0f, 500f) };
+            IEntity[] receivers = { ship };
+
+            filter.IssueAttackMove(receivers, new Vector3(0f, 0f, -800f));
+            filter.IssueMove(receivers, new Vector3(600f, 0f, -100f));
+            filter.IssueGuard(receivers, new FightingEntity());
+            filter.IssueHunt(receivers);
+            Assert.That(orders.Issued, Is.Empty, "Orders away from the fight, or without a point, are kept out.");
+            Assert.That(ship.Kept, Is.EqualTo(new[]
+                { UnitOrderType.AttackMove, UnitOrderType.Move, UnitOrderType.Guard, UnitOrderType.Hunt }));
+
+            filter.IssueAttackMove(receivers, new Vector3(300f, 0f, 200f));
+            filter.IssueRetreat(receivers);
+            Assert.That(orders.Issued, Is.EqualTo(new[] { "AttackMove:1", "Retreat:1" }));
+        }
+
+        [Test]
+        public void FightingShip_AttackPassesOnlyOnATargetInReach()
+        {
+            var orders = new RecordingOrders();
+            var filter = new AiOrderDeduplicator(orders);
+            var inReach = new OrderedEntity(UnitOrderType.None);
+            var elsewhere = new OrderedEntity(UnitOrderType.None);
+            var ship = new FightingEntity { NearestEnemy = new Vector3(0f, 0f, 500f), InReach = inReach };
+
+            filter.IssueAttack(new IEntity[] { ship }, elsewhere);
+            filter.IssueAttack(new IEntity[] { ship }, inReach);
+
+            Assert.That(orders.Issued, Is.EqualTo(new[] { "Attack:1" }));
+            Assert.That(ship.Kept, Is.EqualTo(new[] { UnitOrderType.Attack }), "No position: an attack elsewhere waits.");
+        }
+
+        [Test]
+        public void ShipWithNoEnemyInReach_GetsEveryOrder()
+        {
+            var orders = new RecordingOrders();
+            var filter = new AiOrderDeduplicator(orders);
+            var ship = new FightingEntity();
+
+            filter.IssueAttackMove(new IEntity[] { ship }, new Vector3(0f, 0f, -800f));
+            filter.IssueHunt(new IEntity[] { ship });
+
+            Assert.That(orders.Issued, Is.EqualTo(new[] { "AttackMove:1", "Hunt:1" }));
+        }
+
+        [Test]
+        public void IsTowardFight_WithinNinetyDegreesOfTheEnemyBearing()
+        {
+            Vector3 enemy = new Vector3(0f, 0f, 100f);
+            Assert.That(AiOrderDeduplicator.IsTowardFight(Vector3.zero, enemy, new Vector3(100f, 0f, 1f)), Is.True);
+            Assert.That(AiOrderDeduplicator.IsTowardFight(Vector3.zero, enemy, new Vector3(100f, 0f, -1f)), Is.False);
+        }
+
+        private sealed class FightingEntity : IEntity, IUnitOrderObserverFacade, IShipEngagementFacade
+        {
+            private static long _nextId = 2000;
+
+            public long Id { get; } = ++_nextId;
+            public IHealthModelObserver HealthModel => null;
+            public PlayerId Owner => TestPlayers.Enemy;
+            public UnitOrderType CurrentOrder => UnitOrderType.None;
+            public IEntity AttackTarget => null;
+            public Vector3 WorldPosition => Vector3.zero;
+            public Vector3? NearestEnemy { get; set; }
+            public IEntity InReach { get; set; }
+            public List<UnitOrderType> Kept { get; } = new List<UnitOrderType>();
+
+            public bool TryGetNearestEnemyInHeldReach(out Vector3 enemyPosition)
+            {
+                enemyPosition = NearestEnemy ?? default;
+                return NearestEnemy.HasValue;
+            }
+
+            public bool IsInHeldReach(IEntity enemy) => enemy == InReach;
+            public void NoteOrderKept(UnitOrderType refused) => Kept.Add(refused);
+
+            public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade
+            {
+                TryGetFacade(out TFacade facade);
+                return facade;
+            }
+
+            public bool TryGetFacade<TFacade>(out TFacade facade) where TFacade : IEntityFacade
+            {
+                if (this is TFacade self)
+                {
+                    facade = self;
+                    return true;
+                }
+                facade = default;
+                return false;
+            }
+        }
+
         private sealed class PlacedEntity : IEntity, IUnitOrderObserverFacade, IEntityTransformFacade
         {
             private static long _nextId = 1000;

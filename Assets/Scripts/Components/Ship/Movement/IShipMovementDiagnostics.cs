@@ -8,5 +8,11 @@ namespace EmpireAtWar.Components.Ship.Movement
 
         /// <summary>The last hull-spacing settle decision since the previous call, or null.</summary>
         string TakeSettleEvent();
+
+        /// <summary>The last accepted route plan since the previous call (turn side, sweep, hop), or null.</summary>
+        string TakePlanEvent();
+
+        /// <summary>The last in-place turn start or mid-turn reversal since the previous call, or null.</summary>
+        string TakeTurnEvent();
     }
 }

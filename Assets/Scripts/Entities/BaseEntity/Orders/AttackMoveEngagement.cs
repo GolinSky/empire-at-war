@@ -30,10 +30,50 @@ namespace EmpireAtWar.Entities.BaseEntity.Orders
         private int _nextMemberId;
         private string _groupId;
 
+        /// <summary>A transit group falls back to a normal attack-move once blocked this long (G6.4).</summary>
+        public const float TRANSIT_BLOCK_SECONDS = 20f;
+        /// <summary>A block gap longer than this starts a new block.</summary>
+        public const float TRANSIT_BLOCK_GAP_SECONDS = 5f;
+        /// <summary>This many non-strikecraft enemies in reach ahead block the route.</summary>
+        public const int TRANSIT_BLOCKING_SHIPS = 3;
+        private readonly bool _transit;
+        private float _blockedSince = float.NaN;
+        private float _lastBlockedAt = float.NegativeInfinity;
+
         // Only engagements included in a save need a serialized identity.
         public string GroupId => _groupId ??= Guid.NewGuid().ToString("N");
 
-        public AttackMoveEngagement(string groupId = null) => _groupId = groupId;
+        public AttackMoveEngagement(string groupId = null, bool transit = false)
+        {
+            _groupId = groupId;
+            _transit = transit;
+        }
+
+        /// <summary>
+        /// G6: members fly on past contacts and fire in passing. Once a member has been blocked for
+        /// <see cref="TRANSIT_BLOCK_SECONDS"/> the whole group fights as a normal attack-move.
+        /// </summary>
+        public bool IsTransit(float now) => _transit && !_transitEnded &&
+            (float.IsNaN(_blockedSince) || now - _blockedSince < TRANSIT_BLOCK_SECONDS);
+
+        private bool _transitEnded;
+
+        /// <summary>
+        /// N2 (2026-11-30 battle): a member was shot by an enemy in its reach. The whole group stops passing through and
+        /// fights that force as a normal attack-move; it does not fly on taking fire.
+        /// </summary>
+        public void EndTransit() => _transitEnded = true;
+
+        /// <summary>A member is stopped by a blocking force at <paramref name="now"/>.</summary>
+        public void ReportTransitBlocked(float now)
+        {
+            if (float.IsNaN(_blockedSince) || now - _lastBlockedAt > TRANSIT_BLOCK_GAP_SECONDS) _blockedSince = now;
+            _lastBlockedAt = now;
+        }
+
+        /// <summary>Enemies in reach ahead block a transit: enough of them, or one capital-size hull or larger.</summary>
+        public static bool TransitBlocks(int enemiesAheadInReach, bool capitalAhead) =>
+            capitalAhead || enemiesAheadInReach >= TRANSIT_BLOCKING_SHIPS;
 
         public int Join()
         {
@@ -87,6 +127,28 @@ namespace EmpireAtWar.Entities.BaseEntity.Orders
             return best > 0f;
         }
 
+        /// <summary>
+        /// Where a member heads after a pull-back: its slot moved back along its own approach line (position → slot)
+        /// by the part of the shortfall that points along that line, never behind the member. A shortfall across the
+        /// approach, or one longer than the distance left, would otherwise turn the ship around (battle 2026-11-30:
+        /// goals jumped up to 3,800 behind flying ships).
+        /// </summary>
+        public static void GetPulledGoal(float positionX, float positionZ, float slotX, float slotZ, float pullX,
+            float pullZ, out float goalX, out float goalZ)
+        {
+            goalX = slotX;
+            goalZ = slotZ;
+            float toSlotX = slotX - positionX;
+            float toSlotZ = slotZ - positionZ;
+            float distance = (float)Math.Sqrt(toSlotX * toSlotX + toSlotZ * toSlotZ);
+            if (distance <= float.Epsilon) return;
+            float along = (pullX * toSlotX + pullZ * toSlotZ) / distance;
+            if (along <= 0f) return;
+            float back = Math.Min(along, distance) / distance;
+            goalX = slotX - toSlotX * back;
+            goalZ = slotZ - toSlotZ * back;
+        }
+
         // IList, not IEnumerable: the radar's ObservableList boxes its enumerator.
         public void Report(int member, IList<IEntity> detected)
         {
@@ -109,6 +171,25 @@ namespace EmpireAtWar.Entities.BaseEntity.Orders
                 if (IsAlive(enemy) && isPreferred(enemy)) return true;
             return false;
         }
+
+        // Ship facing rank steps; ship threat ranks are 0–2 (ShipEngagement.ThreatRank).
+        private const int SHIP_PREFERRED_RANK = 3;
+        private const int SHIP_IN_REACH_RANK = 6;
+
+        /// <summary>
+        /// Facing priority of a ship on attack-move, used with no preferred filter: in weapon reach first, then the
+        /// loadout's preferred class, then <paramref name="threatRank"/> (0–2). A far preferred enemy no longer turns
+        /// a ship away from one in reach (battle 2026-11-30: 584 facing switches to an enemy out of reach).
+        /// </summary>
+        public static int ShipFacingRank(bool inReach, bool preferred, int threatRank) =>
+            (inReach ? SHIP_IN_REACH_RANK : 0) + (preferred ? SHIP_PREFERRED_RANK : 0) + threatRank;
+
+        /// <summary>
+        /// The member keeps facing <paramref name="current"/> while it is alive, still reported by the group and in
+        /// held reach; only then does it search again (battle 2026-11-30: 1,310 facing switches, 123 within 1 s).
+        /// </summary>
+        public bool KeepsFacing(IEntity current, Func<IEntity, bool> isInHeldReach) =>
+            current != null && Contains(current) && isInHeldReach(current);
 
         /// <summary>
         /// Claims a live enemy: preferred enemies first, then the highest <paramref name="priority"/> (for ships:

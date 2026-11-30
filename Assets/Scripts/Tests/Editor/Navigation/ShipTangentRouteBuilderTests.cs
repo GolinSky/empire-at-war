@@ -309,6 +309,37 @@ namespace EmpireAtWar.Tests.Editor
             AssertGeometry(route, Array.Empty<RadarContact>(), 100f, start, end);
         }
 
+        [TestCase(-10f)]
+        [TestCase(0f)]
+        [TestCase(10f)]
+        public void PivotStart_GoalAstern_LeavesStraightTowardTheGoalWithoutAStartArc(float offsetX)
+        {
+            using var cache = new ShipNavigationCache();
+            Vector3 start = new Vector3(0f, 0f, 40f);
+            Vector3 end = new Vector3(offsetX, 0f, -40f);
+            IShipPathGraph graph = cache.GetGraph(Array.Empty<RadarContact>(), Bounds(100f),
+                start, CLEARANCE, Array.Empty<IHazardSource>());
+            var points = new List<Vector3>();
+            Assert.That(graph.TryFindPath(end, 0f, points), Is.True);
+
+            ShipRoute route = ShipTangentRouteBuilder.Build(graph, points, Vector3.forward, 15f, false,
+                pivotStart: true);
+
+            AssertGeometry(route, Array.Empty<RadarContact>(), 100f, start, end);
+            foreach (ShipRoutePiece piece in route.Pieces)
+                Assert.That(piece.Curvature, Is.EqualTo(0f), "A pivot start flies no arc to a point in open space.");
+            Assert.That(Vector3.Angle(route.InitialTangent, end - start), Is.LessThan(0.5f));
+            Assert.That(route.Length, Is.EqualTo(Vector3.Distance(start, end)).Within(0.01f));
+        }
+
+        [Test]
+        public void IsPivotStart_OnlyAFirstLegBehindTheBeam()
+        {
+            Assert.That(ShipRoutePlanner.IsPivotStart(Vector3.forward, new Vector3(1f, 0f, -10f)), Is.True);
+            Assert.That(ShipRoutePlanner.IsPivotStart(Vector3.forward, new Vector3(10f, 0f, 1f)), Is.False,
+                "A goal ahead of the beam keeps the start arc.");
+        }
+
         [Test]
         public void StaircaseHazardBoundary_RouteContainsCurvesWithoutCornerStops()
         {
@@ -341,16 +372,48 @@ namespace EmpireAtWar.Tests.Editor
 
         [TestCase(1f)]
         [TestCase(-1f)]
-        public void ShorterStartTurnLeavesMap_StartTurnsTheOtherWayWithoutStopping(float mirror)
+        public void ShorterStartTurnLeavesMap_PivotsInsteadOfTurningTheLongWayRound(float mirror)
         {
             // The destination is behind and slightly towards the near map edge. The shorter
-            // turn swings past that edge, so the start must use the longer turn direction
-            // instead of stopping to turn in place.
-            ShipRoute route = BuildAndAssert(Array.Empty<RadarContact>(), 100f,
-                new Vector3(85f * mirror, 0f, 0f), new Vector3(88f * mirror, 0f, -40f), Vector3.forward);
-            Assert.That(Vector3.Angle(Vector3.forward, route.InitialTangent), Is.LessThan(1f),
-                "The route must start along the current heading.");
-            Assert.That(route.Pieces[0].Curvature, Is.Not.EqualTo(0f));
+            // turn swings past that edge; the other side sweeps over half a turn (the long way
+            // round), so the hull pivots toward the goal and flies straight.
+            Vector3 start = new Vector3(85f * mirror, 0f, 0f);
+            Vector3 end = new Vector3(88f * mirror, 0f, -40f);
+            ShipRoute route = BuildOpen(start, end);
+
+            AssertNoArcOverHalfTurn(route);
+            Assert.That(route.Pieces[0].Curvature, Is.EqualTo(0f), "The hull pivots: no start arc.");
+            Assert.That(Vector3.Angle(route.InitialTangent, end - start), Is.LessThan(0.5f));
+        }
+
+        [TestCase(1f)]
+        [TestCase(-1f)]
+        public void GoalAbeamInsideTheTurningCircle_NoStartArcOverHalfTurn(float mirror)
+        {
+            // A goal 80 degrees off the bow, closer than the turning radius: the near side shrinks its circle to
+            // pass through it, the far side would sweep almost a full turn. No start arc turns the long way round.
+            ShipRoute route = BuildOpen(Vector3.zero, new Vector3(8f * mirror, 0f, 1.4f));
+
+            AssertNoArcOverHalfTurn(route);
+        }
+
+        private static ShipRoute BuildOpen(Vector3 start, Vector3 end)
+        {
+            using var cache = new ShipNavigationCache();
+            IShipPathGraph graph = cache.GetGraph(Array.Empty<RadarContact>(), Bounds(100f),
+                start, CLEARANCE, Array.Empty<IHazardSource>());
+            var points = new List<Vector3>();
+            Assert.That(graph.TryFindPath(end, 0f, points), Is.True);
+            ShipRoute route = ShipTangentRouteBuilder.Build(graph, points, Vector3.forward, 15f, false);
+            AssertGeometry(route, Array.Empty<RadarContact>(), 100f, start, end);
+            return route;
+        }
+
+        private static void AssertNoArcOverHalfTurn(ShipRoute route)
+        {
+            foreach (ShipRoutePiece piece in route.Pieces)
+                Assert.That(Mathf.Abs(piece.Length * piece.Curvature), Is.LessThanOrEqualTo(Mathf.PI + 0.001f),
+                    "A start arc over half a turn flies the long way round.");
         }
 
         private static ShipRoute BuildAndAssert(RadarContact[] obstacles, float mapHalfSize,
