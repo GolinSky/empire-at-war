@@ -1311,6 +1311,10 @@ namespace EmpireAtWar.Components.Weapon
             BattleTelemetry.RecordImpact(_faction, _telemetryName, damageType, _modifiers.HullMultiplier > 1f,
                 _playerRoster.Get(attackData.TargetEntity.Owner).Faction, GetTelemetryTarget(attackData),
                 damage, shields - target.Shields, hull - target.Hull, target.IsDestroyed);
+            if (attackData.TargetClass == ShipClass.Dreadnought)
+                BattleTelemetry.RecordDreadnoughtHit(attackData.TargetEntity.Id, GetTelemetryTarget(attackData),
+                    _telemetryName, damageType, damage, shields - target.Shields, hull - target.Hull, target.Shields,
+                    target.Hull);
 #endif
             return true;
         }

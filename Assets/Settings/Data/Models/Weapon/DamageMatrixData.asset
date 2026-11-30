@@ -207,10 +207,10 @@ MonoBehaviour:
       corvette: 0.75
       frigate: 1
       cruiser: 1.125
-      heavyCruiser: 1.1875
-      capital: 1.25
-      battleCruiser: 1.5
-      dreadnought: 1.75
+      heavyCruiser: 1.1
+      capital: 1
+      battleCruiser: 0.85
+      dreadnought: 0.6
       structure: 1.25
       heroStrikecraft: 0.05
     accuracy:

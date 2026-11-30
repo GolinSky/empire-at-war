@@ -276,7 +276,17 @@ namespace EmpireAtWar.Services.SuperWeapons
         {
             if (!entity.TryGetFacade(out IHealthFacade health)) return;
             if (IsStunned(entity)) damage *= profile.StunnedTargetDamageMultiplier;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            IHealthModelObserver target = entity.HealthModel;
+            float shields = target.Shields, hull = target.Hull;
+#endif
             health.ApplyDamage(damage, profile.Weapon.DamageType, PickHardPoint(entity.HealthModel));
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (target.ShipClass == ShipClass.Dreadnought && entity.TryGetFacade(out IUnitTypeFacade type))
+                BattleTelemetry.RecordDreadnoughtHit(entity.Id, type.UnitTypeId.ToString(),
+                    $"SuperWeapon:{profile.Weapon.WeaponType}", profile.Weapon.DamageType, damage,
+                    shields - target.Shields, hull - target.Hull, target.Shields, target.Hull);
+#endif
         }
 
         private bool IsStunned(IEntity entity)

@@ -38,6 +38,36 @@ namespace EmpireAtWar.Components.Weapon
             public double WastedRaw;
         }
 
+        // One weapon or super weapon hit on a dreadnought, in arrival order.
+        private readonly struct HitRow
+        {
+            public readonly float Time;
+            public readonly long TargetId;
+            public readonly string Target;
+            public readonly string Attacker;
+            public readonly DamageType DamageType;
+            public readonly float Raw;
+            public readonly float ShieldLoss;
+            public readonly float HullLoss;
+            public readonly float ShieldsAfter;
+            public readonly float HullAfter;
+
+            public HitRow(float time, long targetId, string target, string attacker, DamageType damageType, float raw, float shieldLoss, float hullLoss, float shieldsAfter, float hullAfter)
+            {
+                Time = time;
+                TargetId = targetId;
+                Target = target;
+                Attacker = attacker;
+                DamageType = damageType;
+                Raw = raw;
+                ShieldLoss = shieldLoss;
+                HullLoss = hullLoss;
+                ShieldsAfter = shieldsAfter;
+                HullAfter = hullAfter;
+            }
+        }
+
+        private static readonly List<HitRow> _hits = new List<HitRow>();
         private static readonly Dictionary<(FactionType, string), ShooterRow> _shooters =
             new Dictionary<(FactionType, string), ShooterRow>();
         private static readonly Dictionary<(FactionType, string, DamageType, FactionType, string), ImpactRow> _impacts =
@@ -50,6 +80,7 @@ namespace EmpireAtWar.Components.Weapon
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Install()
         {
+            _hits.Clear();
             _shooters.Clear();
             _impacts.Clear();
             _dirty = false;
@@ -79,6 +110,7 @@ namespace EmpireAtWar.Components.Weapon
 
         private static void Reset(string sceneName)
         {
+            _hits.Clear();
             _shooters.Clear();
             _impacts.Clear();
             _dirty = false;
@@ -115,6 +147,20 @@ namespace EmpireAtWar.Components.Weapon
             row.Shield += shieldLoss;
             row.Hull += hullLoss;
             if (killed) row.Kills++;
+            Touch();
+#endif
+        }
+
+        /// <summary>
+        /// One weapon or super weapon hit on a dreadnought (the Executor), kept in order for a time-to-kill timeline;
+        /// written beside the summary as &lt;scene&gt;_&lt;time&gt;_dreadnought_hits.csv.
+        /// </summary>
+        public static void RecordDreadnoughtHit(long targetId, string target, string attacker, DamageType damageType, float raw, float shieldLoss, float hullLoss, float shieldsAfter, float hullAfter)
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            EnsureSession();
+            _hits.Add(new HitRow(Time.time, targetId, target, attacker, damageType, raw, shieldLoss, hullLoss,
+                shieldsAfter, hullAfter));
             Touch();
 #endif
         }
@@ -161,6 +207,18 @@ namespace EmpireAtWar.Components.Weapon
 
             Directory.CreateDirectory(Path.GetDirectoryName(_path));
             File.WriteAllText(_path, text.ToString());
+            if (_hits.Count > 0) WriteHits(invariant);
+        }
+
+        private static void WriteHits(CultureInfo invariant)
+        {
+            var text = new StringBuilder();
+            text.AppendLine("time,targetId,target,attacker,damageType,rawDamage,shieldLoss,hullLoss,shieldsAfter,hullAfter");
+            foreach (HitRow hit in _hits)
+                text.AppendLine(string.Format(invariant, "{0:F2},{1},{2},{3},{4},{5:F0},{6:F0},{7:F0},{8:F0},{9:F0}",
+                    hit.Time, hit.TargetId, hit.Target, hit.Attacker, hit.DamageType, hit.Raw,
+                    hit.ShieldLoss, hit.HullLoss, hit.ShieldsAfter, hit.HullAfter));
+            File.WriteAllText(Path.ChangeExtension(_path, null) + "_dreadnought_hits.csv", text.ToString());
         }
 #endif
     }
