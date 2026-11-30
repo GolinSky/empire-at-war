@@ -1183,6 +1183,7 @@ MonoBehaviour:
   <SFoils>k__BackingField: {fileID: 0}
   <GravityWellEmitter>k__BackingField: {fileID: 0}
   <Cloak>k__BackingField: {fileID: 0}
+  <WeaponPowerBeacons>k__BackingField: {fileID: 0}
   <RepairRange>k__BackingField: {fileID: 0}
   <Injectables>k__BackingField:
   - {fileID: 4837427132549615342}

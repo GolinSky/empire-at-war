@@ -89,6 +89,10 @@ namespace EmpireAtWar.Ship
             // Hostile viewers need no cloak visuals: fog hides a cloaked ship from them completely.
             if (Data.Abilities.Contains(ShipAbilityId.Cloak) && LocalPlayer.IsFriendly(Owner))
                 EntityFeatureBindings.RegisterComponent(builder, Bindings.Cloak);
+            // Rolled out per ship view: only views that bind alert lamps get them.
+            if (Bindings.WeaponPowerBeacons != null && (Data.Abilities.Contains(ShipAbilityId.PowerToMainBatteries) ||
+                    Data.Abilities.Contains(ShipAbilityId.BoostWeaponPower)))
+                EntityFeatureBindings.RegisterComponent(builder, Bindings.WeaponPowerBeacons);
             builder.Register<ShipAutoPowerFacade>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             if (Data.Abilities.Contains(ShipAbilityId.CompositeBeam) || Data.Abilities.Contains(ShipAbilityId.XystonSuperlaser))
                 builder.Register<CompositeBeamFacade>(Lifetime.Singleton).AsImplementedInterfaces();

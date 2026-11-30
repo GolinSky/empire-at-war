@@ -7,6 +7,7 @@ using EmpireAtWar.Components.Ship.Cloak;
 using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.Components.Ship.Movement;
 using EmpireAtWar.Components.Ship.Selection;
+using EmpireAtWar.Components.Ship.WeaponPowerBeacons;
 using EmpireAtWar.Components.Squadrons.Flight;
 using EmpireAtWar.Components.Squadrons.Health;
 using EmpireAtWar.Components.Squadrons.Icon;
@@ -34,6 +35,7 @@ namespace EmpireAtWar.Entities.BaseEntity
         [field: SerializeField] public SFoilsComponent SFoils { get; private set; }
         [field: SerializeField] public GravityWellEmitter GravityWellEmitter { get; private set; }
         [field: SerializeField] public CloakComponent Cloak { get; private set; }
+        [field: SerializeField] public WeaponPowerBeaconComponent WeaponPowerBeacons { get; private set; }
         [field: SerializeField] public RepairRangeComponent RepairRange { get; private set; }
         [field: SerializeField] public MonoBehaviour[] Injectables { get; private set; }
     }

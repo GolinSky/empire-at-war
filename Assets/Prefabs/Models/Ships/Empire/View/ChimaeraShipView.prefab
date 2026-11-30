@@ -413,7 +413,7 @@ PrefabInstance:
     - target: {fileID: 1283754632722916796, guid: f24f9301127af634ab504e1c96f3d728,
         type: 3}
       propertyPath: renderers.Array.size
-      value: 81
+      value: 86
       objectReference: {fileID: 0}
     - target: {fileID: 1283754632722916796, guid: f24f9301127af634ab504e1c96f3d728,
         type: 3}
@@ -505,6 +505,31 @@ PrefabInstance:
       propertyPath: 'renderers.Array.data[80]'
       value: 
       objectReference: {fileID: 5814650085147210650}
+    - target: {fileID: 1283754632722916796, guid: f24f9301127af634ab504e1c96f3d728,
+        type: 3}
+      propertyPath: 'renderers.Array.data[81]'
+      value: 
+      objectReference: {fileID: 2636534793816271546}
+    - target: {fileID: 1283754632722916796, guid: f24f9301127af634ab504e1c96f3d728,
+        type: 3}
+      propertyPath: 'renderers.Array.data[82]'
+      value: 
+      objectReference: {fileID: 5189999457003488647}
+    - target: {fileID: 1283754632722916796, guid: f24f9301127af634ab504e1c96f3d728,
+        type: 3}
+      propertyPath: 'renderers.Array.data[83]'
+      value: 
+      objectReference: {fileID: 7594073229140818118}
+    - target: {fileID: 1283754632722916796, guid: f24f9301127af634ab504e1c96f3d728,
+        type: 3}
+      propertyPath: 'renderers.Array.data[84]'
+      value: 
+      objectReference: {fileID: 2672479798008199523}
+    - target: {fileID: 1283754632722916796, guid: f24f9301127af634ab504e1c96f3d728,
+        type: 3}
+      propertyPath: 'renderers.Array.data[85]'
+      value: 
+      objectReference: {fileID: 1417221136420312972}
     - target: {fileID: 1384816617111369302, guid: f24f9301127af634ab504e1c96f3d728,
         type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -781,6 +806,12 @@ MeshRenderer:
     type: 3}
   m_PrefabInstance: {fileID: 5706406522061933948}
   m_PrefabAsset: {fileID: 0}
+--- !u!23 &1417221136420312972 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 6673139900067044080, guid: f24f9301127af634ab504e1c96f3d728,
+    type: 3}
+  m_PrefabInstance: {fileID: 5706406522061933948}
+  m_PrefabAsset: {fileID: 0}
 --- !u!23 &1720076696051189710 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 6408563837757704882, guid: f24f9301127af634ab504e1c96f3d728,
@@ -805,6 +836,18 @@ MeshRenderer:
     type: 3}
   m_PrefabInstance: {fileID: 5706406522061933948}
   m_PrefabAsset: {fileID: 0}
+--- !u!23 &2636534793816271546 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 7757415253030807494, guid: f24f9301127af634ab504e1c96f3d728,
+    type: 3}
+  m_PrefabInstance: {fileID: 5706406522061933948}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &2672479798008199523 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 7649280717718221855, guid: f24f9301127af634ab504e1c96f3d728,
+    type: 3}
+  m_PrefabInstance: {fileID: 5706406522061933948}
+  m_PrefabAsset: {fileID: 0}
 --- !u!23 &3365246993198152828 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 7026451253701882112, guid: f24f9301127af634ab504e1c96f3d728,
@@ -820,6 +863,12 @@ MeshRenderer:
 --- !u!96 &4080911025517715331 stripped
 TrailRenderer:
   m_CorrespondingSourceObject: {fileID: 8616358655535354623, guid: f24f9301127af634ab504e1c96f3d728,
+    type: 3}
+  m_PrefabInstance: {fileID: 5706406522061933948}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &5189999457003488647 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 520077234872027387, guid: f24f9301127af634ab504e1c96f3d728,
     type: 3}
   m_PrefabInstance: {fileID: 5706406522061933948}
   m_PrefabAsset: {fileID: 0}
@@ -868,6 +917,12 @@ MeshRenderer:
 --- !u!23 &7129889472425276034 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 3297565992138178558, guid: f24f9301127af634ab504e1c96f3d728,
+    type: 3}
+  m_PrefabInstance: {fileID: 5706406522061933948}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &7594073229140818118 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 2761457686704076218, guid: f24f9301127af634ab504e1c96f3d728,
     type: 3}
   m_PrefabInstance: {fileID: 5706406522061933948}
   m_PrefabAsset: {fileID: 0}

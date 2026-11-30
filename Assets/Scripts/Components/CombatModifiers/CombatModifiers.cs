@@ -145,6 +145,10 @@ namespace EmpireAtWar.Components.Combat
             if (Changed != null) Changed.Invoke();
         }
 
+        /// <summary>Power to Main Batteries or Boost Weapon Power is running.</summary>
+        public bool IsWeaponPowerBoosted =>
+            _mainBatteriesActive || WeaponPowerShotIntervalMultiplier != UNMODIFIED_MULTIPLIER;
+
         public bool CanFireWeapon(bool mainBattery) => !_isConstructing && (!_mainBatteriesActive || mainBattery);
 
         public bool IsConstructing => _isConstructing;

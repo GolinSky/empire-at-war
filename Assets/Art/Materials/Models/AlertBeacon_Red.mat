@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: AlertBeacon_Red
+  m_Shader: {fileID: 4800000, guid: 0d28f7977dd5ef04f920b87345cfaefd, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _BezelRadius: 0.6
+    - _BlinkSeconds: 0.8
+    - _CoreSize: 0.55
+    - _FadeFraction: 0.45
+    - _HaloStrength: 0.25
+    - _HoldFraction: 0.2
+    - _LensRadius: 0.38
+    - _MinPixels: 5
+    m_Colors:
+    - _BaseColor: {r: 4, g: 0.06, b: 0.06, a: 1}
+    - _BezelColor: {r: 0.09, g: 0.09, b: 0.1, a: 1}
+    - _GlassColor: {r: 0.25, g: 0.02, b: 0.02, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
