@@ -4014,7 +4014,7 @@ MonoBehaviour:
       array: []
     volume: 0.5
     priority: 40
-    cooldown: 0.5
+    cooldown: 0
     maxInstances: 3
     loop: 0
     localFeedback: 0
@@ -4024,7 +4024,7 @@ MonoBehaviour:
       array: []
     volume: 0.5
     priority: 40
-    cooldown: 0.5
+    cooldown: 0
     maxInstances: 3
     loop: 0
     localFeedback: 0
@@ -4071,7 +4071,7 @@ MonoBehaviour:
     volume: 1
     priority: 80
     cooldown: 0
-    maxInstances: 3
+    maxInstances: 6
     loop: 0
     localFeedback: 0
   voices:
@@ -6347,8 +6347,8 @@ MonoBehaviour:
   edgeGain: 0.45
   offscreenMargin: 0.15
   minZoomGain: 0.6
-  engineMinZoomGain: 1
-  voiceDuckGain: 0.4
+  engineMinZoomGain: 0.15
+  voiceDuckGain: 0.6
   poolVoices: 48
   perShipVoices: 4
   engineVoices: 12

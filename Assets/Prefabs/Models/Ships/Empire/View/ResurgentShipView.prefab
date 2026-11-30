@@ -8413,7 +8413,7 @@ MonoBehaviour:
   - {fileID: 5406413064323023210}
   - {fileID: 5291272656326176224}
   - {fileID: 7601316048454444594}
-  hyperSpaceEase: 32
+  hyperSpaceEase: 15
   logNavigationDecisions: 0
 --- !u!114 &5034278607031375827
 MonoBehaviour:

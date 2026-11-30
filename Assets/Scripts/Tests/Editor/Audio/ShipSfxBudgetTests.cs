@@ -214,25 +214,11 @@ namespace EmpireAtWar.Tests.Editor
             SetField(cameraData, "<ZoomRange>k__BackingField", new FloatRange());
             try
             {
-                var camera = root.AddComponent<UnityCamera>();
-                var cameraService = root.AddComponent<CameraService>();
-                SetField(cameraService, "sceneCamera", camera);
-                SetField(_service, "_cameraService", cameraService);
-                SetField(_service, "_cameraData", cameraData);
-                SetField(_service, "_localPlayer", TestPlayers.CreateLocalPlayer(TestPlayers.CreateDuel()));
-                SetField(_service, "_audioService", new RecordingAudio());
-                var sources = root.AddComponent<ShipSfxSources>();
-                var source = root.AddComponent<AudioSource>();
-                SetField(sources, "sfx", new AudioSource[] { null, null, null, source });
-                SetField(_service, "_sources", sources);
-                SetField(_service, "_cooldowns", new Dictionary<SfxProfile, float>());
-                SetField(_service, "_timeFrame", Time.frameCount);
-                var starts = new Queue<float>(new float[_data.StartsPerWindow]);
-                SetField(_service, "_starts", starts);
+                AudioSource source = SetUpFullStartWindow(root, cameraData, out Queue<float> starts);
                 var hyperspace = Profile(80f);
                 SetField(hyperspace, "clip", clip);
                 SetField(_data, "hyperspace", hyperspace);
-                var regular = Profile(80f);
+                var regular = Profile(30f);
                 SetField(regular, "clip", clip);
                 var ship = new ShipSfxHandle(100, TestPlayers.Human, new HealthStub(), null);
                 var landing = new Vector3(0f, 0f, 100f);
@@ -248,6 +234,70 @@ namespace EmpireAtWar.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(root);
                 UnityEngine.Object.DestroyImmediate(cameraData);
                 UnityEngine.Object.DestroyImmediate(clip);
+            }
+        }
+
+        [Test]
+        public void ImportantCuesPassAFullStartWindowButWeaponsDoNot()
+        {
+            var root = new GameObject("Start window test");
+            var clip = AudioClip.Create("Explosion", 44100, 1, 44100, false);
+            var cameraData = ScriptableObject.CreateInstance<CameraData>();
+            SetField(cameraData, "<ZoomRange>k__BackingField", new FloatRange());
+            try
+            {
+                SetUpFullStartWindow(root, cameraData, out Queue<float> starts);
+                var explosion = Profile(65f);
+                SetField(explosion, "clip", clip);
+                var loudWeapon = Profile(90f);
+                SetField(loudWeapon, "clip", clip);
+                var ship = new ShipSfxHandle(100, TestPlayers.Human, new HealthStub(), null);
+                var landing = new Vector3(0f, 0f, 100f);
+                MethodInfo request = typeof(ShipSfxService).GetMethod("Request", PRIVATE_INSTANCE);
+
+                Assert.That(request.Invoke(_service, new object[]
+                {
+                    ship.Owner, ship, loudWeapon, landing, null, false, 1f, 1f, 0f, false, false, true
+                }), Is.False, "Weapon bursts stay throttled whatever their priority.");
+                Assert.That(_service.TryPlayOneShot(ship, explosion, landing), Is.True);
+                Assert.That(starts.Count, Is.EqualTo(_data.StartsPerWindow));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+                UnityEngine.Object.DestroyImmediate(cameraData);
+                UnityEngine.Object.DestroyImmediate(clip);
+            }
+        }
+
+        [Test]
+        public void MixSumsByPowerAndEnginesKeepTheirOwnBudget()
+        {
+            var root = new GameObject("Mix test");
+            try
+            {
+                var sources = root.AddComponent<ShipSfxSources>();
+                var audioSources = new AudioSource[4];
+                for (int i = 0; i < audioSources.Length; i++) audioSources[i] = root.AddComponent<AudioSource>();
+                SetField(sources, "sfx", audioSources);
+                SetField(sources, "voice", audioSources[0]);
+                SetField(_service, "_sources", sources);
+                SetField(_service, "_interfaceSfx", new AnnouncingInterface { IsAnnouncing = false });
+                SetField(_service, "_hasDuckState", true);
+                var loud = Profile(30f);
+                SetField(loud, "volume", 1f);
+                AddSlot(0, loud, true);
+                AddSlot(1, loud, true);
+                AddSlot(2, loud, true);
+                AddSlot(3, loud, false);
+                typeof(ShipSfxService).GetMethod("ApplyMix", PRIVATE_INSTANCE).Invoke(_service, null);
+                Assert.That(audioSources[0].volume, Is.EqualTo(1f / Mathf.Sqrt(3f)).Within(0.001f));
+                Assert.That(audioSources[3].volume, Is.EqualTo(1f).Within(0.001f),
+                    "Engine loops must not lower other battle sounds.");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
             }
         }
 
@@ -292,7 +342,7 @@ namespace EmpireAtWar.Tests.Editor
                 typeof(ShipSfxService).GetMethod("ApplyMix", PRIVATE_INSTANCE).Invoke(_service, null);
                 Assert.That(audioSources[3].volume, Is.EqualTo(sound.Volume).Within(0.001f),
                     "Battle mix normalization must not reduce local ability feedback.");
-                Assert.That(audioSources[0].volume, Is.EqualTo(0.5f).Within(0.001f));
+                Assert.That(audioSources[0].volume, Is.EqualTo(1f / Mathf.Sqrt(2f)).Within(0.001f));
                 var enemy = new ShipSfxHandle(101, TestPlayers.Enemy, new HealthStub(), null);
                 Assert.That(_service.TryPlayOneShot(enemy, sound, Vector3.zero), Is.False);
             }
@@ -301,6 +351,26 @@ namespace EmpireAtWar.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(root);
                 UnityEngine.Object.DestroyImmediate(clip);
             }
+        }
+
+        private AudioSource SetUpFullStartWindow(GameObject root, CameraData cameraData, out Queue<float> starts)
+        {
+            var camera = root.AddComponent<UnityCamera>();
+            var cameraService = root.AddComponent<CameraService>();
+            SetField(cameraService, "sceneCamera", camera);
+            SetField(_service, "_cameraService", cameraService);
+            SetField(_service, "_cameraData", cameraData);
+            SetField(_service, "_localPlayer", TestPlayers.CreateLocalPlayer(TestPlayers.CreateDuel()));
+            SetField(_service, "_audioService", new RecordingAudio());
+            var sources = root.AddComponent<ShipSfxSources>();
+            var source = root.AddComponent<AudioSource>();
+            SetField(sources, "sfx", new AudioSource[] { null, null, null, source });
+            SetField(_service, "_sources", sources);
+            SetField(_service, "_cooldowns", new Dictionary<SfxProfile, float>());
+            SetField(_service, "_timeFrame", Time.frameCount);
+            starts = new Queue<float>(new float[_data.StartsPerWindow]);
+            SetField(_service, "_starts", starts);
+            return source;
         }
 
         private sealed class RecordingAudio : Service, IAudioService

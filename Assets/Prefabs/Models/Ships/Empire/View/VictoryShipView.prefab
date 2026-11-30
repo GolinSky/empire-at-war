@@ -10793,7 +10793,7 @@ MonoBehaviour:
   enginePlumes:
   - {fileID: 5666929924086842570}
   - {fileID: 5925201507716104807}
-  hyperSpaceEase: 32
+  hyperSpaceEase: 15
   logNavigationDecisions: 0
 --- !u!114 &5034278607031375827
 MonoBehaviour:

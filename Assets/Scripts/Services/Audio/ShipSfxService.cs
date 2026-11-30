@@ -22,6 +22,9 @@ namespace EmpireAtWar.Services.Audio
         private const float LOOP_LEASE = 0.12f;
         private const float MAX_WEAPON_LOOP_INTERVAL = 0.2f;
         private const float MAX_MIX_VOLUME = 1f;
+        private const float MIX_SMOOTH_TIME = 0.05f;
+        // Non-weapon cues at or above this priority (deaths, abilities, hyperspace) skip the burst throttle.
+        private const float UNTHROTTLED_PRIORITY = 60f;
 
         private readonly IAudioService _audioService;
         private readonly ICameraService _cameraService;
@@ -41,6 +44,9 @@ namespace EmpireAtWar.Services.Audio
 
         private float _time;
         private float _voiceReadyAt;
+        private float _mix;
+        private float _engineMix;
+        private float _mixAppliedAt;
         private AudioClip _lastAlarm;
 
         private int _timeFrame = -1;
@@ -48,6 +54,7 @@ namespace EmpireAtWar.Services.Audio
         private bool _disposed;
         private bool _mixDirty = true;
         private bool _hasDuckState;
+        private bool _hasMix;
         private bool _voiceDucking;
 
         public ShipSfxService(IAudioService audioService, ICameraService cameraService, IVisionService visionService,
@@ -112,11 +119,12 @@ namespace EmpireAtWar.Services.Audio
             bool loop = sound.Loop && weapon.ShotsPerSalvo > 1 && interval <= MAX_WEAPON_LOOP_INTERVAL;
             float pitch = UnityEngine.Random.Range(0.96f, 1.04f);
             return Request(ship.Owner, ship, sound, muzzle.position, muzzle, loop, 1f, pitch,
-                Mathf.Max(0.08f, interval) + FADE_TIME * 2f);
+                Mathf.Max(0.08f, interval) + FADE_TIME * 2f, isWeapon: true);
         }
 
         private bool Request(PlayerId owner, ShipSfxHandle ship, SfxProfile sound, Vector3 position, Transform emitter,
-            bool loop, float scale, float pitch, float lease, bool isEngine = false, bool destruction = false)
+            bool loop, float scale, float pitch, float lease, bool isEngine = false, bool destruction = false,
+            bool isWeapon = false)
         {
             if (_disposed || ship != null && ship.IsDestroyed && !destruction) return false;
             if (sound.LocalFeedback && !_localPlayer.IsLocal(owner)) return false;
@@ -140,7 +148,8 @@ namespace EmpireAtWar.Services.Audio
             if (Time.timeScale == 0f || gain * scale < MIN_AUDIBLE_GAIN) return false;
             if (_cooldowns.TryGetValue(sound, out float readyAt) && _time < readyAt) return false;
             while (_starts.Count > 0 && _time - _starts.Peek() >= _data.StartWindow) _starts.Dequeue();
-            bool throttleStart = ship != null && !sound.LocalFeedback && sound != _data.Hyperspace;
+            bool throttleStart = ship != null && !sound.LocalFeedback &&
+                (isWeapon || sound.Priority < UNTHROTTLED_PRIORITY);
             if (throttleStart && _starts.Count >= _data.StartsPerWindow) return false;
             int slot = FindSlot(ship, sound, gain, isEngine);
             if (slot < 0) return false;
@@ -267,10 +276,23 @@ namespace EmpireAtWar.Services.Audio
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             using var scope = BattleProfilerMarkers.SfxApplyMix.Auto();
 #endif
-            float total = 0f;
+            // Unrelated sounds add by power, so normalize by the root of the summed squares.
+            // Engines get their own budget so a moving fleet never lowers weapons and impacts.
+            float power = 0f, enginePower = 0f;
             for (int i = 0; i < _slots.Length; i++)
-                if (_slots[i].Sound != null && !_slots[i].Sound.LocalFeedback) total += GetVolume(_slots[i]);
-            float mix = MAX_MIX_VOLUME / Mathf.Max(MAX_MIX_VOLUME, total);
+            {
+                if (_slots[i].Sound == null || _slots[i].Sound.LocalFeedback) continue;
+                float volume = GetVolume(_slots[i]);
+                if (_slots[i].IsEngine) enginePower += volume * volume;
+                else power += volume * volume;
+            }
+            // Smoothing stops each loud start from instantly pumping every other voice down.
+            float now = Time.unscaledTime;
+            float blend = _hasMix ? 1f - Mathf.Exp(-(now - _mixAppliedAt) / MIX_SMOOTH_TIME) : 1f;
+            _mix = Mathf.Lerp(_mix, GetMix(power), blend);
+            _engineMix = Mathf.Lerp(_engineMix, GetMix(enginePower), blend);
+            _mixAppliedAt = now;
+            _hasMix = true;
             bool voiceDucking = _sources.Voice.isPlaying || _interfaceSfx.IsAnnouncing;
             if (!_hasDuckState || voiceDucking != _voiceDucking)
             {
@@ -282,10 +304,13 @@ namespace EmpireAtWar.Services.Audio
             for (int i = 0; i < _slots.Length; i++)
             {
                 if (_slots[i].Sound == null) continue;
-                _sources.Sfx[i].volume = GetVolume(_slots[i]) * (_slots[i].Sound.LocalFeedback ? 1f : mix);
+                float mix = _slots[i].Sound.LocalFeedback ? 1f : _slots[i].IsEngine ? _engineMix : _mix;
+                _sources.Sfx[i].volume = GetVolume(_slots[i]) * mix;
                 _sources.Sfx[i].panStereo = _slots[i].Pan;
             }
         }
+
+        private static float GetMix(float power) => MAX_MIX_VOLUME / Mathf.Max(MAX_MIX_VOLUME, Mathf.Sqrt(power));
 
         private float GetVolume(VoiceSlot slot) => slot.Sound.Volume * slot.VolumeScale * slot.Gain *
             Mathf.Clamp01((slot.EndsAt - _time) / FADE_TIME);

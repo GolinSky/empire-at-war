@@ -1456,7 +1456,7 @@ MonoBehaviour:
   bodyTransform: {fileID: 6911527422113049242}
   enginePlumes:
   - {fileID: 1041079701767705374}
-  hyperSpaceEase: 32
+  hyperSpaceEase: 15
   logNavigationDecisions: 0
 --- !u!114 &7371561664074020388
 MonoBehaviour:

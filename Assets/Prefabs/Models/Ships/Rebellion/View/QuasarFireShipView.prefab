@@ -2222,7 +2222,7 @@ MonoBehaviour:
   - {fileID: 7113312524577999213}
   - {fileID: 4945845745910547857}
   - {fileID: 5306924830555128833}
-  hyperSpaceEase: 32
+  hyperSpaceEase: 15
   logNavigationDecisions: 0
 --- !u!114 &3689196778523213402
 MonoBehaviour:

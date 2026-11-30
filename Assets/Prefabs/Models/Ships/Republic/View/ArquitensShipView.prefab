@@ -1607,7 +1607,7 @@ MonoBehaviour:
   - {fileID: 8432579969640851851}
   - {fileID: 674860622911104250}
   - {fileID: 6633479738331083809}
-  hyperSpaceEase: 32
+  hyperSpaceEase: 15
   logNavigationDecisions: 0
 --- !u!114 &9165492114192125641
 MonoBehaviour:
