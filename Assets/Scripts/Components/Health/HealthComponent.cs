@@ -127,7 +127,7 @@ namespace EmpireAtWar.Components.Ship.Health
 
             if (shieldView != null)
             {
-                _shield = new ShieldComponent(this, shieldView);
+                _shield = new ShieldComponent(this, _modifiers, shieldView);
                 _shield.Initialize();
             }
         }

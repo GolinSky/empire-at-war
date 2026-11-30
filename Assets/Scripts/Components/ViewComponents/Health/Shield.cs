@@ -26,6 +26,11 @@ namespace EmpireAtWar.ViewComponents.Health
         private static readonly int FADE_DURATION = Shader.PropertyToID("_FadeDuration");
         private static readonly int DISPLACEMENT_RATIO_ID = Shader.PropertyToID("_DisplacementRatio");
         private static readonly int MAX_DISPLACEMENT = Shader.PropertyToID("_MaxDisplacement");
+        private static readonly int BOOST_LEVEL = Shader.PropertyToID("_BoostLevel");
+        private static readonly int BOOST_ORIGIN = Shader.PropertyToID("_BoostOrigin");
+        private static readonly int BOOST_LENGTH = Shader.PropertyToID("_BoostLength");
+        // Seconds for the boosted shell to fade in or out.
+        private const float BOOST_FADE_SECONDS = 0.6f;
 
         [SerializeField] private MeshRenderer shieldRenderer;
         private readonly ShieldImpactBuffer _impacts = new ShieldImpactBuffer();
@@ -44,7 +49,10 @@ namespace EmpireAtWar.ViewComponents.Health
         private NativeArray<float4x4> _planes;
         private NativeArray<float> _clipEnter;
 
+        private float _boostLevel;
+
         private bool _active;
+        private bool _boosted;
 
         private void Awake()
         {
@@ -65,6 +73,7 @@ namespace EmpireAtWar.ViewComponents.Health
             if (!active)
             {
                 _impacts.Clear();
+                _boostLevel = 0f;
                 shieldRenderer.enabled = false;
             }
         }
@@ -81,6 +90,7 @@ namespace EmpireAtWar.ViewComponents.Health
             _meshBounds = mesh.bounds;
             shieldRenderer.localBounds = _meshBounds;
             _impacts.Clear();
+            _boostLevel = 0f;
             shieldRenderer.enabled = false;
         }
 
@@ -151,12 +161,20 @@ namespace EmpireAtWar.ViewComponents.Health
             shieldRenderer.enabled = true;
         }
 
+        public void SetBoosted(bool boosted) => _boosted = boosted;
+
         private void LateUpdate()
         {
-            if (!_active || _impacts.Count == 0) return;
+            if (!_active) return;
+            _boostLevel = Mathf.MoveTowards(_boostLevel, _boosted ? 1f : 0f, Time.deltaTime / BOOST_FADE_SECONDS);
+            if (_impacts.Count == 0 && _boostLevel <= 0f)
+            {
+                shieldRenderer.enabled = false;
+                return;
+            }
             _impacts.Prune(Time.time, fadeDuration);
-            shieldRenderer.enabled = _impacts.Count > 0;
-            if (_impacts.Count > 0) UpdateMaterial();
+            shieldRenderer.enabled = _impacts.Count > 0 || _boostLevel > 0f;
+            if (shieldRenderer.enabled) UpdateMaterial();
         }
 
         private Vector3 GetAxes()
@@ -183,6 +201,10 @@ namespace EmpireAtWar.ViewComponents.Health
             _properties.SetFloat(SHIELD_TIME, Time.time);
             _properties.SetVector(SHIELD_AXES, axes);
             _properties.SetFloat(MAX_DISPLACEMENT, maxDisplacement);
+            _properties.SetFloat(BOOST_LEVEL, _boostLevel);
+            // Bands start just past the bow (local +z) and travel the hull length to the stern.
+            _properties.SetVector(BOOST_ORIGIN, _meshBounds.center + Vector3.forward * _meshBounds.extents.z * 1.5f);
+            _properties.SetFloat(BOOST_LENGTH, _meshBounds.size.z);
             shieldRenderer.SetPropertyBlock(_properties);
             // GPU displacement needs bounds beyond the undeformed shell.
             shieldRenderer.localBounds = new Bounds(_meshBounds.center, _meshBounds.size + new Vector3(

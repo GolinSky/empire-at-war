@@ -31,6 +31,11 @@ Shader "EmpireAtWar/Ship Shield"
             #define RING_PERIOD 0.5
             #define GLOW_STRENGTH 0.6
             #define RING_STRENGTH 0.7
+            // Boosted shell (shield-power ability): faint body + bands travelling bow to stern.
+            #define BOOST_BASE_ALPHA 0.12
+            #define BOOST_BAND_ALPHA 0.5
+            #define BOOST_BAND_COUNT 3.0
+            #define BOOST_BAND_PERIOD 0.9
             CBUFFER_START(UnityPerMaterial)
                 half4 _ShieldColor;
                 float _Brightness, _FadeDuration;
@@ -43,9 +48,34 @@ Shader "EmpireAtWar/Ship Shield"
             int _ImpactCount;
             float _ShieldTime;
             float3 _ShieldAxes;
+            // 0..1 fade of the boosted look; origin and length (object space) place the bands on the hull.
+            float _BoostLevel;
+            float3 _BoostOrigin;
+            float _BoostLength;
 
             struct Attributes { float3 positionOS : POSITION; float3 normalOS : NORMAL; };
-            struct Varyings { float4 positionCS : SV_POSITION; float3 surfaceOS : TEXCOORD0; };
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float3 surfaceOS : TEXCOORD0;
+                float3 positionWS : TEXCOORD1;
+                float3 normalWS : TEXCOORD2;
+            };
+
+            float EvaluateBoost(Varyings input)
+            {
+                // World-unit distance from a point past the bow, so bands are curved arcs across the shell.
+                float along = length((input.surfaceOS - _BoostOrigin) * _ShieldAxes);
+                float spacing = max(1.0, _BoostLength * _ShieldAxes.z) / BOOST_BAND_COUNT;
+                float x = frac(along / spacing - _ShieldTime / BOOST_BAND_PERIOD);
+                // Bright leading edge, soft trailing tail.
+                float band = pow(x, 6.0) * (1.0 - smoothstep(0.9, 1.0, x));
+                float shimmer = 0.8 + 0.2 * sin(dot(input.surfaceOS * _ShieldAxes, float3(0.21, 0.17, 0.05)) + _ShieldTime * 3.0);
+                float3 viewDir = normalize(GetWorldSpaceViewDir(input.positionWS));
+                float rim = 1.0 - saturate(abs(dot(normalize(input.normalWS), viewDir)));
+                float body = BOOST_BASE_ALPHA * (0.4 + 0.6 * rim * rim);
+                return (body + band * shimmer * BOOST_BAND_ALPHA) * _BoostLevel;
+            }
 
             // Vertex ripple as before the contact-spot change: a signed wave that crosses WAVE_REACH radii over the
             // whole fade duration and dies out with it.
@@ -114,6 +144,8 @@ Shader "EmpireAtWar/Ship Shield"
                 float3 positionWS = TransformObjectToWorld(input.positionOS);
                 positionWS += TransformObjectToWorldNormal(input.normalOS) * clamp(displacement, -_MaxDisplacement, _MaxDisplacement);
                 output.positionCS = TransformWorldToHClip(positionWS);
+                output.positionWS = positionWS;
+                output.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 return output;
             }
 
@@ -131,6 +163,7 @@ Shader "EmpireAtWar/Ship Shield"
                     rings = max(rings, ring);
                 }
                 float visibility = (1.0 - uncovered) * GLOW_STRENGTH + rings;
+                if (_BoostLevel > 0.0) visibility += EvaluateBoost(input);
                 return half4(_ShieldColor.rgb * _Brightness, saturate(visibility * _ShieldColor.a));
             }
             ENDHLSL

@@ -10,5 +10,8 @@ namespace EmpireAtWar.Components.Ship.Health
 
         // Damage of the hit sets the impact size in world units, independent of the shield's own size.
         void ShowImpact(Vector3 position, float damage);
+
+        // A shield-power ability is running: the shell shows itself with travelling energy bands.
+        void SetBoosted(bool boosted);
     }
 }
