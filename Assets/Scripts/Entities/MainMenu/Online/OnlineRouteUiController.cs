@@ -65,6 +65,8 @@ namespace EmpireAtWar.Entities.MainMenu.Online
 
             _isOpen = true;
             Render();
+            // Opened at launch (rejoin record, error) before PlayUi exists: draw above screens created later.
+            _ui.transform.SetAsLastSibling();
             _ui.Show();
             Focus();
         }

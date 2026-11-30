@@ -51,6 +51,8 @@ namespace EmpireAtWar.Entities.MainMenu.ServerBrowser
             _isOpen = true;
             _online.ClearError();
             Refresh();
+            // OnlineUi moves to the top on every open; stay above it.
+            _ui.transform.SetAsLastSibling();
             _ui.Show();
             Focus();
         }

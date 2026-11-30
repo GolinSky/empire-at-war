@@ -96,6 +96,8 @@ namespace EmpireAtWar.Entities.MainMenu.Online
             _appliedSetup = string.Empty;
             if (IsHost) OnModelChanged();
             Sync();
+            // A launch-argument join creates this screen before PlayUi: draw above screens created later.
+            _ui.transform.SetAsLastSibling();
             _ui.Show();
             Focus();
         }
