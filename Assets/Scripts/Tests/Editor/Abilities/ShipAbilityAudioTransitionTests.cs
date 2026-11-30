@@ -112,6 +112,7 @@ namespace EmpireAtWar.Tests.Editor
                 Requests.Add(sfx);
                 return true;
             }
+            public bool TryPlayShieldImpact(ShipSfxHandle ship, Vector3 position) => false;
             public bool TryPlayWeaponShot(ShipSfxHandle ship, WeaponProfile weapon, Transform muzzle, float shotInterval) => false;
             public bool TryHoldLoop(ShipSfxHandle ship, SfxProfile loop, Vector3 position, float volumeScale, float pitch) => false;
             public bool TryHoldEngine(ShipSfxHandle ship, SfxProfile loop, Vector3 position, float volumeScale, float pitch) => false;

@@ -94,6 +94,34 @@ created: 2026-11-30
 - Verification: `-Category Audio` 135/135 passed. `Navigation` not run (no movement code changed; no test pins the ease). No battle run.
 - Reusable guidance: none extracted yet; extract mix/throttle rules to audio guidance after acceptance.
 
+## Round 2 findings (2026-11-30, read only, after 63e6e11f4)
+
+User report: hyperjump not heard; weapons too loud and cut out when the camera moves a little; shield impacts never heard. Source + asset read only; no Unity commands, no battle run.
+
+- R1 — Weapons too loud: regression from 63e6e11f4. Power sum keeps total power at 1 → `n` weapon voices ≈ `+10·log10(n)` dB louder than the old amplitude sum (10 voices → +10 dB). Smoothing lets a new burst peak for ~50 ms before the mix drops.
+- R2 — Hyperjump masked: mix scales every voice by the same factor; priority never affects loudness. 20 weapons at `v≈0.8` → hyperspace × ≈0.27 (−11 dB) while the weapons together sit ~+13 dB above it. Path itself works: tween `OnComplete` → `HyperSpaceCompleted` → `PlayHyperSpace`.
+- R3 — Shield impact blocked three ways:
+  - Played as the hit ship's voice → `perShipVoices 4` cap. A firing capital's own weapons (priority 60) outrank the impact (50 × gain) → no victim → dropped.
+  - Priority 50 < 60 → throttled; weapons fill 6 starts / 60 ms first.
+  - Base volume `0.35` (≈ −7 dB under weapons); global `cooldown 0.1 s` across all ships.
+- R4 — Camera cut-off: `GetGain` → 0 at 15 % past the screen edge (`offscreenMargin 0.15`); `Tick` stops any slot under `0.01` with a hard `Stop` (no fade); a one-shot never resumes. Gain follows the camera per frame with no smoothing.
+- R5 — Priority system:
+  - Used only for slot stealing (`priority × gain`) and the throttle bypass; not for loudness.
+  - `× gain` lets a centred laser (60 × 1) beat an edge hyperspace (80 × 0.27 ≈ 22) when the 48-voice pool is full.
+  - Weapon priorities inconsistent: same `GUN_TURBO_1` at 30 and 60; `GUN_Ion_Cannon_1` / `GUN_UNDERWORLD_PLASMA_1` at 90 > hyperspace 80, explosions 65, ability end 70.
+  - Ladder: alarm 5, engine 10, acceleration 15, weapons 30/60/90, shield cues 40, shield impact 50, abilityCanceled 60, explosion 65, ability end/restore 70, abilityActivated 75, ability start / hyperspace 80, 4 ability cues 150.
+- R6 — Import: `preloadAudioData 0` on hyperspace (sync load on first play, main-thread hitch), shield impact, all ship/squadron explosions, engines, alarm, shield up/down (`loadInBackground 1` → first play late). Weapons preload. Whether a deferred first play is lost or only late: not verified.
+
+### Round 2 fix (implemented 2026-11-30, uncommitted)
+
+- [x] Mix by category in `ShipSfxService.ApplyMix`: engines, weapons, everything else each normalized by power. Weapons share `WEAPON_MIX_VOLUME = 0.5` (≈ −6 dB); other budget `1.0`, never lowered by gun count. `Settle`: drop at once, recover over `MIX_SMOOTH_TIME 0.05 s` (no burst peaks). `VoiceSlot.IsWeapon` set by `TryPlayWeaponShot`.
+- [x] Shield impact: new `IShipSfxService.TryPlayShieldImpact` → `Request(isImpact: true)` → no per-ship cap (`FindSlot(null, …)`), no throttle; keeps the hit ship's cloak/vision check. `shieldImpact.volume 0.35 → 0.6`.
+- [x] Camera: `VoiceSlot.Level` follows `Gain` over `GAIN_FADE_TIME 0.1 s`; volume uses `Level`. One-shots no longer stop off-screen (run silent until the clip ends). Loops stop only when `Level` and `Gain` are both < 0.01; an inaudible loop is not re-leased and fades out. `offscreenMargin 0.15 → 0.5`.
+- [x] Priority: `FindSlot` steals by priority, gain only breaks ties; silent voices are stolen first. Weapon priorities capped at 50 (20 profiles: `60 → 45`, `90 → 50`; 30 unchanged).
+- [x] Import: `preloadAudioData 1` on 15 clips (hyperspace, 6 explosions, 4 shield absorb, shields up/down, 2 alarms).
+- Tests: `ShipSfxBudgetTests` + `HigherPriorityWinsASlotEvenAtTheScreenEdge`, `VoiceSilencedByTheCameraIsReplacedFirst`, `ShieldImpactSkipsTheShipVoiceCapAndTheStartThrottle`, `WeaponsShareOneBudgetThatNeverLowersCues`; `AddSlot` sets `Level`/`IsWeapon`. `ShipAbilityAudioTransitionTests` fake gained `TryPlayShieldImpact`.
+- Verification: `-Category Audio` 139/139; `ShipAbilityAudioTransitionTests` 3/3. No battle run.
+
 ## Proposed Fix
 
 ### P1 — Normalizer (F1, F2)

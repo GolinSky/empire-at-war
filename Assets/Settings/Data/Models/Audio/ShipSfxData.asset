@@ -42,7 +42,7 @@ MonoBehaviour:
       clips:
         array: []
       volume: 0.85
-      priority: 60
+      priority: 45
       cooldown: 0
       maxInstances: 8
       loop: 0
@@ -53,7 +53,7 @@ MonoBehaviour:
       clips:
         array: []
       volume: 0.85
-      priority: 60
+      priority: 45
       cooldown: 0
       maxInstances: 8
       loop: 0
@@ -64,7 +64,7 @@ MonoBehaviour:
       clips:
         array: []
       volume: 0.85
-      priority: 60
+      priority: 45
       cooldown: 0
       maxInstances: 8
       loop: 0
@@ -111,7 +111,7 @@ MonoBehaviour:
       clips:
         array: []
       volume: 0.6
-      priority: 60
+      priority: 45
       cooldown: 0
       maxInstances: 8
       loop: 0
@@ -122,7 +122,7 @@ MonoBehaviour:
       clips:
         array: []
       volume: 0.75
-      priority: 60
+      priority: 45
       cooldown: 0
       maxInstances: 8
       loop: 0
@@ -133,7 +133,7 @@ MonoBehaviour:
       clips:
         array: []
       volume: 0.75
-      priority: 60
+      priority: 45
       cooldown: 0
       maxInstances: 8
       loop: 0
@@ -220,7 +220,7 @@ MonoBehaviour:
         - {fileID: 8300000, guid: 6997a1803138dce4db12729c7c541109, type: 3}
         - {fileID: 8300000, guid: da6fab0506d44c240bc938330dd76339, type: 3}
       volume: 0.8
-      priority: 60
+      priority: 45
       cooldown: 0
       maxInstances: 8
       loop: 0
@@ -233,7 +233,7 @@ MonoBehaviour:
         - {fileID: 8300000, guid: 6997a1803138dce4db12729c7c541109, type: 3}
         - {fileID: 8300000, guid: da6fab0506d44c240bc938330dd76339, type: 3}
       volume: 0.82
-      priority: 60
+      priority: 45
       cooldown: 0
       maxInstances: 8
       loop: 0
@@ -246,7 +246,7 @@ MonoBehaviour:
         - {fileID: 8300000, guid: 6997a1803138dce4db12729c7c541109, type: 3}
         - {fileID: 8300000, guid: da6fab0506d44c240bc938330dd76339, type: 3}
       volume: 0.82
-      priority: 60
+      priority: 45
       cooldown: 0
       maxInstances: 8
       loop: 0
@@ -286,7 +286,7 @@ MonoBehaviour:
         - {fileID: 8300000, guid: 6997a1803138dce4db12729c7c541109, type: 3}
         - {fileID: 8300000, guid: da6fab0506d44c240bc938330dd76339, type: 3}
       volume: 0.85
-      priority: 60
+      priority: 45
       cooldown: 0
       maxInstances: 8
       loop: 0
@@ -308,7 +308,7 @@ MonoBehaviour:
       clips:
         array: []
       volume: 0.8
-      priority: 60
+      priority: 45
       cooldown: 0
       maxInstances: 8
       loop: 0
@@ -321,7 +321,7 @@ MonoBehaviour:
         - {fileID: 8300000, guid: 6997a1803138dce4db12729c7c541109, type: 3}
         - {fileID: 8300000, guid: da6fab0506d44c240bc938330dd76339, type: 3}
       volume: 0.82
-      priority: 60
+      priority: 45
       cooldown: 0
       maxInstances: 8
       loop: 0
@@ -334,7 +334,7 @@ MonoBehaviour:
         - {fileID: 8300000, guid: 6997a1803138dce4db12729c7c541109, type: 3}
         - {fileID: 8300000, guid: da6fab0506d44c240bc938330dd76339, type: 3}
       volume: 0.82
-      priority: 60
+      priority: 45
       cooldown: 0
       maxInstances: 8
       loop: 0
@@ -347,7 +347,7 @@ MonoBehaviour:
         - {fileID: 8300000, guid: 6997a1803138dce4db12729c7c541109, type: 3}
         - {fileID: 8300000, guid: da6fab0506d44c240bc938330dd76339, type: 3}
       volume: 0.82
-      priority: 60
+      priority: 45
       cooldown: 0
       maxInstances: 8
       loop: 0
@@ -360,7 +360,7 @@ MonoBehaviour:
         - {fileID: 8300000, guid: 6997a1803138dce4db12729c7c541109, type: 3}
         - {fileID: 8300000, guid: da6fab0506d44c240bc938330dd76339, type: 3}
       volume: 0.82
-      priority: 60
+      priority: 45
       cooldown: 0
       maxInstances: 8
       loop: 0
@@ -384,7 +384,7 @@ MonoBehaviour:
         - {fileID: 8300000, guid: 6997a1803138dce4db12729c7c541109, type: 3}
         - {fileID: 8300000, guid: da6fab0506d44c240bc938330dd76339, type: 3}
       volume: 0.8
-      priority: 60
+      priority: 45
       cooldown: 0
       maxInstances: 8
       loop: 0
@@ -397,7 +397,7 @@ MonoBehaviour:
         - {fileID: 8300000, guid: 6997a1803138dce4db12729c7c541109, type: 3}
         - {fileID: 8300000, guid: da6fab0506d44c240bc938330dd76339, type: 3}
       volume: 0.82
-      priority: 60
+      priority: 45
       cooldown: 0
       maxInstances: 8
       loop: 0
@@ -421,7 +421,7 @@ MonoBehaviour:
         - {fileID: 8300000, guid: 6997a1803138dce4db12729c7c541109, type: 3}
         - {fileID: 8300000, guid: da6fab0506d44c240bc938330dd76339, type: 3}
       volume: 0.8
-      priority: 60
+      priority: 45
       cooldown: 0
       maxInstances: 8
       loop: 0
@@ -446,7 +446,7 @@ MonoBehaviour:
       clips:
         array: []
       volume: 0.8
-      priority: 90
+      priority: 50
       cooldown: 0
       maxInstances: 8
       loop: 0
@@ -457,7 +457,7 @@ MonoBehaviour:
       clips:
         array: []
       volume: 0.8
-      priority: 90
+      priority: 50
       cooldown: 0
       maxInstances: 8
       loop: 0
@@ -4036,7 +4036,7 @@ MonoBehaviour:
       - {fileID: 8300000, guid: 663bed283ed088a48b5a800047d5d3bb, type: 3}
       - {fileID: 8300000, guid: 69d05e47060f7b648ba560775c7a5aa0, type: 3}
       - {fileID: 8300000, guid: 36b84df8db783ff40b60de37b266b904, type: 3}
-    volume: 0.35
+    volume: 0.6
     priority: 50
     cooldown: 0.1
     maxInstances: 3
@@ -6345,7 +6345,7 @@ MonoBehaviour:
   voiceCooldown: 2
   voiceVolume: 0.5
   edgeGain: 0.45
-  offscreenMargin: 0.15
+  offscreenMargin: 0.5
   minZoomGain: 0.6
   engineMinZoomGain: 0.15
   voiceDuckGain: 0.6

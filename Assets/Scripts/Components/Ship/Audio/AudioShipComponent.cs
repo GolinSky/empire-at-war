@@ -140,7 +140,7 @@ namespace EmpireAtWar.Components.Ship.Audio
 
         public void PlayShieldImpact(Vector3 position)
         {
-            if (_initialized) _shipSfxService.TryPlayOneShot(_ship, _data.ShieldImpact, position);
+            if (_initialized) _shipSfxService.TryPlayShieldImpact(_ship, position);
         }
 
         public void PlayHardPointLost()

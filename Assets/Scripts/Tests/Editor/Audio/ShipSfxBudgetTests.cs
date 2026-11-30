@@ -94,6 +94,24 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
+        public void HigherPriorityWinsASlotEvenAtTheScreenEdge()
+        {
+            for (int i = 0; i < 4; i++) AddSlot(i, Profile(60f), false);
+            Assert.That(FindSlot(Profile(80f), false, 0.27f), Is.GreaterThanOrEqualTo(0));
+            Assert.That(FindSlot(Profile(50f), false, 1f), Is.EqualTo(-1));
+        }
+
+        [Test]
+        public void VoiceSilencedByTheCameraIsReplacedFirst()
+        {
+            AddSlot(0, Profile(30f), false);
+            AddSlot(1, Profile(90f), false, gain: 0f);
+            AddSlot(2, Profile(30f), false);
+            AddSlot(3, Profile(30f), false);
+            Assert.That(FindSlot(Profile(40f), false, 1f), Is.EqualTo(1));
+        }
+
+        [Test]
         public void AnnouncementBlocksUnitChatterBeforeItTouchesTheVoiceSource()
         {
             SetField(_service, "_interfaceSfx", new AnnouncingInterface());
@@ -193,12 +211,15 @@ namespace EmpireAtWar.Tests.Editor
                 TryGetFacade(out TFacade facade) ? facade : throw new InvalidOperationException();
         }
 
-        private void AddSlot(int index, SfxProfile sound, bool engine, ShipSfxHandle owner = null)
+        private void AddSlot(int index, SfxProfile sound, bool engine, ShipSfxHandle owner = null,
+            float gain = 1f, bool weapon = false)
         {
             object slot = Activator.CreateInstance(_slotType);
             _slotType.GetField("Owner").SetValue(slot, owner ?? new ShipSfxHandle(index, default, null, null));
             _slotType.GetField("Sound").SetValue(slot, sound);
-            _slotType.GetField("Gain").SetValue(slot, 1f);
+            _slotType.GetField("Gain").SetValue(slot, gain);
+            _slotType.GetField("Level").SetValue(slot, gain);
+            _slotType.GetField("IsWeapon").SetValue(slot, weapon);
             _slotType.GetField("EndsAt").SetValue(slot, 10f);
             _slotType.GetField("VolumeScale").SetValue(slot, 1f);
             _slotType.GetField("IsEngine").SetValue(slot, engine);
@@ -257,7 +278,7 @@ namespace EmpireAtWar.Tests.Editor
 
                 Assert.That(request.Invoke(_service, new object[]
                 {
-                    ship.Owner, ship, loudWeapon, landing, null, false, 1f, 1f, 0f, false, false, true
+                    ship.Owner, ship, loudWeapon, landing, null, false, 1f, 1f, 0f, false, false, true, false
                 }), Is.False, "Weapon bursts stay throttled whatever their priority.");
                 Assert.That(_service.TryPlayOneShot(ship, explosion, landing), Is.True);
                 Assert.That(starts.Count, Is.EqualTo(_data.StartsPerWindow));
@@ -267,6 +288,71 @@ namespace EmpireAtWar.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(root);
                 UnityEngine.Object.DestroyImmediate(cameraData);
                 UnityEngine.Object.DestroyImmediate(clip);
+            }
+        }
+
+        [Test]
+        public void ShieldImpactSkipsTheShipVoiceCapAndTheStartThrottle()
+        {
+            var root = new GameObject("Shield impact test");
+            var clip = AudioClip.Create("Shield impact", 44100, 1, 44100, false);
+            var cameraData = ScriptableObject.CreateInstance<CameraData>();
+            SetField(cameraData, "<ZoomRange>k__BackingField", new FloatRange());
+            try
+            {
+                AudioSource source = SetUpFullStartWindow(root, cameraData, out Queue<float> starts);
+                var impact = Profile(50f);
+                SetField(impact, "clip", clip);
+                SetField(impact, "maxInstances", 3);
+                SetField(_data, "shieldImpact", impact);
+                var ship = new ShipSfxHandle(100, TestPlayers.Human, new HealthStub(), null);
+                AddSlot(0, Profile(60f), false, ship);
+                AddSlot(1, Profile(60f), false, ship);
+                var hit = new Vector3(0f, 0f, 100f);
+
+                Assert.That(_service.TryPlayOneShot(ship, impact, hit), Is.False, "A regular ship cue waits for the throttle.");
+                Assert.That(_service.TryPlayShieldImpact(ship, hit), Is.True);
+                Assert.That(source.clip, Is.SameAs(clip));
+                Assert.That(starts.Count, Is.EqualTo(_data.StartsPerWindow));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+                UnityEngine.Object.DestroyImmediate(cameraData);
+                UnityEngine.Object.DestroyImmediate(clip);
+            }
+        }
+
+        [Test]
+        public void WeaponsShareOneBudgetThatNeverLowersCues()
+        {
+            var root = new GameObject("Weapon budget test");
+            try
+            {
+                var sources = root.AddComponent<ShipSfxSources>();
+                var audioSources = new AudioSource[4];
+                for (int i = 0; i < audioSources.Length; i++) audioSources[i] = root.AddComponent<AudioSource>();
+                SetField(sources, "sfx", audioSources);
+                SetField(sources, "voice", audioSources[0]);
+                SetField(_service, "_sources", sources);
+                SetField(_service, "_interfaceSfx", new AnnouncingInterface { IsAnnouncing = false });
+                SetField(_service, "_hasDuckState", true);
+                var loud = Profile(30f);
+                SetField(loud, "volume", 1f);
+                AddSlot(0, loud, false, weapon: true);
+                AddSlot(1, loud, false, weapon: true);
+                AddSlot(2, loud, false, weapon: true);
+                AddSlot(3, loud, false);
+                typeof(ShipSfxService).GetMethod("ApplyMix", PRIVATE_INSTANCE).Invoke(_service, null);
+                float weapons = Mathf.Sqrt(3f) * audioSources[0].volume;
+                Assert.That(weapons, Is.LessThan(1f), "All guns together stay under full scale.");
+                Assert.That(audioSources[1].volume, Is.EqualTo(audioSources[0].volume).Within(0.001f));
+                Assert.That(audioSources[3].volume, Is.EqualTo(1f).Within(0.001f),
+                    "The number of guns firing must not lower a cue.");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
             }
         }
 
@@ -405,8 +491,12 @@ namespace EmpireAtWar.Tests.Editor
         private int FindSlot(SfxProfile sound, bool engine) =>
             FindSlot(new ShipSfxHandle(100, default, null, null), sound, engine);
 
-        private int FindSlot(ShipSfxHandle ship, SfxProfile sound, bool engine) => (int)typeof(ShipSfxService)
-            .GetMethod("FindSlot", PRIVATE_INSTANCE).Invoke(_service, new object[] { ship, sound, 1f, engine });
+        private int FindSlot(SfxProfile sound, bool engine, float gain) =>
+            FindSlot(new ShipSfxHandle(100, default, null, null), sound, engine, gain);
+
+        private int FindSlot(ShipSfxHandle ship, SfxProfile sound, bool engine, float gain = 1f) =>
+            (int)typeof(ShipSfxService).GetMethod("FindSlot", PRIVATE_INSTANCE)
+                .Invoke(_service, new object[] { ship, sound, gain, engine });
 
         private static SfxProfile Profile(float priority)
         {

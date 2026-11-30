@@ -54,6 +54,7 @@
 ### Bugs
 
 - [ ] **Audio: quiet battle SFX and hyperjump not seen/heard (mix normalizer, engine budget, start throttle, ducking; linear jump tween, arrival-only cue)** → [[TODOs/Bugs/Audio_Quiet_Sfx_And_Hyperjump]]
+  - 2026-11-30 round 2 (read only): weapons too loud (power-sum regression), hyperjump masked, shield impacts blocked by per-ship cap + throttle, hard cut-off at screen edge. Fix R1–R6 implemented (category mix, impact path, gain fade, priority-first stealing, cue preload); `Audio` 139/139. Needs in-game listening.
   - 2026-11-30: P1–P4 + P5 ease/instances implemented and committed; `Audio` 135/135. Open: hyperjump arrival effect (needs asset), in-game acceptance. Jump-in cue dropped: `HyperspaceExit.wav` on arrival is the intended sound.
   - 2026-11-30: plan only; findings from source and assets, no battle run, no tests run.
 - [ ] **Enemy AI battle review 2026-11-29 (Interdictor anchored loop, platforms only at the cap, slow ally help, reserve not deployed, state flapping, order spam)** → [[TODOs/Bugs/Enemy_AI_Battle_Review_2026-11-29]]; overlaps [[TODOs/Bugs/Enemy_AI_Audit_Fixes]]
