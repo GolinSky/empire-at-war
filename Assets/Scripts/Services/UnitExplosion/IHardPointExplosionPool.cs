@@ -1,3 +1,4 @@
+using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using UnityEngine;
 
@@ -7,16 +8,11 @@ namespace EmpireAtWar.Services.UnitExplosion
     {
         /// <summary>
         /// Plays one hardpoint destruction explosion at the supplied world scale, following its VFX anchor.
-        /// A null fog visibility means the unit is never hidden by the local fog of war.
+        /// A null fog visibility means the unit is never hidden by the local fog of war. The hardpoint type picks
+        /// the lasting burn: its size and any type-specific emitters.
         /// </summary>
-        void Play(Transform anchor, IFogVisibilityFacade fogVisibility, float scale);
+        void Play(Transform anchor, IFogVisibilityFacade fogVisibility, float scale, HardPointType type);
 
         void Stop(Transform anchor);
-
-        /// <summary>
-        /// Puts out the anchor's fire on a healed unit. It keeps following the anchor while the last flames die,
-        /// then returns to the pool; <paramref name="immediately"/> clears it at once (loaded save).
-        /// </summary>
-        void Extinguish(Transform anchor, bool immediately);
     }
 }

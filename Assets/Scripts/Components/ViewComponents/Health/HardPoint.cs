@@ -75,15 +75,6 @@ namespace EmpireAtWar.ViewComponents.Health
             OnStateUpdated(healthPercentage);
         }
 
-        /// <summary>
-        /// Puts out this hardpoint's destruction fire on a healed unit. The hardpoint stays destroyed, and further
-        /// hits do not relight it; only a new destruction after a restore does.
-        /// </summary>
-        public void Extinguish(bool immediately)
-        {
-            if (_hasExploded) ExplosionPool.Extinguish(destroyedVfxAnchor, immediately);
-        }
-
         /// <summary>Hull-surface VFX point and world scale; false when this hardpoint shows no destruction VFX or is not installed.</summary>
         public bool TryGetSurfaceVfx(out Transform anchor, out float scale)
         {
@@ -146,7 +137,7 @@ namespace EmpireAtWar.ViewComponents.Health
             else if (_isInstalled && !_hasExploded && spawnDestroyedExplosion)
             {
                 _hasExploded = true;
-                ExplosionPool.Play(destroyedVfxAnchor, FogVisibility, destroyedVfxScale);
+                ExplosionPool.Play(destroyedVfxAnchor, FogVisibility, destroyedVfxScale, HardPointType);
             }
         }
     }

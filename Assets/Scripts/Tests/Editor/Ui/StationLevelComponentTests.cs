@@ -254,6 +254,29 @@ namespace EmpireAtWar.Tests.Editor
             finally { PrefabUtility.UnloadPrefabContents(root); }
         }
 
+        // Hardpoints move onto each level's mounts; a baked anchor offset would leave the fire floating off the hull.
+        [Test]
+        public void DestructionVfxAnchor_StaysOnItsMountAtEveryLevel([Values("Rebellion", "Empire", "Republic", "Separatist")] string faction)
+        {
+            GameObject root = PrefabUtility.LoadPrefabContents(ViewPath(faction));
+            try
+            {
+                var view = root.GetComponent<StationLevelComponent>();
+                var hardPoints = root.GetComponentsInChildren<HardPoint>(true).ToDictionary(h => h.Id);
+                for (int level = 1; level <= LEVELS; level++)
+                {
+                    view.ApplyLevel(level);
+                    foreach (var mount in view.CurrentModel.Mounts)
+                    {
+                        hardPoints[mount.HardPointId].TryGetSurfaceVfx(out Transform anchor, out _);
+                        Assert.That(Vector3.Distance(anchor.position, mount.Point.position), Is.LessThan(.001f),
+                            hardPoints[mount.HardPointId].name + " at level " + level);
+                    }
+                }
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
         [TestCase("Rebellion")]
         [TestCase("Empire")]
         public void DestroyedHardPoint_HidesItsArtUntilRestored(string faction)

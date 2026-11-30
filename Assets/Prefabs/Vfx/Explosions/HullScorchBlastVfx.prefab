@@ -288,7 +288,7 @@ ParticleSystem:
     startSize:
       serializedVersion: 2
       minMaxState: 0
-      scalar: 7.5
+      scalar: 15
       minScalar: 5
       maxCurve:
         serializedVersion: 2
@@ -4938,3 +4938,6 @@ MonoBehaviour:
   renderers:
   - {fileID: 4523013163855099830}
   sustainedEmitters: []
+  fireEmitters: []
+  smokeEmitters: []
+  typeEffects: []

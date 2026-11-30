@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.ViewComponents.Health;
 using UnityEngine;
@@ -17,6 +18,8 @@ namespace EmpireAtWar.Services.UnitExplosion
     {
         // A looping fire smaller than this on screen (diameter, pixels) stops emitting until the camera comes closer.
         private const float MIN_SUSTAINED_SCREEN_PIXELS = 4f;
+        // At or above this on-screen diameter (pixels) a looping fire shows its close-range mix: more flame, less smoke.
+        private const float CLOSE_DETAIL_SCREEN_PIXELS = 60f;
 
         private readonly ExplosionVfx _prefab;
         private readonly int _prewarmCount;
@@ -64,18 +67,22 @@ namespace EmpireAtWar.Services.UnitExplosion
         /// <summary>Effects playing or fading out.</summary>
         public int InUseCount => _active.Count + _fading.Count;
 
-        public void Play(Transform anchor, IFogVisibilityFacade fogVisibility, float scale) =>
-            Play(anchor, fogVisibility, scale, Vector3.zero, null);
+        public void Play(Transform anchor, IFogVisibilityFacade fogVisibility, float scale, HardPointType type) =>
+            Play(anchor, fogVisibility, scale, Vector3.zero, null, type);
 
         /// <summary>
         /// Plays at <paramref name="localOffset"/> in the anchor's space, following it as it moves and turns.
         /// A <paramref name="startColor"/> tints it; null keeps the prefab's colors.
         /// </summary>
         public void Play(Transform anchor, IFogVisibilityFacade fogVisibility, float scale, Vector3 localOffset,
-            Color? startColor)
+            Color? startColor) =>
+            Play(anchor, fogVisibility, scale, localOffset, startColor, HardPointType.Any);
+
+        private void Play(Transform anchor, IFogVisibilityFacade fogVisibility, float scale, Vector3 localOffset,
+            Color? startColor, HardPointType type)
         {
             ExplosionVfx explosion = TakeIdle();
-            explosion.transform.localScale = Vector3.one * scale;
+            explosion.transform.localScale = Vector3.one * (scale * explosion.ShowHardPointType(type));
             if (startColor.HasValue) explosion.SetStartColor(startColor.Value);
             ActiveExplosion active = new ActiveExplosion(explosion, anchor, fogVisibility, localOffset);
             GeometryUtility.CalculateFrustumPlanes(_camera, _planes);
@@ -90,25 +97,6 @@ namespace EmpireAtWar.Services.UnitExplosion
             for (int i = _active.Count - 1; i >= 0; i--)
             {
                 if (_active[i].Anchor == anchor) FadeAt(i);
-            }
-        }
-
-        public void Extinguish(Transform anchor, bool immediately)
-        {
-            for (int i = _active.Count - 1; i >= 0; i--)
-            {
-                ActiveExplosion active = _active[i];
-                if (active.Anchor != anchor || active.IsExtinguished) continue;
-                if (immediately)
-                {
-                    active.Explosion.Clear();
-                    _idle.Add(active.Explosion);
-                    _active.RemoveAt(i);
-                    continue;
-                }
-
-                active.Explosion.StopEmitting();
-                _active[i] = active.Extinguish();
             }
         }
 
@@ -139,7 +127,7 @@ namespace EmpireAtWar.Services.UnitExplosion
                     continue;
                 }
 
-                if ((active.IsExtinguished || !active.Explosion.HasSustainedEmission) && !active.Explosion.IsPlaying)
+                if (!active.Explosion.HasSustainedEmission && !active.Explosion.IsPlaying)
                 {
                     _idle.Add(active.Explosion);
                     _active.RemoveAt(i);
@@ -196,22 +184,15 @@ namespace EmpireAtWar.Services.UnitExplosion
             public ExplosionVfx Explosion { get; }
 
             public ActiveExplosion(ExplosionVfx explosion, Transform anchor, IFogVisibilityFacade fogVisibility,
-                Vector3 localOffset, bool isExtinguished = false)
+                Vector3 localOffset)
             {
                 Explosion = explosion;
                 _anchor = anchor;
                 _fogVisibility = fogVisibility;
                 _localOffset = localOffset;
-                IsExtinguished = isExtinguished;
             }
 
             public Transform Anchor => _anchor;
-
-            /// <summary>Stopped on a healed unit: still follows the anchor, never resumes emitting.</summary>
-            public bool IsExtinguished { get; }
-
-            public ActiveExplosion Extinguish() =>
-                new ActiveExplosion(Explosion, _anchor, _fogVisibility, _localOffset, true);
 
             public void Follow(Plane[] planes, UnityEngine.Camera camera)
             {
@@ -226,11 +207,13 @@ namespace EmpireAtWar.Services.UnitExplosion
                     renderer.forceRenderingOff = isHidden;
                     if (!isHidden && !visible) visible = GeometryUtility.TestPlanesAABB(planes, renderer.bounds);
                 }
-                if (IsExtinguished || !Explosion.HasSustainedEmission) return;
+                if (!Explosion.HasSustainedEmission) return;
                 if (visible)
                 {
                     float diameter = Explosion.StartSize * Explosion.transform.localScale.x;
-                    visible = VfxScreenSize.Pixels(camera, position, diameter) >= MIN_SUSTAINED_SCREEN_PIXELS;
+                    float pixels = VfxScreenSize.Pixels(camera, position, diameter);
+                    visible = pixels >= MIN_SUSTAINED_SCREEN_PIXELS;
+                    if (visible) Explosion.SetCloseDetail(pixels >= CLOSE_DETAIL_SCREEN_PIXELS);
                 }
 
                 Explosion.SetSustainedEmission(visible);

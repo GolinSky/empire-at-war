@@ -122,8 +122,6 @@ namespace EmpireAtWar.Components.Ship.Health
             _modifiers.Changed += Model.RefreshStatModifiers;
             _modifiers.Changed += HandleShieldSuppressionChanged;
             HandleShieldSuppressionChanged();
-            Model.OnFullyRepaired += HandleFullyRepaired;
-            Model.OnRestored += HandleRestored;
 
             if (shieldView != null)
             {
@@ -146,20 +144,6 @@ namespace EmpireAtWar.Components.Ship.Health
             Model.SetShieldSuppressed(suppressed);
         }
 
-        // A healed unit stops burning; destroyed hardpoints stay destroyed.
-        private void HandleFullyRepaired() => ExtinguishHardPointFires(false);
-
-        // A save loaded at full hull shows no fire, without the flames fading in.
-        private void HandleRestored()
-        {
-            if (Model.HullPercentage >= 1f) ExtinguishHardPointFires(true);
-        }
-
-        private void ExtinguishHardPointFires(bool immediately)
-        {
-            foreach (HardPoint hardPoint in ShipUnits) hardPoint.Extinguish(immediately);
-        }
-
         public override void Release()
         {
             if (_isReleased)
@@ -170,8 +154,6 @@ namespace EmpireAtWar.Components.Ship.Health
             _isReleased = true;
             _modifiers.Changed -= Model.RefreshStatModifiers;
             _modifiers.Changed -= HandleShieldSuppressionChanged;
-            Model.OnFullyRepaired -= HandleFullyRepaired;
-            Model.OnRestored -= HandleRestored;
 
             if (_shield != null)
             {

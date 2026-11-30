@@ -16,7 +16,7 @@ namespace EmpireAtWar.Services.UnitExplosion
     /// </summary>
     public sealed class UnitHullScorchBlasts : IInitializable, ILateDisposable
     {
-        // Offset radius per world unit of hardpoint VFX scale: about two thirds of a 7.5-wide blast.
+        // Offset radius per world unit of hardpoint VFX scale: about a third of a 15-wide blast.
         private const float OFFSET_RADIUS_PER_SCALE = 5f;
         // Largest lift off the surface, as a share of the offset radius.
         private const float MAX_LIFT_SHARE = 0.25f;

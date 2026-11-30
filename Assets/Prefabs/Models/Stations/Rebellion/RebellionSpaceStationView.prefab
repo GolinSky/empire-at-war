@@ -57,7 +57,6 @@ MonoBehaviour:
     <Min>k__BackingField: -360
     <Max>k__BackingField: 360
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 8
 --- !u!1 &198131894823326345
 GameObject:
@@ -147,7 +146,6 @@ MonoBehaviour:
     <Min>k__BackingField: -360
     <Max>k__BackingField: 360
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 6
 --- !u!1 &476886675940850151
 GameObject:
@@ -237,7 +235,6 @@ MonoBehaviour:
     <Min>k__BackingField: -360
     <Max>k__BackingField: 360
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 13
 --- !u!1 &683187378559500109
 GameObject:
@@ -296,7 +293,6 @@ MonoBehaviour:
     <Min>k__BackingField: -360
     <Max>k__BackingField: 360
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 10
 --- !u!1 &703276357878194904
 GameObject:
@@ -354,7 +350,7 @@ Transform:
   m_GameObject: {fileID: 952658240635057246}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 44.732437, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -417,7 +413,6 @@ MonoBehaviour:
     <Min>k__BackingField: -360
     <Max>k__BackingField: 360
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 8
 --- !u!1 &1307062536669169105
 GameObject:
@@ -569,7 +564,6 @@ MonoBehaviour:
     <Min>k__BackingField: -360
     <Max>k__BackingField: 360
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 10
 --- !u!1 &1578827635289216133
 GameObject:
@@ -659,7 +653,6 @@ MonoBehaviour:
     <Min>k__BackingField: -360
     <Max>k__BackingField: 360
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 6
 --- !u!1 &1842987286404761695
 GameObject:
@@ -780,7 +773,6 @@ MonoBehaviour:
     <Min>k__BackingField: -360
     <Max>k__BackingField: 360
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 3
 --- !u!1 &2187613452581757370
 GameObject:
@@ -839,7 +831,6 @@ MonoBehaviour:
     <Min>k__BackingField: -360
     <Max>k__BackingField: 360
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 6
 --- !u!1 &2205453081907878906
 GameObject:
@@ -2271,7 +2262,6 @@ MonoBehaviour:
     <Min>k__BackingField: -360
     <Max>k__BackingField: 360
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 6
 --- !u!1 &3269011592478781903
 GameObject:
@@ -2487,7 +2477,6 @@ MonoBehaviour:
     <Min>k__BackingField: -360
     <Max>k__BackingField: 360
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 13
 --- !u!1 &3464239220032165922
 GameObject:
@@ -2577,7 +2566,6 @@ MonoBehaviour:
     <Min>k__BackingField: -360
     <Max>k__BackingField: 360
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 8
 --- !u!1 &3949049686865307660
 GameObject:
@@ -2636,7 +2624,6 @@ MonoBehaviour:
     <Min>k__BackingField: -360
     <Max>k__BackingField: 360
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 13
 --- !u!1 &4032741690552022253
 GameObject:
@@ -2762,7 +2749,6 @@ MonoBehaviour:
     <Min>k__BackingField: -360
     <Max>k__BackingField: 360
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 10
 --- !u!1 &4723783132124871925
 GameObject:
@@ -2852,7 +2838,6 @@ MonoBehaviour:
     <Min>k__BackingField: -360
     <Max>k__BackingField: 360
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 10
 --- !u!1 &5475439946801139967
 GameObject:
@@ -2911,7 +2896,6 @@ MonoBehaviour:
     <Min>k__BackingField: -360
     <Max>k__BackingField: 360
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 13
 --- !u!1 &5514679224814156856
 GameObject:
@@ -3125,7 +3109,6 @@ MonoBehaviour:
     <Min>k__BackingField: -360
     <Max>k__BackingField: 360
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 10
 --- !u!1 &6490096308660123745
 GameObject:
@@ -3215,7 +3198,6 @@ MonoBehaviour:
     <Min>k__BackingField: -360
     <Max>k__BackingField: 360
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 3
 --- !u!1 &6856791312113566918
 GameObject:
@@ -3274,7 +3256,6 @@ MonoBehaviour:
     <Min>k__BackingField: -360
     <Max>k__BackingField: 360
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 13
 --- !u!1 &6882872751565599235
 GameObject:
@@ -3395,7 +3376,6 @@ MonoBehaviour:
     <Min>k__BackingField: -360
     <Max>k__BackingField: 360
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 8
 --- !u!1 &7541619531607869805
 GameObject:
@@ -3454,7 +3434,6 @@ MonoBehaviour:
     <Min>k__BackingField: -360
     <Max>k__BackingField: 360
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 3
 --- !u!1 &7615160286309549526
 GameObject:
@@ -3513,7 +3492,6 @@ MonoBehaviour:
     <Min>k__BackingField: -360
     <Max>k__BackingField: 360
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 8
 --- !u!1 &7935808984463827942
 GameObject:
@@ -3572,7 +3550,6 @@ MonoBehaviour:
     <Min>k__BackingField: -360
     <Max>k__BackingField: 360
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 3
 --- !u!1 &8151320646236621507
 GameObject:
@@ -3662,7 +3639,6 @@ MonoBehaviour:
     <Min>k__BackingField: -360
     <Max>k__BackingField: 360
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 6
 --- !u!1 &8430518895033861752
 GameObject:
@@ -3797,11 +3773,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   shieldView: {fileID: 7442863198398755758}
-  ionStunPrefab: {fileID: 6241401996787714037, guid: f49dbb9fe33e5814f8900d78fb93f2e9,
-    type: 3}
-  ionFieldBounds:
-    m_Center: {x: 0, y: 0, z: 0}
-    m_Extent: {x: 84.15111, y: 189.73132, z: 81.77152}
   <ShipUnits>k__BackingField:
   - {fileID: 2124114673325768231}
   - {fileID: 8177678813357081521}
@@ -4402,6 +4373,10 @@ MonoBehaviour:
   <SquadronFlight>k__BackingField: {fileID: 0}
   <SquadronIcon>k__BackingField: {fileID: 0}
   <SFoils>k__BackingField: {fileID: 0}
+  <GravityWellEmitter>k__BackingField: {fileID: 0}
+  <Cloak>k__BackingField: {fileID: 0}
+  <WeaponPowerBeacons>k__BackingField: {fileID: 0}
+  <RepairRange>k__BackingField: {fileID: 0}
   <Injectables>k__BackingField:
   - {fileID: 8884538507175374387}
   - {fileID: 2124114673325768231}
@@ -4541,7 +4516,7 @@ PrefabInstance:
     - target: {fileID: 5219221091127681369, guid: 23702bc0e5303b740b61f1b451630b85,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 17.0728
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4903,7 +4878,7 @@ PrefabInstance:
     - target: {fileID: 5219221091127681369, guid: 23702bc0e5303b740b61f1b451630b85,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 17.0728
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -5024,7 +4999,7 @@ PrefabInstance:
     - target: {fileID: 5219221091127681369, guid: 23702bc0e5303b740b61f1b451630b85,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 17.0728
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -6602,7 +6577,7 @@ PrefabInstance:
     - target: {fileID: 5219221091127681369, guid: 23702bc0e5303b740b61f1b451630b85,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 17.0728
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -6723,7 +6698,7 @@ PrefabInstance:
     - target: {fileID: 5219221091127681369, guid: 23702bc0e5303b740b61f1b451630b85,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 17.0728
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -6839,12 +6814,12 @@ PrefabInstance:
     - target: {fileID: 5219221091127681369, guid: 23702bc0e5303b740b61f1b451630b85,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 6.523266
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5219221091127681369, guid: 23702bc0e5303b740b61f1b451630b85,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.00000047683716
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -6965,7 +6940,7 @@ PrefabInstance:
     - target: {fileID: 5219221091127681369, guid: 23702bc0e5303b740b61f1b451630b85,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 17.0728
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -7086,7 +7061,7 @@ PrefabInstance:
     - target: {fileID: 5219221091127681369, guid: 23702bc0e5303b740b61f1b451630b85,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 17.0728
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -7202,7 +7177,7 @@ PrefabInstance:
     - target: {fileID: 5219221091127681369, guid: 23702bc0e5303b740b61f1b451630b85,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1.0500565
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -7323,7 +7298,7 @@ PrefabInstance:
     - target: {fileID: 5219221091127681369, guid: 23702bc0e5303b740b61f1b451630b85,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 17.0728
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -7444,7 +7419,7 @@ PrefabInstance:
     - target: {fileID: 5219221091127681369, guid: 23702bc0e5303b740b61f1b451630b85,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 17.0728
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -7565,7 +7540,7 @@ PrefabInstance:
     - target: {fileID: 5219221091127681369, guid: 23702bc0e5303b740b61f1b451630b85,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 17.0728
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -7686,7 +7661,7 @@ PrefabInstance:
     - target: {fileID: 5219221091127681369, guid: 23702bc0e5303b740b61f1b451630b85,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 17.0728
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -7807,7 +7782,7 @@ PrefabInstance:
     - target: {fileID: 5219221091127681369, guid: 23702bc0e5303b740b61f1b451630b85,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 17.0728
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -7928,7 +7903,7 @@ PrefabInstance:
     - target: {fileID: 5219221091127681369, guid: 23702bc0e5303b740b61f1b451630b85,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 17.0728
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -8044,17 +8019,17 @@ PrefabInstance:
     - target: {fileID: 5219221091127681369, guid: 23702bc0e5303b740b61f1b451630b85,
         type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.0000019073486
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5219221091127681369, guid: 23702bc0e5303b740b61f1b451630b85,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1.0142908
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5219221091127681369, guid: 23702bc0e5303b740b61f1b451630b85,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.0000009536743
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
