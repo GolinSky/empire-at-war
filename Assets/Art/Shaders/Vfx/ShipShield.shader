@@ -47,6 +47,35 @@ Shader "EmpireAtWar/Ship Shield"
             struct Attributes { float3 positionOS : POSITION; float3 normalOS : NORMAL; };
             struct Varyings { float4 positionCS : SV_POSITION; float3 surfaceOS : TEXCOORD0; };
 
+            // Vertex ripple as before the contact-spot change: a signed wave that crosses WAVE_REACH radii over the
+            // whole fade duration and dies out with it.
+            float RippleWave(float distance, float radius, float age, float duration)
+            {
+                float phase = (distance - age * radius * WAVE_REACH / duration) / (radius * WAVE_WIDTH_RATIO);
+                float envelope = 1.0 - smoothstep(0.0, 1.0, abs(phase));
+                float reach = 1.0 - smoothstep(radius, radius * WAVE_REACH, distance);
+                float fade = 1.0 - smoothstep(0.0, duration, age);
+                return sin(phase * TWO_PI) * envelope * reach * fade;
+            }
+
+            // Sum of the waves of the latest released ring and the one before it, so a new ring never cuts off
+            // the previous ripple mid-travel.
+            float EvaluateRipple(float3 surface, int index)
+            {
+                float start = _Impacts[index].w;
+                float lastHit = _ImpactParams[index].y;
+                float sinceStart = max(0.0, _ShieldTime - start);
+                float duration = max(0.001, _FadeDuration);
+                float fadeIn = smoothstep(0.0, min(0.06, duration * 0.1), sinceStart);
+                float radius = max(0.001, _ImpactParams[index].x);
+                float distance = length((surface - _Impacts[index].xyz) * _ShieldAxes);
+                float released = max(0.0, min(floor(sinceStart / RING_PERIOD), floor((lastHit - start) / RING_PERIOD)));
+                float age = sinceStart - released * RING_PERIOD;
+                float wave = RippleWave(distance, radius, age, duration);
+                if (released >= 1.0) wave += RippleWave(distance, radius, age + RING_PERIOD, duration);
+                return wave * fadeIn;
+            }
+
             void EvaluateImpact(float3 surface, int index, out float glow, out float ring)
             {
                 float start = _Impacts[index].w;
@@ -80,12 +109,10 @@ Shader "EmpireAtWar/Ship Shield"
                 float displacement = 0.0;
                 for (int i = 0; i < _ImpactCount; i++)
                 {
-                    float glow, ring;
-                    EvaluateImpact(output.surfaceOS, i, glow, ring);
-                    displacement = max(displacement, ring * _ImpactParams[i].x * _DisplacementRatio);
+                    displacement += EvaluateRipple(output.surfaceOS, i) * _ImpactParams[i].x * _DisplacementRatio;
                 }
                 float3 positionWS = TransformObjectToWorld(input.positionOS);
-                positionWS += TransformObjectToWorldNormal(input.normalOS) * min(displacement, _MaxDisplacement);
+                positionWS += TransformObjectToWorldNormal(input.normalOS) * clamp(displacement, -_MaxDisplacement, _MaxDisplacement);
                 output.positionCS = TransformWorldToHClip(positionWS);
                 return output;
             }
