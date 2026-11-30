@@ -455,6 +455,7 @@ namespace EmpireAtWar.Tests.Movement
             public float HullBottom { get; set; } = -10f;
             public float HullTop { get; set; } = 10f;
             public float GetHullRadius(Vector3 center) => 30f;
+            public bool IsHullBox(Collider collider) => false;
         }
 
         [Test]

@@ -22,6 +22,8 @@ namespace EmpireAtWar.Entities.SpaceStation
             return new Vector2(offset.x, offset.z).magnitude + new Vector2(extents.x, extents.z).magnitude;
         }
 
+        public bool IsHullBox(Collider collider) => collider == _hullCollider;
+
         public StationFootprintFacade(MapGenerationSettings settings, FactionType factionType, BoxCollider hullCollider)
         {
             NavigationRadius = settings.GetStationRadius(factionType);

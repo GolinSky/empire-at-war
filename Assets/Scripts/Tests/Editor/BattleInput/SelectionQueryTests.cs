@@ -81,21 +81,76 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(exposed.Entity, Is.SameAs(ship));
         }
 
+        [Test]
+        public void TryFindAt_PlatformInsideStationHullBox_PicksPlatformNotStation()
+        {
+            var created = new List<GameObject>();
+            try
+            {
+                BoxCollider hullBox = CreateBox(created, "StationHullBox", Vector3.zero, Vector3.one * 200f);
+                BoxCollider stationMesh = CreateBox(created, "StationMesh", new Vector3(0f, -60f, 0f), Vector3.one * 40f);
+                BoxCollider platformBox = CreateBox(created, "Platform", new Vector3(0f, 40f, 0f), Vector3.one * 20f);
+                Physics.SyncTransforms();
+                var locator = new HitLocator();
+                var station = new FakeEntity(1, SelectionType.Base, false,
+                    extraFacade: new FakeStationHull { HullBoxCollider = hullBox });
+                var platform = new FakeEntity(2, SelectionType.Base, false);
+                locator.AddEntity(station, hullBox, stationMesh);
+                locator.AddEntity(platform, platformBox);
+                var camera = new FakeCamera(null)
+                {
+                    Hits = Physics.RaycastAll(new Ray(new Vector3(0f, 500f, 0f), Vector3.down), 1000f)
+                };
+                Assert.That(camera.Hits, Has.Length.EqualTo(3), "Ray must cross the hull box, platform and station mesh.");
+                var query = new SelectionQuery(camera, locator, TestPlayers.CreateLocalPlayer(TestPlayers.CreateDuel()),
+                    new FakeMarkerLayer());
+                var results = new List<SelectionEntry>();
+
+                query.CollectAt(Vector2.zero, results);
+
+                Assert.That(results.ConvertAll(entry => entry.Entity), Is.EqualTo(new IEntity[] { platform, station }));
+            }
+            finally
+            {
+                foreach (GameObject gameObject in created) UnityEngine.Object.DestroyImmediate(gameObject);
+            }
+        }
+
+        private static BoxCollider CreateBox(List<GameObject> created, string name, Vector3 position, Vector3 size)
+        {
+            var gameObject = new GameObject(name);
+            created.Add(gameObject);
+            gameObject.transform.position = position;
+            BoxCollider box = gameObject.AddComponent<BoxCollider>();
+            box.size = size;
+            return box;
+        }
+
         private static RaycastHit Hit(IEntity entity, float y, float distance) =>
             new RaycastHit { point = new Vector3(entity.Id, y, 0f), distance = distance };
 
         private sealed class HitLocator : IEntityLocator
         {
             private readonly Dictionary<long, IEntity> _entities = new Dictionary<long, IEntity>();
+            private readonly Dictionary<Collider, IEntity> _colliders = new Dictionary<Collider, IEntity>();
             public string Id => nameof(HitLocator);
             public event Action<IEntity> EntityAdded { add { } remove { } }
             public event Action<IEntity> EntityRemoved { add { } remove { } }
             public Dictionary<long, IEntity>.ValueCollection Entities => _entities.Values;
             public void AddEntity(IEntity entity) => _entities.Add(entity.Id, entity);
+
+            public void AddEntity(IEntity entity, params Collider[] colliders)
+            {
+                AddEntity(entity);
+                foreach (Collider collider in colliders) _colliders.Add(collider, entity);
+            }
+
             public void RemoveEntity(IEntity entity) => _entities.Remove(entity.Id);
             public IEntity GetEntity(long entityId) => _entities[entityId];
             public bool TryGetEntity(long entityId, out IEntity entity) => _entities.TryGetValue(entityId, out entity);
-            public bool TryGetEntity(RaycastHit hit, out IEntity entity) => TryGetEntity((long)hit.point.x, out entity);
+            public bool TryGetEntity(RaycastHit hit, out IEntity entity) => hit.collider != null
+                ? _colliders.TryGetValue(hit.collider, out entity)
+                : TryGetEntity((long)hit.point.x, out entity);
             public bool TryGetEntity(Collider collider, out IEntity entity) => throw new NotSupportedException();
         }
 
@@ -103,7 +158,9 @@ namespace EmpireAtWar.Tests.Editor
         {
             public float HullBottom => -234f;
             public float HullTop => 0f;
+            public Collider HullBoxCollider { get; set; }
             public float GetHullRadius(Vector3 center) => 100f;
+            public bool IsHullBox(Collider collider) => collider == HullBoxCollider;
         }
 
         private sealed class FakeMarkerLayer : IBattleMarkerLayer

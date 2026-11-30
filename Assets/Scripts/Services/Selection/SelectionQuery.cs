@@ -170,7 +170,9 @@ namespace EmpireAtWar.Services.Battle
                 if (!_entityLocator.TryGetEntity(hit, out IEntity entity) ||
                     entity.HealthModel.IsDestroyed ||
                     entity.IsHiddenByFog() ||
-                    !entity.TryGetFacade(out IEntitySelectionFacade command))
+                    !entity.TryGetFacade(out IEntitySelectionFacade command) ||
+                    // The hull box encloses empty space and nearby platforms; the level meshes take the pick.
+                    (entity.TryGetFacade(out IStationHullFacade hull) && hull.IsHullBox(hit.collider)))
                 {
                     continue;
                 }

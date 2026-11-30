@@ -2015,6 +2015,7 @@ namespace EmpireAtWar.Tests.Movement
             public float HullBottom => -1f;
             public float HullTop => 1f;
             public float GetHullRadius(Vector3 center) => HullRadius;
+            public bool IsHullBox(Collider collider) => false;
             public void ApplyDamage(float damage, DamageType damageType, int id) => throw new NotSupportedException();
             public Target(Transform transform) => Transform = transform;
             public T GetFacade<T>() where T : IEntityFacade =>

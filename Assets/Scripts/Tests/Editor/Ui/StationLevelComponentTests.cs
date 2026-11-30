@@ -112,6 +112,20 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
+        public void EachLevel_HullRenderersCarryMeshPickColliders([Values("Rebellion", "Empire", "Republic", "Separatist")] string faction,
+            [NUnit.Framework.Range(1, LEVELS)] int level)
+        {
+            // The hull box encloses nearby platforms; pointer picks must hit the station's own meshes.
+            foreach (var renderer in LoadModel(faction, level).HullRenderers)
+            {
+                var collider = renderer.GetComponent<MeshCollider>();
+                Assert.That(collider, Is.Not.Null, renderer.name);
+                Assert.That(collider.enabled && !collider.convex && !collider.isTrigger, Is.True, renderer.name);
+                Assert.That(collider.sharedMesh, Is.SameAs(renderer.GetComponent<MeshFilter>().sharedMesh), renderer.name);
+            }
+        }
+
+        [Test]
         public void EachLevel_HasCompleteVisualAndGameplayData([Values("Rebellion", "Empire", "Republic", "Separatist")] string faction,
             [NUnit.Framework.Range(1, LEVELS)] int level)
         {
