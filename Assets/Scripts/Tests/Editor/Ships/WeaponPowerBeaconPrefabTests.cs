@@ -1,10 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Components.FogOfWar;
+using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.Components.Ship.WeaponPowerBeacons;
 using EmpireAtWar.Components.TeamColor;
 using EmpireAtWar.Editor.Ship;
 using EmpireAtWar.Entities.BaseEntity;
+using EmpireAtWar.ViewComponents.Health;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -17,14 +19,25 @@ namespace EmpireAtWar.Tests.Editor
     public sealed class WeaponPowerBeaconPrefabTests
     {
         private const string SHADER_PATH = "Assets/Art/Shaders/Units/AlertBeacon.shader";
-        private const string ISDII_VIEW = "Assets/Prefabs/Models/Ships/Empire/View/ISDIIShipView.prefab";
+        private const int MIN_LAMPS = 3;
+        private const int MAX_LAMPS = 7;
+        // Half the placement clearance, measured against the selection collider instead of the hull mesh.
+        private const float CLEARANCE_TOLERANCE = 0.5f;
+
+        private static IEnumerable<string> WeaponPowerShipViews() => WeaponPowerBeaconSetup.FindRequiredViewPaths();
 
         private static IEnumerable<string> BeaconShipViews() => ShipEngineGlowSetup.FindShipViewPaths()
             .Where(path => AssetDatabase.LoadAssetAtPath<GameObject>(path)
                 .GetComponentsInChildren<WeaponPowerBeaconComponent>(true).Length > 0);
 
         [Test]
-        public void ISDII_HasAlertBeacons() => Assert.That(BeaconShipViews(), Does.Contain(ISDII_VIEW));
+        public void WeaponPowerShips_AreFound() => Assert.That(WeaponPowerShipViews(), Is.Not.Empty);
+
+        /// <summary>Fix with Tools/Empire At War/Units/Ships/Set Up Weapon Power Beacons.</summary>
+        [TestCaseSource(nameof(WeaponPowerShipViews))]
+        public void WeaponPowerShip_HasAlertBeacons(string path) =>
+            Assert.That(AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponent<EntityBindings>().WeaponPowerBeacons,
+                Is.Not.Null, $"{path}: a ship with Power to Main Batteries or Boost Weapon Power needs alert lamps.");
 
         [TestCaseSource(nameof(BeaconShipViews))]
         public void Beacons_AreBoundListedFoggedAndHaveOneUserValueWriter(string path)
@@ -38,6 +51,7 @@ namespace EmpireAtWar.Tests.Editor
             MeshRenderer[] lamps = component.GetComponentsInChildren<MeshRenderer>(true);
             Assert.That(listed, Is.All.Not.Null, path);
             Assert.That(listed, Is.EquivalentTo(lamps), $"{path}: every lamp must be listed once.");
+            Assert.That(lamps.Length, Is.InRange(MIN_LAMPS, MAX_LAMPS), path);
 
             Shader shader = AssetDatabase.LoadAssetAtPath<Shader>(SHADER_PATH);
             foreach (MeshRenderer lamp in lamps)
@@ -51,6 +65,26 @@ namespace EmpireAtWar.Tests.Editor
             foreach (UnitRenderStateComponent renderState in view.GetComponentsInChildren<UnitRenderStateComponent>(true))
                 Assert.That(References(renderState, "meshRenderers").Intersect(lamps), Is.Empty,
                     $"{path}: the render state would overwrite the blink.");
+        }
+
+        [TestCaseSource(nameof(BeaconShipViews))]
+        public void Beacons_StayClearOfEnginesAndShieldGenerators(string path)
+        {
+            GameObject view = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            BoxCollider hull = view.GetComponent<BoxCollider>();
+            float clearance = WeaponPowerBeaconSetup.AVOID_RADIUS_PER_LENGTH * CLEARANCE_TOLERANCE *
+                              hull.size.z * view.transform.lossyScale.z;
+            Vector3[] avoid = view.GetComponentsInChildren<HardPoint>(true)
+                .Where(hardPoint => hardPoint.HardPointType is HardPointType.Engines or HardPointType.ShieldGenerator)
+                .Select(hardPoint => hardPoint.transform.position).ToArray();
+            foreach (MeshRenderer lamp in view.GetComponentsInChildren<WeaponPowerBeaconComponent>(true).Single()
+                         .GetComponentsInChildren<MeshRenderer>(true))
+            foreach (Vector3 hardPoint in avoid)
+            {
+                Vector3 position = lamp.transform.position;
+                float distance = new Vector2(position.x - hardPoint.x, position.z - hardPoint.z).magnitude;
+                Assert.That(distance, Is.GreaterThanOrEqualTo(clearance), $"{path}: {lamp.name} sits on an engine or shield generator.");
+            }
         }
 
         private static Object[] References(Object component, string field)

@@ -26,13 +26,14 @@ Material:
     m_Ints: []
     m_Floats:
     - _BezelRadius: 0.6
-    - _BlinkSeconds: 0.8
+    - _BlinkSeconds: 1.6
     - _CoreSize: 0.55
-    - _FadeFraction: 0.45
+    - _FadeFraction: 0.4
     - _HaloStrength: 0.25
-    - _HoldFraction: 0.2
+    - _HoldFraction: 0.15
     - _LensRadius: 0.38
-    - _MinPixels: 5
+    - _MinPixels: 6
+    - _RiseFraction: 0.12
     m_Colors:
     - _BaseColor: {r: 4, g: 0.06, b: 0.06, a: 1}
     - _BezelColor: {r: 0.09, g: 0.09, b: 0.1, a: 1}

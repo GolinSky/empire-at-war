@@ -5,8 +5,8 @@
 //   * Shape: a red glass dome inside a dark metal bezel. Both are shaded with the main
 //     light (Lambert + specular) from normals built per pixel, so the lamp reads as a
 //     3D fitting with depth, not a flat dot. A faint additive halo feeds bloom.
-//   * Blink: only the glass glows. Sharp on at the start of each period, hold, then a
-//     smooth fade; between flashes the unlit dome and bezel stay visible. Every lamp
+//   * Blink: only the glass glows. Each period eases in, holds, then eases out (smoothstep
+//     on both ramps); between flashes the unlit dome and bezel stay visible. Every lamp
 //     of a ship starts together, so the whole ship blinks in sync.
 //   * Each lamp is one MeshRenderer drawing a 1x1 quad. The vertex shader turns it
 //     into a view-space billboard around the renderer's origin; its size is the
@@ -29,13 +29,14 @@ Shader "EmpireAtWar/Alert Beacon"
         [HDR] _BaseColor("Glow Color", Color) = (4, 0.06, 0.06, 1)
         _GlassColor("Unlit Glass Color", Color) = (0.25, 0.02, 0.02, 1)
         _BezelColor("Bezel Color", Color) = (0.09, 0.09, 0.1, 1)
-        _BlinkSeconds("Blink Period Seconds", Range(0.2, 2.0)) = 0.8
-        _HoldFraction("Hold Fraction", Range(0.0, 1.0)) = 0.2
-        _FadeFraction("Fade Fraction", Range(0.01, 1.0)) = 0.45
+        _BlinkSeconds("Blink Period Seconds", Range(0.2, 4.0)) = 1.6
+        _RiseFraction("Rise Fraction", Range(0.01, 1.0)) = 0.12
+        _HoldFraction("Hold Fraction", Range(0.0, 1.0)) = 0.15
+        _FadeFraction("Fade Fraction", Range(0.01, 1.0)) = 0.4
         _LensRadius("Lens Radius", Range(0.05, 1.0)) = 0.38
         _BezelRadius("Bezel Radius", Range(0.05, 1.0)) = 0.6
         _HaloStrength("Halo Strength", Range(0.0, 1.0)) = 0.25
-        _MinPixels("Min Size Pixels", Range(0.0, 32.0)) = 5
+        _MinPixels("Min Size Pixels", Range(0.0, 32.0)) = 6
     }
 
     SubShader
@@ -78,6 +79,7 @@ Shader "EmpireAtWar/Alert Beacon"
                 half4 _GlassColor;
                 half4 _BezelColor;
                 half _BlinkSeconds;
+                half _RiseFraction;
                 half _HoldFraction;
                 half _FadeFraction;
                 half _LensRadius;
@@ -108,7 +110,9 @@ Shader "EmpireAtWar/Alert Beacon"
                 uint nowTicks = (uint)(_Time.y * ALERT_BEACON_TICKS_PER_SECOND) & ALERT_BEACON_TIME_MASK;
                 float elapsed = ((nowTicks - startTicks) & ALERT_BEACON_TIME_MASK) / ALERT_BEACON_TICKS_PER_SECOND;
                 float phase = frac(elapsed / max(_BlinkSeconds, 0.05h));
-                return 1.0h - saturate((phase - _HoldFraction) / _FadeFraction);
+                float fadeStart = _RiseFraction + _HoldFraction;
+                return smoothstep(0.0, _RiseFraction, phase) *
+                    (1.0h - smoothstep(fadeStart, fadeStart + _FadeFraction, phase));
             }
 
             Varyings AlertBeaconVertex(Attributes input)
