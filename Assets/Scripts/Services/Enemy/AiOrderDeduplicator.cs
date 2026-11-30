@@ -20,7 +20,9 @@ namespace EmpireAtWar.Services.Enemy
     /// it (W66, D3). A ship anchored by its own gravity well gets no move-type order (move, attack-move, guard,
     /// waypoints, hunt): the ship would refuse it (2026-11-29 F1). A ship with an enemy in held weapon reach keeps its
     /// order (2026-11-30 turn-back fix F4): a move-type order passes only toward that fight (its point within 90° of
-    /// the nearest enemy in reach) or as an attack on an enemy already in reach; a retreat always passes.
+    /// the nearest enemy in reach) or as an attack on an enemy already in reach; a retreat always passes. A ship keeps
+    /// an order for <see cref="ORDER_DWELL_SECONDS"/> (2026-11-30 turn-back fix S1): another order type or attack target
+    /// waits, which stops the strike/overflow, hold/guard and target A → B → A flips.
     /// </summary>
     public sealed class AiOrderDeduplicator : IUnitOrderService
     {
@@ -31,6 +33,12 @@ namespace EmpireAtWar.Services.Enemy
         /// </summary>
         public const float RUNNING_POINT_SHARE = 0.25f;
         public const float REISSUE_SECONDS = 10f;
+        /// <summary>
+        /// S1: after an order, another order type or attack target waits this long. It passes at once for a retreat,
+        /// once the ship no longer runs that order (ended, target lost, replaced) and for an attack on an enemy in held
+        /// reach (battle 2026-11-30 17:32: 1,312 order-type switches within 5 s).
+        /// </summary>
+        public const float ORDER_DWELL_SECONDS = 8f;
         private const int PRUNE_SIZE = 256;
 
         private readonly IUnitOrderService _orders;
@@ -39,10 +47,20 @@ namespace EmpireAtWar.Services.Enemy
         private readonly List<IEntity> _receivers = new List<IEntity>();
         private readonly List<Vector3> _destinations = new List<Vector3>();
         private readonly HashSet<IEntity> _kept = new HashSet<IEntity>();
+        private readonly Dictionary<IEntity, (UnitOrderType Type, IEntity Target, float At)> _dwell =
+            new Dictionary<IEntity, (UnitOrderType, IEntity, float)>();
+        private readonly Func<float> _clock;
 
         private bool _resent;
 
-        public AiOrderDeduplicator(IUnitOrderService orders) => _orders = orders;
+        public AiOrderDeduplicator(IUnitOrderService orders) : this(orders, () => Time.time) { }
+
+        /// <param name="clock">Seconds; tests step it across the order dwell.</param>
+        public AiOrderDeduplicator(IUnitOrderService orders, Func<float> clock)
+        {
+            _orders = orders;
+            _clock = clock;
+        }
 
         /// <summary>Orders passed on, counted per receiver (W57 per-minute order rows).</summary>
         public int PassedOrders { get; private set; }
@@ -80,7 +98,7 @@ namespace EmpireAtWar.Services.Enemy
         public void IssueHardPointAttack(IReadOnlyList<IEntity> receivers, IEntity target, int hardPointId,
             MovePace pace = MovePace.Formation)
         {
-            if (!Pass(receivers, UnitOrderType.Attack, null, movesShip: false)) return;
+            if (!Pass(receivers, UnitOrderType.Attack, null, movesShip: false, target: target)) return;
             using (Tag()) _orders.IssueHardPointAttack(_receivers.ToArray(), target, hardPointId, pace);
         }
 
@@ -130,6 +148,7 @@ namespace EmpireAtWar.Services.Enemy
         public void IssueRetreat(IReadOnlyList<IEntity> receivers)
         {
             Forget(receivers);
+            StartDwell(receivers, UnitOrderType.Retreat);
             PassedOrders += receivers.Count;
             using (Tag()) _orders.IssueRetreat(receivers);
         }
@@ -137,6 +156,7 @@ namespace EmpireAtWar.Services.Enemy
         public void IssueRetreat(IReadOnlyList<IEntity> receivers, Vector3 point)
         {
             Forget(receivers);
+            StartDwell(receivers, UnitOrderType.Retreat);
             PassedOrders += receivers.Count;
             using (Tag()) _orders.IssueRetreat(receivers, point);
         }
@@ -151,15 +171,17 @@ namespace EmpireAtWar.Services.Enemy
 
         private bool Filter(IReadOnlyList<IEntity> receivers, UnitOrderType type, IEntity target, Vector3 point)
         {
-            float now = Time.time;
-            Prune();
+            float now = _clock();
+            Prune(now);
             _receivers.Clear();
             foreach (IEntity receiver in receivers)
             {
                 if (type != UnitOrderType.Attack && IsAnchored(receiver)) continue;
                 if (IsRepeat(receiver, type, target, point, now)) continue;
+                if (Dwells(receiver, type, target, now)) continue;
                 if (KeepsFight(receiver, type, target, target == null ? point : (Vector3?)null)) continue;
                 _issued[receiver] = (type, target, point, now);
+                _dwell[receiver] = (type, target, now);
                 _receivers.Add(receiver);
             }
             PassedOrders += _receivers.Count;
@@ -171,17 +193,19 @@ namespace EmpireAtWar.Services.Enemy
         private bool Filter(IReadOnlyList<IEntity> receivers, IReadOnlyList<Vector3> destinations, UnitOrderType type,
             IEntity target)
         {
-            float now = Time.time;
-            Prune();
+            float now = _clock();
+            Prune(now);
             _receivers.Clear();
             _destinations.Clear();
             for (int i = 0; i < receivers.Count; i++)
             {
                 if (type != UnitOrderType.Attack && IsAnchored(receivers[i])) continue;
                 if (IsRepeat(receivers[i], type, target, destinations[i], now, target != null)) continue;
+                if (Dwells(receivers[i], type, target, now)) continue;
                 // An attack's destinations are formation offsets: its fight check uses the target.
                 if (KeepsFight(receivers[i], type, target, target == null ? destinations[i] : (Vector3?)null)) continue;
                 _issued[receivers[i]] = (type, target, destinations[i], now);
+                _dwell[receivers[i]] = (type, target, now);
                 _receivers.Add(receivers[i]);
                 _destinations.Add(destinations[i]);
             }
@@ -193,15 +217,20 @@ namespace EmpireAtWar.Services.Enemy
         /// <param name="point">Where the order sends the ship; null when it has no point (a fighting ship keeps its
         /// order).</param>
         /// <param name="movesShip">The order needs the ship to move: anchored and fighting ships are left out.</param>
+        /// <param name="target">Hard-point attack target, for the order dwell.</param>
         private bool Pass(IReadOnlyList<IEntity> receivers, UnitOrderType type, Vector3? point,
-            IReadOnlyList<Vector3> offsets = null, bool movesShip = true)
+            IReadOnlyList<Vector3> offsets = null, bool movesShip = true, IEntity target = null)
         {
+            float now = _clock();
+            Prune(now);
             _receivers.Clear();
             _destinations.Clear();
             for (int i = 0; i < receivers.Count; i++)
             {
+                if (Dwells(receivers[i], type, target, now)) continue;
                 if (movesShip && (IsAnchored(receivers[i]) || KeepsFight(receivers[i], type, null, point))) continue;
                 _issued.Remove(receivers[i]);
+                _dwell[receivers[i]] = (type, target, now);
                 _receivers.Add(receivers[i]);
                 if (offsets != null) _destinations.Add(offsets[i]);
             }
@@ -228,19 +257,58 @@ namespace EmpireAtWar.Services.Enemy
             _receivers.Clear();
             foreach (IEntity receiver in _issued.Keys)
                 if (!_kept.Contains(receiver)) _receivers.Add(receiver);
-            foreach (IEntity receiver in _receivers) _issued.Remove(receiver);
+            foreach (IEntity receiver in _dwell.Keys)
+                if (!_kept.Contains(receiver) && !_issued.ContainsKey(receiver)) _receivers.Add(receiver); // _issued ones are in already
+            foreach (IEntity receiver in _receivers)
+            {
+                _issued.Remove(receiver);
+                _dwell.Remove(receiver);
+            }
             _receivers.Clear();
             _kept.Clear();
         }
 
         // Lost ships never get another order; their entries go once the memory grows.
-        private void Prune()
+        private void Prune(float now)
         {
-            if (_issued.Count < PRUNE_SIZE) return;
+            if (_issued.Count >= PRUNE_SIZE)
+            {
+                _receivers.Clear();
+                foreach (IEntity receiver in _issued.Keys)
+                    if (receiver.HealthModel.IsDestroyed) _receivers.Add(receiver);
+                foreach (IEntity receiver in _receivers) _issued.Remove(receiver);
+            }
+            if (_dwell.Count < PRUNE_SIZE) return;
             _receivers.Clear();
-            foreach (IEntity receiver in _issued.Keys)
-                if (receiver.HealthModel.IsDestroyed) _receivers.Add(receiver);
-            foreach (IEntity receiver in _receivers) _issued.Remove(receiver);
+            foreach (var entry in _dwell)
+                if (now - entry.Value.At >= ORDER_DWELL_SECONDS) _receivers.Add(entry.Key);
+            foreach (IEntity receiver in _receivers) _dwell.Remove(receiver);
+        }
+
+        /// <summary>
+        /// S1: the receiver got another order type, or an attack on another target, less than
+        /// <see cref="ORDER_DWELL_SECONDS"/> ago and still runs it. An attack on an enemy in held reach passes.
+        /// </summary>
+        private bool Dwells(IEntity receiver, UnitOrderType type, IEntity target, float now)
+        {
+            if (!_dwell.TryGetValue(receiver, out var last) || now - last.At >= ORDER_DWELL_SECONDS) return false;
+            if (type == last.Type && (type != UnitOrderType.Attack || target == last.Target)) return false;
+            // The order ended or something else replaced it.
+            if (!receiver.TryGetFacade(out IUnitOrderObserverFacade orders) || orders.CurrentOrder != last.Type)
+                return false;
+            if (last.Type == UnitOrderType.Attack && (orders.AttackTarget != last.Target ||
+                                                      last.Target.HealthModel.IsDestroyed || last.Target.IsCloaked()))
+                return false;
+            bool hasFight = receiver.TryGetFacade(out IShipEngagementFacade fight);
+            if (type == UnitOrderType.Attack && target != null && hasFight && fight.IsInHeldReach(target)) return false;
+            if (hasFight) fight.NoteOrderKept(type, "dwell");
+            return true;
+        }
+
+        private void StartDwell(IReadOnlyList<IEntity> receivers, UnitOrderType type)
+        {
+            float now = _clock();
+            foreach (IEntity receiver in receivers) _dwell[receiver] = (type, null, now);
         }
 
         /// <param name="comparePoint">An attack also compares its formation offset (X6).</param>
@@ -287,7 +355,7 @@ namespace EmpireAtWar.Services.Enemy
                 point = PositionOf(attackTarget);
             }
             if (point.HasValue && IsTowardFight(fight.WorldPosition, enemy, point.Value)) return false;
-            fight.NoteOrderKept(type);
+            fight.NoteOrderKept(type, "engaged");
             return true;
         }
 

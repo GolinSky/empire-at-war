@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Components.Combat;
+using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.BaseEntity.Orders;
+using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Health;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Enemy;
@@ -154,10 +156,12 @@ namespace EmpireAtWar.Tests.Editor
         public void AnotherOrder_ResetsTheMemory()
         {
             var orders = new RecordingOrders();
-            var filter = new AiOrderDeduplicator(orders);
+            float now = 0f;
+            var filter = new AiOrderDeduplicator(orders, () => now);
             var ship = new OrderedEntity(UnitOrderType.AttackMove);
 
             filter.IssueAttackMove(new IEntity[] { ship }, Vector3.zero);
+            now = AiOrderDeduplicator.ORDER_DWELL_SECONDS;
             filter.IssueStop(new IEntity[] { ship });
             filter.IssueAttackMove(new IEntity[] { ship }, Vector3.zero);
 
@@ -265,6 +269,110 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(orders.Issued, Is.EqualTo(new[] { "AttackMove:1", "Hunt:1" }));
         }
 
+        // 2026-11-30 turn-back fix S1: strike/overflow and hold/guard flips wait out the order dwell.
+        [Test]
+        public void RunningOrder_AnotherOrderTypeWaitsOutTheDwell()
+        {
+            var orders = new RecordingOrders();
+            float now = 0f;
+            var filter = new AiOrderDeduplicator(orders, () => now);
+            var target = new OrderedEntity(UnitOrderType.None);
+            var ship = new OrderedEntity(UnitOrderType.Attack) { AttackTarget = target };
+            IEntity[] receivers = { ship };
+
+            filter.IssueAttack(receivers, target);
+            now = AiOrderDeduplicator.ORDER_DWELL_SECONDS * 0.5f;
+            filter.IssueAttackMove(receivers, new Vector3(500f, 0f, 0f));
+            filter.IssueGuard(receivers, new OrderedEntity(UnitOrderType.None));
+            filter.IssueStop(receivers);
+            Assert.That(orders.Issued, Is.EqualTo(new[] { "Attack:1" }));
+
+            now = AiOrderDeduplicator.ORDER_DWELL_SECONDS;
+            filter.IssueAttackMove(receivers, new Vector3(500f, 0f, 0f));
+            Assert.That(orders.Issued, Is.EqualTo(new[] { "Attack:1", "AttackMove:1" }));
+        }
+
+        [Test]
+        public void RunningAttack_AnotherTargetWaitsOutTheDwell()
+        {
+            var orders = new RecordingOrders();
+            float now = 0f;
+            var filter = new AiOrderDeduplicator(orders, () => now);
+            var first = new OrderedEntity(UnitOrderType.None);
+            var second = new OrderedEntity(UnitOrderType.None);
+            var ship = new OrderedEntity(UnitOrderType.Attack) { AttackTarget = first };
+            IEntity[] receivers = { ship };
+
+            filter.IssueAttack(receivers, first);
+            filter.IssueAttack(receivers, second);
+            Assert.That(orders.Issued, Is.EqualTo(new[] { "Attack:1" }));
+
+            now = AiOrderDeduplicator.ORDER_DWELL_SECONDS;
+            filter.IssueAttack(receivers, second);
+            Assert.That(orders.Issued, Is.EqualTo(new[] { "Attack:1", "Attack:1" }));
+        }
+
+        [Test]
+        public void Dwell_EndsAtOnceWhenTheOrderEndsOrTheTargetIsLost()
+        {
+            var orders = new RecordingOrders();
+            var filter = new AiOrderDeduplicator(orders, () => 0f);
+            var ended = new OrderedEntity(UnitOrderType.AttackMove);
+            var destroyedTarget = new OrderedEntity(UnitOrderType.None);
+            var killer = new OrderedEntity(UnitOrderType.Attack) { AttackTarget = destroyedTarget };
+            var cloakedTarget = new OrderedEntity(UnitOrderType.None);
+            var hunter = new OrderedEntity(UnitOrderType.Attack) { AttackTarget = cloakedTarget };
+
+            filter.IssueAttackMove(new IEntity[] { ended }, Vector3.zero);
+            filter.IssueAttack(new IEntity[] { killer }, destroyedTarget);
+            filter.IssueAttack(new IEntity[] { hunter }, cloakedTarget);
+            ended.CurrentOrder = UnitOrderType.None;
+            destroyedTarget.Health.IsDestroyed = true;
+            cloakedTarget.Modifiers.SetCloaked(true);
+
+            filter.IssueGuard(new IEntity[] { ended }, new OrderedEntity(UnitOrderType.None));
+            filter.IssueAttackMove(new IEntity[] { killer }, Vector3.zero);
+            filter.IssueAttack(new IEntity[] { hunter }, new OrderedEntity(UnitOrderType.None));
+
+            Assert.That(orders.Issued, Is.EqualTo(new[]
+                { "AttackMove:1", "Attack:1", "Attack:1", "Guard:1", "AttackMove:1", "Attack:1" }));
+        }
+
+        [Test]
+        public void Dwell_RetreatAndAnAttackOnAnEnemyInReachPassAtOnce()
+        {
+            var orders = new RecordingOrders();
+            var filter = new AiOrderDeduplicator(orders, () => 0f);
+            var inReach = new OrderedEntity(UnitOrderType.None);
+            var elsewhere = new OrderedEntity(UnitOrderType.None);
+            var ship = new FightingEntity { CurrentOrder = UnitOrderType.AttackMove, InReach = inReach };
+            IEntity[] receivers = { ship };
+
+            filter.IssueAttackMove(receivers, Vector3.zero);
+            filter.IssueAttack(receivers, elsewhere);
+            filter.IssueAttack(receivers, inReach);
+            filter.IssueRetreat(receivers);
+
+            Assert.That(orders.Issued, Is.EqualTo(new[] { "AttackMove:1", "Attack:1", "Retreat:1" }));
+            Assert.That(ship.Kept, Is.EqualTo(new[] { UnitOrderType.Attack }));
+            Assert.That(ship.KeptReasons, Is.EqualTo(new[] { "dwell" }));
+        }
+
+        [Test]
+        public void Retreat_HoldsOtherOrdersUntilItEnds()
+        {
+            var orders = new RecordingOrders();
+            var filter = new AiOrderDeduplicator(orders, () => 0f);
+            var ship = new OrderedEntity(UnitOrderType.Retreat);
+
+            filter.IssueRetreat(new IEntity[] { ship }, new Vector3(500f, 0f, 0f));
+            filter.IssueAttackMove(new IEntity[] { ship }, Vector3.zero);
+            ship.CurrentOrder = UnitOrderType.None;
+            filter.IssueAttackMove(new IEntity[] { ship }, Vector3.zero);
+
+            Assert.That(orders.Issued, Is.EqualTo(new[] { "Retreat:1", "AttackMove:1" }));
+        }
+
         [Test]
         public void IsTowardFight_WithinNinetyDegreesOfTheEnemyBearing()
         {
@@ -280,12 +388,13 @@ namespace EmpireAtWar.Tests.Editor
             public long Id { get; } = ++_nextId;
             public IHealthModelObserver HealthModel => null;
             public PlayerId Owner => TestPlayers.Enemy;
-            public UnitOrderType CurrentOrder => UnitOrderType.None;
+            public UnitOrderType CurrentOrder { get; set; } = UnitOrderType.None;
             public IEntity AttackTarget => null;
             public Vector3 WorldPosition => Vector3.zero;
             public Vector3? NearestEnemy { get; set; }
             public IEntity InReach { get; set; }
             public List<UnitOrderType> Kept { get; } = new List<UnitOrderType>();
+            public List<string> KeptReasons { get; } = new List<string>();
 
             public bool TryGetNearestEnemyInHeldReach(out Vector3 enemyPosition)
             {
@@ -294,7 +403,11 @@ namespace EmpireAtWar.Tests.Editor
             }
 
             public bool IsInHeldReach(IEntity enemy) => enemy == InReach;
-            public void NoteOrderKept(UnitOrderType refused) => Kept.Add(refused);
+            public void NoteOrderKept(UnitOrderType refused, string reason)
+            {
+                Kept.Add(refused);
+                KeptReasons.Add(reason);
+            }
 
             public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade
             {
@@ -392,9 +505,10 @@ namespace EmpireAtWar.Tests.Editor
             private static long _nextId;
 
             public long Id { get; } = ++_nextId;
-            public IHealthModelObserver HealthModel => null;
+            public TargetHealth Health { get; } = new TargetHealth();
+            public IHealthModelObserver HealthModel => Health;
             public PlayerId Owner => TestPlayers.Enemy;
-            public UnitOrderType CurrentOrder { get; }
+            public UnitOrderType CurrentOrder { get; set; }
             public IEntity AttackTarget { get; set; }
 
             public OrderedEntity(UnitOrderType currentOrder) => CurrentOrder = currentOrder;
@@ -415,6 +529,26 @@ namespace EmpireAtWar.Tests.Editor
                 facade = default;
                 return false;
             }
+        }
+
+        private sealed class TargetHealth : IHealthModelObserver
+        {
+            public event Action OnDestroy { add { } remove { } }
+            public event Action OnValueChanged { add { } remove { } }
+            public ShipClass ShipClass => ShipClass.Capital;
+            public IReadOnlyList<IReadOnlyHardPointModel> HardPointModels => Array.Empty<IReadOnlyHardPointModel>();
+            public float Hull => 1f;
+            public float HullPercentage => 1f;
+            public float Shields => 1f;
+            public float ShieldPercentage => 1f;
+            public bool IsDestroyed { get; set; }
+            public bool IsLostShieldGenerator => false;
+            public bool HasUnits => !IsDestroyed;
+            public bool HasLiveHardPoints => !IsDestroyed;
+            public bool HasShields => true;
+            public PlayerId Owner => TestPlayers.Human;
+
+            public IHardPointModel[] GetShipUnits(HardPointType hardPointType) => Array.Empty<IHardPointModel>();
         }
     }
 }

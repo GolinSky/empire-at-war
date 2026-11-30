@@ -573,7 +573,8 @@ namespace EmpireAtWar.Entities.Ship.Orders
         public bool IsInHeldReach(IEntity enemy) => ShipEngagement.CanEngage(enemy, _movement, _weapon, isHolding: true);
 
         /// <summary>Telemetry only: the AI did not send <paramref name="refused"/> because this ship is fighting.</summary>
-        public void NoteOrderKept(UnitOrderType refused) => RecordOrder("kept", "kept=engaged refused=" + refused);
+        public void NoteOrderKept(UnitOrderType refused, string reason) =>
+            RecordOrder("kept", "kept=" + reason + " refused=" + refused);
 
         private Vector3 GetFightApproach() =>
             GetFightApproach(_attackTargetState.LastTargetPosition, _attackTargetState.LastTargetClass.Value);

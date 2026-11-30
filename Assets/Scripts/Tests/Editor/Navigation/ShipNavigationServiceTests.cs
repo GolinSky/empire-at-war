@@ -621,6 +621,19 @@ namespace EmpireAtWar.Tests.Movement
                 "A substitute spot never lies farther from the requested point than the ship already is.");
         }
 
+        // 2026-11-30 turn-back fix S3: a point ahead of the bow is never swapped for a spot behind it.
+        [Test]
+        public void IsSwappedBehindTheBow_OnlyWhenThePointIsAheadAndTheSubstituteBehind()
+        {
+            Vector3 ahead = new Vector3(1f, 0f, 20f);
+            Assert.That(ShipNavigationService.IsSwappedBehindTheBow(Vector3.zero, Vector3.right, ahead,
+                new Vector3(-5f, 0f, 15f)), Is.True);
+            Assert.That(ShipNavigationService.IsSwappedBehindTheBow(Vector3.zero, Vector3.right, ahead,
+                new Vector3(5f, 0f, 15f)), Is.False);
+            Assert.That(ShipNavigationService.IsSwappedBehindTheBow(Vector3.zero, Vector3.right,
+                new Vector3(-1f, 0f, 20f), new Vector3(-5f, 0f, 15f)), Is.False, "A point behind may stay behind.");
+        }
+
         [Test]
         public void Plan_RoutesAroundOverlappingObstacleCluster()
         {

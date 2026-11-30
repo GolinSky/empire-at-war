@@ -410,7 +410,8 @@ namespace EmpireAtWar.Services.ShipNavigation
                 }
 
                 if ((candidateIndex > 0 || isFallbackCenter) &&
-                    PlanarGeometry.DistanceSquared(destination, requestedDestination) >= distanceToRequest)
+                    (PlanarGeometry.DistanceSquared(destination, requestedDestination) >= distanceToRequest ||
+                     IsSwappedBehindTheBow(origin, forward, requestedDestination, destination)))
                 {
                     continue;
                 }
@@ -625,6 +626,13 @@ namespace EmpireAtWar.Services.ShipNavigation
             return requestedDestination + towardShip.normalized *
                 (agent.NavigationRadius * 2f * DESTINATION_CANDIDATE_RING_COUNT);
         }
+
+        // S3 (battle 2026-11-30 17:32: 15 swaps): a substitute closer to the requested point can still lie behind the
+        // bow while the point lies ahead of it; the ship pivoted its stern toward the fight for a short hop.
+        internal static bool IsSwappedBehindTheBow(Vector3 origin, Vector3 forward, Vector3 requestedDestination,
+            Vector3 substitute) =>
+            forward.x * (requestedDestination.x - origin.x) + forward.z * (requestedDestination.z - origin.z) >= 0f &&
+            forward.x * (substitute.x - origin.x) + forward.z * (substitute.z - origin.z) < 0f;
 
         // Slots alternate outward from the one facing the ship: 0, +1, -1, +2, -2, ...
         private static Vector3 GetDestinationCandidate(

@@ -43,7 +43,7 @@ namespace EmpireAtWar.Entities.Ship.EntityFacades
         public bool TryGetNearestEnemyInHeldReach(out Vector3 enemyPosition) =>
             _orders.TryGetNearestEnemyInHeldReach(out enemyPosition);
         public bool IsInHeldReach(IEntity enemy) => _orders.IsInHeldReach(enemy);
-        public void NoteOrderKept(UnitOrderType refused) => _orders.NoteOrderKept(refused);
+        public void NoteOrderKept(UnitOrderType refused, string reason) => _orders.NoteOrderKept(refused, reason);
 
         public void ApplyReplicaOrder(UnitOrderType order, IEntity attackTarget, bool isNewOrder) =>
             _orders.ApplyReplicaOrder(order, attackTarget, isNewOrder);
