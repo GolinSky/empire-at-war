@@ -63,11 +63,8 @@ Shader "EmpireAtWar/UI/Squadron Icon"
                 iconUv.y -= _IconOffsetY;
                 fixed4 icon = tex2D(_MainTex,iconUv);
                 icon.a *= step(0,iconUv.x) * step(iconUv.x,1) * step(0,iconUv.y) * step(iconUv.y,1);
-                // Lift midtones and deep shadows while keeping the highlights and source silhouette.
-                half3 hull = lerp(icon.rgb, sqrt(icon.rgb), 0.42);
-                hull = lerp(hull, dot(hull, half3(0.2126, 0.7152, 0.0722)), 0.15);
-                hull = lerp(hull, half3(1, 1, 1), 0.022);
-                half4 result = half4(hull * icon.a, icon.a) * i.color.a;
+                // Draw the art as authored: lifting its shadows read as a grey veil on the slate plate.
+                half4 result = half4(icon.rgb * icon.a, icon.a) * i.color.a;
                 #ifdef UNITY_UI_CLIP_RECT
                 result *= UnityGet2DClipping(i.position.xy,_ClipRect);
                 #endif
