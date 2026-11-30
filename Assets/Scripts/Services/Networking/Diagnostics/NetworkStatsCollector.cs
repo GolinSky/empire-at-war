@@ -15,8 +15,8 @@ namespace EmpireAtWar.Services.Networking.Diagnostics
 {
     /// <summary>
     /// Online battles, host and client: once per second collects FPS, shots, Mirror traffic per message type,
-    /// projectile pool visuals, connection links and the role's numbers; appends rows to
-    /// persistentDataPath/BattleTelemetry/&lt;scene&gt;_&lt;time&gt;_&lt;role&gt;_{net,pools,links}.csv
+    /// projectile pool visuals, connection links, slow host ships and the role's numbers; appends rows to
+    /// persistentDataPath/BattleTelemetry/&lt;scene&gt;_&lt;time&gt;_&lt;role&gt;_{net,pools,links,speed}.csv
     /// (<see cref="NetworkStatsFiles"/>) and publishes overlay lines. Runs whether or not the overlay is visible.
     /// </summary>
     public sealed class NetworkStatsCollector : IInitializable, ITickable, ILateDisposable
@@ -48,6 +48,7 @@ namespace EmpireAtWar.Services.Networking.Diagnostics
         private readonly NetworkStatsRow _row = new NetworkStatsRow();
         private readonly List<string> _details = new List<string>();
         private readonly List<NetworkLinkSample> _links = new List<NetworkLinkSample>();
+        private readonly List<SlowShipSample> _slowShips = new List<SlowShipSample>();
         private readonly List<MessageTraffic> _sortedTypes = new List<MessageTraffic>();
         private readonly ShotPoolStats _poolStats = new ShotPoolStats();
         private NetworkTrafficCounter _traffic;
@@ -126,13 +127,14 @@ namespace EmpireAtWar.Services.Networking.Diagnostics
             _row.Begin();
             _details.Clear();
             _links.Clear();
+            _slowShips.Clear();
             _row.Set("begun", _online.HasBegun ? 1 : 0);
             _row.Set("fps", window.Fps);
             _row.Set("frame_max_ms", _maxFrame * 1000f);
             _row.Set("shots_s", window.ShotsPerSecond);
             CollectTraffic(seconds);
             _poolStats.Collect(_pools.Caches, seconds, _row, _details);
-            _role.Collect(_row, _details, _links, window);
+            _role.Collect(_row, _details, _links, _slowShips, window);
             _row.End();
             double battleSeconds = Time.unscaledTime - _startTime;
             _files.WriteStats(battleSeconds, _row);
@@ -142,6 +144,7 @@ namespace EmpireAtWar.Services.Networking.Diagnostics
                 _details.Add(SteamLinkAggregate.FormatLink(link));
                 _files.WriteLink(battleSeconds, link);
             }
+            foreach (SlowShipSample ship in _slowShips) _files.WriteSlowShip(battleSeconds, ship);
             _files.Flush();
             _traffic.ResetWindow();
             _model.Publish(BuildLines());

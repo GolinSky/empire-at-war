@@ -24,6 +24,9 @@ namespace EmpireAtWar.Components.Ship.Movement
         /// <summary><see cref="BaseSpeed"/> without engine damage; reference for the pace straggler floor.</summary>
         public float UndamagedSpeed => _shipMoveData.Speed * _modifiers.SpeedMultiplier;
         public float Speed => Math.Min(BaseSpeed, SpeedCap);
+        public float DataSpeed => _shipMoveData.Speed;
+        /// <summary>Engine damage factor: 1 intact, down to the data's minimum with every engine lost.</summary>
+        public float EngineCoefficient => _speedCoefficient;
         /// <summary>Group pace limit; <see cref="float.PositiveInfinity"/> when uncapped.</summary>
         public float SpeedCap { get; private set; } = float.PositiveInfinity;
         public float Height => _shipMoveData.Height;

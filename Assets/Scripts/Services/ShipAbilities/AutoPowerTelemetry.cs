@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -12,12 +11,11 @@ using UnityEngine.SceneManagement;
 namespace EmpireAtWar.Services.ShipAbilities
 {
     /// <summary>
-    /// Editor and development builds: one CSV row per caster each time its auto-power outcome or shield gates change,
-    /// in <c>BattleTelemetry/&lt;scene&gt;_&lt;time&gt;_autopower.csv</c>.
+    /// Every build, offline and online (each client decides auto power for its own ships): one CSV row per caster
+    /// each time its auto-power outcome or shield gates change, in <c>BattleTelemetry/&lt;scene&gt;_&lt;time&gt;_autopower.csv</c>.
     /// </summary>
     public static class AutoPowerTelemetry
     {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
         private const float FLUSH_INTERVAL = 10f;
         private const string HEADER = "timeScaledSinceStartup,timeUnscaledSinceStartup,player,entityId,shipClass,reason," +
             "role,ability,hullPct,shieldPct,shieldLoss,canRegenShields,regenBlock,assessed,power,urgent,hostileShip," +
@@ -63,14 +61,11 @@ namespace EmpireAtWar.Services.ShipAbilities
             _path = Path.Combine(Application.persistentDataPath, "BattleTelemetry",
                 $"{sceneName}_{System.DateTime.Now:yyyyMMdd_HHmmss}_autopower.csv");
         }
-#endif
 
-        [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]
         public static void Record(IEntity entity, IShipAbilityFacade caster, IShipAutoPowerFacade automation,
             AutoPowerReason reason, AutoPowerRole role, ShipAbilityId ability, AutoPowerShieldLoss shieldLoss,
             AutoPowerSituation? situation)
         {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (!Application.isPlaying) return;
             float shieldPct = caster.Health.ShieldPercentage;
             bool canRegen = automation != null && automation.CanRegenerateShields;
@@ -101,19 +96,14 @@ namespace EmpireAtWar.Services.ShipAbilities
                 situation.HasValue ? (s.HostileNearby ? "1" : "0") : "", situation.HasValue ? (s.Engaged ? "1" : "0") : "",
                 shieldSlot == null ? "none" : shieldSlot.State.ToString(), shieldSlot?.TimeLeft ?? 0f, active));
             if (Time.unscaledTime >= _nextFlush) Flush();
-#endif
         }
 
         /// <summary>Forgets a removed caster so a reused id starts a fresh row history.</summary>
-        [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]
         public static void Forget(long entityId)
         {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
             _lastKey.Remove(entityId);
-#endif
         }
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
         // Why shield regeneration is zero, which keeps a shield boost from being chosen; empty while it regenerates.
         private static string RegenBlock(IShipAbilityFacade caster, IShipAutoPowerFacade automation)
         {
@@ -134,6 +124,5 @@ namespace EmpireAtWar.Services.ShipAbilities
             File.AppendAllText(_path, _lines.ToString());
             _lines.Clear();
         }
-#endif
     }
 }

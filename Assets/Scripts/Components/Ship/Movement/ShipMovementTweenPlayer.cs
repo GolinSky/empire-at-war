@@ -53,6 +53,8 @@ namespace EmpireAtWar.Components.Ship.Movement
         public bool IsBraking => _isBraking;
         public bool HasMomentum => _route != null && _currentSpeed > Mathf.Epsilon;
         public float CurrentSpeed => _currentSpeed;
+        /// <summary>Holding speed 0 while turning onto the route (stop-and-rotate).</summary>
+        public bool IsTurningToRoute => _isTurningToRoute;
 
         public ShipMovementTweenPlayer(
             Transform rootTransform,

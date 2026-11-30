@@ -4,6 +4,7 @@ using System.IO;
 using System.Text.RegularExpressions;
 using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Entities.BaseEntity;
+using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Services.Networking;
 using EmpireAtWar.Services.Networking.Diagnostics;
 using EmpireAtWar.Services.Networking.Messages;
@@ -318,11 +319,12 @@ namespace EmpireAtWar.Tests.Editor
             var row = new NetworkStatsRow();
             var details = new List<string>();
             var links = new List<NetworkLinkSample>();
+            var slowShips = new List<SlowShipSample>();
 
             for (int window = 0; window < 2; window++)
             {
                 row.Begin();
-                stats.Collect(row, details, links, new NetworkStatsWindow(1f, 60f, 10f));
+                stats.Collect(row, details, links, slowShips, new NetworkStatsWindow(1f, 60f, 10f));
                 row.End();
             }
 
@@ -330,9 +332,140 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(Value(row, "squadron_keyframes_s"), Is.Zero);
             Assert.That(double.IsNaN(Value(row, "squadron_drift_max_m")));
             Assert.That(double.IsNaN(Value(row, "host_fps")));
+            Assert.That(Value(row, "ships_speed_measured"), Is.Zero);
+            Assert.That(double.IsNaN(Value(row, "ship_speed_ratio_min")));
             Assert.That(links.Count, Is.EqualTo(2), "One host link per window.");
             Assert.That(links[0].Label, Is.EqualTo("Host"));
+            Assert.That(slowShips, Is.Empty, "Clients run no ship movement.");
         }
+
+        [Test]
+        public void HostShipSpeed_KeepsTheSameColumnsWithNoShips()
+        {
+            var stats = new HostShipSpeedStats(new EntityLocator());
+            var row = new NetworkStatsRow();
+            var slowShips = new List<SlowShipSample>();
+
+            for (int window = 0; window < 2; window++)
+            {
+                row.Begin();
+                stats.Collect(row, slowShips);
+                row.End();
+            }
+
+            Assert.That(Value(row, "ships_moving"), Is.Zero);
+            Assert.That(Value(row, "ships_slow"), Is.Zero);
+            Assert.That(Value(row, "slow_other"), Is.Zero);
+            Assert.That(slowShips, Is.Empty);
+        }
+
+        [Test]
+        public void SlowShip_OnlyAMovingShipBelowTheRatioIsSlow()
+        {
+            Assert.That(SlowShipClassifier.IsSlow(Speed(current: 10f)), Is.True);
+            Assert.That(SlowShipClassifier.IsSlow(Speed(current: 40f)), Is.False);
+            Assert.That(SlowShipClassifier.IsSlow(Speed(current: 0f, moving: false)), Is.False, "Idle or arriving.");
+        }
+
+        [Test]
+        public void SlowShip_NamesEveryLimitThatHolds()
+        {
+            Assert.That(SlowShipClassifier.Classify(Speed(cap: 20f), false), Is.EqualTo(SlowShipCause.Pace));
+            Assert.That(SlowShipClassifier.Classify(Speed(engine: 0.5f), false), Is.EqualTo(SlowShipCause.Engine));
+            Assert.That(SlowShipClassifier.Classify(Speed(turning: true), false), Is.EqualTo(SlowShipCause.Turn));
+            Assert.That(SlowShipClassifier.Classify(Speed(ion: true), false), Is.EqualTo(SlowShipCause.EnemyEffect));
+            Assert.That(SlowShipClassifier.Classify(Speed(multiplier: 0.5f), true), Is.EqualTo(SlowShipCause.Ability));
+            Assert.That(SlowShipClassifier.Classify(Speed(multiplier: 0.5f), false), Is.EqualTo(SlowShipCause.EnemyEffect),
+                "Slowed with no own ability active: tractor beam or super weapon.");
+            Assert.That(SlowShipClassifier.Classify(Speed(engine: 0.5f, cap: 10f), false),
+                Is.EqualTo(SlowShipCause.Engine | SlowShipCause.Pace));
+            Assert.That(SlowShipClassifier.Classify(Speed(), false), Is.EqualTo(SlowShipCause.Other), "Accelerating.");
+        }
+
+        [Test]
+        public void SlowShip_PaceCapAboveOwnSpeedIsNotPace()
+        {
+            // A damaged ship sets the group pace itself: its cap is its own speed or higher.
+            Assert.That(SlowShipClassifier.Classify(Speed(engine: 0.5f, cap: 25f), false), Is.EqualTo(SlowShipCause.Engine));
+        }
+
+        [Test]
+        public void ShipSpeedRatio_ComparesDisplayedDistanceWithHostSpeed()
+        {
+            var ratio = new ClientShipSpeedRatio();
+            var host = new EntityMotion(Vector3.zero, 0f, 20f, 0f, 0f);
+
+            ratio.Begin();
+            ratio.Add(1, Vector3.zero, host, 1f);
+            ratio.End();
+            Assert.That(ratio.Count, Is.Zero, "The first window only records the start.");
+
+            ratio.Begin();
+            ratio.Add(1, new Vector3(0f, 0f, 10f), host, 1f);
+            ratio.End();
+            Assert.That(ratio.Count, Is.EqualTo(1));
+            Assert.That(ratio.Mean, Is.EqualTo(0.5).Within(TOLERANCE), "10 m shown in 1 s at a host speed of 20 m/s.");
+            Assert.That(ratio.Min, Is.EqualTo(0.5).Within(TOLERANCE));
+        }
+
+        [Test]
+        public void ShipSpeedRatio_SkipsTurningSlowAndUnseenShips()
+        {
+            var ratio = new ClientShipSpeedRatio();
+            var turning = new EntityMotion(Vector3.zero, 0f, 20f, ClientShipSpeedRatio.MAX_TURN_RATE + 1f, 0f);
+            var crawling = new EntityMotion(Vector3.zero, 0f, ClientShipSpeedRatio.MIN_HOST_SPEED - 1f, 0f, 0f);
+            var straight = new EntityMotion(Vector3.zero, 0f, 20f, 0f, 0f);
+
+            ratio.Begin();
+            ratio.Add(1, Vector3.zero, turning, 1f);
+            ratio.Add(2, Vector3.zero, crawling, 1f);
+            ratio.Add(3, Vector3.zero, straight, 1f);
+            ratio.End();
+            ratio.Begin();
+            ratio.Add(1, Vector3.forward * 20f, turning, 1f);
+            ratio.Add(2, Vector3.forward * 4f, crawling, 1f);
+            ratio.End();
+            ratio.Begin();
+            ratio.Add(3, Vector3.forward * 20f, straight, 1f);
+            ratio.End();
+
+            Assert.That(ratio.Count, Is.Zero, "Ship 3 was missing one window, so its start was dropped.");
+            Assert.That(double.IsNaN(ratio.Min));
+        }
+
+        [Test]
+        public void StatsFiles_SpeedCsvAppearsWithTheFirstSlowShip()
+        {
+            string folder = Path.Combine(Path.GetTempPath(), "EawNetStats_" + Guid.NewGuid().ToString("N"));
+            NetworkStatsFiles files = NetworkStatsFiles.Open(folder, "Battle_Host", new List<KeyValuePair<string, string>>());
+            string speedPath = Path.Combine(folder, "Battle_Host_speed.csv");
+            try
+            {
+                files.Flush();
+                Assert.That(File.Exists(speedPath), Is.False, "No slow ship, no speed file.");
+                files.WriteSlowShip(2.0, new SlowShipSample(7, "Player 1", "Frigate", Speed(engine: 0.5f, cap: 10f),
+                    "Move", "BoostEnginePower;Assault", SlowShipCause.Engine | SlowShipCause.Pace));
+                files.Flush();
+            }
+            finally { files.Dispose(); }
+
+            try
+            {
+                string[] lines = File.ReadAllLines(speedPath);
+                Assert.That(lines.Length, Is.EqualTo(2));
+                string[] header = lines[0].Split(',');
+                string[] cells = lines[1].Split(',');
+                Assert.That(cells.Length, Is.EqualTo(header.Length));
+                Assert.That(cells[Array.IndexOf(header, "causes")], Is.EqualTo("Pace;Engine"));
+                Assert.That(cells[Array.IndexOf(header, "active_abilities")], Is.EqualTo("BoostEnginePower;Assault"));
+                Assert.That(cells[Array.IndexOf(header, "speed_cap")], Is.EqualTo("10"));
+            }
+            finally { Directory.Delete(folder, true); }
+        }
+
+        private static ShipSpeedSample Speed(float current = 10f, bool moving = true, float engine = 1f,
+            float multiplier = 1f, float cap = float.PositiveInfinity, bool turning = false, bool ion = false) =>
+            new ShipSpeedSample(50f, engine, multiplier, cap, current, moving, turning, ion, false);
 
         private static SteamNetConnectionRealTimeStatus_t Status(int ping, float quality, float outBytes, int pending) =>
             new SteamNetConnectionRealTimeStatus_t

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using EmpireAtWar.Entities.BaseEntity;
+using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.Squadrons.EntityFacades;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Networking.Messages;
@@ -16,6 +17,7 @@ namespace EmpireAtWar.Services.Networking.Diagnostics
     /// numbers from <see cref="NetworkDebugStatsMessage"/>. Reliable lag = newest unreliable keyframe time minus
     /// the reliable message's send time (same host clock): how far the ordered reliable stream trails.
     /// Squadron drift = horizontal host pose vs local fighter centroid (see <see cref="SquadronDriftStats"/>).
+    /// Ship speed ratio = displayed ship speed ÷ host keyframe speed (see <see cref="ClientShipSpeedRatio"/>).
     /// </summary>
     public sealed class ClientNetworkStats : INetworkRoleStats, IInitializable, ILateDisposable
     {
@@ -23,6 +25,7 @@ namespace EmpireAtWar.Services.Networking.Diagnostics
         private readonly IEntityLocator _entities;
         private readonly SteamLinkAggregate _steam = new SteamLinkAggregate();
         private readonly SquadronDriftStats _drift = new SquadronDriftStats();
+        private readonly ClientShipSpeedRatio _speedRatio = new ClientShipSpeedRatio();
         private NetworkDebugStatsMessage _host;
         private bool _hasHost;
         private double _lagLast = double.NaN;
@@ -39,7 +42,7 @@ namespace EmpireAtWar.Services.Networking.Diagnostics
         public void LateDispose() => NetworkClient.UnregisterHandler<NetworkDebugStatsMessage>();
 
         public void Collect(NetworkStatsRow row, List<string> details, List<NetworkLinkSample> links,
-            NetworkStatsWindow window)
+            List<SlowShipSample> slowShips, NetworkStatsWindow window)
         {
             float seconds = window.Seconds;
             double rtt = NetworkTime.rtt * 1000.0;
@@ -69,6 +72,7 @@ namespace EmpireAtWar.Services.Networking.Diagnostics
             row.Set("entities", _replica.EntityCount);
             stats.ResetWindow();
             CollectSquadronDrift(row, details);
+            CollectShipSpeedRatio(row, seconds);
 
             row.Set("host_fps", _hasHost ? _host.HostFps : double.NaN);
             row.Set("host_tick_rate", _hasHost ? _host.TickRate : double.NaN);
@@ -106,6 +110,23 @@ namespace EmpireAtWar.Services.Networking.Diagnostics
                 details.Add(string.Format(CultureInfo.InvariantCulture,
                     "Squadron drift (host pose vs local fighters): mean {0:0} m, max {1:0} m, {2}/{3} beyond loiter radius",
                     _drift.Mean, _drift.Max, _drift.BeyondLoiter, _drift.Count));
+        }
+
+        private void CollectShipSpeedRatio(NetworkStatsRow row, float seconds)
+        {
+            _speedRatio.Begin();
+            foreach (long entityId in _replica.EntityIds)
+            {
+                if (!_entities.TryGetEntity(entityId, out IEntity entity) || entity.HealthModel.IsDestroyed ||
+                    !entity.TryGetFacade(out IShipSpeedFacade _) ||
+                    !entity.TryGetFacade(out IEntityTransformFacade view) ||
+                    !_replica.TrySample(entityId, out EntityMotion host)) continue;
+                _speedRatio.Add(entityId, view.Transform.position, host, seconds);
+            }
+            _speedRatio.End();
+            row.Set("ships_speed_measured", _speedRatio.Count);
+            row.Set("ship_speed_ratio_mean", _speedRatio.Mean);
+            row.Set("ship_speed_ratio_min", _speedRatio.Min);
         }
 
         private void OnHostStats(NetworkDebugStatsMessage message)

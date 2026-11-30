@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Services.Networking.Messages;
 using EmpireAtWar.Services.Networking.Online;
 using Mirror;
@@ -8,25 +9,27 @@ namespace EmpireAtWar.Services.Networking.Diagnostics
 {
     /// <summary>
     /// Host columns: real tick rate, keyframe output, replicated entities, client links (worst value over
-    /// clients); also sends <see cref="NetworkDebugStatsMessage"/> to every loaded client once per window.
+    /// clients), ship speed by slow cause (<see cref="HostShipSpeedStats"/>); also sends <see cref="NetworkDebugStatsMessage"/> to every loaded client once per window.
     /// </summary>
     public sealed class HostNetworkStats : INetworkRoleStats
     {
         private readonly NetworkTickService _ticks;
         private readonly OnlineMatchService _online;
         private readonly SteamLinkAggregate _steam = new SteamLinkAggregate();
+        private readonly HostShipSpeedStats _speed;
         private uint _lastTick;
         private long _lastKeyframes;
         private long _lastChunks;
 
-        public HostNetworkStats(NetworkTickService ticks, OnlineMatchService online)
+        public HostNetworkStats(NetworkTickService ticks, OnlineMatchService online, IEntityLocator entities)
         {
             _ticks = ticks;
             _online = online;
+            _speed = new HostShipSpeedStats(entities);
         }
 
         public void Collect(NetworkStatsRow row, List<string> details, List<NetworkLinkSample> links,
-            NetworkStatsWindow window)
+            List<SlowShipSample> slowShips, NetworkStatsWindow window)
         {
             float seconds = window.Seconds;
             float tickRate = (_ticks.CurrentTick - _lastTick) / seconds;
@@ -56,6 +59,7 @@ namespace EmpireAtWar.Services.Networking.Diagnostics
             row.Set("clients", clients);
             row.Set("rtt_ms", rttMax);
             _steam.WriteTo(row);
+            _speed.Collect(row, slowShips);
 
             if (!_online.HasBegun) return;
             HostBroadcast.ToClients(_online, new NetworkDebugStatsMessage

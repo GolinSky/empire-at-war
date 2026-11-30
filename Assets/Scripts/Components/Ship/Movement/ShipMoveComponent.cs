@@ -28,7 +28,7 @@ using NumericsVector3 = System.Numerics.Vector3;
 namespace EmpireAtWar.Components.Ship.Movement
 {
     public class ShipMoveComponent : MonoComponent<ShipMoveModel>, IShipMoveComponent,
-        IShipSpacingAgent, IShipPlanRequester, IShipMovementDiagnostics, IShipRouteReplicaFacade, IInitializable, ITickable, ILateDisposable
+        IShipSpacingAgent, IShipPlanRequester, IShipMovementDiagnostics, IShipRouteReplicaFacade, IShipSpeedFacade, IInitializable, ITickable, ILateDisposable
     {
         public const float MINIMUM_NAVIGATION_RADIUS = 1f;
         private const float HEIGHT_TOLERANCE = 0.5f;
@@ -167,6 +167,9 @@ namespace EmpireAtWar.Components.Ship.Movement
         public float NavigationRotationSpeed => Model.RotationSpeed;
         public bool IgnoresMapObstacles => Model.IgnoresMapObstacles;
         public Vector3 CurrentPosition => transform.position;
+        public ShipSpeedSample SpeedSample => new ShipSpeedSample(Model.DataSpeed, Model.EngineCoefficient,
+            _modifiers.SpeedMultiplier, Model.SpeedCap, _motion.CurrentSpeed,
+            Model.Phase == MovementPhase.Moving, _motion.IsTurningToRoute, _modifiers.IsIonDisabled, _modifiers.IsAnchored);
         // A ship waiting for its plan counts as moving, so a move order does not complete before it starts.
         public bool IsMoving => (_isNavigationRegistered && Model.Phase == MovementPhase.Arriving) ||
                                 Model.IsMoving || _hasQueuedPlan;
