@@ -302,6 +302,21 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(settings.CanTarget(caster, target.Entity), Is.False);
         }
 
+        [TestCase(ShipClass.Fighter, false)]
+        [TestCase(ShipClass.Bomber, false)]
+        [TestCase(ShipClass.Interceptor, false)]
+        [TestCase(ShipClass.HeroStrikecraft, false)]
+        [TestCase(ShipClass.Corvette, true)]
+        [TestCase(ShipClass.Capital, true)]
+        [TestCase(ShipClass.Structure, true)]
+        public void LaserAndProtonBeam_NeverTargetSquadrons(ShipClass targetClass, bool allowed)
+        {
+            FakeCommand caster = CreateCaster();
+            FakeCommand target = CreateCaster();
+            target.FakeHealth.ShipClass = targetClass;
+            Assert.That(new ProtonBeamSettings().CanTarget(caster, target.Entity), Is.EqualTo(allowed));
+        }
+
         [TestCase(ShipClass.Capital, ShipClass.HeavyCruiser, true)]
         [TestCase(ShipClass.Capital, ShipClass.Corvette, true)]
         [TestCase(ShipClass.Capital, ShipClass.Capital, false)]
