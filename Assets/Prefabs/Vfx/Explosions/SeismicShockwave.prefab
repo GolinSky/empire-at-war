@@ -20,8 +20,13 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2512455855203348119, guid: 7780a6aed344f054a80873941b1de92f,
         type: 3}
+      propertyPath: easePower
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 2512455855203348119, guid: 7780a6aed344f054a80873941b1de92f,
+        type: 3}
       propertyPath: endRadius
-      value: 1.2
+      value: 1.05
       objectReference: {fileID: 0}
     - target: {fileID: 2512455855203348119, guid: 7780a6aed344f054a80873941b1de92f,
         type: 3}

@@ -16,6 +16,7 @@ updated: 2026-11-30
 ## Outcome (2026-11-30)
 
 - Implemented; code complete. Only user acceptance left → gates in [[TODOs/User_Acceptance_Queue]].
+- 2026-12-01 (user): radius `420 → 336` (−20%); stronger ease-out on wave and damage: `ShockwaveView.easePower` (default `2` = ship-death curve unchanged), `SeismicShockwave` variant `easePower 3`, `endRadius 1.05` so the damage edge falls in the slow part. Front reaches `336` at `1.074 s`; `73%` of the radius in the first half of that time; speed ≈ `912 u/s` at start → `87 u/s` at the edge (below the fastest fighter's `101 u/s` → fighters fleeing right at the edge can escape). Visual end `352.8`. `HarmonicBombTests` 9/9, `Combat` 393/393. Lines below describe the earlier power-2 / `1.2 ×` setup.
 - Radius doubled `210 → 420` (user, 2026-11-30; `ShipAbilityCatalog.asset` + description). Wave curve scales with the radius → travel time unchanged; values below for `210` double in distance and speed.
 - Front reaches the radius at `0.991 s` after detonation (read from the saved prefab); wave visual ends at `1.7 s`, at `1.2 ×` radius (`504` for `420`).
 - Front speed at the edge ≈ `0.56 × radius` per s (`236 u/s` at `420`); fastest fighter `CombatSpeed` ≈ `101 u/s` → a fighter can escape only by already being near the edge and flying out. `HarmonicBombTests` 9/9 after the change.

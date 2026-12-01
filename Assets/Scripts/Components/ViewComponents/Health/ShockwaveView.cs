@@ -22,6 +22,8 @@ namespace EmpireAtWar.ViewComponents.Health
         [SerializeField, Min(0f)] private float endRadius = 2.5f;
         [Tooltip("Farthest the wave travels past the hull, in world units, so dreadnoughts don't get map-sized waves.")]
         [SerializeField, Min(0f)] private float maxReachPastHull = 250f;
+        [Tooltip("Ease-out strength: radius = 1 - (1 - t)^power. 2 bursts out then slows; higher covers more ground early and crawls at the end.")]
+        [SerializeField, Min(1f)] private float easePower = 2f;
 
         private MaterialPropertyBlock _block;
         private float _hullRadius;
@@ -56,7 +58,7 @@ namespace EmpireAtWar.ViewComponents.Health
         {
             float progress = Mathf.Clamp01(age / duration);
             // Ease-out: the wave bursts out fast, then slows as it spreads.
-            float eased = 1f - (1f - progress) * (1f - progress);
+            float eased = 1f - Mathf.Pow(1f - progress, easePower);
             return Mathf.Lerp(hullRadius * startRadius, FinalRadius(hullRadius), eased);
         }
 
@@ -64,7 +66,7 @@ namespace EmpireAtWar.ViewComponents.Health
         public float AgeAt(float radius, float hullRadius)
         {
             float eased = Mathf.InverseLerp(hullRadius * startRadius, FinalRadius(hullRadius), radius);
-            return (1f - Mathf.Sqrt(1f - eased)) * duration;
+            return (1f - Mathf.Pow(1f - eased, 1f / easePower)) * duration;
         }
 
         private float FinalRadius(float hullRadius) =>

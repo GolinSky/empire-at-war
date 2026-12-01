@@ -197,9 +197,9 @@ MonoBehaviour:
       value:
         icon: {fileID: 21300000, guid: 867b122ef4b6b9342ad0f3f66a60f584, type: 3}
         displayName: Boost Weapon Power
-        description: Gun reload and time between shots are halved. Missile and
-          torpedo timing is unaffected. Movement speed and shield regeneration
-          fall to 50% for 15 seconds. Recovers in 50 seconds.
+        description: Gun reload and time between shots are halved. Missile and torpedo
+          timing is unaffected. Movement speed and shield regeneration fall to 50%
+          for 15 seconds. Recovers in 50 seconds.
         duration: 15
         recoveryDelay: 50
         canCancel: 1
@@ -314,8 +314,8 @@ MonoBehaviour:
         icon: {fileID: 21300000, guid: 25f606fb36ea77942b60e1c0eca1bf51, type: 3}
         displayName: Full Salvo
         description: For 20 seconds, missile, rocket and torpedo launchers reload
-          and fire successive shots in half the time. Guns take three times as
-          long. Recovers in 60 seconds.
+          and fire successive shots in half the time. Guns take three times as long.
+          Recovers in 60 seconds.
         duration: 20
         recoveryDelay: 60
         canCancel: 0
@@ -399,7 +399,7 @@ MonoBehaviour:
         icon: {fileID: 21300000, guid: ee7b79f13d927674cb535bcd3d3a2042, type: 3}
         displayName: Seismic Charge
         description: Drop a stationary charge. After 1.5 seconds it detonates and
-          its shockwave spreads over about 1 second, hitting each enemy within 420
+          its shockwave spreads over about 1 second, hitting each enemy within 336
           units once as it arrives for 720 damage to each fighter and 1200 to each
           ship. Ready again 20 seconds after activation.
         duration: 1.5
@@ -764,7 +764,7 @@ MonoBehaviour:
       type: {class: HarmonicBombSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
         asm: Assembly-CSharp}
       data:
-        radius: 420
+        radius: 336
         damage: 360
         fighterDamageMultiplier: 2
         shipDamage: 1200
