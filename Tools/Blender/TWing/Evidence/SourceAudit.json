@@ -1,0 +1,369 @@
+{
+  "pieceId": "TWing",
+  "file": "D:\\SteamLibrary\\steamapps\\workshop\\content\\32470\\1770851727\\Data\\Art\\Models\\Rebel_T_Wing.ALO",
+  "sha256": "131f7c98440cad9e9c6dc9de6d1f7e8c42e166f60954af55f8e71343e6854674",
+  "bones": [
+    {
+      "index": 0,
+      "name": "Root",
+      "parent_index": 4294967295,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "index": 1,
+      "name": "chassis",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        -0.015151692554354668,
+        0.0,
+        1.0,
+        0.0,
+        -0.19087466597557068,
+        0.0,
+        0.0,
+        1.0,
+        0.2694091796875
+      ]
+    },
+    {
+      "index": 2,
+      "name": "pe_twing",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        2.4868995751603507e-14,
+        -4.371138828673793e-08,
+        -0.018055027350783348,
+        4.371138828673793e-08,
+        -7.152557373046875e-07,
+        1.0,
+        2.572240114212036,
+        -3.552713678800501e-15,
+        -1.0,
+        -7.152557373046875e-07,
+        1.2373441457748413
+      ]
+    },
+    {
+      "index": 3,
+      "name": "pe_twing",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        2.4868995751603507e-14,
+        -4.371138828673793e-08,
+        -1.9556174278259277,
+        4.371138828673793e-08,
+        -7.152557373046875e-07,
+        1.0,
+        2.5198304653167725,
+        -3.552713678800501e-15,
+        -1.0,
+        -7.152557373046875e-07,
+        -0.6994510889053345
+      ]
+    },
+    {
+      "index": 4,
+      "name": "pe_twing",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        2.4868995751603507e-14,
+        -4.371138828673793e-08,
+        1.921174168586731,
+        4.371138828673793e-08,
+        -7.152557373046875e-07,
+        1.0,
+        2.5198304653167725,
+        -3.552713678800501e-15,
+        -1.0,
+        -7.152557373046875e-07,
+        -0.6994510889053345
+      ]
+    },
+    {
+      "index": 5,
+      "name": "MuzzleA_00",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        -1.1920928955078125e-07,
+        0.9999999403953552,
+        0.0,
+        -0.7480396032333374,
+        -0.9999999403953552,
+        -1.1920928955078125e-07,
+        0.0,
+        0.12409618496894836,
+        0.0,
+        0.0,
+        1.0,
+        -0.27916306257247925
+      ]
+    },
+    {
+      "index": 6,
+      "name": "MuzzleA_01",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        -1.1920928955078125e-07,
+        0.9999999403953552,
+        0.0,
+        0.7200376987457275,
+        -0.9999999403953552,
+        -1.1920928955078125e-07,
+        0.0,
+        0.12409618496894836,
+        0.0,
+        0.0,
+        1.0,
+        -0.27916306257247925
+      ]
+    },
+    {
+      "index": 7,
+      "name": "MuzzleA_02",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        -1.1920928955078125e-07,
+        0.9999999403953552,
+        0.0,
+        -0.011862191371619701,
+        -0.9999999403953552,
+        -1.1920928955078125e-07,
+        0.0,
+        0.22813546657562256,
+        0.0,
+        0.0,
+        1.0,
+        0.6858851909637451
+      ]
+    },
+    {
+      "index": 8,
+      "name": "Collision",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "index": 9,
+      "name": "Shield",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        -0.0,
+        7.832035464616638e-09,
+        -0.0,
+        0.0,
+        -1.0,
+        0.41051793098449707,
+        0.0,
+        1.0,
+        0.0,
+        7.832035464616638e-09
+      ]
+    }
+  ],
+  "meshes": [
+    {
+      "index": 0,
+      "object_index": 0,
+      "materials": [
+        {
+          "properties": {
+            "Emissive": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "Diffuse": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "Specular": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "Shininess": [
+              32.0
+            ],
+            "Colorization": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "UVOffset": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "BaseTexture": "Rebel_Twing.DDS",
+            "NormalTexture": "Rebel_Twing_B.DDS"
+          },
+          "shader": "MeshBumpColorize.fx",
+          "signature": "916ab43a1f60500a761ec98d41c9537a95d191b091bfcad1d116e52e87a219c7",
+          "slot": 0,
+          "vertexCount": 1529,
+          "triangleCount": 1036
+        }
+      ],
+      "name": "chassis",
+      "hidden": false,
+      "collision": false
+    },
+    {
+      "index": 1,
+      "object_index": 1,
+      "materials": [
+        {
+          "properties": {
+            "Color": [
+              0.0,
+              0.0,
+              1.0,
+              0.5
+            ]
+          },
+          "shader": "MeshCollision.fx",
+          "signature": "a4028ae693045c51861978a695439be5c701d14fb628537fb50b299bde26de5e",
+          "slot": 0,
+          "vertexCount": 132,
+          "triangleCount": 50
+        }
+      ],
+      "name": "Collision",
+      "hidden": true,
+      "collision": true
+    },
+    {
+      "index": 2,
+      "object_index": 2,
+      "materials": [
+        {
+          "properties": {
+            "Color": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "EdgeBrightness": [
+              0.5
+            ],
+            "BaseUVScale": [
+              20.0
+            ],
+            "WaveUVScale": [
+              1.0
+            ],
+            "DistortUVScale": [
+              1.0
+            ],
+            "BaseUVScrollRate": [
+              1.0
+            ],
+            "WaveUVScrollRate": [
+              1.0
+            ],
+            "DistortUVScrollRate": [
+              1.0
+            ]
+          },
+          "shader": "MeshShield.fx",
+          "signature": "a8df83a79a392afc1279ebd586455d24ffa34fede59963fd12816c011883250e",
+          "slot": 0,
+          "vertexCount": 64,
+          "triangleCount": 80
+        }
+      ],
+      "name": "Shield",
+      "hidden": true,
+      "collision": true
+    }
+  ],
+  "connections": [
+    {
+      "object_index": 0,
+      "bone_index": 1
+    },
+    {
+      "object_index": 1,
+      "bone_index": 8
+    },
+    {
+      "object_index": 2,
+      "bone_index": 9
+    }
+  ],
+  "proxies": [
+    {
+      "name": "pe_twing",
+      "bone_index": 2
+    },
+    {
+      "name": "pe_twing",
+      "bone_index": 3
+    },
+    {
+      "name": "pe_twing",
+      "bone_index": 4
+    }
+  ]
+}

@@ -1,0 +1,239 @@
+{
+  "pieceId": "TWing",
+  "transportRigName": "Rebel_T_WingRig",
+  "source": [
+    {
+      "meshIndex": 0,
+      "slots": [
+        {
+          "slot": 0,
+          "maxErrors": {
+            "geometry": 0,
+            "uvPixels": 0,
+            "normal": 0
+          },
+          "degenerateNormalExclusions": [],
+          "normalCheck": "excluded",
+          "maxNormalVectorError": 9.386217661300772e-06,
+          "normalTolerance": 0.005,
+          "helperNormalsExcluded": false
+        }
+      ]
+    },
+    {
+      "meshIndex": 1,
+      "slots": [
+        {
+          "slot": 0,
+          "maxErrors": {
+            "geometry": 0,
+            "uvPixels": 0,
+            "normal": 0
+          },
+          "degenerateNormalExclusions": [],
+          "normalCheck": "excluded",
+          "maxNormalVectorError": 0,
+          "normalTolerance": 0.005,
+          "helperNormalsExcluded": true
+        }
+      ]
+    },
+    {
+      "meshIndex": 2,
+      "slots": [
+        {
+          "slot": 0,
+          "maxErrors": {
+            "geometry": 0,
+            "uvPixels": 0,
+            "normal": 0
+          },
+          "degenerateNormalExclusions": [],
+          "normalCheck": "excluded",
+          "maxNormalVectorError": 0,
+          "normalTolerance": 0.005,
+          "helperNormalsExcluded": true
+        }
+      ]
+    }
+  ],
+  "fbx": [
+    {
+      "meshIndex": 0,
+      "slots": [
+        {
+          "slot": 0,
+          "maxErrors": {
+            "geometry": 5.59934801699398e-07,
+            "uvPixels": 0,
+            "normal": 0
+          },
+          "degenerateNormalExclusions": [],
+          "normalCheck": "excluded",
+          "maxNormalVectorError": 9.449404270519529e-06,
+          "normalTolerance": 0.005,
+          "helperNormalsExcluded": false
+        }
+      ]
+    },
+    {
+      "meshIndex": 1,
+      "slots": [
+        {
+          "slot": 0,
+          "maxErrors": {
+            "geometry": 5.331201499700045e-07,
+            "uvPixels": 0,
+            "normal": 0
+          },
+          "degenerateNormalExclusions": [],
+          "normalCheck": "excluded",
+          "maxNormalVectorError": 0,
+          "normalTolerance": 0.005,
+          "helperNormalsExcluded": true
+        }
+      ]
+    },
+    {
+      "meshIndex": 2,
+      "slots": [
+        {
+          "slot": 0,
+          "maxErrors": {
+            "geometry": 4.1881116885633674e-07,
+            "uvPixels": 0,
+            "normal": 0
+          },
+          "degenerateNormalExclusions": [],
+          "normalCheck": "excluded",
+          "maxNormalVectorError": 0,
+          "normalTolerance": 0.005,
+          "helperNormalsExcluded": true
+        }
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "meshIndex": 1,
+      "repair": "restore-original-helper-topology"
+    },
+    {
+      "meshIndex": 1,
+      "repair": "retain-authored-flat-helper-shading"
+    },
+    {
+      "meshIndex": 2,
+      "repair": "restore-original-helper-topology"
+    }
+  ],
+  "skeletonSource": {
+    "bones": 10,
+    "maxSourceError": 5.960464477539063e-08,
+    "fullAuthoredMatrixMetadata": "passed",
+    "comparison": "full-matrix-and-parent"
+  },
+  "skeletonFbx": {
+    "bones": 10,
+    "maxSourceError": 5.331201499700045e-07,
+    "fullAuthoredMatrixMetadata": "passed",
+    "comparison": "head-and-parent"
+  },
+  "bones": 10,
+  "meshes": 3,
+  "triangles": 1166,
+  "sourceMap": {
+    "bones": [
+      {
+        "index": 0,
+        "exportedName": "Root"
+      },
+      {
+        "index": 1,
+        "exportedName": "chassis"
+      },
+      {
+        "index": 2,
+        "exportedName": "pe_twing"
+      },
+      {
+        "index": 3,
+        "exportedName": "pe_twing.001"
+      },
+      {
+        "index": 4,
+        "exportedName": "pe_twing.002"
+      },
+      {
+        "index": 5,
+        "exportedName": "MuzzleA_00"
+      },
+      {
+        "index": 6,
+        "exportedName": "MuzzleA_01"
+      },
+      {
+        "index": 7,
+        "exportedName": "MuzzleA_02"
+      },
+      {
+        "index": 8,
+        "exportedName": "Collision"
+      },
+      {
+        "index": 9,
+        "exportedName": "Shield"
+      }
+    ],
+    "meshes": [
+      {
+        "index": 0,
+        "objectIndex": 0,
+        "boneIndex": 1,
+        "exportedName": "chassis",
+        "sourceName": "chassis",
+        "hidden": false,
+        "shading": "source-custom-smooth",
+        "slots": [
+          {
+            "index": 0,
+            "signature": "916ab43a1f60500a761ec98d41c9537a95d191b091bfcad1d116e52e87a219c7",
+            "exportedMaterialName": "TWing_M000_S00_916ab43a1f60"
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "objectIndex": 1,
+        "boneIndex": 8,
+        "exportedName": "Collision",
+        "sourceName": "Collision",
+        "hidden": true,
+        "shading": "source-flat-helper",
+        "slots": [
+          {
+            "index": 0,
+            "signature": "a4028ae693045c51861978a695439be5c701d14fb628537fb50b299bde26de5e",
+            "exportedMaterialName": "TWing_M001_S00_a4028ae69304"
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "objectIndex": 2,
+        "boneIndex": 9,
+        "exportedName": "Shield",
+        "sourceName": "Shield",
+        "hidden": true,
+        "shading": "source-custom-smooth",
+        "slots": [
+          {
+            "index": 0,
+            "signature": "a8df83a79a392afc1279ebd586455d24ffa34fede59963fd12816c011883250e",
+            "exportedMaterialName": "TWing_M002_S00_a8df83a79a39"
+          }
+        ]
+      }
+    ]
+  }
+}
