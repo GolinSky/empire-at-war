@@ -116,6 +116,7 @@ namespace EmpireAtWar.Tests.Editor
             public bool Matches(IReadOnlyList<RadarContact> obstacles, Vector2Range mapRange,
                 float clearance, IReadOnlyList<IHazardSource> hazards) => throw new NotSupportedException();
             public void SetOrigin(Vector3 origin) => throw new NotSupportedException();
+            public void SetHeading(Vector3 forward, float turnRadius) => throw new NotSupportedException();
             public bool IsUnpenalizedSegment(Vector3 from, Vector3 to) => throw new NotSupportedException();
             public bool TryFindPath(Vector3 destination, float height, List<Vector3> waypoints) => throw new NotSupportedException();
             public bool IsKnownUnreachable(Vector3 position) => throw new NotSupportedException();

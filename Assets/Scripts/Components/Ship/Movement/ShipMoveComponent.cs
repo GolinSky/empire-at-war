@@ -37,6 +37,12 @@ namespace EmpireAtWar.Components.Ship.Movement
         private const float FACING_RESOLVE_ANGLE = 2f;
         private const float FACING_RESOLVE_INTERVAL = 1f;
         private const float FACING_RESOLVE_JITTER = 0.2f;
+        // A solved facing more than this far off the target would show it the stern: the ship faces it bow-on instead.
+        // Decided when the facing is solved and kept until the solve is this many degrees past the limit the other
+        // way. Checked every frame without it, a broadside (~90° off) flipped to bow-on and back as the target drifted
+        // (battle 2026-12-01: an MC50 swung +90° → -122° → +138° within 0.12 s).
+        private const float STERN_FACING_DEGREES = 100f;
+        private const float STERN_FACING_HYSTERESIS_DEGREES = 20f;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         private static readonly ProfilerMarker<int, int, int> _facingTrigger =
             new ProfilerMarker<int, int, int>("Battle.Ship.FacingSolve.Trigger", "Ship type", "Target class", "Reason");
@@ -48,6 +54,11 @@ namespace EmpireAtWar.Components.Ship.Movement
         private const float ARRIVAL_CORRECTION_MAX_ROUTE_FACTOR = 2f;
         // A settle hop whose planner moved the goal by more than this share of the hull radius is refused.
         private const float SETTLE_GOAL_TOLERANCE_FACTOR = 0.25f;
+        // A moved settle goal is still taken when it stays this many hull radii from the asked spot, ahead of the beam
+        // and in gun reach. Refusing every moved goal left packed AI siege lines stacked hull on hull: a refused hop is
+        // never retried while nothing changes (battle 2026-12-01: 50/50 refusals had a moved goal; a pair overlapped
+        // 165 s).
+        private const float SETTLE_SUBSTITUTE_RADII = 2f;
 
         private IMapModelObserver _mapModel;
         private IStationFacingService _stationFacingService;
@@ -86,6 +97,7 @@ namespace EmpireAtWar.Components.Ship.Movement
         private bool _isArrivalCorrectionPlan;
         private float _lastPlanTime = float.NegativeInfinity;
         private Vector3 _solvedFacing;
+        private bool _isBowOnFacing;
         private Vector3 _solvedBearing;
         private long _solvedTargetId;
         private float _solvedFacingTime;
@@ -355,6 +367,16 @@ namespace EmpireAtWar.Components.Ship.Movement
             return !_weaponFacing.IsWithinReach(currentDistance, contact, targetClass) && goalDistance <= currentDistance;
         }
 
+        // The planner's free slot near the asked spot, not behind the beam (no stern at the target) and in gun reach.
+        private bool IsUsableSettleSubstitute(Vector3 requested, Vector3 substitute)
+        {
+            if (_combatHoldTransform == null ||
+                PlanarGeometry.Distance(requested, substitute) > NavigationRadius * SETTLE_SUBSTITUTE_RADII) return false;
+            Vector3 hop = PlanarGeometry.Flatten(substitute - transform.position);
+            return Vector3.Dot(PlanarGeometry.Flatten(transform.forward), hop) >= 0f &&
+                   KeepsHoldTargetInReach(substitute);
+        }
+
         [System.Diagnostics.Conditional("UNITY_EDITOR"), System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
         private void NoteSettle(Vector3 requested, Vector3 planned, bool refused)
         {
@@ -498,7 +520,7 @@ namespace EmpireAtWar.Components.Ship.Movement
                     }
                 }
 
-                Vector3 facing = Vector3.Dot(_solvedFacing, bearing) < 0f ? bearing : _solvedFacing;
+                Vector3 facing = _isBowOnFacing ? bearing : _solvedFacing;
                 _motion.PlayLookAt(facing, Model.RotationSpeed,
                     Model.TurnAcceleration, Model.BodyRotationMaxAngle);
             }
@@ -530,6 +552,13 @@ namespace EmpireAtWar.Components.Ship.Movement
                     bearing.sqrMagnitude > Mathf.Epsilon
                         ? Vector3.SignedAngle(transform.forward, bearing, Vector3.up) : (float?)null);
             _solvedFacing = Quaternion.AngleAxis(turn, Vector3.up) * transform.forward;
+            // Reasons 2 (aged out) and 3 (bearing moved) re-solve the same target: its bow-on choice is sticky.
+            bool wasBowOn = reason >= 2 && _isBowOnFacing;
+            float offBearing = bearing.sqrMagnitude > Mathf.Epsilon
+                ? Vector3.Angle(PlanarGeometry.Flatten(_solvedFacing), bearing) : 0f;
+            _isBowOnFacing = offBearing > (wasBowOn
+                ? STERN_FACING_DEGREES - STERN_FACING_HYSTERESIS_DEGREES
+                : STERN_FACING_DEGREES);
             _solvedBearing = bearing;
             _solvedTargetId = target.Id;
             _solvedFacingTime = Time.time;
@@ -648,7 +677,8 @@ namespace EmpireAtWar.Components.Ship.Movement
             // a spacing nudge must reach the sideways spot it asked for, or it flies the stern at the target.
             float settleTolerance = NavigationRadius * SETTLE_GOAL_TOLERANCE_FACTOR;
             bool settleGoalMoved = _isSettling &&
-                PlanarGeometry.DistanceSquared(plan.Destination, destination) > settleTolerance * settleTolerance;
+                PlanarGeometry.DistanceSquared(plan.Destination, destination) > settleTolerance * settleTolerance &&
+                !IsUsableSettleSubstitute(destination, plan.Destination);
             NoteSettle(destination, plan.Destination, settleGoalMoved);
             if (settleGoalMoved || (isArrivalCorrection || _isSettling) &&
                 plan.Route.Length > ARRIVAL_CORRECTION_MAX_ROUTE_FACTOR *

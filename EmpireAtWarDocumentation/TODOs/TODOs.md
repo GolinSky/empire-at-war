@@ -199,6 +199,8 @@
 
 ### Refactoring
 
+- [ ] **Unit behaviour and group navigation: stance, one intent writer, deterministic group plan** → [[TODOs/Refactoring/Unit_Behaviour_And_Group_Navigation|Unit Behaviour And Group Navigation]] — 2026-12-01: idle self-orders removed; facing dwell, rear-row close-in and heading-aware escape fixed; stances built then removed at user request; ping-pong facing fixed (sticky bow-on, guns-vs-bow hysteresis); siege stacking fixed (settle substitutes, spacing deadlock). Steps 4–5 (group plan, pure pursuit follower) open.
+
 - [ ] **Derive the Carrier role from the AI hangar profile (one rule for AI, tooltip, matchups, tutorial)** → [[TODOs/Refactoring/Derived_Carrier_Role|Derived Carrier Role]] — 2026-11-26: plan only; open question: should 1-bay ships count as carriers?
 
 - [ ] **Refresh the RTS HUD and menus with the navy and gold palette** → [[TODOs/Refactoring/RTS_UI_Refresh_Plan|RTS UI Refresh Plan]] · [[TODOs/Refactoring/RTS_UI_Refresh_Plan - Research|Research and audit evidence]]

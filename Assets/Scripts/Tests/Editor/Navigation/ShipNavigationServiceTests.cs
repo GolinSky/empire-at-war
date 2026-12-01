@@ -1228,6 +1228,32 @@ namespace EmpireAtWar.Tests.Movement
         }
 
         [Test]
+        public void CombatHold_SettleGoalMovedSlightlyAheadOfTheBeamIsTaken()
+        {
+            var ship = new GameObject("Substituted combat settling");
+            var targetObject = new GameObject("Held target");
+            try
+            {
+                ShipMoveComponent component = CreateReadyComponent(ship, out var navigation);
+                SetPrivateField(component, "_isNavigationRegistered", true);
+                navigation.IsDeferred = false;
+                targetObject.transform.position = Vector3.forward * 30f;
+                component.HoldPosition(new SpacingTarget(targetObject.transform));
+                // The sideways spot is taken; the planner's free slot sits next to it, ahead of the beam.
+                navigation.MovedDestination = Vector3.right * 10f + Vector3.forward * 4f;
+
+                Assert.That(component.TrySettle(Vector3.right * 10f, component.SpacingRevision), Is.True,
+                    "A packed hull must be able to leave the stack.");
+                Assert.That(component.IsMoving, Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(ship);
+                Object.DestroyImmediate(targetObject);
+            }
+        }
+
+        [Test]
         public void CombatHold_SettleHopLongerThanItsDistanceFailsInsteadOfLooping()
         {
             var ship = new GameObject("Looping combat settling");

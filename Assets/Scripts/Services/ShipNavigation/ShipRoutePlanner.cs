@@ -50,6 +50,10 @@ namespace EmpireAtWar.Services.ShipNavigation
                 return BuildStationaryPlan(origin, forward);
             bool allowEscape = !ShipAvoidancePlanner.IsPointClear(
                 origin, contacts, agent.NavigationHeight, heightTolerance, clearance);
+            float minimumTurnRadius = ShipRotationKinematics.CalculateMinimumTurnRadius(
+                Mathf.Max(agent.NavigationSpeed, 0f),
+                Mathf.Max(agent.NavigationRotationSpeed, Mathf.Epsilon));
+            pathGraph.SetHeading(forward, minimumTurnRadius);
             waypoints.Clear();
             if (ShipAvoidancePlanner.IsSegmentClear(
                     origin, destination, contacts, agent.NavigationHeight,
@@ -62,9 +66,6 @@ namespace EmpireAtWar.Services.ShipNavigation
             {
                 return BuildStationaryPlan(origin, forward);
             }
-            float minimumTurnRadius = ShipRotationKinematics.CalculateMinimumTurnRadius(
-                Mathf.Max(agent.NavigationSpeed, 0f),
-                Mathf.Max(agent.NavigationRotationSpeed, Mathf.Epsilon));
             var context = new ShipTangentFailureSnapshot.AgentContext
             {
                 IsAvailable = true, RegistrationId = registrationId, CurrentSpeed = agent.NavigationCurrentSpeed,

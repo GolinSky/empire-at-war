@@ -125,6 +125,8 @@ namespace EmpireAtWar.Services.ShipNavigation
             _hasSearched = false;
         }
 
+        public void SetHeading(Vector3 forward, float turnRadius) { }
+
         public bool IsUnpenalizedSegment(Vector3 from, Vector3 to)
         {
             if (_hazards.Length == 0) return true;

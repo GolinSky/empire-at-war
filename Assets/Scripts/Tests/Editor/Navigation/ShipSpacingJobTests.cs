@@ -221,15 +221,17 @@ namespace EmpireAtWar.Tests.Movement
         }
 
         [Test]
-        public void GoalBehindHeading_IsRefusedButStillReportsOverlap()
+        public void AwaySideBehindHeading_SlidesAheadPastTheBlockerInstead()
         {
             var ships = new[] { Ship(1, new float2(-2f, 0f)), Ship(2, float2.zero) };
             ships[1].Forward = new float2(-1f, 0f);
 
             ShipSpacingResult result = Solve(ships, 1);
 
-            Assert.That(result.HasOverlap, Is.True);
-            Assert.That(result.HasCorrection, Is.False);
+            float clearance = ships[0].Radius + ships[1].Radius + ShipSpacingJob.SEPARATION_MARGIN;
+            Assert.That(result.HasCorrection, Is.True);
+            Assert.That(math.dot(result.Goal - ships[1].Position, ships[1].Forward), Is.GreaterThan(0f));
+            Assert.That(math.distance(result.Goal, ships[0].Position), Is.EqualTo(clearance).Within(0.001f));
         }
 
         [Test]

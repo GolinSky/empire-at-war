@@ -22,6 +22,8 @@ namespace EmpireAtWar.Services.ShipNavigation
         private NavMeshRouteWorkspace _search;
         private float2 _origin;
         private float2 _entry;
+        private float2 _heading;
+        private float _turnRadius;
         private int _originTriangle;
         private bool _hasSearched;
         private NativeArray<Vector3> _reachabilityPoints;
@@ -80,6 +82,15 @@ namespace EmpireAtWar.Services.ShipNavigation
             // Spawn checks ask from the same station repeatedly; its located origin stays valid.
             if (_hasSearched && _origin.Equals(planar)) return;
             _origin = planar;
+            _hasSearched = false;
+        }
+
+        public void SetHeading(Vector3 forward, float turnRadius)
+        {
+            float2 heading = math.normalizesafe(new float2(forward.x, forward.z));
+            if (_heading.Equals(heading) && _turnRadius == turnRadius) return;
+            _heading = heading;
+            _turnRadius = turnRadius;
             _hasSearched = false;
         }
 
@@ -285,13 +296,13 @@ namespace EmpireAtWar.Services.ShipNavigation
             // An embedded origin has many near-equal exits; the plain nearest triangle can be a cut-off pocket.
             if (IsInsideObstacle(_origin))
             {
-                _originTriangle = _mesh.FindEscape(_origin, _obstacles, _clearance, out _entry);
+                _originTriangle = _mesh.FindEscape(_origin, _heading, _turnRadius, _obstacles, _clearance, out _entry);
             }
             else
             {
                 _originTriangle = _mesh.FindNearest(_origin, 0, out _entry);
                 if (_originTriangle >= 0 && !NavMeshEscapeJob.CanConnect(_origin, _entry, _obstacles, _clearance, true))
-                    _originTriangle = _mesh.FindEscape(_origin, _obstacles, _clearance, out _entry);
+                    _originTriangle = _mesh.FindEscape(_origin, _heading, _turnRadius, _obstacles, _clearance, out _entry);
             }
             _hasSearched = true;
         }

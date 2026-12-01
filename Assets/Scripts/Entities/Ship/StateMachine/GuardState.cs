@@ -86,6 +86,8 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
             Follow();
         }
 
+        private readonly ShipFacingDwell _facingDwell = new ShipFacingDwell();
+
         public void Tick(float deltaTime)
         {
             if (IsComplete) return;
@@ -135,7 +137,8 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
                 {
                     _isHolding = true;
                     _movement.HoldPosition(_engagementTarget);
-                    _movement.LookAtTarget(_engagementTarget);
+                    if (_facingDwell.Advance(_engagementTarget, deltaTime))
+                        _movement.LookAtTarget(_engagementTarget);
                 }
                 else
                 {

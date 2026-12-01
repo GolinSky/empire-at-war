@@ -11,8 +11,9 @@ using UnityEngine;
 namespace EmpireAtWar.Entities.Ship.StateMachine
 {
     /// <summary>
-    /// No order (also a player's Stop): the ship never moves, but turns to and marks as main target the best threat
-    /// its guns already reach, own radar or team vision (<see cref="ShipEngagement.SelectThreat"/>).
+    /// No order (also a player's Stop): the ship never moves, but marks as main target the best threat its guns
+    /// already reach, own radar or team vision (<see cref="ShipEngagement.SelectThreat"/>), and turns to it once it
+    /// stayed the target for <see cref="ShipEngagement.FACING_DWELL_SECONDS"/>.
     /// </summary>
     public class IdleState : IBaseState
     {
@@ -32,6 +33,7 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
         private readonly List<IEntity> _teamHostiles = new List<IEntity>();
         private IEntity _engagementTarget;
         private bool _hasMainTarget;
+        private readonly ShipFacingDwell _facingDwell = new ShipFacingDwell();
         private float _nextSearchTime;
         private float _nextTeamSearchTime;
 
@@ -88,10 +90,8 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
                     SetTarget(found);
             }
 
-            if (_engagementTarget != null)
-            {
+            if (_facingDwell.Advance(_engagementTarget, deltaTime))
                 _shipMoveComponent.LookAtTarget(_engagementTarget);
-            }
         }
 
         public void Exit()

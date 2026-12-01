@@ -13,9 +13,9 @@ namespace EmpireAtWar.Services.ShipNavigation
         // Overlap below this share of the pair's contact distance is left alone: navigation circles are larger
         // than the hulls, and nudging held ships for a few metres moved them out of their firing positions.
         internal const float MIN_PENETRATION_FRACTION = 0.1f;
-        // A hop behind the beam is refused and the pair stays overlapped: a route that starts behind the beam
-        // pivots in place first, so the hull turned its stern to the target for a short hop (battle 2026-11-30:
-        // 45 of 164 settles were 90-135° off the bow).
+        // A hop behind the beam is never flown: a route that starts behind the beam pivots in place first, so the hull
+        // turned its stern to the target for a short hop (battle 2026-11-30: 45 of 164 settles were 90-135° off the
+        // bow). The ship slides ahead past the blocker instead (see SlideGoal).
         internal const float MAX_SETTLE_TURN_DEGREES = 90f;
 
         [ReadOnly] public NativeArray<ShipSpacingInput> Inputs;
@@ -141,6 +141,9 @@ namespace EmpireAtWar.Services.ShipNavigation
             if (math.abs(side) < 0.0001f)
                 side = math.dot(tangent, CoincidentDirection(own.RegistrationId, other.RegistrationId));
             if (side < 0f) tangent = -tangent;
+            // Away from the blocker would be behind the beam: slide ahead past it. Only one ship of a pair yields, so
+            // refusing left matched broadside pairs stacked for minutes (battle 2026-12-01: 120 s).
+            if (math.dot(tangent, own.Forward) < 0f) tangent = -tangent;
             float along = math.dot(separation, tangent);
             float step = -along + math.sqrt(along * along + clearance * clearance - math.lengthsq(separation));
             return own.Position + tangent * step;

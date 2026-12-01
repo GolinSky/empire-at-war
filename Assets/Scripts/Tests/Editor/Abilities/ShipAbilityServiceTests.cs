@@ -86,7 +86,8 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(caster.AttackCount, Is.EqualTo(automatic ? 1 : 2));
                 Assert.That(ally.AttackTarget, Is.SameAs(nearby));
                 Assert.That(ally.AttackCount, Is.EqualTo(automatic ? 1 : 2));
-                Assert.That(idle.AttackTarget, Is.SameAs(cast ? automatic ? ordered : nearby : null));
+                // An automatic cast never moves an idle ship; a player's cast orders it like any other ally.
+                Assert.That(idle.AttackTarget, Is.SameAs(cast && !automatic ? nearby : null));
                 service.Clear();
             }
             finally

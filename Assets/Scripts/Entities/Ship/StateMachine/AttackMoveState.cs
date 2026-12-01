@@ -20,8 +20,9 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
     /// (<see cref="IWeaponComponent.SetSpreadFire"/>): no enemy is made the main target. Stopped, it holds and turns
     /// toward the enemy the shared <see cref="AttackMoveEngagement"/> gives it: enemies in weapon reach first, then the
     /// loadout's preferred enemies, then threat, then the one fewest of the group face; it keeps that enemy while it
-    /// stays in held reach. The order ends once the
-    /// group reports no enemy. G6 transit (<see cref="AttackMoveEngagement.IsTransit"/>): away from the destination the
+    /// stays in held reach, and turns only once it held it for <see cref="ShipEngagement.FACING_DWELL_SECONDS"/>.
+    /// Holding with no enemy in its own reach for a while, it closes to firing range of the enemy it faces, and goes
+    /// back to its slot when nothing is left to face. The order ends once the group reports no enemy. G6 transit (<see cref="AttackMoveEngagement.IsTransit"/>): away from the destination the
     /// ship flies on past contacts and fires in passing; only a force in reach ahead that blocks the route stops it.
     /// </summary>
     public sealed class AttackMoveState : IBaseState
@@ -35,6 +36,10 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
         private const float ARRIVAL_RADIUS_FACTOR = 5f;
         // Seconds between new tries to reach a slot the last plan did not reach.
         private const float MOVE_RETRY_INTERVAL = 2f;
+        // Seconds an arrived ship waits with no enemy in its own reach before it closes to firing range of the enemy it
+        // faces. Rear rows otherwise sat behind a stopped front row for the whole fight (battle 2026-12-01: 15 s+ at
+        // 420 short of the slot, facing an enemy out of reach). Longer than the facing dwell: it turns first.
+        private const float CLOSE_IN_DELAY_SECONDS = 4f;
         // The preferred class is part of the ship facing rank (AttackMoveEngagement.ShipFacingRank), not a filter.
         private static readonly Func<IEntity, bool> NOT_PREFERRED = _ => false;
 
@@ -62,8 +67,18 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
         private bool _hasArrived;
         // Stopped before the slot because an enemy came into reach; flies on once none stays in reach.
         private bool _isStoppedShort;
+        // Flying to firing range of the facing target, off the slot; back to the slot once nothing is left to face.
+        private bool _isClosing;
+        private readonly ShipFacingDwell _facingDwell = new ShipFacingDwell();
+        // The hull aims its guns at the facing target (true) or faces it bow-on. Entering takes plain reach, leaving
+        // takes held reach: one check for both flipped the hull ±90° every frame for an enemy at the edge of reach.
+        private bool _isFacingWithGuns;
+        private IEntity _gunFacingTarget;
+        // Seconds the arrived ship has had no enemy in its own reach while facing one.
+        private float _outOfReachAge;
 
-        public bool IsComplete => _hasArrived && _hasSearched && _facingTarget == null && !_movement.IsMoving;
+        public bool IsComplete => _hasArrived && _hasSearched && _facingTarget == null && !_movement.IsMoving &&
+                                  !_isClosing;
         public bool IsEngaging => _facingTarget != null;
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -120,6 +135,11 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
             _facingTarget = null;
             _hasArrived = false;
             _isStoppedShort = false;
+            _isClosing = false;
+            _isFacingWithGuns = false;
+            _gunFacingTarget = null;
+            _facingDwell.Reset();
+            _outOfReachAge = 0f;
             _hasSearched = false;
             _member = _engagement.Join();
             _weapon.SetSpreadFire(true);
@@ -153,7 +173,7 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
         {
             _engagement.Report(_member, _radar.Enemies);
             bool isSearchDue = Time.time >= _nextSearchTime;
-            if (!_isStoppedShort && isSearchDue && FollowPullBack()) return;
+            if (!_isStoppedShort && !_isClosing && isSearchDue && FollowPullBack()) return;
             if (!_hasArrived)
             {
                 if (_movement.IsMoving)
@@ -212,28 +232,96 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
                     : _engagement.SelectTarget(_member, _rangeTo, NOT_PREFERRED, priority: _priority);
                 if (next == null && _facingTarget != null) _movement.CancelCombatHold();
                 if (next != _facingTarget)
+                {
                     Note(string.Format(System.Globalization.CultureInfo.InvariantCulture, "facing:{0}->{1} inReach={2}",
                         _facingTarget?.Id ?? 0L, next?.Id ?? 0L,
                         next != null && _isInHeldReach(next) ? 1 : 0));
+                }
                 _facingTarget = next;
+                if (_facingTarget == null && _isClosing && ResumeSlot()) return;
             }
 
-            if (_facingTarget == null) return;
+            bool mayTurn = _facingDwell.Advance(_facingTarget, deltaTime);
+            if (_facingTarget == null)
+            {
+                _outOfReachAge = 0f;
+                return;
+            }
+            bool facingInReach = ShipEngagement.CanEngage(_facingTarget, _movement, _weapon, isHolding: true);
+            _isFacingWithGuns = _isFacingWithGuns && _gunFacingTarget == _facingTarget
+                ? facingInReach
+                : ShipEngagement.CanEngage(_facingTarget, _movement, _weapon);
+            _gunFacingTarget = _facingTarget;
+            if (ShouldCloseIn(facingInReach, deltaTime, isSearchDue))
+            {
+                CloseIn();
+                return;
+            }
             // Short of the slot the ship only turns: a hold would stop the next try.
             if (_hasArrived) _movement.HoldPosition(_facingTarget);
+            // Its guns fire at once; the hull waits out the dwell, so an enemy passing through never swings it.
+            if (!mayTurn) return;
             // Guns aim the hull only at an enemy they reach; one beyond reach is faced bow-on, so a waiting
             // formation does not swing broadside to targets it cannot hit.
-            if (ShipEngagement.CanEngage(_facingTarget, _movement, _weapon, isHolding: true))
+            if (_isFacingWithGuns)
                 _movement.LookAtTarget(_facingTarget);
             else
                 _movement.LookInDirection(
                     _facingTarget.GetFacade<IEntityTransformFacade>().Transform.position - _movement.CurrentPosition);
         }
 
+        // An arrived ship that has faced only enemies beyond its own reach for CLOSE_IN_DELAY_SECONDS closes in.
+        // Transit and anchored ships never do: one flies on, the other cannot leave.
+        private bool ShouldCloseIn(bool facingInReach, float deltaTime, bool isSearchDue)
+        {
+            if (!_hasArrived || facingInReach || _movement.IsMoving || _movement.IsAnchored || InTransit())
+            {
+                _outOfReachAge = 0f;
+                return false;
+            }
+            _outOfReachAge += deltaTime;
+            return _outOfReachAge >= CLOSE_IN_DELAY_SECONDS && isSearchDue && !HasEnemyInHeldReach();
+        }
+
+        // Flies to firing range of the facing target on the line from it to the ship; the next enemy in range on the
+        // way stops it (stop:enemyInRange) like any approach.
+        private void CloseIn()
+        {
+            Vector3 target = _facingTarget.GetFacade<IEntityTransformFacade>().Transform.position;
+            Vector3 position = _movement.CurrentPosition;
+            Vector3 offset = PlanarGeometry.Flatten(position - target);
+            float distance = offset.magnitude;
+            float range = _weapon.GetEngagementRange(_facingTarget.HealthModel.ShipClass);
+            _outOfReachAge = 0f;
+            if (distance <= range) return;
+            _goal = target + offset * (range / distance);
+            _goal.y = position.y;
+            _hasArrived = false;
+            _isStoppedShort = false;
+            _isClosing = true;
+            _engagement.ClearPullBack(_member);
+            _movement.CancelCombatHold();
+            _movement.MoveToPosition(_goal);
+            Note("move:closeToRange");
+        }
+
+        // Nothing left to face after closing in: back to the slot (or where the rows ahead hold it).
+        private bool ResumeSlot()
+        {
+            _isClosing = false;
+            _goal = GetGoal();
+            if (IsOnGoal()) return false;
+            _hasArrived = false;
+            _movement.MoveToPosition(_goal);
+            Note("move:resumeSlot");
+            return true;
+        }
+
         private void StopShort()
         {
             _hasArrived = true;
             _isStoppedShort = true;
+            _isClosing = false;
             Vector3 position = _movement.CurrentPosition;
             _engagement.SetPullBack(_member, _destination.x, _destination.z, position.y,
                 _destination.x - position.x, _destination.z - position.z);
@@ -359,6 +447,7 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
         {
             _movement.CancelCombatHold();
             _isStoppedShort = false;
+            _isClosing = false;
             _engagement.Leave(_member);
             _facingTarget = null;
             _weapon.SetSpreadFire(false);

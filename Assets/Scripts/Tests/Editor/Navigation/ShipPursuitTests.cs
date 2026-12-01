@@ -556,10 +556,10 @@ namespace EmpireAtWar.Tests.Movement
             abilities.Clear();
         }
 
-        // The ship stays at the origin; engagement range of the fake weapon is 100.
-        [TestCase(ShipClass.Capital, true)]
-        [TestCase(ShipClass.Fighter, false)]
-        public void AttackMove_EndedThenAnEnemyAppearsBeyondReach_ClosesOnlyOnAShip(ShipClass enemyClass, bool closes)
+        // The ship stays at the origin; engagement range of the fake weapon is 100. Idle never gives itself an order.
+        [TestCase(ShipClass.Capital)]
+        [TestCase(ShipClass.Fighter)]
+        public void AttackMove_EndedThenAnEnemyAppearsBeyondReach_StaysIdle(ShipClass enemyClass)
         {
             ShipOrderRunner runner = CreateFightWatchRunner(out Radar radar, out UnitOrderModel orders,
                 out ShipAbilityService abilities);
@@ -568,15 +568,10 @@ namespace EmpireAtWar.Tests.Movement
                 _target.Transform.position = Vector3.right * 500f;
                 _target.Health.ShipClass = enemyClass;
                 radar.Enemies.Add(_target);
-                runner.Tick(0.1f);
-                Assert.That(orders.Current, Is.EqualTo(UnitOrderType.None), "The first check waits one interval.");
-                runner.Tick(0.5f);
+                for (int i = 0; i < 10; i++) runner.Tick(0.5f);
 
-                Assert.That(orders.Current, Is.EqualTo(closes ? UnitOrderType.AttackMove : UnitOrderType.None));
-                Assert.That(_movement.IsMoving, Is.EqualTo(closes));
-                if (closes)
-                    Assert.That(_movement.Destination.x, Is.EqualTo(400f).Within(0.01f),
-                        "The idle ship closes to engagement range of the enemy on its radar.");
+                Assert.That(orders.Current, Is.EqualTo(UnitOrderType.None));
+                Assert.That(_movement.IsMoving, Is.False);
             }
             finally { abilities.Clear(); }
         }
@@ -593,11 +588,16 @@ namespace EmpireAtWar.Tests.Movement
                 radar.Enemies.Add(_target);
                 runner.Tick(0.6f);
 
-                Assert.That(orders.Current, Is.EqualTo(UnitOrderType.None), "A Stop order ends the watch.");
+                Assert.That(orders.Current, Is.EqualTo(UnitOrderType.None), "A stopped ship never orders itself.");
                 Assert.That(_movement.IsMoving, Is.False);
             }
             finally { abilities.Clear(); }
         }
+
+        // The state has held this target past the facing dwell: the hull already turns to it.
+        private static void SettleFacing(IBaseState state, IEntity target) =>
+            ((ShipFacingDwell)state.GetType().GetField("_facingDwell", BindingFlags.Instance | BindingFlags.NonPublic)
+                .GetValue(state)).Advance(target, ShipEngagement.FACING_DWELL_SECONDS);
 
         // A runner whose attack-move on its own spot has just ended with no enemy reported.
         private ShipOrderRunner CreateFightWatchRunner(out Radar radar, out UnitOrderModel orders,
@@ -1261,6 +1261,8 @@ namespace EmpireAtWar.Tests.Movement
                 .SetValue(state, float.NegativeInfinity);
 
             state.Tick(0.1f);
+            Assert.That(_movement.LookDirection.HasValue, Is.False, "The hull waits out the dwell.");
+            state.Tick(ShipEngagement.FACING_DWELL_SECONDS);
 
             Assert.That(state.IsEngaging, Is.True);
             Assert.That(_movement.LookTarget, Is.Null, "No gun-arc broadside toward an enemy it cannot hit.");
@@ -1268,6 +1270,91 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(Vector3.Angle(_movement.LookDirection.Value, Vector3.right), Is.LessThan(1f), "Bow-on.");
             Assert.That(_movement.MoveCount, Is.EqualTo(moves), "No chase off the slot.");
             Assert.That(state.IsComplete, Is.False);
+            state.Exit();
+        }
+
+        [Test]
+        public void AttackMove_EnemyAtTheEdgeOfReachDoesNotFlipTheHullBetweenGunsAndBow()
+        {
+            // Between plain reach (to start aiming guns) and held reach (to keep aiming them).
+            float edge = 0f;
+            float beyond = 0f;
+            for (float d = 50f; d < 400f && beyond == 0f; d += 1f)
+            {
+                _target.Transform.position = Vector3.right * d;
+                bool plain = ShipEngagement.CanEngage(_target, _movement, _weapon);
+                bool held = ShipEngagement.CanEngage(_target, _movement, _weapon, isHolding: true);
+                if (!plain && held && edge == 0f) edge = d;
+                if (!held) beyond = d;
+            }
+            Assert.That(edge, Is.GreaterThan(0f), "Setup: held reach extends past plain reach.");
+            _target.Transform.position = Vector3.right * (edge - 5f);
+            Radar radar = new Radar();
+            radar.Enemies.Add(_target);
+            AttackMoveState state = new AttackMoveState(_movement, _weapon, radar, new FakeShipThreats());
+            state.SetData(Vector3.zero, new AttackMoveEngagement());
+            state.Enter();
+            typeof(AttackMoveState).GetField("_nextSearchTime", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(state, float.NegativeInfinity);
+            state.Tick(0.1f);
+            state.Tick(ShipEngagement.FACING_DWELL_SECONDS);
+            Assert.That(_movement.LookTarget, Is.SameAs(_target), "In reach: guns aim the hull.");
+
+            _target.Transform.position = Vector3.right * edge;
+            state.Tick(0.1f);
+            Assert.That(_movement.LookDirection.HasValue, Is.False, "Still in held reach: it keeps aiming guns.");
+
+            _target.Transform.position = Vector3.right * beyond;
+            state.Tick(0.1f);
+            Assert.That(_movement.LookDirection.HasValue, Is.True, "Out of held reach: bow-on.");
+
+            _target.Transform.position = Vector3.forward * edge;
+            state.Tick(0.1f);
+            Assert.That(Vector3.Angle(_movement.LookDirection.Value, Vector3.forward), Is.LessThan(1f),
+                "Back at the edge it stays bow-on until plain reach.");
+            state.Exit();
+        }
+
+        [Test]
+        public void AttackMove_ArrivedShipWithNoEnemyInReachClosesToFiringRangeThenReturnsToItsSlot()
+        {
+            const BindingFlags PRIVATE_INSTANCE = BindingFlags.Instance | BindingFlags.NonPublic;
+            // Engagement range of the fake weapon is 100; the enemy waits beyond it.
+            _target.Transform.position = Vector3.right * 300f;
+            Radar radar = new Radar();
+            radar.Enemies.Add(_target);
+            AttackMoveState state = new AttackMoveState(_movement, _weapon, radar, new FakeShipThreats());
+            state.SetData(Vector3.zero, new AttackMoveEngagement());
+            state.Enter();
+            FieldInfo nextSearch = typeof(AttackMoveState).GetField("_nextSearchTime", PRIVATE_INSTANCE);
+            nextSearch.SetValue(state, float.NegativeInfinity);
+            state.Tick(0.1f);
+            Assert.That(state.IsEngaging, Is.True);
+            int moves = _movement.MoveCount;
+            state.Tick(1f);
+            Assert.That(_movement.MoveCount, Is.EqualTo(moves), "It first waits on its slot.");
+
+            nextSearch.SetValue(state, float.NegativeInfinity);
+            state.Tick(4f);
+
+            Assert.That(_movement.IsMoving, Is.True, "No enemy in its reach for a while: it closes in.");
+            Assert.That(Vector3.Distance(_movement.Destination, Vector3.right * 200f), Is.LessThan(0.01f),
+                "It stops at firing range of the enemy it faces.");
+            Assert.That(state.IsComplete, Is.False);
+
+            _movement.FinishLeg();
+            radar.Enemies.Remove(_target);
+            nextSearch.SetValue(state, float.NegativeInfinity);
+            state.Tick(0.1f);
+
+            Assert.That(_movement.Destination, Is.EqualTo(Vector3.zero), "Nothing left to face: back to its slot.");
+            Assert.That(state.IsComplete, Is.False, "The order is not done off the slot.");
+
+            _movement.FinishLeg();
+            nextSearch.SetValue(state, float.NegativeInfinity);
+            state.Tick(0.1f);
+
+            Assert.That(state.IsComplete, Is.True);
             state.Exit();
         }
 
@@ -1327,7 +1414,7 @@ namespace EmpireAtWar.Tests.Movement
             _movement.Stop();
             nextRetry.SetValue(state, float.PositiveInfinity);
             nextSearch.SetValue(state, float.NegativeInfinity);
-            state.Tick(0.1f);
+            state.Tick(ShipEngagement.FACING_DWELL_SECONDS);
 
             Assert.That(_movement.LookDirection.HasValue, Is.True, "Between tries it turns bow-on to the enemy.");
             Assert.That(_movement.HeldTarget, Is.Null, "A hold would stop the next try.");
@@ -1454,6 +1541,8 @@ namespace EmpireAtWar.Tests.Movement
                 IdleState state = new IdleState(_movement, _weapon, radar, new AttackDataFactory(), threats, FreeFocusFireClaim.Instance);
 
                 state.Tick(0.1f);
+                Assert.That(_movement.LookTarget, Is.Null, "Guns fire at once; the hull waits out the dwell.");
+                state.Tick(ShipEngagement.FACING_DWELL_SECONDS);
 
                 Assert.That(_movement.LookTarget, Is.SameAs(_target));
                 Assert.That(_movement.MoveCount, Is.Zero, "Idle never moves, not even to fight.");
@@ -1502,8 +1591,27 @@ namespace EmpireAtWar.Tests.Movement
             IdleState state = new IdleState(_movement, _weapon, new Radar(), new AttackDataFactory(), threats, FreeFocusFireClaim.Instance);
 
             state.Tick(0.1f);
+            state.Tick(ShipEngagement.FACING_DWELL_SECONDS);
 
             Assert.That(_movement.LookTarget, Is.SameAs(_target));
+        }
+
+        [Test]
+        public void Idle_EnemyLeavingReachBeforeTheDwellNeverTurnsTheHull()
+        {
+            // Engagement range of the fake weapon is 100: the enemy passes through reach and flies off.
+            _target.Transform.position = Vector3.forward * 90f;
+            Radar radar = new Radar();
+            radar.Enemies.Add(_target);
+            IdleState state = new IdleState(_movement, _weapon, radar, new AttackDataFactory(), new FakeShipThreats(),
+                FreeFocusFireClaim.Instance);
+
+            state.Tick(0.1f);
+            _target.Transform.position = Vector3.forward * 1000f;
+            state.Tick(ShipEngagement.FACING_DWELL_SECONDS);
+
+            Assert.That(_movement.LookTarget, Is.Null, "A passing enemy never swings the hull.");
+            Assert.That(_movement.MoveCount, Is.Zero);
         }
 
         [Test]
@@ -1799,6 +1907,7 @@ namespace EmpireAtWar.Tests.Movement
                 // Attack-move turns to its enemy only once the ship has reached its slot.
                 _movement.FinishLeg();
                 typeof(AttackMoveState).GetField("_facingTarget", PRIVATE_INSTANCE).SetValue(attackMove, _target);
+                SettleFacing(attackMove, _target);
                 state = attackMove;
             }
             else if (branch == "guard")
@@ -1806,6 +1915,7 @@ namespace EmpireAtWar.Tests.Movement
                 var guard = new GuardState(_movement, _weapon, radar, null, _orderSettings, new FakeShipThreats(), FreeFocusFireClaim.Instance);
                 guard.SetData(_target, Vector3.zero);
                 typeof(GuardState).GetField("_engagementTarget", PRIVATE_INSTANCE).SetValue(guard, _target);
+                SettleFacing(guard, _target);
                 state = guard;
             }
             else if (branch == "hunt")
@@ -1817,6 +1927,7 @@ namespace EmpireAtWar.Tests.Movement
                     vision, _orderSettings, TestPlayers.Human, FreeFocusFireClaim.Instance);
                 typeof(HuntState).GetField("_target", PRIVATE_INSTANCE).SetValue(hunt, _target);
                 typeof(HuntState).GetField("_retargetTimer", PRIVATE_INSTANCE).SetValue(hunt, 100f);
+                SettleFacing(hunt, _target);
                 state = hunt;
             }
             else

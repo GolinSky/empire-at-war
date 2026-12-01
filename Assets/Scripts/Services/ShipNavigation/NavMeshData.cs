@@ -84,11 +84,12 @@ namespace EmpireAtWar.Services.ShipNavigation
             return _location.Value.Triangle;
         }
 
-        public int FindEscape(float2 origin, NativeArray<float3> obstacles, float clearance, out float2 nearest)
+        public int FindEscape(float2 origin, float2 heading, float turnRadius, NativeArray<float3> obstacles,
+            float clearance, out float2 nearest)
         {
             new NavMeshEscapeJob
             {
-                Origin = origin, Obstacles = obstacles, Clearance = clearance,
+                Origin = origin, Heading = heading, TurnRadius = turnRadius, Obstacles = obstacles, Clearance = clearance,
                 Positions = Positions, Triangles = Triangles, Regions = Regions, Location = _location
             }.Run();
             nearest = _location.Value.Point;

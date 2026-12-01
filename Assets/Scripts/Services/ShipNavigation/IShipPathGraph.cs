@@ -18,6 +18,11 @@ namespace EmpireAtWar.Services.ShipNavigation
         NativeParallelMultiHashMap<int, int> DiskBuckets { get; }
         NavMeshBuckets Layout { get; }
         void SetOrigin(Vector3 origin);
+        /// <summary>
+        /// The ship's bow and turn radius. An origin inside an obstacle's clearance leaves by the exit that is cheapest
+        /// to fly to (distance plus the arc to turn onto it), not by the nearest one behind the bow.
+        /// </summary>
+        void SetHeading(Vector3 forward, float turnRadius);
         bool IsUnpenalizedSegment(Vector3 from, Vector3 to);
         bool TryFindPath(Vector3 destination, float height, List<Vector3> waypoints);
         bool IsKnownUnreachable(Vector3 position);

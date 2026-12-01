@@ -82,6 +82,29 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(graph.RouteCorners[path.Count - 1].DiskIndex, Is.EqualTo(-1));
         }
 
+        [Test]
+        public void EmbeddedOrigin_LeavesAlongTheBowInsteadOfByTheNearestExitBehindIt()
+        {
+            // Inside the inflated disk (20 + 3), just off its north edge; the bow points east along the edge.
+            var obstacle = new RadarContact(Vector3.zero, 20f, false);
+            var origin = new Vector3(0f, HEIGHT, 21f);
+            var destination = new Vector3(80f, HEIGHT, 40f);
+            using var cache = new ShipNavigationCache();
+            IShipPathGraph graph = cache.GetGraph(new[] { obstacle }, Bounds(100f, 100f),
+                origin, CLEARANCE, _noHazards);
+            var path = new List<Vector3>();
+
+            Assert.That(graph.TryFindPath(destination, HEIGHT, path), Is.True);
+            Assert.That(path[1].x, Is.EqualTo(0f).Within(0.5f), "Without a heading the nearest exit is straight out.");
+
+            graph.SetHeading(Vector3.right, 50f);
+            Assert.That(graph.TryFindPath(destination, HEIGHT, path), Is.True);
+
+            Vector3 firstLeg = path[1] - path[0];
+            Assert.That(Vector3.Angle(Vector3.right, PlanarGeometry.Flatten(firstLeg)), Is.LessThan(45f),
+                "A ship that turns wide leaves ahead of its bow.");
+        }
+
         [TestCase(73191)]
         [TestCase(104729)]
         [TestCase(20261106)]

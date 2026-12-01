@@ -59,9 +59,10 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
         }
 
         // Matching Attack orders already point at the target and retain their formation and hardpoint.
+        // An idle ship has no order to redirect: an automatic cast never moves it.
         private static bool CanRedirect(IEntity entity) =>
             entity.GetFacade<IUnitOrderObserverFacade>().CurrentOrder is
-                UnitOrderType.None or UnitOrderType.AttackMove or UnitOrderType.Hunt;
+                UnitOrderType.AttackMove or UnitOrderType.Hunt;
 
         public void Stop()
         {

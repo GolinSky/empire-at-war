@@ -24,6 +24,9 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
         public const float HELD_REACH_FACTOR = 1.1f;
         /// <summary>Team-vision search radius for threats; reach is checked afterwards per contact.</summary>
         public const float TEAM_THREAT_RADIUS = 1500f;
+        // Seconds a target picked by the ship itself must stay picked before the hull turns to it. Guns fire at once;
+        // an enemy passing through reach (a squadron, a ship flying by) never swings the hull.
+        public const float FACING_DWELL_SECONDS = 2f;
         private const int STATION_ATTACKER_RANK = 2;
         private const int SELF_ATTACKER_RANK = 1;
 

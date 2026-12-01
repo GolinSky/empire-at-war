@@ -54,8 +54,6 @@ namespace EmpireAtWar.Entities.Ship.Orders
 
         // Team-vision replacement search around the dead target; ships do not cross the map for one.
         private const float REPLACEMENT_RADIUS = 1500f;
-        // Seconds between radar checks of an idle ship watching for the next fight after its attack-move.
-        private const float FIGHT_WATCH_INTERVAL = 0.5f;
 
         private UnitOrderType? _replicaOrder;
         // Host-only and not saved: a loaded order resumes at the ship's own speed.
@@ -65,9 +63,6 @@ namespace EmpireAtWar.Entities.Ship.Orders
         private float _stuckTimer;
         // A ship turning or accelerating at the start of its order is slow but not stuck.
         private bool _hasPaceMoved;
-        // Set when an attack-move ends; any new order clears it.
-        private bool _watchesForFight;
-        private float _fightWatchTimer;
         // Seconds since the last Issue; the AI order dwell reads it (2026-11-30 turn-back fix N3).
         private float _orderAge;
 
@@ -181,7 +176,6 @@ namespace EmpireAtWar.Entities.Ship.Orders
                 RecordMovementEvent("attackMove", _attackMoveState.TakeAttackMoveEvent());
 #endif
             if (_stateMachine.CurrentState.IsComplete) CompleteOrder();
-            WatchForFight(deltaTime);
             UpdatePace(deltaTime);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (ShipOrderTelemetry.IsSampleDue(_telemetrySource, _orders))
@@ -201,7 +195,6 @@ namespace EmpireAtWar.Entities.Ship.Orders
             RecordOrder("release", "Ship released; active order cancelled.");
             IsAbilityFacing = false;
             _pendingAbilityTarget = null;
-            _watchesForFight = false;
             LeavePace();
             _orders.Clear();
             // Leaves the shared attack-move engagement so the group stops counting this ship.
@@ -479,7 +472,6 @@ namespace EmpireAtWar.Entities.Ship.Orders
             AttackMoveEngagement engagement = null, bool holdAttackPosition = false)
         {
             _movement.CancelCombatHold();
-            _watchesForFight = false;
             _orderAge = 0f;
             if (_orders.Current != UnitOrderType.None || _pendingAbilityTarget != null)
                 RecordOrder("cancel", $"Replaced by {type}.");
@@ -665,37 +657,11 @@ namespace EmpireAtWar.Entities.Ship.Orders
                 return;
             }
 
-            bool wasAttackMove = _orders.Current == UnitOrderType.AttackMove;
             RecordOrder("complete", _orders.Target != null && _orders.Target.HealthModel.IsDestroyed
                 ? "Target destroyed; no replacement order." : "State completed; returning to Idle.");
+            // Idle never gives itself an order: only the player or the AI moves it again.
             _orders.Clear();
             _stateMachine.SetState(_idleState);
-            // Set after the clear: Issue resets it, so any later order ends the watch. The first check waits one
-            // interval so an AI or survival director can give its own order first.
-            _watchesForFight = wasAttackMove;
-            _fightWatchTimer = FIGHT_WATCH_INTERVAL;
-        }
-
-        // After an attack-move ends, an idle ship closes to engagement range of the next enemy ship its radar finds
-        // beyond that range, instead of waiting for it. Squadrons are left to the guns: they would lead it off.
-        private void WatchForFight(float deltaTime)
-        {
-            if (!_watchesForFight || _stateMachine.CurrentState != _idleState) return;
-            _fightWatchTimer -= deltaTime;
-            if (_fightWatchTimer > 0f) return;
-            _fightWatchTimer = FIGHT_WATCH_INTERVAL;
-
-            _ownCandidates.Clear();
-            for (int i = 0; i < _radar.Enemies.Count; i++)
-                if (!_radar.Enemies[i].HealthModel.ShipClass.IsStrikecraft())
-                    _ownCandidates.Add(_radar.Enemies[i]);
-            IEntity enemy = ShipEngagement.FindNearestEnemy(_ownCandidates, _movement, _weapon);
-            if (enemy == null) return;
-            Vector3 fight = enemy.GetFacade<IEntityTransformFacade>().Transform.position;
-            Vector3 approach = GetFightApproach(fight, enemy.HealthModel.ShipClass);
-            if (approach == _movement.CurrentPosition) return;
-            RecordOrder("fightWatch", $"Enemy {enemy.Id} on radar beyond reach; attack-moving to it.");
-            Issue(UnitOrderType.AttackMove, ToPoint(approach), engagement: new AttackMoveEngagement());
         }
 
         // Telemetry only: route plans, in-place turns and attack-move goal changes, with the facing target of the state.

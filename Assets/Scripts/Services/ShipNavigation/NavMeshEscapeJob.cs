@@ -9,6 +9,11 @@ namespace EmpireAtWar.Services.ShipNavigation
     internal struct NavMeshEscapeJob : IJob
     {
         public float2 Origin;
+        // Unit bow direction, or zero when the heading does not matter (spawn checks).
+        public float2 Heading;
+        // An exit costs its distance plus TurnRadius × the turn onto it: a slightly farther exit ahead beats one
+        // behind the bow, which made a ship nosed into an obstacle's clearance pivot 180° (battle 2026-12-01).
+        public float TurnRadius;
         public float Clearance;
         [ReadOnly] public NativeArray<float3> Obstacles;
         [ReadOnly] public NativeArray<float2> Positions;
@@ -93,7 +98,7 @@ namespace EmpireAtWar.Services.ShipNavigation
         // pocket the inflated disk cuts off at a map corner never becomes the origin's region.
         private void Consider(int id, float2 candidate, NativeArray<int> regionSizes)
         {
-            double distance = math.distance((double2)Origin, (double2)candidate);
+            double distance = GetCost(candidate);
             int regionSize = regionSizes[Regions[id]];
             bool better = math.abs(distance - _best) <= Clearance
                 ? regionSize > _bestRegionSize || (regionSize == _bestRegionSize && distance < _best)
@@ -102,6 +107,16 @@ namespace EmpireAtWar.Services.ShipNavigation
             _best = distance;
             _bestRegionSize = regionSize;
             _result = new NavMeshLocator.Result { Triangle = id, Point = candidate };
+        }
+
+        // Never below the straight distance, so the triangle skip above stays exact.
+        private double GetCost(float2 candidate)
+        {
+            double2 offset = (double2)candidate - Origin;
+            double distance = math.length(offset);
+            if (distance <= 0d || math.all(Heading == float2.zero)) return distance;
+            double cos = math.clamp(math.dot(offset / distance, (double2)Heading), -1d, 1d);
+            return distance + TurnRadius * math.acos(cos);
         }
 
         public static bool CanConnect(float2 from, float2 to, NativeArray<float3> obstacles, float clearance, bool allowEscape)
