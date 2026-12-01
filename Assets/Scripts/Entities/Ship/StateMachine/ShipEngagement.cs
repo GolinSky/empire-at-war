@@ -48,6 +48,31 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
                        isHolding ? HELD_REACH_FACTOR : 1f);
         }
 
+        /// <summary>
+        /// Only anti-strikecraft escorts (corvettes and frigates with the anti-strikecraft role, not carriers: CR90,
+        /// Tartan, CD-273, Carrack) pick squadrons as their own target. Every other ship leaves squadrons to its guns and
+        /// never turns its hull for them (user 2026-12-01: 185 of 399 hull turns in one battle were at squadrons).
+        /// </summary>
+        public static bool PicksStrikecraft(UnitRole roles, ShipClass shipClass) =>
+            (roles & UnitRole.AntiStrikecraft) != 0 && (roles & UnitRole.Carrier) == 0 &&
+            shipClass.HullTier() <= ShipClass.Frigate.HullTier();
+
+        // An enemy up to this far off the bow is "ahead": facing it costs a broadside ship at most a short turn.
+        private const float AHEAD_HALF_ANGLE_DEGREES = 100f;
+
+        /// <summary>Whether the enemy lies within <see cref="AHEAD_HALF_ANGLE_DEGREES"/> of the hull's bow.</summary>
+        public static bool IsAhead(IEntity enemy, IShipMovement movement)
+        {
+            Vector3 bearing = PlanarGeometry.Flatten(
+                enemy.GetFacade<IEntityTransformFacade>().Transform.position - movement.CurrentPosition);
+            return bearing.sqrMagnitude <= Mathf.Epsilon ||
+                   Vector3.Angle(PlanarGeometry.Flatten(movement.Forward), bearing) <= AHEAD_HALF_ANGLE_DEGREES;
+        }
+
+        /// <summary>A target the ship may pick itself: no strikecraft unless it <see cref="PicksStrikecraft"/>.</summary>
+        public static bool MayPick(IEntity enemy, IShipThreatSense threats) =>
+            threats.PicksStrikecraft || !enemy.HealthModel.ShipClass.IsStrikecraft();
+
         /// <summary>A mobile ship of corvette size or bigger: no strikecraft, platform, satellite or mine.</summary>
         public static bool IsWarship(IEntity enemy) =>
             enemy.HealthModel.ShipClass.HullTier() > 0 && enemy.TryGetFacade(out IUnitOrderObserverFacade _);
@@ -87,11 +112,12 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
             weapon.PreferredTarget == TargetPreference.Ships && enemy.HealthModel.ShipClass.IsStrikecraft();
 
         /// <summary>
-        /// Main-target choice for ships without an attack order: an enemy with a free focus fire slot before a full one
+        /// Main-target choice for ships without an attack order: strikecraft only for ships that
+        /// <see cref="IShipThreatSense.PicksStrikecraft"/>; an enemy with a free focus fire slot before a full one
         /// (a full one only when nothing else is in reach); then for a ship built for ships any non-strikecraft enemy
-        /// (<see cref="DefersStrikecraft"/>); then attacker of a team station, then attacker of this ship, then
-        /// what the loadout prefers, then the biggest hull class, then the nearest. Dead or cloaked candidates are
-        /// skipped; null when none is left.
+        /// (<see cref="DefersStrikecraft"/>); then one ahead of the hull (<see cref="IsAhead"/>) before one behind it;
+        /// then attacker of a team station, then attacker of this ship, then what the loadout prefers, then the biggest
+        /// hull class, then the nearest. Dead or cloaked candidates are skipped; null when none is left.
         /// </summary>
         public static IEntity SelectThreat(IReadOnlyList<IEntity> candidates, IShipMovement movement,
             IWeaponComponent weapon, IShipThreatSense threats, IFocusFireClaim focusFire)
@@ -100,13 +126,15 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
             bool bestOpen = false;
             int bestRank = -1;
             bool bestDeferred = false;
+            bool bestAhead = false;
             bool bestPreferred = false;
             int bestTier = -1;
             float bestDistance = float.PositiveInfinity;
             for (int i = 0; i < candidates.Count; i++)
             {
                 IEntity enemy = candidates[i];
-                if (enemy.IsCloaked() || enemy.HealthModel.IsDestroyed || !enemy.HealthModel.HasUnits) continue;
+                if (enemy.IsCloaked() || enemy.HealthModel.IsDestroyed || !enemy.HealthModel.HasUnits ||
+                    !MayPick(enemy, threats)) continue;
                 bool open = focusFire.HasSlot(enemy);
                 if (best != null && bestOpen && !open) continue;
                 bool replacesFull = best != null && !bestOpen && open;
@@ -114,6 +142,10 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
                 if (!replacesFull && best != null && deferred && !bestDeferred) continue;
                 // An open enemy replaces a full pick, and a first non-deferred enemy a deferred pick, whatever the rank.
                 bool replacesDeferred = replacesFull || best != null && bestDeferred && !deferred;
+                bool ahead = IsAhead(enemy, movement);
+                if (!replacesDeferred && best != null && deferred == bestDeferred && bestAhead && !ahead) continue;
+                // A first enemy ahead replaces one behind the hull whatever the rank.
+                replacesDeferred |= best != null && deferred == bestDeferred && !bestAhead && ahead;
                 int rank = ThreatRank(enemy, threats);
                 if (!replacesDeferred && rank < bestRank) continue;
                 bool preferred = IsPreferred(enemy, weapon);
@@ -133,6 +165,7 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
                 bestOpen = open;
                 bestRank = rank;
                 bestDeferred = deferred;
+                bestAhead = ahead;
                 bestPreferred = preferred;
                 bestTier = tier;
                 bestDistance = distance;

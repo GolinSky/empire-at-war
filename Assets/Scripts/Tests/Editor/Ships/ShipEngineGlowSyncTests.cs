@@ -181,6 +181,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             public string Id => "movement";
             public Vector3 CurrentPosition => Vector3.zero;
+            public Vector3 Forward => Vector3.forward;
             public bool IsMoving { get; private set; }
             public bool IsArriving => false;
             public float NavigationRadius => 1f;

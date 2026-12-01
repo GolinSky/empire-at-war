@@ -183,6 +183,54 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(second.Command.LastPoint, Is.EqualTo(slots[1]));
         }
 
+        // Group step 4a: slots depend on the group, not on the order the selection, AI or network listed it in.
+        [TestCase(UnitActionId.Move)]
+        [TestCase(UnitActionId.AttackMove)]
+        [TestCase(UnitActionId.Attack)]
+        [TestCase(UnitActionId.Guard)]
+        [TestCase(UnitActionId.Retreat)]
+        public void GroupOrder_SameShipsInAnyListOrderGetTheSameSlots(UnitActionId action)
+        {
+            FakeEntity enemy = Entity(100, TestPlayers.Enemy);
+            enemy.Command.NavigationRadius = 40f;
+            FakeEntity friendly = Entity(101, TestPlayers.Human);
+            var ships = new FakeEntity[6];
+            for (int i = 0; i < ships.Length; i++)
+            {
+                ships[i] = Entity(i + 1, TestPlayers.Human);
+                ships[i].Command.NavigationRadius = 5f + i % 3 * 4f;
+                ships[i].Command.HullTier = 3 + i % 3;
+                // Equal distances to the point on purpose: greedy ties used to follow the list order.
+                float angle = i * 60f * Mathf.Deg2Rad;
+                ships[i].Command.WorldPosition = new Vector3(Mathf.Cos(angle) * 120f, 0f, Mathf.Sin(angle) * 120f);
+            }
+
+            var forward = new IEntity[ships.Length];
+            var shuffled = new IEntity[ships.Length];
+            for (int i = 0; i < ships.Length; i++)
+            {
+                forward[i] = ships[i];
+                shuffled[i] = ships[(i * 5 + 2) % ships.Length];
+            }
+
+            Vector3[] first = SlotsAfter(action, forward, enemy, friendly, ships);
+            Vector3[] second = SlotsAfter(action, shuffled, enemy, friendly, ships);
+
+            for (int i = 0; i < ships.Length; i++)
+                Assert.That(second[i], Is.EqualTo(first[i]), $"Ship {ships[i].Id}");
+        }
+
+        private Vector3[] SlotsAfter(UnitActionId action, IReadOnlyList<IEntity> receivers, IEntity enemy,
+            IEntity friendly, IReadOnlyList<FakeEntity> ships)
+        {
+            _unitOrderService = CreateService();
+            if (action == UnitActionId.Retreat) _unitOrderService.IssueRetreat(receivers);
+            else Issue(action, receivers, enemy, friendly);
+            var slots = new Vector3[ships.Count];
+            for (int i = 0; i < ships.Count; i++) slots[i] = ships[i].Command.LastPoint;
+            return slots;
+        }
+
         [Test]
         public void Save_LocalReplacementAttackRestoresAsIdle()
         {

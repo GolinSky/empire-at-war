@@ -407,6 +407,46 @@ namespace EmpireAtWar.Tests.Movement
             }
         }
 
+        // Group step 4a: greedy nearest-slot picks sent ships across each other's paths.
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        [TestCase(4)]
+        [TestCase(5)]
+        public void CalculateCompactDestinations_PathsNeverCross(int seed)
+        {
+            var random = new System.Random(seed);
+            var positions = new List<FormationPoint>();
+            var radii = new List<float>();
+            for (int i = 0; i < 12; i++)
+            {
+                positions.Add(new FormationPoint((float)random.NextDouble() * 400f - 200f,
+                    (float)random.NextDouble() * 400f - 200f));
+                radii.Add(5f + (float)random.NextDouble() * 10f);
+            }
+            var destinations = new List<FormationPoint>();
+
+            FormationModel.CalculateCompactDestinations(positions, radii, new FormationPoint(600f, 300f),
+                destinations);
+
+            for (int first = 0; first < positions.Count; first++)
+            for (int second = first + 1; second < positions.Count; second++)
+            {
+                if (IsOnPoint(destinations[first]) || IsOnPoint(destinations[second])) continue;
+                Assert.That(Crosses(positions[first], destinations[first], positions[second], destinations[second]),
+                    Is.False, $"Ships {first} and {second} cross.");
+            }
+
+            static bool IsOnPoint(FormationPoint point) => point.X == 600f && point.Z == 300f;
+        }
+
+        private static bool Crosses(FormationPoint a, FormationPoint b, FormationPoint c, FormationPoint d)
+        {
+            float Side(FormationPoint p, FormationPoint q, FormationPoint r) =>
+                (q.X - p.X) * (r.Z - p.Z) - (q.Z - p.Z) * (r.X - p.X);
+            return Side(a, b, c) * Side(a, b, d) < 0f && Side(c, d, a) * Side(c, d, b) < 0f;
+        }
+
         private static float Distance(
             FormationPoint first,
             FormationPoint second)

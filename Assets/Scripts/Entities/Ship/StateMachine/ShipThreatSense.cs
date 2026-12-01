@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
+using EmpireAtWar.Entities.Ship.Data;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Saves;
 using EmpireAtWar.Services.TeamContacts;
@@ -25,11 +26,14 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
         private readonly PlayerId _owner;
         private float _lastDamageTime = float.NegativeInfinity;
 
+        public bool PicksStrikecraft { get; }
+
         public bool WasDamagedRecently => Time.time - _lastDamageTime <= RECENT_DAMAGE_SECONDS;
 
         public ShipThreatSense(IHealthDamageFacade damage, IEntityLocator entities, long entityId,
-            ITeamContacts teamContacts, IPlayerRelations relations, PlayerId owner)
+            ITeamContacts teamContacts, IPlayerRelations relations, PlayerId owner, IShipData data)
         {
+            PicksStrikecraft = ShipEngagement.PicksStrikecraft(data.Roles, data.ShipClass);
             _entities = entities;
             _entityId = entityId;
             _teamContacts = teamContacts;

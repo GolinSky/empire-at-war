@@ -22,6 +22,7 @@ Compare stern-facing shares for attacks within firing reach using the order capt
 ```bash
 python Tools/BattleAudit/battle_audit.py combat-facing BattleTelemetry/<scene>_<time>_ai_orders.csv Victory VictoryI VictoryII
 ```
+- `Tools/BattleAudit/group_splits.py` — pace groups whose ships pass the same obstacle on opposite sides, from `plan` rows (`detour=`, `group=`): `python Tools/BattleAudit/group_splits.py BattleTelemetry/<scene>_<time>_ai_orders.csv`.
 - `Assets/Scripts/Services/Timing/BattleProfilerMarkers.cs` — `Battle.*` markers used in captures.
 - Unity MCP tools (Pipeline 1.0): `script_eval` (`code` or `file`), `global_render_audit_profiler`, `console_get`; CLI `unity command editor status --json`.
 

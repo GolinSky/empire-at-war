@@ -1582,6 +1582,64 @@ namespace EmpireAtWar.Tests.Movement
             finally { Object.DestroyImmediate(squadronObject); }
         }
 
+        // User 2026-12-01: only anti-strikecraft escorts pick squadrons; other ships leave them to their guns.
+        [TestCase(UnitRole.AntiStrikecraft, ShipClass.Corvette, true)]
+        [TestCase(UnitRole.AntiStrikecraft | UnitRole.Fast, ShipClass.Frigate, true)]
+        [TestCase(UnitRole.AntiStrikecraft | UnitRole.Carrier, ShipClass.Frigate, false)]
+        [TestCase(UnitRole.AntiStrikecraft, ShipClass.Cruiser, false)]
+        [TestCase(UnitRole.AntiStrikecraft, ShipClass.BattleCruiser, false)]
+        [TestCase(UnitRole.Dps, ShipClass.Corvette, false)]
+        public void PicksStrikecraft_OnlyAntiStrikecraftEscortsThatAreNotCarriers(UnitRole roles, ShipClass shipClass,
+            bool picks)
+        {
+            Assert.That(ShipEngagement.PicksStrikecraft(roles, shipClass), Is.EqualTo(picks));
+        }
+
+        [Test]
+        public void SelectThreat_ShipThatDoesNotPickStrikecraftNeverTargetsASquadron()
+        {
+            GameObject squadronObject = new GameObject("Bombers");
+            try
+            {
+                squadronObject.transform.position = Vector3.right * 30f;
+                Target squadron = new Target(squadronObject.transform) { Id = 2 };
+                squadron.Health.ShipClass = ShipClass.Bomber;
+                _target.Transform.position = Vector3.forward * 90f;
+                _target.Health.ShipClass = ShipClass.Frigate;
+                FakeShipThreats threats = new FakeShipThreats { PicksStrikecraft = false };
+                threats.SelfAttackers.Add(squadron);
+
+                Assert.That(ShipEngagement.SelectThreat(new IEntity[] { squadron }, _movement, _weapon, threats,
+                    FreeFocusFireClaim.Instance), Is.Null, "Squadrons alone: the hull keeps its heading.");
+                Assert.That(ShipEngagement.SelectThreat(new IEntity[] { squadron, _target }, _movement, _weapon,
+                    threats, FreeFocusFireClaim.Instance), Is.SameAs(_target));
+            }
+            finally { Object.DestroyImmediate(squadronObject); }
+        }
+
+        [Test]
+        public void SelectThreat_EnemyAheadBeatsAnAttackerBehindTheHull()
+        {
+            GameObject behindObject = new GameObject("Frigate astern");
+            try
+            {
+                behindObject.transform.position = Vector3.back * 60f;
+                Target behind = new Target(behindObject.transform) { Id = 2, HasOrders = true };
+                behind.Health.ShipClass = ShipClass.Frigate;
+                _target.Transform.position = Vector3.forward * 90f;
+                _target.Health.ShipClass = ShipClass.Frigate;
+                _movement.Forward = Vector3.forward;
+                FakeShipThreats threats = new FakeShipThreats();
+                threats.SelfAttackers.Add(behind);
+
+                Assert.That(ShipEngagement.SelectThreat(new IEntity[] { behind, _target }, _movement, _weapon,
+                    threats, FreeFocusFireClaim.Instance), Is.SameAs(_target), "No 180° turn while an enemy is ahead.");
+                Assert.That(ShipEngagement.SelectThreat(new IEntity[] { behind }, _movement, _weapon,
+                    threats, FreeFocusFireClaim.Instance), Is.SameAs(behind), "With nothing ahead the ship turns.");
+            }
+            finally { Object.DestroyImmediate(behindObject); }
+        }
+
         [Test]
         public void Idle_UnderFireTargetsATeamVisibleHostileInReachBeyondOwnRadar()
         {
@@ -1623,7 +1681,7 @@ namespace EmpireAtWar.Tests.Movement
                 var players = TestPlayers.CreateDuel();
                 HuntState state = new HuntState(_movement, _weapon, null, new EntityLocator(), null,
                     new VisionService(players), settings,
-                    TestPlayers.Human, FreeFocusFireClaim.Instance);
+                    TestPlayers.Human, FreeFocusFireClaim.Instance, new FakeShipThreats());
                 _movement.MoveToPosition(Vector3.forward * 100f);
                 state.Enter();
                 state.Tick(0.1f);
@@ -1647,7 +1705,8 @@ namespace EmpireAtWar.Tests.Movement
                 if (owner == 3) _target.Owner = TestPlayers.Human;
                 var locator = new EntityLocator();
                 locator.AddEntity(_target);
-                HuntState state = new HuntState(_movement, _weapon, null, locator, players, vision, settings, side, FreeFocusFireClaim.Instance);
+                HuntState state = new HuntState(_movement, _weapon, null, locator, players, vision, settings, side, FreeFocusFireClaim.Instance,
+                    new FakeShipThreats());
                 const BindingFlags PRIVATE_INSTANCE = BindingFlags.Instance | BindingFlags.NonPublic;
                 typeof(HuntState).GetField("_target", PRIVATE_INSTANCE).SetValue(state, _target);
                 typeof(HuntState).GetField("_retargetTimer", PRIVATE_INSTANCE).SetValue(state, 100f);
@@ -1924,7 +1983,7 @@ namespace EmpireAtWar.Tests.Movement
                 var vision = new VisionService(players);
                 vision.Register(TestPlayers.Human, _target.Transform, 100f);
                 var hunt = new HuntState(_movement, _weapon, null, new EntityLocator(), players,
-                    vision, _orderSettings, TestPlayers.Human, FreeFocusFireClaim.Instance);
+                    vision, _orderSettings, TestPlayers.Human, FreeFocusFireClaim.Instance, new FakeShipThreats());
                 typeof(HuntState).GetField("_target", PRIVATE_INSTANCE).SetValue(hunt, _target);
                 typeof(HuntState).GetField("_retargetTimer", PRIVATE_INSTANCE).SetValue(hunt, 100f);
                 SettleFacing(hunt, _target);
@@ -2039,6 +2098,7 @@ namespace EmpireAtWar.Tests.Movement
             public IEntity HeldTarget => _heldTarget;
             public IEntity LookTarget { get; private set; }
             public Vector3 CurrentPosition { get; set; }
+            public Vector3 Forward { get; set; } = Vector3.forward;
             public Vector3 Destination { get; private set; }
             public bool IsMoving { get; private set; }
             public bool IsArriving { get; set; }

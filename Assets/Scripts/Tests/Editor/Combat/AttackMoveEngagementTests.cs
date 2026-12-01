@@ -228,12 +228,26 @@ namespace EmpireAtWar.Tests.Editor
             FakeEntity threat = new FakeEntity(2);
             int member = engagement.Join();
             engagement.Report(member, new IEntity[] { inReach, preferred, threat });
-            Func<IEntity, int> rank = enemy => AttackMoveEngagement.ShipFacingRank(enemy == inReach,
+            Func<IEntity, int> rank = enemy => AttackMoveEngagement.ShipFacingRank(enemy == inReach, false,
                 enemy == preferred, enemy == threat ? 2 : 0);
 
             Assert.That(engagement.SelectTarget(member, BY_ID, enemy => false, priority: rank), Is.SameAs(inReach));
             engagement.Report(member, new IEntity[] { preferred, threat });
             Assert.That(engagement.SelectTarget(member, BY_ID, enemy => false, priority: rank), Is.SameAs(preferred));
+        }
+
+        [Test]
+        public void SelectTarget_ShipFacingRankPutsAnEnemyAheadBeforeAPreferredOrThreateningOneBehind()
+        {
+            AttackMoveEngagement engagement = new AttackMoveEngagement();
+            FakeEntity ahead = new FakeEntity(3);
+            FakeEntity behind = new FakeEntity(1);
+            int member = engagement.Join();
+            engagement.Report(member, new IEntity[] { ahead, behind });
+            Func<IEntity, int> rank = enemy => AttackMoveEngagement.ShipFacingRank(true, enemy == ahead,
+                enemy == behind, enemy == behind ? 2 : 0);
+
+            Assert.That(engagement.SelectTarget(member, BY_ID, enemy => false, priority: rank), Is.SameAs(ahead));
         }
 
         [Test]

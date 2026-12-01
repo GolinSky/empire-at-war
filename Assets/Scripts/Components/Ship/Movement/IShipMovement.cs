@@ -7,6 +7,8 @@ namespace EmpireAtWar.Components.Ship.Movement
     public interface IShipMovement
     {
         Vector3 CurrentPosition { get; }
+        /// <summary>The hull's heading (world forward).</summary>
+        Vector3 Forward { get; }
         bool IsMoving { get; }
         bool IsArriving { get; }
         float NavigationRadius { get; }

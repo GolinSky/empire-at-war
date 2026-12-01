@@ -125,6 +125,7 @@ namespace EmpireAtWar.Components.Ship.Movement
             !_modifiers.IsIonDisabled && !_modifiers.IsAnchored && NavigationSpeed > 0f && !IsMoving && !_motion.IsBraking;
         public Vector3 SpacingTargetPosition => _combatHoldTarget == null ? Vector3.zero : _combatHoldTransform.position;
         public Vector3 SpacingForward => transform.forward;
+        public Vector3 Forward => transform.forward;
 
         public string MovementDiagnostics
         {
@@ -421,10 +422,15 @@ namespace EmpireAtWar.Components.Ship.Movement
             }
             _planEvent = string.Format(System.Globalization.CultureInfo.InvariantCulture,
                 "plan dest=({0:F0},{1:F0}) hop={2:F0} route={3:F0} goalAngle={4:F0} pivot={5:F0} side={6} sweep={7:F0} " +
-                "radius={8:F0} speed={9:F1} preserve={10} settling={11} start={12}",
+                "radius={8:F0} speed={9:F1} preserve={10} settling={11} start={12} detour={13}",
                 plan.Destination.x, plan.Destination.z, hop.magnitude, plan.Route.Length, goalAngle, pivot, side, sweep,
                 radius, _motion.CurrentSpeed, preserveCourse ? 1 : 0, _isSettling ? 1 : 0,
-                plan.Route.StartCandidates ?? "none");
+                plan.Route.StartCandidates ?? "none",
+                // First path corner around an obstacle; group-split analysis compares its side across a pace group.
+                plan.Detour.HasValue
+                    ? string.Format(System.Globalization.CultureInfo.InvariantCulture, "({0:F0},{1:F0})",
+                        plan.Detour.Value.x, plan.Detour.Value.z)
+                    : "none");
 #endif
         }
 

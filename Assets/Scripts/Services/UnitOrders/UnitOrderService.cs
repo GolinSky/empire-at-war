@@ -65,7 +65,7 @@ namespace EmpireAtWar.Services.UnitOrders
         public void IssueMove(IReadOnlyList<IEntity> receivers, Vector3 point, MovePace pace = MovePace.Formation)
         {
             List<IEntity> entities = new List<IEntity>();
-            List<IMoveFacade> commands = Collect<IMoveFacade>(receivers, entities);
+            List<IMoveFacade> commands = Collect<IMoveFacade>(ById(receivers), entities);
             List<Vector3> slots = Compact(commands, point,
                 command => command.WorldPosition, command => command.NavigationRadius);
             PaceCluster[] clusters = pace == MovePace.Formation
@@ -123,6 +123,7 @@ namespace EmpireAtWar.Services.UnitOrders
             MovePace pace)
         {
             if (target == null || !IsAlive(target)) return;
+            receivers = ById(receivers);
             List<IEntity> overflow = new List<IEntity>();
             List<IEntity> attackers = SplitFocusFire(receivers, target, overflow);
             IssueAttack(attackers, target, AttackOffsets(attackers, target), hardPointId, pace);
@@ -404,7 +405,7 @@ namespace EmpireAtWar.Services.UnitOrders
             MovePace pace = MovePace.Formation)
         {
             List<IEntity> entities = new List<IEntity>();
-            List<IAttackMoveFacade> commands = Collect<IAttackMoveFacade>(receivers, entities);
+            List<IAttackMoveFacade> commands = Collect<IAttackMoveFacade>(ById(receivers), entities);
             List<Vector3> slots = TryReuseAttackMoveLayout(entities, commands, point) ??
                 AttackMoveRows(commands, point);
             if (entities.Count > 0) RememberAttackMoveLayout(entities, point, slots);
@@ -454,6 +455,7 @@ namespace EmpireAtWar.Services.UnitOrders
         public void IssueGuard(IReadOnlyList<IEntity> receivers, IEntity friendly)
         {
             if (friendly == null || !IsAlive(friendly)) return;
+            receivers = ById(receivers);
             List<IGuardFacade> commands = new List<IGuardFacade>();
             foreach (IEntity receiver in receivers)
                 if (IsAlive(receiver) && receiver.Id != friendly.Id &&
@@ -499,7 +501,7 @@ namespace EmpireAtWar.Services.UnitOrders
             IReadOnlyList<Vector3> waypoints)
         {
             if (waypoints.Count == 0) return;
-            List<IWaypointMoveFacade> commands = Collect<IWaypointMoveFacade>(receivers);
+            List<IWaypointMoveFacade> commands = Collect<IWaypointMoveFacade>(ById(receivers));
             List<Vector3> slots = Compact(commands, waypoints[0],
                 command => command.WorldPosition, command => command.NavigationRadius);
             for (int i = 0; i < commands.Count; i++)
@@ -522,7 +524,7 @@ namespace EmpireAtWar.Services.UnitOrders
 
         public void IssueRetreat(IReadOnlyList<IEntity> receivers)
         {
-            List<IRetreatFacade> commands = Collect<IRetreatFacade>(receivers);
+            List<IRetreatFacade> commands = Collect<IRetreatFacade>(ById(receivers));
             if (commands.Count == 0) return;
             if (!TryGetRetreatPoint(receivers[0].Owner, out Vector3 point))
                 throw new InvalidOperationException(
@@ -535,7 +537,7 @@ namespace EmpireAtWar.Services.UnitOrders
 
         public void IssueRetreat(IReadOnlyList<IEntity> receivers, Vector3 point)
         {
-            List<IRetreatFacade> commands = Collect<IRetreatFacade>(receivers);
+            List<IRetreatFacade> commands = Collect<IRetreatFacade>(ById(receivers));
             if (commands.Count == 0) return;
             List<Vector3> slots = Compact(commands, point,
                 command => command.WorldPosition, command => command.NavigationRadius);
@@ -583,6 +585,15 @@ namespace EmpireAtWar.Services.UnitOrders
                 commands.Add(command);
             }
             return commands;
+        }
+
+        // Slots are laid out in entity-id order: the same group gets the same slots whatever order the selection,
+        // the AI or the network listed it in (formation centres, greedy ties and pace clusters depend on order).
+        private static List<IEntity> ById(IReadOnlyList<IEntity> receivers)
+        {
+            List<IEntity> sorted = new List<IEntity>(receivers);
+            sorted.Sort((first, second) => first.Id.CompareTo(second.Id));
+            return sorted;
         }
 
         private static bool IsAlive(IEntity entity) =>

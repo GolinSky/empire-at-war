@@ -10,6 +10,12 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
     /// </summary>
     public interface IShipThreatSense
     {
+        /// <summary>
+        /// Whether the ship picks strikecraft as its own target (and turns its hull to them):
+        /// <see cref="ShipEngagement.PicksStrikecraft"/>. Other ships leave squadrons to their guns.
+        /// </summary>
+        bool PicksStrikecraft { get; }
+
         /// <summary>Hull or shields dropped within <see cref="ShipThreatSense.RECENT_DAMAGE_SECONDS"/>.</summary>
         bool WasDamagedRecently { get; }
 

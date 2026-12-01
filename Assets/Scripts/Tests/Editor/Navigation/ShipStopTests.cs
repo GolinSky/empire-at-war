@@ -89,6 +89,7 @@ namespace EmpireAtWar.Tests.Editor
         private sealed class FakeMovement : IShipMovement
         {
             public Vector3 CurrentPosition => Vector3.zero;
+            public Vector3 Forward => Vector3.forward;
             public bool IsMoving => false;
             public bool IsArriving => false;
             public float NavigationRadius => 1f;

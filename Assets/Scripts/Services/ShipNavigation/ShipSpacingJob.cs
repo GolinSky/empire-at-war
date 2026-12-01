@@ -17,6 +17,9 @@ namespace EmpireAtWar.Services.ShipNavigation
         // turned its stern to the target for a short hop (battle 2026-11-30: 45 of 164 settles were 90-135° off the
         // bow). The ship slides ahead past the blocker instead (see SlideGoal).
         internal const float MAX_SETTLE_TURN_DEGREES = 90f;
+        // A ship whose bow points this close to its target is bow-on: it spaces out along its bow, never sideways.
+        // A sideways hop turned a Devastator 135° off the station and back (battle 2026-12-01).
+        internal const float BOW_ON_DEGREES = 45f;
 
         [ReadOnly] public NativeArray<ShipSpacingInput> Inputs;
         [ReadOnly] public NativeParallelHashMap<int2, int2> Ranges;
@@ -134,6 +137,8 @@ namespace EmpireAtWar.Services.ShipNavigation
                 return other.Position + away * clearance;
             }
             float2 radial = math.normalize(fromTarget);
+            if (math.dot(own.Forward, -radial) >= math.cos(math.radians(BOW_ON_DEGREES)))
+                return Advance(own.Position, separation, own.Forward, clearance);
             float2 tangent = new float2(-radial.y, radial.x);
             // Away from the blocker's side; a blocker on the ship–target line falls back to heading, then ids.
             float side = math.dot(tangent, separation);
@@ -144,9 +149,15 @@ namespace EmpireAtWar.Services.ShipNavigation
             // Away from the blocker would be behind the beam: slide ahead past it. Only one ship of a pair yields, so
             // refusing left matched broadside pairs stacked for minutes (battle 2026-12-01: 120 s).
             if (math.dot(tangent, own.Forward) < 0f) tangent = -tangent;
-            float along = math.dot(separation, tangent);
+            return Advance(own.Position, separation, tangent, clearance);
+        }
+
+        // The point along the direction where the pair is exactly clearance apart, past the blocker if it is ahead.
+        private static float2 Advance(float2 position, float2 separation, float2 direction, float clearance)
+        {
+            float along = math.dot(separation, direction);
             float step = -along + math.sqrt(along * along + clearance * clearance - math.lengthsq(separation));
-            return own.Position + tangent * step;
+            return position + direction * step;
         }
 
         private static float2 CoincidentDirection(int ownId, int otherId)

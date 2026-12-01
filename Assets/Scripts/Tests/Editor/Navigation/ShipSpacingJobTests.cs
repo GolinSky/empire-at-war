@@ -186,12 +186,13 @@ namespace EmpireAtWar.Tests.Movement
         }
 
         [Test]
-        public void HeldShip_SlidesSidewaysAroundTargetAndClearsBlocker()
+        public void BroadsideHeldShip_SlidesSidewaysAroundTargetAndClearsBlocker()
         {
             var ships = new[] { Ship(1, new float2(0f, 100f)), Ship(2, new float2(3f, 96f)) };
             ships[1].TargetPosition = new float2(0f, 200f);
             float2 toTarget = ships[1].TargetPosition - ships[1].Position;
-            ships[1].Forward = math.normalize(toTarget);
+            float2 bearing = math.normalize(toTarget);
+            ships[1].Forward = new float2(bearing.y, -bearing.x);
 
             ShipSpacingResult result = Solve(ships, 1);
 
@@ -203,6 +204,25 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(math.dot(step, ships[1].Position - ships[0].Position), Is.GreaterThan(0f));
             Assert.That(math.distance(result.Goal, ships[1].TargetPosition),
                 Is.EqualTo(math.sqrt(math.lengthsq(toTarget) + math.lengthsq(step))).Within(0.001f));
+        }
+
+        // A bow-on ship never hops sideways: a Devastator turned 135° off a station and back (battle 2026-12-01).
+        [Test]
+        public void BowOnHeldShip_SpacesOutAlongItsBow()
+        {
+            var ships = new[] { Ship(1, new float2(0f, 100f)), Ship(2, new float2(3f, 96f)) };
+            ships[1].TargetPosition = new float2(0f, 400f);
+            float2 bearing = math.normalize(ships[1].TargetPosition - ships[1].Position);
+            // 30° off the target: still bow-on.
+            ships[1].Forward = math.mul(float2x2.Rotate(math.radians(30f)), bearing);
+
+            ShipSpacingResult result = Solve(ships, 1);
+
+            float clearance = ships[0].Radius + ships[1].Radius + ShipSpacingJob.SEPARATION_MARGIN;
+            float2 step = result.Goal - ships[1].Position;
+            Assert.That(result.HasCorrection, Is.True);
+            Assert.That(math.dot(math.normalize(step), ships[1].Forward), Is.EqualTo(1f).Within(0.001f));
+            Assert.That(math.distance(result.Goal, ships[0].Position), Is.EqualTo(clearance).Within(0.001f));
         }
 
         [Test]

@@ -170,7 +170,12 @@ namespace EmpireAtWar.Entities.Ship.Orders
                 ShipOrderTelemetry.Record(_telemetrySource, _abilityCaster, _orders, _movement, _weapon, _radar,
                     "settle", settleEvent, _stateMachine.CurrentState.GetType().Name,
                     attacking ? _attackTargetState.AttackDiagnostics : "");
-            RecordMovementEvent("plan", (_movement as IShipMovementDiagnostics)?.TakePlanEvent());
+            string planEvent = (_movement as IShipMovementDiagnostics)?.TakePlanEvent();
+            // Pace group of this order (one spatial cluster): lets telemetry spot a group splitting around an obstacle.
+            if (planEvent != null && _pace != null)
+                planEvent += string.Format(System.Globalization.CultureInfo.InvariantCulture, " group={0}.{1}",
+                    _pace.OrderId, System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(_pace));
+            RecordMovementEvent("plan", planEvent);
             RecordMovementEvent("turn", (_movement as IShipMovementDiagnostics)?.TakeTurnEvent());
             if (_stateMachine.CurrentState == _attackMoveState)
                 RecordMovementEvent("attackMove", _attackMoveState.TakeAttackMoveEvent());

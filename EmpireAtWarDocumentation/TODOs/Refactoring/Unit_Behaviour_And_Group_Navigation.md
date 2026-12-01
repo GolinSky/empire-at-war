@@ -70,7 +70,11 @@ Pose ArrivalPose(slot)
 - [x] 0. User-reported fixes (2026-12-01): facing dwell, rear rows close in, heading-aware escape.
 - [~] 2. Stances — built 2026-12-01, then **removed the same day at user request** ("not needed, simplify; attack-move covers it"). Idle ships never move on their own; no stance UI, save field or network field. Revisit only if asked.
 - [x] 3. One rule source (bounded): idle never self-orders; the after-kill attack-move fallback is the only self-order (in `ShipOrderRunner.CompleteOrder`); `ShipFacingDwell` is the one facing rule for self-picked targets. Full intent object rejected: states already funnel through `ShipOrderRunner`.
-- [ ] 4. `PlanGroup` + `Sample()`; replace per-ship plans and `ShipSpacingCoordinator` corrections.
+- [ ] 4. `PlanGroup` + `Sample()`; replace per-ship plans and `ShipSpacingCoordinator` corrections. Staged (user chose 2026-12-01):
+  - [x] 4a-1. Deterministic, non-crossing slots for every group order.
+  - [ ] 4a-2. One shared group route — open question below.
+  - [ ] 4b (+ step 5). Ships follow moving slots along the group route.
+  - [ ] 4c. Remove `PaceCluster`, attack-move pull-back, `ShipSpacingCoordinator` corrections.
 - [ ] 5. Pure pursuit follower replacing the flag-based route player.
 
 ## References
@@ -111,6 +115,27 @@ Pose ArrivalPose(slot)
   - Verified: `Navigation` 448/448. In-game check pending.
 - Verification (after removal + facing fix): `Navigation` 447/447, `Composition` 40/40; fixtures `UnitActionsPresenterTests` 8, `PlayerCommandSinkTests` 18, `PlayerOrderInputHandlerTests` 54, `ReconnectOrderBaselineTests` 3, `UnitActionsPrefabTests` 2, `ShipAbilityServiceTests` 83 — all passed. `ShipMoveComponent` sticky bow-on has no unit test (MonoBehaviour); in-game check needed.
 - Pending user checks in game: rear rows close in; passing squadrons/ships no longer swing hulls; no flip-flop broadside ↔ bow-on; no backward pivot near obstacles.
+- Step 4a-1 (2026-12-01): slots no longer depend on receiver list order or cross.
+  - `UnitOrderService.ById`: Move, AttackMove, capped Attack, Guard, WaypointMove, Retreat lay out slots in entity-id order (formation centre sums, greedy ties, `Array.Sort` of attack sides and pace clusters were order-dependent). Explicit-destination/offset overloads keep the caller's pairing.
+  - `FormationModel.Untangle`: after greedy compact assignment, swap slot pairs while the summed path length strictly drops → no crossing paths; the point ship keeps the point. Covers player, AI (`EnemyUnitCommander`) and the one-row attack-move clump.
+  - Tests: `UnitOrderServiceTests.GroupOrder_SameShipsInAnyListOrderGetTheSameSlots` (Move, AttackMove, Attack, Guard, Retreat), `FormationModelTests.CalculateCompactDestinations_PathsNeverCross` (5 seeds). Both failed with the fix disabled (Attack, Guard; 5/5 seeds).
+  - Verified: `Navigation` 453/453, `BattleInput` 500/500, `EnemyAi` 918/918.
+- Step 4a-2 open question (2026-12-01): a shared group route is not a drop-in change.
+  - Ships fly at different heights and see different obstacles (`BuildNavigationContacts` filters by hull span); graphs are per clearance. One corridor must use every obstacle and the largest clearance → big ships lose fly-over paths and take longer detours.
+  - A* runs only when the straight line is blocked, so one search per group saves little CPU; the gain is the group passing obstacles on one side.
+  - Needs a group token from `ShipOrderRunner` (`_pace`) through `IShipMovement` to `ShipNavigationService.PlanRoute`.
+  - No telemetry yet shows groups splitting around obstacles. Measure that first (log route side per cluster), then decide.
+  - Logging added (2026-12-01, user chose "logging first"): `plan` telemetry rows end with `detour=(x,z)|none` (first path corner, `ShipMoveComponent.NotePlan`) and `group=<orderId>.<cluster>` when the ship is in a pace cluster (`ShipOrderRunner`). Report: `python Tools/BattleAudit/group_splits.py <…_ai_orders.csv>` — counts groups whose ships pass the same obstacle (corners < 1,500 apart) on opposite sides. Script tests: `Tools/BattleAudit/test_group_splits.py` 3/3. `Ships` 644/644.
+  - Next: user plays a battle with group moves past asteroid fields → run the report → decide on 4a-2.
+- Battle 16:01 (`Loading_20261201_160143`, 12 min) review and fixes (2026-12-01):
+  - Group splits: 44 groups, 16 with ≥2 detours, 6 split — all AI, none human. Shared route (4a-2) parked unless splits show in game.
+  - Hull turns at squadrons: 185 of 399 look turns (56 ≥ 90°). Victory I turned 148° to Y-Wings behind it that died 0.7 s later. Victory II turned 162° to a Nebulon-B behind it. Devastator: a sideways settle hop beside a station left it 135° off and needed a 120° turn back.
+  - Decision (user): only anti-strikecraft escorts pick squadrons — `ShipEngagement.PicksStrikecraft(roles, class)` = `AntiStrikecraft` role, not `Carrier`, corvette/frigate (CR90/CR70, Tartan, Raider, Patrol Frigate, C-9979, CD-273, Carrack, Diamond, Lupus). Exposed as `IShipThreatSense.PicksStrikecraft` (`ShipThreatSense` reads `IShipData`); applied in `SelectThreat` (Idle, Guard), `AttackMoveState` facing (`SelectTarget` eligibility) and `HuntState`. Guns still fire at squadrons.
+  - Point defense: every mount of family `PointDefense` (weapon types 14, 62, 80, 97) covers 360° (`WeaponHardPoint._isFullCircle` overrides the authored `yAxisRange`); 90 of 114 mounts had < 360°. Range 200 vs squadron weapons 60–80 → unchanged.
+  - Turn cost: `IShipMovement.Forward`; `ShipEngagement.IsAhead` (≤ 100° off the bow). `AttackMoveEngagement.ShipFacingRank(inReach 12, ahead 6, preferred 3, threat 0–2)`; `SelectThreat` takes an enemy ahead before one behind whatever the threat rank.
+  - Bow-on spacing: `ShipSpacingJob.BOW_ON_DEGREES` = 45; a bow-on ship spaces out along its bow (`Advance`), never sideways.
+  - Tests: `PicksStrikecraft_OnlyAntiStrikecraftEscortsThatAreNotCarriers` (6 cases), `SelectThreat_ShipThatDoesNotPickStrikecraftNeverTargetsASquadron`, `SelectThreat_EnemyAheadBeatsAnAttackerBehindTheHull`, `SelectTarget_ShipFacingRankPutsAnEnemyAheadBeforeAPreferredOrThreateningOneBehind`, `BowOnHeldShip_SpacesOutAlongItsBow`; `HeldShip_SlidesSideways…` → `BroadsideHeldShip_SlidesSideways…`. No unit test for the point-defense arc override (MonoBehaviour built by injection).
+  - Verified: `Navigation` 462/462, `Combat` 404/404, `Ships` 644/644, `Composition` 40/40. In-game check pending.
 
 ## Files
 - `Assets/Scripts/Entities/Ship/Orders/ShipOrderRunner.cs`

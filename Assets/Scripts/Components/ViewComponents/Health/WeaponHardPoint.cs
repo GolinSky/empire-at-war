@@ -36,6 +36,9 @@ namespace EmpireAtWar.ViewComponents.Health
         private HitAccumulator _hits;
         // Local yaw the mount points at, inside the firing arc. Turning has no visual; it only delays the salvo.
         private float _mountYaw;
+        // Point defense covers the whole circle whatever the authored arc (user 2026-12-01): big ships never turn the
+        // hull for squadrons, so their point defense must reach strikecraft on every side.
+        private bool _isFullCircle;
         private float _turnEndTime = float.NegativeInfinity;
         // Sequence generation of the last emitted shot; a new generation marks a salvo's first shot.
         private int _lastShotGeneration = -1;
@@ -51,8 +54,8 @@ namespace EmpireAtWar.ViewComponents.Health
         public bool Destroyed { get; private set; }
         public bool IsBusy => _sequence.IsBusy || !_reloadTimer.IsComplete || Time.time < _turnEndTime;
         public float MaxAttackDistance => _maxAttackDistance * _modifiers.VisionMultiplier;
-        public float MinYaw => yAxisRange.Min;
-        public float MaxYaw => yAxisRange.Max;
+        public float MinYaw => _isFullCircle ? -180f : yAxisRange.Min;
+        public float MaxYaw => _isFullCircle ? 180f : yAxisRange.Max;
         internal bool IsMainBattery => mainBattery;
         internal int ShotsPerSalvo => _profile.ShotsPerSalvo;
         internal bool StrikecraftOnly => _profile.StrikecraftOnly;
@@ -117,6 +120,7 @@ namespace EmpireAtWar.ViewComponents.Health
             _strikecraftOwner = strikecraftOwner;
             _poolPrewarmer = poolPrewarmer;
             _profile = profile;
+            _isFullCircle = profile.Family == WeaponFamily.PointDefense;
             _maxAttackDistance = maxAttackDistance;
             _missSpread = missSpread;
             _hits = new HitAccumulator(Random.value);

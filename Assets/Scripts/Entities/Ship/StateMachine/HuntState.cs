@@ -20,6 +20,7 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
         private readonly IEntityLocator _locator;
         private readonly IPlayerRelations _relations;
         private readonly IFocusFireClaim _focusFire;
+        private readonly IShipThreatSense _threats;
         private IEntity _target;
 
         private readonly UnitOrderSettings _settings;
@@ -36,9 +37,10 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
         public HuntState(IShipMovement movement, IWeaponComponent weapon,
             IAttackDataFactory attackDataFactory, IEntityLocator locator,
             IPlayerRelations relations, IVisionService visionService,
-            UnitOrderSettings settings, PlayerId side, IFocusFireClaim focusFire)
+            UnitOrderSettings settings, PlayerId side, IFocusFireClaim focusFire, IShipThreatSense threats)
         {
             _focusFire = focusFire;
+            _threats = threats;
             _relations = relations;
             _visionService = visionService;
             _movement = movement;
@@ -110,7 +112,7 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
             foreach (IEntity entity in _locator.Entities)
             {
                 if (!_relations.IsHostile(_side, entity.Owner) || entity.HealthModel.IsDestroyed ||
-                    !entity.HealthModel.HasUnits || entity.IsCloaked()) continue;
+                    !entity.HealthModel.HasUnits || entity.IsCloaked() || !ShipEngagement.MayPick(entity, _threats)) continue;
                 if (!_visionService.IsVisible(_side, entity)) continue;
                 bool isOpen = _focusFire.HasSlot(entity);
                 if (hasOpen && !isOpen) continue;

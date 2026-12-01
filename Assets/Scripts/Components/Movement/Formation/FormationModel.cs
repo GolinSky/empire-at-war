@@ -191,8 +191,12 @@ namespace EmpireAtWar.Components.Movement.Formation
             try
             {
                 Array.Clear(assigned, 0, slotOffset + slots.Count);
+                int pointShip = -1;
                 if (assignedCount != 0)
-                    assigned[FindClosestPosition(positions, targetCenter, assigned, 0)] = true;
+                {
+                    pointShip = FindClosestPosition(positions, targetCenter, assigned, 0);
+                    assigned[pointShip] = true;
+                }
 
                 for (int assignmentIndex = assignedCount; assignmentIndex < positions.Count; assignmentIndex++)
                 {
@@ -202,11 +206,50 @@ namespace EmpireAtWar.Components.Movement.Formation
                     assigned[positionIndex] = true;
                     assigned[slotOffset + slotIndex] = true;
                 }
+                Untangle(positions, destinations, pointShip);
             }
             finally
             {
                 ArrayPool<bool>.Shared.Return(assigned);
             }
+        }
+
+        /// <summary>
+        /// Swaps slot pairs while it shortens the two paths together, so no two ships fly across each other. Greedy
+        /// nearest-slot picks left crossing paths. Every slot is spaced for the largest hull, so any swap keeps the
+        /// clearance. The ship on the point keeps it. Deterministic: fixed index order, strict improvement only.
+        /// </summary>
+        private static void Untangle(IReadOnlyList<FormationPoint> positions, IList<FormationPoint> destinations,
+            int pointShip)
+        {
+            const float MIN_GAIN = 0.001f;
+            bool swapped = true;
+            for (int pass = 0; swapped && pass < positions.Count * positions.Count; pass++)
+            {
+                swapped = false;
+                for (int first = 0; first < positions.Count; first++)
+                {
+                    if (first == pointShip) continue;
+                    for (int second = first + 1; second < positions.Count; second++)
+                    {
+                        if (second == pointShip) continue;
+                        float kept = Length(positions[first], destinations[first]) +
+                                     Length(positions[second], destinations[second]);
+                        float exchanged = Length(positions[first], destinations[second]) +
+                                          Length(positions[second], destinations[first]);
+                        if (exchanged >= kept - MIN_GAIN) continue;
+                        (destinations[first], destinations[second]) = (destinations[second], destinations[first]);
+                        swapped = true;
+                    }
+                }
+            }
+        }
+
+        private static float Length(FormationPoint from, FormationPoint to)
+        {
+            float x = to.X - from.X;
+            float z = to.Z - from.Z;
+            return (float)Math.Sqrt(x * x + z * z);
         }
 
         /// <summary>

@@ -10,6 +10,7 @@ namespace EmpireAtWar.Tests.Editor
     /// </summary>
     public sealed class FakeShipThreats : IShipThreatSense
     {
+        public bool PicksStrikecraft { get; set; } = true;
         public bool WasDamagedRecently { get; set; }
         public HashSet<IEntity> SelfAttackers { get; } = new HashSet<IEntity>();
         public HashSet<IEntity> StationAttackers { get; } = new HashSet<IEntity>();

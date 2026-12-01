@@ -50,6 +50,7 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
         private readonly Func<IEntity, bool> _isInHeldReach;
         private readonly Func<bool> _hasEnemyInHeldReach;
         private readonly Func<IEntity, int> _priority;
+        private readonly Func<IEntity, bool> _mayPick;
         private readonly IShipThreatSense _threats;
         private AttackMoveEngagement _nextEngagement;
         private AttackMoveEngagement _engagement;
@@ -118,8 +119,9 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
             _isInHeldReach = enemy => ShipEngagement.CanEngage(enemy, _movement, _weapon, isHolding: true);
             _hasEnemyInHeldReach = HasEnemyInHeldReach;
             _priority = enemy => AttackMoveEngagement.ShipFacingRank(
-                ShipEngagement.CanEngage(enemy, _movement, _weapon), ShipEngagement.IsPreferred(enemy, _weapon),
-                ShipEngagement.ThreatRank(enemy, threats));
+                ShipEngagement.CanEngage(enemy, _movement, _weapon), ShipEngagement.IsAhead(enemy, _movement),
+                ShipEngagement.IsPreferred(enemy, _weapon), ShipEngagement.ThreatRank(enemy, threats));
+            _mayPick = enemy => ShipEngagement.MayPick(enemy, _threats);
         }
 
         public void SetData(Vector3 destination, AttackMoveEngagement engagement)
@@ -229,7 +231,7 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
                 // until it leaves reach, an out-of-reach one until another enemy comes into reach.
                 IEntity next = _engagement.KeepsFacing(_facingTarget, _isInHeldReach, _hasEnemyInHeldReach)
                     ? _facingTarget
-                    : _engagement.SelectTarget(_member, _rangeTo, NOT_PREFERRED, priority: _priority);
+                    : _engagement.SelectTarget(_member, _rangeTo, NOT_PREFERRED, _mayPick, _priority);
                 if (next == null && _facingTarget != null) _movement.CancelCombatHold();
                 if (next != _facingTarget)
                 {
