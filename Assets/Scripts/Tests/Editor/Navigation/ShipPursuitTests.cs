@@ -319,6 +319,45 @@ namespace EmpireAtWar.Tests.Movement
             }
         }
 
+        // Battle 2026-12-01 19:07: a Heavy Dreadnought chained attacks onto Vultures and Coyotes after each kill.
+        [Test]
+        public void Attack_TargetKilled_AShipThatIsNotAnEscortNeverTakesASquadronNext()
+        {
+            GameObject fighterObject = new GameObject("Near fighter");
+            AbilityCaster caster = new AbilityCaster(_target, _movement, ShipAbilityId.BoostEnginePower)
+                { PicksStrikecraft = false };
+            var abilityRelations = TestPlayers.CreateDuel();
+            ShipAbilityService abilities = new ShipAbilityService(new AbilityFactory(new RecordingAbility()),
+                abilityRelations, new VisionService(abilityRelations, fogEnabled: false));
+            try
+            {
+                fighterObject.transform.position = new Vector3(0f, 0f, 80f);
+                Target fighter = new Target(fighterObject.transform) { Id = 3 };
+                fighter.Health.ShipClass = ShipClass.Fighter;
+                Radar radar = new Radar();
+                radar.Enemies.Add(fighter);
+                UnitOrderModel orders = new UnitOrderModel();
+                ShipStateMachine machine = new ShipStateMachine();
+                AttackTargetState attack = new AttackTargetState(null, _weapon, _movement, FreeFocusFireClaim.Instance);
+                AttackMoveState attackMove = new AttackMoveState(_movement, _weapon, radar, new FakeShipThreats());
+                ShipOrderRunner runner = new ShipOrderRunner(_movement, _weapon, null, orders, machine,
+                    new IdleState(_movement, _weapon, radar, new AttackDataFactory(), new FakeShipThreats(), FreeFocusFireClaim.Instance), null, attack, attackMove, null, null, null, abilities, caster, radar, null, new NoTeamContacts(), TestPlayers.Human, FreeFocusFireClaim.Instance);
+                runner.Start();
+                runner.Attack(_target, Vector3.zero);
+
+                _target.Health.IsDestroyed = true;
+                runner.Tick(0.1f);
+
+                Assert.That(orders.Target, Is.Not.SameAs(fighter), "Squadrons are left to the guns.");
+                Assert.That(orders.Current, Is.EqualTo(UnitOrderType.AttackMove));
+            }
+            finally
+            {
+                abilities.Clear();
+                Object.DestroyImmediate(fighterObject);
+            }
+        }
+
         [TestCase(false, false)]
         [TestCase(true, false)]
         [TestCase(false, true)]
@@ -1942,6 +1981,7 @@ namespace EmpireAtWar.Tests.Movement
             public IEntity Entity { get; }
             public IHealthModelObserver Health => Entity.HealthModel;
             public float RadarRange => 100f;
+            public bool PicksStrikecraft { get; set; } = true;
             public AbilityCaster(IEntity entity, Movement movement, ShipAbilityId id)
             {
                 Entity = entity;

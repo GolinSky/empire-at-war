@@ -107,6 +107,18 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(FindTarget(caster), Is.SameAs(near));
         }
 
+        // Battle 2026-12-01 19:07: automatic Assault sent a Heavy Dreadnought after Coyote bombers.
+        [TestCase(true)]
+        [TestCase(false)]
+        public void OnlySquadronsInRange_OnlyAnEscortCasterOpensOnThem(bool picksStrikecraft)
+        {
+            FakeCaster caster = AddCaster(new AssaultSettings(), ShipAbilityId.Assault);
+            caster.PicksStrikecraft = picksStrikecraft;
+            IEntity fighters = AddShip(ShipClass.Fighter, RANGE * 0.2f);
+
+            Assert.That(FindTarget(caster), Is.SameAs(picksStrikecraft ? fighters : null));
+        }
+
         [Test]
         public void RemovedCaster_FreesItsTarget()
         {
@@ -269,6 +281,7 @@ namespace EmpireAtWar.Tests.Editor
             public IEntity Entity { get; }
             public IHealthModelObserver Health { get; }
             public float RadarRange => RANGE * 2f;
+            public bool PicksStrikecraft { get; set; } = true;
             public UnitOrderType CurrentOrder { get; set; }
 
             public IEntity AttackTarget

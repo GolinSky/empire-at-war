@@ -2108,6 +2108,80 @@ namespace EmpireAtWar.Tests.Editor
         }
 
 
+        // Battle 2026-12-01 19:07: ring slots followed station distance; defenders passing each other swapped points and
+        // were re-ordered every decision (1,068 flips under 1 s), circling the station.
+        [Test]
+        public void DefendBase_RingSlotsStayWhenDefendersChangeTheirDistanceOrder()
+        {
+            var ships = new[]
+            {
+                new FakeShip(Vector3.right * 300f, 1), new FakeShip(Vector3.right * 400f, 2),
+                new FakeShip(Vector3.right * 500f, 3), new FakeShip(Vector3.right * 600f, 4)
+            };
+            GameObject stationView = new GameObject("Station");
+            try
+            {
+                var station = new FakeEntity(new FakeHealthModel(stationView.transform), TestPlayers.Enemy, 10);
+                var pressure = new EnemyStationPressureTracker();
+                pressure.Update(station.Id, 100f, 100f, Time.time);
+                pressure.Update(station.Id, 99f, 100f, Time.time, station.Id);
+                var orders = new FakeOrderService();
+                var executor = new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance);
+                var decision = new EnemyStrategicDecision(state: EnemyStrategicState.DefendBase,
+                    committedShipCount: ships.Length, reason: "test");
+                EnemyStrategicContext context = Context(ships, ownBase: station, stationPressure: pressure);
+                foreach (FakeEntity receiver in context.Receivers.Values) receiver.WeaponRange = 500f;
+
+                executor.Execute(decision, context);
+                Assert.That(orders.Calls.Single().Destinations.Count, Is.EqualTo(ships.Length));
+
+                // The defenders fly on: the nearest is now the farthest and the order by distance is reversed.
+                for (int i = 0; i < ships.Length; i++) ships[i].WorldPosition = Vector3.right * (900f - 100f * i);
+                orders.Calls.Clear();
+                executor.Execute(decision, context);
+
+                Assert.That(orders.Calls, Is.Empty, "Every defender keeps its point.");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(stationView); }
+        }
+
+        // Battle 2026-12-01 20:00: ships passing each other at the edge of the committed count swapped between a
+        // defense point and the gather point.
+        [Test]
+        public void DefendBase_ADefenderStaysCommittedWhenAReserveShipComesNearer()
+        {
+            var defender = new FakeShip(Vector3.right * 300f, 1);
+            var reserve = new FakeShip(Vector3.right * 600f, 2);
+            GameObject stationView = new GameObject("Station");
+            try
+            {
+                var station = new FakeEntity(new FakeHealthModel(stationView.transform), TestPlayers.Enemy, 10);
+                var pressure = new EnemyStationPressureTracker();
+                pressure.Update(station.Id, 100f, 100f, Time.time);
+                pressure.Update(station.Id, 99f, 100f, Time.time, station.Id);
+                var orders = new FakeOrderService();
+                var executor = new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance);
+                var decision = new EnemyStrategicDecision(state: EnemyStrategicState.DefendBase,
+                    committedShipCount: 1, reason: "test");
+                EnemyStrategicContext context = Context(new[] { defender, reserve }, ownBase: station,
+                    stationPressure: pressure);
+                foreach (FakeEntity receiver in context.Receivers.Values) receiver.WeaponRange = 500f;
+
+                executor.Execute(decision, context);
+                OrderCall defend = orders.Calls.Single(call => call.Destinations != null);
+                Assert.That(defend.Receivers.Single().Id, Is.EqualTo(context.Receivers[defender].Id));
+
+                reserve.WorldPosition = Vector3.right * 100f;
+                defender.WorldPosition = Vector3.right * 400f;
+                orders.Calls.Clear();
+                executor.Execute(decision, context);
+
+                Assert.That(orders.Calls.Where(call => call.Destinations != null), Is.Empty,
+                    "The defender keeps its point; the nearer reserve ship is not swapped in.");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(stationView); }
+        }
+
         [TestCase(true)]
         [TestCase(false)]
         public void DefendBase_FacesKnownThreatOrUsesRingWithoutRepullingCompletedOrders(bool hasBearing)

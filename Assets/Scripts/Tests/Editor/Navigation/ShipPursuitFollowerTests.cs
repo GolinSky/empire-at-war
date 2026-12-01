@@ -132,6 +132,93 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(follower.Speed, Is.Zero);
         }
 
+        // Battle 2026-12-01 19:07: a Praetor (speed 25, 5°/s) weaved and circled for 95 s on an attack approach that
+        // started 123° off its bow at 2 units/s: a crawl-speed floor kept it too fast to make its turn.
+        [Test]
+        public void SlowTurningShip_RouteFarOffTheBowAtCrawlSpeed_ArrivesWithoutCircling()
+        {
+            const float SPEED = 25f;
+            const float ROTATION = 5f;
+            const float TURN_ACCELERATION = 2.5f;
+            var follower = new ShipPursuitFollower();
+            follower.SetPose(Vector3.zero, Quaternion.LookRotation(Vector3.forward), 2.1f, 0f);
+            Vector3 goal = Quaternion.Euler(0f, 123f, 0f) * Vector3.forward * 900f;
+            follower.Follow(Route(ShipRoutePiece.Line(Vector3.zero, goal)));
+
+            float turned = 0f;
+            int reversals = 0;
+            float side = 0f;
+            Quaternion previous = follower.Rotation;
+            for (float time = 0f; time < 400f && !follower.IsComplete; time += DELTA_TIME)
+            {
+                follower.Step(DELTA_TIME, SPEED, SPEED / ShipRouteSpeedProfile.SPEED_RAMP_TIME, ROTATION,
+                    TURN_ACCELERATION);
+                turned += Quaternion.Angle(previous, follower.Rotation);
+                previous = follower.Rotation;
+                if (Mathf.Abs(follower.YawRate) < 0.5f) continue;
+                float sign = Mathf.Sign(follower.YawRate);
+                if (side != 0f && sign != side) reversals++;
+                side = sign;
+            }
+
+            Assert.That(follower.IsComplete, Is.True, "It reaches the end of the route.");
+            Assert.That(turned, Is.LessThan(123f + 30f), "One turn onto the route, no circling.");
+            Assert.That(reversals, Is.LessThanOrEqualTo(1), "No weaving.");
+        }
+
+        [Test]
+        public void SlowTurningShip_StartingBesideAStraightRoute_JoinsItWithoutWeaving()
+        {
+            const float SPEED = 25f;
+            const float ROTATION = 5f;
+            const float TURN_ACCELERATION = 2.5f;
+            var follower = new ShipPursuitFollower();
+            follower.SetPose(Vector3.right * 60f, Quaternion.LookRotation(Vector3.forward), SPEED, 0f);
+            follower.Follow(Route(ShipRoutePiece.Line(Vector3.zero, Vector3.forward * 3000f)));
+
+            int reversals = 0;
+            float side = 0f;
+            for (float time = 0f; time < 200f && !follower.IsComplete; time += DELTA_TIME)
+            {
+                follower.Step(DELTA_TIME, SPEED, SPEED / ShipRouteSpeedProfile.SPEED_RAMP_TIME, ROTATION,
+                    TURN_ACCELERATION);
+                if (Mathf.Abs(follower.YawRate) < 0.5f) continue;
+                float sign = Mathf.Sign(follower.YawRate);
+                if (side != 0f && sign != side) reversals++;
+                side = sign;
+            }
+
+            Assert.That(reversals, Is.LessThanOrEqualTo(2), "Turn in, ease out: no repeated weave.");
+            Assert.That(Mathf.Abs(follower.Position.x), Is.LessThan(10f), "It settles on the route.");
+        }
+
+        // Battle 2026-12-01 20:00: an Acclamator at 46/s re-ordered to a point 47 behind it flickered between "past the
+        // end" and turning, then looped ~100 around it.
+        [Test]
+        public void UnderWay_GoalJustBehindInsideTheTurningCircle_BrakesAndTurnsInPlace()
+        {
+            const float SPEED = 46f;
+            const float ROTATION = 30f;
+            var follower = new ShipPursuitFollower();
+            follower.SetPose(Vector3.zero, Quaternion.LookRotation(Vector3.forward), SPEED, 0f);
+            Vector3 goal = Quaternion.Euler(0f, 131f, 0f) * Vector3.forward * 47f;
+            follower.Follow(Route(ShipRoutePiece.Line(Vector3.zero, goal)));
+
+            float travelled = 0f;
+            Vector3 previous = follower.Position;
+            for (float time = 0f; time < 60f && !follower.IsComplete; time += DELTA_TIME)
+            {
+                follower.Step(DELTA_TIME, SPEED, SPEED / ShipRouteSpeedProfile.SPEED_RAMP_TIME, ROTATION, 60f);
+                travelled += Vector3.Distance(previous, follower.Position);
+                previous = follower.Position;
+            }
+
+            Assert.That(follower.IsComplete, Is.True);
+            Assert.That(Vector3.Distance(follower.Position, goal), Is.LessThanOrEqualTo(ShipPursuitFollower.SNAP_DISTANCE),
+                "It reaches the goal instead of stopping facing away.");
+            Assert.That(travelled, Is.LessThan(130f), "Brake, turn, go: no loop around the goal.");
+        }
+
         private static ShipPursuitFollower AtRest(Vector3 position, Vector3 forward)
         {
             ShipPursuitFollower follower = new ShipPursuitFollower();

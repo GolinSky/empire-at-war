@@ -15,6 +15,9 @@ namespace EmpireAtWar.Components.Ship.Movement
         // Carrot distance: this many seconds of travel, never below MIN_LOOKAHEAD.
         internal const float LOOKAHEAD_SECONDS = 1.5f;
         internal const float MIN_LOOKAHEAD = 8f;
+        // ...and never below this share of the turning radius at the current speed: a carrot well inside the turning
+        // circle made slow-turning hulls overshoot and weave (a Praetor at 5°/s circled for 95 s, battle 2026-12-01).
+        internal const float LOOKAHEAD_TURN_RADII = 0.5f;
         // A ship this slow with its route this far off the bow turns in place before it moves.
         internal const float PIVOT_SPEED = 0.5f;
         internal const float PIVOT_START_DEGREES = 60f;
@@ -30,6 +33,9 @@ namespace EmpireAtWar.Components.Ship.Movement
         private int _carrotPieceIndex;
         private float _routeDistance;
         private bool _isPivoting;
+        // Braking to turn back in place: kept until the hull is slow enough to pivot, or the turn back half-made
+        // re-accelerated it into a loop around the goal.
+        private bool _isBrakingToTurnBack;
         private bool _isBraking;
 
         public Vector3 Position { get; private set; }
@@ -62,6 +68,7 @@ namespace EmpireAtWar.Components.Ship.Movement
             _carrotPieceIndex = 0;
             _routeDistance = 0f;
             _isBraking = false;
+            _isBrakingToTurnBack = false;
             IsComplete = false;
             _route.EvaluateDistance(0f, ref _pieceIndex, out Vector3 tangent, out _);
             RouteTangent = tangent;
@@ -103,7 +110,9 @@ namespace EmpireAtWar.Components.Ship.Movement
                 return;
             }
 
-            float lookahead = Mathf.Max(MIN_LOOKAHEAD, Speed * LOOKAHEAD_SECONDS);
+            float turnRadius = Speed / Mathf.Max(rotationSpeed * Mathf.Deg2Rad, Mathf.Epsilon);
+            float lookahead = Mathf.Max(MIN_LOOKAHEAD, Mathf.Max(Speed * LOOKAHEAD_SECONDS,
+                turnRadius * LOOKAHEAD_TURN_RADII));
             UpdateProgress(lookahead);
             Vector3 end = _route.EvaluateDistance(_route.Length, ref _carrotPieceIndex, out _, out _);
             Vector3 carrot = _route.EvaluateDistance(_routeDistance + lookahead, ref _carrotPieceIndex,
@@ -112,8 +121,11 @@ namespace EmpireAtWar.Components.Ship.Movement
             float endDistance = toEnd.magnitude;
             bool isLastStretch = _route.Length - _routeDistance <= lookahead;
             Vector3 aim = PlanarGeometry.Flatten(isLastStretch ? toEnd : carrot - Position);
-            // Past the end with the end behind the bow: stop here rather than loop back to it.
-            bool isPastEnd = isLastStretch && Vector3.Dot(aim, Forward) < 0f;
+            // Past the end with the end behind the bow: stop here rather than loop back to it. Only once progress reached
+            // the end: a route that starts with its end behind the ship has not been passed (battle 2026-12-01 20:00:
+            // an Acclamator flickered between stopping and turning on a goal 47 behind it).
+            bool isPastEnd = isLastStretch && Vector3.Dot(aim, Forward) < 0f &&
+                _routeDistance >= _route.Length - SNAP_DISTANCE;
             if (isPastEnd) aim = Forward;
             LastAim = aim;
             float bearing = aim.sqrMagnitude > Mathf.Epsilon
@@ -131,34 +143,44 @@ namespace EmpireAtWar.Components.Ship.Movement
                 return;
             }
 
+            // Nearly stopped with the route far off the bow: turn in place rather than crawl around a circle.
+            if (Speed <= PIVOT_SPEED && (bearing > PIVOT_START_DEGREES || _isBrakingToTurnBack) && !isPastEnd)
+            {
+                _isBrakingToTurnBack = false;
+                _isPivoting = bearing > PIVOT_END_DEGREES;
+                if (_isPivoting) return;
+            }
             Rotation = ShipRotationKinematics.StepYaw(Rotation, aim, ref yawRate, rotationSpeed, turnAcceleration,
                 deltaTime);
             YawRate = yawRate;
-            float targetSpeed = isPastEnd ? 0f : TargetSpeed(maxSpeed, acceleration, rotationSpeed, lookahead,
-                bearing, carrotCurvature, endDistance);
+            // The end lies behind and inside the turning circle: a forward U-turn would loop around it. Brake and turn in
+            // place instead (the pivot starts once the speed is down).
+            _isBrakingToTurnBack |= bearing > 90f && endDistance < 2f * turnRadius;
+            float targetSpeed = isPastEnd || _isBrakingToTurnBack ? 0f : TargetSpeed(maxSpeed, acceleration, rotationSpeed,
+                Mathf.Max(aim.magnitude, Mathf.Epsilon), bearing, carrotCurvature, endDistance);
             Speed = Mathf.MoveTowards(Speed, targetSpeed, acceleration * deltaTime);
             Advance(deltaTime);
 
             Vector3 left = PlanarGeometry.Flatten(end - Position);
-            if (Speed > 0f || (!isPastEnd && left.magnitude > SNAP_DISTANCE && targetSpeed > 0f)) return;
+            if (Speed > 0f || _isBrakingToTurnBack ||
+                (!isPastEnd && left.magnitude > SNAP_DISTANCE && targetSpeed > 0f)) return;
             if (left.magnitude <= SNAP_DISTANCE) Position = end;
             YawRate = 0f;
             IsComplete = true;
         }
 
-        // Fastest speed that still makes the turn to the carrot and the route's bend there, and stops at the end.
-        private static float TargetSpeed(float maxSpeed, float acceleration, float rotationSpeed, float lookahead,
+        // Fastest speed that still makes the turn to the aim point and the route's bend there, and stops at the end.
+        // No crawl floor: a slow-turning hull must be slow enough for its turn, or it overshoots and circles.
+        private static float TargetSpeed(float maxSpeed, float acceleration, float rotationSpeed, float aimDistance,
             float bearing, float routeCurvature, float endDistance)
         {
             float turnRate = rotationSpeed * Mathf.Deg2Rad;
-            // Pure pursuit curvature to the carrot: 2 sin(a) / L (a U-turn asks for the tightest, 2 / L).
-            float pursuitCurvature = 2f * Mathf.Sin(Mathf.Min(bearing, 90f) * Mathf.Deg2Rad) / lookahead;
+            // Pure pursuit curvature to the aim point: 2 sin(a) / d (a U-turn asks for the tightest, 2 / d).
+            float pursuitCurvature = 2f * Mathf.Sin(Mathf.Min(bearing, 90f) * Mathf.Deg2Rad) / aimDistance;
             float curvature = Mathf.Max(pursuitCurvature, Mathf.Abs(routeCurvature));
             float turnLimit = curvature > Mathf.Epsilon ? turnRate / curvature : maxSpeed;
             float arrivalLimit = Mathf.Sqrt(2f * acceleration * Mathf.Max(0f, endDistance - SNAP_DISTANCE * 0.5f));
-            // Never slower than a crawl while the route still leads on: pure pursuit then still closes the turn.
-            float crawl = Mathf.Min(maxSpeed, acceleration * 0.25f);
-            return Mathf.Min(maxSpeed, arrivalLimit, Mathf.Max(turnLimit, crawl));
+            return Mathf.Min(maxSpeed, arrivalLimit, turnLimit);
         }
 
         private void Advance(float deltaTime)

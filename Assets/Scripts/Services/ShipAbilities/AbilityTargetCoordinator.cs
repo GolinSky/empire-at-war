@@ -62,7 +62,8 @@ namespace EmpireAtWar.Services.ShipAbilities
         }
 
         // Highest rank in range, then the nearest. Ranked abilities may open on stations; the others take ships
-        // before strikecraft.
+        // before strikecraft. A ship that is not an anti-strikecraft escort never opens on strikecraft: Assault
+        // ordered a Heavy Dreadnought onto Coyote bombers and turned its hull 132° (battle 2026-12-01 19:07).
         private IEntity FindFreeTarget(IShipAbilityFacade caster, ShipAbilitySlot slot)
         {
             ShipAbilityDefinition definition = slot.Definition;
@@ -77,7 +78,8 @@ namespace EmpireAtWar.Services.ShipAbilities
                      _combat.CollectTargets(caster, definition.Range, includeStations: priority != null))
             {
                 if (!ShipAbilityRange.IsInRange(caster, entity, definition.Range) ||
-                    IsTaken(sharing, slot, entity, now) || !_abilities.CanTarget(caster, definition, entity)) continue;
+                    IsTaken(sharing, slot, entity, now) || !_abilities.CanTarget(caster, definition, entity) ||
+                    !caster.PicksStrikecraft && entity.HealthModel.ShipClass.IsStrikecraft()) continue;
                 int rank = priority != null ? priority.GetTargetPriority(entity)
                     : entity.HealthModel.ShipClass.IsStrikecraft() ? 0 : 1;
                 float distance = PlanarGeometry.Distance(caster.WorldPosition, position);

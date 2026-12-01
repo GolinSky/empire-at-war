@@ -75,6 +75,8 @@ namespace EmpireAtWar.Services.Enemy
 
         private readonly List<IShipEntity> _captureShips = new List<IShipEntity>();
         private readonly List<IShipEntity> _defenseShips = new List<IShipEntity>();
+        private static readonly IComparer<IShipEntity> BY_ENTITY_ID =
+            Comparer<IShipEntity>.Create((first, second) => first.EntityId.CompareTo(second.EntityId));
         private Comparison<IShipEntity> _byDefenseDistance;
         private Vector3 _defenseCenter;
         private readonly List<FormationPoint> _positions = new List<FormationPoint>();
@@ -552,6 +554,10 @@ namespace EmpireAtWar.Services.Enemy
             // Interceptors past the focus fire limit take a defense point instead.
             if (intercept) SelectInterceptors(context, target, ships, count);
             else _interceptors.Clear();
+            // Defense slots follow entity id, not station distance: the distance order changes as ships move, and each
+            // change swapped ships between the four points (battle 2026-12-01 19:07: 1,068 re-orders under 1 s apart
+            // flipped destinations by > 200; Dispatchers circled the station turning back and forth).
+            ships.Sort(0, count, BY_ENTITY_ID);
             List<Vector3> interceptOffsets = intercept ? BattleOffsets(_stateSlots, ships, count, target) : null;
             context.DefensePointReason = hasBearing
                 ? _defenseAdvance > 0f ? "Advance toward known threat: station damaged without defenders in range." :
@@ -675,8 +681,18 @@ namespace EmpireAtWar.Services.Enemy
             if (released != null) StopRemaining(context, released, 0);
         }
 
-        private int CompareDefenseDistance(IShipEntity first, IShipEntity second) =>
-            PlanarDistance(first.WorldPosition, _defenseCenter).CompareTo(PlanarDistance(second.WorldPosition, _defenseCenter));
+        // Ships already defending answer first, then the nearest: by distance alone, ships passing each other at the
+        // edge of the committed count swapped between a defense point and the gather point (battle 2026-12-01 20:00:
+        // 240 swaps more than 500 apart within 5 s).
+        private int CompareDefenseDistance(IShipEntity first, IShipEntity second)
+        {
+            int byDefending = IsDefending(second).CompareTo(IsDefending(first));
+            return byDefending != 0 ? byDefending : PlanarDistance(first.WorldPosition, _defenseCenter)
+                .CompareTo(PlanarDistance(second.WorldPosition, _defenseCenter));
+        }
+
+        private bool IsDefending(IShipEntity ship) =>
+            _defensePoints.ContainsKey(ship) || _defenseTargets.ContainsKey(ship);
 
         private void ExecuteCapture(EnemyStrategicDecision decision, EnemyStrategicContext context, float now)
         {

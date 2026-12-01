@@ -541,18 +541,24 @@ namespace EmpireAtWar.Entities.Ship.Orders
 
         // Own radar before team vision, the dead target's class first. Enemies with a free focus fire slot come before
         // full ones; a full one is taken only when nothing else is in reach.
+        // Only anti-strikecraft escorts chain attacks onto squadrons: a Heavy Dreadnought turned after Vultures and
+        // Coyotes kill after kill (battle 2026-12-01 19:07: 103 of 266 replacements were squadrons).
+        private bool MayReplaceWith(IEntity enemy) =>
+            _abilityCaster.PicksStrikecraft || !enemy.HealthModel.ShipClass.IsStrikecraft();
+
         private IEntity FindReplacement()
         {
             ShipClass? deadClass = _attackTargetState.LastTargetClass;
             _ownCandidates.Clear();
             for (int i = 0; i < _radar.Enemies.Count; i++)
-                if (ShipEngagement.CanEngage(_radar.Enemies[i], _movement, _weapon))
+                if (MayReplaceWith(_radar.Enemies[i]) && ShipEngagement.CanEngage(_radar.Enemies[i], _movement, _weapon))
                     _ownCandidates.Add(_radar.Enemies[i]);
             _teamCandidates.Clear();
             _teamContacts.FillVisibleHostiles(_owner, _movement.CurrentPosition, REPLACEMENT_RADIUS,
                 _teamCandidates);
             for (int i = _teamCandidates.Count - 1; i >= 0; i--)
-                if (!ShipEngagement.CanEngage(_teamCandidates[i], _movement, _weapon))
+                if (!MayReplaceWith(_teamCandidates[i]) ||
+                    !ShipEngagement.CanEngage(_teamCandidates[i], _movement, _weapon))
                     _teamCandidates.RemoveAt(i);
             if (HasOpenCandidate(_ownCandidates) || HasOpenCandidate(_teamCandidates))
             {

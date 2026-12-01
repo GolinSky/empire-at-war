@@ -4,6 +4,7 @@ using EmpireAtWar.Components.Radar;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.Ship.Data;
+using EmpireAtWar.Entities.Ship.StateMachine;
 using EmpireAtWar.Extensions;
 using EmpireAtWar.Models.Health;
 using EmpireAtWar.Services.ShipAbilities;
@@ -29,6 +30,7 @@ namespace EmpireAtWar.Entities.Ship.Abilities
         public long EntityId => _entityId;
         public IHealthModelObserver Health { get; }
         public float RadarRange { get; }
+        public bool PicksStrikecraft { get; }
 
         public ShipAbilityFacade(IHealthModelObserver health, IEntityLocator entities,
             IRadarModelObserver radar, ShipData data,
@@ -38,6 +40,7 @@ namespace EmpireAtWar.Entities.Ship.Abilities
             Modifiers = modifiers;
             Health = health;
             RadarRange = radar.Range;
+            PicksStrikecraft = ShipEngagement.PicksStrikecraft(data.Roles, data.ShipClass);
             _viewTransform = viewTransform;
             _entities = entities;
             _entityId = entityId;
