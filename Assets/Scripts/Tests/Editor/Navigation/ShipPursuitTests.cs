@@ -1173,53 +1173,37 @@ namespace EmpireAtWar.Tests.Movement
             state.Exit();
         }
 
+        // User 2026-12-01: no pull-back. A groupmate stopping short for an enemy in its own reach never holds the rest
+        // of the group back (battle 18:42: 48 pull-back moves, a Quasar Fire's goal switched 5 times in 25 s).
         [Test]
-        public void AttackMove_RearShipStopsBehindAShipAheadThatStoppedShort()
-        {
-            AttackMoveEngagement engagement = new AttackMoveEngagement();
-            int front = engagement.Join();
-            // The front ship's slot is at z = 1000; it stopped 300 short when an enemy came into its range.
-            engagement.SetPullBack(front, 0f, 1000f, 0f, 0f, 300f);
-            Radar radar = new Radar();
-            Vector3 slot = Vector3.forward * 900f;
-            AttackMoveState state = new AttackMoveState(_movement, _weapon, radar, new FakeShipThreats());
-            state.SetData(slot, engagement);
-
-            state.Enter();
-
-            Assert.That(_movement.Destination, Is.EqualTo(Vector3.forward * 600f),
-                "The rear slot moves back by the same shortfall, so the rows keep their spacing.");
-            state.Exit();
-        }
-
-        [Test]
-        public void AttackMove_StoppedShipFacingAnEnemyIgnoresAClearedPullBack()
+        public void AttackMove_RearShipKeepsFlyingToItsSlotWhenAGroupmateStopsShort()
         {
             const BindingFlags PRIVATE_INSTANCE = BindingFlags.Instance | BindingFlags.NonPublic;
             AttackMoveEngagement engagement = new AttackMoveEngagement();
-            int front = engagement.Join();
-            engagement.SetPullBack(front, 0f, 1000f, 0f, 0f, 300f);
-            // Beyond reach: the ship holds on its pulled-back goal and only faces the enemy.
-            _target.Transform.position = Vector3.forward * 600f + Vector3.right * 300f;
-            Radar radar = new Radar();
-            radar.Enemies.Add(_target);
-            AttackMoveState state = new AttackMoveState(_movement, _weapon, radar, new FakeShipThreats());
-            state.SetData(Vector3.forward * 900f, engagement);
-            state.Enter();
-            _movement.FinishLeg();
+            Movement frontMovement = new Movement { CurrentPosition = Vector3.forward * 500f };
+            _target.Transform.position = Vector3.forward * 590f;
+            Radar frontRadar = new Radar();
+            frontRadar.Enemies.Add(_target);
+            AttackMoveState front = new AttackMoveState(frontMovement, _weapon, frontRadar, new FakeShipThreats());
+            front.SetData(Vector3.forward * 1000f, engagement);
+            front.Enter();
+            Assert.That(frontMovement.IsMoving, Is.False, "The front ship stops short: an enemy is in its reach.");
+
+            Vector3 slot = Vector3.forward * 900f;
+            AttackMoveState rear = new AttackMoveState(_movement, _weapon, new Radar(), new FakeShipThreats());
+            rear.SetData(slot, engagement);
+            rear.Enter();
             FieldInfo nextSearch = typeof(AttackMoveState).GetField("_nextSearchTime", PRIVATE_INSTANCE);
-            nextSearch.SetValue(state, float.NegativeInfinity);
-            state.Tick(0.1f);
-            Assert.That(state.IsEngaging, Is.True);
-            int moves = _movement.MoveCount;
+            for (int i = 0; i < 3; i++)
+            {
+                nextSearch.SetValue(rear, float.NegativeInfinity);
+                rear.Tick(0.5f);
+            }
 
-            engagement.ClearPullBack(front);
-            nextSearch.SetValue(state, float.NegativeInfinity);
-            state.Tick(0.1f);
-
-            Assert.That(_movement.MoveCount, Is.EqualTo(moves), "No pivot toward the slot off its bow.");
-            Assert.That(_movement.IsMoving, Is.False);
-            state.Exit();
+            Assert.That(_movement.Destination, Is.EqualTo(slot), "The rear ship flies on to its own slot.");
+            Assert.That(_movement.MoveCount, Is.EqualTo(1), "Its goal never changes on the way.");
+            front.Exit();
+            rear.Exit();
         }
 
         [Test]
@@ -1312,6 +1296,37 @@ namespace EmpireAtWar.Tests.Movement
             state.Tick(0.1f);
             Assert.That(Vector3.Angle(_movement.LookDirection.Value, Vector3.forward), Is.LessThan(1f),
                 "Back at the edge it stays bow-on until plain reach.");
+            state.Exit();
+        }
+
+        [Test]
+        public void AttackMove_CloseInThePlannerRefusesIsNotResentWhileTheShipHasNotMoved()
+        {
+            const BindingFlags PRIVATE_INSTANCE = BindingFlags.Instance | BindingFlags.NonPublic;
+            // Engagement range of the fake weapon is 100: the close-in goal (80 away) lies inside the arrival radius.
+            _movement.NavigationRadius = 30f;
+            _target.Transform.position = Vector3.right * 180f;
+            Radar radar = new Radar();
+            radar.Enemies.Add(_target);
+            AttackMoveState state = new AttackMoveState(_movement, _weapon, radar, new FakeShipThreats());
+            state.SetData(Vector3.zero, new AttackMoveEngagement());
+            state.Enter();
+            FieldInfo nextSearch = typeof(AttackMoveState).GetField("_nextSearchTime", PRIVATE_INSTANCE);
+            nextSearch.SetValue(state, float.NegativeInfinity);
+            state.Tick(0.1f);
+            _movement.FailMoves = true;
+            nextSearch.SetValue(state, float.NegativeInfinity);
+            state.Tick(4f);
+            int moves = _movement.MoveCount;
+            Assert.That(_movement.Destination.x, Is.EqualTo(80f).Within(0.01f), "First close-in to firing range.");
+
+            for (int i = 0; i < 4; i++)
+            {
+                nextSearch.SetValue(state, float.NegativeInfinity);
+                state.Tick(4f);
+            }
+
+            Assert.That(_movement.MoveCount, Is.EqualTo(moves), "The refused close-in is not sent again.");
             state.Exit();
         }
 

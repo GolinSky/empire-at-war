@@ -1,0 +1,195 @@
+using EmpireAtWar.Utils;
+using UnityEngine;
+
+namespace EmpireAtWar.Components.Ship.Movement
+{
+    /// <summary>
+    /// Pure pursuit route follower (Reynolds path following + arrival): each step the hull turns toward a carrot a
+    /// little ahead on the route and sets its speed from the turn it needs and the distance left. A new route keeps
+    /// the current speed and yaw rate, so a re-order mid-turn never brakes the ship or reverses its turn. A ship at rest
+    /// facing away from its route turns in place first; a ship under way turns forward through a U-turn instead.
+    /// Plain C#: the same inputs and time steps give the same poses (tests, replays).
+    /// </summary>
+    internal sealed class ShipPursuitFollower
+    {
+        // Carrot distance: this many seconds of travel, never below MIN_LOOKAHEAD.
+        internal const float LOOKAHEAD_SECONDS = 1.5f;
+        internal const float MIN_LOOKAHEAD = 8f;
+        // A ship this slow with its route this far off the bow turns in place before it moves.
+        internal const float PIVOT_SPEED = 0.5f;
+        internal const float PIVOT_START_DEGREES = 60f;
+        // A pivot ends once the carrot is this close to the bow.
+        internal const float PIVOT_END_DEGREES = 2f;
+        // Within this distance of the route's end with no speed left, the hull settles exactly on it.
+        internal const float SNAP_DISTANCE = 2f;
+        // Progress search: the projection looks this far past the current progress, in steps of the given count.
+        private const int PROGRESS_SAMPLES = 24;
+
+        private ShipRoute _route;
+        private int _pieceIndex;
+        private int _carrotPieceIndex;
+        private float _routeDistance;
+        private bool _isPivoting;
+        private bool _isBraking;
+
+        public Vector3 Position { get; private set; }
+        public Quaternion Rotation { get; private set; }
+        public float Speed { get; private set; }
+        /// <summary>Degrees per second, + right.</summary>
+        public float YawRate { get; private set; }
+        public float RouteDistance => _routeDistance;
+        public bool HasRoute => _route != null;
+        public bool IsComplete { get; private set; }
+        public bool IsPivoting => _isPivoting;
+        public bool IsBraking => _isBraking;
+        public Vector3 RouteTangent { get; private set; }
+        /// <summary>Where the hull steered on the last step (telemetry).</summary>
+        public Vector3 LastAim { get; private set; }
+
+        public void SetPose(Vector3 position, Quaternion rotation, float speed, float yawRate)
+        {
+            Position = position;
+            Rotation = rotation;
+            Speed = Mathf.Max(0f, speed);
+            YawRate = yawRate;
+        }
+
+        /// <summary>Starts a route from the current pose, keeping speed and yaw rate.</summary>
+        public void Follow(ShipRoute route)
+        {
+            _route = route;
+            _pieceIndex = 0;
+            _carrotPieceIndex = 0;
+            _routeDistance = 0f;
+            _isBraking = false;
+            IsComplete = false;
+            _route.EvaluateDistance(0f, ref _pieceIndex, out Vector3 tangent, out _);
+            RouteTangent = tangent;
+            _isPivoting = Speed <= PIVOT_SPEED &&
+                Vector3.Angle(Forward, PlanarGeometry.Flatten(tangent)) > PIVOT_START_DEGREES;
+        }
+
+        /// <summary>Slows to a stop on the current heading; the route then counts as finished.</summary>
+        public void Brake() => _isBraking = true;
+
+        public void Clear()
+        {
+            _route = null;
+            _isBraking = false;
+            _isPivoting = false;
+            IsComplete = false;
+        }
+
+        private Vector3 Forward => PlanarGeometry.Flatten(Rotation * Vector3.forward).normalized;
+
+        /// <param name="maxSpeed">Route speed (group pace and speed cap applied).</param>
+        /// <param name="acceleration">Units per second squared, both ways.</param>
+        /// <param name="rotationSpeed">Degrees per second.</param>
+        /// <param name="turnAcceleration">Degrees per second squared.</param>
+        public void Step(float deltaTime, float maxSpeed, float acceleration, float rotationSpeed,
+            float turnAcceleration)
+        {
+            if (_route == null || IsComplete || deltaTime <= 0f) return;
+            float yawRate = YawRate;
+            if (_isBraking)
+            {
+                LastAim = Forward;
+                Speed = Mathf.MoveTowards(Speed, 0f, acceleration * deltaTime);
+                Rotation = ShipRotationKinematics.StepYaw(Rotation, Forward, ref yawRate, rotationSpeed,
+                    turnAcceleration, deltaTime);
+                YawRate = yawRate;
+                Advance(deltaTime);
+                if (Speed <= 0f) IsComplete = true;
+                return;
+            }
+
+            float lookahead = Mathf.Max(MIN_LOOKAHEAD, Speed * LOOKAHEAD_SECONDS);
+            UpdateProgress(lookahead);
+            Vector3 end = _route.EvaluateDistance(_route.Length, ref _carrotPieceIndex, out _, out _);
+            Vector3 carrot = _route.EvaluateDistance(_routeDistance + lookahead, ref _carrotPieceIndex,
+                out _, out float carrotCurvature);
+            Vector3 toEnd = PlanarGeometry.Flatten(end - Position);
+            float endDistance = toEnd.magnitude;
+            bool isLastStretch = _route.Length - _routeDistance <= lookahead;
+            Vector3 aim = PlanarGeometry.Flatten(isLastStretch ? toEnd : carrot - Position);
+            // Past the end with the end behind the bow: stop here rather than loop back to it.
+            bool isPastEnd = isLastStretch && Vector3.Dot(aim, Forward) < 0f;
+            if (isPastEnd) aim = Forward;
+            LastAim = aim;
+            float bearing = aim.sqrMagnitude > Mathf.Epsilon
+                ? Mathf.Abs(ShipRotationKinematics.GetRemainingYaw(Forward, aim, yawRate))
+                : 0f;
+
+            if (_isPivoting)
+            {
+                Speed = Mathf.MoveTowards(Speed, 0f, acceleration * deltaTime);
+                Rotation = ShipRotationKinematics.StepYaw(Rotation, aim, ref yawRate, rotationSpeed,
+                    turnAcceleration, deltaTime);
+                YawRate = yawRate;
+                _isPivoting = bearing > PIVOT_END_DEGREES || Mathf.Abs(YawRate) > turnAcceleration * deltaTime;
+                Advance(deltaTime);
+                return;
+            }
+
+            Rotation = ShipRotationKinematics.StepYaw(Rotation, aim, ref yawRate, rotationSpeed, turnAcceleration,
+                deltaTime);
+            YawRate = yawRate;
+            float targetSpeed = isPastEnd ? 0f : TargetSpeed(maxSpeed, acceleration, rotationSpeed, lookahead,
+                bearing, carrotCurvature, endDistance);
+            Speed = Mathf.MoveTowards(Speed, targetSpeed, acceleration * deltaTime);
+            Advance(deltaTime);
+
+            Vector3 left = PlanarGeometry.Flatten(end - Position);
+            if (Speed > 0f || (!isPastEnd && left.magnitude > SNAP_DISTANCE && targetSpeed > 0f)) return;
+            if (left.magnitude <= SNAP_DISTANCE) Position = end;
+            YawRate = 0f;
+            IsComplete = true;
+        }
+
+        // Fastest speed that still makes the turn to the carrot and the route's bend there, and stops at the end.
+        private static float TargetSpeed(float maxSpeed, float acceleration, float rotationSpeed, float lookahead,
+            float bearing, float routeCurvature, float endDistance)
+        {
+            float turnRate = rotationSpeed * Mathf.Deg2Rad;
+            // Pure pursuit curvature to the carrot: 2 sin(a) / L (a U-turn asks for the tightest, 2 / L).
+            float pursuitCurvature = 2f * Mathf.Sin(Mathf.Min(bearing, 90f) * Mathf.Deg2Rad) / lookahead;
+            float curvature = Mathf.Max(pursuitCurvature, Mathf.Abs(routeCurvature));
+            float turnLimit = curvature > Mathf.Epsilon ? turnRate / curvature : maxSpeed;
+            float arrivalLimit = Mathf.Sqrt(2f * acceleration * Mathf.Max(0f, endDistance - SNAP_DISTANCE * 0.5f));
+            // Never slower than a crawl while the route still leads on: pure pursuit then still closes the turn.
+            float crawl = Mathf.Min(maxSpeed, acceleration * 0.25f);
+            return Mathf.Min(maxSpeed, arrivalLimit, Mathf.Max(turnLimit, crawl));
+        }
+
+        private void Advance(float deltaTime)
+        {
+            Vector3 step = Forward * (Speed * deltaTime);
+            Position += step;
+        }
+
+        // Progress is the nearest route point ahead of the last one, within one lookahead: monotonic, so a hull that
+        // drifts off a loop never skips back to an earlier lap.
+        private void UpdateProgress(float lookahead)
+        {
+            float bestDistance = _routeDistance;
+            int piece = _pieceIndex;
+            float best = PlanarGeometry.DistanceSquared(Position,
+                _route.EvaluateDistance(_routeDistance, ref piece, out _, out _));
+            float window = lookahead + Speed;
+            for (int i = 1; i <= PROGRESS_SAMPLES; i++)
+            {
+                float candidate = Mathf.Min(_route.Length, _routeDistance + window * i / PROGRESS_SAMPLES);
+                float squared = PlanarGeometry.DistanceSquared(Position,
+                    _route.EvaluateDistance(candidate, ref piece, out _, out _));
+                if (squared >= best) continue;
+                best = squared;
+                bestDistance = candidate;
+            }
+            _routeDistance = bestDistance;
+            Vector3 point = _route.EvaluateDistance(_routeDistance, ref _pieceIndex, out Vector3 tangent, out _);
+            RouteTangent = tangent;
+            // The route carries the navigation height; the follower only steers in the plane.
+            Position = new Vector3(Position.x, point.y, Position.z);
+        }
+    }
+}

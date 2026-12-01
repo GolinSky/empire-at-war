@@ -70,6 +70,10 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
         private bool _isStoppedShort;
         // Flying to firing range of the facing target, off the slot; back to the slot once nothing is left to face.
         private bool _isClosing;
+        // The last close-in: toward whom and from where. A ship that has not left that spot since, facing the same
+        // enemy, had its close-in refused by the planner (it "arrived" in place): it stops asking every few seconds.
+        private IEntity _closeInTarget;
+        private Vector3 _closeInStart;
         private readonly ShipFacingDwell _facingDwell = new ShipFacingDwell();
         // The hull aims its guns at the facing target (true) or faces it bow-on. Entering takes plain reach, leaving
         // takes held reach: one check for both flipped the hull ±90° every frame for an enemy at the edge of reach.
@@ -138,6 +142,7 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
             _hasArrived = false;
             _isStoppedShort = false;
             _isClosing = false;
+            _closeInTarget = null;
             _isFacingWithGuns = false;
             _gunFacingTarget = null;
             _facingDwell.Reset();
@@ -145,18 +150,17 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
             _hasSearched = false;
             _member = _engagement.Join();
             _weapon.SetSpreadFire(true);
-            _goal = GetGoal();
+            _goal = _destination;
             if (ShouldHold())
             {
                 // Already in reach of an enemy: it fights from here, even when its slot is behind it (a new order
-                // turned whole groups around to fly back to their rows). No pull-back: it may stand past its slot.
+                // turned whole groups around to fly back to their rows). It may stand past its slot.
                 if (_movement.IsMoving) _movement.Stop();
                 _hasArrived = true;
                 _isStoppedShort = !IsOnGoal();
                 Note("enter:hold");
             }
-            // A ship on its goal stays put: a re-plan this short only loops around it. A pulled-back goal is never
-            // behind the ship, so a ship already past it stops where it is.
+            // A ship on its goal stays put: a re-plan this short only loops around it.
             else if (_movement.GetRange(_goal) > _movement.NavigationRadius)
             {
                 _movement.MoveToPosition(_goal);
@@ -175,7 +179,6 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
         {
             _engagement.Report(_member, _radar.Enemies);
             bool isSearchDue = Time.time >= _nextSearchTime;
-            if (!_isStoppedShort && !_isClosing && isSearchDue && FollowPullBack()) return;
             if (!_hasArrived)
             {
                 if (_movement.IsMoving)
@@ -210,8 +213,7 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
             {
                 // The enemies in range are gone or out of it: close in toward the slot again, never past it.
                 _isStoppedShort = false;
-                _engagement.ClearPullBack(_member);
-                _goal = GetGoal();
+                _goal = _destination;
                 if (!IsOnGoal())
                 {
                     _hasArrived = false;
@@ -296,22 +298,26 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
             float range = _weapon.GetEngagementRange(_facingTarget.HealthModel.ShipClass);
             _outOfReachAge = 0f;
             if (distance <= range) return;
+            // Battle 2026-12-01 18:04: a Gladiator re-sent the same refused close-in every 4 s without moving.
+            if (_facingTarget == _closeInTarget &&
+                PlanarGeometry.Distance(position, _closeInStart) < _movement.NavigationRadius) return;
+            _closeInTarget = _facingTarget;
+            _closeInStart = position;
             _goal = target + offset * (range / distance);
             _goal.y = position.y;
             _hasArrived = false;
             _isStoppedShort = false;
             _isClosing = true;
-            _engagement.ClearPullBack(_member);
             _movement.CancelCombatHold();
             _movement.MoveToPosition(_goal);
             Note("move:closeToRange");
         }
 
-        // Nothing left to face after closing in: back to the slot (or where the rows ahead hold it).
+        // Nothing left to face after closing in: back to the slot.
         private bool ResumeSlot()
         {
             _isClosing = false;
-            _goal = GetGoal();
+            _goal = _destination;
             if (IsOnGoal()) return false;
             _hasArrived = false;
             _movement.MoveToPosition(_goal);
@@ -324,52 +330,10 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
             _hasArrived = true;
             _isStoppedShort = true;
             _isClosing = false;
-            Vector3 position = _movement.CurrentPosition;
-            _engagement.SetPullBack(_member, _destination.x, _destination.z, position.y,
-                _destination.x - position.x, _destination.z - position.z);
-        }
-
-        // A ship ahead stopped short: this slot moves back by the same amount, so rows keep their spacing.
-        private bool FollowPullBack()
-        {
-            // Only flying ships follow it. A ship already stopped and facing an enemy holds where it is: a shrinking or
-            // cleared pull-back otherwise sent it to a slot off its bow (18:56 battle: Dauntless pivoted -119°
-            // to a slot 785 away, then was pulled back again 2.8 s later).
-            if (_hasArrived && _facingTarget != null && !_movement.IsMoving) return false;
-            Vector3 goal = GetGoal();
-            if (PlanarGeometry.Distance(goal, _goal) <= _movement.NavigationRadius) return false;
-            _goal = goal;
-            // The pulled-back goal is where the ship already is (it is past it): it waits here, no turn-back.
-            if (_movement.GetRange(_goal) <= _movement.NavigationRadius)
-            {
-                if (_movement.IsMoving) _movement.Stop();
-                Note("pullBack:stay");
-                return false;
-            }
-
-            if (_hasArrived)
-            {
-                _hasArrived = false;
-                _movement.CancelCombatHold();
-            }
-
-            _movement.MoveToPosition(_goal);
-            Note("move:pullBack");
-            return true;
         }
 
         private bool IsOnGoal() =>
             _movement.GetRange(_goal) <= _movement.NavigationRadius * ARRIVAL_RADIUS_FACTOR;
-
-        private Vector3 GetGoal()
-        {
-            Vector3 position = _movement.CurrentPosition;
-            if (!_engagement.TryGetPullBack(_member, _destination.x, _destination.z, position.y, out float pullX,
-                    out float pullZ)) return _destination;
-            AttackMoveEngagement.GetPulledGoal(position.x, position.z, _destination.x, _destination.z, pullX, pullZ,
-                out float goalX, out float goalZ);
-            return new Vector3(goalX, _destination.y, goalZ);
-        }
 
         private bool InTransit() => _engagement.IsTransit(Time.time) &&
             _movement.GetRange(_destination) > _weapon.AttackDistance;

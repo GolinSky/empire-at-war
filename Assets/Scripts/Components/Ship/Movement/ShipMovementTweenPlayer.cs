@@ -20,6 +20,9 @@ namespace EmpireAtWar.Components.Ship.Movement
         private Action _pathCompleted;
 
         private readonly Ease _hyperSpaceEase;
+        // Step 5 experiment (2026-12-01): pure pursuit instead of exact arc tracking with stop-and-pivot.
+        private readonly bool _usePursuit;
+        private readonly ShipPursuitFollower _follower = new ShipPursuitFollower();
         private readonly Quaternion _bodyRestRotation;
         private Vector3 _lookDirection;
         private Vector3? _currentPathTangent;
@@ -47,6 +50,9 @@ namespace EmpireAtWar.Components.Ship.Movement
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         // Telemetry only: a turn of at least this many degrees is logged when it starts.
         private const float TURN_EVENT_DEGREES = 45f;
+        // A side change with less than this left is steering noise, not a reversal (the pursuit follower corrects by
+        // a few degrees every step: 89 of 134 logged route reversals in battle 2026-12-01 18:04 were under 5°).
+        private const float REVERSAL_EVENT_DEGREES = 5f;
         private int _turnSide;
         private string _turnEvent;
 #endif
@@ -78,8 +84,10 @@ namespace EmpireAtWar.Components.Ship.Movement
             Transform rootTransform,
             Transform bodyTransform,
             LineRenderer lineRenderer,
-            Ease hyperSpaceEase)
+            Ease hyperSpaceEase,
+            bool usePursuit = false)
         {
+            _usePursuit = usePursuit;
             _rootTransform = rootTransform;
             _bodyTransform = bodyTransform;
             _lineRenderer = lineRenderer;
@@ -92,10 +100,20 @@ namespace EmpireAtWar.Components.Ship.Movement
         {
             if (_routeSpeed == speed) return;
             _routeSpeed = speed;
-            if (_route != null) RebuildSpeedProfile();
+            if (_route != null && !_usePursuit) RebuildSpeedProfile();
         }
 
-        public void BrakeForReplan() => _isBraking = true;
+        public void BrakeForReplan()
+        {
+            _isBraking = true;
+            if (_usePursuit && _route != null) _follower.Brake();
+        }
+
+        /// <summary>
+        /// Pursuit mode: a new route keeps the hull's speed and turn, so there is no brake before it (the old player
+        /// stopped and pivoted whenever a new route did not leave along the bow).
+        /// </summary>
+        public bool UsesPursuit => _usePursuit;
 
         public void SetSelected(bool isSelected, bool isMoving)
         {
@@ -179,6 +197,15 @@ namespace EmpireAtWar.Components.Ship.Movement
             _maximumBankAngle = maximumBankAngle;
             _isBraking = false;
             _isRecoveringHeading = false;
+            if (_usePursuit)
+            {
+                _follower.SetPose(_rootTransform.position, _rootTransform.rotation, _currentSpeed, _angularVelocity);
+                _follower.Follow(_route);
+                _isTurningToRoute = _follower.IsPivoting;
+                _currentPathTangent = null;
+                DisplayRoute(plan.Trajectory);
+                return;
+            }
             _isTurningToRoute = Vector3.Angle(_rootTransform.forward,
                 _route.InitialTangent) > ROUTE_HEADING_TOLERANCE;
             if (_isTurningToRoute)
@@ -202,6 +229,7 @@ namespace EmpireAtWar.Components.Ship.Movement
             _isTurningToRoute = false;
             _isRecoveringHeading = false;
             _isBraking = false;
+            _follower.Clear();
             ClearRoute();
         }
 
@@ -232,8 +260,35 @@ namespace EmpireAtWar.Components.Ship.Movement
             }
         }
 
+        private void TickPursuit(float deltaTime)
+        {
+            _follower.Step(deltaTime, _routeSpeed, Mathf.Max(_routeSpeed, Mathf.Epsilon) /
+                ShipRouteSpeedProfile.SPEED_RAMP_TIME, _rotationSpeed, _turnAcceleration);
+            NoteTurn(_follower.LastAim);
+            _rootTransform.SetPositionAndRotation(_follower.Position, _follower.Rotation);
+            _currentSpeed = _follower.Speed;
+            _angularVelocity = _follower.YawRate;
+            _currentPathTangent = _follower.RouteTangent;
+            _isTurningToRoute = _follower.IsPivoting;
+            SmoothBank(deltaTime);
+            if (!_follower.IsComplete) return;
+            if (_isBraking)
+            {
+                StopPath();
+                return;
+            }
+            Action completed = _pathCompleted;
+            StopPath();
+            completed?.Invoke();
+        }
+
         private void TickRoute(float deltaTime)
         {
+            if (_usePursuit)
+            {
+                TickPursuit(deltaTime);
+                return;
+            }
             if (_isBraking && _currentSpeed <= Mathf.Epsilon)
             {
                 StopPath();
@@ -389,6 +444,7 @@ namespace EmpireAtWar.Components.Ship.Movement
             bool started = _turnSide == 0;
             _turnSide = side;
             if (started && Mathf.Abs(remaining) < TURN_EVENT_DEGREES) return;
+            if (!started && Mathf.Abs(remaining) < REVERSAL_EVENT_DEGREES) return;
             _turnEvent = string.Format(System.Globalization.CultureInfo.InvariantCulture,
                 "turn:{0} remaining={1:F0} yawRate={2:F1} mode={3}", started ? "start" : "reverse", remaining,
                 _angularVelocity, _route != null ? "route" : "look");

@@ -77,6 +77,9 @@ namespace EmpireAtWar.Components.Ship.Movement
         private ShipEnginePlumes _enginePlumes;
 
         [SerializeField] private Ease hyperSpaceEase;
+        [Tooltip("Pure pursuit route follower (step 5 experiment). Off: exact arc tracking that stops and pivots " +
+                 "onto a new route.")]
+        [SerializeField] private bool usePursuitFollower = true;
         private Vector3 _startPosition;
         private PlayerId _owner;
         private ShipType _shipType;
@@ -237,7 +240,7 @@ namespace EmpireAtWar.Components.Ship.Movement
             if (bodyTransform == null || lineRenderer == null)
                 throw new InvalidOperationException($"{name} has missing ship movement references.");
             _motion = new ShipMovementTweenPlayer(transform, bodyTransform,
-                lineRenderer, hyperSpaceEase);
+                lineRenderer, hyperSpaceEase, usePursuitFollower);
             _motion.RouteDisplayChanged += HandleRouteDisplayChanged;
             _modifiers.Changed += HandleModifiersChanged;
             _enginePlumes = new ShipEnginePlumes(enginePlumes, Model.UndamagedSpeed);
@@ -699,7 +702,7 @@ namespace EmpireAtWar.Components.Ship.Movement
                 Model.Arrive(transform.position.ToNumerics());
                 return;
             }
-            if (_motion.HasMomentum &&
+            if (!_motion.UsesPursuit && _motion.HasMomentum &&
                 Vector3.Angle(transform.forward, plan.Route.InitialTangent) > 1f)
             {
                 // Brake on the validated route, then plan the turn from the actual stop point.

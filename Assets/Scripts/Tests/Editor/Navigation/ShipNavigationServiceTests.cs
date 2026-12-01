@@ -1412,6 +1412,30 @@ namespace EmpireAtWar.Tests.Movement
             finally { Object.DestroyImmediate(ship); }
         }
 
+        // Step 5: the pursuit follower steers onto a new route under way; the legacy player braked first.
+        [Test]
+        public void PursuitFollower_ReplanOffTheBowKeepsMovingInsteadOfBraking()
+        {
+            var ship = new GameObject("Pursuit reroute");
+            try
+            {
+                ShipMoveComponent component = CreateReadyComponent(ship, out var navigation, usePursuit: true);
+                navigation.IsDeferred = false;
+                component.MoveToPosition(Vector3.forward * 500f);
+                for (int i = 0; i < 100; i++) TickMotion(component, 0.02f);
+                var motion = (ShipMovementTweenPlayer)typeof(ShipMoveComponent).GetField("_motion",
+                    BindingFlags.Instance | BindingFlags.NonPublic).GetValue(component);
+                Assert.That(motion.CurrentSpeed, Is.GreaterThan(0f));
+                SetPrivateField(component, "_lastPlanTime", -100f);
+                component.MoveToPosition(ship.transform.position + Vector3.right * 300f);
+                Assert.That(navigation.PlanCallCount, Is.EqualTo(2));
+                Assert.That(motion.IsBraking, Is.False);
+                TickMotion(component, 0.02f);
+                Assert.That(motion.CurrentSpeed, Is.GreaterThan(0f), "The hull turns under way.");
+            }
+            finally { Object.DestroyImmediate(ship); }
+        }
+
         [Test]
         public void DeferredCorrection_QueuesPlanAfterCurrentLeg()
         {
@@ -1542,7 +1566,8 @@ namespace EmpireAtWar.Tests.Movement
             bool isReady = true,
             bool ignoresMapObstacles = false,
             CombatModifiers modifiers = null,
-            GunReach gunReach = null)
+            GunReach gunReach = null,
+            bool usePursuit = false)
         {
             recordingShipNavigationService = new RecordingShipNavigationService();
             modifiers ??= new CombatModifiers();
@@ -1568,7 +1593,7 @@ namespace EmpireAtWar.Tests.Movement
             object motion = System.Activator.CreateInstance(motionType,
                 BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public,
                 null, new object[] { gameObject.transform, gameObject.transform,
-                    gameObject.AddComponent<LineRenderer>(), DG.Tweening.Ease.Linear }, null);
+                    gameObject.AddComponent<LineRenderer>(), DG.Tweening.Ease.Linear, usePursuit }, null);
             SetPrivateField(component, "_motion", motion);
             SetPrivateField(component, "_enginePlumes",
                 new ShipEnginePlumes(System.Array.Empty<TrailRenderer>(), 1f));

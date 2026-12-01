@@ -74,8 +74,8 @@ Pose ArrivalPose(slot)
   - [x] 4a-1. Deterministic, non-crossing slots for every group order.
   - [ ] 4a-2. One shared group route — open question below.
   - [ ] 4b (+ step 5). Ships follow moving slots along the group route.
-  - [ ] 4c. Remove `PaceCluster`, attack-move pull-back, `ShipSpacingCoordinator` corrections.
-- [ ] 5. Pure pursuit follower replacing the flag-based route player.
+  - [~] 4c. Remove `PaceCluster`, attack-move pull-back, `ShipSpacingCoordinator` corrections — pull-back removed 2026-12-01; `PaceCluster` and spacing corrections stay (working).
+- [~] 5. Pure pursuit follower replacing the flag-based route player — built 2026-12-01 behind `ShipMoveComponent.usePursuitFollower` (default on); in-game trial pending.
 
 ## References
 - Pottinger, Coordinated Unit Movement / Implementing Coordinated Movement (gamedeveloper.com).
@@ -142,6 +142,27 @@ Pose ArrivalPose(slot)
   - Audit vs proven approaches: planner = navmesh A* + funnel + tangent (Dubins CSC) routes; follower = exact arc tracking with a trapezoid speed profile (`ShipMovementTweenPlayer`); group = shared pace (`PaceCluster`, slowest speed + progress catch-up, Pottinger) + destination slots. Pure pursuit only helps paths that are not curvature-feasible; ours are → follower rewrite (step 5) not justified by data.
   - Remaining motion issue by data: route starts that pivot > 90° in place (111 of 713 plans; 34 turns ≥ 150°) when the goal is behind. Candidate: forward U-turn arc for ships under way, keep pivot from rest.
   - Open decision for the user: keep the follower, do targeted 4b (moving slots) only if formations break in transit.
+- Step 5 trial (2026-12-01, user: "let's try full rewrite and see"):
+  - `ShipPursuitFollower` (plain C#, deterministic): carrot at max(`MIN_LOOKAHEAD` 8, speed × `LOOKAHEAD_SECONDS` 1.5) ahead on the route; yaw via `ShipRotationKinematics.StepYaw`; speed = min(route speed, arrival √(2·a·d), turn limit ω/κ with κ = max(2 sin α / L, route curvature)), crawl floor a/4; progress = nearest route point within one lookahead ahead (monotonic). At rest with the route > `PIVOT_START_DEGREES` 60° off → pivot in place; under way → forward U-turn. Snaps to the end within `SNAP_DISTANCE` 2.
+  - `ShipMovementTweenPlayer(…, usePursuit)`: route ticks go through the follower; a new route keeps speed and yaw rate; `BrakeForReplan` → `Brake()`. Hyperspace, look-at, bank and route line unchanged. `ShipMoveComponent` skips the brake-before-replan in pursuit mode.
+  - Switch: `ShipMoveComponent.usePursuitFollower` (serialized, default true; untick on a prefab to compare with the legacy player). Legacy tests keep `usePursuit: false`.
+  - Tests: `ShipPursuitFollowerTests` (6: straight arrival within limits, determinism, pivot from rest, U-turn under way without stopping or reversing, arc cross-track < 10 % of radius, brake), `ShipNavigationServiceTests.PursuitFollower_ReplanOffTheBowKeepsMovingInsteadOfBraking`.
+  - Verified: `Navigation` 469/469, `Ships` 644/644, `Composition` 40/40.
+  - Risk: pursuit cuts inside route arcs (no clearance re-check) — watch ships clipping asteroid fields or station hulls on tight detours.
+  - 4b (moving slots) not started: test the follower alone first, one change at a time.
+- Pursuit trial battles (2026-12-01): 18:00 (user Rebellion, 4.4 min) and 18:04 (user Empire, same fleet as 17:08, 8.2 min). User: "generally no issue"; Empire ships "regrouping too much".
+  - Editor.log: no exceptions in either match (the `TryTierDSpawn` NRE appears only during EnemyAi test runs).
+  - Route "reversals" 1.2 → 16–34/min are follower steering noise (89 of 134 under 5°; 9 ≥ 90°). Fix: `ShipMovementTweenPlayer.REVERSAL_EVENT_DEGREES` = 5 — reversals under 5° are no longer logged.
+  - Overlaps ≥ 20 s: 1 pair; group splits 11–13 (AI only).
+  - Regrouping: attack-move repositioning per order equals the legacy 17:08 battle (close-in to slot 0.8–0.9, pull-back 0.2–0.35, close-to-range 0.7–1.1 per user order), so the follower did not cause it. Candidates: `AttackMoveEngagement` pull-back (a front ship that stops short holds every ship behind it) and ships flying back to their slot after a fight (`move:closeIn`). User to confirm which one they saw.
+  - Bug fixed: a refused close-in (goal inside the 5-radius arrival tolerance; planner returned a stationary plan) was re-sent every 4 s without moving (Gladiator 663–679 s). `AttackMoveState.CloseIn` skips the same target while the ship has not left its last close-in start. Test `AttackMove_CloseInThePlannerRefusesIsNotResentWhileTheShipHasNotMoved` (fails without the guard: 5 sends).
+  - Verified: `Navigation` 470/470, `Ships` 644/644.
+- Replay battle 18:42 (`Loading_20261201_184228`, user Empire, same save and orders, 8.6 min): regrouping = attack-move pull-back.
+  - Player 48 pull-back moves vs AI 18; 25 re-pulls within 10 s (12 ships); 11 of 48 behind the bow; 34 in minute 8 after two re-orders west (470 s, 489 s). A Quasar Fire's goal switched 5× in 25 s between its slot and points held by members still fighting at the old order's spot.
+  - Editor.log clean; stacks ≥ 20 s: 2 (AI); splits 4 (AI).
+  - Decision (user): remove the pull-back. Removed `AttackMoveEngagement.SetPullBack/ClearPullBack/TryGetPullBack/GetPulledGoal/SAME_LAYER_HEIGHT` and `AttackMoveState.FollowPullBack/GetGoal`; each ship flies to its own slot and stops only for an enemy in its own reach. Enemy AI strike-cycle "pull back" (`EnemyStrikeCycleModel`) is unrelated and unchanged.
+  - Tests: removed 4 engagement pull-back tests and 2 state pull-back tests; added `AttackMove_RearShipKeepsFlyingToItsSlotWhenAGroupmateStopsShort`.
+  - Verified: `Navigation` 469/469, `Combat` 400/400, `Ships` 645/645, `EnemyAi` 932/932. In-game check pending (risk: a short-range rear ship may pass a front ship that stopped early).
 
 ## Files
 - `Assets/Scripts/Entities/Ship/Orders/ShipOrderRunner.cs`
