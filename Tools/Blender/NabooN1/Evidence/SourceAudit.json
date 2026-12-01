@@ -1,0 +1,340 @@
+{
+  "pieceId": "NabooN1",
+  "file": "D:\\SteamLibrary\\steamapps\\workshop\\content\\32470\\1129810972\\Data\\Art\\Models\\ReV_n1_fighter.ALO",
+  "sha256": "65a351a3e3c9fcf78a52d72064848c94118ae09caf3835977d0d2af686e4853f",
+  "bones": [
+    {
+      "index": 0,
+      "name": "Root",
+      "parent_index": 4294967295,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "index": 1,
+      "name": "Box01",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        -0.01884496957063675,
+        0.0,
+        1.0,
+        0.0,
+        -10.604203224182129,
+        0.0,
+        0.0,
+        1.0,
+        6.100068092346191
+      ]
+    },
+    {
+      "index": 2,
+      "name": "collision",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        -0.0,
+        -0.13207188248634338,
+        -0.0,
+        0.0,
+        -1.0,
+        12.006458282470703,
+        0.0,
+        1.0,
+        0.0,
+        3.84787654876709
+      ]
+    },
+    {
+      "index": 3,
+      "name": "Object01",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        -0.01884496957063675,
+        0.0,
+        1.0,
+        0.0,
+        -10.604203224182129,
+        0.0,
+        0.0,
+        1.0,
+        6.100068092346191
+      ]
+    },
+    {
+      "index": 4,
+      "name": "Object02",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        -0.01884496957063675,
+        0.0,
+        1.0,
+        0.0,
+        -10.604203224182129,
+        0.0,
+        0.0,
+        1.0,
+        6.100068092346191
+      ]
+    },
+    {
+      "index": 5,
+      "name": "MuzzleA_00",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        -1.1920928955078125e-07,
+        0.9999999403953552,
+        0.0,
+        -1.3775789737701416,
+        -0.9999999403953552,
+        -1.1920928955078125e-07,
+        0.0,
+        -9.91405963897705,
+        0.0,
+        0.0,
+        1.0,
+        3.38511323928833
+      ]
+    },
+    {
+      "index": 6,
+      "name": "MuzzleA_01",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        -1.1920928955078125e-07,
+        0.9999999403953552,
+        0.0,
+        1.3195102214813232,
+        -0.9999999403953552,
+        -1.1920928955078125e-07,
+        0.0,
+        -9.91405963897705,
+        0.0,
+        0.0,
+        1.0,
+        3.38511323928833
+      ]
+    },
+    {
+      "index": 7,
+      "name": "MuzzleB_00",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        -1.1920928955078125e-07,
+        0.9999999403953552,
+        0.0,
+        -0.027046561241149902,
+        -0.9999999403953552,
+        -1.1920928955078125e-07,
+        0.0,
+        -11.198578834533691,
+        0.0,
+        0.0,
+        1.0,
+        1.9174615144729614
+      ]
+    }
+  ],
+  "meshes": [
+    {
+      "index": 0,
+      "object_index": 0,
+      "materials": [
+        {
+          "properties": {
+            "Emissive": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "Diffuse": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "Specular": [
+              0.8666667342185974,
+              0.8666667342185974,
+              0.8666667342185974,
+              0.0
+            ],
+            "Shininess": [
+              32.0
+            ],
+            "BaseTexture": "ReV_n1_fighter.dds"
+          },
+          "shader": "MeshGloss.fx",
+          "signature": "b35510d56e3ce93cb3ac9b52afdc8258eaf172c220649bfce4ae7efeb46eb694",
+          "slot": 0,
+          "vertexCount": 523,
+          "triangleCount": 530
+        }
+      ],
+      "name": "Box01",
+      "hidden": false,
+      "collision": false
+    },
+    {
+      "index": 1,
+      "object_index": 1,
+      "materials": [
+        {
+          "properties": {
+            "Color": [
+              0.0,
+              0.0,
+              1.0,
+              0.5
+            ]
+          },
+          "shader": "MeshCollision.fx",
+          "signature": "a4028ae693045c51861978a695439be5c701d14fb628537fb50b299bde26de5e",
+          "slot": 0,
+          "vertexCount": 72,
+          "triangleCount": 28
+        }
+      ],
+      "name": "collision",
+      "hidden": true,
+      "collision": true
+    },
+    {
+      "index": 2,
+      "object_index": 2,
+      "materials": [
+        {
+          "properties": {
+            "Emissive": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "Diffuse": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "Specular": [
+              0.8666667342185974,
+              0.8666667342185974,
+              0.8666667342185974,
+              0.0
+            ],
+            "Shininess": [
+              32.0
+            ],
+            "BaseTexture": "ReV_n1_fighter.dds"
+          },
+          "shader": "MeshGloss.fx",
+          "signature": "b35510d56e3ce93cb3ac9b52afdc8258eaf172c220649bfce4ae7efeb46eb694",
+          "slot": 0,
+          "vertexCount": 207,
+          "triangleCount": 242
+        }
+      ],
+      "name": "Object01",
+      "hidden": false,
+      "collision": false
+    },
+    {
+      "index": 3,
+      "object_index": 3,
+      "materials": [
+        {
+          "properties": {
+            "Emissive": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "Diffuse": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "Specular": [
+              0.8666667342185974,
+              0.8666667342185974,
+              0.8666667342185974,
+              0.0
+            ],
+            "Shininess": [
+              32.0
+            ],
+            "BaseTexture": "ReV_n1_fighter.dds"
+          },
+          "shader": "MeshGloss.fx",
+          "signature": "b35510d56e3ce93cb3ac9b52afdc8258eaf172c220649bfce4ae7efeb46eb694",
+          "slot": 0,
+          "vertexCount": 136,
+          "triangleCount": 104
+        }
+      ],
+      "name": "Object02",
+      "hidden": false,
+      "collision": false
+    }
+  ],
+  "connections": [
+    {
+      "object_index": 0,
+      "bone_index": 1
+    },
+    {
+      "object_index": 1,
+      "bone_index": 2
+    },
+    {
+      "object_index": 2,
+      "bone_index": 3
+    },
+    {
+      "object_index": 3,
+      "bone_index": 4
+    }
+  ],
+  "proxies": []
+}

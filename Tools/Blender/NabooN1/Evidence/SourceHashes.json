@@ -1,0 +1,16 @@
+{
+  "alo": {
+    "path": "D:\\SteamLibrary\\steamapps\\workshop\\content\\32470\\1129810972\\Data\\Art\\Models\\ReV_n1_fighter.ALO",
+    "sha256": "65a351a3e3c9fcf78a52d72064848c94118ae09caf3835977d0d2af686e4853f"
+  },
+  "textures": {
+    "rev_n1_fighter.dds": {
+      "path": "D:\\SteamLibrary\\steamapps\\workshop\\content\\32470\\1129810972\\Data\\Art\\Textures\\ReV_n1_fighter.dds",
+      "sha256": "dcc3cffacbb1e3918453bbc88cfe9fb314d01f27d2d6cd5e0cf8f816fe9a3ac4",
+      "size": [
+        512,
+        512
+      ]
+    }
+  }
+}
