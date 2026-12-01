@@ -379,7 +379,8 @@ namespace EmpireAtWar.Tests.Editor
         public void ShipsOwnRecentOrder_HoldsAnotherOrderUntilItIsOld()
         {
             var orders = new RecordingOrders();
-            var filter = new AiOrderDeduplicator(orders, () => 0f);
+            float now = 0f;
+            var filter = new AiOrderDeduplicator(orders, () => now);
             var target = new OrderedEntity(UnitOrderType.None);
             var ship = new FightingEntity
             {
@@ -396,6 +397,9 @@ namespace EmpireAtWar.Tests.Editor
             filter.IssueAttack(receivers, target);
             Assert.That(orders.Issued, Is.EqualTo(new[] { "Attack:1" }), "The order it already runs is no switch.");
 
+            // The re-sent attack restarts the order (ShipOrderRunner.Issue zeroes its age), so the filter clock and
+            // the ship's age both run a full dwell from that send.
+            now = AiOrderDeduplicator.ORDER_DWELL_SECONDS;
             ship.CurrentOrderAge = AiOrderDeduplicator.ORDER_DWELL_SECONDS;
             filter.IssueAttackMove(receivers, Vector3.zero);
             Assert.That(orders.Issued, Is.EqualTo(new[] { "Attack:1", "AttackMove:1" }));
