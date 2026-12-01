@@ -1,5 +1,6 @@
 $ErrorActionPreference = 'Stop'
 $policy = Get-Content -LiteralPath "$PSScriptRoot\ResourcePolicy.json" -Raw | ConvertFrom-Json
+Add-Type -AssemblyName Microsoft.VisualBasic
 
 function Assert-PlainPath([string]$Path) {
     $item = [IO.Path]::GetFullPath($Path)
@@ -17,10 +18,19 @@ function Get-DirectoryGiB([string]$Path) {
     return $size.Sum / 1GB
 }
 
+# WMI cancels calls (0x80041032) under memory pressure; build 90 died on that while Unity was healthy.
+function Get-UnityProcesses {
+    for ($attempt = 1; ; $attempt++) {
+        try { return @(Get-CimInstance Win32_Process -Filter "Name='Unity.exe'" -OperationTimeoutSec 30) }
+        catch [Microsoft.Management.Infrastructure.CimException] {
+            if ($attempt -ge 3) { throw }
+            Start-Sleep -Seconds 5
+        }
+    }
+}
+
 function Assert-CiIdle {
-    $active = @(Get-CimInstance Win32_Process | Where-Object {
-        $_.Name -eq 'Unity.exe' -and $_.CommandLine -like '*F:\UnityCI\empire-at-war*'
-    })
+    $active = @(Get-UnityProcesses | Where-Object { $_.CommandLine -like '*F:\UnityCI\empire-at-war*' })
     if ($active.Count) { throw "CI Editor still active: $($active.ProcessId -join ',')" }
     $lock = 'F:\UnityCI\empire-at-war\Temp\UnityLockfile'
     if (Test-Path -LiteralPath $lock) {
@@ -30,7 +40,8 @@ function Assert-CiIdle {
 }
 
 function Write-ResourceSample([switch]$Preflight, [string]$Stage = 'build') {
-    $ram = (Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1MB
+    # GlobalMemoryStatusEx, not WMI: sampling must keep working when RAM runs low.
+    $ram = ([Microsoft.VisualBasic.Devices.ComputerInfo]::new()).AvailablePhysicalMemory / 1GB
     $roots = @('F:\', 'C:\', [IO.Path]::GetPathRoot($env:TEMP), [IO.Path]::GetPathRoot($env:TMP), [IO.Path]::GetPathRoot($env:LOCALAPPDATA)) | Select-Object -Unique
     $volumes = [ordered]@{}
     $failures = @()
