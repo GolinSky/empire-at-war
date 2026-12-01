@@ -44,7 +44,7 @@ acceptance: pending-user
 - Not run: full suite, Play Mode, in-game battle.
 
 ## Acceptance (user)
-- Skirmish: a wiped/stationless AI rebuilds with cruisers/heavy cruisers (telemetry `counter-selection ... rebuild=True`).
+- ~~Skirmish: a wiped/stationless AI rebuilds with cruisers/heavy cruisers (telemetry `counter-selection ... rebuild=True`).~~ Superseded 2026-12-01: D8 of [[Review/Features/Enemy_AI_Fleet_Jobs_And_Budget_Tiers]] deleted `EnemyRebuildRolePolicy` and `_rebuilding`; a wiped AI now buys the Poor fleet template. Gate moved to that plan's wiped-AI check.
 - Late game: AI bank stops piling up; reserve ships land as the fleet takes losses; Empire AI eventually fields an Executor.
 
 ## Known limits

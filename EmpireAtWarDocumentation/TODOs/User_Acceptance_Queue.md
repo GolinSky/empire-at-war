@@ -29,7 +29,6 @@ created: "2026-10-29\r"
 
 ## Enemy AI Rebuild And Reserve
 
-- [ ] [[Review/Bugs/Enemy_AI_Rebuild_And_Reserve]] — Skirmish: after an AI loses its stations and fleet, it rebuilds with cruisers/heavy cruisers instead of idling on credits (`counter-selection ... rebuild=True` in `_ai.csv`).
 - [ ] [[Review/Bugs/Enemy_AI_Rebuild_And_Reserve]] — Late game: AI banks stop piling up; reserve ships land as the fleet takes losses; the Empire AI eventually fields its Executor.
 
 ## Job System Audit
