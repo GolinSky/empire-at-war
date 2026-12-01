@@ -1,0 +1,470 @@
+{
+  "pieceId": "CoyoteBomber",
+  "file": "D:\\SteamLibrary\\steamapps\\workshop\\content\\32470\\1976399102\\Data\\Art\\Models\\CIS_CoyoteBomber.alo",
+  "sha256": "eb834ff854665fc177b401f2ae29e23e1acb6913ee165f84542b58202eb1c719",
+  "bones": [
+    {
+      "index": 0,
+      "name": "Root",
+      "parent_index": 4294967295,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "index": 1,
+      "name": "Target_00",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        0.0,
+        1.0,
+        0.0,
+        6.450098983315353e-17,
+        -1.0,
+        0.0,
+        0.0,
+        0.20279255509376526,
+        0.0,
+        0.0,
+        1.0,
+        0.2904866337776184
+      ]
+    },
+    {
+      "index": 2,
+      "name": "MuzzleC_00",
+      "parent_index": 1,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        -3.330408844703925e-06,
+        3.2928338050842285,
+        0.0,
+        1.0,
+        3.330408844703925e-06,
+        0.6336237192153931,
+        3.330408844703925e-06,
+        -3.330408844703925e-06,
+        1.0,
+        -0.13119997084140778
+      ]
+    },
+    {
+      "index": 3,
+      "name": "MuzzleC_01",
+      "parent_index": 1,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        -3.330402705614688e-06,
+        3.2928338050842285,
+        0.0,
+        1.0,
+        3.330402705614688e-06,
+        -0.6336240172386169,
+        3.330402705614688e-06,
+        -3.330402705614688e-06,
+        1.0,
+        -0.13119997084140778
+      ]
+    },
+    {
+      "index": 4,
+      "name": "MuzzleB_00",
+      "parent_index": 1,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        3.6284309317125008e-06,
+        0.581719160079956,
+        0.0,
+        1.0,
+        -3.6284309317125008e-06,
+        0.7137392163276672,
+        -3.6284309317125008e-06,
+        3.6284309317125008e-06,
+        1.0,
+        -0.13045388460159302
+      ]
+    },
+    {
+      "index": 5,
+      "name": "MuzzleB_01",
+      "parent_index": 1,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        3.6284322959545534e-06,
+        0.581719160079956,
+        -1.650020181251377e-18,
+        1.0,
+        -3.6284327507019043e-06,
+        -0.7137399911880493,
+        -3.6284322959545534e-06,
+        3.6284327507019043e-06,
+        1.0,
+        -0.13045388460159302
+      ]
+    },
+    {
+      "index": 6,
+      "name": "MuzzleA_00",
+      "parent_index": 1,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        3.6209821701049805e-06,
+        0.016825824975967407,
+        -2.7033930649622562e-14,
+        1.0,
+        -3.6284327507019043e-06,
+        -6.450098983315353e-17,
+        -3.6209821701049805e-06,
+        3.6284327507019043e-06,
+        1.0,
+        -0.4547317624092102
+      ]
+    },
+    {
+      "index": 7,
+      "name": "MuzzleD_00",
+      "parent_index": 1,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        -3.7625279674102785e-06,
+        1.021094799041748,
+        0.0,
+        1.0,
+        3.7625279674102785e-06,
+        2.5133919715881348,
+        3.7625279674102785e-06,
+        -3.7625279674102785e-06,
+        1.0,
+        -0.06379911303520203
+      ]
+    },
+    {
+      "index": 8,
+      "name": "MuzzleD_01",
+      "parent_index": 1,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        1.021094799041748,
+        0.0,
+        1.0,
+        0.0,
+        2.5133919715881348,
+        0.0,
+        0.0,
+        1.0,
+        -0.1972806304693222
+      ]
+    },
+    {
+      "index": 9,
+      "name": "MuzzleD_02",
+      "parent_index": 1,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        -3.762543201446533e-06,
+        1.021094799041748,
+        0.0,
+        1.0,
+        3.762543201446533e-06,
+        -2.513400077819824,
+        3.762543201446533e-06,
+        -3.762543201446533e-06,
+        1.0,
+        -0.06379911303520203
+      ]
+    },
+    {
+      "index": 10,
+      "name": "MuzzleD_03",
+      "parent_index": 1,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        1.021094799041748,
+        0.0,
+        1.0,
+        0.0,
+        -2.513400077819824,
+        0.0,
+        0.0,
+        1.0,
+        -0.1972806304693222
+      ]
+    }
+  ],
+  "meshes": [
+    {
+      "index": 0,
+      "object_index": 0,
+      "materials": [
+        {
+          "properties": {},
+          "shader": "alDefault.fx",
+          "signature": "fff85588f66538fe37fa13471a9db378d94bcdb359eb99c39deec8e525126bed",
+          "slot": 0,
+          "vertexCount": 60,
+          "triangleCount": 20
+        }
+      ],
+      "name": "Collision",
+      "hidden": true,
+      "collision": true
+    },
+    {
+      "index": 1,
+      "object_index": 1,
+      "materials": [
+        {
+          "properties": {
+            "Emissive": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "Diffuse": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "Specular": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "Shininess": [
+              32.0
+            ],
+            "Colorization": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "UVOffset": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "BaseTexture": "CIS_CoyoteBomber.dds",
+            "NormalTexture": "CIS_CoyoteBomber_normal.dds"
+          },
+          "shader": "MeshBumpColorize.fx",
+          "signature": "a6db8c3a8fd66adb873ebd116e9cb3d94a431dbdcffe84040da66f83ad4ef5f5",
+          "slot": 0,
+          "vertexCount": 2826,
+          "triangleCount": 2526
+        }
+      ],
+      "name": "Coyote_LOD2",
+      "hidden": false,
+      "collision": false
+    },
+    {
+      "index": 2,
+      "object_index": 2,
+      "materials": [
+        {
+          "properties": {
+            "Emissive": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "Diffuse": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "Specular": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "Shininess": [
+              32.0
+            ],
+            "Colorization": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "UVOffset": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "BaseTexture": "CIS_CoyoteBomber.dds",
+            "NormalTexture": "CIS_CoyoteBomber_normal.dds"
+          },
+          "shader": "MeshBumpColorize.fx",
+          "signature": "a6db8c3a8fd66adb873ebd116e9cb3d94a431dbdcffe84040da66f83ad4ef5f5",
+          "slot": 0,
+          "vertexCount": 1543,
+          "triangleCount": 1262
+        }
+      ],
+      "name": "Coyote_LOD1",
+      "hidden": false,
+      "collision": false
+    },
+    {
+      "index": 3,
+      "object_index": 3,
+      "materials": [
+        {
+          "properties": {
+            "Emissive": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "Diffuse": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "Specular": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "Shininess": [
+              32.0
+            ],
+            "Colorization": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "UVOffset": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "BaseTexture": "CIS_CoyoteBomber.dds",
+            "NormalTexture": "CIS_CoyoteBomber_normal.dds"
+          },
+          "shader": "MeshBumpColorize.fx",
+          "signature": "a6db8c3a8fd66adb873ebd116e9cb3d94a431dbdcffe84040da66f83ad4ef5f5",
+          "slot": 0,
+          "vertexCount": 746,
+          "triangleCount": 574
+        }
+      ],
+      "name": "Coyote_LOD0",
+      "hidden": false,
+      "collision": false
+    },
+    {
+      "index": 4,
+      "object_index": 4,
+      "materials": [
+        {
+          "properties": {
+            "BaseTexture": "CIS_CoyoteBomber_lights.dds",
+            "UVScrollRate": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "Color": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "shader": "MeshAdditive.fx",
+          "signature": "1e125569c2d4fa92aec17b3fc049ebe3752f24f732bf1299c43090247ff6daba",
+          "slot": 0,
+          "vertexCount": 14,
+          "triangleCount": 12
+        }
+      ],
+      "name": "Coyote_Lights",
+      "hidden": false,
+      "collision": false
+    }
+  ],
+  "connections": [
+    {
+      "object_index": 0,
+      "bone_index": 0
+    },
+    {
+      "object_index": 1,
+      "bone_index": 0
+    },
+    {
+      "object_index": 2,
+      "bone_index": 0
+    },
+    {
+      "object_index": 3,
+      "bone_index": 0
+    },
+    {
+      "object_index": 4,
+      "bone_index": 0
+    }
+  ],
+  "proxies": []
+}
