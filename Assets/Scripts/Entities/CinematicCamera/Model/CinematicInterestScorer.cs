@@ -69,9 +69,10 @@ namespace EmpireAtWar.Entities.CinematicCamera.Model
         {
             float activity = Math.Clamp(
                 1f - candidate.SecondsSinceDamaged / _settings.DamageMemorySeconds, 0f, 1f);
-            float score = _settings.GetClassProfile(candidate.ShipClass).InterestWeight +
-                          _settings.DamageWeight * activity +
-                          _settings.NearbyEnemyWeight * Math.Min(enemyCount, _settings.MaxCountedEnemies);
+            // Class weight scales the whole score: a small unit in the same fight never outranks the big ships.
+            float score = _settings.GetClassProfile(candidate.ShipClass).InterestWeight *
+                          (1f + _settings.DamageWeight * activity +
+                           _settings.NearbyEnemyWeight * Math.Min(enemyCount, _settings.MaxCountedEnemies));
 
             if (candidate.Id == previousTargetId)
             {

@@ -1,4 +1,5 @@
 using System;
+using DG.Tweening;
 using EmpireAtWar.Components.Selection.Marquee;
 using EmpireAtWar.Models.Players;
 using UnityEngine;
@@ -9,6 +10,11 @@ namespace EmpireAtWar.Components.Squadrons.Icon
     public sealed class BattleMarker : IBattleMarker, IDisposable
     {
         private const float SMOOTH_TIME = 0.25f;
+        private const float MARK_RISE = 0.12f;
+        private const float MARK_PULSE = 0.22f;
+        private const float MARK_PULSE_LOW = 0.3f;
+        private const int MARK_PULSE_LOOPS = 4;
+        private const float MARK_FADE = 0.35f;
         private readonly IBattleMarkerLayer _layer;
         private readonly RectTransform _root;
         private readonly Image _frame;
@@ -19,6 +25,10 @@ namespace EmpireAtWar.Components.Squadrons.Icon
         private long _layoutKey;
         private ScreenSpring _follow;
         private Vector2 _displayed;
+        private Color _teamColor;
+        private bool _selected;
+        private float _mark;
+        private Sequence _markSequence;
 
         public long EntityId { get; private set; }
         public bool IsSquadron { get; }
@@ -67,6 +77,7 @@ namespace EmpireAtWar.Components.Squadrons.Icon
         {
             if (!_registered) return;
             _registered = false;
+            StopAttackMark();
             SetVisible(false);
             _layer.Unregister(this);
         }
@@ -98,10 +109,50 @@ namespace EmpireAtWar.Components.Squadrons.Icon
 
         public void SetColor(Color color, bool selected)
         {
-            // The frame shader uses alpha to distinguish selected markers on the shared material.
-            color.a = selected ? 1f : 0.5f;
-            _frame.color = color;
+            _teamColor = color;
+            _selected = selected;
+            ApplyColor();
             _icon.color = Color.white;
+        }
+
+        /// <summary>Flashes a red, pulsing rim on this marker: the unit was just ordered to be attacked.</summary>
+        public void PlayAttackMark()
+        {
+            StopAttackMark();
+            _markSequence = DOTween.Sequence()
+                .Append(DOTween.To(() => _mark, SetMark, 1f, MARK_RISE).SetEase(Ease.OutQuad))
+                .Append(DOTween.To(() => _mark, SetMark, MARK_PULSE_LOW, MARK_PULSE)
+                    .SetEase(Ease.InOutSine).SetLoops(MARK_PULSE_LOOPS, LoopType.Yoyo))
+                .Append(DOTween.To(() => _mark, SetMark, 0f, MARK_FADE).SetEase(Ease.InQuad))
+                .SetTarget(_frame)
+                .SetUpdate(true)
+                .OnComplete(() => _markSequence = null);
+        }
+
+        private void StopAttackMark()
+        {
+            if (_markSequence != null)
+            {
+                _markSequence.Kill();
+                _markSequence = null;
+            }
+
+            if (_mark > 0f) SetMark(0f);
+        }
+
+        private void SetMark(float mark)
+        {
+            _mark = mark;
+            ApplyColor();
+        }
+
+        private void ApplyColor()
+        {
+            // The frame shader reads selection and the attack mark from vertex alpha on the shared material:
+            // idle 0.5 .. 0.7, selected 0.8 .. 1.0.
+            Color color = _teamColor;
+            color.a = (_selected ? 0.8f : 0.5f) + 0.2f * _mark;
+            _frame.color = color;
         }
 
         internal void Hide()

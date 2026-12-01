@@ -1,8 +1,12 @@
+using EmpireAtWar.Components.Squadrons.Icon;
 using EmpireAtWar.Entities.Ship.Data;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.ShipUi;
+using EmpireAtWar.Services.VContainer;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEngine;
+using UnityEngine.UI;
 
 namespace EmpireAtWar.Tests.Editor
 {
@@ -11,6 +15,37 @@ namespace EmpireAtWar.Tests.Editor
     {
         private const string SHIPS_DATA = "Assets/Settings/Data/Ship/Shared/ShipsData.asset";
         private const string SHIP_UI_DATA = "Assets/Settings/Data/Models/ShipUi/ShipUiData.asset";
+
+        [Test]
+        public void SmallShipMarker_UsesSquadronMaterialsAtTenPercentLargerSize()
+        {
+            var squadron = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Prefabs/Models/Squadrons/XWingSquadronView.prefab");
+            var sceneContext = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Prefabs/View/LifetimeScopes/SceneContext.prefab");
+            using var squadronBindings = new SerializedObject(squadron.GetComponent<SquadronIconComponent>());
+            using var shipBindings = new SerializedObject(sceneContext.GetComponent<SkirmishScope>());
+            var squadronFrame = (Image)squadronBindings.FindProperty("frameImage").objectReferenceValue;
+            var squadronIcon = (Image)squadronBindings.FindProperty("iconImage").objectReferenceValue;
+            var shipFrameMaterial = (Material)shipBindings.FindProperty("battleMarkerFrameMaterial").objectReferenceValue;
+            var shipIconMaterial = (Material)shipBindings.FindProperty("battleMarkerIconMaterial").objectReferenceValue;
+            Assert.That(shipFrameMaterial, Is.SameAs(squadronFrame.material));
+            Assert.That(shipIconMaterial, Is.SameAs(squadronIcon.material));
+
+            var root = new GameObject("BattleMarkerLayer");
+            try
+            {
+                var layer = root.AddComponent<BattleMarkerLayer>();
+                layer.SetMaterials(shipIconMaterial, shipFrameMaterial);
+                using BattleMarker marker = layer.CreateShipMarker(squadronIcon.sprite, root.transform);
+                float squadronSize = squadronBindings.FindProperty("screenSize").floatValue;
+                Assert.That(marker.VisualSize, Is.EqualTo(squadronSize * 1.1f).Within(0.001f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
 
         [TestCase(ShipType.RaiderCorvette)]
         [TestCase(ShipType.Tartan)]

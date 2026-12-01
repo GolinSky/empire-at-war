@@ -79,6 +79,26 @@ namespace EmpireAtWar.Tests.CinematicCamera
         }
 
         [Test]
+        public void Scorer_KeepsBigShipsOverHeroStrikecraftInSameFight([Values(-1L, 2L)] long previousTargetId)
+        {
+            CinematicCandidate[] candidates =
+            {
+                new(id: 1, position: new NumericsVector3(0f, 0f, 0f), shipClass: ShipClass.HeroStrikecraft, owner: TestPlayers.Human, secondsSinceDamaged: 0f),
+                new(id: 2, position: new NumericsVector3(60f, 0f, 0f), shipClass: ShipClass.Dreadnought, owner: TestPlayers.Human, secondsSinceDamaged: 0f),
+                new(id: 3, position: new NumericsVector3(30f, 0f, 0f), shipClass: ShipClass.Structure, owner: TestPlayers.Enemy, secondsSinceDamaged: 0f),
+            };
+
+            for (int seed = 0; seed < 100; seed++)
+            {
+                CinematicInterestScorer scorer = new CinematicInterestScorer(settings: _settings, random: new Random(seed), relations: TestPlayers.CreateDuel());
+
+                scorer.TrySelect(candidates, previousTargetId, out CinematicSelection selection);
+
+                Assert.That(selection.Target.Id, Is.Not.EqualTo(1), $"seed {seed}");
+            }
+        }
+
+        [Test]
         public void Scorer_ReturnsFalseWithoutCandidates()
         {
             CinematicInterestScorer scorer = new CinematicInterestScorer(settings: _settings, random: new Random(1), relations: TestPlayers.CreateDuel());

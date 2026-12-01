@@ -15,10 +15,12 @@ namespace EmpireAtWar.Components.Squadrons.Icon
 {
     public sealed class SquadronIconComponent : MonoComponent<SelectionModel>, IInitializable, IRespawnable
     {
+        internal const float DEFAULT_SCREEN_SIZE = 64f;
+
         [SerializeField] private RectTransform iconRoot;
         [SerializeField] private Image frameImage;
         [SerializeField] private Image iconImage;
-        [SerializeField, Min(1f)] private float screenSize = 64f;
+        [SerializeField, Min(1f)] private float screenSize = DEFAULT_SCREEN_SIZE;
         [SerializeField] private float screenOffset = 60f;
 
         private readonly SquadronMarkerAnchor _anchor = new SquadronMarkerAnchor();
@@ -71,6 +73,13 @@ namespace EmpireAtWar.Components.Squadrons.Icon
             if (_anchor.Advance(centroid, deltaTime))
                 _marker.ResetPosition(centroid);
             _marker.SetPosition(_anchor.Position);
+        }
+
+        /// <summary>Red pulsing rim: the local player just ordered an attack on this squadron.</summary>
+        public void PlayAttackMark()
+        {
+            if (_isReleased) return;
+            _marker.PlayAttackMark();
         }
 
         public override void Release()

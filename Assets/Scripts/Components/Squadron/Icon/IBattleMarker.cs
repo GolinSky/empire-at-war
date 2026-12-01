@@ -10,6 +10,7 @@ namespace EmpireAtWar.Components.Squadrons.Icon
         bool IsShown { get; }
         Rect ScreenRect { get; }
         int DrawOrder { get; }
+        void PlayAttackMark();
         bool ContainsScreenPoint(Vector2 screenPoint);
         bool OverlapsMarquee(MarqueeRectangle rectangle);
     }

@@ -8,7 +8,13 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan
         /// <summary>In the faction roster and unlocked at the current level.</summary>
         bool IsUnlocked(UnitTypeId unit);
 
-        /// <summary>Unlocked and may be queued now (type limits, landing, opening corvette rules).</summary>
+        /// <summary>
+        /// May be bought at all: unlocked, within its type limit and able to land. A full queue or a build that waits
+        /// to deploy does not change it, so a job stays in the wave count while its units are busy.
+        /// </summary>
+        bool IsOffered(UnitTypeId unit);
+
+        /// <summary><see cref="IsOffered"/> and may be queued now (queue limit, no build of the type waiting).</summary>
         bool CanOrder(UnitTypeId unit);
 
         float GetPrice(UnitTypeId unit);

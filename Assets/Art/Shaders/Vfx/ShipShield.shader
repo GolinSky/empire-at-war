@@ -34,9 +34,9 @@ Shader "EmpireAtWar/Ship Shield"
             // Boosted shell (shield-power ability): faint between waves; each wave travelling bow to stern is a
             // bright core inside a soft halo twice its width. Widths are fractions of the band spacing.
             // Faint alpha over the whole shell while boosted, so it never goes fully clear between waves.
-            #define BOOST_BASE_ALPHA 0.1
-            #define BOOST_BAND_ALPHA 0.5
-            #define BOOST_HALO_ALPHA 0.18
+            #define BOOST_BASE_ALPHA 0.025
+            #define BOOST_BAND_ALPHA 0.125
+            #define BOOST_HALO_ALPHA 0.045
             #define BOOST_BAND_WIDTH 0.21
             #define BOOST_BAND_COUNT 3.0
             #define BOOST_BAND_PERIOD 1.8

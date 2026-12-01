@@ -23,7 +23,7 @@ MonoBehaviour:
   <EngagementRadius>k__BackingField: 250
   <NearbyEnemyWeight>k__BackingField: 1
   <MaxCountedEnemies>k__BackingField: 5
-  <RepeatTargetPenalty>k__BackingField: 0.35
+  <RepeatTargetPenalty>k__BackingField: 0.7
   <ScoreJitter>k__BackingField: 0.3
   <ClassProfiles>k__BackingField:
   - <ShipClass>k__BackingField: 0
@@ -60,5 +60,5 @@ MonoBehaviour:
     <InterestWeight>k__BackingField: 6
     <FramingDistance>k__BackingField: 220
   - <ShipClass>k__BackingField: 6
-    <InterestWeight>k__BackingField: 2
+    <InterestWeight>k__BackingField: 4
     <FramingDistance>k__BackingField: 200

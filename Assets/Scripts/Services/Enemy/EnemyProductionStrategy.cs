@@ -46,6 +46,16 @@ namespace EmpireAtWar.Services.Enemy
         private const float PATROL_WING_RETRY_SECONDS = 60f;
         private const int SAVING_MIN_SHIPS = 10;
         private const float SAVING_MIN_ADVANTAGE = 1f;
+        /// <summary>
+        /// A small or losing fleet without station pressure may save this long for a fleet plan unit, so its income
+        /// reaches cruisers and capitals instead of the cheapest ship it can pay for now.
+        /// </summary>
+        private const float PLAN_SHORT_SAVE_SECONDS = 30f;
+        /// <summary>
+        /// Money of at least this share of one wave bill, with nothing of the current wave queueable, buys from the
+        /// next wave. Half a wave: the 2026-12-01 20:00 AIs held 26–60k against a bill of about 70k.
+        /// </summary>
+        private const float PLAN_AHEAD_BILL_SHARE = 0.5f;
         private const float SURPLUS_SHIP_FACTOR = 2f;
         /// <summary>Ships more than this many levels below the station level are no longer bought.</summary>
         private const int SHIP_TIER_SPAN = 1;
@@ -1094,8 +1104,12 @@ namespace EmpireAtWar.Services.Enemy
             int wings = CountReservedSquadrons() + CountHangarSquadrons();
             if (_stationPressure.IsStationCritical) return wings < MINIMUM_CAPTURE_WINGS;
             if (shipCount == 0) return wings < GetOpeningWingCap();
-            int fleetWings = _fleetPlan.HasOpenJobs ? _fleetPlan.WingTarget : shipCount / SHIPS_PER_SQUADRON;
-            return wings < Math.Max(GetCaptureWingTarget(), fleetWings);
+            // With a plan the room is the plan's own wing gaps: free hangar fighters over their target must not close
+            // the bomber job (2026-12-01 20:00: FighterCover 10/4 held BomberStrike at 5/10 and the wave open).
+            if (_fleetPlan.HasOpenJobs)
+                return wings < GetCaptureWingTarget() || _fleetPlan.GetDeficit(FleetJob.BomberStrike) +
+                    _fleetPlan.GetDeficit(FleetJob.FighterCover) > 0;
+            return wings < Math.Max(GetCaptureWingTarget(), shipCount / SHIPS_PER_SQUADRON);
         }
 
         private int GetOpeningWingCap() =>
@@ -1442,8 +1456,9 @@ namespace EmpireAtWar.Services.Enemy
             !_stateProvider.TryGetFleetEmergency(out _, out _);
 
         /// <summary>
-        /// The fleet plan's next unit. A fleet that must buy now (<paramref name="buyNow"/>) spends only its money; a
-        /// strong one may save up to the wave budget. Wings join from the minimum fleet on, while wings have room.
+        /// The fleet plan's next unit. Under station pressure only the money counts; a fleet that must buy now
+        /// (<paramref name="buyNow"/>) may save <see cref="PLAN_SHORT_SAVE_SECONDS"/> of income; a strong one up to the
+        /// wave budget. Wings join from the minimum fleet on, while wings have room.
         /// </summary>
         private bool TrySelectPlanUnit(int shipCount, bool hasSquadronRoom, bool buyNow,
             out UnitTypeId selectedId, out FactionData selectedData)
@@ -1452,11 +1467,18 @@ namespace EmpireAtWar.Services.Enemy
             selectedData = null;
             UpdateJobWeights();
             bool allowWings = hasSquadronRoom && !_decisionModel.NeedsMinimumFleet(shipCount);
-            float spendLimit = buyNow ? _economyModel.Money : _fleetPlan.Budget;
+            float spendLimit = _stationPressure.HasPressure ? _economyModel.Money
+                : buyNow ? _economyModel.Money + _incomeRate.IncomePerSecond * PLAN_SHORT_SAVE_SECONDS
+                : _fleetPlan.Budget;
             int free = PurchaseCapacityLimit - _unitLimitModel.CurrentUnitCapacity;
             bool found = _fleetPlan.TrySelect(_unitStatus, spendLimit, free, GetLargestOwnCapacity(), _jobWeights,
                 true, allowWings, out FleetPlanPick pick);
-            RecordFleetPlan(found, pick, spendLimit);
+            bool ahead = !found && !_stationPressure.HasPressure && _economyModel.Money >=
+                             PLAN_AHEAD_BILL_SHARE * _fleetPlan.GetBill(_fleetPlan.Tier, _unitStatus) &&
+                         _fleetPlan.TrySelectNextWave(_unitStatus, _economyModel.Money, free, GetLargestOwnCapacity(),
+                             _jobWeights, true, allowWings, out pick);
+            found |= ahead;
+            RecordFleetPlan(found, pick, spendLimit, ahead);
             if (!found) return false;
             selectedId = pick.Unit;
             selectedData = GetData(pick.Unit);
@@ -1465,11 +1487,18 @@ namespace EmpireAtWar.Services.Enemy
 
         /// <summary>
         /// Counter picks weight the job deficits instead of picking the unit: a job's weight is 1 + the best counter
-        /// score among its units ÷ the best score of all units; 1 for every job while no hostile is known.
+        /// score among its units ÷ the best score of all units; 1 for every job while no hostile is known. Screen is
+        /// the exception: its raise goes to the fighter wings (<see cref="EnemyFleetPlanModel.PreferFightersOverScreen"/>).
         /// </summary>
         private void UpdateJobWeights()
         {
             Array.Fill(_jobWeights, 1f);
+            RaiseCounterJobWeights();
+            EnemyFleetPlanModel.PreferFightersOverScreen(_jobWeights);
+        }
+
+        private void RaiseCounterJobWeights()
+        {
             if (!_stateProvider.TryCopyOutmatchingArmada(_hostileForce))
                 _forceBuilder.BuildKnown(_hostileForce, _intel, Time.time, sighting => true);
             if (_hostileForce.IsEmpty) return;
@@ -1495,13 +1524,14 @@ namespace EmpireAtWar.Services.Enemy
         }
 
         /// <summary>One <c>fleetPlan</c> row per plan evaluation: tier, wave, the pick or the wait, and every job's fill.</summary>
-        private void RecordFleetPlan(bool found, FleetPlanPick pick, float spendLimit)
+        private void RecordFleetPlan(bool found, FleetPlanPick pick, float spendLimit, bool ahead)
         {
             _fleetPlanText.Clear();
             _fleetPlanText.Append(FormattableString.Invariant(
                 $"tier={_fleetPlan.Tier};wave={_fleetPlan.Wave};budget={_fleetPlan.Budget:F0};spend={spendLimit:F0};"));
             if (found)
-                _fleetPlanText.Append($"job={pick.Job};unit={pick.Unit};grade={pick.Grade};fits={pick.FitsCapacity};");
+                _fleetPlanText.Append(
+                    $"job={pick.Job};unit={pick.Unit};grade={pick.Grade};fits={pick.FitsCapacity};ahead={ahead};");
             _fleetPlanText.Append("deficits=");
             for (int i = 0; i < EnemyFleetPlanModel.JobCount; i++)
             {
@@ -1536,16 +1566,21 @@ namespace EmpireAtWar.Services.Enemy
             : _unitLimitModel.GetReservedCount<SquadronUnitRequest>(unit.SquadronType.ToString());
 
         /// <summary>
-        /// A fleet plan unit may be queued: unlocked, not a hero, within its type limits and able to land. Plan picks
-        /// skip the station-level tier floor (a level 5 station still buys a Carrack) and the level-1 corvette rules.
+        /// A fleet plan unit may be bought at all: unlocked, not a hero, below its purchase limit and able to land.
+        /// Plan picks skip the station-level tier floor (a level 5 station still buys a Carrack) and the level-1
+        /// corvette rules.
         /// </summary>
-        private bool CanOrderForPlan(UnitTypeId unit)
-        {
-            if (!TryGetData(unit, out FactionData data) || !IsAvailable(data) || data.IsHero) return false;
-            return unit.IsShip
-                ? IsShipClassAllowed(unit) && CanReserve<ShipUnitRequest>(unit.ShipType.ToString(), data, true)
-                : CanReserve<SquadronUnitRequest>(unit.SquadronType.ToString(), data, true);
-        }
+        private bool IsOfferedForPlan(UnitTypeId unit) =>
+            TryGetData(unit, out FactionData data) && IsAvailable(data) && !data.IsHero &&
+            (!unit.IsShip || IsShipClassAllowed(unit)) &&
+            GetReservedCount(unit) < EnemyUnitLimitModel.GetPurchaseLimit(data, true) &&
+            EnemyUnitLimitModel.GetCapacity(data, true) <= PurchaseCapacityLimit;
+
+        /// <summary><see cref="IsOfferedForPlan"/> and may be queued now: queue limit, no build of the type waiting.</summary>
+        private bool CanOrderForPlan(UnitTypeId unit) =>
+            IsOfferedForPlan(unit) && (unit.IsShip
+                ? CanReserve<ShipUnitRequest>(unit.ShipType.ToString(), GetData(unit), true)
+                : CanReserve<SquadronUnitRequest>(unit.SquadronType.ToString(), GetData(unit), true));
 
         /// <summary>D4: wings the hangars of owned ships field; bomber wings fill BomberStrike, the rest FighterCover.</summary>
         private int CountHangarWings(FleetJob job)
@@ -1571,6 +1606,7 @@ namespace EmpireAtWar.Services.Enemy
             public bool IsUnlocked(UnitTypeId unit) =>
                 _strategy.TryGetData(unit, out FactionData data) && _strategy.IsAvailable(data);
 
+            public bool IsOffered(UnitTypeId unit) => _strategy.IsOfferedForPlan(unit);
             public bool CanOrder(UnitTypeId unit) => _strategy.CanOrderForPlan(unit);
             public float GetPrice(UnitTypeId unit) => _strategy.GetData(unit).Price;
             public int GetCapacity(UnitTypeId unit) => _strategy.GetData(unit).UnitCapacity;

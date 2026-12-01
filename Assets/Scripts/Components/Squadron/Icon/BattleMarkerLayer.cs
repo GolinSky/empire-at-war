@@ -15,8 +15,11 @@ namespace EmpireAtWar.Components.Squadrons.Icon
         private const float SNAPSHOT_INTERVAL = 0.1f;
         // Below every HUD overlay (health/hardpoint overlays use -1, prefabs down to -10).
         private const int MARKER_SORTING_ORDER = -20;
-        private const float SHIP_MARKER_SIZE = 128f;
-        private const float SHIP_ICON_PADDING = 13f;
+        private const float SHIP_MARKER_SCALE = 1.1f;
+        private const float SHIP_MARKER_SIZE = SquadronIconComponent.DEFAULT_SCREEN_SIZE * SHIP_MARKER_SCALE;
+        // Match the squadron prefab's icon inset and vertical alignment at the ship's scale.
+        private const float SHIP_ICON_PADDING = 6.75f * SHIP_MARKER_SCALE;
+        private const float SHIP_ICON_OFFSET_Y = -1.5f * SHIP_MARKER_SCALE;
         private static readonly ProfilerMarker SnapshotSampler = new ProfilerMarker("Battle.Markers.Snapshot");
         private static readonly ProfilerMarker VisionSampler = new ProfilerMarker("Battle.Markers.Vision");
         private static readonly ProfilerMarker CompletionSampler = new ProfilerMarker("Battle.Markers.Consume");
@@ -105,7 +108,7 @@ namespace EmpireAtWar.Components.Squadrons.Icon
             icon.material = _iconMaterial;
             icon.sprite = sprite;
             icon.preserveAspect = true;
-            icon.rectTransform.anchoredPosition = new Vector2(0f, -2f);
+            icon.rectTransform.anchoredPosition = new Vector2(0f, SHIP_ICON_OFFSET_Y);
             return new BattleMarker(this, rect, frame, icon, SHIP_MARKER_SIZE, screenOffset: 80f)
                 { AnchorTransform = anchor };
         }

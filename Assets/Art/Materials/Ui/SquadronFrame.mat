@@ -37,6 +37,7 @@ Material:
     - _StencilReadMask: 255
     - _StencilWriteMask: 255
     m_Colors:
+    - _MarkColor: {r: 1, g: 0.16, b: 0.12, a: 1}
     - _PlateColor: {r: 0.0627451, g: 0.07450981, b: 0.09411765, a: 0.98}
     - _SelectionColor: {r: 1, g: 1, b: 1, a: 0.85}
   m_BuildTextureStacks: []

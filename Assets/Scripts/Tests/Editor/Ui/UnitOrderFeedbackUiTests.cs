@@ -83,53 +83,6 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void PlaySquadronTarget_OutlinesTheIconInsteadOfShowingTheReticle()
-        {
-            GameObject instance = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(PREFAB_PATH));
-            try
-            {
-                UnitOrderFeedbackUi ui = instance.GetComponent<UnitOrderFeedbackUi>();
-                using var bindings = new SerializedObject(ui);
-                var outline = (Image)bindings.FindProperty("squadronTargetOutline").objectReferenceValue;
-                var reticle = (RectTransform)bindings.FindProperty("attackAnchor").objectReferenceValue;
-                var screen = (RectTransform)bindings.FindProperty("screenRect").objectReferenceValue;
-                Assert.That(outline, Is.Not.Null);
-                Assert.That(outline.raycastTarget, Is.False, "The outline must not block clicks on the icon.");
-                ui.Initialize();
-                Assert.That(outline.gameObject.activeSelf, Is.False);
-
-                var icon = new Rect(100f, 100f, 64f, 64f);
-                ui.PlaySquadronTarget(icon, () => { });
-                Assert.That(outline.gameObject.activeSelf, Is.True);
-                Assert.That(reticle.gameObject.activeSelf, Is.False);
-                Vector2 iconSize = CanvasSize(screen, icon);
-                Assert.That(outline.rectTransform.sizeDelta.x, Is.GreaterThan(iconSize.x));
-                Assert.That(outline.rectTransform.sizeDelta.y, Is.EqualTo(outline.rectTransform.sizeDelta.x).Within(0.001f));
-
-                var zoomedOut = new Rect(150f, 120f, 32f, 32f);
-                ui.SetSquadronTargetRect(zoomedOut);
-                Assert.That(outline.rectTransform.sizeDelta.x, Is.LessThan(iconSize.x),
-                    "The outline follows the icon's size as the camera zooms.");
-
-                ui.PlayTargetOrder(Vector2.zero, OrderCursor.Guard, null, () => { });
-                Assert.That(outline.gameObject.activeSelf, Is.False, "A new order replaces the outline.");
-                ui.StopTargetOrder();
-                Assert.That(outline.gameObject.activeSelf, Is.False);
-            }
-            finally
-            {
-                Object.DestroyImmediate(instance);
-            }
-        }
-
-        private static Vector2 CanvasSize(RectTransform screen, Rect screenRect)
-        {
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(screen, screenRect.min, null, out Vector2 min);
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(screen, screenRect.max, null, out Vector2 max);
-            return max - min;
-        }
-
-        [Test]
         public void Prefab_WiresAnActionIconForEveryArmedCursorAndOrbitalWeapon()
         {
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PREFAB_PATH);

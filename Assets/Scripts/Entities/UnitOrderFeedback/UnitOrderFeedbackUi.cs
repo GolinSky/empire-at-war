@@ -3,7 +3,6 @@ using DG.Tweening;
 using EmpireAtWar.Entities.SuperWeapons;
 using EmpireAtWar.Services.UnitOrders;
 using EmpireAtWar.Ui.Base;
-using MPUIKIT;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -18,11 +17,6 @@ namespace EmpireAtWar.Entities.UnitOrderFeedback
         private const float TARGET_ICON_SCALE = 0.45f;
         private const float WAVE_DURATION = 0.68f;
         private const float ECHO_DELAY = 0.12f;
-        // Canvas units between the squadron plate and its target outline.
-        private const float OUTLINE_PADDING = 5f;
-        private const float OUTLINE_SNAP_SCALE = 1.35f;
-        private const float OUTLINE_PULSE_SCALE = 1.08f;
-        private const float OUTLINE_PULSE = 0.18f;
 
         [SerializeField] private RectTransform screenRect;
         [SerializeField] private RectTransform attackAnchor;
@@ -32,7 +26,6 @@ namespace EmpireAtWar.Entities.UnitOrderFeedback
         [SerializeField] private RectTransform actionCursorAnchor;
         [SerializeField] private Image actionCursorImage;
         [SerializeField] private Image attackImage;
-        [SerializeField] private MPImage squadronTargetOutline;
         [SerializeField] private Sprite guardIcon;
         [SerializeField] private Sprite attackMoveIcon;
         [SerializeField] private Sprite waypointIcon;
@@ -58,7 +51,6 @@ namespace EmpireAtWar.Entities.UnitOrderFeedback
             invalidTargetAnchor.gameObject.SetActive(false);
             attackCursorAnchor.gameObject.SetActive(false);
             actionCursorAnchor.gameObject.SetActive(false);
-            squadronTargetOutline.gameObject.SetActive(false);
         }
 
         public void Dispose()
@@ -103,40 +95,6 @@ namespace EmpireAtWar.Entities.UnitOrderFeedback
                 });
         }
 
-        /// <summary>Marks an attacked squadron by snapping an outline onto its icon instead of the reticle.</summary>
-        public void PlaySquadronTarget(Rect iconScreenRect, Action completed)
-        {
-            StopTargetOrder();
-            SetSquadronTargetRect(iconScreenRect);
-            RectTransform outline = squadronTargetOutline.rectTransform;
-            SetColor(squadronTargetOutline, _attackColor, 0f);
-            outline.localScale = Vector3.one * OUTLINE_SNAP_SCALE;
-            squadronTargetOutline.gameObject.SetActive(true);
-            _targetSequence = DOTween.Sequence()
-                .Append(squadronTargetOutline.DOFade(1f, TARGET_FADE_IN).SetEase(Ease.OutQuad))
-                .Insert(0f, outline.DOScale(1f, TARGET_SETTLE * 0.5f).SetEase(Ease.OutCubic))
-                .Insert(TARGET_SETTLE * 0.5f, outline.DOScale(OUTLINE_PULSE_SCALE, OUTLINE_PULSE)
-                    .SetEase(Ease.InOutSine).SetLoops(2, LoopType.Yoyo))
-                .Insert(TARGET_FADE_START, squadronTargetOutline.DOFade(0f, TARGET_FADE_OUT).SetEase(Ease.InQuad))
-                .SetUpdate(true)
-                .OnComplete(() =>
-                {
-                    _targetSequence = null;
-                    squadronTargetOutline.gameObject.SetActive(false);
-                    completed();
-                });
-        }
-
-        /// <summary>Keeps the outline around the icon as it moves and the camera zooms.</summary>
-        public void SetSquadronTargetRect(Rect iconScreenRect)
-        {
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(screenRect, iconScreenRect.min, null, out Vector2 min);
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(screenRect, iconScreenRect.max, null, out Vector2 max);
-            RectTransform outline = squadronTargetOutline.rectTransform;
-            outline.anchoredPosition = (min + max) * 0.5f;
-            outline.sizeDelta = max - min + Vector2.one * (2f * OUTLINE_PADDING);
-        }
-
         public void PlayMovement(Vector2 screenPosition, bool isLoose, Action completed)
         {
             StopMovement();
@@ -170,7 +128,6 @@ namespace EmpireAtWar.Entities.UnitOrderFeedback
                 _targetSequence = null;
             }
             attackAnchor.gameObject.SetActive(false);
-            squadronTargetOutline.gameObject.SetActive(false);
         }
 
         /// <param name="actionIcon">Icon for <see cref="OrderCursor.AbilityTarget"/> and <see cref="OrderCursor.SuperWeapon"/>.</param>

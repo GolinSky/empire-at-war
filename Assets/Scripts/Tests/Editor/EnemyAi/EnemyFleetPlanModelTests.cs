@@ -208,6 +208,21 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
+        public void ScreenCounterWeight_MovesToFighterCover()
+        {
+            var plan = new EnemyFleetPlanModel(new TestFleetJobs()
+                .Add(FleetJob.Screen, FleetJobGrade.Quality, Carrack));
+            float[] weights = NeutralWeights();
+            plan.RaiseJobWeight(Carrack, 2f, weights);
+
+            EnemyFleetPlanModel.PreferFightersOverScreen(weights);
+
+            Assert.That(weights[(int)FleetJob.FighterCover], Is.EqualTo(2f));
+            Assert.That(weights[(int)FleetJob.Screen], Is.EqualTo(EnemyFleetPlanModel.SCREEN_JOB_WEIGHT));
+            Assert.That(EnemyFleetPlanModel.SCREEN_JOB_WEIGHT, Is.LessThan(1f), "Screen is filled after every other job.");
+        }
+
+        [Test]
         public void NothingFits_TheChoiceIsMarkedForTheCapRules()
         {
             var jobs = new TestFleetJobs()
@@ -239,6 +254,45 @@ namespace EmpireAtWar.Tests.Editor
 
             Assert.That(plan.HasOpenJobs, Is.True);
             Assert.That(plan.Wave, Is.EqualTo(2), "Anchor is locked and Screen at its limit: Line alone sets the wave.");
+        }
+
+        [Test]
+        public void BusyJob_HoldsTheWave()
+        {
+            var jobs = new TestFleetJobs()
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+                .Add(FleetJob.Screen, FleetJobGrade.Quality, Carrack)
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 1)
+                .Count(FleetBudgetTier.Poor, FleetJob.Screen, 1);
+            TestFleetUnits units = Units().Own(Pelta, 1).Busy(Carrack);
+            var plan = new EnemyFleetPlanModel(jobs);
+
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(plan.HasOpenJobs, Is.True);
+            Assert.That(plan.Wave, Is.EqualTo(1), "Screen is empty and only busy: no second wave of Line yet.");
+            Assert.That(plan.GetDeficit(FleetJob.Line), Is.Zero);
+            Assert.That(Select(plan, units, out _), Is.False, "The plan waits for the busy Screen ship.");
+        }
+
+        [Test]
+        public void NextWave_BuysAheadOfABusyJob_WithoutMovingTheWave()
+        {
+            var jobs = new TestFleetJobs()
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+                .Add(FleetJob.Screen, FleetJobGrade.Quality, Carrack)
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 1)
+                .Count(FleetBudgetTier.Poor, FleetJob.Screen, 1);
+            TestFleetUnits units = Units().Own(Pelta, 1).Busy(Carrack);
+            var plan = new EnemyFleetPlanModel(jobs);
+            plan.Evaluate(0f, 0f, units);
+
+            bool found = plan.TrySelectNextWave(units, float.PositiveInfinity, ROOM, 0, NeutralWeights(), true, true,
+                out FleetPlanPick pick);
+
+            Assert.That(found, Is.True);
+            Assert.That(pick.Unit, Is.EqualTo(Pelta), "Line is the only job that can be queued.");
+            Assert.That(plan.Wave, Is.EqualTo(1));
         }
     }
 }

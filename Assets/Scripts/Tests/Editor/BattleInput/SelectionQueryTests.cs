@@ -188,6 +188,7 @@ namespace EmpireAtWar.Tests.Editor
                 EntityId = entityId;
                 ScreenRect = screenRect;
             }
+            public void PlayAttackMark() => throw new NotSupportedException();
             public bool ContainsScreenPoint(Vector2 point) => ScreenRect.Contains(point);
             public bool OverlapsMarquee(MarqueeRectangle rectangle) =>
                 ScreenRect.Overlaps(new Rect(rectangle.MinX, rectangle.MinY, rectangle.Width, rectangle.Height));

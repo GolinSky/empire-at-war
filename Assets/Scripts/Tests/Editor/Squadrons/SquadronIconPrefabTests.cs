@@ -1,5 +1,6 @@
 using EmpireAtWar.Components.Selection.Marquee;
 using EmpireAtWar.Components.Squadrons.Icon;
+using DG.Tweening;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -37,6 +38,41 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void AttackMark_PulsesTheRimWithoutChangingSelection()
+        {
+            GameObject root = new GameObject("Marker", typeof(RectTransform));
+            try
+            {
+                Image frame = new GameObject("Frame", typeof(RectTransform)).AddComponent<Image>();
+                Image icon = new GameObject("Icon", typeof(RectTransform)).AddComponent<Image>();
+                frame.transform.SetParent(root.transform, false);
+                icon.transform.SetParent(root.transform, false);
+                var marker = new BattleMarker(null, (RectTransform)root.transform, frame, icon);
+                Color team = Color.red;
+                // Frame shader contract: idle alpha 0.5 .. 0.7, selected 0.8 .. 1.0; the excess is the mark.
+                marker.SetColor(team, false);
+                float idle = frame.color.a;
+
+                marker.PlayAttackMark();
+                DOTween.Goto(frame, 0.12f);
+                Assert.That(frame.color.a, Is.GreaterThan(idle + 0.15f), "The mark peaks right after the order.");
+                Assert.That(frame.color.a, Is.LessThan(0.75f), "An unselected squadron must not read as selected.");
+                Assert.That((Vector3)(Vector4)frame.color, Is.EqualTo((Vector3)(Vector4)team), "Rim colour comes from the shader.");
+
+                marker.SetColor(team, true);
+                Assert.That(frame.color.a, Is.GreaterThan(0.95f), "Selection keeps the mark while it plays.");
+
+                DOTween.Complete(frame);
+                Assert.That(frame.color.a, Is.EqualTo(0.8f).Within(0.001f), "The mark fades out completely.");
+            }
+            finally
+            {
+                DOTween.Kill(root.GetComponentInChildren<Image>());
                 Object.DestroyImmediate(root);
             }
         }

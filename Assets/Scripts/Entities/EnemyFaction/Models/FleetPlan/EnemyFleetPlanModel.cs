@@ -14,6 +14,12 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan
     /// </summary>
     public sealed class EnemyFleetPlanModel : Model
     {
+        /// <summary>
+        /// Fixed weight of the <see cref="FleetJob.Screen"/> job. Ship lasers and point defense stop few bombers
+        /// (2026-12-01 battle: 44 Diamonds killed 12 wings), so the job is filled last and never raised.
+        /// </summary>
+        public const float SCREEN_JOB_WEIGHT = 0.5f;
+
         private static readonly FleetJob[] _jobs = (FleetJob[])Enum.GetValues(typeof(FleetJob));
         private static readonly FleetJobGrade[] _grades = (FleetJobGrade[])Enum.GetValues(typeof(FleetJobGrade));
 
@@ -29,7 +35,7 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan
         /// <summary>1 + complete copies of the template the fleet owns.</summary>
         public int Wave { get; private set; } = 1;
         public float Budget { get; private set; }
-        /// <summary>A job of the current template can still be ordered; false → production keeps its old choice path.</summary>
+        /// <summary>A job of the current template has an offered unit; false → production keeps its old choice path.</summary>
         public bool HasOpenJobs { get; private set; }
 
         public EnemyFleetPlanModel(IFleetJobs jobs)
@@ -59,7 +65,7 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan
         public float GetBudget(float money, float incomePerSecond) => money + incomePerSecond * WaveSeconds;
 
         /// <summary>
-        /// The richest tier whose bill at the best orderable grades fits <paramref name="budget"/> and buys something;
+        /// The richest tier whose bill at the best offered grades fits <paramref name="budget"/> and buys something;
         /// else Poor.
         /// </summary>
         public FleetBudgetTier SelectTier(float budget, IFleetUnitStatus units)
@@ -73,8 +79,8 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan
         }
 
         /// <summary>
-        /// One wave of <paramref name="tier"/>: count × price of each job's best orderable entry. The optional
-        /// <see cref="FleetJob.SuperHeavy"/> job and jobs with nothing orderable add nothing.
+        /// One wave of <paramref name="tier"/>: count × price of each job's best offered entry. The optional
+        /// <see cref="FleetJob.SuperHeavy"/> job and jobs with nothing offered add nothing.
         /// </summary>
         public float GetBill(FleetBudgetTier tier, IFleetUnitStatus units)
         {
@@ -83,14 +89,18 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan
             {
                 int count = _templates.GetCount(tier, job);
                 if (job == FleetJob.SuperHeavy || count == 0 ||
-                    !TryGetBestEntry(job, tier, units, float.PositiveInfinity, int.MaxValue, out FleetJobEntry entry))
+                    !TryGetBestEntry(job, tier, units, float.PositiveInfinity, int.MaxValue, false, out FleetJobEntry entry))
                     continue;
                 bill += count * units.GetPrice(entry.Unit);
             }
             return bill;
         }
 
-        /// <summary>Picks the tier from the budget, counts every job and the wave. Call before reading targets.</summary>
+        /// <summary>
+        /// Picks the tier from the budget, counts every job and the wave. Call before reading targets. Every job with
+        /// an offered unit holds the wave, also while its units cannot be queued right now: a busy job that dropped out
+        /// let the other jobs run waves ahead (2026-12-01 battle: 10 screens wanted with 1 of 5 anchors).
+        /// </summary>
         public void Evaluate(float money, float incomePerSecond, IFleetUnitStatus units)
         {
             Budget = GetBudget(money, incomePerSecond);
@@ -102,7 +112,7 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan
                 _filled[(int)job] = CountFilled(job, Tier, units);
                 int count = _templates.GetCount(Tier, job);
                 if (job == FleetJob.SuperHeavy || count == 0 ||
-                    !TryGetBestEntry(job, Tier, units, float.PositiveInfinity, int.MaxValue, out _))
+                    !TryGetBestEntry(job, Tier, units, float.PositiveInfinity, int.MaxValue, false, out _))
                     continue;
                 HasOpenJobs = true;
                 wave = Math.Min(wave, _filled[(int)job] / count + 1);
@@ -127,6 +137,22 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan
                        int.MaxValue, out pick);
         }
 
+        /// <summary>
+        /// <see cref="TrySelect(IFleetUnitStatus, float, int, int, IReadOnlyList{float}, bool, bool, out FleetPlanPick)"/>
+        /// against the targets of the next wave, for a fleet whose money piles up while nothing of the current wave can
+        /// be queued (2026-12-01 20:00 battle: 52k held with three open ship jobs, all build lines busy). The wave
+        /// itself does not change.
+        /// </summary>
+        public bool TrySelectNextWave(IFleetUnitStatus units, float spendLimit, int freeCapacity, int largestOwnCapacity,
+            IReadOnlyList<float> jobWeights, bool allowShips, bool allowWings, out FleetPlanPick pick)
+        {
+            Wave++;
+            bool found = TrySelect(units, spendLimit, freeCapacity, largestOwnCapacity, jobWeights, allowShips,
+                allowWings, out pick);
+            Wave--;
+            return found;
+        }
+
         private bool TrySelect(IFleetUnitStatus units, float spendLimit, int freeCapacity, int largestOwnCapacity,
             IReadOnlyList<float> jobWeights, bool allowShips, bool allowWings, int capacityLimit, out FleetPlanPick pick)
         {
@@ -141,7 +167,7 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan
                 float score = deficit / (float)GetTarget(job) * jobWeights[(int)job];
                 int limit = job == FleetJob.SuperHeavy ? freeCapacity + largestOwnCapacity : capacityLimit;
                 if (found && score <= bestScore ||
-                    !TryGetBestEntry(job, Tier, units, spendLimit, limit, out FleetJobEntry entry)) continue;
+                    !TryGetBestEntry(job, Tier, units, spendLimit, limit, true, out FleetJobEntry entry)) continue;
                 pick = new FleetPlanPick(job, entry.Grade, entry.Unit, units.GetCapacity(entry.Unit) <= freeCapacity);
                 bestScore = score;
                 found = true;
@@ -160,15 +186,27 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan
                     jobWeights[(int)entry.Job] = Math.Max(jobWeights[(int)entry.Job], weight);
         }
 
+        /// <summary>
+        /// Bombers are answered with fighters and interceptors, not screen ships: a counter weight raised on
+        /// <see cref="FleetJob.Screen"/> moves to <see cref="FleetJob.FighterCover"/> and Screen drops to
+        /// <see cref="SCREEN_JOB_WEIGHT"/>. Call after the last <see cref="RaiseJobWeight"/>.
+        /// </summary>
+        public static void PreferFightersOverScreen(float[] jobWeights)
+        {
+            jobWeights[(int)FleetJob.FighterCover] =
+                Math.Max(jobWeights[(int)FleetJob.FighterCover], jobWeights[(int)FleetJob.Screen]);
+            jobWeights[(int)FleetJob.Screen] = SCREEN_JOB_WEIGHT;
+        }
+
         private static bool IsAllowed(FleetJob job, bool allowShips, bool allowWings) =>
             job.IsWing() ? allowWings : allowShips;
 
         /// <summary>
-        /// Step-down: the first grade from Quality with an orderable entry within the price and capacity limits; among
-        /// several, the one owned least. <see cref="FleetJobGrade.LastResort"/> only when <see cref="IsLastResortOpen"/>.
+        /// Step-down: the first grade from Quality with an entry within the price and capacity limits that can be queued
+        /// now (<paramref name="orderableNow"/>) or is offered at all; among several, the one owned least. <see cref="FleetJobGrade.LastResort"/> only when <see cref="IsLastResortOpen"/>.
         /// </summary>
         private bool TryGetBestEntry(FleetJob job, FleetBudgetTier tier, IFleetUnitStatus units, float spendLimit,
-            int capacityLimit, out FleetJobEntry best)
+            int capacityLimit, bool orderableNow, out FleetJobEntry best)
         {
             best = default;
             bool lastResortOpen = IsLastResortOpen(job, tier, units);
@@ -179,7 +217,8 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan
                 int bestOwned = int.MaxValue;
                 foreach (FleetJobEntry entry in _entries)
                 {
-                    if (entry.Job != job || entry.Grade != grade || !units.CanOrder(entry.Unit) ||
+                    if (entry.Job != job || entry.Grade != grade ||
+                        !(orderableNow ? units.CanOrder(entry.Unit) : units.IsOffered(entry.Unit)) ||
                         units.GetPrice(entry.Unit) > spendLimit || units.GetCapacity(entry.Unit) > capacityLimit)
                         continue;
                     int owned = units.GetOwned(entry.Unit);
