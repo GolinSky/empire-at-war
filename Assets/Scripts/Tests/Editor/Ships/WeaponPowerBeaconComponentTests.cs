@@ -66,10 +66,10 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void BoostWeaponPower_LightsTheLampsUntilItStops()
         {
-            _modifiers.SetWeaponPowerShotInterval(0.5f);
+            _modifiers.SetWeaponPowerTiming(1f, 0.5f);
             Assert.That(_lamps[0].GetShaderUserValue() & WeaponPowerBeaconComponent.ON_BIT, Is.Not.Zero);
 
-            _modifiers.SetWeaponPowerShotInterval(1f);
+            _modifiers.SetWeaponPowerTiming(1f, 1f);
             Assert.That(_lamps[0].GetShaderUserValue(), Is.EqualTo(WeaponPowerBeaconComponent.OFF));
         }
 

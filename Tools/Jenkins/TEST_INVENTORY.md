@@ -182,7 +182,7 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [ShieldSurfaceClipParityTests.cs](../../Assets/Scripts/Tests/Editor/Combat/ShieldSurfaceClipParityTests.cs)
 - [ShotEffectPoolLifecycleTests.cs](../../Assets/Scripts/Tests/Editor/Combat/ShotEffectPoolLifecycleTests.cs)
 - [TargetOriginCaptureTests.cs](../../Assets/Scripts/Tests/Editor/Combat/TargetOriginCaptureTests.cs)
-- [TorpedoSalvoModifierTests.cs](../../Assets/Scripts/Tests/Editor/Combat/TorpedoSalvoModifierTests.cs)
+- [FullSalvoModifierTests.cs](../../Assets/Scripts/Tests/Editor/Combat/FullSalvoModifierTests.cs)
 - [WeaponCadenceTests.cs](../../Assets/Scripts/Tests/Editor/Combat/WeaponCadenceTests.cs)
 - [WeaponCandidateTests.cs](../../Assets/Scripts/Tests/Editor/Combat/WeaponCandidateTests.cs)
 - [WeaponFacingSolverTests.cs](../../Assets/Scripts/Tests/Editor/Combat/WeaponFacingSolverTests.cs)

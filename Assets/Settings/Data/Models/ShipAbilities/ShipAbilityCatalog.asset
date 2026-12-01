@@ -128,22 +128,6 @@ MonoBehaviour:
         autoUseStartDelay: 0
         settings:
           rid: 6801467062609510483
-    - key: 42
-      value:
-        icon: {fileID: 21300000, guid: c75079b4b4d09794b8a289fefb0d3b53, type: 3}
-        displayName: Coordinated Assault
-        description: Torpedo reload and time between shots are halved for 8 seconds.
-          Recovers in 40 seconds.
-        duration: 8
-        recoveryDelay: 40
-        canCancel: 0
-        isToggle: 0
-        requiresEnemyTarget: 0
-        range: 0
-        autoPower: 4
-        autoUseStartDelay: 0
-        settings:
-          rid: 6801467062609510486
     - key: 3
       value:
         icon: {fileID: 21300000, guid: c75079b4b4d09794b8a289fefb0d3b53, type: 3}
@@ -213,8 +197,9 @@ MonoBehaviour:
       value:
         icon: {fileID: 21300000, guid: 867b122ef4b6b9342ad0f3f66a60f584, type: 3}
         displayName: Boost Weapon Power
-        description: Weapon reload and time between shots are halved. Movement speed
-          and shield regeneration fall to 50% for 15 seconds. Recovers in 50 seconds.
+        description: Gun reload and time between shots are halved. Missile and
+          torpedo timing is unaffected. Movement speed and shield regeneration
+          fall to 50% for 15 seconds. Recovers in 50 seconds.
         duration: 15
         recoveryDelay: 50
         canCancel: 1
@@ -258,22 +243,6 @@ MonoBehaviour:
         autoUseStartDelay: 0
         settings:
           rid: 7607833764655792208
-    - key: 16
-      value:
-        icon: {fileID: 21300000, guid: a4e2bc47fe148694ca2314ad9ae2f3d6, type: 3}
-        displayName: Concentrate Fire
-        description: Order your nearby ships and squadrons to attack the selected
-          enemy.
-        duration: 15
-        recoveryDelay: 20
-        canCancel: 0
-        isToggle: 0
-        requiresEnemyTarget: 1
-        range: 500
-        autoPower: 3
-        autoUseStartDelay: 0
-        settings:
-          rid: 6801466898397790289
     - key: 7
       value:
         icon: {fileID: 21300000, guid: a4e2bc47fe148694ca2314ad9ae2f3d6, type: 3}
@@ -344,8 +313,8 @@ MonoBehaviour:
       value:
         icon: {fileID: 21300000, guid: 25f606fb36ea77942b60e1c0eca1bf51, type: 3}
         displayName: Full Salvo
-        description: For 20 seconds, missiles, rockets and torpedoes have half their
-          normal reload and time between shots. Other weapons take three times as
+        description: For 20 seconds, missile, rocket and torpedo launchers reload
+          and fire successive shots in half the time. Guns take three times as
           long. Recovers in 60 seconds.
         duration: 20
         recoveryDelay: 60
@@ -375,22 +344,6 @@ MonoBehaviour:
         autoUseStartDelay: 0
         settings:
           rid: 6801466921437888597
-    - key: 36
-      value:
-        icon: {fileID: 21300000, guid: ee7b79f13d927674cb535bcd3d3a2042, type: 3}
-        displayName: Torpedo Salvo
-        description: Torpedo reload and time between shots are halved for 6 seconds.
-          Recovers in 30 seconds.
-        duration: 6
-        recoveryDelay: 30
-        canCancel: 0
-        isToggle: 0
-        requiresEnemyTarget: 0
-        range: 0
-        autoPower: 4
-        autoUseStartDelay: 0
-        settings:
-          rid: 6801467062609510478
     - key: 50
       value:
         icon: {fileID: 21300000, guid: 2caa7c29d34ca0546baf50d44d6e1153, type: 3}
@@ -627,19 +580,6 @@ MonoBehaviour:
       type: {class: CloakSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
         asm: Assembly-CSharp}
       data: 
-    - rid: 6801466898397790289
-      type: {class: ConcentrateFireSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
-        asm: Assembly-CSharp}
-      data:
-        allyStatModifier:
-          damageMultiplier: 1
-          fireDelayMultiplier: 1
-          speedMultiplier: 1
-          shieldRegenMultiplier: 1
-          damageTakenMultiplier: 1
-          shotIntervalMultiplier: 1
-        commandRadius: 400
-        targetDamageMultiplier: 1
     - rid: 6801466898397790291
       type: {class: LockSFoilsSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
         asm: Assembly-CSharp}
@@ -713,11 +653,6 @@ MonoBehaviour:
       data:
         projectileFireDelayMultiplier: 1
         otherFireDelayMultiplier: 0.5
-    - rid: 6801467062609510478
-      type: {class: TorpedoSalvoSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
-        asm: Assembly-CSharp}
-      data:
-        fireDelayMultiplier: 0.5
     - rid: 6801467062609510480
       type: {class: FighterReinforcementsSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
         asm: Assembly-CSharp}
@@ -730,11 +665,6 @@ MonoBehaviour:
       type: {class: RapidDeploymentSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
         asm: Assembly-CSharp}
       data: 
-    - rid: 6801467062609510486
-      type: {class: TorpedoSalvoSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
-        asm: Assembly-CSharp}
-      data:
-        fireDelayMultiplier: 0.5
     - rid: 6801467062609510488
       type: {class: FighterCoordinationSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
         asm: Assembly-CSharp}

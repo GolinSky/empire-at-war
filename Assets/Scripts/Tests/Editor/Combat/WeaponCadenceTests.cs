@@ -74,8 +74,7 @@ namespace EmpireAtWar.Tests.Weapon
         public void WeaponPower_ActivationAndExpiryRetimeRemainingWaits()
         {
             _reload.ChangeDelay(2f).StartTimer();
-            CombatModifierHandle boost = _modifiers.Add(new CombatStatModifier(1f, 0.1f, 0.5f, 0.5f, 1f));
-            _modifiers.SetWeaponPowerShotInterval(0.1f);
+            _modifiers.SetWeaponPowerTiming(0.1f, 0.1f);
 
             Assert.That(_weapon.RefreshTiming(), Is.True);
             Assert.That(_reload.TimeLeft, Is.EqualTo(0.2f).Within(0.001f));
@@ -85,14 +84,40 @@ namespace EmpireAtWar.Tests.Weapon
             Assert.That(_profile.ProjectileSpeed, Is.EqualTo(172.9f));
             Assert.That(_profile.ShotsPerSalvo, Is.EqualTo(3));
 
-            _modifiers.Remove(boost);
-            _modifiers.SetWeaponPowerShotInterval(1f);
+            _modifiers.SetWeaponPowerTiming(1f, 1f);
             Assert.That(_weapon.RefreshTiming(), Is.True);
             Assert.That(_reload.TimeLeft, Is.EqualTo(2f).Within(0.001f));
             Assert.That(_weapon.DelayBetweenShots, Is.EqualTo(0.2f));
             Assert.That(_weapon.PendingShotIntervalRatio, Is.EqualTo(10f));
             Assert.That(_weapon.RefreshTiming(), Is.False);
             Assert.That(_weapon.PendingShotIntervalRatio, Is.EqualTo(1f));
+        }
+
+        [TestCase(WeaponFamily.Missile)]
+        [TestCase(WeaponFamily.Torpedo)]
+        [TestCase(WeaponFamily.IonTorpedo)]
+        [TestCase(WeaponFamily.FighterMissile)]
+        [TestCase(WeaponFamily.FighterTorpedo)]
+        public void LauncherCadence_UsesFullSalvoAndIgnoresWeaponPower(WeaponFamily family)
+        {
+            WeaponProfile launcher = Profile(3, 0.2f, 4f, 450f, 172.9f, family);
+            _weapon.SetData(launcher, launcher.Range, 0f, null, null, _modifiers, null, null, null);
+            _reload.ChangeDelay(2f).StartTimer();
+
+            _modifiers.SetWeaponPowerTiming(0.5f, 0.5f);
+            Assert.That(_weapon.RefreshTiming(), Is.False);
+            Assert.That(_reload.TimeLeft, Is.EqualTo(2f).Within(0.001f));
+            Assert.That(_weapon.DelayBetweenShots, Is.EqualTo(0.2f));
+
+            _modifiers.SetFullSalvo(0.5f, 3f);
+            Assert.That(_weapon.RefreshTiming(), Is.True);
+            Assert.That(_reload.TimeLeft, Is.EqualTo(1f).Within(0.001f));
+            Assert.That(_weapon.DelayBetweenShots, Is.EqualTo(0.1f));
+
+            _modifiers.SetFullSalvo(1f, 1f);
+            Assert.That(_weapon.RefreshTiming(), Is.True);
+            Assert.That(_reload.TimeLeft, Is.EqualTo(2f).Within(0.001f));
+            Assert.That(_weapon.DelayBetweenShots, Is.EqualTo(0.2f));
         }
 
         [Test]
@@ -103,7 +128,7 @@ namespace EmpireAtWar.Tests.Weapon
             _reload.ChangeDelay(2f).StartTimer();
             _modifiers.SetFullSalvo(0.4f, 0.5f);
             _modifiers.SetMainBatteries(true, 0.5f);
-            _modifiers.SetWeaponPowerShotInterval(0.1f);
+            _modifiers.SetWeaponPowerTiming(1f, 0.1f);
             Assert.That(_weapon.RefreshTiming(), Is.True);
             Assert.That(_reload.TimeLeft, Is.EqualTo(0.5f).Within(0.001f));
             Assert.That(_weapon.DelayBetweenShots, Is.EqualTo(0.005f).Within(0.00001f));
@@ -112,7 +137,7 @@ namespace EmpireAtWar.Tests.Weapon
             Assert.That(_weapon.RefreshTiming(), Is.False);
             Assert.That(_weapon.PendingShotIntervalRatio, Is.EqualTo(1f));
             Assert.That(_reload.TimeLeft, Is.EqualTo(0.5f).Within(0.001f));
-            _modifiers.SetWeaponPowerShotInterval(1f);
+            _modifiers.SetWeaponPowerTiming(1f, 1f);
             Assert.That(_weapon.RefreshTiming(), Is.True);
             Assert.That(_weapon.DelayBetweenShots, Is.EqualTo(0.05f).Within(0.00001f));
             Assert.That(_reload.TimeLeft, Is.EqualTo(0.5f).Within(0.001f));
@@ -130,8 +155,9 @@ namespace EmpireAtWar.Tests.Weapon
             Assert.That(WeaponHardPoint.ExpectedShotsInFlight(profile, 0.1f, 0.1f), Is.EqualTo(boosted));
         }
 
-        private WeaponProfile Profile(int shots, float interval, float reload, float range, float speed) =>
-            new WeaponProfile(WeaponType.Laser, "Cadence", WeaponFamily.Laser, DamageType.Laser,
+        private WeaponProfile Profile(int shots, float interval, float reload, float range, float speed,
+            WeaponFamily family = WeaponFamily.Laser) =>
+            new WeaponProfile(WeaponType.Laser, "Cadence", family, DamageType.Laser,
                 7f, shots, interval, reload, range, false, false, _shot, speed, Color.white,
                 Vector3.one, false, false, default, default, 0f);
     }

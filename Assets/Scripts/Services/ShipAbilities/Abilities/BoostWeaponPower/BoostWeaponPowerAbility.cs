@@ -15,14 +15,17 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
         public void Start(IShipAbilityFacade caster, ShipAbilityDefinition definition, IEntity target)
         {
             _modifiers = caster.Modifiers;
-            _applied = _modifiers.Add(_settings.StatModifier);
-            _modifiers.SetWeaponPowerShotInterval(_settings.ShotIntervalMultiplier);
+            CombatStatModifier stats = _settings.StatModifier;
+            _applied = _modifiers.Add(new CombatStatModifier(stats.DamageMultiplier, 1f,
+                stats.SpeedMultiplier, stats.ShieldRegenMultiplier, stats.DamageTakenMultiplier));
+            _modifiers.SetWeaponPowerTiming(stats.FireDelayMultiplier,
+                stats.ShotIntervalMultiplier * _settings.ShotIntervalMultiplier);
         }
 
         public void Stop()
         {
             _modifiers.Remove(_applied);
-            _modifiers.SetWeaponPowerShotInterval(1f);
+            _modifiers.SetWeaponPowerTiming(1f, 1f);
         }
     }
 }

@@ -71,6 +71,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(ability, Is.InstanceOf<IReplicaPersistentShipAbility>());
             ability.Start(caster, new ShipAbilityDefinition(), null);
             Assert.That(caster.Modifiers.FireDelayMultiplier, Is.EqualTo(0.125f));
+            Assert.That(caster.Modifiers.GetWeaponFireDelayMultiplier(launcher: true), Is.EqualTo(0.25f));
             Assert.That(caster.Modifiers.WeaponPowerShotIntervalMultiplier, Is.EqualTo(0.5f));
             Assert.That(caster.Modifiers.DamageMultiplier, Is.EqualTo(2f));
             ability.Stop();
@@ -88,10 +89,10 @@ namespace EmpireAtWar.Tests.Editor
             CombatModifiers modifiers = new CombatModifiers();
             int changes = 0;
             modifiers.Changed += () => changes++;
-            modifiers.SetWeaponPowerShotInterval(0.1f);
+            modifiers.SetWeaponPowerTiming(1f, 0.1f);
             Assert.That(modifiers.HasTemporaryEffects, Is.True);
             Assert.That(modifiers.FireDelayMultiplier, Is.EqualTo(1f));
-            modifiers.SetWeaponPowerShotInterval(1f);
+            modifiers.SetWeaponPowerTiming(1f, 1f);
             Assert.That(modifiers.HasTemporaryEffects, Is.False);
             Assert.That(changes, Is.EqualTo(2));
         }

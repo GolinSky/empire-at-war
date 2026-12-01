@@ -59,13 +59,13 @@ namespace EmpireAtWar.Tests.Editor
         {
             AbilitySlotSave[] slots =
             {
-                JsonUtility.FromJson<AbilitySlotSave>("{\"id\":16,\"state\":0,\"timeLeft\":0}"),
+                JsonUtility.FromJson<AbilitySlotSave>("{\"id\":7,\"state\":0,\"timeLeft\":0}"),
                 JsonUtility.FromJson<AbilitySlotSave>("{\"id\":17,\"state\":0,\"timeLeft\":0}")
             };
             Assert.DoesNotThrow(() => Validate(slots,
-                new[] { ShipAbilityId.HomeOneConcentrateFire, ShipAbilityId.BoostShieldPower }));
+                new[] { ShipAbilityId.ConcentrateFire, ShipAbilityId.BoostShieldPower }));
             Assert.That(slots.Length, Is.EqualTo(2));
-            Assert.That(slots[0].Id, Is.EqualTo(ShipAbilityId.HomeOneConcentrateFire));
+            Assert.That(slots[0].Id, Is.EqualTo(ShipAbilityId.ConcentrateFire));
             Assert.That(slots[1].State, Is.EqualTo(ShipAbilityState.Ready));
         }
 

@@ -23,7 +23,8 @@ namespace EmpireAtWar.Components.Combat
         private float _focusDamageMultiplier = 1f;
         private float _projectileFireDelayMultiplier = 1f;
         private float _otherFireDelayMultiplier = 1f;
-        private float _torpedoFireDelayMultiplier = 1f;
+        private float _fireDelayMultiplier = 1f;
+        private float _weaponPowerReloadMultiplier = 1f;
         private bool _mainBatteriesActive;
         private float _mainBatteryFireDelayMultiplier = 1f;
 
@@ -51,7 +52,7 @@ namespace EmpireAtWar.Components.Combat
         /// <summary>Effects that abilities or attackers remove later; fleet command is re-evaluated by position instead.</summary>
         public bool HasTemporaryEffects => _active.Count > 0 || _sensorJammers > 0 || _fighterCoordinations > 0 || IsAnchored || IsIonDisabled || IsCloaked || _mainBatteriesActive ||
                                            _focusTarget != null || _projectileFireDelayMultiplier != 1f ||
-                                           _otherFireDelayMultiplier != 1f || _torpedoFireDelayMultiplier != 1f ||
+                                           _otherFireDelayMultiplier != 1f || _weaponPowerReloadMultiplier != 1f ||
                                            WeaponPowerShotIntervalMultiplier != 1f;
         public bool IsCloaked { get; private set; }
 
@@ -117,7 +118,7 @@ namespace EmpireAtWar.Components.Combat
         }
 
         public float DamageMultiplier { get; private set; } = 1f;
-        public float FireDelayMultiplier { get; private set; } = 1f;
+        public float FireDelayMultiplier => _fireDelayMultiplier * _weaponPowerReloadMultiplier;
         public float ShotIntervalMultiplier { get; private set; } = 1f;
         public float WeaponPowerShotIntervalMultiplier { get; private set; } = 1f;
         public float SpeedMultiplier { get; private set; } = 1f;
@@ -130,18 +131,13 @@ namespace EmpireAtWar.Components.Combat
         public float GetFullSalvoFireDelayMultiplier(bool interceptable) =>
             interceptable ? _projectileFireDelayMultiplier : _otherFireDelayMultiplier;
 
-        public float GetTorpedoFireDelayMultiplier(bool torpedo) =>
-            torpedo ? _torpedoFireDelayMultiplier : 1f;
+        public float GetWeaponFireDelayMultiplier(bool launcher) =>
+            launcher ? _fireDelayMultiplier : FireDelayMultiplier;
 
-        public void SetTorpedoSalvo(float fireDelayMultiplier)
+        public void SetWeaponPowerTiming(float reloadMultiplier, float shotIntervalMultiplier)
         {
-            _torpedoFireDelayMultiplier = fireDelayMultiplier;
-            if (Changed != null) Changed.Invoke();
-        }
-
-        public void SetWeaponPowerShotInterval(float multiplier)
-        {
-            WeaponPowerShotIntervalMultiplier = multiplier;
+            _weaponPowerReloadMultiplier = reloadMultiplier;
+            WeaponPowerShotIntervalMultiplier = shotIntervalMultiplier;
             if (Changed != null) Changed.Invoke();
         }
 
@@ -281,7 +277,7 @@ namespace EmpireAtWar.Components.Combat
             }
 
             DamageMultiplier = damage;
-            FireDelayMultiplier = fireDelay;
+            _fireDelayMultiplier = fireDelay;
             ShotIntervalMultiplier = shotInterval;
             SpeedMultiplier = speed;
             ShieldRegenMultiplier = shieldRegen;

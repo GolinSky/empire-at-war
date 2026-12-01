@@ -380,32 +380,48 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [TestCase(ShipType.MC50, FactionType.Rebellion, (ShipAbilityId)40, ShipAbilityId.BoostWeaponPower,
-            ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
+            ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
         [TestCase(ShipType.QuasarFire, FactionType.Rebellion, ShipAbilityId.BoostWeaponPower,
-            ShipAbilityId.BoostWeaponPower, ShipAbilityId.TractorBeam, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(ShipType.BothanAssaultCruiser, FactionType.Rebellion, ShipAbilityId.BothanCoordinatedAssault,
-            ShipAbilityId.BothanCoordinatedAssault, ShipAbilityId.TractorBeam, ShipAbilityId.None, ShipAbilityId.None)]
+            ShipAbilityId.BoostWeaponPower, ShipAbilityId.TractorBeam, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
+        [TestCase(ShipType.HomeOne, FactionType.Rebellion, (ShipAbilityId)16, ShipAbilityId.ConcentrateFire,
+            ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostShieldPower, ShipAbilityId.None, ShipAbilityId.None)]
+        [TestCase(ShipType.BothanAssaultCruiser, FactionType.Rebellion, (ShipAbilityId)42, ShipAbilityId.FullSalvo,
+            ShipAbilityId.TractorBeam, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
+        [TestCase(ShipType.BothanAssaultCruiser, FactionType.Rebellion, (ShipAbilityId)42, ShipAbilityId.FullSalvo,
+            ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
+        [TestCase(ShipType.MC30c, FactionType.Rebellion, (ShipAbilityId)36, ShipAbilityId.FullSalvo,
+            ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
+        [TestCase(ShipType.Victory, FactionType.Republic, ShipAbilityId.BoostWeaponPower, ShipAbilityId.FullSalvo,
+            ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
+        [TestCase(ShipType.ArquitensImperialCruiser, FactionType.Empire, ShipAbilityId.BoostWeaponPower, ShipAbilityId.FullSalvo,
+            ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
+        [TestCase(ShipType.Lupus, FactionType.Separatist, ShipAbilityId.BoostWeaponPower, ShipAbilityId.FullSalvo,
+            ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
+        [TestCase(ShipType.Xyston, FactionType.Empire, ShipAbilityId.XystonSuperlaser, ShipAbilityId.XystonSuperlaser,
+            ShipAbilityId.TractorBeam, ShipAbilityId.TractorBeam, ShipAbilityId.None, ShipAbilityId.FullSalvo)]
         [TestCase(ShipType.InterdictorStarDestroyer, FactionType.Empire, ShipAbilityId.BoostWeaponPower,
-            ShipAbilityId.DauntlessSensorJamming, ShipAbilityId.None, ShipAbilityId.Interdict, ShipAbilityId.None)]
-        [TestCase(ShipType.Praetor, FactionType.Republic, ShipAbilityId.FullSalvo, ShipAbilityId.FullSalvo,
-            ShipAbilityId.None, ShipAbilityId.BoostShieldPower, ShipAbilityId.None)]
-        [TestCase(ShipType.Praetor, FactionType.Republic, ShipAbilityId.FullSalvo, ShipAbilityId.FullSalvo,
-            ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostWeaponPower)]
+            ShipAbilityId.DauntlessSensorJamming, ShipAbilityId.None, ShipAbilityId.Interdict, ShipAbilityId.None, ShipAbilityId.None)]
+        [TestCase(ShipType.Praetor, FactionType.Republic, ShipAbilityId.FullSalvo, ShipAbilityId.BoostWeaponPower,
+            ShipAbilityId.None, ShipAbilityId.BoostShieldPower, ShipAbilityId.None, ShipAbilityId.None)]
+        [TestCase(ShipType.Praetor, FactionType.Republic, ShipAbilityId.FullSalvo, ShipAbilityId.BoostWeaponPower,
+            ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostShieldPower, ShipAbilityId.None, ShipAbilityId.None)]
+        [TestCase(ShipType.Praetor, FactionType.Republic, ShipAbilityId.FullSalvo, ShipAbilityId.BoostWeaponPower,
+            ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostWeaponPower, ShipAbilityId.None)]
         [TestCase(ShipType.MC80Justice, FactionType.Rebellion, ShipAbilityId.BoostShieldPower,
-            ShipAbilityId.BoostWeaponPower, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
+            ShipAbilityId.BoostWeaponPower, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
         [TestCase(ShipType.AssaultFrigateMkII, FactionType.Rebellion, ShipAbilityId.BoostShieldPower,
-            ShipAbilityId.BoostWeaponPower, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
+            ShipAbilityId.BoostWeaponPower, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
         [TestCase(ShipType.MC80bRemonda, FactionType.Rebellion, ShipAbilityId.BoostShieldPower,
-            ShipAbilityId.BoostShieldPower, ShipAbilityId.None, ShipAbilityId.BoostWeaponPower, ShipAbilityId.None)]
+            ShipAbilityId.BoostShieldPower, ShipAbilityId.None, ShipAbilityId.BoostWeaponPower, ShipAbilityId.None, ShipAbilityId.None)]
         [TestCase(ShipType.MonCalCruiser, FactionType.Rebellion, ShipAbilityId.BoostShieldPower,
-            ShipAbilityId.BoostShieldPower, ShipAbilityId.None, ShipAbilityId.BoostWeaponPower, ShipAbilityId.None)]
+            ShipAbilityId.BoostShieldPower, ShipAbilityId.None, ShipAbilityId.BoostWeaponPower, ShipAbilityId.None, ShipAbilityId.None)]
         [TestCase(ShipType.Venator, FactionType.Republic, ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostShieldPower,
-            ShipAbilityId.BoostWeaponPower, ShipAbilityId.PowerToMainBatteries, ShipAbilityId.None)]
+            ShipAbilityId.BoostWeaponPower, ShipAbilityId.PowerToMainBatteries, ShipAbilityId.None, ShipAbilityId.None)]
         [TestCase(ShipType.VenatorII, FactionType.Republic, ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostShieldPower,
-            ShipAbilityId.BoostWeaponPower, ShipAbilityId.PowerToMainBatteries, ShipAbilityId.None)]
+            ShipAbilityId.BoostWeaponPower, ShipAbilityId.PowerToMainBatteries, ShipAbilityId.None, ShipAbilityId.None)]
         public void Validator_MigratesLegacyShipLoadoutsAndPreservesCooldown(ShipType shipType, FactionType faction,
             ShipAbilityId savedPrimary, ShipAbilityId expectedPrimary, ShipAbilityId savedSecondary,
-            ShipAbilityId expectedSecondary, ShipAbilityId savedTertiary)
+            ShipAbilityId expectedSecondary, ShipAbilityId savedTertiary, ShipAbilityId expectedTertiary)
         {
             using var assets = new CachedAssetService(new AddressableHandleLoader());
             BattleDefinition defaults = SkirmishPreset.Default();
@@ -455,8 +471,9 @@ namespace EmpireAtWar.Tests.Editor
             AbilitySlotSave[] migrated = ship.Abilities;
             validator.Validate(save, battle);
             Assert.That(ship.Abilities, Is.SameAs(migrated));
-            Assert.That(migrated.Select(slot => slot.Id), Is.EqualTo(expectedSecondary == ShipAbilityId.None
-                ? new[] { expectedPrimary } : new[] { expectedPrimary, expectedSecondary }));
+            var expectedAbilities = new[] { expectedPrimary, expectedSecondary, expectedTertiary }
+                .Where(id => id != ShipAbilityId.None);
+            Assert.That(migrated.Select(slot => slot.Id), Is.EqualTo(expectedAbilities));
             Assert.That(migrated[0].State, Is.EqualTo(ShipAbilityState.Recovering));
             Assert.That(migrated[0].TimeLeft, Is.EqualTo(19f));
             if (savedSecondary != ShipAbilityId.None && savedSecondary == expectedSecondary)

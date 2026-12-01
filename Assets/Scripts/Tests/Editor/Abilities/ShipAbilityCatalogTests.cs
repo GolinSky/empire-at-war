@@ -95,6 +95,8 @@ namespace EmpireAtWar.Tests.Editor
             {
                 ShipData ship = AssetDatabase.LoadAssetAtPath<ShipData>(
                     AssetDatabase.GUIDToAssetPath(guid));
+                if (ship.UsesArtilleryStandoff)
+                    Assert.That(ship.Abilities, Does.Contain(ShipAbilityId.FullSalvo), ship.name);
                 HashSet<ShipAbilityId> seen = new HashSet<ShipAbilityId>();
                 foreach (ShipAbilityId id in ship.Abilities)
                 {

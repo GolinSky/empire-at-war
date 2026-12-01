@@ -65,11 +65,13 @@ namespace EmpireAtWar.ViewComponents.Health
 
         private (float reload, float interval) GetTimingMultipliers()
         {
-            float shared = _modifiers.GetFullSalvoFireDelayMultiplier(_profile.Interceptable) *
-                _modifiers.GetTorpedoFireDelayMultiplier(_profile.Family == WeaponFamily.Torpedo) *
+            bool launcher = _profile.Family is WeaponFamily.Missile or WeaponFamily.Torpedo or
+                WeaponFamily.IonTorpedo or WeaponFamily.FighterMissile or WeaponFamily.FighterTorpedo;
+            float shared = _modifiers.GetFullSalvoFireDelayMultiplier(launcher || _profile.Interceptable) *
                 _modifiers.GetMainBatteryFireDelayMultiplier(mainBattery);
-            return (shared * _modifiers.FireDelayMultiplier,
-                shared * _modifiers.WeaponPowerShotIntervalMultiplier * _modifiers.ShotIntervalMultiplier);
+            float weaponPowerInterval = launcher ? 1f : _modifiers.WeaponPowerShotIntervalMultiplier;
+            return (shared * _modifiers.GetWeaponFireDelayMultiplier(launcher),
+                shared * weaponPowerInterval * _modifiers.ShotIntervalMultiplier);
         }
 
         internal bool RefreshTiming()
