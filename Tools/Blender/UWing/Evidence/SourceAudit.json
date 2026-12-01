@@ -1,0 +1,835 @@
+{
+  "pieceId": "UWing",
+  "file": "D:\\SteamLibrary\\steamapps\\workshop\\content\\32470\\1770851727\\Data\\Art\\Models\\Rebel_U_Wing.ALO",
+  "sha256": "ad6945aff3e5600f55f5275442fbf102d167eefe55a199178fd83973b5812db7",
+  "bones": [
+    {
+      "index": 0,
+      "name": "Root",
+      "parent_index": 4294967295,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "index": 1,
+      "name": "Hull",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "index": 2,
+      "name": "MuzzleA_00",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        -1.1920928955078125e-07,
+        1.0,
+        0.0,
+        0.3593263328075409,
+        -1.0,
+        -1.1920928955078125e-07,
+        0.0,
+        -3.0805916786193848,
+        0.0,
+        0.0,
+        1.0,
+        0.11445823311805725
+      ]
+    },
+    {
+      "index": 3,
+      "name": "MuzzleA_01",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        -1.1920928955078125e-07,
+        1.0,
+        0.0,
+        -0.35899999737739563,
+        -1.0,
+        -1.1920928955078125e-07,
+        0.0,
+        -3.0805916786193848,
+        0.0,
+        0.0,
+        1.0,
+        0.11445823311805725
+      ]
+    },
+    {
+      "index": 4,
+      "name": "Wing_2",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        -1.1920928955078125e-07,
+        1.0,
+        0.0,
+        1.0199999809265137,
+        -1.0,
+        -1.1920928955078125e-07,
+        0.0,
+        0.8980000019073486,
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "index": 5,
+      "name": "Wing_2_Coll",
+      "parent_index": 4,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        -1.1920928955078125e-07,
+        -1.0,
+        0.0,
+        3.507382392883301,
+        1.0,
+        -1.1920928955078125e-07,
+        0.0,
+        0.09341907501220703,
+        0.0,
+        0.0,
+        1.0,
+        -0.01847606711089611
+      ]
+    },
+    {
+      "index": 6,
+      "name": "Wing_2_Mesh",
+      "parent_index": 4,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        -1.1920928955078125e-07,
+        -1.0,
+        0.0,
+        -0.00010985136032104492,
+        1.0,
+        -1.1920928955078125e-07,
+        0.0,
+        -0.00012576580047607422,
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "index": 7,
+      "name": "Wing_01",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        -1.1920928955078125e-07,
+        1.0,
+        0.0,
+        -1.0199999809265137,
+        -1.0,
+        -1.1920928955078125e-07,
+        0.0,
+        0.8980000019073486,
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "index": 8,
+      "name": "Wing_1_Coll",
+      "parent_index": 7,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        -2.384185791015625e-07,
+        -1.0,
+        0.0,
+        3.5073843002319336,
+        1.0,
+        -2.384185791015625e-07,
+        0.0,
+        -0.09299087524414062,
+        0.0,
+        0.0,
+        1.0,
+        -0.01847606711089611
+      ]
+    },
+    {
+      "index": 9,
+      "name": "Wing_1_Mesh",
+      "parent_index": 7,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        -2.384185791015625e-07,
+        -1.0,
+        0.0,
+        0.0,
+        1.0,
+        -2.384185791015625e-07,
+        0.0,
+        -2.8848648071289062e-05,
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "index": 10,
+      "name": "Collision",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        -0.0,
+        0.0,
+        -0.0,
+        0.0,
+        -1.0,
+        1.3236248763703884e-09,
+        0.0,
+        1.0,
+        0.0,
+        -0.030281007289886475
+      ]
+    },
+    {
+      "index": 11,
+      "name": "Shield",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        -0.0,
+        0.0,
+        -0.0,
+        0.0,
+        -1.0,
+        1.4175517559051514,
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "index": 12,
+      "name": "Pe_U_Wing",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        -1.4502750635147095,
+        0.0,
+        0.0,
+        1.0,
+        3.6406331062316895,
+        0.0,
+        -1.0,
+        0.0,
+        0.45433419942855835
+      ]
+    },
+    {
+      "index": 13,
+      "name": "Pe_U_Wing",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        -1.4502750635147095,
+        0.0,
+        0.0,
+        1.0,
+        3.6406331062316895,
+        0.0,
+        -1.0,
+        0.0,
+        -0.3867886960506439
+      ]
+    },
+    {
+      "index": 14,
+      "name": "Pe_U_Wing",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        1.450732707977295,
+        0.0,
+        0.0,
+        1.0,
+        3.6406331062316895,
+        0.0,
+        -1.0,
+        0.0,
+        -0.3867886960506439
+      ]
+    },
+    {
+      "index": 15,
+      "name": "Pe_U_Wing",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        1.450732707977295,
+        0.0,
+        0.0,
+        1.0,
+        3.6406331062316895,
+        0.0,
+        -1.0,
+        0.0,
+        0.45433419942855835
+      ]
+    },
+    {
+      "index": 16,
+      "name": "U_Wing_PTE",
+      "parent_index": 0,
+      "visible": 0,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "index": 17,
+      "name": "P_U_Wing_PTE",
+      "parent_index": 16,
+      "visible": 0,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        -1.45027494430542,
+        0.0,
+        -1.1920928955078125e-07,
+        0.9999999403953552,
+        3.6406331062316895,
+        0.0,
+        -0.9999999403953552,
+        -1.1920928955078125e-07,
+        -0.3867886960506439
+      ]
+    },
+    {
+      "index": 18,
+      "name": "P_U_Wing_PTE",
+      "parent_index": 16,
+      "visible": 0,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        -1.45027494430542,
+        0.0,
+        -1.1920928955078125e-07,
+        0.9999999403953552,
+        3.6406331062316895,
+        0.0,
+        -0.9999999403953552,
+        -1.1920928955078125e-07,
+        0.4543342590332031
+      ]
+    },
+    {
+      "index": 19,
+      "name": "P_U_Wing_PTE",
+      "parent_index": 16,
+      "visible": 0,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        1.4507328271865845,
+        0.0,
+        -1.1920928955078125e-07,
+        0.9999999403953552,
+        3.6406331062316895,
+        0.0,
+        -0.9999999403953552,
+        -1.1920928955078125e-07,
+        0.4543342590332031
+      ]
+    },
+    {
+      "index": 20,
+      "name": "P_U_Wing_PTE",
+      "parent_index": 16,
+      "visible": 0,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        1.4507328271865845,
+        0.0,
+        -1.1920928955078125e-07,
+        0.9999999403953552,
+        3.6406331062316895,
+        0.0,
+        -0.9999999403953552,
+        -1.1920928955078125e-07,
+        -0.3867886960506439
+      ]
+    },
+    {
+      "index": 21,
+      "name": "HP_01",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        0.8660253882408142,
+        0.5000000596046448,
+        0.0,
+        0.6784331202507019,
+        -0.5000000596046448,
+        0.8660253882408142,
+        0.0,
+        0.44127023220062256,
+        0.0,
+        0.0,
+        1.0,
+        -0.18505990505218506
+      ]
+    },
+    {
+      "index": 22,
+      "name": "HP_02",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        -0.8660255670547485,
+        0.4999997913837433,
+        0.0,
+        -0.6780000329017639,
+        -0.4999997913837433,
+        -0.8660255670547485,
+        0.0,
+        0.44127023220062256,
+        0.0,
+        0.0,
+        1.0,
+        -0.18505990505218506
+      ]
+    }
+  ],
+  "meshes": [
+    {
+      "index": 0,
+      "object_index": 0,
+      "materials": [
+        {
+          "properties": {
+            "Emissive": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "Diffuse": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "Specular": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "Shininess": [
+              32.0
+            ],
+            "Colorization": [
+              0.0,
+              1.0,
+              0.0,
+              1.0
+            ],
+            "UVOffset": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "BaseTexture": "Rebel_U_Wing.dds",
+            "NormalTexture": "Rebel_U_Wing_B.dds"
+          },
+          "shader": "MeshBumpColorize.fx",
+          "signature": "285c5cb96f1b1ed6444f8d54ed1acf11d33b42beb13a8d0d64c0bc3f72c5caf9",
+          "slot": 0,
+          "vertexCount": 8192,
+          "triangleCount": 4446
+        }
+      ],
+      "name": "Hull",
+      "hidden": false,
+      "collision": false
+    },
+    {
+      "index": 1,
+      "object_index": 1,
+      "materials": [
+        {
+          "properties": {
+            "Color": [
+              0.0,
+              0.0,
+              1.0,
+              0.5
+            ]
+          },
+          "shader": "MeshCollision.fx",
+          "signature": "a4028ae693045c51861978a695439be5c701d14fb628537fb50b299bde26de5e",
+          "slot": 0,
+          "vertexCount": 24,
+          "triangleCount": 12
+        }
+      ],
+      "name": "Wing_2_Coll",
+      "hidden": true,
+      "collision": true
+    },
+    {
+      "index": 2,
+      "object_index": 2,
+      "materials": [
+        {
+          "properties": {
+            "Emissive": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "Diffuse": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "Specular": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "Shininess": [
+              32.0
+            ],
+            "Colorization": [
+              0.0,
+              1.0,
+              0.0,
+              1.0
+            ],
+            "UVOffset": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "BaseTexture": "Rebel_U_Wing.dds",
+            "NormalTexture": "Rebel_U_Wing_B.dds"
+          },
+          "shader": "MeshBumpColorize.fx",
+          "signature": "285c5cb96f1b1ed6444f8d54ed1acf11d33b42beb13a8d0d64c0bc3f72c5caf9",
+          "slot": 0,
+          "vertexCount": 324,
+          "triangleCount": 108
+        }
+      ],
+      "name": "Wing_2_Mesh",
+      "hidden": false,
+      "collision": false
+    },
+    {
+      "index": 3,
+      "object_index": 3,
+      "materials": [
+        {
+          "properties": {
+            "Color": [
+              0.0,
+              0.0,
+              1.0,
+              0.5
+            ]
+          },
+          "shader": "MeshCollision.fx",
+          "signature": "a4028ae693045c51861978a695439be5c701d14fb628537fb50b299bde26de5e",
+          "slot": 0,
+          "vertexCount": 24,
+          "triangleCount": 12
+        }
+      ],
+      "name": "Wing_1_Coll",
+      "hidden": true,
+      "collision": true
+    },
+    {
+      "index": 4,
+      "object_index": 4,
+      "materials": [
+        {
+          "properties": {
+            "Emissive": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "Diffuse": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "Specular": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "Shininess": [
+              32.0
+            ],
+            "Colorization": [
+              0.0,
+              1.0,
+              0.0,
+              1.0
+            ],
+            "UVOffset": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "BaseTexture": "Rebel_U_Wing.dds",
+            "NormalTexture": "Rebel_U_Wing_B.dds"
+          },
+          "shader": "MeshBumpColorize.fx",
+          "signature": "285c5cb96f1b1ed6444f8d54ed1acf11d33b42beb13a8d0d64c0bc3f72c5caf9",
+          "slot": 0,
+          "vertexCount": 324,
+          "triangleCount": 108
+        }
+      ],
+      "name": "Wing_1_Mesh",
+      "hidden": false,
+      "collision": false
+    },
+    {
+      "index": 5,
+      "object_index": 5,
+      "materials": [
+        {
+          "properties": {
+            "Color": [
+              0.0,
+              0.0,
+              1.0,
+              0.5
+            ]
+          },
+          "shader": "MeshCollision.fx",
+          "signature": "a4028ae693045c51861978a695439be5c701d14fb628537fb50b299bde26de5e",
+          "slot": 0,
+          "vertexCount": 200,
+          "triangleCount": 112
+        }
+      ],
+      "name": "Collision",
+      "hidden": true,
+      "collision": true
+    },
+    {
+      "index": 6,
+      "object_index": 6,
+      "materials": [
+        {
+          "properties": {
+            "Color": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "EdgeBrightness": [
+              0.5
+            ],
+            "BaseUVScale": [
+              20.0
+            ],
+            "WaveUVScale": [
+              1.0
+            ],
+            "DistortUVScale": [
+              1.0
+            ],
+            "BaseUVScrollRate": [
+              1.0
+            ],
+            "WaveUVScrollRate": [
+              1.0
+            ],
+            "DistortUVScrollRate": [
+              1.0
+            ],
+            "BaseTexture": "None",
+            "WaveTexture": "None",
+            "DistortionTexture": "None"
+          },
+          "shader": "MeshShield.fx",
+          "signature": "6b261c3b08e00b29d3337b6dfbfdf2b17fbe32a598f86d5f2db42c3c5217dd07",
+          "slot": 0,
+          "vertexCount": 64,
+          "triangleCount": 68
+        }
+      ],
+      "name": "Shield",
+      "hidden": true,
+      "collision": true
+    }
+  ],
+  "connections": [
+    {
+      "object_index": 0,
+      "bone_index": 1
+    },
+    {
+      "object_index": 1,
+      "bone_index": 5
+    },
+    {
+      "object_index": 2,
+      "bone_index": 6
+    },
+    {
+      "object_index": 3,
+      "bone_index": 8
+    },
+    {
+      "object_index": 4,
+      "bone_index": 9
+    },
+    {
+      "object_index": 5,
+      "bone_index": 10
+    },
+    {
+      "object_index": 6,
+      "bone_index": 11
+    }
+  ],
+  "proxies": [
+    {
+      "name": "Pe_U_Wing",
+      "bone_index": 12
+    },
+    {
+      "name": "Pe_U_Wing",
+      "bone_index": 13
+    },
+    {
+      "name": "Pe_U_Wing",
+      "bone_index": 14
+    },
+    {
+      "name": "Pe_U_Wing",
+      "bone_index": 15
+    },
+    {
+      "name": "P_U_Wing_PTE",
+      "bone_index": 17
+    },
+    {
+      "name": "P_U_Wing_PTE",
+      "bone_index": 18
+    },
+    {
+      "name": "P_U_Wing_PTE",
+      "bone_index": 19
+    },
+    {
+      "name": "P_U_Wing_PTE",
+      "bone_index": 20
+    }
+  ]
+}
