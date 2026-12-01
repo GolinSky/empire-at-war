@@ -1,0 +1,33 @@
+{
+  "alo": {
+    "path": "D:\\SteamLibrary\\steamapps\\workshop\\content\\32470\\1129810972\\Data\\Art\\Models\\REV_Z95.alo",
+    "sha256": "2ba9a57937d33ae2ff419d24ca95d0fb59e92f67ce68b042de095dccac5842d8",
+    "bytes": 1821081
+  },
+  "textures": {
+    "nv_engines_purple.dds": {
+      "source": "D:\\SteamLibrary\\steamapps\\workshop\\content\\32470\\1129810972\\Data\\Art\\Textures\\NV_Engines_Purple.dds",
+      "sha256": "23b7355162965c00d8241e97e3514785531d65e6f22623067acb1009c7d95372",
+      "size": [
+        256,
+        256
+      ]
+    },
+    "rep_z95_diffuse.dds": {
+      "source": "D:\\SteamLibrary\\steamapps\\workshop\\content\\32470\\1129810972\\Data\\Art\\Textures\\REP_Z95_Diffuse.dds",
+      "sha256": "08dffa3ad7f3b2b7aefb957d9c80a9f7044dcd414c8df67f0c65556a5f886e45",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "rep_z95_normal.dds": {
+      "source": "D:\\SteamLibrary\\steamapps\\workshop\\content\\32470\\1129810972\\Data\\Art\\Textures\\REP_Z95_Normal.dds",
+      "sha256": "4c858f39b384f8b48b943c67a73491678d4c84cdd39ac3e051acaafb9dc33714",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  }
+}

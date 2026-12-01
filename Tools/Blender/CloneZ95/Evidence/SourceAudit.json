@@ -1,0 +1,517 @@
+{
+  "pieceId": "CloneZ95",
+  "file": "D:\\SteamLibrary\\steamapps\\workshop\\content\\32470\\1129810972\\Data\\Art\\Models\\REV_Z95.alo",
+  "sha256": "2ba9a57937d33ae2ff419d24ca95d0fb59e92f67ce68b042de095dccac5842d8",
+  "bones": [
+    {
+      "index": 0,
+      "name": "Root",
+      "parent_index": 4294967295,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        -5.960464477539063e-08,
+        0.0,
+        0.0,
+        5.960464477539063e-08,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "index": 1,
+      "name": "Root",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        -5.960464477539063e-08,
+        0.0,
+        0.0,
+        5.960464477539063e-08,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "index": 2,
+      "name": "MuzzleA_00",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        -1.1920890585770394e-07,
+        1.0,
+        -6.519345419064848e-08,
+        -3.8298840522766113,
+        -1.0,
+        -1.4901158351676713e-07,
+        -5.9639464780048e-06,
+        0.5190289616584778,
+        -5.9639464780048e-06,
+        6.519256601222878e-08,
+        1.0,
+        -0.026541853323578835
+      ]
+    },
+    {
+      "index": 3,
+      "name": "MuzzleA_01",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        -3.5762749917012115e-07,
+        1.0,
+        -6.053772949599079e-08,
+        3.8298840522766113,
+        -1.0,
+        -2.9802316703353426e-07,
+        -5.956495897407876e-06,
+        0.5190289616584778,
+        -5.956495897407876e-06,
+        6.053595313915139e-08,
+        1.0,
+        -0.026541853323578835
+      ]
+    },
+    {
+      "index": 4,
+      "name": "MuzzleB_00",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        8.742643111195325e-13,
+        1.0,
+        -1.4901159772762185e-07,
+        -0.16854001581668854,
+        -1.0,
+        0.0,
+        -6.016100542183267e-06,
+        -1.1340101957321167,
+        -6.016100542183267e-06,
+        1.4901159772762185e-07,
+        1.0,
+        -0.2764524519443512
+      ]
+    },
+    {
+      "index": 5,
+      "name": "MuzzleB_01",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        8.742643111195325e-13,
+        1.0,
+        -1.4901159772762185e-07,
+        0.16854001581668854,
+        -1.0,
+        0.0,
+        -6.016100542183267e-06,
+        -1.1340101957321167,
+        -6.016100542183267e-06,
+        1.4901159772762185e-07,
+        1.0,
+        -0.2764524519443512
+      ]
+    },
+    {
+      "index": 6,
+      "name": "MuzzleB_02",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.3213885281110338e-12,
+        1.0,
+        -2.2351741790771484e-07,
+        0.0,
+        -1.0,
+        0.0,
+        -6.135309831734048e-06,
+        -1.8351978063583374,
+        -6.135309831734048e-06,
+        2.2351741790771484e-07,
+        1.0,
+        -0.25724729895591736
+      ]
+    },
+    {
+      "index": 7,
+      "name": "PE_Z95 Right",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        1.0570931434631348,
+        0.0,
+        0.0,
+        1.0,
+        2.7045438289642334,
+        0.0,
+        -1.0,
+        0.0,
+        -0.03252755478024483
+      ]
+    },
+    {
+      "index": 8,
+      "name": "PE_z95 Left",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        -1.0570931434631348,
+        0.0,
+        0.0,
+        1.0,
+        2.7045438289642334,
+        0.0,
+        -1.0,
+        0.0,
+        -0.03252755478024483
+      ]
+    }
+  ],
+  "meshes": [
+    {
+      "index": 0,
+      "object_index": 0,
+      "materials": [
+        {
+          "properties": {
+            "BaseTexture": "NV_Engines_Purple.dds",
+            "UVScrollRate": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "Color": [
+              0.11999999731779099,
+              0.11999999731779099,
+              0.11999999731779099,
+              0.11999999731779099
+            ]
+          },
+          "shader": "MeshAdditive.fx",
+          "signature": "3f9d993f30976ed53752f9a4f85afc222fa2ba907004fe419aa854fa72f4de1e",
+          "slot": 0,
+          "vertexCount": 288,
+          "triangleCount": 96
+        }
+      ],
+      "name": "Engine Mesh",
+      "hidden": false,
+      "collision": false
+    },
+    {
+      "index": 1,
+      "object_index": 1,
+      "materials": [
+        {
+          "properties": {
+            "Emissive": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "Diffuse": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "Specular": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "Shininess": [
+              32.0
+            ],
+            "Colorization": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "UVOffset": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "BaseTexture": "REP_Z95_Diffuse.dds",
+            "NormalTexture": "REP_Z95_Normal.dds"
+          },
+          "shader": "MeshBumpColorize.fx",
+          "signature": "2b1ce4b127dc1372e1d64875feb584b61af092e7e121b955ea0816dd3e0e45c2",
+          "slot": 0,
+          "vertexCount": 3163,
+          "triangleCount": 2878
+        }
+      ],
+      "name": "Hull",
+      "hidden": false,
+      "collision": false
+    },
+    {
+      "index": 2,
+      "object_index": 2,
+      "materials": [
+        {
+          "properties": {
+            "Color": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "shader": "MeshCollision.fx",
+          "signature": "002345b4b38442dc611627b6fbf29f135268213da25d07acff4c79668e8b17fb",
+          "slot": 0,
+          "vertexCount": 636,
+          "triangleCount": 212
+        }
+      ],
+      "name": "Collisionmesh",
+      "hidden": true,
+      "collision": true
+    },
+    {
+      "index": 3,
+      "object_index": 3,
+      "materials": [
+        {
+          "properties": {
+            "DebugColor": [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "shader": "MeshShadowVolume.fx",
+          "signature": "b3ada7fa5176f3bf2e645610adb63b3dfbde6940a12a5e7a7c3e897d3859e7a3",
+          "slot": 0,
+          "vertexCount": 330,
+          "triangleCount": 440
+        }
+      ],
+      "name": "Cockpit Shadowmesh",
+      "hidden": false,
+      "collision": false
+    },
+    {
+      "index": 4,
+      "object_index": 4,
+      "materials": [
+        {
+          "properties": {
+            "DebugColor": [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "shader": "MeshShadowVolume.fx",
+          "signature": "b3ada7fa5176f3bf2e645610adb63b3dfbde6940a12a5e7a7c3e897d3859e7a3",
+          "slot": 0,
+          "vertexCount": 3624,
+          "triangleCount": 4832
+        }
+      ],
+      "name": "Engine Shadowmesh",
+      "hidden": false,
+      "collision": false
+    },
+    {
+      "index": 5,
+      "object_index": 5,
+      "materials": [
+        {
+          "properties": {
+            "DebugColor": [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "shader": "MeshShadowVolume.fx",
+          "signature": "b3ada7fa5176f3bf2e645610adb63b3dfbde6940a12a5e7a7c3e897d3859e7a3",
+          "slot": 0,
+          "vertexCount": 120,
+          "triangleCount": 160
+        }
+      ],
+      "name": "Front Fin Shadowmesh",
+      "hidden": false,
+      "collision": false
+    },
+    {
+      "index": 6,
+      "object_index": 6,
+      "materials": [
+        {
+          "properties": {
+            "DebugColor": [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "shader": "MeshShadowVolume.fx",
+          "signature": "b3ada7fa5176f3bf2e645610adb63b3dfbde6940a12a5e7a7c3e897d3859e7a3",
+          "slot": 0,
+          "vertexCount": 552,
+          "triangleCount": 736
+        }
+      ],
+      "name": "Front Shadowmesh",
+      "hidden": false,
+      "collision": false
+    },
+    {
+      "index": 7,
+      "object_index": 7,
+      "materials": [
+        {
+          "properties": {
+            "DebugColor": [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "shader": "MeshShadowVolume.fx",
+          "signature": "b3ada7fa5176f3bf2e645610adb63b3dfbde6940a12a5e7a7c3e897d3859e7a3",
+          "slot": 0,
+          "vertexCount": 1056,
+          "triangleCount": 1408
+        }
+      ],
+      "name": "Thrusters Shadowmesh",
+      "hidden": false,
+      "collision": false
+    },
+    {
+      "index": 8,
+      "object_index": 8,
+      "materials": [
+        {
+          "properties": {
+            "DebugColor": [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "shader": "MeshShadowVolume.fx",
+          "signature": "b3ada7fa5176f3bf2e645610adb63b3dfbde6940a12a5e7a7c3e897d3859e7a3",
+          "slot": 0,
+          "vertexCount": 2112,
+          "triangleCount": 2816
+        }
+      ],
+      "name": "Weapons Shadowmesh",
+      "hidden": false,
+      "collision": false
+    },
+    {
+      "index": 9,
+      "object_index": 9,
+      "materials": [
+        {
+          "properties": {
+            "DebugColor": [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "shader": "MeshShadowVolume.fx",
+          "signature": "b3ada7fa5176f3bf2e645610adb63b3dfbde6940a12a5e7a7c3e897d3859e7a3",
+          "slot": 0,
+          "vertexCount": 120,
+          "triangleCount": 160
+        }
+      ],
+      "name": "Wings Shadowmesh",
+      "hidden": false,
+      "collision": false
+    }
+  ],
+  "connections": [
+    {
+      "object_index": 0,
+      "bone_index": 0
+    },
+    {
+      "object_index": 1,
+      "bone_index": 0
+    },
+    {
+      "object_index": 2,
+      "bone_index": 0
+    },
+    {
+      "object_index": 3,
+      "bone_index": 0
+    },
+    {
+      "object_index": 4,
+      "bone_index": 0
+    },
+    {
+      "object_index": 5,
+      "bone_index": 0
+    },
+    {
+      "object_index": 6,
+      "bone_index": 0
+    },
+    {
+      "object_index": 7,
+      "bone_index": 0
+    },
+    {
+      "object_index": 8,
+      "bone_index": 0
+    },
+    {
+      "object_index": 9,
+      "bone_index": 0
+    }
+  ],
+  "proxies": []
+}
