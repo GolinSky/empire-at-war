@@ -1,0 +1,445 @@
+{
+  "pieceId": "TriFighter",
+  "file": "D:\\SteamLibrary\\steamapps\\workshop\\content\\32470\\1976399102\\Data\\Art\\Models\\CIS_Trifighter.alo",
+  "sha256": "075920e99e66ff4c8c9f3651fd6cdb4801f9453fbf1559767b533f366b2f7152",
+  "bones": [
+    {
+      "index": 0,
+      "name": "Root",
+      "parent_index": 4294967295,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "index": 1,
+      "name": "MuzzleA_00",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        -1.1920928955078125e-07,
+        0.9999999403953552,
+        0.0,
+        0.017424684017896652,
+        -0.9999999403953552,
+        -1.1920928955078125e-07,
+        0.0,
+        -2.393921375274658,
+        0.0,
+        0.0,
+        1.0,
+        -0.04720032215118408
+      ]
+    },
+    {
+      "index": 2,
+      "name": "MuzzleA_01",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        -1.1920928955078125e-07,
+        0.9999999403953552,
+        0.0,
+        0.017424684017896652,
+        -0.9999999403953552,
+        -1.1920928955078125e-07,
+        0.0,
+        -1.5518906116485596,
+        0.0,
+        0.0,
+        1.0,
+        1.5281256437301636
+      ]
+    },
+    {
+      "index": 3,
+      "name": "MuzzleA_02",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        -1.1920928955078125e-07,
+        0.9999999403953552,
+        0.0,
+        -1.3511353731155396,
+        -0.9999999403953552,
+        -1.1920928955078125e-07,
+        0.0,
+        -1.5518906116485596,
+        0.0,
+        0.0,
+        1.0,
+        -0.8281818628311157
+      ]
+    },
+    {
+      "index": 4,
+      "name": "MuzzleA_03",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        -1.1920928955078125e-07,
+        0.9999999403953552,
+        0.0,
+        1.384458065032959,
+        -0.9999999403953552,
+        -1.1920928955078125e-07,
+        0.0,
+        -1.5518906116485596,
+        0.0,
+        0.0,
+        1.0,
+        -0.8281818628311157
+      ]
+    },
+    {
+      "index": 5,
+      "name": "Collision",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.019970396533608437,
+        0.0,
+        1.0,
+        0.0,
+        0.07988158613443375,
+        0.0,
+        0.0,
+        1.0,
+        -1.100000023841858
+      ]
+    },
+    {
+      "index": 6,
+      "name": "objObject02_LOD2",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "index": 7,
+      "name": "objObject02_LOD1",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "index": 8,
+      "name": "objObject02_LOD0",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ]
+    }
+  ],
+  "meshes": [
+    {
+      "index": 0,
+      "object_index": 0,
+      "materials": [
+        {
+          "properties": {},
+          "shader": "alDefault.fx",
+          "signature": "fff85588f66538fe37fa13471a9db378d94bcdb359eb99c39deec8e525126bed",
+          "slot": 0,
+          "vertexCount": 32,
+          "triangleCount": 14
+        }
+      ],
+      "name": "MuzzleA_00",
+      "hidden": false,
+      "collision": false
+    },
+    {
+      "index": 1,
+      "object_index": 1,
+      "materials": [
+        {
+          "properties": {},
+          "shader": "alDefault.fx",
+          "signature": "fff85588f66538fe37fa13471a9db378d94bcdb359eb99c39deec8e525126bed",
+          "slot": 0,
+          "vertexCount": 32,
+          "triangleCount": 14
+        }
+      ],
+      "name": "MuzzleA_01",
+      "hidden": false,
+      "collision": false
+    },
+    {
+      "index": 2,
+      "object_index": 2,
+      "materials": [
+        {
+          "properties": {},
+          "shader": "alDefault.fx",
+          "signature": "fff85588f66538fe37fa13471a9db378d94bcdb359eb99c39deec8e525126bed",
+          "slot": 0,
+          "vertexCount": 32,
+          "triangleCount": 14
+        }
+      ],
+      "name": "MuzzleA_02",
+      "hidden": false,
+      "collision": false
+    },
+    {
+      "index": 3,
+      "object_index": 3,
+      "materials": [
+        {
+          "properties": {},
+          "shader": "alDefault.fx",
+          "signature": "fff85588f66538fe37fa13471a9db378d94bcdb359eb99c39deec8e525126bed",
+          "slot": 0,
+          "vertexCount": 32,
+          "triangleCount": 14
+        }
+      ],
+      "name": "MuzzleA_03",
+      "hidden": false,
+      "collision": false
+    },
+    {
+      "index": 4,
+      "object_index": 4,
+      "materials": [
+        {
+          "properties": {
+            "Color": [
+              0.0,
+              0.0,
+              1.0,
+              0.5
+            ]
+          },
+          "shader": "MeshCollision.fx",
+          "signature": "a4028ae693045c51861978a695439be5c701d14fb628537fb50b299bde26de5e",
+          "slot": 0,
+          "vertexCount": 22,
+          "triangleCount": 12
+        }
+      ],
+      "name": "Collision",
+      "hidden": true,
+      "collision": true
+    },
+    {
+      "index": 5,
+      "object_index": 5,
+      "materials": [
+        {
+          "properties": {
+            "Emissive": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "Diffuse": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "Specular": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "Shininess": [
+              1.0
+            ],
+            "BaseTexture": "CIS_Trifighter.dds"
+          },
+          "shader": "MeshGloss.fx",
+          "signature": "9b77a3b74cbd2b5b9f05bd93e13ea0baa8f760c5218e54302862366aa6e241cf",
+          "slot": 0,
+          "vertexCount": 5292,
+          "triangleCount": 2998
+        }
+      ],
+      "name": "objObject02_LOD2",
+      "hidden": false,
+      "collision": false
+    },
+    {
+      "index": 6,
+      "object_index": 6,
+      "materials": [
+        {
+          "properties": {
+            "Emissive": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "Diffuse": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "Specular": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "Shininess": [
+              1.0
+            ],
+            "BaseTexture": "CIS_Trifighter.dds"
+          },
+          "shader": "MeshGloss.fx",
+          "signature": "9b77a3b74cbd2b5b9f05bd93e13ea0baa8f760c5218e54302862366aa6e241cf",
+          "slot": 0,
+          "vertexCount": 2670,
+          "triangleCount": 1498
+        }
+      ],
+      "name": "objObject02_LOD1",
+      "hidden": false,
+      "collision": false
+    },
+    {
+      "index": 7,
+      "object_index": 7,
+      "materials": [
+        {
+          "properties": {
+            "Emissive": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "Diffuse": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "Specular": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "Shininess": [
+              1.0
+            ],
+            "BaseTexture": "CIS_Trifighter.dds"
+          },
+          "shader": "MeshGloss.fx",
+          "signature": "9b77a3b74cbd2b5b9f05bd93e13ea0baa8f760c5218e54302862366aa6e241cf",
+          "slot": 0,
+          "vertexCount": 885,
+          "triangleCount": 448
+        }
+      ],
+      "name": "objObject02_LOD0",
+      "hidden": false,
+      "collision": false
+    }
+  ],
+  "connections": [
+    {
+      "object_index": 0,
+      "bone_index": 1
+    },
+    {
+      "object_index": 1,
+      "bone_index": 2
+    },
+    {
+      "object_index": 2,
+      "bone_index": 3
+    },
+    {
+      "object_index": 3,
+      "bone_index": 4
+    },
+    {
+      "object_index": 4,
+      "bone_index": 5
+    },
+    {
+      "object_index": 5,
+      "bone_index": 6
+    },
+    {
+      "object_index": 6,
+      "bone_index": 7
+    },
+    {
+      "object_index": 7,
+      "bone_index": 8
+    }
+  ],
+  "proxies": []
+}

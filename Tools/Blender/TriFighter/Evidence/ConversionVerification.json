@@ -1,0 +1,519 @@
+{
+  "pieceId": "TriFighter",
+  "transportRigName": "CIS_TrifighterRig",
+  "source": [
+    {
+      "meshIndex": 0,
+      "slots": [
+        {
+          "slot": 0,
+          "maxErrors": {
+            "geometry": 0,
+            "uvPixels": 0,
+            "normal": 0
+          },
+          "degenerateNormalExclusions": [],
+          "normalCheck": "excluded",
+          "droppedDegenerateTriangles": 0,
+          "mergedDuplicateTriangles": 0,
+          "maxNormalVectorError": 3.2077272157486877e-06,
+          "normalTolerance": 0.01,
+          "helperNormalsExcluded": false
+        }
+      ]
+    },
+    {
+      "meshIndex": 1,
+      "slots": [
+        {
+          "slot": 0,
+          "maxErrors": {
+            "geometry": 0,
+            "uvPixels": 0,
+            "normal": 0
+          },
+          "degenerateNormalExclusions": [],
+          "normalCheck": "excluded",
+          "droppedDegenerateTriangles": 0,
+          "mergedDuplicateTriangles": 0,
+          "maxNormalVectorError": 6.749832583418648e-07,
+          "normalTolerance": 0.01,
+          "helperNormalsExcluded": false
+        }
+      ]
+    },
+    {
+      "meshIndex": 2,
+      "slots": [
+        {
+          "slot": 0,
+          "maxErrors": {
+            "geometry": 0,
+            "uvPixels": 0,
+            "normal": 0
+          },
+          "degenerateNormalExclusions": [],
+          "normalCheck": "excluded",
+          "droppedDegenerateTriangles": 0,
+          "mergedDuplicateTriangles": 0,
+          "maxNormalVectorError": 9.272306672396687e-07,
+          "normalTolerance": 0.01,
+          "helperNormalsExcluded": false
+        }
+      ]
+    },
+    {
+      "meshIndex": 3,
+      "slots": [
+        {
+          "slot": 0,
+          "maxErrors": {
+            "geometry": 0,
+            "uvPixels": 0,
+            "normal": 0
+          },
+          "degenerateNormalExclusions": [],
+          "normalCheck": "excluded",
+          "droppedDegenerateTriangles": 0,
+          "mergedDuplicateTriangles": 0,
+          "maxNormalVectorError": 7.177349673981843e-07,
+          "normalTolerance": 0.01,
+          "helperNormalsExcluded": false
+        }
+      ]
+    },
+    {
+      "meshIndex": 4,
+      "slots": [
+        {
+          "slot": 0,
+          "maxErrors": {
+            "geometry": 0,
+            "uvPixels": 0,
+            "normal": 0
+          },
+          "degenerateNormalExclusions": [],
+          "normalCheck": "excluded",
+          "droppedDegenerateTriangles": 0,
+          "mergedDuplicateTriangles": 0,
+          "maxNormalVectorError": 0,
+          "normalTolerance": 0.01,
+          "helperNormalsExcluded": true
+        }
+      ]
+    },
+    {
+      "meshIndex": 5,
+      "slots": [
+        {
+          "slot": 0,
+          "maxErrors": {
+            "geometry": 0,
+            "uvPixels": 0,
+            "normal": 0
+          },
+          "degenerateNormalExclusions": [],
+          "normalCheck": "excluded",
+          "droppedDegenerateTriangles": 0,
+          "mergedDuplicateTriangles": 0,
+          "maxNormalVectorError": 0.00847302396111989,
+          "normalTolerance": 0.01,
+          "helperNormalsExcluded": false
+        }
+      ]
+    },
+    {
+      "meshIndex": 6,
+      "slots": [
+        {
+          "slot": 0,
+          "maxErrors": {
+            "geometry": 0,
+            "uvPixels": 0,
+            "normal": 0
+          },
+          "degenerateNormalExclusions": [],
+          "normalCheck": "excluded",
+          "droppedDegenerateTriangles": 0,
+          "mergedDuplicateTriangles": 0,
+          "maxNormalVectorError": 0.0037213836709033984,
+          "normalTolerance": 0.01,
+          "helperNormalsExcluded": false
+        }
+      ]
+    },
+    {
+      "meshIndex": 7,
+      "slots": [
+        {
+          "slot": 0,
+          "maxErrors": {
+            "geometry": 0,
+            "uvPixels": 0,
+            "normal": 0
+          },
+          "degenerateNormalExclusions": [],
+          "normalCheck": "excluded",
+          "droppedDegenerateTriangles": 0,
+          "mergedDuplicateTriangles": 0,
+          "maxNormalVectorError": 0.006376529305953892,
+          "normalTolerance": 0.01,
+          "helperNormalsExcluded": false
+        }
+      ]
+    }
+  ],
+  "fbx": [
+    {
+      "meshIndex": 0,
+      "slots": [
+        {
+          "slot": 0,
+          "maxErrors": {
+            "geometry": 3.987148464572978e-07,
+            "uvPixels": 0,
+            "normal": 0
+          },
+          "degenerateNormalExclusions": [],
+          "normalCheck": "excluded",
+          "droppedDegenerateTriangles": 0,
+          "mergedDuplicateTriangles": 0,
+          "maxNormalVectorError": 3.293693517864902e-06,
+          "normalTolerance": 0.01,
+          "helperNormalsExcluded": false
+        }
+      ]
+    },
+    {
+      "meshIndex": 1,
+      "slots": [
+        {
+          "slot": 0,
+          "maxErrors": {
+            "geometry": 3.3768888405870185e-07,
+            "uvPixels": 0,
+            "normal": 0
+          },
+          "degenerateNormalExclusions": [],
+          "normalCheck": "excluded",
+          "droppedDegenerateTriangles": 0,
+          "mergedDuplicateTriangles": 0,
+          "maxNormalVectorError": 6.803605198825768e-07,
+          "normalTolerance": 0.01,
+          "helperNormalsExcluded": false
+        }
+      ]
+    },
+    {
+      "meshIndex": 2,
+      "slots": [
+        {
+          "slot": 0,
+          "maxErrors": {
+            "geometry": 2.6656007498500226e-07,
+            "uvPixels": 0,
+            "normal": 0
+          },
+          "degenerateNormalExclusions": [],
+          "normalCheck": "excluded",
+          "droppedDegenerateTriangles": 0,
+          "mergedDuplicateTriangles": 0,
+          "maxNormalVectorError": 9.336140160771208e-07,
+          "normalTolerance": 0.01,
+          "helperNormalsExcluded": false
+        }
+      ]
+    },
+    {
+      "meshIndex": 3,
+      "slots": [
+        {
+          "slot": 0,
+          "maxErrors": {
+            "geometry": 3.5762786865234375e-07,
+            "uvPixels": 0,
+            "normal": 0
+          },
+          "degenerateNormalExclusions": [],
+          "normalCheck": "excluded",
+          "droppedDegenerateTriangles": 0,
+          "mergedDuplicateTriangles": 0,
+          "maxNormalVectorError": 7.650483078726371e-07,
+          "normalTolerance": 0.01,
+          "helperNormalsExcluded": false
+        }
+      ]
+    },
+    {
+      "meshIndex": 4,
+      "slots": [
+        {
+          "slot": 0,
+          "maxErrors": {
+            "geometry": 5.331201499700045e-07,
+            "uvPixels": 0,
+            "normal": 0
+          },
+          "degenerateNormalExclusions": [],
+          "normalCheck": "excluded",
+          "droppedDegenerateTriangles": 0,
+          "mergedDuplicateTriangles": 0,
+          "maxNormalVectorError": 0,
+          "normalTolerance": 0.01,
+          "helperNormalsExcluded": true
+        }
+      ]
+    },
+    {
+      "meshIndex": 5,
+      "slots": [
+        {
+          "slot": 0,
+          "maxErrors": {
+            "geometry": 4.805480091749757e-07,
+            "uvPixels": 0,
+            "normal": 0
+          },
+          "degenerateNormalExclusions": [],
+          "normalCheck": "excluded",
+          "droppedDegenerateTriangles": 0,
+          "mergedDuplicateTriangles": 0,
+          "maxNormalVectorError": 0.00847289471539243,
+          "normalTolerance": 0.01,
+          "helperNormalsExcluded": false
+        }
+      ]
+    },
+    {
+      "meshIndex": 6,
+      "slots": [
+        {
+          "slot": 0,
+          "maxErrors": {
+            "geometry": 4.805480091749757e-07,
+            "uvPixels": 0,
+            "normal": 0
+          },
+          "degenerateNormalExclusions": [],
+          "normalCheck": "excluded",
+          "droppedDegenerateTriangles": 0,
+          "mergedDuplicateTriangles": 4,
+          "maxNormalVectorError": 0.0037213962878729283,
+          "normalTolerance": 0.01,
+          "helperNormalsExcluded": false
+        }
+      ]
+    },
+    {
+      "meshIndex": 7,
+      "slots": [
+        {
+          "slot": 0,
+          "maxErrors": {
+            "geometry": 4.805480091749757e-07,
+            "uvPixels": 0,
+            "normal": 0
+          },
+          "degenerateNormalExclusions": [],
+          "normalCheck": "excluded",
+          "droppedDegenerateTriangles": 0,
+          "mergedDuplicateTriangles": 56,
+          "maxNormalVectorError": 0.00021285418693194616,
+          "normalTolerance": 0.01,
+          "helperNormalsExcluded": false
+        }
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "meshIndex": 4,
+      "repair": "restore-original-helper-topology"
+    }
+  ],
+  "skeletonSource": {
+    "bones": 9,
+    "maxSourceError": 1.192093463942001e-07,
+    "fullAuthoredMatrixMetadata": "passed",
+    "comparison": "full-matrix-and-parent"
+  },
+  "skeletonFbx": {
+    "bones": 9,
+    "maxSourceError": 3.91155481338501e-07,
+    "fullAuthoredMatrixMetadata": "passed",
+    "comparison": "head-and-parent"
+  },
+  "bones": 9,
+  "meshes": 8,
+  "triangles": 5012,
+  "sourceMap": {
+    "bones": [
+      {
+        "index": 0,
+        "exportedName": "Root"
+      },
+      {
+        "index": 1,
+        "exportedName": "MuzzleA_00"
+      },
+      {
+        "index": 2,
+        "exportedName": "MuzzleA_01"
+      },
+      {
+        "index": 3,
+        "exportedName": "MuzzleA_02"
+      },
+      {
+        "index": 4,
+        "exportedName": "MuzzleA_03"
+      },
+      {
+        "index": 5,
+        "exportedName": "Collision"
+      },
+      {
+        "index": 6,
+        "exportedName": "objObject02_LOD2"
+      },
+      {
+        "index": 7,
+        "exportedName": "objObject02_LOD1"
+      },
+      {
+        "index": 8,
+        "exportedName": "objObject02_LOD0"
+      }
+    ],
+    "meshes": [
+      {
+        "index": 0,
+        "objectIndex": 0,
+        "boneIndex": 1,
+        "exportedName": "MuzzleA_00",
+        "sourceName": "MuzzleA_00",
+        "hidden": false,
+        "shading": "source-custom-smooth",
+        "slots": [
+          {
+            "index": 0,
+            "signature": "fff85588f66538fe37fa13471a9db378d94bcdb359eb99c39deec8e525126bed",
+            "exportedMaterialName": "TriFighter_M000_S00_fff85588f665"
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "objectIndex": 1,
+        "boneIndex": 2,
+        "exportedName": "MuzzleA_01",
+        "sourceName": "MuzzleA_01",
+        "hidden": false,
+        "shading": "source-custom-smooth",
+        "slots": [
+          {
+            "index": 0,
+            "signature": "fff85588f66538fe37fa13471a9db378d94bcdb359eb99c39deec8e525126bed",
+            "exportedMaterialName": "TriFighter_M001_S00_fff85588f665"
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "objectIndex": 2,
+        "boneIndex": 3,
+        "exportedName": "MuzzleA_02",
+        "sourceName": "MuzzleA_02",
+        "hidden": false,
+        "shading": "source-custom-smooth",
+        "slots": [
+          {
+            "index": 0,
+            "signature": "fff85588f66538fe37fa13471a9db378d94bcdb359eb99c39deec8e525126bed",
+            "exportedMaterialName": "TriFighter_M002_S00_fff85588f665"
+          }
+        ]
+      },
+      {
+        "index": 3,
+        "objectIndex": 3,
+        "boneIndex": 4,
+        "exportedName": "MuzzleA_03",
+        "sourceName": "MuzzleA_03",
+        "hidden": false,
+        "shading": "source-custom-smooth",
+        "slots": [
+          {
+            "index": 0,
+            "signature": "fff85588f66538fe37fa13471a9db378d94bcdb359eb99c39deec8e525126bed",
+            "exportedMaterialName": "TriFighter_M003_S00_fff85588f665"
+          }
+        ]
+      },
+      {
+        "index": 4,
+        "objectIndex": 4,
+        "boneIndex": 5,
+        "exportedName": "Collision",
+        "sourceName": "Collision",
+        "hidden": true,
+        "shading": "source-custom-smooth",
+        "slots": [
+          {
+            "index": 0,
+            "signature": "a4028ae693045c51861978a695439be5c701d14fb628537fb50b299bde26de5e",
+            "exportedMaterialName": "TriFighter_M004_S00_a4028ae69304"
+          }
+        ]
+      },
+      {
+        "index": 5,
+        "objectIndex": 5,
+        "boneIndex": 6,
+        "exportedName": "objObject02_LOD2",
+        "sourceName": "objObject02_LOD2",
+        "hidden": false,
+        "shading": "source-custom-smooth",
+        "slots": [
+          {
+            "index": 0,
+            "signature": "9b77a3b74cbd2b5b9f05bd93e13ea0baa8f760c5218e54302862366aa6e241cf",
+            "exportedMaterialName": "TriFighter_M005_S00_9b77a3b74cbd"
+          }
+        ]
+      },
+      {
+        "index": 6,
+        "objectIndex": 6,
+        "boneIndex": 7,
+        "exportedName": "objObject02_LOD1",
+        "sourceName": "objObject02_LOD1",
+        "hidden": false,
+        "shading": "source-custom-smooth",
+        "slots": [
+          {
+            "index": 0,
+            "signature": "9b77a3b74cbd2b5b9f05bd93e13ea0baa8f760c5218e54302862366aa6e241cf",
+            "exportedMaterialName": "TriFighter_M006_S00_9b77a3b74cbd"
+          }
+        ]
+      },
+      {
+        "index": 7,
+        "objectIndex": 7,
+        "boneIndex": 8,
+        "exportedName": "objObject02_LOD0",
+        "sourceName": "objObject02_LOD0",
+        "hidden": false,
+        "shading": "source-custom-smooth",
+        "slots": [
+          {
+            "index": 0,
+            "signature": "9b77a3b74cbd2b5b9f05bd93e13ea0baa8f760c5218e54302862366aa6e241cf",
+            "exportedMaterialName": "TriFighter_M007_S00_9b77a3b74cbd"
+          }
+        ]
+      }
+    ]
+  }
+}

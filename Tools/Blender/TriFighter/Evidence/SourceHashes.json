@@ -1,0 +1,12 @@
+{
+  "alo": {
+    "path": "D:\\SteamLibrary\\steamapps\\workshop\\content\\32470\\1976399102\\Data\\Art\\Models\\CIS_Trifighter.alo",
+    "sha256": "075920e99e66ff4c8c9f3651fd6cdb4801f9453fbf1559767b533f366b2f7152"
+  },
+  "textures": [
+    {
+      "path": "D:\\SteamLibrary\\steamapps\\workshop\\content\\32470\\1976399102\\Data\\Art\\Textures\\CIS_Trifighter.dds",
+      "sha256": "e2f1a685b8d4dd8db694966058a2ab07dfb55d7fd422a3ce2c0779481acc5fcb"
+    }
+  ]
+}

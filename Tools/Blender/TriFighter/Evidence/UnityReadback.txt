@@ -1,0 +1,35 @@
+ok  visual: only LOD2 renders
+ok  visual: no LODGroup
+ok  visual: helpers stripped (muzzle transforms kept)
+ok  visual: hull material, no shadows
+ok  visual: root scale 1, no missing scripts
+ok  view: 8 members == data.MemberCount
+ok  view: fighter ids 0..7
+ok  view: 8 TriFighterLaser hardpoints
+ok  view: unique gun ids
+ok  data: loadout count == mounts (8)
+ok  view: flight fighters list
+ok  view: health fighters list
+ok  view: weapon hardPoints 8
+ok  view: fog renderers = 8 hulls
+ok  view: 16 injectables (fighter + gun)
+ok  view: world icon sprite TriFighterIcon
+ok  view: no missing scripts
+ok  view: Fighter0 gun at nose (+Z)
+ok  view: Fighter1 gun at nose (+Z)
+ok  view: Fighter2 gun at nose (+Z)
+ok  view: Fighter3 gun at nose (+Z)
+ok  view: Fighter4 gun at nose (+Z)
+ok  view: Fighter5 gun at nose (+Z)
+ok  view: Fighter6 gun at nose (+Z)
+ok  view: Fighter7 gun at nose (+Z)
+ok  preview: 8 hologram hulls
+ok  preview: UnitSpawnView meshRenderers == shown
+ok  preview: root identity scale, no missing scripts
+ok  no donor (Vulture/TIE Interceptor) dependencies
+data: class=Interceptor hull=150 shields=0 cruise/combat=85/96 spacing=3 nav=15 roles=Dps, AntiStrikecraft
+Assets/Prefabs/Models/Squadrons/TriFighter.prefab guid=dee372d74740d3e4ab42587947b486dd
+Assets/Prefabs/Models/Squadrons/TriFighterSquadronView.prefab guid=ba2705bf65ee2194ba1c61af8f13ba74
+Assets/Prefabs/Ui/Reinforcement/TriFighterReinforcementView.prefab guid=ea946fe60f3f4ec48a1bb203a2a0e22e
+Assets/Settings/Data/Squadron/TriFighterSquadronData.asset guid=293b42ac55da04142b89c5c3b8091706
+Assets/Art/Textures/Ui/Icons/SquadronIcon/Separatist/TriFighterIcon.png guid=38a69a6c0e25f524f853338e8cc67368
