@@ -1,0 +1,129 @@
+{
+  "MemberCount": 10,
+  "TotalHull": 800.0,
+  "TotalShields": 0.0,
+  "CruiseSpeed": 90.0,
+  "CombatSpeed": 101.0,
+  "ShipClass": 7,
+  "NavigationRadius": 17.0,
+  "loadout": [
+    "MankvimLaser x10"
+  ],
+  "dps": 570.366638,
+  "bindings": {
+    "health": 10,
+    "flight": 10,
+    "guns": 10,
+    "injectables": 20,
+    "fog": 20
+  },
+  "fighters": [
+    {
+      "Id": 0,
+      "name": "Mankvim0",
+      "guns": [
+        {
+          "Id": 0,
+          "type": "MankvimLaser"
+        }
+      ]
+    },
+    {
+      "Id": 1,
+      "name": "Mankvim1",
+      "guns": [
+        {
+          "Id": 1,
+          "type": "MankvimLaser"
+        }
+      ]
+    },
+    {
+      "Id": 2,
+      "name": "Mankvim2",
+      "guns": [
+        {
+          "Id": 2,
+          "type": "MankvimLaser"
+        }
+      ]
+    },
+    {
+      "Id": 3,
+      "name": "Mankvim3",
+      "guns": [
+        {
+          "Id": 3,
+          "type": "MankvimLaser"
+        }
+      ]
+    },
+    {
+      "Id": 4,
+      "name": "Mankvim4",
+      "guns": [
+        {
+          "Id": 4,
+          "type": "MankvimLaser"
+        }
+      ]
+    },
+    {
+      "Id": 5,
+      "name": "Mankvim5",
+      "guns": [
+        {
+          "Id": 5,
+          "type": "MankvimLaser"
+        }
+      ]
+    },
+    {
+      "Id": 6,
+      "name": "Mankvim6",
+      "guns": [
+        {
+          "Id": 6,
+          "type": "MankvimLaser"
+        }
+      ]
+    },
+    {
+      "Id": 7,
+      "name": "Mankvim7",
+      "guns": [
+        {
+          "Id": 7,
+          "type": "MankvimLaser"
+        }
+      ]
+    },
+    {
+      "Id": 8,
+      "name": "Mankvim8",
+      "guns": [
+        {
+          "Id": 8,
+          "type": "MankvimLaser"
+        }
+      ]
+    },
+    {
+      "Id": 9,
+      "name": "Mankvim9",
+      "guns": [
+        {
+          "Id": 9,
+          "type": "MankvimLaser"
+        }
+      ]
+    }
+  ],
+  "modelSize": "(2.341, 1.220, 4.000)",
+  "modelCenter": "(0.000, 0.000, 0.000)",
+  "meshes": 20,
+  "missingMaterials": 0,
+  "donorRefs": [],
+  "placementDonorRefs": [],
+  "output": "F:\\Private\\empire-at-war\\Temp\\SquadronImport\\Mankvim\\Previews\\"
+}

@@ -1,0 +1,252 @@
+{
+  "pieceId": "Mankvim",
+  "file": "D:\\SteamLibrary\\steamapps\\workshop\\content\\32470\\1976399102\\Data\\Art\\Models\\mankvim.alo",
+  "sha256": "fa291b34cf307b96a8ff1474ff51374333770316a62066895284429ee35f37c3",
+  "bones": [
+    {
+      "index": 0,
+      "name": "Root",
+      "parent_index": 4294967295,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "index": 1,
+      "name": "MuzzleA_01",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        2.384185791015625e-07,
+        1.0,
+        -9.304913817231864e-08,
+        0.9864801168441772,
+        -1.0,
+        2.126837870264353e-07,
+        -8.940696716308594e-08,
+        -1.2084637880325317,
+        -8.940694584680386e-08,
+        9.304915948860071e-08,
+        1.0,
+        -0.11770502477884293
+      ]
+    },
+    {
+      "index": 2,
+      "name": "MuzzleA_00",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        2.384185791015625e-07,
+        1.0,
+        -7.975641125312904e-08,
+        -0.9808752536773682,
+        -1.0,
+        2.1268382965899946e-07,
+        -8.940696005765858e-08,
+        -1.2084643840789795,
+        -8.940693874137651e-08,
+        7.975643256941112e-08,
+        1.0,
+        -0.11770519614219666
+      ]
+    }
+  ],
+  "meshes": [
+    {
+      "index": 0,
+      "object_index": 0,
+      "materials": [
+        {
+          "properties": {
+            "BaseTexture": "mankvim_cm.DDS",
+            "UVScrollRate": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "Color": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "shader": "MeshAdditive.fx",
+          "signature": "5e132e3e0340154fa5559f53e0fc878255121004cc7e4bf547c83daf70b0dd64",
+          "slot": 0,
+          "vertexCount": 9,
+          "triangleCount": 8
+        }
+      ],
+      "name": "engine",
+      "hidden": false,
+      "collision": false
+    },
+    {
+      "index": 1,
+      "object_index": 1,
+      "materials": [
+        {
+          "properties": {
+            "Color": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "shader": "MeshCollision.fx",
+          "signature": "002345b4b38442dc611627b6fbf29f135268213da25d07acff4c79668e8b17fb",
+          "slot": 0,
+          "vertexCount": 36,
+          "triangleCount": 12
+        }
+      ],
+      "name": "coll",
+      "hidden": true,
+      "collision": true
+    },
+    {
+      "index": 2,
+      "object_index": 2,
+      "materials": [
+        {
+          "properties": {
+            "Emissive": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "Diffuse": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "Specular": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "Shininess": [
+              32.0
+            ],
+            "Colorization": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "UVOffset": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "BaseTexture": "mankvim_cm.DDS",
+            "NormalTexture": "mankvim_nm.DDS"
+          },
+          "shader": "MeshBumpColorize.fx",
+          "signature": "092989731a911157b306bdf48fdf7d30cf6ec3ed5c202fb19b8d5d452e944211",
+          "slot": 0,
+          "vertexCount": 712,
+          "triangleCount": 500
+        }
+      ],
+      "name": "hull_LOD0",
+      "hidden": false,
+      "collision": false
+    },
+    {
+      "index": 3,
+      "object_index": 3,
+      "materials": [
+        {
+          "properties": {
+            "Emissive": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "Diffuse": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "Specular": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "Shininess": [
+              32.0
+            ],
+            "Colorization": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "UVOffset": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "BaseTexture": "mankvim_cm.DDS",
+            "NormalTexture": "mankvim_nm.DDS"
+          },
+          "shader": "MeshBumpColorize.fx",
+          "signature": "092989731a911157b306bdf48fdf7d30cf6ec3ed5c202fb19b8d5d452e944211",
+          "slot": 0,
+          "vertexCount": 986,
+          "triangleCount": 758
+        }
+      ],
+      "name": "hull_LOD1",
+      "hidden": false,
+      "collision": false
+    }
+  ],
+  "connections": [
+    {
+      "object_index": 0,
+      "bone_index": 0
+    },
+    {
+      "object_index": 1,
+      "bone_index": 0
+    },
+    {
+      "object_index": 2,
+      "bone_index": 0
+    },
+    {
+      "object_index": 3,
+      "bone_index": 0
+    }
+  ],
+  "proxies": []
+}
