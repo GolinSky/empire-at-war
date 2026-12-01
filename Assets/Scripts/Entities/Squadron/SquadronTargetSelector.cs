@@ -13,13 +13,12 @@ using EmpireAtWar.Services.UnitOrders;
 namespace EmpireAtWar.Entities.Squadrons
 {
     /// <summary>
-    /// Fighters and interceptors prefer strikecraft. Bombers take any ship before any strikecraft,
-    /// and fall back to strikecraft only when no ship is available. A target without a free focus fire slot for the
-    /// squadron ranks after every other one.
+    /// Bombers take any ship before any strikecraft; fighters, interceptors and heroes take any strikecraft before
+    /// any ship. Each falls back to the other kind only when none of its own is available. A target without a free
+    /// focus fire slot for the squadron ranks after every other one.
     /// </summary>
     public sealed class SquadronTargetSelector
     {
-        private const float PREFERRED_TARGET_DISTANCE_WEIGHT = 0.25f;
         private const int FULL_TARGET_TIER = 2;
 
         private readonly SquadronTargetIndex _targetIndex;
@@ -50,7 +49,7 @@ namespace EmpireAtWar.Entities.Squadrons
             _targetIndex.Query(_side, center, radius, _nearby);
             IEntity best = null;
             int bestTier = 0;
-            float bestScore = radius * radius;
+            float bestDistance = radius * radius;
             float radiusSquared = radius * radius;
             for (int i = 0; i < _nearby.Count; i++)
             {
@@ -60,14 +59,13 @@ namespace EmpireAtWar.Entities.Squadrons
                 float distance = (position - center).sqrMagnitude;
                 if (distance > radiusSquared) continue;
                 int tier = Tier(candidate);
-                float score = Score(candidate, distance);
-                if (best != null && (tier > bestTier || tier == bestTier && (score > bestScore ||
-                    score == bestScore && radar.Enemies.IndexOf(candidate) >= radar.Enemies.IndexOf(best)))) continue;
+                if (best != null && (tier > bestTier || tier == bestTier && (distance > bestDistance ||
+                    distance == bestDistance && radar.Enemies.IndexOf(candidate) >= radar.Enemies.IndexOf(best)))) continue;
                 if (candidate.IsCloaked()) continue;
                 if (!_visionService.IsVisible(_side, candidate)) continue;
                 best = candidate;
                 bestTier = tier;
-                bestScore = score;
+                bestDistance = distance;
             }
 
             return best;
@@ -81,7 +79,7 @@ namespace EmpireAtWar.Entities.Squadrons
             _targetIndex.Query(_side, center, radius, _nearby);
             IEntity best = null;
             int bestTier = int.MaxValue;
-            float bestScore = float.PositiveInfinity;
+            float bestDistance = float.PositiveInfinity;
             float radiusSquared = radius * radius;
             foreach (SquadronTargetIndex.Target target in _nearby)
             {
@@ -91,13 +89,12 @@ namespace EmpireAtWar.Entities.Squadrons
                 float distance = (position - center).sqrMagnitude;
                 if (distance > radiusSquared) continue;
                 int tier = Tier(candidate);
-                float score = Score(candidate, distance);
-                if (tier > bestTier || tier == bestTier && score >= bestScore) continue;
+                if (tier > bestTier || tier == bestTier && distance >= bestDistance) continue;
                 if (candidate.IsCloaked()) continue;
                 if (!_visionService.IsVisible(_side, candidate)) continue;
                 best = candidate;
                 bestTier = tier;
-                bestScore = score;
+                bestDistance = distance;
             }
 
             return best;
@@ -127,19 +124,20 @@ namespace EmpireAtWar.Entities.Squadrons
         private bool IsValidEnemy(IEntity entity) => _relations.IsHostile(_side, entity.Owner) && IsAlive(entity);
 
         /// <summary>
-        /// Lower tiers always win: a target with a free focus fire slot ahead of a full one, then for bombers every
-        /// ship ahead of every strikecraft.
+        /// True when <paramref name="target"/> is not this squadron's kind of target: a strikecraft for a bomber,
+        /// a ship for a fighter, interceptor or hero.
+        /// </summary>
+        public bool IsOffRole(IEntity target) => target.HealthModel.ShipClass.IsStrikecraft() == PrefersShips;
+
+        /// <summary><paramref name="candidate"/> if it is this squadron's kind of target, otherwise null.</summary>
+        public IEntity OnRoleOrNull(IEntity candidate) =>
+            candidate == null || IsOffRole(candidate) ? null : candidate;
+
+        /// <summary>
+        /// Lower tiers always win: a target with a free focus fire slot ahead of a full one, then the squadron's
+        /// own kind of target (ships for bombers, strikecraft for the others) ahead of the other kind.
         /// </summary>
         private int Tier(IEntity entity) =>
-            (_focusFire.HasSlot(entity) ? 0 : FULL_TARGET_TIER) +
-            (PrefersShips && entity.HealthModel.ShipClass.IsStrikecraft() ? 1 : 0);
-
-        private float Score(IEntity entity, float sqrDistance)
-        {
-            if (PrefersShips) return sqrDistance;
-            return entity.HealthModel.ShipClass.IsStrikecraft()
-                ? sqrDistance * PREFERRED_TARGET_DISTANCE_WEIGHT
-                : sqrDistance;
-        }
+            (_focusFire.HasSlot(entity) ? 0 : FULL_TARGET_TIER) + (IsOffRole(entity) ? 1 : 0);
     }
 }

@@ -9,6 +9,7 @@ using EmpireAtWar.Entities.BaseEntity.Orders;
 using EmpireAtWar.Entities.Squadrons.Data;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Services.UnitOrders;
+using EmpireAtWar.Utils;
 using EmpireAtWar.Components.Combat;
 using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.Components.Squadrons.Health;
@@ -78,6 +79,27 @@ namespace EmpireAtWar.Tests.Editor
             IEntity ship = AddTarget(90f, ShipClass.Frigate);
 
             Assert.That(Select(CreateSelector(ShipClass.Bomber), seen), Is.SameAs(ship));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void FighterSelection_RanksAnyStrikecraftAheadOfNearerShip(bool seen)
+        {
+            AddTarget(3f, ShipClass.Capital);
+            IEntity bomber = AddTarget(90f, ShipClass.Bomber);
+
+            Assert.That(Select(CreateSelector(ShipClass.Interceptor), seen), Is.SameAs(bomber));
+        }
+
+        [TestCase(ShipClass.Bomber, ShipClass.Frigate, true)]
+        [TestCase(ShipClass.Bomber, ShipClass.Fighter, false)]
+        [TestCase(ShipClass.Fighter, ShipClass.Bomber, true)]
+        [TestCase(ShipClass.Interceptor, ShipClass.Structure, false)]
+        public void OnRoleOrNull_KeepsOnlyTheSquadronsKindOfTarget(ShipClass squadron, ShipClass target, bool kept)
+        {
+            IEntity candidate = AddTarget(1f, target);
+
+            Assert.That(CreateSelector(squadron).OnRoleOrNull(candidate), kept ? Is.SameAs(candidate) : Is.Null);
         }
 
         [TestCase(false)]
@@ -363,6 +385,96 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(weapon.ResetCount, Is.Zero);
         }
 
+        [Test]
+        public void EscortOnAttackOrder_FightsStrikecraftAroundTheTargetThenReturnsToIt()
+        {
+            IEntity ship = AddTarget(50f, ShipClass.Capital);
+            IEntity enemyFighter = AddTarget(60f, ShipClass.Fighter);
+            Squadron squadron = CreateLeashSquadron(CreateSelector(), out SquadronPilot pilot, out _,
+                out UnitOrderModel orders);
+            orders.Replace(UnitOrderType.Attack, target: ship);
+            EngageForTest(squadron, pilot, ship);
+
+            UpdateOrderOnce(squadron);
+
+            Assert.That(Engaged(squadron), Is.SameAs(enemyFighter));
+            Assert.That(orders.Current, Is.EqualTo(UnitOrderType.Attack));
+            Assert.That(orders.Target, Is.SameAs(ship), "The ordered target stays the order's target.");
+
+            ((HealthStub)enemyFighter.HealthModel).IsDestroyed = true;
+            UpdateOrderOnce(squadron);
+
+            Assert.That(Engaged(squadron), Is.SameAs(ship));
+            Assert.That(pilot.IsFighting, Is.True);
+        }
+
+        [Test]
+        public void EscortOnAttackOrder_DropsAChaseBeyondTheLeashAndReturnsToTheTarget()
+        {
+            IEntity ship = AddTarget(0f, ShipClass.Capital);
+            IEntity enemyFighter = AddTarget(200f, ShipClass.Fighter);
+            Squadron squadron = CreateLeashSquadron(CreateSelector(), out SquadronPilot pilot, out _,
+                out UnitOrderModel orders);
+            orders.Replace(UnitOrderType.Attack, target: ship);
+            EngageForTest(squadron, pilot, enemyFighter);
+            typeof(Squadron).GetField("_coverAnchor", LEASH_FIELDS).SetValue(squadron, Vector3.zero);
+            typeof(Squadron).GetField("_coverRadius", LEASH_FIELDS).SetValue(squadron, LEASH_ENGAGE_RADIUS);
+
+            UpdateOrderOnce(squadron);
+
+            Assert.That(Engaged(squadron), Is.SameAs(ship));
+        }
+
+        [Test]
+        public void BomberOnAttackOrder_KeepsTheTargetWhileStrikecraftAreNear()
+        {
+            IEntity ship = AddTarget(50f, ShipClass.Capital);
+            AddTarget(60f, ShipClass.Fighter);
+            Squadron squadron = CreateLeashSquadron(CreateSelector(ShipClass.Bomber), out SquadronPilot pilot, out _,
+                out UnitOrderModel orders);
+            orders.Replace(UnitOrderType.Attack, target: ship);
+            EngageForTest(squadron, pilot, ship);
+
+            UpdateOrderOnce(squadron);
+
+            Assert.That(Engaged(squadron), Is.SameAs(ship));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void BomberOnAttackMove_StrikesShipsOnly(bool hasShip)
+        {
+            IEntity enemyFighter = AddTarget(5f, ShipClass.Fighter);
+            IEntity ship = hasShip ? AddTarget(50f, ShipClass.Frigate) : null;
+            Squadron squadron = CreateLeashSquadron(CreateSelector(ShipClass.Bomber), out SquadronPilot pilot, out _,
+                out UnitOrderModel orders);
+            typeof(Squadron).GetField("_radar", LEASH_FIELDS).SetValue(squadron,
+                new RadarStub(hasShip ? new[] { enemyFighter, ship } : new[] { enemyFighter }));
+            orders.Replace(UnitOrderType.AttackMove, FormationConversion.ToPoint(Vector3.forward * 1000f));
+            pilot.FlyTo(Vector3.forward * 1000f);
+
+            UpdateOrderOnce(squadron);
+
+            Assert.That(Engaged(squadron), hasShip ? Is.SameAs(ship) : Is.Null);
+        }
+
+        [Test]
+        public void EscortOnAttackMove_LeavesAShipForStrikecraft()
+        {
+            IEntity ship = AddTarget(5f, ShipClass.Frigate);
+            IEntity enemyBomber = AddTarget(50f, ShipClass.Bomber);
+            Squadron squadron = CreateLeashSquadron(CreateSelector(), out SquadronPilot pilot, out _,
+                out UnitOrderModel orders);
+            typeof(Squadron).GetField("_radar", LEASH_FIELDS).SetValue(squadron,
+                new RadarStub(new[] { ship, enemyBomber }));
+            orders.Replace(UnitOrderType.AttackMove, FormationConversion.ToPoint(Vector3.forward * 1000f));
+            EngageForTest(squadron, pilot, ship);
+
+            UpdateOrderOnce(squadron);
+
+            Assert.That(Engaged(squadron), Is.SameAs(enemyBomber));
+        }
+
         private Squadron CreateLeashSquadron(SquadronTargetSelector selector, out SquadronPilot pilot,
             out WeaponSpy weapon, out UnitOrderModel orders)
         {
@@ -391,6 +503,7 @@ namespace EmpireAtWar.Tests.Editor
             typeof(Squadron).GetField("_orderSettings", LEASH_FIELDS).SetValue(squadron, settings);
             typeof(Squadron).GetField("_targetSelector", LEASH_FIELDS).SetValue(squadron, selector);
             typeof(Squadron).GetField("_radar", LEASH_FIELDS).SetValue(squadron, new RadarStub(Array.Empty<IEntity>()));
+            typeof(Squadron).GetField("_attackDataFactory", LEASH_FIELDS).SetValue(squadron, new AttackDataStub());
             typeof(Squadron).GetProperty("Data", LEASH_FIELDS).SetValue(squadron, data);
             return squadron;
         }
@@ -554,6 +667,13 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(marker.IsVisible, Is.False, "The next marker sample removes an expired reveal.");
         }
 
+        private sealed class AttackDataStub : IAttackDataFactory
+        {
+            public AttackData ConstructData(IEntity entity, HardPointType hardPointType = HardPointType.Any) => null;
+            public AttackData ConstructHardPointData(IEntity entity, int hardPointId) =>
+                throw new NotSupportedException();
+        }
+
         private sealed class FogStub : IFogVisibilityFacade
         {
             public event Action<bool> VisibilityChanged { add { } remove { } }
@@ -590,7 +710,7 @@ namespace EmpireAtWar.Tests.Editor
             public float AttackDistance => throw new NotSupportedException();
             public TargetPreference PreferredTarget => throw new NotSupportedException();
             public float GetEngagementRange(ShipClass targetClass) => throw new NotSupportedException();
-            public void AddTarget(AttackData attackData, AttackType attackType) => throw new NotSupportedException();
+            public void AddTarget(AttackData attackData, AttackType attackType) { }
             public bool HasTarget(IHealthFacade healthFacade) => throw new NotSupportedException();
             public bool HasEnoughRange(float distance, float contactDistance, ShipClass targetClass) => throw new NotSupportedException();
             public bool IsWithinReach(float distance, float contactDistance, ShipClass targetClass) => throw new NotSupportedException();

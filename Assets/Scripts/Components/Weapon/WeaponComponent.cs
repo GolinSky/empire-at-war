@@ -1274,8 +1274,7 @@ namespace EmpireAtWar.Components.Weapon
             float damage = profile.Damage * profile.GetDamageBias(attackData.TargetClass) *
                            _modifiers.GetDamageMultiplier(target) *
                            _damageMatrix.GetFactionDamageMultiplier(_damageFaction, profile.DamageType);
-            if ((_attackerClass == ShipClass.Capital || _attackerClass == ShipClass.BattleCruiser ||
-                 _attackerClass == ShipClass.Dreadnought) &&
+            if (SiegeDamage.HasSiegeBonus(_attackerClass) &&
                 target.TryGetFacade(out IStructureKindFacade structure))
                 damage *= SiegeDamage.GetMultiplier(_attackerClass, structure.Kind);
             int ticks = Mathf.Max(1, Mathf.CeilToInt(damageDuration / DAMAGE_TICK_INTERVAL));

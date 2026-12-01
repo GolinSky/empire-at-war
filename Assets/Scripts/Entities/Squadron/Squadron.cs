@@ -110,6 +110,9 @@ namespace EmpireAtWar.Entities.Squadrons
         private bool _isReleased;
         // An attack-move flies to its point without breaking off for fights on the way; set on first arrival.
         private bool _hasReachedAttackMovePoint;
+        // Where an escort on an attack order found the strikecraft it chases; the chase leash is measured from here.
+        private Vector3 _coverAnchor;
+        private float _coverRadius;
 
         public event Action Released;
         public event Action Respawned;
@@ -434,7 +437,8 @@ namespace EmpireAtWar.Entities.Squadrons
         {
             if (_pace == null) return;
             if (!IsPacedOrder(_orders.Current) || _pilot.HasArrived ||
-                (_orders.Current == UnitOrderType.Attack && _pilot.IsInAttackZone) ||
+                (_orders.Current == UnitOrderType.Attack &&
+                 (_pilot.IsInAttackZone || !ReferenceEquals(_engaged, _orders.Target))) ||
                 (_orders.Current == UnitOrderType.AttackMove && _engaged != null))
             {
                 LeavePace();
@@ -642,7 +646,14 @@ namespace EmpireAtWar.Entities.Squadrons
             switch (_orders.Current)
             {
                 case UnitOrderType.Attack:
-                    if (!SquadronTargetSelector.IsAlive(_orders.Target) || _orders.Target.IsCloaked()) Stop();
+                    if (!SquadronTargetSelector.IsAlive(_orders.Target) || _orders.Target.IsCloaked())
+                    {
+                        Stop();
+                        break;
+                    }
+
+                    // Bombers strike the target; the others clear enemy strikecraft around the strike first.
+                    if (!_targetSelector.PrefersShips) CoverStrike(elapsed);
                     break;
                 case UnitOrderType.Hunt:
                     UpdateHunt(elapsed);
@@ -677,8 +688,12 @@ namespace EmpireAtWar.Entities.Squadrons
                     // Fighters search on the way too: escorting ships stop at their firing range, short of the
                     // squadron's point, so an arrival-only search left squadrons idle beside the formation
                     // (battle 2026-11-27: no target 73% of attack-move samples).
+                    // Bombers on an attack-move strike ships only; the others take strikecraft first, then ships.
                     if (ShouldSearchTargets(elapsed))
-                        DefendArea(_targetSelector.SelectNear(_radar, _flight.Centroid, Data.GuardRadius));
+                    {
+                        IEntity enemy = _targetSelector.SelectNear(_radar, _flight.Centroid, Data.GuardRadius);
+                        DefendArea(_targetSelector.PrefersShips ? _targetSelector.OnRoleOrNull(enemy) : enemy);
+                    }
                     if (_engaged == null && _pilot.HasArrived) _orders.Clear();
                     break;
                 case UnitOrderType.Move:
@@ -719,6 +734,29 @@ namespace EmpireAtWar.Entities.Squadrons
             target != null && _orders.Target.TryGetFacade(out IUnitCombatObserverFacade combat) &&
             ReferenceEquals(combat.Target, target);
 
+        /// <summary>
+        /// Fighters, interceptors and heroes on an attack order fight enemy strikecraft around the target, then near
+        /// themselves, and attack the target only when none is left. A chase beyond the leash from where the threat
+        /// was found is dropped.
+        /// </summary>
+        private void CoverStrike(float elapsed)
+        {
+            IEntity target = _orders.Target;
+            if (!ReferenceEquals(_engaged, target) && BreakOffBeyondLeash(_coverAnchor, _coverRadius)) return;
+            if (!ShouldSearchTargets(elapsed)) return;
+            _coverAnchor = target.GetFacade<IEntityTransformFacade>().Transform.position;
+            _coverRadius = _orderSettings.SquadronGuardEngageRadius;
+            IEntity threat = _targetSelector.OnRoleOrNull(_targetSelector.SelectSeen(_coverAnchor, _coverRadius));
+            if (threat == null)
+            {
+                _coverAnchor = _flight.Centroid;
+                _coverRadius = Data.GuardRadius;
+                threat = _targetSelector.OnRoleOrNull(_targetSelector.SelectNear(_radar, _coverAnchor, _coverRadius));
+            }
+
+            Engage(threat ?? target);
+        }
+
         private void UpdateAbilityCast()
         {
             IEntity target = _orders.Target;
@@ -752,17 +790,15 @@ namespace EmpireAtWar.Entities.Squadrons
 
         public float IdleLeashRadius => Data.GuardRadius * _orderSettings.SquadronLeashFactor;
 
-        private bool IsBomberOnStrikecraft =>
-            _targetSelector.PrefersShips && _engaged.HealthModel.ShipClass.IsStrikecraft();
-
         /// <summary>
         /// A lost target is replaced at once; with no target the search runs on an interval.
-        /// Bombers fighting strikecraft keep searching on the interval for a ship.
+        /// A squadron fighting the wrong kind of target keeps searching on the interval: bombers for a ship,
+        /// the others for strikecraft.
         /// </summary>
         private bool ShouldSearchTargets(float elapsed)
         {
             _targetSearchTimer -= elapsed;
-            if (IsEngaging && !IsBomberOnStrikecraft) return false;
+            if (IsEngaging && !_targetSelector.IsOffRole(_engaged)) return false;
             if ((_engaged == null || IsEngaging) && _targetSearchTimer > 0f) return false;
             // Jittered: squadrons that lost one shared target search in the same frame and would otherwise stay in step.
             _targetSearchTimer = UnityEngine.Random.Range(0.5f, 1f) * TARGET_SEARCH_INTERVAL;
@@ -774,8 +810,8 @@ namespace EmpireAtWar.Entities.Squadrons
         {
             if (enemy != null)
             {
-                // A bomber already fighting strikecraft breaks off only for a ship.
-                if (IsEngaging && enemy.HealthModel.ShipClass.IsStrikecraft()) return;
+                // A squadron already fighting breaks off only for its own kind of target.
+                if (IsEngaging && _targetSelector.IsOffRole(enemy)) return;
                 Engage(enemy);
                 return;
             }
@@ -794,6 +830,10 @@ namespace EmpireAtWar.Entities.Squadrons
                     break;
                 case UnitOrderType.AttackMove:
                     _pilot.FlyTo(ToVector(_orders.Destination));
+                    break;
+                case UnitOrderType.Attack:
+                    // Escorts return to the ordered target once a threat is gone or out of reach.
+                    Engage(_orders.Target);
                     break;
                 case UnitOrderType.None:
                     // Idle squadrons return to their post instead of loitering where the fight ended.
