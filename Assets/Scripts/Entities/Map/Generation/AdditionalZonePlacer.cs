@@ -16,6 +16,9 @@ namespace EmpireAtWar.Entities.Map.Generation
         private const float ARCHETYPE_RADIUS_FLOOR = 0.4f;
         private const float ARCHETYPE_RADIUS_CEILING = 0.88f;
         private const float ARCHETYPE_RADIUS_FLOOR_LIMIT = 0.8f;
+        // Pass 0 samples the archetype band; pass 1 the whole map, for crowded rosters (four large stations on Small)
+        // that leave no spot in the band.
+        private const int SAMPLING_PASSES = 2;
         public string LastFailure { get; private set; }
         private readonly MapGenerationSettings _settings;
         private readonly MapFeatureRadii _radii;
@@ -43,6 +46,7 @@ namespace EmpireAtWar.Entities.Map.Generation
                 int stationRejected = 0, mainRejected = 0, spacingRejected = 0, teamRejected = 0, groupRejected = 0;
                 int first = nodes.Count;
                 int pointId = stations.Count + 1 + pair * 2;
+                for (int pass = 0; pass < SAMPLING_PASSES && best == null; pass++)
                 for (int attempt = 0; attempt < MAX_ATTEMPTS && valid < CANDIDATES_PER_PICK; attempt++)
                 {
                     float outer = _radii.Zone + _settings.ZoneClearance + size.PocketThickness;
@@ -59,6 +63,7 @@ namespace EmpireAtWar.Entities.Map.Generation
                             low ? size.Bounds.Min.y + edgeDepth : size.Bounds.Max.y - edgeDepth);
                     if (size.IsArchetypeLayout && size.Archetype != MapArchetypeKind.OpenField)
                         candidate = CreateArchetypeCandidate(size, center, pair, random);
+                    if (pass > 0) candidate = CreateAnywhereCandidate(size, random);
                     Vector3 mirror = PlanarGeometry.Reflect(candidate, center);
                     bool nearStation = false;
                     foreach (MapStation station in stations)
@@ -149,9 +154,11 @@ namespace EmpireAtWar.Entities.Map.Generation
                 int pointId = stations.Count + 1 + index;
                 int valid = 0;
                 int stationRejected = 0, mainRejected = 0, spacingRejected = 0, groupRejected = 0;
+                for (int pass = 0; pass < SAMPLING_PASSES && best == null; pass++)
                 for (int attempt = 0; attempt < MAX_ATTEMPTS && valid < CANDIDATES_PER_PICK; attempt++)
                 {
-                    Vector3 candidate = CreateArchetypeCandidate(size, center, index / 2, random);
+                    Vector3 candidate = pass > 0 ? CreateAnywhereCandidate(size, random)
+                        : CreateArchetypeCandidate(size, center, index / 2, random);
                     if (random.Next(2) == 0) candidate = PlanarGeometry.Reflect(candidate, center);
                     if (PlanarGeometry.Distance(candidate, mainPosition) < size.AdditionalZoneMainDistance)
                     { mainRejected++; continue; }
@@ -192,6 +199,14 @@ namespace EmpireAtWar.Entities.Map.Generation
                     PlanarGeometry.Distance(candidate, node.Center) < size.AdditionalZoneSpacing)
                     return false;
             return true;
+        }
+
+        private Vector3 CreateAnywhereCandidate(MapSizeSettings size, Random random)
+        {
+            float outer = _radii.Zone + _settings.ZoneClearance + size.PocketThickness;
+            return new Vector3(
+                Mathf.Lerp(size.Bounds.Min.x + outer, size.Bounds.Max.x - outer, (float)random.NextDouble()), 0f,
+                Mathf.Lerp(size.Bounds.Min.y + outer, size.Bounds.Max.y - outer, (float)random.NextDouble()));
         }
 
         private static Vector3 CreateArchetypeCandidate(MapSizeSettings size, Vector3 center, int pair, Random random)

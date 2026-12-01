@@ -30,7 +30,7 @@ Counts are fixture source files carrying a category in the class header. A file 
 | `EnemyAi` | 19 |
 | `GameFlow` | 17 |
 | `Health` | 10 |
-| `Map` | 15 |
+| `Map` | 16 |
 | `MapExhaustive` | 2 |
 | `MapGeneration` | 3 |
 | `MapSpaceDust` | 1 |
@@ -294,9 +294,10 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [WreckCutPlanTests.cs](../../Assets/Scripts/Tests/Editor/Health/WreckCutPlanTests.cs)
 - [WreckMaterialSyncTests.cs](../../Assets/Scripts/Tests/Editor/Health/WreckMaterialSyncTests.cs)
 
-### Map (18)
+### Map (19)
 
 - [AsteroidFieldHeightTests.cs](../../Assets/Scripts/Tests/Editor/Map/AsteroidFieldHeightTests.cs)
+- [CrowdedRosterRelayTests.cs](../../Assets/Scripts/Tests/Editor/Map/CrowdedRosterRelayTests.cs)
 - [BattleMapLoaderHazardTests.cs](../../Assets/Scripts/Tests/Editor/Map/BattleMapLoaderHazardTests.cs)
 - [DecorAsteroidBuilderTests.cs](../../Assets/Scripts/Tests/Editor/Map/DecorAsteroidBuilderTests.cs)
 - [HazardHeightTests.cs](../../Assets/Scripts/Tests/Editor/Map/HazardHeightTests.cs)
