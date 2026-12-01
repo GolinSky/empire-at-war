@@ -5,6 +5,10 @@ created: "2026-10-29\r"
 ---
 # User Acceptance Queue
 
+## Squadron Class Rebalance
+
+- [ ] [[Review/Bugs/Squadron_Class_Rebalance]] — In battle: compare Avenger with TIE Interceptor, Defender, X-Wing and A-Wing; compare Belbullab with Vulture and ARC-170; check V-19 purchase value and CIS/Resurgent carrier launches.
+
 ## Enemy AI Hit And Run
 
 - [ ] [[Review/Features/Enemy_AI_Hit_And_Run]] — Skirmish: an AI group with 2+ anti-capital ships meets a stronger hostile capital → the strike ships attack, pull back together on low shields, recover and return; `strikeCycle` rows in `_ai.csv`. Other group ships keep fighting.
@@ -65,7 +69,7 @@ created: "2026-10-29\r"
 
 ## Fighter and Interceptor Rebalance
 
-- [ ] [[Done/Bugs/Fighter_Interceptor_Rebalance]] — In battle: interceptors beat same-faction fighters 1v1 and shred bombers; fighters still worth buying (equal credits); faster TIEs keep escort/attack-run timing; X-Wing vs TIE Avenger close; TIE Defender beats any Rebel squadron; Gladiator launches TIE Fighters; V-Wing (`1.22×`) not too strong vs ships.
+- [ ] [[Done/Bugs/Fighter_Interceptor_Rebalance]] — In battle: interceptors beat same-faction fighters 1v1 and shred bombers; fighters still worth buying (equal credits); faster TIEs keep escort/attack-run timing; TIE Defender beats any Rebel squadron; Gladiator launches TIE Fighters; V-Wing (`1.22×`) not too strong vs ships.
 
 ## Squadron Engagement
 

@@ -309,14 +309,14 @@ MonoBehaviour:
       value:
         displayName: Belbullab-22
         description: 
-        role: Interceptor / Anti-bomber
+        role: Fighter / Squadron screen
         iconKey: 6475693b4e9a23943aa6f6d43d698437:21300000
         isHero: 0
         isUnique: 0
         <Name>k__BackingField: Belbullab-22 Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 350
+        <Price>k__BackingField: 500
         <BuildTime>k__BackingField: 9
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: 6475693b4e9a23943aa6f6d43d698437,

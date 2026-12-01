@@ -389,15 +389,15 @@ MonoBehaviour:
       value:
         displayName: TIE Avenger
         description: 
-        role: Fighter / Fast attack
+        role: Interceptor / Fast attack
         iconKey: 3ebf9b17840b8ee4daae27c4f063d4af:21300000
         isHero: 0
         isUnique: 0
         <Name>k__BackingField: TIE Avenger Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 3
-        <Price>k__BackingField: 500
-        <BuildTime>k__BackingField: 13
+        <Price>k__BackingField: 750
+        <BuildTime>k__BackingField: 19
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: 3ebf9b17840b8ee4daae27c4f063d4af,
           type: 3}

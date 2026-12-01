@@ -187,8 +187,6 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(SquadronType.V19Torrent, SquadronType.VWing)]
         [TestCase(SquadronType.TIEFighter, SquadronType.TIEInterceptor)]
         [TestCase(SquadronType.TIEBrute, SquadronType.TIEInterceptor)]
-        [TestCase(SquadronType.TIEAvenger, SquadronType.TIEInterceptor)]
-        [TestCase(SquadronType.Vulture, SquadronType.Belbullab22)]
         public void SquadronRoles_InterceptorsHitHarder_FightersAreTougherSlowerAndCheaper(
             SquadronType fighterType, SquadronType interceptorType)
         {
@@ -213,15 +211,65 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(Price(interceptorType), Is.GreaterThan(Price(fighterType)));
         }
 
+        [Test]
+        public void TIEAvenger_IsTheFastestTIEAndFitsBetweenInterceptorAndDefender()
+        {
+            SquadronData avenger = LoadSquadron(SquadronType.TIEAvenger);
+            SquadronData interceptor = LoadSquadron(SquadronType.TIEInterceptor);
+            SquadronData defender = LoadSquadron(SquadronType.TIEDefender);
+            FactionDefinition empire = AssetDatabase.LoadAssetAtPath<FactionDefinition>(
+                FACTIONS + "/Empire/EmpireFaction.asset");
+            WeaponsData weapons = Weapons;
+
+            Assert.That(avenger.ShipClass, Is.EqualTo(ShipClass.Interceptor));
+            Assert.That(avenger.Abilities, Is.Empty);
+            Assert.That(avenger.WeaponLoadout.Select(entry => entry.WeaponType),
+                Is.EquivalentTo(new[] { WeaponType.TIEAvengerLaser, WeaponType.TIEAvengerMissile }));
+            Assert.That(weapons.GetDefinition(WeaponType.TIEAvengerLaser).Family, Is.EqualTo(WeaponFamily.InterceptorLaser));
+            Assert.That(weapons.GetDefinition(WeaponType.TIEAvengerMissile).Family, Is.EqualTo(WeaponFamily.FighterMissile));
+            Assert.That(RawDps(avenger, weapons), Is.GreaterThan(RawDps(interceptor, weapons))
+                .And.LessThan(RawDps(defender, weapons)));
+            Assert.That(empire.Squadrons[SquadronType.TIEAvenger].Price,
+                Is.GreaterThan(empire.Squadrons[SquadronType.TIEInterceptor].Price)
+                    .And.LessThan(empire.Squadrons[SquadronType.TIEDefender].Price));
+            foreach (SquadronType peer in empire.Squadrons.Keys.Where(type =>
+                         type.ToString().StartsWith("TIE", StringComparison.Ordinal) && type != SquadronType.TIEAvenger))
+            {
+                SquadronData data = LoadSquadron(peer);
+                Assert.That(avenger.CruiseSpeed, Is.GreaterThan(data.CruiseSpeed), peer.ToString());
+                Assert.That(avenger.CombatSpeed, Is.GreaterThan(data.CombatSpeed), peer.ToString());
+            }
+        }
+
+        [Test]
+        public void Belbullab_IsAHeavyFighterWithItsOwnFighterLaser()
+        {
+            SquadronData belbullab = LoadSquadron(SquadronType.Belbullab22);
+            SquadronData vulture = LoadSquadron(SquadronType.Vulture);
+            WeaponsData weapons = Weapons;
+
+            Assert.That(belbullab.ShipClass, Is.EqualTo(ShipClass.Fighter));
+            Assert.That(belbullab.WeaponLoadout.Single().WeaponType, Is.EqualTo(WeaponType.BelbullabTripleLaser));
+            Assert.That(weapons.GetDefinition(WeaponType.BelbullabTripleLaser).Family, Is.EqualTo(WeaponFamily.FighterLaser));
+            Assert.That(belbullab.MemberHull, Is.GreaterThan(vulture.MemberHull));
+            Assert.That(belbullab.MemberShields, Is.GreaterThan(vulture.MemberShields));
+            Assert.That(belbullab.CruiseSpeed, Is.GreaterThan(vulture.CruiseSpeed));
+            Assert.That(belbullab.CombatSpeed, Is.GreaterThan(vulture.CombatSpeed));
+            Assert.That(RawDps(belbullab, weapons), Is.GreaterThanOrEqualTo(RawDps(LoadSquadron(SquadronType.ARC170), weapons)));
+        }
+
+        private static float RawDps(SquadronData data, WeaponsData weapons) =>
+            data.WeaponLoadout.Sum(entry => weapons.GetProfile(entry.WeaponType).DamagePerSecond * entry.Count);
+
         // Elite fighters (Delta-7, TIE Defender) are deliberately tougher than bombers and stay out of this rule.
         [TestCase(SquadronType.YWingBomber, SquadronType.XWing)]
         [TestCase(SquadronType.YWing, SquadronType.ARC170)]
         [TestCase(SquadronType.YWing, SquadronType.V19Torrent)]
         [TestCase(SquadronType.NTB630, SquadronType.ARC170)]
         [TestCase(SquadronType.NTB630, SquadronType.V19Torrent)]
-        [TestCase(SquadronType.TIEBomber, SquadronType.TIEAvenger)]
+        [TestCase(SquadronType.TIEBomber, SquadronType.TIEFighter)]
         [TestCase(SquadronType.TIEBomber, SquadronType.TIEBrute)]
-        [TestCase(SquadronType.TIEPunisher, SquadronType.TIEAvenger)]
+        [TestCase(SquadronType.TIEPunisher, SquadronType.TIEFighter)]
         [TestCase(SquadronType.HyenaBomber, SquadronType.Vulture)]
         [TestCase(SquadronType.DroidBomber, SquadronType.Vulture)]
         public void SquadronRoles_BombersAreTougherThanFighters(SquadronType bomberType, SquadronType fighterType)

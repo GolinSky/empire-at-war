@@ -93,10 +93,11 @@ verification: Reviewed affected source and regression fixtures. Unity 6000.4.7f1
 ### Squadron roles and hero strikecraft (2026-11-10)
 
 - Roles (2026-11-21): `FighterLaser` and `InterceptorLaser` rows are equal vs Fighter/Bomber/Interceptor; interceptors win through bigger bolts and kill fighters and bombers faster. Fighters are cheaper, slower, tougher.
-- Per faction: interceptor bolt > fighter bolt; fighter hull + shields > interceptor; fighter speed < interceptor; interceptor price > fighter price (`WeaponTaxonomyTests`).
+- Standard fighter/interceptor pairs: interceptor bolt > fighter bolt; fighter hull + shields > interceptor; fighter speed < interceptor; interceptor price > fighter price (`WeaponTaxonomyTests`). Elite Avenger durability, speed, DPS and price follow its own ladder.
 - Empire squadrons: fastest per role, strong weapons, no shields and low hull (TIE Avenger, Punisher, Defender, Darth Vader exempt).
 - Survivability vs lasers/PD: Fighter toughest; Interceptor hard to hit but fragile; Bomber easiest to kill.
-- Interceptor class (`ShipClass.Interceptor`) → `TIEInterceptor`, `AWing`, `VWing`, `Belbullab22`. Each uses a unit-scoped weapon definition in the `InterceptorLaser` family (`24`).
+- Interceptor class (`ShipClass.Interceptor`) → `TIEInterceptor`, `TIEAvenger`, `AWing`, `VWing`. Each uses a unit-scoped weapon definition in the `InterceptorLaser` family (`24`). TIE Avenger also carries its existing fighter missile.
+- `Belbullab22` uses `ShipClass.Fighter` and its own `FighterLaser` profile (`BelbullabTripleLaser`). CIS carrier lineups retain it pending [[TODOs/Features/Squadron_Roster_Expansion]].
 - The 29 carriers audited in the original rebalance cover Fighter, Bomber and Interceptor; later roster coverage remains under review. Automatic launch selection rotates across eligible bays. Each launch spends one unit of battle stock, including the initial launch.
 - Exact carrier counts and regular squadron values → [[Review/Bugs/Carrier_and_Squadron_Rebalance]].
 - Hero class `ShipClass.HeroStrikecraft = 9`: `BobaFettSlaveI`, `JangoFettSlaveI`, `HanSoloMillenniumFalcon`; their unit weapons (`123`, `125`, `126`) use family `HeroLaser = 25`.

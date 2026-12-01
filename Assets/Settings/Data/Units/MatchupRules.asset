@@ -119,8 +119,6 @@ MonoBehaviour:
     icons:
     - faction: 0
       iconKey: 6db48aa8ac87e0e4faf79f796d5b3f37:21300000
-    - faction: 1
-      iconKey: 6475693b4e9a23943aa6f6d43d698437:21300000
     - faction: 2
       iconKey: 524d65b06058f0a428ee3d2a9b9b78e9:21300000
     - faction: 3

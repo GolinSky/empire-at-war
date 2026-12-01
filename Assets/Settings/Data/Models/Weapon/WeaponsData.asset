@@ -1274,17 +1274,17 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 122
-    displayName: Triple Interceptor Laser Cannon
-    family: 24
+    displayName: Triple Fighter Laser Cannon
+    family: 20
     caliber: 0
     mount: 3
     scope: 2
     faction: 0
     unit: Belbullab22
-    damageMultiplier: 0.5719
+    damageMultiplier: 0.81818
     reloadMultiplier: 1
     rangeMultiplier: 1
-    reason: Belbullab22 squadron rebalance damage target.
+    reason: Squadron class rebalance damage target.
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2009,18 +2009,17 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 133
-    displayName: Light Fighter Laser Cannon
-    family: 20
+    displayName: Light Interceptor Laser Cannon
+    family: 24
     caliber: 0
     mount: 1
     scope: 2
     faction: 3
     unit: TIEAvenger
-    damageMultiplier: 2.5022
+    damageMultiplier: 4.122
     reloadMultiplier: 1
     rangeMultiplier: 1
-    reason: 'Previous battery: TIEAvenger squadron rebalance damage target. Consolidated
-      fighter weapon channel; damage per shot includes the former battery (2x).'
+    reason: Squadron class rebalance damage target.
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2850,6 +2849,310 @@ MonoBehaviour:
       its centre on a 1690-long hull, so stock guns left about 1 in 3 mounts in reach
       and none at broadside; x2.25 range lets about 70% fire. Damage and reload stay
       stock.'
+    overrideVisual: 0
+    shotPrefab: {fileID: 0}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 0
+    size: {x: 1, y: 1, z: 1}
+    overrideColor: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - weaponType: 181
+    displayName: Light Fighter Laser Cannon
+    family: 20
+    caliber: 0
+    mount: 1
+    scope: 2
+    faction: 0
+    unit: A6
+    damageMultiplier: 2.5
+    reloadMultiplier: 1
+    rangeMultiplier: 1
+    reason: Roster expansion provisional profile copied from V19TorrentLaser.
+    overrideVisual: 0
+    shotPrefab: {fileID: 0}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 0
+    size: {x: 1, y: 1, z: 1}
+    overrideColor: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - weaponType: 182
+    displayName: X-Wing Laser Cannon
+    family: 20
+    caliber: 0
+    mount: 1
+    scope: 2
+    faction: 0
+    unit: CloneZ95
+    damageMultiplier: 4.05
+    reloadMultiplier: 1
+    rangeMultiplier: 1
+    reason: Roster expansion provisional profile copied from XWingLaser.
+    overrideVisual: 0
+    shotPrefab: {fileID: 0}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 0
+    size: {x: 1, y: 1, z: 1}
+    overrideColor: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - weaponType: 183
+    displayName: Light Fighter Missile Launcher
+    family: 22
+    caliber: 0
+    mount: 1
+    scope: 2
+    faction: 0
+    unit: CloneZ95
+    damageMultiplier: 0.75
+    reloadMultiplier: 1
+    rangeMultiplier: 1
+    reason: Roster expansion provisional profile copied from TIEAvengerMissile.
+    overrideVisual: 0
+    shotPrefab: {fileID: 0}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 0
+    size: {x: 1, y: 1, z: 1}
+    overrideColor: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - weaponType: 184
+    displayName: Light Fighter Laser Cannon
+    family: 20
+    caliber: 0
+    mount: 1
+    scope: 2
+    faction: 0
+    unit: NabooN1
+    damageMultiplier: 2.5
+    reloadMultiplier: 1
+    rangeMultiplier: 1
+    reason: Roster expansion provisional profile copied from V19TorrentLaser.
+    overrideVisual: 0
+    shotPrefab: {fileID: 0}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 0
+    size: {x: 1, y: 1, z: 1}
+    overrideColor: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - weaponType: 185
+    displayName: Strike Fighter Proton Torpedo
+    family: 23
+    caliber: 0
+    mount: 1
+    scope: 2
+    faction: 0
+    unit: NabooN1
+    damageMultiplier: 0.33333334
+    reloadMultiplier: 1.5
+    rangeMultiplier: 1
+    reason: Roster expansion provisional profile copied from ARC170Torpedo.
+    overrideVisual: 0
+    shotPrefab: {fileID: 0}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 0
+    size: {x: 1, y: 1, z: 1}
+    overrideColor: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - weaponType: 186
+    displayName: Light Interceptor Laser Cannon
+    family: 24
+    caliber: 0
+    mount: 1
+    scope: 2
+    faction: 1
+    unit: Mankvim
+    damageMultiplier: 5.1333
+    reloadMultiplier: 1
+    rangeMultiplier: 1
+    reason: Roster expansion provisional profile copied from TIEInterceptorInterceptorLaser.
+    overrideVisual: 0
+    shotPrefab: {fileID: 0}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 0
+    size: {x: 1, y: 1, z: 1}
+    overrideColor: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - weaponType: 187
+    displayName: Light Interceptor Laser Cannon
+    family: 24
+    caliber: 0
+    mount: 1
+    scope: 2
+    faction: 1
+    unit: TriFighter
+    damageMultiplier: 6.2222
+    reloadMultiplier: 1
+    rangeMultiplier: 1
+    reason: Roster expansion provisional profile copied from VWingInterceptorLaser.
+    overrideVisual: 0
+    shotPrefab: {fileID: 0}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 0
+    size: {x: 1, y: 1, z: 1}
+    overrideColor: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - weaponType: 188
+    displayName: Light Fighter Laser Cannon
+    family: 20
+    caliber: 0
+    mount: 1
+    scope: 2
+    faction: 1
+    unit: CoyoteBomber
+    damageMultiplier: 0.693
+    reloadMultiplier: 1
+    rangeMultiplier: 1
+    reason: Roster expansion provisional profile copied from DroidBomberLaser.
+    overrideVisual: 0
+    shotPrefab: {fileID: 0}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 0
+    size: {x: 1, y: 1, z: 1}
+    overrideColor: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - weaponType: 189
+    displayName: Light Fighter Proton Torpedo
+    family: 23
+    caliber: 0
+    mount: 1
+    scope: 2
+    faction: 1
+    unit: CoyoteBomber
+    damageMultiplier: 0.5
+    reloadMultiplier: 1
+    rangeMultiplier: 1
+    reason: Roster expansion provisional profile copied from DroidBomberTorpedo.
+    overrideVisual: 0
+    shotPrefab: {fileID: 0}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 0
+    size: {x: 1, y: 1, z: 1}
+    overrideColor: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - weaponType: 190
+    displayName: Light Interceptor Laser Cannon
+    family: 24
+    caliber: 0
+    mount: 1
+    scope: 2
+    faction: 2
+    unit: TWing
+    damageMultiplier: 8.2667
+    reloadMultiplier: 1
+    rangeMultiplier: 1
+    reason: Roster expansion provisional profile copied from AWingInterceptorLaser.
+    overrideVisual: 0
+    shotPrefab: {fileID: 0}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 0
+    size: {x: 1, y: 1, z: 1}
+    overrideColor: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - weaponType: 191
+    displayName: X-Wing Laser Cannon
+    family: 20
+    caliber: 0
+    mount: 1
+    scope: 2
+    faction: 2
+    unit: EWing
+    damageMultiplier: 4.05
+    reloadMultiplier: 1
+    rangeMultiplier: 1
+    reason: Roster expansion provisional profile copied from XWingLaser.
+    overrideVisual: 0
+    shotPrefab: {fileID: 0}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 0
+    size: {x: 1, y: 1, z: 1}
+    overrideColor: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - weaponType: 192
+    displayName: Strike Fighter Proton Torpedo
+    family: 23
+    caliber: 0
+    mount: 1
+    scope: 2
+    faction: 2
+    unit: EWing
+    damageMultiplier: 0.33333334
+    reloadMultiplier: 1.5
+    rangeMultiplier: 1
+    reason: Roster expansion provisional profile copied from ARC170Torpedo.
+    overrideVisual: 0
+    shotPrefab: {fileID: 0}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 0
+    size: {x: 1, y: 1, z: 1}
+    overrideColor: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - weaponType: 193
+    displayName: Light Dual Fighter Laser Cannon
+    family: 20
+    caliber: 0
+    mount: 2
+    scope: 2
+    faction: 2
+    unit: BWing
+    damageMultiplier: 1.05
+    reloadMultiplier: 1
+    rangeMultiplier: 1
+    reason: Roster expansion provisional profile copied from YWingBomberDualLaser.
+    overrideVisual: 0
+    shotPrefab: {fileID: 0}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 0
+    size: {x: 1, y: 1, z: 1}
+    overrideColor: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - weaponType: 194
+    displayName: Heavy Dual Fighter Ion Cannon
+    family: 21
+    caliber: 2
+    mount: 2
+    scope: 2
+    faction: 2
+    unit: BWing
+    damageMultiplier: 1.100502
+    reloadMultiplier: 1
+    rangeMultiplier: 1
+    reason: Roster expansion provisional profile copied from YWingBomberIonCannon.
+    overrideVisual: 0
+    shotPrefab: {fileID: 0}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 0
+    size: {x: 1, y: 1, z: 1}
+    overrideColor: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - weaponType: 195
+    displayName: Medium Fighter Proton Torpedo
+    family: 23
+    caliber: 1
+    mount: 1
+    scope: 2
+    faction: 2
+    unit: BWing
+    damageMultiplier: 2.157
+    reloadMultiplier: 1
+    rangeMultiplier: 1
+    reason: Roster expansion provisional profile copied from YWingBomberProtonTorpedo.
+    overrideVisual: 0
+    shotPrefab: {fileID: 0}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 0
+    size: {x: 1, y: 1, z: 1}
+    overrideColor: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - weaponType: 196
+    displayName: Heavy Fighter Laser Cannon
+    family: 20
+    caliber: 2
+    mount: 1
+    scope: 2
+    faction: 2
+    unit: UWing
+    damageMultiplier: 0.8741259
+    reloadMultiplier: 1
+    rangeMultiplier: 1
+    reason: Roster expansion provisional profile copied from ARC170HeavyLaser.
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}

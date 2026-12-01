@@ -14,6 +14,9 @@ namespace EmpireAtWar.Entities.Squadrons
         ObiWanKenobiEta2 = 8,
         MaceWinduEta2 = 9,
         AnakinSkywalkerEta2 = 10,
+        A6 = 11,
+        CloneZ95 = 12,
+        NabooN1 = 13,
 
         //separatist
         Belbullab22 = 100,
@@ -23,6 +26,9 @@ namespace EmpireAtWar.Entities.Squadrons
         AsajjVentressGinivex = 104,
         SevranceTannGinivex = 105,
         HyenaBomber = 106,
+        TriFighter = 107,
+        Mankvim = 108,
+        CoyoteBomber = 109,
 
         //empire
         TIEFighter = 200,
@@ -40,5 +46,9 @@ namespace EmpireAtWar.Entities.Squadrons
         YWingBomber = 301,
         HanSoloMillenniumFalcon = 302,
         LukeRedSquadron = 303,
+        TWing = 304,
+        EWing = 305,
+        BWing = 306,
+        UWing = 307,
     }
 }

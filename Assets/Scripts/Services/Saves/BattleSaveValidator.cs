@@ -332,7 +332,14 @@ namespace EmpireAtWar.Services.Saves
             if (!IsFielded(factions, unit.UnitType))
                 throw new InvalidDataException($"Squadron {unit.Id} has unknown squadron type {squadronType}.");
             SquadronData squadronData = _assets.Load<SquadronData>(squadronType + "SquadronData");
-            ValidateAbilities(unit.Abilities, squadronData.Abilities, unit.Id);
+            AbilitySlotSave[] squadronSlots = unit.Abilities;
+            if (squadronType == SquadronType.TIEAvenger && squadronSlots is { Length: 1 } &&
+                squadronSlots[0] is { Id: ShipAbilityId.BoostWeaponPower })
+            {
+                squadronSlots = Array.Empty<AbilitySlotSave>();
+                migratedAbilities.Add((unit, squadronSlots));
+            }
+            ValidateAbilities(squadronSlots, squadronData.Abilities, unit.Id);
             ValidateHangar(unit.Hangar, 0, squadrons, adoptedSquadrons, unit.Id);
             int fighters = _assets.LoadComponent<Squadron>(squadronType + "SquadronView").Bindings.SquadronHealth.FighterCount;
             if (unit.Health == null || unit.Health.MemberHull.Length != fighters || unit.Health.MemberShields.Length != fighters)

@@ -274,6 +274,7 @@ Code complete; only user acceptance left. Gates → [[TODOs/User_Acceptance_Queu
 
 ### Bugs
 
+- [ ] **Squadron class rebalance: Avenger interceptor, Belbullab fighter, V-19 price cut** → [[Review/Bugs/Squadron_Class_Rebalance|Squadron Class Rebalance]] — 2026-12-01: implemented and verified in Unity EditMode. Battle acceptance pending.
 - [ ] **Shield impact spam, beam-on-shield rings, laser white line at distance, tractor beam look** → [[Review/Bugs/Shield_And_Beam_Vfx_Fixes]]
   - 2026-11-29: implemented. Shield contact spots (merge, no eviction, repeating rings, 1 material write/frame); beams re-pulse shields every 0.2 s + `ShieldContact` flare; laser 3 px min width in shader + core fade at distance; tractor wide (3.5) white glow, no core. Tests: Combat, Health, Composition, TractorBeamSettingsTests pass. Gate: in-game look.
 - [ ] **Squadron faction identity rebalance (price, strength, deployment)** → [[Review/Bugs/Squadron_Faction_Identity_Rebalance]]

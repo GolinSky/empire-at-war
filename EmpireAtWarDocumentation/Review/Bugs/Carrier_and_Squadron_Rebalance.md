@@ -102,7 +102,8 @@ updated: 2026-11-14
 - Active cap = simultaneous squads. Total stock = all launches including the first wing, not additional replacements.
 - Stock factor is explicit per row: support2×, dedicated3×, flagship4× active. This replaces the old faction stock multiplier; faction quantity now primarily comes from members per squadron.
 - Wing DPS excludes carrier guns and assumes every listed squad is intact and deployed.
-- Standard types: Rebel X-Wing/A-Wing/BTL-A4; Republic ARC-170/V-Wing/BTL-B; Empire TIE Fighter/TIE Interceptor/TIE Bomber; CIS Vulture/Belbullab-22/Droid Bomber.
+- Original 2026-11-14 lineup: Rebel X-Wing/A-Wing/BTL-A4; Republic ARC-170/V-Wing/BTL-B; Empire TIE Fighter/TIE Interceptor/TIE Bomber; CIS Vulture/Belbullab-22/Droid Bomber.
+- 2026-12-01: Belbullab-22 now uses the Fighter class. CIS retains its bay assignments until Mankvim and Tri-Fighter integration. Belbullab reserves: Captor/Wavecrest `3 → 2`, Providence/Invisible Hand `5 → 4`, DH Omni/Invincible/Lucrehulk `8 → 6`. Resurgent Avenger reserve `7 → 6`. Active limits, bay order and other reserves stay as before. Saved battles retain their saved stock.
 
 | Faction / carrier | Active F / I / B | Total stock F / I / B | Wing raw DPS |
 |---|---:|---:|---:|

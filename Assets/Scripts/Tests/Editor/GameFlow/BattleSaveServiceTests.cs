@@ -558,6 +558,33 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
+        public void Validator_DropsTheAvengersLegacyBoostWeaponPowerSlot()
+        {
+            using var assets = new CachedAssetService(new AddressableHandleLoader());
+            BattleDefinition defaults = SkirmishPreset.Default();
+            var empire = new PlayerSlot(TestPlayers.Human, new TeamId(0), FactionType.Empire,
+                PlayerController.Human, EnemyAiDifficulty.Medium, 0);
+            BattleDefinition battle = SkirmishPreset.Create(new[] { empire, defaults.Slots[1] }, defaults.Map.Planet,
+                defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, 0).Build();
+            int members = assets.LoadComponent<Squadron>("TIEAvengerSquadronView").Bindings.SquadronHealth.FighterCount;
+            UnitSave avenger = UnitSave.Create(1, empire.Id, UnitTypeId.Squadron(SquadronType.TIEAvenger),
+                Vector3.zero, Quaternion.identity, UnitHealthSave.ForSquadron(new float[members], new float[members]), null)
+                .WithAbilities(new[] { AbilitySlotSave.Ready(ShipAbilityId.BoostWeaponPower) });
+            BattleSave save = BattleSave.Create(BattleSaveHeader.Create(GameMode.Skirmish, BattleSaveSlot.Quicksave,
+                DateTime.UtcNow, 0f, GameSpeed.Normal), BattleSetupSave.From(battle),
+                CameraPoseSave.Create(Vector3.zero, Quaternion.identity, 500f), new[] { avenger }, Array.Empty<StructureSave>());
+            var validator = new BattleSaveValidator(assets);
+
+            BattleSave loaded = BattleSave.FromJson(save.ToJson());
+            validator.Validate(loaded, battle);
+            Assert.That(loaded.Units.Single().Abilities, Is.Empty);
+            validator.Validate(loaded, battle);
+
+            avenger.WithAbilities(new[] { AbilitySlotSave.Ready(ShipAbilityId.Invulnerability) });
+            Assert.Throws<InvalidDataException>(() => validator.Validate(save, battle));
+        }
+
+        [Test]
         public void Validator_RequiresTheFalconsConfiguredInvulnerabilitySlot()
         {
             using var assets = new CachedAssetService(new AddressableHandleLoader());
