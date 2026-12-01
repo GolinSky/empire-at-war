@@ -136,6 +136,12 @@ Pose ArrivalPose(slot)
   - Bow-on spacing: `ShipSpacingJob.BOW_ON_DEGREES` = 45; a bow-on ship spaces out along its bow (`Advance`), never sideways.
   - Tests: `PicksStrikecraft_OnlyAntiStrikecraftEscortsThatAreNotCarriers` (6 cases), `SelectThreat_ShipThatDoesNotPickStrikecraftNeverTargetsASquadron`, `SelectThreat_EnemyAheadBeatsAnAttackerBehindTheHull`, `SelectTarget_ShipFacingRankPutsAnEnemyAheadBeforeAPreferredOrThreateningOneBehind`, `BowOnHeldShip_SpacesOutAlongItsBow`; `HeldShip_SlidesSideways…` → `BroadsideHeldShip_SlidesSideways…`. No unit test for the point-defense arc override (MonoBehaviour built by injection).
   - Verified: `Navigation` 462/462, `Combat` 404/404, `Ships` 644/644, `Composition` 40/40. In-game check pending.
+- Battle 17:08 (`Loading_20261201_170838`, 7 min, after commit `b73a68332`) and audit before 4b + step 5 (2026-12-01):
+  - Squadron hull turns 187 → 13 (15.3 → 1.9/min); look ping-pong bursts 37 → 0; route reversals 262 (13:20) → 8; stacks ≥ 20 s 1 pair; settles 65/65 planned; group splits 3 (AI). Editor.log: no exceptions in play.
+  - Remaining squadron turns: after-kill replacement (`ShipOrderRunner.FindReplacement`, "Attack target destroyed; checking contacts in weapons reach") chains Attack orders onto squadrons for big ships (Tector 617 → 728 → 274 …). User: leave for now (risk to escorts).
+  - Audit vs proven approaches: planner = navmesh A* + funnel + tangent (Dubins CSC) routes; follower = exact arc tracking with a trapezoid speed profile (`ShipMovementTweenPlayer`); group = shared pace (`PaceCluster`, slowest speed + progress catch-up, Pottinger) + destination slots. Pure pursuit only helps paths that are not curvature-feasible; ours are → follower rewrite (step 5) not justified by data.
+  - Remaining motion issue by data: route starts that pivot > 90° in place (111 of 713 plans; 34 turns ≥ 150°) when the goal is behind. Candidate: forward U-turn arc for ships under way, keep pivot from rest.
+  - Open decision for the user: keep the follower, do targeted 4b (moving slots) only if formations break in transit.
 
 ## Files
 - `Assets/Scripts/Entities/Ship/Orders/ShipOrderRunner.cs`
