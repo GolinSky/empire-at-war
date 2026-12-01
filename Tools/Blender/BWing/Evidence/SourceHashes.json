@@ -1,0 +1,33 @@
+{
+  "alo": {
+    "path": "D:\\SteamLibrary\\steamapps\\workshop\\content\\32470\\1770851727\\Data\\Art\\Models\\Rebel_B_Wing.ALO",
+    "sha256": "cb56577712a840059ea66e075aca2267bb82674dd09239b4b3bdf8d873a15856",
+    "bytes": 638745
+  },
+  "textures": {
+    "rv_b_wing.dds": {
+      "source": "D:\\SteamLibrary\\steamapps\\workshop\\content\\32470\\1770851727\\Data\\Art\\Textures\\Rv_B_Wing.dds",
+      "sha256": "f0bef3d71b65d7ff39701678c0210f464feb1b0b40f967c46e84ea6dc3eb3116",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "rv_b_wing_n.dds": {
+      "source": "D:\\SteamLibrary\\steamapps\\workshop\\content\\32470\\1770851727\\Data\\Art\\Textures\\Rv_B_Wing_n.dds",
+      "sha256": "3825e6cdd2fefc357bc2f8939f1c4049d84537756bb1ea3ec0cdebfe304236c6",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "pe_x-wing.dds": {
+      "source": "D:\\SteamLibrary\\steamapps\\workshop\\content\\32470\\1770851727\\Data\\Art\\Textures\\PE_X-Wing.dds",
+      "sha256": "432c84681ef9c6dc3c938ce759715ce12e9e48c7d2fe64e0d073b6aa6dd8b7a1",
+      "size": [
+        128,
+        128
+      ]
+    }
+  }
+}
