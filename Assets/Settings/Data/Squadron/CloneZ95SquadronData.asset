@@ -28,7 +28,7 @@ MonoBehaviour:
   <WarheadDamageMultiplier>k__BackingField: 1
   <WarheadReloadMultiplier>k__BackingField: 1
   <ShipClass>k__BackingField: 0
-  <MemberHull>k__BackingField: 267
+  <MemberHull>k__BackingField: 300
   <MemberShields>k__BackingField: 25
   <ShieldRegenerateValue>k__BackingField: 0.2
   <ShieldRegenerateDelay>k__BackingField: 1
@@ -47,4 +47,4 @@ MonoBehaviour:
     count: 6
   - weaponType: 183
     count: 6
-  roles: 0
+  roles: 545

@@ -449,6 +449,54 @@ MonoBehaviour:
         <UnitCapacity>k__BackingField: 2
         <Icon>k__BackingField: {fileID: 21300000, guid: 7a6957f9f1c843079f92b6cff955f684,
           type: 3}
+    - key: 11
+      value:
+        displayName: A-6
+        description: 
+        role: Fighter / Budget early fighter
+        iconKey: f05774c2ed0650245ac553fc76a3bcc3:21300000
+        isHero: 0
+        isUnique: 0
+        <Name>k__BackingField: A-6 Squadron
+        <MaxCount>k__BackingField: 10
+        <AvailableLevel>k__BackingField: 1
+        <Price>k__BackingField: 300
+        <BuildTime>k__BackingField: 8
+        <UnitCapacity>k__BackingField: 1
+        <Icon>k__BackingField: {fileID: 21300000, guid: f05774c2ed0650245ac553fc76a3bcc3,
+          type: 3}
+    - key: 12
+      value:
+        displayName: Clone Z-95
+        description: 
+        role: Fighter / All-rounder
+        iconKey: 606260892ae83044da4399eee92d70db:21300000
+        isHero: 0
+        isUnique: 0
+        <Name>k__BackingField: Clone Z-95 Headhunter Squadron
+        <MaxCount>k__BackingField: 10
+        <AvailableLevel>k__BackingField: 1
+        <Price>k__BackingField: 375
+        <BuildTime>k__BackingField: 10
+        <UnitCapacity>k__BackingField: 1
+        <Icon>k__BackingField: {fileID: 21300000, guid: 606260892ae83044da4399eee92d70db,
+          type: 3}
+    - key: 13
+      value:
+        displayName: Naboo N-1
+        description: 
+        role: Fighter / Fast escort
+        iconKey: fed48a27458b6314e8bfcda25253c1f1:21300000
+        isHero: 0
+        isUnique: 0
+        <Name>k__BackingField: Naboo N-1 Squadron
+        <MaxCount>k__BackingField: 10
+        <AvailableLevel>k__BackingField: 2
+        <Price>k__BackingField: 425
+        <BuildTime>k__BackingField: 11
+        <UnitCapacity>k__BackingField: 1
+        <Icon>k__BackingField: {fileID: 21300000, guid: fed48a27458b6314e8bfcda25253c1f1,
+          type: 3}
   research:
     keyValue:
     - key: 0

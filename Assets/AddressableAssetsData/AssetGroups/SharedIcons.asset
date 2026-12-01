@@ -135,6 +135,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 33233fd13b8048f4c8c57d95aa9fe5ff
+    m_Address: Assets/Art/Textures/Ui/Icons/SquadronIcon/Separatist/CoyoteBomberIcon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 344ab43239374da438ba8d36fe4c2dd7
     m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/Empire/XystonIcon.png
     m_ReadOnly: 0
@@ -147,6 +152,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 3896a253ad3c5024b8b7260fb0c214a9
     m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/Empire/Victory1Icon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 38a69a6c0e25f524f853338e8cc67368
+    m_Address: Assets/Art/Textures/Ui/Icons/SquadronIcon/Separatist/TriFighterIcon.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -262,6 +272,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5f8bc4a82cc113244b19a13b489bb0f0
     m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/CaptorIcon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 606260892ae83044da4399eee92d70db
+    m_Address: Assets/Art/Textures/Ui/Icons/SquadronIcon/Republic/CloneZ95Icon.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -430,6 +445,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8e1800692ceae994ba2a03fb9824547e
+    m_Address: Assets/Art/Textures/Ui/Icons/SquadronIcon/Separatist/MankvimIcon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8ed5c98fc325a8d4c9c82c74f72e7bd0
     m_Address: Assets/Art/Textures/Ui/Icons/SquadronIcon/Empire/BobaFettSlaveIIcon.png
     m_ReadOnly: 0
@@ -442,6 +462,16 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8f32a100b6e975d4a87b27720fad62f6
     m_Address: Assets/Art/Textures/Ui/Icons/SquadronIcon/Rebellion/HanSoloMillenniumFalconIcon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9100f9ef3c1c14c4a93b9fb8609892e3
+    m_Address: Assets/Art/Textures/Ui/Icons/SquadronIcon/Rebellion/EWingIcon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 92956b3628c9a204096b6524ee1217e6
+    m_Address: Assets/Art/Textures/Ui/Icons/SquadronIcon/Rebellion/BWingIcon.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -507,6 +537,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: abf3987a701188747b639680e9203c3e
     m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/MunificentIcon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ac633e48f5fc82c438aabe7ffbd0d14e
+    m_Address: Assets/Art/Textures/Ui/Icons/SquadronIcon/Rebellion/TWingIcon.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -605,6 +640,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d57ba2a9c45adf44ebecfbb9347fa1b0
+    m_Address: Assets/Art/Textures/Ui/Icons/SquadronIcon/Rebellion/UWingIcon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d612310c959d0bb4d93c64dba1f5b3f4
     m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/ImperialVenatorIcon.png
     m_ReadOnly: 0
@@ -680,6 +720,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f05774c2ed0650245ac553fc76a3bcc3
+    m_Address: Assets/Art/Textures/Ui/Icons/SquadronIcon/Republic/A6Icon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f0a9b1821246f484dbc3d7fcaa7828d1
     m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/TectorIcon.png
     m_ReadOnly: 0
@@ -747,6 +792,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: fe8c1e85b0bf680479b5946516c3041f
     m_Address: Assets/Art/Textures/Ui/Icons/SquadronIcon/TIEPunisherIcon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fed48a27458b6314e8bfcda25253c1f1
+    m_Address: Assets/Art/Textures/Ui/Icons/SquadronIcon/Republic/NabooN1Icon.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

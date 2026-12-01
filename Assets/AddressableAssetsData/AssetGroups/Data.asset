@@ -15,6 +15,11 @@ MonoBehaviour:
   m_GroupName: Data
   m_GUID: aa721ac4d24c6f84c8bc548a9397084b
   m_SerializeEntries:
+  - m_GUID: 02753a63f22e765419d859d01784527c
+    m_Address: NabooN1SquadronData
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 04b43d6a02cba7d4185bd55de61638a3
     m_Address: MC80FreedomShipData
     m_ReadOnly: 0
@@ -105,6 +110,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 293b42ac55da04142b89c5c3b8091706
+    m_Address: TriFighterSquadronData
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 29c76cf4fc3a41b8a86bfa438996928e
     m_Address: TIEDefenderSquadronData
     m_ReadOnly: 0
@@ -130,6 +140,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 320edc0decbd5924dbe604400547af17
+    m_Address: CloneZ95SquadronData
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 341e434843a0f8a4d9c942bf3b6191c7
     m_Address: VictoryIShipData
     m_ReadOnly: 0
@@ -142,6 +157,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 3704d6292f860024fbec5979596072c4
     m_Address: NebulonBShipData
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3bd390083bb39474db83f358e9da696f
+    m_Address: EWingSquadronData
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -167,6 +187,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 411d247048e404b49946bf370840e9f9
     m_Address: InvincibleShipData
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4125de515a0fcdd4da0ac30b2485c0bf
+    m_Address: BWingSquadronData
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -272,6 +297,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 697073cd21415784290bd2b9bda856c8
     m_Address: SecutorShipData
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6c552a2c2a74c5849ba5c35e7607694f
+    m_Address: TWingSquadronData
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -390,6 +420,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a505fd1e32529dd49872793af7a3549d
+    m_Address: MankvimSquadronData
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a5b5a5e33bc0650428444f9d2024ee89
     m_Address: VenatorShipData
     m_ReadOnly: 0
@@ -417,6 +452,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ae18c29e9bc540ff863dcc32caa7cb86
     m_Address: InterdictorStarDestroyerShipData
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b31a20370c535374aa1b9da9cc54debc
+    m_Address: UWingSquadronData
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -515,6 +555,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e558a509e29a52d4faa0af7b7129dca9
+    m_Address: CoyoteBomberSquadronData
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e7ef3854238c3b94fbc301ccdac48bc7
     m_Address: TIEInterceptorSquadronData
     m_ReadOnly: 0
@@ -552,6 +597,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f0fe1152d97de994f8491771788e65e7
     m_Address: MC75ProfundityShipData
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f147a062c16b9814e9660230a16b54c3
+    m_Address: A6SquadronData
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

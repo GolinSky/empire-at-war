@@ -155,6 +155,8 @@ bpy.ops.import_scene.fbx(
 | `ShipIconGenerator.MAPPINGS` | New ship included for future icon regeneration |
 | `ShipSfxData` `ships` + `shipVoices` | Ship type → engine/explosion/alarm and voice set. Missing keys silently fall back to generic sounds (coverage test still passes). For a hull variant, clone the donor's entries. |
 
+- Squadron registrations (roster expansion, 2026-12-01), keyed by `SquadronType` int: `AssetMappingData` `<Name>SquadronView` + `<Name>SquadronData`; Addressables view + `<Name>ReinforcementView` → `<Faction>UnitViews`, data → `Data`, icon → `SharedIcons` (address = asset path); `<Faction>Faction.asset` `squadrons` (display/role/iconKey/price/build/level/max/capacity/icon); `ReinforcementData.spawnSquadronWrapper`; `ShipUiData.squadronIconWrapper`; `TooltipIconData.icons`; `ShipSfxData.squadrons` (clone a donor that has an entry: NTB-630, ARC-170 and Hyena have none). Matchup tooltips need only a class icon per faction in `MatchupRules.groups`. Squadron icons must live in `Assets/Art/Textures/Ui/Icons/SquadronIcon/<Faction>/<Name>Icon.png` (`SquadronIconPrefabTests`).
+- Parallel import agents committing through separate index files: build each index from the current `HEAD` just before committing. An index built from an older tree silently deletes files committed meanwhile (N-1 commit `58d06900d` removed all 32 U-Wing files from `c63d97991`).
 - Inspect actual loaded references after saving. A matching name is insufficient when a serialized GUID or component reference still points to the donor ship.
 - Check faction UI, tooltip and in-battle ship icon consumers independently. Rothana's requested faction/roster icon is a ship sprite rendered from its actual model.
 

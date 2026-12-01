@@ -60,7 +60,8 @@ phase: A5
   - Refresh + `ForceReserializeAssets` on own 10 paths + `SaveAssets`. Console: no TriFighter errors (errors present come from other sessions: SpaceStation/HarmonicBomb edit-mode `Destroy`, E-Wing render).
   - `Verify.cs`: 29 checks passed → `Evidence/UnityReadback.txt`. Open scene `MainMenuScene` untouched (clean).
 - [x] Fill Registration sheet; set parent row → `ready-for-B`.
-- [ ] Phase B registration, Phase C tests/tuning, user battle check (coordinator).
+- [x] Phase B registration, Phase C tests/tuning (coordinator, 2026-12-01).
+- [ ] User battle check → [[TODOs/User_Acceptance_Queue]].
 
 ## Registration sheet (for Phase B)
 

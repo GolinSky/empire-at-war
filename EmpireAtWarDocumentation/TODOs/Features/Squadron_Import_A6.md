@@ -50,7 +50,7 @@ phase: A1
 | Gameplay view | `Assets/Prefabs/Models/Squadrons/A6SquadronView.prefab` | `9ff9c4144361d4146b0bef6e191fd491` |
 | Squadron data | `Assets/Settings/Data/Squadron/A6SquadronData.asset` | `f147a062c16b9814e9660230a16b54c3` |
 | Placement view | `Assets/Prefabs/Ui/Reinforcement/A6ReinforcementView.prefab` | `f49f3c41983ed5848831d50732be359f` |
-| Model icon | `Assets/Art/Textures/Models/RepublicShips/A6/A6Icon.png` | `f05774c2ed0650245ac553fc76a3bcc3` (sprite file ID `21300000`) |
+| Model icon (moved in Phase B: `SquadronIconPrefabTests` requires the squadron icon folder) | `Assets/Art/Textures/Ui/Icons/SquadronIcon/Republic/A6Icon.png` | `f05774c2ed0650245ac553fc76a3bcc3` (sprite file ID `21300000`) |
 
 - `SquadronType.A6 = 11`; Fighter; price 300; tech level 1; budget early fighter. Use the existing Republic roster and audio conventions during Phase B.
 - `A6Laser = 181`, one mount per member at `MuzzleA_00`; eight total. Phase 0 profile yields 222.2 raw DPS. Target 195 remains in Phase C.

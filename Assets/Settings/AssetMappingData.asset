@@ -2002,3 +2002,143 @@ MonoBehaviour:
         m_SubObjectType: 
         m_SubObjectGUID: 
         m_EditorAssetChanged: 0
+    - key: A6SquadronView
+      value:
+        m_AssetGUID: 9ff9c4144361d4146b0bef6e191fd491
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: A6SquadronData
+      value:
+        m_AssetGUID: f147a062c16b9814e9660230a16b54c3
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: CloneZ95SquadronView
+      value:
+        m_AssetGUID: 58bef333c5f6b4946b32e9a86be3ebe4
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: CloneZ95SquadronData
+      value:
+        m_AssetGUID: 320edc0decbd5924dbe604400547af17
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: NabooN1SquadronView
+      value:
+        m_AssetGUID: fd0b65641c33de54c816928ee846361f
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: NabooN1SquadronData
+      value:
+        m_AssetGUID: 02753a63f22e765419d859d01784527c
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: TriFighterSquadronView
+      value:
+        m_AssetGUID: ba2705bf65ee2194ba1c61af8f13ba74
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: TriFighterSquadronData
+      value:
+        m_AssetGUID: 293b42ac55da04142b89c5c3b8091706
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: MankvimSquadronView
+      value:
+        m_AssetGUID: 5e536debdcd25f144b64fa60af0dd38b
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: MankvimSquadronData
+      value:
+        m_AssetGUID: a505fd1e32529dd49872793af7a3549d
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: CoyoteBomberSquadronView
+      value:
+        m_AssetGUID: f13ae7bab21af9d4f8c30e72ad2b4786
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: CoyoteBomberSquadronData
+      value:
+        m_AssetGUID: e558a509e29a52d4faa0af7b7129dca9
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: TWingSquadronView
+      value:
+        m_AssetGUID: ea92c9398cc44b94cb76b10ece2a8e2b
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: TWingSquadronData
+      value:
+        m_AssetGUID: 6c552a2c2a74c5849ba5c35e7607694f
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: EWingSquadronView
+      value:
+        m_AssetGUID: 2e40fddcbbc84994587e8e7effdb217e
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: EWingSquadronData
+      value:
+        m_AssetGUID: 3bd390083bb39474db83f358e9da696f
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: BWingSquadronView
+      value:
+        m_AssetGUID: eb56dfb1dff669c49a245b8ec0d64b08
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: BWingSquadronData
+      value:
+        m_AssetGUID: 4125de515a0fcdd4da0ac30b2485c0bf
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: UWingSquadronView
+      value:
+        m_AssetGUID: 8dd509e8a19c947488aaafbb4721992a
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: UWingSquadronData
+      value:
+        m_AssetGUID: b31a20370c535374aa1b9da9cc54debc
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0

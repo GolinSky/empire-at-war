@@ -417,6 +417,54 @@ MonoBehaviour:
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: cbb36475babac7c448e384cde9579370,
           type: 3}
+    - key: 107
+      value:
+        displayName: Droid Tri-Fighter
+        description: 
+        role: Interceptor / Anti-squadron
+        iconKey: 38a69a6c0e25f524f853338e8cc67368:21300000
+        isHero: 0
+        isUnique: 0
+        <Name>k__BackingField: Droid Tri-Fighter Squadron
+        <MaxCount>k__BackingField: 10
+        <AvailableLevel>k__BackingField: 2
+        <Price>k__BackingField: 500
+        <BuildTime>k__BackingField: 13
+        <UnitCapacity>k__BackingField: 1
+        <Icon>k__BackingField: {fileID: 21300000, guid: 38a69a6c0e25f524f853338e8cc67368,
+          type: 3}
+    - key: 108
+      value:
+        displayName: Mankvim-814
+        description: 
+        role: Interceptor / Bomber hunter
+        iconKey: 8e1800692ceae994ba2a03fb9824547e:21300000
+        isHero: 0
+        isUnique: 0
+        <Name>k__BackingField: Mankvim-814 Interceptor Squadron
+        <MaxCount>k__BackingField: 10
+        <AvailableLevel>k__BackingField: 1
+        <Price>k__BackingField: 325
+        <BuildTime>k__BackingField: 9
+        <UnitCapacity>k__BackingField: 1
+        <Icon>k__BackingField: {fileID: 21300000, guid: 8e1800692ceae994ba2a03fb9824547e,
+          type: 3}
+    - key: 109
+      value:
+        displayName: Coyote
+        description: 
+        role: Light bomber / Anti-capital strikecraft
+        iconKey: 33233fd13b8048f4c8c57d95aa9fe5ff:21300000
+        isHero: 0
+        isUnique: 0
+        <Name>k__BackingField: Coyote Bomber Squadron
+        <MaxCount>k__BackingField: 10
+        <AvailableLevel>k__BackingField: 1
+        <Price>k__BackingField: 375
+        <BuildTime>k__BackingField: 10
+        <UnitCapacity>k__BackingField: 1
+        <Icon>k__BackingField: {fileID: 21300000, guid: 33233fd13b8048f4c8c57d95aa9fe5ff,
+          type: 3}
   research:
     keyValue:
     - key: 0

@@ -2864,7 +2864,7 @@ MonoBehaviour:
     scope: 2
     faction: 0
     unit: A6
-    damageMultiplier: 2.5
+    damageMultiplier: 2.4188
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: Roster expansion provisional profile copied from V19TorrentLaser.
@@ -2883,7 +2883,7 @@ MonoBehaviour:
     scope: 2
     faction: 0
     unit: CloneZ95
-    damageMultiplier: 4.05
+    damageMultiplier: 3.249
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: Roster expansion provisional profile copied from XWingLaser.
@@ -2902,7 +2902,7 @@ MonoBehaviour:
     scope: 2
     faction: 0
     unit: CloneZ95
-    damageMultiplier: 0.75
+    damageMultiplier: 0.6017
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: Roster expansion provisional profile copied from TIEAvengerMissile.
@@ -2921,7 +2921,7 @@ MonoBehaviour:
     scope: 2
     faction: 0
     unit: NabooN1
-    damageMultiplier: 2.5
+    damageMultiplier: 3.6335
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: Roster expansion provisional profile copied from V19TorrentLaser.
@@ -2940,7 +2940,7 @@ MonoBehaviour:
     scope: 2
     faction: 0
     unit: NabooN1
-    damageMultiplier: 0.33333334
+    damageMultiplier: 0.4845
     reloadMultiplier: 1.5
     rangeMultiplier: 1
     reason: Roster expansion provisional profile copied from ARC170Torpedo.
@@ -2959,7 +2959,7 @@ MonoBehaviour:
     scope: 2
     faction: 1
     unit: Mankvim
-    damageMultiplier: 5.1333
+    damageMultiplier: 2.61
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: Roster expansion provisional profile copied from TIEInterceptorInterceptorLaser.
@@ -2978,7 +2978,7 @@ MonoBehaviour:
     scope: 2
     faction: 1
     unit: TriFighter
-    damageMultiplier: 6.2222
+    damageMultiplier: 3.825
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: Roster expansion provisional profile copied from VWingInterceptorLaser.
@@ -2997,7 +2997,7 @@ MonoBehaviour:
     scope: 2
     faction: 1
     unit: CoyoteBomber
-    damageMultiplier: 0.693
+    damageMultiplier: 0.9043
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: Roster expansion provisional profile copied from DroidBomberLaser.
@@ -3016,7 +3016,7 @@ MonoBehaviour:
     scope: 2
     faction: 1
     unit: CoyoteBomber
-    damageMultiplier: 0.5
+    damageMultiplier: 0.6525
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: Roster expansion provisional profile copied from DroidBomberTorpedo.
@@ -3035,7 +3035,7 @@ MonoBehaviour:
     scope: 2
     faction: 2
     unit: TWing
-    damageMultiplier: 8.2667
+    damageMultiplier: 5.13
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: Roster expansion provisional profile copied from AWingInterceptorLaser.
@@ -3054,7 +3054,7 @@ MonoBehaviour:
     scope: 2
     faction: 2
     unit: EWing
-    damageMultiplier: 4.05
+    damageMultiplier: 7.164
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: Roster expansion provisional profile copied from XWingLaser.
@@ -3073,7 +3073,7 @@ MonoBehaviour:
     scope: 2
     faction: 2
     unit: EWing
-    damageMultiplier: 0.33333334
+    damageMultiplier: 0.5896
     reloadMultiplier: 1.5
     rangeMultiplier: 1
     reason: Roster expansion provisional profile copied from ARC170Torpedo.
@@ -3092,7 +3092,7 @@ MonoBehaviour:
     scope: 2
     faction: 2
     unit: BWing
-    damageMultiplier: 1.05
+    damageMultiplier: 1.29
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: Roster expansion provisional profile copied from YWingBomberDualLaser.
@@ -3111,7 +3111,7 @@ MonoBehaviour:
     scope: 2
     faction: 2
     unit: BWing
-    damageMultiplier: 1.100502
+    damageMultiplier: 21.2947
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: Roster expansion provisional profile copied from YWingBomberIonCannon.
@@ -3130,7 +3130,7 @@ MonoBehaviour:
     scope: 2
     faction: 2
     unit: BWing
-    damageMultiplier: 2.157
+    damageMultiplier: 1.1469
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: Roster expansion provisional profile copied from YWingBomberProtonTorpedo.
@@ -3149,7 +3149,7 @@ MonoBehaviour:
     scope: 2
     faction: 2
     unit: UWing
-    damageMultiplier: 0.8741259
+    damageMultiplier: 1.8881
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: Roster expansion provisional profile copied from ARC170HeavyLaser.

@@ -309,3 +309,23 @@ MonoBehaviour:
     key: 38de4e8d48bc5ef40a05bce0a73b598e:21300000
   - sprite: {fileID: 21300000, guid: 6e198037c7c44a55ac3bd6f8dae7f8f7, type: 3}
     key: 6e198037c7c44a55ac3bd6f8dae7f8f7:21300000
+  - sprite: {fileID: 21300000, guid: f05774c2ed0650245ac553fc76a3bcc3, type: 3}
+    key: f05774c2ed0650245ac553fc76a3bcc3:21300000
+  - sprite: {fileID: 21300000, guid: 606260892ae83044da4399eee92d70db, type: 3}
+    key: 606260892ae83044da4399eee92d70db:21300000
+  - sprite: {fileID: 21300000, guid: fed48a27458b6314e8bfcda25253c1f1, type: 3}
+    key: fed48a27458b6314e8bfcda25253c1f1:21300000
+  - sprite: {fileID: 21300000, guid: 38a69a6c0e25f524f853338e8cc67368, type: 3}
+    key: 38a69a6c0e25f524f853338e8cc67368:21300000
+  - sprite: {fileID: 21300000, guid: 8e1800692ceae994ba2a03fb9824547e, type: 3}
+    key: 8e1800692ceae994ba2a03fb9824547e:21300000
+  - sprite: {fileID: 21300000, guid: 33233fd13b8048f4c8c57d95aa9fe5ff, type: 3}
+    key: 33233fd13b8048f4c8c57d95aa9fe5ff:21300000
+  - sprite: {fileID: 21300000, guid: ac633e48f5fc82c438aabe7ffbd0d14e, type: 3}
+    key: ac633e48f5fc82c438aabe7ffbd0d14e:21300000
+  - sprite: {fileID: 21300000, guid: 9100f9ef3c1c14c4a93b9fb8609892e3, type: 3}
+    key: 9100f9ef3c1c14c4a93b9fb8609892e3:21300000
+  - sprite: {fileID: 21300000, guid: 92956b3628c9a204096b6524ee1217e6, type: 3}
+    key: 92956b3628c9a204096b6524ee1217e6:21300000
+  - sprite: {fileID: 21300000, guid: d57ba2a9c45adf44ebecfbb9347fa1b0, type: 3}
+    key: d57ba2a9c45adf44ebecfbb9347fa1b0:21300000

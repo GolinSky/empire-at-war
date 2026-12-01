@@ -160,6 +160,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5e536debdcd25f144b64fa60af0dd38b
+    m_Address: MankvimSquadronView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5eca5a048f33a5643b33db143bcc0a6f
     m_Address: InvisibleHandReinforcementView
     m_ReadOnly: 0
@@ -305,6 +310,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ba2705bf65ee2194ba1c61af8f13ba74
+    m_Address: TriFighterSquadronView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ba80aca8905082647b32eff284850791
     m_Address: InvisibleHandShipView
     m_ReadOnly: 0
@@ -312,6 +322,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: bb17444443132e94789fdbcb012bf57f
     m_Address: DiamondWreckView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bb6d55145923a784891617eb06958308
+    m_Address: MankvimReinforcementView
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -355,6 +370,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d32ed137c8086ea409f89a0f300cef55
+    m_Address: CoyoteBomberReinforcementView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d56fd689206bed64f81740e9760c3bc5
     m_Address: RecusantDreadnoughtReinforcementView
     m_ReadOnly: 0
@@ -390,8 +410,18 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ea946fe60f3f4ec48a1bb203a2a0e22e
+    m_Address: TriFighterReinforcementView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ecc0036839be2c6449761272343154b5
     m_Address: C9979WreckView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f13ae7bab21af9d4f8c30e72ad2b4786
+    m_Address: CoyoteBomberSquadronView
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

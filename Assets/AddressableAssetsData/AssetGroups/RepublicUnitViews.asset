@@ -65,6 +65,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 166d962adc644aa49bbc576fefa20b95
+    m_Address: CloneZ95ReinforcementView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 172d43bd25e8e4e4e90d735ae976754b
     m_Address: NTB630ReinforcementView
     m_ReadOnly: 0
@@ -205,6 +210,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 58bef333c5f6b4946b32e9a86be3ebe4
+    m_Address: CloneZ95SquadronView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 58e6e88b2a439b640b5456b0614efea7
     m_Address: RepublicSpaceStationLevel2WreckView
     m_ReadOnly: 0
@@ -305,6 +315,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9ff9c4144361d4146b0bef6e191fd491
+    m_Address: A6SquadronView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a207a69345e0f0342918bfc9bd573bcf
     m_Address: VWingReinforcementView
     m_ReadOnly: 0
@@ -355,6 +370,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d862c56a5c75d4940b43b8d75faa5916
+    m_Address: NabooN1ReinforcementView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d9d6eb346b0497649911724f20048daf
     m_Address: ResoluteShipView
     m_ReadOnly: 0
@@ -390,6 +410,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f49f3c41983ed5848831d50732be359f
+    m_Address: A6ReinforcementView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f7ad99ca50d6f3441833c0a8d56dc643
     m_Address: MandatorWreckView
     m_ReadOnly: 0
@@ -397,6 +422,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: fc7aebf02658d714e9bfece118aa89b3
     m_Address: PraetorShipView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fd0b65641c33de54c816928ee846361f
+    m_Address: NabooN1SquadronView
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

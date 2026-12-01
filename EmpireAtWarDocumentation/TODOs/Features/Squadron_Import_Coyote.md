@@ -41,7 +41,7 @@ phase: A6
 - [x] Create `CoyoteBomberSquadronData.asset`; loadout `188 ×6`, `189 ×6` == 12 mounts.
 - [x] Strip helpers (none enter prefabs); own paths saved through Unity API; Console: no errors from this import. Team palettes: squadron views have no `UnitRenderStateComponent`, so no owned-colour render applies; mask stays neutral when unowned.
 - [x] Fill Registration sheet; set parent row → `ready-for-B`.
-- [ ] Phase C (coordinator): tune `WeaponsData` 188/189 — live provisional DPS **154.2** (laser 7.7 × 6 + torpedo 18 × 6) vs target 235.
+- [x] Phase C (coordinator): `WeaponsData` 188/189 tuned to raw DPS 235 (2026-12-01); values in [[TODOs/Features/Squadron_Roster_Expansion - Research]].
 - [ ] User acceptance (after B/C): flight, torpedo runs, scale vs Hyena, icon.
 
 ## Verification

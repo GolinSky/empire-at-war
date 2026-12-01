@@ -9,6 +9,13 @@ created: "2026-10-29\r"
 
 - [ ] [[Review/Bugs/Squadron_Class_Rebalance]] — In battle: compare Avenger with TIE Interceptor, Defender, X-Wing and A-Wing; compare Belbullab with Vulture and ARC-170; check V-19 purchase value and CIS/Resurgent carrier launches.
 
+## Squadron Roster Expansion
+
+- [ ] [[TODOs/Features/Squadron_Roster_Expansion]] — Republic battle: build A-6, Clone Z-95, Naboo N-1; check flight, scale vs V-19/ARC-170, Z-95/N-1 warhead passes, icons, and that none outclasses ARC-170.
+- [ ] [[TODOs/Features/Squadron_Roster_Expansion]] — CIS battle: build Tri-Fighter, Mankvim, Coyote; check interceptors hunting bombers, Coyote torpedo runs and speed vs Hyena, three-arm Tri-Fighter facing, icons.
+- [ ] [[TODOs/Features/Squadron_Roster_Expansion]] — Rebel battle: build T-Wing, E-Wing, B-Wing, U-Wing; check B-Wing Ion Shot and shield stripping, U-Wing as tank escort, E-Wing torpedoes, T-Wing vs bombers, icons.
+- [ ] [[TODOs/Features/Squadron_Roster_Expansion]] — Skirmish vs AI of each faction: AI buys the new squadrons; purchase prices feel right (T-Wing 400, U-Wing 550, E-Wing 700, B-Wing 750).
+
 ## Enemy AI Hit And Run
 
 - [ ] [[Review/Features/Enemy_AI_Hit_And_Run]] — Skirmish: an AI group with 2+ anti-capital ships meets a stronger hostile capital → the strike ships attack, pull back together on low shields, recover and return; `strikeCycle` rows in `_ai.csv`. Other group ships keep fighting.

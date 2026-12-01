@@ -433,6 +433,70 @@ MonoBehaviour:
         <UnitCapacity>k__BackingField: 3
         <Icon>k__BackingField: {fileID: 21300000, guid: 94df6c4c4e8a4cc47b956c7e85b516f4,
           type: 3}
+    - key: 304
+      value:
+        displayName: T-Wing
+        description: 
+        role: Interceptor / Bomber hunter
+        iconKey: ac633e48f5fc82c438aabe7ffbd0d14e:21300000
+        isHero: 0
+        isUnique: 0
+        <Name>k__BackingField: T-Wing Interceptor Squadron
+        <MaxCount>k__BackingField: 10
+        <AvailableLevel>k__BackingField: 1
+        <Price>k__BackingField: 400
+        <BuildTime>k__BackingField: 11
+        <UnitCapacity>k__BackingField: 1
+        <Icon>k__BackingField: {fileID: 21300000, guid: ac633e48f5fc82c438aabe7ffbd0d14e,
+          type: 3}
+    - key: 305
+      value:
+        displayName: E-Wing
+        description: 
+        role: Fighter / Space superiority
+        iconKey: 9100f9ef3c1c14c4a93b9fb8609892e3:21300000
+        isHero: 0
+        isUnique: 0
+        <Name>k__BackingField: E-Wing Squadron
+        <MaxCount>k__BackingField: 10
+        <AvailableLevel>k__BackingField: 3
+        <Price>k__BackingField: 700
+        <BuildTime>k__BackingField: 18
+        <UnitCapacity>k__BackingField: 1
+        <Icon>k__BackingField: {fileID: 21300000, guid: 9100f9ef3c1c14c4a93b9fb8609892e3,
+          type: 3}
+    - key: 306
+      value:
+        displayName: B-Wing
+        description: 
+        role: Heavy bomber / Shield breaker
+        iconKey: 92956b3628c9a204096b6524ee1217e6:21300000
+        isHero: 0
+        isUnique: 0
+        <Name>k__BackingField: B-Wing Heavy Assault Squadron
+        <MaxCount>k__BackingField: 10
+        <AvailableLevel>k__BackingField: 3
+        <Price>k__BackingField: 750
+        <BuildTime>k__BackingField: 19
+        <UnitCapacity>k__BackingField: 1
+        <Icon>k__BackingField: {fileID: 21300000, guid: 92956b3628c9a204096b6524ee1217e6,
+          type: 3}
+    - key: 307
+      value:
+        displayName: U-Wing
+        description: 
+        role: Fighter / Durable escort
+        iconKey: d57ba2a9c45adf44ebecfbb9347fa1b0:21300000
+        isHero: 0
+        isUnique: 0
+        <Name>k__BackingField: U-Wing Squadron
+        <MaxCount>k__BackingField: 10
+        <AvailableLevel>k__BackingField: 2
+        <Price>k__BackingField: 550
+        <BuildTime>k__BackingField: 14
+        <UnitCapacity>k__BackingField: 1
+        <Icon>k__BackingField: {fileID: 21300000, guid: d57ba2a9c45adf44ebecfbb9347fa1b0,
+          type: 3}
   research:
     keyValue:
     - key: 0
