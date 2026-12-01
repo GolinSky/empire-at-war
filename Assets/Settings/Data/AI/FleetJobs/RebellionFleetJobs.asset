@@ -32,7 +32,7 @@ MonoBehaviour:
     ship: 302
     squadron: 0
   - job: 0
-    grade: 2
+    grade: 3
     ship: 310
     squadron: 0
   - job: 0
@@ -70,6 +70,10 @@ MonoBehaviour:
   - job: 3
     grade: 1
     ship: 309
+    squadron: 0
+  - job: 3
+    grade: 1
+    ship: 310
     squadron: 0
   - job: 3
     grade: 2

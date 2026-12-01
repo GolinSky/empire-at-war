@@ -67,7 +67,25 @@ created: 2026-12-01
 - [x] Test `NextWave_BuysAheadOfABusyJob_WithoutMovingTheWave`.
 - [x] Tests after A and B (2026-12-01): `EnemyFleetPlanModelTests` 22/22, `EnemyProductionDecisionModelTests` 33/33. `EnemyAi` category not run. Strategy wiring has no unit fixture.
 
+## Battle Check 2026-12-01 21:00 (Rebellion AIs)
+- `Loading_20261201_205943` (19 min; human + ally Empire vs Rebellion Player1/Player3; source `b76e7178b` dirty). Rebels lost; damage 3.6M vs 10.0M (0.36).
+- Income: Rebels 360–430/s at min 5–9 → 256 at min 17 → 144 (zones 14 → 6 → 0); Empire ally 480–690/s.
+- Tier: `Medium` or `Poor` in every plan row, never `Rich` (budget 38–54k; Rebel Rich bill ≈ 80–90k: Mediator 12k, Endurance 7k ×2, Line ×4 at 5–8k).
+- Medium/Poor templates have `anchor: 0` → Anchor entries never bought: Dauntless (L3, 5,000, 10.1 hull+shield per credit), MonCal 6.9, Remonda 8.7, Mediator 8.75.
+- Bought instead (hull+shield per credit): MC50 29 (5.6), MC30c 19 (4.2), Liberator 14 (7.1), AssaultFrigateMkII 10 (4.5), MC75 7 (4.2), Bothan 4 (4.0), CD273 18 (1.9), CorellianCorvette 18 (1.4).
+- Screens: CD273 + corvettes = 62k credits (11% of ship spend), median life 34–43 s.
+- Max 10 ships alive per Rebel AI vs 30–41 hostile ships; `canAssault` 0/150 and 0/152. Ship life 32–94 s.
+- Level 5: Player1 at 526 s, Player3 at 937 s.
+- Faction durability per credit, all non-hero ships: Rebellion 6.3, Empire 6.2, Republic 5.1, Separatist 5.0 (medians). Damage per credit not compared.
+- Ally Empire: `ahead=True` 40 rows; banked 19k (min 15) → 83k (min 21) with capacity waits.
+
+## Data Fix 2026-12-01 (user: do all three)
+- [x] `RebellionFleetJobs.asset`: Dauntless → `Line` Standard (own job); its `Anchor` entry Cheap → LastResort (`FleetJobsDataTests`: one own job per unit).
+- [x] `FleetTemplatesData.asset` Medium: `anchor` 0 → 1, `screen` 1 → 0 (all four factions).
+- Effect: Rebel Medium fleet buys Dauntless as a line ship from level 3 and MC80 Liberty / Mediator as anchor from level 4; level 3 anchor = last resort (Dauntless, MC50).
+
 ## Open
+- Battle check with Rebel AIs: Dauntless and anchor buys; screens only in Rich fleets.
 - Battle check: banked money < half a wave bill while jobs are open; `ahead=True` rows only while build lines are busy; ally bombers reach 10/10.
 - `canAssault` rare for the Republic AIs (16/246, 0/203).
 - Battle check of all three fixes.

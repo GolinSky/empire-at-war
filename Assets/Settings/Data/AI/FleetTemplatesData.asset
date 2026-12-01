@@ -24,12 +24,12 @@ MonoBehaviour:
     fighterCover: 0
     superHeavy: 0
   medium:
-    anchor: 0
+    anchor: 1
     capitalCarrier: 1
     lightCarrier: 0
     line: 2
     artillery: 1
-    screen: 1
+    screen: 0
     bomberStrike: 5
     fighterCover: 2
     superHeavy: 0
