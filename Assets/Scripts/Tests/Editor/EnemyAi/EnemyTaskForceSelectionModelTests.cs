@@ -155,6 +155,18 @@ namespace EmpireAtWar.Tests.Editor
                 StructureKind.SecondStation), Is.EqualTo(5f));
         }
 
+        [TestCase(StructureKind.SpaceStation)]
+        [TestCase(StructureKind.SecondStation)]
+        [TestCase(StructureKind.DefendPlatform)]
+        [TestCase(StructureKind.MiningFacility)]
+        public void TimeToDestroyTarget_RatesBomberStructureDamageLikeCombat(StructureKind kind)
+        {
+            var bombers = ForceOfClass(ShipClass.Bomber, 100f, (ShipClass.Structure, 40f));
+
+            Assert.That(CombatMatchup.TimeToDestroyTarget(bombers, ShipClass.Structure, 100f, 100f, kind),
+                Is.EqualTo(200f / (40f * SiegeDamage.GetMultiplier(ShipClass.Bomber, kind))).Within(0.0001f));
+        }
+
         private static ForceComposition Force(float hull, params (ShipClass Target, float Dps)[] damage) =>
             ForceOfClass(ShipClass.Capital, hull, damage);
 

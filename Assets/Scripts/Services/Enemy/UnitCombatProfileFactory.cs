@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Components.AttackComponent;
+using EmpireAtWar.Components.Weapon;
 using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Factions;
@@ -50,7 +51,8 @@ namespace EmpireAtWar.Services.Enemy
                     int index = (int)target;
                     float accuracy = Math.Min(1f, damageMatrix.GetAccuracy(weapon.DamageType, target) *
                         weapon.GetAccuracyBias(target));
-                    float hitDps = dps * accuracy * weapon.GetDamageBias(target);
+                    float hitDps = dps * accuracy * weapon.GetDamageBias(target) *
+                        BomberTorpedoDamage.GetMultiplier(shipClass, weapon.Family, target);
                     float hullHitDps = hitDps * damageMatrix.GetDamageMultiplier(weapon.DamageType, target);
                     if (piercing)
                     {

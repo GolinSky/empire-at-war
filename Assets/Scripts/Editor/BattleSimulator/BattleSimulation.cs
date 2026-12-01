@@ -131,6 +131,8 @@ namespace EmpireAtWar.Editor.BattleSimulator
             int ticks = Math.Max(1, (int)Math.Ceiling(mount.Definition.DamageDuration / WeaponComponent.DAMAGE_TICK_INTERVAL));
             float damage = profile.Damage * profile.GetDamageBias(selected.Definition.ShipClass) *
                            source.Modifiers.DamageMultiplier *
+                           BomberTorpedoDamage.GetMultiplier(source.Definition.ShipClass, profile.Family,
+                               selected.Definition.ShipClass) *
                            SiegeDamage.GetMultiplier(source.Definition.ShipClass, selected.Definition.StructureKind);
             for (int i = 0; i < ticks; i++)
             {

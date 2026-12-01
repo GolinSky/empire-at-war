@@ -1273,7 +1273,8 @@ namespace EmpireAtWar.Components.Weapon
             IEntity target = attackData.TargetEntity;
             float damage = profile.Damage * profile.GetDamageBias(attackData.TargetClass) *
                            _modifiers.GetDamageMultiplier(target) *
-                           _damageMatrix.GetFactionDamageMultiplier(_damageFaction, profile.DamageType);
+                           _damageMatrix.GetFactionDamageMultiplier(_damageFaction, profile.DamageType) *
+                           BomberTorpedoDamage.GetMultiplier(_attackerClass, profile.Family, attackData.TargetClass);
             if (SiegeDamage.HasSiegeBonus(_attackerClass) &&
                 target.TryGetFacade(out IStructureKindFacade structure))
                 damage *= SiegeDamage.GetMultiplier(_attackerClass, structure.Kind);

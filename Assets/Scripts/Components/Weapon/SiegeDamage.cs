@@ -8,8 +8,8 @@ namespace EmpireAtWar.Components.Weapon
         private const float DREADNOUGHT_MULTIPLIER = 5f;
         private const float BATTLE_CRUISER_MULTIPLIER = 4f;
         private const float CAPITAL_MULTIPLIER = 3f;
-        // Torpedo runs on a station's huge hull; platforms are small enough without it.
-        private const float BOMBER_STATION_MULTIPLIER = 3f;
+        // Torpedo runs on a station's huge hull; platforms and other structures take normal damage.
+        private const float BOMBER_STATION_MULTIPLIER = 10f;
 
         public static float GetMultiplier(ShipClass attackerClass, StructureKind? targetKind)
         {

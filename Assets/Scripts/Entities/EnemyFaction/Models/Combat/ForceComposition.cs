@@ -27,9 +27,11 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models.Combat
         private readonly float[] _units = new float[ClassSlots];
         private readonly float[] _maxHull = new float[ClassSlots];
         private readonly float[] _shieldRegen = new float[ClassSlots];
-        private float _siegeBonusHullDps;
-        private float _siegeBonusShieldDps;
-        private float _siegeBonusPiercingDps;
+        // Extra damage siege attackers deal per structure kind, indexed like SIEGE_KINDS.
+        private static readonly StructureKind[] SIEGE_KINDS = { StructureKind.SpaceStation, StructureKind.DefendPlatform };
+        private readonly float[] _siegeBonusHullDps = new float[SIEGE_KINDS.Length];
+        private readonly float[] _siegeBonusShieldDps = new float[SIEGE_KINDS.Length];
+        private readonly float[] _siegeBonusPiercingDps = new float[SIEGE_KINDS.Length];
         private int _repairSources;
         private float _repairFractionPerSource;
         private int _repairHealersPerTarget;
@@ -67,12 +69,13 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models.Combat
                 _piercingDps[index] += profile.PiercingDps(target) * offenseScale;
             }
 
-            float siegeBonus = SiegeDamage.GetMultiplier(profile.ShipClass, StructureKind.SpaceStation) - 1f;
-            if (siegeBonus > 0f)
+            for (int i = 0; i < SIEGE_KINDS.Length; i++)
             {
-                _siegeBonusHullDps += siegeBonus * profile.HullDps(ShipClass.Structure) * offenseScale;
-                _siegeBonusShieldDps += siegeBonus * profile.ShieldDps(ShipClass.Structure) * offenseScale;
-                _siegeBonusPiercingDps += siegeBonus * profile.PiercingDps(ShipClass.Structure) * offenseScale;
+                float siegeBonus = SiegeDamage.GetMultiplier(profile.ShipClass, SIEGE_KINDS[i]) - 1f;
+                if (siegeBonus <= 0f) continue;
+                _siegeBonusHullDps[i] += siegeBonus * profile.HullDps(ShipClass.Structure) * offenseScale;
+                _siegeBonusShieldDps[i] += siegeBonus * profile.ShieldDps(ShipClass.Structure) * offenseScale;
+                _siegeBonusPiercingDps[i] += siegeBonus * profile.PiercingDps(ShipClass.Structure) * offenseScale;
             }
 
             UnitCount++;
@@ -123,9 +126,12 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models.Combat
                 _shieldDps[i] += other._shieldDps[i];
                 _piercingDps[i] += other._piercingDps[i];
             }
-            _siegeBonusHullDps += other._siegeBonusHullDps;
-            _siegeBonusShieldDps += other._siegeBonusShieldDps;
-            _siegeBonusPiercingDps += other._siegeBonusPiercingDps;
+            for (int i = 0; i < SIEGE_KINDS.Length; i++)
+            {
+                _siegeBonusHullDps[i] += other._siegeBonusHullDps[i];
+                _siegeBonusShieldDps[i] += other._siegeBonusShieldDps[i];
+                _siegeBonusPiercingDps[i] += other._siegeBonusPiercingDps[i];
+            }
             AddRepair(other);
             UnitCount += other.UnitCount;
             Value += other.Value;
@@ -155,9 +161,12 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models.Combat
                 _shieldDps[i] += other._shieldDps[i] * share;
                 _piercingDps[i] += other._piercingDps[i] * share;
             }
-            _siegeBonusHullDps += other._siegeBonusHullDps * share;
-            _siegeBonusShieldDps += other._siegeBonusShieldDps * share;
-            _siegeBonusPiercingDps += other._siegeBonusPiercingDps * share;
+            for (int i = 0; i < SIEGE_KINDS.Length; i++)
+            {
+                _siegeBonusHullDps[i] += other._siegeBonusHullDps[i] * share;
+                _siegeBonusShieldDps[i] += other._siegeBonusShieldDps[i] * share;
+                _siegeBonusPiercingDps[i] += other._siegeBonusPiercingDps[i] * share;
+            }
             AddRepair(other);
             UnitCount += other.UnitCount;
             Value += other.Value * share;
@@ -173,9 +182,9 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models.Combat
             Array.Copy(other._units, _units, ClassSlots);
             Array.Copy(other._maxHull, _maxHull, ClassSlots);
             Array.Copy(other._shieldRegen, _shieldRegen, ClassSlots);
-            _siegeBonusHullDps = other._siegeBonusHullDps;
-            _siegeBonusShieldDps = other._siegeBonusShieldDps;
-            _siegeBonusPiercingDps = other._siegeBonusPiercingDps;
+            Array.Copy(other._siegeBonusHullDps, _siegeBonusHullDps, SIEGE_KINDS.Length);
+            Array.Copy(other._siegeBonusShieldDps, _siegeBonusShieldDps, SIEGE_KINDS.Length);
+            Array.Copy(other._siegeBonusPiercingDps, _siegeBonusPiercingDps, SIEGE_KINDS.Length);
             _repairSources = other._repairSources;
             _repairFractionPerSource = other._repairFractionPerSource;
             _repairHealersPerTarget = other._repairHealersPerTarget;
@@ -193,9 +202,9 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models.Combat
             Array.Clear(_units, 0, ClassSlots);
             Array.Clear(_maxHull, 0, ClassSlots);
             Array.Clear(_shieldRegen, 0, ClassSlots);
-            _siegeBonusHullDps = 0f;
-            _siegeBonusShieldDps = 0f;
-            _siegeBonusPiercingDps = 0f;
+            Array.Clear(_siegeBonusHullDps, 0, SIEGE_KINDS.Length);
+            Array.Clear(_siegeBonusShieldDps, 0, SIEGE_KINDS.Length);
+            Array.Clear(_siegeBonusPiercingDps, 0, SIEGE_KINDS.Length);
             _repairSources = 0;
             _repairFractionPerSource = 0f;
             _repairHealersPerTarget = 0;
@@ -228,10 +237,13 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models.Combat
 
         internal (float Hull, float Shields, float Piercing) DamageRates(ShipClass target, StructureKind? kind)
         {
-            bool applySiege = target == ShipClass.Structure && SiegeDamage.IsEligibleTarget(kind);
-            return (HullDps(target) + (applySiege ? _siegeBonusHullDps : 0f),
-                ShieldDps(target) + (applySiege ? _siegeBonusShieldDps : 0f),
-                PiercingDps(target) + (applySiege ? _siegeBonusPiercingDps : 0f));
+            if (target != ShipClass.Structure || !SiegeDamage.IsEligibleTarget(kind))
+                return (HullDps(target), ShieldDps(target), PiercingDps(target));
+            // Second stations take the same siege damage as the main station.
+            int siege = kind == StructureKind.DefendPlatform ? 1 : 0;
+            return (HullDps(target) + _siegeBonusHullDps[siege],
+                ShieldDps(target) + _siegeBonusShieldDps[siege],
+                PiercingDps(target) + _siegeBonusPiercingDps[siege]);
         }
     }
 }
