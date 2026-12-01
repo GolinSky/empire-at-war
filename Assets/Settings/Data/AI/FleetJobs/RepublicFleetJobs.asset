@@ -14,6 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Services.Enemy.FleetJobsData
   faction: 0
   templates: {fileID: 11400000, guid: e290fbe7493f47f4f9c9a9fc754d186e, type: 2}
+  doctrine:
+    anchor: 1
+    capitalCarrier: 1
+    lightCarrier: 1
+    line: 1
+    artillery: 1
+    screen: 1
+    bomberStrike: 1
+    fighterCover: 1
+    superHeavy: 1
   entries:
   - job: 0
     grade: 0

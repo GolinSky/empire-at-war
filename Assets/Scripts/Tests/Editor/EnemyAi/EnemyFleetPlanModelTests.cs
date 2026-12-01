@@ -153,6 +153,21 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(plan.Tier, Is.EqualTo(expected));
         }
 
+        [Test]
+        public void Bill_PricesEachJobAtItsCheapestOfferedEntry()
+        {
+            var jobs = new TestFleetJobs()
+                .Add(FleetJob.Line, FleetJobGrade.Quality, Arquitens)
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+                .Count(FleetBudgetTier.Rich, FleetJob.Line, 2);
+            TestFleetUnits units = Units();
+            var plan = new EnemyFleetPlanModel(jobs);
+
+            float bill = plan.GetBill(FleetBudgetTier.Rich, units);
+
+            Assert.That(bill, Is.EqualTo(2 * units.GetPrice(Pelta)), "The dear grade must not push the fleet a tier down.");
+        }
+
         [TestCase(0, 0, false)]
         [TestCase(1, 0, false)]
         [TestCase(1, 40, true)]
@@ -272,7 +287,68 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(plan.HasOpenJobs, Is.True);
             Assert.That(plan.Wave, Is.EqualTo(1), "Screen is empty and only busy: no second wave of Line yet.");
             Assert.That(plan.GetDeficit(FleetJob.Line), Is.Zero);
-            Assert.That(Select(plan, units, out _), Is.False, "The plan waits for the busy Screen ship.");
+            Assert.That(Select(plan, units, out FleetPlanPick pick), Is.True, "A full ship job stays buyable.");
+            Assert.That(pick.Unit, Is.EqualTo(Pelta));
+        }
+
+        [Test]
+        public void StrongerHull_WinsAnEqualNeed()
+        {
+            var jobs = new TestFleetJobs()
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+                .Add(FleetJob.Artillery, FleetJobGrade.Quality, Victory)
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 1)
+                .Count(FleetBudgetTier.Poor, FleetJob.Artillery, 1);
+            TestFleetUnits units = Units();
+            var plan = new EnemyFleetPlanModel(jobs);
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(units.GetPrice(Victory), Is.GreaterThan(units.GetPrice(Pelta)));
+            Assert.That(Select(plan, units, out FleetPlanPick strong), Is.True);
+            Assert.That(strong.Unit, Is.EqualTo(Victory), "Both jobs are empty: the stronger hull goes first.");
+            Assert.That(Select(plan, units, out FleetPlanPick payable, units.GetPrice(Pelta)), Is.True);
+            Assert.That(payable.Unit, Is.EqualTo(Pelta), "Only the weaker hull is payable.");
+        }
+
+        [Test]
+        public void Doctrine_RaisesAJobsNeed()
+        {
+            var jobs = new TestFleetJobs()
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+                .Add(FleetJob.BomberStrike, FleetJobGrade.Quality, YWing)
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 1)
+                .Count(FleetBudgetTier.Poor, FleetJob.BomberStrike, 1);
+            TestFleetUnits units = Units();
+            var neutral = new EnemyFleetPlanModel(jobs);
+            neutral.Evaluate(0f, 0f, units);
+            Assert.That(Select(neutral, units, out FleetPlanPick ship), Is.True);
+
+            var bomberFaction = new EnemyFleetPlanModel(jobs.Doctrine(FleetJob.BomberStrike, 2f));
+            bomberFaction.Evaluate(0f, 0f, units);
+            Assert.That(Select(bomberFaction, units, out FleetPlanPick wing), Is.True);
+
+            Assert.That(ship.Job, Is.EqualTo(FleetJob.Line));
+            Assert.That(wing.Job, Is.EqualTo(FleetJob.BomberStrike));
+        }
+
+        [Test]
+        public void JobWithoutACountInTheTier_IsBoughtOnceTheOthersAreNearlyFull()
+        {
+            var jobs = new TestFleetJobs()
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+                .Add(FleetJob.Anchor, FleetJobGrade.Quality, Victory)
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 1);
+            TestFleetUnits empty = Units();
+            TestFleetUnits nearlyFull = Units().Own(Pelta, 2);
+            var plan = new EnemyFleetPlanModel(jobs);
+
+            plan.Evaluate(0f, 0f, empty);
+            Assert.That(Select(plan, empty, out FleetPlanPick first), Is.True);
+            plan.Evaluate(0f, 0f, nearlyFull);
+            Assert.That(Select(plan, nearlyFull, out FleetPlanPick later), Is.True);
+
+            Assert.That(first.Job, Is.EqualTo(FleetJob.Line), "The template job comes first.");
+            Assert.That(later.Job, Is.EqualTo(FleetJob.Anchor), "A Poor fleet may buy a capital it can pay for.");
         }
 
         [Test]

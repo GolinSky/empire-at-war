@@ -19,6 +19,8 @@ namespace EmpireAtWar.Services.Enemy
         [SerializeField] private FactionType faction;
         [Tooltip("Units per job and wave of each budget tier, shared by every faction.")]
         [SerializeField] private FleetTemplatesData templates;
+        [Tooltip("The faction's taste per job: multiplies the job's need when the fleet plan picks. 1 is neutral.")]
+        [SerializeField] private Doctrine doctrine = new Doctrine();
         [Tooltip("Ship jobs read the ship type, wing jobs (BomberStrike, FighterCover) the squadron type.")]
         [SerializeField] private Row[] entries = Array.Empty<Row>();
 
@@ -26,6 +28,35 @@ namespace EmpireAtWar.Services.Enemy
         public IFleetTemplates Templates => templates;
         public FleetTemplatesData TemplatesData => templates;
         public IReadOnlyList<FleetJobEntry> Entries => Array.ConvertAll(entries, row => row.ToEntry());
+        public float GetDoctrine(FleetJob job) => doctrine.Get(job);
+
+        [Serializable]
+        private sealed class Doctrine
+        {
+            [SerializeField, Min(0f)] private float anchor = 1f;
+            [SerializeField, Min(0f)] private float capitalCarrier = 1f;
+            [SerializeField, Min(0f)] private float lightCarrier = 1f;
+            [SerializeField, Min(0f)] private float line = 1f;
+            [SerializeField, Min(0f)] private float artillery = 1f;
+            [SerializeField, Min(0f)] private float screen = 1f;
+            [SerializeField, Min(0f)] private float bomberStrike = 1f;
+            [SerializeField, Min(0f)] private float fighterCover = 1f;
+            [SerializeField, Min(0f)] private float superHeavy = 1f;
+
+            public float Get(FleetJob job) => job switch
+            {
+                FleetJob.Anchor => anchor,
+                FleetJob.CapitalCarrier => capitalCarrier,
+                FleetJob.LightCarrier => lightCarrier,
+                FleetJob.Line => line,
+                FleetJob.Artillery => artillery,
+                FleetJob.Screen => screen,
+                FleetJob.BomberStrike => bomberStrike,
+                FleetJob.FighterCover => fighterCover,
+                FleetJob.SuperHeavy => superHeavy,
+                _ => throw new ArgumentOutOfRangeException(nameof(job))
+            };
+        }
 
         [Serializable]
         private sealed class Row

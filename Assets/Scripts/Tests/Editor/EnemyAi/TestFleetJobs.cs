@@ -14,6 +14,16 @@ namespace EmpireAtWar.Tests.Editor
         public IFleetTemplates Templates => this;
         public float WaveSeconds { get; set; }
 
+        private readonly Dictionary<FleetJob, float> _doctrine = new Dictionary<FleetJob, float>();
+
+        public TestFleetJobs Doctrine(FleetJob job, float weight)
+        {
+            _doctrine[job] = weight;
+            return this;
+        }
+
+        public float GetDoctrine(FleetJob job) => _doctrine.TryGetValue(job, out float weight) ? weight : 1f;
+
         public TestFleetJobs Add(FleetJob job, FleetJobGrade grade, UnitTypeId unit)
         {
             _entries.Add(new FleetJobEntry(job, grade, unit));

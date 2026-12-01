@@ -1104,12 +1104,8 @@ namespace EmpireAtWar.Services.Enemy
             int wings = CountReservedSquadrons() + CountHangarSquadrons();
             if (_stationPressure.IsStationCritical) return wings < MINIMUM_CAPTURE_WINGS;
             if (shipCount == 0) return wings < GetOpeningWingCap();
-            // With a plan the room is the plan's own wing gaps: free hangar fighters over their target must not close
-            // the bomber job (2026-12-01 20:00: FighterCover 10/4 held BomberStrike at 5/10 and the wave open).
-            if (_fleetPlan.HasOpenJobs)
-                return wings < GetCaptureWingTarget() || _fleetPlan.GetDeficit(FleetJob.BomberStrike) +
-                    _fleetPlan.GetDeficit(FleetJob.FighterCover) > 0;
-            return wings < Math.Max(GetCaptureWingTarget(), shipCount / SHIPS_PER_SQUADRON);
+            int fleetWings = _fleetPlan.HasOpenJobs ? _fleetPlan.WingTarget : shipCount / SHIPS_PER_SQUADRON;
+            return wings < Math.Max(GetCaptureWingTarget(), fleetWings);
         }
 
         private int GetOpeningWingCap() =>
@@ -1466,7 +1462,12 @@ namespace EmpireAtWar.Services.Enemy
             selectedId = default;
             selectedData = null;
             UpdateJobWeights();
-            bool allowWings = hasSquadronRoom && !_decisionModel.NeedsMinimumFleet(shipCount);
+            // The plan's own wing gaps open wing buys for the plan only: free hangar fighters over their target must not
+            // close the bomber job (2026-12-01 20:00: FighterCover 10/4 held BomberStrike at 5/10). The other wing paths
+            // keep the total wing limit (2026-12-01 22:00: 75 wings in 5 minutes when they shared this rule).
+            bool planWingGap = _fleetPlan.GetDeficit(FleetJob.BomberStrike) +
+                _fleetPlan.GetDeficit(FleetJob.FighterCover) > 0;
+            bool allowWings = (hasSquadronRoom || planWingGap) && !_decisionModel.NeedsMinimumFleet(shipCount);
             float spendLimit = _stationPressure.HasPressure ? _economyModel.Money
                 : buyNow ? _economyModel.Money + _incomeRate.IncomePerSecond * PLAN_SHORT_SAVE_SECONDS
                 : _fleetPlan.Budget;

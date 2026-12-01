@@ -139,6 +139,14 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
+        public void EveryDoctrineWeight_IsPositive()
+        {
+            foreach (FactionDefinition faction in _factions)
+            foreach (FleetJob job in (FleetJob[])System.Enum.GetValues(typeof(FleetJob)))
+                Assert.That(faction.FleetJobs.GetDoctrine(job), Is.GreaterThan(0f), $"{faction.FactionType} {job}");
+        }
+
+        [Test]
         public void OwnGrades_FollowThePriceOrderWithinAJob()
         {
             foreach (FactionDefinition faction in _factions)

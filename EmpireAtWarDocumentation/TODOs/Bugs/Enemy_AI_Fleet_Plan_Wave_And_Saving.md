@@ -84,6 +84,37 @@ created: 2026-12-01
 - [x] `FleetTemplatesData.asset` Medium: `anchor` 0 → 1, `screen` 1 → 0 (all four factions).
 - Effect: Rebel Medium fleet buys Dauntless as a line ship from level 3 and MC80 Liberty / Mediator as anchor from level 4; level 3 anchor = last resort (Dauntless, MC50).
 
+## Battle Check 2026-12-01 21:46 and 22:00 (user: "you broke something")
+- 21:46 `Loading_20261201_214631`: human + ally Empire vs Rebellion AIs, **difficulty Medium** (Editor.log). 13 min; 150–194 plan evaluations per AI (≈1,000 at UltraHard); ≈200k ship spend each; max 8–10 ships; damage 2.2M vs 9.1M.
+- 22:00 `Loading_20261201_220042`: human + ally Rebellion vs Empire AIs, UltraHard. 24 min; damage Empire 7.7M vs Rebellion 15.6M.
+- Regression 1 (Medium anchor + bill at best grade): level 5 Empire bills Poor 51k / Medium 67k / Rich 137k (Titan 25k, Xyston 20k ×count). Player1 tiers before level 5: Rich 100, Medium 265, Poor 0; after: Poor 721 of 842. Poor has no Anchor and no CapitalCarrier → after level 5 Player1 bought ISD II 0, ISD I 1, Tector 3 vs Acclamator 24, Quasar 19, Arquitens 12.
+- Regression 2 (wing room from plan gaps shared with non-plan wing paths): Player1 75 wings vs 7 ships in the first 5 min; 61 of them without a plan or counter row (TIE Fighter 30, Brute 19, Interceptor 12). Whole battle: 135 wings (63.9k) + 106 ships.
+- Ally Rebellion: ViscountPrototype picked 271× with `fits=False` at 240/240 → 117k banked in the last 6 min.
+- Rebel bombers: template counts are the same for every faction (Medium 5 per wave); no faction weighting.
+
+## Fix 2026-12-01 (regressions)
+- [x] `EnemyFleetPlanModel.GetBill`: each job priced at its cheapest offered entry (tier = how many units; grade follows money at the pick). Test `Bill_PricesEachJobAtItsCheapestOfferedEntry`.
+- [x] `HasSquadronRoom` back to the total wing limit; plan wing gaps open wings only inside `TrySelectPlanUnit`.
+- [x] Tests: `EnemyFleetPlanModelTests` 23/23, `EnemyProductionDecisionModelTests` 33/33, `FleetJobsDataTests` 8/8. Uncommitted.
+
+## Proposed direction (user 2026-12-01: jobs and tiers are a direction, not a mandatory rule)
+- Poor fleet may buy any job it can pay for (no zero-count ban on Anchor / CapitalCarrier).
+- Prefer one strong hull over two weak ones when money or 30 s of income pays it.
+- Full jobs stay eligible at a low weight (mixed fleet, no `wait` with payable units).
+- Faction doctrine weight per job in the job list (Rebellion bombers up, Empire capitals up).
+- A pick that does not fit never blocks: take the next that fits.
+- Implemented 2026-12-01 (below).
+
+## Soft Plan 2026-12-01 (template = direction)
+- [x] `EnemyFleetPlanModel.TrySelect`: score = need × counter weight × faction doctrine × hull factor; best score wins.
+- Need: open share of the target; a full ship job or one with no count in the tier keeps `FULL_JOB_NEED` 0.25 × target ÷ filled. Wings, Screen and SuperHeavy only into a real gap.
+- Hull factor: ship = √(price ÷ dearest ship payable now); wing = `WING_HULL_FACTOR` 0.7.
+- SuperHeavy must fit the free capacity like any unit; it is saved for only when nothing else fits.
+- [x] `IFleetJobs.GetDoctrine`, `FleetJobsData.doctrine` (per job, 1 = neutral). Empire: anchor 1.25, capitalCarrier 1.5, line 1.25, bomberStrike 0.75. Rebellion: bomberStrike 1.5, fighterCover 1.25. Republic, Separatist: all 1.
+- [x] Tests: `StrongerHull_WinsAnEqualNeed`, `Doctrine_RaisesAJobsNeed`, `JobWithoutACountInTheTier_IsBoughtOnceTheOthersAreNearlyFull`, `EveryDoctrineWeight_IsPositive`; `BusyJob_HoldsTheWave` now expects the full Line job to stay buyable.
+- [x] Runs: `EnemyFleetPlanModelTests` 26/26, `FleetJobsDataTests` 9/9, `EnemyProductionDecisionModelTests` 33/33. `EnemyAi` category and `Composition` not run. Uncommitted.
+- Battle check: Empire AI buys ISD I/II after level 5; first-5-minute wings ≈ 30, not 75; Rebel bomber share up; no `wait` rows while a ship is payable.
+
 ## Open
 - Battle check with Rebel AIs: Dauntless and anchor buys; screens only in Rich fleets.
 - Battle check: banked money < half a wave bill while jobs are open; `ahead=True` rows only while build lines are busy; ally bombers reach 10/10.

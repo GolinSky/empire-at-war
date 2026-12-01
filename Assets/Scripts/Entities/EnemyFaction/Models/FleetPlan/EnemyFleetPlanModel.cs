@@ -8,8 +8,9 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan
     /// <summary>
     /// Buys the AI fleet by jobs (anchor, carriers, line, artillery, screen, bombers, fighters) instead of round-robin
     /// over every unlocked type. The wave budget (money + income × <see cref="IFleetTemplates.WaveSeconds"/>) picks the
-    /// richest template whose bill it pays; each pick fills the largest weighted job deficit with the best grade that is
-    /// unlocked, payable and fits. A complete template starts the next wave. Nothing is stored between evaluations
+    /// richest template whose bill it pays. The template is a direction, not a rule (user 2026-12-01): each pick takes
+    /// the best score of need × counter weight × faction doctrine × hull strength, with the best grade that is
+    /// unlocked, payable and fits; a full ship job stays buyable at a low need. A complete template starts the next wave. Nothing is stored between evaluations
     /// except the last result: a wiped fleet is a Poor fleet again as soon as its budget says so (D5, D8).
     /// </summary>
     public sealed class EnemyFleetPlanModel : Model
@@ -20,6 +21,15 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan
         /// </summary>
         public const float SCREEN_JOB_WEIGHT = 0.5f;
 
+        /// <summary>
+        /// Need of a ship job that is full or has no count in the tier, shrinking as it overfills. It keeps the fleet
+        /// mixed and lets a Poor fleet buy a capital it can pay for (2026-12-01 22:00: no ISD in 721 Poor decisions).
+        /// </summary>
+        public const float FULL_JOB_NEED = 0.25f;
+
+        /// <summary>Hull factor of every wing; a ship's is √(price ÷ dearest payable ship), at most 1.</summary>
+        public const float WING_HULL_FACTOR = 0.7f;
+
         private static readonly FleetJob[] _jobs = (FleetJob[])Enum.GetValues(typeof(FleetJob));
         private static readonly FleetJobGrade[] _grades = (FleetJobGrade[])Enum.GetValues(typeof(FleetJobGrade));
 
@@ -28,6 +38,9 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan
         /// <summary>Units with an entry that is not <see cref="FleetJobGrade.LastResort"/>: their own job.</summary>
         private readonly HashSet<UnitTypeId> _hasOwnJob = new HashSet<UnitTypeId>();
         private readonly int[] _filled = new int[_jobs.Length];
+        private readonly float[] _doctrine = new float[_jobs.Length];
+        private readonly FleetJobEntry[] _jobEntries = new FleetJobEntry[_jobs.Length];
+        private readonly float[] _jobNeeds = new float[_jobs.Length];
 
         public static int JobCount => _jobs.Length;
 
@@ -41,6 +54,7 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan
         public EnemyFleetPlanModel(IFleetJobs jobs)
         {
             _templates = jobs.Templates;
+            foreach (FleetJob job in _jobs) _doctrine[(int)job] = jobs.GetDoctrine(job);
             _entries = new FleetJobEntry[jobs.Entries.Count];
             for (int i = 0; i < _entries.Length; i++)
             {
@@ -79,8 +93,11 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan
         }
 
         /// <summary>
-        /// One wave of <paramref name="tier"/>: count × price of each job's best offered entry. The optional
-        /// <see cref="FleetJob.SuperHeavy"/> job and jobs with nothing offered add nothing.
+        /// One wave of <paramref name="tier"/> in its cheapest form: count × price of each job's cheapest offered
+        /// entry. The tier says how many units the budget carries; the grade of each unit follows the money at the pick.
+        /// Priced at the best grade, a level 5 Empire wave cost 67k (Titan 25k, Xyston 20k) and the AI fell to Poor
+        /// exactly when its best ships unlocked (2026-12-01 22:00). The optional <see cref="FleetJob.SuperHeavy"/> job
+        /// and jobs with nothing offered add nothing.
         /// </summary>
         public float GetBill(FleetBudgetTier tier, IFleetUnitStatus units)
         {
@@ -88,10 +105,14 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan
             foreach (FleetJob job in _jobs)
             {
                 int count = _templates.GetCount(tier, job);
-                if (job == FleetJob.SuperHeavy || count == 0 ||
-                    !TryGetBestEntry(job, tier, units, float.PositiveInfinity, int.MaxValue, false, out FleetJobEntry entry))
-                    continue;
-                bill += count * units.GetPrice(entry.Unit);
+                if (job == FleetJob.SuperHeavy || count == 0) continue;
+                bool lastResortOpen = IsLastResortOpen(job, tier, units);
+                float cheapest = float.PositiveInfinity;
+                foreach (FleetJobEntry entry in _entries)
+                    if (entry.Job == job && (entry.Grade != FleetJobGrade.LastResort || lastResortOpen) &&
+                        units.IsOffered(entry.Unit))
+                        cheapest = Math.Min(cheapest, units.GetPrice(entry.Unit));
+                if (!float.IsPositiveInfinity(cheapest)) bill += count * cheapest;
             }
             return bill;
         }
@@ -157,22 +178,56 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan
             IReadOnlyList<float> jobWeights, bool allowShips, bool allowWings, int capacityLimit, out FleetPlanPick pick)
         {
             pick = default;
+            // Each job's best entry first: the hull factor compares a ship with the dearest ship payable now, so one
+            // strong hull beats two weak ones at an equal need (user 2026-12-01: 1 ISD II over 2 Victory I).
+            float dearestShip = 0f;
+            foreach (FleetJob job in _jobs)
+            {
+                int index = (int)job;
+                _jobNeeds[index] = 0f;
+                if (!IsAllowed(job, allowShips, allowWings)) continue;
+                float need = GetNeed(job) * jobWeights[index] * _doctrine[index];
+                // A super-heavy unit that does not fit is saved for only once nothing else fits either.
+                int limit = job == FleetJob.SuperHeavy && capacityLimit == int.MaxValue
+                    ? freeCapacity + largestOwnCapacity : capacityLimit;
+                if (need <= 0f || !TryGetBestEntry(job, Tier, units, spendLimit, limit, true, out FleetJobEntry entry))
+                    continue;
+                _jobNeeds[index] = need;
+                _jobEntries[index] = entry;
+                if (!job.IsWing()) dearestShip = Math.Max(dearestShip, units.GetPrice(entry.Unit));
+            }
+
             bool found = false;
             float bestScore = 0f;
             foreach (FleetJob job in _jobs)
             {
-                if (!IsAllowed(job, allowShips, allowWings)) continue;
-                int deficit = GetDeficit(job);
-                if (deficit == 0) continue;
-                float score = deficit / (float)GetTarget(job) * jobWeights[(int)job];
-                int limit = job == FleetJob.SuperHeavy ? freeCapacity + largestOwnCapacity : capacityLimit;
-                if (found && score <= bestScore ||
-                    !TryGetBestEntry(job, Tier, units, spendLimit, limit, true, out FleetJobEntry entry)) continue;
+                int index = (int)job;
+                if (_jobNeeds[index] <= 0f) continue;
+                FleetJobEntry entry = _jobEntries[index];
+                float hull = job.IsWing()
+                    ? WING_HULL_FACTOR : (float)Math.Sqrt(units.GetPrice(entry.Unit) / dearestShip);
+                float score = _jobNeeds[index] * hull;
+                if (found && score <= bestScore) continue;
                 pick = new FleetPlanPick(job, entry.Grade, entry.Unit, units.GetCapacity(entry.Unit) <= freeCapacity);
                 bestScore = score;
                 found = true;
             }
             return found;
+        }
+
+        /// <summary>
+        /// The open share of the job's target. A full ship job, or one the tier gives no count, keeps
+        /// <see cref="FULL_JOB_NEED"/>, shrinking as it overfills. Wings, screens and super-heavy units are bought only
+        /// into a real gap.
+        /// </summary>
+        private float GetNeed(FleetJob job)
+        {
+            int target = GetTarget(job);
+            int filled = GetFilled(job);
+            if (filled < target) return (target - filled) / (float)target;
+            if (job.IsWing() || job == FleetJob.Screen || job == FleetJob.SuperHeavy) return 0f;
+            int floor = Math.Max(target, 1);
+            return FULL_JOB_NEED * floor / Math.Max(filled, floor);
         }
 
         /// <summary>

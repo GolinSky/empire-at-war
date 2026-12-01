@@ -7,5 +7,8 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan
     {
         IReadOnlyList<FleetJobEntry> Entries { get; }
         IFleetTemplates Templates { get; }
+
+        /// <summary>The faction's taste for a job: multiplies its need when the plan picks. 1 is neutral.</summary>
+        float GetDoctrine(FleetJob job);
     }
 }
