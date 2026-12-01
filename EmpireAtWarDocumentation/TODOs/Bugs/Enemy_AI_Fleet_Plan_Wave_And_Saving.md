@@ -1,0 +1,80 @@
+---
+category: Bugs
+status: in-progress
+created: 2026-12-01
+---
+# Enemy AI Fleet Plan: Wave Counter and Cash-Only Buying
+
+## Goal
+- Fleet plan waves stay honest: no job runs waves ahead of the others.
+- A small or losing AI reaches cruisers and capitals instead of the cheapest payable ship.
+- Follow-up to [[Review/Features/Enemy_AI_Fleet_Jobs_And_Budget_Tiers]] (its first acceptance gate failed in this battle).
+
+## Evidence
+- Battle `Loading_20261201_190724` (26 min; human + Republic ally AI vs Separatist Player1 and Player3; source `32ac06ec3` dirty).
+- Diamond: 44 bought (18 + 26), 110,000 credits, 44 lost, median life 73 s, 2.1% of Separatist damage, 12 wing kills.
+- Screen weight ×2.00 in most Diamond picks (≈210 Republic bomber wings); Diamond is the only Quality Screen entry.
+- Player3 `tier=Rich;wave=5`: Screen 8/10 with Anchor 1/5, CapitalCarrier 1/10, LightCarrier 0/10, BomberStrike 1/50.
+- Later-wave rows with an earlier wave incomplete: Player1 215/369, Player3 373/429, Player2 425/425.
+- `spend` = money in 1,084/1,099 (Player1) and 852/1,096 (Player3) plan rows; cash 400–3,000 at income 325–557/s.
+- Player3: DH-Omni picked 86× → bought 4; Bulwark II 35× → 3.
+- Ship buys: Lupus 55, Diamond 44, Dispatcher 39, Recusant 22, Munificent 20, Wavecrest 20; DH-Omni 6, Bulwarks 6, Lucrehulk 3, Providence 2. Small-ship median life 48–89 s.
+- Damage: Republic 14.2M vs Separatist 5.2M. `canAssault=False` in every Separatist sample; max live ships 14 / 29.
+- No AI passed station level 4. Cause not checked.
+- Ally Player2: 153,000 banked, capacity waits, 210 bomber wings, plan `wave=7`.
+
+## Cause
+- `EnemyFleetPlanModel.Evaluate` and `GetBill` skipped a job when no entry passed `CanOrder`. `CanOrder` is false for a full type queue and for a build waiting to deploy → the job left the wave minimum → other jobs' targets multiplied.
+- `TrySelectPlanUnit`: `spendLimit = buyNow ? Money : Budget`. `buyNow` is true below `SAVING_MIN_SHIPS` 10 or advantage < 1 → only units at cash price.
+
+## Implementation
+- [x] `IFleetUnitStatus.IsOffered`: unlocked, not hero, below purchase limit, able to land. `CanOrder` = `IsOffered` + queue limit + no waiting build.
+- [x] `EnemyFleetPlanModel`: wave count, bill and `HasOpenJobs` use `IsOffered`; picks use `CanOrder`. All orderable jobs full and a busy job short → plan waits.
+- [x] `EnemyProductionStrategy.IsOfferedForPlan` + `CanOrderForPlan` split.
+- [x] `PLAN_SHORT_SAVE_SECONDS` 30: station pressure → money; `buyNow` → money + income × 30 s; strong fleet → wave budget.
+- [x] Test `EnemyFleetPlanModelTests.BusyJob_HoldsTheWave`; `TestFleetUnits.Busy`.
+- [x] Screen job (user 2026-12-01: ship lasers and point defense stop few bombers; answer bombers with fighters and interceptors): `EnemyFleetPlanModel.SCREEN_JOB_WEIGHT` 0.5, never raised; `PreferFightersOverScreen` moves the Screen counter raise to `FighterCover`. Test `ScreenCounterWeight_MovesToFighterCover`.
+- [x] 2026-12-01 tests: `EnemyFleetPlanModelTests` 20/20, `FleetJobsDataTests` 8/8, `EnemyProductionDecisionModelTests` 33/33. `EnemyAi` category not run.
+- [ ] Battle log check: no `wave>1` row with a job below the earlier wave; DH-Omni / Bulwark buys ≥ half of their picks.
+
+## Edge Cases
+- Job whose only unit is at its purchase limit (unique) or cannot land → not offered → does not hold the wave (`BlockedAndLockedJobs_DoNotHoldTheWave`).
+- Station pressure → no saving; critical station keeps its own path.
+
+## Checked 2026-12-01
+- Station level: AIs did reach level 5 (purchase row `Level 4` = upgrade 4 → 5; Separatists 491–498 s, ally 677 s). Earlier "stops at level 4" was a misread.
+- Never assaults: `EnemyStrategicContextBuilder` gate needs held centre + `MINIMUM_ASSAULT_CAPITALS` 3 + reinforcement plan + zone majority. Samples 300–1300 s: centre held 3%; capitals 0 in 65% (Player1) / 46% (Player3); zone majority 7%. Gate not changed: result of cheap-ship buying.
+- Ally banks: `capacity=240/240`, live 90–120/120, plan `wave=7` → BomberStrike target 70 wings; 210 bomber wings bought, ≤ 13 ships alive. Expected to shrink with the wave fix; not verified in a battle.
+
+- Ally reserve (user question 2026-12-01): cap first hit at 1279 s; 42–75k already banked before it. Reserve held paid builds, not finished ships: at 1300 s in production ≈ Secutor 4 (60 pop), Venator 4 (32), Acclamator 5 (20), YWing 16 + NTB630 17 (33); live 90/120 with nothing built to land. Builds of one type run one at a time (Secutor 90 s each).
+- Mid-game picks: one unit per ~5 s cycle, mostly a 550-credit bomber. `MAX_ACTIVE_PIPELINES` 7 were taken, so only types already in production passed `CanOrder`; Line 0/20, Artillery 0/15, Screen 0/10 dropped out of the wave → `wave=5` bombers. Reserve limit (`RESERVE_FLEETS` 1) not changed: a larger reserve only lengthens the build backlog.
+
+## Battle Check 2026-12-01 20:00
+- `Loading_20261201_200039` (35 min, unfinished; human + ally Separatist vs Republic Player1/Player3; source `446940179` dirty = fixes included).
+- Wave: 0 later-wave rows with an offered job below the earlier wave (190 flagged rows of the ally = `CapitalCarrier` locked at level 3, correct).
+- Screen weight 0.50 in every row; FighterCover up to 2.00. Carrack 9 + 39 buys, Diamond 11 (was 44).
+- Big ships bought: Republic AIs VenatorII 23, Venator 18, Tector 14, Resolute 16, Victory 54, Secutor 4, Imperator 4; ally Invincible 7, Providence 6, Lucrehulk 5, BulwarkII 5.
+- Damage: AI side 13.8M vs human side 18.3M (ratio 0.75; 19:07 battle 0.37).
+- Still banked: Player1 26–60k (min 6–21); Player3 28–48k (min 6–16); ally 77k at min 16, 211k at min 33 (cap first hit at 2136 s).
+- Cause A: `HasSquadronRoom` compares all wings (bought + hangar) with `WingTarget`. Ally: FighterCover 10/4 from hangars + BomberStrike 5/10 ≥ 14 → no wing room → BomberStrike never filled → wave 1 never completes → `wait` with 170k+.
+- Cause B: open ship jobs with 52k and `wait` (Player1 861 s: Line 2/4, Artillery 0/3, Screen 0/2). `CanOrder` false: `MAX_ACTIVE_PIPELINES` 7 and at most 2 unfinished builds per ship type. The honest wave now waits where the old one bought ahead.
+- `canAssault` still rare for the Republic AIs: 16/246 and 0/203 samples.
+
+## Fixes 2026-12-01 (after the 20:00 battle)
+- [x] A: `HasSquadronRoom` with an open plan → room while `BomberStrike` or `FighterCover` has a deficit (or below the capture wing target).
+- [x] B: `EnemyFleetPlanModel.TrySelectNextWave`; `TrySelectPlanUnit` uses it when the wave pick fails, no station pressure, and money ≥ `PLAN_AHEAD_BILL_SHARE` 0.5 × wave bill. Spend limit = money. `fleetPlan` pick rows carry `ahead=True|False`.
+- Why 0.5 and not a whole wave: Republic AIs held 26–60k against a Rich bill of about 70k → a whole-wave rule would not have fired.
+- [x] Test `NextWave_BuysAheadOfABusyJob_WithoutMovingTheWave`.
+- [x] Tests after A and B (2026-12-01): `EnemyFleetPlanModelTests` 22/22, `EnemyProductionDecisionModelTests` 33/33. `EnemyAi` category not run. Strategy wiring has no unit fixture.
+
+## Open
+- Battle check: banked money < half a wave bill while jobs are open; `ahead=True` rows only while build lines are busy; ally bombers reach 10/10.
+- `canAssault` rare for the Republic AIs (16/246, 0/203).
+- Battle check of all three fixes.
+- If the ally still banks at the cap with an honest wave: stop wave growth once one wave fills the field cap.
+
+## Files
+- `Assets/Scripts/Entities/EnemyFaction/Models/FleetPlan/EnemyFleetPlanModel.cs`
+- `Assets/Scripts/Entities/EnemyFaction/Models/FleetPlan/IFleetUnitStatus.cs`
+- `Assets/Scripts/Services/Enemy/EnemyProductionStrategy.cs`
+- `Assets/Scripts/Tests/Editor/EnemyAi/EnemyFleetPlanModelTests.cs`, `TestFleetUnits.cs`

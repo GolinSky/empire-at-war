@@ -56,6 +56,9 @@
 
 ### Bugs
 
+- [ ] **Enemy AI fleet plan: wave counter runs ahead (Diamond spam) and cash-only buying** → [[TODOs/Bugs/Enemy_AI_Fleet_Plan_Wave_And_Saving]]
+  - 2026-12-01: battle 19:07 analyzed; wave count now uses offered units, small fleets save 30 s of income. Screen job weight fixed at 0.5, bomber counter raise moved to fighter wings. Uncommitted. `EnemyFleetPlanModelTests` 20/20, `FleetJobsDataTests` 8/8, `EnemyProductionDecisionModelTests` 33/33. Next: battle log check.
+
 - [ ] **Ships turn 180° and fly turn-back loops in combat (attack-move slot pull-back, slot beats enemy bearing, AI order churn)** → [[TODOs/Bugs/Ship_Turn_Back_In_Combat]]
   - 2026-11-30: S4 committed (`b9851ef4a`). S1 AI order dwell 8 s (`AiOrderDeduplicator`, `kept=dwell` rows) and S3 no substitute behind the bow implemented, uncommitted; `EnemyAi` 912/912, `Navigation` 442/442, `Ships` 636/636. Next: battle log vs targets (order-type switches < 100, A→B→A 0, swaps 0); S2 only if flips cluster at 8 s.
   - 2026-11-30: F1–F5 implemented and committed (facing in-range first + sticky, brake-pivot-go, no start arc > 180°, AI keeps a fighting ship's order via `AiOrderDeduplicator` + `IShipEngagementFacade`, turn keeps its side); `Combat` 384/384, `Navigation` 440/440, `EnemyAi` 907/907, `Ships` 636/636. Next: F6 battle log check + user battle.

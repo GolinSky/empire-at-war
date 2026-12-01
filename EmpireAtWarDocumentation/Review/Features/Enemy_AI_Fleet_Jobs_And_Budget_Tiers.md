@@ -6,6 +6,8 @@ acceptance: pending-user
 ---
 # Enemy AI Fleet Jobs and Budget Tiers
 
+> 2026-12-01 battle 19:07: gate 1 failed (Diamond 44 buys, waves ran ahead, cash-only buying). Fix in [[TODOs/Bugs/Enemy_AI_Fleet_Plan_Wave_And_Saving]]; replay the gates after it.
+
 ## Goal
 - AI buys a fleet by **jobs** (anchor, carriers, line, artillery, screen, bombers, fighters), not by round-robin over every unlocked type.
 - Money, research level and time pick the **grade** of ship per job: Quality → Standard → Cheap → LastResort.
