@@ -35,6 +35,8 @@ namespace EmpireAtWar.Entities.UnitOrderFeedback
         private IEntity _feedbackTarget;
         // Attack-move marks a point, not an entity.
         private Vector3? _feedbackPoint;
+        // An attacked squadron is outlined on its icon rather than marked with the reticle.
+        private bool _outlinesSquadron;
 
         private readonly UnitActionTargetingModel _targeting;
 
@@ -107,21 +109,36 @@ namespace EmpireAtWar.Entities.UnitOrderFeedback
                 return;
             }
 
-            _ui.SetTargetOrderPosition(GetTargetScreenPosition(_feedbackTarget));
+            if (!_outlinesSquadron)
+                _ui.SetTargetOrderPosition(GetTargetScreenPosition(_feedbackTarget));
+            else if (TryGetSquadronIcon(_feedbackTarget, out IBattleMarker icon))
+                _ui.SetSquadronTargetRect(icon.ScreenRect);
+            else
+            {
+                // The icon left the screen or was hidden by fog: the outline has nothing to frame.
+                _ui.StopTargetOrder();
+                _feedbackTarget = null;
+            }
         }
 
         // A squadron is marked on its icon; the fighters themselves are too small and scattered to read.
-        private Vector2 GetTargetScreenPosition(IEntity target)
+        private Vector2 GetTargetScreenPosition(IEntity target) =>
+            TryGetSquadronIcon(target, out IBattleMarker icon)
+                ? icon.ScreenRect.center
+                : _cameraService.WorldToScreenPoint(target.GetFacade<IEntityTransformFacade>().Transform.position);
+
+        private bool TryGetSquadronIcon(IEntity target, out IBattleMarker icon)
         {
             IReadOnlyList<IBattleMarker> markers = _markerLayer.Markers;
             for (int i = 0; i < markers.Count; i++)
             {
-                IBattleMarker marker = markers[i];
-                if (marker.IsSquadron && marker.IsShown && marker.EntityId == target.Id)
-                    return marker.ScreenRect.center;
+                icon = markers[i];
+                if (icon.IsSquadron && icon.IsShown && icon.EntityId == target.Id)
+                    return true;
             }
 
-            return _cameraService.WorldToScreenPoint(target.GetFacade<IEntityTransformFacade>().Transform.position);
+            icon = null;
+            return false;
         }
 
         private Sprite GetCursorIcon(OrderCursor cursor) => cursor switch
@@ -141,6 +158,14 @@ namespace EmpireAtWar.Entities.UnitOrderFeedback
         {
             _feedbackTarget = target;
             _feedbackPoint = null;
+            if (action == OrderCursor.Attack && TryGetSquadronIcon(target, out IBattleMarker icon))
+            {
+                _outlinesSquadron = true;
+                _ui.PlaySquadronTarget(icon.ScreenRect, TargetFeedbackCompleted);
+                return;
+            }
+
+            _outlinesSquadron = false;
             _ui.PlayTargetOrder(GetTargetScreenPosition(target), action, actionIcon, TargetFeedbackCompleted);
         }
 
@@ -177,6 +202,7 @@ namespace EmpireAtWar.Entities.UnitOrderFeedback
         {
             _feedbackTarget = null;
             _feedbackPoint = worldPoint;
+            _outlinesSquadron = false;
             _ui.PlayTargetOrder(_cameraService.WorldToScreenPoint(worldPoint), OrderCursor.AttackMove, null,
                 TargetFeedbackCompleted);
         }
