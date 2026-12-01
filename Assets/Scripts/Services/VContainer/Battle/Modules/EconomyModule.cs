@@ -3,6 +3,7 @@ using EmpireAtWar.Entities.Economy.Ui;
 using EmpireAtWar.Entities.EnemyFaction.Controllers;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
+using EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan;
 using EmpireAtWar.Entities.Faction.Ui;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Models.Economy;
@@ -70,6 +71,8 @@ namespace EmpireAtWar.Services.VContainer
             builder.Register<EnemyService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<EnemyProductionDecisionModel>(Lifetime.Singleton);
             builder.Register<EnemyCounterProductionModel>(Lifetime.Singleton);
+            builder.Register(resolver => new EnemyFleetPlanModel(resolver.Resolve<FactionRoster>().Definition.FleetJobs),
+                Lifetime.Singleton);
             builder.Register<EnemyProductionStrategy>(Lifetime.Singleton);
             builder.Register<EnemyFactionController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<FactionResearchModel>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();

@@ -63,29 +63,7 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models.Combat
                 ProductionCandidate candidate = candidates[i];
                 if (isEmergency && (float.IsPositiveInfinity(candidate.ArrivalSeconds) ||
                     !(candidate.ArrivalSeconds <= timeToLossSeconds))) continue;
-                if (StrikecraftCovered && candidate.Profile.IsStrikecraftSpecialist()) continue;
-                _candidateForce.CopyFrom(own);
-                _candidateForce.AddNew(candidate.Profile, candidate.IncludeHangar);
-                double gain = hostile.IsEmpty
-                    ? candidate.Profile.GetCombatValue()
-                    : Math.Log(CombatMatchup.Advantage(_candidateForce, hostile)) - baseline;
-                if (gain < MINIMUM_GAIN)
-                {
-                    continue;
-                }
-
-                // Price scarce credits and scarce fleet slots together. A rich, nearly full fleet
-                // should replace losses with effective combat power per slot, not cheap hulls.
-                double resourceCost = Math.Max(
-                    Math.Max(1, candidate.Price) / (double)Math.Max(1f, availableCredits),
-                    candidate.UnitCapacity / (double)Math.Max(1, availableCapacity));
-                float preference = hostile.IsEmpty ? 1f : _matchups.GetPreference(candidate.Profile.ShipClass, hostile);
-                double score = gain / resourceCost * preference /
-                               Math.Sqrt(1 + candidate.OwnedCount);
-                if (isEmergency)
-                {
-                    score = gain * preference / (resourceCost * Math.Max(1f, candidate.ArrivalSeconds));
-                }
+                double score = Score(own, hostile, candidate, baseline, availableCredits, availableCapacity, isEmergency);
                 if (score > bestScore)
                 {
                     bestScore = score;
@@ -95,6 +73,44 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models.Combat
             }
 
             return selectedIndex >= 0;
+        }
+
+        /// <summary>
+        /// The counter score of every candidate against the known hostile force (0: no gain, or a strikecraft
+        /// specialist while hostile strikecraft are covered). The fleet plan weights its job deficits with it.
+        /// </summary>
+        public void ScoreAll(ForceComposition own, ForceComposition hostile,
+            IReadOnlyList<ProductionCandidate> candidates, IList<double> scores, float availableCredits,
+            int availableCapacity)
+        {
+            scores.Clear();
+            StrikecraftCovered = StrikecraftClearSeconds(own, hostile) <= STRIKECRAFT_CLEAR_SECONDS;
+            double baseline = hostile.IsEmpty ? 0.0 : Math.Log(CombatMatchup.Advantage(own, hostile));
+            for (int i = 0; i < candidates.Count; i++)
+                scores.Add(hostile.IsEmpty ? 0.0
+                    : Score(own, hostile, candidates[i], baseline, availableCredits, availableCapacity, false));
+        }
+
+        private double Score(ForceComposition own, ForceComposition hostile, ProductionCandidate candidate,
+            double baseline, float availableCredits, int availableCapacity, bool isEmergency)
+        {
+            if (StrikecraftCovered && candidate.Profile.IsStrikecraftSpecialist()) return 0.0;
+            _candidateForce.CopyFrom(own);
+            _candidateForce.AddNew(candidate.Profile, candidate.IncludeHangar);
+            double gain = hostile.IsEmpty
+                ? candidate.Profile.GetCombatValue()
+                : Math.Log(CombatMatchup.Advantage(_candidateForce, hostile)) - baseline;
+            if (gain < MINIMUM_GAIN) return 0.0;
+
+            // Price scarce credits and scarce fleet slots together. A rich, nearly full fleet
+            // should replace losses with effective combat power per slot, not cheap hulls.
+            double resourceCost = Math.Max(
+                Math.Max(1, candidate.Price) / (double)Math.Max(1f, availableCredits),
+                candidate.UnitCapacity / (double)Math.Max(1, availableCapacity));
+            float preference = hostile.IsEmpty ? 1f : _matchups.GetPreference(candidate.Profile.ShipClass, hostile);
+            return isEmergency
+                ? gain * preference / (resourceCost * Math.Max(1f, candidate.ArrivalSeconds))
+                : gain / resourceCost * preference / Math.Sqrt(1 + candidate.OwnedCount);
         }
 
         /// <summary>Seconds <paramref name="own"/> needs to destroy only the known hostile strikecraft.</summary>

@@ -1,0 +1,244 @@
+using System.Linq;
+using EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan;
+using EmpireAtWar.Entities.Units;
+using EmpireAtWar.Models.Factions;
+using NUnit.Framework;
+
+namespace EmpireAtWar.Tests.Editor
+{
+    /// <summary>
+    /// The fleet plan on hand-built jobs and templates: fill order, grade step-down, last-resort dual counting, waves,
+    /// tiers and the super-heavy rule. Prices and counts are the test's own, not shipped data.
+    /// </summary>
+    [Category("EnemyAi")]
+    public sealed class EnemyFleetPlanModelTests
+    {
+        private const int ROOM = 1000;
+
+        private static readonly UnitTypeId Arquitens = UnitTypeId.Ship(ShipType.Arquitens);
+        private static readonly UnitTypeId Pelta = UnitTypeId.Ship(ShipType.Pelta);
+        private static readonly UnitTypeId Victory = UnitTypeId.Ship(ShipType.Victory);
+        private static readonly UnitTypeId Carrack = UnitTypeId.Ship(ShipType.Carrack);
+        private static readonly UnitTypeId Mandator = UnitTypeId.Ship(ShipType.Mandator);
+        private static readonly UnitTypeId YWing = UnitTypeId.Squadron(EmpireAtWar.Entities.Squadrons.SquadronType.YWing);
+
+        private static float[] NeutralWeights() =>
+            Enumerable.Repeat(1f, EnemyFleetPlanModel.JobCount).ToArray();
+
+        private static TestFleetUnits Units() => new TestFleetUnits()
+            .Unit(Pelta, 1800f, 3, 2)
+            .Unit(Arquitens, 3500f, 4, 3)
+            .Unit(Victory, 4200f, 5, 4)
+            .Unit(Carrack, 1600f, 4, 2)
+            .Unit(Mandator, 40000f, 35, 5)
+            .Unit(YWing, 550f, 1, 2);
+
+        private static bool Select(EnemyFleetPlanModel plan, TestFleetUnits units, out FleetPlanPick pick,
+            float spend = float.PositiveInfinity, int free = ROOM, int largestOwn = 0, float[] weights = null) =>
+            plan.TrySelect(units, spend, free, largestOwn, weights ?? NeutralWeights(), true, true, out pick);
+
+        [Test]
+        public void LargestDeficitShare_IsFilledFirst()
+        {
+            var jobs = new TestFleetJobs()
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+                .Add(FleetJob.Screen, FleetJobGrade.Quality, Carrack)
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 2)
+                .Count(FleetBudgetTier.Poor, FleetJob.Screen, 1);
+            TestFleetUnits units = Units().Own(Pelta, 1);
+            var plan = new EnemyFleetPlanModel(jobs);
+
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(Select(plan, units, out FleetPlanPick pick), Is.True);
+            Assert.That(pick.Job, Is.EqualTo(FleetJob.Screen), "Line is half full, Screen empty.");
+            Assert.That(pick.Unit, Is.EqualTo(Carrack));
+        }
+
+        [TestCase(2, 100000f, ShipType.Pelta)]
+        [TestCase(3, 2000f, ShipType.Pelta)]
+        [TestCase(3, 5000f, ShipType.Arquitens)]
+        public void Grade_StepsDownByLevelAndMoney(int level, float spend, ShipType expected)
+        {
+            var jobs = new TestFleetJobs()
+                .Add(FleetJob.Line, FleetJobGrade.Quality, Arquitens)
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 1);
+            TestFleetUnits units = Units();
+            units.Level = level;
+            var plan = new EnemyFleetPlanModel(jobs);
+
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(Select(plan, units, out FleetPlanPick pick, spend), Is.True);
+            Assert.That(pick.Unit, Is.EqualTo(UnitTypeId.Ship(expected)));
+        }
+
+        [Test]
+        public void LastResortUnit_CountsForItsOwnJobAndTheCoveredJob_InAPoorFleet()
+        {
+            var jobs = new TestFleetJobs()
+                .Add(FleetJob.Line, FleetJobGrade.Quality, Arquitens)
+                .Add(FleetJob.Artillery, FleetJobGrade.Quality, Victory)
+                .Add(FleetJob.Artillery, FleetJobGrade.LastResort, Arquitens)
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 1)
+                .Count(FleetBudgetTier.Poor, FleetJob.Artillery, 1);
+            TestFleetUnits units = Units().Own(Arquitens, 1);
+            var plan = new EnemyFleetPlanModel(jobs);
+
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(plan.Tier, Is.EqualTo(FleetBudgetTier.Poor));
+            Assert.That(plan.GetFilled(FleetJob.Line), Is.EqualTo(1));
+            Assert.That(plan.GetFilled(FleetJob.Artillery), Is.EqualTo(1));
+            Assert.That(plan.Wave, Is.EqualTo(2), "One ship completed both jobs of the wave.");
+        }
+
+        // D6: a richer fleet uses last-resort units only while the job has no unlocked entry of its own.
+        [TestCase(4, ShipType.Victory, 0)]
+        [TestCase(3, ShipType.Arquitens, 1)]
+        public void RichFleet_UsesLastResortOnlyWithoutAnUnlockedOwnEntry(int level, ShipType expected,
+            int ownedArquitensCounted)
+        {
+            var jobs = new TestFleetJobs()
+                .Add(FleetJob.Line, FleetJobGrade.Quality, Arquitens)
+                .Add(FleetJob.Artillery, FleetJobGrade.Quality, Victory)
+                .Add(FleetJob.Artillery, FleetJobGrade.LastResort, Arquitens)
+                .Count(FleetBudgetTier.Rich, FleetJob.Artillery, 2);
+            TestFleetUnits units = Units().Own(Arquitens, 1);
+            units.Level = level;
+            var plan = new EnemyFleetPlanModel(jobs);
+
+            plan.Evaluate(1000000f, 0f, units);
+
+            Assert.That(plan.Tier, Is.EqualTo(FleetBudgetTier.Rich));
+            Assert.That(plan.GetFilled(FleetJob.Artillery), Is.EqualTo(ownedArquitensCounted));
+            Assert.That(Select(plan, units, out FleetPlanPick pick), Is.True);
+            Assert.That(pick.Unit, Is.EqualTo(UnitTypeId.Ship(expected)));
+        }
+
+        [Test]
+        public void CompleteTemplate_StartsTheNextWave()
+        {
+            var jobs = new TestFleetJobs()
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+                .Add(FleetJob.Screen, FleetJobGrade.Quality, Carrack)
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 1)
+                .Count(FleetBudgetTier.Poor, FleetJob.Screen, 1);
+            TestFleetUnits units = Units().Own(Pelta, 1).Own(Carrack, 1);
+            var plan = new EnemyFleetPlanModel(jobs);
+
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(plan.Wave, Is.EqualTo(2));
+            Assert.That(plan.GetTarget(FleetJob.Line), Is.EqualTo(2));
+            Assert.That(Select(plan, units, out _), Is.True);
+        }
+
+        [TestCase(2000f, 0f, FleetBudgetTier.Poor)]
+        [TestCase(3600f, 0f, FleetBudgetTier.Medium)]
+        [TestCase(1000f, 10f, FleetBudgetTier.Medium)]
+        [TestCase(8000f, 0f, FleetBudgetTier.Rich)]
+        public void Budget_PicksTheRichestTemplateItPays(float money, float incomePerSecond, FleetBudgetTier expected)
+        {
+            var jobs = new TestFleetJobs { WaveSeconds = 300f }
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 1)
+                .Count(FleetBudgetTier.Medium, FleetJob.Line, 2)
+                .Count(FleetBudgetTier.Rich, FleetJob.Line, 4);
+            var plan = new EnemyFleetPlanModel(jobs);
+
+            plan.Evaluate(money, incomePerSecond, Units());
+
+            Assert.That(plan.Tier, Is.EqualTo(expected));
+        }
+
+        [TestCase(0, 0, false)]
+        [TestCase(1, 0, false)]
+        [TestCase(1, 40, true)]
+        public void SuperHeavy_JoinsFromTheSecondWave_WhenItFitsAfterOneLoss(int ownedLine, int free, bool expected)
+        {
+            var jobs = new TestFleetJobs()
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+                .Add(FleetJob.SuperHeavy, FleetJobGrade.Quality, Mandator)
+                .Count(FleetBudgetTier.Rich, FleetJob.Line, 1)
+                .Count(FleetBudgetTier.Rich, FleetJob.SuperHeavy, 1);
+            TestFleetUnits units = Units().Own(Pelta, ownedLine);
+            var plan = new EnemyFleetPlanModel(jobs);
+
+            plan.Evaluate(1000000f, 0f, units);
+            bool found = Select(plan, units, out FleetPlanPick pick, free: free, largestOwn: 3);
+
+            Assert.That(found && pick.Job == FleetJob.SuperHeavy, Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void HangarWings_CountTowardTheirJob()
+        {
+            var jobs = new TestFleetJobs()
+                .Add(FleetJob.BomberStrike, FleetJobGrade.Quality, YWing)
+                .Count(FleetBudgetTier.Poor, FleetJob.BomberStrike, 3);
+            TestFleetUnits units = Units().Own(YWing, 1).HangarWings(FleetJob.BomberStrike, 2);
+            var plan = new EnemyFleetPlanModel(jobs);
+
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(plan.GetFilled(FleetJob.BomberStrike), Is.EqualTo(3));
+            Assert.That(plan.WingTarget, Is.EqualTo(6), "A full bomber job starts the next wave.");
+        }
+
+        [Test]
+        public void JobWeight_BreaksAnEqualDeficit()
+        {
+            var jobs = new TestFleetJobs()
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+                .Add(FleetJob.Screen, FleetJobGrade.Quality, Carrack)
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 1)
+                .Count(FleetBudgetTier.Poor, FleetJob.Screen, 1);
+            TestFleetUnits units = Units();
+            var plan = new EnemyFleetPlanModel(jobs);
+            plan.Evaluate(0f, 0f, units);
+            float[] weights = NeutralWeights();
+            plan.RaiseJobWeight(Carrack, 2f, weights);
+
+            Assert.That(Select(plan, units, out FleetPlanPick neutral), Is.True);
+            Assert.That(Select(plan, units, out FleetPlanPick weighted, weights: weights), Is.True);
+            Assert.That(neutral.Job, Is.EqualTo(FleetJob.Line));
+            Assert.That(weighted.Job, Is.EqualTo(FleetJob.Screen));
+        }
+
+        [Test]
+        public void NothingFits_TheChoiceIsMarkedForTheCapRules()
+        {
+            var jobs = new TestFleetJobs()
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 1);
+            TestFleetUnits units = Units();
+            var plan = new EnemyFleetPlanModel(jobs);
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(Select(plan, units, out FleetPlanPick pick, free: 0), Is.True);
+            Assert.That(pick.FitsCapacity, Is.False);
+        }
+
+        [Test]
+        public void BlockedAndLockedJobs_DoNotHoldTheWave()
+        {
+            var jobs = new TestFleetJobs()
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+                .Add(FleetJob.Anchor, FleetJobGrade.Quality, Mandator)
+                .Add(FleetJob.Screen, FleetJobGrade.Quality, Carrack)
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 1)
+                .Count(FleetBudgetTier.Poor, FleetJob.Anchor, 1)
+                .Count(FleetBudgetTier.Poor, FleetJob.Screen, 1);
+            TestFleetUnits units = Units().Own(Pelta, 1).Block(Carrack);
+            units.Level = 2;
+            var plan = new EnemyFleetPlanModel(jobs);
+
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(plan.HasOpenJobs, Is.True);
+            Assert.That(plan.Wave, Is.EqualTo(2), "Anchor is locked and Screen at its limit: Line alone sets the wave.");
+        }
+    }
+}

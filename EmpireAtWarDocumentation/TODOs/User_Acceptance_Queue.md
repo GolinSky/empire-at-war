@@ -22,6 +22,11 @@ created: "2026-10-29\r"
 - [ ] [[Review/Features/Enemy_AI_Hit_And_Run]] — Attack the AI's station with a capital: the strike ships recover behind the station and return; a lost striker brings a held ship to the safe point (`reinforcementDrop`).
 - [ ] [[Review/Features/Enemy_AI_Hit_And_Run]] — Tune `Assets/Settings/Data/AI/EnemyHitAndRunSettings.asset` per difficulty (Easy pulls back later and reacts slower).
 
+## Enemy AI Fleet Jobs And Budget Tiers
+
+- [ ] [[Review/Features/Enemy_AI_Fleet_Jobs_And_Budget_Tiers]] — Level 5 skirmish (same save as 2026-11-27 13:56): AI buys ≥ 1 Screen ship and ≥ 5 bomber wings per wave; no unit type > 35% of ship buys; banked money < one Rich wave while a job is open (`fleetPlan` rows in `_ai.csv`).
+- [ ] [[Review/Features/Enemy_AI_Fleet_Jobs_And_Budget_Tiers]] — Wiped AI rebuilds a mixed Poor fleet (not one hull type); hero ships bought once affordable; tune `FleetTemplatesData.asset` counts if waves feel wrong.
+
 ## Enemy AI Rebuild And Reserve
 
 - [ ] [[Review/Bugs/Enemy_AI_Rebuild_And_Reserve]] — Skirmish: after an AI loses its stations and fleet, it rebuilds with cruisers/heavy cruisers instead of idling on credits (`counter-selection ... rebuild=True` in `_ai.csv`).

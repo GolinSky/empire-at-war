@@ -65,6 +65,20 @@ namespace EmpireAtWar.Tests.Editor
                     $"{entry.Ship.name} ({entry.Ship.ShipClass})");
         }
 
+        // Ordnance ⇔ a missile or torpedo mount on a ship without Artillery standoff.
+        [Test]
+        public void Ordnance_HasAMissileMount_AndNoArtillery()
+        {
+            foreach (ShipRoleEntry entry in _owners)
+            {
+                ShipData ship = entry.Ship;
+                Assert.That(ship.Roles.HasFlag(UnitRole.Ordnance), Is.EqualTo(ShipRoleRules.HasOrdnance(ship, _weapons)),
+                    $"{ship.name}: {ship.Roles}");
+                if (ship.Roles.HasFlag(UnitRole.Ordnance))
+                    Assert.That(ship.Roles.HasFlag(UnitRole.Artillery), Is.False, ship.name);
+            }
+        }
+
         [Test]
         public void Support_HasASupportAbility()
         {

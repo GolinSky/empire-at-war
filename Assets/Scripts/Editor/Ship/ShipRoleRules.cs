@@ -98,6 +98,15 @@ namespace EmpireAtWar.Editor
             return family;
         }
 
+        /// <summary>Any missile or torpedo mount, whatever its share of the guns.</summary>
+        public static bool HasMissileMount(ShipData ship, WeaponsData weapons) =>
+            ship.WeaponLoadout.Any(entry => entry.Count > 0 &&
+                                            MissileFamilies.Contains(weapons.GetProfile(entry.WeaponType).Family));
+
+        /// <summary>A missile or torpedo mount on a ship that does not stand off (<see cref="UnitRole.Artillery"/>).</summary>
+        public static bool HasOrdnance(ShipData ship, WeaponsData weapons) =>
+            !ship.UsesArtilleryStandoff && HasMissileMount(ship, weapons);
+
         public static bool HasSupportAbility(ShipData ship) => ship.Abilities.Any(SupportAbilities.Contains);
 
         public static bool HasIonAbility(ShipData ship) => ship.Abilities.Any(IonAbilities.Contains);
@@ -138,6 +147,7 @@ namespace EmpireAtWar.Editor
             if (IsIonSpecialist(ship, weapons)) roles |= UnitRole.IonSpecialist;
             if (IsLargestShare(ship, weapons, AntiStrikecraftFamilies)) roles |= UnitRole.AntiStrikecraft;
             if (ship.UsesArtilleryStandoff) roles |= UnitRole.Artillery;
+            if (HasOrdnance(ship, weapons)) roles |= UnitRole.Ordnance;
             if (HasSupportAbility(ship)) roles |= UnitRole.Support;
             return roles;
         }

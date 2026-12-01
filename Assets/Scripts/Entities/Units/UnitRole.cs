@@ -6,8 +6,8 @@ namespace EmpireAtWar.Entities.Units
     /// What a ship or squadron is for, so the AI can pick by need and class instead of by price alone. Several flags combine.
     /// Durability, speed and gun flags compare a ship with the ships of its own faction and class (every faction's when
     /// that class has fewer than three ships); what a whole faction shares (Empire slow, Rebellion fast) is the
-    /// faction's mark on its faction definition. The AI reads ship roles only to pick its rebuild pool
-    /// (<c>EnemyRebuildRolePolicy</c>, user 2026-11-26).
+    /// faction's mark on its faction definition. The AI buys by hand-made fleet jobs, not by roles
+    /// (<c>FleetJobsData</c>, 2026-12-01); <see cref="Ordnance"/> only validates last-resort artillery entries.
     /// </summary>
     [Flags]
     public enum UnitRole
@@ -41,6 +41,11 @@ namespace EmpireAtWar.Entities.Units
         /// Deals more damage to capital ships than most of its faction's class (heavy guns), or has an ability that
         /// disables them (ion pulse).
         /// </summary>
-        AntiCapital = 1 << 12
+        AntiCapital = 1 << 12,
+        /// <summary>
+        /// Carries a missile or torpedo mount but does not stand off like <see cref="Artillery"/>: it can stand in
+        /// for artillery when no true artillery ship is unlocked.
+        /// </summary>
+        Ordnance = 1 << 13
     }
 }

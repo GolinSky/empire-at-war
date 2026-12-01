@@ -1052,3 +1052,4 @@ MonoBehaviour:
   defendPlatforms: 0000000002000000030000000a000000
   superWeapons: 000000000100000002000000
   shipMarks: 0
+  fleetJobs: {fileID: 11400000, guid: d22814c92d2b6ee42bf89459bda38d3f, type: 2}

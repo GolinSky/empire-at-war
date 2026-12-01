@@ -1,0 +1,129 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c354866ea7be43f42ac644813dd3a545, type: 3}
+  m_Name: EmpireFleetJobs
+  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Services.Enemy.FleetJobsData
+  faction: 3
+  templates: {fileID: 11400000, guid: e290fbe7493f47f4f9c9a9fc754d186e, type: 2}
+  entries:
+  - job: 0
+    grade: 0
+    ship: 214
+    squadron: 0
+  - job: 0
+    grade: 0
+    ship: 213
+    squadron: 0
+  - job: 0
+    grade: 1
+    ship: 210
+    squadron: 0
+  - job: 0
+    grade: 2
+    ship: 212
+    squadron: 0
+  - job: 0
+    grade: 3
+    ship: 203
+    squadron: 0
+  - job: 1
+    grade: 0
+    ship: 205
+    squadron: 0
+  - job: 1
+    grade: 0
+    ship: 221
+    squadron: 0
+  - job: 1
+    grade: 1
+    ship: 201
+    squadron: 0
+  - job: 1
+    grade: 1
+    ship: 211
+    squadron: 0
+  - job: 1
+    grade: 2
+    ship: 216
+    squadron: 0
+  - job: 2
+    grade: 1
+    ship: 209
+    squadron: 0
+  - job: 2
+    grade: 2
+    ship: 320
+    squadron: 0
+  - job: 3
+    grade: 0
+    ship: 203
+    squadron: 0
+  - job: 3
+    grade: 1
+    ship: 204
+    squadron: 0
+  - job: 4
+    grade: 0
+    ship: 220
+    squadron: 0
+  - job: 4
+    grade: 1
+    ship: 202
+    squadron: 0
+  - job: 4
+    grade: 3
+    ship: 204
+    squadron: 0
+  - job: 4
+    grade: 3
+    ship: 209
+    squadron: 0
+  - job: 5
+    grade: 0
+    ship: 208
+    squadron: 0
+  - job: 5
+    grade: 2
+    ship: 215
+    squadron: 0
+  - job: 6
+    grade: 0
+    ship: 0
+    squadron: 205
+  - job: 6
+    grade: 2
+    ship: 0
+    squadron: 201
+  - job: 7
+    grade: 0
+    ship: 0
+    squadron: 207
+  - job: 7
+    grade: 1
+    ship: 0
+    squadron: 202
+  - job: 7
+    grade: 1
+    ship: 0
+    squadron: 203
+  - job: 7
+    grade: 2
+    ship: 0
+    squadron: 204
+  - job: 7
+    grade: 3
+    ship: 0
+    squadron: 200
+  - job: 8
+    grade: 0
+    ship: 207
+    squadron: 0

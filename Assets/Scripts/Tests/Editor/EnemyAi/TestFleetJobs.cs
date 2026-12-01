@@ -1,0 +1,32 @@
+using System.Collections.Generic;
+using EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan;
+using EmpireAtWar.Entities.Units;
+
+namespace EmpireAtWar.Tests.Editor
+{
+    /// <summary>A job list and fleet templates a test builds by hand; every template count starts at 0.</summary>
+    internal sealed class TestFleetJobs : IFleetJobs, IFleetTemplates
+    {
+        private readonly List<FleetJobEntry> _entries = new List<FleetJobEntry>();
+        private readonly Dictionary<(FleetBudgetTier, FleetJob), int> _counts = new Dictionary<(FleetBudgetTier, FleetJob), int>();
+
+        public IReadOnlyList<FleetJobEntry> Entries => _entries;
+        public IFleetTemplates Templates => this;
+        public float WaveSeconds { get; set; }
+
+        public TestFleetJobs Add(FleetJob job, FleetJobGrade grade, UnitTypeId unit)
+        {
+            _entries.Add(new FleetJobEntry(job, grade, unit));
+            return this;
+        }
+
+        public TestFleetJobs Count(FleetBudgetTier tier, FleetJob job, int count)
+        {
+            _counts[(tier, job)] = count;
+            return this;
+        }
+
+        public int GetCount(FleetBudgetTier tier, FleetJob job) =>
+            _counts.TryGetValue((tier, job), out int count) ? count : 0;
+    }
+}

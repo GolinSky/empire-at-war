@@ -1,0 +1,25 @@
+namespace EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan
+{
+    /// <summary>What a bought unit is for in the AI fleet. Hand-made per faction, never derived from roles.</summary>
+    public enum FleetJob
+    {
+        /// <summary>Takes the fire: the fattest hull.</summary>
+        Anchor = 0,
+        /// <summary>Capital with guns and a hangar.</summary>
+        CapitalCarrier = 1,
+        /// <summary>Small carrier and cruiser.</summary>
+        LightCarrier = 2,
+        /// <summary>Small damage cruiser.</summary>
+        Line = 3,
+        /// <summary>Torpedo or missile ship that stands off.</summary>
+        Artillery = 4,
+        /// <summary>Kills bombers that attack the fleet; only ships that pick strikecraft.</summary>
+        Screen = 5,
+        /// <summary>Bomber wings.</summary>
+        BomberStrike = 6,
+        /// <summary>Fighter and interceptor wings against enemy wings.</summary>
+        FighterCover = 7,
+        /// <summary>Dreadnought: wanted from the second wave on, only when it fits after one loss of the largest ship.</summary>
+        SuperHeavy = 8
+    }
+}

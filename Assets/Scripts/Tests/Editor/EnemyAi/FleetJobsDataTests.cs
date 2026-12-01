@@ -1,0 +1,159 @@
+using System.Collections.Generic;
+using System.Linq;
+using EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan;
+using EmpireAtWar.Entities.Ship.Data;
+using EmpireAtWar.Entities.Ship.StateMachine;
+using EmpireAtWar.Entities.Squadrons.Data;
+using EmpireAtWar.Entities.Units;
+using EmpireAtWar.Models.Factions;
+using EmpireAtWar.Services.Enemy;
+using NUnit.Framework;
+using UnityEditor;
+
+namespace EmpireAtWar.Tests.Editor
+{
+    /// <summary>
+    /// Every faction's shipped AI job list agrees with its roster and the job rules. No price or count is pinned: grade
+    /// order is checked against the faction's own prices.
+    /// </summary>
+    [Category("EnemyAi")]
+    public sealed class FleetJobsDataTests
+    {
+        private const string SHIPS_DATA_PATH = "Assets/Settings/Data/Ship/Shared/ShipsData.asset";
+        private const string SQUADRON_DATA_FOLDER = "Assets/Settings/Data/Squadron/";
+
+        private static readonly FleetJob[] RequiredJobs =
+            { FleetJob.Line, FleetJob.Screen, FleetJob.BomberStrike, FleetJob.FighterCover };
+
+        private List<FactionDefinition> _factions;
+        private ShipsData _shipsData;
+
+        [OneTimeSetUp]
+        public void Load()
+        {
+            _shipsData = AssetDatabase.LoadAssetAtPath<ShipsData>(SHIPS_DATA_PATH);
+            _factions = AssetDatabase.FindAssets("t:" + nameof(FactionDefinition))
+                .Select(guid => AssetDatabase.LoadAssetAtPath<FactionDefinition>(AssetDatabase.GUIDToAssetPath(guid)))
+                .ToList();
+            Assert.That(_factions, Is.Not.Empty);
+        }
+
+        private ShipData Ship(UnitTypeId unit) =>
+            AssetDatabase.LoadAssetAtPath<ShipData>(AssetDatabase.GUIDToAssetPath(_shipsData.GetShipDataPath(unit.ShipType)));
+
+        private static SquadronData Squadron(UnitTypeId unit) =>
+            AssetDatabase.LoadAssetAtPath<SquadronData>($"{SQUADRON_DATA_FOLDER}{unit.SquadronType}SquadronData.asset");
+
+        private static FactionData Data(FactionDefinition faction, UnitTypeId unit) => unit.IsShip
+            ? faction.Ships.TryGetValue(unit.ShipType, out FactionData ship) ? ship : null
+            : faction.Squadrons.TryGetValue(unit.SquadronType, out FactionData squadron) ? squadron : null;
+
+        [Test]
+        public void EveryFaction_HasItsOwnJobList_WithTheSharedTemplates()
+        {
+            var templates = new HashSet<FleetTemplatesData>();
+            foreach (FactionDefinition faction in _factions)
+            {
+                Assert.That(faction.FleetJobs, Is.Not.Null, faction.name);
+                Assert.That(faction.FleetJobs.Faction, Is.EqualTo(faction.FactionType), faction.name);
+                Assert.That(faction.FleetJobs.TemplatesData, Is.Not.Null, faction.name);
+                templates.Add(faction.FleetJobs.TemplatesData);
+            }
+            Assert.That(templates, Has.Count.EqualTo(1), "Every faction shares one template asset.");
+        }
+
+        [Test]
+        public void EveryEntry_IsANonHeroUnitOfThatFactionsRoster()
+        {
+            foreach (FactionDefinition faction in _factions)
+            foreach (FleetJobEntry entry in faction.FleetJobs.Entries)
+            {
+                FactionData data = Data(faction, entry.Unit);
+                Assert.That(data, Is.Not.Null, $"{faction.FactionType}: {entry.Unit} is not in the roster.");
+                Assert.That(data.IsHero, Is.False, $"{faction.FactionType}: {entry.Unit} is a hero (D7).");
+            }
+        }
+
+        [Test]
+        public void EveryUnit_HasAtMostOneOwnJob_AndOneEntryPerJob()
+        {
+            foreach (FactionDefinition faction in _factions)
+            {
+                IReadOnlyList<FleetJobEntry> entries = faction.FleetJobs.Entries;
+                foreach (IGrouping<UnitTypeId, FleetJobEntry> unit in entries.GroupBy(entry => entry.Unit))
+                {
+                    Assert.That(unit.Count(entry => entry.Grade != FleetJobGrade.LastResort), Is.LessThanOrEqualTo(1),
+                        $"{faction.FactionType}: {unit.Key}");
+                    Assert.That(unit.Select(entry => entry.Job).Distinct().Count(), Is.EqualTo(unit.Count()),
+                        $"{faction.FactionType}: {unit.Key}");
+                }
+            }
+        }
+
+        [Test]
+        public void EveryFaction_FillsLineScreenBombersAndFighters()
+        {
+            foreach (FactionDefinition faction in _factions)
+            foreach (FleetJob job in RequiredJobs)
+                Assert.That(faction.FleetJobs.Entries.Any(entry =>
+                        entry.Job == job && entry.Grade != FleetJobGrade.LastResort), Is.True,
+                    $"{faction.FactionType}: {job}");
+        }
+
+        [Test]
+        public void ShipJobs_HoldShips_AndWingJobs_HoldTheirWingClass()
+        {
+            foreach (FactionDefinition faction in _factions)
+            foreach (FleetJobEntry entry in faction.FleetJobs.Entries)
+            {
+                string label = $"{faction.FactionType} {entry.Job}: {entry.Unit}";
+                Assert.That(entry.Unit.IsSquadron, Is.EqualTo(entry.Job.IsWing()), label);
+                if (entry.Job == FleetJob.BomberStrike)
+                    Assert.That(Squadron(entry.Unit).ShipClass, Is.EqualTo(ShipClass.Bomber), label);
+                if (entry.Job == FleetJob.FighterCover)
+                    Assert.That(Squadron(entry.Unit).ShipClass, Is.EqualTo(ShipClass.Fighter).Or.EqualTo(ShipClass.Interceptor), label);
+            }
+        }
+
+        [Test]
+        public void ScreenShips_PickStrikecraft()
+        {
+            foreach (FactionDefinition faction in _factions)
+            foreach (FleetJobEntry entry in faction.FleetJobs.Entries.Where(entry => entry.Job == FleetJob.Screen))
+            {
+                ShipData ship = Ship(entry.Unit);
+                Assert.That(ShipEngagement.PicksStrikecraft(ship.Roles, ship.ShipClass), Is.True,
+                    $"{faction.FactionType}: {entry.Unit} ({ship.ShipClass}, {ship.Roles})");
+            }
+        }
+
+        // D6: a last-resort artillery ship stands in with its missiles or torpedoes.
+        [Test]
+        public void LastResortArtillery_CarriesOrdnance()
+        {
+            foreach (FactionDefinition faction in _factions)
+            foreach (FleetJobEntry entry in faction.FleetJobs.Entries.Where(entry =>
+                         entry.Job == FleetJob.Artillery && entry.Grade == FleetJobGrade.LastResort))
+                Assert.That(Ship(entry.Unit).Roles.HasFlag(UnitRole.Ordnance), Is.True,
+                    $"{faction.FactionType}: {entry.Unit}");
+        }
+
+        [Test]
+        public void OwnGrades_FollowThePriceOrderWithinAJob()
+        {
+            foreach (FactionDefinition faction in _factions)
+            foreach (IGrouping<FleetJob, FleetJobEntry> job in faction.FleetJobs.Entries
+                         .Where(entry => entry.Grade != FleetJobGrade.LastResort).GroupBy(entry => entry.Job))
+            {
+                var grades = job.GroupBy(entry => entry.Grade).OrderBy(grade => grade.Key).ToList();
+                for (int i = 1; i < grades.Count; i++)
+                {
+                    float cheapestBetter = grades[i - 1].Min(entry => Data(faction, entry.Unit).Price);
+                    float dearestWorse = grades[i].Max(entry => Data(faction, entry.Unit).Price);
+                    Assert.That(dearestWorse, Is.LessThanOrEqualTo(cheapestBetter),
+                        $"{faction.FactionType} {job.Key}: {grades[i].Key} costs more than {grades[i - 1].Key}");
+                }
+            }
+        }
+    }
+}

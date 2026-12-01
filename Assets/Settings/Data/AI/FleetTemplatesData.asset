@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9449b4018c27da445bf854dd04978352, type: 3}
+  m_Name: FleetTemplatesData
+  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Services.Enemy.FleetTemplatesData
+  waveSeconds: 120
+  poor:
+    anchor: 0
+    capitalCarrier: 0
+    lightCarrier: 2
+    line: 1
+    artillery: 2
+    screen: 0
+    bomberStrike: 3
+    fighterCover: 0
+    superHeavy: 0
+  medium:
+    anchor: 0
+    capitalCarrier: 1
+    lightCarrier: 0
+    line: 2
+    artillery: 1
+    screen: 1
+    bomberStrike: 5
+    fighterCover: 2
+    superHeavy: 0
+  rich:
+    anchor: 1
+    capitalCarrier: 2
+    lightCarrier: 2
+    line: 4
+    artillery: 3
+    screen: 2
+    bomberStrike: 10
+    fighterCover: 4
+    superHeavy: 1

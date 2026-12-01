@@ -8,6 +8,7 @@ using EmpireAtWar.Services.Stations;
 using EmpireAtWar.Entities.DefendPlatform;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
+using EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan;
 using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Entities.MiningFacility;
@@ -15,6 +16,7 @@ using EmpireAtWar.Entities.SpaceStation;
 using EmpireAtWar.Entities.Squadrons;
 using EmpireAtWar.Models.Economy;
 using EmpireAtWar.Models.Factions;
+using EmpireAtWar.Services.Economy;
 using EmpireAtWar.Services.Saves;
 using EmpireAtWar.Models.Reinforcement;
 using Unity.Profiling;
@@ -28,6 +30,7 @@ namespace EmpireAtWar.Services.Enemy
 
         private const float MINIMUM_PRODUCTION_INTERVAL = 1f;
 
+        /// <summary>Wings per ship while the fleet plan has no open job (its wing target replaces this).</summary>
         private const int SHIPS_PER_SQUADRON = 2;
         private const int MINIMUM_CAPTURE_WINGS = 3;
         private const float COMBAT_RESEARCH_INTERVAL = 30f;
@@ -35,8 +38,6 @@ namespace EmpireAtWar.Services.Enemy
         public const int MAX_ACTIVE_COMBAT_RESEARCH = 2;
         private const float STATION_PLACEMENT_RETRY_SECONDS = 10f;
         private const int MAX_LEVEL1_CORVETTES = 2;
-        /// <summary>Bombers are wanted only to raid: at most this many per known hostile mine.</summary>
-        private const int BOMBERS_PER_HOSTILE_MINE = 3;
         /// <summary>Wings capture the opening; the first corvette may be bought from this battle time.</summary>
         public const float OPENING_NO_CORVETTE_SECONDS = 30f;
         private const float NON_COMPETING_RESEARCH_SHARE = 0.25f;
@@ -71,6 +72,12 @@ namespace EmpireAtWar.Services.Enemy
         private readonly EnemyAiScheduler _scheduler;
         private readonly IEnemySquadronCommander _squadrons;
         private readonly SecondStationLevelModel _secondStation;
+        private readonly EnemyFleetPlanModel _fleetPlan;
+        private readonly IIncomeRate _incomeRate;
+        private readonly FleetUnitStatus _unitStatus;
+        private readonly float[] _jobWeights = new float[EnemyFleetPlanModel.JobCount];
+        private readonly List<double> _candidateScores = new List<double>();
+        private readonly System.Text.StringBuilder _fleetPlanText = new System.Text.StringBuilder();
 
         private EnemyAiScheduler.WorkHandle _workHandle;
 
@@ -93,8 +100,6 @@ namespace EmpireAtWar.Services.Enemy
         private string _savingUnit = "";
         /// <summary>The last evaluation's ship choice was affordable but blocked by the unit cap (W34 b).</summary>
         private bool _capacityBlocked;
-        /// <summary>Fewer ships than a capital escort and no capital to land: the role rebuild pool applies.</summary>
-        private bool _rebuilding;
         private float _savingSince = -1f;
         private int _lastShipCount = -1;
         private float _lastShipLossAt = float.NegativeInfinity;
@@ -143,8 +148,13 @@ namespace EmpireAtWar.Services.Enemy
             EnemyStationPressureTracker stationPressure,
             EnemyAiScheduler scheduler,
             IEnemySquadronCommander squadrons,
-            SecondStationLevelModel secondStation)
+            SecondStationLevelModel secondStation,
+            EnemyFleetPlanModel fleetPlan,
+            IIncomeRate incomeRate)
         {
+            _fleetPlan = fleetPlan;
+            _incomeRate = incomeRate;
+            _unitStatus = new FleetUnitStatus(this);
             _secondStation = secondStation;
             _squadrons = squadrons;
             _scheduler = scheduler;
@@ -216,11 +226,11 @@ namespace EmpireAtWar.Services.Enemy
         private void EvaluateProduction()
         {
             using var sample = _evaluateMarker.Auto();
-            _rebuilding = EnemyRebuildRolePolicy.IsRebuilding(_stateProvider.ActiveShipCount,
-                EnemyForwardSpawnAnchors.CAPITAL_ESCORT_SHIPS, HasLandableAffordableCapital());
+            _fleetPlan.Evaluate(_economyModel.Money, _incomeRate.IncomePerSecond, _unitStatus);
             if (TryBuyPatrolWing()) return;
             int shipCount = CountReservedShips();
             if (TryBuyHeroWing(shipCount)) return;
+            if (TryBuyHeroShip(shipCount)) return;
             if (TryBuyAllySiegePlatform()) return;
             int miningFacilityCount = CountReservedMiningFacilities();
             int defensePlatformCount = CountReservedDefensePlatforms();
@@ -253,40 +263,47 @@ namespace EmpireAtWar.Services.Enemy
                 GetCaptureWingTarget();
             // A small or losing fleet buys what fights now; only a strong fleet may save for a unit it cannot pay.
             bool buyNow = _stationPressure.HasPressure || !CanSaveForUnit(shipCount);
-            UnitTypeId counterId = default;
-            FactionData counterData = null;
-            bool hasCounter = !hasDefenseShip && !needsCaptureWings && TrySelectCounterUnit(
+            // Normal buying fills the fleet plan's jobs; a critical station, missing capture wings, a dying fleet and the
+            // level-1 opening keep their own paths. With open jobs and nothing payable the plan waits (no round-robin).
+            bool usePlan = UsesFleetPlan(critical, needsCaptureWings);
+            UnitTypeId pickId = default;
+            FactionData pickData = null;
+            bool pickedByPlan = usePlan && TrySelectPlanUnit(shipCount, hasSquadronRoom, buyNow,
+                out pickId, out pickData);
+            bool hasPick = pickedByPlan || !usePlan && !hasDefenseShip && !needsCaptureWings && TrySelectCounterUnit(
                 !hasSquadronRoom || !critical && canOrderShips && _decisionModel.NeedsMinimumFleet(shipCount),
-                hasSquadronRoom, buyNow, out counterId, out counterData);
-            bool hasSquadronFallback = !hasCounter && (needsCaptureWings || !critical && !canOrderShips) &&
+                hasSquadronRoom, buyNow, out pickId, out pickData);
+            bool hasSquadronFallback = !hasPick && !usePlan && (needsCaptureWings || !critical && !canOrderShips) &&
                                        TrySelectSquadron(shipCount, out squadron, needsCaptureWings) &&
                                        IsAffordable(squadron.Value);
             // Under station pressure money buys what can fight now; saving for a capital loses the station.
             bool hasShip = hasDefenseShip ||
-                           !critical && !hasCounter && !hasSquadronFallback && canOrderShips && TrySelectShip(shipCount,
-                               out ship, requireAffordable: buyNow);
+                           !critical && !usePlan && !hasPick && !hasSquadronFallback && canOrderShips &&
+                           TrySelectShip(shipCount, out ship, requireAffordable: buyNow);
             // F4: with nothing that arrives in time, the quickest paid ship still defends the falling station.
-            if (critical && !hasCounter && !hasShip && !hasSquadronFallback && canOrderShips &&
+            if (critical && !hasPick && !hasShip && !hasSquadronFallback && canOrderShips &&
                 TrySelectShip(shipCount, out ship, requireAffordable: true, allowLateDefender: true))
                 hasShip = true;
-            bool hasShipOption = hasCounter || hasShip || hasSquadronFallback;
-            FactionData shipChoice = hasCounter ? counterData : hasShip ? ship.Value : squadron.Value;
+            bool hasShipOption = hasPick || hasShip || hasSquadronFallback;
+            FactionData shipChoice = hasPick ? pickData : hasShip ? ship.Value : squadron.Value;
             // W46: a choice that does not fit the free capacity keeps being saved for, but money for both it and an
             // affordable ship that fits buys the fitting ship now.
             KeyValuePair<ShipType, FactionData> fitting = default;
-            bool buysFittingShip = !critical && hasShipOption && canOrderShips && !FitsRemainingCapacity(shipChoice) &&
+            // The fleet plan already prefers a fitting unit of a short job; at the cap its choice waits for the cap rules.
+            bool buysFittingShip = !critical && !pickedByPlan && hasShipOption && canOrderShips &&
+                !FitsRemainingCapacity(shipChoice) &&
                 TrySelectShip(shipCount, out fitting, requireAffordable: true) &&
                 _economyModel.Money >= shipChoice.Price + fitting.Value.Price;
             if (buysFittingShip)
             {
-                UnitTypeId savedFor = hasCounter ? counterId : hasShip
+                UnitTypeId savedFor = hasPick ? pickId : hasShip
                     ? UnitTypeId.Ship(ship.Key) : UnitTypeId.Squadron(squadron.Key);
                 EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "fittingShip",
                     FormattableString.Invariant(
                         $"unit={fitting.Key};cost={fitting.Value.Price};savingFor={savedFor};savingCost={shipChoice.Price};money={_economyModel.Money:F1}"));
                 ship = fitting;
                 hasShip = true;
-                hasCounter = false;
+                hasPick = false;
                 hasSquadronFallback = false;
                 shipChoice = fitting.Value;
             }
@@ -315,7 +332,7 @@ namespace EmpireAtWar.Services.Enemy
                     ? !firstPlatformsOnly
                     : _enemyStructurePlacementService.TryGetDefensePosition(shipBlockedByCapacity, firstPlatformsOnly,
                         EnemyPlatformTier.IsBig(defense.Value), out _));
-            UnitTypeId combatChoice = hasCounter ? counterId : hasShip
+            UnitTypeId combatChoice = hasPick ? pickId : hasShip
                 ? UnitTypeId.Ship(ship.Key) : UnitTypeId.Squadron(squadron.Key);
             if (_stationPressure.IsStationCritical && !hasShipOption)
             {
@@ -450,18 +467,19 @@ namespace EmpireAtWar.Services.Enemy
                 TrackSaving(secondStationLevelDue ? $"SecondStationLevel{_secondStation.CurrentLevel + 1}" : "SecondStation");
                 return;
             }
-            if (category == EnemyProductionCategory.Ship && _factionModel.CurrentLevel >= 4 &&
+            // Fleet plan picks bypass the level-4 capital override: the plan's jobs already hold the capitals.
+            if (category == EnemyProductionCategory.Ship && !pickedByPlan && _factionModel.CurrentLevel >= 4 &&
                 _stateProvider.CurrentState is (EnemyStrategicState.Consolidate or EnemyStrategicState.AssaultBase or
                     EnemyStrategicState.RaidStructures) &&
                 TrySelectShip(shipCount, out var capital, requireAffordable: true, capitalOnly: true))
             {
                 ship = capital;
-                hasCounter = false;
+                hasPick = false;
                 hasSquadronFallback = false;
                 combatChoice = UnitTypeId.Ship(ship.Key);
             }
 
-            bool buildSquadron = !_stationPressure.IsStationCritical && !hasCounter && !buysFittingShip &&
+            bool buildSquadron = !_stationPressure.IsStationCritical && !hasPick && !buysFittingShip &&
                                  category == EnemyProductionCategory.Ship &&
                                  (hasSquadronFallback ||
                                   !_decisionModel.NeedsMinimumFleet(shipCount) &&
@@ -472,14 +490,14 @@ namespace EmpireAtWar.Services.Enemy
             // Satellites and mines on captured sites are paid before any ship and any extra wing; only missing capture
             // wings keep being bought meanwhile.
             if (!critical && PriorityConstructionPending && category == EnemyProductionCategory.Ship &&
-                !(buildSquadron && needsCaptureWings) && !(hasCounter && !counterId.IsShip))
+                !(buildSquadron && needsCaptureWings) && !(hasPick && !pickedByPlan && !pickId.IsShip))
                 return;
             UnitRequest request = category switch
             {
-                EnemyProductionCategory.Ship when hasCounter && counterId.IsShip =>
-                    _requestFactory.ConstructUnitRequest(counterData, counterId.ShipType),
-                EnemyProductionCategory.Ship when hasCounter =>
-                    _requestFactory.ConstructUnitRequest(counterData, counterId.SquadronType),
+                EnemyProductionCategory.Ship when hasPick && pickId.IsShip =>
+                    _requestFactory.ConstructUnitRequest(pickData, pickId.ShipType),
+                EnemyProductionCategory.Ship when hasPick =>
+                    _requestFactory.ConstructUnitRequest(pickData, pickId.SquadronType),
                 EnemyProductionCategory.Ship when buildSquadron =>
                     _requestFactory.ConstructUnitRequest(squadron.Value, squadron.Key),
                 EnemyProductionCategory.Ship =>
@@ -513,13 +531,14 @@ namespace EmpireAtWar.Services.Enemy
 
             Debug.Log(
                 $"[EnemyAI:Production] BattleTime={BattleClock.CurrentElapsed:F1}, Player={_owner.Id}:{_owner.Faction}, State={_stateProvider.CurrentState}, " +
-                $"FactionLevel={_factionModel.CurrentLevel}, Category={category}, Counter={hasCounter}, " +
+                $"FactionLevel={_factionModel.CurrentLevel}, Category={category}, Counter={hasPick && !pickedByPlan}, " +
+                $"FleetPlan={pickedByPlan}, " +
                 $"Unit={request.Id}, Mining={miningFacilityCount}/{miningFacilityTarget}, " +
                 $"Defense={defensePlatformCount}/{snapshot.DefensePlatformTarget}, " +
                 $"Cost={request.FactionData.Price}, " +
                 $"Money={_economyModel.Money}");
             EnemyAiTelemetry.RecordPurchase(_owner.Id, _owner.Faction, _stateProvider.CurrentState, category,
-                hasCounter, request.Id, request.FactionData.Price, _economyModel.Money,
+                hasPick && !pickedByPlan, request.Id, request.FactionData.Price, _economyModel.Money,
                 _stationPressure.IsStationCritical,
                 category == EnemyProductionCategory.Ship ? GetArrivalSeconds(
                     buildSquadron ? UnitTypeId.Squadron(squadron.Key) : combatChoice,
@@ -540,8 +559,8 @@ namespace EmpireAtWar.Services.Enemy
             }
             else
                 _purchaseProcessor.Purchase(request);
-            if (category == EnemyProductionCategory.Ship && request is ShipUnitRequest)
-                TryBuySurplusShip(moneyBefore, request.FactionData);
+            if (category == EnemyProductionCategory.Ship && (request is ShipUnitRequest || pickedByPlan))
+                TryBuySurplusShip(moneyBefore, request.FactionData, pickedByPlan);
             if (category == EnemyProductionCategory.Mining && isMinerRebuy)
                 _nextMinerRebuyTime = BattleClock.CurrentElapsed + MINER_REBUY_INTERVAL;
             if (category == EnemyProductionCategory.Research && !canResearchIncome)
@@ -676,10 +695,7 @@ namespace EmpireAtWar.Services.Enemy
         /// </summary>
         private float GetReplacementPrice(FactionData shipChoice)
         {
-            int largestOwn = 0;
-            foreach (KeyValuePair<ShipType, FactionData> option in _factionModel.ShipFactionData)
-                if (_unitLimitModel.GetReservedCount<ShipUnitRequest>(option.Key.ToString()) > 0)
-                    largestOwn = Math.Max(largestOwn, option.Value.UnitCapacity);
+            int largestOwn = GetLargestOwnCapacity();
             int free = PurchaseCapacityLimit - _unitLimitModel.CurrentUnitCapacity;
             if (FitsAfterOneLoss(shipChoice.UnitCapacity, free, largestOwn)) return shipChoice.Price;
             int dearest = 0;
@@ -792,8 +808,9 @@ namespace EmpireAtWar.Services.Enemy
             foreach (KeyValuePair<ShipType, FactionData> option in _factionModel.ShipFactionData)
             {
                 UnitTypeId unitId = UnitTypeId.Ship(option.Key);
+                // D7: hero ships have their own rule (TryBuyHeroShip), never a counter pick.
                 AddCounterOption<ShipUnitRequest>(unitId, option.Key.ToString(), option.Value,
-                    IsAvailable(option.Value) && IsShipClassAllowed(unitId) &&
+                    !option.Value.IsHero && IsAvailable(option.Value) && IsShipClassAllowed(unitId) &&
                     IsShipTierAllowed(option.Value, unitId), hasSquadronRoom, requireAffordable);
             }
 
@@ -823,7 +840,7 @@ namespace EmpireAtWar.Services.Enemy
             selectedData = _candidateData[index];
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "counter-selection",
                 $"unit={selectedId};candidates={_candidates.Count};score={_counterModel.SelectedScore:F6};" +
-                $"strikecraftCovered={_counterModel.StrikecraftCovered};rebuild={_rebuilding};" +
+                $"strikecraftCovered={_counterModel.StrikecraftCovered};" +
                 $"capacity={_unitLimitModel.CurrentUnitCapacity}/{PurchaseCapacityLimit};" +
                 $"live={_unitLimitModel.DeployedUnitCapacity}/{_reinforcementData.MaxUnitCapacity};" +
                 $"required={selectedData.UnitCapacity};cost={selectedData.Price};money={_economyModel.Money}");
@@ -891,7 +908,8 @@ namespace EmpireAtWar.Services.Enemy
             {
                 // Affordability is checked after selection so the AI saves for higher-tier ships.
                 UnitTypeId unitType = UnitTypeId.Ship(option.Key);
-                if (!IsAvailable(option.Value) || !IsShipClassAllowed(unitType) ||
+                // D7: hero ships have their own rule (TryBuyHeroShip), never a balance pick.
+                if (option.Value.IsHero || !IsAvailable(option.Value) || !IsShipClassAllowed(unitType) ||
                     !IsShipTierAllowed(option.Value, unitType) ||
                     !CanReserve<ShipUnitRequest>(
                         option.Key.ToString(),
@@ -918,7 +936,6 @@ namespace EmpireAtWar.Services.Enemy
                     reservedCount,
                     option.Value.BuildTime,
                     option.Value.UnitCapacity,
-                    option.Value.MaxCount,
                     combatValuePerCredit,
                     fits);
                 if (_stationPressure.IsStationCritical)
@@ -1066,7 +1083,8 @@ namespace EmpireAtWar.Services.Enemy
         }
 
         /// <summary>
-        /// True while wings number fewer than one per <see cref="SHIPS_PER_SQUADRON"/> ships. Before the first ship is
+        /// True while wings number fewer than the fleet plan's wave wants (bomber and fighter jobs; one per
+        /// <see cref="SHIPS_PER_SQUADRON"/> ships without an open plan job), never fewer than the capture wings. Before the first ship is
         /// bought the wings are the whole fleet and stop at the opening cap (<see cref="EnemyWingPricing"/>: 6 cheap,
         /// 4 otherwise), so the opening money reaches mines and satellites.
         /// </summary>
@@ -1076,7 +1094,8 @@ namespace EmpireAtWar.Services.Enemy
             int wings = CountReservedSquadrons() + CountHangarSquadrons();
             if (_stationPressure.IsStationCritical) return wings < MINIMUM_CAPTURE_WINGS;
             if (shipCount == 0) return wings < GetOpeningWingCap();
-            return wings < Math.Max(GetCaptureWingTarget(), shipCount / SHIPS_PER_SQUADRON);
+            int fleetWings = _fleetPlan.HasOpenJobs ? _fleetPlan.WingTarget : shipCount / SHIPS_PER_SQUADRON;
+            return wings < Math.Max(GetCaptureWingTarget(), fleetWings);
         }
 
         private int GetOpeningWingCap() =>
@@ -1106,25 +1125,45 @@ namespace EmpireAtWar.Services.Enemy
         /// and one waiting build per type (W18) end the loop; so does a purchase that spends nothing. From level 2:
         /// level-1 corvettes stay one at a time.
         /// </summary>
-        private void TryBuySurplusShip(float moneyBefore, FactionData bought)
+        /// <param name="byPlan">The first purchase filled a fleet plan job: the extra units fill the next short jobs.</param>
+        private void TryBuySurplusShip(float moneyBefore, FactionData bought, bool byPlan)
         {
             if (_factionModel.CurrentLevel < 2 || _stationPressure.IsStationCritical) return;
             float money = moneyBefore;
             float price = bought.Price;
-            while (money >= SURPLUS_SHIP_FACTOR * price && CanOrderAnyShip() &&
-                   TrySelectShip(CountReservedShips(), out KeyValuePair<ShipType, FactionData> extra,
-                       requireAffordable: true))
+            while (money >= SURPLUS_SHIP_FACTOR * price && TrySelectSurplusUnit(byPlan, out UnitRequest request))
             {
                 EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "surplusShip",
-                    FormattableString.Invariant($"unit={extra.Key};cost={extra.Value.Price};money={_economyModel.Money:F1}"));
-                UnitRequest request = _requestFactory.ConstructUnitRequest(extra.Value, extra.Key);
+                    FormattableString.Invariant(
+                        $"unit={request.Id};cost={request.FactionData.Price};money={_economyModel.Money:F1};plan={byPlan}"));
                 RecordExtraPurchase(request);
                 float beforePurchase = _economyModel.Money;
                 _purchaseProcessor.Purchase(request);
                 if (_economyModel.Money >= beforePurchase) return;
                 money = _economyModel.Money;
-                price = extra.Value.Price;
+                price = request.FactionData.Price;
             }
+        }
+
+        /// <summary>A payable unit that fits now: the fleet plan's next pick, or the balance ship choice.</summary>
+        private bool TrySelectSurplusUnit(bool byPlan, out UnitRequest request)
+        {
+            request = null;
+            if (!byPlan)
+            {
+                if (!CanOrderAnyShip() || !TrySelectShip(CountReservedShips(),
+                        out KeyValuePair<ShipType, FactionData> extra, requireAffordable: true)) return false;
+                request = _requestFactory.ConstructUnitRequest(extra.Value, extra.Key);
+                return true;
+            }
+            int shipCount = CountReservedShips();
+            _fleetPlan.Evaluate(_economyModel.Money, _incomeRate.IncomePerSecond, _unitStatus);
+            if (!TrySelectPlanUnit(shipCount, HasSquadronRoom(shipCount), true,
+                    out UnitTypeId id, out FactionData data) || !FitsRemainingCapacity(data)) return false;
+            request = id.IsShip
+                ? _requestFactory.ConstructUnitRequest(data, id.ShipType)
+                : _requestFactory.ConstructUnitRequest(data, id.SquadronType);
+            return true;
         }
 
         private void TrackSaving(string unit)
@@ -1165,25 +1204,8 @@ namespace EmpireAtWar.Services.Enemy
                 return _factionModel.CurrentLevel == 1 && BattleClock.CurrentElapsed >= OPENING_NO_CORVETTE_SECONDS &&
                     CountReservedLevel1Corvettes() < MAX_LEVEL1_CORVETTES;
             if (_stationPressure.IsStationCritical) return true;
-            if (_rebuilding && IsRebuildShip(id)) return true;
             int floor = GetShipTierFloor();
             return data.AvailableLevel >= floor || GetValuePerCredit(id, data) > GetBestSpanValuePerCredit(floor);
-        }
-
-        private bool IsRebuildShip(UnitTypeId id) =>
-            EnemyRebuildRolePolicy.IsRebuildShip(_profileCatalog.Get(id).ShipClass, _profileCatalog.Get(id).Roles);
-
-        /// <summary>An unlocked assault capital that lands now (W56), is paid for and fits the purchase capacity.</summary>
-        private bool HasLandableAffordableCapital()
-        {
-            foreach (KeyValuePair<ShipType, FactionData> option in _factionModel.ShipFactionData)
-            {
-                UnitTypeId id = UnitTypeId.Ship(option.Key);
-                if (IsAvailable(option.Value) && IsAffordable(option.Value) && FitsRemainingCapacity(option.Value) &&
-                    _factionModel.IsAssaultCapital(option.Key, _profileCatalog.Get(id).ShipClass) && CanLandShip(id))
-                    return true;
-            }
-            return false;
         }
 
         private float GetValuePerCredit(UnitTypeId id, FactionData data) =>
@@ -1225,15 +1247,6 @@ namespace EmpireAtWar.Services.Enemy
                 }
             }
 
-            return count;
-        }
-
-        private int CountReservedBombers()
-        {
-            int count = 0;
-            foreach (KeyValuePair<SquadronType, FactionData> option in _factionModel.SquadronFactionData)
-                if (_profileCatalog.Get(UnitTypeId.Squadron(option.Key)).ShipClass == ShipClass.Bomber)
-                    count += _unitLimitModel.GetReservedCount<SquadronUnitRequest>(option.Key.ToString());
             return count;
         }
 
@@ -1397,11 +1410,179 @@ namespace EmpireAtWar.Services.Enemy
         }
 
         /// <summary>
-        /// Picks a wing while <see cref="HasSquadronRoom"/>: the cheapest <see cref="ShipClass.Fighter"/> wing (the
-        /// cheapest interceptor when the faction has no fighter yet). Outside the capture wings, bombers rotate in once
-        /// a hostile mine is known to raid (at most <see cref="BOMBERS_PER_HOSTILE_MINE"/> per mine), and any bomber is
-        /// the last choice. Interceptors come from <see cref="TryBuyParallelInterceptor"/>; elite fighters and extra
-        /// interceptors only as counters. Hero wings are never picked here.
+        /// D7 (user 2026-12-01): every available hero ship is bought once the money pays for it and rebought after its
+        /// loss, outside the fleet plan, under the hero wing guards; it must fit the free capacity and be able to land.
+        /// </summary>
+        private bool TryBuyHeroShip(int shipCount)
+        {
+            if (_stationPressure.IsStationCritical || PriorityConstructionPending ||
+                _decisionModel.NeedsMinimumFleet(shipCount)) return false;
+            foreach (KeyValuePair<ShipType, FactionData> option in _factionModel.ShipFactionData)
+            {
+                if (!option.Value.IsHero || !IsAvailable(option.Value) || !IsAffordable(option.Value) ||
+                    !FitsRemainingCapacity(option.Value) || !IsShipClassAllowed(UnitTypeId.Ship(option.Key)) ||
+                    !CanReserve<ShipUnitRequest>(option.Key.ToString(), option.Value)) continue;
+                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "heroShipPurchase",
+                    FormattableString.Invariant($"unit={option.Key};price={option.Value.Price};money={_economyModel.Money:F1}"));
+                UnitRequest request = _requestFactory.ConstructUnitRequest(option.Value, option.Key);
+                RecordExtraPurchase(request);
+                _purchaseProcessor.Purchase(request);
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// The fleet plan buys from level 2 while a job of its template can be ordered. A critical station, missing
+        /// capture wings and a fleet that dies fast keep their own paths (what arrives in time); level 1 keeps the
+        /// opening rules (capture wings, at most <see cref="MAX_LEVEL1_CORVETTES"/> corvettes).
+        /// </summary>
+        private bool UsesFleetPlan(bool critical, bool needsCaptureWings) =>
+            _factionModel.CurrentLevel >= 2 && !critical && !needsCaptureWings && _fleetPlan.HasOpenJobs &&
+            !_stateProvider.TryGetFleetEmergency(out _, out _);
+
+        /// <summary>
+        /// The fleet plan's next unit. A fleet that must buy now (<paramref name="buyNow"/>) spends only its money; a
+        /// strong one may save up to the wave budget. Wings join from the minimum fleet on, while wings have room.
+        /// </summary>
+        private bool TrySelectPlanUnit(int shipCount, bool hasSquadronRoom, bool buyNow,
+            out UnitTypeId selectedId, out FactionData selectedData)
+        {
+            selectedId = default;
+            selectedData = null;
+            UpdateJobWeights();
+            bool allowWings = hasSquadronRoom && !_decisionModel.NeedsMinimumFleet(shipCount);
+            float spendLimit = buyNow ? _economyModel.Money : _fleetPlan.Budget;
+            int free = PurchaseCapacityLimit - _unitLimitModel.CurrentUnitCapacity;
+            bool found = _fleetPlan.TrySelect(_unitStatus, spendLimit, free, GetLargestOwnCapacity(), _jobWeights,
+                true, allowWings, out FleetPlanPick pick);
+            RecordFleetPlan(found, pick, spendLimit);
+            if (!found) return false;
+            selectedId = pick.Unit;
+            selectedData = GetData(pick.Unit);
+            return true;
+        }
+
+        /// <summary>
+        /// Counter picks weight the job deficits instead of picking the unit: a job's weight is 1 + the best counter
+        /// score among its units ÷ the best score of all units; 1 for every job while no hostile is known.
+        /// </summary>
+        private void UpdateJobWeights()
+        {
+            Array.Fill(_jobWeights, 1f);
+            if (!_stateProvider.TryCopyOutmatchingArmada(_hostileForce))
+                _forceBuilder.BuildKnown(_hostileForce, _intel, Time.time, sighting => true);
+            if (_hostileForce.IsEmpty) return;
+            PlayerId self = _owner.Id;
+            _forceBuilder.Build(_ownForce, entity => entity.Owner == self, _liveUnitCounts);
+            _candidates.Clear();
+            _candidateIds.Clear();
+            _candidateData.Clear();
+            foreach (KeyValuePair<ShipType, FactionData> option in _factionModel.ShipFactionData)
+                AddCounterOption<ShipUnitRequest>(UnitTypeId.Ship(option.Key), option.Key.ToString(), option.Value,
+                    IsAvailable(option.Value), true, false);
+            foreach (KeyValuePair<SquadronType, FactionData> option in _factionModel.SquadronFactionData)
+                AddCounterOption<SquadronUnitRequest>(UnitTypeId.Squadron(option.Key), option.Key.ToString(),
+                    option.Value, IsAvailable(option.Value) && !option.Value.IsHero, true, false);
+            _counterModel.ScoreAll(_ownForce, _hostileForce, _candidates, _candidateScores, _economyModel.Money,
+                _reinforcementData.MaxUnitCapacity);
+            double best = 0.0;
+            foreach (double score in _candidateScores) best = Math.Max(best, score);
+            if (best <= 0.0) return;
+            for (int i = 0; i < _candidateScores.Count; i++)
+                if (_candidateScores[i] > 0.0)
+                    _fleetPlan.RaiseJobWeight(_candidateIds[i], 1f + (float)(_candidateScores[i] / best), _jobWeights);
+        }
+
+        /// <summary>One <c>fleetPlan</c> row per plan evaluation: tier, wave, the pick or the wait, and every job's fill.</summary>
+        private void RecordFleetPlan(bool found, FleetPlanPick pick, float spendLimit)
+        {
+            _fleetPlanText.Clear();
+            _fleetPlanText.Append(FormattableString.Invariant(
+                $"tier={_fleetPlan.Tier};wave={_fleetPlan.Wave};budget={_fleetPlan.Budget:F0};spend={spendLimit:F0};"));
+            if (found)
+                _fleetPlanText.Append($"job={pick.Job};unit={pick.Unit};grade={pick.Grade};fits={pick.FitsCapacity};");
+            _fleetPlanText.Append("deficits=");
+            for (int i = 0; i < EnemyFleetPlanModel.JobCount; i++)
+            {
+                FleetJob job = (FleetJob)i;
+                _fleetPlanText.Append(FormattableString.Invariant(
+                    $"{job}:{_fleetPlan.GetFilled(job)}/{_fleetPlan.GetTarget(job)}x{_jobWeights[i]:F2},"));
+            }
+            _fleetPlanText.Append(found ? ";reason=pick" : ";reason=wait");
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "fleetPlan", _fleetPlanText.ToString());
+        }
+
+        /// <summary>Population of the largest own ship type, alive or bought.</summary>
+        private int GetLargestOwnCapacity()
+        {
+            int largest = 0;
+            foreach (KeyValuePair<ShipType, FactionData> option in _factionModel.ShipFactionData)
+                if (_unitLimitModel.GetReservedCount<ShipUnitRequest>(option.Key.ToString()) > 0)
+                    largest = Math.Max(largest, option.Value.UnitCapacity);
+            return largest;
+        }
+
+        private bool TryGetData(UnitTypeId unit, out FactionData data) => unit.IsShip
+            ? _factionModel.ShipFactionData.TryGetValue(unit.ShipType, out data)
+            : _factionModel.SquadronFactionData.TryGetValue(unit.SquadronType, out data);
+
+        private FactionData GetData(UnitTypeId unit) => unit.IsShip
+            ? _factionModel.ShipFactionData[unit.ShipType]
+            : _factionModel.SquadronFactionData[unit.SquadronType];
+
+        private int GetReservedCount(UnitTypeId unit) => unit.IsShip
+            ? _unitLimitModel.GetReservedCount<ShipUnitRequest>(unit.ShipType.ToString())
+            : _unitLimitModel.GetReservedCount<SquadronUnitRequest>(unit.SquadronType.ToString());
+
+        /// <summary>
+        /// A fleet plan unit may be queued: unlocked, not a hero, within its type limits and able to land. Plan picks
+        /// skip the station-level tier floor (a level 5 station still buys a Carrack) and the level-1 corvette rules.
+        /// </summary>
+        private bool CanOrderForPlan(UnitTypeId unit)
+        {
+            if (!TryGetData(unit, out FactionData data) || !IsAvailable(data) || data.IsHero) return false;
+            return unit.IsShip
+                ? IsShipClassAllowed(unit) && CanReserve<ShipUnitRequest>(unit.ShipType.ToString(), data, true)
+                : CanReserve<SquadronUnitRequest>(unit.SquadronType.ToString(), data, true);
+        }
+
+        /// <summary>D4: wings the hangars of owned ships field; bomber wings fill BomberStrike, the rest FighterCover.</summary>
+        private int CountHangarWings(FleetJob job)
+        {
+            int count = 0;
+            foreach (KeyValuePair<ShipType, FactionData> option in _factionModel.ShipFactionData)
+            {
+                int owned = _unitLimitModel.GetReservedCount<ShipUnitRequest>(option.Key.ToString());
+                if (owned == 0) continue;
+                foreach (UnitCombatProfile wing in _profileCatalog.Get(UnitTypeId.Ship(option.Key)).Hangar)
+                    if (wing.ShipClass == ShipClass.Bomber == (job == FleetJob.BomberStrike)) count += owned;
+            }
+            return count;
+        }
+
+        /// <summary>Production's view of each unit type for the fleet plan.</summary>
+        private sealed class FleetUnitStatus : IFleetUnitStatus
+        {
+            private readonly EnemyProductionStrategy _strategy;
+
+            public FleetUnitStatus(EnemyProductionStrategy strategy) => _strategy = strategy;
+
+            public bool IsUnlocked(UnitTypeId unit) =>
+                _strategy.TryGetData(unit, out FactionData data) && _strategy.IsAvailable(data);
+
+            public bool CanOrder(UnitTypeId unit) => _strategy.CanOrderForPlan(unit);
+            public float GetPrice(UnitTypeId unit) => _strategy.GetData(unit).Price;
+            public int GetCapacity(UnitTypeId unit) => _strategy.GetData(unit).UnitCapacity;
+            public int GetOwned(UnitTypeId unit) => _strategy.GetReservedCount(unit);
+            public int GetHangarWings(FleetJob job) => _strategy.CountHangarWings(job);
+        }
+
+        /// <summary>
+        /// Picks a wing while <see cref="HasSquadronRoom"/> outside the fleet plan: the cheapest
+        /// <see cref="ShipClass.Fighter"/> wing (the cheapest interceptor when the faction has no fighter yet), a bomber
+        /// only when there is neither. Bombers for the fleet come from the plan's BomberStrike job.
+        /// Interceptors come from <see cref="TryBuyParallelInterceptor"/>. Hero wings are never picked here.
         /// </summary>
         private bool TrySelectSquadron(
             int shipCount,
@@ -1425,8 +1606,6 @@ namespace EmpireAtWar.Services.Enemy
             bool found = false;
             bool selectedIsBomber = false;
             int selectedCount = 0;
-            bool bombersWanted = _intel.Mines.Count > 0;
-            bool bomberRoom = CountReservedBombers() < BOMBERS_PER_HOSTILE_MINE * _intel.Mines.Count;
             foreach (KeyValuePair<SquadronType, FactionData> option
                      in _factionModel.SquadronFactionData)
             {
@@ -1440,10 +1619,10 @@ namespace EmpireAtWar.Services.Enemy
 
                 ShipClass wingClass = _profileCatalog.Get(UnitTypeId.Squadron(option.Key)).ShipClass;
                 bool isCheapFighter = hasFighter && option.Key == fighter.Key;
-                if (wingClass == ShipClass.HeroStrikecraft || wingClass == ShipClass.Bomber && bombersWanted && !bomberRoom ||
+                if (wingClass == ShipClass.HeroStrikecraft ||
                     wingClass != ShipClass.Bomber && hasFighter && !isCheapFighter)
                     continue;
-                bool isBomber = wingClass == ShipClass.Bomber && !bombersWanted;
+                bool isBomber = wingClass == ShipClass.Bomber;
                 int count = _unitLimitModel.GetReservedCount<SquadronUnitRequest>(option.Key.ToString());
                 if (found && (isBomber && !selectedIsBomber ||
                               isBomber == selectedIsBomber && (count > selectedCount ||

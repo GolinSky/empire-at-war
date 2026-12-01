@@ -8,6 +8,7 @@ using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Entities.DefendPlatform;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
+using EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.MiningFacility;
@@ -16,6 +17,7 @@ using EmpireAtWar.Entities.Squadrons;
 using EmpireAtWar.Models.Economy;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Reinforcement;
+using EmpireAtWar.Services.Economy;
 using EmpireAtWar.Services.Enemy;
 using EmpireAtWar.Services.Saves;
 using EmpireAtWar.Entities.BaseEntity;
@@ -203,15 +205,15 @@ namespace EmpireAtWar.Tests.Editor
         {
             EnemyProductionDecisionModel model = new EnemyProductionDecisionModel();
             float firstLight = model.CalculateShipPriority(
-                EnemyStrategicState.CaptureZone, 3, 0, 5, 2, 20);
+                EnemyStrategicState.CaptureZone, 3, 0, 5, 2);
             float firstMedium = model.CalculateShipPriority(
-                EnemyStrategicState.CaptureZone, 3, 0, 10, 4, 20);
+                EnemyStrategicState.CaptureZone, 3, 0, 10, 4);
             float firstHeavy = model.CalculateShipPriority(
-                EnemyStrategicState.CaptureZone, 3, 0, 25, 6, 20);
+                EnemyStrategicState.CaptureZone, 3, 0, 25, 6);
             float sixthLight = model.CalculateShipPriority(
-                EnemyStrategicState.CaptureZone, 7, 5, 5, 2, 20);
+                EnemyStrategicState.CaptureZone, 7, 5, 5, 2);
             float thirdMedium = model.CalculateShipPriority(
-                EnemyStrategicState.CaptureZone, 7, 2, 10, 4, 20);
+                EnemyStrategicState.CaptureZone, 7, 2, 10, 4);
 
             Assert.That(firstLight, Is.LessThan(firstMedium));
             Assert.That(firstMedium, Is.LessThan(firstHeavy));
@@ -225,58 +227,26 @@ namespace EmpireAtWar.Tests.Editor
             EnemyProductionDecisionModel model = new EnemyProductionDecisionModel();
             // A transport builds faster than a frigate but delivers a third of its value per credit.
             float transport = model.CalculateShipPriority(
-                EnemyStrategicState.CaptureZone, 3, 0, 20, 1, 20, combatValuePerCredit: 0.1f);
+                EnemyStrategicState.CaptureZone, 3, 0, 20, 1, combatValuePerCredit: 0.1f);
             float frigate = model.CalculateShipPriority(
-                EnemyStrategicState.CaptureZone, 3, 0, 30, 3, 40, combatValuePerCredit: 0.3f);
+                EnemyStrategicState.CaptureZone, 3, 0, 30, 3, combatValuePerCredit: 0.3f);
 
             Assert.That(frigate, Is.LessThan(transport));
         }
 
+        // 2026-12-01: no flagship shortcut. A scarce big ship ranks by the balance like any other; the fleet plan's
+        // SuperHeavy job buys dreadnoughts. A ship that does not fit still ranks after the same ship fitting (W46).
         [Test]
-        public void EstablishedFleet_BuildsMissingFlagshipFirst()
+        public void ScarceBigShip_HasNoShortcut_AndRanksAfterItselfWhenItDoesNotFit()
         {
             EnemyProductionDecisionModel model = new EnemyProductionDecisionModel();
-            float firstLight = model.CalculateShipPriority(
-                EnemyStrategicState.CaptureZone, 3, 0, 5, 1, 20);
-            float flagship = model.CalculateShipPriority(
-                EnemyStrategicState.CaptureZone, 3, 0, 90, 5, 1);
-            float flagshipBeforeFleet = model.CalculateShipPriority(
-                EnemyStrategicState.CaptureZone, 2, 0, 90, 5, 1);
-            float secondFlagship = model.CalculateShipPriority(
-                EnemyStrategicState.CaptureZone, 4, 1, 35, 8, 3);
-
-            Assert.That(flagship, Is.LessThan(firstLight));
-            Assert.That(flagshipBeforeFleet, Is.GreaterThan(firstLight));
-            Assert.That(secondFlagship, Is.GreaterThan(firstLight));
-        }
-
-        [Test]
-        public void ScarceSmallShip_IsNotTreatedAsFlagship()
-        {
-            EnemyProductionDecisionModel model = new EnemyProductionDecisionModel();
-            // IPV-2C: limit 1 like a hero ship, but a 2-capacity corvette.
-            float corvette = model.CalculateShipPriority(
-                EnemyStrategicState.CaptureZone, 3, 0, 18, 2, 1);
-
-            Assert.That(corvette, Is.GreaterThan(0f));
-        }
-
-        // W46: the saving penalty applies to a flagship too, so a ship that fits ranks before a flagship that does not.
-        [Test]
-        public void FlagshipThatDoesNotFit_RanksAfterAFittingShip()
-        {
-            EnemyProductionDecisionModel model = new EnemyProductionDecisionModel();
-            float light = model.CalculateShipPriority(EnemyStrategicState.CaptureZone, 3, 0, 5, 1, 20);
-            float flagship = model.CalculateShipPriority(EnemyStrategicState.CaptureZone, 3, 0, 90, 5, 1);
-            float flagshipNoFit = model.CalculateShipPriority(EnemyStrategicState.CaptureZone, 3, 0, 90, 5, 1,
-                fitsCapacity: false);
-            float sameShipNotScarce = model.CalculateShipPriority(EnemyStrategicState.CaptureZone, 3, 0, 90, 5, 20);
-            float sameShipNotScarceNoFit = model.CalculateShipPriority(EnemyStrategicState.CaptureZone, 3, 0, 90, 5, 20,
+            float light = model.CalculateShipPriority(EnemyStrategicState.CaptureZone, 3, 0, 5, 1);
+            float scarceBig = model.CalculateShipPriority(EnemyStrategicState.CaptureZone, 3, 0, 90, 5);
+            float scarceBigNoFit = model.CalculateShipPriority(EnemyStrategicState.CaptureZone, 3, 0, 90, 5,
                 fitsCapacity: false);
 
-            Assert.That(flagship, Is.LessThan(light), "A flagship that fits still builds first.");
-            Assert.That(flagshipNoFit, Is.GreaterThan(light));
-            Assert.That(sameShipNotScarceNoFit, Is.GreaterThan(sameShipNotScarce));
+            Assert.That(scarceBig, Is.GreaterThan(light));
+            Assert.That(scarceBigNoFit, Is.GreaterThan(scarceBig));
         }
 
         private static EnemyProductionSnapshot Snapshot(
@@ -343,7 +313,9 @@ namespace EmpireAtWar.Tests.Editor
                     stationPressure: new EnemyStationPressureTracker(),
                     scheduler: scheduler,
                     squadrons: new NoPatrolSquadronCommander(),
-                    secondStation: new SecondStationLevelModel());
+                    secondStation: new SecondStationLevelModel(),
+                    fleetPlan: NoFleetPlan(),
+                    incomeRate: new IncomeRateStub());
 
                 strategy.Start();
                 Assert.That(strategy.OpeningMiningPending, Is.True);
@@ -504,7 +476,9 @@ namespace EmpireAtWar.Tests.Editor
                     owner: owner, stationPressure: new EnemyStationPressureTracker(),
                     scheduler: scheduler,
                     squadrons: new NoPatrolSquadronCommander(),
-                    secondStation: new SecondStationLevelModel());
+                    secondStation: new SecondStationLevelModel(),
+                    fleetPlan: NoFleetPlan(),
+                    incomeRate: new IncomeRateStub());
 
                 strategy.Start();
                 strategy.Tick(0f);
@@ -595,7 +569,9 @@ namespace EmpireAtWar.Tests.Editor
                     owner: owner, stationPressure: new EnemyStationPressureTracker(),
                     scheduler: scheduler,
                     squadrons: new NoPatrolSquadronCommander(),
-                    secondStation: new SecondStationLevelModel());
+                    secondStation: new SecondStationLevelModel(),
+                    fleetPlan: NoFleetPlan(),
+                    incomeRate: new IncomeRateStub());
 
                 UnitLimitKey capacityHolder = GetUnitId<ShipUnitRequest>("capacity-holder");
                 // Fills the purchase capacity (fleet cap plus held reserve) up to room for one more Munificent.
@@ -708,7 +684,9 @@ namespace EmpireAtWar.Tests.Editor
                     stationPressure: new EnemyStationPressureTracker(),
                     scheduler: scheduler,
                     squadrons: new NoPatrolSquadronCommander(),
-                    secondStation: new SecondStationLevelModel());
+                    secondStation: new SecondStationLevelModel(),
+                    fleetPlan: NoFleetPlan(),
+                    incomeRate: new IncomeRateStub());
 
                 strategy.Start();
                 strategy.Tick(0f);
@@ -791,13 +769,10 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
-        // 2026-11-26 player battle: a level-5 AI with no own station and no fleet bought only squadrons. The tier floor left
-        // only assault capitals, and W56 forbids those without an escort body. A rebuild-role warship breaks the deadlock;
-        // one without a rebuild role stays below the floor.
-        [TestCase(UnitRole.AntiCapital, true)]
-        [TestCase(UnitRole.Artillery, true)]
-        [TestCase(UnitRole.Brawler, false)]
-        public void WipedStationlessFleet_RebuildsFromRoleShipsBelowTheTierFloor(UnitRole cruiserRoles, bool buysCruiser)
+        // D8 (user 2026-12-01): a wiped AI buys the Poor template, old ships included: plan picks skip the tier floor.
+        // A stationless AI still buys no assault capital (W56), so the cruiser fills the template.
+        [Test]
+        public void WipedStationlessFleet_FillsThePoorTemplateBelowTheTierFloor()
         {
             ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
             FactionDefinition definition =
@@ -818,15 +793,103 @@ namespace EmpireAtWar.Tests.Editor
                 ReserveDefensePlatform(factionModel, limits);
                 ReserveCaptureWings(factionModel, limits);
                 var purchases = new RecordingPurchaseProcessor();
+                var jobs = new TestFleetJobs()
+                    .Add(FleetJob.Anchor, FleetJobGrade.Quality, UnitTypeId.Ship(ShipType.Recusant))
+                    .Add(FleetJob.Line, FleetJobGrade.Cheap, UnitTypeId.Ship(ShipType.Munificent))
+                    .Count(FleetBudgetTier.Poor, FleetJob.Anchor, 1)
+                    .Count(FleetBudgetTier.Poor, FleetJob.Line, 2);
 
                 RunOneEvaluation(definition, factionModel, limits, reinforcementData, 50000f, purchases,
                     new StructurePlacementServiceStub(), new OperationalProductionAccess { HasHostBaseOverride = false },
-                    RoleCatalog(definition, cruiserRoles), new StateProviderStub { ActiveShipCount = 0 });
+                    RoleCatalog(definition, UnitRole.None), new StateProviderStub { ActiveShipCount = 0 },
+                    new EnemyFleetPlanModel(jobs));
 
                 ShipUnitRequest[] ships = purchases.Purchases.OfType<ShipUnitRequest>().ToArray();
                 Assert.That(ships.Any(ship => ship.Key == ShipType.Recusant), Is.False,
-                    "A stationless capital never lands without an escort body.");
-                Assert.That(ships.Any(ship => ship.Key == ShipType.Munificent), Is.EqualTo(buysCruiser));
+                    "A stationless capital never lands.");
+                Assert.That(ships.Any(ship => ship.Key == ShipType.Munificent), Is.True);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        // Phase 4.5: bombers come from the BomberStrike job, with no hostile mine known.
+        [Test]
+        public void FleetPlan_BuysBomberWingsWithoutAKnownHostileMine()
+        {
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent);
+            SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                factionModel.CurrentLevel = 5;
+                var limits = new EnemyUnitLimitModel();
+                ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
+                ReserveDefensePlatform(factionModel, limits);
+                ReserveCaptureWings(factionModel, limits);
+                FactionData cruiser = definition.Ships[ShipType.Munificent];
+                for (int i = 0; i < 3; i++)
+                    limits.Adopt(UnitLimitKey.For<ShipUnitRequest>(ShipType.Munificent.ToString()), cruiser.UnitCapacity);
+                UnitCombatProfileCatalog catalog = UniformValueCatalog(definition);
+                // The plan reads its job list, not the wing class: any wing other than the capture wing stands in.
+                SquadronType captureWing = factionModel.SquadronFactionData.First().Key;
+                SquadronType bomber = definition.Squadrons.Keys.First(key =>
+                    key != captureWing && !definition.Squadrons[key].IsHero);
+                var jobs = new TestFleetJobs()
+                    .Add(FleetJob.Line, FleetJobGrade.Cheap, UnitTypeId.Ship(ShipType.Munificent))
+                    .Add(FleetJob.BomberStrike, FleetJobGrade.Quality, UnitTypeId.Squadron(bomber))
+                    .Count(FleetBudgetTier.Poor, FleetJob.Line, 1)
+                    .Count(FleetBudgetTier.Poor, FleetJob.BomberStrike, 5);
+                var purchases = new RecordingPurchaseProcessor();
+
+                RunOneEvaluation(definition, factionModel, limits, reinforcementData, 50000f, purchases,
+                    new StructurePlacementServiceStub(), new OperationalProductionAccess(), catalog,
+                    fleetPlan: new EnemyFleetPlanModel(jobs));
+
+                Assert.That(purchases.Purchases.OfType<SquadronUnitRequest>().Any(wing => wing.Key == bomber), Is.True);
+                Assert.That(purchases.Purchases.OfType<ShipUnitRequest>(), Is.Empty,
+                    "Line is full; the bomber job is short.");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        // D7 (user 2026-12-01): a hero ship is bought once the minimum fleet stands, outside the fleet plan.
+        [TestCase(true)]
+        [TestCase(false)]
+        public void HeroShip_IsBoughtOnceTheMinimumFleetStands(bool hasMinimumFleet)
+        {
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition = CopyDefinition(FactionType.Empire, ShipType.VictoryI, ShipType.Devastator);
+            SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
+            try
+            {
+                Assume.That(definition.Ships[ShipType.Devastator].IsHero, "Devastator is an Empire hero ship.");
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                factionModel.CurrentLevel = 5;
+                var limits = new EnemyUnitLimitModel();
+                ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
+                ReserveDefensePlatform(factionModel, limits);
+                ReserveCaptureWings(factionModel, limits);
+                FactionData victory = definition.Ships[ShipType.VictoryI];
+                if (hasMinimumFleet)
+                    for (int i = 0; i < 3; i++)
+                        limits.Adopt(UnitLimitKey.For<ShipUnitRequest>(ShipType.VictoryI.ToString()), victory.UnitCapacity);
+                var purchases = new RecordingPurchaseProcessor();
+
+                RunOneEvaluation(definition, factionModel, limits, reinforcementData, 1000000f, purchases,
+                    new StructurePlacementServiceStub(), new OperationalProductionAccess(),
+                    UniformValueCatalog(definition));
+
+                Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Any(ship => ship.Key == ShipType.Devastator),
+                    Is.EqualTo(hasMinimumFleet));
             }
             finally
             {
@@ -1005,7 +1068,7 @@ namespace EmpireAtWar.Tests.Editor
             EnemyUnitLimitModel limits, ReinforcementData reinforcementData, float money,
             RecordingPurchaseProcessor purchases, IEnemyStructurePlacementService placement,
             OperationalProductionAccess access, UnitCombatProfileCatalog catalog,
-            StateProviderStub stateProvider = null)
+            StateProviderStub stateProvider = null, EnemyFleetPlanModel fleetPlan = null)
         {
             var entities = new EntityLocator();
             var scheduler = new EnemyAiScheduler(new ReplayNotifier<BattleState>(BattleState.Running));
@@ -1032,11 +1095,21 @@ namespace EmpireAtWar.Tests.Editor
                 stationPressure: new EnemyStationPressureTracker(),
                 scheduler: scheduler,
                 squadrons: new NoPatrolSquadronCommander(),
-                secondStation: new SecondStationLevelModel());
+                secondStation: new SecondStationLevelModel(),
+                fleetPlan: fleetPlan ?? NoFleetPlan(),
+                incomeRate: new IncomeRateStub());
 
             strategy.Start();
             strategy.Tick(0f);
             scheduler.Step(0f);
+        }
+
+        /// <summary>No job list: production keeps its counter and balance paths (the fallback without open jobs).</summary>
+        private static EnemyFleetPlanModel NoFleetPlan() => new EnemyFleetPlanModel(new TestFleetJobs());
+
+        private sealed class IncomeRateStub : IIncomeRate
+        {
+            public float IncomePerSecond => 0f;
         }
 
         [TestCase(EnemyProductionStrategy.MAX_ACTIVE_COMBAT_RESEARCH - 1, true)]
@@ -1096,7 +1169,9 @@ namespace EmpireAtWar.Tests.Editor
                     stationPressure: new EnemyStationPressureTracker(),
                     scheduler: scheduler,
                     squadrons: new NoPatrolSquadronCommander(),
-                    secondStation: new SecondStationLevelModel());
+                    secondStation: new SecondStationLevelModel(),
+                    fleetPlan: NoFleetPlan(),
+                    incomeRate: new IncomeRateStub());
 
                 strategy.Start();
                 strategy.Tick(0f);
@@ -1159,7 +1234,9 @@ namespace EmpireAtWar.Tests.Editor
                     owner: owner, stationPressure: new EnemyStationPressureTracker(),
                     scheduler: scheduler,
                     squadrons: new NoPatrolSquadronCommander(),
-                    secondStation: new SecondStationLevelModel());
+                    secondStation: new SecondStationLevelModel(),
+                    fleetPlan: NoFleetPlan(),
+                    incomeRate: new IncomeRateStub());
 
                 strategy.Start();
                 strategy.Tick(0f);
@@ -1249,7 +1326,9 @@ namespace EmpireAtWar.Tests.Editor
                     stationPressure: pressure,
                     scheduler: scheduler,
                     squadrons: new NoPatrolSquadronCommander(),
-                    secondStation: new SecondStationLevelModel());
+                    secondStation: new SecondStationLevelModel(),
+                    fleetPlan: NoFleetPlan(),
+                    incomeRate: new IncomeRateStub());
 
                 strategy.Start();
                 strategy.Tick(0f);
@@ -1289,7 +1368,9 @@ namespace EmpireAtWar.Tests.Editor
                     owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy), stationPressure: new EnemyStationPressureTracker(),
                     scheduler: scheduler,
                     squadrons: new NoPatrolSquadronCommander(),
-                    secondStation: new SecondStationLevelModel());
+                    secondStation: new SecondStationLevelModel(),
+                    fleetPlan: NoFleetPlan(),
+                    incomeRate: new IncomeRateStub());
 
                 strategy.Start();
                 strategy.Tick(0f);
@@ -1376,7 +1457,9 @@ namespace EmpireAtWar.Tests.Editor
                     stationPressure: pressure,
                     scheduler: scheduler,
                     squadrons: new NoPatrolSquadronCommander(),
-                    secondStation: new SecondStationLevelModel());
+                    secondStation: new SecondStationLevelModel(),
+                    fleetPlan: NoFleetPlan(),
+                    incomeRate: new IncomeRateStub());
 
                 strategy.Start();
                 strategy.Tick(0f);
@@ -1508,7 +1591,9 @@ namespace EmpireAtWar.Tests.Editor
                     stationPressure: new EnemyStationPressureTracker(),
                     scheduler: scheduler,
                     squadrons: new NoPatrolSquadronCommander(),
-                    secondStation: new SecondStationLevelModel());
+                    secondStation: new SecondStationLevelModel(),
+                    fleetPlan: NoFleetPlan(),
+                    incomeRate: new IncomeRateStub());
 
                 strategy.Start();
                 scheduler.Step(10f);
@@ -1577,7 +1662,9 @@ namespace EmpireAtWar.Tests.Editor
                     stationPressure: new EnemyStationPressureTracker(),
                     scheduler: scheduler,
                     squadrons: new NoPatrolSquadronCommander(),
-                    secondStation: new SecondStationLevelModel());
+                    secondStation: new SecondStationLevelModel(),
+                    fleetPlan: NoFleetPlan(),
+                    incomeRate: new IncomeRateStub());
 
                 strategy.Start();
                 scheduler.Step(10f);
@@ -1636,7 +1723,9 @@ namespace EmpireAtWar.Tests.Editor
                     stationPressure: new EnemyStationPressureTracker(),
                     scheduler: scheduler,
                     squadrons: new NoPatrolSquadronCommander(),
-                    secondStation: secondStation);
+                    secondStation: secondStation,
+                    fleetPlan: NoFleetPlan(),
+                    incomeRate: new IncomeRateStub());
 
                 strategy.Start();
                 scheduler.Step(10f);

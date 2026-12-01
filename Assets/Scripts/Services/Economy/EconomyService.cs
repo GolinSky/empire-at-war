@@ -15,7 +15,7 @@ using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Services.Economy
 {
-    public class EconomyService : Service, IWallet, ITickable, IEconomyProvider, IIncomeProvider, IInitializable,
+    public class EconomyService : Service, IWallet, ITickable, IEconomyProvider, IIncomeProvider, IIncomeRate, IInitializable,
         ILateDisposable, IObserver<BattleState>
     {
         private const float DEFAULT_INCOME = 3f;
@@ -42,6 +42,7 @@ namespace EmpireAtWar.Services.Economy
 
         public float Income => DEFAULT_INCOME * _research.StationIncomeMultiplier;
         public float TotalIncome => _followsHost ? _replicatedIncome : _commonIncome;
+        public float IncomePerSecond => TotalIncome / _data.IncomeDelay;
         public (float Facilities, float StationResearchBonus, float FacilityResearchBonus) IncomeBreakdown =>
             _followsHost ? _replicatedBreakdown : _incomeBreakdown;
 

@@ -94,19 +94,21 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models
     {
         private const int MINIMUM_FLEET_SIZE = 3;
         private const int SHIP_ORDERS_PER_LEVEL = 1;
-        private const int FLAGSHIP_MAX_COUNT = 3;
-        private const int FLAGSHIP_MIN_CAPACITY = 5;
-        private const float FLAGSHIP_PRIORITY = 0f;
         /// <summary>Priority penalty (lower builds first) for a ship that does not fit the free unit capacity.</summary>
         private const float NO_FIT_SAVING_PRIORITY_SCALE = 2f;
 
         /// <summary>Squadrons do not count toward the fleet, so a fleet below the minimum must buy ships.</summary>
         public bool NeedsMinimumFleet(int shipCount) => shipCount < MINIMUM_FLEET_SIZE;
 
+        /// <summary>
+        /// Balance priority of the fallback ship choice (critical, fitting and capital paths); normal buying follows the
+        /// fleet plan. The flagship shortcut is gone: it matched most capitals of some factions (2026-12-01), and the
+        /// fleet plan's SuperHeavy job buys dreadnoughts.
+        /// </summary>
         /// <param name="fitsCapacity">
         /// False: the ship does not fit the free unit capacity. It may still be saved for (dreadnoughts, battlecruisers
-        /// are built for the future), at <see cref="NO_FIT_SAVING_PRIORITY_SCALE"/> × its balance priority and without
-        /// the flagship shortcut, so a fitting ship ranks before it (W34, W46).
+        /// are built for the future), at <see cref="NO_FIT_SAVING_PRIORITY_SCALE"/> × its balance priority, so a
+        /// fitting ship ranks before it (W34, W46).
         /// </param>
         public float CalculateShipPriority(
             EnemyStrategicState state,
@@ -114,18 +116,9 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models
             int reservedCount,
             int buildTime,
             int unitCapacity,
-            int maxCount,
             float combatValuePerCredit = 1f,
             bool fitsCapacity = true)
         {
-            // Scarce flagship types (e.g. Rothana, Malevolence) never win the balance below,
-            // so an established fleet without one builds it first. Scarce small ships (IPV-2C) are not flagships.
-            if (fitsCapacity && shipCount >= MINIMUM_FLEET_SIZE && reservedCount == 0 &&
-                maxCount <= FLAGSHIP_MAX_COUNT && unitCapacity >= FLAGSHIP_MIN_CAPACITY)
-            {
-                return FLAGSHIP_PRIORITY;
-            }
-
             bool needsQuickShips = shipCount < MINIMUM_FLEET_SIZE ||
                 state == EnemyStrategicState.CaptureZone ||
                 state == EnemyStrategicState.RebuildFleet;

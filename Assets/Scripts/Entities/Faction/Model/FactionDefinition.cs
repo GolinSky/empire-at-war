@@ -6,6 +6,7 @@ using EmpireAtWar.Entities.Squadrons;
 using EmpireAtWar.Entities.SuperWeapons;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Mvc;
+using EmpireAtWar.Services.Enemy;
 using UnityEngine;
 
 namespace EmpireAtWar.Models.Factions
@@ -28,6 +29,10 @@ namespace EmpireAtWar.Models.Factions
         [Tooltip("What the whole fleet shares against the other factions (e.g. Slow, Dps); ship flags compare within the faction.")]
         [SerializeField] private UnitRole shipMarks;
 
+        [Header("Enemy AI")]
+        [Tooltip("The job and grade of each unit the AI buys for its fleet templates.")]
+        [SerializeField] private FleetJobsData fleetJobs;
+
         public FactionType FactionType => factionType;
         public Dictionary<ShipType, FactionData> Ships => ships.Dictionary;
         public Dictionary<SquadronType, FactionData> Squadrons => squadrons.Dictionary;
@@ -36,5 +41,6 @@ namespace EmpireAtWar.Models.Factions
         public IReadOnlyList<DefendPlatformType> DefendPlatforms => defendPlatforms;
         public IReadOnlyList<SuperWeaponType> SuperWeapons => superWeapons;
         public UnitRole ShipMarks => shipMarks;
+        public FleetJobsData FleetJobs => fleetJobs;
     }
 }

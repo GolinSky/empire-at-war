@@ -1,0 +1,59 @@
+using System;
+using EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan;
+using EmpireAtWar.Mvc;
+using UnityEngine;
+
+namespace EmpireAtWar.Services.Enemy
+{
+    /// <summary>Units per job in one AI fleet wave of each budget tier, shared by every faction.</summary>
+    [CreateAssetMenu(fileName = nameof(FleetTemplatesData), menuName = "Data/AI/FleetTemplatesData")]
+    public sealed class FleetTemplatesData : Data, IFleetTemplates
+    {
+        [Tooltip("Seconds of income added to the money for the wave budget that picks the tier.")]
+        [SerializeField, Min(0f)] private float waveSeconds = 120f;
+        [SerializeField] private Template poor = new Template();
+        [SerializeField] private Template medium = new Template();
+        [SerializeField] private Template rich = new Template();
+
+        public float WaveSeconds => waveSeconds;
+
+        public int GetCount(FleetBudgetTier tier, FleetJob job) => tier switch
+        {
+            FleetBudgetTier.Poor => poor.Get(job),
+            FleetBudgetTier.Medium => medium.Get(job),
+            FleetBudgetTier.Rich => rich.Get(job),
+            _ => throw new ArgumentOutOfRangeException(nameof(tier))
+        };
+
+        [Serializable]
+        private sealed class Template
+        {
+            [SerializeField, Min(0)] private int anchor;
+            [SerializeField, Min(0)] private int capitalCarrier;
+            [SerializeField, Min(0)] private int lightCarrier;
+            [SerializeField, Min(0)] private int line;
+            [SerializeField, Min(0)] private int artillery;
+            [SerializeField, Min(0)] private int screen;
+            [Tooltip("Wings; owned carriers' bomber wings count.")]
+            [SerializeField, Min(0)] private int bomberStrike;
+            [Tooltip("Wings; owned carriers' fighter wings count.")]
+            [SerializeField, Min(0)] private int fighterCover;
+            [Tooltip("Per wave from the second wave on; bought only when it fits after one loss of the largest ship.")]
+            [SerializeField, Min(0)] private int superHeavy;
+
+            public int Get(FleetJob job) => job switch
+            {
+                FleetJob.Anchor => anchor,
+                FleetJob.CapitalCarrier => capitalCarrier,
+                FleetJob.LightCarrier => lightCarrier,
+                FleetJob.Line => line,
+                FleetJob.Artillery => artillery,
+                FleetJob.Screen => screen,
+                FleetJob.BomberStrike => bomberStrike,
+                FleetJob.FighterCover => fighterCover,
+                FleetJob.SuperHeavy => superHeavy,
+                _ => throw new ArgumentOutOfRangeException(nameof(job))
+            };
+        }
+    }
+}
