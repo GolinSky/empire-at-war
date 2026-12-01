@@ -31,9 +31,13 @@ Shader "EmpireAtWar/Ship Shield"
             #define RING_PERIOD 0.5
             #define GLOW_STRENGTH 0.6
             #define RING_STRENGTH 0.7
-            // Boosted shell (shield-power ability): faint body + bands travelling bow to stern.
-            #define BOOST_BASE_ALPHA 0.12
+            // Boosted shell (shield-power ability): faint between waves; each wave travelling bow to stern is a
+            // bright core inside a soft halo twice its width. Widths are fractions of the band spacing.
+            // Faint alpha over the whole shell while boosted, so it never goes fully clear between waves.
+            #define BOOST_BASE_ALPHA 0.1
             #define BOOST_BAND_ALPHA 0.5
+            #define BOOST_HALO_ALPHA 0.18
+            #define BOOST_BAND_WIDTH 0.21
             #define BOOST_BAND_COUNT 3.0
             #define BOOST_BAND_PERIOD 1.8
             CBUFFER_START(UnityPerMaterial)
@@ -54,27 +58,19 @@ Shader "EmpireAtWar/Ship Shield"
             float _BoostLength;
 
             struct Attributes { float3 positionOS : POSITION; float3 normalOS : NORMAL; };
-            struct Varyings
-            {
-                float4 positionCS : SV_POSITION;
-                float3 surfaceOS : TEXCOORD0;
-                float3 positionWS : TEXCOORD1;
-                float3 normalWS : TEXCOORD2;
-            };
+            struct Varyings { float4 positionCS : SV_POSITION; float3 surfaceOS : TEXCOORD0; };
 
-            float EvaluateBoost(Varyings input)
+            float EvaluateBoost(float3 surface)
             {
                 // World-unit distance from a point past the bow, so bands are curved arcs across the shell.
-                float along = length((input.surfaceOS - _BoostOrigin) * _ShieldAxes);
+                float along = length((surface - _BoostOrigin) * _ShieldAxes);
                 float spacing = max(1.0, _BoostLength * _ShieldAxes.z) / BOOST_BAND_COUNT;
-                float x = frac(along / spacing - _ShieldTime / BOOST_BAND_PERIOD);
-                // Bright leading edge, soft trailing tail.
-                float band = pow(x, 6.0) * (1.0 - smoothstep(0.9, 1.0, x));
-                float shimmer = 0.8 + 0.2 * sin(dot(input.surfaceOS * _ShieldAxes, float3(0.21, 0.17, 0.05)) + _ShieldTime * 3.0);
-                float3 viewDir = normalize(GetWorldSpaceViewDir(input.positionWS));
-                float rim = 1.0 - saturate(abs(dot(normalize(input.normalWS), viewDir)));
-                float body = BOOST_BASE_ALPHA * (0.4 + 0.6 * rim * rim);
-                return (body + band * shimmer * BOOST_BAND_ALPHA) * _BoostLevel;
+                // Distance to the nearest wave crest, as a fraction of the spacing (0..0.5).
+                float offset = abs(frac(along / spacing - _ShieldTime / BOOST_BAND_PERIOD) - 0.5);
+                float core = 1.0 - smoothstep(0.0, BOOST_BAND_WIDTH, offset);
+                float halo = 1.0 - smoothstep(0.0, BOOST_BAND_WIDTH * 2.0, offset);
+                float shimmer = 0.8 + 0.2 * sin(dot(surface * _ShieldAxes, float3(0.21, 0.17, 0.05)) + _ShieldTime * 3.0);
+                return (BOOST_BASE_ALPHA + core * core * shimmer * BOOST_BAND_ALPHA + halo * BOOST_HALO_ALPHA) * _BoostLevel;
             }
 
             // Vertex ripple as before the contact-spot change: a signed wave that crosses WAVE_REACH radii over the
@@ -144,8 +140,6 @@ Shader "EmpireAtWar/Ship Shield"
                 float3 positionWS = TransformObjectToWorld(input.positionOS);
                 positionWS += TransformObjectToWorldNormal(input.normalOS) * clamp(displacement, -_MaxDisplacement, _MaxDisplacement);
                 output.positionCS = TransformWorldToHClip(positionWS);
-                output.positionWS = positionWS;
-                output.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 return output;
             }
 
@@ -163,7 +157,7 @@ Shader "EmpireAtWar/Ship Shield"
                     rings = max(rings, ring);
                 }
                 float visibility = (1.0 - uncovered) * GLOW_STRENGTH + rings;
-                if (_BoostLevel > 0.0) visibility += EvaluateBoost(input);
+                if (_BoostLevel > 0.0) visibility += EvaluateBoost(surface);
                 return half4(_ShieldColor.rgb * _Brightness, saturate(visibility * _ShieldColor.a));
             }
             ENDHLSL
