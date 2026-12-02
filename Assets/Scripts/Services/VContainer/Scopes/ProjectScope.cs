@@ -27,7 +27,7 @@ using Utilities.ScriptUtils.Time;
 using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.Audio;
-using global::VContainer;
+using VContainer;
 using global::VContainer.Unity;
 using CoroutineHost = EmpireAtWar.Services.CoroutineService.CoroutineService;
 using SceneLoader = EmpireAtWar.Services.SceneService.SceneService;
@@ -51,6 +51,7 @@ namespace EmpireAtWar.Services.VContainer
         public IAssetHandleLoader AssetLoader => _assetLoader;
         public BattleAssetPreloader BattlePreloader { get; private set; }
 
+        //todo: review async for awake is bad practive as awake is event function
         protected override async void Awake()
         {
             autoRun = false;
@@ -66,10 +67,13 @@ namespace EmpireAtWar.Services.VContainer
                 assets.BeginPreload<GameData>(nameof(GameData));
                 assets.BeginPreload<SceneData>(nameof(SceneData));
                 assets.BeginPreload<MusicAudioData>(nameof(MusicAudioData));
+                //todo: review "MusicSource" -magic string + BeginPreload with GameObject but not specific type - no addressables key (asset mapping)
                 assets.BeginPreload<GameObject>("MusicSource");
                 BeginMainMenuPreload(assets);
                 await assets.CompletePreloadsAsync(cancellationToken);
-                GameData = Object.Instantiate(assets.Load<GameData>(nameof(GameData)));
+                GameData = Instantiate(assets.Load<GameData>(nameof(GameData)));//todo:why GameData instantiated here
+                                                                                //- even if BattlePreloader needed it -
+                                                                                //we need find another way to do it - not mix dependency injection and monobehaviour instantiation
                 SceneType scene = assets.Load<SceneData>(nameof(SceneData)).GetCurrentScene();
                 if (scene == SceneType.Battle)
                     await BattlePreloader.PrepareAsync(GameData.Battle, GameData.PendingBattleSave != null, cancellationToken);
@@ -78,6 +82,7 @@ namespace EmpireAtWar.Services.VContainer
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
+                //todo: review - investigate do we need handle this specific exception - and why we have it empty
             }
             catch
             {
@@ -94,7 +99,7 @@ namespace EmpireAtWar.Services.VContainer
             builder.RegisterInstance(Assets);
             builder.RegisterInstance(hardPointHealthSettings.CreateBudget());
             builder.RegisterInstance(GameData).AsImplementedInterfaces().AsSelf();
-            AssetRegistrations.RegisterShared<SceneData>(builder, Assets);
+            AssetRegistrations.RegisterShared<SceneData>(builder, Assets);// todo: review - why using static helpers here . what's the point
             builder.RegisterComponent(coroutineService).AsImplementedInterfaces().AsSelf();
             builder.RegisterInstance(audioMixer);
             builder.RegisterInstance(uiSfxData);
@@ -139,9 +144,11 @@ namespace EmpireAtWar.Services.VContainer
 
         private static void BeginMainMenuPreload(CachedAssetService assets)
         {
+            //todo:review we AssetMappingData but still use nameof for type
             assets.BeginPreload<FactionCatalog>(nameof(FactionCatalog));
             assets.BeginPreload<TooltipSettings>(nameof(TooltipSettings));
             assets.BeginPreload<TooltipIconData>(nameof(TooltipIconData));
+            //todo:review - why BeginPreload use GameObject type - why not specific impl
             assets.BeginPreload<GameObject>(nameof(UiService));
             assets.BeginPreload<GameObject>(nameof(MainMenuUi));
             assets.BeginPreload<GameObject>(nameof(FadeUi));
@@ -156,8 +163,8 @@ namespace EmpireAtWar.Services.VContainer
             if (_assetLoader != null) failures.Attempt(_assetLoader.Dispose);
             failures.Attempt(() =>
             {
-                if (Application.isPlaying) Object.Destroy(GameData);
-                else Object.DestroyImmediate(GameData);
+                if (Application.isPlaying) Destroy(GameData);
+                else DestroyImmediate(GameData);
             });
             failures.ThrowIfAny();
         }

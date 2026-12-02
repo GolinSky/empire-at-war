@@ -142,6 +142,7 @@ namespace EmpireAtWar.Services.BattleNotifications
                 if (data.AvailableLevel == level) _unlocks.Add(data.Name);
         }
 
+        //todo: review - static method in non static class
         private static bool IsUnit(UnitRequest request) => request is ShipUnitRequest || request is SquadronUnitRequest;
     }
 }

@@ -136,13 +136,19 @@ namespace EmpireAtWar.Services.BattleNotifications
                 ? _factions.GetShipFactionData(unitType.ShipType)
                 : _factions.GetSquadronFactionData(unitType.SquadronType);
             if (data.IsHero || shipClass is ShipClass.Capital or ShipClass.BattleCruiser or ShipClass.Dreadnought)
+            {
                 _notifications.Post(BattleNotificationPriority.Urgent, $"{data.Name} destroyed", iconKey: data.IconKey);
+            }
             else if (unitType.IsShip)
+            {
                 _notifications.Post(BattleNotificationPriority.Tactical, $"{data.Name} lost", "loss.ship", "{0} ships lost",
                     iconKey: data.IconKey);
+            }
             else
+            {
                 _notifications.Post(BattleNotificationPriority.Tactical, $"{data.Name} squadron lost", "loss.squadron",
                     "{0} squadrons lost", iconKey: data.IconKey);
+            }
         }
 
         private void HandleVisibilityChanged(IEntity entity, bool visible)
@@ -153,18 +159,25 @@ namespace EmpireAtWar.Services.BattleNotifications
                 return;
             }
             bool isFirst = _visibleEnemies.Count == 0;
-            if (_visibleEnemies.Add(entity) && isFirst && Time.unscaledTime - _fleetQuietSince >= FLEET_QUIET_PERIOD)
+            if (_visibleEnemies.Add(entity) && isFirst && Time.unscaledTime - _fleetQuietSince >= FLEET_QUIET_PERIOD)//todo: review why we're using Time.unscaledTime - use ITimer
+            {
                 _notifications.Post(BattleNotificationPriority.Urgent, "Enemy fleet approaching");
+            }
         }
 
         private void HandleEntityRemoved(IEntity entity)
         {
-            if (_subscriptions.Remove(entity, out Subscription subscription)) subscription.Dispose();
+            if (_subscriptions.Remove(entity, out Subscription subscription))
+            {
+                subscription.Dispose();
+            }
             HandleVisibilityChanged(entity, false);
         }
 
+        //todo: review class in class - depth complication
         private sealed class Subscription : IDisposable
         {
+            //todo: review - mixed order of class state
             public IStationLevelFacade Level;
             public Action<int> LevelChanged;
             public IHealthDamageFacade Damage;

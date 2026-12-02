@@ -171,6 +171,7 @@ namespace EmpireAtWar.Services.BattleNotifications
             Hidden?.Invoke(notification);
         }
 
+        //todo:review - static method in non static class . use ext method or static helper
         private static float Lifetime(BattleNotificationPriority priority)
         {
             switch (priority)

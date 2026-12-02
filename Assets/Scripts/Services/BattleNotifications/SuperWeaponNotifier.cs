@@ -73,6 +73,7 @@ namespace EmpireAtWar.Services.BattleNotifications
         {
             switch (type)
             {
+                //todo: review - this is core game logic - no magic string, we return not just name but display name -> must be in superweapon data
                 case SuperWeaponType.IonCannon: return "Ion Cannon";
                 case SuperWeaponType.HypervelocityGun: return "Hypervelocity Gun";
                 case SuperWeaponType.PlasmaCannon: return "Plasma Cannon";

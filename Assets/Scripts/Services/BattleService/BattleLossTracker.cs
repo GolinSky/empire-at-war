@@ -44,7 +44,7 @@ namespace EmpireAtWar.Services.Battle
         {
             _entities.EntityAdded -= Track;
             _entities.EntityRemoved -= Untrack;
-            foreach (var subscription in _subscriptions)
+            foreach (var subscription in _subscriptions)// todo review   iterate dictionary  is slow - not a bug if invoked only on a start or end of lifetime
                 subscription.Key.HealthModel.OnDestroy -= subscription.Value;
             _subscriptions.Clear();
         }

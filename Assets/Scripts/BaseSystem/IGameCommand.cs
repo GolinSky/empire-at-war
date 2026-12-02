@@ -7,7 +7,7 @@ using EmpireAtWar.Models.Players;
 
 namespace EmpireAtWar.Commands.Game
 {
-    public interface IGameCommand
+    public interface IGameCommand//todo: review is it good name for this interface ?
     {
         void StartBattle(BattleDefinition definition);
         void LoadBattle(BattleSave save);

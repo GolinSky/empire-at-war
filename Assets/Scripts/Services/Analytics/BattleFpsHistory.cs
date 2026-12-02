@@ -71,6 +71,7 @@ namespace EmpireAtWar.Services.Analytics
             _profilerFrames = _detailCaptureFrames = _windowCollections = 0;
         }
 
+        //todo: review - why static method in non static class - maybe move to static helper or method ext ?
         internal static void EnsureSchema(string path)
         {
             if (!File.Exists(path) || new FileInfo(path).Length == 0) return;
@@ -94,6 +95,7 @@ namespace EmpireAtWar.Services.Analytics
             File.Replace(temporary, path, path + ".schema-v1-backup");
         }
 
+        //todo: review - why static method in non static class - maybe move to static helper or method ext ?
         private static string Quote(string text) => "\"" + text.Replace("\"", "\"\"") + "\"";
     }
 }
