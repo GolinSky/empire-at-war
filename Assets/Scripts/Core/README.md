@@ -1,4 +1,4 @@
-# Utilities
+# Core
 
 ## Placement
 
@@ -6,12 +6,17 @@
 | --- | --- | --- |
 | `Attributes/` | `SubclassSelectorAttribute` | Inspector annotation |
 | `Collections/` | `NativeArrayBuffer` | Persistent native buffer capacity |
-| `Conversion/` | `NumericsConversionExtensions` | Unity → System.Numerics vectors; bidirectional Vector3/quaternion conversion |
-| `Math/` | `PlanarGeometry`, `Vector2Range`, `VelocitySmoothing` | XZ geometry, rectangular bounds, velocity changes |
-| `Notifications/` | `ReplayNotifier` | Observer notification with initial state replay |
-| `Random/` | `RandomFromArray`, `RandomAudioClips` | Serialized random ranges and array selection |
+| `Lifecycle/` | lifecycle interfaces, `LifecycleOrders`, `LifecycleTickGate`, `CleanupFailures` | Project lifecycle contracts (namespace `EmpireAtWar.Lifecycle`) |
+| `Layers/` | `LayerService`, `LayerKey`, `LayerData` | Physics layer lookup |
+| `Math/` | `PlanarGeometry`, `Vector2Range`, `NumericsConversionExtensions` | XZ geometry, rectangular bounds, Unity → System.Numerics conversion |
+| `Notifications/` | `INotifier`, `IObserver`, `ReplayNotifier` | Observer notification with initial state replay |
+| `Pooling/` | `ViewPool` | Generic view pool |
+| `Profiling/` | `BattleProfilerMarkers` | Profiler marker names |
+| `Timing/` | `ISlowTickService`, `SlowTickService`, `TimerPoolTick` | Slow tick |
+| root | `Model`, `Data`, `Controller`, `MonoComponent`, `IHudVisibilityObserver`, `RandomFromArray` | Base types (namespace `EmpireAtWar.Mvc` until W4) |
 | `Tweening/` | `SequenceExtensions` | Optional sequence cancellation |
 
+- Moved from `Utils`, `BaseSystem` and parts of `Services` in refactor wave W2 (2026-12-02); namespaces unchanged. `VelocitySmoothing` → `Platform/Camera`, `RandomAudioClips` → `Platform/Audio`.
 - General helpers belong here when their behavior is shared across systems.
 - Helpers tied to a gameplay feature remain beside that feature, even when static.
 - Existing namespaces and serialized field names are preserved when moving scripts.
@@ -32,7 +37,7 @@
 - Polyline distance with fewer than two points remains `float.MaxValue`; a zero-length segment uses its endpoint.
 - `Vector2Range.IsInRange` retains strict boundaries; `Clamp` retains inclusive clamping.
 
-## Utilities beside their owners
+## Core beside their owners
 
 | Location under `Assets/Scripts` | Types | Why they remain local |
 | --- | --- | --- |

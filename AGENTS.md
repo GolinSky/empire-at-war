@@ -317,7 +317,7 @@ Run the tests for the areas a change touches, not the whole suite. Every EditMod
 |---|---|
 | `Entities/Map`, `Entities/Planet`, `Services/Hazards`, `Components/Environment`, `Components/Obstacles` | `Map`; plus `MapGeneration` (explicit) when map generation changes |
 | `Components/Movement`, `Services/ShipNavigation`, `Services/SpawnBlocking`, `Services/StationFacing`, `Services/FleetCommand`, `Entities/SpawnArea` | `Navigation`; `NavigationExhaustive` only on explicit user request |
-| `Components/AttackComponent`, `Components/Weapon`, `Components/CombatModifiers`, `Components/ViewComponents`, `Services/Pooling` | `Combat` |
+| `Components/AttackComponent`, `Components/Weapon`, `Components/CombatModifiers`, `Components/ViewComponents`, `Core/Pooling` | `Combat` |
 | `Components/Health`, `Components/Repair`, `Services/Repair`, `Services/UnitExplosion`, `Services/UnitWreck` | `Health` |
 | `Components/Ship`, `Entities/Ship`, `Entities/SpaceStation`, `Entities/DefendPlatform`, `Services/Ship`, `Services/ShipSpawning`, `Editor/Ship` | `Ships` |
 | `Components/Squadron`, `Components/Hangar`, `Entities/Squadron`, `Services/Squadron`, `Editor/Squadron` | `Squadrons` |
@@ -333,7 +333,7 @@ Run the tests for the areas a change touches, not the whole suite. Every EditMod
 | `Entities/Game`, `Entities/CoreGame`, `Entities/Saves`, `Entities/Players`, `Services/Saves`, `Services/BattleService`, `Services/Player`, `Services/Repository` | `GameFlow` |
 | `Editor/Balance`, ship/squadron balance data in `Assets/Settings` | `Balance` |
 | `Editor/BattleSimulator` | `Simulation` |
-| `BaseSystem`, `Utils`, `Entities/BaseEntity`, `Entities/Units`, `Services/VContainer`, `Services/SceneContext`, `Services/Factory`, `Services/Timing`, other shared infrastructure | `Core` |
+| `Core`, `Platform/Assets`, `Battle/Entities/Shared`, `Entities/BaseEntity`, `Entities/Units`, `Services/VContainer`, `Services/SceneContext`, `Services/Factory`, `Services/Timing`, other shared infrastructure | `Core` |
 | Entity installers, lifetime scopes, unit factories, pooling of real unit prefabs, battle save/restore composition | `Composition` (`RealEntityCompositionTests`, ~60 s) |
 
 1. Before a feature, name the categories it touches from the table; add a fixture's own category when a test file changes.

@@ -7,21 +7,19 @@
 # (first segment) plus Battle/EnemyAi, Platform/Networking and Platform/Saves; feature names are for reading only.
 # After the W4 folder moves, folder = module and the type lines go away.
 
-# --- BaseSystem ---
-folder BaseSystem = Core
-folder BaseSystem/DependencyInjection = Battle/Entities  # EntityBindType; H12 (spec said Core)
-folder BaseSystem/Patterns = Battle/Entities             # IBaseState -> Ships states; IVisitor deleted W1
-folder BaseSystem/Ui = Ui/Base
-type IGameCommand = Battle/Flow                          # -> IGameFlow, W2
-type IAssetService = Platform/Assets
-type IHudVisibilityObserver = Core
-type IUiCancelRouter = Platform/Input
+# --- Final tree (W2 onward: folder = module) ---
+folder Core = Core
+folder Battle/Entities = Battle/Entities                 # Shared: EntityBindType, UniqueIdGenerator (H12)
+folder Platform/Assets = Platform/Assets
+folder Platform/Audio = Platform/Audio
+folder Platform/Camera = Platform/Camera
+folder Ui/Base = Ui/Base
+type IUiCancelRouter = Platform/Input                    # W5-e
 type IUiCancelHandler = Platform/Input
 
-# --- Utils ---
-folder Utils = Core
-type RandomAudioClips = Platform/Audio
-type VelocitySmoothing = Platform/Camera
+# --- BaseSystem ---
+folder BaseSystem = Core
+type IGameCommand = Battle/Flow                          # -> IGameFlow, W2
 
 # --- Components ---
 folder Components/AttackComponent = Battle/Combat
@@ -38,7 +36,6 @@ folder Components/Movement = Battle/Navigation
 folder Components/Obstacles = Battle/Map
 folder Components/Radar = Battle/Vision
 type RadarContact = Battle/Navigation                    # -> ObstacleContact
-type LayerData = Core
 folder Components/Repair = Battle/Health
 folder Components/Selection = Battle/Orders
 folder Components/Ship = Battle/Entities
@@ -192,9 +189,7 @@ folder Services/Fade = Ui/Base
 folder Services/FogOfWar = Battle/Vision
 folder Services/Graphics = Platform/Graphics
 folder Services/Hazards = Battle/Map
-folder Services/IdGeneration = Battle/Entities           # H12 (spec said Core)
 folder Services/Input = Platform/Input
-folder Services/Layer = Core
 folder Services/Networking = Platform/Networking         # *ReplicatedState -> features in W5-h
 type IBattleStartGate = Battle/Flow
 type ImmediateBattleStartGate = Battle/Flow
@@ -208,7 +203,6 @@ type UnitHighlightSettings = Battle/Orders
 type PlayerService = Battle/Entities
 type IStationSpawner = Battle/Entities
 folder Services/PlayerCommands = Battle/Orders
-folder Services/Pooling = Core                           # H12 (spec said Combat)
 folder Services/Popups = Ui/Base
 folder Services/Radar = Battle/Vision
 folder Services/Reinforcement = Battle/Economy
@@ -247,11 +241,6 @@ type AllyAiMarkerObjective = Battle/EnemyAi
 type AllyAiMarkerDecision = Battle/EnemyAi
 folder Services/TeamContacts = Battle/Vision
 folder Services/Timing = Platform/Diagnostics            # capture files
-type ISlowTickable = Core
-type ISlowTickService = Core
-type SlowTickService = Core
-type TimerPoolTick = Core
-type BattleProfilerMarkers = Core
 folder Services/Tooltip = Ui/Base
 folder Services/Tutorial = Tutorial
 type TutorialAnchorId = Ui/Base
@@ -266,7 +255,6 @@ type MuzzleBlastPool = Battle/Combat
 folder Services/UnitOrders = Battle/Orders
 folder Services/UnitWreck = Battle/Health
 folder Services/VContainer = Composition
-folder Services/VContainer/Lifecycle = Core
 folder Services/Versioning = Platform/Diagnostics
 folder Services/Vision = Battle/Vision
 type VisionHullGeometry = Core                           # -> PlanarGeometry
