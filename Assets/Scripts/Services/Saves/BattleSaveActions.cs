@@ -9,7 +9,7 @@ namespace EmpireAtWar.Services.Saves
     {
         private readonly BattleSaveService _saves;
         private readonly IBattleSaveRepository _repository;
-        private readonly IGameCommand _game;
+        private readonly IGameFlow _game;
         private readonly BattleDefinition _battle;
         private bool _disposed;
 
@@ -19,7 +19,7 @@ namespace EmpireAtWar.Services.Saves
         public bool CanSave => !_disposed && _saves.CanSave;
 
         public BattleSaveActions(BattleSaveService saves, IBattleSaveRepository repository,
-            IGameCommand game, BattleDefinition battle)
+            IGameFlow game, BattleDefinition battle)
         {
             _saves = saves;
             _repository = repository;

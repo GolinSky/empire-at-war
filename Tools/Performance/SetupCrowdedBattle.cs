@@ -26,7 +26,7 @@ public static class SetupCrowdedBattle
         };
         var builder = SkirmishPreset.Create(players, PlanetType.Coruscant, MapSize.Small,
             BattleVictoryCondition.DestroyOpponentBase, 1000f, true, 1875278133);
-        Object.FindAnyObjectByType<ProjectScope>().Container.Resolve<IGameCommand>().StartBattle(builder.Build());
+        Object.FindAnyObjectByType<ProjectScope>().Container.Resolve<IGameFlow>().StartBattle(builder.Build());
         return new { seed = 1875278133, mode = "Full", size = "Small", enemy = "UltraHard" };
     }
 

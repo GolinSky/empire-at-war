@@ -19,7 +19,7 @@ namespace EmpireAtWar.Entities.MainMenu.Tutorial
     /// </summary>
     public sealed class TutorialRouteUiController : UiController, ITutorialRoute, ISkirmishPresenter, ILateDisposable
     {
-        private readonly IGameCommand _gameCommand;
+        private readonly IGameFlow _gameCommand;
         private readonly TutorialSetupModel _model;
         private readonly TeamColorPalette _palette;
         private readonly IMenuFactionSfxService _factionAudio;
@@ -29,7 +29,7 @@ namespace EmpireAtWar.Entities.MainMenu.Tutorial
         private SkirmishUi _ui;
         private bool _isOpen;
 
-        public TutorialRouteUiController(IUiService uiService, IUiCancelRouter cancelRouter, IGameCommand gameCommand,
+        public TutorialRouteUiController(IUiService uiService, IUiCancelRouter cancelRouter, IGameFlow gameCommand,
             TutorialSetupModel model, TeamColorPalette palette, IMenuFactionSfxService factionAudio,
             TutorialSetupHintsController hints, ITooltipService tooltipService)
             : base(uiService, cancelRouter)

@@ -16,6 +16,9 @@ namespace EmpireAtWar.Entities.Game
         private bool _canStartWave = true;
         private int? _displayedWave;
         private (SurvivalPhase Phase, int Second)? _displayedStatus;
+
+        public override UiSlot Slot => UiSlot.Dynamic;
+
         public void SetModel(SurvivalModel model) => _model = model;
         public void SetStartWaveAvailable(bool available) => _canStartWave = available;
         public void AssignPresenter(ISurvivalHudPresenter presenter) => _presenter = presenter;

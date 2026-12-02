@@ -26,6 +26,8 @@ namespace EmpireAtWar.Entities.EndGameUi
         private IEndGamePresenter _presenter;
         private bool _isInitialized;
 
+        public override UiSlot Slot => UiSlot.EndGame;
+
         public void AssignPresenter(IEndGamePresenter presenter)
         {
             if (_presenter != null)

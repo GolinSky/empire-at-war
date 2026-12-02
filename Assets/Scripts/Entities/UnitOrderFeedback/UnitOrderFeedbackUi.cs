@@ -42,6 +42,8 @@ namespace EmpireAtWar.Entities.UnitOrderFeedback
 
         private bool _isDisposed;
 
+        public override UiSlot Slot => UiSlot.Feedback;
+
         public void Initialize()
         {
             _attackColor = attackImage.color;

@@ -1,36 +1,3 @@
-using System;
-using System.Collections.Generic;
-using EmpireAtWar.Entities.BattleNotifications;
-using EmpireAtWar.Entities.CaptureSites;
-using EmpireAtWar.Entities.CoreGameUi;
-using EmpireAtWar.Entities.ControlGroups;
-using EmpireAtWar.Entities.Economy.Ui;
-using EmpireAtWar.Entities.EndGameUi;
-using EmpireAtWar.Entities.Faction.Ui;
-using EmpireAtWar.Entities.Fade;
-using EmpireAtWar.Entities.FocusFireCounter;
-using EmpireAtWar.Entities.PerformanceOverlay;
-using EmpireAtWar.Entities.Game;
-using EmpireAtWar.Entities.Heroes;
-using EmpireAtWar.Entities.MainMenu.Main;
-using EmpireAtWar.Entities.MainMenu.Online;
-using EmpireAtWar.Entities.MainMenu.Play;
-using EmpireAtWar.Entities.MainMenu.ServerBrowser;
-using EmpireAtWar.Entities.MainMenu.Settings;
-using EmpireAtWar.Entities.MainMenu.Simulation;
-using EmpireAtWar.Entities.MainMenu.SinglePlayer;
-using EmpireAtWar.Entities.MainMenu.Skirmish;
-using EmpireAtWar.Entities.MainMenu.Survival;
-using EmpireAtWar.Entities.Menu;
-using EmpireAtWar.Entities.MiniMap;
-using EmpireAtWar.Entities.Popups;
-using EmpireAtWar.Entities.Reinforcement;
-using EmpireAtWar.Entities.Saves;
-using EmpireAtWar.Entities.ShipUi;
-using EmpireAtWar.Entities.TacticalMarkers;
-using EmpireAtWar.Entities.Tooltip;
-using EmpireAtWar.Entities.TutorialUi;
-using EmpireAtWar.Entities.UnitOrderFeedback;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -54,7 +21,10 @@ namespace EmpireAtWar.Ui.Base
         [SerializeField] private Transform modalSlot;
         [SerializeField] private Transform tooltipSlot;
         [SerializeField] private Transform fadeSlot;
-        private Dictionary<Type, Transform> _parents;
+
+        // Indexed by UiSlot. Resolved once, on the first call, as the former type map was: the ship and faction
+        // layouts swap their scroll content later, and screens created after that still get the original parent.
+        private Transform[] _parents;
 
         public Canvas DefaultCanvas => defaultCanvas;
         public Canvas DynamicCanvas => dynamicCanvas;
@@ -65,53 +35,29 @@ namespace EmpireAtWar.Ui.Base
         public Canvas ShipLayoutCanvas => shipLayoutCanvas;
         public GraphicRaycaster ShipLayoutRaycaster => shipLayoutRaycaster;
 
-        public Transform GetParent<TUi>() where TUi : BaseUi
+        public Transform GetParent(UiSlot slot)
         {
             if (_parents == null)
             {
-                _parents = new Dictionary<Type, Transform>
+                _parents = new Transform[]
                 {
-                    { typeof(CoreGameUi), defaultCanvas.transform },
-                    { typeof(ControlGroupUi), dynamicCanvas.transform },
-                    { typeof(SurvivalHudUi), dynamicCanvas.transform },
-                    { typeof(SimulationHudUi), dynamicCanvas.transform },
-                    { typeof(SimulationSetupUi), modalSlot },
-                    { typeof(MainMenuUi), defaultCanvas.transform },
-                    { typeof(PlayUi), defaultCanvas.transform },
-                    { typeof(SinglePlayerUi), defaultCanvas.transform },
-                    { typeof(OnlineUi), defaultCanvas.transform },
-                    { typeof(ServerBrowserUi), defaultCanvas.transform },
-                    { typeof(SkirmishUi), defaultCanvas.transform },
-                    { typeof(SurvivalUi), defaultCanvas.transform },
-                    { typeof(ReinforcementUi), defaultCanvas.transform },
-                    { typeof(HeroUi), defaultCanvas.transform },
-                    { typeof(EconomyUi), economySlot },
-                    { typeof(FactionUi), factionLayout.Viewport },
-                    { typeof(ShipUi), shipLayout.Content },
-                    { typeof(ShipGroupUi), shipLayout.Content },
-                    { typeof(MiniMapUi), miniMapSlot },
-                    { typeof(ShipBuildUi), buildPipelineSlot },
-                    { typeof(PerformanceOverlayUi), dynamicCanvas.transform },
-                    { typeof(HintUi), tooltipSlot },
-                    { typeof(MarkerRadialUi), tooltipSlot },
-                    { typeof(BattleNotificationUi), dynamicCanvas.transform },
-                    { typeof(UnitOrderFeedbackUi), feedbackCanvas.transform },
-                    { typeof(FocusFireCounterUi), feedbackCanvas.transform },
-                    { typeof(CaptureSiteBuildUi), contextualSlot },
-                    { typeof(EndGameUi), endGameSlot },
-                    { typeof(PauseMenuUi), modalSlot },
-                    { typeof(SaveBrowserUi), modalSlot },
-                    { typeof(SettingsUi), modalSlot },
-                    { typeof(AcceptPopupUi), modalSlot },
-                    { typeof(PopupBlockerUi), modalSlot },
-                    { typeof(SteamInvitePopupUi), modalSlot },
-                    { typeof(PlanetSelectionPopupUi), modalSlot },
-                    { typeof(TooltipUi), tooltipSlot },
-                    { typeof(FadeUi), fadeSlot }
+                    defaultCanvas.transform,
+                    dynamicCanvas.transform,
+                    feedbackCanvas.transform,
+                    modalSlot,
+                    tooltipSlot,
+                    economySlot,
+                    factionLayout.Viewport,
+                    shipLayout.Content,
+                    miniMapSlot,
+                    buildPipelineSlot,
+                    contextualSlot,
+                    endGameSlot,
+                    fadeSlot
                 };
             }
 
-            return _parents[typeof(TUi)];
+            return _parents[(int)slot];
         }
     }
 }

@@ -819,7 +819,7 @@ namespace EmpireAtWar.Tests.Editor
             if (!allowed) Assert.That(actions.Status, Does.StartWith("Load failed:"));
         }
 
-        private sealed class LoadCommandStub : IGameCommand
+        private sealed class LoadCommandStub : IGameFlow
         {
             public BattleSave Loaded { get; private set; }
             public void ExitGame() { }

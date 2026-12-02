@@ -21,6 +21,8 @@ namespace EmpireAtWar.Entities.Menu
 
         private bool _isInitialized;
 
+        public override UiSlot Slot => UiSlot.Modal;
+
         public TooltipHoverView TooltipHover => tooltipHover;
 
         public void Initialize()

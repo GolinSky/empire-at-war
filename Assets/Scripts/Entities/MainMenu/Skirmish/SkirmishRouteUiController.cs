@@ -18,7 +18,7 @@ namespace EmpireAtWar.Entities.MainMenu.Skirmish
 {
     public class SkirmishRouteUiController : UiController, ISkirmishRoute, ISkirmishPresenter, ILateDisposable
     {
-        private readonly IGameCommand _gameCommand;
+        private readonly IGameFlow _gameCommand;
         private readonly IMenuFactionSfxService _factionAudio;
         private SkirmishUi _ui;
         private readonly SkirmishPlanetPicker _planetPicker;
@@ -34,7 +34,7 @@ namespace EmpireAtWar.Entities.MainMenu.Skirmish
         public SkirmishRouteUiController(
             IUiService uiService,
             IUiCancelRouter cancelRouter,
-            IGameCommand gameCommand,
+            IGameFlow gameCommand,
             ITooltipService tooltipService,
             SkirmishModel model, TeamColorPalette teamColorPalette,
             IMenuFactionSfxService factionAudio, IPopupService popups, ISettingsService settings) : base(uiService, cancelRouter)

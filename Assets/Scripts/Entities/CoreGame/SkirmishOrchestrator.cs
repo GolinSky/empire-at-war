@@ -20,7 +20,7 @@ namespace EmpireAtWar.Controllers.Game
         private const float NORMAL_TIME_SCALE = 1f;
         private const float PAUSE_TIME_SCALE = 0f;
 
-        private readonly IGameCommand _gameCommand;
+        private readonly IGameFlow _gameCommand;
         private readonly IBattleStartupSequence _startupSequence;
         private readonly IInputLock _inputLock;
         private readonly IMatchSession _session;
@@ -34,7 +34,7 @@ namespace EmpireAtWar.Controllers.Game
         private bool _isPausedBeforeMenu;
 
         public SkirmishOrchestrator(
-            IGameCommand gameCommand,
+            IGameFlow gameCommand,
             IBattleStartupSequence startupSequence,
             IInputLock inputLock,
             SkirmishStateModel stateModel, BattleDefinition battle,

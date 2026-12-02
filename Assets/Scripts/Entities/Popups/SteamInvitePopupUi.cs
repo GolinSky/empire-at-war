@@ -11,6 +11,8 @@ namespace EmpireAtWar.Entities.Popups
 
         [SerializeField] private TooltipHoverView tooltipHover;
 
+        public override UiSlot Slot => UiSlot.Modal;
+
         public TooltipHoverView TooltipHover => tooltipHover;
         public SteamInviteView InviteView => inviteView;
     }

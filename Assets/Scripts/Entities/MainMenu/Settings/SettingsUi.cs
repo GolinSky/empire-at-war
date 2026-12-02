@@ -54,6 +54,8 @@ namespace EmpireAtWar.Entities.MainMenu.Settings
 
         private bool _isInitialized;
 
+        public override UiSlot Slot => UiSlot.Modal;
+
         public TooltipHoverView TooltipHover => tooltipHover;
 
         public void Initialize()

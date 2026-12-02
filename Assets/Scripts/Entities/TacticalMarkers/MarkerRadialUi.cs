@@ -19,6 +19,8 @@ namespace EmpireAtWar.Entities.TacticalMarkers
         private MarkerRadialModel _model;
         private TacticalMarkerSettings _settings;
 
+        public override UiSlot Slot => UiSlot.Tooltip;
+
         public WorldMarkerView WorldMarkerPrefab => worldMarkerPrefab;
         public AudioSource AudioSource => audioSource;
 

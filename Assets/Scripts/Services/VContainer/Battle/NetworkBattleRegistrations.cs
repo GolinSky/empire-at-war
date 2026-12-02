@@ -58,7 +58,7 @@ namespace EmpireAtWar.Services.VContainer
             builder.Register<HostUnitOrderSender>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<HostFocusFireSender>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<HostBattleRecordSender>(Lifetime.Singleton);
-            builder.Register<OnlineHostGameCommand>(Lifetime.Singleton).As<IGameCommand>();
+            builder.Register<OnlineHostGameCommand>(Lifetime.Singleton).As<IGameFlow>();
             builder.Register<AbandonedPlayerTakeover>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<OnlineBattleLifetime>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<HostNetworkStats>(Lifetime.Singleton).As<INetworkRoleStats>();

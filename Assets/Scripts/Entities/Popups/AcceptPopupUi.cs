@@ -20,6 +20,8 @@ namespace EmpireAtWar.Entities.Popups
 
         private bool _isInitialized;
 
+        public override UiSlot Slot => UiSlot.Modal;
+
         public void AssignPresenter(IAcceptPopupPresenter presenter)
         {
             if (_presenter != null)

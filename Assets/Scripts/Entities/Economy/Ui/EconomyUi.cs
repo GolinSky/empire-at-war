@@ -17,6 +17,8 @@ namespace EmpireAtWar.Entities.Economy.Ui
 
         private bool _isInitialized;
 
+        public override UiSlot Slot => UiSlot.Economy;
+
         public TooltipHoverView TooltipHover => tooltipHover;
 
         public void Initialize()

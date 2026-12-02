@@ -7,6 +7,8 @@ namespace EmpireAtWar.Entities.ControlGroups
     {
         [SerializeField] private ControlGroupSlotView[] slots;
 
+        public override UiSlot Slot => UiSlot.Dynamic;
+
         public void RenderSlot(int digit, int count, Sprite first, Sprite second, bool selected)
         {
             slots[digit == 0 ? 9 : digit - 1].Render(count, first, second, selected);

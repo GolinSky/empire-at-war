@@ -9,9 +9,9 @@ namespace EmpireAtWar.Services.Networking
     public sealed class HostLeftBattleExit : IInitializable, ILateDisposable
     {
         private readonly OnlineMatchService _online;
-        private readonly IGameCommand _gameCommand;
+        private readonly IGameFlow _gameCommand;
 
-        public HostLeftBattleExit(OnlineMatchService online, IGameCommand gameCommand)
+        public HostLeftBattleExit(OnlineMatchService online, IGameFlow gameCommand)
         {
             _online = online;
             _gameCommand = gameCommand;

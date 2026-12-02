@@ -402,7 +402,7 @@ namespace EmpireAtWar.Tests.Editor
         {
         }
 
-        private sealed class GameCommandStub : IGameCommand
+        private sealed class GameCommandStub : IGameFlow
         {
             public int ExitCount { get; private set; }
 

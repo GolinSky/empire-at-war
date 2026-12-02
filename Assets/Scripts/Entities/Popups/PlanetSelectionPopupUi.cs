@@ -32,6 +32,8 @@ namespace EmpireAtWar.Entities.Popups
         public event Action<int> PlanetSelected;
         public event Action CloseRequested;
 
+        public override UiSlot Slot => UiSlot.Modal;
+
         public void Initialize(ISkirmishModelObserver model, Func<PlanetType, Texture2D> getPlanetPreview)
         {
             _model = model;

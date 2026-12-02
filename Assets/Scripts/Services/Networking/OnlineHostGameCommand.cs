@@ -6,10 +6,10 @@ using EmpireAtWar.Services.Saves;
 namespace EmpireAtWar.Services.Networking
 {
     /// <summary>
-    /// Online host's battle <see cref="IGameCommand"/>: restarting the battle restarts the match on every PC.
+    /// Online host's battle <see cref="IGameFlow"/>: restarting the battle restarts the match on every PC.
     /// Leaving and loading go to the regular command.
     /// </summary>
-    public sealed class OnlineHostGameCommand : IGameCommand
+    public sealed class OnlineHostGameCommand : IGameFlow
     {
         private readonly GameController _offline;
         private readonly OnlineMatchService _online;

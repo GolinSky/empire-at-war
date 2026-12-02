@@ -15,6 +15,8 @@ namespace EmpireAtWar.Entities.Fade
         private AwaitableCompletionSource _fadeCompletion;
         private CancellationTokenRegistration _fadeCancellation;
 
+        public override UiSlot Slot => UiSlot.Fade;
+
         public void Cover()
         {
             KillTween();

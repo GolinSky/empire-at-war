@@ -31,7 +31,7 @@ namespace EmpireAtWar.Services.Networking.Online
         private const float CONNECT_TIMEOUT_SECONDS = 30f;
         private const float KICK_DISCONNECT_DELAY = 0.5f;
 
-        private readonly IGameCommand _gameCommand;
+        private readonly IGameFlow _gameCommand;
         private readonly OnlineRecoveryProgress _recoveryProgress;
         private readonly SteamPlatform _steam;
         private readonly OnlineLobby _lobby = new OnlineLobby();
@@ -72,7 +72,7 @@ namespace EmpireAtWar.Services.Networking.Online
         public bool IsReconnecting => _recovering && Role == OnlineRole.Client && !HasBegun;
         public string RecoveryStatus { get; private set; } = string.Empty;
 
-        public OnlineMatchService(IGameCommand gameCommand, OnlineRecoveryProgress recoveryProgress, SteamPlatform steam)
+        public OnlineMatchService(IGameFlow gameCommand, OnlineRecoveryProgress recoveryProgress, SteamPlatform steam)
         {
             _gameCommand = gameCommand;
             _recoveryProgress = recoveryProgress;

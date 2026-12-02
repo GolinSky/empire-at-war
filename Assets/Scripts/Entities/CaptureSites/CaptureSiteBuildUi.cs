@@ -27,6 +27,8 @@ namespace EmpireAtWar.Entities.CaptureSites
         private RectTransform _miniMapSlot;
         private Rect _layoutBounds;
 
+        public override UiSlot Slot => UiSlot.Contextual;
+
         public TooltipHoverView TooltipHover => tooltipHover;
 
         public void SetMiniMapSlot(RectTransform miniMapSlot) => _miniMapSlot = miniMapSlot;

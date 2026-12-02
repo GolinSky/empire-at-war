@@ -22,7 +22,7 @@ namespace EmpireAtWar.Ui.Base
         public TUi CreateUi<TUi>() where TUi : BaseUi
         {
             TUi prefab = _assetService.LoadComponent<TUi>(typeof(TUi).Name);
-            return UnityEngine.Object.Instantiate(prefab, placement.GetParent<TUi>(), false);
+            return UnityEngine.Object.Instantiate(prefab, placement.GetParent(prefab.Slot), false);
         }
 
         public void SetContentLayout(bool isFaction, bool isGroup)

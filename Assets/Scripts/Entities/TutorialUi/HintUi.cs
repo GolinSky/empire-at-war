@@ -41,6 +41,8 @@ namespace EmpireAtWar.Entities.TutorialUi
         private bool _isOpen;
         private bool _isInitialized;
 
+        public override UiSlot Slot => UiSlot.Tooltip;
+
         public void AssignPresenter(IHintPresenter presenter) => _presenter = presenter;
 
         public void Initialize()

@@ -12,6 +12,8 @@ namespace EmpireAtWar.Entities.PerformanceOverlay
 
         private bool _isInitialized;
 
+        public override UiSlot Slot => UiSlot.Dynamic;
+
         public void Initialize(bool showPing)
         {
             if (_isInitialized)

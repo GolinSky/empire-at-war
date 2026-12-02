@@ -21,6 +21,8 @@ namespace EmpireAtWar.Entities.Game
         private (bool Spawning, int Second, int CountA, int CountB)? _displayedStatus;
         private SimulationResult _displayedResult;
 
+        public override UiSlot Slot => UiSlot.Dynamic;
+
         public void Initialize(ISimulationHudPresenter presenter)
         {
             _presenter = presenter;

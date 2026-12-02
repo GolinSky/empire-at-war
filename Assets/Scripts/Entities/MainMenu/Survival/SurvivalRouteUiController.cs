@@ -14,13 +14,13 @@ namespace EmpireAtWar.Entities.MainMenu.Survival
     public sealed class SurvivalRouteUiController : UiController, ISurvivalRoute, ISurvivalPresenter, ILateDisposable
     {
         private readonly SurvivalModel _model;
-        private readonly IGameCommand _gameCommand;
+        private readonly IGameFlow _gameCommand;
         private readonly IMenuFactionSfxService _factionAudio;
         private readonly TooltipRequests _tooltips;
         private TooltipHoverSubscription _tooltipHover;
         private SurvivalUi _ui;
         public SurvivalRouteUiController(IUiService uiService, IUiCancelRouter cancelRouter, SurvivalModel model,
-            IGameCommand gameCommand, IMenuFactionSfxService factionAudio, ITooltipService tooltipService) : base(uiService, cancelRouter)
+            IGameFlow gameCommand, IMenuFactionSfxService factionAudio, ITooltipService tooltipService) : base(uiService, cancelRouter)
         {
             _model = model;
             _gameCommand = gameCommand;

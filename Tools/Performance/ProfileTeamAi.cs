@@ -45,7 +45,7 @@ public static class ProfileTeamAi
         }
         var builder = SkirmishPreset.Create(players, PlanetType.Coruscant, MapSize.Large,
             BattleVictoryCondition.DestroyOpponentBase, 20000f, false, SEED);
-        Object.FindAnyObjectByType<ProjectScope>().Container.Resolve<IGameCommand>().StartBattle(builder.Build());
+        Object.FindAnyObjectByType<ProjectScope>().Container.Resolve<IGameFlow>().StartBattle(builder.Build());
         return new { seed = SEED, size = "Large", aiCount };
     }
 

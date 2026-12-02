@@ -40,6 +40,8 @@ namespace EmpireAtWar.Entities.ShipUi
         private bool _isRouteActive = true;
         private bool _isEntry;
 
+        public override UiSlot Slot => UiSlot.ShipContent;
+
         public TooltipHoverView TooltipHover => tooltipHover;
         public ShipDestroyMenuUi DestroyMenu => destroyMenu;
 

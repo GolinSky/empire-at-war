@@ -33,6 +33,8 @@ namespace EmpireAtWar.Entities.ShipUi
         private bool _isInitialized;
         private bool _isRouteActive = true;
 
+        public override UiSlot Slot => UiSlot.ShipContent;
+
         public TooltipHoverView TooltipHover => tooltipHover;
 
         public void SetIcons(IShipIconProvider icons) => _icons = icons;

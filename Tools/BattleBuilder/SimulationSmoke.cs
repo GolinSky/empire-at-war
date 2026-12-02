@@ -28,7 +28,7 @@ public static class SimulationSmoke
     }
     public static string Start()
     {
-        Object.FindAnyObjectByType<ProjectScope>().Container.Resolve<IGameCommand>().StartBattle(SimulationPreset.Create(Setup()).Build());
+        Object.FindAnyObjectByType<ProjectScope>().Container.Resolve<IGameFlow>().StartBattle(SimulationPreset.Create(Setup()).Build());
         return "Simulation launch requested.";
     }
     public static object Status()

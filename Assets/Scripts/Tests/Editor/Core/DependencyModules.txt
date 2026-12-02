@@ -10,16 +10,13 @@
 # --- Final tree (W2 onward: folder = module) ---
 folder Core = Core
 folder Battle/Entities = Battle/Entities                 # Shared: EntityBindType, UniqueIdGenerator (H12)
+folder Battle/Flow = Battle/Flow
 folder Platform/Assets = Platform/Assets
 folder Platform/Audio = Platform/Audio
 folder Platform/Camera = Platform/Camera
 folder Ui/Base = Ui/Base
 type IUiCancelRouter = Platform/Input                    # W5-e
 type IUiCancelHandler = Platform/Input
-
-# --- BaseSystem ---
-folder BaseSystem = Core
-type IGameCommand = Battle/Flow                          # -> IGameFlow, W2
 
 # --- Components ---
 folder Components/AttackComponent = Battle/Combat

@@ -29,6 +29,8 @@ namespace EmpireAtWar.Entities.Tooltip
 
         private TooltipAnchor _anchor;
 
+        public override UiSlot Slot => UiSlot.Tooltip;
+
         public void SetData(TooltipIconData icons, TooltipSettings settings)
         { _icons = icons; _settings = settings; }
 

@@ -19,7 +19,7 @@ public static class SurvivalSmoke
     public static string Start()
     {
         var project = Object.FindFirstObjectByType<ProjectScope>();
-        project.Container.Resolve<IGameCommand>().StartBattle(SurvivalPreset.Create(new SurvivalSettings(
+        project.Container.Resolve<IGameFlow>().StartBattle(SurvivalPreset.Create(new SurvivalSettings(
             FactionType.Republic, FactionType.Republic, FactionType.Separatist, MapSize.Small,
             EmpireAtWar.Entities.EnemyFaction.Models.EnemyAiDifficulty.Medium, true)).Build());
         return "Survival launch requested.";

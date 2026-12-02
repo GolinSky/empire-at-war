@@ -50,6 +50,8 @@ namespace EmpireAtWar.Entities.Saves
         public event Action LoadRequested;
         public event Action DeleteRequested;
 
+        public override UiSlot Slot => UiSlot.Modal;
+
         public TooltipHoverView TooltipHover => tooltipHover;
 
         public void AssignPresenter(ISaveBrowserPresenter presenter) => _presenter = presenter;

@@ -13,7 +13,7 @@ namespace EmpireAtWar.Entities.Saves
     public sealed class LoadGameRouteUiController : UiController, ILoadGameRoute, ISaveBrowserPresenter, ILateDisposable
     {
         private readonly IBattleSaveRepository _saves;
-        private readonly IGameCommand _game;
+        private readonly IGameFlow _game;
         private readonly GameData _gameData;
         private readonly TooltipRequests _tooltips;
         private TooltipHoverSubscription _tooltipHover;
@@ -23,7 +23,7 @@ namespace EmpireAtWar.Entities.Saves
         private int _selectedIndex = -1;
 
         public LoadGameRouteUiController(IUiService uiService, IUiCancelRouter cancelRouter,
-            IBattleSaveRepository saves, IGameCommand game, ITooltipService tooltipService, GameData gameData = null) : base(uiService, cancelRouter)
+            IBattleSaveRepository saves, IGameFlow game, ITooltipService tooltipService, GameData gameData = null) : base(uiService, cancelRouter)
         {
             _saves = saves;
             _game = game;

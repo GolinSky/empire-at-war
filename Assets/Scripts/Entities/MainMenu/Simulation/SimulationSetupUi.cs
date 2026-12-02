@@ -30,6 +30,8 @@ namespace EmpireAtWar.Entities.MainMenu.Simulation
         private bool _initialized;
         private readonly List<SimulationFleetRowUi>[] _fleetRows =
             { new List<SimulationFleetRowUi>(), new List<SimulationFleetRowUi>() };
+        public override UiSlot Slot => UiSlot.Modal;
+
         public void AssignPresenter(ISimulationSetupPresenter presenter) => _presenter = presenter;
         public void Initialize(string[] typeNames)
         {

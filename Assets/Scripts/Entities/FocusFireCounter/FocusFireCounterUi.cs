@@ -24,6 +24,8 @@ namespace EmpireAtWar.Entities.FocusFireCounter
         private (int Count, int Cap) _ships = (-1, -1);
         private (int Count, int Cap) _squadrons = (-1, -1);
 
+        public override UiSlot Slot => UiSlot.Feedback;
+
         public void Initialize() => HideCounts();
 
         public void ShowCounts(Vector2 screenPosition, int ships, int shipCap, int squadrons, int squadronCap)

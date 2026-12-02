@@ -17,6 +17,8 @@ namespace EmpireAtWar.Entities.Faction.Ui
 
         private bool _isInitialized;
 
+        public override UiSlot Slot => UiSlot.BuildPipeline;
+
         public TooltipHoverView TooltipHover => tooltipHover;
 
         public void Initialize()

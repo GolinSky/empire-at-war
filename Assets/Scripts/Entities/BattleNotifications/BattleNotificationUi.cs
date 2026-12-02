@@ -25,6 +25,8 @@ namespace EmpireAtWar.Entities.BattleNotifications
         private IBattleNotificationFeedObserver _feed;
         private bool _isInitialized;
 
+        public override UiSlot Slot => UiSlot.Dynamic;
+
         public void AssignPresenter(IBattleNotificationPresenter presenter) => _presenter = presenter;
 
         public void SetFeed(IBattleNotificationFeedObserver feed) => _feed = feed;

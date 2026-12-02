@@ -50,6 +50,8 @@ namespace EmpireAtWar.Entities.MiniMap
         private IMiniMapPresenter _presenter;
         private bool _isInitialized;
 
+        public override UiSlot Slot => UiSlot.MiniMap;
+
         public void SetData(IMiniMapModelObserver model, IPlayerColors playerColors)
         {
             _model = model;

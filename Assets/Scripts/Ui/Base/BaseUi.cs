@@ -10,6 +10,8 @@ namespace EmpireAtWar.Ui.Base
 
         public bool IsVisible { get; private set; } = true;
 
+        public virtual UiSlot Slot => UiSlot.Default;
+
         public virtual void SetParent(Transform parent)
         {
             if (parent == null)

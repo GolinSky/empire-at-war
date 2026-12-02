@@ -7,7 +7,6 @@ using EmpireAtWar.Services.Tooltip;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Input;
-using EmpireAtWar.Entities.MiniMap;
 using EmpireAtWar.Services.Audio;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -47,7 +46,7 @@ namespace EmpireAtWar.Entities.CaptureSites
         public void Initialize()
         {
             _ui = CreateUi<CaptureSiteBuildUi>();
-            _ui.SetMiniMapSlot((RectTransform)_placement.GetParent<MiniMapUi>());
+            _ui.SetMiniMapSlot((RectTransform)_placement.GetParent(UiSlot.MiniMap));
             _ui.SetData(_data);
             _ui.AssignPresenter(this);
             _ui.Initialize();

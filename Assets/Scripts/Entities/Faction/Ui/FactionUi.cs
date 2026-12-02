@@ -69,6 +69,8 @@ namespace EmpireAtWar.Entities.Faction.Ui
         private bool _isInitialized;
         private bool _isRouteActive = true;
 
+        public override UiSlot Slot => UiSlot.FactionContent;
+
         public TooltipHoverView TooltipHover => tooltipHover;
 
         public void SetProductionMenus(FactionProductionMenus productionMenus) =>

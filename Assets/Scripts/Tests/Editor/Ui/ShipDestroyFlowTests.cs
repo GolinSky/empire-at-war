@@ -276,9 +276,9 @@ namespace EmpireAtWar.Tests.Editor
 
             public Transform ContextualSlot { get; }
             public UiContentLayout FactionLayout => throw new NotSupportedException();
-            public Transform GetParent<T>() where T : BaseUi => ContextualSlot;
+            public Transform GetParent(UiSlot slot) => ContextualSlot;
             public T CreateUi<T>() where T : BaseUi => Object.Instantiate(
-                AssetDatabase.LoadAssetAtPath<T>($"Assets/Prefabs/Ui/Popups/{typeof(T).Name}.prefab"), GetParent<T>());
+                AssetDatabase.LoadAssetAtPath<T>($"Assets/Prefabs/Ui/Popups/{typeof(T).Name}.prefab"), ContextualSlot);
             public void SetHudVisible(bool isVisible) { }
             public void SetContentLayout(bool isFaction, bool isGroup) { }
             public void SetContentVisible(bool isVisible) { }

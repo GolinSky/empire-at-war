@@ -2,7 +2,7 @@
 #   From.Type -> To.Type  # rules; from module -> to module[; standing; reason]
 # The test fails on a violation not listed here and on a line that matches no violation (stale).
 # This list only shrinks: a wave deletes its lines in the commit that fixes the code. `standing` = approved, never shrinks.
-EmpireAtWar.Commands.Game.IGameCommand -> EmpireAtWar.Services.Saves.BattleSave  # R3; Battle/Flow -> Platform/Saves
+EmpireAtWar.Commands.Game.IGameFlow -> EmpireAtWar.Services.Saves.BattleSave  # R3; Battle/Flow -> Platform/Saves
 EmpireAtWar.Components.FogOfWar.FogVisionSource -> VContainer.KeyAttribute  # R6; Battle/Vision -> VContainer
 EmpireAtWar.Components.FogOfWar.SpawnBlockerSource -> VContainer.KeyAttribute  # R6; Battle/Map -> VContainer
 EmpireAtWar.Components.Hangar.HangarComponent -> EmpireAtWar.Services.Saves.HangarSave  # R3; Battle/Entities -> Platform/Saves

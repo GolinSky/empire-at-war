@@ -205,9 +205,23 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase("SteamInvitePopupUi", "modalSlot")]
         [TestCase("TooltipUi", "tooltipSlot")]
         [TestCase("FadeUi", "fadeSlot")]
+        [TestCase("PlayUi", "defaultCanvas")]
+        [TestCase("SinglePlayerUi", "defaultCanvas")]
+        [TestCase("OnlineUi", "defaultCanvas")]
+        [TestCase("ServerBrowserUi", "defaultCanvas")]
+        [TestCase("SurvivalUi", "defaultCanvas")]
+        [TestCase("SurvivalHudUi", "dynamicCanvas")]
+        [TestCase("SimulationHudUi", "dynamicCanvas")]
+        [TestCase("BattleNotificationUi", "dynamicCanvas")]
+        [TestCase("SimulationSetupUi", "modalSlot")]
+        [TestCase("SaveBrowserUi", "modalSlot")]
+        [TestCase("PlanetSelectionPopupUi", "modalSlot")]
+        [TestCase("HintUi", "tooltipSlot")]
+        [TestCase("MarkerRadialUi", "tooltipSlot")]
         public void UiPlacement_PreservesEveryScreenParent(string screenName, string field)
         {
             GameObject root = PrefabUtility.LoadPrefabContents(UI_SERVICE_PREFAB_PATH);
+            GameObject screenObject = new GameObject(screenName);
             try
             {
                 UiPlacement placement = root.GetComponent<UiPlacement>();
@@ -217,11 +231,14 @@ namespace EmpireAtWar.Tests.Editor
                     : ((Component)reference).transform;
                 System.Type screenType = System.Array.Find(typeof(BaseUi).Assembly.GetTypes(),
                     type => type.Name == screenName && typeof(BaseUi).IsAssignableFrom(type));
-                object actual = typeof(UiPlacement).GetMethod("GetParent").MakeGenericMethod(screenType)
-                    .Invoke(placement, null);
-                Assert.That(actual, Is.SameAs(expected));
+                BaseUi screen = (BaseUi)screenObject.AddComponent(screenType);
+                Assert.That(placement.GetParent(screen.Slot), Is.SameAs(expected));
             }
-            finally { PrefabUtility.UnloadPrefabContents(root); }
+            finally
+            {
+                Object.DestroyImmediate(screenObject);
+                PrefabUtility.UnloadPrefabContents(root);
+            }
         }
 
         [Test]
