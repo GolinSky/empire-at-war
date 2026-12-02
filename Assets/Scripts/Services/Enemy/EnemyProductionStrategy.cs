@@ -83,6 +83,7 @@ namespace EmpireAtWar.Services.Enemy
         private readonly IEnemySquadronCommander _squadrons;
         private readonly SecondStationLevelModel _secondStation;
         private readonly EnemyFleetPlanModel _fleetPlan;
+        private readonly FleetPlanSaving _planSaving = new FleetPlanSaving();
         private readonly IIncomeRate _incomeRate;
         private readonly FleetUnitStatus _unitStatus;
         private readonly float[] _jobWeights = new float[EnemyFleetPlanModel.JobCount];
@@ -1454,7 +1455,9 @@ namespace EmpireAtWar.Services.Enemy
         /// <summary>
         /// The fleet plan's next unit. Under station pressure only the money counts; a fleet that must buy now
         /// (<paramref name="buyNow"/>) may save <see cref="PLAN_SHORT_SAVE_SECONDS"/> of income; a strong one up to the
-        /// wave budget. Wings join from the minimum fleet on, while wings have room.
+        /// wave budget. Wings join from the minimum fleet on, while wings have room. A pick the money does not pay yet is
+        /// kept as the pick (<see cref="FleetPlanSaving"/>) until it is bought, cannot be ordered, no longer fits, or
+        /// the station comes under pressure.
         /// </summary>
         private bool TrySelectPlanUnit(int shipCount, bool hasSquadronRoom, bool buyNow,
             out UnitTypeId selectedId, out FactionData selectedData)
@@ -1472,6 +1475,16 @@ namespace EmpireAtWar.Services.Enemy
                 : buyNow ? _economyModel.Money + _incomeRate.IncomePerSecond * PLAN_SHORT_SAVE_SECONDS
                 : _fleetPlan.Budget;
             int free = PurchaseCapacityLimit - _unitLimitModel.CurrentUnitCapacity;
+            if (!_stationPressure.HasPressure && _planSaving.TryGet(BattleClock.CurrentElapsed, out FleetPlanPick kept) &&
+                CanOrderForPlan(kept.Unit) && GetData(kept.Unit).UnitCapacity <= free)
+            {
+                selectedId = kept.Unit;
+                selectedData = GetData(kept.Unit);
+                if (IsAffordable(selectedData)) _planSaving.Clear();
+                RecordFleetPlan(true, kept, spendLimit, false, true);
+                return true;
+            }
+            _planSaving.Clear();
             bool found = _fleetPlan.TrySelect(_unitStatus, spendLimit, free, GetLargestOwnCapacity(), _jobWeights,
                 true, allowWings, out FleetPlanPick pick);
             bool ahead = !found && !_stationPressure.HasPressure && _economyModel.Money >=
@@ -1479,10 +1492,12 @@ namespace EmpireAtWar.Services.Enemy
                          _fleetPlan.TrySelectNextWave(_unitStatus, _economyModel.Money, free, GetLargestOwnCapacity(),
                              _jobWeights, true, allowWings, out pick);
             found |= ahead;
-            RecordFleetPlan(found, pick, spendLimit, ahead);
+            RecordFleetPlan(found, pick, spendLimit, ahead, false);
             if (!found) return false;
             selectedId = pick.Unit;
             selectedData = GetData(pick.Unit);
+            if (!_stationPressure.HasPressure && pick.FitsCapacity && !IsAffordable(selectedData))
+                _planSaving.Track(pick, BattleClock.CurrentElapsed);
             return true;
         }
 
@@ -1525,14 +1540,14 @@ namespace EmpireAtWar.Services.Enemy
         }
 
         /// <summary>One <c>fleetPlan</c> row per plan evaluation: tier, wave, the pick or the wait, and every job's fill.</summary>
-        private void RecordFleetPlan(bool found, FleetPlanPick pick, float spendLimit, bool ahead)
+        private void RecordFleetPlan(bool found, FleetPlanPick pick, float spendLimit, bool ahead, bool kept)
         {
             _fleetPlanText.Clear();
             _fleetPlanText.Append(FormattableString.Invariant(
                 $"tier={_fleetPlan.Tier};wave={_fleetPlan.Wave};budget={_fleetPlan.Budget:F0};spend={spendLimit:F0};"));
             if (found)
                 _fleetPlanText.Append(
-                    $"job={pick.Job};unit={pick.Unit};grade={pick.Grade};fits={pick.FitsCapacity};ahead={ahead};");
+                    $"job={pick.Job};unit={pick.Unit};grade={pick.Grade};fits={pick.FitsCapacity};ahead={ahead};kept={kept};");
             _fleetPlanText.Append("deficits=");
             for (int i = 0; i < EnemyFleetPlanModel.JobCount; i++)
             {

@@ -115,7 +115,28 @@ created: 2026-12-01
 - [x] Runs: `EnemyFleetPlanModelTests` 26/26, `FleetJobsDataTests` 9/9, `EnemyProductionDecisionModelTests` 33/33. `EnemyAi` category and `Composition` not run. Uncommitted.
 - Battle check: Empire AI buys ISD I/II after level 5; first-5-minute wings ≈ 30, not 75; Rebel bomber share up; no `wait` rows while a ship is payable.
 
+## Battle Check 2026-12-01 23:37 (online 2 vs 2, build 0.1.94 = `5c3bf4614`, soft plan included)
+- `Loading_20261201_233708_ai.csv` (compact telemetry: no `fleetPlan` rows, no damage log). Humans Player0/Player1 Republic vs AI Player2/Player3 Separatist, UltraHard, 44 min. AIs lost.
+- Min 0–17: AIs ahead. Ships 25–37 and 16–21, advantage 2–70×, centre held, income 732/s. Hostile ships 0 at 1002 s.
+- No assault until 1049 s (Player3) / 1093 s (Player2): `capitals` 0–1 in every sample before; `canAssault` 38/160 and 18/162 overall.
+- Min 5–15 buys: Munificent 30+34, Recusant, Lupus, Captor ≈ 10 per type per 5 min; first Bulwark/Providence/RecusantDreadnought at min 15+ although level 5 came at 507 s / 438 s.
+- Saving is not kept: 524 s `saving=DHOmni` (money 5,495 of 8,000) → Captor bought 6 s later, Recusant 10 s after. Money stayed 2–12k until income outran the mid-ship lines.
+- Assault 1093–1245 s: Player2 37 → 17 → 4 ships in ≈ 150 s against 22 hostile ships; Player3 18 → 3 by 1459 s.
+- Purchase cap: 240/240 with live 86–89/120 from 961 s; money 57k → 93k (Player2), 51k → 110k (Player3) by 1266 s. At most 2 unfinished builds per ship type × 12+ types ≈ 150 population reserved in build lines.
+- After min 30: income 557 → 305/s; Player3 bought 51 Hyena wings in the last 15 min.
+- Player3: 4 `Xq6Repair` bought in 4 s (1274–1277 s), 212 `placementDeferred noSafeCandidate`; 30 `deploymentBlocked` (Lucrehulk, InvisibleHand) and 1 `capitalRefunded` after its station fell (≈ min 38).
+- First 5 min wings: 34 and 25 (22:00 battle: 75) → wing limit fix holds. Diamond 11 and 8.
+
+## Fix 2026-12-02 (saving is kept)
+- [x] `FleetPlanSaving`: the plan pick the money does not pay yet stays the pick; `TIMEOUT_SECONDS` 90.
+- [x] `EnemyProductionStrategy.TrySelectPlanUnit`: returns the kept pick before any new selection while there is no station pressure, the unit can be ordered and fits the free capacity; cleared when payable (it is bought in that cycle), on pressure, or when it cannot be ordered. The surplus-buy loop goes through the same method, so it no longer spends the saved money.
+- [x] `fleetPlan` pick rows carry `kept=True|False`.
+- [x] Tests `FleetPlanSavingTests` (3). Strategy wiring has no unit fixture.
+- Not changed: saving in the old non-plan ship path (used at level 1, critical station, fleet emergency).
+
 ## Open
+- Population reserved by unfinished builds vs the 240 purchase cap.
+- Repair platform repeat buys with no placement.
 - Battle check with Rebel AIs: Dauntless and anchor buys; screens only in Rich fleets.
 - Battle check: banked money < half a wave bill while jobs are open; `ahead=True` rows only while build lines are busy; ally bombers reach 10/10.
 - `canAssault` rare for the Republic AIs (16/246, 0/203).
