@@ -151,26 +151,6 @@ namespace EmpireAtWar.Services.ShipSpawning
             return TryFindOpenPosition(owner, shipType, _data.HomeAreaRadius, out position);
         }
 
-        public bool TryGetDefenseSpawnPosition(PlayerId owner, ShipType shipType, Vector3 anchor,
-            PlacementThreatSnapshot threats, out Vector3 position)
-        {
-            float radius = _data.HomeAreaRadius;
-            var centroid = threats.GetLocalCentroid(anchor.x, anchor.z, radius);
-            Vector2 towardThreat = new Vector2(centroid.X - anchor.x, centroid.Z - anchor.z).normalized;
-            for (int attempt = 0; attempt < MAX_RANDOM_SPAWN_ATTEMPTS; attempt++)
-            {
-                Vector2 offset = Random.insideUnitCircle * radius;
-                if (Vector2.Dot(offset, towardThreat) > 0f)
-                    offset = Vector2.Reflect(offset, towardThreat);
-                position = new Vector3(anchor.x + offset.x, 0f, anchor.z + offset.y);
-                if (threats.IsSafe(position.x, position.z, 0f) &&
-                    _spawnRule.CanSpawnShip(owner, shipType, position)) return true;
-            }
-
-            position = default;
-            return false;
-        }
-
         public bool TryGetStationSpawnPosition(PlayerId owner, ShipType shipType, out Vector3 position)
         {
             CollectStationPositions(owner);
@@ -186,33 +166,6 @@ namespace EmpireAtWar.Services.ShipSpawning
 
             position = default;
             return false;
-        }
-
-        public bool TryGetBestDefenseSpawnPosition(PlayerId owner, ShipType shipType, Vector3 anchor,
-            PlacementThreatSnapshot threats, out Vector3 position)
-        {
-            float radius = _data.HomeAreaRadius;
-            var centroid = threats.GetLocalCentroid(anchor.x, anchor.z, radius);
-            var threatCenter = new Vector2(centroid.X, centroid.Z);
-            var fromStation = threatCenter - new Vector2(anchor.x, anchor.z);
-            bool found = false;
-            float bestDistance = float.NegativeInfinity;
-            position = default;
-            for (int attempt = 0; attempt < MAX_RANDOM_SPAWN_ATTEMPTS; attempt++)
-            {
-                Vector2 offset = Random.insideUnitCircle * radius;
-                if (Vector2.Dot(offset, fromStation) > 0f)
-                    offset = Vector2.Reflect(offset, fromStation.normalized);
-                var candidate = new Vector3(anchor.x + offset.x, 0f, anchor.z + offset.y);
-                if (!_spawnRule.CanLaunchStationDefenseShip(owner, shipType, candidate)) continue;
-                float distance = (new Vector2(candidate.x, candidate.z) - threatCenter).sqrMagnitude;
-                if (distance <= bestDistance) continue;
-                bestDistance = distance;
-                position = candidate;
-                found = true;
-            }
-
-            return found;
         }
 
         public bool TryGetRearSpawnPosition(PlayerId owner, ShipType shipType, Vector3 anchor,

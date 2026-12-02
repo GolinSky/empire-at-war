@@ -29,17 +29,9 @@ namespace EmpireAtWar.Services.ShipSpawning
 
         bool TryGetDefaultZoneSpawnPosition(PlayerId owner, ShipType shipType, out Vector3 position);
 
-        /// <summary>Finds a safe arrival point behind the defended station.</summary>
-        bool TryGetDefenseSpawnPosition(PlayerId owner, ShipType shipType, Vector3 anchor,
-            PlacementThreatSnapshot threats, out Vector3 position);
-
         void ReserveDefenseLanding(object token, PlayerId owner, ShipType shipType, Vector3 position);
 
         void ReleaseDefenseLanding(object token);
-
-        /// <summary>Finds the clear point farthest from the threats within the defended station perimeter.</summary>
-        bool TryGetBestDefenseSpawnPosition(PlayerId owner, ShipType shipType, Vector3 anchor,
-            PlacementThreatSnapshot threats, out Vector3 position);
 
         /// <summary>Ring search (1, 1.5, 2, 3x HomeAreaRadius) around anchor: rear half-plane, then sides, then front.</summary>
         bool TryGetRearSpawnPosition(PlayerId owner, ShipType shipType, Vector3 anchor,

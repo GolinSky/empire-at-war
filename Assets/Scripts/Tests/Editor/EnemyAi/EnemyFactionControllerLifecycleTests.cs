@@ -1564,15 +1564,9 @@ namespace EmpireAtWar.Tests.Editor
             public bool TryGetDefaultZoneSpawnPosition(PlayerId owner, ShipType shipType, out Vector3 position) =>
                 Fail("default", out position);
 
-            public bool TryGetDefenseSpawnPosition(PlayerId owner, ShipType shipType, Vector3 anchor,
-                PlacementThreatSnapshot threats, out Vector3 position) => Fail("defense", out position);
-
             public void ReserveDefenseLanding(object token, PlayerId owner, ShipType shipType, Vector3 position) { }
 
             public void ReleaseDefenseLanding(object token) { }
-
-            public bool TryGetBestDefenseSpawnPosition(PlayerId owner, ShipType shipType, Vector3 anchor,
-                PlacementThreatSnapshot threats, out Vector3 position) => Fail("best", out position);
 
             public bool TryGetWideDefenseSpawnPosition(PlayerId owner, ShipType shipType, Vector3 anchor,
                 PlacementThreatSnapshot threats, out Vector3 position) => Fail("wide", out position);
@@ -1618,7 +1612,7 @@ namespace EmpireAtWar.Tests.Editor
             public Vector3 Anchor { get; private set; }
             public PlayerId Owner { get; private set; }
 
-            public bool TryGetDefenseSpawnPosition(PlayerId owner, ShipType shipType, Vector3 anchor,
+            private bool TryGetDefenseSpawnPosition(PlayerId owner, ShipType shipType, Vector3 anchor,
                 PlacementThreatSnapshot threats, out Vector3 position)
             {
                 Calls.Add("defense");
@@ -1658,7 +1652,7 @@ namespace EmpireAtWar.Tests.Editor
             public void ReserveDefenseLanding(object token, PlayerId owner, ShipType shipType, Vector3 position) { }
             public void ReleaseDefenseLanding(object token) { }
 
-            public bool TryGetBestDefenseSpawnPosition(PlayerId owner, ShipType shipType, Vector3 anchor,
+            private bool TryGetBestDefenseSpawnPosition(PlayerId owner, ShipType shipType, Vector3 anchor,
                 PlacementThreatSnapshot threats, out Vector3 position)
             {
                 Calls.Add("best");
@@ -1707,19 +1701,11 @@ namespace EmpireAtWar.Tests.Editor
             public bool TryGetDefaultZoneSpawnPosition(PlayerId owner, ShipType shipType, out Vector3 position) =>
                 TryGetRandomSpawnPosition(owner, shipType, out position);
 
-            public bool TryGetDefenseSpawnPosition(PlayerId owner, ShipType shipType, Vector3 anchor,
-                PlacementThreatSnapshot threats, out Vector3 position) =>
-                TryGetRandomSpawnPosition(owner, shipType, out position);
-
             public bool TryGetStationSpawnPosition(PlayerId owner, ShipType shipType, out Vector3 position) =>
                 TryGetRandomSpawnPosition(owner, shipType, out position);
 
             public void ReserveDefenseLanding(object token, PlayerId owner, ShipType shipType, Vector3 position) { }
             public void ReleaseDefenseLanding(object token) { }
-
-            public bool TryGetBestDefenseSpawnPosition(PlayerId owner, ShipType shipType, Vector3 anchor,
-                PlacementThreatSnapshot threats, out Vector3 position) =>
-                TryGetRandomSpawnPosition(owner, shipType, out position);
 
             public bool TryGetRearSpawnPosition(PlayerId owner, ShipType shipType, Vector3 anchor,
                 PlacementThreatSnapshot threats, bool requireThreatSafety, out Vector3 position) =>
