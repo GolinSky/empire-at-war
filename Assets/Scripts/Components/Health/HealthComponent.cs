@@ -22,8 +22,6 @@ namespace EmpireAtWar.Components.Ship.Health
         IHealthModelObserver HealthModelObserver { get; }
 
         void ApplyDamage(float damage, DamageType damageType, int shipUnitId);
-
-        bool Equal(IHealthModelObserver modelObserver);
     }
 
     [LifecycleOrder(Initialize = LifecycleOrders.HEALTH_INITIALIZE)]
@@ -174,11 +172,6 @@ namespace EmpireAtWar.Components.Ship.Health
         public void ApplyDamage(float damage, DamageType damageType, int shipUnitId)
         {
             Model.ApplyDamage(damage, damageType, shipUnitId);
-        }
-
-        public bool Equal(IHealthModelObserver modelObserver)
-        {
-            return this == (UnityEngine.Object)modelObserver;
         }
 
         public void Tick()

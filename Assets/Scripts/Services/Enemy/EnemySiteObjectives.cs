@@ -69,7 +69,6 @@ namespace EmpireAtWar.Services.Enemy
                 long? blockingFacilityId = null;
                 float progress = site.CaptureProgress;
                 bool isMine = site.Kind == CaptureSiteKind.Mining;
-                var strength = _presence.GetTeamStrengths(site, _owner.Id);
                 if (!threatened && !IsCapturable(site) &&
                     TryFindHostileSatellite(site, out long satelliteId, out float satelliteDurability))
                 {
@@ -97,7 +96,7 @@ namespace EmpireAtWar.Services.Enemy
                 objectives.Add(new EnemyCaptureObjective($"site:{i}", EnemyCaptureObjectiveType.Facility,
                     site.Owner, ToVector(ToPoint(site.Center)), _data.GetSettings(site.Kind).Radius,
                     progress, threatened, priorityBonus: site.Kind == CaptureSiteKind.Satellite ? SATELLITE_PAD_PRIORITY : 0f,
-                    isMine: isMine, blockingFacilityId: blockingFacilityId, hostileStrength: strength.Hostile));
+                    isMine: isMine, blockingFacilityId: blockingFacilityId));
             }
         }
 

@@ -118,8 +118,7 @@ namespace EmpireAtWar.Services.Enemy
                     zone.Owner,
                     ToVector(ToPoint(zone.Center)),
                     zone.Radius,
-                    zone.CaptureProgress,
-                    hostileStrength: _zones.GetTeamStrengths(zone, RepresentativePlayer).Hostile));
+                    zone.CaptureProgress));
             }
 
             _usedPoolCount = 0;

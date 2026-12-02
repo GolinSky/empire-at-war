@@ -11,15 +11,8 @@ namespace EmpireAtWar.Services.Networking
         public const int KEYFRAMES_PER_CHUNK =
             (NetworkTickSettings.CHUNK_BYTE_BUDGET - HEADER_BYTES) / EntityKeyframeCodec.ENCODED_BYTES;
 
-        /// <summary>Always at least one (possibly empty) chunk, so clients keep a steady render timeline.</summary>
-        public static List<EntityKeyframe[]> Split(IReadOnlyList<EntityKeyframe> keyframes)
-        {
-            List<EntityKeyframe[]> chunks = new List<EntityKeyframe[]>();
-            Split(keyframes, chunks);
-            return chunks;
-        }
-
-        /// <summary>Replaces the destination's contents. Nonempty chunk arrays belong to the resulting messages.</summary>
+        /// <summary>Replaces the destination's contents. Always at least one (possibly empty) chunk, so clients keep a steady
+        /// render timeline. Nonempty chunk arrays belong to the resulting messages.</summary>
         public static void Split(IReadOnlyList<EntityKeyframe> keyframes, List<EntityKeyframe[]> chunks)
         {
             chunks.Clear();

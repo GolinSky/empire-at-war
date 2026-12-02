@@ -18,7 +18,6 @@ namespace EmpireAtWar.Models.Factions
         SelectionType SelectionType { get; }
         /// <summary>The selected base is the second station, so its own level-up card shows instead of the main one.</summary>
         bool IsSecondStationSelected { get; }
-        bool IsUniqueReserved(UnitTypeId unitType);
         bool IsUnitLimitReached(UnitRequest unitRequest);
         bool CanQueueUnit(UnitRequest unitRequest);
         FactionType FactionType { get; }

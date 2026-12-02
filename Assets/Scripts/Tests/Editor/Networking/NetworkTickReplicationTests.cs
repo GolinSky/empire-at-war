@@ -107,7 +107,9 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Chunker_KeepsChunksUnderTheBudget_AndAlwaysSendsOne()
         {
-            Assert.That(KeyframeChunker.Split(new List<EntityKeyframe>()), Has.Count.EqualTo(1));
+            List<EntityKeyframe[]> empty = new List<EntityKeyframe[]>();
+            KeyframeChunker.Split(new List<EntityKeyframe>(), empty);
+            Assert.That(empty, Has.Count.EqualTo(1));
 
             List<EntityKeyframe> keyframes = new List<EntityKeyframe>();
             for (ushort i = 0; i < 200; i++) keyframes.Add(new EntityKeyframe { Index = i });

@@ -22,10 +22,6 @@ namespace EmpireAtWar.Services.Factions
     {
         bool ForceUpgradeStation();
 
-        void ChangeSelection();
-
-        void CloseSelection();
-
         void TryPurchaseUnit(UnitRequest unitRequest);
 
         void CancelBuilding(string id);
@@ -122,12 +118,6 @@ namespace EmpireAtWar.Services.Factions
         }
 
         private void HandleSecondStationChanged(bool built) => _economyProvider.RecalculateIncome(this);
-
-        public void ChangeSelection()
-        {
-            _model.IsSecondStationSelected = false;
-            _model.SelectionType = _model.SelectionType == SelectionType.Base ? SelectionType.None : SelectionType.Base;
-        }
 
         public void CloseSelection()
         {

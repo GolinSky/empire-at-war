@@ -158,8 +158,6 @@ namespace EmpireAtWar.Components.Squadrons.Health
 
         public void Kill() => Model.Kill();
 
-        public bool Equal(IHealthModelObserver modelObserver) => ReferenceEquals(this, modelObserver);
-
         /// <summary>Live fighters; once all are dead the wrecks are returned so callers never get an empty set.</summary>
         public IHardPointModel[] GetShipUnits(HardPointType hardPointType)
         {
