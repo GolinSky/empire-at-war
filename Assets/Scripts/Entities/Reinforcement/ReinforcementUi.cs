@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Models.Reinforcement;
 using EmpireAtWar.Entities.TutorialUi;
-using EmpireAtWar.Patterns.Visitor;
 using EmpireAtWar.Services.Tutorial;
 using EmpireAtWar.Ui.Base;
 using TMPro;
