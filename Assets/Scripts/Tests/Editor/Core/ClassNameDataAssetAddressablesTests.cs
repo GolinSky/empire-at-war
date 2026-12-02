@@ -32,7 +32,7 @@ namespace EmpireAtWar.Tests.Editor
 
             foreach (KeyValuePair<string, string> site in sites)
             {
-                Type dataType = RenameSafetyLookup.FindProductionType(site.Key, typeof(Object));
+                Type dataType = RenameSafetyLookup.FindProductionType(site.Key, typeof(Object), site.Value);
                 string path = RenameSafetyLookup.ResolveAssetPath(dataType.Name);
                 Object asset = AssetDatabase.LoadAssetAtPath(path, dataType);
                 Assert.That(asset, Is.Not.Null, $"{site.Value}: key {dataType.Name} must load a {dataType.Name} ({path}).");

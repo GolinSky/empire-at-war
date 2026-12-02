@@ -36,7 +36,7 @@ namespace EmpireAtWar.Tests.Editor
             return matches;
         }
 
-        public static Type FindProductionType(string simpleName, Type baseType)
+        public static Type FindProductionType(string simpleName, Type baseType, string location)
         {
             Type[] candidates = AppDomain.CurrentDomain.GetAssemblies()
                 .Single(assembly => assembly.GetName().Name == PRODUCTION_ASSEMBLY)
@@ -44,7 +44,7 @@ namespace EmpireAtWar.Tests.Editor
                 .Where(type => type.Name == simpleName && !type.IsGenericTypeDefinition && baseType.IsAssignableFrom(type))
                 .ToArray();
             Assert.That(candidates, Has.Length.EqualTo(1),
-                $"Expected one {baseType.Name} named {simpleName}: {string.Join(", ", candidates.Select(t => t.FullName))}.");
+                $"{location}: expected one {baseType.Name} named {simpleName}, found [{string.Join(", ", candidates.Select(t => t.FullName))}].");
             return candidates[0];
         }
 

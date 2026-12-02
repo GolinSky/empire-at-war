@@ -33,7 +33,7 @@ namespace EmpireAtWar.Tests.Editor
 
             foreach (RenameSafetyLookup.SourceMatch site in sites)
             {
-                Type uiType = RenameSafetyLookup.FindProductionType(site.Match.Groups[1].Value, typeof(BaseUi));
+                Type uiType = RenameSafetyLookup.FindProductionType(site.Match.Groups[1].Value, typeof(BaseUi), site.Location);
                 AssertPrefabCarries(uiType.Name, uiType, site.Location);
             }
         }
@@ -52,7 +52,7 @@ namespace EmpireAtWar.Tests.Editor
             foreach (KeyValuePair<string, string> pair in keys)
             {
                 // A string key must still name a class: renaming the class without the key leaves a stale preload.
-                Type componentType = RenameSafetyLookup.FindProductionType(pair.Key, typeof(MonoBehaviour));
+                Type componentType = RenameSafetyLookup.FindProductionType(pair.Key, typeof(MonoBehaviour), pair.Value);
                 AssertPrefabCarries(pair.Key, componentType, pair.Value);
             }
         }
