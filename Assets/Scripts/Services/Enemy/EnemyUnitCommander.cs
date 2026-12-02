@@ -30,8 +30,6 @@ namespace EmpireAtWar.Services.Enemy
 {
     public interface IEnemyAiDebugInfo : IService
     {
-        event Action<EnemyStrategicDecision> DecisionChanged;
-
         EnemyStrategicDecision LastDecision { get; }
         EnemyStrategicSnapshot LastSnapshot { get; }
         /// <summary>False until the first strategic decision fills <see cref="LastSnapshot"/>.</summary>
@@ -183,8 +181,6 @@ namespace EmpireAtWar.Services.Enemy
         private Vector3 _fleetLossPoint;
         private float _cycleFleetTimeToLoss = float.PositiveInfinity;
         private Vector3 _cycleFleetLossPoint;
-
-        public event Action<EnemyStrategicDecision> DecisionChanged;
 
         public string Id => nameof(EnemyUnitCommander);
         public EnemyStrategicDecision LastDecision { get; private set; }
@@ -754,7 +750,6 @@ namespace EmpireAtWar.Services.Enemy
                 $"BaseThreat={LastSnapshot.BaseThreatRatio:F2}, LocalAdvantage={LastSnapshot.LocalAdvantage:F2}, " +
                 $"ControlledZones={LastSnapshot.OwnedCapturableZoneCount}, " +
                 $"Reason={decision.Reason}");
-            DecisionChanged?.Invoke(decision);
         }
     }
 }

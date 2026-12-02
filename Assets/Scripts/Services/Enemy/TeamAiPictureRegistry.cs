@@ -48,14 +48,6 @@ namespace EmpireAtWar.Services.Enemy
         public bool TryGet(TeamId team, out TeamAiPicture picture) =>
             _pictures.TryGetValue(team, out picture);
 
-        public void RefreshAll(float now)
-        {
-            foreach (TeamAiPicture picture in _pictures.Values)
-            {
-                picture.Refresh(now);
-            }
-        }
-
         public void Clear() => _pictures.Clear();
     }
 }

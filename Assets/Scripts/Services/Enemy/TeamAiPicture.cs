@@ -77,11 +77,6 @@ namespace EmpireAtWar.Services.Enemy
             _addArmadaShip = AddArmadaShip;
         }
 
-        public void SetRepresentativePlayer(PlayerId player)
-        {
-            RepresentativePlayer = player;
-        }
-
         public void EnsureRefreshed(float now)
         {
             int frame = Time.frameCount;

@@ -11,6 +11,7 @@ using EmpireAtWar.Entities.CoreGameUi;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.MainMenu.Settings;
 using EmpireAtWar.Ui.Base;
+using EmpireAtWar.Ui.Navigation;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Mvc;
 using UnityEngine;
@@ -19,7 +20,7 @@ using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Entities.Menu
 {
-    public class PauseMenuRouteUiController : UiController, IPauseMenuRoute, IPauseMenuPresenter, IUserStateNotifier, IObserver<BattleState>, IInitializable, ILateDisposable
+    public class PauseMenuRouteUiController : UiController, IUiRoute, IPauseMenuPresenter, IUserStateNotifier, IObserver<BattleState>, IInitializable, ILateDisposable
     {
         private readonly INotifier<BattleState> _battleState;
         private readonly IUiCancelRouter _cancelRouter;
