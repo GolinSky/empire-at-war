@@ -9,8 +9,6 @@ namespace EmpireAtWar.Entities.BaseEntity.EntityFacades
         float NavigationRadius { get; }
         float PaceSpeed { get; }
 
-        void MoveTo(Vector2 screenPosition);
-
         void MoveTo(Vector3 worldPosition, PaceCluster pace = null);
     }
 }

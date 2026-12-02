@@ -907,7 +907,6 @@ namespace EmpireAtWar.Tests.Editor
             public float PaceSpeed => 10f;
 
             public FakeWaypointCommand(Transform transform) => _transform = transform;
-            public void MoveTo(Vector2 screenPosition) { }
             public void MoveTo(Vector3 worldPosition, PaceCluster pace = null) { }
             public void MoveAlong(IReadOnlyList<Vector3> waypoints) { }
         }

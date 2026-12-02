@@ -374,8 +374,6 @@ namespace EmpireAtWar.Tests.Editor
             public bool IsBackRow => false;
             public float GetEngagementRange(ShipClass targetClass) => 0f;
 
-            public void MoveTo(Vector2 point) { }
-
             public void MoveTo(Vector3 point, PaceCluster pace = null) { }
 
             public void Attack(IEntity target, Vector3 offset, PaceCluster pace = null) { }

@@ -772,8 +772,6 @@ namespace EmpireAtWar.Tests.Editor
             public float EngagementRange { get; set; }
             public float GetEngagementRange(ShipClass targetClass) => EngagementRange;
 
-            public void MoveTo(Vector2 point) => Record(UnitActionId.Move, point);
-
             public void MoveTo(Vector3 point, PaceCluster pace = null)
             { LastPace = pace; Record(UnitActionId.Move, point); }
 

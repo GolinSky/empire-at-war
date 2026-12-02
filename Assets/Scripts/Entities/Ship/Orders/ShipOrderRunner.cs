@@ -9,7 +9,6 @@ using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.Ship.StateMachine;
 using EmpireAtWar.Entities.Units;
-using EmpireAtWar.Services.Camera;
 using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.Services.Enemy;
 using EmpireAtWar.Services.TeamContacts;
@@ -27,7 +26,6 @@ namespace EmpireAtWar.Entities.Ship.Orders
     {
         private readonly IShipMovement _movement;
         private readonly IWeaponComponent _weapon;
-        private readonly ICameraService _cameraService;
         private readonly ShipAbilityService _abilities;
         private readonly IShipAbilityFacade _abilityCaster;
         private readonly IRadarComponent _radar;
@@ -107,7 +105,7 @@ namespace EmpireAtWar.Entities.Ship.Orders
             RecordOrder("ability-resume", "Underlying order resumed after ability facing.");
         }
 
-        public ShipOrderRunner(IShipMovement movement, IWeaponComponent weapon, ICameraService cameraService,
+        public ShipOrderRunner(IShipMovement movement, IWeaponComponent weapon,
             UnitOrderModel orders, ShipStateMachine stateMachine,
             IdleState idleState, NavigateState navigateState,
             AttackTargetState attackTargetState, AttackMoveState attackMoveState, GuardState guardState,
@@ -125,7 +123,6 @@ namespace EmpireAtWar.Entities.Ship.Orders
             _stateMachine = stateMachine;
             _movement = movement;
             _weapon = weapon;
-            _cameraService = cameraService;
             _idleState = idleState;
             _navigateState = navigateState;
             _attackTargetState = attackTargetState;
@@ -205,9 +202,6 @@ namespace EmpireAtWar.Entities.Ship.Orders
             // Leaves the shared attack-move engagement so the group stops counting this ship.
             if (_stateMachine.CurrentState == _attackMoveState) _stateMachine.SetState(_idleState);
         }
-
-        public void MoveTo(Vector2 screenPosition) =>
-            MoveTo(_cameraService.GetWorldPoint(screenPosition, _movement.CurrentPosition));
 
         public void MoveTo(Vector3 worldPosition, PaceCluster pace = null)
         {

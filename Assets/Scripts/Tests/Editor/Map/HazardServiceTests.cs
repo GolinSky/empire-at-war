@@ -209,7 +209,6 @@ namespace EmpireAtWar.Tests.Editor
             public float PaceSpeed => 30f;
             public bool IsArriving { get; set; }
             public TestEntity(Transform transform) => Transform = transform;
-            public void MoveTo(Vector2 screenPosition) => throw new NotSupportedException();
             public void MoveTo(Vector3 worldPosition, PaceCluster pace = null) => Transform.position = worldPosition;
             public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade =>
                 this is TFacade facade ? facade : throw new InvalidOperationException();

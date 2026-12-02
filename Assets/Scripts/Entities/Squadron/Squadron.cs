@@ -20,7 +20,6 @@ using EmpireAtWar.Entities.Squadrons.Data;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Audio;
-using EmpireAtWar.Services.Camera;
 using EmpireAtWar.Services.Layer;
 using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.Services.UnitOrders;
@@ -66,7 +65,6 @@ namespace EmpireAtWar.Entities.Squadrons
         private ISelectionModelObserver _selectionModel;
         private IReadOnlyList<IAudioDialogShipComponent> _audioDialogs;
         private IAttackDataFactory _attackDataFactory;
-        private ICameraService _cameraService;
         private ILayerService _layerService;
         private ShipAbilityService _abilities;
         private IShipAbilityFacade _abilityCaster;
@@ -151,7 +149,7 @@ namespace EmpireAtWar.Entities.Squadrons
 
         [Inject]
         private void Construct(ISquadronFlightComponent flight, ISquadronHealthComponent health, IRadarComponent radar,
-            IWeaponComponent weapon, IAttackDataFactory attackDataFactory, ICameraService cameraService,
+            IWeaponComponent weapon, IAttackDataFactory attackDataFactory,
             ILayerService layerService, UnitOrderModel orders,
             SquadronPilot pilot, SquadronTargetSelector targetSelector, UnitOrderSettings orderSettings,
             IEntityPoolActivation poolActivation, ShipSfxHandle audioHandle, ContainerLocal<IReadOnlyList<IMonoComponent>> monoComponents,
@@ -189,7 +187,6 @@ namespace EmpireAtWar.Entities.Squadrons
             _targetSelector = targetSelector;
             _orderScheduler = orderScheduler;
             _attackDataFactory = attackDataFactory;
-            _cameraService = cameraService;
             _layerService = layerService;
             _abilities = abilities;
             _abilityCaster = abilityCaster;
@@ -317,9 +314,6 @@ namespace EmpireAtWar.Entities.Squadrons
 
         private void HandleShotEmitted(WeaponProfile profile, Transform muzzle, float shotInterval) =>
             _shipSfxService.TryPlayWeaponShot(_audioHandle, profile, muzzle, shotInterval);
-
-        public void MoveTo(Vector2 screenPosition) =>
-            MoveTo(_cameraService.GetWorldPoint(screenPosition, _flight.Centroid));
 
         public void MoveTo(Vector3 worldPosition, PaceCluster pace = null)
         {

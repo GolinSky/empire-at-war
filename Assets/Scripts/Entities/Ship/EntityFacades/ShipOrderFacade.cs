@@ -57,8 +57,6 @@ namespace EmpireAtWar.Entities.Ship.EntityFacades
             _data = data;
         }
 
-        public void MoveTo(Vector2 screenPosition) => _orders.MoveTo(screenPosition);
-
         public void MoveTo(Vector3 worldPosition, PaceCluster pace = null) => _orders.MoveTo(worldPosition, pace);
 
         public void Attack(IEntity target, Vector3 formationOffset, PaceCluster pace = null) =>
