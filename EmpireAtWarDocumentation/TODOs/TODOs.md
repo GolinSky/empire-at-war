@@ -206,7 +206,11 @@
   - Phase 4 active. 21 of 22 module notes at `review`; Tests and Editor pending. Before synthesis, [[TODOs/Refactoring/Clean_Architecture_Review#User decisions and follow-up (2026-12-02)|rewrite open questions with evidence and tradeoffs]] and [[TODOs/Refactoring/Clean_Architecture_Review#HUD proposal audit (2026-12-02)|recheck HUD scope]].
   - 2026-12-02: first pass done (2,126 files scanned; 119 of 133 folders in one dependency cycle; 12 guidance conflicts listed). No source edits.
   - 2026-12-02: user decided C1–C12; feature-first hierarchy and dependency test approved.
-  - Next: module reviews (01 → 03 → 02 first); user `todo:review` pass; synthesis.
+  - 2026-12-02 (evening): 21 of 22 module reviews done; follow-up notes Q1–Q6 written; user decisions recorded (`Decisions after the follow-up pass`). HUD moves cut from ~150 types to 21. New fixed rule: Jobs/Burst/native data stay.
+  - 2026-12-02 (night): all 22 reviews + Q1–Q8 done. Executable draft → [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves|Refactor Waves]] (W0–W9, awaiting user approval). Consolidated rename/move map `S1_Consolidated_Map` being compiled.
+  - 2026-12-02 (night): consolidated map `S1_Consolidated_Map` done (133 folders, 57 renames, 46 deletes, 68 overruled proposals). User approved naming, folder refactor, dead code and the facade renames; locked-unit check dropped ("do not change current business logic").
+  - Facade names settled: `IHealthFacade → IDamageableFacade`, `IHealthDamageFacade → IDamageObserverFacade` (all 16 facade renames approved).
+  - Next: user says "start"; then W0 (dependency test, rename-safety tests, braces commit).
 
 - [ ] **Unit behaviour and group navigation: stance, one intent writer, deterministic group plan** → [[TODOs/Refactoring/Unit_Behaviour_And_Group_Navigation|Unit Behaviour And Group Navigation]] — 2026-12-01: idle self-orders removed; facing dwell, rear-row close-in and heading-aware escape fixed; stances built then removed at user request; ping-pong facing fixed (sticky bow-on, guns-vs-bow hysteresis); siege stacking fixed (settle substitutes, spacing deadlock); 4a-1 deterministic non-crossing slots done. 4a-2 shared route open; split logging added (`group_splits.py`), awaiting a battle; 4b–5 (group plan, pure pursuit follower) open.
 

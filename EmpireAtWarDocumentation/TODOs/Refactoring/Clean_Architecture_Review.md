@@ -26,7 +26,7 @@ Phase 4 is still active. Modules 01–21 are marked `review`. Module 22 (Tests a
 - Keep `[Key(EntityBindType.ViewTransform)]` as a C2 exception. Keep `EmpireAtWar.Lifecycle` when moving the files.
 - During implementation, investigate the **whole `LifecycleOrders` class**, including what requires `ORDER_INPUT_INITIALIZE = -100`. Trace ordering dependencies and preserve them until verified.
 - Keep concrete factories in `PlayerUnitFactories`. Allow composition-built concrete factories across feature boundaries as a C6 exception.
-- Retype callers to `IEntity.Status` and remove Shared → Health. Merge `IWeaponReachFacade` into `IUnitCombatObserverFacade`; have stations implement it.
+- Retype callers to `IEntity.Status` and remove Shared → Health. ~~Merge `IWeaponReachFacade` into `IUnitCombatObserverFacade`; have stations implement it.~~ Merge dropped by the user 2026-12-02 (night): 25 call sites use the combat facade as "is a mobile combat unit", so stations gaining it would change AI, repair and threat behaviour.
 - Place `PaceCluster*` with Navigation, alongside its owning service `PaceClusterMergeService`. Confirm helper usage before filing individual types.
 - Rename `ISquadron` to `ISquadronFacade` and retain its API. Before setting any further facade suffix or prefix rules, show every proposed old → new name and its reason.
 
@@ -91,6 +91,134 @@ Phase 4 is still active. Modules 01–21 are marked `review`. Module 22 (Tests a
 - Remove `EconomyData.StartMoneyAmount` only if it is obsolete. Current references include the `EconomyModel(EconomyData)` constructor, `BalanceGlobalAdapter`, and `EconomyTuningTests`. Trace which constructor runtime composition selects and whether gameplay reads or overrides the value. Keep the min/max starting-money range as ScriptableObject data.
 - **Rework `OwnedCircle*`.** It stores a per-frame snapshot used by `VisionService` and `BattleAreaService`. Map's review records a Vision geometry helper in the snapshot and a separate Vision listener for map bounds. Trace who builds the circles and who reads them. Compare owning the snapshot in Vision with keeping it alongside battle areas. Show which exact arrows each option removes, what happens to `IMapBoundsListener`, and whether a shared snapshot avoids duplicated work.
 
+## Decisions after the follow-up pass (2026-12-02, evening)
+
+User: "apply all with your recommendations", with the explicit answers marked **(user)**. Detail and evidence live in the `Q*` notes in `TODOs/Refactoring/Clean_Architecture_Review/`. These override earlier answers where a source check disproved the premise (marked ↺). Implementation still needs synthesis approval. `Q7_CPU_Hot_Path_Protection` can veto any item below that touches a hot path.
+
+### Flow and modes — [[TODOs/Refactoring/Clean_Architecture_Review/Q1_Flow_And_Modes]]
+
+- Pause menu calls the battle directly; one orchestrator event stays for analytics (the old injection cycle is gone since `c0520d8cd`).
+- Survival defeat: only the host decides; the wave runner is the only `Lose()` caller. **Behaviour change**: own wave, 2 tests move, two-PC check by the user.
+- Simulation special cases: one `BattleDefinition.IsPlayerMatch` flag replaces the 12 `GameMode` checks in 8 files that mean "not a player match".
+- `OutcomeRule` enum goes; the 4 reads use `Mode == BattleSimulation`. Simulation behaviour and its 5 test fixtures stay.
+- `SkirmishOrchestrator → BattleOrchestrator` (rename only). `GameController → GameFlow`. `SimulationDirector`, `SurvivalWaveDirector` keep their names: they are mode workers, not entry points.
+- One `BattleSession` (project scope) holds battle, pending save and load error. Overrides plan 18's split. Keep the 8 handoff rules in Q1 (map load → restore → prewarm).
+- The battle orchestrator is the single `Time.timeScale` writer: resets to 1 on teardown, applies the host's scale on online clients.
+
+### Authority and economy — [[TODOs/Refactoring/Clean_Architecture_Review/Q4_Authority_And_Economy]]
+
+- AI wings keep ordering through the wing directly. No routing change and **no change to the current AI wing business logic** (user, confirmed twice). **(user)**
+- Second-station upgrade: **no change**. The human may upgrade past the main station; the AI keeps its own cap. The difference is intended for now and must be documented, not unified. **(user)**
+- Second station needs main level 2 for human and AI, read from data (today: human data says 1, AI hard-codes 2). **Behaviour change** for the human. **(user)**
+- Rebuilding a lost second station: **no change**. The human can rebuild; the AI builds one per battle. **(user)**
+- ~~The host rejects purchase commands for locked units.~~ **Dropped by the user (2026-12-02, night): "just ignore it, don't change current business logic."** No unlock check is added. The three sub-bullets below are kept as the record of what was checked, not as work.
+  - User condition: do not add a guard that already exists; most operations already go through the host.
+  - Checked 2026-12-02 (main agent, grep of every `AvailableLevel` use): on the human path it is read only by UI (`FactionUiController.cs:159,161,282`, tooltips, notifications). `FactionService.TryPurchaseUnit` (`:190–199`) and `PlayerFactionModel.CanQueueUnit` (`:103`) do not check it. The AI checks it in its own code. So no existing guard is duplicated.
+  - Implementation rule: exactly **one** check, inside `FactionService.TryPurchaseUnit` (the method offline play, the host and client commands all reach). No extra checks in command handlers, sinks or network receivers. The UI check stays for button state only.
+- AI purchase code: one shared rule class for the checks both sides really share (move only). The intended differences above stay outside it.
+- `LargeResearchTiles`: keep until the user picks a layout. `FactionDefinition.fleetJobs`: stays on the faction asset.
+- Delete `EconomyData.StartMoneyAmount` (0 runtime callers). Move the starting-credits min/max/default from `SkirmishModel.cs:17–19` constants into `EconomyData`.
+- One Diagnostics settings group with 2 toggles (logs, telemetry), default on, covering the AI, auto-power and network files written in release.
+- Verified, no decision: AI ship orders skipping the command sink has no effect (AI runs on the host); the AI wing focus-fire cap is the same registry and caps as the human one; cheats, save restore and order-issuing abilities bypass by design.
+
+### Ships, navigation, structures — [[TODOs/Refactoring/Clean_Architecture_Review/Q2_Ships_Navigation_Structures]]
+
+- ↺ Keep the ship roster (`IShipService`) and trim it. The locator costs more facade scans, has different death timing and touches 229 AI references.
+- Movement: move only the 5 route and kinematics types to Navigation; `ShipMoveComponent` stays with Ships (20 of its last 30 commits touch ship orders and states).
+- `Ship.OnRelease` → the health death event; the ship factory returns `IEntity`. **Small behaviour change**: a ship that dies while inactive frees its slot.
+- Spawn facing: `StationFacingService → SpawnFacingService`, home `Battle/Map` (stations spawn with identity rotation; the code orients ships and reinforcement previews).
+- Arc-tracking mode: delete only after the user accepts the pursuit trial in game. Dead in game today (0 of 77 prefabs set the flag; ~33 test call sites use it).
+- Loss identity: add `TypeId` to `IStructureKindFacade`, register it on `MiningFacility`, `BattleLossTracker` reads it; drop `Kind` / `TypeId` from the save facade.
+- `OwnedCircle*` → `Battle/Vision`.
+- ↺ Pace cluster types → `Battle/Orders`, beside `PaceClusterMergeService` (it sits in `Services/UnitOrders`, not Navigation).
+- Approved earlier, now sized: `RadarContact → ObstacleContact` (13 production + 11 test files; managed type, reaches jobs as `float3`); unused `Plan` parameters removed in the Navigation wave (2 production + 14 test calls).
+
+### Combat, health, abilities — [[TODOs/Refactoring/Clean_Architecture_Review/Q3_Combat_Health_Abilities]]
+
+- `CombatModifiers` → Shared as a pure move (35 files name Combat only for it; no Burst job reads it). No read-only interface for readers (it would add calls on per-shot and per-frame paths).
+- Combat ↔ Health: keep, documented as one narrow exception in the dependency test.
+- With Fleet Command deleted, also delete the hull/shield/vision multipliers only it drives. The 3 live ability constants → `FighterCoordinationSettings`, `SensorJammingSettings`; `FighterCoordinationModifierTests` reads the asset.
+- Cloak / Interdict cancel calls in `ShipOrderRunner` stay explicit. The Interdict "owner may end it" type check becomes a virtual property on the settings class.
+- `EstimateLoss`: move unchanged into a static class beside `HealthModel`. Do not merge with `ApplyDamage` (7 differences; behaviour change).
+- `ReplicaHealthFacade`: keep for now. Removing it changes `HasTarget` / `IsAttacking` on clients (`AttackData.IsFrom` compares facades by reference).
+- ↺ `IShipAbilityFacade`: keep all members. `Modifiers` and `Health` are read every frame after the caster dies, so they are not duplicates.
+- ↺ Death effects: keep per-entity code (the four entities share 2 calls). A small plain helper is the fallback.
+- `<Effect>Vfx`: the 11 renames + `ImpactEffectPresenter → ImpactEffects` are safe (no class name is a load key).
+
+### HUD — [[TODOs/Refactoring/Clean_Architecture_Review/Q5_HUD_Move_Audit]]
+
+- Audit result replaces every earlier UI move proposal: 156 types → Stay 113, Move to Ui 21, Split 5, Rename only 17. 11 `Ui/Hud` folders, not 26. 48 types the reviews sent to Ui stay with their Battle feature.
+- Marker layer → `Battle/Entities/Shared/Markers`; Selection owns its own read interface for picking. The Burst clustering job stays with it.
+- Control-group "Replace squad?" popup: `ControlGroupAssignmentFlow` stays in Orders as one listed dependency-test exception.
+- Child panels keep the `View` suffix (plans 11 and 12 proposals to rename them `*Ui` are dropped).
+- Open detail for synthesis: the approved overlays do not derive `UiController` and have no prefab → check whether `*UiController` fits before renaming.
+
+### Platform, menu, AI structure — [[TODOs/Refactoring/Clean_Architecture_Review/Q6_Platform_Menu_AI_Questions]]
+
+- AI sees its own station's attackers through fog: keep the code, fix [[Architecture/Enemy_AI_Objectives]]. AI reading site/zone strength and enemy mine income through fog: keep, document as a known AI advantage.
+- The 4 ship sound cooldowns move into the SFX service and keep **game time** (identical behaviour).
+- "Enemy fleet approaching" quiet period → battle time, changed in both copies together (`ThreatNotifier.cs:25`, `FactionAnnouncementService.cs:32,275`). **Behaviour change.**
+- Orbital shots go through the world sound service; the marker ping stays UI feedback.
+- Radar keeps scanning on clients.
+- Saves: each feature owns its snapshot type and capture/restore; `Platform/Saves` owns file, version, migrations, IO. Safeguards: rejected save keeps its data; version 5 keeps accepting 4; enum ints stay.
+- `Tutorial/` becomes a top-level folder; anchors → `Ui/Base/Anchors`.
+- A test fake counts as a second implementation (keeps the 5 AI and 7 menu route interfaces).
+- Each screen declares its `UiSlot` (27 one-line overrides, 0 prefab edits).
+- Tooltips: UI builds them from battle facades; confirm against Q5 in synthesis (`IHealthTooltipObserver` is not reachable from `IEntity` today, so 1 health facade is added).
+- First menu screen at launch: one decision in `MainMenuOrchestrator`.
+- Static methods: private static helpers allowed; public static only for `Create` / `From` / `Parse`.
+- Keep the `Enemy*` prefix (~300 files otherwise). AI role-word list applies only to classes that are split or created anyway.
+- Keep `XUiController` + `IXPresenter`; rename only the 5 misnamed classes. Widgets inside screens use `View` (11 renames).
+- The 15 engineering defaults listed in Q6 apply.
+- Wire rule: the 36 `*Message` types keep their namespaces during folder moves; one later commit changes them with a protocol bump (4 → 5). `*ReplicatedState` classes are JSON inside one message → wire-safe to move.
+
+### CPU hot-path verdicts — [[TODOs/Refactoring/Clean_Architecture_Review/Q7_CPU_Hot_Path_Protection]] (inventory: [[TODOs/Refactoring/Clean_Architecture_Review/Q7_CPU_Hot_Path_Protection - Inventory]])
+
+- 37 optimization units (29 Burst job structs in 15 of them). 115 check rows over ~170 proposals: **59 Safe, 52 Needs care, 4 Rework/reject.** No proposal removes a job, Burst path or native container. No cost was measured; Burst state after moves is inferred, not checked in the Burst inspector.
+- **Rejected / reworked (binding):**
+  - No `IWeaponTargeting` / `IWeaponReach` on the target-selection batch path. The batch keeps direct access to the concrete classes; interfaces only for outside callers.
+  - No single `Capture()` / `Restore()` shared by save and network. The 20 Hz replication tick must not build save-shaped snapshots. This narrows the Saves decision above: the feature owns its save snapshot; network keeps its change-only cadence and buffers; they may share a per-feature field writer only.
+  - No `BattleLateTickPipeline`; keep the 4 late-tick order constants. No "rebuild radar targets from the locator each scan"; use the queue fix.
+- **Conditions every implementing agent must meet (Needs care, most important):**
+  - `WeaponComponent` split: the batch still reads the managed `int[]` / `byte[]` candidate arrays directly; group candidates stay contiguous; one prepare per weapon per batch; no slot acquired between `BeginPositionRead` and `Refresh`.
+  - `SHIP_SFX_TICK → IPostTickable`: PostTick also schedules the fighter and bolt jobs → SFX needs an explicit PostTick order before them, or keep Tick 1000.
+  - Model creation moved into `Construct`: pooled squadrons respawn through `Initialize`; hardpoint generations must still advance, or stale impacts hit a respawned unit.
+  - `BattleScope` registration split: many hot services run at order 0 where ties follow registration order → dump the battle-scope tick order before and after; it must be identical.
+  - `IEntity.Status` retype: hot readers keep concrete types; no facade lookup per read.
+  - `ShipRoutePiece` → Navigation: Burst job element; struct members unchanged.
+  - Reachability split: the cache is keyed by the caller's array identity; callers keep passing the same array.
+  - Enemy AI splits and one clock: cached delegates stay with their scratch fields; `Time.frameCount` stamps stay for per-frame caches.
+- **Coverage gaps:** `Tests/Benchmarks` covers no production code; no fixture for `OwnedCircleSet`, `NativeArrayBuffer`, `NavMeshReachabilityJob`; no test pins the order-0 tick order or the PostTick order; ambience add/remove has no test. Reflection tests break under the `WeaponComponent` and `Squadron` splits.
+- 13 optional CPU wins are listed in Q7 as separate waves (not part of the structural refactor), e.g. vision re-registered on every modifier change, dead capture-zone canvases, a string allocated per observer in `SelectionService.cs:469`.
+- Stale rule note, not edited: [[Rules/UNITY_JOBS_AND_THREADING_RULES]] still names `AttackDueJob`, which no longer exists.
+
+### `todo:review` sweep and convention scans — [[TODOs/Refactoring/Clean_Architecture_Review/Q8_Todo_Review_Sweep]] (lists: [[TODOs/Refactoring/Clean_Architecture_Review/Q8_Todo_Review_Sweep - Lists]])
+
+- 28 marker lines (21 from commit `de0bf56a4`, 7 older; none uncommitted). Verdicts: 17 valid, 6 partly, 5 not valid. 27 already answered in module notes; new: `BattleLossTracker:47` (todo can go).
+- Disagreements to settle in synthesis: `BattleNotificationFeed:174` (plan 19 keeps the `private static` method; the user's marker asks to move it); `ProjectScope:74` (plan 02 keeps the `GameData` copy; superseded by `BattleSession`).
+- 17 implicit user rules derived from the markers (Q8) → input for the `AGENTS.md` rules in phase 8.
+- Scans (regex, production code): static methods in instance classes 526 (356 private, 170 non-private); braces missing on 6,931 bodies in 827 files; 147 files break field/state order, 321 types put a public method after a private one; enum conversions: 6 parallel-enum maps (2 by offset arithmetic), 15 files build asset keys from enum names, 16 files map enums to player text (two `ShipClass` label maps disagree).
+- **Decided by the user (2026-12-02, night):** static methods → `private static` helpers allowed (127 methods in 83 files move); the user's real aim is reuse, so identical helper bodies in several classes become one shared helper. One mapping per enum → yes. Braces → one formatting-only commit before wave 1. Member order → enforce when a file is touched.
+- **Corrections from a second cross-check, all verified in source by the main agent and applied to the waves note:** `IModelObserver` must stay (`IModel : IModelObserver`); the dependency test must index every type declaration per file and follow generic method arguments; the UI address test must check actual load sites (`LoadingUi` comes from its scene); `HealthModel.RefreshStatModifiers` and the hull/shield multipliers are used by live research, so the Fleet Command deletion must not remove them; factory return types cannot change before `OnRelease` subscribers migrate (10 subscription sites) → same step, in W8-d; `UnitRequest.Id` strings travel on the wire (`CancelPurchaseCommand`) → frozen; message namespace change needs an app version bump as well as a protocol bump (Steam lobby filter uses `Application.version`).
+
+### Tests and Editor — [[TODOs/Refactoring/Clean_Architecture_Review/22_Tests_Editor]] (companions: [[TODOs/Refactoring/Clean_Architecture_Review/22_Tests_Editor - Impact Matrix]], [[TODOs/Refactoring/Clean_Architecture_Review/22_Tests_Editor - Dependency Test Spec]])
+
+- All 22 module reviews are at `status: review`. Counts below are text scans unless stated.
+- Test cost, by files broken: folder/namespace moves → `using` edits in 438 of 483 test files + 84 Editor files (mechanical); `IEntity.HealthModel → Status` → 48 fake `IEntity` classes + 55 observer fakes (~14 categories → ask the user for one full EditMode run on that wave); `CombatModifiers` → Shared: 56 test files; facade renames: 36 files (full old → new list still to be shown to the user). Real rewrites: the six class splits, arc-mode removal (~33 call sites), `GameData → BattleSession`.
+- Reflection in tests: 1,684 uses in 195 files. State-corruption tests: 15 uses in 4 files (checked by hand). Legitimate wiring: 866. Convertible: ~780 in 83 files; the six classes to be split account for ~250. Split beyond the hand-checked part is a guess from member names.
+- **10 rename hazards tests do not catch:** UI prefabs by class name (`UiService.cs:24`); data assets by class name (`AssetRegistrations.cs:11`, 24 types); Mirror ids from full type name (33 types); ability catalog `[SerializeReference]` (24 settings classes, 0 `[MovedFrom]` in production); type names in telemetry and profiler markers; tool scripts reading code names or CSV column positions (`group_splits.py:17`); 12 player-only `#else` branches the Editor compile misses; 216 string lookups of serialized fields in Editor tools.
+- **Dependency test is feasible at method-body level:** Mono.Cecil 1.11.6 is already present through `com.unity.collections`. Modules come from each type's folder path read from source (namespaces alone misplace 44 files). 7 rules; exception list fails on a new violation and on a stale entry; first list ≈ 170–200 lines (estimate). Inlined constants and enum literals stay invisible.
+- **Before wave 1:** dependency test + module map + exception list; rename-safety tests (UI addresses, data-asset addresses, message-id snapshot, ability catalog entries); checks that every ship's weapons are targetable, every ship's hangar bays are set, and the battle-scope tick order is unchanged; category fixes (`TargetSelectionCaptureTests`, missing rows for tutorial / station / status icons, stale `TEST_INVENTORY.md` 313 → 435 fixture files); fix pinned value `ShipAbilityCatalogTests:45`.
+- Open — user decisions (3): pin Cecil in `manifest.json`; convert each split class's reflection tests in a test-only commit before its split; plural namespaces `Ships` / `Squadrons`.
+- Executable plan: [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves]] (draft, awaiting approval).
+
+### Possible defects — separate from the refactor, not scheduled
+
+- Confirmed by path trace: F5/F9 quicksave and quickload work in online battles; ships play no destruction sound; one throwing AI work unit stalls all AI (`EnemyAiScheduler.cs:236–244`).
+- Code read only: host trusts client purchase numbers (station level, research tier); host does not validate targets, hardpoint ids, NaN points, rate; `HostTickReplicator.Advance:50–58` replay; AI wing attacks never send the attack message to online clients; `BattleVictoryService` counts ships twice.
+- Triage list: Q6 `Possible defects to triage`, Q4 `Possible defects`.
+- **User triage (2026-12-02):** online quicksave/quickload → ignore. No ship destruction sound → ignore (never existed). AI scheduler stall and host trusting client numbers → acknowledged; fix later, outside the refactor. Any host-side validation follows the same rule as the unlock check: one check at the single authority method, no duplicated guards.
+
 ## HUD proposal audit (2026-12-02)
 
 The blanket move to `Ui/Hud/<Feature>` and the 26-folder proposal need another pass. Preserve existing screen and MVP structure unless there is a specific issue. The approved `ProductionUi` rename and presentation overlay naming are scoped decisions.
@@ -154,8 +282,9 @@ The blanket move to `Ui/Hud/<Feature>` and the 26-folder proposal need another p
 1. [x] Place the two docs in `Rules/` as review guidance (2026-12-02, verbatim copy + status callout).
 2. [x] First pass: structure, contracts, dependency scan, guidance conflicts (2026-12-02, below).
 3. [x] User decided all conflicts C1–C12, the feature-first hierarchy and the dependency test (2026-12-02, `User decisions`).
-4. [ ] Module reviews: one agent per plan in `TODOs/Refactoring/Clean_Architecture_Review/`. Analysis only.
-5. [ ] User `todo:review` pass: user marks code with `// todo:review` (placement, naming, class scope). Agent collects every marker (`grep -rniE "todo\s*:\s*review" Assets/Scripts`), answers each one, and files it under the owning module plan. Found so far: 1 (`BaseSystem/Patterns/Visitor/IVisitor.cs`). 7 other user `// todo` notes exist (list below).
+4. [x] Module reviews: 22 of 22 at `status: review` (2026-12-02). Follow-up notes `Q1`–`Q8` done (questions reworked, HUD audit, CPU hot-path protection, `todo:review` sweep).
+5. [ ] User `todo:review` pass: user marks code with `// todo:review` (placement, naming, class scope). Agent collects every marker (`grep -rniE "todo\s*:\s*review" Assets/Scripts`), answers each one, and files it under the owning module plan. 19 marker lines on 2026-12-02; those in scopes 01, 02, 19 are answered in their notes; the rest need one sweep. Extra checks requested in vault `temp refactor notes.md`.
+5a. [ ] Dependency test with exception list, before wave 1 (checks referenced types, not `using` lines).
 6. [ ] Synthesis: main agent reads all module plans + `todo:review` answers together → one target structure, rename map, ordered refactor waves, cross-module contract list.
 7. [ ] User approves the synthesis → execution plans (separate notes, per wave).
 8. [ ] After the refactor: write project-specific rules and limits into `AGENTS.md` (kept rules from the two docs + hybrid exceptions); update [[Architecture/PROJECT_ORGANIZATION]]; add an automated dependency test.

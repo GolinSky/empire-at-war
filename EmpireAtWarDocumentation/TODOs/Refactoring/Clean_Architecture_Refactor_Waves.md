@@ -1,0 +1,187 @@
+---
+category: Refactoring
+status: todo
+created: 2026-12-02
+tags:
+  - architecture
+  - clean-architecture
+  - refactor-plan
+  - flag/important
+---
+# Clean Architecture Refactor — Waves (draft for approval)
+
+> [!warning] Draft v2 (2026-12-02, night). No wave may start before the user approves this note.
+> Source of decisions: [[TODOs/Refactoring/Clean_Architecture_Review]] (sections `Decisions after the follow-up pass`, `Fixed rules and verified corrections`). Module notes `01`–`22` are evidence only; where they disagree with those sections, the sections win. The exact old → new list per type: [[TODOs/Refactoring/Clean_Architecture_Review/S1_Consolidated_Map]] (being compiled; W1, W3, W4 may not start before it exists and is checked).
+
+## Goal
+
+- Reach the approved feature-first tree with one-way rules between `Core`, `Battle`, `Ui`, `Platform`, `EnemyAi`, `Tutorial`, `Composition`.
+- **Do not change current business logic.** Game behaviour stays identical except the few behaviour changes the user approved, each alone in W8.
+- Keep every Job, Burst path, native container, batch and pool as it is.
+
+## Rules for every wave
+
+- A wave is **move/rename/delete only** or **one behaviour change**. Never both in one commit.
+- One wave = one or more small commits on `main`; each commit compiles and its related EditMode categories pass (`Tools/Tests/Run-EditModeTests.ps1 -Category …`). No full suite unless the user asks; W5-b asks for one.
+- Moves go through Unity-aware operations so `.meta` GUIDs stay. Serialized field names never change.
+- Before touching a unit listed in [[TODOs/Refactoring/Clean_Architecture_Review/Q7_CPU_Hot_Path_Protection]]: apply its guard rails; struct layout, schedule site and call frequency stay identical.
+- Type renames check the 10 rename hazards (plan 22): UI and data-asset addresses by class name, `[SerializeReference]` catalogs (`[MovedFrom]`), Mirror ids, tool scripts, player-only `#else` branches.
+- The 36 `*Message` types keep name and namespace until W8-j.
+- Strings that travel on the wire or into saves are frozen: `UnitRequest.Id` (sent by `CancelPurchaseCommand`, `PlayerCommandSerialization.cs:113–116`), enum names used as save folder names, enum ints.
+- The dependency-test exception list only shrinks. A wave that needs a new exception stops and asks.
+- In-game, two-PC and Burst-inspector checks are the user's; each wave lists them. Agents do not enter Play Mode.
+- After each wave: update this note (checkbox + evidence) and the backlog entry.
+
+## Code conventions decided (apply when a file is touched, except braces)
+
+- Static methods: `private static` pure helpers are allowed in instance classes; `public static` only for named constructors (`Create` / `From` / `Parse`) and `internal` test hooks. ~127 methods in 83 files move. User's aim is reuse: when the same helper body exists in two or more classes, it becomes one shared static helper or extension method (W7).
+- Enums: one mapping per enum (the data catalog where one exists, otherwise one labels/keys class); parallel enums get one explicit map, no offset arithmetic (~35 files, W7).
+- Member order: consts → static readonly → `[SerializeField]` (Header groups and their order preserved) → injected readonly → mutable state → events → properties → constructor / `Construct` → lifecycle → public → private. Private helpers may sit below their first caller.
+- Braces on every body: one formatting-only commit in W0.
+
+## Waves
+
+### W0 — Safety net (tests and tooling only; no production change)
+
+- [ ] W0-a Dependency test (Mono.Cecil, method-body level; pin Cecil in `manifest.json`), type → module map, exception list (fails on a new violation and on a stale entry). Spec: [[TODOs/Refactoring/Clean_Architecture_Review/22_Tests_Editor - Dependency Test Spec]], with two corrections:
+  - Index **every type declaration** in each source file and match it against the compiled assembly. Do not derive one type per file name (`Controllers.cs` holds 2 types; `EntityMediator.cs` holds `IEntityLocator` + `EntityLocator`). Fail when a compiled type has no module.
+  - Follow **generic method arguments** in call instructions (`CreateUi<FactionUi>()`), not only field, parameter and local types.
+- [ ] W0-b Rename-safety tests. Test the **actual load sites**, not class hierarchies:
+  - every type passed to `UiService.CreateUi<T>()` and every key in the UI preload list resolves to an Addressables entry (not "every `BaseUi` subclass": `LoadingUi` comes from its scene and is injected, `LoadingUiController.cs:14`);
+  - every data-asset type registered by class name resolves (`AssetRegistrations.cs:11`);
+  - Mirror message-id snapshot (name → id), no collisions;
+  - every `[SerializeReference]` entry in the ability catalog resolves.
+- [ ] W0-c Characterization tests: every ship's weapons are targetable (all ships); every ship's hangar bays are set; battle-scope tick order snapshot (order-0 services, PostTick order).
+- [ ] W0-d Test hygiene: category fixes (`TargetSelectionCaptureTests`; rows for tutorial, station, status icons); refresh `Tools/Jenkins/TEST_INVENTORY.md`; un-pin `ShipAbilityCatalogTests:45`.
+- [ ] W0-e Formatting-only commit: braces on every body (6,931 bodies, 827 files), added to `.git-blame-ignore-revs`. **Approved.** Lands before W1.
+- Verify: new fixtures pass; `Core` category. User: nothing.
+
+### W1 — Delete dead code (delete only)
+
+- [ ] Dead base types: `IFrameworkObject`, `IService`, `IController`, `IComponent`, `Service`, and only the `Id` properties that implement `IFrameworkObject.Id` (plus `MonoComponent.Id`). **Not** every `string Id`: 41 declarations exist and some are real ids (hint and lesson ids, the serialized `SpaceHazardData.Id`).
+- W1 blockers found by the map (each needs its own small step, tests included): `IReinforcementVisitor` derives `IVisitor<T>` → rename/replace it in the same commit; `MoveTo(Vector2)` and the 2 dead defense-spawn methods are implemented by test fakes → fakes change with them; `SelectionType.Terrain` is still read in `SelectionSfx.cs:60` → not dead, keep.
+  - **Keep** `IModel` and **`IModelObserver`** (`IModel : IModelObserver`, `BaseSystem/IModel.cs:3`; 16 files name `IModelObserver`), `Model`, `MonoComponent<TModel>`, `IMonoComponent`, `Data`, `Controller`, `Controller<TModel>`.
+- [ ] `FleetCommandService` and the constants only it uses. **Keep `HealthModel.RefreshStatModifiers` (`:106`) and the hull/shield multipliers on `CombatModifiers`**: live research still drives them. Delete a multiplier only after Serena shows Fleet Command was its single writer.
+- [ ] `IVisitor<T>`; `CoroutineService`; `IPauseMenuRoute`; `ISelectableView`; `IMoveFacade.MoveTo(Vector2)` (+ `ICameraService` from `ShipOrderRunner`, `Squadron`); `EconomyData.StartMoneyAmount`; dead `CaptureSite` tooltip path; other 0-caller items confirmed in S1.
+- [ ] 75 unused `using VContainer` lines; `[Squadrons]` diagnostics log.
+- Not here: arc-tracking mode (W8-k), status canvases (optional CPU win).
+- Verify: compile; categories of each touched folder. Each deletion re-checked with Serena for 0 references, including `Tests` and `Editor` (reviews used grep).
+
+### W2 — Core (move only)
+
+- [ ] `BaseSystem` + `Utils` → `Core/`; lifecycle interfaces, `LifecycleOrders`, `LifecycleTickGate` → `Core/Lifecycle` (namespace `EmpireAtWar.Lifecycle` kept).
+- [ ] `IGameCommand → IGameFlow`, moved to `Battle/Flow`. `UiPlacement` leak fixed by per-screen `UiSlot` (27 overrides) so `Core` / `Ui/Base` names no concrete screen.
+- [ ] `Platform/Diagnostics` created: perf capture, crash context, build info, telemetry writers behind one sink; `BattleTelemetry` out of Combat. Timing ↔ Analytics ↔ Combat cycle cut (3 threshold fields). CSV column order unchanged (`group_splits.py` reads by position).
+- Verify: `Core`, `Composition`. Exception list: `Core → above` reaches 0.
+
+### W3 — Type renames in place (rename only)
+
+- [ ] Approved renames that do not move folders: `GameController → GameFlow`, `SkirmishOrchestrator → BattleOrchestrator`, `SkirmishScope → BattleScope`, `BattleVictoryModel → EliminationOutcomeRule`, `BattleVictoryService → BattleOutcomeService`, `AttackData → TargetGroup`, `RadarContact → ObstacleContact`, `ISquadron → ISquadronFacade`, `StationFacingService → SpawnFacingService`, `StructureStatusIcons → SiteStatusIcon*`, `Faction* → Production*` (with Addressables address + preload entry in the same commit), `<Effect>Vfx` (11 + `ImpactEffects`), the 5 misnamed `UiController` subclasses, widget `View` suffix (11).
+- [ ] Facade renames — **approved by the user 2026-12-02** after seeing the list ([[TODOs/Refactoring/Clean_Architecture_Review/S1_Consolidated_Map - Facades]]):
+  - `ISquadron → ISquadronFacade`. (The `IWeaponReachFacade` merge is dropped; `IWeaponReachFacade` and `IUnitCombatObserverFacade` both stay.)
+  - `IEntityDestroyFacade → IDestroyFacade`; `IEntityHighlightFacade → IHighlightFacade`; `UnitHighlightFacade → HighlightFacade`; `IEntitySelectionFacade → ISelectionFacade`; `IEntitySelectionObserverFacade → ISelectionObserverFacade`; `IHangarCommand → IHangarFacade`; `IReplicaDeathFacade → IDeathReplicaFacade`; `HealthReplicaDeathFacade → DeathReplicaFacade`; `IShipAbilityFacade → IAbilityCasterFacade` (67 files, all members kept); `IShipAbilityCastFacade → IAbilityCastFacade`; `ShipCombatObserverFacade → UnitCombatObserverFacade`; `ShipVisionFootprint → ShipVisionFootprintFacade`; `ShipMarqueeHull → ShipMarqueeHullFacade`.
+  - `IHealthFacade → IDamageableFacade` (it applies damage; 18 files) and `IHealthDamageFacade → IDamageObserverFacade` (read-only damage events; 5 files). User confirmed 2026-12-02: the earlier `IHealthFacade → IDamageObserverFacade` was a typing mistake; the list as proposed is approved.
+- Verify: rename-safety tests; categories per rename. User: open each renamed screen once in game.
+
+### W4 — Feature folders (move only, one feature per commit)
+
+- Order (least depended-on first): `Battle/Vision` → `Battle/Navigation` (+ the 5 route/kinematics types; `ShipMoveComponent` stays in Ships) → `Battle/Health` → `Battle/Combat` (+ `CombatModifiers` → `Battle/Entities/Shared`, `Battle/Combat/Rating`) → `Battle/Entities/{Shared,Ships,Squadrons,Structures}` → `Battle/Players` → `Battle/Abilities` → `Battle/Orders` (pace types here) → `Battle/Economy` → `Battle/Map` (spawn facing, spawn blocking) → `Battle/Flow` → `Battle/EnemyAi` (both AI folders + `AllyAiMarker*`) → `Ui/{Base,Hud (11 folders),Menu}` → `Tutorial/` → `Platform/{Saves,Settings,Audio,Graphics,Input,Camera,Networking}` → `Composition/`.
+- One namespace per feature (`EmpireAtWar.Battle.Combat`, `…Entities.Ships`, `…Entities.Squadrons`). Legacy roots (`EmpireAtWar.Models`, `.Controllers`, `.Views`, `.Presenters`, `.Mvc`) disappear here. Exception: the `*Message` types keep their namespace.
+- `ViewComponents` (52 files) and `Components/TeamColor` are distributed to their features in the matching commit.
+- HUD: only the Q5 verdicts. 84 screens/widgets move folders with no code change; 48 types stay with Battle.
+- Folder-level detail: S1 `Moves` note (133 folders, 2,127 files; 48 folders send some types elsewhere; 94 type-level exceptions, incl. `OwnedCircle*` → Vision, all 4 `AllyAiMarker*` types → EnemyAi, the whole `CombatModifiers` folder → Shared).
+- `[SerializeReference]` types (24 ability settings classes) get `[MovedFrom]` in the same commit as their namespace change.
+- Verify: per commit, the feature's categories + `Composition`. User: Burst inspector check after Vision, Navigation, Combat, Squadrons commits; one skirmish smoke after every third commit.
+
+### W5 — Contracts (signature changes, no behaviour change)
+
+- [ ] W5-a Facades move from `BaseEntity` to their features; raycast lookup → Selection (one documented `GetComponentInParent`); `IEntityLocator` loses `Collider` / `RaycastHit` overloads.
+- [ ] W5-b `IEntity.HealthModel → IEntity.Status` (hot readers keep concrete types). **Ask the user for one full EditMode run.**
+- [ ] W5-c `GameData → BattleSession` (8 handoff rules, Q1); `IsPlayerMatch` flag; `OutcomeRule` removed.
+- [ ] W5-d Loss identity via `IStructureKindFacade.TypeId`; `IsPlayerBase()` in SpaceStation. (Factory return types moved to W8-d: they cannot change while callers subscribe to `OnRelease` on the concrete types.)
+- [ ] W5-e Marker layer → `Battle/Entities/Shared/Markers` + Selection-owned read interface; tooltips built by UI; remaining `Battle → Ui` references removed.
+- [ ] W5-f `Battle → EnemyAi` references removed (telemetry calls, `PlacementThreatSnapshot`, order telemetry owner, `SimulationResetService → IBattleResettable`).
+- [ ] W5-g Networking interfaces owned by Battle (`IBattleStartGate`, player names, match connection, lobby seating).
+- [ ] W5-h Saves: feature-owned snapshot types and capture/restore; `BattleClock`, `StructureKind` out of the save folder; `BattleSaveValidator` split into migrator + validator, keeping today's staged commit (a rejected save keeps its original data and can be retried; `BattleSaveServiceTests:315`); version 5 keeps accepting 4. No shared save/network capture.
+- [ ] W5-i Container use: the 24 pure C# files that import VContainer; `ContainerLocal` behind an installer helper; `IObjectResolver` out of hints.
+- [ ] W5-j `BattleScope` split into per-feature registration classes (tick-order snapshot must not change).
+- [ ] W5-k Small approved contract items the first draft missed: Interdict "owner may end it" as a virtual property on the settings class; `ISimulationSetupPause` folded into `ISimulationLauncher`; guard-carrier rule into `HangarComponent` (removes `IHangarLaunchEvents` from base `Entity`); `IUiCancelRouter` / `IUiCancelHandler` → `Platform/Input`; planet display names into planet data. (The `IWeaponReachFacade` merge is NOT here: it changes behaviour → W8-n.)
+- Verify: exception list shrinks to the approved exceptions (Combat ↔ Health, `ControlGroupAssignmentFlow`). User: one online session after W5-g and W5-h (save/load, reconnect).
+
+### W6 — Class splits (one class per step; structure only)
+
+- Each step: (1) test-only commit converting that class's reflection tests, (2) the split, same behaviour.
+- [ ] `WeaponComponent` (Q7 conditions) · [ ] `Squadron` → order runner + pace · [ ] `ShipOrderRunner` extractions (no formula merge) · [ ] `EnemyFactionController` → production / deployment / rules · [ ] `EnemyStrategicContextBuilder` (10 classes) and the 3 other AI files > 1,300 lines · [ ] `UnitOrderService` · [ ] `CaptureSitesSystem` (build selection split out, stays in Battle; the `*System → *Service` rename and plain-class change are NOT approved — skip until the user decides) · [ ] `ThreatNotifier`, `SkirmishScreenText` (static text helper out of `SkirmishUi`), battle-wide `UnitMiniMapMarks` · [ ] `OnlineMatchService` (7 classes) · [ ] `ReinforcementService` (authority vs drag, both in Battle) · [ ] `SettingsRouteUiController`, `SimulationResetService`, `PerformanceAnalyticsSampler`, `HangarComponent`.
+- Verify: class's categories; `Composition`. User: skirmish vs AI after each AI and combat split; `Tools/BattleAudit` comparison before/after for AI splits.
+
+### W7 — Rules and helpers that exist twice and already agree (move only)
+
+- [ ] One `AddBaseTarget` for the radar → weapon rule (4 entities); `HangarCapacity.MaxLaunched` (6 places; cap 0 as decided); shared purchase limits for the checks human and AI really share (the intended human/AI differences stay separate); `DefendPlatform` + `MiningFacility` shared pieces; `EstimateLoss` moved unchanged; the 3 live ability constants into settings assets; starting-credits range into `EconomyData`.
+- [ ] Enum mappings: one per enum; explicit maps for parallel enums. `UnitRequest.Id` strings and persisted enum values unchanged.
+- [ ] Static helpers: move the ~127 non-private ones; merge private static helpers with identical bodies into one shared helper (list from Q8 Lists; compare bodies before merging).
+- Verify: `Economy`, `Squadrons`, `Combat`, `Balance`. Any case where the two copies differ is NOT merged here.
+
+### W8 — Behaviour changes (one per step; each needs user acceptance)
+
+- ~~W8-a Host rejects locked-unit purchases~~ — **dropped by the user (2026-12-02): do not change current business logic.** No unlock check is added on the purchase path.
+- [ ] W8-b Second station needs main level 2 for human and AI, from data.
+- [ ] W8-c Survival defeat decided by the host only. Two-PC check.
+- [ ] W8-d Death events and factories, in one buildable step per entity kind: every subscriber of `OnRelease` / `Destroyed` on a unit or structure moves to the health death event, then the factory returns `IEntity`. Ships first, structures second. Station death timing stays as it is.
+  - Full subscriber list (grep 2026-12-02, 21 sites; the first draft listed 10 because the main agent's own command cut the output):
+    - Ships (4): `EnemyFactionController.cs:942`, `CheatService.cs:124`, `ShipReinforcementPlacement.cs:64`, `ReinforcementSaveSource.cs:76`.
+    - Mining facilities and platforms (13): `EnemyFactionController.cs:962,987`; `SiteFacilityBuilder.cs:82,89,101`; `CheatWorldService.cs:87`; `AbandonedPlayerTakeover.cs:153,158`; `MiningFacilityReinforcementPlacement.cs:51`; `DefendPlatformReinforcementPlacement.cs:51`; `CaptureSitesSaveSource.cs:49,56`; `ReinforcementSaveSource.cs:104,111`.
+    - Space stations, event `Destroyed` (4): `EnemyFactionController.cs:978`; `SecondStationReinforcementPlacement.cs:51`; `ReinforcementSaveSource.cs:94`.
+  - These handlers release reinforcement capacity, free structure slots and clear capture-site facilities. **Behaviour check required per site:** the handler must fire in exactly the cases it fires today (death vs ordinary release, save-restore re-subscription, takeover). Re-run the grep with Serena before starting; a missed subscriber leaks capacity silently.
+- [ ] W8-e Pause menu calls the battle directly (analytics event kept).
+- [ ] W8-f Battle orchestrator is the only `Time.timeScale` writer. Two-PC check.
+- [ ] W8-g "Enemy fleet approaching" quiet period on battle time (both copies).
+- [ ] W8-h Ship sound cooldowns into the SFX service on game time; orbital shots through the world sound service.
+- [ ] W8-i Diagnostics settings group: logs and telemetry toggles, default on.
+- [ ] W8-j Message namespaces changed once. Needs **both** a protocol bump (4 → 5) and an app version bump in the same release: Steam lobby discovery filters by `Application.version` (`SteamPlatform.cs:161`), and a renamed hello message fails before the protocol check, so old and new builds must not meet in a lobby.
+- [ ] W8-k Arc-tracking mode deleted — only after the user accepts the pursuit trial.
+- [ ] W8-l AI marker timing on `BattleClock` (approved earlier; timers change base).
+- [ ] W8-m First menu screen at launch decided only in `MainMenuOrchestrator` (online join / rejoin / host-left cases move there).
+- ~~W8-n Merge `IWeaponReachFacade` into `IUnitCombatObserverFacade`~~ — **dropped by the user (2026-12-02). Both facades stay as they are.** Record of why: Source check 2026-12-02: today only ships and squadrons have `IUnitCombatObserverFacade` (`ShipCombatObserverFacade`); stations and platforms have `IWeaponReachFacade` (`StationaryAttackFacade.cs:10`). 25 call sites use `TryGetFacade<IUnitCombatObserverFacade>` as "is this a mobile combat unit", e.g. `EnemyPatrolSafety.cs:68,84,92`, `EnemyRecoveryAnchor.cs:149,157,169`, `EnemyStrategicContextBuilder.cs:3176,3239,3743,3828,3885`, `EnemyTaskForceExecutor.cs:517,539`, `FieldRepairService.cs:115`, `ShipThreatSense.cs:48`, `SquadronTargetSelector.cs:109`, `Squadron.cs:734`. One site already handles both on purpose (`EnemyStrategicContextBuilder.cs:3283–3284`). Giving stations the wider facade makes them pass those checks → AI, repair and threat behaviour changes. Conflicts with "do not change current business logic". Default: keep both facades; no merge.
+- Not scheduled (user triage): online quicksave; ship destruction sound. Later, outside this plan: AI scheduler stall, host trusting client numbers, sender replay risks.
+
+### W9 — Rules and documentation
+
+- [ ] `AGENTS.md`: project rules from the decisions (feature tree, one-way rules, `[Inject]` only on MonoBehaviours, interface rule, facade naming, `Orchestrator` meaning, raycast exception, wave rule, hot-path rule, the code conventions above, test category table).
+- [ ] [[Architecture/PROJECT_ORGANIZATION]] rewritten; stale notes fixed (`Multiplayer_Reconnect`, `Enemy_AI_Objectives`, `Map_*`, `UNITY_JOBS_AND_THREADING_RULES`, `Faction_Scalability`, hardpoint-health plan).
+- [ ] Fold or close [[TODOs/Refactoring/Type_File_Split_And_Placement]], [[TODOs/Refactoring/Injection_And_Guard_Conventions]], [[TODOs/Refactoring/Project_Organization_Followup]].
+- [ ] Optional CPU wins from Q7 listed as separate backlog items.
+
+## Blocked by other plans
+
+- `ShipNavigationService`, spacing, `FormationModel` structure → after [[TODOs/Refactoring/Unit_Behaviour_And_Group_Navigation]] steps 4a-2, 4b, 4c.
+- Economy waves C, D (plan 13) → with [[TODOs/Refactoring/Faction_Scalability]] phases 2, 3.
+
+## Decisions
+
+- Settled 2026-12-02 (user): static-method rule (private static allowed; reuse identical helpers); one mapping per enum; braces commit in W0; member order when a file is touched; locked-unit check dropped.
+- Applied as defaults, not yet confirmed by the user: pin Mono.Cecil in `manifest.json`; reflection tests converted in a test-only commit before each split; `Squadrons` plural namespace like `Ships`.
+- **User approval 2026-12-02 (night): naming, folder refactor and dead code are approved** ("all is great") → W1 (dead code), W3 (renames, incl. facades), W4 (feature folders) as written in this note and in S1. No implementation requested yet.
+- **Still needs the user:**
+  1. Overlay names: `*UiController` fits only if the class derives `UiController`; the approved overlays do not and have no prefab.
+  2. Held items in `Consolidated map` (H2–H6, H11, H17, H19).
+- All 16 facade renames are approved as listed in the S1 Facades note; no facade name is open.
+
+## Consolidated map (2026-12-02, night)
+
+- [[TODOs/Refactoring/Clean_Architecture_Review/S1_Consolidated_Map]] + [[TODOs/Refactoring/Clean_Architecture_Review/S1_Consolidated_Map - Moves]] + [[TODOs/Refactoring/Clean_Architecture_Review/S1_Consolidated_Map - Facades]].
+- 133 folders / 2,127 files mapped; 57 type renames (0 collisions, 0 `NOT FOUND`); 94 type-level exceptions; 46 deletes (33 dead code) + 14 kept on purpose; 31 splits (13 decided, 12 only in this draft, 6 only in module notes); 68 overruled proposals listed so they are not applied.
+- Counts are text matches, not Serena. No prefab GUID scan, no Burst check.
+- 19 unresolved rows (H1–H19), each with a default. Applied as defaults unless the user objects: H7 (one namespace per Battle feature; per folder for Ui, Tutorial, Platform), H8 (plural `SpaceStations`, `DefendPlatforms`, `MiningFacilities`), H9 (ship order telemetry stays in Ships), H10 (network diagnostics stay in `Platform/Networking`), H12–H16, H18.
+- **Held until the user decides:** H1 overlay names; H2 `CinematicCameraPresenter → CinematicCameraMode`; H3–H6 four new names; H11 cheat folder; H17 `*System → *Service`; H19 about 30 module proposals with no decision (skipped; to be presented as one batch). Facade renames are no longer held: all are approved (see W3).
+- **Where this note and S1 differ, this note wins.** S1 was compiled before the last user answers; its header now carries the corrections (locked-unit check dropped, facade renames approved, facade merge held).
+
+## Not ready until
+
+- [x] `S1_Consolidated_Map` exists; 0 `NOT FOUND`, 0 collisions. Unresolved rows have defaults; held items above are excluded from the waves.
+- [x] User approved naming, folder refactor and dead code (2026-12-02). The behaviour changes in W8 were approved one by one earlier; W8-a is dropped.
+- [ ] The user says "start" for W0. Nothing is implemented until then.
+
+## Size
+
+- ≈2,100 production files move in W4; 438 of 483 test files get `using` edits.
+- Estimated commits: W0 5–8 · W1 6–10 · W2 4–6 · W3 15–20 · W4 ~25 · W5 ~14 · W6 ~14 (×2) · W7 ~10 · W8 10 · W9 3.
