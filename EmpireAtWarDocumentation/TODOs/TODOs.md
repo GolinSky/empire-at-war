@@ -202,6 +202,12 @@
 
 ### Refactoring
 
+- [ ] **Clean Architecture review: structure, contracts, naming (analysis → synthesis → refactor waves)** → [[TODOs/Refactoring/Clean_Architecture_Review|Clean Architecture Review]]; module plans in `TODOs/Refactoring/Clean_Architecture_Review/` (22); guidance [[Rules/CLEAN_ARCHITECTURE_RULES]], [[Rules/CLEAN_ARCHITECTURE_AGENT_CHECKLIST]]
+  - Phase 4 active. 21 of 22 module notes at `review`; Tests and Editor pending. Before synthesis, [[TODOs/Refactoring/Clean_Architecture_Review#User decisions and follow-up (2026-12-02)|rewrite open questions with evidence and tradeoffs]] and [[TODOs/Refactoring/Clean_Architecture_Review#HUD proposal audit (2026-12-02)|recheck HUD scope]].
+  - 2026-12-02: first pass done (2,126 files scanned; 119 of 133 folders in one dependency cycle; 12 guidance conflicts listed). No source edits.
+  - 2026-12-02: user decided C1–C12; feature-first hierarchy and dependency test approved.
+  - Next: module reviews (01 → 03 → 02 first); user `todo:review` pass; synthesis.
+
 - [ ] **Unit behaviour and group navigation: stance, one intent writer, deterministic group plan** → [[TODOs/Refactoring/Unit_Behaviour_And_Group_Navigation|Unit Behaviour And Group Navigation]] — 2026-12-01: idle self-orders removed; facing dwell, rear-row close-in and heading-aware escape fixed; stances built then removed at user request; ping-pong facing fixed (sticky bow-on, guns-vs-bow hysteresis); siege stacking fixed (settle substitutes, spacing deadlock); 4a-1 deterministic non-crossing slots done. 4a-2 shared route open; split logging added (`group_splits.py`), awaiting a battle; 4b–5 (group plan, pure pursuit follower) open.
 
 - [ ] **Derive the Carrier role from the AI hangar profile (one rule for AI, tooltip, matchups, tutorial)** → [[TODOs/Refactoring/Derived_Carrier_Role|Derived Carrier Role]] — 2026-11-26: plan only; open question: should 1-bay ships count as carriers?
