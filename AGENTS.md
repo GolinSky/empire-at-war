@@ -289,7 +289,9 @@ When creating, modifying, or refactoring any UI prefab, component, or view:
 
 These rules apply whenever agents run Unity tests.
 
-- Run tests only through `pwsh -File Tools/Tests/Run-EditModeTests.ps1` (`-Category <A>,<B>` or `-TestName <Fixture>`; no filter = full EditMode run plus the `EditorPlayMode` pass). It waits for a ready Editor, refuses Play Mode, active runs and dirty/untitled scenes, runs async, polls the parsed `status` field, cancels at 20 min and prints failure names. Exit `0` passed, `1` failures, `2` blocked.
+- Run tests only through `pwsh -File Tools/Tests/Run-EditModeTests.ps1` (`-Category <A>,<B>` or `-TestName <Fixture>`; no filter = full EditMode run plus the `EditorPlayMode` pass). It waits for a ready Editor, refuses Play Mode, active runs and dirty/untitled scenes, runs async, polls the parsed `status` field, cancels at 4 min (filtered) or 8 min (full run) and prints failure names. Exit `0` passed, `1` failures, `2` blocked.
+- Exit `2` with an active run → another session is testing. Do not wait or retry; report the tests as not run.
+- Fixed cost: ~15 s per pass, one pass per category. Prefer `-TestName <Fixture>` for one fixture; `-TestName` matches whole fixture or test names. The full suite takes ~5 min.
 - Never run `test run` synchronously or right after a recompile, and never grep raw status JSON for "running" (test names match). Play Mode entries reload the domain and drop synchronous connections; a broken run can leave the Editor in Play Mode with an untitled scene.
 
 1. Run `unity command scene list_open --json` before any Unity test command and inspect every open scene.
@@ -298,14 +300,13 @@ These rules apply whenever agents run Unity tests.
 4. Never invoke dialog-producing APIs such as `EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo`, `EditorSceneManager.EnsureUntitledSceneHasBeenSaved`, `EditorUtility.DisplayDialog`, or `DisplayDialogComplex` in agent automation.
 5. Start tests with `unity command test run --async-tests true` and poll `unity command test status` until completion, failure, cancellation, or timeout.
 6. If a test command times out, do not retry immediately. Inspect `test status`, `editor status`, `console get`, and `Editor.log`, then confirm no previous test remains active.
-7. Hung run limit: if a test-related background task has run ~20 minutes, or the Unity CLI stops responding (`editor status`/`test status`/`test cancel` time out) while tests run, stop the agent's background task immediately, attempt `unity command test cancel` once, do not start another run or keep polling, and report the blocker to the user.
+7. Hung run limit: if a test-related background task has run ~10 minutes, or the Unity CLI stops responding (`editor status`/`test status`/`test cancel` time out) while tests run, stop the agent's background task immediately, attempt `unity command test cancel` once, do not start another run or keep polling, and report the blocker to the user.
 
 ## Test Selection
 
 Run the tests for the areas a change touches, not the whole suite. Every EditMode fixture has a feature `[Category]`; `TestCategoryCoverageTests` fails on an untagged fixture.
 
-- Runner: `unity command test run --filter-type category --filter <Category>`. One exact category per call; batch the touched categories into consecutive calls.
-- One fixture: `--filter-type testName --filter <FixtureName>`.
+- Runner: `pwsh -File Tools/Tests/Run-EditModeTests.ps1 -Category <A>,<B>` (one exact category per pass). One fixture: `-TestName <FixtureName>`. Do not call `unity command test run` directly; the flags below describe what the script passes and the explicit sweeps the user requests.
 - Standard runs must use `--include-explicit false`, including full-suite runs and reruns after failures. Never enable explicit tests to diagnose ordinary failures or obtain a broader green result.
 - `--include-explicit true` requires a nonempty, exact category filter for the intended sweep. Never combine it with an unfiltered run or a shared fixture-name filter that selects both quick and exhaustive instances.
 - Exhaustive categories (`MapExhaustive`, `NavigationExhaustive`, and future `*Exhaustive` categories) require an explicit user request for that exhaustive run. Permission to run tests or the full suite does not authorize exhaustive sweeps. Run only the requested exhaustive category, once; do not widen scope on failure.
@@ -333,6 +334,7 @@ Run the tests for the areas a change touches, not the whole suite. Every EditMod
 | `Editor/Balance`, ship/squadron balance data in `Assets/Settings` | `Balance` |
 | `Editor/BattleSimulator` | `Simulation` |
 | `BaseSystem`, `Utils`, `Entities/BaseEntity`, `Entities/Units`, `Services/VContainer`, `Services/SceneContext`, `Services/Factory`, `Services/Timing`, other shared infrastructure | `Core` |
+| Entity installers, lifetime scopes, unit factories, pooling of real unit prefabs, battle save/restore composition | `Composition` (`RealEntityCompositionTests`, ~60 s) |
 
 1. Before a feature, name the categories it touches from the table; add a fixture's own category when a test file changes.
 2. While iterating, run only those categories.

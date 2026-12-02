@@ -8,8 +8,10 @@
     2. Refuses dirty or untitled scenes (they trigger save popups).
     3. Starts each pass with --async-tests true and polls the parsed `status` field.
        PIPELINE_UNREACHABLE or non-JSON output means a domain reload is in progress: keep waiting.
-    4. Stops after -TimeoutMinutes: cancels the run once and leaves Play Mode.
+    4. Stops after -TimeoutMinutes (default 8 unfiltered, 4 filtered): cancels the run once and leaves Play Mode.
     5. Prints failed test names and messages, and leaves the Editor out of Play Mode.
+    6. Keeps the unfocused Editor ticking during the run (editor set_auto_tick), then turns that off.
+    A run that is already active is never waited for: the script exits 2 at once.
 
     With no filter, runs two passes:
       - standard EditMode run (explicit tests excluded);
@@ -29,14 +31,15 @@
 param(
     # Exact categories; one pass each.
     [string[]]$Category = @(),
-    # Test name filter (case-insensitive partial match); one pass.
+    # Fixture or test name; one pass. A name without a dot matches whole names only
+    # (HealthModelTests does not select HardpointHealthModelTests).
     [string]$TestName = '',
     # Skip the EditorPlayMode pass of an unfiltered run.
     [switch]$SkipPlayModePass,
-    # Per-pass limit; AGENTS.md hung-run limit is ~20 minutes.
-    [int]$TimeoutMinutes = 20,
-    [int]$PollSeconds = 5,
-    [int]$ReadyTimeoutMinutes = 5
+    # Per-pass limit. 0 = automatic: 8 min unfiltered (the full suite takes ~5), 4 min filtered.
+    [int]$TimeoutMinutes = 0,
+    [int]$PollSeconds = 2,
+    [int]$ReadyTimeoutMinutes = 2
 )
 
 $ErrorActionPreference = 'Stop'
@@ -124,7 +127,12 @@ function Invoke-TestPass {
     if ($null -ne $active -and $active.status -notin $TERMINAL_STATES -and $active.status -ne 'no_tests') {
         throw "A test run is already active (status '$($active.status)'). Wait for it or run 'unity command test cancel'."
     }
-    Assert-ScenesClean
+    if (-not $script:scenesChecked) {
+        Assert-ScenesClean
+        $script:scenesChecked = $true
+    }
+    # An unfocused Editor ticks rarely and stretches the run; a Play Mode pass reloads the domain and drops this.
+    Invoke-Unity @('command', 'editor', 'set_auto_tick', '--enabled', 'true', '--persist', 'false') | Out-Null
 
     # Snapshot the previous run so a stale 'completed' status is not mistaken for this run's result.
     $previous = if ($null -ne $active) { $active | ConvertTo-Json -Compress -Depth 5 } else { '' }
@@ -138,6 +146,7 @@ function Invoke-TestPass {
     $timer = [Diagnostics.Stopwatch]::StartNew()
     $deadline = [TimeSpan]::FromMinutes($TimeoutMinutes)
     $lastState = ''
+    $sawActive = $false
     while ($true) {
         Start-Sleep -Seconds $PollSeconds
         $status = Get-TestStatus
@@ -147,7 +156,8 @@ function Invoke-TestPass {
         else {
             $state = [string]$status.status
             $current = $status | ConvertTo-Json -Compress -Depth 5
-            $isStale = $current -eq $previous -and $timer.Elapsed.TotalSeconds -lt 60
+            if ($state -notin $TERMINAL_STATES) { $sawActive = $true }
+            $isStale = -not $sawActive -and $current -eq $previous -and $timer.Elapsed.TotalSeconds -lt 15
             if ($state -in $TERMINAL_STATES -and -not $isStale) { break }
         }
         if ($state -ne $lastState) {
@@ -171,6 +181,9 @@ function Invoke-TestPass {
     if ($final.status -ne 'completed') {
         throw "[$Label] ended with status '$($final.status)': $($final.message)"
     }
+    if ([int]$summary.total -eq 0) {
+        throw "[$Label] the filter matched no tests (wrong name, or only explicit tests). Nothing ran."
+    }
     foreach ($test in @($final.results | Where-Object { $_.status -eq 'Failed' })) {
         Write-Host "  FAILED $($test.fullName)" -ForegroundColor Red
         if ($test.message) { Write-Host ("    " + ($test.message.Trim() -replace "`r?`n", "`n    ")) }
@@ -178,9 +191,14 @@ function Invoke-TestPass {
     return [int]$summary.failed
 }
 
+# `pwsh -File ... -Category A,B` delivers one string "A,B": split it.
+$Category = @($Category | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+
 $passes = @()
 if ($TestName) {
-    $passes += , @("test:$TestName", @('--filter-type', 'TestName', '--filter', $TestName), $false)
+    # The CLI matches a substring of the full name; a leading dot anchors a bare name to a whole fixture or test name.
+    $nameFilter = if ($TestName.Contains('.')) { $TestName } else { ".$TestName" }
+    $passes += , @("test:$TestName", @('--filter-type', 'TestName', '--filter', $nameFilter), $false)
 }
 foreach ($name in $Category) {
     # Exact category filter: explicit tests in that category run too (AGENTS.md Test Selection).
@@ -194,7 +212,11 @@ if ($passes.Count -eq 0) {
     }
 }
 
+if ($TimeoutMinutes -le 0) { $TimeoutMinutes = if ($TestName -or $Category.Count -gt 0) { 4 } else { 8 } }
+$scenesChecked = $false
+
 $failed = 0
+$blocked = $false
 try {
     foreach ($pass in $passes) {
         $failed += Invoke-TestPass -Label $pass[0] -FilterArguments $pass[1] -IncludeExplicit $pass[2]
@@ -202,8 +224,10 @@ try {
 }
 catch {
     Write-Host "BLOCKED: $($_.Exception.Message)" -ForegroundColor Yellow
-    exit 2
+    $blocked = $true
 }
+Invoke-Unity @('command', 'editor', 'set_auto_tick', '--enabled', 'false', '--persist', 'false') | Out-Null
+if ($blocked) { exit 2 }
 
 if ($failed -gt 0) {
     Write-Host "$failed test(s) failed." -ForegroundColor Red
