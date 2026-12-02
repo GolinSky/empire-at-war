@@ -26,7 +26,7 @@ tags:
 - Moves go through Unity-aware operations so `.meta` GUIDs stay. Serialized field names never change.
 - Before touching a unit listed in [[TODOs/Refactoring/Clean_Architecture_Review/Q7_CPU_Hot_Path_Protection]]: apply its guard rails; struct layout, schedule site and call frequency stay identical.
 - Type renames check the 10 rename hazards (plan 22): UI and data-asset addresses by class name, `[SerializeReference]` catalogs (`[MovedFrom]`), Mirror ids, tool scripts, player-only `#else` branches.
-- The 36 `*Message` types keep name and namespace until W8-j.
+- The game's 33 Mirror message types (count pinned by `MirrorMessageIdSnapshotTests`, commit `76f8ca210`; earlier notes said 36) keep name and namespace until W8-j.
 - Strings that travel on the wire or into saves are frozen: `UnitRequest.Id` (sent by `CancelPurchaseCommand`, `PlayerCommandSerialization.cs:113–116`), enum names used as save folder names, enum ints.
 - The dependency-test exception list only shrinks. A wave that needs a new exception stops and asks.
 - In-game, two-PC and Burst-inspector checks are the user's; each wave lists them. Agents do not enter Play Mode.
@@ -46,13 +46,28 @@ tags:
 - [ ] W0-a Dependency test (Mono.Cecil, method-body level; pin Cecil in `manifest.json`), type → module map, exception list (fails on a new violation and on a stale entry). Spec: [[TODOs/Refactoring/Clean_Architecture_Review/22_Tests_Editor - Dependency Test Spec]], with two corrections:
   - Index **every type declaration** in each source file and match it against the compiled assembly. Do not derive one type per file name (`Controllers.cs` holds 2 types; `EntityMediator.cs` holds `IEntityLocator` + `EntityLocator`). Fail when a compiled type has no module.
   - Follow **generic method arguments** in call instructions (`CreateUi<FactionUi>()`), not only field, parameter and local types.
-- [ ] W0-b Rename-safety tests. Test the **actual load sites**, not class hierarchies:
+- [x] W0-b Rename-safety tests. Test the **actual load sites**, not class hierarchies:
   - every type passed to `UiService.CreateUi<T>()` and every key in the UI preload list resolves to an Addressables entry (not "every `BaseUi` subclass": `LoadingUi` comes from its scene and is injected, `LoadingUiController.cs:14`);
   - every data-asset type registered by class name resolves (`AssetRegistrations.cs:11`);
   - Mirror message-id snapshot (name → id), no collisions;
   - every `[SerializeReference]` entry in the ability catalog resolves.
-- [ ] W0-c Characterization tests: every ship's weapons are targetable (all ships); every ship's hangar bays are set; battle-scope tick order snapshot (order-0 services, PostTick order).
-- [ ] W0-d Test hygiene: category fixes (`TargetSelectionCaptureTests`; rows for tutorial, station, status icons); refresh `Tools/Jenkins/TEST_INVENTORY.md`; un-pin `ShipAbilityCatalogTests:45`.
+  - Evidence 2026-12-02, commit `76f8ca210` (tests only, `Tests/Editor/Core`, category `Core`):
+    - `UiLoadKeyAddressablesTests`: scans production source for `CreateUi<T>()` (skips forwarding `TUi`) → prefab root carries `T`; preload keys = `BattleAssetPreload.UI_KEYS` (reflection) + `BeginPreload<GameObject>(nameof(X) | "XUi")` sites → key still names a class and the prefab root carries it.
+    - `ClassNameDataAssetAddressablesTests`: `RegisterShared<T>` + `Load/BeginPreload<T>(nameof(T))` sites → asset of type `T`.
+    - `MirrorMessageIdSnapshotTests`: 33 `Assembly-CSharp` messages FullName → id snapshot; no id collision across runtime assemblies (game + Mirror + add-ons).
+    - `ShipAbilityCatalogSerializeReferenceTests`: `SerializationUtility.GetManagedReferencesWithMissingTypes` empty; every catalog entry has `Settings`.
+    - Shared helper `RenameSafetyLookup` (mapping → Addressables entry, same resolution as `AddressableHandleLoader`).
+    - Runs: each fixture via `Run-EditModeTests.ps1 -TestName` → 2/2, 1/1, 2/2, 2/2 passed; `TestCategoryCoverageTests` 1/1; no console errors. Not done: `Tools/Jenkins/TEST_INVENTORY.md` rows (file carries uncommitted W0-d edits).
+- [x] W0-c Characterization tests: every ship's weapons are targetable (all ships); every ship's hangar bays are set; battle-scope tick order snapshot (order-0 services, PostTick order).
+  - Evidence 2026-12-02, commit `691b7baf4` (tests only, no production change):
+    - `ShipPrefabCharacterizationTests` (`Tests/Editor/Ships`, `Ships`): walks every `ShipsData` entry → `ShipData` (GUID) + `"<ShipType>ShipView"` (Addressables via `RenameSafetyLookup`). 81 ships.
+      - `EveryShip_EveryWeaponHardPointIsATargetableHealthUnit`: each `WeaponComponent.hardPoints` mount ∈ union of `Bindings.Health[].ShipUnits`.
+      - `EveryShipWithHangarBays_HasAHangarWiredToItsBays` (47 carriers): `Bindings.Hangar` set; `launchPoint` set; `bayLaunchPoints` 0 or = bay count; when `isDestroyable`: `hangarHardPoint` and every `bayHardPoints` entry is a `Hangar` health unit, count 0 or = bays (mirrors `HangarComponent.Initialize` throws).
+    - `BattleScopeTickOrderSnapshotTests` (`Tests/Editor/Core`, `Composition`): builds the real Skirmish duel battle scope (same setup as `RealEntityCompositionTests`), reads `OrderedLifecycleCoordinator._tickables/_postTickables`. Snapshot: 54 order-0 Tick callbacks in registration order (`BattleClock` 19th, `EnemyAiScheduler` 8th, `BoltFlightBatch` → `ShotPoolPrewarmer` → … → `IncomingMissileRegistry`, `RadarScanService` 51st); PostTick = `PlayerAutoPowerService`, `BoltFlightBatch`, `FighterPoseBatch` (all order 0). `ShipSfxService` stays at Tick `SHIP_SFX_TICK` 1000, not in PostTick. Not covered: BattleSimulation/Survival modes, player-only `BattleCrashContextTracker`.
+    - Runs via `Run-EditModeTests.ps1 -TestName`: `ShipPrefabCharacterizationTests` 2/2, `BattleScopeTickOrderSnapshotTests` 1/1, `TestCategoryCoverageTests` 1/1 passed; no console errors. No failure on today's code.
+    - Not done: `Tools/Jenkins/TEST_INVENTORY.md` rows (file carries uncommitted edits).
+- [x] W0-d Test hygiene: category fixes (`TargetSelectionCaptureTests`; rows for tutorial, station, status icons); refresh `Tools/Jenkins/TEST_INVENTORY.md`; un-pin `ShipAbilityCatalogTests:45`.
+  - Evidence 2026-12-02 (uncommitted): `TargetSelectionCaptureTests` `Capture` → `Combat` (one category); AGENTS rows `Services/Station`+`Components/Construction` → `Economy`, `Entities/StructureStatusIcons`+`Services/Tutorial` → `Ui` (no tutorial fixture exists, so no `Tutorial` category); inventory 435/483 files; IonPulse test reads `WaveSpeed` from the asset (default-equals-asset check removed); `ShipAbilityCatalogTests` 5/5, `TargetSelectionCaptureTests` 15/15 passed.
 - [ ] W0-e Formatting-only commit: braces on every body (6,931 bodies, 827 files), added to `.git-blame-ignore-revs`. **Approved.** Lands before W1.
 - Verify: new fixtures pass; `Core` category. User: nothing.
 

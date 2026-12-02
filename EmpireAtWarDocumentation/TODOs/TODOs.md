@@ -210,7 +210,9 @@
   - 2026-12-02 (night): all 22 reviews + Q1–Q8 done. Executable draft → [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves|Refactor Waves]] (W0–W9, awaiting user approval). Consolidated rename/move map `S1_Consolidated_Map` being compiled.
   - 2026-12-02 (night): consolidated map `S1_Consolidated_Map` done (133 folders, 57 renames, 46 deletes, 68 overruled proposals). User approved naming, folder refactor, dead code and the facade renames; locked-unit check dropped ("do not change current business logic").
   - Facade names settled: `IHealthFacade → IDamageableFacade`, `IHealthDamageFacade → IDamageObserverFacade` (all 16 facade renames approved).
-  - Next: user says "start"; then W0 (dependency test, rename-safety tests, braces commit).
+  - 2026-12-02: W0-b done — four rename-safety fixtures (`Core`), commit `76f8ca210`, all passed. W0-d done (uncommitted).
+  - 2026-12-02: W0-c done — `ShipPrefabCharacterizationTests` (`Ships`, 81 ships, 47 carriers) + `BattleScopeTickOrderSnapshotTests` (`Composition`, 54 order-0 Ticks, 3 PostTicks), commit `691b7baf4`, all passed.
+  - Next: W0-a dependency test, W0-e braces commit.
 
 - [ ] **Unit behaviour and group navigation: stance, one intent writer, deterministic group plan** → [[TODOs/Refactoring/Unit_Behaviour_And_Group_Navigation|Unit Behaviour And Group Navigation]] — 2026-12-01: idle self-orders removed; facing dwell, rear-row close-in and heading-aware escape fixed; stances built then removed at user request; ping-pong facing fixed (sticky bow-on, guns-vs-bow hysteresis); siege stacking fixed (settle substitutes, spacing deadlock); 4a-1 deterministic non-crossing slots done. 4a-2 shared route open; split logging added (`group_splits.py`), awaiting a battle; 4b–5 (group plan, pure pursuit follower) open.
 
