@@ -3,7 +3,6 @@ using EmpireAtWar.Entities.MainMenu.Settings;
 using EmpireAtWar.Entities.MainMenu.Play;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Components.Ui.Tooltip;
 using EmpireAtWar.Entities.Tooltip;

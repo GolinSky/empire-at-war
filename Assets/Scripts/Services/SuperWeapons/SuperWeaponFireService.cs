@@ -15,7 +15,6 @@ using EmpireAtWar.Services.Player;
 using EmpireAtWar.Services.UnitExplosion;
 using EmpireAtWar.ViewComponents.Weapon;
 using UnityEngine;
-using VContainer;
 using Object = UnityEngine.Object;
 using Random = UnityEngine.Random;
 using EmpireAtWar.Lifecycle;

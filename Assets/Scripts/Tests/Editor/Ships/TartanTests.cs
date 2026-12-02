@@ -17,7 +17,6 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEngine;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Tests.Editor

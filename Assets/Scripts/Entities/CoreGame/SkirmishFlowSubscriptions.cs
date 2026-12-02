@@ -1,6 +1,5 @@
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.Menu;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Controllers.Game

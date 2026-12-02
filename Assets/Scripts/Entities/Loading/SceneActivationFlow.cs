@@ -1,5 +1,4 @@
 using EmpireAtWar.Services.SceneService;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Entities.Loading

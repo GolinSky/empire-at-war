@@ -21,7 +21,6 @@ using EmpireAtWar.Services.Layer;
 using EmpireAtWar.Services.Selection;
 using EmpireAtWar.Services.ShipAbilities;
 using UnityEngine;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Services.UnitOrders

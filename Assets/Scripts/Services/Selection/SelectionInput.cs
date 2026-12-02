@@ -1,6 +1,5 @@
 using System;
 using EmpireAtWar.Services.Input;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Services.Battle

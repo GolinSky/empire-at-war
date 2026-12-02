@@ -5,7 +5,6 @@ using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.OwnedAreas;
 using EmpireAtWar.Services.Vision;
 using UnityEngine;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Presenters.MiniMap

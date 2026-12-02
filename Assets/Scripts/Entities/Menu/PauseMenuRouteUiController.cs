@@ -15,7 +15,6 @@ using EmpireAtWar.Ui.Navigation;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Mvc;
 using UnityEngine;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Entities.Menu

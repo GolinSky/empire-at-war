@@ -13,7 +13,6 @@ using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.VContainer;
 using NUnit.Framework;
-using VContainer;
 
 namespace EmpireAtWar.Tests.Editor
 {

@@ -11,7 +11,6 @@ using UnityEngine;
 using EmpireAtWar.Services.Battle;
 using EmpireAtWar.Services.Vision;
 using EmpireAtWar.Ui.Base;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Entities.Heroes

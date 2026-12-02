@@ -9,7 +9,6 @@ using EmpireAtWar.Services.Audio;
 using EmpireAtWar.Services.Popups;
 using EmpireAtWar.Services.Settings;
 using EmpireAtWar.Ui.Base;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Components.Ui.Tooltip;
 using EmpireAtWar.Entities.Tooltip;

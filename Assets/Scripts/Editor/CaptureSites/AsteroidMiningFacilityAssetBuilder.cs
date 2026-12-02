@@ -7,7 +7,6 @@ using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEditor.AddressableAssets.Settings;
 using UnityEngine;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.VContainer;
 

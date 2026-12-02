@@ -1,6 +1,5 @@
 using EmpireAtWar.Services.Tooltip;
 using EmpireAtWar.Ui.Base;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Entities.Tooltip

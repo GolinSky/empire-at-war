@@ -11,7 +11,6 @@ using EmpireAtWar.Services.Selection;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.Units;
 using UnityEngine;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Entities.SpaceStation;
 

@@ -8,7 +8,6 @@ using EmpireAtWar.Services.Graphics;
 using EmpireAtWar.Services.Settings;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Tutorial;
 

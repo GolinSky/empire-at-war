@@ -4,7 +4,6 @@ using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Models.MiniMap;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.CaptureSites;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Presenters.MiniMap

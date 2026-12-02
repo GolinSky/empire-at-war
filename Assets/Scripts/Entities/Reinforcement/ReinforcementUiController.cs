@@ -8,7 +8,6 @@ using EmpireAtWar.Services.Reinforcement;
 using EmpireAtWar.Services.UiRouting;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Entities.CoreGameUi;
 

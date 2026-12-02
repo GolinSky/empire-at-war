@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using EmpireAtWar.Models.Health;
 using EmpireAtWar.Models.Players;
 using UnityEngine;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Components.Weapon

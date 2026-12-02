@@ -9,7 +9,6 @@ using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Factions;
 using EmpireAtWar.Services.Player;
 using UnityEngine;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Services.Economy

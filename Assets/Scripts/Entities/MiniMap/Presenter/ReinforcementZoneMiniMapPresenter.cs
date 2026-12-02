@@ -3,7 +3,6 @@ using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Models.MiniMap;
 using EmpireAtWar.Presenters.ReinforcementZones;
 using EmpireAtWar.Services.ReinforcementZones;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Presenters.MiniMap

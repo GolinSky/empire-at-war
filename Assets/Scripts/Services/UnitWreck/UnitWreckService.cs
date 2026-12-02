@@ -4,7 +4,6 @@ using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Pooling;
 using EmpireAtWar.ViewComponents.Wreck;
 using UnityEngine;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Services.UnitWreck

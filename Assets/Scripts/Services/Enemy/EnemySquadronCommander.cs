@@ -12,7 +12,6 @@ using EmpireAtWar.Entities.Squadrons;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Services.ReinforcementZones;
 using UnityEngine;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 using static EmpireAtWar.Utils.FormationConversion;
 using EmpireAtWar.Services.TacticalMarkers;

@@ -1,5 +1,4 @@
 using System;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Services.Input

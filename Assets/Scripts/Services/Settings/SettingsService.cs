@@ -4,7 +4,6 @@ using System.IO;
 using System.Threading.Tasks;
 using EmpireAtWar.Services.Graphics;
 using UnityEngine;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Services.Settings

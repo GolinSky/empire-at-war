@@ -12,7 +12,6 @@ using EmpireAtWar.Services.Battle;
 using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.Services.UnitOrders;
 using EmpireAtWar.Ui.Base;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Input;
 

@@ -5,7 +5,6 @@ using EmpireAtWar.Models.Health;
 using EmpireAtWar.Services.Timing;
 using EmpireAtWar.ViewComponents.Health;
 using UnityEngine;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Components.Weapon

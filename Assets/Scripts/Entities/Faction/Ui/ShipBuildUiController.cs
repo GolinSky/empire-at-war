@@ -10,7 +10,6 @@ using EmpireAtWar.Services.PlayerCommands;
 using EmpireAtWar.Services.SuperWeapons;
 using EmpireAtWar.Services.UiRouting;
 using EmpireAtWar.Ui.Base;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Entities.Faction.Ui

@@ -10,7 +10,6 @@ using EmpireAtWar.Services.Camera;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Views.SpawnArea;
 using UnityEngine;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Player;
 using EmpireAtWar.Ui.Base;

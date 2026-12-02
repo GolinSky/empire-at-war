@@ -27,7 +27,6 @@ using EmpireAtWar.Services.Saves;
 using EmpireAtWar.Services.Timing;
 #endif
 using UnityEngine;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 using DefendPlatformEntity = EmpireAtWar.Entities.DefendPlatform.DefendPlatform;
 using MiningFacilityEntity = EmpireAtWar.Entities.MiningFacility.MiningFacility;

@@ -11,7 +11,6 @@ using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.PlayerCommands;
 using EmpireAtWar.Services.UiRouting;
 using EmpireAtWar.Ui.Base;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Entities.Ship.Data;
 using EmpireAtWar.Entities.Squadrons.Data;

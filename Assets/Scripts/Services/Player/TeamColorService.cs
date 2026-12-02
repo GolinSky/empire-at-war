@@ -1,6 +1,5 @@
 using EmpireAtWar.Models.Players;
 using UnityEngine;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Services.Player

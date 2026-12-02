@@ -1,6 +1,5 @@
 using System;
 using UnityEngine.InputSystem;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Services.Input

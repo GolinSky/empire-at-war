@@ -17,7 +17,6 @@ using EmpireAtWar.Services.Selection;
 using EmpireAtWar.Services.Saves;
 using EmpireAtWar.Services.UiRouting;
 using EmpireAtWar.Ui.Base;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Input;
 

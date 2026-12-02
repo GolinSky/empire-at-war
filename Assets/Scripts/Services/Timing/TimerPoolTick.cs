@@ -1,5 +1,4 @@
 using Utilities.ScriptUtils.Time;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Services.Timing

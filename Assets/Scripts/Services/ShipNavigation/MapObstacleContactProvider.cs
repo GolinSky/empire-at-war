@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using EmpireAtWar.Components.Radar;
 using EmpireAtWar.Entities.Map;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Components.Obstacles;
 using EmpireAtWar.Services.Stations;

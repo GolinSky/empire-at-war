@@ -10,7 +10,6 @@ using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Player;
 using Unity.Profiling;
 using UnityEngine;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Services.Squadrons

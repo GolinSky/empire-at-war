@@ -6,7 +6,6 @@ using EmpireAtWar.Components.Weapon;
 using EmpireAtWar.ViewComponents.Health;
 using UnityEditor;
 using UnityEngine;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.VContainer;
 

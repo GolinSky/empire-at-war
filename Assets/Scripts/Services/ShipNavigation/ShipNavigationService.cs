@@ -12,7 +12,6 @@ using EmpireAtWar.Models.SkirmishCamera;
 using EmpireAtWar.Services.Timing;
 using EmpireAtWar.Utils;
 using UnityEngine;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Services.ShipNavigation

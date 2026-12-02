@@ -2,7 +2,6 @@ using EmpireAtWar.Services.Networking.Diagnostics;
 using EmpireAtWar.Services.Settings;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Entities.PerformanceOverlay

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using EmpireAtWar.Services.Settings;
 using UnityEngine;
 using UnityEngine.Audio;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Services.Audio

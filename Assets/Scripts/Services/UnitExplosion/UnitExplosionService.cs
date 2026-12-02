@@ -6,7 +6,6 @@ using EmpireAtWar.Services.Pooling;
 using EmpireAtWar.Services.Vision;
 using EmpireAtWar.ViewComponents.Health;
 using UnityEngine;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Services.UnitExplosion

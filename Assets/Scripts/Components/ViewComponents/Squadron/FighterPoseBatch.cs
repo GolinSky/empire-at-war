@@ -5,7 +5,6 @@ using Unity.Collections;
 using Unity.Jobs;
 using UnityEngine;
 using UnityEngine.Jobs;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.ViewComponents.Squadrons

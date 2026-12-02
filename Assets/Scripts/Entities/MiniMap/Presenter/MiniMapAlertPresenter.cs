@@ -9,7 +9,6 @@ using EmpireAtWar.Models.MiniMap;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.SkirmishCamera;
 using UnityEngine;
-using VContainer;
 
 namespace EmpireAtWar.Presenters.MiniMap
 {

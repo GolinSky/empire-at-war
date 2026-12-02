@@ -1,7 +1,6 @@
 using System.Threading;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Entities.Fade

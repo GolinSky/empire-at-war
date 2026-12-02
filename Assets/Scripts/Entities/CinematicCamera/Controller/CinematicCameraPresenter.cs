@@ -10,7 +10,6 @@ using EmpireAtWar.Services.Layer;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Utils;
 using UnityEngine;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 using Random = System.Random;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;

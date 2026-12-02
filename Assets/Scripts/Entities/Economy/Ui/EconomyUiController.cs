@@ -4,7 +4,6 @@ using EmpireAtWar.Services.Tooltip;
 using EmpireAtWar.Models.Economy;
 using EmpireAtWar.Services.UiRouting;
 using EmpireAtWar.Ui.Base;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Economy;
 

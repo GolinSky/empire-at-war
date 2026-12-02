@@ -20,7 +20,6 @@ using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.UiRouting;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Views;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Input;
 

@@ -8,7 +8,6 @@ using EmpireAtWar.Services.Vision;
 using EmpireAtWar.Services.Timing;
 using UnityEngine;
 using UnityEngine.Audio;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Services.Audio
