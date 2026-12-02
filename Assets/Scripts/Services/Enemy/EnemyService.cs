@@ -11,11 +11,7 @@ using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Services.Enemy
 {
-    public interface IEnemyService : IService
-    {
-    }
-
-    public class EnemyService : Service, IInitializable, ILateDisposable, IEnemyService, ITickable,
+    public class EnemyService : Service, IInitializable, ILateDisposable, ITickable,
         IStationSpawner, IObserver<BattleState>
     {
         private readonly SpaceStationFactory _spaceStationFactory;

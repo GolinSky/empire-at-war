@@ -62,7 +62,6 @@ folder Components/ViewComponents/Squadron = Battle/Entities
 folder Components/ViewComponents/Station = Battle/Entities
 folder Components/ViewComponents/Wreck = Battle/Health
 folder Components/ViewComponents/Rendering = Battle/Map
-folder Components/ViewComponents/Selection = Battle/Orders  # ISelectableView, deleted W1
 type GravityWellEmitter = Battle/Abilities
 type GravityWellView = Battle/Abilities
 type HarmonicBombView = Battle/Abilities

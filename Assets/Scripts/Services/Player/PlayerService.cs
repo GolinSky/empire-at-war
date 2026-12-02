@@ -7,11 +7,7 @@ using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Services.Player
 {
-    public interface IPlayerService : IService
-    {
-    }
-
-    public class PlayerService : Service, IInitializable, ILateDisposable, IPlayerService, IStationSpawner
+    public class PlayerService : Service, IInitializable, ILateDisposable, IStationSpawner
     {
         private readonly SpaceStationFactory _spaceStationFactory;
         private readonly IMapModelObserver _mapModel;
