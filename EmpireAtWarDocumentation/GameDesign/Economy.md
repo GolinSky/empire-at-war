@@ -29,7 +29,6 @@ verification: source-and-assets
 | Skirmish setup range | 500–10,000; 100-credit steps |
 | `SkirmishPreset.Default()` | 1,000 per player |
 | Survival builder default | 1,000 per economy-enabled player |
-| `EconomyData.StartMoneyAmount` | 15,000; direct data-only model constructor |
 | Simulation | 0; economy feature disabled |
 
 - Skirmish selection rounds to the nearest 100 and clamps to its range.
