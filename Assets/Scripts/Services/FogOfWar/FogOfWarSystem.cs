@@ -31,8 +31,6 @@ namespace EmpireAtWar.Services.FogOfWar
 
         [Tooltip("Total size of the map in world units (if auto-detect is off)")]
         public Vector2 mapWorldSize = new Vector2(200f, 200f);
-        [Tooltip("Center of the map in world units (if auto-detect is off)")]
-        public Vector3 mapCenter = Vector3.zero;
 
         [Header("UV Orientation")]
         [Tooltip("Flip X axis mapping. Unity's default Plane mesh needs this ON.")]
@@ -84,7 +82,6 @@ namespace EmpireAtWar.Services.FogOfWar
             Bounds meshBounds = meshFilter.sharedMesh.bounds;
             if (autoDetectBounds)
             {
-                mapCenter = fogRenderer.bounds.center;
                 mapWorldSize = new Vector2(
                     meshBounds.size.x * Mathf.Abs(transform.lossyScale.x),
                     meshBounds.size.z * Mathf.Abs(transform.lossyScale.z));

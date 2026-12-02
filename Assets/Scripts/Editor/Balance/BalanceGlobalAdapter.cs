@@ -16,7 +16,7 @@ namespace EmpireAtWar.Editor.Balance
         {
             BalanceStructureAdapter.Register(registry);
             Object economy = registry.Resolve<EconomyData>();
-            registry.AutoFields(economy, "", "", "IncomeDelay StartMoneyAmount", BalanceFieldGroup.GlobalData, "Economy", BalanceFieldOwner.SharedProfile, true, registry.Units);
+            registry.AutoFields(economy, "", "", "IncomeDelay", BalanceFieldGroup.GlobalData, "Economy", BalanceFieldOwner.SharedProfile, true, registry.Units);
             Object matchups = registry.Resolve<MatchupRules>();
             registry.Add(matchups, "strongBonus", "strongBonus", BalanceFieldGroup.GlobalData, "Class production preference", BalanceFieldOwner.SharedProfile, true, registry.Units);
             registry.Add(matchups, "weakPenalty", "weakPenalty", BalanceFieldGroup.GlobalData, "Class production preference",

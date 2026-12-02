@@ -26,11 +26,6 @@ namespace EmpireAtWar.Models.Economy
         /// <summary>Seconds until the next income payment; zero pays on the next running tick.</summary>
         public float IncomeTimeLeft { get; private set; }
 
-        public EconomyModel(EconomyData data)
-            : this(data, data.StartMoneyAmount)
-        {
-        }
-
         [Inject]
         public EconomyModel(IGameModelObserver gameModel, EconomyData data)
             : this(data, gameModel.StartingMoney)

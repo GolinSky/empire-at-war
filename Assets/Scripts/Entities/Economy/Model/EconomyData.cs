@@ -7,6 +7,5 @@ namespace EmpireAtWar.Models.Economy
     public class EconomyData : Data
     {
         [field: SerializeField] public float IncomeDelay { get; private set; }
-        [field: SerializeField] public float StartMoneyAmount { get; private set; }
     }
 }

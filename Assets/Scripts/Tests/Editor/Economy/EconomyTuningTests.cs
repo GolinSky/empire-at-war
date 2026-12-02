@@ -85,7 +85,7 @@ namespace EmpireAtWar.Tests.Editor
             { CurrentLevel = level };
             var owner = TestPlayers.CreateDuel().Get(TestPlayers.Human);
             EconomyData data = Load<EconomyData>("Assets/Settings/Data/Economy/EconomyData.asset");
-            EconomyService economy = new EconomyService(new EconomyModel(data, data.StartMoneyAmount), data,
+            EconomyService economy = new EconomyService(new EconomyModel(data, 100f), data,
                 new BattleStateNotifier(), new PlayerRegistry(), owner, research);
             FactionService station = new FactionService(null, null, null, economy, null,
                 faction, research, null, owner, null, new SecondStationLevelModel(),

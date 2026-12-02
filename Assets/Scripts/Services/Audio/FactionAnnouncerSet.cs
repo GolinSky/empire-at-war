@@ -20,7 +20,6 @@ namespace EmpireAtWar.Services.Audio
         [SerializeField] private AudioClip miningUnderAttack;
         [SerializeField] private AudioClip miningDestroyed;
         [SerializeField] private RandomAudioClips miningCaptured;
-        [SerializeField] private AudioClip miningLost;
         [SerializeField] private AudioClip reinforcementsEnRoute;
         [SerializeField] private AudioClip unitDestroyed;
         [SerializeField] private AudioClip defeated;
@@ -42,7 +41,6 @@ namespace EmpireAtWar.Services.Audio
         public AudioClip MiningUnderAttack => miningUnderAttack;
         public AudioClip MiningDestroyed => miningDestroyed;
         public AudioClip MiningCaptured => miningCaptured.GetRandom();
-        public AudioClip MiningLost => miningLost;
         public AudioClip ReinforcementsEnRoute => reinforcementsEnRoute;
         public AudioClip UnitDestroyed => unitDestroyed;
         public AudioClip Defeated => defeated;

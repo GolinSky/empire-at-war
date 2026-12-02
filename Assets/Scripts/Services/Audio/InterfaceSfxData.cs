@@ -19,7 +19,6 @@ namespace EmpireAtWar.Services.Audio
         [SerializeField] private AudioClip hypervelocityCharging;
         [SerializeField] private AudioClip hypervelocityAvailable;
         [SerializeField] private AudioClip hypervelocityFiring;
-        [SerializeField] private AudioClip abilityActivated;
         [SerializeField] private AudioClip abilityCanceled;
         [SerializeField] private DictionaryWrapper<FactionType, FactionAnnouncerSet> factionAnnouncers;
         [SerializeField] private AudioClip empireSelected;
@@ -47,7 +46,6 @@ namespace EmpireAtWar.Services.Audio
             SuperWeaponType.PlasmaCannon => orbitalFiring,
             _ => throw new System.ArgumentOutOfRangeException(nameof(type), type, null)
         };
-        public AudioClip AbilityActivated => abilityActivated;
         public AudioClip AbilityCanceled => abilityCanceled;
         public AudioClip EmpireSelected => empireSelected;
         public AudioClip RebellionSelected => rebellionSelected;

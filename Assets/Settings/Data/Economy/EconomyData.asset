@@ -13,4 +13,3 @@ MonoBehaviour:
   m_Name: EconomyData
   m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Models.Economy.EconomyData
   <IncomeDelay>k__BackingField: 1
-  <StartMoneyAmount>k__BackingField: 15000

@@ -11,12 +11,10 @@ namespace EmpireAtWar.Services.Audio
         [SerializeField] private RandomAudioClips move;
         [SerializeField] private RandomAudioClips attack;
         [SerializeField] private RandomAudioClips alarm;
-        [SerializeField] private RandomAudioClips damage;
 
         public AudioClip Selection => selection.GetRandom();
         public AudioClip Move => move.GetRandom();
         public AudioClip Attack => attack.GetRandom();
         public AudioClip GetAlarm(AudioClip previous) => alarm.GetRandomExcept(previous);
-        public AudioClip Damage => damage.GetRandom();
     }
 }

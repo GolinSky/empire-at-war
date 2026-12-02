@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ba295c4c3a55d724c9991e8443b9f5a3, type: 3}
   m_Name: Nebula
   m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Entities.Map.Hazards.SpaceHazardData
-  <Id>k__BackingField: Nebula
   <HazardType>k__BackingField: 0
   <DisplayName>k__BackingField: Nebula
   <MinimapColor>k__BackingField: {r: 0.72, g: 0.38, b: 0.87, a: 1}
