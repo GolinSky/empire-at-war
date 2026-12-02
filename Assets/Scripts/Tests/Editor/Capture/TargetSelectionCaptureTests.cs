@@ -20,7 +20,7 @@ using UnityEngine;
 
 namespace EmpireAtWar.Tests.Weapon
 {
-    [Category("Capture")]
+    [Category("Combat")]
     public sealed class TargetSelectionCaptureTests
     {
         private readonly List<GameObject> _objects = new List<GameObject>();

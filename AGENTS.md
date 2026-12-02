@@ -318,15 +318,15 @@ Run the tests for the areas a change touches, not the whole suite. Every EditMod
 | `Components/Movement`, `Services/ShipNavigation`, `Services/SpawnBlocking`, `Services/StationFacing`, `Services/FleetCommand`, `Entities/SpawnArea` | `Navigation`; `NavigationExhaustive` only on explicit user request |
 | `Components/AttackComponent`, `Components/Weapon`, `Components/CombatModifiers`, `Components/ViewComponents`, `Services/Pooling` | `Combat` |
 | `Components/Health`, `Components/Repair`, `Services/Repair`, `Services/UnitExplosion`, `Services/UnitWreck` | `Health` |
-| `Components/Ship`, `Entities/Ship`, `Entities/SpaceStation`, `Entities/DefendPlatform`, `Services/Ship`, `Services/ShipSpawning`, `Services/Station`, `Editor/Ship` | `Ships` |
+| `Components/Ship`, `Entities/Ship`, `Entities/SpaceStation`, `Entities/DefendPlatform`, `Services/Ship`, `Services/ShipSpawning`, `Editor/Ship` | `Ships` |
 | `Components/Squadron`, `Components/Hangar`, `Entities/Squadron`, `Services/Squadron`, `Editor/Squadron` | `Squadrons` |
 | `Services/ShipAbilities`, `Entities/SuperWeapon`, `Services/SuperWeapons`, `Entities/Cheats`, `Services/Cheats` | `Abilities` |
 | `Entities/Capture*`, `Entities/ReinforcementZones`, `Services/CaptureSites`, `Services/ReinforcementZones`, `Services/OwnedAreas`, `Editor/CaptureSites` | `Capture` |
-| `Entities/Economy`, `Entities/MiningFacility`, `Entities/Reinforcement`, `Entities/Faction`, `Services/Economy`, `Services/Reinforcement`, `Services/Faction` | `Economy` |
+| `Entities/Economy`, `Entities/MiningFacility`, `Entities/Reinforcement`, `Entities/Faction`, `Services/Economy`, `Services/Reinforcement`, `Services/Faction`, `Services/Station`, `Components/Construction` | `Economy` |
 | `Entities/EnemyFaction`, `Services/Enemy`, `Editor/AI` | `EnemyAi` |
 | `Components/FogOfWar`, `Components/Radar`, `Entities/FogOfWar`, `Services/FogOfWar`, `Services/Radar`, `Services/Vision` | `Vision` |
 | `Components/Selection`, `Entities/CinematicCamera`, `Entities/UnitActions`, `Entities/UnitOrderFeedback`, `Services/Input`, `Services/Camera`, `Services/Selection`, `Services/UnitOrders`, `Services/PlayerCommands`, `Services/UiRouting` | `BattleInput` |
-| `Components/Ui`, `Components/TeamColor`, `Entities/*Ui`, `Entities/BattleNotifications`, `Services/BattleNotifications`, `Entities/Tooltip`, `Entities/MainMenu`, `Entities/Menu`, `Entities/MiniMap`, `Entities/Loading`, `Entities/Fade`, `Entities/Heroes`, `Services/Tooltip`, `Services/Settings`, `Services/Fade` | `Ui` |
+| `Components/Ui`, `Components/TeamColor`, `Entities/*Ui`, `Entities/BattleNotifications`, `Entities/StructureStatusIcons`, `Services/BattleNotifications`, `Services/Tutorial` (no `Tutorial` category until a fixture exists), `Entities/Tooltip`, `Entities/MainMenu`, `Entities/Menu`, `Entities/MiniMap`, `Entities/Loading`, `Entities/Fade`, `Entities/Heroes`, `Services/Tooltip`, `Services/Settings`, `Services/Fade` | `Ui` |
 | `Services/Audio` | `Audio` |
 | `Services/Networking` | `Networking` |
 | `Entities/Game`, `Entities/CoreGame`, `Entities/Saves`, `Entities/Players`, `Services/Saves`, `Services/BattleService`, `Services/Player`, `Services/Repository` | `GameFlow` |

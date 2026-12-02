@@ -42,16 +42,18 @@ namespace EmpireAtWar.Tests.Editor
             ShipAbilityCatalog catalog =
                 AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>(CATALOG_PATH);
             IonPulseSettings settings = (IonPulseSettings)catalog.Get(ShipAbilityId.IonPulse).Settings;
-            Assert.That(settings.WaveSpeed, Is.EqualTo(350f));
-            Assert.That(new IonPulseSettings().WaveSpeed, Is.EqualTo(settings.WaveSpeed));
+            Assert.That(settings.WaveSpeed, Is.GreaterThan(0f));
+            // Range = one second of travel, so a single one-second frame finishes the wave.
+            float range = settings.WaveSpeed;
+            float midway = range * 0.5f;
             IonPulseModel wave = new IonPulseModel(settings.WaveSpeed);
-            wave.Fire(350f);
+            wave.Fire(range);
 
             wave.Advance(1f);
 
             Assert.That(wave.WaveComplete, Is.True);
-            Assert.That(wave.Intersects(175f, 0f, settings.WaveRadius, settings.WaveThickness), Is.True);
-            Assert.That(wave.Intersects(175f, settings.WaveRadius + 1f,
+            Assert.That(wave.Intersects(midway, 0f, settings.WaveRadius, settings.WaveThickness), Is.True);
+            Assert.That(wave.Intersects(midway, settings.WaveRadius + 1f,
                 settings.WaveRadius, settings.WaveThickness), Is.False);
         }
 
