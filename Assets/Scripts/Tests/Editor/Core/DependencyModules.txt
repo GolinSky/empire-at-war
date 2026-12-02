@@ -177,7 +177,6 @@ folder Services/CaptureSites = Battle/Map
 type CaptureSiteTooltipSource = Ui/Hud
 folder Services/Cheats = Battle/Abilities                # H11 unresolved; spec default
 folder Services/ControlGroups = Battle/Orders
-folder Services/Coroutine = Core                         # deleted W1
 folder Services/Diagnostics = Platform/Diagnostics
 folder Services/Economy = Battle/Economy
 folder Services/Enemy = Battle/EnemyAi

@@ -29,7 +29,6 @@ using UnityEngine;
 using UnityEngine.Audio;
 using VContainer;
 using global::VContainer.Unity;
-using CoroutineHost = EmpireAtWar.Services.CoroutineService.CoroutineService;
 using SceneLoader = EmpireAtWar.Services.SceneService.SceneService;
 using Object = UnityEngine.Object;
 
@@ -39,7 +38,6 @@ namespace EmpireAtWar.Services.VContainer
     {
         private static readonly ProfilerMarker CONFIGURE_MARKER = new ProfilerMarker("ProjectScope.Configure");
 
-        [SerializeField] private CoroutineHost coroutineService;
         [SerializeField] private AudioMixer audioMixer;
         [SerializeField] private UiSfxData uiSfxData;
         [SerializeField] private MapGenerationSettings mapGenerationSettings;
@@ -100,7 +98,6 @@ namespace EmpireAtWar.Services.VContainer
             builder.RegisterInstance(hardPointHealthSettings.CreateBudget());
             builder.RegisterInstance(GameData).AsImplementedInterfaces().AsSelf();
             AssetRegistrations.RegisterShared<SceneData>(builder, Assets);// todo: review - why using static helpers here . what's the point
-            builder.RegisterComponent(coroutineService).AsImplementedInterfaces().AsSelf();
             builder.RegisterInstance(audioMixer);
             builder.RegisterInstance(uiSfxData);
             builder.Register<TimerPoolService>(Lifetime.Singleton);
