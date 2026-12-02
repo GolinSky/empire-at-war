@@ -189,7 +189,6 @@ type ShipOrderTelemetrySource = Battle/Entities
 folder Services/Faction = Battle/Economy
 folder Services/Factory = Composition
 folder Services/Fade = Ui/Base
-folder Services/FleetCommand = Battle/Orders             # deleted W1
 folder Services/FogOfWar = Battle/Vision
 folder Services/Graphics = Platform/Graphics
 folder Services/Hazards = Battle/Map
