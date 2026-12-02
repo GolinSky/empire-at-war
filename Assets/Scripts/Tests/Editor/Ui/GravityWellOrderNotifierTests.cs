@@ -103,7 +103,6 @@ namespace EmpireAtWar.Tests.Editor
         {
             public Selection(params IEntity[] entities) => Entities = entities;
 
-            public string Id => nameof(Selection);
             public ISelectionContext PlayerSelectionContext => this;
             public ISelectionContext OtherSelectionContext => throw new NotSupportedException();
             public IEntity Entity => Entities[0];

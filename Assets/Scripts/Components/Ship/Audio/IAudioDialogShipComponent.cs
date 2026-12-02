@@ -1,9 +1,8 @@
-using EmpireAtWar.Mvc;
 using UnityEngine;
 
 namespace EmpireAtWar.Components.Ship.Audio
 {
-    public interface IAudioDialogShipComponent : IComponent
+    public interface IAudioDialogShipComponent
     {
         void HandleEnemyDetected();
 

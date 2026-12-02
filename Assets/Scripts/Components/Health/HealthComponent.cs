@@ -16,7 +16,7 @@ using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Components.Ship.Health
 {
-    public interface IHealthComponent : IComponent
+    public interface IHealthComponent
     {
         bool Destroyed { get; }
         IHealthModelObserver HealthModelObserver { get; }

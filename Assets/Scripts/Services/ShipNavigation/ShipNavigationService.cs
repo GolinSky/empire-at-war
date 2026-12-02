@@ -9,7 +9,6 @@ using EmpireAtWar.Components.Movement.Formation;
 using EmpireAtWar.Components.Radar;
 using EmpireAtWar.Components.Ship.Movement;
 using EmpireAtWar.Models.SkirmishCamera;
-using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Timing;
 using EmpireAtWar.Utils;
 using UnityEngine;
@@ -75,7 +74,7 @@ namespace EmpireAtWar.Services.ShipNavigation
         }
     }
 
-    public interface IShipNavigationService : IService
+    public interface IShipNavigationService
     {
         void Register(IShipNavigationAgent agent, Vector3 initialFinalPosition);
 
@@ -121,7 +120,7 @@ namespace EmpireAtWar.Services.ShipNavigation
     }
 
     [LifecycleOrder(LateTick = LifecycleOrders.NAVIGATION_LATE_TICK)]
-    public sealed class ShipNavigationService : Service, IShipNavigationService, ILateTickable, IOrderedDisposable
+    public sealed class ShipNavigationService : IShipNavigationService, ILateTickable, IOrderedDisposable
     {
         // An order searches two rings around its point; past that the ship heads for the nearest reachable spot.
         private const int DESTINATION_CANDIDATE_RING_COUNT = 2;

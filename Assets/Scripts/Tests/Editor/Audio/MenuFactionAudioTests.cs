@@ -139,7 +139,7 @@ namespace EmpireAtWar.Tests.Editor
             public void PlaySelection(FactionType faction) { Count++; Faction = faction; }
         }
 
-        private sealed class RecordingAudio : Service, IAudioService
+        private sealed class RecordingAudio : IAudioService
         {
             public AudioClip Clip { get; private set; }
             public AudioSource Source { get; private set; }

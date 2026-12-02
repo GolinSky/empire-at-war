@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Models.SkirmishCamera;
-using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Settings;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Utils;
@@ -13,7 +12,7 @@ using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Services.Camera
 {
-    public interface ICameraService : IService
+    public interface ICameraService
     {
         Vector3 CameraPosition { get; }
         Transform CameraTransform { get; }
@@ -69,8 +68,6 @@ namespace EmpireAtWar.Services.Camera
         private float _defaultZoomHeight;
         // The map bounds exist once the battle runs; the camera stays movable while paused.
         private bool _canMove;
-
-        public string Id => nameof(CameraService);
 
         private float PanSpeed => _cameraData.PanSpeed * _preferences.PanSpeedMultiplier;
         // Close to the ground the same world speed crosses the screen faster, so pan slows with height.

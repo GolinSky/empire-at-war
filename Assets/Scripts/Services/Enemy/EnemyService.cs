@@ -3,7 +3,6 @@ using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.SpaceStation;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Player;
 using UnityEngine;
 using VContainer;
@@ -11,7 +10,7 @@ using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Services.Enemy
 {
-    public class EnemyService : Service, IInitializable, ILateDisposable, ITickable,
+    public class EnemyService : IInitializable, ILateDisposable, ITickable,
         IStationSpawner, IObserver<BattleState>
     {
         private readonly SpaceStationFactory _spaceStationFactory;

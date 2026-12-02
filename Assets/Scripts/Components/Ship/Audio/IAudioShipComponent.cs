@@ -1,13 +1,12 @@
 using System.Collections.Generic;
 using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Entities.Ship.Abilities;
-using EmpireAtWar.Mvc;
 using UnityEngine;
 using EmpireAtWar.Models.Health;
 
 namespace EmpireAtWar.Components.Ship.Audio
 {
-    public interface IAudioShipComponent : IComponent
+    public interface IAudioShipComponent
     {
         void InitializeAudio(IReadOnlyList<ShipAbilitySlot> abilities);
 

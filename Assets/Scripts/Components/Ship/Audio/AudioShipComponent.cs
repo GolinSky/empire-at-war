@@ -37,8 +37,6 @@ namespace EmpireAtWar.Components.Ship.Audio
 
         private bool _initialized;
 
-        public string Id => nameof(AudioShipComponent);
-
         [Inject]
         private void Construct(IShipSfxService shipSfxService, IShipEngineAudioObserver shipEngineAudioObserver, ILocalPlayer localPlayer,
             ShipSfxData data, ShipType shipType, ShipSfxHandle ship, [Key(EntityBindType.ViewTransform)] Transform viewTransform)

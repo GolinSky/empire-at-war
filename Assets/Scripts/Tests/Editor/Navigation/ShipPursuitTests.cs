@@ -2197,7 +2197,6 @@ namespace EmpireAtWar.Tests.Movement
 
         private sealed class Weapon : IWeaponComponent
         {
-            public string Id => nameof(Weapon);
             public bool UseSiegeApproach { get; set; }
             public Vector3 HardPointApproach { get; set; }
             public int HardPointApproachCalls { get; private set; }
@@ -2233,7 +2232,6 @@ namespace EmpireAtWar.Tests.Movement
 
         private sealed class Radar : IRadarComponent
         {
-            public string Id => nameof(Radar);
             public ObservableList<IEntity> Enemies { get; } = new ObservableList<IEntity>();
             public bool HasEnemy(IEntity entity) => Enemies.Contains(entity);
         }

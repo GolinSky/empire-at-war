@@ -289,7 +289,6 @@ namespace EmpireAtWar.Tests.Editor
             public OwnedComponentProbe Owned => ownedComponent;
             public void SetComponent(OwnedComponentProbe component) => ownedComponent = component;
 
-            public override string Id => nameof(ProbeEntity);
             public int ConstructCount { get; private set; }
             public int InitializeCount { get; private set; }
             public int TickCount { get; private set; }

@@ -16,7 +16,7 @@ using EmpireAtWar.Extensions;
 
 namespace EmpireAtWar.Components.Radar
 {
-    public interface IRadarComponent : IComponent
+    public interface IRadarComponent
     {
         ObservableList<IEntity> Enemies { get; }
         bool HasEnemy(IEntity entity);

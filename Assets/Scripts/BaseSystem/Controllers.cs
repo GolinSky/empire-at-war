@@ -1,8 +1,7 @@
 namespace EmpireAtWar.Mvc
 {
-    public abstract class Controller : IController
+    public abstract class Controller
     {
-        public virtual string Id => GetType().Name;
     }
 
     public abstract class Controller<TModel> : Controller where TModel : IModel

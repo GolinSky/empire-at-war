@@ -23,7 +23,7 @@ using VContainer.Internal;
 
 namespace EmpireAtWar.Entities.MiningFacility
 {
-    public class MiningFacility : EntityView, IController, IIncomeProvider,
+    public class MiningFacility : EntityView, IIncomeProvider,
         IUnitExplosionFacade, IInitializable, ILateDisposable
     {
         private TeamIncomeSource _teamIncome;
@@ -56,8 +56,6 @@ namespace EmpireAtWar.Entities.MiningFacility
         public event Action OnRelease;
 
         private MiningFacilityData Data { get; set; }
-
-        public override string Id => GetType().Name;
 
         public void PlayExplosion(UnitExplosionKind kind)
         {

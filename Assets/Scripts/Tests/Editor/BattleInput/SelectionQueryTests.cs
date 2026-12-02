@@ -133,7 +133,6 @@ namespace EmpireAtWar.Tests.Editor
         {
             private readonly Dictionary<long, IEntity> _entities = new Dictionary<long, IEntity>();
             private readonly Dictionary<Collider, IEntity> _colliders = new Dictionary<Collider, IEntity>();
-            public string Id => nameof(HitLocator);
             public event Action<IEntity> EntityAdded { add { } remove { } }
             public event Action<IEntity> EntityRemoved { add { } remove { } }
             public Dictionary<long, IEntity>.ValueCollection Entities => _entities.Values;
@@ -393,7 +392,6 @@ namespace EmpireAtWar.Tests.Editor
         private sealed class FakeCamera : ICameraService
         {
             public RaycastHit[] Hits { get; set; } = Array.Empty<RaycastHit>();
-            public string Id => nameof(FakeCamera);
             public Vector3 CameraPosition => default;
             public Transform CameraTransform => null;
             public Vector3 CameraForward => Vector3.forward;

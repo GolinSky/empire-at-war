@@ -214,7 +214,7 @@ namespace EmpireAtWar.Tests.Editor
             public override void ReleaseAsset() => _handle.Release();
         }
 
-        private sealed class RecordingAudioService : Service, IAudioService
+        private sealed class RecordingAudioService : IAudioService
         {
             public bool RealPlayback { get; set; }
             public int PlayCount { get; private set; }

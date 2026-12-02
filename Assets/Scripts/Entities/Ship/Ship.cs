@@ -46,7 +46,7 @@ namespace EmpireAtWar.Ship
     /// <summary>
     /// Ship lifecycle and component wiring. Orders and states live in <see cref="ShipOrderRunner"/>.
     /// </summary>
-    public class Ship : EntityView, IController, IShipEntity, IUnitExplosionFacade, IInitializable, ILateDisposable, ITickable
+    public class Ship : EntityView, IShipEntity, IUnitExplosionFacade, IInitializable, ILateDisposable, ITickable
     {
         private IHealthComponent _healthComponent;
         private IHealthAudioEvents _healthAudioEvents;
@@ -82,8 +82,6 @@ namespace EmpireAtWar.Ship
         private IShipService ShipService { get; set; }
         private IShipData Data { get; set; }
         private ShipType ShipType { get; set; }
-
-        public override string Id => GetType().Name;
 
         public void PlayExplosion(UnitExplosionKind kind)
         {

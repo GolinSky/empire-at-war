@@ -3,14 +3,13 @@ using System;
 using System.Collections.Generic;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Mvc;
 using EmpireAtWar.Entities.SpaceStation;
 using EmpireAtWar.Entities.Units;
 
 namespace EmpireAtWar.Services.Stations
 {
     /// <summary>Tracks space stations and production bases registered in the <see cref="IEntityLocator"/>.</summary>
-    public sealed class StationRegistry : Service, IStationRegistry, IOrderedDisposable
+    public sealed class StationRegistry : IStationRegistry, IOrderedDisposable
     {
         private readonly IEntityLocator _entityLocator;
 

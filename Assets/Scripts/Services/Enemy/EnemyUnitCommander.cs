@@ -13,7 +13,6 @@ using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Services.ReinforcementZones;
 using EmpireAtWar.Services.UnitOrders;
 using EmpireAtWar.Ship;
-using EmpireAtWar.Mvc;
 using UnityEngine;
 using VContainer;
 using EmpireAtWar.Lifecycle;
@@ -28,7 +27,7 @@ using Unity.Profiling;
 
 namespace EmpireAtWar.Services.Enemy
 {
-    public interface IEnemyAiDebugInfo : IService
+    public interface IEnemyAiDebugInfo
     {
         EnemyStrategicDecision LastDecision { get; }
         EnemyStrategicSnapshot LastSnapshot { get; }
@@ -182,7 +181,6 @@ namespace EmpireAtWar.Services.Enemy
         private float _cycleFleetTimeToLoss = float.PositiveInfinity;
         private Vector3 _cycleFleetLossPoint;
 
-        public string Id => nameof(EnemyUnitCommander);
         public EnemyStrategicDecision LastDecision { get; private set; }
         public EnemyStrategicSnapshot LastSnapshot { get; private set; }
         public bool HasDecision => _hasDecision;

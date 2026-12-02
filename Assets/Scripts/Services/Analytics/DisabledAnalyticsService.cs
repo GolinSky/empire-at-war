@@ -1,11 +1,10 @@
-using EmpireAtWar.Mvc;
 
 namespace EmpireAtWar.Services.Analytics
 {
     //todo: review -  empty blank class - check how people handle it differently without spawning empty classes
 
     /// <summary>Registered in the Editor (unless ANALYTICS_EDITOR is defined) so Play Mode sessions never reach the dashboards.</summary>
-    public sealed class DisabledAnalyticsService : Service, IAnalyticsService
+    public sealed class DisabledAnalyticsService : IAnalyticsService
     {
         public void RecordMatchStarted(MatchStartedData data)
         {

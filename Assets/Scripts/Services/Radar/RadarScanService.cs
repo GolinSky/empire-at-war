@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Timing;
 using Unity.Collections;
 using Unity.Jobs;
@@ -21,7 +20,7 @@ namespace EmpireAtWar.Services.Radar
     /// <see cref="Tick"/>, so a low frame rate does not rebuild the snapshot once per fixed step.
     /// Detected = hostile, not destroyed, has units, not cloaked, planar centre within range.
     /// </summary>
-    public sealed class RadarScanService : Service, IRadarScanService, IInitializable, IFixedTickable, ITickable, IOrderedDisposable
+    public sealed class RadarScanService : IRadarScanService, IInitializable, IFixedTickable, ITickable, IOrderedDisposable
     {
         private const int INITIAL_CAPACITY = 256;
         private const int BITS_PER_WORD = 64;

@@ -23,8 +23,6 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class NoStationRegistry : IStationRegistry
         {
-            public string Id => nameof(NoStationRegistry);
-
             public bool HasProductionBase(PlayerId owner, bool stationsOnly = false) => false;
 
             public bool TryGetProductionBase(PlayerId owner, out IEntity productionBase, bool stationsOnly = false)

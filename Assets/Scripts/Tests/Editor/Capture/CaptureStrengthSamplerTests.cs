@@ -120,8 +120,6 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class Squadrons : ISquadronRegistry
         {
-            public string Id => nameof(Squadrons);
-
             public void AddSquadronStrength(Func<Vector3, bool> contains, float weight, CaptureStrengthBuilder tally)
             {
                 if (contains(Vector3.zero)) tally.Add(TestPlayers.Human, weight);

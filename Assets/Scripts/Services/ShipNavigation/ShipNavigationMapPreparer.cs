@@ -1,11 +1,10 @@
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Mvc;
 
 namespace EmpireAtWar.Services.ShipNavigation
 {
     // Builds the navigation hazard raster during map loading, so the battle's first ship plan does not pay for it.
-    public sealed class ShipNavigationMapPreparer : Service, IInitializable, ILateDisposable, IObserver<BattleMap>
+    public sealed class ShipNavigationMapPreparer : IInitializable, ILateDisposable, IObserver<BattleMap>
     {
         private readonly INotifier<BattleMap> _battleMap;
         private readonly ShipNavigationService _navigation;

@@ -6,7 +6,6 @@ using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Health;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Components.Ship.Health;
-using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Audio;
 using EmpireAtWar.Components.Combat;
 using EmpireAtWar.Entities.BaseEntity;
@@ -459,7 +458,7 @@ namespace EmpireAtWar.Tests.Editor
             return source;
         }
 
-        private sealed class RecordingAudio : Service, IAudioService
+        private sealed class RecordingAudio : IAudioService
         {
             public void Play(AudioSource source, AudioClip clip, float volume, bool loop) { source.clip = clip; }
             public void Stop(AudioSource source) { }

@@ -6,7 +6,6 @@ using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Player;
 using EmpireAtWar.Ship;
-using EmpireAtWar.Mvc;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
 using GameEntity = EmpireAtWar.Entities.BaseEntity.IEntity;
@@ -16,7 +15,7 @@ using EmpireAtWar.Services.Saves;
 
 namespace EmpireAtWar.Services.Battle
 {
-    public sealed class BattleVictoryService : IService, INotifier<BattleResult>, IInitializable, ILateDisposable,
+    public sealed class BattleVictoryService : INotifier<BattleResult>, IInitializable, ILateDisposable,
         ITickable, IObserver<BattleState>
     {
         private readonly IGameModelObserver _gameModel;
@@ -38,8 +37,6 @@ namespace EmpireAtWar.Services.Battle
         private readonly int[] _unitCounts = new int[MatchRules.MAX_PLAYERS];
         private readonly bool[] _aliveBases = new bool[MatchRules.MAX_PLAYERS];
         private bool _isRunning;
-
-        public string Id => nameof(BattleVictoryService);
 
         public BattleVictoryService(
             IGameModelObserver gameModel,

@@ -1,8 +1,7 @@
-using EmpireAtWar.Mvc;
 
 namespace EmpireAtWar.Services.Audio
 {
-    public interface IMusicService : IService
+    public interface IMusicService
     {
         void SetVoiceDucking(bool active);
     }

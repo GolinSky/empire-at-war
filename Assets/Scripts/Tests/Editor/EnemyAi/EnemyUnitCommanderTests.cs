@@ -4965,7 +4965,6 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class RetreatObstacleProvider : IMapObstacleContactProvider
         {
-            public string Id => nameof(RetreatObstacleProvider);
             public List<RadarContact> Contacts { get; } = new List<RadarContact>();
 
             public void CopyContacts(List<RadarContact> destination)

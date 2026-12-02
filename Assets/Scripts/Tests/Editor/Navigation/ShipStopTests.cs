@@ -62,7 +62,6 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class FakeWeapon : IWeaponComponent
         {
-            public string Id => nameof(FakeWeapon);
             public int ResetCount { get; private set; }
             public float AttackDistance => 100f;
             public TargetPreference PreferredTarget => TargetPreference.Ships;

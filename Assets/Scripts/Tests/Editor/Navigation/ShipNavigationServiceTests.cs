@@ -431,7 +431,6 @@ namespace EmpireAtWar.Tests.Movement
 
         private sealed class FakeStationRegistry : IStationRegistry
         {
-            public string Id => nameof(FakeStationRegistry);
             public bool IsAlive;
             public bool IsSecondStation;
             public readonly FakeStationHull Hull = new FakeStationHull();
@@ -1781,8 +1780,6 @@ namespace EmpireAtWar.Tests.Movement
         {
             private readonly IReadOnlyList<RadarContact> _contacts;
 
-            public string Id => nameof(FakeMapObstacleContactProvider);
-
             public int CopyCount { get; private set; }
 
             public FakeMapObstacleContactProvider(
@@ -1847,7 +1844,6 @@ namespace EmpireAtWar.Tests.Movement
 
         private sealed class RecordingShipNavigationService : IShipNavigationService
         {
-            public string Id => nameof(RecordingShipNavigationService);
             public int PlanCallCount { get; private set; }
             public int StopCallCount { get; private set; }
             public int PendingCancellationCount { get; private set; }

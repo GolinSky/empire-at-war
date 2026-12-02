@@ -357,8 +357,6 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class StationDeathEffectsStub : IUnitExplosionService, IUnitWreckService
         {
-            public string Id => nameof(StationDeathEffectsStub);
-
             public void Spawn(IReadOnlyList<Renderer> hullRenderers, UnitExplosionKind kind, float coverageScale) { }
 
             public void Spawn(UnitWreckData data, Transform unit, uint renderUserValue, float delay) { }

@@ -3,14 +3,13 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using EmpireAtWar.Services.Graphics;
-using EmpireAtWar.Mvc;
 using UnityEngine;
 using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Services.Settings
 {
-    public class SettingsService : Service, ISettingsService, ICameraPreferences, IInitializable
+    public class SettingsService : ISettingsService, ICameraPreferences, IInitializable
     {
         // Keys written by the PlayerPrefs storage this service replaced; imported once when no settings file exists.
         private const string LEGACY_QUALITY_PRESET_KEY = "QualityPreset";

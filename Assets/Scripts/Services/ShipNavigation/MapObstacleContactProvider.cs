@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using EmpireAtWar.Components.Radar;
 using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Mvc;
 using VContainer;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Components.Obstacles;
@@ -16,13 +15,12 @@ namespace EmpireAtWar.Services.ShipNavigation
         RadarContact Contact { get; }
     }
 
-    public interface IMapObstacleContactProvider : IService
+    public interface IMapObstacleContactProvider
     {
         void CopyContacts(List<RadarContact> destination);
     }
 
-    public sealed class MapObstacleContactProvider : Service,
-        IMapObstacleContactProvider, IInitializable, ILateDisposable, IObserver<BattleMap>
+    public sealed class MapObstacleContactProvider : IMapObstacleContactProvider, IInitializable, ILateDisposable, IObserver<BattleMap>
     {
         private readonly INotifier<BattleMap> _battleMap;
         private readonly IStationRegistry _stations;

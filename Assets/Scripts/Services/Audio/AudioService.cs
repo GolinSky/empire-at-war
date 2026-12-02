@@ -1,9 +1,8 @@
-using EmpireAtWar.Mvc;
 using UnityEngine;
 
 namespace EmpireAtWar.Services.Audio
 {
-    public sealed class AudioService : Service, IAudioService
+    public sealed class AudioService : IAudioService
     {
         public void Play(AudioSource source, AudioClip clip, float volume, bool loop)
         {

@@ -265,7 +265,6 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class HealthComponentStub : IHealthComponent
         {
-            public string Id => nameof(HealthComponentStub);
             public bool Destroyed => false;
             public IHealthModelObserver HealthModelObserver { get; } = new HealthModelStub();
 

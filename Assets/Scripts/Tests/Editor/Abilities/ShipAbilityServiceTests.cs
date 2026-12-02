@@ -1455,7 +1455,6 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class AbilitySelection : ISelectionService
         {
-            public string Id => nameof(AbilitySelection);
             public ISelectionContext PlayerSelectionContext => null;
             public ISelectionContext OtherSelectionContext => null;
             public void RemoveSelectable(ISelectionContext selectionContext) { }

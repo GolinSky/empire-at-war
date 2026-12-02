@@ -23,7 +23,7 @@ using VContainer.Internal;
 
 namespace EmpireAtWar.Entities.SpaceStation
 {
-    public class SpaceStation : EntityView, IController, IUnitExplosionFacade, IInitializable, ILateDisposable
+    public class SpaceStation : EntityView, IUnitExplosionFacade, IInitializable, ILateDisposable
     {
         private const float DESTRUCTION_BURST_SCALE = 0.75f;
 
@@ -53,8 +53,6 @@ namespace EmpireAtWar.Entities.SpaceStation
 
         /// <summary>Raised once when the station is destroyed in battle.</summary>
         public event System.Action Destroyed;
-
-        public override string Id => GetType().Name;
 
         public void PlayExplosion(UnitExplosionKind kind)
         {

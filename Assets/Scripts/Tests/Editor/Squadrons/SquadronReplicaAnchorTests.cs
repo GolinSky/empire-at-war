@@ -115,7 +115,6 @@ namespace EmpireAtWar.Tests.Editor
                 Centroid = origin;
             }
 
-            public string Id => "flight";
             public IFighterFlightData Data => _model.Data;
             public int Count => _model.Count;
             public Vector3 Centroid { get; set; }

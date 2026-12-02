@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace EmpireAtWar.Components.Squadrons.Flight
 {
-    public interface ISquadronFlightComponent : IComponent
+    public interface ISquadronFlightComponent
     {
         IFighterFlightData Data { get; }
         int Count { get; }

@@ -164,7 +164,6 @@ namespace EmpireAtWar.Tests.Editor
 
             public event Action<IEntity> EntityRemoved { add { } remove { } }
 
-            public string Id => nameof(EmptyEntityLocator);
             public Dictionary<long, IEntity>.ValueCollection Entities { get; } = new Dictionary<long, IEntity>().Values;
 
             public void AddEntity(IEntity entity) { }

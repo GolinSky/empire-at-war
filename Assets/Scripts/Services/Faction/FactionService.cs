@@ -8,7 +8,6 @@ using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Services.Battle;
 using EmpireAtWar.Services.Reinforcement;
 using EmpireAtWar.Services.Selection;
-using EmpireAtWar.Mvc;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.Units;
 using UnityEngine;
@@ -27,7 +26,7 @@ namespace EmpireAtWar.Services.Factions
         void CancelBuilding(string id);
     }
 
-    public class FactionService : Service, IFactionService, IInitializable, ILateDisposable,
+    public class FactionService : IFactionService, IInitializable, ILateDisposable,
         IIncomeProvider, IObserver<ISelectionSubject>, ITickable
     {
         private readonly ISelectionService _selectionService;

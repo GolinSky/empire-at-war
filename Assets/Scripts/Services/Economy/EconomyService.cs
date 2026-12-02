@@ -6,7 +6,6 @@ using EmpireAtWar.Entities.EnemyFaction.Controllers;
 using EmpireAtWar.Models.Economy;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Factions;
 using EmpireAtWar.Services.Player;
 using UnityEngine;
@@ -15,7 +14,7 @@ using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Services.Economy
 {
-    public class EconomyService : Service, IWallet, ITickable, IEconomyProvider, IIncomeProvider, IIncomeRate, IInitializable,
+    public class EconomyService : IWallet, ITickable, IEconomyProvider, IIncomeProvider, IIncomeRate, IInitializable,
         ILateDisposable, IObserver<BattleState>
     {
         private const float DEFAULT_INCOME = 3f;

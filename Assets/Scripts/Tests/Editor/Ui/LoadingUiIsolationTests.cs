@@ -133,7 +133,6 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class SceneServiceStub : ISceneService
         {
-            public string Id => nameof(SceneServiceStub);
             public event Action<SceneType> OnSceneActivation;
             public void NotifyActivation(SceneType scene) => OnSceneActivation?.Invoke(scene);
             public SceneType TargetScene => SceneType.Loading;

@@ -304,7 +304,6 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class FakeCamera : ICameraService
         {
-            public string Id => nameof(FakeCamera);
             public Vector3 CameraPosition => Vector3.zero;
             public Transform CameraTransform => null;
             public Vector3 CameraForward => Vector3.forward;

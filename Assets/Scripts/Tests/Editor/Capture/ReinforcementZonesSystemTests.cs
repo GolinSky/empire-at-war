@@ -558,7 +558,6 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class CaptureSquadrons : ISquadronRegistry
         {
-            public string Id => nameof(CaptureSquadrons);
             public PlayerId Owner { get; set; } = PlayerId.None;
             public int ScanCount { get; private set; }
 
@@ -577,7 +576,6 @@ namespace EmpireAtWar.Tests.Editor
         /// <summary>The pointer projects far from every zone, so nothing is hovered.</summary>
         private sealed class FarCamera : ICameraService
         {
-            public string Id => nameof(FarCamera);
             public Vector3 CameraPosition => Vector3.zero;
             public Transform CameraTransform => throw new System.NotSupportedException();
             public Vector3 CameraForward => Vector3.forward;

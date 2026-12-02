@@ -11,7 +11,7 @@ using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Services.UnitExplosion
 {
-    public sealed class UnitExplosionService : Service, IUnitExplosionService, ITickable, IOrderedDisposable
+    public sealed class UnitExplosionService : IUnitExplosionService, ITickable, IOrderedDisposable
     {
         private const float COVERAGE_PADDING = 1.2f;
         // An orbital hit the unit survives stays a local blast: at most a Star Destroyer's hull, not a dreadnought's.

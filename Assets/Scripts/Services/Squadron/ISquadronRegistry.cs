@@ -1,11 +1,10 @@
 using System;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Mvc;
 using UnityEngine;
 
 namespace EmpireAtWar.Services.Squadrons
 {
-    public interface ISquadronRegistry : IService
+    public interface ISquadronRegistry
     {
         /// <summary>Adds every living squadron inside the area to the capture tally with the given weight.</summary>
         void AddSquadronStrength(Func<Vector3, bool> contains, float weight, CaptureStrengthBuilder tally);

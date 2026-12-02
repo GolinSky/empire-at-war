@@ -1,11 +1,10 @@
 using System;
-using EmpireAtWar.Mvc;
 using UnityEngine;
 
 namespace EmpireAtWar.Components.Ship.Movement
 {
     /// <summary>Movement as the owning ship entity sees it: behaviour API plus wiring and notifications.</summary>
-    public interface IShipMoveComponent : IComponent, IShipMovement
+    public interface IShipMoveComponent : IShipMovement
     {
         event Action<Vector3> DestinationChanged;
 

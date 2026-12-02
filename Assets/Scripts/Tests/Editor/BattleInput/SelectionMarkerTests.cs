@@ -188,7 +188,6 @@ namespace EmpireAtWar.Tests.Editor
             private readonly List<IObserver<ISelectionSubject>> _observers =
                 new List<IObserver<ISelectionSubject>>();
 
-            public string Id => nameof(SelectionServiceStub);
             public ISelectionContext PlayerSelectionContext => this;
             public ISelectionContext OtherSelectionContext => throw new NotSupportedException();
             public SelectionScope UpdatedScope => SelectionScope.Local;

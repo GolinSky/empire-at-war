@@ -683,7 +683,6 @@ namespace EmpireAtWar.Tests.Editor
         private sealed class FlightStub : ISquadronFlightComponent
         {
             public FlightStub(IFighterFlightData data, int count = 0) { Data = data; Count = count; }
-            public string Id => "flight";
             public IFighterFlightData Data { get; }
             public int Count { get; }
             public Vector3 Centroid { get; set; } = new Vector3(10f, 0f, 20f);
@@ -706,7 +705,6 @@ namespace EmpireAtWar.Tests.Editor
         private sealed class WeaponSpy : IWeaponComponent
         {
             public int ResetCount { get; private set; }
-            public string Id => "weapon";
             public float AttackDistance => throw new NotSupportedException();
             public TargetPreference PreferredTarget => throw new NotSupportedException();
             public float GetEngagementRange(ShipClass targetClass) => throw new NotSupportedException();
@@ -774,7 +772,6 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class RadarStub : IRadarComponent
         {
-            public string Id => "radar";
             public UnityEngine.Rendering.ObservableList<IEntity> Enemies { get; } =
                 new UnityEngine.Rendering.ObservableList<IEntity>();
             public RadarStub(IList<IEntity> candidates)

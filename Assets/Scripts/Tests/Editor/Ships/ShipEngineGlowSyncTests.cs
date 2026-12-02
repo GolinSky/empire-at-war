@@ -155,7 +155,6 @@ namespace EmpireAtWar.Tests.Editor
             public FakeHealth(params FakeHardPoint[] hardPoints) => HardPoints = hardPoints;
 
             public FakeHardPoint[] HardPoints { get; }
-            public string Id => "health";
             public bool Destroyed => false;
             public IHealthModelObserver HealthModelObserver => this;
             public event Action OnDestroy { add { } remove { } }
@@ -179,7 +178,6 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class FakeMovement : IShipMoveComponent
         {
-            public string Id => "movement";
             public Vector3 CurrentPosition => Vector3.zero;
             public Vector3 Forward => Vector3.forward;
             public bool IsMoving { get; private set; }

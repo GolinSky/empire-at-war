@@ -1,11 +1,10 @@
 using System.Collections.Generic;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.Units;
-using EmpireAtWar.Mvc;
 
 namespace EmpireAtWar.Services.Battle
 {
-    public interface ISelectionService : IService, INotifier<ISelectionSubject>
+    public interface ISelectionService : INotifier<ISelectionSubject>
     {
         ISelectionContext PlayerSelectionContext { get; }
         ISelectionContext OtherSelectionContext { get; }

@@ -9,8 +9,6 @@ namespace EmpireAtWar.Tests.Editor
     {
         public event Action SavedChanged;
 
-        public string Id => nameof(FakeSettingsService);
-
         public SettingsData Saved { get; private set; } = new SettingsData();
         public SettingsData Draft { get; } = new SettingsData();
         public bool IsDirty => false;

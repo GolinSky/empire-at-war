@@ -1,9 +1,8 @@
-using EmpireAtWar.Mvc;
 using UnityEngine;
 
 namespace EmpireAtWar.Services.UnitWreck
 {
-    public interface IUnitWreckService : IService
+    public interface IUnitWreckService
     {
         /// <summary>
         /// Places a pooled wreck at the unit's pose. It stays invisible for <paramref name="delay"/> seconds,

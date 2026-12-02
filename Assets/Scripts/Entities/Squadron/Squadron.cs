@@ -43,7 +43,7 @@ namespace EmpireAtWar.Entities.Squadrons
     /// through <see cref="SquadronPilot"/>, and weapons fire whenever a nose lines up with an enemy.
     /// A destroyed squadron is not destroyed as a GameObject: the squadron pool despawns and later respawns it.
     /// </summary>
-    public sealed class Squadron : EntityView, IController, ISquadron, IInitializable, ITickable,
+    public sealed class Squadron : EntityView, ISquadron, IInitializable, ITickable,
         ILateDisposable, IPooledEntityEvents
     {
         // Idle and guarding squadrons scan every enemy in range; spacing those scans keeps large air battles cheap.
@@ -118,7 +118,6 @@ namespace EmpireAtWar.Entities.Squadrons
 
         private SquadronData Data { get; set; }
 
-        public override string Id => GetType().Name;
         public Vector3 WorldPosition => _flight.Centroid;
         public float NavigationRadius => Data.NavigationRadius;
         // Online clients show the host's order (see ApplyReplicaOrder).

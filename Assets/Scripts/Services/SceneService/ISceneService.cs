@@ -1,9 +1,8 @@
 using System;
-using EmpireAtWar.Mvc;
 
 namespace EmpireAtWar.Services.SceneService
 {
-    public interface ISceneService : IService
+    public interface ISceneService
     {
         event Action<SceneType> OnSceneActivation;
         SceneType TargetScene { get; }

@@ -212,7 +212,6 @@ namespace EmpireAtWar.Tests.Editor
             private readonly List<IObserver<ISelectionSubject>> _observers =
                 new List<IObserver<ISelectionSubject>>();
 
-            public string Id => nameof(FakeSelection);
             public ISelectionContext PlayerSelectionContext => this;
             public ISelectionContext OtherSelectionContext => null;
             public SelectionScope UpdatedScope => SelectionScope.Local;

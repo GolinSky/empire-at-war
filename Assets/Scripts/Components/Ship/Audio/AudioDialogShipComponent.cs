@@ -27,8 +27,6 @@ namespace EmpireAtWar.Components.Ship.Audio
 
         private bool _isSelected;
 
-        public string Id => nameof(AudioDialogShipComponent);
-
         [Inject]
         private void Construct(IShipSfxService shipSfxService, IPlayerRoster playerRoster, ShipSfxData data, PlayerId owner,
             IUnitTypeFacade unitType, IShipAbilityFacade abilities)

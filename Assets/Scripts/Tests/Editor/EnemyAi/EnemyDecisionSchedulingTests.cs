@@ -682,7 +682,6 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class TestObstacles : IMapObstacleContactProvider
         {
-            public string Id => nameof(TestObstacles);
             public void CopyContacts(List<RadarContact> destination) => destination.Clear();
         }
 

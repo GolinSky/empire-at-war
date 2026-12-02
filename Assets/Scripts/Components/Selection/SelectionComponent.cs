@@ -16,7 +16,7 @@ namespace EmpireAtWar.Components.Ship.Selection
         Vector3 WorldPosition { get; }
     }
 
-    public interface ISelectionComponent : IComponent
+    public interface ISelectionComponent
     {
         Vector3 WorldPosition { get; }
 

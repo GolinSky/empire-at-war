@@ -6,7 +6,6 @@ using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Battle;
 using EmpireAtWar.Services.Factions;
 using EmpireAtWar.Services.Reinforcement;
@@ -114,7 +113,6 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class NullSelection : ISelectionService
         {
-            public string Id => nameof(NullSelection);
             public ISelectionContext PlayerSelectionContext => null;
             public ISelectionContext OtherSelectionContext => null;
             public void RemoveSelectable(ISelectionContext selectionContext) { }

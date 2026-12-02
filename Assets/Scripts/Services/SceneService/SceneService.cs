@@ -1,7 +1,6 @@
 using System;
 using System.Threading;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.VContainer;
 using EmpireAtWar.Services.Networking.Online;
 using UnityEngine;
@@ -11,7 +10,7 @@ using LifetimeScope = global::VContainer.Unity.LifetimeScope;
 
 namespace EmpireAtWar.Services.SceneService
 {
-    public class SceneService : Service, ISceneService, IInitializable, ILateDisposable
+    public class SceneService : ISceneService, IInitializable, ILateDisposable
     {
         private const float MIN_SCENE_PROGRESS = 0.88f;
         private static readonly ProfilerMarker LOADING_SCENE_MARKER = new ProfilerMarker("SceneService.LoadLoadingScene");

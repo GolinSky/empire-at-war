@@ -27,7 +27,7 @@ using VContainer.Internal;
 
 namespace EmpireAtWar.Entities.DefendPlatform
 {
-    public class DefendPlatform : EntityView, IController, IIncomeProvider, IUnitExplosionFacade, IInitializable, ILateDisposable
+    public class DefendPlatform : EntityView, IIncomeProvider, IUnitExplosionFacade, IInitializable, ILateDisposable
     {
         private TeamIncomeSource _teamIncome;
         private IHealthComponent _healthComponent;
@@ -62,8 +62,6 @@ namespace EmpireAtWar.Entities.DefendPlatform
         public event Action OnRelease;
 
         private DefendPlatformData Data { get; set; }
-
-        public override string Id => GetType().Name;
 
         public void PlayExplosion(UnitExplosionKind kind)
         {

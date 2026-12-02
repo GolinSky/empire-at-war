@@ -2,11 +2,10 @@ using System;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Mvc;
 
 namespace EmpireAtWar.Services.IdGeneration
 {
-    public interface IUniqueIdGenerator: IService
+    public interface IUniqueIdGenerator
     {
         long GenerateUniqueId();
     }
@@ -16,7 +15,7 @@ namespace EmpireAtWar.Services.IdGeneration
     /// host's entities under the host's ids. Every registered entity (including restored ones) advances the
     /// counter past its id, so new ids never collide with loaded ones.
     /// </summary>
-    public class UniqueIdGenerator: Service, IUniqueIdGenerator, IInitializable, ILateDisposable
+    public class UniqueIdGenerator: IUniqueIdGenerator, IInitializable, ILateDisposable
     {
         private readonly IMatchSession _session;
         private readonly IEntityLocator _entities;

@@ -15,7 +15,7 @@ using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Services.Audio
 {
-    public sealed class MusicService : Service, IMusicService, IInitializable, ITickable, ILateDisposable
+    public sealed class MusicService : IMusicService, IInitializable, ITickable, ILateDisposable
     {
         private const float MUSIC_FADE_DURATION = 1f;
         private const float VOICE_DUCK_GAIN = 0.2f;

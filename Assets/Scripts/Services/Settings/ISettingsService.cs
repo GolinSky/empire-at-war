@@ -1,6 +1,5 @@
 using System;
 using System.Threading.Tasks;
-using EmpireAtWar.Mvc;
 
 namespace EmpireAtWar.Services.Settings
 {
@@ -10,7 +9,7 @@ namespace EmpireAtWar.Services.Settings
     /// Owns the saved settings and the editable draft. Knows no consumer: engine state is pushed through
     /// <see cref="ISettingsApplier"/> implementations, gameplay reads narrow interfaces such as <see cref="ICameraPreferences"/>.
     /// </summary>
-    public interface ISettingsService : IService
+    public interface ISettingsService
     {
         event Action SavedChanged;
 

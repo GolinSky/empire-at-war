@@ -419,7 +419,7 @@ namespace EmpireAtWar.Tests.Editor
         }
 
 
-        private sealed class RecordingAudio : Service, IAudioService
+        private sealed class RecordingAudio : IAudioService
         {
             public readonly List<AudioClip> Clips = new List<AudioClip>();
             public readonly List<float> Volumes = new List<float>();

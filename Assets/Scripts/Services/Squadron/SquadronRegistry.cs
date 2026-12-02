@@ -4,14 +4,13 @@ using System.Collections.Generic;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Mvc;
 using UnityEngine;
 using EmpireAtWar.Entities.Units;
 
 namespace EmpireAtWar.Services.Squadrons
 {
     /// <summary>Tracks squadrons registered in the <see cref="IEntityLocator"/>.</summary>
-    public sealed class SquadronRegistry : Service, ISquadronRegistry, IOrderedDisposable
+    public sealed class SquadronRegistry : ISquadronRegistry, IOrderedDisposable
     {
         private readonly IEntityLocator _entityLocator;
 

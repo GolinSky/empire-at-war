@@ -1,13 +1,12 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Mvc;
 using EmpireAtWar.Ship;
 using UnityEngine;
 
 namespace EmpireAtWar.Services.Ships
 {
-    public interface IShipService : IService
+    public interface IShipService
     {
         event Action<IShipEntity> ShipAdded;
 
@@ -23,7 +22,7 @@ namespace EmpireAtWar.Services.Ships
         void AddShipStrength(Func<Vector3, bool> contains, CaptureStrengthBuilder tally);
     }
 
-    public class ShipService : Service, IShipService
+    public class ShipService : IShipService
     {
         private const float SHIP_CAPTURE_STRENGTH = 1f;
 

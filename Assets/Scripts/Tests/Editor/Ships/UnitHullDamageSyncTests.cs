@@ -76,7 +76,6 @@ namespace EmpireAtWar.Tests.Editor
                 HealthModelObserver = health;
             }
 
-            public string Id => nameof(HealthComponentStub);
             public bool Destroyed => false;
             public IHealthModelObserver HealthModelObserver { get; }
 

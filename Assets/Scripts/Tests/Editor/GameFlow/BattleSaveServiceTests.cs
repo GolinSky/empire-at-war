@@ -849,7 +849,6 @@ namespace EmpireAtWar.Tests.Editor
                 ZoomTargetHeight = zoomTargetHeight;
             }
 
-            public string Id => nameof(FakeCamera);
             public Vector3 CameraPosition => CameraTransform.position;
             public Transform CameraTransform { get; }
             public Vector3 CameraForward => CameraTransform.forward;

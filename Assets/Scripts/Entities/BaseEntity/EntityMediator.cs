@@ -1,11 +1,10 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Mvc;
 using UnityEngine;
 
 namespace EmpireAtWar.Entities.BaseEntity
 {
-    public interface IEntityLocator : IService
+    public interface IEntityLocator
     {
         event Action<IEntity> EntityAdded;
 
@@ -26,7 +25,7 @@ namespace EmpireAtWar.Entities.BaseEntity
         bool TryGetEntity(Collider collider, out IEntity entity);
     }
 
-    public class EntityLocator : Service, IEntityLocator
+    public class EntityLocator : IEntityLocator
     {
         private readonly Dictionary<long, IEntity> _entities = new Dictionary<long, IEntity>();
 

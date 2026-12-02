@@ -6,7 +6,6 @@ using EmpireAtWar.Models.Players;
 using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Models.Reinforcement;
-using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Camera;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Views.SpawnArea;
@@ -29,7 +28,7 @@ namespace EmpireAtWar.Services.Reinforcement
     /// <summary>Runs the drag-to-place flow: input lock, preview, validation and release.
     /// What may be placed where is decided by the request's <see cref="IReinforcementPlacement"/>.
     /// Holding deploy-all at drag start places every reserve unit of that kind that fits, in a grid around the cursor.</summary>
-    public class ReinforcementService : Service, IReinforcementService, IReinforcementCommandHandler, ILateTickable, IInitializable,
+    public class ReinforcementService : IReinforcementService, IReinforcementCommandHandler, ILateTickable, IInitializable,
         ILateDisposable, IReinforcementPool, IObserver<BattleResult>, IUiCancelHandler
     {
         // Gap between batch slots, relative to the preview's planar radius.

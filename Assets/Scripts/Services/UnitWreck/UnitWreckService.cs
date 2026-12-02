@@ -15,7 +15,7 @@ namespace EmpireAtWar.Services.UnitWreck
     /// Time is <see cref="Time.time"/>, the clock the shader's _Time.y follows in Play Mode.
     /// Not timeSinceLevelLoad: that resets when the battle loads, _Time.y does not.
     /// </summary>
-    public sealed class UnitWreckService : Service, IUnitWreckService, ITickable, IOrderedDisposable
+    public sealed class UnitWreckService : IUnitWreckService, ITickable, IOrderedDisposable
     {
         private readonly IAssetService _assetService;
 

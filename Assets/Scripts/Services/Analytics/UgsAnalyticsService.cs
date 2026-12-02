@@ -3,7 +3,6 @@ using System.Linq;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Mvc;
 using Unity.Services.Analytics;
 using Unity.Services.Core;
 using Unity.Services.Core.Environments;
@@ -16,7 +15,7 @@ namespace EmpireAtWar.Services.Analytics
     /// Unity Gaming Services adapter. Nothing is collected until the player grants AnalyticsIntent consent.
     /// Initialization throws when the project is not linked to a UGS project.
     /// </summary>
-    public sealed class UgsAnalyticsService : Service, IAnalyticsService, IInitializable
+    public sealed class UgsAnalyticsService : IAnalyticsService, IInitializable
     {
         private const string PRODUCTION_ENVIRONMENT = "production";
         private const string DEVELOPMENT_ENVIRONMENT = "development";

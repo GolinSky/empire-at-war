@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace EmpireAtWar.Components.Weapon
 {
-    public interface IWeaponComponent : IComponent, IMonoComponent
+    public interface IWeaponComponent : IMonoComponent
     {
         /// <summary>Longest firing distance of any hardpoint.</summary>
         float AttackDistance { get; }

@@ -861,7 +861,6 @@ namespace EmpireAtWar.Tests.Editor
 
             public event Action<IEntity> EntityRemoved { add { } remove { } }
 
-            public string Id => nameof(FakeLocator);
             private readonly Dictionary<long, IEntity> _entities = new Dictionary<long, IEntity>();
             public Dictionary<long, IEntity>.ValueCollection Entities => _entities.Values;
 

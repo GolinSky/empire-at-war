@@ -1,13 +1,12 @@
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.SpaceStation;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Mvc;
 using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Services.Player
 {
-    public class PlayerService : Service, IInitializable, ILateDisposable, IStationSpawner
+    public class PlayerService : IInitializable, ILateDisposable, IStationSpawner
     {
         private readonly SpaceStationFactory _spaceStationFactory;
         private readonly IMapModelObserver _mapModel;

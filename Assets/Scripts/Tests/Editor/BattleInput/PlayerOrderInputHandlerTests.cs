@@ -704,7 +704,6 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class FakeSelection : ISelectionService, ISelectionContext
         {
-            public string Id => nameof(FakeSelection);
             public IEntity Entity { get; }
             public IReadOnlyList<IEntity> Entities => new[] { Entity };
             public IEntitySelectionFacade SelectionFacade => null;
@@ -777,7 +776,6 @@ namespace EmpireAtWar.Tests.Editor
         private sealed class FakeCamera : ICameraService
         {
             public Vector3 LastOrigin { get; private set; }
-            public string Id => nameof(FakeCamera);
             public Vector3 CameraPosition => default;
             public Transform CameraTransform => null;
             public Vector3 CameraForward => Vector3.forward;

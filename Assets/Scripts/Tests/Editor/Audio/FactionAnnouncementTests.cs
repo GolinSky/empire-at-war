@@ -685,7 +685,6 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class CameraStub : ICameraService
         {
-            public string Id => nameof(CameraStub);
             public Vector3 CameraPosition => default;
             public Transform CameraTransform => null;
             public Vector3 CameraForward => Vector3.forward;

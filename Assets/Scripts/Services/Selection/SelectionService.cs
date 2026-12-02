@@ -3,7 +3,6 @@ using EmpireAtWar.Models.Players;
 using EmpireAtWar.Components.Selection.Marquee;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
-using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Services.Selection;
 using UnityEngine;
@@ -14,7 +13,7 @@ using EmpireAtWar.Entities.Units;
 
 namespace EmpireAtWar.Services.Battle
 {
-    public sealed class SelectionService : Service, ISelectionService, IInitializable, ILateDisposable,
+    public sealed class SelectionService : ISelectionService, IInitializable, ILateDisposable,
         ISelectionSubject
     {
         private const float REPEATED_TAP_RADIUS = 12f;

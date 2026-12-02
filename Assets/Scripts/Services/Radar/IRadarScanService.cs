@@ -1,8 +1,7 @@
-using EmpireAtWar.Mvc;
 
 namespace EmpireAtWar.Services.Radar
 {
-    public interface IRadarScanService : IService
+    public interface IRadarScanService
     {
         void Register(IRadarScanner scanner);
 

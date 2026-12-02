@@ -144,7 +144,6 @@ namespace EmpireAtWar.Tests.Editor
         {
             public event Action<SceneType> OnSceneActivation;
 
-            public string Id => nameof(TrackingSceneService);
             public SceneType TargetScene => default;
             public bool IsSceneLoaded => false;
             public int LoadRequestCount { get; private set; }
