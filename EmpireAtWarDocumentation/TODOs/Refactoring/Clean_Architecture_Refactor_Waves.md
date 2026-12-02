@@ -112,10 +112,24 @@ tags:
 
 ### W2 — Core (move only)
 
-- [ ] `BaseSystem` + `Utils` → `Core/`; lifecycle interfaces, `LifecycleOrders`, `LifecycleTickGate` → `Core/Lifecycle` (namespace `EmpireAtWar.Lifecycle` kept).
-- [ ] `IGameCommand → IGameFlow`, moved to `Battle/Flow`. `UiPlacement` leak fixed by per-screen `UiSlot` (27 overrides) so `Core` / `Ui/Base` names no concrete screen.
+- W2 done 2026-12-03 except the telemetry sink (3 commits `1ed9d8ff4`, `e88346c86`, `146c9f0af`). All moves via `AssetDatabase.MoveAsset` (GUIDs kept); **namespaces unchanged** (legacy roots go in W4, as W4 says).
+- [x] `BaseSystem` + `Utils` → `Core/`; lifecycle interfaces, `LifecycleOrders`, `LifecycleTickGate` → `Core/Lifecycle` (namespace `EmpireAtWar.Lifecycle` kept).
+  - Step 1, `1ed9d8ff4`: `BaseSystem` root, `Utils`, `IHudVisibilityObserver` → `Core`; 7 lifecycle interfaces, `LifecycleOrderAttribute`, `LifecycleOrders`, `LifecycleTickGate`, `CleanupFailures` → `Core/Lifecycle` (`CleanupFailures` keeps its 2 R6 lines; split per plan 02 not done). `Services/Layer` + `LayerData` → `Core/Layers`; `ViewPool` → `Core/Pooling`; slow tick + `TimerPoolTick` → `Core/Timing`; `BattleProfilerMarkers` → `Core/Profiling`.
+  - Same commit, S1 targets taken early so `BaseSystem`/`Utils` empty out: `BaseSystem/Ui` → `Ui/Base`; `IAssetService` → `Platform/Assets`; `VelocitySmoothing` → `Platform/Camera`; `RandomAudioClips` → `Platform/Audio`; `EntityBindType`, `UniqueIdGenerator` → `Battle/Entities/Shared`; `IBaseState` → `Entities/Ship/StateMachine` (beside its users; goes with Ships in W4). `Utils/README.md` → `Core/README.md`.
+  - `OrderedLifecycleCoordinator` + `RegisterLifecycle` stay in `Services/VContainer/Lifecycle` (Composition) → 12 exception lines gone; **R1 (Core → above) = 0**. `DependencyModules.txt` gained `folder` lines for the final tree.
+  - Core 161, Composition 41 passed; `DependencyDirectionTests` 4/4.
+- [x] `IGameCommand → IGameFlow`, moved to `Battle/Flow`. `UiPlacement` leak fixed by per-screen `UiSlot` (27 overrides) so `Core` / `Ui/Base` names no concrete screen.
+  - Step 2, `e88346c86`: `IGameFlow` keeps namespace `EmpireAtWar.Commands.Game`; 3 unused usings dropped; 4 tool scripts in `Tools/` updated. Implementations (`GameController`, `OnlineHostGameCommand`) and field names not renamed (W3).
+  - `UiSlot` enum (13 values) + `BaseUi.Slot` (default `UiSlot.Default`) + 27 overrides, 0 prefab edits. `IUiPlacement.GetParent(UiSlot)`; the parent array is resolved once on first call, as the old type map was (ship/faction layouts swap scroll content later). `CaptureSiteBuildUiController` asks for `UiSlot.MiniMap`.
+  - `UiCanvasArchitectureTests.UiPlacement_PreservesEveryScreenParent` reads each screen's `Slot`; +13 cases → all 37 former map entries covered.
+  - Ui 454, GameFlow 238, Networking 139, Core 161, Capture 125, Composition 41 passed.
 - [ ] `Platform/Diagnostics` created: perf capture, crash context, build info, telemetry writers behind one sink; `BattleTelemetry` out of Combat. Timing ↔ Analytics ↔ Combat cycle cut (3 threshold fields). CSV column order unchanged (`group_splits.py` reads by position).
-- Verify: `Core`, `Composition`. Exception list: `Core → above` reaches 0.
+  - Step 3, `146c9f0af`: `Services/Diagnostics`, `BuildInfo` → `Platform/Diagnostics`; 9 capture files + `FrameTimeHistogram`, `BattleFpsHistory` → `Platform/Diagnostics/Performance` (Timing ↔ Analytics cycle now inside one folder); `BattleTelemetry`, `AutoPowerTelemetry`, `SquadronTelemetry` → `Platform/Diagnostics/Telemetry`.
+  - Cycle cut: `CombatWorkload` carries `TargetThreshold`, `TargetBatchSize`, `DueThreshold` (not sampled; `WriteTo` and CSV columns unchanged); the summary takes them at capture stop. Edge: a capture with no combat workload at all now prints 0 for the 3 summary thresholds.
+  - Core 161, Combat 415, Abilities 308, Squadrons 270, Composition 41 passed; dependency test 4/4, no list change.
+  - **Open: "telemetry writers behind one sink".** Not done: it rewrites file IO in 7 dev-only writers (4 stay in their features) and cannot be checked without Play Mode. Needs a user decision: do it as its own step with an in-game CSV comparison, or drop it.
+- Verify: `Core`, `Composition`. Exception list: `Core → above` reaches 0. ✔ (R1 = 0; 202 edges listed.)
+- User: open main menu, a skirmish HUD (production panel, ship panel, minimap, pause, popups) and confirm every screen sits where it did; run one perf capture and check `target_job_threshold` etc. in the summary.
 
 ### W3 — Type renames in place (rename only)
 
@@ -148,6 +162,7 @@ tags:
 - [ ] W5-h Saves: feature-owned snapshot types and capture/restore; `BattleClock`, `StructureKind` out of the save folder; `BattleSaveValidator` split into migrator + validator, keeping today's staged commit (a rejected save keeps its original data and can be retried; `BattleSaveServiceTests:315`); version 5 keeps accepting 4. No shared save/network capture.
 - [ ] W5-i Container use: the 24 pure C# files that import VContainer; `ContainerLocal` behind an installer helper; `IObjectResolver` out of hints.
 - [ ] W5-j `BattleScope` split into per-feature registration classes (tick-order snapshot must not change).
+  - Before starting: `BattleScopeTickOrderSnapshotTests` (commit `691b7baf4`) covers a Skirmish duel only. Add Survival and Battle Simulation snapshots first; those modes register different services and are unprotected today.
 - [ ] W5-k Small approved contract items the first draft missed: Interdict "owner may end it" as a virtual property on the settings class; `ISimulationSetupPause` folded into `ISimulationLauncher`; guard-carrier rule into `HangarComponent` (removes `IHangarLaunchEvents` from base `Entity`); `IUiCancelRouter` / `IUiCancelHandler` → `Platform/Input`; planet display names into planet data. (The `IWeaponReachFacade` merge is NOT here: it changes behaviour → W8-n.)
 - Verify: exception list shrinks to the approved exceptions (Combat ↔ Health, `ControlGroupAssignmentFlow`). User: one online session after W5-g and W5-h (save/load, reconnect).
 
