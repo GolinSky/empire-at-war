@@ -53,7 +53,7 @@
 | `Components/Ui/Layout/` | `SafeAreaHelper` | UI safe-area component; moved out of Utils |
 | `Services/Camera/` | `CinematicShotSolver` | Camera framing, constraints, and poses |
 | `Services/Input/` | `BindingSlotCatalog`, `BindingConflicts` | Input binding identifiers and conflict rules |
-| `Services/Timing/` | `BattleProfilerMarkers`, `BattlePerformanceCaptureReport` | Battle profiling and reporting |
+| `Core/Profiling/`, `Platform/Diagnostics/Performance/` | `BattleProfilerMarkers`, `BattlePerformanceCaptureReport` | Battle profiling and reporting |
 | `Entities/BaseEntity/`, `Entities/Units/` | `EntityDetection`, `EntityRoles` | Entity facade queries |
 | `Entities/Players/` | `MatchRules` | Match roster validation |
 | `Entities/FogOfWar/` | `FogVisibilityModel` | Fog reveal rules |

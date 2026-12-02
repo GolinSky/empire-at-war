@@ -52,7 +52,8 @@
 
 ## Files
 
-- `Assets/Scripts/Services/VContainer/Lifecycle/` — interfaces, `LifecycleOrders`, coordinator, `RegisterLifecycle`.
+- `Assets/Scripts/Core/Lifecycle/` — interfaces, `LifecycleOrders`, `LifecycleTickGate`, `CleanupFailures`.
+- `Assets/Scripts/Services/VContainer/Lifecycle/` — `OrderedLifecycleCoordinator`, `RegisterLifecycle` (Composition).
 - `Scopes/`, `Scopes/Players/`, `Scopes/Entities/` — scope hierarchy.
 - `Battle/Modules/`, `Battle/Modes/` — optional features, game-mode services.
 - `Registrations/` — shared registration helpers (`TooltipRegistrations`, `UiRegistrations`, `BattleDataRegistrations`, …).

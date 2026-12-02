@@ -273,7 +273,10 @@ namespace EmpireAtWar.Components.Weapon
                     DueSerialCalls = dueRecords > 0 && dueRecords < COLLECTED_DUE_THRESHOLD ? 1 : 0,
                     DueCollectedCalls = dueRecords >= COLLECTED_DUE_THRESHOLD ? 1 : 0,
                     PendingSequences = _sequences.Count,
-                    PendingImpacts = _impacts.Count
+                    PendingImpacts = _impacts.Count,
+                    TargetThreshold = JOB_SELECTION_THRESHOLD,
+                    TargetBatchSize = TARGET_JOB_BATCH_SIZE,
+                    DueThreshold = COLLECTED_DUE_THRESHOLD
                 });
             }
 #endif

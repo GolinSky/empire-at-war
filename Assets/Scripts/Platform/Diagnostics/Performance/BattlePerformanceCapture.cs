@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using System.Threading.Tasks;
-using EmpireAtWar.Components.Weapon;
 using EmpireAtWar.Services.Analytics;
 using EmpireAtWar.Services.Versioning;
 using Unity.Profiling;
@@ -191,6 +190,10 @@ namespace EmpireAtWar.Services.Timing
         private BattlePerformanceCaptureMetadata _metadata;
 
         private CombatWorkload _pendingWorkload;
+        // Combat's job thresholds, last reported with a workload; capture names no combat type.
+        private static int _targetThreshold;
+        private static int _targetBatchSize;
+        private static int _dueThreshold;
         private DateTime _captureStartUtc;
 
         private float _captureEndTime;
@@ -209,7 +212,11 @@ namespace EmpireAtWar.Services.Timing
 
         internal static void RecordCombatWorkload(CombatWorkload workload)
         {
-            if (IsSampling) _instance._pendingWorkload = workload;
+            if (!IsSampling) return;
+            _instance._pendingWorkload = workload;
+            _targetThreshold = workload.TargetThreshold;
+            _targetBatchSize = workload.TargetBatchSize;
+            _dueThreshold = workload.DueThreshold;
         }
 
         internal static void StartHitchMonitoring(string matchId)
@@ -418,7 +425,9 @@ namespace EmpireAtWar.Services.Timing
                 string attribution = BattleSystemAttribution.FormatSummary(_frameCount);
                 string builtins = "\nBuilt-in recorder selection (unavailable means absent in marker inventory):\n" + _builtins.DescribeSelection();
                 var available = (bool[])_recorderAvailable.Clone();
-                var startUtc = _captureStartUtc; var metadata = _metadata; int frames = _frameCount;
+                var startUtc = _captureStartUtc; int frames = _frameCount;
+                // A capture can start before combat's first workload report; take the thresholds at stop.
+                var metadata = _metadata.WithCombatThresholds(_targetThreshold, _targetBatchSize, _dueThreshold);
                 var timestamps = _timestamps; var samples = _samples; var markerCounts = _markerSampleCounts;
                 var workload = _workloadSamples; var attributionFrames = _attributionFrames;
                 _reportWrite = Task.Run(() =>
@@ -636,9 +645,9 @@ namespace EmpireAtWar.Services.Timing
                 sourceState: gitStatus == "unavailable" ? "unavailable" : gitStatus.Length == 0 ? "clean" : "dirty",
                 buildGuid: Application.buildGUID,
                 scenario: "unspecified",
-                targetThreshold: CombatAttackCoordinator.JOB_SELECTION_THRESHOLD,
-                targetBatchSize: CombatAttackCoordinator.TARGET_JOB_BATCH_SIZE,
-                dueThreshold: CombatAttackCoordinator.COLLECTED_DUE_THRESHOLD);
+                targetThreshold: _targetThreshold,
+                targetBatchSize: _targetBatchSize,
+                dueThreshold: _dueThreshold);
         }
 
         private static string ReadGit(string arguments)
@@ -726,6 +735,10 @@ namespace EmpireAtWar.Services.Timing
             public int DueCollectedCalls;
             public int PendingSequences;
             public int PendingImpacts;
+            // Not sampled columns: combat's constant thresholds, read into the capture metadata.
+            public int TargetThreshold;
+            public int TargetBatchSize;
+            public int DueThreshold;
 
             public void WriteTo(long[] samples, int offset)
             {

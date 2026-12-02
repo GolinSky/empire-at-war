@@ -106,6 +106,6 @@ Owner/route/teardown close  → Dismissed
 
 - Plan: [[Done/Refactoring/Shared_Invite_Friends_Popup_Plan]]
 - `Assets/Scripts/Services/Popups/`; `Assets/Scripts/Entities/Popups/`; `Assets/Prefabs/Ui/Popups/`
-- `Assets/Scripts/BaseSystem/Ui/{UiCancelRouter,IUiPopupCancelLayer,UiController,UiPlacement}.cs`
+- `Assets/Scripts/Ui/Base/{UiCancelRouter,IUiPopupCancelLayer,UiController,UiPlacement}.cs`
 - `Assets/Scripts/Services/VContainer/Registrations/UiRegistrations.cs`; `Assets/Scripts/Services/VContainer/Scopes/MainMenuScope.cs`
 - Related: [[Rules/UI_CODE_BUILD_GUIDE]]; [[Rules/UI_UX_GUIDELINES]]; [[Architecture/VCONTAINER_LIFECYCLE]]

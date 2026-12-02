@@ -57,5 +57,12 @@ namespace EmpireAtWar.Services.Timing
             TargetBatchSize = targetBatchSize;
             DueThreshold = dueThreshold;
         }
+
+        public BattlePerformanceCaptureMetadata WithCombatThresholds(int targetThreshold, int targetBatchSize, int dueThreshold)
+        {
+            return new BattlePerformanceCaptureMetadata(UnityVersion, Runtime, Quality, Resolution, GraphicsDevice,
+                Processor, SourceRevision, SourceState, BuildGuid, Scenario, TimeScale, VSyncCount, TargetFrameRate,
+                targetThreshold, targetBatchSize, dueThreshold, RenderScale);
+        }
     }
 }
