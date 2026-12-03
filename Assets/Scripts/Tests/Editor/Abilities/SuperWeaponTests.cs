@@ -190,7 +190,7 @@ namespace EmpireAtWar.Tests.Editor
                 TestPlayers.Human, 123, Array.Empty<IPooledEntityEvents>());
             entities.AddEntity(target);
             SuperWeaponData data = LoadData();
-            SuperWeaponFireService fire = CreateFireService(entities, data, audio);
+            SuperWeaponFireService fire = CreateFireService(entities, data);
             try
             {
                 SuperWeaponProfile profile = data.GetProfile(SuperWeaponType.HypervelocityGun);
@@ -270,9 +270,9 @@ namespace EmpireAtWar.Tests.Editor
             entities.AddEntity(target);
             SuperWeaponData data = AssetDatabase.LoadAssetAtPath<SuperWeaponData>(
                 "Assets/Settings/Data/Models/SuperWeapons/SuperWeaponData.asset");
-            SuperWeaponFireService fire = CreateFireService(entities, data, audio);
-            RecordingAudio restoredAudio = new RecordingAudio();
-            SuperWeaponFireService restored = CreateFireService(entities, data, audio, restoredAudio);
+            SuperWeaponFireService fire = CreateFireService(entities, data);
+            RecordingWorldSfx restoredAudio = new RecordingWorldSfx();
+            SuperWeaponFireService restored = CreateFireService(entities, data, restoredAudio);
             try
             {
                 origin.transform.position = new Vector3(3f, 5f, 7f);
@@ -317,7 +317,7 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(health.ExplosionCount, Is.EqualTo(explosive ? 1 : 0),
                     "An explosive salvo plays one hull-sized explosion on its last impact; the ion cannon never does.");
                 if (explosive) Assert.That(health.LastExplosionKind, Is.EqualTo(UnitExplosionKind.OrbitalHit));
-                Assert.That(restoredAudio.Clips, Is.Empty, "Restoring and resolving already-fired impacts must not replay launch SFX.");
+                Assert.That(restoredAudio.Shots, Is.Empty, "Restoring and resolving already-fired impacts must not replay launch SFX.");
                 advance.Invoke(restored, new object[] { loaded, 1f });
                 Assert.That(health.HitCount, Is.EqualTo(2), "Loaded impacts must apply exactly once.");
                 Assert.That(health.ExplosionCount, Is.EqualTo(explosive ? 1 : 0));
@@ -347,8 +347,8 @@ namespace EmpireAtWar.Tests.Editor
             Entity target = new Entity(health, entities, new IEntityFacade[] { health, new HealthObserverFacade(health) },
                 TestPlayers.Human, 123, Array.Empty<IPooledEntityEvents>());
             entities.AddEntity(target);
-            SuperWeaponFireService fire = CreateFireService(entities, null, audio);
-            SuperWeaponFireService restored = CreateFireService(entities, null, audio);
+            SuperWeaponFireService fire = CreateFireService(entities, null);
+            SuperWeaponFireService restored = CreateFireService(entities, null);
             try
             {
                 CombatStatModifier modifier = new CombatStatModifier(0.5f, 1f, 0.25f, 1f, 1f);
@@ -385,54 +385,45 @@ namespace EmpireAtWar.Tests.Editor
             new SuperWeaponCombatSaveSource(null, null, null).RestoreAfterUnits(new BattleRestoreContext(save));
         }
 
-        private static SuperWeaponFireService CreateFireService(EntityLocator entities, SuperWeaponData data, GameObject audio,
-            IAudioService audioService = null, BoltFlightBatch boltFlights = null)
-        {
-            AudioSource audioSource = audio.AddComponent<AudioSource>();
-            ShipSfxSources sources = audio.AddComponent<ShipSfxSources>();
-            typeof(ShipSfxSources).GetField("sfx", BindingFlags.Instance | BindingFlags.NonPublic)
-                .SetValue(sources, new[] { audioSource });
-            ShipSfxData sfx = AssetDatabase.LoadAssetAtPath<ShipSfxData>(
-                "Assets/Settings/Data/Models/Audio/ShipSfxData.asset");
-            return new SuperWeaponFireService(entities, null, TestPlayers.CreateTeamGame(), new PlayerRegistry(), data,
-                new ImpactEffects(null, null), boltFlights, audioService, sfx, sources);
-        }
+        private static ShipSfxData LoadSfx() => AssetDatabase.LoadAssetAtPath<ShipSfxData>(
+            "Assets/Settings/Data/Models/Audio/ShipSfxData.asset");
 
+        private static SuperWeaponFireService CreateFireService(EntityLocator entities, SuperWeaponData data,
+            IWorldSfxService worldSfx = null, BoltFlightBatch boltFlights = null) =>
+            new SuperWeaponFireService(entities, null, TestPlayers.CreateTeamGame(), new PlayerRegistry(), data,
+                new ImpactEffects(null, null), boltFlights, worldSfx ?? new RecordingWorldSfx(), LoadSfx());
 
-        private sealed class RecordingAudio : IAudioService
+        private sealed class RecordingWorldSfx : IWorldSfxService
         {
-            public readonly List<AudioClip> Clips = new List<AudioClip>();
-            public readonly List<float> Volumes = new List<float>();
-            public void PlayOneShot(AudioSource source, AudioClip clip, float volume)
+            public readonly List<(PlayerId Owner, SfxProfile Sound, Vector3 Position)> Shots =
+                new List<(PlayerId, SfxProfile, Vector3)>();
+
+            public bool TryPlayOneShot(PlayerId owner, SfxProfile sound, Vector3 position)
             {
-                Clips.Add(clip);
-                Volumes.Add(volume);
+                Shots.Add((owner, sound, position));
+                return true;
             }
-            public void Play(AudioSource source, AudioClip clip, float volume, bool loop) { }
-            public void Stop(AudioSource source) { }
-            public void Pause(AudioSource source) { }
-            public void UnPause(AudioSource source) { }
-            public void SetGamePaused(bool paused) { }
+
+            public void StopOneShots(SfxProfile sound) { }
         }
 
         [TestCase(SuperWeaponType.IonCannon, "GUN_Ion_Cannon_1")]
         [TestCase(SuperWeaponType.HypervelocityGun, "GUN_HYPERVELOCITY_1")]
         [TestCase(SuperWeaponType.PlasmaCannon, "GUN_UNDERWORLD_PLASMA_1")]
-        public void ShotPlaysWeaponSpecificRecordingAtConfiguredGain(SuperWeaponType type, string clipName)
+        public void ShotPlaysWeaponSpecificRecordingThroughTheWorldSoundsAtTheTarget(SuperWeaponType type, string clipName)
         {
             var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
             var existingRoots = new HashSet<GameObject>(scene.GetRootGameObjects());
             GameObject view = new GameObject("Ion target");
             GameObject origin = new GameObject("Ion origin");
-            GameObject audio = new GameObject("Ion test audio");
-            var recording = new RecordingAudio();
+            var recording = new RecordingWorldSfx();
             var boltFlights = new BoltFlightBatch();
             var entities = new EntityLocator();
             var health = new StationTarget(view.transform);
             var target = new Entity(health, entities, new IEntityFacade[] { health, new HealthObserverFacade(health) }, TestPlayers.Human, 123,
                 Array.Empty<IPooledEntityEvents>());
             SuperWeaponData data = LoadData();
-            SuperWeaponFireService fire = CreateFireService(entities, data, audio, recording, boltFlights);
+            SuperWeaponFireService fire = CreateFireService(entities, data, recording, boltFlights);
             try
             {
                 view.transform.position = Vector3.forward * 100f;
@@ -442,12 +433,14 @@ namespace EmpireAtWar.Tests.Editor
                     BindingFlags.Instance | BindingFlags.NonPublic);
                 salvo.NextShotTime = 1f;
                 advance.Invoke(fire, new object[] { salvo, 0.5f });
-                Assert.That(recording.Clips, Is.Empty, "Warmup must not play the firing sound.");
+                Assert.That(recording.Shots, Is.Empty, "Warmup must not play the firing sound.");
                 advance.Invoke(fire, new object[] { salvo, 0.5f });
                 Assert.That(salvo.ShotsFired, Is.EqualTo(1));
-                Assert.That(recording.Clips, Has.Count.EqualTo(1));
-                Assert.That(recording.Clips[0].name, Is.EqualTo(clipName));
-                Assert.That(recording.Volumes, Is.EqualTo(new[] { 0.8f }));
+                Assert.That(recording.Shots, Has.Count.EqualTo(1));
+                Assert.That(recording.Shots[0].Sound, Is.SameAs(LoadSfx().GetWeapon(profile.Weapon.WeaponType)));
+                Assert.That(recording.Shots[0].Sound.GetClip().name, Is.EqualTo(clipName));
+                Assert.That(recording.Shots[0].Position, Is.EqualTo(view.transform.position));
+                Assert.That(recording.Shots[0].Owner, Is.EqualTo(target.Owner));
             }
             finally
             {

@@ -29,9 +29,8 @@ namespace EmpireAtWar.Battle.Abilities
         private readonly SuperWeaponData _data;
         private readonly ImpactEffects _impactPresenter;
         private readonly BoltFlightBatch _boltFlights;
-        private readonly IAudioService _audioService;
+        private readonly IWorldSfxService _worldSfx;
         private readonly ShipSfxData _sfxData;
-        private readonly AudioSource _weaponSource;
         private readonly List<SuperWeaponSalvo> _salvos = new List<SuperWeaponSalvo>();
         private readonly List<SuperWeaponStun> _stuns = new List<SuperWeaponStun>();
         private readonly List<IEntity> _areaTargets = new List<IEntity>();
@@ -81,8 +80,8 @@ namespace EmpireAtWar.Battle.Abilities
 
         public SuperWeaponFireService(IEntityLocator entities, ISuperWeaponOrigin origin,
             IPlayerRelations relations, IPlayerRegistry players, SuperWeaponData data,
-            ImpactEffects impactPresenter, BoltFlightBatch boltFlights, IAudioService audioService,
-            ShipSfxData sfxData, ShipSfxSources sfxSources)
+            ImpactEffects impactPresenter, BoltFlightBatch boltFlights, IWorldSfxService worldSfx,
+            ShipSfxData sfxData)
         {
             _boltFlights = boltFlights;
             _relations = relations;
@@ -91,10 +90,8 @@ namespace EmpireAtWar.Battle.Abilities
             _impactPresenter = impactPresenter;
             _entities = entities;
             _origin = origin;
-            _audioService = audioService;
+            _worldSfx = worldSfx;
             _sfxData = sfxData;
-            _weaponSource = Object.Instantiate(sfxSources.Sfx[0]);
-            _weaponSource.volume = 1f;
         }
 
         public void LateDispose()
@@ -112,11 +109,6 @@ namespace EmpireAtWar.Battle.Abilities
                 stun.Modifiers.SetIonDisabled(false);
             }
             _stuns.Clear();
-            if (_weaponSource != null)
-            {
-                if (Application.isPlaying) Object.Destroy(_weaponSource.gameObject);
-                else Object.DestroyImmediate(_weaponSource.gameObject);
-            }
         }
 
         public bool CanTarget(PlayerId owner, IEntity target)
@@ -195,8 +187,9 @@ namespace EmpireAtWar.Battle.Abilities
         {
             SuperWeaponProfile profile = salvo.Profile;
             SfxProfile sound = _sfxData.GetWeapon(profile.Weapon.WeaponType);
-            _audioService.PlayOneShot(_weaponSource, sound.GetClip(), sound.Volume);
             Transform target = salvo.Target.GetFacade<IEntityTransformFacade>().Transform;
+            // Heard at the target like other world sounds; a salvo keeps no issuer, so the target's owner gates vision.
+            _worldSfx.TryPlayOneShot(salvo.Target.Owner, sound, target.position);
             float damage = profile.GetDamage(salvo.ResearchTier);
             float travelTime;
             // Bolt prefabs (Hypervelocity slug) fly in the shared bolt batch; other shots are one-off objects.

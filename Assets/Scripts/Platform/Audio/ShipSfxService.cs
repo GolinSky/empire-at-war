@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Core;
@@ -42,6 +43,8 @@ namespace EmpireAtWar.Platform.Audio
         private readonly CameraData _cameraData;
         private readonly AudioMixer _mixer;
         private readonly VoiceSlot[] _slots;
+        private readonly BattleClock _clock;
+        // Per-sound and voice cooldowns run on battle time: frozen while paused, faster at a higher game speed.
         private readonly Dictionary<SfxProfile, float> _cooldowns = new Dictionary<SfxProfile, float>();
         private readonly Queue<float> _starts = new Queue<float>();
 
@@ -63,8 +66,9 @@ namespace EmpireAtWar.Platform.Audio
 
         public ShipSfxService(IAudioService audioService, ICameraService cameraService, IVisionService visionService,
             ILocalPlayer localPlayer, ShipSfxSources sources, ShipSfxData data, CameraData cameraData,
-            IInterfaceSfxService interfaceSfx, IMusicService music, IEntityLocator entities)
+            IInterfaceSfxService interfaceSfx, IMusicService music, IEntityLocator entities, BattleClock clock)
         {
+            _clock = clock;
             _sources = sources;
             _data = data;
             _audioService = audioService;
@@ -154,7 +158,7 @@ namespace EmpireAtWar.Platform.Audio
                 return true;
             }
             if (Time.timeScale == 0f || gain * scale < MIN_AUDIBLE_GAIN) return false;
-            if (_cooldowns.TryGetValue(sound, out float readyAt) && _time < readyAt) return false;
+            if (_cooldowns.TryGetValue(sound, out float readyAt) && _clock.Elapsed < readyAt) return false;
             while (_starts.Count > 0 && _time - _starts.Peek() >= _data.StartWindow) _starts.Dequeue();
             bool throttleStart = ship != null && !sound.LocalFeedback && !isImpact &&
                 (isWeapon || sound.Priority < UNTHROTTLED_PRIORITY);
@@ -176,7 +180,7 @@ namespace EmpireAtWar.Platform.Audio
             source.spatialBlend = 0f;
             source.priority = sound.LocalFeedback ? 48 : 128;
             _audioService.Play(source, clip, 0f, loop);
-            _cooldowns[sound] = _time + sound.Cooldown;
+            _cooldowns[sound] = _clock.Elapsed + sound.Cooldown;
             if (throttleStart) _starts.Enqueue(_time);
             _mixDirty = true;
             return true;
@@ -221,7 +225,7 @@ namespace EmpireAtWar.Platform.Audio
 
         public bool TryPlayVoice(AudioClip clip, bool interruptChatter = false)
         {
-            float now = Time.unscaledTime;
+            float now = _clock.Elapsed;
             if (!CanPlayVoice(now, interruptChatter)) return false;
             PlayVoice(clip, now);
             return true;
@@ -229,7 +233,7 @@ namespace EmpireAtWar.Platform.Audio
 
         public void TryPlayAlarmVoice(ShipVoiceSet voices)
         {
-            float now = Time.unscaledTime;
+            float now = _clock.Elapsed;
             if (!CanPlayVoice(now)) return;
             AudioClip clip = voices.GetAlarm(_lastAlarm);
             PlayVoice(clip, now);
