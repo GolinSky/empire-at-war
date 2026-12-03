@@ -6,14 +6,14 @@ using EmpireAtWar.Services.TacticalMarkers;
 
 namespace EmpireAtWar.Entities.TacticalMarkers
 {
-    public sealed class MiniMapMarkerPresenter : IInitializable, ILateDisposable
+    public sealed class MiniMapTacticalMarks : IInitializable, ILateDisposable
     {
         private readonly ITacticalMarkerObserver _source;
         private readonly MiniMapData _map;
         private readonly ILocalPlayer _local;
         private readonly Dictionary<long, MiniMapMarker> _markers = new Dictionary<long, MiniMapMarker>();
 
-        public MiniMapMarkerPresenter(ITacticalMarkerObserver source, MiniMapData map, ILocalPlayer local)
+        public MiniMapTacticalMarks(ITacticalMarkerObserver source, MiniMapData map, ILocalPlayer local)
         { _source = source; _map = map; _local = local; }
 
         public void Initialize()

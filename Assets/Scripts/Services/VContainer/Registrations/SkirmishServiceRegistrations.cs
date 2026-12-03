@@ -66,7 +66,7 @@ namespace EmpireAtWar.Services.VContainer
             marqueeRoot.transform.SetParent(owner, false);
             builder.RegisterComponent(marqueeRoot.AddComponent<MarqueeSelectionView>())
                 .AsImplementedInterfaces().AsSelf();
-            builder.Register<MarqueeSelectionPresenter>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+            builder.Register<MarqueeDragInput>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             GameObject healthRoot = new GameObject(nameof(HealthOverlayView));
             healthRoot.transform.SetParent(owner, false);
             builder.RegisterComponent(healthRoot.AddComponent<HealthOverlayView>())

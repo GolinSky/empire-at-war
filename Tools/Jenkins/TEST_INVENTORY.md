@@ -157,7 +157,7 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [ShipSelectionReuseTests.cs](../../Assets/Scripts/Tests/Editor/BattleInput/ShipSelectionReuseTests.cs)
 - [TacticalMarkerRegistryTests.cs](../../Assets/Scripts/Tests/Editor/BattleInput/TacticalMarkerRegistryTests.cs)
 - [UiCancelRouterTests.cs](../../Assets/Scripts/Tests/Editor/BattleInput/UiCancelRouterTests.cs)
-- [UnitActionsPresenterTests.cs](../../Assets/Scripts/Tests/Editor/BattleInput/UnitActionsPresenterTests.cs)
+- [UnitActionsUiControllerTests.cs](../../Assets/Scripts/Tests/Editor/BattleInput/UnitActionsUiControllerTests.cs)
 - [UnitHighlightFacadeTests.cs](../../Assets/Scripts/Tests/Editor/BattleInput/UnitHighlightFacadeTests.cs)
 - [UnitHighlightSettingsTests.cs](../../Assets/Scripts/Tests/Editor/BattleInput/UnitHighlightSettingsTests.cs)
 - [UnitHoverServiceTests.cs](../../Assets/Scripts/Tests/Editor/BattleInput/UnitHoverServiceTests.cs)

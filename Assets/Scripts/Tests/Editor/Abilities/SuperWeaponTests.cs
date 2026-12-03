@@ -789,7 +789,7 @@ namespace EmpireAtWar.Tests.Editor
             public GameObject Popup { get; }
             public Button Toggle { get; }
             public SerializedObject Row { get; }
-            public SuperWeaponPresenter Presenter { get; }
+            public SuperWeaponUiController Presenter { get; }
             public ShipBuildUiController BuildQueue { get; }
             public OrbitalConfirmation Confirmation { get; } = new OrbitalConfirmation();
             public InputLockService InputLock { get; }
@@ -828,7 +828,7 @@ namespace EmpireAtWar.Tests.Editor
                 _constructionCancellation.Initialize();
                 BuildQueue = new ShipBuildUiController(null, null, commands, owner, Faction, null, null,
                     _constructionCancellation, null);
-                Presenter = new SuperWeaponPresenter(
+                Presenter = new SuperWeaponUiController(
                     superWeaponFireService: null, viewProvider: new OrbitalViewProvider(view), routeNavigation: null,
                     abilities: new ShipAbilityService(null, null, null), localPlayer: local, uiService: null,
                     cancelRouter: new UiCancelRouter(null), tooltipService: null, faction: Faction, bindings: null,

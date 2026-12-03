@@ -11,7 +11,7 @@ namespace EmpireAtWar.Components.Selection.Marquee
         event Action<MarqueeRectangle> Completed;
     }
 
-    public sealed class MarqueeSelectionPresenter : IMarqueeSelectionPresenter, IInitializable, ILateDisposable
+    public sealed class MarqueeDragInput : IMarqueeSelectionPresenter, IInitializable, ILateDisposable
     {
         private readonly IPointerGestures _gestures;
         private readonly IMarqueeSelectionView _view;
@@ -21,7 +21,7 @@ namespace EmpireAtWar.Components.Selection.Marquee
 
         public event Action<MarqueeRectangle> Completed;
 
-        public MarqueeSelectionPresenter(
+        public MarqueeDragInput(
             IPointerGestures gestures,
             IMarqueeSelectionView view,
             MarqueeSelectionModel model,

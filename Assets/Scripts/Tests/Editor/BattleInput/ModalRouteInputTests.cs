@@ -22,7 +22,7 @@ namespace EmpireAtWar.Tests.Editor
         private UiCancelRouter _cancelRouter;
         private CancelInput _cancel;
         private PrefabUiService _ui;
-        private PauseMenuRouteUiController _pause;
+        private PauseMenuUiController _pause;
         private SaveGameRouteUiController _save;
         private BattleSaveActions _saveActions;
         private SkirmishStateModel _state;
@@ -56,7 +56,7 @@ namespace EmpireAtWar.Tests.Editor
 
         private void InitializePauseMenu(BattleDefinition battle)
         {
-            _pause = new PauseMenuRouteUiController(_ui, _cancelRouter, null, _state,
+            _pause = new PauseMenuUiController(_ui, _cancelRouter, null, _state,
                 null, _saveActions, _save, _inputLock, battle, new OfflineSession(PlayerId.None));
             _pause.Initialize();
         }

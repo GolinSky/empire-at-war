@@ -209,7 +209,7 @@ namespace EmpireAtWar.Tests.Editor
                 IPlayerCommandSink commands = new DirectSuperWeaponSink(new HumanSuperWeaponCommandHandler(
                     TestPlayers.Slot(TestPlayers.CreateDuel(), TestPlayers.Human), model, fire, new PlayerCommandHandlers()), target);
                 using InputActionsProvider inputActions = new InputActionsProvider();
-                SuperWeaponPresenter presenter = new SuperWeaponPresenter(
+                SuperWeaponUiController presenter = new SuperWeaponUiController(
                     superWeaponFireService: fire, viewProvider: null, routeNavigation: null, abilities: null,
                     localPlayer: TestPlayers.CreateLocalPlayer(TestPlayers.CreateDuel()), uiService: null, cancelRouter: null, tooltipService: null,
                     faction: null, bindings: null, battleState: null, model: model,
@@ -219,14 +219,14 @@ namespace EmpireAtWar.Tests.Editor
                     roster: null, requestFactory: null, economy: null, secondStation: null, productionAccess: null,
                     constructionCancellation: null);
                 SetField(presenter, "_view", new View());
-                var states = (Dictionary<SuperWeaponType, SuperWeaponState>)typeof(SuperWeaponPresenter)
+                var states = (Dictionary<SuperWeaponType, SuperWeaponState>)typeof(SuperWeaponUiController)
                     .GetField("_lastStates", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(presenter);
                 foreach (SuperWeaponType weapon in Enum.GetValues(typeof(SuperWeaponType)))
                     states[weapon] = SuperWeaponState.Unavailable;
-                MethodInfo handler = typeof(SuperWeaponPresenter).GetMethod("HandleStateChanged",
+                MethodInfo handler = typeof(SuperWeaponUiController).GetMethod("HandleStateChanged",
                     BindingFlags.NonPublic | BindingFlags.Instance);
                 model.OnStateChanged += (weapon, state) => handler.Invoke(presenter, new object[] { weapon, state });
-                MethodInfo fired = typeof(SuperWeaponPresenter).GetMethod("HandleFired",
+                MethodInfo fired = typeof(SuperWeaponUiController).GetMethod("HandleFired",
                     BindingFlags.NonPublic | BindingFlags.Instance);
                 fire.Fired += (issuer, weapon, entity) => fired.Invoke(presenter, new object[] { issuer, weapon, entity });
 
@@ -244,7 +244,7 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(audio.Clips, Is.EqualTo(new[] { bought }), "A cooldown-blocked charge is not available.");
                 model.Tick(SuperWeaponModel.COOLDOWN_DURATION);
                 Assert.That(audio.Clips, Is.EqualTo(new[] { bought, ready }));
-                MethodInfo submit = typeof(SuperWeaponPresenter).GetMethod("HandleTargetSubmitted",
+                MethodInfo submit = typeof(SuperWeaponUiController).GetMethod("HandleTargetSubmitted",
                     BindingFlags.NonPublic | BindingFlags.Instance);
                 submit.Invoke(presenter, new object[] { type, null });
                 Assert.That(audio.Rejections, Is.EqualTo(1));

@@ -18,7 +18,7 @@ using EmpireAtWar.Services.Input;
 namespace EmpireAtWar.Entities.UnitActions.Controller
 {
     [LifecycleOrder(Initialize = LifecycleOrders.HUD_PRESENTERS_INITIALIZE)]
-    public sealed class UnitActionsPresenter : UiController, IInitializable, ILateDisposable,
+    public sealed class UnitActionsUiController : UiController, IInitializable, ILateDisposable,
         IObserver<ISelectionSubject>, IObserver<BattleState>
     {
         private readonly IUnitActionsViewProvider _coreUi;
@@ -38,7 +38,7 @@ namespace EmpireAtWar.Entities.UnitActions.Controller
 
         private bool _battleEnded;
 
-        public UnitActionsPresenter(IUnitActionsViewProvider coreUi,
+        public UnitActionsUiController(IUnitActionsViewProvider coreUi,
             ISelectionService selectionService,
             IShipAbilityTargeting abilities, IPlayerOrderInputHandler inputHandler,
             IPlayerUnitOrders playerOrders, INotifier<BattleState> battleState,

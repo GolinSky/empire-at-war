@@ -29,7 +29,7 @@ namespace EmpireAtWar.Tests.Editor
         private UnitActionTargetingModel _targeting;
         private SuperWeaponTargetingModel _superWeapons;
         private PointerGestures _gestures;
-        private MarqueeSelectionPresenter _marquee;
+        private MarqueeDragInput _marquee;
         private MarqueeViewStub _view;
         private int _pressed;
         private int _clicked;
@@ -60,7 +60,7 @@ namespace EmpireAtWar.Tests.Editor
                 _abilities, _targeting, _superWeapons);
             _gestures.Initialize();
             _view = new MarqueeViewStub();
-            _marquee = new MarqueeSelectionPresenter(_gestures, _view,
+            _marquee = new MarqueeDragInput(_gestures, _view,
                 new MarqueeSelectionModel(), new HudStub());
             _marquee.Initialize();
             _pressed = _clicked = _commanded = _completed = 0;

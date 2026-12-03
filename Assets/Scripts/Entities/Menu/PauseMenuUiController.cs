@@ -19,7 +19,7 @@ using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Entities.Menu
 {
-    public class PauseMenuRouteUiController : UiController, IUiRoute, IPauseMenuPresenter, IUserStateNotifier, IObserver<BattleState>, IInitializable, ILateDisposable
+    public class PauseMenuUiController : UiController, IUiRoute, IPauseMenuPresenter, IUserStateNotifier, IObserver<BattleState>, IInitializable, ILateDisposable
     {
         private readonly INotifier<BattleState> _battleState;
         private readonly IUiCancelRouter _cancelRouter;
@@ -41,7 +41,7 @@ namespace EmpireAtWar.Entities.Menu
         private bool CanOpen => _state == BattleState.Running || _state == BattleState.Paused ||
             (_state == BattleState.Ended && _battle.Mode == GameMode.BattleSimulation);
 
-        public PauseMenuRouteUiController(
+        public PauseMenuUiController(
             IUiService uiService,
             IUiCancelRouter cancelRouter,
             ISettingsRoute settingsRoute,

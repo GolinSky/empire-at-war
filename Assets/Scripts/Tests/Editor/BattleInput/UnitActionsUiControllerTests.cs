@@ -28,7 +28,7 @@ using UnityEngine;
 namespace EmpireAtWar.Tests.Editor
 {
     [Category("BattleInput")]
-    public sealed class UnitActionsPresenterTests
+    public sealed class UnitActionsUiControllerTests
     {
         private readonly List<GameObject> _objects = new List<GameObject>();
         private FakeView _view;
@@ -40,7 +40,7 @@ namespace EmpireAtWar.Tests.Editor
         private FakeHandler _handler;
         private FakeOrders _orders;
         private FakeBattleState _battleState;
-        private UnitActionsPresenter _presenter;
+        private UnitActionsUiController _presenter;
 
         [SetUp]
         public void SetUp()
@@ -57,7 +57,7 @@ namespace EmpireAtWar.Tests.Editor
             _handler = new FakeHandler(_targeting);
             _orders = new FakeOrders();
             _battleState = new FakeBattleState();
-            _presenter = new UnitActionsPresenter(coreUi: new FakeProvider(_view),
+            _presenter = new UnitActionsUiController(coreUi: new FakeProvider(_view),
                 selectionService: _selection, abilities: _abilities, targeting: _targeting, inputHandler: _handler, playerOrders: _orders, battleState: _battleState,
                 uiService: new FakeUiService(), cancelRouter: _cancelRouter, tooltipService: null, bindings: null);
             _presenter.Initialize();

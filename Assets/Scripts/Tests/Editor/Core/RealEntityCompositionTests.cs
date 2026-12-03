@@ -1335,7 +1335,7 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(player.Container.Resolve<FactionRoster>().SuperWeapons.Count == 0, Is.EqualTo(!superWeapons));
                 Type superWeaponDriver = player is AiPlayerScope
                     ? typeof(EnemySuperWeaponController)
-                    : typeof(SuperWeaponPresenter);
+                    : typeof(SuperWeaponUiController);
                 Assert.That(player.Container.TryGetRegistration(superWeaponDriver, out _), Is.EqualTo(superWeapons));
                 Assert.That(player.Container.Resolve<IReadOnlyList<ILifecycleTickable>>()
                     .OfType<SuperWeaponCooldownService>().Count(), Is.EqualTo(superWeapons ? 1 : 0),

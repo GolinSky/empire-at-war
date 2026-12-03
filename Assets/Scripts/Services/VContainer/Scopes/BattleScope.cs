@@ -218,7 +218,7 @@ namespace EmpireAtWar.Services.VContainer
             builder.Register<SettingsDraftEditor>(Lifetime.Singleton);
             builder.Register<KeyBindingEditor>(Lifetime.Singleton);
             builder.Register<SettingsRouteUiController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<PauseMenuRouteUiController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+            builder.Register<PauseMenuUiController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<SaveGameRouteUiController>(Lifetime.Singleton)
                 .AsImplementedInterfaces().AsSelf();
             AssetRegistrations.RegisterShared<ShipUiData>(builder, Assets);
@@ -276,7 +276,7 @@ namespace EmpireAtWar.Services.VContainer
                 builder.Register<MarkerRadialModel>(Lifetime.Singleton);
                 builder.Register<WorldMarkerController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
                 builder.Register<MarkerInputController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-                builder.Register<MiniMapMarkerPresenter>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+                builder.Register<MiniMapTacticalMarks>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             }
             builder.Register<BattleStartupSequence>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<BattleAssetWarmup>(Lifetime.Singleton).AsImplementedInterfaces().WithParameter(assets);
@@ -300,7 +300,7 @@ namespace EmpireAtWar.Services.VContainer
             builder.Register<ControlGroupAssignmentFlow>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<ControlGroupIconSelector>(Lifetime.Singleton);
             builder.Register<ControlGroupUiController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<UnitActionsPresenter>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+            builder.Register<UnitActionsUiController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             BattleDataRegistrations.Register(builder, Assets);
             builder.Register<LayerService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<FighterExplosionPool>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf()

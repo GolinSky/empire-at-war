@@ -30,7 +30,7 @@ namespace EmpireAtWar.Entities.SuperWeapons.Controller
     /// Manages orbital charge purchases and targeting from the battle HUD.
     /// Binds to the core UI through its route so it works regardless of container initialization order.
     /// </summary>
-    public sealed class SuperWeaponPresenter : UiController, IInitializable, ILateDisposable, ISkirmishUiRoute, ITickable,
+    public sealed class SuperWeaponUiController : UiController, IInitializable, ILateDisposable, ISkirmishUiRoute, ITickable,
         IObserver<BattleState>
     {
         private readonly ILocalPlayer _localPlayer;
@@ -71,7 +71,7 @@ namespace EmpireAtWar.Entities.SuperWeapons.Controller
         private bool _isOpen;
         private bool _isBattleEnded;
 
-        public SuperWeaponPresenter(ISuperWeaponFireService superWeaponFireService, ISuperWeaponsViewProvider viewProvider,
+        public SuperWeaponUiController(ISuperWeaponFireService superWeaponFireService, ISuperWeaponsViewProvider viewProvider,
             ISkirmishRouteNavigation routeNavigation, IShipAbilityTargeting abilities,
             ILocalPlayer localPlayer,
             IUiService uiService, IUiCancelRouter cancelRouter,

@@ -58,7 +58,7 @@ namespace EmpireAtWar.Tests.Editor
             new SuperWeaponsModule(null).ConfigurePlayer(builder,
                 new BattlePlayer(owner, PlayerRole.Human, BattleFeatures.All), null, runsAi: false);
             using IObjectResolver container = builder.Build();
-            Assert.That(container.TryGetRegistration(typeof(SuperWeaponPresenter), out _), Is.False);
+            Assert.That(container.TryGetRegistration(typeof(SuperWeaponUiController), out _), Is.False);
             var tickers = container.Resolve<IReadOnlyList<ITickable>>();
             Assert.That(tickers.OfType<SuperWeaponCooldownService>().Count(), Is.EqualTo(1));
 
