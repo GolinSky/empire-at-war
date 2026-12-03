@@ -64,7 +64,7 @@ namespace EmpireAtWar.Battle.Entities
         }
 
         /// <summary>Hull scorch level 0-31 shown for this hull; each higher level switches on more marks.</summary>
-        public static int GetHullDamageLevel(float hullPercentage) =>
+        private static int GetHullDamageLevel(float hullPercentage) =>
             Mathf.Clamp(Mathf.CeilToInt((1f - hullPercentage) * HULL_DAMAGE_MAX_LEVEL), 0, HULL_DAMAGE_MAX_LEVEL);
 
         // The entity factory writes team and damage while the unit is still inactive. The GPU Resident Drawer
