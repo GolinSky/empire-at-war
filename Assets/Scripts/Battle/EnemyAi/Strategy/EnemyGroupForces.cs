@@ -149,7 +149,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             CollectReach(own, area, false);
             if (withStructures)
             {
-                EnemyZoneObjectiveCollector.AddAlliedArmedStructures(ReachOwnForce, _worldSnapshot, _playerRoster,
+                EnemyStructureScan.AddAlliedArmedStructures(ReachOwnForce, _worldSnapshot, _playerRoster,
                     _forceBuilder, _owner.Id, area, EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS);
                 _nearby.AddTeamStations(ReachOwnForce, area, EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS);
             }

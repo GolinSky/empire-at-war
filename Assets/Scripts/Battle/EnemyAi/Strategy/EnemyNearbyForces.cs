@@ -50,10 +50,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             _nearbyCenter = center;
             _nearbyRadiusSquared = radius * radius;
             _forceBuilder.Build(force, _includeNearbyOwn);
-            EnemyZoneObjectiveCollector.AddAlliedArmedStructures(force, _worldSnapshot, _playerRoster, _forceBuilder,
+            EnemyStructureScan.AddAlliedArmedStructures(force, _worldSnapshot, _playerRoster, _forceBuilder,
                 _owner.Id, center, radius);
             AddTeamStations(force, center, radius);
-            EnemyZoneObjectiveCollector.AddAlliedRepairSources(force, _worldSnapshot, _playerRoster, _owner.Id, center);
+            EnemyStructureScan.AddAlliedRepairSources(force, _worldSnapshot, _playerRoster, _owner.Id, center);
         }
 
         /// <summary>
@@ -70,10 +70,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 offset.y = 0f;
                 return offset.sqrMagnitude <= radiusSquared;
             });
-            EnemyZoneObjectiveCollector.AddArmedStructures(force, _worldSnapshot, _playerRoster, _vision, _forceBuilder,
+            EnemyStructureScan.AddArmedStructures(force, _worldSnapshot, _playerRoster, _vision, _forceBuilder,
                 _intel, _owner.Id, center, radius);
             AddHostileStations(force, center, radius);
-            EnemyZoneObjectiveCollector.AddHostileRepairSources(force, _worldSnapshot, _playerRoster, _vision, _intel,
+            EnemyStructureScan.AddHostileRepairSources(force, _worldSnapshot, _playerRoster, _vision, _intel,
                 _owner.Id, center);
         }
 

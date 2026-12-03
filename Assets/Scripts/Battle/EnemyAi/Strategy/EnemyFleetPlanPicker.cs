@@ -96,7 +96,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// opening rules (capture wings, at most two level-1 corvettes).
         /// </summary>
         internal bool UsesFleetPlan(bool critical, bool needsCaptureWings) =>
-            _factionModel.CurrentLevel >= 2 && !critical && !needsCaptureWings && _fleetPlan.HasOpenJobs &&
+            _factionModel.HasFleetPlanLevel && !critical && !needsCaptureWings && _fleetPlan.HasOpenJobs &&
             !_stateProvider.TryGetFleetEmergency(out _, out _);
 
         /// <summary>

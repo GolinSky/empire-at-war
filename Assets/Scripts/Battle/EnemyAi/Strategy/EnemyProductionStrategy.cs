@@ -557,7 +557,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool TryBuySecondStation(bool critical)
         {
             float now = BattleClock.CurrentElapsed;
-            if (critical || now < _nextStationPlacementCheck || _factionModel.CurrentLevel < 2 ||
+            if (critical || now < _nextStationPlacementCheck || !_factionModel.HasSecondStationLevel ||
                 _factionModel.AdditionalStationsBuilt != 0 || _productionAccess.ProductionHost != _owner.Id ||
                 !_productionAccess.HasHostBase || PriorityConstructionPending)
                 return false;
@@ -601,7 +601,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <param name="byPlan">The first purchase filled a fleet plan job: the extra units fill the next short jobs.</param>
         private void TryBuySurplusShip(float moneyBefore, FactionData bought, bool byPlan)
         {
-            if (_factionModel.CurrentLevel < 2 || _stationPressure.IsStationCritical) return;
+            if (!_factionModel.HasSurplusShipLevel || _stationPressure.IsStationCritical) return;
             float money = moneyBefore;
             float price = bought.Price;
             while (money >= SURPLUS_SHIP_FACTOR * price && TrySelectSurplusUnit(byPlan, out UnitRequest request))

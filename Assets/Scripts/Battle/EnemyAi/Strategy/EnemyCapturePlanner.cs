@@ -446,7 +446,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 AiWorldSnapshot.Entry entry = structures[i];
                 if (entry.Id != facilityId &&
-                    EnemyZoneObjectiveCollector.IsArmedHostileStructure(entry, _playerRoster, _vision, _owner.Id) &&
+                    EnemyStructureScan.IsArmedHostileStructure(entry, _playerRoster, _vision, _owner.Id) &&
                     EnemyZoneGeometry.PlanarDistance(entry.Position, repairer.Position) <= repairer.Profile.Radius) return true;
             }
             return false;

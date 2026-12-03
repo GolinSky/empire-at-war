@@ -425,7 +425,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < structures.Count; i++)
             {
                 AiWorldSnapshot.Entry entry = structures[i];
-                if (!EnemyZoneObjectiveCollector.IsArmedHostileStructure(entry, _playerRoster, _vision, _owner.Id))
+                if (!EnemyStructureScan.IsArmedHostileStructure(entry, _playerRoster, _vision, _owner.Id))
                     continue;
                 Vector3 offset = entry.Position - origin;
                 offset.y = 0f;

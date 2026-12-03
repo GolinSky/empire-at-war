@@ -825,16 +825,16 @@ namespace EmpireAtWar.Tests.Editor
                 var vision = new VisionService(roster);
                 var intel = new HostileIntelModel();
                 var unseen = new ForceComposition();
-                EnemyZoneObjectiveCollector.AddArmedStructures(unseen, snapshot, roster, vision, forces, intel,
+                EnemyStructureScan.AddArmedStructures(unseen, snapshot, roster, vision, forces, intel,
                     TestPlayers.Enemy, Vector3.zero, 500f);
 
                 vision.Register(TestPlayers.Enemy, scoutView.transform, 200f);
                 var seen = new ForceComposition();
-                EnemyZoneObjectiveCollector.AddArmedStructures(seen, snapshot, roster, vision, forces, intel,
+                EnemyStructureScan.AddArmedStructures(seen, snapshot, roster, vision, forces, intel,
                     TestPlayers.Enemy, Vector3.zero, 500f);
                 vision.Unregister(scoutView.transform);
                 var remembered = new ForceComposition();
-                EnemyZoneObjectiveCollector.AddArmedStructures(remembered, snapshot, roster, vision, forces, intel,
+                EnemyStructureScan.AddArmedStructures(remembered, snapshot, roster, vision, forces, intel,
                     TestPlayers.Enemy, Vector3.zero, 500f);
 
                 Assert.That(unseen.IsEmpty, Is.True, "A platform never seen is unknown.");
@@ -933,11 +933,11 @@ namespace EmpireAtWar.Tests.Editor
 
                 var turbolaser = new ForceComposition();
                 satellite.Type = DefendPlatformType.TurbolaserSatellite;
-                EnemyZoneObjectiveCollector.AddArmedStructures(turbolaser, snapshot, roster, vision, forces,
+                EnemyStructureScan.AddArmedStructures(turbolaser, snapshot, roster, vision, forces,
                     new HostileIntelModel(), TestPlayers.Enemy, Vector3.zero, 500f);
                 var quadLaser = new ForceComposition();
                 satellite.Type = DefendPlatformType.QuadLaserSatellite;
-                EnemyZoneObjectiveCollector.AddArmedStructures(quadLaser, snapshot, roster, vision, forces,
+                EnemyStructureScan.AddArmedStructures(quadLaser, snapshot, roster, vision, forces,
                     new HostileIntelModel(), TestPlayers.Enemy, Vector3.zero, 500f);
 
                 Assert.That(CombatMatchup.Advantage(wing, turbolaser), Is.GreaterThan(CombatMatchup.Advantage(wing, quadLaser)),

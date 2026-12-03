@@ -119,7 +119,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         public bool CanQueue(string requestId, int maxCount) =>
             (requestId != SecondStationUnitRequest.REQUEST_ID ||
-             Model.AdditionalStationsBuilt == 0 && Model.CurrentLevel >= 2 &&
+             Model.AdditionalStationsBuilt == 0 && Model.HasSecondStationLevel &&
              _productionAccess.ProductionHost == Owner && _productionAccess.HasHostBase) &&
             _builds.CanAdd(requestId, maxCount);
         public float GetQueueRemainingTime(string requestId) => _builds.GetRemainingTime(requestId);
@@ -244,7 +244,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     EnemyWingPricing.HasCheapFighterWing(Model.SquadronFactionData, _profiles) ? 2 : 1);
                 _outerWingCountSent = true;
             }
-            _squadronCommander.SetWingPatrol(Model.CurrentLevel >= 2);
+            _squadronCommander.SetWingPatrol(Model.HasWingPatrolLevel);
             bool hasRally = _aiState.TryGetReinforcementRally(out Vector3 rally, out bool defendHome);
             _squadronCommander.SetStationDefense(hasRally && defendHome ? rally : (Vector3?)null);
             _squadronCommander.SetZoneScoutTarget(_aiState.ZoneScoutTarget);

@@ -212,7 +212,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         internal float GetSecondStationReserve(bool critical)
         {
-            if (critical || _factionModel.CurrentLevel < 2 || _factionModel.AdditionalStationsBuilt != 0 ||
+            if (critical || !_factionModel.HasSecondStationLevel || _factionModel.AdditionalStationsBuilt != 0 ||
                 _productionAccess.ProductionHost != _owner.Id || !_productionAccess.HasHostBase ||
                 PriorityConstructionPending)
                 return 0f;

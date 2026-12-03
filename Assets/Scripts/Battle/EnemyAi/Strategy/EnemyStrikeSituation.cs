@@ -129,7 +129,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         public float GetHostileRepairPerSecond(GameEntity target)
         {
             _strikeScratchForce.Clear();
-            EnemyZoneObjectiveCollector.AddHostileRepairSources(_strikeScratchForce, _worldSnapshot, _playerRoster,
+            EnemyStructureScan.AddHostileRepairSources(_strikeScratchForce, _worldSnapshot, _playerRoster,
                 _vision, _intel, _owner.Id, target.GetFacade<IEntityTransformFacade>().Transform.position);
             return _strikeScratchForce.RepairFractionPerSecond * GetProfile(target).Hull;
         }
@@ -146,7 +146,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool IsRepairCovered(Vector3 point)
         {
             _strikeScratchForce.Clear();
-            EnemyZoneObjectiveCollector.AddAlliedRepairSources(_strikeScratchForce, _worldSnapshot, _playerRoster,
+            EnemyStructureScan.AddAlliedRepairSources(_strikeScratchForce, _worldSnapshot, _playerRoster,
                 _owner.Id, point);
             return _strikeScratchForce.RepairSources > 0;
         }

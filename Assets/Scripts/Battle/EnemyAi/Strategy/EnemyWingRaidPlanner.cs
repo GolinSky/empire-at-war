@@ -151,7 +151,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             _ratedTarget = target;
             _forceBuilder.BuildKnown(defenders, _intel, Time.time, _includeTargetDefender);
-            EnemyZoneObjectiveCollector.AddArmedStructures(defenders, _worldSnapshot, _playerRoster, _vision,
+            EnemyStructureScan.AddArmedStructures(defenders, _worldSnapshot, _playerRoster, _vision,
                 _forceBuilder, _intel, _owner.Id, target, EnemyZoneObjectiveCollector.DEFENDER_REACH);
         }
 
@@ -238,7 +238,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < structures.Count; i++)
             {
                 AiWorldSnapshot.Entry entry = structures[i];
-                if (!EnemyZoneObjectiveCollector.IsArmedHostileStructure(entry, _playerRoster, _vision, _owner.Id) ||
+                if (!EnemyStructureScan.IsArmedHostileStructure(entry, _playerRoster, _vision, _owner.Id) ||
                     group.Zone != null && !EnemyZoneGeometry.IsInZone(group.Zone, entry.Position)) continue;
                 float distance = EnemyZoneGeometry.PlanarDistanceSquared(origin, entry.Position);
                 if (distance >= bestDistance) continue;

@@ -42,7 +42,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             // From level 2 a wing patrols instead (EnemySquadronCommander).
             IShipEntity selected = CanPatrol(_owner.Difficulty, ships.Count, stationCritical) &&
-                                   _faction.CurrentLevel <= 1 && Time.time >= _retryAt
+                                   !_faction.HasWingPatrolLevel && Time.time >= _retryAt
                 ? FindCheapest(ships) : null;
             if (selected != _ship)
             {
@@ -50,7 +50,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 {
                     _patrol.Release($"ship:{_ship.EntityId}");
                     Log(_ship, "released", stationCritical ? "stationCritical" :
-                        ships.Count <= 1 ? "lastShip" : _faction.CurrentLevel > 1 ? "wingPatrol" : "unavailable");
+                        ships.Count <= 1 ? "lastShip" : _faction.HasWingPatrolLevel ? "wingPatrol" : "unavailable");
                 }
                 _ship = selected;
                 _hasIssuedTarget = false;

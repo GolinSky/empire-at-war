@@ -40,6 +40,15 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         public FactionData SecondStationData => _stationLevels.GetSecondStationFactionData(_roster.FactionType);
 
+        /// <summary>The main station reached the second station's level (data).</summary>
+        public bool HasSecondStationLevel => CurrentLevel >= _stationLevels.SecondStationLevel;
+        /// <summary>The main station reached the level from which the fleet plan buys (data).</summary>
+        public bool HasFleetPlanLevel => CurrentLevel >= _stationLevels.AiFleetPlanLevel;
+        /// <summary>The main station reached the level from which a wing patrols instead of a corvette (data).</summary>
+        public bool HasWingPatrolLevel => CurrentLevel >= _stationLevels.AiWingPatrolLevel;
+        /// <summary>The main station reached the level from which surplus money buys extra ships (data).</summary>
+        public bool HasSurplusShipLevel => CurrentLevel >= _stationLevels.AiSurplusShipLevel;
+
         public bool IsAssaultCapital(ShipType type, ShipClass shipClass) =>
             (shipClass is ShipClass.Capital or ShipClass.BattleCruiser or ShipClass.Dreadnought) &&
             ShipFactionData.TryGetValue(type, out FactionData data) && data.AvailableLevel >= 4;

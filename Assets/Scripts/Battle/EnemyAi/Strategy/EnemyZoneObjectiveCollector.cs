@@ -173,7 +173,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 int ownStructures = AddOwnArmedStructures(objective.OwnSupport, centre, 2f * _radii[area],
                     _radii[area], out int structuresInside);
                 AddOwnWings(objective.OwnSupport, centre, 2f * _radii[area]);
-                AddAlliedRepairSources(objective.OwnSupport, _world, _roster, _owner, centre);
+                EnemyStructureScan.AddAlliedRepairSources(objective.OwnSupport, _world, _roster, _owner, centre);
                 // A4: a satellite holds a zone only inside its radius and only while no hostile owns the relay.
                 bool relayTeam = zone != null && !zone.Owner.IsNone && _roster.IsAllied(_owner, zone.Owner);
                 bool relayHostile = zone != null && !zone.Owner.IsNone && _roster.IsHostile(_owner, zone.Owner);
@@ -284,89 +284,6 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>
-        /// Adds every visible armed hostile structure within <paramref name="reach"/> of <paramref name="centre"/> to
-        /// <paramref name="defenders"/> and returns how many. Satellites and defend platforms are not units, so
-        /// intel never lists them. Each is rated by its platform type's weapon loadout. One seen once stays counted
-        /// while it stands (<paramref name="intel"/> remembers it): a zone with known platforms is never rated empty.
-        /// </summary>
-        public static int AddArmedStructures(ForceComposition defenders, AiWorldSnapshot world, IPlayerRoster roster,
-            IVisionService vision, ForceCompositionBuilder forces, HostileIntelModel intel, PlayerId owner,
-            Vector3 centre, float reach)
-        {
-            int count = 0;
-            IReadOnlyList<AiWorldSnapshot.Entry> structures = world.RaidStructures;
-            for (int i = 0; i < structures.Count; i++)
-            {
-                AiWorldSnapshot.Entry entry = structures[i];
-                if (EnemyZoneGeometry.PlanarDistance(entry.Position, centre) > reach || !IsArmedHostileStructure(entry, roster, owner))
-                    continue;
-                if (vision.IsVisible(owner, entry.Entity)) intel.RememberStructure(entry.Id);
-                else if (!intel.IsStructureKnown(entry.Id)) continue;
-                forces.AddStructure(defenders, entry.Entity);
-                count++;
-            }
-            return count;
-        }
-
-        /// <summary>Adds every living armed structure of the team within <paramref name="reach"/> of <paramref name="centre"/>.</summary>
-        public static void AddAlliedArmedStructures(ForceComposition force, AiWorldSnapshot world, IPlayerRoster roster,
-            ForceCompositionBuilder forces, PlayerId owner, Vector3 centre, float reach)
-        {
-            IReadOnlyList<AiWorldSnapshot.Entry> structures = world.RaidStructures;
-            for (int i = 0; i < structures.Count; i++)
-            {
-                AiWorldSnapshot.Entry entry = structures[i];
-                if (!roster.IsAllied(owner, entry.Owner) || entry.Entity.Status.IsDestroyed ||
-                    !entry.Entity.TryGetFacade(out IStructureKindFacade structure) ||
-                    structure.Kind != StructureKind.DefendPlatform ||
-                    EnemyZoneGeometry.PlanarDistance(entry.Position, centre) > reach) continue;
-                forces.AddStructure(force, entry.Entity);
-            }
-        }
-
-        /// <summary>
-        /// Adds the known hostile repairers whose repair radius covers <paramref name="centre"/>: they heal the hostile
-        /// side of a fight there. Seen once, a repairer stays counted while it stands, like an armed structure.
-        /// </summary>
-        public static void AddHostileRepairSources(ForceComposition force, AiWorldSnapshot world, IPlayerRoster roster,
-            IVisionService vision, HostileIntelModel intel, PlayerId owner, Vector3 centre)
-        {
-            IReadOnlyList<AiWorldSnapshot.Entry> structures = world.RaidStructures;
-            for (int i = 0; i < structures.Count; i++)
-            {
-                AiWorldSnapshot.Entry entry = structures[i];
-                if (!roster.IsHostile(owner, entry.Owner) || !TryGetRepairerCovering(entry, centre, out RepairProfile profile))
-                    continue;
-                if (vision.IsVisible(owner, entry.Entity)) intel.RememberStructure(entry.Id);
-                else if (!intel.IsStructureKnown(entry.Id)) continue;
-                force.AddRepairSource(profile.FractionPerTick / profile.Interval, profile.MaxHealersPerTarget);
-            }
-        }
-
-        /// <summary>Adds the team's working repairers whose repair radius covers <paramref name="centre"/>.</summary>
-        public static void AddAlliedRepairSources(ForceComposition force, AiWorldSnapshot world, IPlayerRoster roster,
-            PlayerId owner, Vector3 centre)
-        {
-            IReadOnlyList<AiWorldSnapshot.Entry> structures = world.RaidStructures;
-            for (int i = 0; i < structures.Count; i++)
-            {
-                AiWorldSnapshot.Entry entry = structures[i];
-                if (!roster.IsAllied(owner, entry.Owner) || !TryGetRepairerCovering(entry, centre, out RepairProfile profile))
-                    continue;
-                force.AddRepairSource(profile.FractionPerTick / profile.Interval, profile.MaxHealersPerTarget);
-            }
-        }
-
-        private static bool TryGetRepairerCovering(AiWorldSnapshot.Entry entry, Vector3 centre, out RepairProfile profile)
-        {
-            profile = null;
-            if (entry.Entity.Status.IsDestroyed || !entry.Entity.TryGetFacade(out IRepairSourceFacade source) ||
-                !source.CanRepair || EnemyZoneGeometry.PlanarDistance(entry.Position, centre) > source.Profile.Radius) return false;
-            profile = source.Profile;
-            return true;
-        }
-
-        /// <summary>
         /// Adds this AI's living armed structures within <paramref name="reach"/> of the zone centre and returns how many;
         /// <paramref name="inside"/> counts those within <paramref name="radius"/>.
         /// </summary>
@@ -402,19 +319,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
         }
 
-        /// <summary>A living, visible hostile satellite or defend platform.</summary>
-        public static bool IsArmedHostileStructure(AiWorldSnapshot.Entry entry, IPlayerRoster roster,
-            IVisionService vision, PlayerId owner) =>
-            IsArmedHostileStructure(entry, roster, owner) && vision.IsVisible(owner, entry.Entity);
-
-        private static bool IsArmedHostileStructure(AiWorldSnapshot.Entry entry, IPlayerRoster roster, PlayerId owner) =>
-            roster.IsHostile(owner, entry.Owner) && !entry.Entity.Status.IsDestroyed &&
-            entry.Entity.TryGetFacade(out IStructureKindFacade structure) &&
-            structure.Kind == StructureKind.DefendPlatform;
-
         /// <summary>Adds the visible armed hostile structures whose weapons cover <paramref name="position"/>.</summary>
         public int AddStaticDefenders(ForceComposition defenders, Vector3 position) =>
-            AddArmedStructures(defenders, _world, _roster, _vision, _forceBuilder, _intel, _owner, position,
+            EnemyStructureScan.AddArmedStructures(defenders, _world, _roster, _vision, _forceBuilder, _intel, _owner, position,
                 STATIC_DEFENSE_REACH);
 
         private int BuildDefenders(ForceComposition defenders, int area)
@@ -426,8 +333,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             float reach = ZONE_DEFENDER_MARGIN + radius;
             _defenderRadiusSquared = reach * reach;
             _picture.BuildKnownFromConfident(defenders, _includeDefender);
-            AddHostileRepairSources(defenders, _world, _roster, _vision, _intel, _owner, centre);
-            return AddArmedStructures(defenders, _world, _roster, _vision, _forceBuilder, _intel, _owner, centre,
+            EnemyStructureScan.AddHostileRepairSources(defenders, _world, _roster, _vision, _intel, _owner, centre);
+            return EnemyStructureScan.AddArmedStructures(defenders, _world, _roster, _vision, _forceBuilder, _intel, _owner, centre,
                 2f * radius + STATIC_DEFENSE_REACH);
         }
 
