@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "TODOs/Refactoring/Clean_Architecture_Review/S1_Consolidated_Map - Facades.md",
+                "file": "TODOs/Refactoring/Clean_Architecture_Refactor_Waves.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "S1_Consolidated_Map - Facades"
+              "title": "Clean_Architecture_Refactor_Waves"
             }
           }
         ]
@@ -187,8 +187,16 @@
   },
   "active": "e17a8edeb3fbb227",
   "lastOpenFiles": [
-    "TODOs/Refactoring/Clean_Architecture_Review/S1_Consolidated_Map - Moves.md",
+    "TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W6 Prep.md",
+    "TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W6 Prep.md.tmp.38892.117a384e8c51",
+    "TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W5 Prep.md",
+    "TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W5 Prep.md.tmp.38892.f993d00a93f9",
+    "TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W9 Prep - Project Organization.md",
+    "TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W9 Prep - Project Organization.md.tmp.38892.b8167b4d6126",
+    "TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W9 Prep.md",
+    "TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W8-d Prep.md",
     "TODOs/Refactoring/Clean_Architecture_Review/S1_Consolidated_Map - Facades.md",
+    "TODOs/Refactoring/Clean_Architecture_Review/S1_Consolidated_Map - Moves.md",
     "TODOs/Refactoring/Clean_Architecture_Review/S1_Consolidated_Map.md",
     "TODOs/Refactoring/Clean_Architecture_Review.md",
     "TODOs/Refactoring/Clean_Architecture_Review/S1_Consolidated_Map.md.tmp.37264.0ae9169802d2",
@@ -205,7 +213,6 @@
     "TODOs/Refactoring/Clean_Architecture_Review/Q8_Todo_Review_Sweep.md",
     "TODOs/Refactoring/Clean_Architecture_Review/Q7_CPU_Hot_Path_Protection.md",
     "TODOs/Refactoring/Clean_Architecture_Review/Q7_CPU_Hot_Path_Protection - Inventory.md",
-    "TODOs/Refactoring/Clean_Architecture_Review/sed3Bo1NN",
     "TODOs/Refactoring/Clean_Architecture_Review/Q5_HUD_Move_Audit.md",
     "TODOs/Refactoring/Clean_Architecture_Review/Q6_Platform_Menu_AI_Questions.md",
     "TODOs/Refactoring/Clean_Architecture_Review/Q3_Combat_Health_Abilities.md",
@@ -216,13 +223,6 @@
     "Review/Features/Enemy_AI_Hit_And_Run.md",
     "TODOs/Refactoring/Clean_Architecture_Review/19_Battle_UI - MVP Conformance.md",
     "TODOs/Refactoring/Clean_Architecture_Review/19_Battle_UI - Inventory.md",
-    "TODOs/Refactoring/Clean_Architecture_Review/18_Persistence - Inventory.md",
-    "TODOs/Refactoring/Clean_Architecture_Review/20_Menu_Tutorial - Inventory.md",
-    "TODOs/Refactoring/Clean_Architecture_Review/16_Enemy_AI - B Services.md",
-    "TODOs/Refactoring/Clean_Architecture_Review/16_Enemy_AI - B Services Inventory.md",
-    "TODOs/Refactoring/Clean_Architecture_Review/14_Map_Capture - Inventory.md.tmp.37264.836b92a55c82",
-    "TODOs/Refactoring/Clean_Architecture_Review/14_Map_Capture.md.tmp.37264.2dbef9b45cc6",
-    "TODOs/Refactoring/Clean_Architecture_Review/16_Enemy_AI - A EnemyFaction.md",
     "Review/Features/Enemy_AI_Fleet_Jobs_And_Budget_Tiers.png",
     "TODOs/Features/Enemy_AI_Fleet_Jobs_And_Budget_Tiers.png",
     "TODOs/Features/Auto_Ability_Target_Coordinator.png",
