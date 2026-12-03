@@ -14,7 +14,7 @@ namespace EmpireAtWar.Platform.Analytics
     /// battle result or abandoned when the scene closes without one.
     /// </summary>
     public sealed class MatchAnalyticsTracker : IInitializable, ILateDisposable,
-        IObserver<BattleState>, IObserver<BattleResult>, IObserver<UserNotifierState>
+        IObserver<BattleState>, IObserver<BattleResult>
     {
         private readonly IAnalyticsService _analytics;
         private readonly BattleDefinition _battle;
@@ -24,7 +24,7 @@ namespace EmpireAtWar.Platform.Analytics
         private readonly IShipService _ships;
         private readonly INotifier<BattleState> _battleState;
         private readonly INotifier<BattleResult> _battleResult;
-        private readonly IUserStateNotifier _userState;
+        private readonly ISkirmishFlow _flow;
 
         private bool _isLoadedSave;
         private bool _isFinished;
@@ -40,7 +40,7 @@ namespace EmpireAtWar.Platform.Analytics
 
         public MatchAnalyticsTracker(IAnalyticsService analytics, BattleDefinition battle, BattleSession game,
             BattleClock clock, ILocalPlayer localPlayer, IShipService ships, INotifier<BattleState> battleState,
-            INotifier<BattleResult> battleResult, IUserStateNotifier userState)
+            INotifier<BattleResult> battleResult, ISkirmishFlow flow)
         {
             _analytics = analytics;
             _battle = battle;
@@ -50,7 +50,7 @@ namespace EmpireAtWar.Platform.Analytics
             _ships = ships;
             _battleState = battleState;
             _battleResult = battleResult;
-            _userState = userState;
+            _flow = flow;
         }
 
         public void Initialize()
@@ -58,7 +58,7 @@ namespace EmpireAtWar.Platform.Analytics
             // The restore step consumes the pending save later in the startup sequence.
             _isLoadedSave = _game.PendingBattleSave != null;
             _ships.ShipRemoved += HandleShipRemoved;
-            _userState.AddObserver(this);
+            _flow.MenuExitChosen += HandleMenuExit;
             _battleResult.AddObserver(this);
             _battleState.AddObserver(this);
         }
@@ -67,7 +67,7 @@ namespace EmpireAtWar.Platform.Analytics
         {
             _battleState.RemoveObserver(this);
             _battleResult.RemoveObserver(this);
-            _userState.RemoveObserver(this);
+            _flow.MenuExitChosen -= HandleMenuExit;
             _ships.ShipRemoved -= HandleShipRemoved;
             if (!IsStarted || _isFinished) return;
 
@@ -99,7 +99,7 @@ namespace EmpireAtWar.Platform.Analytics
             _analytics.Flush();
         }
 
-        public void UpdateState(UserNotifierState state)
+        private void HandleMenuExit(UserNotifierState state)
         {
             if (state == UserNotifierState.RestartBattle) _exitReason = MatchAbandonReason.Restart;
             else if (state == UserNotifierState.ExitGame) _exitReason = MatchAbandonReason.QuitToMenu;

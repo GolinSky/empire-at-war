@@ -1,9 +1,8 @@
 namespace EmpireAtWar.Battle.Flow
 {
+    /// <summary>What the player chose in the pause menu to leave the battle.</summary>
     public enum UserNotifierState
     {
-        InGame = 0,
-        InMenu = 1,
         ExitGame = 2,
         RestartBattle = 3,
     }

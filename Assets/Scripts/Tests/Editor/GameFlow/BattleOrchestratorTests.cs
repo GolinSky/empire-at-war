@@ -23,7 +23,6 @@ namespace EmpireAtWar.Tests.Editor
         private StateRecorder _state;
         private SpeedRecorder _speed;
         private SkirmishFlowSubscriptions _subscriptions;
-        private UserStateNotifierStub _userStateNotifier;
         private NotifierStub<BattleResult> _battleVictoryNotifier;
 
         [SetUp]
@@ -38,10 +37,8 @@ namespace EmpireAtWar.Tests.Editor
                 inputLock: _inputLock,
                 stateModel: _stateModel, battle: SkirmishPreset.Default(),
                 session: new OfflineSession(PlayerId.None));
-            _userStateNotifier = new UserStateNotifierStub();
             _battleVictoryNotifier = new NotifierStub<BattleResult>();
-            _subscriptions = new SkirmishFlowSubscriptions(
-                _orchestrator, _battleVictoryNotifier, _userStateNotifier);
+            _subscriptions = new SkirmishFlowSubscriptions(_orchestrator, _battleVictoryNotifier);
             _state = new StateRecorder();
             _speed = new SpeedRecorder();
             _stateModel.AddObserver(_state);
@@ -241,7 +238,7 @@ namespace EmpireAtWar.Tests.Editor
         public void MenuPause_BlocksTimeControls()
         {
             _orchestrator.ToggleSpeedUp();
-            _orchestrator.UpdateState(UserNotifierState.InMenu);
+            _orchestrator.SetMenuOpen(true);
             Assert.That(_state.Value, Is.EqualTo(BattleState.Paused));
             Assert.That(Time.timeScale, Is.Zero);
 
@@ -263,8 +260,8 @@ namespace EmpireAtWar.Tests.Editor
                 _orchestrator.TogglePause();
             }
 
-            _orchestrator.UpdateState(UserNotifierState.InMenu);
-            _orchestrator.UpdateState(UserNotifierState.InGame);
+            _orchestrator.SetMenuOpen(true);
+            _orchestrator.SetMenuOpen(false);
 
             Assert.That(_state.Value, Is.EqualTo(isPaused ? BattleState.Paused : BattleState.Running));
             Assert.That(Time.timeScale, Is.EqualTo(scale));
@@ -282,15 +279,22 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void UserStateSubscription_PausesBattleAndStopsAfterDisposal()
+        public void MenuExit_ReportsTheChoiceBeforeLeaving()
         {
-            _userStateNotifier.Publish(UserNotifierState.InMenu);
-            Assert.That(_state.Value, Is.EqualTo(BattleState.Paused));
+            var choices = new List<UserNotifierState>();
+            int exitsWhenReported = -1;
+            _orchestrator.MenuExitChosen += choice =>
+            {
+                choices.Add(choice);
+                exitsWhenReported = _gameCommand.ExitCount;
+            };
 
-            _subscriptions.LateDispose();
-            _userStateNotifier.Publish(UserNotifierState.InGame);
+            _orchestrator.ExitFromMenu();
 
-            Assert.That(_state.Value, Is.EqualTo(BattleState.Paused));
+            Assert.That(choices, Is.EqualTo(new[] { UserNotifierState.ExitGame }));
+            Assert.That(exitsWhenReported, Is.Zero, "Analytics reads the choice before the scene changes.");
+            Assert.That(_gameCommand.ExitCount, Is.EqualTo(1));
+            Assert.That(Time.timeScale, Is.EqualTo(1f));
         }
 
         [Test]
@@ -390,10 +394,6 @@ namespace EmpireAtWar.Tests.Editor
                     observer.UpdateState(value);
                 }
             }
-        }
-
-        private sealed class UserStateNotifierStub : NotifierStub<UserNotifierState>, IUserStateNotifier
-        {
         }
 
         private sealed class GameCommandStub : IGameFlow

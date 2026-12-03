@@ -56,8 +56,19 @@ namespace EmpireAtWar.Tests.Editor
         private void InitializePauseMenu(BattleDefinition battle)
         {
             _pause = new PauseMenuUiController(_ui, _cancelRouter, null, _state,
-                null, _saveActions, _save, _inputLock, battle, new OfflineSession(PlayerId.None));
+                null, _saveActions, _save, _inputLock, battle, new OfflineSession(PlayerId.None), new SkirmishFlowStub());
             _pause.Initialize();
+        }
+
+        private sealed class SkirmishFlowStub : ISkirmishFlow
+        {
+            public event Action<UserNotifierState> MenuExitChosen;
+            public void TogglePause() { }
+            public void ToggleSpeedUp() { }
+            public void ExitSkirmish() { }
+            public void SetMenuOpen(bool isOpen) { }
+            public void RestartFromMenu() => MenuExitChosen?.Invoke(UserNotifierState.RestartBattle);
+            public void ExitFromMenu() => MenuExitChosen?.Invoke(UserNotifierState.ExitGame);
         }
 
         [TearDown]

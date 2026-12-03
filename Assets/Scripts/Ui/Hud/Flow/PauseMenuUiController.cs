@@ -16,14 +16,14 @@ using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Ui.Hud.Flow
 {
-    public class PauseMenuUiController : UiController, IUiRoute, IPauseMenuPresenter, IUserStateNotifier, IObserver<BattleState>, IInitializable, ILateDisposable
+    public class PauseMenuUiController : UiController, IUiRoute, IPauseMenuPresenter, IObserver<BattleState>, IInitializable, ILateDisposable
     {
         private readonly INotifier<BattleState> _battleState;
         private readonly IUiCancelRouter _cancelRouter;
         private readonly ISettingsRoute _settingsRoute;
         private PauseMenuUi _ui;
 
-        private List<IObserver<UserNotifierState>> _observers = new List<IObserver<UserNotifierState>>();
+        private readonly ISkirmishFlow _flow;
         private readonly TooltipRequests _tooltips;
         private TooltipHoverSubscription _tooltipHover;
 
@@ -45,9 +45,10 @@ namespace EmpireAtWar.Ui.Hud.Flow
             INotifier<BattleState> battleState,
             ITooltipService tooltipService, BattleSaveActions saves,
             ISaveGameRoute saveGameRoute, IInputLock inputLock, BattleDefinition battle,
-            IMatchSession session) : base(uiService, cancelRouter)
+            IMatchSession session, ISkirmishFlow flow) : base(uiService, cancelRouter)
         {
             _session = session;
+            _flow = flow;
             _cancelRouter = cancelRouter;
             _settingsRoute = settingsRoute;
             _battleState = battleState;
@@ -118,7 +119,7 @@ namespace EmpireAtWar.Ui.Hud.Flow
             ReleaseInputLock();
             _ui.SetMenuVisible(false);
             Unfocus();
-            UpdateState(UserNotifierState.ExitGame);
+            _flow.ExitFromMenu();
         }
 
         public void RestartBattle()
@@ -127,7 +128,7 @@ namespace EmpireAtWar.Ui.Hud.Flow
             ReleaseInputLock();
             _ui.SetMenuVisible(false);
             Unfocus();
-            UpdateState(UserNotifierState.RestartBattle);
+            _flow.RestartFromMenu();
         }
 
         // Unconsumed Escape opens the menu; the open menu is focused, so the next Escape closes it.
@@ -157,9 +158,7 @@ namespace EmpireAtWar.Ui.Hud.Flow
                 Unfocus();
             }
 
-            UpdateState(isOpen
-                ? UserNotifierState.InMenu
-                : UserNotifierState.InGame);
+            _flow.SetMenuOpen(isOpen);
         }
 
         private void HandleTooltipHover(object key, TooltipAnchor anchor, object source) =>
@@ -193,29 +192,6 @@ namespace EmpireAtWar.Ui.Hud.Flow
             if (_menuInputLock == null) return;
             _menuInputLock.Dispose();
             _menuInputLock = null;
-        }
-
-        private void UpdateState(UserNotifierState state)
-        {
-            foreach (IObserver<UserNotifierState> observer in _observers)
-            {
-                observer.UpdateState(state);
-            }
-        }
-
-        public void AddObserver(IObserver<UserNotifierState> observer)
-        {
-            if (_observers.Contains(observer))
-            {
-                Debug.LogError($"{observer} is already in collection");
-                return;
-            }
-            _observers.Add(observer);
-        }
-
-        public void RemoveObserver(IObserver<UserNotifierState> observer)
-        {
-            _observers.Remove(observer);
         }
     }
 }

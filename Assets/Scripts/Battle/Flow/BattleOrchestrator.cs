@@ -11,8 +11,7 @@ namespace EmpireAtWar.Battle.Flow
     /// <summary>
     /// Runs the battle startup and owns <see cref="BattleState"/>, <see cref="GameSpeed"/> and the time scale.
     /// </summary>
-    public class BattleOrchestrator : ISkirmishFlow, IInitializable, ILateDisposable,
-        IObserver<UserNotifierState>, IObserver<BattleResult>
+    public class BattleOrchestrator : ISkirmishFlow, IInitializable, ILateDisposable, IObserver<BattleResult>
     {
         private const float FAST_TIME_SCALE = 4f;
         private const float NORMAL_TIME_SCALE = 1f;
@@ -30,6 +29,8 @@ namespace EmpireAtWar.Battle.Flow
         private IDisposable _loadingInputLock;
         private bool _isMenuOpen;
         private bool _isPausedBeforeMenu;
+
+        public event Action<UserNotifierState> MenuExitChosen;
 
         public BattleOrchestrator(
             IGameFlow gameCommand,
@@ -89,29 +90,28 @@ namespace EmpireAtWar.Battle.Flow
             ApplyTimeScale();
         }
 
-        public void UpdateState(UserNotifierState notifierState)
+        public void RestartFromMenu()
         {
-            if (notifierState == UserNotifierState.RestartBattle)
-            {
-                Time.timeScale = NORMAL_TIME_SCALE;
-                _startupCancellation.Cancel();
-                _gameCommand.StartBattle(_battle);
-                return;
-            }
+            MenuExitChosen?.Invoke(UserNotifierState.RestartBattle);
+            Time.timeScale = NORMAL_TIME_SCALE;
+            _startupCancellation.Cancel();
+            _gameCommand.StartBattle(_battle);
+        }
 
-            if (notifierState == UserNotifierState.ExitGame)
-            {
-                ExitSkirmish();
-                return;
-            }
+        public void ExitFromMenu()
+        {
+            MenuExitChosen?.Invoke(UserNotifierState.ExitGame);
+            ExitSkirmish();
+        }
 
+        public void SetMenuOpen(bool isMenuOpen)
+        {
             // Online battles share one time scale: the menu never pauses them.
             if (_session.IsOnline)
             {
                 return;
             }
 
-            bool isMenuOpen = notifierState == UserNotifierState.InMenu;
             if (isMenuOpen == _isMenuOpen || !IsPlaying())
             {
                 return;
