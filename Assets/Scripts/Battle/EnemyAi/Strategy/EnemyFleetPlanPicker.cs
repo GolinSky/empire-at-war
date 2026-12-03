@@ -1,0 +1,263 @@
+using System;
+using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Economy;
+using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Squadrons;
+using System.Collections.Generic;
+using EmpireAtWar.Battle.Flow;
+using EmpireAtWar.Battle.Players;
+using UnityEngine;
+
+namespace EmpireAtWar.Battle.EnemyAi
+{
+    /// <summary>
+    /// <see cref="EnemyProductionStrategy"/>'s fleet plan pick: counter-weighted job deficits, the kept pick being saved
+    /// for and production's view of each unit type (<see cref="IFleetUnitStatus"/>).
+    /// </summary>
+    internal sealed class EnemyFleetPlanPicker
+    {
+        /// <summary>
+        /// A small or losing fleet without station pressure may save this long for a fleet plan unit, so its income
+        /// reaches cruisers and capitals instead of the cheapest ship it can pay for now.
+        /// </summary>
+        private const float PLAN_SHORT_SAVE_SECONDS = 30f;
+        /// <summary>
+        /// Money of at least this share of one wave bill, with nothing of the current wave queueable, buys from the
+        /// next wave. Half a wave: the 2026-12-01 20:00 AIs held 26–60k against a bill of about 70k.
+        /// </summary>
+        private const float PLAN_AHEAD_BILL_SHARE = 0.5f;
+
+        private readonly EnemyPurchaseRules _rules;
+        private readonly EnemyShipPicker _ships;
+        private readonly IEconomyModelObserver _economyModel;
+        private readonly IEnemyAiStateProvider _stateProvider;
+        private readonly EnemyFactionModel _factionModel;
+        private readonly PlayerSlot _owner;
+        private readonly EnemyProductionDecisionModel _decisionModel;
+        private readonly EnemyUnitLimitModel _unitLimitModel;
+        private readonly ReinforcementData _reinforcementData;
+        private readonly ForceCompositionBuilder _forceBuilder;
+        private readonly UnitCombatProfileCatalog _profileCatalog;
+        private readonly EnemyCounterProductionModel _counterModel;
+        private readonly HostileIntelModel _intel;
+        private readonly EnemyStationPressureTracker _stationPressure;
+        private readonly EnemyFleetPlanModel _fleetPlan;
+        private readonly IIncomeRate _incomeRate;
+        private readonly FleetPlanSaving _planSaving = new FleetPlanSaving();
+        private readonly FleetUnitStatus _unitStatus;
+        private readonly float[] _jobWeights = new float[EnemyFleetPlanModel.JobCount];
+        private readonly List<double> _candidateScores = new List<double>();
+        private readonly System.Text.StringBuilder _fleetPlanText = new System.Text.StringBuilder();
+
+        internal EnemyFleetPlanPicker(
+            EnemyPurchaseRules rules,
+            EnemyShipPicker ships,
+            IEconomyModelObserver economyModel,
+            IEnemyAiStateProvider stateProvider,
+            EnemyFactionModel factionModel,
+            PlayerSlot owner,
+            EnemyProductionDecisionModel decisionModel,
+            EnemyUnitLimitModel unitLimitModel,
+            ReinforcementData reinforcementData,
+            ForceCompositionBuilder forceBuilder,
+            UnitCombatProfileCatalog profileCatalog,
+            EnemyCounterProductionModel counterModel,
+            HostileIntelModel intel,
+            EnemyStationPressureTracker stationPressure,
+            EnemyFleetPlanModel fleetPlan,
+            IIncomeRate incomeRate)
+        {
+            _rules = rules;
+            _ships = ships;
+            _economyModel = economyModel;
+            _stateProvider = stateProvider;
+            _factionModel = factionModel;
+            _owner = owner;
+            _decisionModel = decisionModel;
+            _unitLimitModel = unitLimitModel;
+            _reinforcementData = reinforcementData;
+            _forceBuilder = forceBuilder;
+            _profileCatalog = profileCatalog;
+            _counterModel = counterModel;
+            _intel = intel;
+            _stationPressure = stationPressure;
+            _fleetPlan = fleetPlan;
+            _incomeRate = incomeRate;
+            _unitStatus = new FleetUnitStatus(this);
+        }
+
+        /// <summary>Re-evaluates the fleet plan's tier, wave and job fill with the current money and income.</summary>
+        internal void Evaluate() =>
+            _fleetPlan.Evaluate(_economyModel.Money, _incomeRate.IncomePerSecond, _unitStatus);
+
+        /// <summary>
+        /// The fleet plan buys from level 2 while a job of its template can be ordered. A critical station, missing
+        /// capture wings and a fleet that dies fast keep their own paths (what arrives in time); level 1 keeps the
+        /// opening rules (capture wings, at most two level-1 corvettes).
+        /// </summary>
+        internal bool UsesFleetPlan(bool critical, bool needsCaptureWings) =>
+            _factionModel.CurrentLevel >= 2 && !critical && !needsCaptureWings && _fleetPlan.HasOpenJobs &&
+            !_stateProvider.TryGetFleetEmergency(out _, out _);
+
+        /// <summary>
+        /// The fleet plan's next unit. Under station pressure only the money counts; a fleet that must buy now
+        /// (<paramref name="buyNow"/>) may save <see cref="PLAN_SHORT_SAVE_SECONDS"/> of income; a strong one up to the
+        /// wave budget. Wings join from the minimum fleet on, while wings have room. A pick the money does not pay yet is
+        /// kept as the pick (<see cref="FleetPlanSaving"/>) until it is bought, cannot be ordered, no longer fits, or
+        /// the station comes under pressure.
+        /// </summary>
+        internal bool TrySelectPlanUnit(int shipCount, bool hasSquadronRoom, bool buyNow,
+            out UnitTypeId selectedId, out FactionData selectedData)
+        {
+            selectedId = default;
+            selectedData = null;
+            UpdateJobWeights();
+            // The plan's own wing gaps open wing buys for the plan only: free hangar fighters over their target must not
+            // close the bomber job (2026-12-01 20:00: FighterCover 10/4 held BomberStrike at 5/10). The other wing paths
+            // keep the total wing limit (2026-12-01 22:00: 75 wings in 5 minutes when they shared this rule).
+            bool planWingGap = _fleetPlan.GetDeficit(FleetJob.BomberStrike) +
+                _fleetPlan.GetDeficit(FleetJob.FighterCover) > 0;
+            bool allowWings = (hasSquadronRoom || planWingGap) && !_decisionModel.NeedsMinimumFleet(shipCount);
+            float spendLimit = _stationPressure.HasPressure ? _economyModel.Money
+                : buyNow ? _economyModel.Money + _incomeRate.IncomePerSecond * PLAN_SHORT_SAVE_SECONDS
+                : _fleetPlan.Budget;
+            int free = _rules.PurchaseCapacityLimit - _unitLimitModel.CurrentUnitCapacity;
+            if (!_stationPressure.HasPressure && _planSaving.TryGet(BattleClock.CurrentElapsed, out FleetPlanPick kept) &&
+                CanOrderForPlan(kept.Unit) && _rules.GetData(kept.Unit).UnitCapacity <= free)
+            {
+                selectedId = kept.Unit;
+                selectedData = _rules.GetData(kept.Unit);
+                if (_rules.IsAffordable(selectedData)) _planSaving.Clear();
+                RecordFleetPlan(true, kept, spendLimit, false, true);
+                return true;
+            }
+            _planSaving.Clear();
+            bool found = _fleetPlan.TrySelect(_unitStatus, spendLimit, free, _rules.GetLargestOwnCapacity(), _jobWeights,
+                true, allowWings, out FleetPlanPick pick);
+            bool ahead = !found && !_stationPressure.HasPressure && _economyModel.Money >=
+                             PLAN_AHEAD_BILL_SHARE * _fleetPlan.GetBill(_fleetPlan.Tier, _unitStatus) &&
+                         _fleetPlan.TrySelectNextWave(_unitStatus, _economyModel.Money, free, _rules.GetLargestOwnCapacity(),
+                             _jobWeights, true, allowWings, out pick);
+            found |= ahead;
+            RecordFleetPlan(found, pick, spendLimit, ahead, false);
+            if (!found) return false;
+            selectedId = pick.Unit;
+            selectedData = _rules.GetData(pick.Unit);
+            if (!_stationPressure.HasPressure && pick.FitsCapacity && !_rules.IsAffordable(selectedData))
+                _planSaving.Track(pick, BattleClock.CurrentElapsed);
+            return true;
+        }
+
+        /// <summary>
+        /// Counter picks weight the job deficits instead of picking the unit: a job's weight is 1 + the best counter
+        /// score among its units ÷ the best score of all units; 1 for every job while no hostile is known. Screen is
+        /// the exception: its raise goes to the fighter wings (<see cref="EnemyFleetPlanModel.PreferFightersOverScreen"/>).
+        /// </summary>
+        private void UpdateJobWeights()
+        {
+            Array.Fill(_jobWeights, 1f);
+            RaiseCounterJobWeights();
+            EnemyFleetPlanModel.PreferFightersOverScreen(_jobWeights);
+        }
+
+        /// <remarks>Reuses the ship picker's counter scratch (forces, live counts, candidates).</remarks>
+        private void RaiseCounterJobWeights()
+        {
+            ForceComposition hostileForce = _ships.HostileForce;
+            ForceComposition ownForce = _ships.OwnForce;
+            List<ProductionCandidate> candidates = _ships.Candidates;
+            List<UnitTypeId> candidateIds = _ships.CandidateIds;
+            if (!_stateProvider.TryCopyOutmatchingArmada(hostileForce))
+                _forceBuilder.BuildKnown(hostileForce, _intel, Time.time, sighting => true);
+            if (hostileForce.IsEmpty) return;
+            PlayerId self = _owner.Id;
+            _forceBuilder.Build(ownForce, entity => entity.Owner == self, _ships.LiveUnitCounts);
+            candidates.Clear();
+            candidateIds.Clear();
+            _ships.CandidateData.Clear();
+            foreach (KeyValuePair<ShipType, FactionData> option in _factionModel.ShipFactionData)
+                _ships.AddCounterOption<ShipUnitRequest>(UnitTypeId.Ship(option.Key), option.Key.ToString(), option.Value,
+                    _rules.IsAvailable(option.Value), true, false);
+            foreach (KeyValuePair<SquadronType, FactionData> option in _factionModel.SquadronFactionData)
+                _ships.AddCounterOption<SquadronUnitRequest>(UnitTypeId.Squadron(option.Key), option.Key.ToString(),
+                    option.Value, _rules.IsAvailable(option.Value) && !option.Value.IsHero, true, false);
+            _counterModel.ScoreAll(ownForce, hostileForce, candidates, _candidateScores, _economyModel.Money,
+                _reinforcementData.MaxUnitCapacity);
+            double best = 0.0;
+            foreach (double score in _candidateScores) best = Math.Max(best, score);
+            if (best <= 0.0) return;
+            for (int i = 0; i < _candidateScores.Count; i++)
+                if (_candidateScores[i] > 0.0)
+                    _fleetPlan.RaiseJobWeight(candidateIds[i], 1f + (float)(_candidateScores[i] / best), _jobWeights);
+        }
+
+        /// <summary>One <c>fleetPlan</c> row per plan evaluation: tier, wave, the pick or the wait, and every job's fill.</summary>
+        private void RecordFleetPlan(bool found, FleetPlanPick pick, float spendLimit, bool ahead, bool kept)
+        {
+            _fleetPlanText.Clear();
+            _fleetPlanText.Append(FormattableString.Invariant(
+                $"tier={_fleetPlan.Tier};wave={_fleetPlan.Wave};budget={_fleetPlan.Budget:F0};spend={spendLimit:F0};"));
+            if (found)
+                _fleetPlanText.Append(
+                    $"job={pick.Job};unit={pick.Unit};grade={pick.Grade};fits={pick.FitsCapacity};ahead={ahead};kept={kept};");
+            _fleetPlanText.Append("deficits=");
+            for (int i = 0; i < EnemyFleetPlanModel.JobCount; i++)
+            {
+                FleetJob job = (FleetJob)i;
+                _fleetPlanText.Append(FormattableString.Invariant(
+                    $"{job}:{_fleetPlan.GetFilled(job)}/{_fleetPlan.GetTarget(job)}x{_jobWeights[i]:F2},"));
+            }
+            _fleetPlanText.Append(found ? ";reason=pick" : ";reason=wait");
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "fleetPlan", _fleetPlanText.ToString());
+        }
+
+        /// <summary>
+        /// A fleet plan unit may be bought at all: unlocked, not a hero, below its purchase limit and able to land.
+        /// Plan picks skip the station-level tier floor (a level 5 station still buys a Carrack) and the level-1
+        /// corvette rules.
+        /// </summary>
+        private bool IsOfferedForPlan(UnitTypeId unit) =>
+            _rules.TryGetData(unit, out FactionData data) && _rules.IsAvailable(data) && !data.IsHero &&
+            (!unit.IsShip || _rules.IsShipClassAllowed(unit)) &&
+            _rules.GetReservedCount(unit) < EnemyUnitLimitModel.GetPurchaseLimit(data, true) &&
+            EnemyUnitLimitModel.GetCapacity(data, true) <= _rules.PurchaseCapacityLimit;
+
+        /// <summary><see cref="IsOfferedForPlan"/> and may be queued now: queue limit, no build of the type waiting.</summary>
+        private bool CanOrderForPlan(UnitTypeId unit) =>
+            IsOfferedForPlan(unit) && (unit.IsShip
+                ? _rules.CanReserve<ShipUnitRequest>(unit.ShipType.ToString(), _rules.GetData(unit), true)
+                : _rules.CanReserve<SquadronUnitRequest>(unit.SquadronType.ToString(), _rules.GetData(unit), true));
+
+        /// <summary>D4: wings the hangars of owned ships field; bomber wings fill BomberStrike, the rest FighterCover.</summary>
+        private int CountHangarWings(FleetJob job)
+        {
+            int count = 0;
+            foreach (KeyValuePair<ShipType, FactionData> option in _factionModel.ShipFactionData)
+            {
+                int owned = _unitLimitModel.GetReservedCount<ShipUnitRequest>(option.Key.ToString());
+                if (owned == 0) continue;
+                foreach (UnitCombatProfile wing in _profileCatalog.Get(UnitTypeId.Ship(option.Key)).Hangar)
+                    if (wing.ShipClass == ShipClass.Bomber == (job == FleetJob.BomberStrike)) count += owned;
+            }
+            return count;
+        }
+
+        /// <summary>Production's view of each unit type for the fleet plan.</summary>
+        private sealed class FleetUnitStatus : IFleetUnitStatus
+        {
+            private readonly EnemyFleetPlanPicker _picker;
+
+            public FleetUnitStatus(EnemyFleetPlanPicker picker) => _picker = picker;
+
+            public bool IsUnlocked(UnitTypeId unit) =>
+                _picker._rules.TryGetData(unit, out FactionData data) && _picker._rules.IsAvailable(data);
+
+            public bool IsOffered(UnitTypeId unit) => _picker.IsOfferedForPlan(unit);
+            public bool CanOrder(UnitTypeId unit) => _picker.CanOrderForPlan(unit);
+            public float GetPrice(UnitTypeId unit) => _picker._rules.GetData(unit).Price;
+            public int GetCapacity(UnitTypeId unit) => _picker._rules.GetData(unit).UnitCapacity;
+            public int GetOwned(UnitTypeId unit) => _picker._rules.GetReservedCount(unit);
+            public int GetHangarWings(FleetJob job) => _picker.CountHangarWings(job);
+        }
+    }
+}

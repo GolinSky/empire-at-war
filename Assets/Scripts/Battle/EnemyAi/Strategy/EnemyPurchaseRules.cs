@@ -1,0 +1,165 @@
+using System;
+using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Economy;
+using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.DefendPlatforms;
+using EmpireAtWar.Battle.Entities.MiningFacilities;
+using EmpireAtWar.Battle.Entities.Squadrons;
+using System.Collections.Generic;
+using EmpireAtWar.Battle.Players;
+
+namespace EmpireAtWar.Battle.EnemyAi
+{
+    /// <summary>
+    /// <see cref="EnemyProductionStrategy"/>'s purchase rules: unlock level, price, queue and purchase limits, free
+    /// capacity and the reserved counts of each unit kind.
+    /// </summary>
+    internal sealed class EnemyPurchaseRules
+    {
+        private readonly IEnemyPurchaseProcessor _purchaseProcessor;
+        private readonly IEconomyModelObserver _economyModel;
+        private readonly IProductionAccess _productionAccess;
+        private readonly EnemyFactionModel _factionModel;
+        private readonly PlayerSlot _owner;
+        private readonly EnemyUnitLimitModel _unitLimitModel;
+        private readonly ReinforcementData _reinforcementData;
+        private readonly UnitCombatProfileCatalog _profileCatalog;
+
+        internal EnemyPurchaseRules(
+            IEnemyPurchaseProcessor purchaseProcessor,
+            IEconomyModelObserver economyModel,
+            IProductionAccess productionAccess,
+            EnemyFactionModel factionModel,
+            PlayerSlot owner,
+            EnemyUnitLimitModel unitLimitModel,
+            ReinforcementData reinforcementData,
+            UnitCombatProfileCatalog profileCatalog)
+        {
+            _purchaseProcessor = purchaseProcessor;
+            _economyModel = economyModel;
+            _productionAccess = productionAccess;
+            _factionModel = factionModel;
+            _owner = owner;
+            _unitLimitModel = unitLimitModel;
+            _reinforcementData = reinforcementData;
+            _profileCatalog = profileCatalog;
+        }
+
+        /// <summary>Population the AI may pay for: the fleet cap plus the held reserve.</summary>
+        internal int PurchaseCapacityLimit =>
+            EnemyUnitLimitModel.GetPurchaseCapacityLimit(_reinforcementData.MaxUnitCapacity);
+
+        internal bool CanReserve<TRequest>(string requestId, FactionData data, bool ignoreUsedCapacity = false)
+        {
+            bool isCombatUnit = typeof(TRequest) == typeof(ShipUnitRequest) || typeof(TRequest) == typeof(SquadronUnitRequest);
+            // The per-type queue and purchase limits are the human ones (W69, D6).
+            return _purchaseProcessor.CanQueue(requestId, ProductionModel.GetQueueLimit(data, isCombatUnit)) &&
+                (typeof(TRequest) != typeof(ShipUnitRequest) || !_purchaseProcessor.HasWaitingBuild(requestId)) &&
+                _unitLimitModel.GetReservedCount<TRequest>(requestId) <
+                    EnemyUnitLimitModel.GetPurchaseLimit(data, isCombatUnit) &&
+                EnemyUnitLimitModel.GetCapacity(data, isCombatUnit) <= PurchaseCapacityLimit -
+                    (ignoreUsedCapacity ? 0 : _unitLimitModel.CurrentUnitCapacity);
+        }
+
+        internal bool IsAvailable(FactionData data)
+        {
+            return data.AvailableLevel <= _factionModel.CurrentLevel;
+        }
+
+        internal bool IsAffordable(FactionData data)
+        {
+            return data.Price <= _economyModel.Money;
+        }
+
+        internal bool FitsRemainingCapacity(FactionData data) =>
+            data.UnitCapacity <= PurchaseCapacityLimit - _unitLimitModel.CurrentUnitCapacity;
+
+        internal bool IsShipClassAllowed(UnitTypeId shipId) =>
+            (_factionModel.CurrentLevel != 1 || _profileCatalog.Get(shipId).ShipClass == ShipClass.Corvette) &&
+            CanLandShip(shipId);
+
+        internal bool TryGetData(UnitTypeId unit, out FactionData data) => unit.IsShip
+            ? _factionModel.ShipFactionData.TryGetValue(unit.ShipType, out data)
+            : _factionModel.SquadronFactionData.TryGetValue(unit.SquadronType, out data);
+
+        internal FactionData GetData(UnitTypeId unit) => unit.IsShip
+            ? _factionModel.ShipFactionData[unit.ShipType]
+            : _factionModel.SquadronFactionData[unit.SquadronType];
+
+        internal int GetReservedCount(UnitTypeId unit) => unit.IsShip
+            ? _unitLimitModel.GetReservedCount<ShipUnitRequest>(unit.ShipType.ToString())
+            : _unitLimitModel.GetReservedCount<SquadronUnitRequest>(unit.SquadronType.ToString());
+
+        internal int CountReservedShips()
+        {
+            int count = 0;
+            foreach (KeyValuePair<ShipType, FactionData> option
+                     in _factionModel.ShipFactionData)
+            {
+                count += _unitLimitModel.GetReservedCount<ShipUnitRequest>(
+                    option.Key.ToString());
+            }
+
+            return count;
+        }
+
+        internal int CountReservedMiningFacilities()
+        {
+            int count = 0;
+            foreach (KeyValuePair<MiningFacilityType, FactionData> option
+                     in _factionModel.MiningFactions)
+            {
+                count += _unitLimitModel.GetReservedCount<MiningFacilityUnitRequest>(
+                    option.Key.ToString());
+            }
+
+            return count;
+        }
+
+        internal int CountReservedDefensePlatforms()
+        {
+            int count = 0;
+            foreach (KeyValuePair<DefendPlatformType, FactionData> option
+                     in _factionModel.DefendPlatforms)
+            {
+                count += _unitLimitModel.GetReservedCount<DefendPlatformUnitRequest>(
+                    option.Key.ToString());
+            }
+
+            return count;
+        }
+
+        internal int CountReservedSquadrons()
+        {
+            int squadronCount = 0;
+            foreach (KeyValuePair<SquadronType, FactionData> option
+                     in _factionModel.SquadronFactionData)
+            {
+                squadronCount += _unitLimitModel.GetReservedCount<SquadronUnitRequest>(
+                    option.Key.ToString());
+            }
+
+            return squadronCount;
+        }
+
+        /// <summary>Population of the largest own ship type, alive or bought.</summary>
+        internal int GetLargestOwnCapacity()
+        {
+            int largest = 0;
+            foreach (KeyValuePair<ShipType, FactionData> option in _factionModel.ShipFactionData)
+                if (_unitLimitModel.GetReservedCount<ShipUnitRequest>(option.Key.ToString()) > 0)
+                    largest = Math.Max(largest, option.Value.UnitCapacity);
+            return largest;
+        }
+
+        /// <summary>
+        /// W56: with no living own station an assault capital lands only beside the group body, which may be gone when
+        /// its long build ends. So without an own station no assault capital is bought (2026-11-29 F5: 65 failed
+        /// MC80Justice landings and 3 refunds after the Rebel station fell); ships bought before still land beside the
+        /// body or are refunded.
+        /// </summary>
+        private bool CanLandShip(UnitTypeId shipId) =>
+            _productionAccess.ProductionHost == _owner.Id && _productionAccess.HasHostBase ||
+            !_factionModel.IsAssaultCapital(shipId.ShipType, _profileCatalog.Get(shipId).ShipClass);
+    }
+}
