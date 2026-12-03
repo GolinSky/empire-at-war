@@ -88,15 +88,6 @@ namespace EmpireAtWar.Battle.EnemyAi
             BlockedZoneIds != null && !zone.IsHeldUnderAttack && BlockedZoneIds.Contains(zone.Id);
 
         /// <summary>
-        /// The capture is finished and no armed hostile is left (no unit, no platform): from now on the garrison rule
-        /// decides who stays (W65).
-        /// </summary>
-        public static bool IsCleared(EnemyZoneObjective zone) => zone.IsOwned && HasNoArmedHostile(zone);
-
-        private static bool HasNoArmedHostile(EnemyZoneObjective zone) =>
-            !zone.IsThreatened && zone.Defenders.IsEmpty && zone.StaticDefenders == 0;
-
-        /// <summary>
         /// The zone's plan after the last <see cref="Allocate"/>: its <see cref="EnemyZoneObjective.Plan"/>, or
         /// <see cref="EnemyZonePlan.RaidAndLeave"/> when the garrison it needs costs a larger share of the fleet than
         /// the zone is worth (<see cref="EnemyZoneObjective.WorthShare"/>). <see cref="EnemyZonePlan.HoldBackAndCounter"/>:
@@ -166,7 +157,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 EnemyZoneAssessment assessment = _evaluator.Assess(zones[zone], _force,
                     EnemyZoneEvaluator.COMMIT_ADVANTAGE);
-                _tiers.Add(EnemyZoneEvaluator.GetTier(zones[zone], assessment.Verdict, behindOnZones, StrongEconomy));
+                _tiers.Add(EnemyZoneRules.GetTier(zones[zone], assessment.Verdict, behindOnZones, StrongEconomy));
                 _scores.Add(assessment.Score -
                     TRAVEL_COST_SCALE * NearestFreeDistance(zone, ships.Count, distance, assignment));
                 if (!_served[zone] && !zones[zone].IsDenied && !IsBlocked(zones[zone])) _order.Add(zone);
@@ -177,7 +168,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 // Own wings take a zone with no armed hostile; ships go only where no wing holds it. A cleared zone is
                 // taken: only the garrison rule keeps ships there, no new ship is sent.
-                if (IsWingHeld(zones[zone]) || IsCleared(zones[zone])) continue;
+                if (IsWingHeld(zones[zone]) || EnemyZoneRules.IsCleared(zones[zone])) continue;
                 _force.Clear();
                 if (TryFill(zone, zones, ships, distance, assignment)) _served[zone] = true;
                 else if (GatherZone == RESERVE) GatherZone = zone;
@@ -195,7 +186,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _force.Clear();
             for (int other = 0; other < ships.Count; other++)
                 if (assignment[other] == zone) _force.Add(ships[other]);
-            if ((LeanZones || HasNoArmedHostile(zones[zone])) && IsGo(zones[zone], _force)) return false;
+            if ((LeanZones || EnemyZoneRules.HasNoArmedHostile(zones[zone])) && IsGo(zones[zone], _force)) return false;
             _force.Add(ships[ship]);
             return IsGo(zones[zone], _force);
         }
@@ -209,7 +200,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         private bool IsWingHeld(EnemyZoneObjective zone)
         {
-            if (!HasNoArmedHostile(zone) || !HasStrikecraft(zone.OwnSupport)) return false;
+            if (!EnemyZoneRules.HasNoArmedHostile(zone) || !HasStrikecraft(zone.OwnSupport)) return false;
             _force.Clear();
             return IsGo(zone, _force);
         }
@@ -232,7 +223,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             Func<int, int, float> distance, List<int> assignment)
         {
             EnemyZoneObjective objective = zones[zone];
-            if (IsCleared(objective))
+            if (EnemyZoneRules.IsCleared(objective))
             {
                 if (!objective.IsHostileNear && objective.HeldSeconds >= GARRISON_DWELL_SECONDS)
                     KeepGarrison(zone, objective, ships, distance, assignment);

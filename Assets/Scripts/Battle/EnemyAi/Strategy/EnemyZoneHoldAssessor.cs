@@ -88,14 +88,14 @@ namespace EmpireAtWar.Battle.EnemyAi
                 int failures = _caution.CountFailures(zone.Id, now);
                 int retakes = _caution.CountRetakes(zone.Id, now);
                 bool spawnNear = GetHostileSpawnDistance(centre) <= HOSTILE_SPAWN_NEAR_DISTANCE + radius;
-                float level = EnemyZoneCaution.GetLevel(failures,
+                float level = EnemyZoneRules.GetLevel(failures,
                     _caution.GetLosses(zone.Id, now) / Mathf.Max(1f, ownFleet.Value), spawnNear,
                     GetArmadaDistance(centre), rateReach(centre));
                 bool important = zone.IsCentre || zone.WorthShare >= EnemyZoneCaution.IMPORTANT_WORTH_SHARE;
                 bool gainsWithAlly = zone.IsDenied || _evaluator.Assess(zone, _withAllies,
                     EnemyZoneEvaluator.COMMIT_ADVANTAGE).Verdict == EnemyZoneVerdict.Go;
                 EnemyZonePlan plan = _caution.IsSkipped(zone.Id, now) && !zone.IsHeld ? EnemyZonePlan.Skip :
-                    EnemyZoneCaution.SelectPlan(level, failures, retakes, zone.IsHeld, important, gainsWithAlly, spawnNear);
+                    EnemyZoneRules.SelectPlan(level, failures, retakes, zone.IsHeld, important, gainsWithAlly, spawnNear);
                 if (plan == EnemyZonePlan.Skip && !_caution.IsSkipped(zone.Id, now)) _caution.Skip(zone.Id, now);
                 zone.SetPlan(plan, level);
             }

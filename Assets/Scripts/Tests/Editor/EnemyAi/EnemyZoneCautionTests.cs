@@ -49,30 +49,30 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Level_RisesWithFailedCapturesLossesSpawnAccessAndANearArmada()
         {
-            float calm = EnemyZoneCaution.GetLevel(0, 0f, false, float.PositiveInfinity, 1f);
+            float calm = EnemyZoneRules.GetLevel(0, 0f, false, float.PositiveInfinity, 1f);
 
-            Assert.That(EnemyZoneCaution.GetLevel(2, 0f, false, float.PositiveInfinity, 1f),
-                Is.GreaterThan(EnemyZoneCaution.GetLevel(1, 0f, false, float.PositiveInfinity, 1f)));
-            Assert.That(EnemyZoneCaution.GetLevel(1, 0f, false, float.PositiveInfinity, 1f), Is.GreaterThan(calm));
-            Assert.That(EnemyZoneCaution.GetLevel(0, 0.5f, false, float.PositiveInfinity, 1f), Is.GreaterThan(calm));
-            Assert.That(EnemyZoneCaution.GetLevel(0, 0f, true, float.PositiveInfinity, 1f), Is.GreaterThan(calm));
-            Assert.That(EnemyZoneCaution.GetLevel(0, 0f, false, 500f, 1f),
-                Is.GreaterThan(EnemyZoneCaution.GetLevel(0, 0f, false, 2500f, 1f)));
-            Assert.That(EnemyZoneCaution.GetLevel(0, 0f, false, float.PositiveInfinity, 0.5f), Is.GreaterThan(calm));
+            Assert.That(EnemyZoneRules.GetLevel(2, 0f, false, float.PositiveInfinity, 1f),
+                Is.GreaterThan(EnemyZoneRules.GetLevel(1, 0f, false, float.PositiveInfinity, 1f)));
+            Assert.That(EnemyZoneRules.GetLevel(1, 0f, false, float.PositiveInfinity, 1f), Is.GreaterThan(calm));
+            Assert.That(EnemyZoneRules.GetLevel(0, 0.5f, false, float.PositiveInfinity, 1f), Is.GreaterThan(calm));
+            Assert.That(EnemyZoneRules.GetLevel(0, 0f, true, float.PositiveInfinity, 1f), Is.GreaterThan(calm));
+            Assert.That(EnemyZoneRules.GetLevel(0, 0f, false, 500f, 1f),
+                Is.GreaterThan(EnemyZoneRules.GetLevel(0, 0f, false, 2500f, 1f)));
+            Assert.That(EnemyZoneRules.GetLevel(0, 0f, false, float.PositiveInfinity, 0.5f), Is.GreaterThan(calm));
         }
 
         [Test]
         public void Plan_RepeatedFailuresLeadToAllyCombinedThenSkip()
         {
-            float level = EnemyZoneCaution.GetLevel(EnemyZoneCaution.COMBINED_FAILURES, 0f, false,
+            float level = EnemyZoneRules.GetLevel(EnemyZoneRules.COMBINED_FAILURES, 0f, false,
                 float.PositiveInfinity, 1f);
 
-            EnemyZonePlan fresh = EnemyZoneCaution.SelectPlan(0f, 0, 0, false, true, true, false);
-            EnemyZonePlan combined = EnemyZoneCaution.SelectPlan(level, EnemyZoneCaution.COMBINED_FAILURES, 0, false,
+            EnemyZonePlan fresh = EnemyZoneRules.SelectPlan(0f, 0, 0, false, true, true, false);
+            EnemyZonePlan combined = EnemyZoneRules.SelectPlan(level, EnemyZoneRules.COMBINED_FAILURES, 0, false,
                 important: true, gainsWithAlly: true, hostileSpawnNear: false);
-            EnemyZonePlan minor = EnemyZoneCaution.SelectPlan(level, EnemyZoneCaution.COMBINED_FAILURES, 0, false,
+            EnemyZonePlan minor = EnemyZoneRules.SelectPlan(level, EnemyZoneRules.COMBINED_FAILURES, 0, false,
                 important: false, gainsWithAlly: true, hostileSpawnNear: false);
-            EnemyZonePlan skipped = EnemyZoneCaution.SelectPlan(level, EnemyZoneCaution.SKIP_FAILURES, 0, false,
+            EnemyZonePlan skipped = EnemyZoneRules.SelectPlan(level, EnemyZoneRules.SKIP_FAILURES, 0, false,
                 important: true, gainsWithAlly: true, hostileSpawnNear: false);
 
             Assert.That(fresh, Is.EqualTo(EnemyZonePlan.TakeAndHold));
@@ -84,23 +84,23 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Plan_FailedZoneWithoutGainEvenWithAllyHelpIsSkipped_AHeldZoneNever()
         {
-            Assert.That(EnemyZoneCaution.SelectPlan(1f, 1, 0, false, true, gainsWithAlly: false, hostileSpawnNear: false),
+            Assert.That(EnemyZoneRules.SelectPlan(1f, 1, 0, false, true, gainsWithAlly: false, hostileSpawnNear: false),
                 Is.EqualTo(EnemyZonePlan.Skip));
-            Assert.That(EnemyZoneCaution.SelectPlan(1f, 1, 0, false, true, gainsWithAlly: true, hostileSpawnNear: false),
+            Assert.That(EnemyZoneRules.SelectPlan(1f, 1, 0, false, true, gainsWithAlly: true, hostileSpawnNear: false),
                 Is.Not.EqualTo(EnemyZonePlan.Skip));
-            Assert.That(EnemyZoneCaution.SelectPlan(EnemyZoneCaution.SKIP_LEVEL, EnemyZoneCaution.SKIP_FAILURES, 1,
+            Assert.That(EnemyZoneRules.SelectPlan(EnemyZoneRules.SKIP_LEVEL, EnemyZoneRules.SKIP_FAILURES, 1,
                 held: true, important: true, gainsWithAlly: false, hostileSpawnNear: true), Is.Not.EqualTo(EnemyZonePlan.Skip));
         }
 
         [Test]
         public void Plan_RetakenZoneWithHostileSpawnAccessIsHeldFromOutside()
         {
-            float level = EnemyZoneCaution.GetLevel(1, 0f, true, float.PositiveInfinity, 1f);
+            float level = EnemyZoneRules.GetLevel(1, 0f, true, float.PositiveInfinity, 1f);
 
-            Assert.That(level, Is.GreaterThanOrEqualTo(EnemyZoneCaution.HOLD_BACK_LEVEL));
-            Assert.That(EnemyZoneCaution.SelectPlan(level, 1, 1, held: true, important: false, gainsWithAlly: true,
+            Assert.That(level, Is.GreaterThanOrEqualTo(EnemyZoneRules.HOLD_BACK_LEVEL));
+            Assert.That(EnemyZoneRules.SelectPlan(level, 1, 1, held: true, important: false, gainsWithAlly: true,
                 hostileSpawnNear: true), Is.EqualTo(EnemyZonePlan.HoldBackAndCounter));
-            Assert.That(EnemyZoneCaution.SelectPlan(level, 1, 1, held: true, important: false, gainsWithAlly: true,
+            Assert.That(EnemyZoneRules.SelectPlan(level, 1, 1, held: true, important: false, gainsWithAlly: true,
                 hostileSpawnNear: false), Is.EqualTo(EnemyZonePlan.TakeAndHold));
         }
 

@@ -7,7 +7,7 @@ namespace EmpireAtWar.Battle.EnemyAi
     {
         /// <summary>RaidAndLeave: the zone is taken and no armed hostile is left, so every ship leaves; no garrison.</summary>
         public static bool LeavesZone(EnemyZonePlan plan, EnemyZoneObjective zone) =>
-            plan == EnemyZonePlan.RaidAndLeave && EnemyZoneAllocator.IsCleared(zone);
+            plan == EnemyZonePlan.RaidAndLeave && EnemyZoneRules.IsCleared(zone);
 
         /// <summary>
         /// HoldBackAndCounter: while the zone is owned and quiet (no hostile near, inside or rated in it) its force waits

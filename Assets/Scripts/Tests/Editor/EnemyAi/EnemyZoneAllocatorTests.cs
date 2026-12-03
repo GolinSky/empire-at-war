@@ -91,10 +91,10 @@ namespace EmpireAtWar.Tests.Editor
             onePlatform.Reset("onePlatform", false, false, 500f, 30f, staticDefenders: 1, denyReason: null);
             onePlatform.SetWorth(true, 0f, 1f);
 
-            Assert.That(EnemyZoneAllocator.IsCleared(capturing), Is.False, "Not cleared before the capture is finished.");
-            Assert.That(EnemyZoneAllocator.IsCleared(oneDefender), Is.False, "One hostile ship left is not cleared.");
-            Assert.That(EnemyZoneAllocator.IsCleared(onePlatform), Is.False, "One hostile platform left is not cleared.");
-            Assert.That(EnemyZoneAllocator.IsCleared(Captured("cleared")), Is.True);
+            Assert.That(EnemyZoneRules.IsCleared(capturing), Is.False, "Not cleared before the capture is finished.");
+            Assert.That(EnemyZoneRules.IsCleared(oneDefender), Is.False, "One hostile ship left is not cleared.");
+            Assert.That(EnemyZoneRules.IsCleared(onePlatform), Is.False, "One hostile platform left is not cleared.");
+            Assert.That(EnemyZoneRules.IsCleared(Captured("cleared")), Is.True);
         }
 
         [Test]
@@ -293,11 +293,11 @@ namespace EmpireAtWar.Tests.Editor
         {
             EnemyZoneObjective centre = Zone("centre", centre: true);
 
-            Assert.That(EnemyZoneEvaluator.GetTier(centre, EnemyZoneVerdict.Assemble, behindOnZones: true),
+            Assert.That(EnemyZoneRules.GetTier(centre, EnemyZoneVerdict.Assemble, behindOnZones: true),
                 Is.EqualTo(4), "Weak: the centre is the last target, but still a target.");
-            Assert.That(EnemyZoneEvaluator.GetTier(centre, EnemyZoneVerdict.Assemble, true, strongEconomy: true),
+            Assert.That(EnemyZoneRules.GetTier(centre, EnemyZoneVerdict.Assemble, true, strongEconomy: true),
                 Is.LessThan(4));
-            Assert.That(EnemyZoneEvaluator.GetTier(centre, EnemyZoneVerdict.Go, behindOnZones: true),
+            Assert.That(EnemyZoneRules.GetTier(centre, EnemyZoneVerdict.Go, behindOnZones: true),
                 Is.LessThan(4), "A centre the force beats (its defenders left) is taken.");
         }
 
@@ -370,8 +370,8 @@ namespace EmpireAtWar.Tests.Editor
             EnemyZoneObjective held = Zone("held", defenders: 5, held: true, ownStructures: 1);
             EnemyZoneObjective quiet = Zone("quiet", held: true, ownStructures: 1);
 
-            Assert.That(EnemyZoneEvaluator.GetTier(held, EnemyZoneVerdict.Assemble, behindOnZones: true), Is.EqualTo(-1));
-            Assert.That(EnemyZoneEvaluator.GetTier(quiet, EnemyZoneVerdict.Go, behindOnZones: true), Is.GreaterThan(-1),
+            Assert.That(EnemyZoneRules.GetTier(held, EnemyZoneVerdict.Assemble, behindOnZones: true), Is.EqualTo(-1));
+            Assert.That(EnemyZoneRules.GetTier(quiet, EnemyZoneVerdict.Go, behindOnZones: true), Is.GreaterThan(-1),
                 "A held zone without hostiles needs no defence.");
         }
 

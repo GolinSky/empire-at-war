@@ -493,7 +493,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         private bool IsStalledByResult(string zoneId, EnemyZoneObjective zone, float now)
         {
-            if (EnemyZoneAllocator.IsCleared(zone) || zone.OpenSites == 0)
+            if (EnemyZoneRules.IsCleared(zone) || zone.OpenSites == 0)
             {
                 _flipWatch.Remove(zoneId);
                 return false;

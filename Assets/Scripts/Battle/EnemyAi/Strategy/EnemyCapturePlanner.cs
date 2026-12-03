@@ -223,7 +223,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             // A group the allocator sent takes sites only in its own zone.
             if (_group.AssignedZoneId != null) _selectedArea = FindZoneArea(_group.AssignedZoneId);
             RecordZoneEvaluations();
-            int selectedTier = _selectedArea < 0 ? -1 : EnemyZoneEvaluator.GetTier(
+            int selectedTier = _selectedArea < 0 ? -1 : EnemyZoneRules.GetTier(
                 _zoneObjectives.Objectives[_selectedArea], _zoneAssessments[_selectedArea].Verdict, _behindOnZones,
                 strongEconomy);
             _rankedCaptures.Sort(RANK_CAPTURES);
@@ -245,7 +245,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 // survives a short dip and a margin below the commit line.
                 // A group the allocator sent commits to its zone; its own local fight decides when it withdraws.
                 bool viable = _group.AssignedZoneId != null || zone.Verdict == EnemyZoneVerdict.Go && (candidate.IsThreatened || isCurrent ||
-                              EnemyZoneEvaluator.GetTier(_zoneObjectives.Objectives[area], zone.Verdict,
+                              EnemyZoneRules.GetTier(_zoneObjectives.Objectives[area], zone.Verdict,
                                   _behindOnZones) == selectedTier) ||
                               isCurrent && zone.Verdict == EnemyZoneVerdict.Assemble &&
                               zone.Advantage >= commit * EnemyZoneEvaluator.RETAIN_SCALE;
