@@ -16,12 +16,6 @@ namespace EmpireAtWar.Battle.EnemyAi
     public sealed class EnemyFleetPlanModel : Model
     {
         /// <summary>
-        /// Fixed weight of the <see cref="FleetJob.Screen"/> job. Ship lasers and point defense stop few bombers
-        /// (2026-12-01 battle: 44 Diamonds killed 12 wings), so the job is filled last and never raised.
-        /// </summary>
-        public const float SCREEN_JOB_WEIGHT = 0.5f;
-
-        /// <summary>
         /// Need of a ship job that is full or has no count in the tier, shrinking as it overfills. It keeps the fleet
         /// mixed and lets a Poor fleet buy a capital it can pay for (2026-12-01 22:00: no ISD in 721 Poor decisions).
         /// </summary>
@@ -239,18 +233,6 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (FleetJobEntry entry in _entries)
                 if (entry.Grade != FleetJobGrade.LastResort && entry.Unit.Equals(unit))
                     jobWeights[(int)entry.Job] = Math.Max(jobWeights[(int)entry.Job], weight);
-        }
-
-        /// <summary>
-        /// Bombers are answered with fighters and interceptors, not screen ships: a counter weight raised on
-        /// <see cref="FleetJob.Screen"/> moves to <see cref="FleetJob.FighterCover"/> and Screen drops to
-        /// <see cref="SCREEN_JOB_WEIGHT"/>. Call after the last <see cref="RaiseJobWeight"/>.
-        /// </summary>
-        public static void PreferFightersOverScreen(float[] jobWeights)
-        {
-            jobWeights[(int)FleetJob.FighterCover] =
-                Math.Max(jobWeights[(int)FleetJob.FighterCover], jobWeights[(int)FleetJob.Screen]);
-            jobWeights[(int)FleetJob.Screen] = SCREEN_JOB_WEIGHT;
         }
 
         private static bool IsAllowed(FleetJob job, bool allowShips, bool allowWings) =>

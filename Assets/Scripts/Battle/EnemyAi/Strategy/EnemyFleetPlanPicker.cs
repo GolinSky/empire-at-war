@@ -151,13 +151,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>
         /// Counter picks weight the job deficits instead of picking the unit: a job's weight is 1 + the best counter
         /// score among its units ÷ the best score of all units; 1 for every job while no hostile is known. Screen is
-        /// the exception: its raise goes to the fighter wings (<see cref="EnemyFleetPlanModel.PreferFightersOverScreen"/>).
+        /// the exception: its raise goes to the fighter wings (<see cref="EnemyFleetJobWeights.PreferFightersOverScreen"/>).
         /// </summary>
         private void UpdateJobWeights()
         {
             Array.Fill(_jobWeights, 1f);
             RaiseCounterJobWeights();
-            EnemyFleetPlanModel.PreferFightersOverScreen(_jobWeights);
+            EnemyFleetJobWeights.PreferFightersOverScreen(_jobWeights);
         }
 
         /// <remarks>Reuses the ship picker's counter scratch (forces, live counts, candidates).</remarks>

@@ -229,11 +229,11 @@ namespace EmpireAtWar.Tests.Editor
             float[] weights = NeutralWeights();
             plan.RaiseJobWeight(Carrack, 2f, weights);
 
-            EnemyFleetPlanModel.PreferFightersOverScreen(weights);
+            EnemyFleetJobWeights.PreferFightersOverScreen(weights);
 
             Assert.That(weights[(int)FleetJob.FighterCover], Is.EqualTo(2f));
-            Assert.That(weights[(int)FleetJob.Screen], Is.EqualTo(EnemyFleetPlanModel.SCREEN_JOB_WEIGHT));
-            Assert.That(EnemyFleetPlanModel.SCREEN_JOB_WEIGHT, Is.LessThan(1f), "Screen is filled after every other job.");
+            Assert.That(weights[(int)FleetJob.Screen], Is.EqualTo(EnemyFleetJobWeights.SCREEN_JOB_WEIGHT));
+            Assert.That(EnemyFleetJobWeights.SCREEN_JOB_WEIGHT, Is.LessThan(1f), "Screen is filled after every other job.");
         }
 
         [Test]
