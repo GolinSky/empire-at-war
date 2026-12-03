@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Navigation;
 using System;
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.EnemyAi;

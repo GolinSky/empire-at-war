@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Vision;
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Economy;

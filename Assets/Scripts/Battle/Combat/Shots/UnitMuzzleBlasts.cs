@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Lifecycle;
 using UnityEngine;

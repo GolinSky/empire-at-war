@@ -1,3 +1,5 @@
+using EmpireAtWar.Battle.Navigation;
+using EmpireAtWar.Battle.Orders;
 using System.Collections.Generic;
 using System.Text;
 using EmpireAtWar.Battle.Abilities;

@@ -161,7 +161,10 @@ namespace EmpireAtWar.Battle.Orders
             for (int i = 0; i < hitCount; i++)
             {
                 RaycastHit hit = _raycastHits[i];
-                if (!_entityLocator.TryGetEntity(hit, out IEntity entity) ||
+                // The one documented GetComponentInParent use: a physics hit names a collider, and only the
+                // entity root's IViewEntity maps it back to an entity id.
+                IViewEntity viewEntity = hit.collider.GetComponentInParent<IViewEntity>();
+                if (viewEntity == null || !_entityLocator.TryGetEntity(viewEntity.Id, out IEntity entity) ||
                     entity.HealthModel.IsDestroyed ||
                     entity.IsHiddenByFog() ||
                     !entity.TryGetFacade(out ISelectionFacade command) ||

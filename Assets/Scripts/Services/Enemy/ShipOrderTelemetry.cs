@@ -1,3 +1,5 @@
+using EmpireAtWar.Battle.Health;
+using EmpireAtWar.Battle.Abilities;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;

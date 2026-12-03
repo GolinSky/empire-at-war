@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Vision;
 using System;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;

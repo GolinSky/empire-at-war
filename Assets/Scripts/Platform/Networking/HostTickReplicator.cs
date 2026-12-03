@@ -1,3 +1,5 @@
+using EmpireAtWar.Battle.Entities.Structures;
+using EmpireAtWar.Battle.Navigation;
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;

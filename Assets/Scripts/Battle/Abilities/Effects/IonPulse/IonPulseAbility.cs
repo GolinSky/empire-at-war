@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Combat;
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;

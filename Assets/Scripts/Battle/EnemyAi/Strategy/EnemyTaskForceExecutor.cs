@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Combat;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 using System;
 using System.Collections.Generic;

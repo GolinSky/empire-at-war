@@ -1,3 +1,7 @@
+using EmpireAtWar.Battle.Navigation;
+using EmpireAtWar.Battle.Orders;
+using EmpireAtWar.Battle.Health;
+using EmpireAtWar.Battle.Combat;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Structures;

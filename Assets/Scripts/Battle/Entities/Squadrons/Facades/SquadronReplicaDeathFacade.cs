@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Entities;
 
 namespace EmpireAtWar.Battle.Entities.Squadrons

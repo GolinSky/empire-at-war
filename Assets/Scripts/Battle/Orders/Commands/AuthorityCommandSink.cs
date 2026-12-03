@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Health;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Flow;

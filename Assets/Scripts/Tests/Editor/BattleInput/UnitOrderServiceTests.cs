@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Navigation;
 using System;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.SpaceStations;
@@ -866,12 +867,6 @@ namespace EmpireAtWar.Tests.Editor
 
             public bool TryGetEntity(long id, out IEntity entity)
             { entity = GetEntity(id); return entity != null; }
-
-            public bool TryGetEntity(RaycastHit hit, out IEntity entity)
-            { entity = null; return false; }
-
-            public bool TryGetEntity(Collider collider, out IEntity entity)
-            { entity = null; return false; }
         }
 
         private sealed class FakeZones : IReinforcementZonesSystem

@@ -170,18 +170,6 @@ namespace EmpireAtWar.Tests.Editor
 
             public bool TryGetEntity(long entityId, out IEntity entity) =>
                 throw new NotImplementedException();
-
-            public bool TryGetEntity(RaycastHit raycastHit, out IEntity entity)
-            {
-                entity = null;
-                return false;
-            }
-
-            public bool TryGetEntity(Collider collider, out IEntity entity)
-            {
-                entity = null;
-                return false;
-            }
         }
     }
 }

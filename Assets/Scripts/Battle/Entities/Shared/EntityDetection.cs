@@ -1,3 +1,5 @@
+using EmpireAtWar.Battle.Vision;
+using EmpireAtWar.Battle.Combat;
 
 namespace EmpireAtWar.Battle.Entities
 {

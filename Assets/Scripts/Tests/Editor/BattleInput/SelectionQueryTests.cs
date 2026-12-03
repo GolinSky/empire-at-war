@@ -1,5 +1,7 @@
+using EmpireAtWar.Battle.Vision;
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Health;
@@ -18,6 +20,17 @@ namespace EmpireAtWar.Tests.Editor
             new MarqueeRectangle(new MarqueePoint(0f, 0f), new MarqueePoint(100f, 100f));
 
         private static readonly Vector3 OFF_SCREEN_POSITION = new Vector3(1000f, 0f, 0f);
+
+        private readonly List<GameObject> _created = new List<GameObject>();
+        private readonly Dictionary<long, Collider> _entityColliders = new Dictionary<long, Collider>();
+
+        [TearDown]
+        public void TearDown()
+        {
+            foreach (GameObject gameObject in _created) UnityEngine.Object.DestroyImmediate(gameObject);
+            _created.Clear();
+            _entityColliders.Clear();
+        }
 
         [TestCase(-502f, 600f, true)]
         [TestCase(0f, 600f, false)]
@@ -87,8 +100,11 @@ namespace EmpireAtWar.Tests.Editor
                 var station = new FakeEntity(1, SelectionType.Base, false,
                     extraFacade: new FakeStationHull { HullBoxCollider = hullBox });
                 var platform = new FakeEntity(2, SelectionType.Base, false);
-                locator.AddEntity(station, hullBox, stationMesh);
-                locator.AddEntity(platform, platformBox);
+                locator.AddEntity(station);
+                locator.AddEntity(platform);
+                AttachView(hullBox.gameObject, station.Id);
+                AttachView(stationMesh.gameObject, station.Id);
+                AttachView(platformBox.gameObject, platform.Id);
                 var camera = new FakeCamera(null)
                 {
                     Hits = Physics.RaycastAll(new Ray(new Vector3(0f, 500f, 0f), Vector3.down), 1000f)
@@ -118,31 +134,42 @@ namespace EmpireAtWar.Tests.Editor
             return box;
         }
 
-        private static RaycastHit Hit(IEntity entity, float y, float distance) =>
-            new RaycastHit { point = new Vector3(entity.Id, y, 0f), distance = distance };
+        // Each entity gets a hull collider on a child of an object carrying its ViewEntity, so every hit also checks
+        // that SelectionQuery resolves the entity from a child collider (moved here from EntityLocatorTests).
+        private RaycastHit Hit(IEntity entity, float y, float distance)
+        {
+            if (!_entityColliders.TryGetValue(entity.Id, out Collider collider))
+            {
+                var root = new GameObject("Entity" + entity.Id);
+                _created.Add(root);
+                AttachView(root, entity.Id);
+                var hull = new GameObject("Hull");
+                hull.transform.SetParent(root.transform);
+                collider = hull.AddComponent<BoxCollider>();
+                _entityColliders.Add(entity.Id, collider);
+            }
+            object hit = new RaycastHit { point = new Vector3(0f, y, 0f), distance = distance };
+            typeof(RaycastHit).GetField("m_Collider", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(hit, collider.GetEntityId());
+            return (RaycastHit)hit;
+        }
+
+        private static void AttachView(GameObject gameObject, long id)
+        {
+            ViewEntity view = gameObject.AddComponent<ViewEntity>();
+            typeof(ViewEntity).GetProperty(nameof(ViewEntity.Id)).SetValue(view, id);
+        }
 
         private sealed class HitLocator : IEntityLocator
         {
             private readonly Dictionary<long, IEntity> _entities = new Dictionary<long, IEntity>();
-            private readonly Dictionary<Collider, IEntity> _colliders = new Dictionary<Collider, IEntity>();
             public event Action<IEntity> EntityAdded { add { } remove { } }
             public event Action<IEntity> EntityRemoved { add { } remove { } }
             public Dictionary<long, IEntity>.ValueCollection Entities => _entities.Values;
             public void AddEntity(IEntity entity) => _entities.Add(entity.Id, entity);
-
-            public void AddEntity(IEntity entity, params Collider[] colliders)
-            {
-                AddEntity(entity);
-                foreach (Collider collider in colliders) _colliders.Add(collider, entity);
-            }
-
             public void RemoveEntity(IEntity entity) => _entities.Remove(entity.Id);
             public IEntity GetEntity(long entityId) => _entities[entityId];
             public bool TryGetEntity(long entityId, out IEntity entity) => _entities.TryGetValue(entityId, out entity);
-            public bool TryGetEntity(RaycastHit hit, out IEntity entity) => hit.collider != null
-                ? _colliders.TryGetValue(hit.collider, out entity)
-                : TryGetEntity((long)hit.point.x, out entity);
-            public bool TryGetEntity(Collider collider, out IEntity entity) => throw new NotSupportedException();
         }
 
         private sealed class FakeStationHull : IStationHullFacade

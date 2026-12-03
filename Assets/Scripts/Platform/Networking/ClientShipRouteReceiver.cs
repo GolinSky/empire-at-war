@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Networking.Messages;

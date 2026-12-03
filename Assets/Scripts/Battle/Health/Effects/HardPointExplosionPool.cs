@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Vision;
 using System.Collections.Generic;
 using UnityEngine;
 using EmpireAtWar.Battle.Entities;
