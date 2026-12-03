@@ -1,16 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.IO;
 using System.Text;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Entities.BaseEntity.Orders;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
+using EmpireAtWar.Platform.Diagnostics.Telemetry;
 using EmpireAtWar.Services.Saves;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace EmpireAtWar.Services.Enemy
 {
@@ -25,12 +24,10 @@ namespace EmpireAtWar.Services.Enemy
     /// </summary>
     public static class EnemyAiTelemetry
     {
-        private const float FLUSH_INTERVAL = 10f;
         private const float SAMPLE_INTERVAL = 5f;
         private const float COMPACT_INTERVAL = 15f;
         private const int COMPACT_FILE_LIMIT = 20;
         private const string FILE_SUFFIX = "_ai.csv";
-        private const string FOLDER = "BattleTelemetry";
         private const string HEADER =
             "time,kind,player,faction,state,committed,ownShips,body,rallying,enemyShips,fleetAdvantage," +
             "localAdvantage,localThreat,baseThreat,category,counter,unit,price,money,reason";
@@ -54,62 +51,22 @@ namespace EmpireAtWar.Services.Enemy
         /// <summary>Compact kinds written at most once per AI every <see cref="COMPACT_INTERVAL"/> seconds.</summary>
         private static readonly HashSet<string> _throttledKinds = new HashSet<string> { "zoneAlloc", "production-wait" };
 
-        private static readonly StringBuilder _lines = new StringBuilder();
+        private static readonly TelemetryLog _log = new TelemetryLog(FILE_SUFFIX, HEADER, ClearState,
+            "AI battle log stopped", _compact ? COMPACT_FILE_LIMIT : 0);
         private static readonly Dictionary<(PlayerId, string), float> _nextAllocation = new Dictionary<(PlayerId, string), float>();
         private static readonly Dictionary<PlayerId, float> _nextSample = new Dictionary<PlayerId, float>();
         private static readonly Dictionary<PlayerId, string> _lastObjective = new Dictionary<PlayerId, string>();
         private static readonly Dictionary<(PlayerId, Entities.CaptureSites.SiteFacilityType), int> _satelliteCounts = new();
-        private static string _path;
-        private static float _nextFlush;
-        private static bool _writeFailed;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void Install()
-        {
-            Reset(SceneManager.GetActiveScene().name);
-            SceneManager.sceneLoaded -= OnSceneLoaded;
-            SceneManager.sceneLoaded += OnSceneLoaded;
-            Application.quitting -= Flush;
-            Application.quitting += Flush;
-#if UNITY_EDITOR
-            UnityEditor.EditorApplication.playModeStateChanged -= OnPlayModeChanged;
-            UnityEditor.EditorApplication.playModeStateChanged += OnPlayModeChanged;
-#endif
-        }
+        private static void Install() => _log.Install();
 
-#if UNITY_EDITOR
-        private static void OnPlayModeChanged(UnityEditor.PlayModeStateChange state)
+        private static void ClearState()
         {
-            if (state == UnityEditor.PlayModeStateChange.ExitingPlayMode) Flush();
-        }
-#endif
-
-        private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-        {
-            if (mode != LoadSceneMode.Single) return;
-            Flush();
-            Reset(scene.name);
-        }
-
-        private static void Reset(string sceneName)
-        {
-            _lines.Clear();
             _nextSample.Clear();
             _nextAllocation.Clear();
             _lastObjective.Clear();
             _satelliteCounts.Clear();
-            _nextFlush = Time.unscaledTime + FLUSH_INTERVAL;
-            _path = Path.Combine(Application.persistentDataPath, FOLDER,
-                $"{sceneName}_{System.DateTime.Now:yyyyMMdd_HHmmss}{FILE_SUFFIX}");
-        }
-
-        /// <summary>Release builds keep the newest <see cref="COMPACT_FILE_LIMIT"/> logs so the folder cannot grow without end.</summary>
-        private static void PruneOldFiles()
-        {
-            string[] files = Directory.GetFiles(Path.GetDirectoryName(_path), "*" + FILE_SUFFIX);
-            if (files.Length <= COMPACT_FILE_LIMIT) return;
-            Array.Sort(files, (left, right) => File.GetLastWriteTimeUtc(left).CompareTo(File.GetLastWriteTimeUtc(right)));
-            for (int i = 0; i < files.Length - COMPACT_FILE_LIMIT; i++) File.Delete(files[i]);
         }
 
         public static void RecordDecision(PlayerId player, FactionType faction, bool changed,
@@ -186,12 +143,11 @@ namespace EmpireAtWar.Services.Enemy
                 details = assignments.ToString();
             }
             details = details.Replace("\"", "\"\"");
-            _lines.AppendLine(string.Format(CultureInfo.InvariantCulture,
+            _log.AppendLine(string.Format(CultureInfo.InvariantCulture,
                 "{0:F1},{1},{2},{3},{4},{5},{6},{7},{8},{9},{10:F2},{11:F2},{12},{13:F2},,,,,,\"{14}\"",
                 now, changed ? "decision" : "sample", player, faction, decision.State, decision.CommittedShipCount,
                 snapshot.OwnShipCount, bodyCount, rallyingCount, snapshot.EnemyShipCount, snapshot.FleetAdvantage,
                 snapshot.LocalAdvantage, snapshot.HasLocalThreat ? 1 : 0, snapshot.BaseThreatRatio, details));
-            FlushIfDue();
         }
 
         public static void RecordEvent(PlayerId player, FactionType faction, string kind, string reason)
@@ -212,8 +168,7 @@ namespace EmpireAtWar.Services.Enemy
             columns[2] = player.ToString();
             columns[3] = faction.ToString();
             columns[19] = "\"" + reason.Replace("\"", "\"\"").Replace("\r", " ").Replace("\n", " ") + "\"";
-            _lines.AppendLine(string.Join(",", columns));
-            FlushIfDue();
+            _log.AppendLine(string.Join(",", columns));
         }
 
         public static void RecordPurchase(PlayerId player, FactionType faction, EnemyStrategicState state,
@@ -222,11 +177,10 @@ namespace EmpireAtWar.Services.Enemy
             string savingUnit = "", float savingFor = 0f)
         {
             if (!Application.isPlaying) return;
-            _lines.AppendLine(string.Format(CultureInfo.InvariantCulture,
+            _log.AppendLine(string.Format(CultureInfo.InvariantCulture,
                 "{0:F1},purchase,{1},{2},{3},,,,,,,,,,{4},{5},{6},{7},{8:F0},critical={9};etaSeconds={10:F1};timeToLoss={11:F1};saving={12};savingFor={13:F1}",
                 Time.time, player, faction, state, category, counter ? 1 : 0, unit, price, money,
                 critical, etaSeconds, timeToLoss, savingUnit, savingFor));
-            FlushIfDue();
         }
 
         public static void RecordZoneOwner(PlayerId player, string id, PlayerId previousOwner, PlayerId owner,
@@ -248,43 +202,10 @@ namespace EmpireAtWar.Services.Enemy
             reason.AppendFormat(CultureInfo.InvariantCulture, "; pad={0}; built={1}; top=", choice.SiteIndex, count);
             foreach (EnemyDefenseChoice candidate in topChoices)
                 reason.AppendFormat(CultureInfo.InvariantCulture, " {0}/{1}:{2:F3}", candidate.SiteIndex, candidate.Type, candidate.Score);
-            _lines.AppendLine(string.Format(CultureInfo.InvariantCulture,
+            _log.AppendLine(string.Format(CultureInfo.InvariantCulture,
                 "{0:F1},satellite,{1},{2},,,,,,,,,,,Defense,,{3},{4:F0},{5:F0},\"{6}\"",
                 Time.time, player, faction, choice.Type, choice.Cost, money, reason));
-            FlushIfDue();
         }
 
-        private static void FlushIfDue()
-        {
-            if (Time.unscaledTime >= _nextFlush) Flush();
-        }
-
-        private static void Flush()
-        {
-            _nextFlush = Time.unscaledTime + FLUSH_INTERVAL;
-            if (_lines.Length == 0) return;
-            if (_writeFailed)
-            {
-                _lines.Clear();
-                return;
-            }
-            try
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(_path));
-                if (!File.Exists(_path))
-                {
-                    File.WriteAllText(_path, HEADER + System.Environment.NewLine);
-                    if (_compact) PruneOldFiles();
-                }
-                File.AppendAllText(_path, _lines.ToString());
-            }
-            catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
-            {
-                // A full or locked disk must not break the AI tick that reports here: the log stops for this run.
-                _writeFailed = true;
-                Debug.LogWarning($"AI battle log stopped: {exception.Message}");
-            }
-            _lines.Clear();
-        }
     }
 }

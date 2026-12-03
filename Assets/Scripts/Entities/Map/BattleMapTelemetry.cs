@@ -5,8 +5,8 @@ using EmpireAtWar.Models.Players;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System;
 using System.Globalization;
-using System.IO;
 using System.Text;
+using EmpireAtWar.Platform.Diagnostics.Telemetry;
 using EmpireAtWar.Services.Timing;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -86,10 +86,7 @@ namespace EmpireAtWar.Entities.Map
                     i, bounds.center.x, bounds.center.z, bounds.size.x, bounds.size.z));
             }
 
-            string path = Path.Combine(Application.persistentDataPath, "BattleTelemetry",
-                $"{SceneManager.GetActiveScene().name}_{DateTime.Now:yyyyMMdd_HHmmss}_map.csv");
-            Directory.CreateDirectory(Path.GetDirectoryName(path));
-            File.WriteAllText(path, text.ToString());
+            TelemetryFiles.Write(TelemetryFiles.PathFor(SceneManager.GetActiveScene().name, "_map.csv"), text.ToString());
 #endif
         }
 

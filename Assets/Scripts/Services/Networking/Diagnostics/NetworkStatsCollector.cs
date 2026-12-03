@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.IO;
 using EmpireAtWar.Components.Weapon;
 using EmpireAtWar.Lifecycle;
+using EmpireAtWar.Platform.Diagnostics.Telemetry;
 using EmpireAtWar.Services.Networking.Messages;
 using EmpireAtWar.Services.Networking.Online;
 using EmpireAtWar.ViewComponents.Weapon;
@@ -22,7 +22,7 @@ namespace EmpireAtWar.Services.Networking.Diagnostics
     public sealed class NetworkStatsCollector : IInitializable, ITickable, ILateDisposable
     {
         private const float WINDOW_SECONDS = 1f;
-        private const string FOLDER = "BattleTelemetry";
+
         private const int TOP_MESSAGE_TYPES = 6;
         private const int GRID_COLUMNS = 3;
 
@@ -94,8 +94,7 @@ namespace EmpireAtWar.Services.Networking.Diagnostics
                 new KeyValuePair<string, string>("render_delay_target_ms",
                     (NetworkTickSettings.TICK_INTERVAL * NetworkTickSettings.INTERPOLATION_BUFFER_TICKS * 1000f).ToString("0", CultureInfo.InvariantCulture)),
             };
-            _files = NetworkStatsFiles.Open(Path.Combine(Application.persistentDataPath, FOLDER),
-                $"{scene}_{DateTime.Now:yyyyMMdd_HHmmss}_{_online.Role}", comments);
+            _files = NetworkStatsFiles.Open(TelemetryFiles.Folder, $"{TelemetryFiles.Stem(scene)}_{_online.Role}", comments);
         }
 
         public void Tick()

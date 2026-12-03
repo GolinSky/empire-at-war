@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Globalization;
-using System.IO;
 using System.Text;
 using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Models.Factions;
+using EmpireAtWar.Platform.Diagnostics.Telemetry;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -16,7 +16,6 @@ namespace EmpireAtWar.Components.Weapon
     public static class BattleTelemetry
     {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        private const string FOLDER = "BattleTelemetry";
 
         private sealed class ShooterRow
         {
@@ -115,8 +114,7 @@ namespace EmpireAtWar.Components.Weapon
             _impacts.Clear();
             _dirty = false;
             _startTime = Time.unscaledTime;
-            _path = Path.Combine(Application.persistentDataPath, FOLDER,
-                $"{sceneName}_{System.DateTime.Now:yyyyMMdd_HHmmss}.csv");
+            _path = TelemetryFiles.PathFor(sceneName, ".csv");
         }
 #endif
 
@@ -205,8 +203,7 @@ namespace EmpireAtWar.Components.Weapon
                     row.Raw > 0 ? (row.Shield + row.Hull) / row.Raw : 0, row.Kills, row.WastedImpacts, row.WastedRaw));
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(_path));
-            File.WriteAllText(_path, text.ToString());
+            TelemetryFiles.Write(_path, text.ToString());
             if (_hits.Count > 0) WriteHits(invariant);
         }
 
@@ -218,7 +215,7 @@ namespace EmpireAtWar.Components.Weapon
                 text.AppendLine(string.Format(invariant, "{0:F2},{1},{2},{3},{4},{5:F0},{6:F0},{7:F0},{8:F0},{9:F0}",
                     hit.Time, hit.TargetId, hit.Target, hit.Attacker, hit.DamageType, hit.Raw,
                     hit.ShieldLoss, hit.HullLoss, hit.ShieldsAfter, hit.HullAfter));
-            File.WriteAllText(Path.ChangeExtension(_path, null) + "_dreadnought_hits.csv", text.ToString());
+            TelemetryFiles.Write(System.IO.Path.ChangeExtension(_path, null) + "_dreadnought_hits.csv", text.ToString());
         }
 #endif
     }

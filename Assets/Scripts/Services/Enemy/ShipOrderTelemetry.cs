@@ -1,8 +1,6 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
-using System.IO;
-using System.Text;
 using EmpireAtWar.Components.Radar;
 using EmpireAtWar.Components.Ship.Movement;
 using EmpireAtWar.Components.Weapon;
@@ -10,8 +8,8 @@ using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.BaseEntity.Orders;
 using EmpireAtWar.Entities.Ship.StateMachine;
+using EmpireAtWar.Platform.Diagnostics.Telemetry;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using static EmpireAtWar.Utils.FormationConversion;
 
 namespace EmpireAtWar.Services.Enemy
@@ -60,7 +58,6 @@ namespace EmpireAtWar.Services.Enemy
         private const float SAMPLE_INTERVAL = 5f;
         // W57: a ship hit for this long without firing writes one idleUnderFire row per spell.
         private const float IDLE_UNDER_FIRE_SECONDS = 10f;
-        private const float FLUSH_INTERVAL = 10f;
         private const string HEADER = "timeScaledSinceStartup,timeUnscaledSinceStartup,kind,player,entityId," +
             "order,state,targetId,destinationX,destinationZ,x,z,moving,contacts,preferredContactId," +
             "preferredDistance,preferredInRange,trackedContactId,radarRange,weaponRange,visionMultiplier," +
@@ -68,46 +65,10 @@ namespace EmpireAtWar.Services.Enemy
             // Hull yaw in degrees (0 = +Z, 90 = +X): turn angles and turn sides are measured from it.
             "heading";
         private static readonly Dictionary<UnitOrderModel, float> _nextSample = new Dictionary<UnitOrderModel, float>();
-        private static readonly StringBuilder _lines = new StringBuilder();
-        private static string _path;
-        private static float _nextFlush;
+        private static readonly TelemetryLog _log = new TelemetryLog("_ai_orders.csv", HEADER, _nextSample.Clear);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void Install()
-        {
-            Reset(SceneManager.GetActiveScene().name);
-            SceneManager.sceneLoaded -= OnSceneLoaded;
-            SceneManager.sceneLoaded += OnSceneLoaded;
-            Application.quitting -= Flush;
-            Application.quitting += Flush;
-#if UNITY_EDITOR
-            UnityEditor.EditorApplication.playModeStateChanged -= OnPlayModeChanged;
-            UnityEditor.EditorApplication.playModeStateChanged += OnPlayModeChanged;
-#endif
-        }
-
-#if UNITY_EDITOR
-        private static void OnPlayModeChanged(UnityEditor.PlayModeStateChange state)
-        {
-            if (state == UnityEditor.PlayModeStateChange.ExitingPlayMode) Flush();
-        }
-#endif
-
-        private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-        {
-            if (mode != LoadSceneMode.Single) return;
-            Flush();
-            Reset(scene.name);
-        }
-
-        private static void Reset(string sceneName)
-        {
-            _lines.Clear();
-            _nextSample.Clear();
-            _nextFlush = Time.unscaledTime + FLUSH_INTERVAL;
-            _path = Path.Combine(Application.persistentDataPath, "BattleTelemetry",
-                $"{sceneName}_{System.DateTime.Now:yyyyMMdd_HHmmss}_ai_orders.csv");
-        }
+        private static void Install() => _log.Install();
 
         /// <summary>
         /// True when <see cref="Sample"/> would write a row. Callers check it before formatting diagnostic strings,
@@ -178,7 +139,7 @@ namespace EmpireAtWar.Services.Enemy
             }
             float distance = preferred == null ? -1f :
                 movement.GetRange(preferred.GetFacade<IEntityTransformFacade>().Transform.position);
-            _lines.AppendLine(string.Format(CultureInfo.InvariantCulture,
+            _log.AppendLine(string.Format(CultureInfo.InvariantCulture,
                 "{0:F2},{1:F2},{2},{3},{4},{5},{6},{7},{8:F1},{9:F1},{10:F1},{11:F1},{12},{13},{14}," +
                 "{15:F1},{16},{17},{18:F1},{19:F1},{20:F2},{21},{22},{23:F3},{24:F1},{25:F1},\"{26}\",{27},\"{28}\",{29},{30},{31},{32},{33:F0}",
                 Time.time, Time.unscaledTime, kind, source.Owner, source.EntityId, orders.Current, state,
@@ -194,20 +155,8 @@ namespace EmpireAtWar.Services.Enemy
                 attack, source.ShipType, attackTargetInReach ? 1 : 0, _issuer, _detail,
                 Mathf.Atan2(source.Forward.x, source.Forward.z) * Mathf.Rad2Deg));
             if (kind == "release") _nextSample.Remove(orders);
-            if (Time.unscaledTime >= _nextFlush) Flush();
 #endif
         }
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        private static void Flush()
-        {
-            _nextFlush = Time.unscaledTime + FLUSH_INTERVAL;
-            if (_lines.Length == 0) return;
-            Directory.CreateDirectory(Path.GetDirectoryName(_path));
-            if (!File.Exists(_path)) File.WriteAllText(_path, HEADER + System.Environment.NewLine);
-            File.AppendAllText(_path, _lines.ToString());
-            _lines.Clear();
-        }
-#endif
     }
 }

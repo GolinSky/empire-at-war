@@ -1,12 +1,11 @@
 using System.Collections.Generic;
 using System.Globalization;
-using System.IO;
 using System.Text;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.Ship.Abilities;
+using EmpireAtWar.Platform.Diagnostics.Telemetry;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace EmpireAtWar.Services.ShipAbilities
 {
@@ -16,51 +15,14 @@ namespace EmpireAtWar.Services.ShipAbilities
     /// </summary>
     public static class AutoPowerTelemetry
     {
-        private const float FLUSH_INTERVAL = 10f;
         private const string HEADER = "timeScaledSinceStartup,timeUnscaledSinceStartup,player,entityId,shipClass,reason," +
             "role,ability,hullPct,shieldPct,shieldLoss,canRegenShields,regenBlock,assessed,power,urgent,hostileShip," +
             "hostileNearby,engaged,shieldSlot,shieldSlotTimeLeft,activeAbilities";
         private static readonly Dictionary<long, long> _lastKey = new Dictionary<long, long>();
-        private static readonly StringBuilder _lines = new StringBuilder();
-        private static string _path;
-        private static float _nextFlush;
+        private static readonly TelemetryLog _log = new TelemetryLog("_autopower.csv", HEADER, _lastKey.Clear);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void Install()
-        {
-            Reset(SceneManager.GetActiveScene().name);
-            SceneManager.sceneLoaded -= OnSceneLoaded;
-            SceneManager.sceneLoaded += OnSceneLoaded;
-            Application.quitting -= Flush;
-            Application.quitting += Flush;
-#if UNITY_EDITOR
-            UnityEditor.EditorApplication.playModeStateChanged -= OnPlayModeChanged;
-            UnityEditor.EditorApplication.playModeStateChanged += OnPlayModeChanged;
-#endif
-        }
-
-#if UNITY_EDITOR
-        private static void OnPlayModeChanged(UnityEditor.PlayModeStateChange state)
-        {
-            if (state == UnityEditor.PlayModeStateChange.ExitingPlayMode) Flush();
-        }
-#endif
-
-        private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-        {
-            if (mode != LoadSceneMode.Single) return;
-            Flush();
-            Reset(scene.name);
-        }
-
-        private static void Reset(string sceneName)
-        {
-            _lines.Clear();
-            _lastKey.Clear();
-            _nextFlush = Time.unscaledTime + FLUSH_INTERVAL;
-            _path = Path.Combine(Application.persistentDataPath, "BattleTelemetry",
-                $"{sceneName}_{System.DateTime.Now:yyyyMMdd_HHmmss}_autopower.csv");
-        }
+        private static void Install() => _log.Install();
 
         public static void Record(IEntity entity, IShipAbilityFacade caster, IShipAutoPowerFacade automation,
             AutoPowerReason reason, AutoPowerRole role, ShipAbilityId ability, AutoPowerShieldLoss shieldLoss,
@@ -87,7 +49,7 @@ namespace EmpireAtWar.Services.ShipAbilities
                 active.Append(slot.Id);
             }
             AutoPowerSituation s = situation.GetValueOrDefault();
-            _lines.AppendLine(string.Format(CultureInfo.InvariantCulture,
+            _log.AppendLine(string.Format(CultureInfo.InvariantCulture,
                 "{0:F2},{1:F2},{2},{3},{4},{5},{6},{7},{8:F2},{9:F2},{10},{11},{12},{13},{14},{15},{16},{17},{18},{19},{20:F1},{21}",
                 Time.time, Time.unscaledTime, entity.Owner, entity.Id, caster.Health.ShipClass, reason, role, ability,
                 caster.Health.HullPercentage, shieldPct, shieldLoss, canRegen ? 1 : 0, RegenBlock(caster, automation),
@@ -95,7 +57,6 @@ namespace EmpireAtWar.Services.ShipAbilities
                 situation.HasValue ? (s.Urgent ? "1" : "0") : "", situation.HasValue ? (hostileShip ? "1" : "0") : "",
                 situation.HasValue ? (s.HostileNearby ? "1" : "0") : "", situation.HasValue ? (s.Engaged ? "1" : "0") : "",
                 shieldSlot == null ? "none" : shieldSlot.State.ToString(), shieldSlot?.TimeLeft ?? 0f, active));
-            if (Time.unscaledTime >= _nextFlush) Flush();
         }
 
         /// <summary>Forgets a removed caster so a reused id starts a fresh row history.</summary>
@@ -115,14 +76,5 @@ namespace EmpireAtWar.Services.ShipAbilities
             return "recovering";
         }
 
-        private static void Flush()
-        {
-            _nextFlush = Time.unscaledTime + FLUSH_INTERVAL;
-            if (_lines.Length == 0) return;
-            Directory.CreateDirectory(Path.GetDirectoryName(_path));
-            if (!File.Exists(_path)) File.WriteAllText(_path, HEADER + System.Environment.NewLine);
-            File.AppendAllText(_path, _lines.ToString());
-            _lines.Clear();
-        }
     }
 }

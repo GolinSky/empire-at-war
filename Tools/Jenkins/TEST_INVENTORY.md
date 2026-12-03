@@ -219,7 +219,7 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [WeaponTaxonomyTests.cs](../../Assets/Scripts/Tests/Editor/Combat/WeaponTaxonomyTests.cs)
 - [WeaponTurnRateTests.cs](../../Assets/Scripts/Tests/Editor/Combat/WeaponTurnRateTests.cs)
 
-### Core (29)
+### Core (30)
 
 - [AddressableHandleLoaderTests.cs](../../Assets/Scripts/Tests/Editor/Core/AddressableHandleLoaderTests.cs)
 - [AssetMappingContextMenuTests.cs](../../Assets/Scripts/Tests/Editor/Core/AssetMappingContextMenuTests.cs)
@@ -246,6 +246,7 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [SerializedReferenceTests.cs](../../Assets/Scripts/Tests/Editor/Core/SerializedReferenceTests.cs)
 - [ShipClassExtensionsTests.cs](../../Assets/Scripts/Tests/Editor/Core/ShipClassExtensionsTests.cs)
 - [SlowTickServiceTests.cs](../../Assets/Scripts/Tests/Editor/Core/SlowTickServiceTests.cs)
+- [TelemetryLogTests.cs](../../Assets/Scripts/Tests/Editor/Core/TelemetryLogTests.cs)
 - [TestCategoryCoverageTests.cs](../../Assets/Scripts/Tests/Editor/Core/TestCategoryCoverageTests.cs)
 - [UniqueIdGeneratorTests.cs](../../Assets/Scripts/Tests/Editor/Core/UniqueIdGeneratorTests.cs)
 - [UtilityGeometryTests.cs](../../Assets/Scripts/Tests/Editor/Core/UtilityGeometryTests.cs)
