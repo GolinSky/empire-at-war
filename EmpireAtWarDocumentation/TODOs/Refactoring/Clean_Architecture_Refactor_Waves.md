@@ -112,7 +112,7 @@ tags:
 
 ### W2 — Core (move only)
 
-- W2 done 2026-12-03 except the telemetry sink (3 commits `1ed9d8ff4`, `e88346c86`, `146c9f0af`). All moves via `AssetDatabase.MoveAsset` (GUIDs kept); **namespaces unchanged** (legacy roots go in W4, as W4 says).
+- W2 done 2026-12-03 (4 commits `1ed9d8ff4`, `e88346c86`, `146c9f0af`, `367073d7d`); in-game checks pending (see `User:` line). All moves via `AssetDatabase.MoveAsset` (GUIDs kept); **namespaces unchanged** (legacy roots go in W4, as W4 says).
 - [x] `BaseSystem` + `Utils` → `Core/`; lifecycle interfaces, `LifecycleOrders`, `LifecycleTickGate` → `Core/Lifecycle` (namespace `EmpireAtWar.Lifecycle` kept).
   - Step 1, `1ed9d8ff4`: `BaseSystem` root, `Utils`, `IHudVisibilityObserver` → `Core`; 7 lifecycle interfaces, `LifecycleOrderAttribute`, `LifecycleOrders`, `LifecycleTickGate`, `CleanupFailures` → `Core/Lifecycle` (`CleanupFailures` keeps its 2 R6 lines; split per plan 02 not done). `Services/Layer` + `LayerData` → `Core/Layers`; `ViewPool` → `Core/Pooling`; slow tick + `TimerPoolTick` → `Core/Timing`; `BattleProfilerMarkers` → `Core/Profiling`.
   - Same commit, S1 targets taken early so `BaseSystem`/`Utils` empty out: `BaseSystem/Ui` → `Ui/Base`; `IAssetService` → `Platform/Assets`; `VelocitySmoothing` → `Platform/Camera`; `RandomAudioClips` → `Platform/Audio`; `EntityBindType`, `UniqueIdGenerator` → `Battle/Entities/Shared`; `IBaseState` → `Entities/Ship/StateMachine` (beside its users; goes with Ships in W4). `Utils/README.md` → `Core/README.md`.
@@ -123,11 +123,16 @@ tags:
   - `UiSlot` enum (13 values) + `BaseUi.Slot` (default `UiSlot.Default`) + 27 overrides, 0 prefab edits. `IUiPlacement.GetParent(UiSlot)`; the parent array is resolved once on first call, as the old type map was (ship/faction layouts swap scroll content later). `CaptureSiteBuildUiController` asks for `UiSlot.MiniMap`.
   - `UiCanvasArchitectureTests.UiPlacement_PreservesEveryScreenParent` reads each screen's `Slot`; +13 cases → all 37 former map entries covered.
   - Ui 454, GameFlow 238, Networking 139, Core 161, Capture 125, Composition 41 passed.
-- [ ] `Platform/Diagnostics` created: perf capture, crash context, build info, telemetry writers behind one sink; `BattleTelemetry` out of Combat. Timing ↔ Analytics ↔ Combat cycle cut (3 threshold fields). CSV column order unchanged (`group_splits.py` reads by position).
+- [x] `Platform/Diagnostics` created: perf capture, crash context, build info, telemetry writers behind one sink; `BattleTelemetry` out of Combat. Timing ↔ Analytics ↔ Combat cycle cut (3 threshold fields). CSV column order unchanged (`group_splits.py` reads by position).
   - Step 3, `146c9f0af`: `Services/Diagnostics`, `BuildInfo` → `Platform/Diagnostics`; 9 capture files + `FrameTimeHistogram`, `BattleFpsHistory` → `Platform/Diagnostics/Performance` (Timing ↔ Analytics cycle now inside one folder); `BattleTelemetry`, `AutoPowerTelemetry`, `SquadronTelemetry` → `Platform/Diagnostics/Telemetry`.
   - Cycle cut: `CombatWorkload` carries `TargetThreshold`, `TargetBatchSize`, `DueThreshold` (not sampled; `WriteTo` and CSV columns unchanged); the summary takes them at capture stop. Edge: a capture with no combat workload at all now prints 0 for the 3 summary thresholds.
   - Core 161, Combat 415, Abilities 308, Squadrons 270, Composition 41 passed; dependency test 4/4, no list change.
-  - **Open: "telemetry writers behind one sink".** Not done: it rewrites file IO in 7 dev-only writers (4 stay in their features) and cannot be checked without Play Mode. Needs a user decision: do it as its own step with an in-game CSV comparison, or drop it.
+  - Step 4, `367073d7d` (user asked 2026-12-03; user checks CSVs in game): one sink for the 7 writers.
+    - `TelemetryLog` (`Platform/Diagnostics/Telemetry`): buffered CSV, 10 s unscaled flush, flush on quit and on leaving Play Mode, new file per single scene load, header on file creation. Options: stop-and-warn on IO failure; keep newest N files.
+    - Streaming writers on it: `AutoPowerTelemetry`, `SquadronTelemetry`, `ShipOrderTelemetry`, `EnemyAiTelemetry` (keeps IO-failure stop + release prune of 20 `_ai.csv`). Suffix, header, row format and per-file reset state unchanged.
+    - `TelemetryFiles`: one folder/name rule `persistentDataPath/BattleTelemetry/<scene>_<yyyyMMdd_HHmmss><suffix>` for those 4 + `BattleTelemetry`, `BattleMapTelemetry`, `NetworkStatsCollector` (its `NetworkStatsFiles` stream writers unchanged).
+    - Tests: `TelemetryLogTests` (Core, new) 4/4; dependency test 4/4; Core 165, EnemyAi 945, Networking 139, Map 139, Abilities 308, Squadrons 270, Combat 415 passed.
+    - Pending user: one skirmish (and one online match for `_net.csv`) → files appear with the same names, headers and columns as before the change.
 - Verify: `Core`, `Composition`. Exception list: `Core → above` reaches 0. ✔ (R1 = 0; 202 edges listed.)
 - User: open main menu, a skirmish HUD (production panel, ship panel, minimap, pause, popups) and confirm every screen sits where it did; run one perf capture and check `target_job_threshold` etc. in the summary.
 
