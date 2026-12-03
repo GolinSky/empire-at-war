@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Navigation;
-using EmpireAtWar.Entities.BaseEntity.Orders;
+using EmpireAtWar.Battle.Orders;
 using UnityEngine;
 
 namespace EmpireAtWar.Services.Saves

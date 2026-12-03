@@ -1,5 +1,6 @@
 using System;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Components.Ui.Tooltip;
 using System.Collections.Generic;
@@ -7,7 +8,6 @@ using System.Linq;
 using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Entities.TutorialUi;
-using EmpireAtWar.Services.Selection;
 using EmpireAtWar.Services.Tutorial;
 using EmpireAtWar.Ui.Base;
 using MPUIKIT;

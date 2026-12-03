@@ -1,9 +1,9 @@
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Entities.BaseEntity.Orders;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Abilities

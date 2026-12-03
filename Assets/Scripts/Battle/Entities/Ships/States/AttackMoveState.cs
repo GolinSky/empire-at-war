@@ -1,8 +1,8 @@
 using System;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Entities.BaseEntity.Orders;
 using EmpireAtWar.Utils;
 using UnityEngine;
 

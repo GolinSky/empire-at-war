@@ -135,7 +135,7 @@ EmpireAtWar.Models.Economy.EconomyModel -> VContainer.InjectAttribute  # R6; Bat
 EmpireAtWar.Models.Factions.FactionDefinition -> EmpireAtWar.Services.Enemy.FleetJobsData  # R3; Battle/Economy -> Battle/EnemyAi; standing; Q4 fleetJobs stays
 EmpireAtWar.Battle.Health.ResearchHealthData -> VContainer.KeyAttribute  # R6; Battle/Health -> VContainer
 EmpireAtWar.Models.Reinforcement.ReinforcementData -> EmpireAtWar.SpawnShipView  # R3; Battle/Economy -> Ui/Hud
-EmpireAtWar.Models.Selection.SelectionModel -> UnityEngine.Profiling.Profiler  # R7; Battle/Orders -> UnityEngine
+EmpireAtWar.Battle.Orders.SelectionModel -> UnityEngine.Profiling.Profiler  # R7; Battle/Orders -> UnityEngine
 EmpireAtWar.Presenters.Cheats.NetworkStatusCheatPresenter -> EmpireAtWar.Services.Networking.Diagnostics.NetworkStatusModel  # R3; Battle/Abilities -> Platform/Networking
 EmpireAtWar.Presenters.MiniMap.MiniMapUnitMarkerPresenter -> VContainer.KeyAttribute  # R6; Ui/Hud -> VContainer
 EmpireAtWar.Repository.BattleAssetPreload -> EmpireAtWar.Components.Ship.Health.HardPointOverlay.HardPointOverlayData  # R3; Battle/Flow -> Ui/Hud
@@ -155,12 +155,12 @@ EmpireAtWar.Services.CaptureSites.CaptureSitesSystem -> EmpireAtWar.Services.Ene
 EmpireAtWar.Services.CaptureSites.CaptureSitesSystem -> EmpireAtWar.Services.Player.PlayerDisplayNames  # R3; Battle/Map -> Ui/Hud
 EmpireAtWar.Services.CaptureSites.CaptureSitesSystem -> EmpireAtWar.Services.Tooltip.ITooltipService  # R3; Battle/Map -> Ui/Base
 EmpireAtWar.Services.Cheats.CheatWorldService -> EmpireAtWar.Entities.EnemyFaction.Controllers.IEnemyStationCheat  # R3; Battle/Abilities -> Battle/EnemyAi
-EmpireAtWar.Services.ControlGroups.ControlGroupAssignmentFlow -> EmpireAtWar.Services.BattleNotifications.BattleNotificationPriority  # R3; Battle/Orders -> Ui/Hud; standing; Q5 control-group popup
-EmpireAtWar.Services.ControlGroups.ControlGroupAssignmentFlow -> EmpireAtWar.Services.BattleNotifications.IBattleNotifications  # R3; Battle/Orders -> Ui/Hud; standing; Q5 control-group popup
-EmpireAtWar.Services.ControlGroups.ControlGroupAssignmentFlow -> EmpireAtWar.Services.Popups.AcceptPopupContent  # R3; Battle/Orders -> Ui/Base; standing; Q5 control-group popup
-EmpireAtWar.Services.ControlGroups.ControlGroupAssignmentFlow -> EmpireAtWar.Services.Popups.ConfirmPopupResult  # R3; Battle/Orders -> Ui/Base; standing; Q5 control-group popup
-EmpireAtWar.Services.ControlGroups.ControlGroupAssignmentFlow -> EmpireAtWar.Services.Popups.IConfirmPopupService  # R3; Battle/Orders -> Ui/Base; standing; Q5 control-group popup
-EmpireAtWar.Services.ControlGroups.ControlGroupAssignmentFlow -> EmpireAtWar.Services.Popups.PopupHandle  # R3; Battle/Orders -> Ui/Base; standing; Q5 control-group popup
+EmpireAtWar.Battle.Orders.ControlGroupAssignmentFlow -> EmpireAtWar.Services.BattleNotifications.BattleNotificationPriority  # R3; Battle/Orders -> Ui/Hud; standing; Q5 control-group popup
+EmpireAtWar.Battle.Orders.ControlGroupAssignmentFlow -> EmpireAtWar.Services.BattleNotifications.IBattleNotifications  # R3; Battle/Orders -> Ui/Hud; standing; Q5 control-group popup
+EmpireAtWar.Battle.Orders.ControlGroupAssignmentFlow -> EmpireAtWar.Services.Popups.AcceptPopupContent  # R3; Battle/Orders -> Ui/Base; standing; Q5 control-group popup
+EmpireAtWar.Battle.Orders.ControlGroupAssignmentFlow -> EmpireAtWar.Services.Popups.ConfirmPopupResult  # R3; Battle/Orders -> Ui/Base; standing; Q5 control-group popup
+EmpireAtWar.Battle.Orders.ControlGroupAssignmentFlow -> EmpireAtWar.Services.Popups.IConfirmPopupService  # R3; Battle/Orders -> Ui/Base; standing; Q5 control-group popup
+EmpireAtWar.Battle.Orders.ControlGroupAssignmentFlow -> EmpireAtWar.Services.Popups.PopupHandle  # R3; Battle/Orders -> Ui/Base; standing; Q5 control-group popup
 EmpireAtWar.Services.Economy.EconomyService -> EmpireAtWar.Entities.EnemyFaction.Controllers.EnemyFactionController  # R3; Battle/Economy -> Battle/EnemyAi
 EmpireAtWar.Services.Economy.EconomyService -> EmpireAtWar.Services.Enemy.EnemyAiTelemetry  # R3; Battle/Economy -> Battle/EnemyAi
 EmpireAtWar.Battle.Combat.ForceCompositionBuilder -> EmpireAtWar.Entities.EnemyFaction.Models.Combat.EnemyFleetRating  # R3; Battle/Combat -> Battle/EnemyAi

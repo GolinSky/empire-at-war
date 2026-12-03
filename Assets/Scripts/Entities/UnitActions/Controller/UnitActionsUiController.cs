@@ -1,15 +1,13 @@
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Components.Ui.Tooltip;
 using EmpireAtWar.Entities.Tooltip;
 using EmpireAtWar.Services.Tooltip;
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Controllers.Game;
-using EmpireAtWar.Entities.UnitActions.Model;
 using EmpireAtWar.Entities.UnitActions.Ui;
-using EmpireAtWar.Services.Battle;
-using EmpireAtWar.Services.UnitOrders;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Input;

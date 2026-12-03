@@ -3,8 +3,7 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Health;
 using System;
-using EmpireAtWar.Entities.BaseEntity.Orders;
-using EmpireAtWar.Services.UnitOrders;
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Utils;
 using UnityEngine;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD

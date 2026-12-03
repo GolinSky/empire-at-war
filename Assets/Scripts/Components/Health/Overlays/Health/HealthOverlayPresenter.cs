@@ -1,9 +1,8 @@
 using System;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Components.Ship.Selection;
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Components.Ship.Health.HardPointOverlay;
-using EmpireAtWar.Services.Battle;
 using EmpireAtWar.Services.Camera;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Ui.Base;

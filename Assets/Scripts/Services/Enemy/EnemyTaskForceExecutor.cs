@@ -5,12 +5,11 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Navigation;
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
-using EmpireAtWar.Services.UnitOrders;
 using UnityEngine;
 using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
-using EmpireAtWar.Entities.BaseEntity.Orders;
 using EmpireAtWar.Services.TacticalMarkers;
 
 namespace EmpireAtWar.Services.Enemy

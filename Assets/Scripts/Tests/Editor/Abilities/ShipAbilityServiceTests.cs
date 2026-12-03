@@ -4,12 +4,12 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
-using EmpireAtWar.Entities.BaseEntity.Orders;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Saves;
 using EmpireAtWar.Services.Networking.Messages;
@@ -17,12 +17,10 @@ using NUnit.Framework;
 using UnityEngine;
 using EmpireAtWar.Entities.ShipUi;
 using EmpireAtWar.Models.ShipUi;
-using EmpireAtWar.Services.Battle;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Services.UiRouting;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Services.Settings;
-using EmpireAtWar.Services.PlayerCommands;
 
 namespace EmpireAtWar.Tests.Editor
 {

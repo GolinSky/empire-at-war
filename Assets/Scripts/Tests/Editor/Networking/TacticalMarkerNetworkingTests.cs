@@ -1,12 +1,11 @@
 using System.Collections.Generic;
 using System.Reflection;
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Services.Networking;
 using EmpireAtWar.Services.Networking.Online;
 using EmpireAtWar.Services.Networking.Messages;
-using EmpireAtWar.Services.PlayerCommands;
-using EmpireAtWar.Services.TacticalMarkers;
 using Mirror;
 using NUnit.Framework;
 using UnityEngine;

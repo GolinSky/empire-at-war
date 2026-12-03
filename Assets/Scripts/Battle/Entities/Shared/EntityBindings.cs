@@ -3,8 +3,8 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Components.Ship.Selection;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Entities

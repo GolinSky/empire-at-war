@@ -1,8 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
 using EmpireAtWar.Battle.Navigation;
-using EmpireAtWar.Entities.BaseEntity.Orders;
-using EmpireAtWar.Services.UnitOrders;
+using EmpireAtWar.Battle.Orders;
 using NUnit.Framework;
 using UnityEngine;
 using Vector2 = System.Numerics.Vector2;

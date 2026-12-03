@@ -2,13 +2,9 @@ using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.BaseEntity.Orders;
-using EmpireAtWar.Entities.UnitActions;
-using EmpireAtWar.Services.Battle;
 using EmpireAtWar.Services.BattleNotifications;
-using EmpireAtWar.Services.Selection;
-using EmpireAtWar.Services.UnitOrders;
 using NUnit.Framework;
 using UnityEngine;
 

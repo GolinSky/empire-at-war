@@ -1,5 +1,5 @@
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Services.UnitOrders;
+using EmpireAtWar.Battle.Orders;
 
 namespace EmpireAtWar.Tests.Editor
 {

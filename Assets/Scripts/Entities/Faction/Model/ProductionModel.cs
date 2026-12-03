@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Controllers.Factions;
-using EmpireAtWar.Services.Selection;
 using EmpireAtWar.Mvc;
 
 namespace EmpireAtWar.Models.Factions

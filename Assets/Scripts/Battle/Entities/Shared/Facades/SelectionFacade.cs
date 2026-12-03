@@ -1,7 +1,5 @@
-﻿using EmpireAtWar.Components.Ship.Selection;
-using EmpireAtWar.Models.Selection;
-using EmpireAtWar.Services.Selection;
-using UnityEngine;
+﻿using UnityEngine;
+using EmpireAtWar.Battle.Orders;
 
 namespace EmpireAtWar.Battle.Entities
 {

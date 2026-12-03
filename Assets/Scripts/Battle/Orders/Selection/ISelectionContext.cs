@@ -1,0 +1,19 @@
+using System.Collections.Generic;
+using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Models.Players;
+
+namespace EmpireAtWar.Battle.Orders
+{
+    public interface ISelectionContext
+    {
+        IEntity Entity { get; }
+        IReadOnlyList<IEntity> Entities { get; }
+        ISelectionFacade SelectionFacade { get; }
+        SelectionType SelectionType { get; }
+        bool HasSelectable { get; }
+        int Count { get; }
+        SelectionScope Scope { get; }
+
+        bool Contains(IEntity entity);
+    }
+}

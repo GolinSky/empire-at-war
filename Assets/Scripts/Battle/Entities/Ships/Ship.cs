@@ -3,10 +3,10 @@ using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using System.Collections.Generic;
-using EmpireAtWar.Models.Selection;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Battle;
 using EmpireAtWar.Services.Layer;
@@ -17,7 +17,6 @@ using EmpireAtWar.Lifecycle;
 using VContainer;
 using VContainer.Internal;
 using IEntity = EmpireAtWar.Battle.Entities.IEntity;
-using EmpireAtWar.Entities.BaseEntity.Orders;
 
 namespace EmpireAtWar.Battle.Entities.Ships
 {

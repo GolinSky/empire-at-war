@@ -7,11 +7,9 @@ using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Navigation;
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Entities.BaseEntity.Orders;
-using EmpireAtWar.Services.UnitOrders;
-using EmpireAtWar.Models.Selection;
 using NUnit.Framework;
 using UnityEngine;
 

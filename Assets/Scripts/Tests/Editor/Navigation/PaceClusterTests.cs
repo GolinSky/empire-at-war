@@ -1,5 +1,5 @@
 using System.Numerics;
-using EmpireAtWar.Entities.BaseEntity.Orders;
+using EmpireAtWar.Battle.Orders;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.CinematicCamera.Model;
 using EmpireAtWar.Controllers.Game;
@@ -13,7 +14,6 @@ using UnityEngine;
 using EmpireAtWar.Lifecycle;
 using Random = System.Random;
 using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Entities.UnitActions.Model;
 
 namespace EmpireAtWar.Entities.CinematicCamera.Controller
 {

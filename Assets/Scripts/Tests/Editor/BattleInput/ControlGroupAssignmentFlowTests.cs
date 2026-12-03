@@ -1,14 +1,12 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Controllers.Game;
-using EmpireAtWar.Services.Battle;
 using EmpireAtWar.Services.BattleNotifications;
-using EmpireAtWar.Services.ControlGroups;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Services.Popups;
-using EmpireAtWar.Services.Selection;
 using EmpireAtWar.Tests.Selection;
 using NUnit.Framework;
 

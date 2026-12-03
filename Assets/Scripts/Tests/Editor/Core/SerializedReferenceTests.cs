@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Entities.Reinforcement;
 using EmpireAtWar.Entities.Faction.Ui;
 using EmpireAtWar.Entities.Economy.Ui;
@@ -7,7 +8,6 @@ using System;
 using EmpireAtWar.Components.Environment;
 using EmpireAtWar.Components.Obstacles;
 using EmpireAtWar.Components.Radar;
-using EmpireAtWar.Components.Ship.Selection;
 using EmpireAtWar.Services.Camera;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.Planet;

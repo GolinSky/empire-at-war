@@ -1,0 +1,10 @@
+using EmpireAtWar.Battle.Entities;
+
+namespace EmpireAtWar.Battle.Orders
+{
+    public interface IFocusFireCaps
+    {
+        /// <summary>Main-target slots <paramref name="target"/> offers one team's ships or squadrons; 0 = unlimited.</summary>
+        int GetCap(IEntity target, bool isSquadron);
+    }
+}

@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using UnityEngine;
-using EmpireAtWar.Services.UnitOrders;
 
 namespace EmpireAtWar.Battle.Entities.Squadrons
 {

@@ -1,10 +1,9 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Mvc;
-using EmpireAtWar.Services.Battle;
-using EmpireAtWar.Services.Selection;
 using UnityEngine;
 
 namespace EmpireAtWar.Services.Audio

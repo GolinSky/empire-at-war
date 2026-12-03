@@ -1,4 +1,5 @@
 using EmpireAtWar.Battle.Navigation;
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Reinforcement;
 using System;
@@ -14,7 +15,6 @@ using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Services.Hazards;
 using EmpireAtWar.Services.Tooltip;
-using EmpireAtWar.Services.PlayerCommands;
 
 namespace EmpireAtWar.Services.Reinforcement
 {

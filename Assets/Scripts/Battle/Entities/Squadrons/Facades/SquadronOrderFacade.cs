@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Entities.BaseEntity.Orders;
+using EmpireAtWar.Battle.Orders;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Entities.Squadrons

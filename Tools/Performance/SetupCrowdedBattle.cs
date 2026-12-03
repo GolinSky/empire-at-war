@@ -53,7 +53,7 @@ public static class SetupCrowdedBattle
         var ships = entities.Entities.Where(e => e.Owner == local &&
             e.TryGetFacade(out IUnitTypeFacade type) && type.UnitTypeId.IsShip).ToList();
         var destination = enemyBase.GetFacade<IEntityTransformFacade>().Transform.position;
-        scope.Resolve<EmpireAtWar.Services.UnitOrders.IUnitOrderService>().IssueAttackMove(ships, destination);
+        scope.Resolve<EmpireAtWar.Battle.Orders.IUnitOrderService>().IssueAttackMove(ships, destination);
         return new
         {
             ordered = ships.Count, destination,

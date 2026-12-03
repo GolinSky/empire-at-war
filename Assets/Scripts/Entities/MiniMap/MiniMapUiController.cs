@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Components.Ui.Tooltip;
 using EmpireAtWar.Components.Obstacles;
@@ -11,9 +12,7 @@ using EmpireAtWar.Presenters.MiniMap;
 using EmpireAtWar.Services.Camera;
 using EmpireAtWar.Services.SpawnBlocking;
 using EmpireAtWar.Services.Input;
-using EmpireAtWar.Services.Selection;
 using EmpireAtWar.Services.UiRouting;
-using EmpireAtWar.Services.UnitOrders;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Player;

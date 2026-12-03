@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Navigation;
+using EmpireAtWar.Battle.Orders;
 using NUnit.Framework;
-using EmpireAtWar.Entities.BaseEntity.Orders;
 
 namespace EmpireAtWar.Tests.Editor
 {

@@ -1,6 +1,6 @@
 using System;
 using EmpireAtWar.Battle.Abilities;
-using EmpireAtWar.Entities.UnitActions.Model;
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Entities.UnitActions;
 using EmpireAtWar.Utils;
 using UnityEngine;

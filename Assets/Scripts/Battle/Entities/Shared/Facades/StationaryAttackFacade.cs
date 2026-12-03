@@ -1,5 +1,5 @@
 using EmpireAtWar.Battle.Combat;
-using EmpireAtWar.Entities.BaseEntity.Orders;
+using EmpireAtWar.Battle.Orders;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Entities

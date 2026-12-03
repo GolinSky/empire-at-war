@@ -1,9 +1,8 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.CaptureSites;
-using EmpireAtWar.Entities.UnitActions;
 using EmpireAtWar.Services.CaptureSites;
-using EmpireAtWar.Services.UnitOrders;
 using UnityEngine;
 
 namespace EmpireAtWar.Services.Tutorial

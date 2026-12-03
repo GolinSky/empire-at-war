@@ -1,8 +1,6 @@
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Components.Ship.Selection;
-using EmpireAtWar.Models.Selection;
-using EmpireAtWar.Services.Selection;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Entities.Squadrons

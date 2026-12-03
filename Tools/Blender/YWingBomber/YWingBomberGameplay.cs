@@ -6,9 +6,9 @@ using UnityEngine;
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities.Squadrons;
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.TeamColor;
-using EmpireAtWar.Components.Ship.Selection;
 using Object = UnityEngine.Object;
 
 public static class YWingBomberGameplay

@@ -1,4 +1,4 @@
-using EmpireAtWar.Entities.BaseEntity.Orders;
+using EmpireAtWar.Battle.Orders;
 using Mirror;
 
 namespace EmpireAtWar.Services.Networking.Messages

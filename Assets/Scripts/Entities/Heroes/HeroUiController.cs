@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Services.Camera;
 using UnityEngine;
-using EmpireAtWar.Services.Battle;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Lifecycle;
 

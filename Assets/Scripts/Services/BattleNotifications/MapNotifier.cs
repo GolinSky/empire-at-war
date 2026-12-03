@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Map.Hazards;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Services.Battle;
 using EmpireAtWar.Services.Hazards;
 using EmpireAtWar.Services.ReinforcementZones;
 

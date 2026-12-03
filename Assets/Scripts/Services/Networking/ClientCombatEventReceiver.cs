@@ -1,10 +1,8 @@
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Entities.BaseEntity.Orders;
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Networking.Messages;
-using EmpireAtWar.Services.PlayerCommands;
-using EmpireAtWar.Services.UnitOrders;
 using Mirror;
 using UnityEngine;
 

@@ -1,0 +1,26 @@
+# W4 commit 11: Battle/Orders
+move Services/UnitOrders Battle/Orders EmpireAtWar.Battle.Orders
+move Entities/BaseEntity/Orders Battle/Orders EmpireAtWar.Battle.Orders
+move Components/Selection Battle/Orders/Selection EmpireAtWar.Battle.Orders
+move Services/Selection Battle/Orders/Selection EmpireAtWar.Battle.Orders
+move Services/Player/UnitHighlightService.cs Battle/Orders/Selection EmpireAtWar.Battle.Orders
+move Services/Player/UnitHighlightSettings.cs Battle/Orders/Selection EmpireAtWar.Battle.Orders
+move Services/ControlGroups Battle/Orders/ControlGroups EmpireAtWar.Battle.Orders
+move Services/PlayerCommands Battle/Orders/Commands EmpireAtWar.Battle.Orders
+move Services/TacticalMarkers Battle/Orders/TacticalMarkers EmpireAtWar.Battle.Orders
+skip Services/TacticalMarkers/AllyAiMarkerDecision.cs    # -> Battle/EnemyAi/Cooperation
+skip Services/TacticalMarkers/AllyAiMarkerEmitter.cs
+skip Services/TacticalMarkers/AllyAiMarkerObjective.cs
+skip Services/TacticalMarkers/AllyAiMarkerSource.cs
+move Components/Health/Overlays/HardPoints/IHardPointHoverObserver.cs Battle/Orders EmpireAtWar.Battle.Orders
+move Entities/UnitActions/UnitActionId.cs Battle/Orders EmpireAtWar.Battle.Orders
+move Entities/UnitActions/Model/UnitActionTargetingModel.cs Battle/Orders EmpireAtWar.Battle.Orders
+move Services/UnitOrders/FocusFireCap.cs Battle/Orders/FocusFire EmpireAtWar.Battle.Orders
+move Services/UnitOrders/FocusFireCaps.cs Battle/Orders/FocusFire EmpireAtWar.Battle.Orders
+move Services/UnitOrders/FocusFireClaim.cs Battle/Orders/FocusFire EmpireAtWar.Battle.Orders
+move Services/UnitOrders/FocusFireSlots.cs Battle/Orders/FocusFire EmpireAtWar.Battle.Orders
+move Services/UnitOrders/IFocusFireCaps.cs Battle/Orders/FocusFire EmpireAtWar.Battle.Orders
+move Services/UnitOrders/IFocusFireClaim.cs Battle/Orders/FocusFire EmpireAtWar.Battle.Orders
+move Services/UnitOrders/IFocusFireCounts.cs Battle/Orders/FocusFire EmpireAtWar.Battle.Orders
+move Services/UnitOrders/IFocusFireSlots.cs Battle/Orders/FocusFire EmpireAtWar.Battle.Orders
+move Services/UnitOrders/LocalFocusFireCounts.cs Battle/Orders/FocusFire EmpireAtWar.Battle.Orders

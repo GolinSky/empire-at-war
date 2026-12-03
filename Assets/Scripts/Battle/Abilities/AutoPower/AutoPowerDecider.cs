@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Entities.BaseEntity.Orders;
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Services.ShipAbilities;
 
 namespace EmpireAtWar.Battle.Abilities

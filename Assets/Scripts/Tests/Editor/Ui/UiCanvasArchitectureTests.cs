@@ -1,4 +1,5 @@
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Components.Ui;
 using EmpireAtWar.Controllers.Game;
@@ -12,8 +13,6 @@ using EmpireAtWar.Entities.Reinforcement;
 using EmpireAtWar.Entities.TutorialUi;
 using System.Collections.Generic;
 using System.Reflection;
-using EmpireAtWar.Services.Battle;
-using EmpireAtWar.Services.Selection;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

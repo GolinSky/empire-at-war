@@ -2,9 +2,9 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Navigation;
+using EmpireAtWar.Battle.Orders;
 using NUnit.Framework;
 using UnityEngine;
-using EmpireAtWar.Entities.BaseEntity.Orders;
 
 namespace EmpireAtWar.Tests.Editor
 {

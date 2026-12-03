@@ -1,4 +1,4 @@
-using EmpireAtWar.Services.ControlGroups;
+using EmpireAtWar.Battle.Orders;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

@@ -1,4 +1,4 @@
-using EmpireAtWar.Services.Battle;
+using EmpireAtWar.Battle.Orders;
 
 namespace EmpireAtWar.Services.Tutorial
 {

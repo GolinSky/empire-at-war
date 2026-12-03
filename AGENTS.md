@@ -326,14 +326,14 @@ Run the tests for the areas a change touches, not the whole suite. Every EditMod
 | `Entities/Economy`, `Battle/Entities/MiningFacilities`, `Battle/Entities/Structures`, `Entities/Reinforcement`, `Entities/Faction`, `Services/Economy`, `Services/Reinforcement`, `Services/Faction`, `Services/Station` | `Economy` |
 | `Entities/EnemyFaction`, `Services/Enemy`, `Editor/AI` | `EnemyAi` |
 | `Battle/Vision`, `Components/FogOfWar`, `Services/Vision` | `Vision` |
-| `Components/Selection`, `Entities/CinematicCamera`, `Entities/UnitActions`, `Entities/UnitOrderFeedback`, `Services/Input`, `Services/Camera`, `Services/Selection`, `Services/UnitOrders`, `Services/PlayerCommands`, `Services/UiRouting` | `BattleInput` |
+| `Battle/Orders`, `Entities/CinematicCamera`, `Entities/UnitActions`, `Entities/UnitOrderFeedback`, `Services/Input`, `Services/Camera`, `Services/UiRouting` | `BattleInput` |
 | `Components/Ui`, `Components/TeamColor`, `Entities/*Ui`, `Entities/BattleNotifications`, `Entities/StructureStatusIcons`, `Services/BattleNotifications`, `Services/Tutorial` (no `Tutorial` category until a fixture exists), `Entities/Tooltip`, `Entities/MainMenu`, `Entities/Menu`, `Entities/MiniMap`, `Entities/Loading`, `Entities/Fade`, `Entities/Heroes`, `Services/Tooltip`, `Services/Settings`, `Services/Fade` | `Ui` |
 | `Services/Audio` | `Audio` |
 | `Services/Networking` | `Networking` |
 | `Entities/Game`, `Entities/CoreGame`, `Entities/Saves`, `Battle/Players`, `Services/Saves`, `Services/BattleService`, `Services/Repository` | `GameFlow` |
 | `Editor/Balance`, ship/squadron balance data in `Assets/Settings` | `Balance` |
 | `Editor/BattleSimulator` | `Simulation` |
-| `Core`, `Platform/Assets`, `Battle/Entities/Shared`, `Entities/BaseEntity/Orders`, `Services/VContainer`, `Services/SceneContext`, `Services/Factory`, `Services/Timing`, other shared infrastructure | `Core` |
+| `Core`, `Platform/Assets`, `Battle/Entities/Shared`, `Services/VContainer`, `Services/SceneContext`, `Services/Factory`, `Services/Timing`, other shared infrastructure | `Core` |
 | Entity installers, lifetime scopes, unit factories, pooling of real unit prefabs, battle save/restore composition | `Composition` (`RealEntityCompositionTests`, ~60 s) |
 
 1. Before a feature, name the categories it touches from the table; add a fixture's own category when a test file changes.

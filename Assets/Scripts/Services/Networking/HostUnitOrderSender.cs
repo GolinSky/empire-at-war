@@ -1,10 +1,9 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Entities.BaseEntity.Orders;
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Networking.Messages;
 using EmpireAtWar.Services.Networking.Online;
-using EmpireAtWar.Services.PlayerCommands;
 using Mirror;
 
 namespace EmpireAtWar.Services.Networking

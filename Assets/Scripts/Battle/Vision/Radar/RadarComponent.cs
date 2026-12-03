@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Mvc;
 using IEntity = EmpireAtWar.Battle.Entities.IEntity;
@@ -10,7 +11,6 @@ using EmpireAtWar.Services.Layer;
 using VContainer;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Utils;
-using EmpireAtWar.Models.Selection;
 
 namespace EmpireAtWar.Battle.Vision
 {

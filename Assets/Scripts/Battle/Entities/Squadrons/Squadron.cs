@@ -7,14 +7,13 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Navigation;
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Models.Selection;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Audio;
 using EmpireAtWar.Services.Layer;
-using EmpireAtWar.Services.UnitOrders;
 using EmpireAtWar.Services.Timing;
 using EmpireAtWar.Services.Squadrons;
 using EmpireAtWar.Utils;
@@ -24,7 +23,6 @@ using EmpireAtWar.Lifecycle;
 using VContainer;
 using VContainer.Internal;
 using IEntity = EmpireAtWar.Battle.Entities.IEntity;
-using EmpireAtWar.Entities.BaseEntity.Orders;
 
 namespace EmpireAtWar.Battle.Entities.Squadrons
 {

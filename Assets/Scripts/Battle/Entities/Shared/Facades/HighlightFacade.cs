@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Models.Selection;
 
 namespace EmpireAtWar.Battle.Entities
 {
