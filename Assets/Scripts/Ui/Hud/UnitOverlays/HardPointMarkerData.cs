@@ -17,7 +17,7 @@ namespace EmpireAtWar.Ui.Hud.UnitOverlays
         public float Scale { get; }
         public float DisplayScale => Scale * GetEmphasisScale(IsHovered, IsTargeted);
 
-        internal static float GetEmphasisScale(bool isHovered, bool isTargeted) =>
+        private static float GetEmphasisScale(bool isHovered, bool isTargeted) =>
             isTargeted ? TARGETED_SCALE : isHovered ? HOVER_SCALE : 1f;
 
         public HardPointMarkerData(Sprite icon, Vector2 screenPosition, float healthPercentage,
