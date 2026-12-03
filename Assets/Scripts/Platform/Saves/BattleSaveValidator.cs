@@ -8,6 +8,7 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Battle.Flow;
@@ -240,7 +241,7 @@ namespace EmpireAtWar.Platform.Saves
                 case StructureKind.SecondStation:
                     if (!Enum.IsDefined(typeof(FactionType), structure.StationFaction))
                         throw new InvalidDataException($"Station {structure.Id} has unknown faction {structure.StationFaction}.");
-                    ValidateHardPoints(_assets.LoadComponent<SpaceStationEntity>(structure.StationFaction + "SpaceStationView"),
+                    ValidateHardPoints(_assets.LoadComponent<SpaceStationEntity>(SpaceStationAssets.GetViewKey(structure.StationFaction)),
                         structure.Health, structure.Id);
                     ValidateHangar(structure.Hangar, 1, squadrons, adoptedSquadrons, structure.Id);
                     break;

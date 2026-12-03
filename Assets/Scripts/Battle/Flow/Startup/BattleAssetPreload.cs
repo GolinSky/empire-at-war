@@ -47,7 +47,7 @@ namespace EmpireAtWar.Battle.Flow
             BeginStructureData(assets);
             foreach (FactionType faction in Factions(battle))
             {
-                assets.BeginPreload<GameObject>(faction + "SpaceStationView");
+                assets.BeginPreload<GameObject>(SpaceStationAssets.GetViewKey(faction));
                 foreach (ShipType ship in factions.Get(faction).Ships.Keys)
                 {
                     assets.BeginPreload<ShipData>(ships.GetShipDataPath(ship));

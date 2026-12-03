@@ -43,7 +43,7 @@ namespace EmpireAtWar.Battle.Entities.SpaceStations
             SecondStationLevelModel secondStationLevel)
         {
             SpaceStationData data = Assets.Load<SpaceStationData>(nameof(SpaceStationData));
-            return Spawn(Assets.LoadComponent<SpaceStation>(factionType + "SpaceStationView"), position, Quaternion.identity,
+            return Spawn(Assets.LoadComponent<SpaceStation>(SpaceStationAssets.GetViewKey(factionType)), position, Quaternion.identity,
                 (builder, view) => new SpaceStationInstaller(view, data, _localPlayer,
                     owner, entityId, position, factionType, secondStationLevel).Install(builder));
         }
