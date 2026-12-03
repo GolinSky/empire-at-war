@@ -21,7 +21,7 @@ namespace EmpireAtWar.Services.Battle
     {
         private readonly SimulationModel _model;
         private readonly SkirmishStateModel _state;
-        private readonly SkirmishOrchestrator _flow;
+        private readonly BattleOrchestrator _flow;
         private readonly PlayerFactoryLookup _spawner;
         private readonly IShipSpawnClearance _clearance;
         private readonly IEntityLocator _entities;
@@ -39,7 +39,7 @@ namespace EmpireAtWar.Services.Battle
         private bool _resetting;
         private float _settleTime;
 
-        public SimulationDirector(SimulationModel model, SkirmishStateModel state, SkirmishOrchestrator flow,
+        public SimulationDirector(SimulationModel model, SkirmishStateModel state, BattleOrchestrator flow,
             PlayerFactoryLookup spawner, IShipSpawnClearance clearance, IEntityLocator entities,
             SimulationTargeting targeting, SimulationResetService reset,
             IMapModelObserver map, MapLayoutView mapView, ICameraService camera, SquadronLaunchSlots launchSlots)

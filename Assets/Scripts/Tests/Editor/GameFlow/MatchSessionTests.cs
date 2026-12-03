@@ -88,7 +88,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void VictoryModel_TeamsAreDecidedOnce_AndEachViewerGetsItsOwnOutcome()
         {
-            BattleVictoryModel model = new BattleVictoryModel();
+            EliminationOutcomeRule model = new EliminationOutcomeRule();
             PlayerBattleState[] alive =
             {
                 new PlayerBattleState(new PlayerId(0), new TeamId(0), 1, true, false),

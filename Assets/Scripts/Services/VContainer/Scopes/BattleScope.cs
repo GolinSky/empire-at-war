@@ -81,9 +81,9 @@ using global::VContainer.Unity;
 
 namespace EmpireAtWar.Services.VContainer
 {
-    public sealed class SkirmishScope : AssetLifetimeScope
+    public sealed class BattleScope : AssetLifetimeScope
     {
-        private static readonly ProfilerMarker CONFIGURE_MARKER = new ProfilerMarker("SkirmishScope.Configure");
+        private static readonly ProfilerMarker CONFIGURE_MARKER = new ProfilerMarker("BattleScope.Configure");
         // Prewarmed effects; resize from the "[VfxPools]" peak/grown log line written when a battle closes.
         private const int HARD_POINT_EXPLOSION_PREWARM = 16;
         // One blast per main-battery salvo, ~2 s each.
@@ -195,7 +195,7 @@ namespace EmpireAtWar.Services.VContainer
             BattleModes.Create(Battle, Assets, online).ConfigureBattle(builder);
             builder.Register<BattleClock>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<BattleLossTracker>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<BattleVictoryService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+            builder.Register<BattleOutcomeService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<UnitSaveService>(Lifetime.Singleton);
             builder.Register<PlayerSaveRegistry>(Lifetime.Singleton).AsSelf().As<IBattleSaveSource>();
             builder.Register<BattleSaveService>(Lifetime.Singleton);
@@ -280,7 +280,7 @@ namespace EmpireAtWar.Services.VContainer
             }
             builder.Register<BattleStartupSequence>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<BattleAssetWarmup>(Lifetime.Singleton).AsImplementedInterfaces().WithParameter(assets);
-            builder.Register<SkirmishOrchestrator>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+            builder.Register<BattleOrchestrator>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<SkirmishFlowSubscriptions>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
 #if !UNITY_EDITOR
             builder.Register<BattleCrashContextTracker>(Lifetime.Singleton).AsImplementedInterfaces();

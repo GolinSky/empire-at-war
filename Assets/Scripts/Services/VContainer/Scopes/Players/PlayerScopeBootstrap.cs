@@ -21,7 +21,7 @@ namespace EmpireAtWar.Services.VContainer
         Dispose = LifecycleOrders.PLAYER_SCOPES_DISPOSE)]
     public sealed class PlayerScopeBootstrap : IInitializable, IOrderedDisposable
     {
-        private readonly SkirmishScope _owner;
+        private readonly BattleScope _owner;
         private readonly IPlayerRoster _roster;
         private readonly PlayerFactoryLookup _factoryLookup;
         private readonly IMatchSession _session;
@@ -29,7 +29,7 @@ namespace EmpireAtWar.Services.VContainer
         private readonly List<(PlayerId Host, PlayerId Ally, HostedFactionLevel Level)> _hostedLevels =
             new List<(PlayerId Host, PlayerId Ally, HostedFactionLevel Level)>();
 
-        public PlayerScopeBootstrap(SkirmishScope owner, IPlayerRoster roster, PlayerFactoryLookup factoryLookup,
+        public PlayerScopeBootstrap(BattleScope owner, IPlayerRoster roster, PlayerFactoryLookup factoryLookup,
             IMatchSession session)
         {
             _owner = owner;

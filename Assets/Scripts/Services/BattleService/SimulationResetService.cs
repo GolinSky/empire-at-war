@@ -27,7 +27,7 @@ namespace EmpireAtWar.Services.Battle
         private readonly HullScorchBlastPool _scorchBlasts;
         private readonly MuzzleBlastPool _muzzleBlasts;
         private readonly ImpactEffectView _impacts;
-        private readonly BattleVictoryService _victory;
+        private readonly BattleOutcomeService _victory;
         private readonly TeamIntelRegistry _intel;
         private readonly ShipAbilityService _abilities;
         private readonly HarmonicBombService _bombs;
@@ -37,7 +37,7 @@ namespace EmpireAtWar.Services.Battle
         public SimulationResetService(PlayerScopeBootstrap players, PlayerRoster roster, ShotPoolPrewarmer shots,
             BoltFlightBatch bolts, IncomingMissileRegistry missiles, UnitWreckService wrecks,
             UnitExplosionService explosions, FighterExplosionPool fighters, HardPointExplosionPool hardPoints,
-            HullScorchBlastPool scorchBlasts, MuzzleBlastPool muzzleBlasts, ImpactEffectView impacts, BattleVictoryService victory, TeamIntelRegistry intel, ShipAbilityService abilities,
+            HullScorchBlastPool scorchBlasts, MuzzleBlastPool muzzleBlasts, ImpactEffectView impacts, BattleOutcomeService victory, TeamIntelRegistry intel, ShipAbilityService abilities,
             CombatAttackCoordinator attacks, HarmonicBombService bombs, RepairService repairs)
         {
             _players = players; _roster = roster; _shots = shots; _bolts = bolts;

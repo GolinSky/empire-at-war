@@ -14,7 +14,7 @@ using EmpireAtWar.ViewComponents.Weapon;
 
 namespace EmpireAtWar.Controllers.Game
 {
-    /// <summary>The ordered battle startup steps; awaited by <see cref="SkirmishOrchestrator"/> while loading.</summary>
+    /// <summary>The ordered battle startup steps; awaited by <see cref="BattleOrchestrator"/> while loading.</summary>
     public sealed class BattleStartupSequence : IBattleStartupSequence
     {
         private const float FADE_OUT_DURATION = 0.5f;

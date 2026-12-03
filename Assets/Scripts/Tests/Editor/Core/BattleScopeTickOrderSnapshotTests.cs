@@ -61,7 +61,7 @@ namespace EmpireAtWar.Tests.Editor
             "EmpireAtWar.Services.Saves.BattleAutosave",
             "EmpireAtWar.Services.Vision.EnemyBaseFogLift",
             "EmpireAtWar.Services.Saves.BattleClock",
-            "EmpireAtWar.Services.Battle.BattleVictoryService",
+            "EmpireAtWar.Services.Battle.BattleOutcomeService",
             "EmpireAtWar.Entities.BattleNotifications.BattleNotificationUiController",
             "EmpireAtWar.Entities.PerformanceOverlay.PerformanceOverlayUiController",
             "EmpireAtWar.Entities.MainMenu.Settings.SettingsRouteUiController",
@@ -107,7 +107,7 @@ namespace EmpireAtWar.Tests.Editor
 
         private GameObject _root;
         private ProjectScope _project;
-        private SkirmishScope _battle;
+        private BattleScope _battle;
         private float _timeScale;
         private int _vSync;
         private int _frameRate;
@@ -191,7 +191,7 @@ namespace EmpireAtWar.Tests.Editor
         private void BuildBattle()
         {
             _root.SetActive(false);
-            _battle = InstantiateScope<SkirmishScope>(SKIRMISH_PREFAB_PATH);
+            _battle = InstantiateScope<BattleScope>(SKIRMISH_PREFAB_PATH);
             _battle.parentReference.Object = _project;
             _root.SetActive(true);
             var authored = new SerializedObject(_battle);

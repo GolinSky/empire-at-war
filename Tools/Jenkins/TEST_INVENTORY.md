@@ -49,7 +49,7 @@ Counts are fixture source files carrying a category on the class or on one of it
 ## Explicit suites
 
 - `Navigation/ShipTangentCapturedGeometryTests.cs`: `Battle7145_…` and `Battle10694_…` (~11 s each) are explicit; they run in the explicit `Navigation` sweep.
-- `GameFlow/BattleVictoryServiceTests.Profile_Collection`: the 500 and 1000 cases are explicit; the 100 case runs normally.
+- `GameFlow/BattleOutcomeServiceTests.Profile_Collection`: the 500 and 1000 cases are explicit; the 100 case runs normally.
 - `Benchmarks/Editor/EditorBranchVariantBenchmarks.cs`: explicit; category `Performance`.
 - `Core/RealEntityCompositionTests.cs` is not explicit but has its own `Composition` category so `Core` runs stay short.
 
@@ -323,16 +323,16 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [BattleSaveRepositoryTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/BattleSaveRepositoryTests.cs)
 - [BattleSaveServiceTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/BattleSaveServiceTests.cs)
 - [BattleSetupSaveTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/BattleSetupSaveTests.cs)
-- [BattleVictoryModelTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/BattleVictoryModelTests.cs)
-- [BattleVictoryServiceTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/BattleVictoryServiceTests.cs)
+- [EliminationOutcomeRuleTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/EliminationOutcomeRuleTests.cs)
+- [BattleOutcomeServiceTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/BattleOutcomeServiceTests.cs)
 - [ControlGroupSaveTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/ControlGroupSaveTests.cs)
-- [GameControllerTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/GameControllerTests.cs)
+- [GameFlowTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/GameFlowTests.cs)
 - [JsonSettingsRepositoryTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/JsonSettingsRepositoryTests.cs)
 - [MatchSessionTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/MatchSessionTests.cs)
 - [OnlineBattleLifetimeTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/OnlineBattleLifetimeTests.cs)
 - [PlayerSaveTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/PlayerSaveTests.cs)
 - [SkirmishModelTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/SkirmishModelTests.cs)
-- [SkirmishOrchestratorTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/SkirmishOrchestratorTests.cs)
+- [BattleOrchestratorTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/BattleOrchestratorTests.cs)
 - [SurvivalCoopTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/SurvivalCoopTests.cs)
 - [SurvivalGameplayTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/SurvivalGameplayTests.cs)
 - [SurvivalSpawnTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/SurvivalSpawnTests.cs)

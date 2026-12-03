@@ -10,7 +10,7 @@ namespace EmpireAtWar.Entities.Game
     /// team standing wins. <see cref="EvaluateTeams"/> is the viewer-independent (authority) decision;
     /// <see cref="OutcomeFor"/> reports it from one team's point of view.
     /// </summary>
-    public sealed class BattleVictoryModel : Model, IBattleOutcomeRule
+    public sealed class EliminationOutcomeRule : Model, IBattleOutcomeRule
     {
         private readonly HashSet<PlayerId> _observedBases = new HashSet<PlayerId>();
         private readonly HashSet<TeamId> _survivingTeams = new HashSet<TeamId>();

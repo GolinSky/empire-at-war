@@ -13,7 +13,7 @@ namespace EmpireAtWar.Controllers.Game
     /// <summary>
     /// Runs the battle startup and owns <see cref="BattleState"/>, <see cref="GameSpeed"/> and the time scale.
     /// </summary>
-    public class SkirmishOrchestrator : ISkirmishFlow, IInitializable, ILateDisposable,
+    public class BattleOrchestrator : ISkirmishFlow, IInitializable, ILateDisposable,
         IObserver<UserNotifierState>, IObserver<BattleResult>
     {
         private const float FAST_TIME_SCALE = 4f;
@@ -33,7 +33,7 @@ namespace EmpireAtWar.Controllers.Game
         private bool _isMenuOpen;
         private bool _isPausedBeforeMenu;
 
-        public SkirmishOrchestrator(
+        public BattleOrchestrator(
             IGameFlow gameCommand,
             IBattleStartupSequence startupSequence,
             IInputLock inputLock,

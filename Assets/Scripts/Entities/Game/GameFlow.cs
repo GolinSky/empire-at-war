@@ -6,12 +6,12 @@ using EmpireAtWar.Mvc;
 
 namespace EmpireAtWar.Entities.Game
 {
-    public class GameController : Controller<GameData>, IGameFlow
+    public class GameFlow : Controller<GameData>, IGameFlow
     {
         private readonly ISceneService _sceneService;
         private readonly BattleSaveValidator _saveValidator;
 
-        public GameController(ISceneService sceneService, GameData model,
+        public GameFlow(ISceneService sceneService, GameData model,
             BattleSaveValidator saveValidator = null) : base(model)
         {
             _sceneService = sceneService;

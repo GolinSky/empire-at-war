@@ -11,10 +11,10 @@ namespace EmpireAtWar.Services.Networking
     /// </summary>
     public sealed class OnlineHostGameCommand : IGameFlow
     {
-        private readonly GameController _offline;
+        private readonly GameFlow _offline;
         private readonly OnlineMatchService _online;
 
-        public OnlineHostGameCommand(GameController offline, OnlineMatchService online)
+        public OnlineHostGameCommand(GameFlow offline, OnlineMatchService online)
         {
             _offline = offline;
             _online = online;

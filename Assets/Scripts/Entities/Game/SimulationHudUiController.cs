@@ -10,13 +10,13 @@ namespace EmpireAtWar.Entities.Game
     {
         private readonly SimulationModel _model;
         private readonly SkirmishStateModel _state;
-        private readonly SkirmishOrchestrator _flow;
+        private readonly BattleOrchestrator _flow;
         private readonly ISimulationRoute _setup;
         private readonly ISimulationLauncher _launcher;
         private SimulationHudUi _ui;
         private readonly CoreGameUiController _core;
         public SimulationHudUiController(IUiService ui, IUiCancelRouter cancel, SimulationModel model,
-            SkirmishStateModel state, SkirmishOrchestrator flow, ISimulationRoute setup, ISimulationLauncher launcher,
+            SkirmishStateModel state, BattleOrchestrator flow, ISimulationRoute setup, ISimulationLauncher launcher,
             CoreGameUiController core) : base(ui, cancel)
         { _model = model; _state = state; _flow = flow; _setup = setup; _launcher = launcher; _core = core; }
         public void Initialize() { _core.SetMode("SIMULATION", true); _ui = CreateUi<SimulationHudUi>(); _ui.Initialize(this); _ui.Show(); }

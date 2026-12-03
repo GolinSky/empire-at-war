@@ -15,7 +15,7 @@ using EmpireAtWar.Services.Saves;
 
 namespace EmpireAtWar.Services.Battle
 {
-    public sealed class BattleVictoryService : INotifier<BattleResult>, IInitializable, ILateDisposable,
+    public sealed class BattleOutcomeService : INotifier<BattleResult>, IInitializable, ILateDisposable,
         ITickable, IObserver<BattleState>
     {
         private readonly IGameModelObserver _gameModel;
@@ -38,7 +38,7 @@ namespace EmpireAtWar.Services.Battle
         private readonly bool[] _aliveBases = new bool[MatchRules.MAX_PLAYERS];
         private bool _isRunning;
 
-        public BattleVictoryService(
+        public BattleOutcomeService(
             IGameModelObserver gameModel,
             IShipService shipService,
             IEntityLocator entityLocator,

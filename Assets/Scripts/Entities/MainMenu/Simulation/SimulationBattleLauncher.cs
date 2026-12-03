@@ -10,11 +10,11 @@ namespace EmpireAtWar.Entities.MainMenu.Simulation
     {
         private readonly SimulationModel _model;
         private readonly SimulationDirector _director;
-        private readonly SkirmishOrchestrator _flow;
+        private readonly BattleOrchestrator _flow;
         private readonly SkirmishStateModel _state;
         private bool _resume;
         public SimulationBattleLauncher(SimulationModel model, SimulationDirector director,
-            SkirmishOrchestrator flow, SkirmishStateModel state)
+            BattleOrchestrator flow, SkirmishStateModel state)
         { _model = model; _director = director; _flow = flow; _state = state; }
         public SimulationSetup Current => _model.Setup;
         public void Pause()

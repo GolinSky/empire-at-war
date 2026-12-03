@@ -17,7 +17,7 @@ EmpireAtWar.Controllers.Game.BattleStartupSequence -> EmpireAtWar.Services.Fade.
 EmpireAtWar.Controllers.Game.BattleStartupSequence -> EmpireAtWar.Services.Saves.BattleRestoreStep  # R3; Battle/Flow -> Platform/Saves
 EmpireAtWar.Controllers.Game.SkirmishFlowSubscriptions -> EmpireAtWar.Entities.Menu.IUserStateNotifier  # R3; Battle/Flow -> Ui/Hud
 EmpireAtWar.Controllers.Game.SkirmishFlowSubscriptions -> EmpireAtWar.Entities.Menu.UserNotifierState  # R3; Battle/Flow -> Ui/Hud
-EmpireAtWar.Controllers.Game.SkirmishOrchestrator -> EmpireAtWar.Entities.Menu.UserNotifierState  # R3; Battle/Flow -> Ui/Hud
+EmpireAtWar.Controllers.Game.BattleOrchestrator -> EmpireAtWar.Entities.Menu.UserNotifierState  # R3; Battle/Flow -> Ui/Hud
 EmpireAtWar.DefendPlatformInstaller -> EmpireAtWar.DynamicEntityInstaller`2  # R2; Battle/Entities -> Composition
 EmpireAtWar.Entities.BaseEntity.EntityFacades.EntityTransformFacade -> VContainer.KeyAttribute  # R6; Battle/Entities -> VContainer
 EmpireAtWar.Entities.BaseEntity.EntityFacades.IStructureSaveFacade -> EmpireAtWar.Services.Saves.StructureSave  # R3; Battle/Entities -> Platform/Saves
@@ -66,9 +66,9 @@ EmpireAtWar.Entities.DefendPlatform.DefendPlatformTooltipFacade -> EmpireAtWar.S
 EmpireAtWar.Entities.DefendPlatform.DefendPlatformTooltipFacade -> EmpireAtWar.Services.Tooltip.TooltipIcon  # R3; Battle/Entities -> Ui/Base
 EmpireAtWar.Entities.DefendPlatform.DefendPlatformTooltipFacade -> EmpireAtWar.Services.Tooltip.TooltipRequirement  # R3; Battle/Entities -> Ui/Base
 EmpireAtWar.Entities.DefendPlatform.DefendPlatformTooltipFacade -> EmpireAtWar.Services.Tooltip.TooltipStat  # R3; Battle/Entities -> Ui/Base
-EmpireAtWar.Entities.Game.GameController -> EmpireAtWar.Services.Saves.BattleSave  # R3; Battle/Flow -> Platform/Saves
-EmpireAtWar.Entities.Game.GameController -> EmpireAtWar.Services.Saves.BattleSaveHeader  # R3; Battle/Flow -> Platform/Saves
-EmpireAtWar.Entities.Game.GameController -> EmpireAtWar.Services.Saves.BattleSaveValidator  # R3; Battle/Flow -> Platform/Saves
+EmpireAtWar.Entities.Game.GameFlow -> EmpireAtWar.Services.Saves.BattleSave  # R3; Battle/Flow -> Platform/Saves
+EmpireAtWar.Entities.Game.GameFlow -> EmpireAtWar.Services.Saves.BattleSaveHeader  # R3; Battle/Flow -> Platform/Saves
+EmpireAtWar.Entities.Game.GameFlow -> EmpireAtWar.Services.Saves.BattleSaveValidator  # R3; Battle/Flow -> Platform/Saves
 EmpireAtWar.Entities.Game.GameData -> EmpireAtWar.Services.Saves.BattleSave  # R3; Battle/Flow -> Platform/Saves
 EmpireAtWar.Entities.Map.BattleMapLoader -> EmpireAtWar.Services.Saves.BattleSave  # R3; Battle/Map -> Platform/Saves
 EmpireAtWar.Entities.Map.BattleMapLoader -> EmpireAtWar.Services.Saves.CaptureSiteSave  # R3; Battle/Map -> Platform/Saves

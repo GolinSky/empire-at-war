@@ -8,11 +8,11 @@ namespace EmpireAtWar.Services.Vision
     /// <summary>Lifts the fog for every player of a team once all enemy stations have fallen.</summary>
     public sealed class EnemyBaseFogLift : ITickable
     {
-        private readonly BattleVictoryModel _victory;
+        private readonly EliminationOutcomeRule _victory;
         private readonly IPlayerRoster _roster;
         private readonly VisionService _vision;
 
-        public EnemyBaseFogLift(BattleVictoryModel victory, IPlayerRoster roster, VisionService vision)
+        public EnemyBaseFogLift(EliminationOutcomeRule victory, IPlayerRoster roster, VisionService vision)
         {
             _victory = victory;
             _roster = roster;

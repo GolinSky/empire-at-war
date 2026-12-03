@@ -61,7 +61,7 @@ namespace EmpireAtWar.Editor
         private ulong _lastGpuTimestamp;
         private bool _finished;
 
-        internal RenderAuditAblationCapture(SkirmishScope scope, ICameraService camera, string directory)
+        internal RenderAuditAblationCapture(BattleScope scope, ICameraService camera, string directory)
         {
             _directory = directory;
             _cameraService = camera;

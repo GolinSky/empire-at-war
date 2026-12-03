@@ -19,7 +19,7 @@ using UnityEngine;
 namespace EmpireAtWar.Tests.Editor
 {
     [Category("GameFlow")]
-    public sealed class GameControllerTests
+    public sealed class GameFlowTests
     {
         private GameData _model;
 
@@ -39,7 +39,7 @@ namespace EmpireAtWar.Tests.Editor
         public void StartGame_WithoutOpposingTeam_RejectsMatchBeforeLoadingScene()
         {
             TrackingSceneService sceneService = new TrackingSceneService();
-            GameController controller = new GameController(model: _model, sceneService: sceneService);
+            GameFlow controller = new GameFlow(model: _model, sceneService: sceneService);
             PlayerSlot[] sameTeam =
             {
                 CreateSlot(0, 0, PlayerController.Human),
@@ -61,7 +61,7 @@ namespace EmpireAtWar.Tests.Editor
         public void StartGame_TwoVersusTwoMirrorMatch_StoresPlayersAndLoadsBattle()
         {
             TrackingSceneService sceneService = new TrackingSceneService();
-            GameController controller = new GameController(model: _model, sceneService: sceneService);
+            GameFlow controller = new GameFlow(model: _model, sceneService: sceneService);
             PlayerSlot[] players =
             {
                 CreateSlot(0, 0, PlayerController.Human),
@@ -87,7 +87,7 @@ namespace EmpireAtWar.Tests.Editor
         public void LoadBattle_RebuildsDefinitionAndKeepsSnapshotUntilStartup()
         {
             var scenes = new TrackingSceneService();
-            var controller = new GameController(scenes, _model);
+            var controller = new GameFlow(scenes, _model);
             var definition = SkirmishPreset.Default();
             var save = BattleSave.Create(
                 BattleSaveHeader.Create(GameMode.Skirmish,
@@ -115,7 +115,7 @@ namespace EmpireAtWar.Tests.Editor
             var mapSettings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>("Assets/Settings/Data/Models/Map/MapGenerationSettings.asset");
             Assert.That(mapSettings, Is.Not.Null);
             var validator = new BattleSaveValidator(assets, mapSettings);
-            var controller = new GameController(scenes, _model, validator);
+            var controller = new GameFlow(scenes, _model, validator);
             var definition = SkirmishPreset.Default();
             var badUnit = UnitSave.Create(1L, new PlayerId(0), UnitTypeId.Ship(ShipType.Venator),
                 Vector3.zero, Quaternion.identity,

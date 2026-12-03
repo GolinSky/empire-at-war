@@ -21,7 +21,7 @@ namespace EmpireAtWar.Services.VContainer
             builder.Register<LocalPlayer>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<BattleSaveInput>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<BattleAutosave>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<BattleVictoryModel>(Lifetime.Singleton).As<IBattleOutcomeRule>().AsSelf();
+            builder.Register<EliminationOutcomeRule>(Lifetime.Singleton).As<IBattleOutcomeRule>().AsSelf();
             builder.Register<BattleVictorySaveSource>(Lifetime.Singleton).As<IBattleSaveSource>();
             builder.Register<BattleVictoryReplicatedState>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<EnemyBaseFogLift>(Lifetime.Singleton).AsImplementedInterfaces();

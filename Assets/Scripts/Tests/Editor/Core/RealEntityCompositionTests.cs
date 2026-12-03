@@ -105,7 +105,7 @@ namespace EmpireAtWar.Tests.Editor
         private readonly HashSet<IHealthModelObserver> _health = new HashSet<IHealthModelObserver>();
         private GameObject _root;
         private ProjectScope _project;
-        private SkirmishScope _battle;
+        private BattleScope _battle;
         private float _timeScale;
         private int _vSync;
         private int _frameRate;
@@ -171,7 +171,7 @@ namespace EmpireAtWar.Tests.Editor
         public void SurvivalComposition_BuildsHostAllyAndWaveScopes()
         {
             _project = InstantiateScope<ProjectScope>(PROJECT_PREFAB_PATH);
-            _battle = InstantiateScope<SkirmishScope>(SKIRMISH_PREFAB_PATH);
+            _battle = InstantiateScope<BattleScope>(SKIRMISH_PREFAB_PATH);
             _battle.parentReference.Object = _project;
             _root.SetActive(true);
             using (LifetimeScope.EnqueueParent(null))
@@ -933,7 +933,7 @@ namespace EmpireAtWar.Tests.Editor
             int aiCapacity = aiLimits.CurrentUnitCapacity;
             float aiMoney = ai.Container.Resolve<EconomyModel>().Money;
             Assert.That(aiMoney, Is.LessThan(99999f), "The purchase was paid.");
-            _battle.Container.Resolve<BattleVictoryModel>().RestoreObservedBases(new[] { aiSlot.Id });
+            _battle.Container.Resolve<EliminationOutcomeRule>().RestoreObservedBases(new[] { aiSlot.Id });
 
             _battle.Container.Resolve<SkirmishStateModel>().SetState(BattleState.Running);
             BattleSave saved = BattleSave.FromJson(
@@ -981,7 +981,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(locator.GetEntity(stationId).Owner, Is.EqualTo(humanSlot.Id));
             Assert.That(locator.GetEntity(ship.EntityId), Is.Not.Null);
             Assert.That(locator.Entities.Count, Is.EqualTo(4), "Two stations, the ship and the mining facility.");
-            Assert.That(_battle.Container.Resolve<BattleVictoryModel>().ObservedBases, Is.EquivalentTo(new[] { aiSlot.Id }));
+            Assert.That(_battle.Container.Resolve<EliminationOutcomeRule>().ObservedBases, Is.EquivalentTo(new[] { aiSlot.Id }));
             Assert.That(station, Is.Not.Null);
         }
 
@@ -1232,7 +1232,7 @@ namespace EmpireAtWar.Tests.Editor
             MemorySettings repository = new MemorySettings();
             CompletedStartup startup = new CompletedStartup();
             _project = InstantiateScope<ProjectScope>(PROJECT_PREFAB_PATH);
-            _battle = InstantiateScope<SkirmishScope>(SKIRMISH_PREFAB_PATH);
+            _battle = InstantiateScope<BattleScope>(SKIRMISH_PREFAB_PATH);
             _battle.parentReference.Object = _project;
             _root.SetActive(true);
             using (LifetimeScope.EnqueueParent(null))
@@ -1300,7 +1300,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(_battle.Container.TryResolve(typeof(ICaptureSiteDirectory), out _), Is.EqualTo(capture));
             Assert.That(_battle.Container.TryResolve(typeof(CaptureSitesSystem), out _), Is.EqualTo(capture));
             Assert.That(_battle.Container.Resolve<ReinforcementSpawnRule>(), Is.Not.Null);
-            Assert.That(_battle.Container.Resolve<BattleVictoryService>(), Is.Not.Null);
+            Assert.That(_battle.Container.Resolve<BattleOutcomeService>(), Is.Not.Null);
             Assert.That(_battle.Container.Resolve<IVisionService>(), Is.Not.Null);
             Assert.That(_battle.Container.TryResolve(typeof(FogOfWarSystem), out var fogSystem), Is.EqualTo(fog));
             Assert.That(_battle.Container.TryResolve(typeof(MiniMapFogMask), out var fogMask), Is.EqualTo(fog));
@@ -1474,7 +1474,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             // The scope prefab must not build itself on instantiation.
             _root.SetActive(false);
-            _battle = InstantiateScope<SkirmishScope>(SKIRMISH_PREFAB_PATH);
+            _battle = InstantiateScope<BattleScope>(SKIRMISH_PREFAB_PATH);
             _battle.parentReference.Object = _project;
             _root.SetActive(true);
             var authored = new SerializedObject(_battle);

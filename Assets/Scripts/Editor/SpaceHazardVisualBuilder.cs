@@ -68,7 +68,7 @@ namespace EmpireAtWar.Editor
                 var effectsSerialized = new SerializedObject(effects);
                 effectsSerialized.FindProperty("hazardEntryPrefab").objectReferenceValue = entry;
                 effectsSerialized.ApplyModifiedPropertiesWithoutUndo();
-                var scope = root.GetComponent<SkirmishScope>();
+                var scope = root.GetComponent<BattleScope>();
                 var scopeSerialized = new SerializedObject(scope);
                 scopeSerialized.FindProperty("hazardEffectsView").objectReferenceValue = effects;
                 scopeSerialized.ApplyModifiedPropertiesWithoutUndo();

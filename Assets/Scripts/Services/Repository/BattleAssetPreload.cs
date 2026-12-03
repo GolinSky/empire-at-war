@@ -203,7 +203,7 @@ namespace EmpireAtWar.Repository
                 yield return DefendPlatformAssets.GetDataName(type);
         }
 
-        // SkirmishScope reads the basic platform and facility colliders while it builds.
+        // BattleScope reads the basic platform and facility colliders while it builds.
         private static void BeginStructureData(CachedAssetService assets)
         {
             assets.BeginPreload<GameObject>("DefendPlatformView");

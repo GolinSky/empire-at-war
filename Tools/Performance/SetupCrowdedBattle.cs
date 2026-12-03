@@ -32,7 +32,7 @@ public static class SetupCrowdedBattle
 
     public static object Status()
     {
-        var scope = Object.FindAnyObjectByType<SkirmishScope>();
+        var scope = Object.FindAnyObjectByType<BattleScope>();
         return new
         {
             scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name,
@@ -48,7 +48,7 @@ public static class SetupCrowdedBattle
 
     public static object Engage()
     {
-        var scope = Object.FindAnyObjectByType<SkirmishScope>().Container;
+        var scope = Object.FindAnyObjectByType<BattleScope>().Container;
         var entities = scope.Resolve<IEntityLocator>();
         var local = new PlayerId(0);
         var enemyBase = entities.Entities.First(e => e.Owner == new PlayerId(1) && e.IsPlayerBase());
@@ -101,7 +101,7 @@ public static class SetupCrowdedBattle
 
     public static async System.Threading.Tasks.Task<object> StressFleets()
     {
-        var battle = Object.FindAnyObjectByType<SkirmishScope>().Container;
+        var battle = Object.FindAnyObjectByType<BattleScope>().Container;
         var ai = Object.FindAnyObjectByType<AiPlayerScope>().Container;
         var owner = new PlayerId(1);
         var roster = ai.Resolve<FactionRoster>();
@@ -143,7 +143,7 @@ public static class SetupCrowdedBattle
 
     public static object ArmPrewarm()
     {
-        var prewarmer = Object.FindAnyObjectByType<SkirmishScope>().Container
+        var prewarmer = Object.FindAnyObjectByType<BattleScope>().Container
             .Resolve<EmpireAtWar.ViewComponents.Weapon.ShotPoolPrewarmer>();
         var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
         var caches = (System.Collections.IDictionary)prewarmer.GetType().GetField("_caches", flags).GetValue(prewarmer);

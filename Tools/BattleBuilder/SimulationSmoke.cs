@@ -33,7 +33,7 @@ public static class SimulationSmoke
     }
     public static object Status()
     {
-        var scope = Object.FindAnyObjectByType<SkirmishScope>();
+        var scope = Object.FindAnyObjectByType<BattleScope>();
         var model = scope.Container.Resolve<SimulationModel>();
         return new { Scene = SceneManager.GetActiveScene().GetHashCode(), State = scope.Container.Resolve<SkirmishStateModel>().State.ToString(),
             model.Elapsed, model.IsSpawning, model.CountA, model.CountB,
@@ -42,23 +42,23 @@ public static class SimulationSmoke
     }
     public static string Restart()
     {
-        var scope = Object.FindAnyObjectByType<SkirmishScope>();
+        var scope = Object.FindAnyObjectByType<BattleScope>();
         _ = scope.Container.Resolve<SimulationDirector>().RestartAsync(scope.Container.Resolve<SimulationModel>().Setup);
         return "Restart requested.";
     }
     public static string Replace()
     {
-        _ = Object.FindAnyObjectByType<SkirmishScope>().Container.Resolve<SimulationDirector>().RestartAsync(Setup(true));
+        _ = Object.FindAnyObjectByType<BattleScope>().Container.Resolve<SimulationDirector>().RestartAsync(Setup(true));
         return "Replacement requested.";
     }
     public static string Pause()
     {
-        Object.FindAnyObjectByType<SkirmishScope>().Container.Resolve<SkirmishOrchestrator>().TogglePause();
+        Object.FindAnyObjectByType<BattleScope>().Container.Resolve<BattleOrchestrator>().TogglePause();
         return "Toggled pause.";
     }
     public static string Speed()
     {
-        Object.FindAnyObjectByType<SkirmishScope>().Container.Resolve<SkirmishOrchestrator>().ToggleSpeedUp();
+        Object.FindAnyObjectByType<BattleScope>().Container.Resolve<BattleOrchestrator>().ToggleSpeedUp();
         return "Toggled speed.";
     }
 
@@ -69,11 +69,11 @@ public static class SimulationSmoke
         const string OUTPUT = "output/BattleBuilderPhase1/simulation-runtime.txt";
         try
         {
-            var scope = Object.FindAnyObjectByType<SkirmishScope>();
+            var scope = Object.FindAnyObjectByType<BattleScope>();
             var model = scope.Container.Resolve<SimulationModel>();
             var director = scope.Container.Resolve<SimulationDirector>();
             var state = scope.Container.Resolve<SkirmishStateModel>();
-            var flow = scope.Container.Resolve<SkirmishOrchestrator>();
+            var flow = scope.Container.Resolve<BattleOrchestrator>();
             var entities = scope.Container.Resolve<IEntityLocator>();
             int scene = SceneManager.GetActiveScene().GetHashCode();
             await director.RestartAsync(Setup());

@@ -34,7 +34,7 @@ namespace EmpireAtWar.Editor
                 throw new InvalidOperationException("A running, unpaused battle is required.");
             if (RenderAuditProfilerTool.IsCapturing || RenderAuditRenderGraphTool.IsCapturing || RenderAuditFrameDebuggerTool.IsCapturing)
                 throw new InvalidOperationException("Finish the existing Render Audit capture first.");
-            var scope = UnityEngine.Object.FindObjectsByType<SkirmishScope>().Single();
+            var scope = UnityEngine.Object.FindObjectsByType<BattleScope>().Single();
             var camera = scope.Container.Resolve<ICameraService>();
             var directory = RenderAuditCaptureStatus.CreateCaptureDirectory("ablation");
             _capture = new RenderAuditAblationCapture(scope, camera, directory);

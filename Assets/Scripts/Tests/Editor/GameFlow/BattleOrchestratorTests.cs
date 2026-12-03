@@ -20,9 +20,9 @@ using UnityEngine.TestTools;
 namespace EmpireAtWar.Tests.Editor
 {
     [Category("GameFlow")]
-    public sealed class SkirmishOrchestratorTests
+    public sealed class BattleOrchestratorTests
     {
-        private SkirmishOrchestrator _orchestrator;
+        private BattleOrchestrator _orchestrator;
         private SkirmishStateModel _stateModel;
         private GameCommandStub _gameCommand;
         private InputLockStub _inputLock;
@@ -38,7 +38,7 @@ namespace EmpireAtWar.Tests.Editor
             _gameCommand = new GameCommandStub();
             _inputLock = new InputLockStub();
             _stateModel = new SkirmishStateModel();
-            _orchestrator = new SkirmishOrchestrator(
+            _orchestrator = new BattleOrchestrator(
                 gameCommand: _gameCommand,
                 startupSequence: new CompletedStartupStub(),
                 inputLock: _inputLock,
@@ -69,7 +69,7 @@ namespace EmpireAtWar.Tests.Editor
             var setup = new SimulationSetup(FactionType.Republic, FactionType.Separatist,
                 new[] { entry }, new[] { entry }, 1000, 30, true);
             var state = new SkirmishStateModel();
-            var flow = new SkirmishOrchestrator(_gameCommand, new CompletedStartupStub(), _inputLock,
+            var flow = new BattleOrchestrator(_gameCommand, new CompletedStartupStub(), _inputLock,
                 state, SimulationPreset.Create(setup).Build(), new OfflineSession(PlayerId.None));
             try
             {
@@ -107,7 +107,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             var startup = new PendingStartupStub();
             var state = new SkirmishStateModel();
-            var flow = new SkirmishOrchestrator(_gameCommand, startup, _inputLock,
+            var flow = new BattleOrchestrator(_gameCommand, startup, _inputLock,
                 state, SkirmishPreset.Default(), new OfflineSession(PlayerId.None));
             try
             {
@@ -128,7 +128,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             var startup = new PendingStartupStub();
             var state = new SkirmishStateModel();
-            var flow = new SkirmishOrchestrator(_gameCommand, startup, _inputLock,
+            var flow = new BattleOrchestrator(_gameCommand, startup, _inputLock,
                 state, SkirmishPreset.Default(), new OfflineSession(PlayerId.None));
             bool observedUnobservedException = false;
             LogAssert.ignoreFailingMessages = true;
@@ -166,7 +166,7 @@ namespace EmpireAtWar.Tests.Editor
             var setup = new SimulationSetup(FactionType.Republic, FactionType.Separatist,
                 new[] { entry }, new[] { entry }, 1000, 30, false);
             var state = new SkirmishStateModel();
-            var flow = new SkirmishOrchestrator(_gameCommand, new CompletedStartupStub(), _inputLock,
+            var flow = new BattleOrchestrator(_gameCommand, new CompletedStartupStub(), _inputLock,
                 state, SimulationPreset.Create(setup).Build(), new OfflineSession(PlayerId.None));
             var director = new SimulationDirector(null, state, flow,
                 null, null, null, null, null, null, null, null, null);

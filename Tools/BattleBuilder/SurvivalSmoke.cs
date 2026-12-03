@@ -26,7 +26,7 @@ public static class SurvivalSmoke
     }
     public static object Status()
     {
-        var battle = Object.FindFirstObjectByType<SkirmishScope>();
+        var battle = Object.FindFirstObjectByType<BattleScope>();
         var model = battle.Container.Resolve<SurvivalModel>();
         return new { State = battle.Container.Resolve<SkirmishStateModel>().State.ToString(),
             Phase = model.Phase.ToString(), model.WaveIndex, model.PreparationTimeLeft,
@@ -35,12 +35,12 @@ public static class SurvivalSmoke
     }
     public static string StartWave()
     {
-        Object.FindFirstObjectByType<SkirmishScope>().Container.Resolve<SurvivalModel>().StartWaveNow();
+        Object.FindFirstObjectByType<BattleScope>().Container.Resolve<SurvivalModel>().StartWaveNow();
         return "Started wave.";
     }
     public static string ClearEnemies()
     {
-        var scope = Object.FindAnyObjectByType<SkirmishScope>();
+        var scope = Object.FindAnyObjectByType<BattleScope>();
         int owner = scope.Battle.Players.Single(player => player.Role == PlayerRole.WaveAttacker).Slot.Id.Index;
         var enemies = scope.Container.Resolve<IEntityLocator>().Entities.Where(entity => entity.Owner.Index == owner).ToArray();
         foreach (var entity in enemies)
@@ -60,7 +60,7 @@ public static class SurvivalSmoke
     }
     public static string DestroyStation()
     {
-        var scope = Object.FindAnyObjectByType<SkirmishScope>();
+        var scope = Object.FindAnyObjectByType<BattleScope>();
         scope.Container.Resolve<EmpireAtWar.Services.Stations.IStationRegistry>().TryGetLivingStation(new EmpireAtWar.Models.Players.PlayerId(0), out var station);
         ((Component)station.HealthModel).GetComponentInParent<EntityLifetimeScope>().Container.Resolve<EmpireAtWar.Models.Health.HealthModel>().Kill();
         return "Destroyed defending station.";
@@ -71,7 +71,7 @@ public static class SurvivalSmoke
         const string OUTPUT = "output/BattleBuilderPhase1/survival-runtime.txt";
         try
         {
-            var scope = UnityEngine.Object.FindAnyObjectByType<SkirmishScope>();
+            var scope = UnityEngine.Object.FindAnyObjectByType<BattleScope>();
             var model = scope.Container.Resolve<SurvivalModel>();
             var director = scope.Container.Resolve<EmpireAtWar.Services.Battle.SurvivalWaveDirector>();
             var pending = (System.Collections.ICollection)director.GetType().GetField("_pending", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(director);

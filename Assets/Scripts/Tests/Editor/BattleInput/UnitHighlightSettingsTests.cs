@@ -16,7 +16,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
                 "Assets/Prefabs/View/LifetimeScopes/SceneContext.prefab");
-            var scope = prefab.GetComponent<SkirmishScope>();
+            var scope = prefab.GetComponent<BattleScope>();
             var settings = new SerializedObject(scope).FindProperty("unitHighlightSettings")
                 .objectReferenceValue as UnitHighlightSettings;
 

@@ -6,12 +6,12 @@ namespace EmpireAtWar.Controllers.Game
 {
     public sealed class SkirmishFlowSubscriptions : IInitializable, ILateDisposable
     {
-        private readonly SkirmishOrchestrator _orchestrator;
+        private readonly BattleOrchestrator _orchestrator;
         private readonly INotifier<BattleResult> _battleVictoryNotifier;
         private readonly IUserStateNotifier _userStateNotifier;
 
         public SkirmishFlowSubscriptions(
-            SkirmishOrchestrator orchestrator,
+            BattleOrchestrator orchestrator,
             INotifier<BattleResult> battleVictoryNotifier,
             IUserStateNotifier userStateNotifier)
         {

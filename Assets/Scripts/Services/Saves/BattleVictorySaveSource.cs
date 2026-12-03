@@ -10,9 +10,9 @@ namespace EmpireAtWar.Services.Saves
     /// </summary>
     public sealed class BattleVictorySaveSource : IBattleSaveSource
     {
-        private readonly BattleVictoryModel _victory;
+        private readonly EliminationOutcomeRule _victory;
 
-        public BattleVictorySaveSource(BattleVictoryModel victory)
+        public BattleVictorySaveSource(EliminationOutcomeRule victory)
         {
             _victory = victory;
         }

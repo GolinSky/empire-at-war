@@ -24,7 +24,7 @@ namespace EmpireAtWar.Tests.Editor
             var sceneContext = AssetDatabase.LoadAssetAtPath<GameObject>(
                 "Assets/Prefabs/View/LifetimeScopes/SceneContext.prefab");
             using var squadronBindings = new SerializedObject(squadron.GetComponent<SquadronIconComponent>());
-            using var shipBindings = new SerializedObject(sceneContext.GetComponent<SkirmishScope>());
+            using var shipBindings = new SerializedObject(sceneContext.GetComponent<BattleScope>());
             var squadronFrame = (Image)squadronBindings.FindProperty("frameImage").objectReferenceValue;
             var squadronIcon = (Image)squadronBindings.FindProperty("iconImage").objectReferenceValue;
             var shipFrameMaterial = (Material)shipBindings.FindProperty("battleMarkerFrameMaterial").objectReferenceValue;

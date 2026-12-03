@@ -54,7 +54,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
                 "Assets/Prefabs/View/LifetimeScopes/SceneContext.prefab");
-            SkirmishScope scope = prefab.GetComponentInChildren<SkirmishScope>(true);
+            BattleScope scope = prefab.GetComponentInChildren<BattleScope>(true);
             Assert.That(scope, Is.Not.Null);
             SerializedObject data = new SerializedObject(scope);
             Assert.That(data.FindProperty("unitOrderSettings").objectReferenceValue,

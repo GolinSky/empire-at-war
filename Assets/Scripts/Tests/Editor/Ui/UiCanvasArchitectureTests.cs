@@ -291,7 +291,7 @@ namespace EmpireAtWar.Tests.Editor
                 typeof(ISkirmishRouteNavigation).IsAssignableFrom(typeof(CoreGameUiController)),
                 Is.True);
             Assert.That(
-                typeof(ISkirmishRouteNavigation).IsAssignableFrom(typeof(SkirmishOrchestrator)),
+                typeof(ISkirmishRouteNavigation).IsAssignableFrom(typeof(BattleOrchestrator)),
                 Is.False);
             Assert.That(typeof(CoreGameUi).BaseType, Is.EqualTo(typeof(BaseUi)));
         }

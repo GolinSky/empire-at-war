@@ -33,7 +33,7 @@ namespace EmpireAtWar.Services.VContainer
         {
             base.Configure(builder);
             builder.RegisterInstance(_owner);
-            SkirmishScope battleScope = (SkirmishScope)Parent;
+            BattleScope battleScope = (BattleScope)Parent;
             BattlePlayer player = _player;
             ProductionAccessRegistrations.Register(builder, battleScope.Battle, player);
             battleScope.Modules.ConfigurePlayer(builder, player, transform, runsAi: true);

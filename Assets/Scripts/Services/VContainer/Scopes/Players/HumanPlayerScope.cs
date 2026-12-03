@@ -41,7 +41,7 @@ namespace EmpireAtWar.Services.VContainer
         protected override void Configure(IContainerBuilder builder)
         {
             base.Configure(builder);
-            SkirmishScope battleScope = (SkirmishScope)Parent;
+            BattleScope battleScope = (BattleScope)Parent;
             BattlePlayer player = battleScope.Battle.GetPlayer(_owner.Id);
             ProductionAccessRegistrations.Register(builder, battleScope.Battle, player);
             RegisterPlayerServices(builder, _owner, battleScope.Factions.Get(_owner.Faction), player.Features,

@@ -12,10 +12,10 @@ namespace EmpireAtWar.Services.Networking.States
     /// </summary>
     public sealed class BattleVictoryReplicatedState : ReplicatedState
     {
-        private readonly BattleVictoryModel _victory;
+        private readonly EliminationOutcomeRule _victory;
 
         public BattleVictoryReplicatedState(ReplicatedStateRegistry registry, IMatchSession session,
-            BattleVictoryModel victory) : base(registry, session)
+            EliminationOutcomeRule victory) : base(registry, session)
         {
             _victory = victory;
         }

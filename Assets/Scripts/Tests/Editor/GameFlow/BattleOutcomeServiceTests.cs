@@ -29,7 +29,7 @@ using NUnit.Framework;
 namespace EmpireAtWar.Tests.Editor
 {
     [Category("GameFlow")]
-    public sealed class BattleVictoryServiceTests
+    public sealed class BattleOutcomeServiceTests
     {
         [Test]
         public void Collection_EighthPlayerBaseAndFleetKeepItsTeamAlive()
@@ -49,9 +49,9 @@ namespace EmpireAtWar.Tests.Editor
             entities.AddEntity(enemyBase);
             entities.AddEntity(enemyShip);
             ships.Add(enemyShip);
-            var victory = new BattleVictoryModel();
+            var victory = new EliminationOutcomeRule();
             victory.RestoreObservedBases(Array.ConvertAll(slots, slot => slot.Id));
-            var service = new BattleVictoryService(null, ships, entities, roster,
+            var service = new BattleOutcomeService(null, ships, entities, roster,
                 TestPlayers.CreateLocalPlayer(roster), new PlayerRegistry(), null, victory,
                 Array.Empty<IBattleSurvivalSource>(), new BattleClock(new SkirmishStateModel()), null);
 
@@ -77,8 +77,8 @@ namespace EmpireAtWar.Tests.Editor
             var roster = TestPlayers.CreateDuel();
             var entities = new EntityLocator();
             var registry = new PlayerRegistry();
-            var service = new BattleVictoryService(null, new ShipService(), entities, roster,
-                TestPlayers.CreateLocalPlayer(roster), registry, null, new BattleVictoryModel(),
+            var service = new BattleOutcomeService(null, new ShipService(), entities, roster,
+                TestPlayers.CreateLocalPlayer(roster), registry, null, new EliminationOutcomeRule(),
                 Array.Empty<IBattleSurvivalSource>(), new BattleClock(new SkirmishStateModel()), null);
             var humanBase = new Unit(1, TestPlayers.Human, true);
             var enemyBase = new Unit(2, TestPlayers.Enemy, true);
@@ -105,8 +105,8 @@ namespace EmpireAtWar.Tests.Editor
         {
             var roster = TestPlayers.CreateDuel();
             var entities = new EntityLocator();
-            var victory = new BattleVictoryModel();
-            var service = new BattleVictoryService(null, new ShipService(), entities, roster,
+            var victory = new EliminationOutcomeRule();
+            var service = new BattleOutcomeService(null, new ShipService(), entities, roster,
                 TestPlayers.CreateLocalPlayer(roster), new PlayerRegistry(), null, victory,
                 Array.Empty<IBattleSurvivalSource>(), new BattleClock(new SkirmishStateModel()), null);
             entities.AddEntity(new Unit(1, TestPlayers.Human, true));
@@ -128,8 +128,8 @@ namespace EmpireAtWar.Tests.Editor
         {
             var roster = TestPlayers.CreateDuel();
             var entities = new EntityLocator();
-            var victory = new BattleVictoryModel();
-            var service = new BattleVictoryService(null, new ShipService(), entities, roster,
+            var victory = new EliminationOutcomeRule();
+            var service = new BattleOutcomeService(null, new ShipService(), entities, roster,
                 TestPlayers.CreateLocalPlayer(roster), new PlayerRegistry(), null, victory,
                 Array.Empty<IBattleSurvivalSource>(), new BattleClock(new SkirmishStateModel()), null);
             entities.AddEntity(new Unit(1, TestPlayers.Human, true));
@@ -155,8 +155,8 @@ namespace EmpireAtWar.Tests.Editor
             registry.RegisterReinforcementReserve(TestPlayers.Enemy, reserve);
             reserve.AddReinforcement(new SquadronUnitRequest(new FactionData(), SquadronType.Delta7));
             reserve.AddReinforcement(request);
-            var service = new BattleVictoryService(null, new ShipService(), new EntityLocator(), roster,
-                TestPlayers.CreateLocalPlayer(roster), registry, null, new BattleVictoryModel(),
+            var service = new BattleOutcomeService(null, new ShipService(), new EntityLocator(), roster,
+                TestPlayers.CreateLocalPlayer(roster), registry, null, new EliminationOutcomeRule(),
                 Array.Empty<IBattleSurvivalSource>(), new BattleClock(new SkirmishStateModel()), null);
             Assert.That(Collect(service).Find(value => value.Player == TestPlayers.Enemy).HasPendingReinforcement, Is.True);
             Assert.That(Collect(service).Find(value => value.Player == TestPlayers.Human).HasPendingReinforcement, Is.False);
@@ -190,13 +190,13 @@ namespace EmpireAtWar.Tests.Editor
                 entities.AddEntity(unit);
                 if (i >= 2) ships.Add(unit);
             }
-            var service = new BattleVictoryService(null, ships, entities, roster,
+            var service = new BattleOutcomeService(null, ships, entities, roster,
                 TestPlayers.CreateLocalPlayer(roster), new PlayerRegistry(), null,
-                new BattleVictoryModel(), Array.Empty<IBattleSurvivalSource>(), new BattleClock(new SkirmishStateModel()),
+                new EliminationOutcomeRule(), Array.Empty<IBattleSurvivalSource>(), new BattleClock(new SkirmishStateModel()),
                 null);
             // Bind once so reflection and harness allocations are outside the measured region.
             var collect = (Action)Delegate.CreateDelegate(typeof(Action), service,
-                typeof(BattleVictoryService).GetMethod("CollectStates", BindingFlags.Instance | BindingFlags.NonPublic));
+                typeof(BattleOutcomeService).GetMethod("CollectStates", BindingFlags.Instance | BindingFlags.NonPublic));
             for (int i = 0; i < WARMUP_COUNT; i++) collect();
             var samples = new double[SAMPLE_COUNT];
             for (int sample = 0; sample < SAMPLE_COUNT; sample++)
@@ -362,10 +362,10 @@ namespace EmpireAtWar.Tests.Editor
             new Entity(new Health(), entities, facades, owner, id,
                 Array.Empty<IPooledEntityEvents>(), Array.Empty<IHangarLaunchEvents>());
 
-        private static List<PlayerBattleState> Collect(BattleVictoryService service)
+        private static List<PlayerBattleState> Collect(BattleOutcomeService service)
         {
-            typeof(BattleVictoryService).GetMethod("CollectStates", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(service, null);
-            return (List<PlayerBattleState>)typeof(BattleVictoryService).GetField("_states", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(service);
+            typeof(BattleOutcomeService).GetMethod("CollectStates", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(service, null);
+            return (List<PlayerBattleState>)typeof(BattleOutcomeService).GetField("_states", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(service);
         }
 
         private sealed class Unit : IEntity, IPlayerBaseFacade, IShipEntity

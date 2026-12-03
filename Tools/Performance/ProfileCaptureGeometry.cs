@@ -20,10 +20,10 @@ using VContainer;
 // `unity command script run` entry: ProfileCaptureGeometry.Run; args: [scope ObjectRef, output JSON path, passes (e.g.12)].
 public static class ProfileCaptureGeometry
 {
-    public static object Main() => Run(UnityEngine.Object.FindAnyObjectByType<SkirmishScope>(),
+    public static object Main() => Run(UnityEngine.Object.FindAnyObjectByType<BattleScope>(),
         "Logs/LateBattleCpu/capture-geometry.json", 12);
 
-    public static object Run(SkirmishScope scope, string outputPath, int passes)
+    public static object Run(BattleScope scope, string outputPath, int passes)
     {
         if (passes < 1 || passes > 30) throw new ArgumentOutOfRangeException(nameof(passes));
         CaptureSitesSystem sites = scope.Container.Resolve<CaptureSitesSystem>();

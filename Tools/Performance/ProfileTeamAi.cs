@@ -51,7 +51,7 @@ public static class ProfileTeamAi
 
     public static object Status()
     {
-        var scope = Object.FindAnyObjectByType<SkirmishScope>();
+        var scope = Object.FindAnyObjectByType<BattleScope>();
         if (scope == null) return new { scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name, state = "NoBattle" };
         return new
         {
@@ -79,7 +79,7 @@ public static class ProfileTeamAi
         float warmupEnd = Time.time + warmupSeconds;
         while (Time.time < warmupEnd) await Awaitable.NextFrameAsync();
 
-        var scheduler = Object.FindAnyObjectByType<SkirmishScope>().Container.Resolve<EnemyAiScheduler>();
+        var scheduler = Object.FindAnyObjectByType<BattleScope>().Container.Resolve<EnemyAiScheduler>();
         int starvedStart = scheduler.StarvationRunCount;
         int unitsStart = scheduler.ExecutedUnitCount;
         var names = MARKERS.ToList();

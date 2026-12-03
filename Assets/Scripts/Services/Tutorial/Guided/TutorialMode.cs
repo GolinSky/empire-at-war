@@ -17,7 +17,7 @@ namespace EmpireAtWar.Services.Tutorial.Guided
             builder.Register<IMatchSession>(resolver => OfflineSession.ForHuman(resolver.Resolve<IPlayerRoster>()),
                 Lifetime.Singleton);
             builder.Register<LocalPlayer>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<BattleVictoryModel>(Lifetime.Singleton).As<IBattleOutcomeRule>().AsSelf();
+            builder.Register<EliminationOutcomeRule>(Lifetime.Singleton).As<IBattleOutcomeRule>().AsSelf();
             builder.Register<StationFacingService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
         }
     }

@@ -21,7 +21,7 @@ using UnityEngine;
 namespace EmpireAtWar.Tests.Editor
 {
     [Category("GameFlow")]
-    public sealed class BattleVictoryModelTests
+    public sealed class EliminationOutcomeRuleTests
     {
         private static readonly TeamId HUMAN_TEAM = new TeamId(0);
         private static readonly TeamId ENEMY_TEAM = new TeamId(1);
@@ -31,9 +31,9 @@ namespace EmpireAtWar.Tests.Editor
         {
             var third = new PlayerId(2);
             var thirdTeam = new TeamId(2);
-            var host = new BattleVictoryModel();
+            var host = new EliminationOutcomeRule();
             host.RestoreObservedBases(new[] { TestPlayers.Human, TestPlayers.Enemy, third });
-            var client = new BattleVictoryModel();
+            var client = new EliminationOutcomeRule();
             var hostState = new BattleVictoryReplicatedState(new ReplicatedStateRegistry(),
                 new OnlineSession(true, TestPlayers.Enemy), host);
             var clientState = new BattleVictoryReplicatedState(new ReplicatedStateRegistry(),
@@ -58,7 +58,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void FleetCondition_DoesNotFinishBeforeBaseWasObserved()
         {
-            BattleVictoryModel model = new BattleVictoryModel();
+            EliminationOutcomeRule model = new EliminationOutcomeRule();
 
             BattleOutcome outcome = Evaluate(
                 model,
@@ -75,7 +75,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void FleetCondition_DoesNotFinishWhileEnemyStationIsAlive()
         {
-            BattleVictoryModel model = new BattleVictoryModel();
+            EliminationOutcomeRule model = new EliminationOutcomeRule();
             Evaluate(model, BattleVictoryCondition.DestroyEnemyFleet, 2, 2, true, true, false);
 
             BattleOutcome outcome = Evaluate(
@@ -93,7 +93,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void FleetCondition_DoesNotFinishWhileEnemyHasPendingReinforcement()
         {
-            BattleVictoryModel model = new BattleVictoryModel();
+            EliminationOutcomeRule model = new EliminationOutcomeRule();
             Evaluate(model, BattleVictoryCondition.DestroyEnemyFleet, 2, 2, true, true, false);
 
             BattleOutcome outcome = Evaluate(
@@ -111,7 +111,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void FleetCondition_ReturnsPlayerVictoryAfterEnemyShipsStationAndReinforcementsAreGone()
         {
-            BattleVictoryModel model = new BattleVictoryModel();
+            EliminationOutcomeRule model = new EliminationOutcomeRule();
             Evaluate(model, BattleVictoryCondition.DestroyEnemyFleet, 2, 2, true, true, false);
 
             BattleOutcome outcome = Evaluate(
@@ -129,7 +129,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void FleetCondition_ReturnsEnemyVictoryAfterPlayerShipsAndStationAreGone()
         {
-            BattleVictoryModel model = new BattleVictoryModel();
+            EliminationOutcomeRule model = new EliminationOutcomeRule();
             Evaluate(model, BattleVictoryCondition.DestroyEnemyFleet, 2, 2, true, true, false);
 
             BattleOutcome outcome = Evaluate(
@@ -147,7 +147,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void BaseCondition_IgnoresFleetCount()
         {
-            BattleVictoryModel model = new BattleVictoryModel();
+            EliminationOutcomeRule model = new EliminationOutcomeRule();
             Evaluate(model, BattleVictoryCondition.DestroyOpponentBase, 0, 4, true, true, false);
 
             BattleOutcome outcome = Evaluate(
@@ -165,7 +165,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void TeamGame_FallenPlayerWithLivingAlly_KeepsBattleRunning()
         {
-            BattleVictoryModel model = new BattleVictoryModel();
+            EliminationOutcomeRule model = new EliminationOutcomeRule();
             model.Evaluate(BattleVictoryCondition.DestroyOpponentBase, TeamStates(true, true, true, true), HUMAN_TEAM);
 
             BattleOutcome outcome = model.Evaluate(
@@ -177,7 +177,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void TeamGame_BothEnemiesFallen_ReturnsPlayerVictoryEvenIfHumanFell()
         {
-            BattleVictoryModel model = new BattleVictoryModel();
+            EliminationOutcomeRule model = new EliminationOutcomeRule();
             model.Evaluate(BattleVictoryCondition.DestroyOpponentBase, TeamStates(true, true, true, true), HUMAN_TEAM);
 
             BattleOutcome outcome = model.Evaluate(
@@ -189,7 +189,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void FreeForAll_WinsOnlyAfterEveryOtherTeamFalls()
         {
-            BattleVictoryModel model = new BattleVictoryModel();
+            EliminationOutcomeRule model = new EliminationOutcomeRule();
             model.Evaluate(BattleVictoryCondition.DestroyOpponentBase, FreeForAllStates(true, true, true), HUMAN_TEAM);
 
             BattleOutcome afterFirst = model.Evaluate(
@@ -204,7 +204,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void EnemyBasesDown_OnlyAfterEveryEnemyStationFalls()
         {
-            BattleVictoryModel model = new BattleVictoryModel();
+            EliminationOutcomeRule model = new EliminationOutcomeRule();
             model.Evaluate(BattleVictoryCondition.DestroyEnemyFleet, TeamStates(true, true, true, true), HUMAN_TEAM);
             Assert.That(model.AreEnemyBasesDown(HUMAN_TEAM), Is.False);
 
@@ -219,7 +219,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void EnemyBasesDown_FalseWhenEnemyStationWasNeverSeen()
         {
-            BattleVictoryModel model = new BattleVictoryModel();
+            EliminationOutcomeRule model = new EliminationOutcomeRule();
 
             model.Evaluate(BattleVictoryCondition.DestroyEnemyFleet, TeamStates(true, false, true, false), HUMAN_TEAM);
 
@@ -233,7 +233,7 @@ namespace EmpireAtWar.Tests.Editor
             ShipUnitRequest request = new ShipUnitRequest(new FactionData(), ShipType.Venator);
             PlayerRegistry registry = new PlayerRegistry();
             registry.RegisterReinforcementReserve(TestPlayers.Human, reserve);
-            BattleVictoryModel model = new BattleVictoryModel();
+            EliminationOutcomeRule model = new EliminationOutcomeRule();
             Evaluate(model, BattleVictoryCondition.DestroyEnemyFleet, 1, 1, true, true, false);
             reserve.AddReinforcement(request);
             reserve.AddReinforcement(request);
@@ -262,13 +262,13 @@ namespace EmpireAtWar.Tests.Editor
         {
             PlayerRoster roster = TestPlayers.CreateTeamGame();
             ConstructionSite sites = new ConstructionSite { Owner = new PlayerId(ownerIndex) };
-            BattleVictoryService service = new BattleVictoryService(null, new ShipService(), new EntityLocator(),
+            BattleOutcomeService service = new BattleOutcomeService(null, new ShipService(), new EntityLocator(),
                 roster, TestPlayers.CreateLocalPlayer(roster), new PlayerRegistry(), null,
-                new BattleVictoryModel(), new[] { new ConstructingSitesSurvival(sites) },
+                new EliminationOutcomeRule(), new[] { new ConstructingSitesSurvival(sites) },
                 new BattleClock(new SkirmishStateModel()), null);
-            typeof(BattleVictoryService).GetMethod("CollectStates", BindingFlags.Instance | BindingFlags.NonPublic)
+            typeof(BattleOutcomeService).GetMethod("CollectStates", BindingFlags.Instance | BindingFlags.NonPublic)
                 .Invoke(service, null);
-            List<PlayerBattleState> states = (List<PlayerBattleState>)typeof(BattleVictoryService)
+            List<PlayerBattleState> states = (List<PlayerBattleState>)typeof(BattleOutcomeService)
                 .GetField("_states", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(service);
             Assert.That(states.Find(state => state.Player == sites.Owner).UnitCount, Is.EqualTo(1));
         }
@@ -295,7 +295,7 @@ namespace EmpireAtWar.Tests.Editor
 
         // Keeps the duel cases readable: the human is team 0, the AI team 1.
         private static BattleOutcome Evaluate(
-            BattleVictoryModel model,
+            EliminationOutcomeRule model,
             BattleVictoryCondition condition,
             int playerShipCount,
             int enemyShipCount,

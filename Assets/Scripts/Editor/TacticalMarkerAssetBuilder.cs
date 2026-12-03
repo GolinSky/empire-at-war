@@ -103,7 +103,7 @@ namespace EmpireAtWar.Editor
                         throw new InvalidOperationException("Missing " + arrayName + " " + i);
             }
             RequireReferences(view.WorldMarkerPrefab, "billboard", "frame", "glyph", "sender", "ring", "ringRenderer", "beam", "pulse");
-            var scope = AssetDatabase.LoadAssetAtPath<GameObject>(SCENE_CONTEXT).GetComponentsInChildren<SkirmishScope>(true).Single();
+            var scope = AssetDatabase.LoadAssetAtPath<GameObject>(SCENE_CONTEXT).GetComponentsInChildren<BattleScope>(true).Single();
             if (new SerializedObject(scope).FindProperty("tacticalMarkerSettings").objectReferenceValue != settings)
                 throw new InvalidOperationException("Battle scope settings not assigned.");
             var entry = AddressableAssetSettingsDefaultObject.Settings.FindAssetEntry(AssetDatabase.AssetPathToGUID(PREFABS + "MarkerRadialUi.prefab"));
@@ -192,7 +192,7 @@ namespace EmpireAtWar.Editor
             GameObject context = PrefabUtility.LoadPrefabContents(SCENE_CONTEXT);
             try
             {
-                var scope = context.GetComponentsInChildren<SkirmishScope>(true).Single();
+                var scope = context.GetComponentsInChildren<BattleScope>(true).Single();
                 Set(scope, "tacticalMarkerSettings", settings);
                 PrefabUtility.SaveAsPrefabAsset(context, SCENE_CONTEXT);
             }
