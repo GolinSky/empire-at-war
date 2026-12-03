@@ -317,23 +317,23 @@ Run the tests for the areas a change touches, not the whole suite. Every EditMod
 |---|---|
 | `Battle/Map` (except `CaptureSites`, `Capture`, `Zones`) | `Map`; plus `MapGeneration` (explicit) when map generation changes |
 | `Battle/Navigation`, `Battle/Map/Areas`, `Battle/Map/SpawnFacingService` | `Navigation`; `NavigationExhaustive` only on explicit user request |
-| `Battle/Combat`, `Battle/Entities/Shared` (`CombatModifiers`), `Components/ViewComponents`, `Core/Pooling` | `Combat` |
-| `Battle/Health`, `Components/Health`, `Services/UnitExplosion` | `Health` |
+| `Battle/Combat`, `Battle/Entities/Shared` (`CombatModifiers`), `Core/Pooling` | `Combat` |
+| `Battle/Health` | `Health` |
 | `Battle/Entities/Ships`, `Battle/Entities/SpaceStations`, `Battle/Entities/DefendPlatforms`, `Editor/Ship` | `Ships` |
 | `Battle/Entities/Squadrons`, `Battle/Entities/Shared/Markers`, `Editor/Squadron` | `Squadrons` |
-| `Battle/Abilities`, `Entities/SuperWeapon`, `Services/SuperWeapons`, `Entities/Cheats`, `Services/Cheats` | `Abilities` |
-| `Battle/Map/Capture`, `Battle/Map/CaptureSites`, `Battle/Map/Zones`, `Entities/CaptureSites` (build screen), `Editor/CaptureSites` | `Capture` |
-| `Battle/Economy`, `Battle/Entities/MiningFacilities`, `Battle/Entities/Structures`, `Entities/Economy`, `Entities/Reinforcement`, `Entities/Faction`, `Services/Station` | `Economy` |
-| `Entities/EnemyFaction`, `Services/Enemy`, `Editor/AI` | `EnemyAi` |
-| `Battle/Vision`, `Services/Vision` | `Vision` |
-| `Battle/Orders`, `Entities/CinematicCamera`, `Entities/UnitActions`, `Entities/UnitOrderFeedback`, `Services/Input`, `Services/Camera`, `Services/UiRouting` | `BattleInput` |
-| `Components/Ui`, `Components/TeamColor`, `Entities/*Ui`, `Entities/BattleNotifications`, `Entities/StructureStatusIcons`, `Services/BattleNotifications`, `Services/Tutorial` (no `Tutorial` category until a fixture exists), `Entities/Tooltip`, `Entities/MainMenu`, `Entities/Menu`, `Entities/MiniMap`, `Entities/Loading`, `Entities/Fade`, `Entities/Heroes`, `Services/Tooltip`, `Services/Settings`, `Services/Fade` | `Ui` |
-| `Services/Audio` | `Audio` |
-| `Services/Networking` | `Networking` |
-| `Entities/Game`, `Entities/CoreGame`, `Entities/Saves`, `Battle/Players`, `Services/Saves`, `Services/BattleService`, `Services/Repository` | `GameFlow` |
+| `Battle/Abilities`, `Entities/Cheats`, `Services/Cheats` | `Abilities` |
+| `Battle/Map/Capture`, `Battle/Map/CaptureSites`, `Battle/Map/Zones`, `Editor/CaptureSites` | `Capture` |
+| `Battle/Economy`, `Battle/Entities/MiningFacilities`, `Battle/Entities/Structures` | `Economy` |
+| `Battle/EnemyAi`, `Services/Enemy`, `Editor/AI` | `EnemyAi` |
+| `Battle/Vision` | `Vision` |
+| `Battle/Orders`, `Ui/Hud/Orders`, `Entities/CinematicCamera`, `Platform/Input`, `Platform/Camera`, `Ui/Base/ISkirmishUiRoute` | `BattleInput` |
+| `Ui` (except `Ui/Hud/Orders`), `Battle/Entities/Shared/Rendering`, `Tutorial` (no `Tutorial` category until a fixture exists), `Platform/Settings` | `Ui` |
+| `Platform/Audio` | `Audio` |
+| `Platform/Networking` | `Networking` |
+| `Battle/Flow`, `Battle/Players`, `Ui/Menu/Saves`, `Platform/Saves`, `Platform/Assets` | `GameFlow` |
 | `Editor/Balance`, ship/squadron balance data in `Assets/Settings` | `Balance` |
 | `Editor/BattleSimulator` | `Simulation` |
-| `Core`, `Platform/Assets`, `Battle/Entities/Shared`, `Services/VContainer`, `Services/SceneContext`, `Services/Factory`, `Services/Timing`, other shared infrastructure | `Core` |
+| `Core`, `Platform/Assets`, `Platform/Diagnostics`, `Platform/Scenes`, `Battle/Entities/Shared`, `Composition`, other shared infrastructure | `Core` |
 | Entity installers, lifetime scopes, unit factories, pooling of real unit prefabs, battle save/restore composition | `Composition` (`RealEntityCompositionTests`, ~60 s) |
 
 1. Before a feature, name the categories it touches from the table; add a fixture's own category when a test file changes.

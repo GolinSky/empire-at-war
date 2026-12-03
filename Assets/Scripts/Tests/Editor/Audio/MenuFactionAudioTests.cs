@@ -54,7 +54,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void MainMenuScopeHasItsSerializedAudioDataReference()
         {
-            string scopeGuid = AssetDatabase.AssetPathToGUID("Assets/Scripts/Services/VContainer/Scopes/MainMenuScope.cs");
+            string scopeGuid = AssetDatabase.AssetPathToGUID("Assets/Scripts/Composition/Scopes/MainMenuScope.cs");
             string dataGuid = AssetDatabase.AssetPathToGUID(AUDIO_DATA_PATH);
             Assert.That(scopeGuid, Is.Not.Empty);
             Assert.That(dataGuid, Is.Not.Empty);
