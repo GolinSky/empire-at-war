@@ -117,7 +117,7 @@ namespace EmpireAtWar.Platform.Saves
             }
         }
 
-        public static void ValidateControlGroups(ControlGroupSave[] groups)
+        internal static void ValidateControlGroups(ControlGroupSave[] groups)
         {
             var slots = new HashSet<(PlayerId Owner, int Slot)>();
             foreach (ControlGroupSave group in groups)
