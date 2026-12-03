@@ -38,7 +38,7 @@ namespace EmpireAtWar.Services.ShipNavigation
             IShipNavigationAgent agent,
             Vector3 forward,
             Vector3 destination,
-            IReadOnlyList<RadarContact> contacts,
+            IReadOnlyList<ObstacleContact> contacts,
             IShipPathGraph pathGraph,
             List<Vector3> waypoints,
             float heightTolerance,

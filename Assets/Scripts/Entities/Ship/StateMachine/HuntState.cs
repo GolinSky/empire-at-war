@@ -16,7 +16,7 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
     {
         private readonly IShipMovement _movement;
         private readonly IWeaponComponent _weapon;
-        private readonly IAttackDataFactory _attackDataFactory;
+        private readonly ITargetGroupFactory _attackDataFactory;
         private readonly IEntityLocator _locator;
         private readonly IPlayerRelations _relations;
         private readonly IFocusFireClaim _focusFire;
@@ -35,7 +35,7 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
         public bool IsComplete => false;
 
         public HuntState(IShipMovement movement, IWeaponComponent weapon,
-            IAttackDataFactory attackDataFactory, IEntityLocator locator,
+            ITargetGroupFactory attackDataFactory, IEntityLocator locator,
             IPlayerRelations relations, IVisionService visionService,
             UnitOrderSettings settings, PlayerId side, IFocusFireClaim focusFire, IShipThreatSense threats)
         {

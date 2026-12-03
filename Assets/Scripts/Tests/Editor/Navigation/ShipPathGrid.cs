@@ -49,7 +49,7 @@ namespace EmpireAtWar.Services.ShipNavigation
         private bool _hasSearched;
 
         public ShipPathGrid(
-            IReadOnlyList<RadarContact> obstacles,
+            IReadOnlyList<ObstacleContact> obstacles,
             Vector2Range mapRange,
             Vector3 origin,
             float clearance,
@@ -75,7 +75,7 @@ namespace EmpireAtWar.Services.ShipNavigation
             _obstacles = new NativeArray<float3>(obstacles.Count, Allocator.Persistent);
             for (int i = 0; i < obstacles.Count; i++)
             {
-                RadarContact obstacle = obstacles[i];
+                ObstacleContact obstacle = obstacles[i];
                 _obstacles[i] = new float3(
                     obstacle.Position.x,
                     obstacle.Position.z,
@@ -101,7 +101,7 @@ namespace EmpireAtWar.Services.ShipNavigation
             if (_obstacles.IsCreated) _obstacles.Dispose();
         }
 
-        public bool Matches(IReadOnlyList<RadarContact> obstacles, Vector2Range mapRange, float clearance,
+        public bool Matches(IReadOnlyList<ObstacleContact> obstacles, Vector2Range mapRange, float clearance,
             IReadOnlyList<IHazardSource> hazards)
         {
             if (_hazards.Length != hazards.Count) return false;
@@ -111,7 +111,7 @@ namespace EmpireAtWar.Services.ShipNavigation
                 _clearance != clearance || _obstacles.Length != obstacles.Count) return false;
             for (int i = 0; i < obstacles.Count; i++)
             {
-                RadarContact contact = obstacles[i];
+                ObstacleContact contact = obstacles[i];
                 if (_obstacles[i].x != contact.Position.x || _obstacles[i].y != contact.Position.z ||
                     _obstacles[i].z != contact.Radius) return false;
             }

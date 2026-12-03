@@ -110,7 +110,7 @@ namespace EmpireAtWar.Services.ShipNavigation
             IShipNavigationAgent agent,
             Vector3 forward,
             Vector3 requestedDestination,
-            IReadOnlyList<RadarContact> obstacleContacts,
+            IReadOnlyList<ObstacleContact> obstacleContacts,
             float heightTolerance,
             float clearance,
             Vector2Range mapRange,
@@ -136,8 +136,8 @@ namespace EmpireAtWar.Services.ShipNavigation
         private readonly IHazardService _hazards;
         private readonly IMatchSession _session;
 
-        private readonly List<RadarContact> _mapObstacleContacts =
-            new List<RadarContact>();
+        private readonly List<ObstacleContact> _mapObstacleContacts =
+            new List<ObstacleContact>();
         private readonly Dictionary<IShipNavigationAgent, int> _registrationIds =
             new Dictionary<IShipNavigationAgent, int>();
         private readonly ShipDestinationRegistry _destinationRegistry =
@@ -195,7 +195,7 @@ namespace EmpireAtWar.Services.ShipNavigation
             IShipNavigationAgent agent,
             Vector3 forward,
             Vector3 requestedDestination,
-            IReadOnlyList<RadarContact> obstacleContacts,
+            IReadOnlyList<ObstacleContact> obstacleContacts,
             float heightTolerance,
             float clearance,
             Vector2Range mapRange,
@@ -247,7 +247,7 @@ namespace EmpireAtWar.Services.ShipNavigation
             IShipNavigationAgent agent,
             Vector3 forward,
             Vector3 requestedDestination,
-            IReadOnlyList<RadarContact> obstacleContacts,
+            IReadOnlyList<ObstacleContact> obstacleContacts,
             float heightTolerance,
             float clearance,
             Vector2Range mapRange,
@@ -501,7 +501,7 @@ namespace EmpireAtWar.Services.ShipNavigation
 
         public bool IsPositionClear(Vector3 position, float navigationRadius, bool includeReservations = true)
         {
-            BuildNavigationContacts(Array.Empty<RadarContact>(), ShipHullSpan.Unbounded);
+            BuildNavigationContacts(Array.Empty<ObstacleContact>(), ShipHullSpan.Unbounded);
             return ShipAvoidancePlanner.IsPointClear(position, _mapObstacleContacts,
                        position.y, 0f, navigationRadius) &&
                    (!includeReservations || _destinationRegistry.HasClearance(
@@ -512,14 +512,14 @@ namespace EmpireAtWar.Services.ShipNavigation
         public bool IsReachable(Vector3 from, Vector3 to, float clearance, ShipHullSpan hullSpan,
             Vector2Range mapRange)
         {
-            BuildNavigationContacts(Array.Empty<RadarContact>(), hullSpan);
+            BuildNavigationContacts(Array.Empty<ObstacleContact>(), hullSpan);
             return _cache.GetGraph(_mapObstacleContacts, mapRange, from, clearance, _hazards.Sources).IsReachable(to);
         }
 
         public void FillReachability(Vector3 from, Vector3[] positions, bool[] reachable, float clearance,
             ShipHullSpan hullSpan, Vector2Range mapRange)
         {
-            BuildNavigationContacts(Array.Empty<RadarContact>(), hullSpan);
+            BuildNavigationContacts(Array.Empty<ObstacleContact>(), hullSpan);
             IShipPathGraph graph = _cache.GetGraph(_mapObstacleContacts, mapRange, from, clearance, _hazards.Sources);
             graph.FillReachability(positions, reachable);
         }
@@ -527,7 +527,7 @@ namespace EmpireAtWar.Services.ShipNavigation
         public bool TryFillReachability(Vector3 from, Vector3[] positions, bool[] reachable, float clearance,
             ShipHullSpan hullSpan, Vector2Range mapRange, bool forceRefresh)
         {
-            BuildNavigationContacts(Array.Empty<RadarContact>(), hullSpan);
+            BuildNavigationContacts(Array.Empty<ObstacleContact>(), hullSpan);
             IShipPathGraph graph = _cache.GetGraph(_mapObstacleContacts, mapRange, from, clearance, _hazards.Sources);
             return graph.TryFillReachability(positions, reachable, forceRefresh);
         }
@@ -547,21 +547,21 @@ namespace EmpireAtWar.Services.ShipNavigation
         // Obstacles whose vertical extent misses the hull are dropped: a ship flying
         // wholly below (or above) an asteroid field or station passes it.
         private void BuildNavigationContacts(
-            IReadOnlyList<RadarContact> radarContacts,
+            IReadOnlyList<ObstacleContact> radarContacts,
             ShipHullSpan hullSpan)
         {
             _mapObstacleContactProvider.CopyContacts(_mapObstacleContacts);
             int retained = 0;
             for (int i = 0; i < _mapObstacleContacts.Count; i++)
             {
-                RadarContact contact = _mapObstacleContacts[i];
+                ObstacleContact contact = _mapObstacleContacts[i];
                 if (!contact.IsShip && IsAtHullHeight(contact, hullSpan))
                     _mapObstacleContacts[retained++] = contact;
             }
             _mapObstacleContacts.RemoveRange(retained, _mapObstacleContacts.Count - retained);
             for (int i = 0; i < radarContacts.Count; i++)
             {
-                RadarContact contact = radarContacts[i];
+                ObstacleContact contact = radarContacts[i];
                 if (!contact.IsShip && IsAtHullHeight(contact, hullSpan))
                 {
                     AddContactIfUnique(contact);
@@ -569,12 +569,12 @@ namespace EmpireAtWar.Services.ShipNavigation
             }
         }
 
-        private static bool IsAtHullHeight(RadarContact contact, ShipHullSpan hullSpan)
+        private static bool IsAtHullHeight(ObstacleContact contact, ShipHullSpan hullSpan)
         {
             return hullSpan.Overlaps(new ShipHullSpan(contact.Bottom, contact.Top));
         }
 
-        private void AddContactIfUnique(RadarContact contact)
+        private void AddContactIfUnique(ObstacleContact contact)
         {
             if (!ContainsEquivalentContact(contact))
             {
@@ -582,11 +582,11 @@ namespace EmpireAtWar.Services.ShipNavigation
             }
         }
 
-        private bool ContainsEquivalentContact(RadarContact contact)
+        private bool ContainsEquivalentContact(ObstacleContact contact)
         {
             for (int i = 0; i < _mapObstacleContacts.Count; i++)
             {
-                RadarContact existing = _mapObstacleContacts[i];
+                ObstacleContact existing = _mapObstacleContacts[i];
                 if (existing.Position == contact.Position &&
                     Mathf.Approximately(existing.Radius, contact.Radius) &&
                     existing.IsShip == contact.IsShip)

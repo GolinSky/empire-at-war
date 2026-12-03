@@ -50,7 +50,7 @@ namespace EmpireAtWar.Entities.DefendPlatform
         private IUnitRenderStateComponent _renderState;
         private IWeaponComponent _weaponComponent;
         private IRadarModelObserver _radarModel;
-        private IAttackDataFactory _attackDataFactory;
+        private ITargetGroupFactory _attackDataFactory;
         private ILayerService _layerService;
 
         [SerializeField] private Renderer[] explosionHullRenderers;
@@ -86,7 +86,7 @@ namespace EmpireAtWar.Entities.DefendPlatform
             ILayerService layerService,
             IWeaponComponent weaponComponent,
             IRadarModelObserver radarModel,
-            IAttackDataFactory attackDataFactory,
+            ITargetGroupFactory attackDataFactory,
             ContainerLocal<IReadOnlyList<IMonoComponent>> monoComponents,
             LifetimeScope scope,
             Vector3 startPosition,

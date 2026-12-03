@@ -9,10 +9,10 @@ namespace EmpireAtWar.Components.Weapon
     /// </summary>
     public interface IWeaponTargetReplica
     {
-        event Action<AttackData, AttackType> TargetAdded;
+        event Action<TargetGroup, AttackType> TargetAdded;
         event Action TargetReset;
 
-        void AddReplicaTarget(AttackData attackData, AttackType attackType);
+        void AddReplicaTarget(TargetGroup attackData, AttackType attackType);
         void ResetReplicaTarget();
 
         /// <summary>

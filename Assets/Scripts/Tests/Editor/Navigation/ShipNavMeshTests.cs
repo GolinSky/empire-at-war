@@ -54,7 +54,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(15f)]
         public void FunnelCornersRetainDiskIdentityAndGeometricTurnSign(float offset)
         {
-            var obstacle = new RadarContact(Vector3.zero, 20f, false);
+            var obstacle = new ObstacleContact(Vector3.zero, 20f, false);
             var origin = new Vector3(-80f, HEIGHT, offset);
             var destination = new Vector3(80f, HEIGHT, offset);
             using var cache = new ShipNavigationCache();
@@ -86,7 +86,7 @@ namespace EmpireAtWar.Tests.Editor
         public void EmbeddedOrigin_LeavesAlongTheBowInsteadOfByTheNearestExitBehindIt()
         {
             // Inside the inflated disk (20 + 3), just off its north edge; the bow points east along the edge.
-            var obstacle = new RadarContact(Vector3.zero, 20f, false);
+            var obstacle = new ObstacleContact(Vector3.zero, 20f, false);
             var origin = new Vector3(0f, HEIGHT, 21f);
             var destination = new Vector3(80f, HEIGHT, 40f);
             using var cache = new ShipNavigationCache();
@@ -112,11 +112,11 @@ namespace EmpireAtWar.Tests.Editor
         {
             var random = new System.Random(seed);
             Vector2Range bounds = Bounds(100f, 100f);
-            var obstacles = new RadarContact[7];
-            obstacles[0] = new RadarContact(Vector3.zero, 14f, false);
+            var obstacles = new ObstacleContact[7];
+            obstacles[0] = new ObstacleContact(Vector3.zero, 14f, false);
             obstacles[1] = obstacles[0]; // Coincident disks contribute the same ring vertices.
             for (int i = 2; i < obstacles.Length; i++)
-                obstacles[i] = new RadarContact(new Vector3(random.Next(-50, 51), 0f, random.Next(-50, 51)),
+                obstacles[i] = new ObstacleContact(new Vector3(random.Next(-50, 51), 0f, random.Next(-50, 51)),
                     random.Next(6, 15), false);
 
             var origin = new Vector3(-84f, HEIGHT, 0f);
@@ -146,10 +146,10 @@ namespace EmpireAtWar.Tests.Editor
         public void NarrowHullFitsGapAndWideHullFindsNearestReachableOnItsOwnSide()
         {
             Vector2Range bounds = Bounds(600f, 120f);
-            RadarContact[] obstacles =
+            ObstacleContact[] obstacles =
             {
-                new RadarContact(new Vector3(0f, HEIGHT, 83.5f), 59.25f, false),
-                new RadarContact(new Vector3(0f, HEIGHT, -83.5f), 59.25f, false)
+                new ObstacleContact(new Vector3(0f, HEIGHT, 83.5f), 59.25f, false),
+                new ObstacleContact(new Vector3(0f, HEIGHT, -83.5f), 59.25f, false)
             };
             var left = new Vector3(-500f, HEIGHT, 0f);
             var right = new Vector3(500f, HEIGHT, 0f);
@@ -185,7 +185,7 @@ namespace EmpireAtWar.Tests.Editor
         public void GoalInsideInflatedDiskIsUnreachableWhileGoalJustOutsideIsReachable()
         {
             Vector2Range bounds = Bounds(100f, 100f);
-            var obstacles = new[] { new RadarContact(Vector3.zero, 12f, false) };
+            var obstacles = new[] { new ObstacleContact(Vector3.zero, 12f, false) };
             var origin = new Vector3(-75f, HEIGHT, 0f);
             using var cache = new ShipNavigationCache();
             IShipPathGraph graph = cache.GetGraph(obstacles, bounds, origin, CLEARANCE, _noHazards);
@@ -203,7 +203,7 @@ namespace EmpireAtWar.Tests.Editor
         public void EmbeddedOriginEscapesOutwardBeforeRoutingAroundObstacle()
         {
             Vector2Range bounds = Bounds(100f, 100f);
-            var obstacles = new[] { new RadarContact(Vector3.zero, 12f, false) };
+            var obstacles = new[] { new ObstacleContact(Vector3.zero, 12f, false) };
             var origin = new Vector3(8f, HEIGHT, 0f);
             var goal = new Vector3(-75f, HEIGHT, 0f);
             using var cache = new ShipNavigationCache();
@@ -220,8 +220,8 @@ namespace EmpireAtWar.Tests.Editor
         {
             var obstacles = new[]
             {
-                new RadarContact(new Vector3(-5f, HEIGHT, 0f), 7f, false),
-                new RadarContact(new Vector3(5f, HEIGHT, 0f), 9f, false)
+                new ObstacleContact(new Vector3(-5f, HEIGHT, 0f), 7f, false),
+                new ObstacleContact(new Vector3(5f, HEIGHT, 0f), 9f, false)
             };
             var origin = new Vector3(0f, HEIGHT, 0f);
             var goal = new Vector3(75f, HEIGHT, 0f);
@@ -240,7 +240,7 @@ namespace EmpireAtWar.Tests.Editor
         public void DiskCoveringEntireMapHasNoRouteOrNearestPoint()
         {
             var bounds = Bounds(100f, 100f);
-            var obstacle = new RadarContact(Vector3.zero, 200f, false);
+            var obstacle = new ObstacleContact(Vector3.zero, 200f, false);
             var goal = new Vector3(80f, HEIGHT, 0f);
             using var cache = new ShipNavigationCache();
             IShipPathGraph graph = cache.GetGraph(new[] { obstacle }, bounds,
@@ -255,7 +255,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             // A station's keep-out disk is centred on the spawn origin. Inflated, it cuts off a corner pocket
             // whose nearest exit ties with the open map's; reachability must still flood the open map.
-            var station = new RadarContact(new Vector3(-60f, HEIGHT, -60f), 39f, false);
+            var station = new ObstacleContact(new Vector3(-60f, HEIGHT, -60f), 39f, false);
             var origin = new Vector3(-60f, HEIGHT, -60f);
             var openMap = new[] { new Vector3(60f, HEIGHT, 60f), new Vector3(60f, HEIGHT, -60f), new Vector3(-60f, HEIGHT, 60f) };
             using var cache = new ShipNavigationCache();
@@ -275,8 +275,8 @@ namespace EmpireAtWar.Tests.Editor
         {
             var obstacles = new[]
             {
-                new RadarContact(Vector3.zero, 20f, false),
-                new RadarContact(new Vector3(32f, 0f, 8f), 13f, false)
+                new ObstacleContact(Vector3.zero, 20f, false),
+                new ObstacleContact(new Vector3(32f, 0f, 8f), 13f, false)
             };
             using var cache = new ShipNavigationCache();
             IShipPathGraph graph = cache.GetGraph(obstacles, Bounds(100f, 100f),
@@ -302,7 +302,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             var origin = new Vector3(-80f, HEIGHT, 0f);
             using var cache = new ShipNavigationCache();
-            IShipPathGraph graph = cache.GetGraph(new[] { new RadarContact(Vector3.zero, 20f, false) },
+            IShipPathGraph graph = cache.GetGraph(new[] { new ObstacleContact(Vector3.zero, 20f, false) },
                 Bounds(100f, 100f), origin, CLEARANCE, _noHazards);
             var positions = new[] { Vector3.zero, new Vector3(80f, HEIGHT, 0f) };
             var actual = new[] { true, false };
@@ -327,7 +327,7 @@ namespace EmpireAtWar.Tests.Editor
         public void AsyncReachability_DifferentPendingArrayResizesOnlyAfterPreviousJobCompletes()
         {
             using var cache = new ShipNavigationCache();
-            IShipPathGraph graph = cache.GetGraph(new[] { new RadarContact(Vector3.zero, 20f, false) },
+            IShipPathGraph graph = cache.GetGraph(new[] { new ObstacleContact(Vector3.zero, 20f, false) },
                 Bounds(100f, 100f), new Vector3(-80f, HEIGHT, 0f), CLEARANCE, _noHazards);
             var original = new[] { Vector3.zero };
             var originalResults = new[] { true };
@@ -349,8 +349,8 @@ namespace EmpireAtWar.Tests.Editor
             using var cache = new ShipNavigationCache();
             var obstacles = new[]
             {
-                new RadarContact(new Vector3(-23f, 0f, 0f), 20f, false),
-                new RadarContact(new Vector3(120f, 0f, 0f), 2f, false)
+                new ObstacleContact(new Vector3(-23f, 0f, 0f), 20f, false),
+                new ObstacleContact(new Vector3(120f, 0f, 0f), 2f, false)
             };
             IShipPathGraph graph = cache.GetGraph(obstacles, Bounds(100f, 100f),
                 new Vector3(-80f, HEIGHT, 0f), CLEARANCE, _noHazards);
@@ -382,7 +382,7 @@ namespace EmpireAtWar.Tests.Editor
             return bounds;
         }
 
-        private static void AssertClear(List<Vector3> path, IReadOnlyList<RadarContact> obstacles,
+        private static void AssertClear(List<Vector3> path, IReadOnlyList<ObstacleContact> obstacles,
             float clearance, bool allowEscape = false)
         {
             Assert.That(path.Count, Is.GreaterThanOrEqualTo(2));
@@ -392,7 +392,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 var start = new Vector2(path[i - 1].x, path[i - 1].z);
                 var end = new Vector2(path[i].x, path[i].z);
-                foreach (RadarContact obstacle in obstacles)
+                foreach (ObstacleContact obstacle in obstacles)
                 {
                     var center = new Vector2(obstacle.Position.x, obstacle.Position.z);
                     float radius = obstacle.Radius + clearance;

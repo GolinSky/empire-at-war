@@ -667,10 +667,10 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(marker.IsVisible, Is.False, "The next marker sample removes an expired reveal.");
         }
 
-        private sealed class AttackDataStub : IAttackDataFactory
+        private sealed class AttackDataStub : ITargetGroupFactory
         {
-            public AttackData ConstructData(IEntity entity, HardPointType hardPointType = HardPointType.Any) => null;
-            public AttackData ConstructHardPointData(IEntity entity, int hardPointId) =>
+            public TargetGroup ConstructData(IEntity entity, HardPointType hardPointType = HardPointType.Any) => null;
+            public TargetGroup ConstructHardPointData(IEntity entity, int hardPointId) =>
                 throw new NotSupportedException();
         }
 
@@ -708,13 +708,13 @@ namespace EmpireAtWar.Tests.Editor
             public float AttackDistance => throw new NotSupportedException();
             public TargetPreference PreferredTarget => throw new NotSupportedException();
             public float GetEngagementRange(ShipClass targetClass) => throw new NotSupportedException();
-            public void AddTarget(AttackData attackData, AttackType attackType) { }
+            public void AddTarget(TargetGroup attackData, AttackType attackType) { }
             public bool HasTarget(IHealthFacade healthFacade) => throw new NotSupportedException();
             public bool HasEnoughRange(float distance, float contactDistance, ShipClass targetClass) => throw new NotSupportedException();
             public bool IsWithinReach(float distance, float contactDistance, ShipClass targetClass) => throw new NotSupportedException();
             public bool MainBatteryReaches(IEntity target, float contactDistance, float reachFactor, bool isHolding) => throw new NotSupportedException();
             public bool CanUseSiegeApproach(IEntity target) => throw new NotSupportedException();
-            public bool TryGetHardPointApproach(AttackData target, out Vector3 offset) =>
+            public bool TryGetHardPointApproach(TargetGroup target, out Vector3 offset) =>
                 throw new NotSupportedException();
             public void ResetTarget() { ResetCount++; }
             public void SetSpreadFire(bool spreads) { }

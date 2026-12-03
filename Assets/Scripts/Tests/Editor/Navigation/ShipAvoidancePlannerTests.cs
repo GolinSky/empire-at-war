@@ -44,9 +44,9 @@ namespace EmpireAtWar.Tests.Movement
         [Test]
         public void TryResolveDestination_MovesOccupiedTargetToClosestSafePoint()
         {
-            List<RadarContact> contacts = new List<RadarContact>
+            List<ObstacleContact> contacts = new List<ObstacleContact>
             {
-                new RadarContact(new Vector3(20f, 0f, 0f), 5f, false)
+                new ObstacleContact(new Vector3(20f, 0f, 0f), 5f, false)
             };
 
             bool resolved = ShipAvoidancePlanner.TryResolveDestination(
@@ -70,9 +70,9 @@ namespace EmpireAtWar.Tests.Movement
         [Test]
         public void TryResolveDestination_KeepsShipOccupiedTarget()
         {
-            List<RadarContact> contacts = new List<RadarContact>
+            List<ObstacleContact> contacts = new List<ObstacleContact>
             {
-                new RadarContact(new Vector3(20f, 0f, 0f), 5f, true)
+                new ObstacleContact(new Vector3(20f, 0f, 0f), 5f, true)
             };
 
             bool resolved = ShipAvoidancePlanner.TryResolveDestination(
@@ -92,7 +92,7 @@ namespace EmpireAtWar.Tests.Movement
         [Test]
         public void IsSegmentClear_IgnoresShipContact()
         {
-            RadarContact contact = new RadarContact(
+            ObstacleContact contact = new ObstacleContact(
                 new Vector3(15f, 0f, 0f),
                 3f,
                 true);
@@ -115,7 +115,7 @@ namespace EmpireAtWar.Tests.Movement
             bool isClear = ShipAvoidancePlanner.IsSegmentClear(
                 Vector3.zero,
                 new Vector3(30f, 0f, 0f),
-                new[] { new RadarContact(Vector3.zero, 3f, false) },
+                new[] { new ObstacleContact(Vector3.zero, 3f, false) },
                 0f,
                 0.5f,
                 2f);
@@ -130,7 +130,7 @@ namespace EmpireAtWar.Tests.Movement
             bool isClear = ShipAvoidancePlanner.IsSegmentClear(
                 Vector3.zero,
                 new Vector3(30f, 0f, 0f),
-                new[] { new RadarContact(new Vector3(-1f, 0f, 0f), 3f, false) },
+                new[] { new ObstacleContact(new Vector3(-1f, 0f, 0f), 3f, false) },
                 0f,
                 0.5f,
                 2f,
@@ -146,7 +146,7 @@ namespace EmpireAtWar.Tests.Movement
             bool isClear = ShipAvoidancePlanner.IsSegmentClear(
                 Vector3.zero,
                 new Vector3(30f, 0f, 0f),
-                new[] { new RadarContact(new Vector3(2f, 0f, 0f), 3f, false) },
+                new[] { new ObstacleContact(new Vector3(2f, 0f, 0f), 3f, false) },
                 0f,
                 0.5f,
                 2f,

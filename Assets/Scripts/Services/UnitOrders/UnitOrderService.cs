@@ -34,7 +34,7 @@ namespace EmpireAtWar.Services.UnitOrders
             new List<(IEntity, float)>();
         private readonly HashSet<long> _overflowIds = new HashSet<long>();
         private readonly List<FormationPoint> _compactSlots = new List<FormationPoint>();
-        private readonly List<RadarContact> _obstacleBuffer = new List<RadarContact>();
+        private readonly List<ObstacleContact> _obstacleBuffer = new List<ObstacleContact>();
         private readonly List<PaceMemberCandidate> _paceCandidates = new List<PaceMemberCandidate>();
         private readonly List<PaceCluster> _createdClusters = new List<PaceCluster>();
         private readonly Dictionary<PlayerId, AttackMoveLayout> _lastAttackMoves =

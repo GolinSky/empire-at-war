@@ -127,7 +127,7 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class FakeObstacles : IMapObstacleContactProvider
         {
-            public void CopyContacts(List<RadarContact> destination) { }
+            public void CopyContacts(List<ObstacleContact> destination) { }
         }
     }
 }

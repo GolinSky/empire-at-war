@@ -29,7 +29,7 @@ namespace EmpireAtWar.ViewComponents.Health
             _attackRuns = attackRuns;
         }
 
-        public override void Attack(AttackData attackData, IHardPointModel hardPointModel)
+        public override void Attack(TargetGroup attackData, IHardPointModel hardPointModel)
         {
             if (!CanStartSalvo) return;
             if (TryAttack(attackData, hardPointModel)) _firedRun = _attackRuns.GetAttackRun(fighterIndex);

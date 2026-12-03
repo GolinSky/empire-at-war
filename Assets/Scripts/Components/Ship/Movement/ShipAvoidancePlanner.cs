@@ -31,7 +31,7 @@ namespace EmpireAtWar.Components.Ship.Movement
         public static bool TryResolveDestination(
             Vector3 requestedDestination,
             Vector3 origin,
-            IReadOnlyList<RadarContact> contacts,
+            IReadOnlyList<ObstacleContact> contacts,
             float shipHeight,
             float heightTolerance,
             float clearance,
@@ -60,7 +60,7 @@ namespace EmpireAtWar.Components.Ship.Movement
             resolvedDestination = requestedDestination;
             for (int contactIndex = 0; contactIndex < contacts.Count; contactIndex++)
             {
-                RadarContact contact = contacts[contactIndex];
+                ObstacleContact contact = contacts[contactIndex];
                 if (!IsRelevant(contact))
                 {
                     continue;
@@ -124,7 +124,7 @@ namespace EmpireAtWar.Components.Ship.Movement
         public static bool IsSegmentClear(
             Vector3 start,
             Vector3 end,
-            IReadOnlyList<RadarContact> contacts,
+            IReadOnlyList<ObstacleContact> contacts,
             float shipHeight,
             float heightTolerance,
             float clearance,
@@ -134,7 +134,7 @@ namespace EmpireAtWar.Components.Ship.Movement
             Vector2 to = new Vector2(end.x, end.z);
             for (int i = 0; i < contacts.Count; i++)
             {
-                RadarContact contact = contacts[i];
+                ObstacleContact contact = contacts[i];
                 if (!IsRelevant(contact)) continue;
                 Vector2 center = new Vector2(contact.Position.x, contact.Position.z);
                 float radius = contact.Radius + clearance;
@@ -151,14 +151,14 @@ namespace EmpireAtWar.Components.Ship.Movement
 
         internal static bool IsPointClear(
             Vector3 point,
-            IReadOnlyList<RadarContact> contacts,
+            IReadOnlyList<ObstacleContact> contacts,
             float shipHeight,
             float heightTolerance,
             float clearance)
         {
             for (int i = 0; i < contacts.Count; i++)
             {
-                RadarContact contact = contacts[i];
+                ObstacleContact contact = contacts[i];
                 if (!IsRelevant(contact))
                 {
                     continue;
@@ -180,7 +180,7 @@ namespace EmpireAtWar.Components.Ship.Movement
 
         private static bool BlocksPoint(
             Vector3 point,
-            RadarContact contact,
+            ObstacleContact contact,
             float shipHeight,
             float heightTolerance,
             float clearance)
@@ -199,7 +199,7 @@ namespace EmpireAtWar.Components.Ship.Movement
                    safeRadius * safeRadius;
         }
 
-        private static bool IsRelevant(RadarContact contact)
+        private static bool IsRelevant(ObstacleContact contact)
         {
             return !contact.IsShip;
         }

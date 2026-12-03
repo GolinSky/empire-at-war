@@ -13,15 +13,15 @@ namespace EmpireAtWar.Entities.BaseEntity.EntityFacades
         private const int NO_HARD_POINT = -1;
 
         private readonly IWeaponTargetReplica _weapon;
-        private readonly IAttackDataFactory _attackDataFactory;
+        private readonly ITargetGroupFactory _attackDataFactory;
 
-        public WeaponTargetReplicaFacade(IWeaponTargetReplica weapon, IAttackDataFactory attackDataFactory)
+        public WeaponTargetReplicaFacade(IWeaponTargetReplica weapon, ITargetGroupFactory attackDataFactory)
         {
             _weapon = weapon;
             _attackDataFactory = attackDataFactory;
         }
 
-        public event Action<AttackData, AttackType> TargetAdded
+        public event Action<TargetGroup, AttackType> TargetAdded
         {
             add => _weapon.TargetAdded += value;
             remove => _weapon.TargetAdded -= value;

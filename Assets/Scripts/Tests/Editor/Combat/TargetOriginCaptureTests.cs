@@ -131,10 +131,10 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class Owner : IWeaponHitResolver
         {
-            public float GetHitChance(AttackData attackData, WeaponProfile profile) => throw new NotSupportedException();
-            public void ApplyDamage(AttackData attackData, IHardPointModel hardPointModel, WeaponProfile profile,
+            public float GetHitChance(TargetGroup attackData, WeaponProfile profile) => throw new NotSupportedException();
+            public void ApplyDamage(TargetGroup attackData, IHardPointModel hardPointModel, WeaponProfile profile,
                 float attackDelay, float damageDuration, IncomingMissile missile) => throw new NotSupportedException();
-            public bool CommitImpact(AttackData attackData, IHardPointModel hardPointModel, float damage,
+            public bool CommitImpact(TargetGroup attackData, IHardPointModel hardPointModel, float damage,
                 DamageType damageType, int targetId) => throw new NotSupportedException();
         }
     }

@@ -18,9 +18,9 @@ namespace EmpireAtWar.Components.Weapon
         /// <summary>Distance to hold against this target class so most of the effective damage can fire.</summary>
         float GetEngagementRange(ShipClass targetClass);
 
-        void AddTarget(AttackData attackData, AttackType attackType);
+        void AddTarget(TargetGroup attackData, AttackType attackType);
 
-        /// <summary>True when a target from this health source is already tracked; lets callers skip building AttackData.</summary>
+        /// <summary>True when a target from this health source is already tracked; lets callers skip building TargetGroup.</summary>
         bool HasTarget(IHealthFacade healthFacade);
 
         bool HasEnoughRange(float distance, float contactDistance, ShipClass targetClass);
@@ -38,7 +38,7 @@ namespace EmpireAtWar.Components.Weapon
         bool MainBatteryReaches(IEntity target, float contactDistance, float reachFactor, bool isHolding);
 
         /// <summary>Offset to bring a target hardpoint into a live mount's range, or zero if already in reach.</summary>
-        bool TryGetHardPointApproach(AttackData target, out Vector3 offset);
+        bool TryGetHardPointApproach(TargetGroup target, out Vector3 offset);
 
         bool CanUseSiegeApproach(IEntity target);
 

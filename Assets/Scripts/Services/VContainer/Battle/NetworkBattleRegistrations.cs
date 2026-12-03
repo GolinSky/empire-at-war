@@ -35,7 +35,7 @@ namespace EmpireAtWar.Services.VContainer
 
             builder.Register<AuthorityCommandSink>(Lifetime.Singleton).As<IPlayerCommandSink>().AsSelf();
             builder.Register<MarkerResolutionWatcher>(Lifetime.Singleton).AsImplementedInterfaces();
-            builder.Register<AttackDataFactory>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+            builder.Register<TargetGroupFactory>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<SquadronLaunchSlots>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<LocalFocusFireCounts>(Lifetime.Singleton).As<IFocusFireCounts>();
             if (role == OnlineRole.None)
@@ -78,7 +78,7 @@ namespace EmpireAtWar.Services.VContainer
         {
             builder.Register<ClientReplicaBuffer>(Lifetime.Singleton);
             builder.Register<NetworkCommandSink>(Lifetime.Singleton).As<IPlayerCommandSink>();
-            builder.Register<ClientAttackDataFactory>(Lifetime.Singleton).As<IAttackDataFactory>();
+            builder.Register<ClientAttackDataFactory>(Lifetime.Singleton).As<ITargetGroupFactory>();
             builder.Register<ClosedSquadronLaunchSlots>(Lifetime.Singleton).As<ISquadronLaunchSlots>();
             builder.Register<ReplicaEntitySpawner>(Lifetime.Singleton);
             builder.Register<ClientReplicationReceiver>(Lifetime.Singleton).AsImplementedInterfaces();

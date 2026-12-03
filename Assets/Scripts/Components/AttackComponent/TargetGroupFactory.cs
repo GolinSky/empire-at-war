@@ -5,25 +5,25 @@ using EmpireAtWar.Models.Health;
 
 namespace EmpireAtWar.Components.AttackComponent
 {
-    public interface IAttackDataFactory
+    public interface ITargetGroupFactory
     {
-        AttackData ConstructData(IEntity entity, HardPointType hardPointType = HardPointType.Any);
+        TargetGroup ConstructData(IEntity entity, HardPointType hardPointType = HardPointType.Any);
 
-        AttackData ConstructHardPointData(IEntity entity, int hardPointId);
+        TargetGroup ConstructHardPointData(IEntity entity, int hardPointId);
     }
-    public class AttackDataFactory: IAttackDataFactory
+    public class TargetGroupFactory: ITargetGroupFactory
     {
-        public AttackData ConstructData(IEntity entity, HardPointType hardPointType = HardPointType.Any)
+        public TargetGroup ConstructData(IEntity entity, HardPointType hardPointType = HardPointType.Any)
         {
-            return new AttackData(
+            return new TargetGroup(
                 entity.HealthModel,
                 entity.GetFacade<IHealthFacade>(),
                 hardPointType, entity);
         }
 
-        public AttackData ConstructHardPointData(IEntity entity, int hardPointId)
+        public TargetGroup ConstructHardPointData(IEntity entity, int hardPointId)
         {
-            return new AttackData(
+            return new TargetGroup(
                 entity.HealthModel,
                 entity.GetFacade<IHealthFacade>(),
                 entity.GetFacade<IHardPointsFacade>().HardPoints[hardPointId], entity);

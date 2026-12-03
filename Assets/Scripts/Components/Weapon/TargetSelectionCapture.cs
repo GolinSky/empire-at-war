@@ -178,7 +178,7 @@ namespace EmpireAtWar.Components.Weapon
                 IHardPointModel unit = _units[slot];
 
                 TargetState state = GetTarget(_healths[slot]);
-                // Matches AttackData.CanTarget: destroyed hardpoints count only once the whole ship is a wreck.
+                // Matches TargetGroup.CanTarget: destroyed hardpoints count only once the whole ship is a wreck.
                 if (state.IsDestroyed || unit.IsDestroyed && state.HasLiveHardPoints)
                 {
                     _flags[slot] = 0;
@@ -204,7 +204,7 @@ namespace EmpireAtWar.Components.Weapon
         }
 
         /// <summary>Matches WeaponComponent's live check, with vision cached per target and viewer for this batch.</summary>
-        public bool CanAcquire(AttackData group, PlayerId viewer, IVisionService visionService, out bool isWreck)
+        public bool CanAcquire(TargetGroup group, PlayerId viewer, IVisionService visionService, out bool isWreck)
         {
             // Dead groups can remain in the candidate cache until its next rebuild.
             if (group.IsDestroyed)
@@ -230,7 +230,7 @@ namespace EmpireAtWar.Components.Weapon
             return visible;
         }
 
-        public bool IsWreck(AttackData group)
+        public bool IsWreck(TargetGroup group)
         {
             TargetState state = GetTarget(group.TargetHealth);
             return !state.IsDestroyed && !state.HasLiveHardPoints;

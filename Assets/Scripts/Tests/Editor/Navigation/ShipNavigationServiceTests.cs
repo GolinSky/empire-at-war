@@ -73,7 +73,7 @@ namespace EmpireAtWar.Tests.Movement
             {
                 HazardShape zone = TestHazards.CreateEllipse(data, Vector3.zero, Vector3.forward, 30f, 20f);
                 ShipNavigationService service = new ShipNavigationService(
-                    new FakeMapObstacleContactProvider(System.Array.Empty<RadarContact>()),
+                    new FakeMapObstacleContactProvider(System.Array.Empty<ObstacleContact>()),
                     new TestHazards { Sources = new IHazardSource[] { zone } }, new OfflineSession(TestPlayers.Human));
                 _services.Add(service);
                 FakeAgent agent = new FakeAgent(new Vector3(-80f, 0f, 0f), 0f, 4f, 10f, 30f);
@@ -87,7 +87,7 @@ namespace EmpireAtWar.Tests.Movement
                 Assert.That(Vector3.Distance(around.Route.EvaluateNormalizedDistance(1f, out _), around.Destination),
                     Is.LessThan(0.001f));
                 ShipNavigationPlan inside = service.Plan(agent, Vector3.right, Vector3.zero,
-                    System.Array.Empty<RadarContact>(), 0.5f, agent.NavigationRadius, _mapRange);
+                    System.Array.Empty<ObstacleContact>(), 0.5f, agent.NavigationRadius, _mapRange);
                 Assert.That(inside.IsStationary, Is.False);
                 Assert.That(inside.Destination, Is.EqualTo(Vector3.zero));
             }
@@ -129,7 +129,7 @@ namespace EmpireAtWar.Tests.Movement
             FakeAgent agent = new FakeAgent(new Vector3(-40f, 0f, 94f), 0f, 2f, 10f, 30f);
             ShipNavigationService service = CreateService(new[]
             {
-                new RadarContact(new Vector3(0f, 0f, 91f), 12f, false)
+                new ObstacleContact(new Vector3(0f, 0f, 91f), 12f, false)
             });
 
             ShipNavigationPlan plan = Plan(service, agent, new Vector3(40f, 0f, 94f));
@@ -150,11 +150,11 @@ namespace EmpireAtWar.Tests.Movement
             using var cache = new ShipNavigationCache();
             var graphs = new IShipPathGraph[12];
             for (int i = 0; i < graphs.Length; i++)
-                graphs[i] = cache.GetGraph(System.Array.Empty<RadarContact>(), _mapRange,
+                graphs[i] = cache.GetGraph(System.Array.Empty<ObstacleContact>(), _mapRange,
                     Vector3.zero, i + 1f, System.Array.Empty<IHazardSource>());
 
             for (int i = 0; i < graphs.Length; i++)
-                Assert.That(cache.GetGraph(System.Array.Empty<RadarContact>(), _mapRange,
+                Assert.That(cache.GetGraph(System.Array.Empty<ObstacleContact>(), _mapRange,
                     Vector3.zero, i + 1f, System.Array.Empty<IHazardSource>()), Is.SameAs(graphs[i]));
         }
 
@@ -167,7 +167,7 @@ namespace EmpireAtWar.Tests.Movement
                 using var cache = new ShipNavigationCache();
                 var origin = new Vector3(-60f, 0f, 0f);
                 var goal = new Vector3(60f, 0f, 0f);
-                var contacts = System.Array.Empty<RadarContact>();
+                var contacts = System.Array.Empty<ObstacleContact>();
                 var crossing = new CountingHazard(data, 0f);
                 IShipPathGraph first = cache.GetGraph(contacts, _mapRange, origin, 3f, new[] { crossing });
                 Assert.That(first.IsUnpenalizedSegment(origin, goal), Is.False);
@@ -204,7 +204,7 @@ namespace EmpireAtWar.Tests.Movement
                 int preparedPass = crossing.ContainsCalls;
                 Assert.That(preparedPass, Is.GreaterThan(0));
 
-                IShipPathGraph graph = cache.GetGraph(System.Array.Empty<RadarContact>(), _mapRange, origin, 3f,
+                IShipPathGraph graph = cache.GetGraph(System.Array.Empty<ObstacleContact>(), _mapRange, origin, 3f,
                     new[] { crossing });
                 Assert.That(graph.IsUnpenalizedSegment(origin, new Vector3(60f, 0f, 0f)), Is.False);
                 Assert.That(crossing.ContainsCalls, Is.EqualTo(preparedPass));
@@ -240,7 +240,7 @@ namespace EmpireAtWar.Tests.Movement
         {
             SetRangeValue("<Min>k__BackingField", new Vector2(-5000f, -5000f));
             SetRangeValue("<Max>k__BackingField", new Vector2(5000f, 5000f));
-            var obstacle = new RadarContact(new Vector3(0f, -270f, 0f), 120f, false, -275f, -265f);
+            var obstacle = new ObstacleContact(new Vector3(0f, -270f, 0f), 120f, false, -275f, -265f);
             var service = CreateService(new[] { obstacle });
             var destination = new Vector3(2400f, -241f, 0f);
             var narrowHull = new FakeAgent(new Vector3(-2400f, -241f, 0f), -241f, 22.751286f, 10f, 30f,
@@ -270,7 +270,7 @@ namespace EmpireAtWar.Tests.Movement
         {
             SetRangeValue("<Min>k__BackingField", new Vector2(-5000f, -5000f));
             SetRangeValue("<Max>k__BackingField", new Vector2(5000f, 5000f));
-            var station = new RadarContact(Vector3.zero, 396f, false, -396f, 396f);
+            var station = new ObstacleContact(Vector3.zero, 396f, false, -396f, 396f);
             var service = CreateService(new[] { station });
             var executor = new FakeAgent(new Vector3(-2400f, -341f, 0f), -341f, 1059.4355f, 10f, 1.5f,
                 new ShipHullSpan(-416f, -267f)) { IgnoresMapObstacles = true };
@@ -290,7 +290,7 @@ namespace EmpireAtWar.Tests.Movement
             {
                 HazardShape zone = TestHazards.CreateEllipse(data, Vector3.zero, Vector3.forward, 30f, 20f);
                 var service = new ShipNavigationService(
-                    new FakeMapObstacleContactProvider(new[] { new RadarContact(Vector3.zero, 30f, false) }),
+                    new FakeMapObstacleContactProvider(new[] { new ObstacleContact(Vector3.zero, 30f, false) }),
                     new TestHazards { Sources = new IHazardSource[] { zone } }, new OfflineSession(TestPlayers.Human));
                 _services.Add(service);
                 Vector3 destination = new Vector3(300f, 0f, 0f);
@@ -301,7 +301,7 @@ namespace EmpireAtWar.Tests.Movement
                 service.Register(executor, executor.NavigationPosition);
 
                 ShipNavigationPlan plan = service.Plan(executor, Vector3.right, destination,
-                    System.Array.Empty<RadarContact>(), 0.5f, executor.NavigationRadius, _mapRange,
+                    System.Array.Empty<ObstacleContact>(), 0.5f, executor.NavigationRadius, _mapRange,
                     reserveAsPending: reserveAsPending);
 
                 Assert.That(plan.IsDeferred, Is.EqualTo(reserveAsPending));
@@ -327,7 +327,7 @@ namespace EmpireAtWar.Tests.Movement
             Vector3 destination = Vector3.back * 1000f;
 
             ShipNavigationPlan plan = service.Plan(executor, Vector3.forward, destination,
-                System.Array.Empty<RadarContact>(), 0.5f, executor.NavigationRadius, _mapRange,
+                System.Array.Empty<ObstacleContact>(), 0.5f, executor.NavigationRadius, _mapRange,
                 preserveCourse, reserveAsPending);
 
             Assert.That(plan.TurnDuration, Is.EqualTo(120f).Within(0.01f));
@@ -360,7 +360,7 @@ namespace EmpireAtWar.Tests.Movement
         {
             var obstacle = new StationObstacle(new PlayerId(0), new Vector3(0f, -40f, 0f));
 
-            RadarContact contact = obstacle.GetContact(62f, -112f, 32f);
+            ObstacleContact contact = obstacle.GetContact(62f, -112f, 32f);
 
             Assert.That(contact.Radius, Is.EqualTo(62f));
             Assert.That(contact.Bottom, Is.EqualTo(-112f));
@@ -408,7 +408,7 @@ namespace EmpireAtWar.Tests.Movement
             provider.UpdateState(new BattleMap(null, null, null,
                 System.Array.Empty<MapObstacle>(),
                 new[] { new StationObstacle(new PlayerId(0), Vector3.zero) }));
-            var contacts = new List<RadarContact>();
+            var contacts = new List<ObstacleContact>();
             provider.CopyContacts(contacts);
             Assert.That(contacts.Count, Is.EqualTo(1));
             Assert.That(contacts[0].Radius, Is.EqualTo(30f), "Navigation blocks the hull, not the map keep-out radius.");
@@ -487,7 +487,7 @@ namespace EmpireAtWar.Tests.Movement
                 destination,
                 new[]
                 {
-                    new RadarContact(
+                    new ObstacleContact(
                         new Vector3(20f, 0f, 0f),
                         10f,
                         false)
@@ -522,7 +522,7 @@ namespace EmpireAtWar.Tests.Movement
                 5f,
                 10f,
                 30f);
-            RadarContact staticObstacle = new RadarContact(
+            ObstacleContact staticObstacle = new ObstacleContact(
                 new Vector3(20f, 0f, 0f),
                 10f,
                 false);
@@ -554,11 +554,11 @@ namespace EmpireAtWar.Tests.Movement
                 new Vector3(50f, 0f, 0f),
                 new[]
                 {
-                    new RadarContact(
+                    new ObstacleContact(
                         new Vector3(20f, 0f, 0f),
                         10f,
                         true),
-                    new RadarContact(Vector3.zero, 10f, true)
+                    new ObstacleContact(Vector3.zero, 10f, true)
                 });
 
             Assert.That(plan.IsStationary, Is.False);
@@ -613,7 +613,7 @@ namespace EmpireAtWar.Tests.Movement
             service.Register(ship, ship.NavigationPosition);
 
             ShipNavigationPlan plan = service.Plan(ship, Vector3.right, destination,
-                System.Array.Empty<RadarContact>(), 0.5f, ship.NavigationRadius, _mapRange);
+                System.Array.Empty<ObstacleContact>(), 0.5f, ship.NavigationRadius, _mapRange);
 
             Assert.That(plan.IsStationary || Vector3.Distance(plan.Destination, destination) <
                 Vector3.Distance(ship.NavigationPosition, destination), Is.True,
@@ -636,12 +636,12 @@ namespace EmpireAtWar.Tests.Movement
         [Test]
         public void Plan_RoutesAroundOverlappingObstacleCluster()
         {
-            RadarContact[] cluster =
+            ObstacleContact[] cluster =
             {
-                new RadarContact(new Vector3(5f, 0f, 14f), 40.8f, false),
-                new RadarContact(new Vector3(7f, 0f, 18f), 39.3f, false),
-                new RadarContact(new Vector3(-22f, 0f, -7f), 39.3f, false),
-                new RadarContact(new Vector3(-2f, 0f, 2f), 31.9f, false)
+                new ObstacleContact(new Vector3(5f, 0f, 14f), 40.8f, false),
+                new ObstacleContact(new Vector3(7f, 0f, 18f), 39.3f, false),
+                new ObstacleContact(new Vector3(-22f, 0f, -7f), 39.3f, false),
+                new ObstacleContact(new Vector3(-2f, 0f, 2f), 31.9f, false)
             };
             SetRangeValue("<Min>k__BackingField", new Vector2(-250f, -250f));
             SetRangeValue("<Max>k__BackingField", new Vector2(250f, 250f));
@@ -659,7 +659,7 @@ namespace EmpireAtWar.Tests.Movement
                 agent,
                 Vector3.back,
                 destination,
-                System.Array.Empty<RadarContact>(),
+                System.Array.Empty<ObstacleContact>(),
                 0.5f,
                 agent.NavigationRadius,
                 _mapRange);
@@ -679,7 +679,7 @@ namespace EmpireAtWar.Tests.Movement
         [Test]
         public void Plan_StartInsideObstacleClearance_EscapesInsteadOfBlocking()
         {
-            RadarContact obstacle = new RadarContact(
+            ObstacleContact obstacle = new ObstacleContact(
                 new Vector3(10f, 0f, 0f),
                 8f,
                 false);
@@ -691,7 +691,7 @@ namespace EmpireAtWar.Tests.Movement
                 agent,
                 Vector3.right,
                 new Vector3(60f, 0f, 0f),
-                System.Array.Empty<RadarContact>(),
+                System.Array.Empty<ObstacleContact>(),
                 0.5f,
                 agent.NavigationRadius,
                 _mapRange);
@@ -703,7 +703,7 @@ namespace EmpireAtWar.Tests.Movement
         [Test]
         public void Plan_StartInsideClearanceFacingAway_KeepsDirectCurvedRoute()
         {
-            RadarContact obstacle = new RadarContact(
+            ObstacleContact obstacle = new ObstacleContact(
                 new Vector3(-10f, 0f, 0f),
                 8f,
                 false);
@@ -715,7 +715,7 @@ namespace EmpireAtWar.Tests.Movement
                 agent,
                 Vector3.right,
                 new Vector3(60f, 0f, 20f),
-                System.Array.Empty<RadarContact>(),
+                System.Array.Empty<ObstacleContact>(),
                 0.5f,
                 agent.NavigationRadius,
                 _mapRange);
@@ -752,7 +752,7 @@ namespace EmpireAtWar.Tests.Movement
                 horizontalDestination,
                 new[]
                 {
-                    new RadarContact(
+                    new ObstacleContact(
                         verticalShip.NavigationPosition,
                         verticalShip.NavigationRadius,
                         true)
@@ -766,7 +766,7 @@ namespace EmpireAtWar.Tests.Movement
                 verticalDestination,
                 new[]
                 {
-                    new RadarContact(
+                    new ObstacleContact(
                         horizontalShip.NavigationPosition,
                         horizontalShip.NavigationRadius,
                         true)
@@ -801,7 +801,7 @@ namespace EmpireAtWar.Tests.Movement
                 obstacleCenter,
                 new[]
                 {
-                    new RadarContact(obstacleCenter, 10f, false)
+                    new ObstacleContact(obstacleCenter, 10f, false)
                 });
 
             Assert.That(
@@ -820,7 +820,7 @@ namespace EmpireAtWar.Tests.Movement
                 ship,
                 Vector3.forward,
                 Vector3.back * 40f,
-                System.Array.Empty<RadarContact>(),
+                System.Array.Empty<ObstacleContact>(),
                 0.5f,
                 ship.NavigationRadius,
                 _mapRange);
@@ -842,7 +842,7 @@ namespace EmpireAtWar.Tests.Movement
                 ship,
                 Vector3.forward,
                 Vector3.back * 40f,
-                System.Array.Empty<RadarContact>(),
+                System.Array.Empty<ObstacleContact>(),
                 0.5f,
                 ship.NavigationRadius,
                 _mapRange);
@@ -862,7 +862,7 @@ namespace EmpireAtWar.Tests.Movement
                 2f,
                 10f,
                 30f) { NavigationCurrentSpeed = 10f };
-            RadarContact obstacle = new RadarContact(
+            ObstacleContact obstacle = new ObstacleContact(
                 Vector3.forward * 8f,
                 3f,
                 false);
@@ -874,7 +874,7 @@ namespace EmpireAtWar.Tests.Movement
                 ship,
                 Vector3.forward,
                 Vector3.back * 20f,
-                System.Array.Empty<RadarContact>(),
+                System.Array.Empty<ObstacleContact>(),
                 0.5f,
                 ship.NavigationRadius,
                 _mapRange);
@@ -896,11 +896,11 @@ namespace EmpireAtWar.Tests.Movement
         public void Plan_EnclosedDestination_MovesToNearestReachableSpot()
         {
             FakeAgent agent = new FakeAgent(new Vector3(-60f, 0f, 0f), 0f, 4f, 10f, 30f);
-            List<RadarContact> ring = new List<RadarContact>();
+            List<ObstacleContact> ring = new List<ObstacleContact>();
             for (int i = 0; i < 24; i++)
             {
                 float angle = i * Mathf.PI * 2f / 24f;
-                ring.Add(new RadarContact(
+                ring.Add(new ObstacleContact(
                     new Vector3(40f + Mathf.Cos(angle) * 25f, 0f, Mathf.Sin(angle) * 25f),
                     6f,
                     false));
@@ -970,12 +970,12 @@ namespace EmpireAtWar.Tests.Movement
         {
             SetRangeValue("<Min>k__BackingField", new Vector2(-1000f, -1000f));
             SetRangeValue("<Max>k__BackingField", new Vector2(1000f, 1000f));
-            List<RadarContact> cluster = new List<RadarContact>();
+            List<ObstacleContact> cluster = new List<ObstacleContact>();
             for (int x = -2; x <= 2; x++)
             {
                 for (int z = -2; z <= 2; z++)
                 {
-                    cluster.Add(new RadarContact(new Vector3(x * 60f, 0f, z * 60f), 45f, false));
+                    cluster.Add(new ObstacleContact(new Vector3(x * 60f, 0f, z * 60f), 45f, false));
                 }
             }
 
@@ -1472,8 +1472,8 @@ namespace EmpireAtWar.Tests.Movement
         {
             var obstacles = new[]
             {
-                new RadarContact(new Vector3(0f, 0f, 60f), 65f, false),
-                new RadarContact(new Vector3(0f, 0f, -60f), 65f, false)
+                new ObstacleContact(new Vector3(0f, 0f, 60f), 65f, false),
+                new ObstacleContact(new Vector3(0f, 0f, -60f), 65f, false)
             };
             var provider = new FakeMapObstacleContactProvider(obstacles);
             var service = new ShipNavigationService(provider, new TestHazards(), new OfflineSession(TestPlayers.Human));
@@ -1503,7 +1503,7 @@ namespace EmpireAtWar.Tests.Movement
         {
             var provider = new FakeMapObstacleContactProvider(new[]
             {
-                new RadarContact(Vector3.zero, 10f, false)
+                new ObstacleContact(Vector3.zero, 10f, false)
             });
             var service = new ShipNavigationService(provider, new TestHazards(), new OfflineSession(TestPlayers.Human));
             _services.Add(service);
@@ -1523,12 +1523,12 @@ namespace EmpireAtWar.Tests.Movement
         }
 
         private ShipNavigationService CreateService(
-            IReadOnlyList<RadarContact> staticObstacles = null)
+            IReadOnlyList<ObstacleContact> staticObstacles = null)
         {
             ShipNavigationService service = new ShipNavigationService(
                 new FakeMapObstacleContactProvider(
                     staticObstacles ??
-                    System.Array.Empty<RadarContact>()), new TestHazards(), new OfflineSession(TestPlayers.Human));
+                    System.Array.Empty<ObstacleContact>()), new TestHazards(), new OfflineSession(TestPlayers.Human));
             _services.Add(service);
             return service;
         }
@@ -1537,14 +1537,14 @@ namespace EmpireAtWar.Tests.Movement
             ShipNavigationService shipNavigationService,
             FakeAgent agent,
             Vector3 destination,
-            IReadOnlyList<RadarContact> contacts = null)
+            IReadOnlyList<ObstacleContact> contacts = null)
         {
             shipNavigationService.Register(agent, agent.NavigationPosition);
             return shipNavigationService.Plan(
                 agent,
                 Vector3.right,
                 destination,
-                contacts ?? System.Array.Empty<RadarContact>(),
+                contacts ?? System.Array.Empty<ObstacleContact>(),
                 0.5f,
                 agent.NavigationRadius,
                 _mapRange);
@@ -1733,7 +1733,7 @@ namespace EmpireAtWar.Tests.Movement
             field.SetValue(component, value);
         }
 
-        private static bool IsRouteClear(ShipRoute route, IReadOnlyList<RadarContact> contacts,
+        private static bool IsRouteClear(ShipRoute route, IReadOnlyList<ObstacleContact> contacts,
             float shipHeight, float heightTolerance, float clearance)
         {
             int cursor = 0;
@@ -1778,17 +1778,17 @@ namespace EmpireAtWar.Tests.Movement
         private sealed class FakeMapObstacleContactProvider :
             IMapObstacleContactProvider
         {
-            private readonly IReadOnlyList<RadarContact> _contacts;
+            private readonly IReadOnlyList<ObstacleContact> _contacts;
 
             public int CopyCount { get; private set; }
 
             public FakeMapObstacleContactProvider(
-                IReadOnlyList<RadarContact> contacts)
+                IReadOnlyList<ObstacleContact> contacts)
             {
                 _contacts = contacts;
             }
 
-            public void CopyContacts(List<RadarContact> destination)
+            public void CopyContacts(List<ObstacleContact> destination)
             {
                 CopyCount++;
                 destination.Clear();
@@ -1916,7 +1916,7 @@ namespace EmpireAtWar.Tests.Movement
                 IShipNavigationAgent agent,
                 Vector3 forward,
                 Vector3 requestedDestination,
-                IReadOnlyList<RadarContact> obstacleContacts,
+                IReadOnlyList<ObstacleContact> obstacleContacts,
                 float heightTolerance,
                 float clearance,
                 Vector2Range mapRange,

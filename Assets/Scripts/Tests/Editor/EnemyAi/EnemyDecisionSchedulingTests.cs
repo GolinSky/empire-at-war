@@ -682,7 +682,7 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class TestObstacles : IMapObstacleContactProvider
         {
-            public void CopyContacts(List<RadarContact> destination) => destination.Clear();
+            public void CopyContacts(List<ObstacleContact> destination) => destination.Clear();
         }
 
         private sealed class TestProductionAccess : IProductionAccess

@@ -13,7 +13,7 @@ namespace EmpireAtWar.Components.Obstacles
 
         public Bounds WorldBounds => obstacleCollider.bounds;
 
-        public RadarContact Contact => RadarContact.FromBounds(obstacleCollider.bounds, false);
+        public ObstacleContact Contact => ObstacleContact.FromBounds(obstacleCollider.bounds, false);
 
     }
 }

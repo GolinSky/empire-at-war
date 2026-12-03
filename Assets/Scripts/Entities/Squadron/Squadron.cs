@@ -64,7 +64,7 @@ namespace EmpireAtWar.Entities.Squadrons
         private IShipSfxService _shipSfxService;
         private ISelectionModelObserver _selectionModel;
         private IReadOnlyList<IAudioDialogShipComponent> _audioDialogs;
-        private IAttackDataFactory _attackDataFactory;
+        private ITargetGroupFactory _attackDataFactory;
         private ILayerService _layerService;
         private ShipAbilityService _abilities;
         private IShipAbilityFacade _abilityCaster;
@@ -148,7 +148,7 @@ namespace EmpireAtWar.Entities.Squadrons
 
         [Inject]
         private void Construct(ISquadronFlightComponent flight, ISquadronHealthComponent health, IRadarComponent radar,
-            IWeaponComponent weapon, IAttackDataFactory attackDataFactory,
+            IWeaponComponent weapon, ITargetGroupFactory attackDataFactory,
             ILayerService layerService, UnitOrderModel orders,
             SquadronPilot pilot, SquadronTargetSelector targetSelector, UnitOrderSettings orderSettings,
             IEntityPoolActivation poolActivation, ShipSfxHandle audioHandle, ContainerLocal<IReadOnlyList<IMonoComponent>> monoComponents,
@@ -611,7 +611,7 @@ namespace EmpireAtWar.Entities.Squadrons
             if (entity.HealthModel.HasUnits && entity.TryGetFacade(out IHealthFacade healthFacade) &&
                 !_weapon.HasTarget(healthFacade))
             {
-                _weapon.AddTarget(new AttackData(entity.HealthModel, healthFacade, HardPointType.Any, entity),
+                _weapon.AddTarget(new TargetGroup(entity.HealthModel, healthFacade, HardPointType.Any, entity),
                     AttackType.Base);
             }
 

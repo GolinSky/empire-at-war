@@ -3630,7 +3630,7 @@ namespace EmpireAtWar.Tests.Editor
                     "The real retreat route must reserve its destination before the next strategic evaluation.");
                 Assert.That(findAnchor.Invoke(builder, new object[] { Vector3.zero, null }), Is.EqualTo(anchor));
 
-                obstacles.Contacts.Add(new RadarContact(anchor, 30f, false));
+                obstacles.Contacts.Add(new ObstacleContact(anchor, 30f, false));
                 Assert.That(findAnchor.Invoke(builder, new object[] { Vector3.zero, null }), Is.Null,
                     "Ignoring destination reservations must still reject static obstacles.");
                 obstacles.Contacts.Clear();
@@ -4183,7 +4183,7 @@ namespace EmpireAtWar.Tests.Editor
             PlayerRoster roster = TestPlayers.CreateDuel();
             Vector3 center = Vector3.right * 100f;
             var obstacles = new RetreatObstacleProvider();
-            obstacles.Contacts.Add(new RadarContact(center + Vector3.forward * 30f, 5f, false));
+            obstacles.Contacts.Add(new ObstacleContact(center + Vector3.forward * 30f, 5f, false));
             var hazards = new TestHazards();
             var navigation = new ShipNavigationService(obstacles, hazards, new OfflineSession(PlayerId.None));
             try
@@ -4196,7 +4196,7 @@ namespace EmpireAtWar.Tests.Editor
                 ships.Add(new FakeShip(Vector3.zero, 2) { NavigationRadius = 100f });
                 Assert.That(navigation.IsPositionClear(center, 100f, false), Is.False);
                 Assert.That(SelectCapture(builder).Position, Is.EqualTo(center));
-                obstacles.Contacts.Add(new RadarContact(center, 30f, false));
+                obstacles.Contacts.Add(new ObstacleContact(center, 30f, false));
                 Assert.That(SelectCapture(builder), Is.Null, "Static obstacles still block the small capturer.");
             }
             finally { navigation.Dispose(); }
@@ -4227,7 +4227,7 @@ namespace EmpireAtWar.Tests.Editor
 
                 Assert.That(navigation.IsPositionClear(center, 5f), Is.False);
                 Assert.That(SelectCapture(builder).Position, Is.EqualTo(center));
-                obstacles.Contacts.Add(new RadarContact(center, 30f, false));
+                obstacles.Contacts.Add(new ObstacleContact(center, 30f, false));
                 Assert.That(SelectCapture(builder), Is.Null);
             }
             finally { navigation.Dispose(); }
@@ -4958,16 +4958,16 @@ namespace EmpireAtWar.Tests.Editor
 
             public void Retreat(Vector3 destination)
             {
-                Destination = _navigation.Plan(this, Vector3.right, destination, Array.Empty<RadarContact>(),
+                Destination = _navigation.Plan(this, Vector3.right, destination, Array.Empty<ObstacleContact>(),
                     0.5f, NavigationRadius, _range).Destination;
             }
         }
 
         private sealed class RetreatObstacleProvider : IMapObstacleContactProvider
         {
-            public List<RadarContact> Contacts { get; } = new List<RadarContact>();
+            public List<ObstacleContact> Contacts { get; } = new List<ObstacleContact>();
 
-            public void CopyContacts(List<RadarContact> destination)
+            public void CopyContacts(List<ObstacleContact> destination)
             {
                 destination.Clear();
                 destination.AddRange(Contacts);

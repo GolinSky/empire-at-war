@@ -28,7 +28,7 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
         private readonly IShipMovement _movement;
         private readonly IWeaponComponent _weapon;
         private readonly IRadarComponent _radar;
-        private readonly IAttackDataFactory _attackDataFactory;
+        private readonly ITargetGroupFactory _attackDataFactory;
         private readonly IShipThreatSense _threats;
         private readonly IFocusFireClaim _focusFire;
         private readonly List<IEntity> _candidates = new List<IEntity>();
@@ -56,7 +56,7 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
         private float ChaseLimit => _settings.GuardChaseDistance + _movement.NavigationRadius + _weapon.AttackDistance;
 
         public GuardState(IShipMovement movement, IWeaponComponent weapon,
-            IRadarComponent radar, IAttackDataFactory attackDataFactory,
+            IRadarComponent radar, ITargetGroupFactory attackDataFactory,
             UnitOrderSettings settings, IShipThreatSense threats, IFocusFireClaim focusFire)
         {
             _focusFire = focusFire;

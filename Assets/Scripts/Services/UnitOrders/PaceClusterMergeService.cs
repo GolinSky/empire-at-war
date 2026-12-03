@@ -19,7 +19,7 @@ namespace EmpireAtWar.Services.UnitOrders
         private readonly UnitOrderSettings _settings;
         private readonly IMapObstacleContactProvider _obstacles;
         private readonly List<PaceCluster> _clusters = new List<PaceCluster>();
-        private readonly List<RadarContact> _obstacleBuffer = new List<RadarContact>();
+        private readonly List<ObstacleContact> _obstacleBuffer = new List<ObstacleContact>();
         private Dictionary<ClusterPair, int> _pairHoldCounts = new Dictionary<ClusterPair, int>();
         private Dictionary<ClusterPair, int> _nextHoldCounts = new Dictionary<ClusterPair, int>();
         private float _timer;

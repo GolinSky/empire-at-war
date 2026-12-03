@@ -11,7 +11,7 @@ Open **Tools > Empire At War > Game Design > Battle Simulator**. The Editor Hub 
 5. Run. Cancel retains completed seeds only. Batch work advances in approximately 8 ms Editor-update chunks.
 6. Inspect first-seed survivors, per-unit statistics, health timeline and event log. Copy Markdown or export to `Library/BattleSimulator/<timestamp-id>/`.
 
-Exports: `results.md`, `summary.csv`, `units.csv`, `timeline.csv`, `events.csv`. CSV numbers use invariant decimal points and text fields are quoted. Summary TTK excludes timeouts; no resolved battles displays `NaN` in the window and `n/a` in exports. Percentiles use linear interpolation. Realized DPS uses total battle duration. Hardpoint damage includes spread damage and overlaps hull damage; do not sum all taken columns. Wasted raw damage records impacts on already destroyed units or strikecraft members (runtime `AttackData.CanStillHit`).
+Exports: `results.md`, `summary.csv`, `units.csv`, `timeline.csv`, `events.csv`. CSV numbers use invariant decimal points and text fields are quoted. Summary TTK excludes timeouts; no resolved battles displays `NaN` in the window and `n/a` in exports. Percentiles use linear interpolation. Realized DPS uses total battle duration. Hardpoint damage includes spread damage and overlaps hull damage; do not sum all taken columns. Wasted raw damage records impacts on already destroyed units or strikecraft members (runtime `TargetGroup.CanStillHit`).
 
 ## Simulation rules
 

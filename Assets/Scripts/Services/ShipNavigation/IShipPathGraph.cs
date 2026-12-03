@@ -11,7 +11,7 @@ namespace EmpireAtWar.Services.ShipNavigation
 {
     internal interface IShipPathGraph : IDisposable
     {
-        bool Matches(IReadOnlyList<RadarContact> obstacles, Vector2Range mapRange, float clearance,
+        bool Matches(IReadOnlyList<ObstacleContact> obstacles, Vector2Range mapRange, float clearance,
             IReadOnlyList<IHazardSource> hazards);
         IReadOnlyList<NavMeshCorner> RouteCorners { get; }
         NativeArray<float3> Disks { get; }

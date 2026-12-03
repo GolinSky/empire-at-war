@@ -24,7 +24,7 @@ namespace EmpireAtWar.ViewComponents.Weapon
             _impacts = impacts;
         }
 
-        public void Play(AttackData attackData, IHardPointModel target, Vector3 aimOffset, bool isHit,
+        public void Play(TargetGroup attackData, IHardPointModel target, Vector3 aimOffset, bool isHit,
             IncomingMissile missile, float lateSeconds)
         {
             _bolts.Launch(_prefab, _profile, _owner, target.Transform, target.Pivot, aimOffset, attackData.TargetHealth,

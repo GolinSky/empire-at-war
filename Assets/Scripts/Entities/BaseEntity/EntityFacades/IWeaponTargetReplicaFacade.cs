@@ -10,7 +10,7 @@ namespace EmpireAtWar.Entities.BaseEntity.EntityFacades
     /// </summary>
     public interface IWeaponTargetReplicaFacade : IEntityFacade
     {
-        event Action<AttackData, AttackType> TargetAdded;
+        event Action<TargetGroup, AttackType> TargetAdded;
         event Action TargetReset;
 
         /// <param name="hardPointId">A focused hardpoint of the target, or -1 for <paramref name="hardPointType"/>.</param>

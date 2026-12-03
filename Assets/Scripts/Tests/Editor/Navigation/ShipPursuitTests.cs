@@ -130,7 +130,7 @@ namespace EmpireAtWar.Tests.Movement
                 Radar radar = new Radar();
                 AttackTargetState attack = new AttackTargetState(null, _weapon, _movement, FreeFocusFireClaim.Instance);
                 ShipOrderRunner runner = new ShipOrderRunner(_movement, _weapon, orders, machine,
-                    new IdleState(_movement, _weapon, radar, new AttackDataFactory(), new FakeShipThreats(), FreeFocusFireClaim.Instance), null, attack, null, null, null, null, abilities, caster, radar, null, new NoTeamContacts(), TestPlayers.Human, FreeFocusFireClaim.Instance);
+                    new IdleState(_movement, _weapon, radar, new TargetGroupFactory(), new FakeShipThreats(), FreeFocusFireClaim.Instance), null, attack, null, null, null, null, abilities, caster, radar, null, new NoTeamContacts(), TestPlayers.Human, FreeFocusFireClaim.Instance);
                 runner.Start();
                 runner.Attack(_target, Vector3.forward * 20f);
                 runner.Tick(0.1f);
@@ -163,7 +163,7 @@ namespace EmpireAtWar.Tests.Movement
                 Radar radar = new Radar();
                 AttackTargetState attack = new AttackTargetState(null, _weapon, _movement, FreeFocusFireClaim.Instance);
                 ShipOrderRunner runner = new ShipOrderRunner(_movement, _weapon, new UnitOrderModel(),
-                    new ShipStateMachine(), new IdleState(_movement, _weapon, radar, new AttackDataFactory(), new FakeShipThreats(), FreeFocusFireClaim.Instance), null, attack, null, null, null,
+                    new ShipStateMachine(), new IdleState(_movement, _weapon, radar, new TargetGroupFactory(), new FakeShipThreats(), FreeFocusFireClaim.Instance), null, attack, null, null, null,
                     null, abilities, caster, radar, null, new NoTeamContacts(), TestPlayers.Human, FreeFocusFireClaim.Instance);
                 PaceCluster pace = new PaceCluster();
                 float slower = _movement.PaceSpeed * 0.8f;
@@ -206,7 +206,7 @@ namespace EmpireAtWar.Tests.Movement
                 Radar radar = new Radar();
                 NavigateState navigate = new NavigateState(_movement);
                 ShipOrderRunner runner = new ShipOrderRunner(_movement, _weapon, new UnitOrderModel(),
-                    new ShipStateMachine(), new IdleState(_movement, _weapon, radar, new AttackDataFactory(), new FakeShipThreats(), FreeFocusFireClaim.Instance), navigate, null, null, null, null,
+                    new ShipStateMachine(), new IdleState(_movement, _weapon, radar, new TargetGroupFactory(), new FakeShipThreats(), FreeFocusFireClaim.Instance), navigate, null, null, null, null,
                     null, abilities, caster, radar, null, new NoTeamContacts(), TestPlayers.Human, FreeFocusFireClaim.Instance);
                 PaceClusterTuning tuning = PaceClusterTuning.Default;
                 PaceCluster cluster = new PaceCluster(orderId: 1, issuePace: 20f, tuning: tuning);
@@ -288,7 +288,7 @@ namespace EmpireAtWar.Tests.Movement
                 AttackTargetState attack = new AttackTargetState(null, _weapon, _movement, FreeFocusFireClaim.Instance);
                 AttackMoveState attackMove = new AttackMoveState(_movement, _weapon, radar, new FakeShipThreats());
                 ShipOrderRunner runner = new ShipOrderRunner(_movement, _weapon, orders, machine,
-                    new IdleState(_movement, _weapon, radar, new AttackDataFactory(), new FakeShipThreats(), FreeFocusFireClaim.Instance), null, attack, attackMove, null, null, null, abilities, caster, radar, null, new NoTeamContacts(), TestPlayers.Human, FreeFocusFireClaim.Instance);
+                    new IdleState(_movement, _weapon, radar, new TargetGroupFactory(), new FakeShipThreats(), FreeFocusFireClaim.Instance), null, attack, attackMove, null, null, null, abilities, caster, radar, null, new NoTeamContacts(), TestPlayers.Human, FreeFocusFireClaim.Instance);
                 runner.Start();
                 Vector3 offset = formation ? Vector3.forward * 20f : Vector3.zero;
                 runner.Attack(_target, offset);
@@ -341,7 +341,7 @@ namespace EmpireAtWar.Tests.Movement
                 AttackTargetState attack = new AttackTargetState(null, _weapon, _movement, FreeFocusFireClaim.Instance);
                 AttackMoveState attackMove = new AttackMoveState(_movement, _weapon, radar, new FakeShipThreats());
                 ShipOrderRunner runner = new ShipOrderRunner(_movement, _weapon, orders, machine,
-                    new IdleState(_movement, _weapon, radar, new AttackDataFactory(), new FakeShipThreats(), FreeFocusFireClaim.Instance), null, attack, attackMove, null, null, null, abilities, caster, radar, null, new NoTeamContacts(), TestPlayers.Human, FreeFocusFireClaim.Instance);
+                    new IdleState(_movement, _weapon, radar, new TargetGroupFactory(), new FakeShipThreats(), FreeFocusFireClaim.Instance), null, attack, attackMove, null, null, null, abilities, caster, radar, null, new NoTeamContacts(), TestPlayers.Human, FreeFocusFireClaim.Instance);
                 runner.Start();
                 runner.Attack(_target, Vector3.zero);
 
@@ -459,7 +459,7 @@ namespace EmpireAtWar.Tests.Movement
             _target.HasHealthFacade = true;
             _target.NavigationRadius = 550f;
             _weapon.HardPointApproach = Vector3.right * 200f;
-            AttackTargetState state = new AttackTargetState(new AttackDataFactory(), _weapon, _movement, FreeFocusFireClaim.Instance,
+            AttackTargetState state = new AttackTargetState(new TargetGroupFactory(), _weapon, _movement, FreeFocusFireClaim.Instance,
                 new ArtilleryCapability(100f));
             state.SetData(_target, formation ? Vector3.forward * 20f : Vector3.zero,
                 UnitOrderModel.NO_HARD_POINT);
@@ -552,7 +552,7 @@ namespace EmpireAtWar.Tests.Movement
             _target.HasHealthFacade = true;
             _target.NavigationRadius = 550f;
             _weapon.HardPointApproach = Vector3.right * 200f;
-            var state = new AttackTargetState(new AttackDataFactory(), _weapon, _movement, FreeFocusFireClaim.Instance);
+            var state = new AttackTargetState(new TargetGroupFactory(), _weapon, _movement, FreeFocusFireClaim.Instance);
             state.SetData(_target);
             state.Enter();
             return state;
@@ -573,7 +573,7 @@ namespace EmpireAtWar.Tests.Movement
             Radar radar = new Radar();
             UnitOrderModel orders = new UnitOrderModel();
             ShipStateMachine machine = new ShipStateMachine();
-            IdleState idle = new IdleState(_movement, _weapon, radar, new AttackDataFactory(), new FakeShipThreats(), FreeFocusFireClaim.Instance);
+            IdleState idle = new IdleState(_movement, _weapon, radar, new TargetGroupFactory(), new FakeShipThreats(), FreeFocusFireClaim.Instance);
             AttackMoveState attackMove = new AttackMoveState(_movement, _weapon, radar, new FakeShipThreats());
             ShipOrderRunner runner = new ShipOrderRunner(_movement, _weapon, orders, machine,
                 idle, null, new AttackTargetState(null, _weapon, _movement, FreeFocusFireClaim.Instance), attackMove, null, null, null, abilities, caster, radar, null, new NoTeamContacts(), TestPlayers.Human, FreeFocusFireClaim.Instance);
@@ -649,7 +649,7 @@ namespace EmpireAtWar.Tests.Movement
             radar = new Radar();
             orders = new UnitOrderModel();
             ShipStateMachine machine = new ShipStateMachine();
-            IdleState idle = new IdleState(_movement, _weapon, radar, new AttackDataFactory(), new FakeShipThreats(), FreeFocusFireClaim.Instance);
+            IdleState idle = new IdleState(_movement, _weapon, radar, new TargetGroupFactory(), new FakeShipThreats(), FreeFocusFireClaim.Instance);
             AttackMoveState attackMove = new AttackMoveState(_movement, _weapon, radar, new FakeShipThreats());
             ShipOrderRunner runner = new ShipOrderRunner(_movement, _weapon, orders, machine,
                 idle, null, new AttackTargetState(null, _weapon, _movement, FreeFocusFireClaim.Instance), attackMove, null, null, null, abilities, caster, radar, null, new NoTeamContacts(), TestPlayers.Human, FreeFocusFireClaim.Instance);
@@ -1051,7 +1051,7 @@ namespace EmpireAtWar.Tests.Movement
             orders.Replace(UnitOrderType.WaypointMove, first, waypoints: new[] { first, second });
             orders.AdvanceWaypoint(out _);
             ShipStateMachine machine = new ShipStateMachine();
-            IdleState idle = new IdleState(_movement, _weapon, new Radar(), new AttackDataFactory(), new FakeShipThreats(), FreeFocusFireClaim.Instance);
+            IdleState idle = new IdleState(_movement, _weapon, new Radar(), new TargetGroupFactory(), new FakeShipThreats(), FreeFocusFireClaim.Instance);
             machine.SetState(idle);
             NavigateState navigate = new NavigateState(_movement);
             ShipOrderRunner runner = new ShipOrderRunner(_movement, _weapon, orders, machine,
@@ -1592,7 +1592,7 @@ namespace EmpireAtWar.Tests.Movement
                 radar.Enemies.Add(_target);
                 FakeShipThreats threats = new FakeShipThreats();
                 threats.StationAttackers.Add(_target);
-                IdleState state = new IdleState(_movement, _weapon, radar, new AttackDataFactory(), threats, FreeFocusFireClaim.Instance);
+                IdleState state = new IdleState(_movement, _weapon, radar, new TargetGroupFactory(), threats, FreeFocusFireClaim.Instance);
 
                 state.Tick(0.1f);
                 Assert.That(_movement.LookTarget, Is.Null, "Guns fire at once; the hull waits out the dwell.");
@@ -1700,7 +1700,7 @@ namespace EmpireAtWar.Tests.Movement
             _target.Transform.position = Vector3.forward * 90f;
             FakeShipThreats threats = new FakeShipThreats { WasDamagedRecently = true };
             threats.TeamVisible.Add(_target);
-            IdleState state = new IdleState(_movement, _weapon, new Radar(), new AttackDataFactory(), threats, FreeFocusFireClaim.Instance);
+            IdleState state = new IdleState(_movement, _weapon, new Radar(), new TargetGroupFactory(), threats, FreeFocusFireClaim.Instance);
 
             state.Tick(0.1f);
             state.Tick(ShipEngagement.FACING_DWELL_SECONDS);
@@ -1715,7 +1715,7 @@ namespace EmpireAtWar.Tests.Movement
             _target.Transform.position = Vector3.forward * 90f;
             Radar radar = new Radar();
             radar.Enemies.Add(_target);
-            IdleState state = new IdleState(_movement, _weapon, radar, new AttackDataFactory(), new FakeShipThreats(),
+            IdleState state = new IdleState(_movement, _weapon, radar, new TargetGroupFactory(), new FakeShipThreats(),
                 FreeFocusFireClaim.Instance);
 
             state.Tick(0.1f);
@@ -1786,7 +1786,7 @@ namespace EmpireAtWar.Tests.Movement
             ShipStateMachine machine = new ShipStateMachine();
             _orderSettings = ScriptableObject.CreateInstance<UnitOrderSettings>();
             GuardState guard = new GuardState(_movement, _weapon, new Radar(), null, _orderSettings, new FakeShipThreats(), FreeFocusFireClaim.Instance);
-            IdleState idle = new IdleState(_movement, _weapon, new Radar(), new AttackDataFactory(), new FakeShipThreats(), FreeFocusFireClaim.Instance);
+            IdleState idle = new IdleState(_movement, _weapon, new Radar(), new TargetGroupFactory(), new FakeShipThreats(), FreeFocusFireClaim.Instance);
             ShipOrderRunner runner = new ShipOrderRunner(_movement, _weapon, orders, machine,
                 idle, null, null, null, guard, null, new AbilityApproachState(_movement), abilities, caster, new Radar(), null, new NoTeamContacts(), TestPlayers.Human, FreeFocusFireClaim.Instance);
             runner.Start();
@@ -1815,7 +1815,7 @@ namespace EmpireAtWar.Tests.Movement
             _orderSettings = ScriptableObject.CreateInstance<UnitOrderSettings>();
             GuardState guard = new GuardState(_movement, _weapon, new Radar(), null, _orderSettings, new FakeShipThreats(), FreeFocusFireClaim.Instance);
             ShipOrderRunner runner = new ShipOrderRunner(_movement, _weapon, orders, machine,
-                new IdleState(_movement, _weapon, new Radar(), new AttackDataFactory(), new FakeShipThreats(), FreeFocusFireClaim.Instance), null, null, null, guard, null, null, abilities, caster,
+                new IdleState(_movement, _weapon, new Radar(), new TargetGroupFactory(), new FakeShipThreats(), FreeFocusFireClaim.Instance), null, null, null, guard, null, null, abilities, caster,
                 new Radar(), null, new NoTeamContacts(), TestPlayers.Human, FreeFocusFireClaim.Instance);
             runner.Start();
             runner.Guard(_target, Vector3.forward * 20f);
@@ -1840,7 +1840,7 @@ namespace EmpireAtWar.Tests.Movement
             Radar radar = new Radar();
             AttackMoveState attackMove = new AttackMoveState(_movement, _weapon, radar, new FakeShipThreats());
             ShipOrderRunner runner = new ShipOrderRunner(_movement, _weapon, new UnitOrderModel(),
-                new ShipStateMachine(), new IdleState(_movement, _weapon, radar, new AttackDataFactory(), new FakeShipThreats(), FreeFocusFireClaim.Instance), null, null, attackMove,
+                new ShipStateMachine(), new IdleState(_movement, _weapon, radar, new TargetGroupFactory(), new FakeShipThreats(), FreeFocusFireClaim.Instance), null, null, attackMove,
                 null, null, null, abilities, caster, radar, null, new NoTeamContacts(), TestPlayers.Human, FreeFocusFireClaim.Instance);
             runner.Start();
             AttackMoveEngagement first = new AttackMoveEngagement();
@@ -1869,7 +1869,7 @@ namespace EmpireAtWar.Tests.Movement
             ShipStateMachine machine = new ShipStateMachine();
             AttackTargetState attack = new AttackTargetState(null, _weapon, _movement, FreeFocusFireClaim.Instance);
             ShipOrderRunner runner = new ShipOrderRunner(_movement, _weapon, orders, machine,
-                new IdleState(_movement, _weapon, radar, new AttackDataFactory(), new FakeShipThreats(), FreeFocusFireClaim.Instance), null, attack, null, null, null,
+                new IdleState(_movement, _weapon, radar, new TargetGroupFactory(), new FakeShipThreats(), FreeFocusFireClaim.Instance), null, attack, null, null, null,
                 new AbilityApproachState(_movement), abilities, caster, radar, null, new NoTeamContacts(), TestPlayers.Human, FreeFocusFireClaim.Instance);
             runner.Start();
             caster.Modifiers.AddMovementAnchor();
@@ -1924,7 +1924,7 @@ namespace EmpireAtWar.Tests.Movement
             Radar radar = new Radar();
             UnitOrderModel orders = new UnitOrderModel();
             ShipStateMachine machine = new ShipStateMachine();
-            IdleState idle = new IdleState(_movement, _weapon, radar, new AttackDataFactory(), new FakeShipThreats(), FreeFocusFireClaim.Instance);
+            IdleState idle = new IdleState(_movement, _weapon, radar, new TargetGroupFactory(), new FakeShipThreats(), FreeFocusFireClaim.Instance);
             AttackTargetState attack = new AttackTargetState(null, _weapon, _movement, FreeFocusFireClaim.Instance);
             AbilityApproachState approach = new AbilityApproachState(_movement);
             ShipOrderRunner runner = new ShipOrderRunner(_movement, _weapon, orders, machine,
@@ -1957,7 +1957,7 @@ namespace EmpireAtWar.Tests.Movement
             UnitOrderModel orders = new UnitOrderModel();
             ShipStateMachine machine = new ShipStateMachine();
             ShipOrderRunner runner = new ShipOrderRunner(_movement, _weapon, orders, machine,
-                new IdleState(_movement, _weapon, radar, new AttackDataFactory(), new FakeShipThreats(), FreeFocusFireClaim.Instance), new NavigateState(_movement), null, null, null, null,
+                new IdleState(_movement, _weapon, radar, new TargetGroupFactory(), new FakeShipThreats(), FreeFocusFireClaim.Instance), new NavigateState(_movement), null, null, null, null,
                 new AbilityApproachState(_movement), abilities, caster, radar, null, new NoTeamContacts(), TestPlayers.Human, FreeFocusFireClaim.Instance);
             runner.Start();
             Assert.That(abilities.TryActivate(caster, ShipAbilityId.Interdict, null), Is.True);
@@ -2053,7 +2053,7 @@ namespace EmpireAtWar.Tests.Movement
                     _target.NavigationRadius = 150f;
                     _target.HasHealthFacade = true;
                 }
-                var attack = new AttackTargetState(new AttackDataFactory(), _weapon, _movement, FreeFocusFireClaim.Instance,
+                var attack = new AttackTargetState(new TargetGroupFactory(), _weapon, _movement, FreeFocusFireClaim.Instance,
                     branch == "artillery" ? new ArtilleryCapability(200f) : null);
                 attack.SetData(_target, branch == "formation" ? Vector3.forward * 20f : Vector3.zero,
                     UnitOrderModel.NO_HARD_POINT);
@@ -2212,14 +2212,14 @@ namespace EmpireAtWar.Tests.Movement
             public bool MainBatteryReaches(IEntity target, float contactDistance, float reachFactor, bool isHolding) =>
                 AllMainsReach || isHolding;
             public bool CanUseSiegeApproach(IEntity target) => UseSiegeApproach;
-            public bool TryGetHardPointApproach(AttackData target, out Vector3 offset)
+            public bool TryGetHardPointApproach(TargetGroup target, out Vector3 offset)
             {
                 HardPointApproachCalls++;
                 offset = HardPointApproach;
                 return true;
             }
             public int MainTargetAdds { get; private set; }
-            public void AddTarget(AttackData data, AttackType type)
+            public void AddTarget(TargetGroup data, AttackType type)
             {
                 if (type != AttackType.Base) MainTargetAdds++;
             }

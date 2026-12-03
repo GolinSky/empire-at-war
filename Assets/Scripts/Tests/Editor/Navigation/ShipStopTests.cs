@@ -68,7 +68,7 @@ namespace EmpireAtWar.Tests.Editor
 
             public float GetEngagementRange(ShipClass targetClass) => 100f;
 
-            public void AddTarget(AttackData data, AttackType type) { }
+            public void AddTarget(TargetGroup data, AttackType type) { }
 
             public bool HasTarget(IHealthFacade healthFacade) => false;
 
@@ -76,7 +76,7 @@ namespace EmpireAtWar.Tests.Editor
             public bool IsWithinReach(float distance, float contactDistance, ShipClass targetClass) => true;
             public bool MainBatteryReaches(IEntity target, float contactDistance, float reachFactor, bool isHolding) => true;
             public bool CanUseSiegeApproach(IEntity target) => false;
-            public bool TryGetHardPointApproach(AttackData target, out Vector3 offset) =>
+            public bool TryGetHardPointApproach(TargetGroup target, out Vector3 offset) =>
                 throw new System.NotSupportedException();
 
             public void ResetTarget() => ResetCount++;

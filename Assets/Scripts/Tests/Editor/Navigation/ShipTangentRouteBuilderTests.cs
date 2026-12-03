@@ -73,8 +73,8 @@ namespace EmpireAtWar.Tests.Editor
             }
             var obstacles = new[]
             {
-                new RadarContact(new Vector3(input[0].x, 0f, input[0].y), input[0].z - CLEARANCE, false),
-                new RadarContact(new Vector3(input[1].x, 0f, input[1].y), input[1].z - CLEARANCE, false)
+                new ObstacleContact(new Vector3(input[0].x, 0f, input[0].y), input[0].z - CLEARANCE, false),
+                new ObstacleContact(new Vector3(input[1].x, 0f, input[1].y), input[1].z - CLEARANCE, false)
             };
             AssertGeometry(route, obstacles, 100f, Vector3.left * 10f, Vector3.right * 10f);
         }
@@ -87,8 +87,8 @@ namespace EmpireAtWar.Tests.Editor
         {
             var obstacles = new[]
             {
-                new RadarContact(new Vector3(0.72f, 0f, 1.49f * mirror), 2.81f - CLEARANCE, false),
-                new RadarContact(new Vector3(-1.45f, 0f, 1.66f * mirror), 1.74f - CLEARANCE, false)
+                new ObstacleContact(new Vector3(0.72f, 0f, 1.49f * mirror), 2.81f - CLEARANCE, false),
+                new ObstacleContact(new Vector3(-1.45f, 0f, 1.66f * mirror), 1.74f - CLEARANCE, false)
             };
             BuildAndAssert(obstacles, 100f, Vector3.left * 10f, Vector3.right * 10f,
                 Quaternion.Euler(0f, heading, 0f) * Vector3.forward);
@@ -128,8 +128,8 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(repairMetrics.Value.x, Is.InRange(1, repairMetrics.Value.y));
             var obstacles = new[]
             {
-                new RadarContact(new Vector3(input[0].x, 0f, input[0].y), input[0].z - CLEARANCE, false),
-                new RadarContact(new Vector3(input[1].x, 0f, input[1].y), input[1].z - CLEARANCE, false)
+                new ObstacleContact(new Vector3(input[0].x, 0f, input[0].y), input[0].z - CLEARANCE, false),
+                new ObstacleContact(new Vector3(input[1].x, 0f, input[1].y), input[1].z - CLEARANCE, false)
             };
             AssertGeometry(new ShipRoute(pieces.AsArray()), obstacles,
                 100f, Vector3.left * 10f, Vector3.right * 10f);
@@ -162,7 +162,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(math.abs(pieces[0].Length * pieces[0].Curvature),
                 Is.EqualTo(1.5f * math.PI).Within(0.001f));
             AssertGeometry(new ShipRoute(pieces.AsArray()),
-                new[] { new RadarContact(Vector3.zero, 5f - CLEARANCE, false) },
+                new[] { new ObstacleContact(Vector3.zero, 5f - CLEARANCE, false) },
                 100f, Vector3.back * 5f, Vector3.right * 5f);
         }
 
@@ -203,8 +203,8 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(circles.Length, Is.LessThanOrEqualTo(6), "Repairs must make progress rather than repeat disks.");
             var obstacles = new[]
             {
-                new RadarContact(new Vector3(input[0].x, 0f, input[0].y), input[0].z - CLEARANCE, false),
-                new RadarContact(new Vector3(input[1].x, 0f, input[1].y), input[1].z - CLEARANCE, false)
+                new ObstacleContact(new Vector3(input[0].x, 0f, input[0].y), input[0].z - CLEARANCE, false),
+                new ObstacleContact(new Vector3(input[1].x, 0f, input[1].y), input[1].z - CLEARANCE, false)
             };
             AssertGeometry(new ShipRoute(pieces.AsArray().ToArray()), obstacles,
                 100f, Vector3.left * 10f, Vector3.right * 10f);
@@ -248,7 +248,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(circles[1].Next, Is.EqualTo(3));
             Assert.That(circles[3].Previous, Is.EqualTo(1));
             var route = new ShipRoute(pieces.AsArray().ToArray());
-            AssertGeometry(route, new[] { new RadarContact(Vector3.zero, 2f - CLEARANCE, false) },
+            AssertGeometry(route, new[] { new ObstacleContact(Vector3.zero, 2f - CLEARANCE, false) },
                 100f, Vector3.left * 10f, Vector3.right * 10f);
             Assert.That(route.Pieces.Count, Is.EqualTo(3));
             Assert.That(route.Pieces[1].Curvature, Is.EqualTo(0.5f));
@@ -258,7 +258,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(140f, 300f)]
         public void CentralDisk_ProducesClearContinuousArcs(float radius, float mapHalfSize)
         {
-            var obstacles = new[] { new RadarContact(Vector3.zero, radius, false) };
+            var obstacles = new[] { new ObstacleContact(Vector3.zero, radius, false) };
             BuildAndAssert(obstacles, mapHalfSize, new Vector3(-mapHalfSize * 0.8f, 0f, 0f),
                 new Vector3(mapHalfSize * 0.8f, 0f, 0f), Vector3.right);
         }
@@ -268,9 +268,9 @@ namespace EmpireAtWar.Tests.Editor
         {
             var obstacles = new[]
             {
-                new RadarContact(new Vector3(-15f, 0f, 0f), 12f, false),
-                new RadarContact(Vector3.zero, 12f, false),
-                new RadarContact(new Vector3(15f, 0f, 0f), 12f, false)
+                new ObstacleContact(new Vector3(-15f, 0f, 0f), 12f, false),
+                new ObstacleContact(Vector3.zero, 12f, false),
+                new ObstacleContact(new Vector3(15f, 0f, 0f), 12f, false)
             };
             BuildAndAssert(obstacles, 100f, Vector3.left * 80f, Vector3.right * 80f, Vector3.right);
         }
@@ -280,9 +280,9 @@ namespace EmpireAtWar.Tests.Editor
         {
             var obstacles = new[]
             {
-                new RadarContact(Vector3.zero, 12f, false),
-                new RadarContact(Vector3.forward * 11.8f, 0.5f, false),
-                new RadarContact(Vector3.back * 11.8f, 0.5f, false)
+                new ObstacleContact(Vector3.zero, 12f, false),
+                new ObstacleContact(Vector3.forward * 11.8f, 0.5f, false),
+                new ObstacleContact(Vector3.back * 11.8f, 0.5f, false)
             };
             BuildAndAssert(obstacles, 100f, Vector3.left * 80f, Vector3.right * 80f, Vector3.right);
         }
@@ -290,7 +290,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void RouteBesideMapEdge_StartTurnAndAllPiecesStayInsideBounds()
         {
-            var obstacles = new[] { new RadarContact(new Vector3(0f, 0f, 85f), 12f, false) };
+            var obstacles = new[] { new ObstacleContact(new Vector3(0f, 0f, 85f), 12f, false) };
             BuildAndAssert(obstacles, 100f, new Vector3(-80f, 0f, 95f),
                 new Vector3(80f, 0f, 95f), Vector3.forward);
         }
@@ -301,12 +301,12 @@ namespace EmpireAtWar.Tests.Editor
             using var cache = new ShipNavigationCache();
             Vector3 start = new Vector3(0f, 0f, 95f);
             Vector3 end = new Vector3(0f, 0f, 60f);
-            IShipPathGraph graph = cache.GetGraph(Array.Empty<RadarContact>(), Bounds(100f),
+            IShipPathGraph graph = cache.GetGraph(Array.Empty<ObstacleContact>(), Bounds(100f),
                 start, CLEARANCE, Array.Empty<IHazardSource>());
             var points = new List<Vector3>();
             Assert.That(graph.TryFindPath(end, 0f, points), Is.True);
             ShipRoute route = ShipTangentRouteBuilder.Build(graph, points, Vector3.forward, 15f, false);
-            AssertGeometry(route, Array.Empty<RadarContact>(), 100f, start, end);
+            AssertGeometry(route, Array.Empty<ObstacleContact>(), 100f, start, end);
         }
 
         [TestCase(-10f)]
@@ -317,7 +317,7 @@ namespace EmpireAtWar.Tests.Editor
             using var cache = new ShipNavigationCache();
             Vector3 start = new Vector3(0f, 0f, 40f);
             Vector3 end = new Vector3(offsetX, 0f, -40f);
-            IShipPathGraph graph = cache.GetGraph(Array.Empty<RadarContact>(), Bounds(100f),
+            IShipPathGraph graph = cache.GetGraph(Array.Empty<ObstacleContact>(), Bounds(100f),
                 start, CLEARANCE, Array.Empty<IHazardSource>());
             var points = new List<Vector3>();
             Assert.That(graph.TryFindPath(end, 0f, points), Is.True);
@@ -325,7 +325,7 @@ namespace EmpireAtWar.Tests.Editor
             ShipRoute route = ShipTangentRouteBuilder.Build(graph, points, Vector3.forward, 15f, false,
                 pivotStart: true);
 
-            AssertGeometry(route, Array.Empty<RadarContact>(), 100f, start, end);
+            AssertGeometry(route, Array.Empty<ObstacleContact>(), 100f, start, end);
             foreach (ShipRoutePiece piece in route.Pieces)
                 Assert.That(piece.Curvature, Is.EqualTo(0f), "A pivot start flies no arc to a point in open space.");
             Assert.That(Vector3.Angle(route.InitialTangent, end - start), Is.LessThan(0.5f));
@@ -348,7 +348,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 HazardShape hazard = TestHazards.CreateEllipse(data, Vector3.zero,
                     Vector3.forward, 30f, 20f);
-                BuildAndAssert(Array.Empty<RadarContact>(), 100f, Vector3.left * 80f,
+                BuildAndAssert(Array.Empty<ObstacleContact>(), 100f, Vector3.left * 80f,
                     Vector3.right * 80f, Vector3.right, new IHazardSource[] { hazard });
             }
             finally
@@ -362,7 +362,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             // The path passes west of the disk and then turns right around it. The start
             // circle must turn left towards that corner rather than loop around to the right.
-            var obstacles = new[] { new RadarContact(new Vector3(-30f, 0f, 0f), 12f, false) };
+            var obstacles = new[] { new ObstacleContact(new Vector3(-30f, 0f, 0f), 12f, false) };
             ShipRoute route = BuildAndAssert(obstacles, 100f, new Vector3(0f, 0f, -80f),
                 new Vector3(-70f, 0f, 80f), Vector3.forward);
             foreach (ShipRoutePiece piece in route.Pieces)
@@ -400,12 +400,12 @@ namespace EmpireAtWar.Tests.Editor
         private static ShipRoute BuildOpen(Vector3 start, Vector3 end)
         {
             using var cache = new ShipNavigationCache();
-            IShipPathGraph graph = cache.GetGraph(Array.Empty<RadarContact>(), Bounds(100f),
+            IShipPathGraph graph = cache.GetGraph(Array.Empty<ObstacleContact>(), Bounds(100f),
                 start, CLEARANCE, Array.Empty<IHazardSource>());
             var points = new List<Vector3>();
             Assert.That(graph.TryFindPath(end, 0f, points), Is.True);
             ShipRoute route = ShipTangentRouteBuilder.Build(graph, points, Vector3.forward, 15f, false);
-            AssertGeometry(route, Array.Empty<RadarContact>(), 100f, start, end);
+            AssertGeometry(route, Array.Empty<ObstacleContact>(), 100f, start, end);
             return route;
         }
 
@@ -416,7 +416,7 @@ namespace EmpireAtWar.Tests.Editor
                     "A start arc over half a turn flies the long way round.");
         }
 
-        private static ShipRoute BuildAndAssert(RadarContact[] obstacles, float mapHalfSize,
+        private static ShipRoute BuildAndAssert(ObstacleContact[] obstacles, float mapHalfSize,
             Vector3 start, Vector3 end, Vector3 forward, IHazardSource[] hazards = null)
         {
             using var cache = new ShipNavigationCache();
@@ -444,7 +444,7 @@ namespace EmpireAtWar.Tests.Editor
             return route;
         }
 
-        private static void AssertGeometry(ShipRoute route, IReadOnlyList<RadarContact> obstacles,
+        private static void AssertGeometry(ShipRoute route, IReadOnlyList<ObstacleContact> obstacles,
             float mapHalfSize, Vector3 start, Vector3 end)
         {
             Assert.That(Vector3.Distance(route.Pieces[0].Start, start), Is.LessThan(TOLERANCE));
@@ -465,7 +465,7 @@ namespace EmpireAtWar.Tests.Editor
                     Vector3 position = piece.Evaluate(piece.Length * sample / samples, out _);
                     Assert.That(Mathf.Abs(position.x), Is.LessThanOrEqualTo(mapHalfSize + TOLERANCE));
                     Assert.That(Mathf.Abs(position.z), Is.LessThanOrEqualTo(mapHalfSize + TOLERANCE));
-                    foreach (RadarContact obstacle in obstacles)
+                    foreach (ObstacleContact obstacle in obstacles)
                     {
                         Vector2 offset = new Vector2(position.x - obstacle.Position.x,
                             position.z - obstacle.Position.z);

@@ -292,7 +292,7 @@ namespace EmpireAtWar.Ship
                 !_weaponComponent.HasTarget(healthFacade))
             {
                 _weaponComponent.AddTarget(
-                    new AttackData(healthModel, healthFacade, HardPointType.Any, enemy),
+                    new TargetGroup(healthModel, healthFacade, HardPointType.Any, enemy),
                     AttackType.Base);
             }
 

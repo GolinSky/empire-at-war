@@ -65,22 +65,22 @@ namespace EmpireAtWar.Tests.Editor
                     new PlayerId(index), new TeamId(index), index % 2 == 0 ? FactionType.Republic : FactionType.Separatist,
                     index == 0 ? PlayerController.Human : PlayerController.Ai, EnemyAiDifficulty.Medium, index)).ToArray();
                 MapLayout layout = _generator.Generate(MapSize.Large, players, new Random(seed), seed, profile.Planet);
-                var obstacles = new List<RadarContact>();
+                var obstacles = new List<ObstacleContact>();
                 foreach (AsteroidField field in layout.Fields)
                 foreach (FieldVolume volume in field.Volumes)
-                    obstacles.Add(new RadarContact(volume.Center, volume.Radius, false));
+                    obstacles.Add(new ObstacleContact(volume.Center, volume.Radius, false));
                 foreach (PlayerSlot player in players)
-                    obstacles.Add(new RadarContact(layout.GetStationPosition(player.Id),
+                    obstacles.Add(new ObstacleContact(layout.GetStationPosition(player.Id),
                         _settings.GetStationRadius(player.Faction), false));
                 if (layout.PlanetObstacleRadius > 0f)
-                    obstacles.Add(new RadarContact(layout.PlanetPosition, layout.PlanetObstacleRadius, false));
+                    obstacles.Add(new ObstacleContact(layout.PlanetPosition, layout.PlanetObstacleRadius, false));
                 foreach (float clearance in new[] { 4f, 22.75f, 70f })
                     Sweep(layout, obstacles, clearance, seed,
                         $"{profile.Archetype.Kind}/Large/{count}/seed={seed}/clearance={clearance}");
             }
         }
 
-        private void Sweep(MapLayout layout, List<RadarContact> obstacles, float clearance, int seed, string context)
+        private void Sweep(MapLayout layout, List<ObstacleContact> obstacles, float clearance, int seed, string context)
         {
             using var cache = new ShipNavigationCache();
             IShipPathGraph graph = cache.GetGraph(obstacles, layout.SizeRange, layout.Zones[0].Center,

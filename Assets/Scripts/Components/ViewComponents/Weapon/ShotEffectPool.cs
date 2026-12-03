@@ -42,7 +42,7 @@ namespace EmpireAtWar.ViewComponents.Weapon
             _onDestroyed = OnEffectDestroyed;
         }
 
-        public void Play(AttackData attackData, IHardPointModel target, Vector3 aimOffset, bool isHit,
+        public void Play(TargetGroup attackData, IHardPointModel target, Vector3 aimOffset, bool isHit,
             IncomingMissile missile, float lateSeconds)
         {
             if (_released)

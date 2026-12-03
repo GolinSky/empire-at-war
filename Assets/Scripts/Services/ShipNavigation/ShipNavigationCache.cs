@@ -17,7 +17,7 @@ namespace EmpireAtWar.Services.ShipNavigation
         private readonly Dictionary<IShipNavigationAgent, StationaryEntry> _stationary =
             new Dictionary<IShipNavigationAgent, StationaryEntry>();
 
-        public IShipPathGraph GetGraph(IReadOnlyList<RadarContact> contacts, Vector2Range mapRange,
+        public IShipPathGraph GetGraph(IReadOnlyList<ObstacleContact> contacts, Vector2Range mapRange,
             Vector3 origin, float clearance, IReadOnlyList<IHazardSource> hazards)
         {
             for (int i = 0; i < _graphs.Count; i++)
@@ -43,15 +43,15 @@ namespace EmpireAtWar.Services.ShipNavigation
         }
 
         public bool TryGetStationary(IShipNavigationAgent agent, Request request,
-            IReadOnlyList<RadarContact> contacts, out ShipNavigationPlan plan)
+            IReadOnlyList<ObstacleContact> contacts, out ShipNavigationPlan plan)
         {
             if (_stationary.TryGetValue(agent, out StationaryEntry entry) &&
                 entry.Request.Matches(request) && entry.Contacts.Count == contacts.Count)
             {
                 for (int i = 0; i < contacts.Count; i++)
                 {
-                    RadarContact previous = entry.Contacts[i];
-                    RadarContact current = contacts[i];
+                    ObstacleContact previous = entry.Contacts[i];
+                    ObstacleContact current = contacts[i];
                     if (!previous.Position.Equals(current.Position) || previous.Radius != current.Radius)
                     {
                         plan = default;
@@ -69,7 +69,7 @@ namespace EmpireAtWar.Services.ShipNavigation
         }
 
         public void StoreStationary(IShipNavigationAgent agent, Request request,
-            IReadOnlyList<RadarContact> contacts, ShipNavigationPlan plan)
+            IReadOnlyList<ObstacleContact> contacts, ShipNavigationPlan plan)
         {
             if (!_stationary.TryGetValue(agent, out StationaryEntry entry))
             {
@@ -134,7 +134,7 @@ namespace EmpireAtWar.Services.ShipNavigation
 
         private sealed class StationaryEntry
         {
-            public readonly List<RadarContact> Contacts = new List<RadarContact>();
+            public readonly List<ObstacleContact> Contacts = new List<ObstacleContact>();
             public Request Request;
             public ShipNavigationPlan Plan;
         }

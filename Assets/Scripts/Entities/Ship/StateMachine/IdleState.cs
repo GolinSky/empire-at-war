@@ -26,7 +26,7 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
         private readonly IShipMovement _shipMoveComponent;
         private readonly IWeaponComponent _weaponComponent;
         private readonly IRadarComponent _radarComponent;
-        private readonly IAttackDataFactory _attackDataFactory;
+        private readonly ITargetGroupFactory _attackDataFactory;
         private readonly IShipThreatSense _threats;
         private readonly IFocusFireClaim _focusFire;
         private readonly List<IEntity> _candidates = new List<IEntity>();
@@ -43,7 +43,7 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
             IShipMovement shipMoveComponent,
             IWeaponComponent weaponComponent,
             IRadarComponent radarComponent,
-            IAttackDataFactory attackDataFactory,
+            ITargetGroupFactory attackDataFactory,
             IShipThreatSense threats,
             IFocusFireClaim focusFire)
         {

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace EmpireAtWar.Components.Radar
 {
-    public readonly struct RadarContact
+    public readonly struct ObstacleContact
     {
         public Vector3 Position { get; }
         public float Radius { get; }
@@ -11,12 +11,12 @@ namespace EmpireAtWar.Components.Radar
         public float Bottom { get; }
         public float Top { get; }
 
-        public RadarContact(Vector3 position, float radius, bool isShip)
+        public ObstacleContact(Vector3 position, float radius, bool isShip)
             : this(position, radius, isShip, float.NegativeInfinity, float.PositiveInfinity)
         {
         }
 
-        public RadarContact(Vector3 position, float radius, bool isShip, float bottom, float top)
+        public ObstacleContact(Vector3 position, float radius, bool isShip, float bottom, float top)
         {
             Position = position;
             Radius = radius;
@@ -25,9 +25,9 @@ namespace EmpireAtWar.Components.Radar
             Top = top;
         }
 
-        public static RadarContact FromBounds(Bounds bounds, bool isShip)
+        public static ObstacleContact FromBounds(Bounds bounds, bool isShip)
         {
-            return new RadarContact(
+            return new ObstacleContact(
                 bounds.center,
                 Mathf.Max(bounds.extents.x, bounds.extents.z),
                 isShip,

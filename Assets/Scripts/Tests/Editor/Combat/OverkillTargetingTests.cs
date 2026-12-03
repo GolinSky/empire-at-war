@@ -66,7 +66,7 @@ namespace EmpireAtWar.Tests.Editor
                     DamageType.Turbolaser, 120f, 1, 0f, 1f, 100f, false, false, null, 100f, Color.white,
                     Vector3.one, false, true, bias, default, 0f);
 
-                weapon.ApplyDamage(new AttackData(health, null, hardPoint, target), hardPoint, profile, 0f, 0.25f, null);
+                weapon.ApplyDamage(new TargetGroup(health, null, hardPoint, target), hardPoint, profile, 0f, 0.25f, null);
 
                 IList impacts = GetImpacts(coordinator);
                 Assert.That(impacts.Count, Is.EqualTo(3));
@@ -93,7 +93,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 var health = new HealthStub { Hull = 100f };
                 var unit = new HardPointStub();
-                var group = new AttackData(health, null, unit, null);
+                var group = new TargetGroup(health, null, unit, null);
                 var owner = new CommittingOwner();
                 coordinator.Register(owner);
 
@@ -124,7 +124,7 @@ namespace EmpireAtWar.Tests.Editor
                 var unit = new HardPointStub();
                 var owner = new CommittingOwner();
                 coordinator.Register(owner);
-                coordinator.ScheduleImpact(owner, new AttackData(health, null, unit, null), unit, 1f, default, 0f,
+                coordinator.ScheduleImpact(owner, new TargetGroup(health, null, unit, null), unit, 1f, default, 0f,
                     null, 50f);
                 Assert.That(coordinator.IsDoomed(health), Is.True);
 
@@ -181,14 +181,14 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class CommittingOwner : IWeaponHitResolver
         {
-            public float GetHitChance(AttackData attackData, WeaponProfile profile) =>
+            public float GetHitChance(TargetGroup attackData, WeaponProfile profile) =>
                 throw new InvalidOperationException();
 
-            public void ApplyDamage(AttackData attackData, IHardPointModel unitView, WeaponProfile profile,
+            public void ApplyDamage(TargetGroup attackData, IHardPointModel unitView, WeaponProfile profile,
                 float attackDelay, float damageDuration, IncomingMissile missile) =>
                 throw new InvalidOperationException();
 
-            public bool CommitImpact(AttackData attackData, IHardPointModel hardPointModel, float damage,
+            public bool CommitImpact(TargetGroup attackData, IHardPointModel hardPointModel, float damage,
                 DamageType damageType, int targetId) => true;
         }
 

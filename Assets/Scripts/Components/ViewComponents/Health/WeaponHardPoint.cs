@@ -46,7 +46,7 @@ namespace EmpireAtWar.ViewComponents.Health
         public event System.Action<WeaponProfile, Transform, float> ShotEmitted;
         /// <summary>Raised with a main-battery salvo's first emitted shot: profile, muzzle, aim point.</summary>
         public event System.Action<WeaponProfile, Transform, Vector3> MainBatterySalvoStarted;
-        public event System.Action<AttackData> AttackEmitted;
+        public event System.Action<TargetGroup> AttackEmitted;
         internal event System.Action DestructionChanged;
 
         [field:SerializeField] public WeaponType WeaponType { get; private set; }
@@ -155,12 +155,12 @@ namespace EmpireAtWar.ViewComponents.Health
             return duration;
         }
 
-        public virtual void Attack(AttackData attackData, IHardPointModel hardPointModel)
+        public virtual void Attack(TargetGroup attackData, IHardPointModel hardPointModel)
         {
             TryAttack(attackData, hardPointModel);
         }
 
-        protected bool TryAttack(AttackData attackData, IHardPointModel hardPointModel) =>
+        protected bool TryAttack(TargetGroup attackData, IHardPointModel hardPointModel) =>
             CanEngage(attackData.TargetClass) &&
             _attackCoordinator.BeginSequence(WeaponPresenter, this, attackData, hardPointModel);
 
@@ -214,7 +214,7 @@ namespace EmpireAtWar.ViewComponents.Health
         /// Fires one shot. Combat times it from the shot prefab's flight rule and lands it on schedule; drawing it is
         /// best effort, so a shot with no free visual still fires, hits and can be intercepted.
         /// </summary>
-        internal void EmitScheduledShot(AttackData attackData, IHardPointModel hardPointModel, int sequenceGeneration,
+        internal void EmitScheduledShot(TargetGroup attackData, IHardPointModel hardPointModel, int sequenceGeneration,
             float lateSeconds = 0f)
         {
             if (!_sequence.IsEmitting(sequenceGeneration))

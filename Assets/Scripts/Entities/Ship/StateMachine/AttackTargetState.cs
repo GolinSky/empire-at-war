@@ -32,7 +32,7 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
         private static readonly ProfilerMarker _artilleryMarker = new ProfilerMarker("Battle.Ship.Attack.Artillery");
         private static readonly ProfilerMarker _holdLookAtMarker = new ProfilerMarker("Battle.Ship.Attack.HoldLookAt");
 #endif
-        private readonly IAttackDataFactory _attackDataFactory;
+        private readonly ITargetGroupFactory _attackDataFactory;
         private readonly IWeaponComponent _weaponComponent;
         private readonly IShipMovement _shipMoveComponent;
         private readonly IArtilleryCapability _artilleryCapability;
@@ -40,7 +40,7 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
         private IHealthModelObserver _mainTarget;
         private IEntity _mainTargetEntity;
         private IHardPointModel _focusedHardPoint;
-        private AttackData _attackData;
+        private TargetGroup _attackData;
 
         private Transform _mainTargetTransform;
         private int _focusedHardPointId = UnitOrderModel.NO_HARD_POINT;
@@ -110,7 +110,7 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
                                   _mainTargetEntity.IsCloaked() || _holdPosition && !IsInHeldReach;
 
         public AttackTargetState(
-            IAttackDataFactory attackDataFactory,
+            ITargetGroupFactory attackDataFactory,
             IWeaponComponent weaponComponent,
             IShipMovement shipMoveComponent,
             IFocusFireClaim focusFire,

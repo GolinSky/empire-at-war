@@ -645,7 +645,7 @@ namespace EmpireAtWar.Components.Ship.Movement
             if (Model.Phase == MovementPhase.Arriving)
             {
                 ShipNavigationPlan pendingPlan = _shipNavigationService.Plan(this,
-                    transform.forward, destination, Array.Empty<RadarContact>(), HEIGHT_TOLERANCE,
+                    transform.forward, destination, Array.Empty<ObstacleContact>(), HEIGHT_TOLERANCE,
                     NavigationRadius, _mapModel.SizeRange,
                     preserveCourse: true, reserveAsPending: true);
                 // Nothing is reachable from the jump point yet; plan again once the jump lands.
@@ -656,7 +656,7 @@ namespace EmpireAtWar.Components.Ship.Movement
             destination.y = transform.position.y;
             ShipNavigationPlan plan = _shipNavigationService.Plan(this,
                 transform.forward,
-                destination, Array.Empty<RadarContact>(), HEIGHT_TOLERANCE,
+                destination, Array.Empty<ObstacleContact>(), HEIGHT_TOLERANCE,
                 NavigationRadius, _mapModel.SizeRange,
                 preserveCourse && _motion.CurrentPathTangent.HasValue);
             if (logNavigationDecisions)

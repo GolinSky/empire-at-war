@@ -41,7 +41,7 @@ namespace EmpireAtWar.Services.ShipNavigation
         public NativeParallelMultiHashMap<int, int> DiskBuckets => _diskBuckets;
         public NavMeshBuckets Layout => _layout;
 
-        public ShipNavMesh(IReadOnlyList<RadarContact> obstacles, Vector3 origin, float clearance,
+        public ShipNavMesh(IReadOnlyList<ObstacleContact> obstacles, Vector3 origin, float clearance,
             NavigationHazardRaster hazards)
         {
             _hazards = hazards;
@@ -53,7 +53,7 @@ namespace EmpireAtWar.Services.ShipNavigation
                 new float2(hazards.Max.x, hazards.Max.y));
             for (int i = 0; i < obstacles.Count; i++)
             {
-                RadarContact obstacle = obstacles[i];
+                ObstacleContact obstacle = obstacles[i];
                 _obstacles[i] = new float3(obstacle.Position.x, obstacle.Position.z, obstacle.Radius);
                 float3 disk = new float3(obstacle.Position.x, obstacle.Position.z, obstacle.Radius + clearance);
                 _disks[i] = disk;
@@ -62,14 +62,14 @@ namespace EmpireAtWar.Services.ShipNavigation
             SetOrigin(origin);
         }
 
-        public bool Matches(IReadOnlyList<RadarContact> obstacles, Vector2Range mapRange, float clearance,
+        public bool Matches(IReadOnlyList<ObstacleContact> obstacles, Vector2Range mapRange, float clearance,
             IReadOnlyList<IHazardSource> hazards)
         {
             if (_clearance != clearance || _obstacles.Length != obstacles.Count || !_hazards.Matches(mapRange, hazards))
                 return false;
             for (int i = 0; i < obstacles.Count; i++)
             {
-                RadarContact contact = obstacles[i];
+                ObstacleContact contact = obstacles[i];
                 if (_obstacles[i].x != contact.Position.x || _obstacles[i].y != contact.Position.z ||
                     _obstacles[i].z != contact.Radius) return false;
             }

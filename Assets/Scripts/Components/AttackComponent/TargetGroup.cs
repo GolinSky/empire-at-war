@@ -8,7 +8,7 @@ using EmpireAtWar.Models.Health;
 
 namespace EmpireAtWar.Components.AttackComponent
 {
-    public class AttackData
+    public class TargetGroup
     {
         private readonly IHealthModelObserver _shipUnitsProvider;
         private readonly HardPointType _hardPointType;
@@ -34,7 +34,7 @@ namespace EmpireAtWar.Components.AttackComponent
         public HardPointType HardPointType => _hardPointType;
         public List<IHardPointModel> Units { get; }
 
-        public AttackData(IHealthModelObserver shipUnitsProvider, IHealthFacade healthFacade, HardPointType hardPointType, IEntity targetEntity)
+        public TargetGroup(IHealthModelObserver shipUnitsProvider, IHealthFacade healthFacade, HardPointType hardPointType, IEntity targetEntity)
         {
             _targetEntity = targetEntity;
             _shipUnitsProvider = shipUnitsProvider;
@@ -44,7 +44,7 @@ namespace EmpireAtWar.Components.AttackComponent
         }
 
         /// <summary>Focuses fire on one hardpoint the player picked explicitly.</summary>
-        public AttackData(IHealthModelObserver shipUnitsProvider, IHealthFacade healthFacade, IHardPointModel hardPoint, IEntity targetEntity)
+        public TargetGroup(IHealthModelObserver shipUnitsProvider, IHealthFacade healthFacade, IHardPointModel hardPoint, IEntity targetEntity)
         {
             _targetEntity = targetEntity;
             _shipUnitsProvider = shipUnitsProvider;
@@ -112,7 +112,7 @@ namespace EmpireAtWar.Components.AttackComponent
             HealthFacade != null && HealthFacade == healthFacade;
 
         // The health model, not the facade: online clients share one no-damage facade across every target.
-        public bool SameSource(AttackData other) =>
+        public bool SameSource(TargetGroup other) =>
             other != null && ReferenceEquals(_shipUnitsProvider, other._shipUnitsProvider);
     }
 }

@@ -369,7 +369,7 @@ namespace EmpireAtWar.Components.Weapon
             }
 
             int slot = _candidateSlots[result.CandidateIndex];
-            AttackData group = request.Weapon.GetCandidateGroup(_candidateGroups[result.CandidateIndex]);
+            TargetGroup group = request.Weapon.GetCandidateGroup(_candidateGroups[result.CandidateIndex]);
             request.Weapon.CommitTargetSelection(request.HardPoint, request.TargetVersion, result, group,
                 _capture.GetUnit(slot), _capture.GetGeneration(slot));
         }

@@ -11,12 +11,12 @@ namespace EmpireAtWar.Services.ShipNavigation
 {
     public interface IMapObstacleContactSource
     {
-        RadarContact Contact { get; }
+        ObstacleContact Contact { get; }
     }
 
     public interface IMapObstacleContactProvider
     {
-        void CopyContacts(List<RadarContact> destination);
+        void CopyContacts(List<ObstacleContact> destination);
     }
 
     public sealed class MapObstacleContactProvider : IMapObstacleContactProvider, IInitializable, ILateDisposable, IObserver<BattleMap>
@@ -49,7 +49,7 @@ namespace EmpireAtWar.Services.ShipNavigation
             _stationObstacles = battleMap.StationObstacles;
         }
 
-        public void CopyContacts(List<RadarContact> destination)
+        public void CopyContacts(List<ObstacleContact> destination)
         {
             if (destination == null)
             {

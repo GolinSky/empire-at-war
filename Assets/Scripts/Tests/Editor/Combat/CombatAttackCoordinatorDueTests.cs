@@ -261,12 +261,12 @@ namespace EmpireAtWar.Tests.Weapon
 
             public RecordingOwner(Action onCommit) => _onCommit = onCommit;
 
-            public float GetHitChance(AttackData attackData, WeaponProfile profile) => throw new InvalidOperationException();
+            public float GetHitChance(TargetGroup attackData, WeaponProfile profile) => throw new InvalidOperationException();
 
-            public void ApplyDamage(AttackData attackData, IHardPointModel unitView,
+            public void ApplyDamage(TargetGroup attackData, IHardPointModel unitView,
                 WeaponProfile profile, float attackDelay, float damageDuration, IncomingMissile missile) => throw new InvalidOperationException();
 
-            public bool CommitImpact(AttackData attackData, IHardPointModel hardPointModel,
+            public bool CommitImpact(TargetGroup attackData, IHardPointModel hardPointModel,
                 float damage, DamageType damageType, int targetId)
             {
                 Commits++;

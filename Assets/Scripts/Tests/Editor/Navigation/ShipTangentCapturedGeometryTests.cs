@@ -113,7 +113,7 @@ namespace EmpireAtWar.Tests.Editor
                 DiskBuckets.Dispose();
             }
 
-            public bool Matches(IReadOnlyList<RadarContact> obstacles, Vector2Range mapRange,
+            public bool Matches(IReadOnlyList<ObstacleContact> obstacles, Vector2Range mapRange,
                 float clearance, IReadOnlyList<IHazardSource> hazards) => throw new NotSupportedException();
             public void SetOrigin(Vector3 origin) => throw new NotSupportedException();
             public void SetHeading(Vector3 forward, float turnRadius) => throw new NotSupportedException();

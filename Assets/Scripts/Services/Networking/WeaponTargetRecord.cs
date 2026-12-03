@@ -49,7 +49,7 @@ namespace EmpireAtWar.Services.Networking
             if (_main.HasValue && _entities.TryGetEntity(_main.Value.TargetId, out _)) messages.Add(_main.Value);
         }
 
-        private void OnTargetAdded(AttackData attackData, AttackType attackType)
+        private void OnTargetAdded(TargetGroup attackData, AttackType attackType)
         {
             WeaponTargetMessage message = new WeaponTargetMessage
             {
@@ -77,7 +77,7 @@ namespace EmpireAtWar.Services.Networking
 
         private void Prune() => _bases.RemoveAll(message => !_entities.TryGetEntity(message.TargetId, out _));
 
-        private static int FindHardPoint(AttackData attackData)
+        private static int FindHardPoint(TargetGroup attackData)
         {
             var hardPoints = attackData.TargetEntity.GetFacade<IHardPointsFacade>().HardPoints;
             for (int i = 0; i < hardPoints.Count; i++)

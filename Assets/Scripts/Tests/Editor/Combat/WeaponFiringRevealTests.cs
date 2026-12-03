@@ -46,7 +46,7 @@ namespace EmpireAtWar.Tests.Editor
                 var health = new Health { IsDestroyed = destroyed };
                 PlayerId victim = allied ? TestPlayers.Enemy : TestPlayers.Human;
                 var entity = new Entity(health, null, Array.Empty<IEntityFacade>(), victim, 7, null, null);
-                var attack = new AttackData(health, null, HardPointType.Any, entity);
+                var attack = new TargetGroup(health, null, HardPointType.Any, entity);
                 var reveals = new List<VisionReveal>();
 
                 Emit(weapon, attack);
@@ -80,7 +80,7 @@ namespace EmpireAtWar.Tests.Editor
         private static void Set(WeaponComponent weapon, string name, object value) =>
             typeof(WeaponComponent).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(weapon, value);
 
-        private static void Emit(WeaponComponent weapon, AttackData attack) =>
+        private static void Emit(WeaponComponent weapon, TargetGroup attack) =>
             typeof(WeaponComponent).GetMethod("OnAttackEmitted", BindingFlags.Instance | BindingFlags.NonPublic)
                 .Invoke(weapon, new object[] { attack });
 

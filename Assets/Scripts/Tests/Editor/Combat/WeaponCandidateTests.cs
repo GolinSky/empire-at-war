@@ -93,10 +93,10 @@ namespace EmpireAtWar.Tests.Weapon
         {
             List<WeaponHardPoint> mounts = ConfigureMounts(1);
             mounts[0].transform.position = Vector3.left * 10f;
-            AttackData group = Group(2);
+            TargetGroup group = Group(2);
             group.Units[0].Transform.position = new Vector3(120f, 600f, 0f);
             group.Units[1].Transform.position = new Vector3(80f, 600f, 0f);
-            AttackData focused = new AttackData(group.TargetHealth, new HealthFacadeStub(), group.Units[0],
+            TargetGroup focused = new TargetGroup(group.TargetHealth, new HealthFacadeStub(), group.Units[0],
                 group.TargetEntity);
 
             Assert.That(_weapon.TryGetHardPointApproach(group, out Vector3 offset), Is.True);
@@ -126,7 +126,7 @@ namespace EmpireAtWar.Tests.Weapon
         public void ApplyTargetSelection_RebuiltCandidates_FallsBackBeforeReadingCapturedGroupIndex()
         {
             ConfigureMounts(1);
-            AttackData group = Group(1);
+            TargetGroup group = Group(1);
             group.Units[0].Transform.position = Vector3.forward * 10f;
             _weapon.AddTarget(group, AttackType.Base);
             SkipOpeningSpread();
@@ -155,7 +155,7 @@ namespace EmpireAtWar.Tests.Weapon
         [Test]
         public void CanAcquire_DestroyedTarget_DoesNotReadDestroyedTransform()
         {
-            AttackData group = Group(1);
+            TargetGroup group = Group(1);
             ((HealthStub)group.TargetHealth).Destroy();
             Object.DestroyImmediate(group.Units[0].Transform.gameObject);
 
@@ -169,7 +169,7 @@ namespace EmpireAtWar.Tests.Weapon
         public void TurnedSalvo_DestroyedTarget_DoesNotReadDestroyedTransform()
         {
             WeaponHardPoint mount = ConfigureMounts(1)[0];
-            AttackData group = Group(1);
+            TargetGroup group = Group(1);
             HardPointStub target = (HardPointStub)group.Units[0];
             target.Transform.position = Vector3.right * 10f;
             typeof(WeaponComponent).GetMethod("Engage", PRIVATE_INSTANCE)
@@ -191,7 +191,7 @@ namespace EmpireAtWar.Tests.Weapon
         public void TurnedSalvo_DoesNotFireAtRespawnedTarget()
         {
             WeaponHardPoint mount = ConfigureMounts(1)[0];
-            AttackData group = Group(1);
+            TargetGroup group = Group(1);
             HardPointStub target = (HardPointStub)group.Units[0];
             target.Transform.position = Vector3.right * 10f;
             typeof(WeaponComponent).GetMethod("Engage", PRIVATE_INSTANCE)
@@ -218,7 +218,7 @@ namespace EmpireAtWar.Tests.Weapon
             mount.SetData(Profile(), 100f, 0f, _weapon, _coordinator, modifiers, null, null, null);
             typeof(FighterTorpedoHardPoint).GetField("_attackRuns", PRIVATE_INSTANCE)
                 .SetValue(mount, new AttackRunStub());
-            AttackData group = Group(1);
+            TargetGroup group = Group(1);
 
             mount.Attack(group, group.Units[0]);
 
@@ -273,7 +273,7 @@ namespace EmpireAtWar.Tests.Weapon
             typeof(WeaponHardPoint).GetField("mainBattery", PRIVATE_INSTANCE).SetValue(main, true);
             typeof(HardPoint).GetField("spawnDestroyedExplosion", PRIVATE_INSTANCE).SetValue(main, false);
             CombatModifiers modifiers = (CombatModifiers)Field("_modifiers");
-            AttackData group = Group(1);
+            TargetGroup group = Group(1);
             group.Units[0].Transform.position = Vector3.forward * 50f;
 
             Assert.That(_weapon.GetFiringTurnAngle(group.TargetEntity, Vector3.zero), Is.Zero);
@@ -303,7 +303,7 @@ namespace EmpireAtWar.Tests.Weapon
             typeof(HardPoint).GetField("spawnDestroyedExplosion", PRIVATE_INSTANCE).SetValue(main, false);
             // Turned abeam, the aft main already reaches the target; bow-on it sits 40 units further away.
             _weapon.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
-            AttackData group = Group(1);
+            TargetGroup group = Group(1);
             group.Units[0].Transform.position = Vector3.forward * 80f;
 
             Assert.That(_weapon.MainBatteryReaches(group.TargetEntity, 0f, 1f, false), Is.False);
@@ -340,7 +340,7 @@ namespace EmpireAtWar.Tests.Weapon
             SetYawArc(stern, 135f, 180f);
             // So far aft that even hull to hull it stays out of range: closing in cannot help it either.
             farAft.transform.localPosition = Vector3.back * 250f;
-            AttackData group = Group(1);
+            TargetGroup group = Group(1);
             group.Units[0].Transform.position = Vector3.forward * 90f;
 
             Assert.That(_weapon.MainBatteryReaches(group.TargetEntity, CONTACT_DISTANCE, 1f, false), Is.False,
@@ -365,7 +365,7 @@ namespace EmpireAtWar.Tests.Weapon
             mounts[0].transform.localPosition = Vector3.forward * 20f;
             mounts[1].transform.localPosition = Vector3.back * 40f;
             mounts[2].transform.localPosition = Vector3.back * 40f;
-            AttackData group = Group(1);
+            TargetGroup group = Group(1);
             // The forward main reaches; both aft mains are short but would reach hull to hull.
             group.Units[0].Transform.position = Vector3.forward * 90f;
             FieldInfo weights = typeof(WeaponComponent).GetField("_facingWeights", PRIVATE_INSTANCE);
@@ -406,7 +406,7 @@ namespace EmpireAtWar.Tests.Weapon
             typeof(WeaponComponent).GetField("hardPoints", PRIVATE_INSTANCE).SetValue(_weapon, mounts);
             typeof(WeaponComponent).GetField("_retryAt", PRIVATE_INSTANCE).SetValue(_weapon, new float[count]);
             typeof(WeaponComponent).GetField("_engagedGroups", PRIVATE_INSTANCE)
-                .SetValue(_weapon, new AttackData[count]);
+                .SetValue(_weapon, new TargetGroup[count]);
             int[] facingWeights = new int[count];
             for (int i = 0; i < count; i++) facingWeights[i] = 1;
             typeof(WeaponComponent).GetField("_facingWeights", PRIVATE_INSTANCE).SetValue(_weapon, facingWeights);
@@ -455,8 +455,8 @@ namespace EmpireAtWar.Tests.Weapon
             WeaponHardPoint laser = Track(new GameObject("Laser")).AddComponent<WeaponHardPoint>();
             laser.SetData(Profile(preference: TargetPreference.Strikecraft), 100f, 0f, _weapon, _coordinator,
                 (CombatModifiers)Field("_modifiers"), null, null, null);
-            AttackData ship = Group(1);
-            AttackData squadron = Group(1, ShipClass.Bomber);
+            TargetGroup ship = Group(1);
+            TargetGroup squadron = Group(1, ShipClass.Bomber);
             squadron.Units[0].Transform.position = Vector3.forward * 10f;
             // Well beyond the 100-unit weapon range.
             ship.Units[0].Transform.position = Vector3.forward * 1000f;
@@ -496,7 +496,7 @@ namespace EmpireAtWar.Tests.Weapon
         public void DestroyedOrderedMainTarget_ClearsTheOrder()
         {
             WeaponHardPoint heavy = ConfigureMounts(1, TargetPreference.Ships)[0];
-            AttackData squadron = Group(1, ShipClass.Bomber);
+            TargetGroup squadron = Group(1, ShipClass.Bomber);
             squadron.Units[0].Transform.position = Vector3.forward * 10f;
             _weapon.AddTarget(squadron, AttackType.OrderedTarget);
             Assert.That(_weapon.GetSelectionPreference(heavy), Is.EqualTo(TargetPreference.Any));
@@ -514,7 +514,7 @@ namespace EmpireAtWar.Tests.Weapon
         public void TargetSelectionBatch_ThrowingRequest_IsNotReplayed()
         {
             ConfigureMounts(1, TargetPreference.Ships);
-            AttackData group = Group(1);
+            TargetGroup group = Group(1);
             group.Units[0].Transform.position = Vector3.forward * 10f;
             _weapon.AddTarget(group, AttackType.Base);
             // Corrupt state on purpose: an order flag with no main target makes the selection read throw.
@@ -536,19 +536,19 @@ namespace EmpireAtWar.Tests.Weapon
         public void SpreadFire_GroupOverItsShareOfTheShipsGunsIsSkippedLikeADoomedOne()
         {
             ConfigureMounts(4);
-            AttackData crowded = Group(1);
-            AttackData open = Group(1);
-            AttackData far = Group(1);
+            TargetGroup crowded = Group(1);
+            TargetGroup open = Group(1);
+            TargetGroup far = Group(1);
             _weapon.AddTarget(crowded, AttackType.Base);
             _weapon.AddTarget(open, AttackType.Base);
             _weapon.AddTarget(far, AttackType.Base);
-            AttackData[] engaged = (AttackData[])Field("_engagedGroups");
+            TargetGroup[] engaged = (TargetGroup[])Field("_engagedGroups");
             // 4 guns over 3 enemies: a share is 2 guns. Three guns already fire at one enemy.
             engaged[0] = crowded;
             engaged[1] = crowded;
             engaged[2] = crowded;
             MethodInfo isDoomed = typeof(WeaponComponent).GetMethod("IsDoomed", PRIVATE_INSTANCE);
-            bool IsDoomed(AttackData group) => (bool)isDoomed.Invoke(_weapon, new object[] { group });
+            bool IsDoomed(TargetGroup group) => (bool)isDoomed.Invoke(_weapon, new object[] { group });
 
             Assert.That(IsDoomed(crowded), Is.False, "Without spread fire every gun may join one target.");
             _weapon.SetSpreadFire(true);
@@ -567,15 +567,15 @@ namespace EmpireAtWar.Tests.Weapon
         [Test]
         public void AddBaseTarget_SplicesNewestContactAfterMainLikeARebuild()
         {
-            AttackData first = Group(2);
-            AttackData main = Group(2);
-            AttackData newest = Group(3);
+            TargetGroup first = Group(2);
+            TargetGroup main = Group(2);
+            TargetGroup newest = Group(3);
             _weapon.AddTarget(first, AttackType.Base);
             _weapon.AddTarget(main, AttackType.MainTarget);
             Invoke("EnsureCandidates");
 
             _weapon.AddTarget(newest, AttackType.Base);
-            List<(AttackData, IHardPointModel)> spliced = Candidates();
+            List<(TargetGroup, IHardPointModel)> spliced = Candidates();
             Invoke("RebuildCandidates");
 
             Assert.That(spliced, Is.EqualTo(Candidates()));
@@ -585,9 +585,9 @@ namespace EmpireAtWar.Tests.Weapon
         [Test]
         public void MainTargetSwitches_KeepRebuildOrderWithoutRebuilding()
         {
-            AttackData first = Group(2);
-            AttackData second = Group(3);
-            AttackData newMain = Group(2);
+            TargetGroup first = Group(2);
+            TargetGroup second = Group(3);
+            TargetGroup newMain = Group(2);
             _weapon.AddTarget(first, AttackType.Base);
             _weapon.AddTarget(second, AttackType.Base);
             Invoke("EnsureCandidates");
@@ -604,9 +604,9 @@ namespace EmpireAtWar.Tests.Weapon
         [Test]
         public void ListedGroups_SortNearestFirstBehindTheMainTarget()
         {
-            AttackData far = Group(1);
-            AttackData near = Group(2);
-            AttackData main = Group(1);
+            TargetGroup far = Group(1);
+            TargetGroup near = Group(2);
+            TargetGroup main = Group(1);
             far.Units[0].Transform.position = new Vector3(0f, 0f, 50f);
             near.Units[0].Transform.position = new Vector3(0f, 0f, 10f);
             main.Units[0].Transform.position = new Vector3(0f, 0f, 90f);
@@ -617,16 +617,16 @@ namespace EmpireAtWar.Tests.Weapon
 
             Invoke("SortListedGroupsByDistance");
 
-            Assert.That((List<AttackData>)Field("_candidateGroups"), Is.EqualTo(new[] { main, near, far, main }));
+            Assert.That((List<TargetGroup>)Field("_candidateGroups"), Is.EqualTo(new[] { main, near, far, main }));
             AssertMatchesRebuild();
         }
 
         [Test]
         public void ListedGroups_DestroyedTargetSortsLastWithoutReadingItsTransform()
         {
-            AttackData dead = Group(1);
-            AttackData far = Group(1);
-            AttackData near = Group(1);
+            TargetGroup dead = Group(1);
+            TargetGroup far = Group(1);
+            TargetGroup near = Group(1);
             far.Units[0].Transform.position = new Vector3(0f, 0f, 50f);
             near.Units[0].Transform.position = new Vector3(0f, 0f, 10f);
             _weapon.AddTarget(far, AttackType.Base);
@@ -637,13 +637,13 @@ namespace EmpireAtWar.Tests.Weapon
             Object.DestroyImmediate(dead.Units[0].Transform.gameObject);
 
             Assert.DoesNotThrow(() => Invoke("SortListedGroupsByDistance"));
-            Assert.That((List<AttackData>)Field("_candidateGroups"), Is.EqualTo(new[] { near, far, dead }));
+            Assert.That((List<TargetGroup>)Field("_candidateGroups"), Is.EqualTo(new[] { near, far, dead }));
         }
 
         private void AssertMatchesRebuild()
         {
             Assert.That(IsDirty(), Is.False);
-            List<(AttackData, IHardPointModel)> switched = Candidates();
+            List<(TargetGroup, IHardPointModel)> switched = Candidates();
             Invoke("RebuildCandidates");
             Assert.That(switched, Is.EqualTo(Candidates()));
         }
@@ -655,7 +655,7 @@ namespace EmpireAtWar.Tests.Weapon
             for (int i = 0; i < healths.Length; i++)
             {
                 healths[i] = new HealthStub(Units(1));
-                _weapon.AddTarget(new AttackData(healths[i], null, HardPointType.Any, null), AttackType.Base);
+                _weapon.AddTarget(new TargetGroup(healths[i], null, HardPointType.Any, null), AttackType.Base);
             }
 
             Assert.That(IsDirty(), Is.False);
@@ -670,7 +670,7 @@ namespace EmpireAtWar.Tests.Weapon
         {
             HealthStub health = new HealthStub(Units(1));
             HealthFacadeStub facade = new HealthFacadeStub();
-            _weapon.AddTarget(new AttackData(health, facade, HardPointType.Any, null), AttackType.Base);
+            _weapon.AddTarget(new TargetGroup(health, facade, HardPointType.Any, null), AttackType.Base);
             _weapon.AddTarget(Group(1), AttackType.Base);
             _weapon.AddTarget(Group(1), AttackType.Base);
 
@@ -678,9 +678,9 @@ namespace EmpireAtWar.Tests.Weapon
             health.Respawn();
 
             Assert.That(_weapon.HasTarget(facade), Is.False);
-            AttackData respawned = new AttackData(health, facade, HardPointType.Any, null);
+            TargetGroup respawned = new TargetGroup(health, facade, HardPointType.Any, null);
             _weapon.AddTarget(respawned, AttackType.Base);
-            Assert.That(((List<AttackData>)Field("_attackDataList")).Contains(respawned), Is.True);
+            Assert.That(((List<TargetGroup>)Field("_attackDataList")).Contains(respawned), Is.True);
         }
 
         // Online clients build every target with one shared no-damage facade; each target must still be listed.
@@ -688,19 +688,19 @@ namespace EmpireAtWar.Tests.Weapon
         public void TargetsSharingAHealthFacade_AreAllListed()
         {
             HealthFacadeStub shared = new HealthFacadeStub();
-            AttackData first = new AttackData(new HealthStub(Units(1)), shared, HardPointType.Any, null);
-            AttackData second = new AttackData(new HealthStub(Units(1)), shared, HardPointType.Any, null);
+            TargetGroup first = new TargetGroup(new HealthStub(Units(1)), shared, HardPointType.Any, null);
+            TargetGroup second = new TargetGroup(new HealthStub(Units(1)), shared, HardPointType.Any, null);
             _weapon.AddTarget(first, AttackType.Base);
             _weapon.AddTarget(second, AttackType.Base);
 
-            List<AttackData> listed = (List<AttackData>)Field("_attackDataList");
+            List<TargetGroup> listed = (List<TargetGroup>)Field("_attackDataList");
             Assert.That(listed, Has.Member(first).And.Member(second));
         }
 
-        private AttackData Group(int units, ShipClass shipClass = ShipClass.Capital)
+        private TargetGroup Group(int units, ShipClass shipClass = ShipClass.Capital)
         {
             HealthStub health = new HealthStub(Units(units), shipClass);
-            return new AttackData(health, new HealthFacadeStub(), HardPointType.Any,
+            return new TargetGroup(health, new HealthFacadeStub(), HardPointType.Any,
                 new EntityStub(health, health.GetShipUnits(HardPointType.Any)[0].Transform));
         }
 
@@ -734,13 +734,13 @@ namespace EmpireAtWar.Tests.Weapon
             return units;
         }
 
-        private List<(AttackData, IHardPointModel)> Candidates()
+        private List<(TargetGroup, IHardPointModel)> Candidates()
         {
             int count = (int)Field("_candidateCount");
             int[] slots = (int[])Field("_candidateSlots");
             int[] groupIndices = (int[])Field("_candidateGroupIndices");
-            List<AttackData> groups = (List<AttackData>)Field("_candidateGroups");
-            List<(AttackData, IHardPointModel)> candidates = new List<(AttackData, IHardPointModel)>();
+            List<TargetGroup> groups = (List<TargetGroup>)Field("_candidateGroups");
+            List<(TargetGroup, IHardPointModel)> candidates = new List<(TargetGroup, IHardPointModel)>();
             for (int i = 0; i < count; i++)
                 candidates.Add((groups[groupIndices[i]], _coordinator.TargetUnits.GetUnit(slots[i])));
             return candidates;

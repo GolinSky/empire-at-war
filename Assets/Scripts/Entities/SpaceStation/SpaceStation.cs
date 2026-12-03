@@ -37,7 +37,7 @@ namespace EmpireAtWar.Entities.SpaceStation
         private IUnitRenderStateComponent _renderState;
         private IWeaponComponent _weaponComponent;
         private IRadarModelObserver _radarModel;
-        private IAttackDataFactory _attackDataFactory;
+        private ITargetGroupFactory _attackDataFactory;
 
         [SerializeField] private Renderer[] explosionHullRenderers;
         [Tooltip("Optional for factions that use a distinct model at each station level.")]
@@ -73,7 +73,7 @@ namespace EmpireAtWar.Entities.SpaceStation
             IUnitExplosionService unitExplosionService,
             IWeaponComponent weaponComponent,
             IRadarModelObserver radarModel,
-            IAttackDataFactory attackDataFactory,
+            ITargetGroupFactory attackDataFactory,
             ContainerLocal<IReadOnlyList<IMonoComponent>> monoComponents,
             LifetimeScope scope,
             PlayerId owner,

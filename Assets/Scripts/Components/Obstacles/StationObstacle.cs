@@ -19,7 +19,7 @@ namespace EmpireAtWar.Components.Obstacles
             Position = position;
         }
 
-        public RadarContact GetContact(float radius, float bottom, float top) =>
-            new RadarContact(Position, radius, false, bottom, top);
+        public ObstacleContact GetContact(float radius, float bottom, float top) =>
+            new ObstacleContact(Position, radius, false, bottom, top);
     }
 }
