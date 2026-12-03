@@ -27,13 +27,13 @@
    node Tools/setup-mcp.mjs
    ```
 
-   Setup installs missing runtimes, installs both locked Node dependency sets, and caches the configured Blender and Graphify packages. It resolves the checkout from its own location, so an absolute script path also works from another directory. Rerunning preserves working runtimes; `npm ci` replaces only the two generated `node_modules` directories. Failures stop setup with a nonzero exit code.
+   Setup installs missing runtimes, installs both locked Node dependency sets, and caches the configured Blender package. It resolves the checkout from its own location, so an absolute script path also works from another directory. Rerunning preserves working runtimes; `npm ci` replaces only the two generated `node_modules` directories. Failures stop setup with a nonzero exit code.
 
    Use `-Check` with the PowerShell launcher, `--check` with the macOS launcher, or `node Tools/setup-mcp.mjs --check` to check runtime availability without installing packages or changing persistent PATH settings. This does not test MCP connections or verify installed dependencies.
 
 3. Configure the ignored local Penpot URL file as described in [Penpot setup](../Penpot/README.md). It does not travel with Git. The script reports whether the file is present without printing its contents.
 4. Open this project in Unity with its Pipeline package, and start the Blender MCP add-on on `127.0.0.1:9876` when needed.
-5. Fully restart the desktop client after runtime installation so it inherits PATH changes. Setup requires network access. Clearing the uv cache causes Blender and Graphify packages to download again on next use.
+5. Fully restart the desktop client after runtime installation so it inherits PATH changes. Setup requires network access. Clearing the uv cache causes the Blender package to download again on next use.
 
 ## Runtime installation
 
@@ -64,4 +64,3 @@
 ## Other local services
 
 - Serena still connects to `http://127.0.0.1:9122/mcp`. A backend for this checkout must run on each computer; the existing Windows launcher does not provision a macOS service.
-- Graphify derives its repository root from its launcher location; its Windows scheduled watcher is optional for MCP freshness checks.

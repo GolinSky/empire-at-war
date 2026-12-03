@@ -55,7 +55,7 @@ created: 2026-10-13
 
 - Docs/TODOs.md overlaps the canonical backlog; ObsidianDocumentation contains an advisory ship-movement plan.
 - Define documentation ownership and repair links before archiving or removing anything.
-- Graphify Markdown reports/history are tracked by deliberate .gitignore exceptions; review retention separately.
+- ~~Graphify Markdown reports/history are tracked by deliberate .gitignore exceptions~~ → resolved 2026-12-03: `graphify-out/` fully ignored and untracked; dated backups disabled (`GRAPHIFY_NO_BACKUP=1`).
 - output combines conversion sources, evidence and previews; classify reproducible scratch vs retained evidence before changing tracking.
 - Untracked Python __pycache__ directories recur under Tools; propose targeted ignore rules.
 - Do not treat Unclassified assets, absent Sandbox, bootstrap Resources, fonts, Texture3D assets or vendor folder layouts as automatic defects.

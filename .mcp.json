@@ -33,16 +33,6 @@
         "Tools/McpVault/node_modules/@bitbonsai/mcpvault/dist/server.js",
         "EmpireAtWarDocumentation"
       ]
-    },
-    "graphify": {
-      "command": "uvx",
-      "args": [
-        "--from", "graphifyy[mcp]==0.9.54",
-        "python", "Tools/Graphify/run.py", "mcp"
-      ],
-      "env": {
-        "GRAPHIFY_QUERY_LOG_DISABLE": "1"
-      }
     }
   }
 }

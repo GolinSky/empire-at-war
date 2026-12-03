@@ -57,7 +57,6 @@ try {
     const servers = JSON.parse(readFileSync(new URL('../.mcp.json', import.meta.url), 'utf8')).mcpServers;
     for (const [name, requirement] of [
       ['Blender', servers.blender.args[0]],
-      ['Graphify', servers.graphify.args[servers.graphify.args.indexOf('--from') + 1]],
     ]) {
       console.log(`Caching ${name}: ${requirement}`);
       Run('uvx', ['--from', requirement, 'python', '-c', 'import sys; print("Python dependencies ready:", sys.version.split()[0])']);

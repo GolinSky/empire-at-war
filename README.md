@@ -149,7 +149,7 @@ Move, waypoint, and retreat orders use `NavigateState`; attack uses `AttackTarge
 * **Tweening:** **DOTween**, including UI fades in `FadeUi`.
 * **Agent Toolkit & AI Integrations:**
   * **Unity automation:** Official `unity` CLI and `com.unity.pipeline` bridge, per `AGENTS.md`. Package presence does not override that policy.
-  * **Graphify:** A codebase semantic indexing tool used to map dependency trees and query the project graph.
+  * **Graphify:** On-demand codebase graph (`graphify` CLI / `/graphify` skill); no MCP server or watcher.
   * **Serena:** Live C# symbol navigation, references, and surgical edits through the checkout's shared backend.
 
 Editor and package versions are recorded in [ProjectVersion.txt](ProjectSettings/ProjectVersion.txt) and [manifest.json](Packages/manifest.json); Git dependencies are pinned by commit.
@@ -180,6 +180,6 @@ Ensure you read the relevant document before proposing or implementing changes:
 * **[Project organization](EmpireAtWarDocumentation/Architecture/PROJECT_ORGANIZATION.md):** Canonical asset placement reference; root `AGENTS.md` takes precedence over older examples.
 * **[UI refactoring playbook](EmpireAtWarDocumentation/Architecture/UI_REFACTORING_PLAYBOOK.md):** UI responsibilities and migration checklist.
 * **[UI/UX guidelines](EmpireAtWarDocumentation/Rules/UI_UX_GUIDELINES.md)** and **[UI code build guide](EmpireAtWarDocumentation/Rules/UI_CODE_BUILD_GUIDE.md):** Required guidance for UI changes and new UI features, respectively.
-* **[Graphify operations](Tools/Graphify/README.md):** Current configured indexing, status, and recovery.
+* **[Graphify](Tools/Graphify/README.md):** On-demand use, output and backup settings.
 * **[Serena operations](Tools/Serena/README.md):** Shared C# backend setup and lifecycle.
 * **[AGENTS.md](AGENTS.md):** Canonical shared instructions and engineering policy.

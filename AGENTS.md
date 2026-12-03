@@ -145,8 +145,7 @@ Plan maintenance is part of the task. When creating, executing, or completing a 
 
 ## Code Navigation and Custom Roles
 
-- Use Serena MCP for live C# symbol work and Graphify MCP for graph-based codebase exploration. Verify graph findings against live source before making changes.
-- Graphify updates automatically through the per-user `empire-at-war Graphify` task. Use the configured Graphify MCP tools: they verify freshness before reading the graph and report update failures instead of serving stale results. Setup, status, scope, and recovery are documented in `Tools/Graphify/README.md`.
+- Use Serena MCP for live C# symbol work. Graphify has no MCP server or background watcher in this checkout; run it only on explicit request (`/graphify` skill or `graphify` CLI), then verify its findings against live source. See `Tools/Graphify/README.md`.
 - Project-specific custom subagent roles are disabled.
 
 

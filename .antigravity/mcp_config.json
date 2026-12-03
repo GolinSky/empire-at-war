@@ -20,16 +20,6 @@
     "empire-vault": {
       "serverUrl": "http://127.0.0.1:9123/mcp"
     },
-    "graphify": {
-      "command": "uvx",
-      "args": [
-        "--from", "graphifyy[mcp]==0.9.54",
-        "python", "Tools/Graphify/run.py", "mcp"
-      ],
-      "env": {
-        "GRAPHIFY_QUERY_LOG_DISABLE": "1"
-      }
-    },
     "unity": {
       "command": "unity",
       "args": [
