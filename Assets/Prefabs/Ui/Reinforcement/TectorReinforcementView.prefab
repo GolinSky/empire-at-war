@@ -66,6 +66,8 @@ MonoBehaviour:
   - {fileID: 1990007290005193683}
   - {fileID: 2834133610671735448}
   - {fileID: 1629295588337449551}
+  - {fileID: 3618969343411648425}
+  - {fileID: 3853344043909275652}
   hologramMaterial: {fileID: 2100000, guid: 4a28dce88e7c1ee4a97e1b87b8b54550, type: 2}
   height: -154
 --- !u!54 &5151764846392136191
@@ -179,11 +181,21 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 4a28dce88e7c1ee4a97e1b87b8b54550, type: 2}
+    - target: {fileID: 2914001118631694832, guid: 4b5a46fe6f24c6745bd3b9dfb528dc16,
+        type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4a28dce88e7c1ee4a97e1b87b8b54550, type: 2}
     - target: {fileID: 3277165739403524320, guid: 4b5a46fe6f24c6745bd3b9dfb528dc16,
         type: 3}
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3400329973786084957, guid: 4b5a46fe6f24c6745bd3b9dfb528dc16,
+        type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4a28dce88e7c1ee4a97e1b87b8b54550, type: 2}
     - target: {fileID: 4316792258471210174, guid: 4b5a46fe6f24c6745bd3b9dfb528dc16,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -373,6 +385,18 @@ MeshRenderer:
 --- !u!23 &2834133610671735448 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 4403790795218609345, guid: 4b5a46fe6f24c6745bd3b9dfb528dc16,
+    type: 3}
+  m_PrefabInstance: {fileID: 1894245115991844441}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &3618969343411648425 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 2914001118631694832, guid: 4b5a46fe6f24c6745bd3b9dfb528dc16,
+    type: 3}
+  m_PrefabInstance: {fileID: 1894245115991844441}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &3853344043909275652 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 3400329973786084957, guid: 4b5a46fe6f24c6745bd3b9dfb528dc16,
     type: 3}
   m_PrefabInstance: {fileID: 1894245115991844441}
   m_PrefabAsset: {fileID: 0}
