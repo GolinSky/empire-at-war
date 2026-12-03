@@ -86,6 +86,24 @@ PATCHED_METHOD = '''    def _open_solution_and_projects(self) -> None:
 
 EXPECTED_ORIGINAL_METHOD_SHA256 = "b5b11449057b4eda0f30541707bb5557668355c592147ee41f2857b44cf94f01"
 
+# Serena claims dynamic file-watch registration but ignores Roslyn's registrations, so nobody
+# watches and regenerated Unity .csproj files are never reloaded. Declining the capability makes
+# Roslyn watch project files itself.
+ORIGINAL_WATCH_CAPABILITY = '''                    "didChangeConfiguration": {"dynamicRegistration": True},
+                    "didChangeWatchedFiles": {"dynamicRegistration": True},
+'''
+
+PATCHED_WATCH_CAPABILITY = '''                    "didChangeConfiguration": {"dynamicRegistration": True},
+                    "didChangeWatchedFiles": {"dynamicRegistration": False},
+'''
+
+EXPECTED_ORIGINAL_WATCH_CAPABILITY_SHA256 = "b7355417733b002e38946ac3cf50fa119b0bf0c7d638fdfbe03e1d994cf0f528"
+
+PATCH_BLOCKS = (
+    (ORIGINAL_METHOD, PATCHED_METHOD, EXPECTED_ORIGINAL_METHOD_SHA256),
+    (ORIGINAL_WATCH_CAPABILITY, PATCHED_WATCH_CAPABILITY, EXPECTED_ORIGINAL_WATCH_CAPABILITY_SHA256),
+)
+
 
 class PatchGuardError(RuntimeError):
     """The target does not match the Serena build this patch was reviewed for."""
@@ -126,20 +144,23 @@ def patch_adapter(adapter_path: Path, serena_version: str) -> str:
         )
 
     source = adapter_path.read_text(encoding="utf-8")
-    if PATCHED_METHOD in source:
-        if ORIGINAL_METHOD in source:
-            raise PatchGuardError("Adapter contains both original and patched method blocks.")
+    patched_source = source
+    for original, patched, expected_sha256 in PATCH_BLOCKS:
+        if patched in patched_source:
+            if original in patched_source:
+                raise PatchGuardError("Adapter contains both original and patched blocks.")
+            continue
+        if patched_source.count(original) != 1:
+            raise PatchGuardError(
+                "A reviewed 1.7.0 block was not found exactly once; refusing source drift."
+            )
+        if _sha256(original) != expected_sha256:
+            raise PatchGuardError("Built-in source guard is inconsistent; refusing to patch.")
+        patched_source = patched_source.replace(original, patched, 1)
+
+    if patched_source == source:
         return "unchanged"
 
-    original_occurrences = source.count(ORIGINAL_METHOD)
-    if original_occurrences != 1:
-        raise PatchGuardError(
-            "The reviewed 1.7.0 method block was not found exactly once; refusing source drift."
-        )
-    if _sha256(ORIGINAL_METHOD) != EXPECTED_ORIGINAL_METHOD_SHA256:
-        raise PatchGuardError("Built-in source guard is inconsistent; refusing to patch.")
-
-    patched_source = source.replace(ORIGINAL_METHOD, PATCHED_METHOD, 1)
     with tempfile.NamedTemporaryFile(
         mode="w", encoding="utf-8", newline="\n", dir=adapter_path.parent, delete=False
     ) as temporary_file:

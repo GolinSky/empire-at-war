@@ -94,16 +94,53 @@ class AdapterMethodTests(unittest.TestCase):
         self.assertEqual([(self.root / "Assembly-CSharp-Editor.csproj").as_uri()], notifications[0][1]["projects"])
 
 
+def unpatched_source() -> str:
+    return (
+        "before\n"
+        + patch_csharp_adapter.ORIGINAL_WATCH_CAPABILITY
+        + "middle\n"
+        + patch_csharp_adapter.ORIGINAL_METHOD
+        + "after\n"
+    )
+
+
 class PatchGuardTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temporary_directory = tempfile.TemporaryDirectory(prefix="serena-csharp-patch-")
+        self.adapter_path = Path(self.temporary_directory.name) / "csharp_language_server.py"
+
+    def tearDown(self) -> None:
+        self.temporary_directory.cleanup()
+
     def test_patch_is_idempotent_and_rejects_drift(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="serena-csharp-patch-") as temporary_directory:
-            adapter_path = Path(temporary_directory) / "csharp_language_server.py"
-            adapter_path.write_text("before\n" + patch_csharp_adapter.ORIGINAL_METHOD + "after\n", encoding="utf-8")
-            self.assertEqual("patched", patch_csharp_adapter.patch_adapter(adapter_path, "1.7.0"))
-            self.assertEqual("unchanged", patch_csharp_adapter.patch_adapter(adapter_path, "1.7.0"))
-            adapter_path.write_text("unreviewed source", encoding="utf-8")
-            with self.assertRaises(patch_csharp_adapter.PatchGuardError):
-                patch_csharp_adapter.patch_adapter(adapter_path, "1.7.0")
+        self.adapter_path.write_text(unpatched_source(), encoding="utf-8")
+        self.assertEqual("patched", patch_csharp_adapter.patch_adapter(self.adapter_path, "1.7.0"))
+        self.assertEqual("unchanged", patch_csharp_adapter.patch_adapter(self.adapter_path, "1.7.0"))
+        self.adapter_path.write_text("unreviewed source", encoding="utf-8")
+        with self.assertRaises(patch_csharp_adapter.PatchGuardError):
+            patch_csharp_adapter.patch_adapter(self.adapter_path, "1.7.0")
+
+    def test_patch_declines_dynamic_file_watch_registration(self) -> None:
+        self.adapter_path.write_text(unpatched_source(), encoding="utf-8")
+        patch_csharp_adapter.patch_adapter(self.adapter_path, "1.7.0")
+        source = self.adapter_path.read_text(encoding="utf-8")
+        self.assertIn('"didChangeWatchedFiles": {"dynamicRegistration": False}', source)
+        self.assertNotIn('"didChangeWatchedFiles": {"dynamicRegistration": True}', source)
+        self.assertIn(patch_csharp_adapter.PATCHED_METHOD, source)
+
+    def test_adapter_patched_by_earlier_release_gets_only_the_new_block(self) -> None:
+        self.adapter_path.write_text(
+            "before\n"
+            + patch_csharp_adapter.ORIGINAL_WATCH_CAPABILITY
+            + "middle\n"
+            + patch_csharp_adapter.PATCHED_METHOD
+            + "after\n",
+            encoding="utf-8",
+        )
+        self.assertEqual("patched", patch_csharp_adapter.patch_adapter(self.adapter_path, "1.7.0"))
+        source = self.adapter_path.read_text(encoding="utf-8")
+        self.assertEqual(1, source.count(patch_csharp_adapter.PATCHED_METHOD))
+        self.assertIn(patch_csharp_adapter.PATCHED_WATCH_CAPABILITY, source)
 
 
 if __name__ == "__main__":

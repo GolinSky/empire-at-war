@@ -48,7 +48,7 @@ checkout needs its own service, port, and lifecycle configuration.
 
 ## C# adapter patch
 
-`patch_csharp_adapter.py` applies a reviewed method replacement to the dedicated
+`patch_csharp_adapter.py` applies reviewed block replacements to the dedicated
 environment only. It requires Serena 1.7.0 and the expected source block, fails
 on drift, writes atomically, and recognizes an already applied patch.
 
@@ -58,6 +58,13 @@ root solution exists, it sends `project/open` for sorted root C# project files.
 It does not recursively discover projects inside Library, obj, or other nested
 directories. Root Unity-generated solution and project files remain usable even
 though Git ignores them. This patch is specific to this Unity project layout.
+
+The patch also sets `workspace.didChangeWatchedFiles.dynamicRegistration` to
+`False`. Stock Serena claims that capability but ignores Roslyn's watcher
+registrations, so nothing watched files and a regenerated `.csproj` (new or moved
+scripts) was never reloaded until a restart. Declining it makes Roslyn use its
+in-process watcher (log: `falling back to our in-process watcher`) and reload a
+changed project in ~3 s.
 
 Roslyn can still restore projects inside the selected solution. The patch does
 not claim to disable all restores. Sharing the backend prevents that initial
