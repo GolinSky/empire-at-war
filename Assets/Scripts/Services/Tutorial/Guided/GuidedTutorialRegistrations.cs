@@ -1,4 +1,4 @@
-using EmpireAtWar.Mvc;
+using EmpireAtWar.Platform.Assets;
 using EmpireAtWar.Services.VContainer;
 using EmpireAtWar.Tutorial.Guided;
 using EmpireAtWar.Tutorial.Hints;

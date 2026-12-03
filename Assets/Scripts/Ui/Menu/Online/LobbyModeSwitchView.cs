@@ -1,7 +1,7 @@
 using System;
-using EmpireAtWar.Services.Networking.Online;
 using UnityEngine;
 using UnityEngine.UI;
+using EmpireAtWar.Platform.Networking;
 
 namespace EmpireAtWar.Ui.Menu.Online
 {

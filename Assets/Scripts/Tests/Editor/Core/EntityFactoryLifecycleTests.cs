@@ -5,6 +5,7 @@ using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Mvc;
+using EmpireAtWar.Platform.Assets;
 using EmpireAtWar.Services.Factory;
 using EmpireAtWar.Services.VContainer;
 using NUnit.Framework;

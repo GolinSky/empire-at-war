@@ -3,6 +3,7 @@ using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Mvc;
+using EmpireAtWar.Platform.Assets;
 using EmpireAtWar.Services.Factory;
 using EmpireAtWar.Services.VContainer;
 using NUnit.Framework;

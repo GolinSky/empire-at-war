@@ -2,7 +2,7 @@ using System;
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Orders;
-using EmpireAtWar.Services.Input;
+using EmpireAtWar.Platform.Input;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Hud.Orders;
 using NUnit.Framework;

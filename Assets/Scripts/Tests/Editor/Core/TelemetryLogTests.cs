@@ -1,6 +1,6 @@
 using System;
 using System.IO;
-using EmpireAtWar.Platform.Diagnostics.Telemetry;
+using EmpireAtWar.Platform.Diagnostics;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

@@ -14,7 +14,6 @@ using UnityEngine;
 using EmpireAtWar.Lifecycle;
 using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 using EmpireAtWar.Services.Enemy;
-using EmpireAtWar.Services.Saves;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using Unity.Profiling;
 #endif

@@ -2,12 +2,11 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Platform.Diagnostics;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System;
 using System.Globalization;
 using System.Text;
-using EmpireAtWar.Platform.Diagnostics.Telemetry;
-using EmpireAtWar.Services.Timing;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 #endif

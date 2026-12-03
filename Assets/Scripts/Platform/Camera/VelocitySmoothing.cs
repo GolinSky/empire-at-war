@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace EmpireAtWar.Utils
+namespace EmpireAtWar.Platform.Camera
 {
     public static class VelocitySmoothing
     {

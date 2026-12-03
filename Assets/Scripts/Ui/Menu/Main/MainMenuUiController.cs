@@ -1,9 +1,9 @@
 using System;
+using EmpireAtWar.Platform.Diagnostics;
+using EmpireAtWar.Platform.Settings;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.Settings;
-using EmpireAtWar.Services.Versioning;
 using EmpireAtWar.Ui.Base.Popups;
 using EmpireAtWar.Ui.Base.Tooltip;
 using EmpireAtWar.Ui.Menu.Play;

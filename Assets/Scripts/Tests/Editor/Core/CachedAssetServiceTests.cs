@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Repository;
+using EmpireAtWar.Platform.Assets;
 using EmpireAtWar.Services.VContainer;
 using NUnit.Framework;
 using UnityEngine;

@@ -1,4 +1,4 @@
-using EmpireAtWar.Services.Timing;
+using EmpireAtWar.Platform.Diagnostics;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Timing

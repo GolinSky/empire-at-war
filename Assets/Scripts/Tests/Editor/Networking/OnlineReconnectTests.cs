@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using EmpireAtWar.Services.Networking.Online;
+using EmpireAtWar.Platform.Networking;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

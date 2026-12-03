@@ -6,9 +6,9 @@ using System.Collections.Generic;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.Networking;
+using EmpireAtWar.Platform.Networking;
+using EmpireAtWar.Platform.Saves;
 using EmpireAtWar.Services.Networking.Messages;
-using EmpireAtWar.Services.Saves;
 using NUnit.Framework;
 using UnityEngine;
 

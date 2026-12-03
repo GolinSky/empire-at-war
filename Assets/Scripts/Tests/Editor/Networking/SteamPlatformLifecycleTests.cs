@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Reflection;
-using EmpireAtWar.Services.Networking.Online;
+using EmpireAtWar.Platform.Networking;
 using NUnit.Framework;
 using Steamworks;
 

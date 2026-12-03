@@ -1,5 +1,5 @@
 using EmpireAtWar.Entities.TutorialUi;
-using EmpireAtWar.Mvc;
+using EmpireAtWar.Platform.Assets;
 using EmpireAtWar.Tutorial.Card;
 using EmpireAtWar.Tutorial.Hints;
 using global::VContainer;

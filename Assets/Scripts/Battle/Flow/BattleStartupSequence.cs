@@ -3,11 +3,11 @@ using System.Threading;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.Camera;
-using EmpireAtWar.Services.Networking;
 using UnityEngine;
-using EmpireAtWar.Services.Saves;
-using EmpireAtWar.Mvc;
+using EmpireAtWar.Platform.Assets;
+using EmpireAtWar.Platform.Camera;
+using EmpireAtWar.Platform.Networking;
+using EmpireAtWar.Platform.Saves;
 using EmpireAtWar.Ui.Base;
 
 namespace EmpireAtWar.Battle.Flow

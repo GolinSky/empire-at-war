@@ -1,8 +1,8 @@
 using System;
 using System.Threading.Tasks;
-using EmpireAtWar.Services.Input;
-using EmpireAtWar.Services.Graphics;
-using EmpireAtWar.Services.Settings;
+using EmpireAtWar.Platform.Graphics;
+using EmpireAtWar.Platform.Input;
+using EmpireAtWar.Platform.Settings;
 using EmpireAtWar.Tutorial.Hints;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;

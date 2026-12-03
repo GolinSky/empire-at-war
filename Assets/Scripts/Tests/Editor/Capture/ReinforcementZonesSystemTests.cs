@@ -6,13 +6,13 @@ using EmpireAtWar.Battle.Vision;
 using System.Collections.Generic;
 using System.Reflection;
 using EmpireAtWar.Models.SkirmishCamera;
-using EmpireAtWar.Services.Saves;
+using EmpireAtWar.Platform.Camera;
+using EmpireAtWar.Platform.Input;
+using EmpireAtWar.Platform.Networking;
+using EmpireAtWar.Platform.Saves;
 using EmpireAtWar.Utils;
 using NUnit.Framework;
 using UnityEngine;
-using EmpireAtWar.Services.Camera;
-using EmpireAtWar.Services.Input;
-using EmpireAtWar.Services.Networking.States;
 
 namespace EmpireAtWar.Tests.Editor
 {

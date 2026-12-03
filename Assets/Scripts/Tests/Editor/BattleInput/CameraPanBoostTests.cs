@@ -1,4 +1,4 @@
-using EmpireAtWar.Services.Camera;
+using EmpireAtWar.Platform.Camera;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Camera

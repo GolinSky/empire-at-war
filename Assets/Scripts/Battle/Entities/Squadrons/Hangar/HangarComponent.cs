@@ -4,9 +4,9 @@ using EmpireAtWar.Battle.Health;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Mvc;
-using EmpireAtWar.Services.Saves;
-using EmpireAtWar.Services.Squadrons;
 using UnityEngine;
+using EmpireAtWar.Platform.Diagnostics;
+using EmpireAtWar.Platform.Saves;
 using VContainer;
 using EmpireAtWar.Lifecycle;
 

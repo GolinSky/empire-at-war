@@ -5,10 +5,10 @@ using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Services.Camera;
-using EmpireAtWar.Services.Input;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
+using EmpireAtWar.Platform.Camera;
+using EmpireAtWar.Platform.Input;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Base.Tooltip;
 

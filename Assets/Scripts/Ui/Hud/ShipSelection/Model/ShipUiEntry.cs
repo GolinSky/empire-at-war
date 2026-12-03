@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Services.ShipAbilities;
 
 namespace EmpireAtWar.Ui.Hud.ShipSelection
 {

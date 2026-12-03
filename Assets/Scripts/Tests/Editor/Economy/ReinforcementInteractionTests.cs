@@ -4,7 +4,7 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.Input;
+using EmpireAtWar.Platform.Input;
 using EmpireAtWar.Ui.Base;
 using NUnit.Framework;
 using UnityEngine;

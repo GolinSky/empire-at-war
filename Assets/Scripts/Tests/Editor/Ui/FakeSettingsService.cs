@@ -1,6 +1,6 @@
 using System;
 using System.Threading.Tasks;
-using EmpireAtWar.Services.Settings;
+using EmpireAtWar.Platform.Settings;
 
 namespace EmpireAtWar.Tests.Editor
 {

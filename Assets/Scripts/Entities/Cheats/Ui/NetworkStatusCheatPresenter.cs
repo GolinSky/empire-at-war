@@ -1,5 +1,5 @@
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.Networking.Diagnostics;
+using EmpireAtWar.Platform.Networking;
 using EmpireAtWar.Views.Cheats;
 
 namespace EmpireAtWar.Presenters.Cheats

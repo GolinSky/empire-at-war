@@ -1,0 +1,17 @@
+using System;
+using UnityEngine;
+using EmpireAtWar.Battle.Combat;
+
+namespace EmpireAtWar.Platform.Audio
+{
+    [Serializable]
+    public sealed class WeaponAudioProfile
+    {
+        [SerializeField] private SfxProfile sfx;
+
+        [SerializeField] private WeaponType weaponType;
+
+        public WeaponType WeaponType => weaponType;
+        public SfxProfile Sfx => sfx;
+    }
+}

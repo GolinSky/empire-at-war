@@ -1,7 +1,7 @@
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.Saves;
-using EmpireAtWar.Services.SceneService;
 using EmpireAtWar.Mvc;
+using EmpireAtWar.Platform.Saves;
+using EmpireAtWar.Platform.Scenes;
 
 namespace EmpireAtWar.Battle.Flow
 {

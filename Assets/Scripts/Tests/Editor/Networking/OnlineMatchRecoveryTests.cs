@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
-using EmpireAtWar.Services.Networking.Online;
+using EmpireAtWar.Platform.Networking;
 using EmpireAtWar.Services.Networking.Online.Messages;
 using kcp2k;
 using Mirror;

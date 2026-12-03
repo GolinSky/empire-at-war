@@ -1,6 +1,6 @@
 using System.IO;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.Saves;
+using EmpireAtWar.Platform.Saves;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

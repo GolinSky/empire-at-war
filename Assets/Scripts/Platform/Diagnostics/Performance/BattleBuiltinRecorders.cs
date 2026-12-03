@@ -8,7 +8,7 @@ using Unity.Profiling.LowLevel;
 using Unity.Profiling.LowLevel.Unsafe;
 using UnityEngine;
 
-namespace EmpireAtWar.Services.Timing
+namespace EmpireAtWar.Platform.Diagnostics
 {
     internal sealed class BattleBuiltinRecorders : IDisposable
     {

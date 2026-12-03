@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Mvc;
+using EmpireAtWar.Platform.Assets;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Entities.Ships

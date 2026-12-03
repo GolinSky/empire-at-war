@@ -1,6 +1,5 @@
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Mvc;
-using EmpireAtWar.Repository;
+using EmpireAtWar.Platform.Assets;
 using global::VContainer;
 using global::VContainer.Unity;
 

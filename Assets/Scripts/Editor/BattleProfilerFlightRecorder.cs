@@ -5,11 +5,11 @@ using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using Unity.Pipeline.Commands;
-using EmpireAtWar.Services.Timing;
 using UnityEditor;
 using UnityEditorInternal;
 using UnityEngine;
 using UnityEngine.Profiling;
+using EmpireAtWar.Platform.Diagnostics;
 
 namespace EmpireAtWar.Editor
 {

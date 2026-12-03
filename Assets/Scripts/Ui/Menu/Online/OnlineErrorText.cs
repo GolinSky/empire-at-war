@@ -1,5 +1,5 @@
 using System;
-using EmpireAtWar.Services.Networking.Online;
+using EmpireAtWar.Platform.Networking;
 
 namespace EmpireAtWar.Ui.Menu.Online
 {

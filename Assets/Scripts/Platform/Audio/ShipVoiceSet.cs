@@ -1,0 +1,19 @@
+using System;
+using UnityEngine;
+
+namespace EmpireAtWar.Platform.Audio
+{
+    [Serializable]
+    public sealed class ShipVoiceSet
+    {
+        [SerializeField] private RandomAudioClips selection;
+        [SerializeField] private RandomAudioClips move;
+        [SerializeField] private RandomAudioClips attack;
+        [SerializeField] private RandomAudioClips alarm;
+
+        public AudioClip Selection => selection.GetRandom();
+        public AudioClip Move => move.GetRandom();
+        public AudioClip Attack => attack.GetRandom();
+        public AudioClip GetAlarm(AudioClip previous) => alarm.GetRandomExcept(previous);
+    }
+}

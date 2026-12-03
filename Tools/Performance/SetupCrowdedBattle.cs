@@ -133,7 +133,7 @@ public static class SetupCrowdedBattle
             squadronsAdded++;
             await Awaitable.NextFrameAsync();
         }
-        battle.Resolve<EmpireAtWar.Services.Camera.ICameraService>().MoveTo(home);
+        battle.Resolve<EmpireAtWar.Platform.Camera.ICameraService>().MoveTo(home);
         return new { shipsAdded, squadronsAdded, status = Status() };
     }
 

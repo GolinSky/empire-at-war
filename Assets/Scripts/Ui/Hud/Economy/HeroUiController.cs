@@ -6,8 +6,8 @@ using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Services.Camera;
 using UnityEngine;
+using EmpireAtWar.Platform.Camera;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Lifecycle;
 

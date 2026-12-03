@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Services.Timing
+namespace EmpireAtWar.Platform.Diagnostics
 {
     internal sealed class BattlePerformanceCaptureMetadata
     {

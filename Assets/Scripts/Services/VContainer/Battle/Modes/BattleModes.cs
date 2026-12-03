@@ -1,7 +1,7 @@
 using System;
 using EmpireAtWar.Battle.Flow;
-using EmpireAtWar.Mvc;
-using EmpireAtWar.Services.Networking.Online;
+using EmpireAtWar.Platform.Assets;
+using EmpireAtWar.Platform.Networking;
 using EmpireAtWar.Services.Tutorial.Guided;
 
 namespace EmpireAtWar.Services.VContainer

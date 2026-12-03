@@ -4,7 +4,7 @@ using System.Text;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
-using EmpireAtWar.Repository.Data;
+using EmpireAtWar.Platform.Assets;
 using UnityEditor;
 using UnityEngine;
 

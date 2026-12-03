@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.Input;
+using EmpireAtWar.Platform.Input;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;
 

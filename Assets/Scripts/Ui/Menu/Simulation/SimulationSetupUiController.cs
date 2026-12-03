@@ -8,7 +8,7 @@ using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Mvc;
+using EmpireAtWar.Platform.Assets;
 using EmpireAtWar.Ui.Base;
 
 namespace EmpireAtWar.Ui.Menu.Simulation

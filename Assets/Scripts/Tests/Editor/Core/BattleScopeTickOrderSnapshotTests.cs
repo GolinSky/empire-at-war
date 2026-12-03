@@ -6,8 +6,8 @@ using System.Threading;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Repository;
-using EmpireAtWar.Services.Settings;
+using EmpireAtWar.Platform.Assets;
+using EmpireAtWar.Platform.Settings;
 using EmpireAtWar.Services.VContainer;
 using EmpireAtWar.Ui.Hud.UnitOverlays;
 using NUnit.Framework;
@@ -54,7 +54,7 @@ namespace EmpireAtWar.Tests.Editor
             "EmpireAtWar.Ui.Hud.UnitOverlays.HardPointOverlayPresenter",
             "EmpireAtWar.Battle.Orders.UnitHoverService",
             "EmpireAtWar.Ui.Base.Tooltip.WorldTooltipPresenter",
-            "EmpireAtWar.Services.Saves.BattleAutosave",
+            "EmpireAtWar.Platform.Saves.BattleAutosave",
             "EmpireAtWar.Battle.Flow.EnemyBaseFogLift",
             "EmpireAtWar.Battle.Flow.BattleClock",
             "EmpireAtWar.Battle.Flow.BattleOutcomeService",
@@ -68,24 +68,24 @@ namespace EmpireAtWar.Tests.Editor
             "EmpireAtWar.Battle.Abilities.GravityWellEffects",
             "EmpireAtWar.Battle.Abilities.ShipAbilityService",
             "EmpireAtWar.Ui.Hud.Orders.MarkerInputController",
-            "EmpireAtWar.Services.Analytics.PerformanceAnalyticsSampler",
+            "EmpireAtWar.Platform.Analytics.PerformanceAnalyticsSampler",
             "EmpireAtWar.Ui.Hud.CoreGame.CoreGameUiController",
-            "EmpireAtWar.Services.Input.ControlGroupInput",
+            "EmpireAtWar.Platform.Input.ControlGroupInput",
             "EmpireAtWar.Ui.Hud.Orders.ControlGroupUiController",
             "EmpireAtWar.Battle.Health.HardPointExplosionPool",
             "EmpireAtWar.Battle.Health.HullScorchBlastPool",
             "EmpireAtWar.Battle.Combat.MuzzleBlastPool",
             "EmpireAtWar.Services.Timing.SlowTickService",
-            "EmpireAtWar.Services.Audio.InterfaceSfxService",
+            "EmpireAtWar.Platform.Audio.InterfaceSfxService",
             "EmpireAtWar.Battle.Combat.BoltFlightBatch",
             "EmpireAtWar.Battle.Combat.ShotPoolPrewarmer",
             "EmpireAtWar.Battle.Entities.Squadrons.SquadronOrderScheduler",
             "EmpireAtWar.Battle.Combat.IncomingMissileRegistry",
             "EmpireAtWar.Ui.Hud.UnitOverlays.HealthOverlayPresenter",
-            "EmpireAtWar.Services.Camera.CameraService",
+            "EmpireAtWar.Platform.Camera.CameraService",
             "EmpireAtWar.Battle.Entities.BattleMarkerLayer",
-            "EmpireAtWar.Services.Input.PointerGestures",
-            "EmpireAtWar.Services.Camera.CameraInput",
+            "EmpireAtWar.Platform.Input.PointerGestures",
+            "EmpireAtWar.Platform.Camera.CameraInput",
             "EmpireAtWar.Battle.Orders.SelectionInput",
             "EmpireAtWar.Battle.Map.HazardService",
             "EmpireAtWar.Battle.Vision.RadarScanService",

@@ -5,7 +5,7 @@ using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.Input;
+using EmpireAtWar.Platform.Input;
 using EmpireAtWar.Ui.Base.Popups;
 
 namespace EmpireAtWar.Ui.Hud.Economy

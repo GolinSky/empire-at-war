@@ -3,11 +3,10 @@ using System.Globalization;
 using System.Text;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Platform.Diagnostics.Telemetry;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace EmpireAtWar.Components.Weapon
+namespace EmpireAtWar.Platform.Diagnostics
 {
     /// <summary>
     /// Dev-only record of what each unit type really fired, dealt and lost in a battle, for comparison with the Battle Simulator.

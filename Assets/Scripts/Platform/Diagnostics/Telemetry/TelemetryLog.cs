@@ -4,7 +4,7 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace EmpireAtWar.Platform.Diagnostics.Telemetry
+namespace EmpireAtWar.Platform.Diagnostics
 {
     /// <summary>
     /// One streaming telemetry CSV: rows are buffered and appended every <see cref="FLUSH_INTERVAL"/> unscaled

@@ -2,7 +2,7 @@ using System;
 using System.Text;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Repository.Data;
+using EmpireAtWar.Platform.Assets;
 using UnityEditor;
 using UnityEngine;
 

@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Unity.Profiling;
+using EmpireAtWar.Platform.Diagnostics;
 using VContainer.Internal;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-using EmpireAtWar.Services.Timing;
 #endif
 
 namespace EmpireAtWar.Lifecycle

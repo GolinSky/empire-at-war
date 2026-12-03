@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Components.Weapon;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Entities

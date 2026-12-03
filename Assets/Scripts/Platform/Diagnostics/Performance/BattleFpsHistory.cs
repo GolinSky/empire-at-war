@@ -2,11 +2,11 @@
 using System;
 using System.IO;
 using EmpireAtWar.Battle.Flow;
-using EmpireAtWar.Services.Timing;
+using EmpireAtWar.Platform.Analytics;
 using UnityEngine;
 using UnityEngine.Profiling;
 
-namespace EmpireAtWar.Services.Analytics
+namespace EmpireAtWar.Platform.Diagnostics
 {
     internal sealed class BattleFpsHistory
     {

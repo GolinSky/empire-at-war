@@ -5,7 +5,7 @@ using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.Camera;
+using EmpireAtWar.Platform.Camera;
 using NUnit.Framework;
 using UnityEngine;
 

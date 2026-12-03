@@ -1,7 +1,7 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using UnityEngine;
 
-namespace EmpireAtWar.Services.Timing
+namespace EmpireAtWar.Platform.Diagnostics
 {
     /// <summary>
     /// Marks frames disturbed by the measurement tools themselves (Profiler saves, allocation decoding,

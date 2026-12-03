@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using EmpireAtWar.Services.Audio;
-using EmpireAtWar.Services.Graphics;
-using EmpireAtWar.Services.Settings;
+using EmpireAtWar.Platform.Audio;
+using EmpireAtWar.Platform.Graphics;
+using EmpireAtWar.Platform.Settings;
 using EmpireAtWar.Ui.Menu.Settings;
 using NUnit.Framework;
 using UnityEngine;

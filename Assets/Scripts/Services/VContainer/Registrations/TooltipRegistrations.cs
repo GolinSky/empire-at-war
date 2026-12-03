@@ -1,4 +1,4 @@
-using EmpireAtWar.Mvc;
+using EmpireAtWar.Platform.Assets;
 using EmpireAtWar.Ui.Base.Tooltip;
 using global::VContainer;
 

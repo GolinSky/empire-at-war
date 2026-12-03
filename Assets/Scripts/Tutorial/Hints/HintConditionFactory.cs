@@ -7,7 +7,7 @@ using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Services.Camera;
+using EmpireAtWar.Platform.Camera;
 using EmpireAtWar.Ui.Base.Tooltip;
 using EmpireAtWar.Ui.Hud.Economy;
 using EmpireAtWar.Ui.Hud.Map;

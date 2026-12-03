@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using EmpireAtWar.Repository.Data;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEditor.AddressableAssets.Settings;
 using UnityEngine;
+using EmpireAtWar.Platform.Assets;
 
 namespace EmpireAtWar.Editor
 {

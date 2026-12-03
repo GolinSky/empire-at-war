@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace EmpireAtWar.Services.Analytics
+namespace EmpireAtWar.Platform.Diagnostics
 {
     /// <summary>Quarter-millisecond buckets below 100 ms; keep the slow tail at its measured precision.</summary>
     public sealed class FrameTimeHistogram

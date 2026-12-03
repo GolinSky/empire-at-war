@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.Camera;
+using EmpireAtWar.Platform.Camera;
 using Unity.Profiling;
 using UnityEngine;
 

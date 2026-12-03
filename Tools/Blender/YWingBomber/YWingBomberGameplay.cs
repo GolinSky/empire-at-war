@@ -8,7 +8,6 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Components.TeamColor;
 using Object = UnityEngine.Object;
 
 public static class YWingBomberGameplay

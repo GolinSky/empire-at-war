@@ -6,10 +6,10 @@ using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Services.Camera;
-using EmpireAtWar.Services.Input;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
+using EmpireAtWar.Platform.Camera;
+using EmpireAtWar.Platform.Input;
 using EmpireAtWar.Ui.Hud.Shared;
 using EmpireAtWar.Ui.Hud.UnitOverlays;
 

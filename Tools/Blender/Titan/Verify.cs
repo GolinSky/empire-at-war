@@ -8,7 +8,6 @@ using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEngine;
-using EmpireAtWar.Services.ShipAbilities;
 
 public static class VerifyTitan
 {

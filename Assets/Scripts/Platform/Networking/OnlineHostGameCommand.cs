@@ -1,0 +1,27 @@
+using EmpireAtWar.Battle.Flow;
+using EmpireAtWar.Platform.Saves;
+
+namespace EmpireAtWar.Platform.Networking
+{
+    /// <summary>
+    /// Online host's battle <see cref="IGameFlow"/>: restarting the battle restarts the match on every PC.
+    /// Leaving and loading go to the regular command.
+    /// </summary>
+    public sealed class OnlineHostGameCommand : IGameFlow
+    {
+        private readonly GameFlow _offline;
+        private readonly OnlineMatchService _online;
+
+        public OnlineHostGameCommand(GameFlow offline, OnlineMatchService online)
+        {
+            _offline = offline;
+            _online = online;
+        }
+
+        public void StartBattle(BattleDefinition definition) => _online.RestartMatch(definition);
+
+        public void LoadBattle(BattleSave save) => _offline.LoadBattle(save);
+
+        public void ExitGame() => _offline.ExitGame();
+    }
+}

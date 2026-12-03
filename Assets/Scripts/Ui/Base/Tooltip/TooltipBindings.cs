@@ -1,5 +1,5 @@
 using System.Linq;
-using EmpireAtWar.Services.Input;
+using EmpireAtWar.Platform.Input;
 
 namespace EmpireAtWar.Ui.Base.Tooltip
 {

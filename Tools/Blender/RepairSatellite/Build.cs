@@ -4,7 +4,6 @@ using System.Linq;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Map;
-using EmpireAtWar.Components.Weapon;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEditor.AddressableAssets;

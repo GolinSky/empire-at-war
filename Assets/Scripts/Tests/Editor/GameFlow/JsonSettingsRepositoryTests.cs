@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 using System.Text.RegularExpressions;
-using EmpireAtWar.Services.Settings;
+using EmpireAtWar.Platform.Settings;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;

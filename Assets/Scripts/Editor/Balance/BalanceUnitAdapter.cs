@@ -9,7 +9,7 @@ using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Repository.Data;
+using EmpireAtWar.Platform.Assets;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;

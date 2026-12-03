@@ -1,7 +1,7 @@
 using System;
-using EmpireAtWar.Services.Input;
 using UnityEngine.InputSystem;
 using EmpireAtWar.Lifecycle;
+using EmpireAtWar.Platform.Input;
 
 namespace EmpireAtWar.Battle.Orders
 {

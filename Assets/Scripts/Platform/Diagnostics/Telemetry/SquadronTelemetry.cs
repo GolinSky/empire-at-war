@@ -1,10 +1,9 @@
 using System.Diagnostics;
 using System.Globalization;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Platform.Diagnostics.Telemetry;
 using UnityEngine;
 
-namespace EmpireAtWar.Services.Squadrons
+namespace EmpireAtWar.Platform.Diagnostics
 {
     /// <summary>
     /// Dev-only squadron and hangar timeline for every player: hangar launches, bay and hangar shutdowns,

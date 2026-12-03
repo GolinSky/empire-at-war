@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Services.Input;
 using EmpireAtWar.Lifecycle;
+using EmpireAtWar.Platform.Input;
 
 namespace EmpireAtWar.Ui.Base
 {

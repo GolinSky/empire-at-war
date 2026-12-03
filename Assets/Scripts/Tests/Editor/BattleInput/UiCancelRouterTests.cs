@@ -1,5 +1,5 @@
 using System;
-using EmpireAtWar.Services.Input;
+using EmpireAtWar.Platform.Input;
 using EmpireAtWar.Ui.Base;
 using NUnit.Framework;
 

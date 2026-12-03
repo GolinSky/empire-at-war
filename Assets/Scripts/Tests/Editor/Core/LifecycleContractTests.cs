@@ -4,7 +4,7 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Mvc;
+using EmpireAtWar.Platform.Assets;
 using EmpireAtWar.Services.VContainer;
 using NUnit.Framework;
 using UnityEngine;

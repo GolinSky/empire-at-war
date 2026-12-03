@@ -4,11 +4,10 @@ using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Platform.Networking;
 using NUnit.Framework;
 using System.Collections.Generic;
 using System.Reflection;
-using EmpireAtWar.Services.Networking;
-using EmpireAtWar.Services.Networking.States;
 using UnityEngine;
 
 namespace EmpireAtWar.Tests.Editor

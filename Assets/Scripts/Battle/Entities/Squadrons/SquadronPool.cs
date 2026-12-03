@@ -5,10 +5,10 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Mvc;
 using Unity.Profiling;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
+using EmpireAtWar.Platform.Assets;
 
 namespace EmpireAtWar.Battle.Entities.Squadrons
 {

@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Services.Networking.Online;
+using EmpireAtWar.Platform.Networking;
 
 namespace EmpireAtWar.Ui.Menu.Online
 {

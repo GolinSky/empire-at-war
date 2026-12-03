@@ -4,7 +4,7 @@ using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
 using UnityEngine;
 
-namespace EmpireAtWar.Services.Diagnostics
+namespace EmpireAtWar.Platform.Diagnostics
 {
     public sealed class BattleCrashContextTracker : IInitializable, ILateDisposable, ITickable, IObserver<BattleState>
     {

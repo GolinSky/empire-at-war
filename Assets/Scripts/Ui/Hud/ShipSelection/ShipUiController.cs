@@ -7,13 +7,13 @@ using EmpireAtWar.Battle.Players;
 using System;
 using UnityEngine;
 using System.Collections.Generic;
-using EmpireAtWar.Services.Camera;
-using EmpireAtWar.Services.Settings;
+using EmpireAtWar.Platform.Camera;
+using EmpireAtWar.Platform.Input;
+using EmpireAtWar.Platform.Settings;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Base.Tooltip;
 using EmpireAtWar.Views;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.Input;
 
 namespace EmpireAtWar.Ui.Hud.ShipSelection
 {

@@ -6,7 +6,7 @@ using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.Camera;
+using EmpireAtWar.Platform.Camera;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

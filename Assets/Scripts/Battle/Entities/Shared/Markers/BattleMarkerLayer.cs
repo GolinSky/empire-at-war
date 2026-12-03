@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Entities.CinematicCamera.Model;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.Camera;
+using EmpireAtWar.Platform.Camera;
 using EmpireAtWar.Services.Layer;
 using Unity.Profiling;
 using UnityEngine;

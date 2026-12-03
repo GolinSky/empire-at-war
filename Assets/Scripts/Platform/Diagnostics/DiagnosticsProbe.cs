@@ -3,7 +3,7 @@ using System;
 using UnityEngine;
 using UnityEngine.Diagnostics;
 
-namespace EmpireAtWar.Services.Diagnostics
+namespace EmpireAtWar.Platform.Diagnostics
 {
     /// <summary>Explicit command-line probes for a disposable development player only.</summary>
     public static class DiagnosticsProbe

@@ -3,8 +3,8 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.Settings;
-using EmpireAtWar.Services.ShipAbilities;
+using EmpireAtWar.Platform.Diagnostics;
+using EmpireAtWar.Platform.Settings;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Abilities

@@ -2,7 +2,7 @@ using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
 using System;
 using EmpireAtWar.Components.Radar;
-using EmpireAtWar.Services.Camera;
+using EmpireAtWar.Platform.Camera;
 using EmpireAtWar.Services.VContainer;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Hud.CoreGame;

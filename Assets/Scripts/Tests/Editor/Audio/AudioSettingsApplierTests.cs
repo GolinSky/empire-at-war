@@ -1,6 +1,6 @@
 using System.Collections;
-using EmpireAtWar.Services.Audio;
-using EmpireAtWar.Services.Settings;
+using EmpireAtWar.Platform.Audio;
+using EmpireAtWar.Platform.Settings;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

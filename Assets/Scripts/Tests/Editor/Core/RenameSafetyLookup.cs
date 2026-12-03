@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
-using EmpireAtWar.Repository.Data;
+using EmpireAtWar.Platform.Assets;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.AddressableAssets;

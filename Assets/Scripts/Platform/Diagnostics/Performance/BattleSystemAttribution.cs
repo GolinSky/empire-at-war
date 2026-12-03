@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.Profiling;
 using Stopwatch = System.Diagnostics.Stopwatch;
 
-namespace EmpireAtWar.Services.Timing
+namespace EmpireAtWar.Platform.Diagnostics
 {
     internal static class BattleSystemAttribution
     {

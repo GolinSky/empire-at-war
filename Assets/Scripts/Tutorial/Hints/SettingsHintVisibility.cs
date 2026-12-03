@@ -1,4 +1,4 @@
-using EmpireAtWar.Services.Settings;
+using EmpireAtWar.Platform.Settings;
 
 namespace EmpireAtWar.Tutorial.Hints
 {

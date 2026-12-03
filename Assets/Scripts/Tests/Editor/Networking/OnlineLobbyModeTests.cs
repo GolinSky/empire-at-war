@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using EmpireAtWar.Battle.Map;
-using EmpireAtWar.Services.Networking.Online;
+using EmpireAtWar.Platform.Networking;
 using EmpireAtWar.Services.Networking.Online.Messages;
 using EmpireAtWar.Ui.Menu.Skirmish;
 using kcp2k;

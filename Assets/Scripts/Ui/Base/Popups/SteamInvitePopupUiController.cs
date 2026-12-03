@@ -1,5 +1,5 @@
 using System;
-using EmpireAtWar.Services.Networking.Online;
+using EmpireAtWar.Platform.Networking;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Base.Tooltip;
 using EmpireAtWar.Ui.Menu.Online;

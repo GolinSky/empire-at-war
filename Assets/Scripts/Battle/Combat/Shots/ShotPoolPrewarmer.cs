@@ -10,9 +10,9 @@ using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Mvc;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
+using EmpireAtWar.Platform.Assets;
 
 namespace EmpireAtWar.Battle.Combat
 {

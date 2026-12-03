@@ -4,7 +4,7 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.Networking;
+using EmpireAtWar.Platform.Networking;
 using EmpireAtWar.Services.Networking.Messages;
 using Mirror;
 using NUnit.Framework;

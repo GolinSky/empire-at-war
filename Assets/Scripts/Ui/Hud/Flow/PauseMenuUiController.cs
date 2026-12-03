@@ -1,9 +1,9 @@
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.Saves;
-using EmpireAtWar.Services.Input;
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Platform.Input;
+using EmpireAtWar.Platform.Saves;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Base.Tooltip;
 using EmpireAtWar.Ui.Hud.CoreGame;

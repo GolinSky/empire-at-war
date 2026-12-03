@@ -2,7 +2,7 @@ using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.Input;
+using EmpireAtWar.Platform.Input;
 
 namespace EmpireAtWar.Battle.Orders
 {

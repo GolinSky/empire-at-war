@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Services.Networking;
+using EmpireAtWar.Platform.Networking;
 using EmpireAtWar.Services.Networking.Messages;
 using Mirror;
 using NUnit.Framework;

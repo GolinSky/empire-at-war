@@ -1,8 +1,8 @@
 using EmpireAtWar.Battle.Map;
+using EmpireAtWar.Platform.Audio;
+using EmpireAtWar.Platform.Input;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.Input;
-using EmpireAtWar.Services.Audio;
 using EmpireAtWar.Ui.Base.Tooltip;
 using EmpireAtWar.Ui.Hud.Notifications;
 using UnityEngine;

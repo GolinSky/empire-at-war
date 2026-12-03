@@ -178,7 +178,7 @@ public static class VaderIntegration
             row.FindPropertyRelative("reason").stringValue=pair.Item1==164?"Two lasers deliver 400 raw DPS, above Republic hero fighters.":"Standard TIE laser tuning with explicit Vader squadron ownership.";
             if(pair.Item1==164)row.FindPropertyRelative("damageMultiplier").floatValue=18f;
         }
-        var donor=((EmpireAtWar.Services.Audio.ShipSfxData)audio.targetObject).GetUnit(SquadronType.TIEFighter);
+        var donor=((EmpireAtWar.Platform.Audio.ShipSfxData)audio.targetObject).GetUnit(SquadronType.TIEFighter);
         Row(audio.FindProperty("squadrons.keyValue"),208).FindPropertyRelative("value").boxedValue=donor;
         foreach(var so in new[]{mapping,reinforcement,faction,ui,tooltip,weapons,audio})Save(so);
         var settings=UnityEditor.AddressableAssets.AddressableAssetSettingsDefaultObject.Settings;

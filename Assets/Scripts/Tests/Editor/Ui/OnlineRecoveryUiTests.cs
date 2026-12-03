@@ -1,4 +1,4 @@
-using EmpireAtWar.Services.Networking.Online;
+using EmpireAtWar.Platform.Networking;
 using EmpireAtWar.Ui.Menu.Online;
 using NUnit.Framework;
 using TMPro;

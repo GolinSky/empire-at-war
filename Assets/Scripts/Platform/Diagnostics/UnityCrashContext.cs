@@ -2,11 +2,10 @@ using System.Globalization;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.Versioning;
 using UnityEngine;
 using UnityEngine.CrashReportHandler;
 
-namespace EmpireAtWar.Services.Diagnostics
+namespace EmpireAtWar.Platform.Diagnostics
 {
     public sealed class UnityCrashContext : ICrashContext
     {

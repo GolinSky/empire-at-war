@@ -1,4 +1,4 @@
-using EmpireAtWar.Services.Versioning;
+using EmpireAtWar.Platform.Diagnostics;
 using EmpireAtWar.Ui.Menu.Main;
 using NUnit.Framework;
 using TMPro;

@@ -1,8 +1,8 @@
 using System;
 using System.Linq;
 using EmpireAtWar.Battle.Flow;
-using EmpireAtWar.Services.Saves;
-using EmpireAtWar.Services.Settings;
+using EmpireAtWar.Platform.Saves;
+using EmpireAtWar.Platform.Settings;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Base.Popups;
 using EmpireAtWar.Ui.Base.Tooltip;
@@ -20,7 +20,7 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
-using GameSettingsService = EmpireAtWar.Services.Settings.SettingsService;
+using GameSettingsService = EmpireAtWar.Platform.Settings.SettingsService;
 using SurvivalSetupModel = EmpireAtWar.Ui.Menu.Survival.SurvivalModel;
 
 namespace EmpireAtWar.Tests.Editor

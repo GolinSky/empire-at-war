@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Reflection;
-using EmpireAtWar.Services.Input;
-using EmpireAtWar.Services.Settings;
+using EmpireAtWar.Platform.Input;
+using EmpireAtWar.Platform.Settings;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;

@@ -1,8 +1,8 @@
 using System;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Platform.Camera;
 using EmpireAtWar.Tests.Editor;
 using EmpireAtWar.Entities.CinematicCamera.Model;
-using EmpireAtWar.Services.Camera;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

@@ -11,14 +11,14 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using EmpireAtWar.Mvc;
-using EmpireAtWar.Services.Saves;
+using EmpireAtWar.Platform.Input;
+using EmpireAtWar.Platform.Saves;
+using EmpireAtWar.Platform.Settings;
 using EmpireAtWar.Services.Networking.Messages;
 using EmpireAtWar.Ui.Hud.ShipSelection;
 using NUnit.Framework;
 using UnityEngine;
-using EmpireAtWar.Services.Input;
 using EmpireAtWar.Ui.Base;
-using EmpireAtWar.Services.Settings;
 
 namespace EmpireAtWar.Tests.Editor
 {

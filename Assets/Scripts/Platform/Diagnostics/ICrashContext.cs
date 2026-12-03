@@ -2,7 +2,7 @@ using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 
-namespace EmpireAtWar.Services.Diagnostics
+namespace EmpireAtWar.Platform.Diagnostics
 {
     public interface ICrashContext
     {

@@ -3,10 +3,9 @@ using System.Globalization;
 using System.Text;
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Platform.Diagnostics.Telemetry;
 using UnityEngine;
 
-namespace EmpireAtWar.Services.ShipAbilities
+namespace EmpireAtWar.Platform.Diagnostics
 {
     /// <summary>
     /// Every build, offline and online (each client decides auto power for its own ships): one CSV row per caster

@@ -1,8 +1,7 @@
 using System;
 using System.Reflection;
 using System.Threading;
-using EmpireAtWar.Repository;
-using EmpireAtWar.Repository.Data;
+using EmpireAtWar.Platform.Assets;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine.ResourceManagement;

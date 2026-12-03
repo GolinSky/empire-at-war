@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Abilities;
-using EmpireAtWar.Services.Input;
+using EmpireAtWar.Platform.Input;
 
 namespace EmpireAtWar.Ui.Base.Tooltip
 {

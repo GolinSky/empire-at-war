@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using Stopwatch = System.Diagnostics.Stopwatch;
 
-namespace EmpireAtWar.Services.Timing
+namespace EmpireAtWar.Platform.Diagnostics
 {
     internal sealed class BattleHitchCapture
     {

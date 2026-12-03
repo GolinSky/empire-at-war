@@ -1,7 +1,7 @@
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.Camera;
-using EmpireAtWar.Services.Input;
-using EmpireAtWar.Services.Settings;
+using EmpireAtWar.Platform.Camera;
+using EmpireAtWar.Platform.Input;
+using EmpireAtWar.Platform.Settings;
 using EmpireAtWar.Tutorial.Hints;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Base.Anchors;

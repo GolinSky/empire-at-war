@@ -114,7 +114,7 @@ public static class VerifyBothanAssaultCruiser
         var abilities=data.FindProperty("abilities");Check(abilities.arraySize==2 && abilities.GetArrayElementAtIndex(0).intValue==42 && abilities.GetArrayElementAtIndex(1).intValue==22,"Ability loadout");
         var audio=Load("Assets/Settings/Data/Models/Audio/ShipSfxData.asset");
         var weaponData=AssetDatabase.LoadAssetAtPath<EmpireAtWar.Battle.Combat.WeaponsData>("Assets/Settings/Data/Models/Weapon/WeaponsData.asset");
-        var soundData=(EmpireAtWar.Services.Audio.ShipSfxData)audio.targetObject;
+        var soundData=(EmpireAtWar.Platform.Audio.ShipSfxData)audio.targetObject;
         foreach(int profile in profiles)
         {
             var type=(EmpireAtWar.Battle.Combat.WeaponType)profile;

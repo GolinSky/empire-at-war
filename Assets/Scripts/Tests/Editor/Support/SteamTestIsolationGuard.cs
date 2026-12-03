@@ -1,6 +1,6 @@
-using EmpireAtWar.Services.Networking.Online;
 using UnityEditor;
 using UnityEditor.TestTools.TestRunner.Api;
+using EmpireAtWar.Platform.Networking;
 
 /// <summary>
 /// Keeps the real Steam API off for every test run (Editor UI, CLI and Pipeline runs alike). Tests build project

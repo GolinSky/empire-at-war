@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.Networking.Online;
+using EmpireAtWar.Platform.Networking;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Menu.Online;
 

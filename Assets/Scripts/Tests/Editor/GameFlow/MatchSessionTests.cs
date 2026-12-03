@@ -2,7 +2,7 @@ using System;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.Networking.Online;
+using EmpireAtWar.Platform.Networking;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

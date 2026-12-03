@@ -1,5 +1,5 @@
-using EmpireAtWar.Mvc;
 using UnityEngine;
+using EmpireAtWar.Platform.Assets;
 using VContainer;
 using EmpireAtWar.Lifecycle;
 

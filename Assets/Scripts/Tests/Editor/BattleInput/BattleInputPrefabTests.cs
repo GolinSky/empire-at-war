@@ -1,6 +1,6 @@
 using System.Linq;
+using EmpireAtWar.Platform.Input;
 using EmpireAtWar.Ui.Base;
-using EmpireAtWar.Services.Input;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

@@ -1,5 +1,5 @@
-using EmpireAtWar.Services.Networking.Diagnostics;
-using EmpireAtWar.Services.Settings;
+using EmpireAtWar.Platform.Networking;
+using EmpireAtWar.Platform.Settings;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;

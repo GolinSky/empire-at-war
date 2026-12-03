@@ -1,6 +1,6 @@
 using System.Collections.Generic;
-using EmpireAtWar.Services.Input;
-using EmpireAtWar.Services.Settings;
+using EmpireAtWar.Platform.Input;
+using EmpireAtWar.Platform.Settings;
 
 namespace EmpireAtWar.Ui.Menu.Settings
 {

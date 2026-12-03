@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using UnityEngine;
 
-namespace EmpireAtWar.Platform.Diagnostics.Telemetry
+namespace EmpireAtWar.Platform.Diagnostics
 {
     /// <summary>
     /// Where every telemetry writer puts its files: persistentDataPath/BattleTelemetry/&lt;scene&gt;_&lt;time&gt;&lt;suffix&gt;.

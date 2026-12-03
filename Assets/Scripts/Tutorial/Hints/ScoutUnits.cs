@@ -1,7 +1,7 @@
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
-using EmpireAtWar.Mvc;
+using EmpireAtWar.Platform.Assets;
 
 namespace EmpireAtWar.Tutorial.Hints
 {

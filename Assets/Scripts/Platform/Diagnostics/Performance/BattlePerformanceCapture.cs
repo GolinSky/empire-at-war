@@ -1,12 +1,11 @@
 using System;
 using System.IO;
 using System.Threading.Tasks;
-using EmpireAtWar.Services.Analytics;
-using EmpireAtWar.Services.Versioning;
 using Unity.Profiling;
 using UnityEngine;
+using EmpireAtWar.Services.Timing;
 
-namespace EmpireAtWar.Services.Timing
+namespace EmpireAtWar.Platform.Diagnostics
 {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
     public sealed class BattlePerformanceCapture : MonoBehaviour

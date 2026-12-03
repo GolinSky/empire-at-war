@@ -1,7 +1,8 @@
 using System;
 using UnityEngine;
+using EmpireAtWar.Utils.Random;
 
-namespace EmpireAtWar.Utils.Random
+namespace EmpireAtWar.Platform.Audio
 {
     [Serializable]
     public class RandomAudioClips : RandomFromArray<AudioClip>

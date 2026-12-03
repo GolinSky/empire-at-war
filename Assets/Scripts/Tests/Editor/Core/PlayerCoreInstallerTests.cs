@@ -5,6 +5,7 @@ using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Mvc;
+using EmpireAtWar.Platform.Assets;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

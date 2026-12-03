@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace EmpireAtWar.Mvc
+namespace EmpireAtWar.Platform.Assets
 {
     public interface IAssetService
     {

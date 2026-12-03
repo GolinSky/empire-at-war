@@ -7,8 +7,8 @@ using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.Camera;
 using EmpireAtWar.Lifecycle;
+using EmpireAtWar.Platform.Camera;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Flow

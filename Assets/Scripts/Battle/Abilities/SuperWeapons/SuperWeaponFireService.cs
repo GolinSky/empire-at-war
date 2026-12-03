@@ -5,12 +5,12 @@ using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Components.Weapon;
-using EmpireAtWar.Services.Audio;
 using UnityEngine;
 using Object = UnityEngine.Object;
 using Random = UnityEngine.Random;
 using EmpireAtWar.Lifecycle;
+using EmpireAtWar.Platform.Audio;
+using EmpireAtWar.Platform.Diagnostics;
 using EmpireAtWar.Utils;
 
 namespace EmpireAtWar.Battle.Abilities

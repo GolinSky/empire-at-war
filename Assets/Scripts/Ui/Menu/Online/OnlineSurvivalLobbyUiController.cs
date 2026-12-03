@@ -4,7 +4,7 @@ using EmpireAtWar.Battle.Players;
 using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.Networking.Online;
+using EmpireAtWar.Platform.Networking;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Base.Popups;
 using EmpireAtWar.Ui.Base.Tooltip;

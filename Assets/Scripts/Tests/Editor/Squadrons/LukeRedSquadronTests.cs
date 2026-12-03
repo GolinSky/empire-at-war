@@ -5,7 +5,7 @@ using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Repository.Data;
+using EmpireAtWar.Platform.Assets;
 using EmpireAtWar.Ui.Hud.ShipSelection;
 using NUnit.Framework;
 using UnityEditor;

@@ -1,7 +1,7 @@
 using System;
 using EmpireAtWar.Battle.Flow;
-using EmpireAtWar.Services.Input;
-using EmpireAtWar.Services.Saves;
+using EmpireAtWar.Platform.Input;
+using EmpireAtWar.Platform.Saves;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

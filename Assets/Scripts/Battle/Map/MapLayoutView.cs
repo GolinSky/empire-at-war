@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading;
 using UnityEngine;
 using EmpireAtWar.Models.SkirmishCamera;
-using EmpireAtWar.Services.Camera;
+using EmpireAtWar.Platform.Camera;
 using VContainer;
 
 namespace EmpireAtWar.Battle.Map

@@ -3,7 +3,6 @@ using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Components.Weapon;
 using EmpireAtWar.Mvc;
 using UnityEngine;
 

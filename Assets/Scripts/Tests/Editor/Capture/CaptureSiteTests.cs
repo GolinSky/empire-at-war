@@ -1,10 +1,9 @@
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.Networking.Online;
-using EmpireAtWar.Services.Networking.States;
-using EmpireAtWar.Services.Saves;
 using System.Collections.Generic;
 using System.Reflection;
+using EmpireAtWar.Platform.Networking;
+using EmpireAtWar.Platform.Saves;
 using EmpireAtWar.Ui.Base.Tooltip;
 using EmpireAtWar.Ui.Hud.Map;
 using EmpireAtWar.Ui.Hud.Shared;

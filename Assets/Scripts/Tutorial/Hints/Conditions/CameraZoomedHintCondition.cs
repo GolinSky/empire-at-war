@@ -1,4 +1,4 @@
-using EmpireAtWar.Services.Camera;
+using EmpireAtWar.Platform.Camera;
 
 namespace EmpireAtWar.Tutorial.Hints
 {

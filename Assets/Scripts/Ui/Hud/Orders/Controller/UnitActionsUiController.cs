@@ -4,9 +4,9 @@ using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Orders;
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Platform.Input;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.Input;
 using EmpireAtWar.Ui.Base.Tooltip;
 
 namespace EmpireAtWar.Ui.Hud.Orders

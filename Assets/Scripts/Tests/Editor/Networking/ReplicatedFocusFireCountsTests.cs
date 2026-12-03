@@ -1,5 +1,5 @@
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Services.Networking;
+using EmpireAtWar.Platform.Networking;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

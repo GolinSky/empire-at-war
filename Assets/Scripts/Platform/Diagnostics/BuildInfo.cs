@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using UnityEngine;
 
-namespace EmpireAtWar.Services.Versioning
+namespace EmpireAtWar.Platform.Diagnostics
 {
     /// <summary>
     /// Identity of the running player. The build writes it next to the player data;

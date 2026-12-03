@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.Networking.Online;
+using EmpireAtWar.Platform.Networking;
 
 namespace EmpireAtWar.Ui.Hud.Shared
 {

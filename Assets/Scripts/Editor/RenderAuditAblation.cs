@@ -1,6 +1,6 @@
 using System;
 using System.Linq;
-using EmpireAtWar.Services.Camera;
+using EmpireAtWar.Platform.Camera;
 using EmpireAtWar.Services.VContainer;
 using Unity.Pipeline.Commands;
 using UnityEditor;

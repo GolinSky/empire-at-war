@@ -2,8 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using EmpireAtWar.Services.Timing;
-using EmpireAtWar.Services.Analytics;
+using EmpireAtWar.Platform.Diagnostics;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Timing

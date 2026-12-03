@@ -1,6 +1,6 @@
 using System.IO;
-using EmpireAtWar.Services.Timing;
 using UnityEditor;
+using EmpireAtWar.Platform.Diagnostics;
 
 namespace EmpireAtWar.Editor
 {

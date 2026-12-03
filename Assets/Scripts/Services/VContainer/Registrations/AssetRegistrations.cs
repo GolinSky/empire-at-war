@@ -1,5 +1,5 @@
-using EmpireAtWar.Mvc;
 using UnityEngine;
+using EmpireAtWar.Platform.Assets;
 using global::VContainer;
 
 namespace EmpireAtWar.Services.VContainer

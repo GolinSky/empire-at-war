@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 using EmpireAtWar.Battle.Map;
-using EmpireAtWar.Repository.Data;
+using EmpireAtWar.Platform.Assets;
 using EmpireAtWar.Ui.Base.Popups;
 using EmpireAtWar.Ui.Menu.Skirmish;
 using MPUIKIT;

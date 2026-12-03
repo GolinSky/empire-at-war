@@ -3,7 +3,7 @@ using EmpireAtWar.Battle.Entities;
 using System.Collections.Generic;
 using System.Numerics;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.Camera;
+using EmpireAtWar.Platform.Camera;
 
 namespace EmpireAtWar.Entities.CinematicCamera.Model
 {

@@ -8,7 +8,7 @@ using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Repository.Data;
+using EmpireAtWar.Platform.Assets;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;

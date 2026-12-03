@@ -1,7 +1,7 @@
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Mvc;
 using System;
 using EmpireAtWar.Lifecycle;
+using EmpireAtWar.Platform.Assets;
 using EmpireAtWar.Services.VContainer;
 using UnityEngine;
 using VContainer;

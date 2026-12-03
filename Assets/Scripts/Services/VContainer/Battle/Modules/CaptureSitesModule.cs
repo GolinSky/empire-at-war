@@ -1,9 +1,9 @@
 using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
-using EmpireAtWar.Mvc;
-using EmpireAtWar.Services.Networking.States;
-using EmpireAtWar.Services.Saves;
+using EmpireAtWar.Platform.Assets;
+using EmpireAtWar.Platform.Networking;
+using EmpireAtWar.Platform.Saves;
 using EmpireAtWar.Ui.Base.Tooltip;
 using EmpireAtWar.Ui.Hud.Map;
 using EmpireAtWar.Ui.Hud.Notifications;

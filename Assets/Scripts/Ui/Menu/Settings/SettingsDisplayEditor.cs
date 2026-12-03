@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using EmpireAtWar.Services.Graphics;
-using EmpireAtWar.Services.Settings;
 using UnityEngine;
+using EmpireAtWar.Platform.Graphics;
+using EmpireAtWar.Platform.Settings;
 
 namespace EmpireAtWar.Ui.Menu.Settings
 {

@@ -1,5 +1,5 @@
-using EmpireAtWar.Services.SceneService;
 using EmpireAtWar.Lifecycle;
+using EmpireAtWar.Platform.Scenes;
 
 namespace EmpireAtWar.Ui.Menu
 {

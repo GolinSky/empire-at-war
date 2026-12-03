@@ -3,10 +3,10 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Text.RegularExpressions;
-using EmpireAtWar.Services.Versioning;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
+using EmpireAtWar.Platform.Diagnostics;
 
 namespace EmpireAtWar.Editor.Versioning
 {

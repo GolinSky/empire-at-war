@@ -1,6 +1,6 @@
+using EmpireAtWar.Platform.Networking;
+using EmpireAtWar.Platform.Scenes;
 using EmpireAtWar.Ui.Base;
-using EmpireAtWar.Services.Networking.Online;
-using EmpireAtWar.Services.SceneService;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Ui.Menu

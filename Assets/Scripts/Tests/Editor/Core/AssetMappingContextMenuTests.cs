@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Editor;
-using EmpireAtWar.Repository.Data;
+using EmpireAtWar.Platform.Assets;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

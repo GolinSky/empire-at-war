@@ -5,9 +5,9 @@ using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.Input;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using EmpireAtWar.Platform.Input;
 using VContainer;
 
 namespace EmpireAtWar.Views.Cheats

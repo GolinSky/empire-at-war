@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Health;
+using EmpireAtWar.Platform.Diagnostics;
 using EmpireAtWar.Services.Timing;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;

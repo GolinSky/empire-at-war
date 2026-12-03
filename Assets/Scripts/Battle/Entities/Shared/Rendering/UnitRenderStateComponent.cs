@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Components.TeamColor;
 using UnityEngine;
+using EmpireAtWar.Platform.Graphics;
 using VContainer;
 
 namespace EmpireAtWar.Battle.Entities

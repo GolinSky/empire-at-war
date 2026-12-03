@@ -1,7 +1,7 @@
 using IngameDebugConsole;
 using UnityEngine;
 
-namespace EmpireAtWar.Services.Diagnostics
+namespace EmpireAtWar.Platform.Diagnostics
 {
     public sealed class DebugConsoleService : MonoBehaviour
     {

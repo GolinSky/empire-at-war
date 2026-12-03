@@ -9,7 +9,6 @@ using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Components.TeamColor;
 public static class YWingBomberVerify
 {
     public static object Main()

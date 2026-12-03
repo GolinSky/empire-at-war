@@ -130,7 +130,7 @@ public static class InspectCD273
         {
             var definition=Enumerable.Range(0,definitions.arraySize).Select(i=>definitions.GetArrayElementAtIndex(i)).Single(p=>p.FindPropertyRelative("weaponType").intValue==type);
             int family=definition.FindPropertyRelative("family").intValue;
-            var resolved=((EmpireAtWar.Services.Audio.ShipSfxData)audio.targetObject).GetWeapon((EmpireAtWar.Battle.Combat.WeaponType)type,(EmpireAtWar.Battle.Combat.WeaponFamily)family);
+            var resolved=((EmpireAtWar.Platform.Audio.ShipSfxData)audio.targetObject).GetWeapon((EmpireAtWar.Battle.Combat.WeaponType)type,(EmpireAtWar.Battle.Combat.WeaponFamily)family);
             Check(resolved!=null,"Resolved weapon audio");
         }
         Check(Enumerable.Range(0,audio.FindProperty("abilities").arraySize).Any(i=>audio.FindProperty("abilities").GetArrayElementAtIndex(i).FindPropertyRelative("abilityId").intValue==ABILITY_ID),"Ability audio");

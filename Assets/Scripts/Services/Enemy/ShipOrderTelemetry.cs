@@ -6,7 +6,7 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Platform.Diagnostics.Telemetry;
+using EmpireAtWar.Platform.Diagnostics;
 using UnityEngine;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 
