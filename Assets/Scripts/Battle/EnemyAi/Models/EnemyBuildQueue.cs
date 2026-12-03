@@ -21,7 +21,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// The human queue rule: at most <paramref name="maxCount"/> of the ID in production, on at most
-        /// <see cref="ProductionModel.MAX_ACTIVE_PIPELINES"/> pipelines. A completed build held for deployment or
+        /// <see cref="PurchaseLimits.MAX_ACTIVE_PIPELINES"/> pipelines. A completed build held for deployment or
         /// placement is the human's reserve pool, not the queue, so it counts against neither (D6).
         /// </summary>
         public bool CanAdd(string requestId, int maxCount)
@@ -37,7 +37,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             return queuedCount < maxCount &&
-                (_pipelineIds.Contains(requestId) || _pipelineIds.Count < ProductionModel.MAX_ACTIVE_PIPELINES);
+                PurchaseLimits.HasPipelineFor(_pipelineIds.Contains(requestId), _pipelineIds.Count);
         }
 
         public void Add(UnitRequest request, float timeLeft) => _builds.Add(new EnemyPendingBuild(request, timeLeft));
@@ -151,7 +151,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                         remaining = pipelineTime;
                     }
                     // Older saves may contain more pipelines than new purchases allow.
-                    else if (_remainingTime.Count >= ProductionModel.MAX_ACTIVE_PIPELINES)
+                    else if (_remainingTime.Count >= PurchaseLimits.MAX_ACTIVE_PIPELINES)
                     {
                         i++;
                         continue;

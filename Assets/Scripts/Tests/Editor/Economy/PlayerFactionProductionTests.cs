@@ -243,7 +243,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             ProductionModel model = CreateModel();
             FactionData data = CreateFactionData(maxCount: 1, buildTime: 30);
-            for (int id = 1; id <= ProductionModel.MAX_ACTIVE_PIPELINES; id++)
+            for (int id = 1; id <= PurchaseLimits.MAX_ACTIVE_PIPELINES; id++)
                 model.QueueUnit(new LevelUnitRequest(data, id));
             UnitRequest structure = platform
                 ? new DefendPlatformUnitRequest(data, DefendPlatformType.Xq6)
@@ -251,7 +251,7 @@ namespace EmpireAtWar.Tests.Editor
 
             Assert.That(model.CanQueueUnit(structure), Is.False);
             Assert.Throws<System.InvalidOperationException>(() => model.QueueUnit(structure));
-            Assert.That(model.GetProductionQueueSnapshots(), Has.Count.EqualTo(ProductionModel.MAX_ACTIVE_PIPELINES));
+            Assert.That(model.GetProductionQueueSnapshots(), Has.Count.EqualTo(PurchaseLimits.MAX_ACTIVE_PIPELINES));
         }
 
         [TestCase(false)]

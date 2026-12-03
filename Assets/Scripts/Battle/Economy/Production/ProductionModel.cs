@@ -32,9 +32,6 @@ namespace EmpireAtWar.Battle.Economy
 
     public class ProductionModel : Model, IProductionModelObserver
     {
-        public const int MAX_ACTIVE_PIPELINES = 7;
-        private const int STANDARD_UNIT_QUEUE_LIMIT = 10;
-
         private readonly StationLevelData _stationLevels;
         private readonly FactionRoster _roster;
         private readonly Dictionary<string, Queue<ProductionQueueItem>> _productionQueues = new();
@@ -103,8 +100,7 @@ namespace EmpireAtWar.Battle.Economy
         {
             if (IsUnitLimitReached(unitRequest)) return false;
 
-            return _productionQueues.ContainsKey(unitRequest.Id) ||
-                _productionQueues.Count < MAX_ACTIVE_PIPELINES;
+            return PurchaseLimits.HasPipelineFor(_productionQueues.ContainsKey(unitRequest.Id), _productionQueues.Count);
         }
 
         public bool IsUnitLimitReached(UnitRequest unitRequest)
@@ -123,22 +119,10 @@ namespace EmpireAtWar.Battle.Economy
                 return true;
             }
 
-            int queueLimit = GetQueueLimit(unitRequest);
+            int queueLimit = PurchaseLimits.GetQueueLimit(unitRequest);
             return queueLimit <= 0 ||
                 (_productionQueues.TryGetValue(unitRequest.Id, out Queue<ProductionQueueItem> queue) &&
                     queue.Count >= queueLimit);
-        }
-
-        internal static int GetQueueLimit(UnitRequest unitRequest) =>
-            GetQueueLimit(unitRequest.FactionData, unitRequest is ShipUnitRequest or SquadronUnitRequest);
-
-        /// <summary>Per-type queue limit; <paramref name="isCombatUnit"/> = ship or squadron. Shared with the AI (W69).</summary>
-        internal static int GetQueueLimit(FactionData data, bool isCombatUnit)
-        {
-            if (data.MaxCount <= 1 || !isCombatUnit)
-                return data.MaxCount;
-
-            return data.IsUnique ? 1 : STANDARD_UNIT_QUEUE_LIMIT;
         }
 
         public void QueueUnit(UnitRequest unitRequest)

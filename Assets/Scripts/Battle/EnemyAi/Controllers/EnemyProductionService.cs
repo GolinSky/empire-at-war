@@ -177,7 +177,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         public void Purchase(UnitRequest unitRequest)
         {
             if (unitRequest is SecondStationLevelUnitRequest secondLevel && !CanUpgradeSecondStation(secondLevel) ||
-                !CanQueue(unitRequest.Id, ProductionModel.GetQueueLimit(unitRequest)) ||
+                !CanQueue(unitRequest.Id, PurchaseLimits.GetQueueLimit(unitRequest)) ||
                 unitRequest is SecondStationUnitRequest && !_enemyStructurePlacementService.TryGetSecondStationPosition(out _) ||
                 !_productionAccess.CanProduce ||
                 unitRequest is LevelUnitRequest &&
@@ -330,7 +330,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _busyPipelines.Add(build.Request.Id);
                 shortest = Mathf.Min(shortest, build.TimeLeft);
             }
-            return _busyPipelines.Count >= ProductionModel.MAX_ACTIVE_PIPELINES ? shortest : 0f;
+            return _busyPipelines.Count >= PurchaseLimits.MAX_ACTIVE_PIPELINES ? shortest : 0f;
         }
 
         /// <summary>True when an unlocked assault capital fits the free purchase capacity (fleet cap plus reserve).</summary>

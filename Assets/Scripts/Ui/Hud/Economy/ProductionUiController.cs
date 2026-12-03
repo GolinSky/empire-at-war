@@ -321,7 +321,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
                 if (queue.UnitRequest.Id == request.Id)
                 {
                     stats.Add(new TooltipStat(label: "Queued", current: queue.Count,
-                        max: ProductionModel.GetQueueLimit(request)));
+                        max: PurchaseLimits.GetQueueLimit(request)));
                     stats.Add(new TooltipStat(label: "Next completion (s)", current: queue.RemainingBuildTime, format: "0"));
                     if (request is ResearchUnitRequest) status = "Already researching";
                 }

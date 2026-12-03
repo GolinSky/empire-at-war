@@ -199,7 +199,7 @@ namespace EmpireAtWar.Tests.Editor
             EnemyBuildQueue builds = new EnemyBuildQueue();
             ProductionModel human = new ProductionModel(null, null);
             FactionData data = CreateFactionData(2, 10);
-            for (int id = 1; id <= ProductionModel.MAX_ACTIVE_PIPELINES; id++)
+            for (int id = 1; id <= PurchaseLimits.MAX_ACTIVE_PIPELINES; id++)
             {
                 LevelUnitRequest request = new LevelUnitRequest(data, id);
                 builds.Add(request, 10f);
@@ -251,7 +251,7 @@ namespace EmpireAtWar.Tests.Editor
 
             restored.Advance(10f, finished.Add);
 
-            Assert.That(finished.Count, Is.EqualTo(ProductionModel.MAX_ACTIVE_PIPELINES));
+            Assert.That(finished.Count, Is.EqualTo(PurchaseLimits.MAX_ACTIVE_PIPELINES));
             Assert.That(restored.Builds.Single().TimeLeft, Is.EqualTo(10f));
             restored.Advance(10f, finished.Add);
             Assert.That(finished.Count, Is.EqualTo(8));
@@ -399,7 +399,7 @@ namespace EmpireAtWar.Tests.Editor
             SuperWeaponModel model = new SuperWeaponModel();
             QueuePurchaseProcessor production = new QueuePurchaseProcessor();
             FactionData data = CreateFactionData(1, 10);
-            for (int id = 1; id <= ProductionModel.MAX_ACTIVE_PIPELINES; id++)
+            for (int id = 1; id <= PurchaseLimits.MAX_ACTIVE_PIPELINES; id++)
                 production.Queue.Add(new LevelUnitRequest(data, id), 10f);
             EnemySuperWeaponController controller = new EnemySuperWeaponController(
                 null, null, null, new ProductionAccess { CanProduce = true }, model, faction, economy,

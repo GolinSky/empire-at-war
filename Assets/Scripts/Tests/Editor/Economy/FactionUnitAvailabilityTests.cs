@@ -545,7 +545,7 @@ namespace EmpireAtWar.Tests.Editor
             var data = new FactionData();
             typeof(FactionData).GetField("<MaxCount>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)
                 .SetValue(data, 1);
-            for (int key = 1; key <= ProductionModel.MAX_ACTIVE_PIPELINES; key++)
+            for (int key = 1; key <= PurchaseLimits.MAX_ACTIVE_PIPELINES; key++)
                 model.QueueUnit(new LevelUnitRequest(data, key));
             var request = new ShipUnitRequest(data, ShipType.HomeOne);
 

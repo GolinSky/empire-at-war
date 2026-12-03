@@ -161,7 +161,7 @@ namespace EmpireAtWar.Tests.Editor
             List<UnitRequest> arrived = new List<UnitRequest>();
             queue.Add(ship, 1f);
             queue.Advance(1f, arrived.Add, minimumReadyCombatUnits: 2);
-            for (int i = 0; i < ProductionModel.MAX_ACTIVE_PIPELINES; i++)
+            for (int i = 0; i < PurchaseLimits.MAX_ACTIVE_PIPELINES; i++)
                 queue.ReserveExternalPipeline(i.ToString());
 
             queue.Advance(1f, arrived.Add);
@@ -462,20 +462,20 @@ namespace EmpireAtWar.Tests.Editor
                     playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: null,
                     secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
                 ShipType[] types = (ShipType[])Enum.GetValues(typeof(ShipType));
-                for (int i = 0; i < ProductionModel.MAX_ACTIVE_PIPELINES; i++)
+                for (int i = 0; i < PurchaseLimits.MAX_ACTIVE_PIPELINES; i++)
                     controller.Purchase(new ShipUnitRequest(data, types[i]));
 
-                controller.Purchase(new ShipUnitRequest(data, types[ProductionModel.MAX_ACTIVE_PIPELINES]));
+                controller.Purchase(new ShipUnitRequest(data, types[PurchaseLimits.MAX_ACTIVE_PIPELINES]));
                 Assert.That(wallet.SpendCount, Is.EqualTo(7));
                 Assert.That(limits.CurrentUnitCapacity, Is.EqualTo(7));
                 Assert.That(limits.ShipOrdersCount, Is.EqualTo(7));
 
                 int sameType = data.MaxCount;
-                Assert.That(ProductionModel.GetQueueLimit(new ShipUnitRequest(data, types[0])),
+                Assert.That(PurchaseLimits.GetQueueLimit(new ShipUnitRequest(data, types[0])),
                     Is.GreaterThan(sameType), "MaxCount no longer limits a ship type.");
                 for (int i = 0; i < sameType; i++)
                     controller.Purchase(new ShipUnitRequest(data, types[0]));
-                int bought = ProductionModel.MAX_ACTIVE_PIPELINES + sameType;
+                int bought = PurchaseLimits.MAX_ACTIVE_PIPELINES + sameType;
                 Assert.That(wallet.SpendCount, Is.EqualTo(bought));
                 Assert.That(limits.CurrentUnitCapacity, Is.EqualTo(bought * data.UnitCapacity));
                 Assert.That(limits.ShipOrdersCount, Is.EqualTo(bought));
@@ -779,7 +779,7 @@ namespace EmpireAtWar.Tests.Editor
 
                 Assert.That(limits.GetReservedCount(UnitLimitKey.From(blocked)), Is.EqualTo(1),
                     "The blocked ship retains its unit limit reservation.");
-                Assert.That(controller.CanQueue(blocked.Id, ProductionModel.GetQueueLimit(blocked)), Is.True,
+                Assert.That(controller.CanQueue(blocked.Id, PurchaseLimits.GetQueueLimit(blocked)), Is.True,
                     "A held ship is the reserve pool, not the queue: its type queues again, as for a human (D6).");
                 // Each retry queries the living stations, the default zone, then falls back to a random spawn point.
                 controller.Advance(0.5f);
@@ -1038,7 +1038,7 @@ namespace EmpireAtWar.Tests.Editor
                 SetBackingField(faction, nameof(FactionData.UnitCapacity), 1);
                 // MaxCount above the human queue limit: only the queue limit stops the purchases.
                 SetBackingField(faction, nameof(FactionData.MaxCount), 100);
-                int humanLimit = ProductionModel.GetQueueLimit(new ShipUnitRequest(faction, ShipType.Venator));
+                int humanLimit = PurchaseLimits.GetQueueLimit(new ShipUnitRequest(faction, ShipType.Venator));
                 Assert.That(humanLimit, Is.LessThan(faction.MaxCount));
                 var controller = CreateProduction(aiState: new IdleAiState(), model: new EnemyFactionModel(null, null),
                     shipFactory: null, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
