@@ -1,7 +1,7 @@
 using System.IO;
 using System.Linq;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Mvc;
+using EmpireAtWar.Core;
 using EmpireAtWar.Platform.Audio;
 using EmpireAtWar.Ui.Base.Popups;
 using EmpireAtWar.Ui.Menu.Skirmish;

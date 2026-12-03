@@ -10,7 +10,7 @@ using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using System.Reflection;
-using EmpireAtWar.Mvc;
+using EmpireAtWar.Core;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

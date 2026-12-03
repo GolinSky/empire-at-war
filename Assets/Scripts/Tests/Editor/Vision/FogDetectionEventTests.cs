@@ -5,7 +5,7 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Services.Timing;
+using EmpireAtWar.Core;
 using NUnit.Framework;
 using UnityEngine;
 

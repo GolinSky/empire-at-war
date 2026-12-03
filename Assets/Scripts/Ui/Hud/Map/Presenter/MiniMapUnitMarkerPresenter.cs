@@ -5,8 +5,8 @@ using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Services.Timing;
 using UnityEngine;
+using EmpireAtWar.Core;
 using VContainer;
 using EmpireAtWar.Lifecycle;
 

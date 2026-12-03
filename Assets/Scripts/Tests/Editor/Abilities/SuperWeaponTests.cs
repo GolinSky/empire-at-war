@@ -16,7 +16,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using DG.Tweening;
 using PlayerRegistry = EmpireAtWar.Battle.Players.PlayerRegistry;
-using EmpireAtWar.Mvc;
+using EmpireAtWar.Core;
 using EmpireAtWar.Platform.Audio;
 using EmpireAtWar.Platform.Input;
 using EmpireAtWar.Platform.Saves;

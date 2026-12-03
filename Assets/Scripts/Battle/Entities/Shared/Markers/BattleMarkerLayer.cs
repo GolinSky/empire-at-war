@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities.Squadrons;
+using EmpireAtWar.Core;
 using EmpireAtWar.Entities.CinematicCamera.Model;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Platform.Camera;
-using EmpireAtWar.Services.Layer;
 using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.UI;

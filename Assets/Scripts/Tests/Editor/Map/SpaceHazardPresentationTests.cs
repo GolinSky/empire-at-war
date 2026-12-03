@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Map;
-using EmpireAtWar.Models.SkirmishCamera;
+using EmpireAtWar.Core;
 using EmpireAtWar.Ui.Hud.Map;
 using EmpireAtWar.Ui.Hud.ShipSelection;
 using NUnit.Framework;

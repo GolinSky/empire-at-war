@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Utils;
 using Unity.Collections;
 using Unity.Jobs;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using Unity.Profiling;
 #endif
 using UnityEngine;
+using EmpireAtWar.Core;
 
 namespace EmpireAtWar.Battle.Combat
 {

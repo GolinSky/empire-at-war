@@ -3,7 +3,7 @@ using System.IO;
 using System.Threading.Tasks;
 using Unity.Profiling;
 using UnityEngine;
-using EmpireAtWar.Services.Timing;
+using EmpireAtWar.Core;
 
 namespace EmpireAtWar.Platform.Diagnostics
 {

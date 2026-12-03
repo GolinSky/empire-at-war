@@ -1,6 +1,6 @@
 using System;
 using UnityEngine;
-using EmpireAtWar.Utils.Random;
+using EmpireAtWar.Core;
 
 namespace EmpireAtWar.Platform.Audio
 {

@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Models.SkirmishCamera;
 using UnityEngine;
 using UnityEngine.Serialization;
+using EmpireAtWar.Core;
 using Utilities.ScriptUtils.Math;
 
 namespace EmpireAtWar.Battle.Map

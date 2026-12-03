@@ -5,7 +5,7 @@ using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Composition;
-using EmpireAtWar.Mvc;
+using EmpireAtWar.Core;
 using EmpireAtWar.Platform.Assets;
 using UnityEngine;
 using VContainer.Unity;

@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Economy;
-using EmpireAtWar.Mvc;
 using UnityEngine;
+using EmpireAtWar.Core;
 using Utilities.ScriptUtils.EditorSerialization;
 
 namespace EmpireAtWar.Battle.Abilities

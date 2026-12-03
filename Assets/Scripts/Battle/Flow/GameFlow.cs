@@ -1,5 +1,5 @@
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Mvc;
+using EmpireAtWar.Core;
 using EmpireAtWar.Platform.Saves;
 using EmpireAtWar.Platform.Scenes;
 

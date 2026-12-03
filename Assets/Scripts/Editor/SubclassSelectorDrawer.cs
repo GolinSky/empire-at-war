@@ -1,7 +1,7 @@
 using System;
-using EmpireAtWar.Utils;
 using UnityEditor;
 using UnityEngine;
+using EmpireAtWar.Core;
 
 namespace EmpireAtWar.Editor
 {

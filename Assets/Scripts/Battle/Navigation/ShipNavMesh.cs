@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Map;
-using EmpireAtWar.Models.SkirmishCamera;
-using EmpireAtWar.Services.Timing;
+using EmpireAtWar.Core;
 using Unity.Collections;
 using Unity.Jobs;
 using Unity.Mathematics;

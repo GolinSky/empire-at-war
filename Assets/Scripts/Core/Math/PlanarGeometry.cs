@@ -1,8 +1,7 @@
 using System.Collections.Generic;
-using EmpireAtWar.Models.SkirmishCamera;
 using UnityEngine;
 
-namespace EmpireAtWar.Utils
+namespace EmpireAtWar.Core
 {
     /// <summary>Map-plane (XZ) geometry. Gameplay ranges ignore height so ship height tiers
     /// never change who can see or hit whom.</summary>

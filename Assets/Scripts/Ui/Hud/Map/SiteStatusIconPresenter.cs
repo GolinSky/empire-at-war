@@ -1,10 +1,10 @@
 using System;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Core;
 using EmpireAtWar.Entities.CinematicCamera.Model;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Platform.Camera;
 using EmpireAtWar.Platform.Input;
-using EmpireAtWar.Ui.Base;
 using UnityEngine;
 
 namespace EmpireAtWar.Ui.Hud.Map

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Models.SkirmishCamera;
+using EmpireAtWar.Core;
 using NUnit.Framework;
 using UnityEngine;
 

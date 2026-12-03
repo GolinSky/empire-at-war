@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-namespace EmpireAtWar.Mvc
+namespace EmpireAtWar.Core
 {
     public abstract class Data: ScriptableObject
     {

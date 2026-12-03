@@ -6,7 +6,7 @@ using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Services.Timing;
+using EmpireAtWar.Core;
 using EmpireAtWar.Ui.Hud.Map;
 using NUnit.Framework;
 using UnityEngine;

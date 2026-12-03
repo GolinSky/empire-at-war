@@ -4,7 +4,7 @@ using System.Linq;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Mvc;
+using EmpireAtWar.Core;
 using EmpireAtWar.Ui.Menu.Skirmish;
 
 namespace EmpireAtWar.Ui.Menu.Tutorial

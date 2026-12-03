@@ -2,7 +2,7 @@ using System;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Mvc;
+using EmpireAtWar.Core;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {

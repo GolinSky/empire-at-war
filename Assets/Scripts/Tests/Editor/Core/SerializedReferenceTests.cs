@@ -1,8 +1,8 @@
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
 using System;
-using EmpireAtWar.Components.Radar;
 using EmpireAtWar.Composition;
+using EmpireAtWar.Core;
 using EmpireAtWar.Platform.Camera;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Hud.CoreGame;

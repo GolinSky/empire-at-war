@@ -1,7 +1,7 @@
 ﻿using System;
 using UnityEngine;
 
-namespace EmpireAtWar.Utils.Random
+namespace EmpireAtWar.Core
 {
     [Serializable]
     public abstract class RandomFromArray<T>

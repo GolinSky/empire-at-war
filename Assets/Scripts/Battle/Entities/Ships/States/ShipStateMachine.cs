@@ -1,6 +1,6 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-using EmpireAtWar.Services.Timing;
 using Unity.Profiling;
+using EmpireAtWar.Core;
 #endif
 
 namespace EmpireAtWar.Battle.Entities.Ships

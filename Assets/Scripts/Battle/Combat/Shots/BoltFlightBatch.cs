@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Services.Timing;
 using Unity.Jobs;
 using UnityEngine;
+using EmpireAtWar.Core;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Battle.Combat

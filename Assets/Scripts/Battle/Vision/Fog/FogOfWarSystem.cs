@@ -1,8 +1,8 @@
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Models.SkirmishCamera;
 using UnityEngine;
+using EmpireAtWar.Core;
 using EmpireAtWar.Platform.Camera;
 using VContainer;
 

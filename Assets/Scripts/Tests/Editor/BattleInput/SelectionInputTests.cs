@@ -12,7 +12,6 @@ using EmpireAtWar.Tests.Editor;
 using System.Collections.Generic;
 using System.Reflection;
 using DG.Tweening;
-using EmpireAtWar.Mvc;
 using EmpireAtWar.Ui.Hud.Map;
 using NUnit.Framework;
 using UnityEngine;

@@ -3,7 +3,7 @@ using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Utils;
+using EmpireAtWar.Core;
 using UnityEngine;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 

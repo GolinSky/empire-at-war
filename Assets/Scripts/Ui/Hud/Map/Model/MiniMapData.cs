@@ -1,8 +1,7 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Models.SkirmishCamera;
 using UnityEngine;
-using EmpireAtWar.Mvc;
+using EmpireAtWar.Core;
 using Utilities.ScriptUtils.EditorSerialization;
 
 namespace EmpireAtWar.Ui.Hud.Map

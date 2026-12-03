@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
 using UnityEngine;
 using EmpireAtWar.Battle.Orders;
-using EmpireAtWar.Utils;
+using EmpireAtWar.Core;
 
 namespace EmpireAtWar.Battle.Abilities
 {

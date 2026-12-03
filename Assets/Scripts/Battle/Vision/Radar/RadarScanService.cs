@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.Timing;
 using Unity.Collections;
 using Unity.Jobs;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.Jobs;
+using EmpireAtWar.Core;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Battle.Vision

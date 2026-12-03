@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace EmpireAtWar.Utils
+namespace EmpireAtWar.Core
 {
     /// <summary>Holds one value and pushes it to every observer on subscribe and on change.</summary>
     public sealed class ReplayNotifier<TValue> : INotifier<TValue>

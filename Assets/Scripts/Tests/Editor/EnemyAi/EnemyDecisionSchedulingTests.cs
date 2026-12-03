@@ -17,7 +17,7 @@ using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Utils;
+using EmpireAtWar.Core;
 using NUnit.Framework;
 using UnityEngine;
 

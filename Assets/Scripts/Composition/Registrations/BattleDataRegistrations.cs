@@ -5,7 +5,7 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.Ships;
-using EmpireAtWar.Components.Radar;
+using EmpireAtWar.Core;
 using EmpireAtWar.Platform.Assets;
 using global::VContainer;
 

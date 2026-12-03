@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Core;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Mvc;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Map

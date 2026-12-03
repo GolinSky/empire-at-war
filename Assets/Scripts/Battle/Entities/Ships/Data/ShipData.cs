@@ -19,7 +19,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
     }
 
     [CreateAssetMenu(fileName = "ShipData", menuName = "Data/ShipData")]
-    public class ShipData : Mvc.Data, IShipData,
+    public class ShipData : EmpireAtWar.Core.Data, IShipData,
         IShipMoveData, IHealthData, IRadarData, IHangarData
     {
         [Header("Ship Settings")]

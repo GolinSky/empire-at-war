@@ -3,7 +3,7 @@ using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Composition;
-using EmpireAtWar.Mvc;
+using EmpireAtWar.Core;
 using EmpireAtWar.Platform.Assets;
 using NUnit.Framework;
 using UnityEditor;

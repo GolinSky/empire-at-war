@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using EmpireAtWar.Entities.Squadrons;
-using EmpireAtWar.Models.Factions;
+using EmpireAtWar.Battle.Economy;
+using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Players;
 using UnityEditor;
 using UnityEngine;
 
@@ -207,7 +208,7 @@ public static class ApplyIdentityRebalance
     {
         if (EditorApplication.isPlaying || EditorApplication.isCompiling)
             throw new InvalidOperationException("Rebalance requires an idle Editor.");
-        var ships = AssetDatabase.LoadAssetAtPath<EmpireAtWar.Entities.Ship.Data.ShipsData>(SHIPS);
+        var ships = AssetDatabase.LoadAssetAtPath<EmpireAtWar.Battle.Entities.Ships.ShipsData>(SHIPS);
         var owners = new Dictionary<string, List<(FactionType Faction, ShipType Ship, int Capacity)>>();
         foreach (string guid in AssetDatabase.FindAssets("t:FactionDefinition", new[] { FACTIONS }))
         {
@@ -222,10 +223,10 @@ public static class ApplyIdentityRebalance
         }
 
         // Validate everything (capacities, prices) before the first change, so a failure leaves no edits in memory.
-        var plan = new List<(EmpireAtWar.Entities.Ship.Data.ShipData Ship, string Label, int Launch, int Budget)>();
+        var plan = new List<(EmpireAtWar.Battle.Entities.Ships.ShipData Ship, string Label, int Launch, int Budget)>();
         foreach (var (path, list) in owners)
         {
-            var ship = AssetDatabase.LoadAssetAtPath<EmpireAtWar.Entities.Ship.Data.ShipData>(path);
+            var ship = AssetDatabase.LoadAssetAtPath<EmpireAtWar.Battle.Entities.Ships.ShipData>(path);
             if (ship.HangarBays.Count == 0 || ship.HangarMaxActive == 0) continue;
             if (list.Select(owner => owner.Capacity).Distinct().Count() > 1)
                 throw new InvalidOperationException($"{path} is shared with different capacities.");

@@ -1,9 +1,8 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Components.Radar;
 using UnityEngine;
 
-namespace EmpireAtWar.Services.Layer
+namespace EmpireAtWar.Core
 {
     public interface ILayerService
     {

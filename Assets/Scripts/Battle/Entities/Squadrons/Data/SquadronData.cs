@@ -3,13 +3,13 @@ using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Mvc;
+using EmpireAtWar.Core;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Entities.Squadrons
 {
     [CreateAssetMenu(fileName = "SquadronData", menuName = "Data/SquadronData")]
-    public class SquadronData : Mvc.Data, IFighterFlightData,
+    public class SquadronData : EmpireAtWar.Core.Data, IFighterFlightData,
         ISquadronHealthData, IRadarData, IFogVisionData
     {
         [Header("Orders")]

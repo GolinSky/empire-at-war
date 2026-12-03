@@ -1,6 +1,6 @@
 using System.Reflection;
 using EmpireAtWar.Battle.Map;
-using EmpireAtWar.Models.SkirmishCamera;
+using EmpireAtWar.Core;
 using EmpireAtWar.Platform.Camera;
 using NUnit.Framework;
 using UnityEngine;

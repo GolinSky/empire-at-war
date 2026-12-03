@@ -9,7 +9,7 @@ using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Composition;
-using EmpireAtWar.Utils;
+using EmpireAtWar.Core;
 using Newtonsoft.Json;
 using UnityEngine;
 using VContainer;

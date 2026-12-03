@@ -4,8 +4,8 @@ using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Core;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Models.SkirmishCamera;
 using UnityEngine;
 
 namespace EmpireAtWar.Ui.Hud.Map

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Navigation;
-using EmpireAtWar.Mvc;
+using EmpireAtWar.Core;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {

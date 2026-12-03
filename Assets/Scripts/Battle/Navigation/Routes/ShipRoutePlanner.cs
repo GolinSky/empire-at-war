@@ -1,6 +1,6 @@
 using System.Collections.Generic;
-using EmpireAtWar.Utils;
 using UnityEngine;
+using EmpireAtWar.Core;
 
 namespace EmpireAtWar.Battle.Navigation
 {

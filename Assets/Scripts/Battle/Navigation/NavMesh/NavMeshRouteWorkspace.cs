@@ -1,8 +1,8 @@
 using System;
-using EmpireAtWar.Services.Timing;
 using Unity.Collections;
 using Unity.Jobs;
 using Unity.Mathematics;
+using EmpireAtWar.Core;
 
 namespace EmpireAtWar.Battle.Navigation
 {

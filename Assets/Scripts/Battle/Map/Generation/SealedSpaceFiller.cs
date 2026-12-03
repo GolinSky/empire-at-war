@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Utils;
+using EmpireAtWar.Core;
 using Random = System.Random;
 
 namespace EmpireAtWar.Battle.Map

@@ -10,7 +10,7 @@ using EmpireAtWar.Battle.Vision;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
-using EmpireAtWar.Mvc;
+using EmpireAtWar.Core;
 using EmpireAtWar.Platform.Input;
 using EmpireAtWar.Platform.Saves;
 using EmpireAtWar.Platform.Settings;

@@ -11,7 +11,6 @@ using EmpireAtWar.Ui.Hud.Shared;
 using EmpireAtWar.Ui.Menu;
 using EmpireAtWar.Ui.Menu.Settings;
 using EmpireAtWar.Ui.Navigation;
-using EmpireAtWar.Mvc;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
 

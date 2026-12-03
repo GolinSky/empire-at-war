@@ -1,6 +1,6 @@
-using EmpireAtWar.Models.SkirmishCamera;
 using UnityEngine;
 using UnityEngine.UI;
+using EmpireAtWar.Core;
 
 namespace EmpireAtWar.Ui.Hud.Map
 {

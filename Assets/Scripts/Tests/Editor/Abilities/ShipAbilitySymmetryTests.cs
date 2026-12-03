@@ -8,7 +8,6 @@ using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using System.Collections.Generic;
 using System.Reflection;
-using EmpireAtWar.Mvc;
 using NUnit.Framework;
 using UnityEngine;
 

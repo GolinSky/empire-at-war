@@ -1,5 +1,5 @@
-using EmpireAtWar.Utils;
 using UnityEngine;
+using EmpireAtWar.Core;
 
 namespace EmpireAtWar.Battle.Map
 {

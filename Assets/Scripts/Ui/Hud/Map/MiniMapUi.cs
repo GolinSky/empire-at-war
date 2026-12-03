@@ -2,7 +2,7 @@ using EmpireAtWar.Battle.Players;
 using System;
 using System.Collections.Generic;
 using DG.Tweening;
-using EmpireAtWar.Models.SkirmishCamera;
+using EmpireAtWar.Core;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;
 using UnityEngine.EventSystems;

@@ -1,7 +1,7 @@
 using Utilities.ScriptUtils.Time;
 using EmpireAtWar.Lifecycle;
 
-namespace EmpireAtWar.Services.Timing
+namespace EmpireAtWar.Core
 {
     public sealed class TimerPoolTick : ITickable
     {

@@ -1,5 +1,5 @@
-using EmpireAtWar.Mvc;
 using UnityEngine;
+using EmpireAtWar.Core;
 using Utilities.ScriptUtils.Math;
 
 namespace EmpireAtWar.Platform.Camera

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Threading;
 using UnityEngine;
-using EmpireAtWar.Models.SkirmishCamera;
+using EmpireAtWar.Core;
 using EmpireAtWar.Platform.Camera;
 using VContainer;
 

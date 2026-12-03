@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Economy;
-using EmpireAtWar.Mvc;
+using EmpireAtWar.Core;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {

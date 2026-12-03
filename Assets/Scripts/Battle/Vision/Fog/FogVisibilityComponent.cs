@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.Timing;
 using UnityEngine;
+using EmpireAtWar.Core;
 using VContainer;
 using EmpireAtWar.Lifecycle;
 

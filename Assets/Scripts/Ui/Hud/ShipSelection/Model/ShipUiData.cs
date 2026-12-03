@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Core;
 using Utilities.ScriptUtils.EditorSerialization;
-using EmpireAtWar.Mvc;
 using UnityEngine;
 using UnityEngine.Serialization;
 

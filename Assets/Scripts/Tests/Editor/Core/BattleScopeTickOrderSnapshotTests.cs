@@ -75,7 +75,7 @@ namespace EmpireAtWar.Tests.Editor
             "EmpireAtWar.Battle.Health.HardPointExplosionPool",
             "EmpireAtWar.Battle.Health.HullScorchBlastPool",
             "EmpireAtWar.Battle.Combat.MuzzleBlastPool",
-            "EmpireAtWar.Services.Timing.SlowTickService",
+            "EmpireAtWar.Core.SlowTickService",
             "EmpireAtWar.Platform.Audio.InterfaceSfxService",
             "EmpireAtWar.Battle.Combat.BoltFlightBatch",
             "EmpireAtWar.Battle.Combat.ShotPoolPrewarmer",

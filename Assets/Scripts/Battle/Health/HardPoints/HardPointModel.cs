@@ -1,5 +1,5 @@
 using System;
-using EmpireAtWar.Mvc;
+using EmpireAtWar.Core;
 
 namespace EmpireAtWar.Battle.Health
 {

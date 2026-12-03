@@ -1,7 +1,7 @@
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Core;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Platform.Input;
-using EmpireAtWar.Ui.Base;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Orders

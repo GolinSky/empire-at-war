@@ -1,7 +1,7 @@
 using System;
 using DG.Tweening;
 using EmpireAtWar.Battle.Navigation;
-using EmpireAtWar.Utils;
+using EmpireAtWar.Core;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Entities.Ships

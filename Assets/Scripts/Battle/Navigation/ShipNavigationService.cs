@@ -4,10 +4,8 @@ using System.Collections.Generic;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using System.Diagnostics;
-using EmpireAtWar.Models.SkirmishCamera;
-using EmpireAtWar.Services.Timing;
-using EmpireAtWar.Utils;
 using UnityEngine;
+using EmpireAtWar.Core;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Battle.Navigation

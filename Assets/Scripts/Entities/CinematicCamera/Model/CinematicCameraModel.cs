@@ -1,8 +1,8 @@
-using EmpireAtWar.Mvc;
+using EmpireAtWar.Core;
 
 namespace EmpireAtWar.Entities.CinematicCamera.Model
 {
-    public class CinematicCameraModel : Mvc.Model, ICinematicCameraModelObserver
+    public class CinematicCameraModel : EmpireAtWar.Core.Model, ICinematicCameraModelObserver
     {
         public bool IsActive { get; private set; }
 

@@ -1,6 +1,6 @@
 using System;
-using EmpireAtWar.Services.Layer;
 using UnityEngine;
+using EmpireAtWar.Core;
 
 namespace EmpireAtWar.Battle.Economy
 {

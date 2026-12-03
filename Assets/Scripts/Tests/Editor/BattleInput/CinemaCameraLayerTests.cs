@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Components.Radar;
-using EmpireAtWar.Services.Layer;
+using EmpireAtWar.Core;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

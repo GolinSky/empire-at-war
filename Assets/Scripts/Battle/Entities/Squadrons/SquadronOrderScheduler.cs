@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Core;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.Timing;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Entities.Squadrons

@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Mvc;
+using EmpireAtWar.Core;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Entities.MiningFacilities

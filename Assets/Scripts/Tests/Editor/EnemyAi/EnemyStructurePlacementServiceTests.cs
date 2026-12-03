@@ -15,8 +15,7 @@ using EmpireAtWar.Battle.Vision;
 using System.Collections.Generic;
 using System.Reflection;
 using UnityEditor;
-using EmpireAtWar.Models.SkirmishCamera;
-using EmpireAtWar.Services.Layer;
+using EmpireAtWar.Core;
 using NUnit.Framework;
 using UnityEngine;
 

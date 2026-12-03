@@ -5,7 +5,7 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Components.Radar;
+using EmpireAtWar.Core;
 using EmpireAtWar.Utils;
 using MPUIKIT;
 using UnityEditor;

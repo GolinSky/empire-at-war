@@ -1,6 +1,6 @@
 using System;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Utils;
+using EmpireAtWar.Core;
 using NUnit.Framework;
 using UnityEngine;
 

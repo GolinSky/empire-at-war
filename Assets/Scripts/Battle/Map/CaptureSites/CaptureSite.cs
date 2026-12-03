@@ -1,8 +1,8 @@
 using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Core;
 using EmpireAtWar.Ui.Base.Tooltip;
 using EmpireAtWar.Ui.Hud.Map;
 using EmpireAtWar.Ui.Hud.Shared;
-using EmpireAtWar.Utils;
 using System;
 using UnityEngine;
 

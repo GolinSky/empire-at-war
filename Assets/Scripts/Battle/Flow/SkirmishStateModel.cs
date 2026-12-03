@@ -1,4 +1,4 @@
-using EmpireAtWar.Utils;
+using EmpireAtWar.Core;
 
 namespace EmpireAtWar.Battle.Flow
 {

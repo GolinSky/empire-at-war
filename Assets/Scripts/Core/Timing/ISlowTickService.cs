@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Services.Timing
+namespace EmpireAtWar.Core
 {
     public interface ISlowTickService
     {

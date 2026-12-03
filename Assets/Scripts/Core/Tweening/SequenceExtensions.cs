@@ -1,6 +1,6 @@
 ﻿using DG.Tweening;
 
-namespace EmpireAtWar.Utils
+namespace EmpireAtWar.Core
 {
     public static class SequenceExtensions
     {

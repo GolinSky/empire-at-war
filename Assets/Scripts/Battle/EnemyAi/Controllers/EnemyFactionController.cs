@@ -10,11 +10,10 @@ using EmpireAtWar.Battle.Entities.Squadrons;
 using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Mvc;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-using EmpireAtWar.Services.Timing;
 #endif
 using UnityEngine;
+using EmpireAtWar.Core;
 using EmpireAtWar.Lifecycle;
 using DefendPlatformEntity = EmpireAtWar.Battle.Entities.DefendPlatforms.DefendPlatform;
 using MiningFacilityEntity = EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacility;

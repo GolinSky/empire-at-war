@@ -1,8 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using EmpireAtWar.Models.SkirmishCamera;
-using EmpireAtWar.Utils;
+using EmpireAtWar.Core;
 
 namespace EmpireAtWar.Battle.Navigation
 {

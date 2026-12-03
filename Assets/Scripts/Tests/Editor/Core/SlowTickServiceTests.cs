@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using EmpireAtWar.Services.Timing;
+using EmpireAtWar.Core;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

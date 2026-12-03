@@ -8,7 +8,6 @@ using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Platform.Camera;
 using EmpireAtWar.Platform.Input;
-using EmpireAtWar.Services.Layer;
 using EmpireAtWar.Ui.Hud.Map;
 using EmpireAtWar.Ui.Hud.UnitOverlays;
 using NUnit.Framework;

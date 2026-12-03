@@ -7,7 +7,7 @@ using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Models.SkirmishCamera;
+using EmpireAtWar.Core;
 using NUnit.Framework;
 using UnityEngine;
 

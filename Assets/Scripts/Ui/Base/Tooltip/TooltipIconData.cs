@@ -1,6 +1,6 @@
 using System.Collections.Generic;
-using EmpireAtWar.Mvc;
 using UnityEngine;
+using EmpireAtWar.Core;
 
 namespace EmpireAtWar.Ui.Base.Tooltip
 {

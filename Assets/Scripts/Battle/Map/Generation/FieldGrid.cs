@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Models.SkirmishCamera;
 using UnityEngine;
+using EmpireAtWar.Core;
 
 namespace EmpireAtWar.Battle.Map
 {

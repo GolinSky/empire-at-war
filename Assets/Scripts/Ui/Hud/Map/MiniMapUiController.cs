@@ -6,7 +6,6 @@ using System.Linq;
 using EmpireAtWar.Platform.Camera;
 using EmpireAtWar.Platform.Input;
 using EmpireAtWar.Ui.Base;
-using EmpireAtWar.Mvc;
 using UnityEngine;
 using EmpireAtWar.Ui.Base.Tooltip;
 using EmpireAtWar.Ui.Hud.Shared;

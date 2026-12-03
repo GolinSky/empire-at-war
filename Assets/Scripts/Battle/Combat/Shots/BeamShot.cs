@@ -1,5 +1,5 @@
-using EmpireAtWar.Services.Timing;
 using UnityEngine;
+using EmpireAtWar.Core;
 
 namespace EmpireAtWar.Battle.Combat
 {

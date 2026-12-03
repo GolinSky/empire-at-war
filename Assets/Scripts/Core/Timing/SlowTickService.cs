@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
 
-namespace EmpireAtWar.Services.Timing
+namespace EmpireAtWar.Core
 {
     /// <summary>
     /// Ticks every registered <see cref="ISlowTickable"/> once per <see cref="INTERVAL"/>, spread across frames so

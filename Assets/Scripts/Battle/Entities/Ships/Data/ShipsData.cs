@@ -7,7 +7,7 @@ using Utilities.ScriptUtils.EditorSerialization;
 namespace EmpireAtWar.Battle.Entities.Ships
 {
     [CreateAssetMenu(fileName = "ShipsData", menuName = "Data/ShipsData")]
-    public class ShipsData : Mvc.Data
+    public class ShipsData : EmpireAtWar.Core.Data
     {
         [SerializeField] private DictionaryWrapper<ShipType, AssetReferenceT<ShipData>> shipsData;
 

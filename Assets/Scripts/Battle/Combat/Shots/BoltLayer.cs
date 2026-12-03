@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Utils;
 using Unity.Collections;
 using Unity.Jobs;
 using Unity.Mathematics;
 using UnityEngine;
+using EmpireAtWar.Core;
 using Object = UnityEngine.Object;
 
 namespace EmpireAtWar.Battle.Combat

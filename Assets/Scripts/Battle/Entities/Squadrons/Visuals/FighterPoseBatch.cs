@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Services.Timing;
 using Unity.Collections;
 using Unity.Jobs;
 using UnityEngine;
 using UnityEngine.Jobs;
+using EmpireAtWar.Core;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Battle.Entities.Squadrons

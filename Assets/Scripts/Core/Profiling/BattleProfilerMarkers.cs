@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Unity.Profiling;
 
-namespace EmpireAtWar.Services.Timing
+namespace EmpireAtWar.Core
 {
     internal static class BattleProfilerMarkers
     {

@@ -1,5 +1,5 @@
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Utils;
+using EmpireAtWar.Core;
 
 namespace EmpireAtWar.Battle.Map
 {

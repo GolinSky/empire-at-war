@@ -1,8 +1,7 @@
-using EmpireAtWar.Mvc;
 using UnityEngine;
 using UnityEngine.Serialization;
 
-namespace EmpireAtWar.Components.Radar
+namespace EmpireAtWar.Core
 {
     [CreateAssetMenu(fileName = nameof(LayerData), menuName = "Data/LayerData")]
     public class LayerData:Data

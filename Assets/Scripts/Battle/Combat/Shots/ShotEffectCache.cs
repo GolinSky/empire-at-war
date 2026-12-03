@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Services.Timing;
 using Unity.Profiling;
 using UnityEngine;
+using EmpireAtWar.Core;
 using Object = UnityEngine.Object;
 
 namespace EmpireAtWar.Battle.Combat

@@ -1,4 +1,4 @@
-using EmpireAtWar.Mvc;
+using EmpireAtWar.Core;
 
 namespace EmpireAtWar.Battle.Entities.MiningFacilities
 {

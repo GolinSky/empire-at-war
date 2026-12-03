@@ -4,7 +4,7 @@ using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Health;
 using System;
 using EmpireAtWar.Battle.Orders;
-using EmpireAtWar.Utils;
+using EmpireAtWar.Core;
 using UnityEngine;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using Unity.Profiling;

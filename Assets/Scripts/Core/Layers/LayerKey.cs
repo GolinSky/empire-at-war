@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Services.Layer
+namespace EmpireAtWar.Core
 {
     public enum LayerKey
     {

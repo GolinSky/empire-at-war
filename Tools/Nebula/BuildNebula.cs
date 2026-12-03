@@ -2,7 +2,7 @@ using System;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
-using EmpireAtWar.Components.Environment;
+using EmpireAtWar.Battle.Map;
 
 public static class BuildNebula
 {

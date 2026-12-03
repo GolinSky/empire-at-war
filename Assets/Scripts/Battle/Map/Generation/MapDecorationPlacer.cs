@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Utils;
 using UnityEngine;
+using EmpireAtWar.Core;
 using Random = System.Random;
 
 namespace EmpireAtWar.Battle.Map

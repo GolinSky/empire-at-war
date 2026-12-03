@@ -3,7 +3,7 @@ using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Utils;
+using EmpireAtWar.Core;
 using NUnit.Framework;
 using UnityEngine;
 

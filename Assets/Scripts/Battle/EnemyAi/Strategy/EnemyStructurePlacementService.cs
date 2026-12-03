@@ -7,8 +7,8 @@ using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
+using EmpireAtWar.Core;
 using System.Collections.Generic;
-using EmpireAtWar.Models.SkirmishCamera;
 using Unity.Profiling;
 using UnityEngine;
 

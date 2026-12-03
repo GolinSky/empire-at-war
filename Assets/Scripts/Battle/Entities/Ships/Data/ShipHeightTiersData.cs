@@ -4,7 +4,7 @@ using UnityEngine;
 namespace EmpireAtWar.Battle.Entities.Ships
 {
     [CreateAssetMenu(fileName = "ShipHeightTiersData", menuName = "Data/ShipHeightTiersData")]
-    public class ShipHeightTiersData : Mvc.Data
+    public class ShipHeightTiersData : EmpireAtWar.Core.Data
     {
         [Tooltip("Added to every tier height.")]
         [SerializeField] private float offset = 50f;

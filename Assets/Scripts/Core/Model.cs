@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Mvc
+namespace EmpireAtWar.Core
 {
     public abstract class Model
     {

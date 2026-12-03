@@ -1,6 +1,6 @@
 using System;
 using EmpireAtWar.Battle.Combat;
-using EmpireAtWar.Mvc;
+using EmpireAtWar.Core;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {

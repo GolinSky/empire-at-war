@@ -1,9 +1,9 @@
 using EmpireAtWar.Battle.Players;
 using System.Collections.Generic;
 using EmpireAtWar.Composition;
-using EmpireAtWar.Mvc;
 using UnityEngine;
 using UnityEngine.Serialization;
+using EmpireAtWar.Core;
 using Utilities.ScriptUtils.EditorSerialization;
 
 namespace EmpireAtWar.Battle.Map

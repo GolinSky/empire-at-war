@@ -2,14 +2,13 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Map;
+using EmpireAtWar.Composition;
+using EmpireAtWar.Ui.Menu.Skirmish;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
-using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Entities.Planet;
-using EmpireAtWar.Entities.MainMenu.Skirmish;
-using EmpireAtWar.Services.VContainer;
 using Object = UnityEngine.Object;
 
 public static class BuildOriginalPlanets

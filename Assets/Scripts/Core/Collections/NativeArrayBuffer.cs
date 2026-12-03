@@ -1,6 +1,6 @@
 using Unity.Collections;
 
-namespace EmpireAtWar.Utils
+namespace EmpireAtWar.Core
 {
     internal static class NativeArrayBuffer
     {

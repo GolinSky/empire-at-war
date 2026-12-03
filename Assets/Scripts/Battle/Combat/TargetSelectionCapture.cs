@@ -4,7 +4,7 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Utils;
+using EmpireAtWar.Core;
 using Unity.Collections;
 using Unity.Jobs;
 using Unity.Mathematics;

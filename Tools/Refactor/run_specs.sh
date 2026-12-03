@@ -6,7 +6,7 @@ wait_ready() { for i in $(seq 1 30); do unity command editor status --json 2>/de
 for spec in "$@"; do
   t0=$(date +%s)
   python Tools/Refactor/feature_move.py "$spec" > /tmp/fm.log 2>&1 || { cat /tmp/fm.log; exit 1; }; grep -E "moves:|WARN" /tmp/fm.log
-  for d in $(find Assets/Scripts -type d -empty); do rmdir "$d"; rm -f "$d.meta"; done
+  find Assets/Scripts -depth -type d -empty -print0 | while IFS= read -r -d "" d; do rmdir "$d"; rm -f "$d.meta"; done
   wait_ready; unity command script eval --code 'UnityEditor.AssetDatabase.Refresh();' >/dev/null 2>&1; wait_ready
   out=$(unity recompile --timeout 300 2>&1)
   if echo "$out" | grep -q "^error\|Error:"; then

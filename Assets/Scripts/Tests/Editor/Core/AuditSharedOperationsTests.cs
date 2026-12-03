@@ -10,11 +10,11 @@ using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
+using EmpireAtWar.Core;
 using EmpireAtWar.Ui.Hud.Map;
 using NUnit.Framework;
 using UnityEngine;
 using Object = UnityEngine.Object;
-using EmpireAtWar.Utils;
 using UnityEditor;
 
 namespace EmpireAtWar.Tests.Editor

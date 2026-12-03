@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Mvc;
 using UnityEngine;
+using EmpireAtWar.Core;
 using EmpireAtWar.Ui.Base.Tooltip;
 using Utilities.ScriptUtils.EditorSerialization;
 

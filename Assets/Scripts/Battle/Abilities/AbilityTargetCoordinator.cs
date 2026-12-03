@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Orders;
+using EmpireAtWar.Core;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Utils;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Abilities

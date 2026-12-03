@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using EmpireAtWar.Services.Timing;
+using EmpireAtWar.Core;
 
 namespace EmpireAtWar.Battle.Combat
 {

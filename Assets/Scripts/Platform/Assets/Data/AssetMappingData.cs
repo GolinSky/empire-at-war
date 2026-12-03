@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using Utilities.ScriptUtils.EditorSerialization;
-using MvcData = EmpireAtWar.Mvc.Data;
+using MvcData = EmpireAtWar.Core.Data;
 
 namespace EmpireAtWar.Platform.Assets
 {

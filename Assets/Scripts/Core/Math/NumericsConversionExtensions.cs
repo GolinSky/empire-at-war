@@ -3,7 +3,7 @@ using NumericsVector2 = System.Numerics.Vector2;
 using NumericsVector3 = System.Numerics.Vector3;
 using UnityEngine;
 
-namespace EmpireAtWar.Utils
+namespace EmpireAtWar.Core
 {
     public static class NumericsConversionExtensions
     {

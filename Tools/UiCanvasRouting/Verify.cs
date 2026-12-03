@@ -28,7 +28,7 @@ try
     }
     Check(root.transform.Find("FeedbackCanvas").GetComponent<UnityEngine.UI.GraphicRaycaster>()==null,"Feedback remains noninteractive");
     var placement = typeof(EmpireAtWar.Ui.Base.UiService).GetMethod("GetPlacement",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
-    var mapping = UnityEditor.AssetDatabase.LoadAssetAtPath<EmpireAtWar.Repository.Data.AssetMappingData>("Assets/Settings/AssetMappingData.asset");
+    var mapping = UnityEditor.AssetDatabase.LoadAssetAtPath<EmpireAtWar.Platform.Assets.AssetMappingData>("Assets/Settings/AssetMappingData.asset");
     foreach(EmpireAtWar.Ui.Base.UiType type in System.Enum.GetValues(typeof(EmpireAtWar.Ui.Base.UiType)))
     {
         if(type==EmpireAtWar.Ui.Base.UiType.Interaction) continue;
@@ -63,7 +63,7 @@ try
     catch(System.Reflection.TargetInvocationException e) { Check(e.InnerException is System.ArgumentOutOfRangeException,"Reserved Interaction fails visibly"); }
     var canvasRect=root.transform.Find("PopupCanvas").GetComponent<UnityEngine.RectTransform>();
     canvasRect.sizeDelta=new UnityEngine.Vector2(1920f,1080f);
-    var view=build.GetComponent<EmpireAtWar.Entities.CaptureSites.CaptureSiteBuildUi>();
+    var view=build.GetComponent<EmpireAtWar.Ui.Hud.Map.CaptureSiteBuildUi>();
     view.SetParent(root.transform.Find("PopupCanvas/Contextual"));
     var panel=(UnityEngine.RectTransform)new UnityEditor.SerializedObject(view).FindProperty("panel").objectReferenceValue;
     Check(build.GetComponent<UnityEngine.UI.Graphic>()==null,"Capture view root has no background graphic");
@@ -110,7 +110,7 @@ try
     foreach(var path in new[]{"Assets/Prefabs/View/CaptureSites/CaptureSite.prefab","Assets/Prefabs/View/CaptureSites/BattleAsteroidCaptureSite.prefab"})
     {
         var site=UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(path);
-        Check(site.GetComponentsInChildren<EmpireAtWar.Entities.CaptureSites.SiteFacilityOptionView>(true).Length==0,path+" has no screen build widgets");
+        Check(site.GetComponentsInChildren<EmpireAtWar.Ui.Hud.Map.SiteFacilityOptionView>(true).Length==0,path+" has no screen build widgets");
         Check(site.GetComponentsInChildren<UnityEngine.Canvas>(true).Length==1,path+" retains its world status Canvas");
     }
     var pop=root.transform.Find("PopupCanvas");

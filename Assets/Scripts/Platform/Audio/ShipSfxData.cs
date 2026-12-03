@@ -2,8 +2,8 @@ using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Mvc;
 using UnityEngine;
+using EmpireAtWar.Core;
 using Utilities.ScriptUtils.EditorSerialization;
 using Utilities.ScriptUtils.Math;
 

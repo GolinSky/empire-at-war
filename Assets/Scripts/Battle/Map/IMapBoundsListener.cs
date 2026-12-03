@@ -1,4 +1,4 @@
-using EmpireAtWar.Models.SkirmishCamera;
+using EmpireAtWar.Core;
 
 namespace EmpireAtWar.Battle.Map
 {

@@ -71,12 +71,12 @@ python3 Tools/BattleAudit/battle_audit.py hitches "/path/to/BattleCaptures/Hitch
 `unity command editor status --json` must report `playMode: playing`. Then record the workload and start the CSV in one `script_eval`:
 
 ```csharp
-EmpireAtWar.Services.Timing.BattlePerformanceCapture.StartCapture();
+EmpireAtWar.Platform.Diagnostics.BattlePerformanceCapture.StartCapture();
 return new {
     paused = UnityEditor.EditorApplication.isPaused, timeScale = UnityEngine.Time.timeScale, time = UnityEngine.Time.time,
-    weapons = UnityEngine.Object.FindObjectsByType<EmpireAtWar.Components.Weapon.WeaponComponent>(UnityEngine.FindObjectsSortMode.None).Length,
-    squadrons = UnityEngine.Object.FindObjectsByType<EmpireAtWar.Entities.Squadrons.Squadron>(UnityEngine.FindObjectsSortMode.None).Length,
-    ships = UnityEngine.Object.FindObjectsByType<EmpireAtWar.Ship.Ship>(UnityEngine.FindObjectsSortMode.None).Length,
+    weapons = UnityEngine.Object.FindObjectsByType<EmpireAtWar.Battle.Combat.WeaponComponent>(UnityEngine.FindObjectsSortMode.None).Length,
+    squadrons = UnityEngine.Object.FindObjectsByType<EmpireAtWar.Battle.Entities.Squadrons.Squadron>(UnityEngine.FindObjectsSortMode.None).Length,
+    ships = UnityEngine.Object.FindObjectsByType<EmpireAtWar.Battle.Entities.Ships.Ship>(UnityEngine.FindObjectsSortMode.None).Length,
     utc = System.DateTime.UtcNow };
 ```
 

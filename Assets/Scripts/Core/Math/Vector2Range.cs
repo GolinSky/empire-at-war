@@ -2,7 +2,7 @@
 using UnityEngine;
 using Utilities.ScriptUtils.Math;
 
-namespace EmpireAtWar.Models.SkirmishCamera
+namespace EmpireAtWar.Core
 {
     [Serializable]
     public class Vector2Range:Range<Vector2>

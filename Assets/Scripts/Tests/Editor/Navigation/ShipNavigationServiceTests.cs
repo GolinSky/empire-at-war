@@ -7,10 +7,9 @@ using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Core;
 using EmpireAtWar.Tests.Editor;
 using System.Reflection;
-using EmpireAtWar.Models.SkirmishCamera;
-using EmpireAtWar.Mvc;
 using NUnit.Framework;
 using UnityEngine;
 

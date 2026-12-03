@@ -8,7 +8,7 @@ using System.Text.RegularExpressions;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;
 using VContainer.Unity;
-using MvcModel = EmpireAtWar.Mvc.Model;
+using MvcModel = EmpireAtWar.Core.Model;
 
 namespace EmpireAtWar.Tests.Editor
 {

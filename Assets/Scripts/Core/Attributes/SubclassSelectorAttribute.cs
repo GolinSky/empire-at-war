@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace EmpireAtWar.Utils
+namespace EmpireAtWar.Core
 {
     /// <summary>
     /// Draws a type dropdown for a [SerializeReference] field so a concrete subclass can be picked in the Inspector.

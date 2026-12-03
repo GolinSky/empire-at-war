@@ -7,12 +7,12 @@ try
     var scroll = (UnityEngine.UI.ScrollRect)so.FindProperty("scroll").objectReferenceValue;
     var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/Ui/Factions/ProductionUi.prefab");
     var instance = UnityEngine.Object.Instantiate(prefab, layout.Viewport);
-    var faction = instance.GetComponent<EmpireAtWar.Entities.Faction.Ui.ProductionUi>();
+    var faction = instance.GetComponent<EmpireAtWar.Ui.Hud.Economy.ProductionUi>();
     faction.SetParent(layout.Viewport);
     faction.SetContentLayout(layout);
     var factionProperties = new UnityEditor.SerializedObject(faction);
-    var card = (EmpireAtWar.Entities.Faction.Ui.FactionUnitView)factionProperties.FindProperty("stationUnitPrefab").objectReferenceValue;
-    var baseCard = (EmpireAtWar.Entities.Faction.Ui.FactionUnitView)factionProperties.FindProperty("factionUnitPrefab").objectReferenceValue;
+    var card = (EmpireAtWar.Ui.Hud.Economy.FactionUnitView)factionProperties.FindProperty("stationUnitPrefab").objectReferenceValue;
+    var baseCard = (EmpireAtWar.Ui.Hud.Economy.FactionUnitView)factionProperties.FindProperty("factionUnitPrefab").objectReferenceValue;
     var row = (UnityEngine.RectTransform)factionProperties.FindProperty("unitsRow").objectReferenceValue;
     for (int i = 0; i < 60; i++) UnityEngine.Object.Instantiate(card, row);
     var cardSize = ((UnityEngine.RectTransform)card.transform).rect.size;

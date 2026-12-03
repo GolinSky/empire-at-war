@@ -1,3 +1,5 @@
-# W4 step 22: Core namespace (legacy roots end); EmpireAtWar.Lifecycle kept
+# W4 step 22: Core namespace (legacy roots Mvc/Utils/Models/Services end); EmpireAtWar.Lifecycle and root EmpireAtWar types kept
 move Core Core EmpireAtWar.Core
 move Core/Lifecycle Core/Lifecycle =
+skip Core/Notifications/INotifier.cs   # root EmpireAtWar: wins over using System by scope
+skip Core/Notifications/IObserver.cs   # root EmpireAtWar: wins over using System by scope

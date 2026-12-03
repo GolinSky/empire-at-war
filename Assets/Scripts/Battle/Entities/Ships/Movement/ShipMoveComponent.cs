@@ -6,13 +6,11 @@ using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using DG.Tweening;
-using EmpireAtWar.Mvc;
-using EmpireAtWar.Services.Timing;
-using EmpireAtWar.Utils;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using Unity.Profiling;
 #endif
 using UnityEngine;
+using EmpireAtWar.Core;
 using VContainer;
 using EmpireAtWar.Lifecycle;
 using NumericsVector3 = System.Numerics.Vector3;

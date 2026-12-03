@@ -8,10 +8,10 @@ using EmpireAtWar.Battle.Players;
 using UnityEngine;
 using Object = UnityEngine.Object;
 using Random = UnityEngine.Random;
+using EmpireAtWar.Core;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Platform.Audio;
 using EmpireAtWar.Platform.Diagnostics;
-using EmpireAtWar.Utils;
 
 namespace EmpireAtWar.Battle.Abilities
 {

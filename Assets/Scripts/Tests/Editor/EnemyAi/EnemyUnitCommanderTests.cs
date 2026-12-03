@@ -17,13 +17,12 @@ using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Utils;
 using System.Collections.Generic;
+using EmpireAtWar.Core;
 using NUnit.Framework;
 using UnityEngine;
 using System.Reflection;
 using System.Linq;
-using EmpireAtWar.Models.SkirmishCamera;
 using UnityEditor;
 
 namespace EmpireAtWar.Tests.Editor

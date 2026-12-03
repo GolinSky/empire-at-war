@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.Pool;
 using Object = UnityEngine.Object;
 
-namespace EmpireAtWar.Services.Pooling
+namespace EmpireAtWar.Core
 {
     /// <summary>
     /// Pools instances of one view prefab under a root GameObject created on first use.

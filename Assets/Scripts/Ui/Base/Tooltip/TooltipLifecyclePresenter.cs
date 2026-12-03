@@ -1,4 +1,4 @@
-using EmpireAtWar.Ui.Base;
+using EmpireAtWar.Core;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Ui.Base.Tooltip

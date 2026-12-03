@@ -1,12 +1,11 @@
 using System;
 using System.IO;
 using System.Linq;
+using EmpireAtWar.Battle.Map;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Profiling;
-using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Entities.Planet;
 
 public static class VerifyPlanetImport
 {

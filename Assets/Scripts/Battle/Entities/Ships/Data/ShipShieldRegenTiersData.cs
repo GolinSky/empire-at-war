@@ -9,7 +9,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
     /// incoming shield damage per tick; a ship picks its tier (its class by default) in ShipData.
     /// </summary>
     [CreateAssetMenu(fileName = "ShipShieldRegenTiersData", menuName = "Data/ShipShieldRegenTiersData")]
-    public class ShipShieldRegenTiersData : Mvc.Data
+    public class ShipShieldRegenTiersData : EmpireAtWar.Core.Data
     {
         [SerializeField, Min(0f)] private float corvette = 5f;
         [SerializeField, Min(0f)] private float frigate = 25f;

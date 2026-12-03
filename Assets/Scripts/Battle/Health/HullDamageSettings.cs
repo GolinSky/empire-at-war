@@ -1,6 +1,6 @@
-using EmpireAtWar.Mvc;
 using UnityEngine;
 using UnityEngine.Serialization;
+using EmpireAtWar.Core;
 
 namespace EmpireAtWar.Battle.Health
 {

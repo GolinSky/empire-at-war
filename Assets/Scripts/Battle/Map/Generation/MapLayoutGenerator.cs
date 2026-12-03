@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Utils;
+using EmpireAtWar.Core;
 using UnityEngine;
 using Random = System.Random;
 

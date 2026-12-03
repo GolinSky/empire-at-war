@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
-using EmpireAtWar.Mvc;
 using UnityEngine.SceneManagement;
+using EmpireAtWar.Core;
 using Utilities.ScriptUtils.EditorSerialization;
 
 namespace EmpireAtWar.Platform.Scenes

@@ -17,7 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 SCRIPTS = "Assets/Scripts"
 SCAN_ROOTS = ["Assets/Scripts", "Assets/Sandbox", "Tools"]
 SKIP_DIRS = {"Tools/AloImport/.state", "Tools/Refactor"}
-TEXT_EXT = (".cs", ".txt", ".md", ".py", ".ps1", ".json")
+TEXT_EXT = (".cs", ".txt", ".md", ".py", ".ps1")
 TYPE_KW = {"class", "struct", "interface", "enum", "record", "delegate"}
 MODIFIERS = {"public", "internal", "private", "protected", "static", "sealed", "abstract", "partial",
              "readonly", "unsafe", "ref", "new", "file"}
@@ -90,6 +90,7 @@ class SourceFile:
         no_comments = re.sub(r"/\*.*?\*/", " ", self.text, flags=re.S)
         no_comments = re.sub(r"(?m)^\s*//.*$", " ", no_comments)
         self.ids = set(IDENT.findall(no_comments))
+        self.ids |= {i + "Attribute" for i in self.ids}  # [Foo] refers to FooAttribute
 
     def _scan(self):
         for m in re.finditer(r"^\s*(?:global\s+)?using\s+(?!static\b)([A-Za-z_][\w.]*)\s*;", self.code, re.M):

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Navigation;
-using EmpireAtWar.Models.SkirmishCamera;
+using EmpireAtWar.Core;
 using NUnit.Framework;
 using Unity.Collections;
 using Unity.Jobs;

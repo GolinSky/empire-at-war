@@ -1,8 +1,8 @@
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Mvc;
 using UnityEngine;
+using EmpireAtWar.Core;
 using Utilities.ScriptUtils.EditorSerialization;
 
 namespace EmpireAtWar.Battle.Entities.SpaceStations

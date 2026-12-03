@@ -3,7 +3,6 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Mvc;
 using UnityEngine;
 
 namespace EmpireAtWar.Platform.Audio

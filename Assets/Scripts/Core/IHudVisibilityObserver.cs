@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Ui.Base
+namespace EmpireAtWar.Core
 {
     public interface IHudVisibilityObserver { bool IsHudVisible { get; } }
 }

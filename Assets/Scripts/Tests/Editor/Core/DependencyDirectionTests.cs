@@ -7,7 +7,7 @@ using System.Text;
 using Mono.Cecil;
 using NUnit.Framework;
 using UnityEngine;
-using MvcModel = EmpireAtWar.Mvc.Model;
+using MvcModel = EmpireAtWar.Core.Model;
 
 namespace EmpireAtWar.Tests.Editor
 {

@@ -6,6 +6,7 @@ using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Core;
 using EmpireAtWar.Platform.Camera;
 using EmpireAtWar.Platform.Input;
 using EmpireAtWar.Ui.Base;
@@ -15,7 +16,6 @@ using EmpireAtWar.Ui.Hud.Shared;
 using VContainer;
 using EmpireAtWar.Lifecycle;
 using Unity.Profiling;
-using EmpireAtWar.Utils;
 
 namespace EmpireAtWar.Battle.Map
 {

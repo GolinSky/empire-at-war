@@ -1,12 +1,11 @@
 using System;
 using System.IO;
-using EmpireAtWar.Entities.StructureStatusIcons;
-using EmpireAtWar.Models.MiniMap;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using EmpireAtWar.Ui.Hud.Map;
 
 public static class StructureStatusIconAssets
 {
