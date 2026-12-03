@@ -158,13 +158,15 @@ namespace EmpireAtWar.Composition
             BattleModes.Create(Battle, Assets, online).ConfigureBattle(builder);
             builder.Register<BattleClock>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<BattleLossTracker>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+            // Same slot in the save-source order the tracker held (registration order = capture/restore order).
+            builder.Register<BattleLossesSaveSource>(Lifetime.Singleton).As<IBattleSaveSource>();
             builder.Register<BattleOutcomeService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<UnitSaveService>(Lifetime.Singleton);
             builder.Register<PlayerSaveRegistry>(Lifetime.Singleton).AsSelf().As<IBattleSaveSource>();
             builder.Register<BattleSaveService>(Lifetime.Singleton);
             builder.Register<BattleSaveActions>(Lifetime.Singleton);
             builder.Register<BattleRestorer>(Lifetime.Singleton);
-            builder.Register<BattleRestoreStep>(Lifetime.Singleton);
+            builder.Register<BattleRestoreStep>(Lifetime.Singleton).AsSelf().As<IBattleRestoreStep>();
             UiRegistrations.Register(builder, Assets, transform);
             BattleNotificationRegistrations.Register(builder, Battle);
             builder.Register<FadeService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();

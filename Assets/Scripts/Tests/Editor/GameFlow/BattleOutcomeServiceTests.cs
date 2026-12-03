@@ -322,8 +322,9 @@ namespace EmpireAtWar.Tests.Editor
             ((Health)platform.Status).Destroy();
 
             BattleSave save = BattleSave.Create(null, null, default, Array.Empty<UnitSave>(), Array.Empty<StructureSave>());
-            tracker.Capture(save);
-            tracker.RestoreBeforeUnits(BattleSave.FromJson(save.ToJson()));
+            var source = new BattleLossesSaveSource(tracker);
+            source.Capture(save);
+            source.RestoreBeforeUnits(BattleSave.FromJson(save.ToJson()));
 
             BattleUnitLoss stationLoss = tracker.GetPlayerLosses().Single();
             Assert.That(stationLoss.Kind, Is.EqualTo(BattleLossKind.SpaceStation));
@@ -339,7 +340,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(platformLoss.DefendPlatformType, Is.EqualTo(DefendPlatformType.GolanIII));
             Assert.That(platformLoss.Count, Is.EqualTo(2));
 
-            tracker.RestoreBeforeUnits(BattleSave.FromJson("{}"));
+            source.RestoreBeforeUnits(BattleSave.FromJson("{}"));
             Assert.That(tracker.GetPlayerLosses(), Is.Empty);
             Assert.That(tracker.GetEnemyLosses(), Is.Empty);
             tracker.LateDispose();

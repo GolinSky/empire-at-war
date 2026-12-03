@@ -4,7 +4,7 @@ using EmpireAtWar.Platform.Camera;
 
 namespace EmpireAtWar.Platform.Saves
 {
-    public sealed class BattleRestoreStep
+    public sealed class BattleRestoreStep : IBattleRestoreStep
     {
         private readonly BattleSession _game;
         private readonly BattleRestorer _restorer;

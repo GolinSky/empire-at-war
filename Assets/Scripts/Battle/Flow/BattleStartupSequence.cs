@@ -7,7 +7,6 @@ using EmpireAtWar.Battle.Players;
 using UnityEngine;
 using EmpireAtWar.Platform.Assets;
 using EmpireAtWar.Platform.Camera;
-using EmpireAtWar.Platform.Saves;
 using EmpireAtWar.Ui.Base;
 
 namespace EmpireAtWar.Battle.Flow
@@ -26,7 +25,7 @@ namespace EmpireAtWar.Battle.Flow
         private readonly IReadOnlyList<IBattleRevealStep> _revealSteps;
         private readonly IFadeService _fadeService;
         private readonly BattleDefinition _battle;
-        private readonly BattleRestoreStep _restore;
+        private readonly IBattleRestoreStep _restore;
         private readonly ShotPoolPrewarmer _shots;
         private readonly IAssetService _assets;
         private readonly IMatchSession _session;
@@ -40,7 +39,7 @@ namespace EmpireAtWar.Battle.Flow
             ILocalPlayer localPlayer,
             ICameraService cameraService,
             IReadOnlyList<IBattleRevealStep> revealSteps,
-            IFadeService fadeService, BattleDefinition battle, BattleRestoreStep restore,
+            IFadeService fadeService, BattleDefinition battle, IBattleRestoreStep restore,
             ShotPoolPrewarmer shots, IAssetService assets, IMatchSession session, IBattleStartGate startGate)
         {
             _mapLoader = mapLoader;

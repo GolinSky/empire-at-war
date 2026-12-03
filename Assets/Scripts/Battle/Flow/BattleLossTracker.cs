@@ -6,11 +6,10 @@ using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Platform.Saves;
 
 namespace EmpireAtWar.Battle.Flow
 {
-    public sealed class BattleLossTracker : IInitializable, ILateDisposable, IBattleSaveSource
+    public sealed class BattleLossTracker : IInitializable, ILateDisposable
     {
         private readonly IEntityLocator _entities;
         private readonly ILocalPlayer _localPlayer;
@@ -86,23 +85,14 @@ namespace EmpireAtWar.Battle.Flow
             _ownerLosses.Clear();
         }
 
-        public void Capture(BattleSave save)
-        {
-            save.PlayerLosses = GetPlayerLosses();
-            save.EnemyLosses = GetEnemyLosses();
-        }
-
-        public void RestoreBeforeUnits(BattleSave save)
+        /// <summary>Replaces the counts with saved ones (BattleLossesSaveSource, before units spawn).</summary>
+        public void Restore(IEnumerable<BattleUnitLoss> playerLosses, IEnumerable<BattleUnitLoss> enemyLosses)
         {
             Reset();
-            foreach (BattleUnitLoss loss in save.PlayerLosses)
+            foreach (BattleUnitLoss loss in playerLosses)
                 _playerLosses.Add((loss.Kind, loss.TypeId, loss.StationLevel), loss.Count);
-            foreach (BattleUnitLoss loss in save.EnemyLosses)
+            foreach (BattleUnitLoss loss in enemyLosses)
                 _enemyLosses.Add((loss.Kind, loss.TypeId, loss.StationLevel), loss.Count);
-        }
-
-        public void RestoreAfterUnits(BattleRestoreContext context)
-        {
         }
 
         private void Track(IEntity entity)
