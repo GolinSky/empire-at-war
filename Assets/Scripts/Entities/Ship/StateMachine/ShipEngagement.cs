@@ -1,7 +1,6 @@
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Components.Ship.Movement;
-using EmpireAtWar.Components.Weapon;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.SpaceStation;
 using EmpireAtWar.Entities.Units;

@@ -1,6 +1,6 @@
 using System;
-using EmpireAtWar.Components.AttackComponent;
 using UnityEngine;
+using EmpireAtWar.Battle.Combat;
 
 namespace EmpireAtWar.Services.Audio
 {

@@ -1,6 +1,6 @@
 using System;
-using EmpireAtWar.Components.Combat;
 using UnityEngine;
+using EmpireAtWar.Battle.Entities;
 
 namespace EmpireAtWar.Services.ShipAbilities.Abilities
 {

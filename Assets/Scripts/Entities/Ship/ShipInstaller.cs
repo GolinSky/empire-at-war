@@ -1,9 +1,9 @@
 using System.Linq;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.Hangar;
 using EmpireAtWar.Components.Ship.Movement;
 using EmpireAtWar.Components.Ship.Selection;
-using EmpireAtWar.Components.Weapon;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.Orders;
 using EmpireAtWar.Entities.Ship.Abilities;

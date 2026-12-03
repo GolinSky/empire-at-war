@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
 using Newtonsoft.Json.Linq;
-using EmpireAtWar.ViewComponents.Health;
 
 public static class BuildMC30cGameplay
 {

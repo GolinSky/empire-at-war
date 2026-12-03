@@ -1,8 +1,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using EmpireAtWar.Components.AttackComponent;
-using EmpireAtWar.Components.Weapon;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Editor.Balance;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Factions;

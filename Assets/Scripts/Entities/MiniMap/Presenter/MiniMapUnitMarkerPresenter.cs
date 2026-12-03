@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.BaseEntity;
@@ -12,7 +13,6 @@ using EmpireAtWar.Services.Timing;
 using UnityEngine;
 using VContainer;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Components.Combat;
 
 namespace EmpireAtWar.Presenters.MiniMap
 {

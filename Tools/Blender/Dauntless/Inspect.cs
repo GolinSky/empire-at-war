@@ -1,15 +1,14 @@
 using System;
 using System.IO;
 using System.Linq;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEngine;
-using EmpireAtWar.ViewComponents.Health;
 using EmpireAtWar.Services.ShipAbilities.Abilities;
 using EmpireAtWar.Services.Audio;
-using EmpireAtWar.Components.AttackComponent;
 
 public static class InspectDauntless
 {

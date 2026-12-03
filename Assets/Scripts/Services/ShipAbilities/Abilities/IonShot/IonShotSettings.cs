@@ -1,8 +1,8 @@
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using System;
-using EmpireAtWar.Components.AttackComponent;
 using UnityEngine;
 
 namespace EmpireAtWar.Services.ShipAbilities.Abilities

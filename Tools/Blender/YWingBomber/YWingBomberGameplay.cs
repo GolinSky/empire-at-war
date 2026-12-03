@@ -3,17 +3,15 @@ using System.Linq;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Components.TeamColor;
 using EmpireAtWar.Components.Squadrons.Health;
 using EmpireAtWar.Components.Squadrons.Flight;
 using EmpireAtWar.Components.Squadrons.Icon;
-using EmpireAtWar.Components.Weapon;
 using EmpireAtWar.Components.Ship.Selection;
 using EmpireAtWar.Entities.Squadrons.Data;
 using EmpireAtWar.Services.ShipAbilities;
-using EmpireAtWar.ViewComponents.Health;
 using EmpireAtWar.ViewComponents.Squadrons;
 using Object = UnityEngine.Object;
 

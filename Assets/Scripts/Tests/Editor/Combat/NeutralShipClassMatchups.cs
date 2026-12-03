@@ -1,4 +1,4 @@
-using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Entities.Units;
 
 namespace EmpireAtWar.Tests.Editor

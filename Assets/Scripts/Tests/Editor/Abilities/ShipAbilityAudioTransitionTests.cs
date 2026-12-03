@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Reflection;
-using EmpireAtWar.Components.AttackComponent;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Components.Ship.Audio;
 using EmpireAtWar.Entities.Ship.Abilities;
 using EmpireAtWar.Services.Audio;

@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Components.AttackComponent;
-using EmpireAtWar.Components.Weapon;
-using EmpireAtWar.ViewComponents.Health;
 using NUnit.Framework;
 using Unity.Mathematics;
 using UnityEngine;

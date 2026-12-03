@@ -74,7 +74,7 @@ public static class RegisterCD273
         value.FindPropertyRelative("duration").floatValue=20;
         value.FindPropertyRelative("recoveryDelay").floatValue=50;
         var engineSettings=new BoostEnginePowerSettings();
-        typeof(BoostEnginePowerSettings).GetField("statModifier",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).SetValue(engineSettings,new EmpireAtWar.Components.Combat.CombatStatModifier(1,1,1.35f,1,1));
+        typeof(BoostEnginePowerSettings).GetField("statModifier",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).SetValue(engineSettings,new EmpireAtWar.Battle.Entities.CombatStatModifier(1,1,1.35f,1,1));
         value.FindPropertyRelative("settings").managedReferenceValue=engineSettings;
         Save(catalog);
         var audio=Load("Assets/Settings/Data/Models/Audio/ShipSfxData.asset");

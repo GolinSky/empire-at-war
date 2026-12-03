@@ -1,4 +1,4 @@
-using EmpireAtWar.Components.AttackComponent;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Entities.Squadrons;
 using EmpireAtWar.Entities.Units;

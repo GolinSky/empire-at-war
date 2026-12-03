@@ -1,3 +1,5 @@
+using EmpireAtWar.Battle.Combat;
+
 namespace EmpireAtWar.Entities.EnemyFaction.Models.Combat
 {
     /// <summary>

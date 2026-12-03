@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Components.AttackComponent;
-using EmpireAtWar.Components.Combat;
 using EmpireAtWar.Components.Hangar;
 using EmpireAtWar.Components.Ship.EngineGlow;
 using EmpireAtWar.Editor.Balance;
@@ -16,7 +16,6 @@ using EmpireAtWar.Services.Tooltip;
 using EmpireAtWar.Components.TeamColor;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Services.ShipAbilities;
-using EmpireAtWar.ViewComponents.Health;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.AddressableAssets;

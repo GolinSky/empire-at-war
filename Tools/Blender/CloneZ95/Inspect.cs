@@ -1,7 +1,7 @@
 using System.Linq;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Editor.Balance;
 using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.ViewComponents.Health;
 using EmpireAtWar.ViewComponents.Squadrons;
 using UnityEditor;
 using UnityEngine;

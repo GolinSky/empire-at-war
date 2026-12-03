@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Components.Selection.Marquee;
 using EmpireAtWar.Components.Ship.Health.HardPointOverlay;
 using EmpireAtWar.Entities.BaseEntity;

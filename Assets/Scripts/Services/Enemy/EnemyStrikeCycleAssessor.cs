@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.BaseEntity.Orders;

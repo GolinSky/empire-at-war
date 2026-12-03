@@ -1,8 +1,7 @@
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
-using EmpireAtWar.Components.AttackComponent;
-using EmpireAtWar.Components.Weapon;
 using UnityEngine.Rendering;
 using System.Collections.Generic;
 using EmpireAtWar.Models.Players;

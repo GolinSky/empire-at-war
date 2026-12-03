@@ -1,14 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using EmpireAtWar.Components.AttackComponent;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Components.Squadrons.Flight;
 using EmpireAtWar.Editor.Balance;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.Squadrons;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Services.Audio;
-using EmpireAtWar.ViewComponents.Health;
 using EmpireAtWar.ViewComponents.Squadrons;
 using UnityEditor;
 using UnityEngine;

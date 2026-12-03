@@ -1,9 +1,8 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Components.AttackComponent;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Entities.EnemyFaction.Models;
-using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Players;

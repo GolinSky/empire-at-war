@@ -1,7 +1,7 @@
 using System.Linq;
 using System.Reflection;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Editor.Rendering;
 using EmpireAtWar.Entities.SpaceStation;
 using EmpireAtWar.Models.Factions;

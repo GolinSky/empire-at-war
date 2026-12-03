@@ -1,0 +1,23 @@
+# W4 commit 4: Battle/Combat (+ CombatModifiers -> Battle/Entities/Shared, Combat/Rating)
+move Components/AttackComponent Battle/Combat/Data EmpireAtWar.Battle.Combat
+move Components/Weapon Battle/Combat EmpireAtWar.Battle.Combat
+move Components/ViewComponents/Weapon Battle/Combat/Shots EmpireAtWar.Battle.Combat
+skip Components/ViewComponents/Weapon/GravityWellEmitter.cs   # -> Abilities
+skip Components/ViewComponents/Weapon/GravityWellRingVfx.cs
+skip Components/ViewComponents/Weapon/HarmonicBombVfx.cs
+skip Components/ViewComponents/Weapon/IonPulseVfx.cs
+skip Components/ViewComponents/Weapon/IIonPulseVfx.cs
+move Components/ViewComponents/Health/WeaponHardPoint.cs Battle/Combat EmpireAtWar.Battle.Combat
+move Components/ViewComponents/Health/MissileInterceptorHardPoint.cs Battle/Combat EmpireAtWar.Battle.Combat
+move Services/UnitExplosion/UnitMuzzleBlasts.cs Battle/Combat/Shots EmpireAtWar.Battle.Combat
+move Services/UnitExplosion/IMuzzleBlastPool.cs Battle/Combat/Shots EmpireAtWar.Battle.Combat
+move Services/UnitExplosion/MuzzleBlastPool.cs Battle/Combat/Shots EmpireAtWar.Battle.Combat
+move Entities/EnemyFaction/Models/Combat/UnitCombatProfile.cs Battle/Combat/Rating EmpireAtWar.Battle.Combat
+move Entities/EnemyFaction/Models/Combat/ForceComposition.cs Battle/Combat/Rating EmpireAtWar.Battle.Combat
+move Entities/EnemyFaction/Models/Combat/CombatMatchup.cs Battle/Combat/Rating EmpireAtWar.Battle.Combat
+move Entities/EnemyFaction/Models/Combat/IShipClassMatchups.cs Battle/Combat/Rating EmpireAtWar.Battle.Combat
+move Services/Enemy/UnitCombatProfileCatalog.cs Battle/Combat/Rating EmpireAtWar.Battle.Combat
+move Services/Enemy/UnitCombatProfileFactory.cs Battle/Combat/Rating EmpireAtWar.Battle.Combat
+move Services/Enemy/ForceCompositionBuilder.cs Battle/Combat/Rating EmpireAtWar.Battle.Combat
+move Services/Enemy/AbilityDamageRate.cs Battle/Combat/Rating EmpireAtWar.Battle.Combat
+move Components/CombatModifiers Battle/Entities/Shared EmpireAtWar.Battle.Entities

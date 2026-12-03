@@ -1,4 +1,5 @@
 using System;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Controllers.Game;
@@ -6,7 +7,6 @@ using System.Collections.Generic;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.BaseEntity.Orders;
-using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
 using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
 using EmpireAtWar.Entities.Squadrons;
 using EmpireAtWar.Entities.Units;

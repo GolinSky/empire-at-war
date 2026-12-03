@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Components.AttackComponent;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Editor.Balance;
 using NUnit.Framework;
 using UnityEngine;

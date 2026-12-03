@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using EmpireAtWar.ViewComponents.Weapon;
+using EmpireAtWar.Battle.Combat;
 
 namespace EmpireAtWar.Services.Networking.Diagnostics
 {

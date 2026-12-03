@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using EmpireAtWar.Components.AttackComponent;
-using EmpireAtWar.Components.Combat;
+using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Mvc;
 

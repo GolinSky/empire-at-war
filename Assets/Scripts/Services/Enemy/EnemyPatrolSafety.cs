@@ -1,9 +1,9 @@
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
 using EmpireAtWar.Entities.EnemyFaction.Models;
-using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Players;

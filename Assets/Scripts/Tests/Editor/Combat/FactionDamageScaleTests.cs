@@ -1,4 +1,4 @@
-using EmpireAtWar.Components.AttackComponent;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Models.Factions;
 using NUnit.Framework;
 using UnityEditor;

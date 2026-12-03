@@ -2,8 +2,7 @@
 // unity command script eval --file Tools/Blender/TriFighter/Verify.cs --auto-import true
 using System.Linq;
 using System.Text;
-using EmpireAtWar.Components.AttackComponent;
-using EmpireAtWar.Components.Weapon;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Entities.Squadrons.Data;
 using UnityEditor;
 using UnityEngine;

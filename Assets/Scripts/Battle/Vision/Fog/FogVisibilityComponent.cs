@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
@@ -7,7 +8,6 @@ using EmpireAtWar.Services.Timing;
 using UnityEngine;
 using VContainer;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Components.Combat;
 
 namespace EmpireAtWar.Battle.Vision
 {

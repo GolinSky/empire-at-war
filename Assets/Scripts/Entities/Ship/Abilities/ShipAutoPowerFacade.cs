@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Components.Weapon;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Services.ShipAbilities;

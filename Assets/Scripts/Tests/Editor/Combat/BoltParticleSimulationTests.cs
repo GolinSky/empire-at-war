@@ -1,9 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using EmpireAtWar.Components.AttackComponent;
-using EmpireAtWar.Components.Weapon;
-using EmpireAtWar.ViewComponents.Weapon;
+using EmpireAtWar.Battle.Combat;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

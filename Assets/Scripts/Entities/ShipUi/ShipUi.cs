@@ -1,6 +1,6 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Components.Ui.Tooltip;
-using EmpireAtWar.Components.Combat;
 using TMPro;
 using EmpireAtWar.Models.ShipUi;
 using System;

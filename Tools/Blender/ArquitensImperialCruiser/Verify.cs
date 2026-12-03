@@ -1,13 +1,12 @@
 using System;
 using System.IO;
 using System.Linq;
+using EmpireAtWar.Battle.Combat;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEngine;
-using EmpireAtWar.ViewComponents.Health;
-using EmpireAtWar.Components.AttackComponent;
 
 public static class VerifyArquitensImperialCruiser
 {

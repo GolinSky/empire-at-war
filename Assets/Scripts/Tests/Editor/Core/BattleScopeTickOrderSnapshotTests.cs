@@ -78,13 +78,13 @@ namespace EmpireAtWar.Tests.Editor
             "EmpireAtWar.Entities.ControlGroups.ControlGroupUiController",
             "EmpireAtWar.Battle.Health.HardPointExplosionPool",
             "EmpireAtWar.Battle.Health.HullScorchBlastPool",
-            "EmpireAtWar.Services.UnitExplosion.MuzzleBlastPool",
+            "EmpireAtWar.Battle.Combat.MuzzleBlastPool",
             "EmpireAtWar.Services.Timing.SlowTickService",
             "EmpireAtWar.Services.Audio.InterfaceSfxService",
-            "EmpireAtWar.ViewComponents.Weapon.BoltFlightBatch",
-            "EmpireAtWar.ViewComponents.Weapon.ShotPoolPrewarmer",
+            "EmpireAtWar.Battle.Combat.BoltFlightBatch",
+            "EmpireAtWar.Battle.Combat.ShotPoolPrewarmer",
             "EmpireAtWar.Services.Squadrons.SquadronOrderScheduler",
-            "EmpireAtWar.Components.Weapon.IncomingMissileRegistry",
+            "EmpireAtWar.Battle.Combat.IncomingMissileRegistry",
             "EmpireAtWar.Components.Ship.Health.Overlay.HealthOverlayPresenter",
             "EmpireAtWar.Services.Camera.CameraService",
             "EmpireAtWar.Components.Squadrons.Icon.BattleMarkerLayer",
@@ -101,7 +101,7 @@ namespace EmpireAtWar.Tests.Editor
         private static readonly string[] ExpectedPostTicks =
         {
             "0 EmpireAtWar.Services.ShipAbilities.PlayerAutoPowerService",
-            "0 EmpireAtWar.ViewComponents.Weapon.BoltFlightBatch",
+            "0 EmpireAtWar.Battle.Combat.BoltFlightBatch",
             "0 EmpireAtWar.ViewComponents.Squadrons.FighterPoseBatch",
         };
 

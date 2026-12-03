@@ -2,11 +2,11 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEngine;
-using EmpireAtWar.ViewComponents.Health;
 using EmpireAtWar.Editor;
 using EmpireAtWar.Editor.Rendering;
 
@@ -62,7 +62,7 @@ public static class BuildImperialVenatorShip
             {
                 var hp = targets[i]; var so = new SerializedObject(hp);
                 so.FindProperty("<Id>k__BackingField").intValue = i;
-                if (hp is WeaponHardPoint weapon && weapon.WeaponType == EmpireAtWar.Components.AttackComponent.WeaponType.DualHeavyTurboLaserDby827)
+                if (hp is WeaponHardPoint weapon && weapon.WeaponType == EmpireAtWar.Battle.Combat.WeaponType.DualHeavyTurboLaserDby827)
                     so.FindProperty("<WeaponType>k__BackingField").intValue = 43;
                 so.ApplyModifiedPropertiesWithoutUndo();
                 if (map.ContainsKey(hp.name)) hp.transform.position = Bone(map[hp.name]).position;

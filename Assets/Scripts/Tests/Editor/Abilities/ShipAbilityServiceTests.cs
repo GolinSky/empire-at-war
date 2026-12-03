@@ -1,3 +1,5 @@
+using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.Squadrons;
@@ -6,11 +8,8 @@ using System;
 using EmpireAtWar.Models.Players;
 using System.Collections.Generic;
 using System.Reflection;
-using EmpireAtWar.Components.Combat;
-using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.Orders;
-using EmpireAtWar.Components.Weapon;
 using EmpireAtWar.ViewComponents.Weapon;
 using EmpireAtWar.ViewComponents.Health;
 using EmpireAtWar.Entities.Ship.Abilities;

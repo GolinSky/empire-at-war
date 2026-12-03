@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Entities.Units;
 
 namespace EmpireAtWar.Entities.EnemyFaction.Models.Objectives

@@ -4,8 +4,8 @@ using System.Linq;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.ViewComponents.Health;
 using EmpireAtWar.Editor;
 using EmpireAtWar.Editor.Rendering;
 

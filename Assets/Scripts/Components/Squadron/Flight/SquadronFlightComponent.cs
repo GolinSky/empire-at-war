@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Mvc;
@@ -8,7 +9,6 @@ using EmpireAtWar.ViewComponents.Squadrons;
 using UnityEngine;
 using VContainer;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Components.Combat;
 using NumericsVector3 = System.Numerics.Vector3;
 
 namespace EmpireAtWar.Components.Squadrons.Flight

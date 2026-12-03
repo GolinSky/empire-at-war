@@ -1,8 +1,8 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using System;
 using EmpireAtWar.Components.Construction;
-using EmpireAtWar.Components.Combat;
 using System.Collections.Generic;
 using EmpireAtWar.Components.TeamColor;
 using EmpireAtWar.Controllers.Economy;

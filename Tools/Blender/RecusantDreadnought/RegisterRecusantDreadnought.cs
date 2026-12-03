@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
-using EmpireAtWar.Components.AttackComponent;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.Editor.AI;
 using EmpireAtWar.Entities.Squadrons;

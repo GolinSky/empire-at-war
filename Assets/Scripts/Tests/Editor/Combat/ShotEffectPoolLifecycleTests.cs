@@ -1,12 +1,9 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
-using EmpireAtWar.Components.AttackComponent;
-using EmpireAtWar.Components.Combat;
-using EmpireAtWar.Components.Weapon;
+using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Models.Factions;
-using EmpireAtWar.ViewComponents.Weapon;
-using EmpireAtWar.ViewComponents.Health;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

@@ -1,17 +1,16 @@
 using System;
 using System.IO;
 using System.Linq;
+using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using Newtonsoft.Json;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEngine;
-using EmpireAtWar.Components.AttackComponent;
-using EmpireAtWar.Components.Combat;
 using EmpireAtWar.Entities.Ship.Data;
 using EmpireAtWar.Editor.Balance;
 using EmpireAtWar.Editor.BattleSimulator;
-using EmpireAtWar.ViewComponents.Health;
 
 public static class VerifyWavecrest
 {

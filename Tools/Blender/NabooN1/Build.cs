@@ -1,11 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Components.Squadrons.Flight;
 using EmpireAtWar.Components.Squadrons.Health;
 using EmpireAtWar.Components.Squadrons.Icon;
-using EmpireAtWar.Components.Weapon;
 using EmpireAtWar.Entities.Squadrons.Data;
 using EmpireAtWar.Utils;
 using EmpireAtWar.ViewComponents.Health;

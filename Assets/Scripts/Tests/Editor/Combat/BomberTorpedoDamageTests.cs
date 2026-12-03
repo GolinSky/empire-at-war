@@ -1,5 +1,4 @@
-using EmpireAtWar.Components.AttackComponent;
-using EmpireAtWar.Components.Weapon;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Entities.Units;
 using NUnit.Framework;
 

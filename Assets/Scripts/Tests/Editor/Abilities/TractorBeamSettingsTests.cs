@@ -1,6 +1,6 @@
 using System;
-using EmpireAtWar.Components.Combat;
 using System.Reflection;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.Services.ShipAbilities.Abilities;

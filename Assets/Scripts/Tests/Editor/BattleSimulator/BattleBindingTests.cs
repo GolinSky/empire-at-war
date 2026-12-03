@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 using System.Globalization;
-using EmpireAtWar.Components.AttackComponent;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Editor.Balance;
 using EmpireAtWar.Editor.BattleSimulator;
 using NUnit.Framework;

@@ -1,13 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using EmpireAtWar.Components.AttackComponent;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Components.Squadrons.Health;
-using EmpireAtWar.Components.Weapon;
 using EmpireAtWar.Entities.Ship.Data;
 using EmpireAtWar.Entities.Squadrons.Data;
 using EmpireAtWar.Repository.Data;
-using EmpireAtWar.ViewComponents.Health;
 using UnityEditor;
 using UnityEngine;
 

@@ -1,6 +1,6 @@
 using System;
 using System.Numerics;
-using EmpireAtWar.Components.Combat;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Components.Squadrons.Flight;
 using NUnit.Framework;
 

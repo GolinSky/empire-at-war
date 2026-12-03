@@ -1,4 +1,6 @@
 using System;
+using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Vision;
@@ -26,7 +28,6 @@ using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.BaseEntity.Orders;
 using System.Reflection;
 using System.Linq;
-using EmpireAtWar.Components.Combat;
 using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
 using EmpireAtWar.Entities.EnemyFaction.Models.Objectives;
 using EmpireAtWar.Services.TacticalMarkers;

@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using EmpireAtWar.Components.AttackComponent;
 using UnityEditor;
+using EmpireAtWar.Battle.Combat;
 using Object = UnityEngine.Object;
 
 namespace EmpireAtWar.Editor.Balance

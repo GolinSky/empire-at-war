@@ -40,7 +40,7 @@ public static class SetupCrowdedBattle
             time = Time.time,
             ships = Object.FindObjectsByType<EmpireAtWar.Ship.Ship>().Length,
             squadrons = Object.FindObjectsByType<EmpireAtWar.Entities.Squadrons.Squadron>().Count(s => s.gameObject.activeInHierarchy),
-            weapons = Object.FindObjectsByType<EmpireAtWar.Components.Weapon.WeaponComponent>().Length,
+            weapons = Object.FindObjectsByType<EmpireAtWar.Battle.Combat.WeaponComponent>().Length,
             local = Object.FindAnyObjectByType<LocalPlayerScope>() != null,
             enemy = Object.FindAnyObjectByType<AiPlayerScope>() != null
         };
@@ -144,7 +144,7 @@ public static class SetupCrowdedBattle
     public static object ArmPrewarm()
     {
         var prewarmer = Object.FindAnyObjectByType<BattleScope>().Container
-            .Resolve<EmpireAtWar.ViewComponents.Weapon.ShotPoolPrewarmer>();
+            .Resolve<EmpireAtWar.Battle.Combat.ShotPoolPrewarmer>();
         var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
         var caches = (System.Collections.IDictionary)prewarmer.GetType().GetField("_caches", flags).GetValue(prewarmer);
         var enqueue = prewarmer.GetType().GetMethod("WarmLoadout", flags);

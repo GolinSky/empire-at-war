@@ -1,8 +1,7 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Components.AttackComponent;
-using EmpireAtWar.Components.Weapon;
 using EmpireAtWar.Entities.Units;
 
 namespace EmpireAtWar.Editor.BattleSimulator

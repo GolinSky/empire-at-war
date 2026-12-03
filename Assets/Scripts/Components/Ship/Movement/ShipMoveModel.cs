@@ -1,5 +1,5 @@
 using System;
-using EmpireAtWar.Components.Combat;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Components.Ship.Audio;
 using EmpireAtWar.Mvc;
 using NumericsQuaternion = System.Numerics.Quaternion;

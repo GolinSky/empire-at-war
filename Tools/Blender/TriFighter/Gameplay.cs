@@ -3,10 +3,8 @@
 // unity command script eval --file Tools/Blender/TriFighter/Gameplay.cs --auto-import true --timeout 300
 using System.Collections.Generic;
 using System.Linq;
-using EmpireAtWar.Components.AttackComponent;
-using EmpireAtWar.Components.Weapon;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Components.Squadrons.Flight;
-using EmpireAtWar.ViewComponents.Health;
 using EmpireAtWar.ViewComponents.Squadrons;
 using EmpireAtWar.Entities.Squadrons;
 using EmpireAtWar.Entities.Squadrons.Data;

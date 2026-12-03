@@ -1,5 +1,5 @@
 using System.Reflection;
-using EmpireAtWar.Components.Combat;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Components.Ship.WeaponPowerBeacons;
 using NUnit.Framework;
 using UnityEditor;

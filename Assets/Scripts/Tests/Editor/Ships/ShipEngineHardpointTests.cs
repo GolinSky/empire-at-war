@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Components.Combat;
 using EmpireAtWar.Components.Ship.Movement;
 using EmpireAtWar.Entities.Ship.Data;
 using EmpireAtWar.Mvc;

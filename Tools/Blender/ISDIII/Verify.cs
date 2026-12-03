@@ -1,14 +1,13 @@
 using System;
 using System.IO;
 using System.Linq;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEngine;
-using EmpireAtWar.ViewComponents.Health;
-using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.Services.ShipAbilities.Abilities;
 public static class VerifyISDIII
@@ -61,7 +60,7 @@ public static class VerifyISDIII
         var catalog=AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>("Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset");
         Check(catalog.Get((ShipAbilityId)25).Settings is CompositeBeamSettings,"Composite Beam");
         var tractor=(TractorBeamSettings)catalog.Get((ShipAbilityId)22).Settings;
-        Check(tractor.SpeedMultiplier>0 && tractor.SpeedMultiplier<1 && tractor.Beam.ShotPrefab is EmpireAtWar.ViewComponents.Weapon.BeamShot,"Tractor Beam");
+        Check(tractor.SpeedMultiplier>0 && tractor.SpeedMultiplier<1 && tractor.Beam.ShotPrefab is EmpireAtWar.Battle.Combat.BeamShot,"Tractor Beam");
         var beamMuzzle=(Transform)Config(root,"Ship").FindProperty("compositeBeamMuzzle").objectReferenceValue;
         Check(beamMuzzle!=null && beamMuzzle.GetComponents<WeaponHardPoint>().Single().WeaponType==WeaponType.CompositeBeam && !guns.Contains(beamMuzzle.GetComponents<WeaponHardPoint>().Single()),"Ability-only composite muzzle");
         var composite=catalog.Get((ShipAbilityId)25);Check(composite.Duration==6 && composite.RecoveryDelay==45,"Composite timing");

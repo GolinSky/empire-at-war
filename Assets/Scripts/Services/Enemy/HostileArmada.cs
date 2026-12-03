@@ -1,5 +1,5 @@
-using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
 using UnityEngine;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Entities.Units;
 
 namespace EmpireAtWar.Services.Enemy

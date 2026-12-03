@@ -1,4 +1,4 @@
-using EmpireAtWar.Components.AttackComponent;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Components.Radar;
 using EmpireAtWar.Entities.DefendPlatform;
 using EmpireAtWar.Entities.Units.Matchups;

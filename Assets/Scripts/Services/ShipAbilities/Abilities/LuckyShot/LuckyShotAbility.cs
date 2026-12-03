@@ -1,12 +1,10 @@
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Components.AttackComponent;
-using EmpireAtWar.Components.Weapon;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.BaseEntity.Orders;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.ViewComponents.Weapon;
 using UnityEngine;
 
 namespace EmpireAtWar.Services.ShipAbilities.Abilities

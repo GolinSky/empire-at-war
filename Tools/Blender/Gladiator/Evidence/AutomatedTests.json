@@ -121,35 +121,35 @@
           "Status": "Failed",
           "Duration": 0.0084105,
           "Message": "  Expected: 112.500008f +/- 0.00100000005f\r\n  But was:  146.25f\r\n",
-          "StackTrace": "at EmpireAtWar.Tests.Editor.WeaponTaxonomyTests.Executor_WeaponProfilesMatchBaseline (EmpireAtWar.Components.AttackComponent.WeaponType type, System.Single baselineDamage, System.Single foldedAccuracy, System.Int32 shots, System.Single reload, System.Single range) [0x0003c] in F:\\Private\\empire-at-war\\Assets\\Scripts\\Tests\\Editor\\WeaponTaxonomyTests.cs:169\r\n"
+          "StackTrace": "at EmpireAtWar.Tests.Editor.WeaponTaxonomyTests.Executor_WeaponProfilesMatchBaseline (EmpireAtWar.Battle.Combat.WeaponType type, System.Single baselineDamage, System.Single foldedAccuracy, System.Int32 shots, System.Single reload, System.Single range) [0x0003c] in F:\\Private\\empire-at-war\\Assets\\Scripts\\Tests\\Editor\\WeaponTaxonomyTests.cs:169\r\n"
         },
         {
           "FullName": "EmpireAtWar.Tests.Editor.WeaponTaxonomyTests.Executor_WeaponProfilesMatchBaseline(ExecutorHeavyTurbolaser,37.5f,1.2f,3,8.0f,877.5f)",
           "Status": "Failed",
           "Duration": 0.0002642,
           "Message": "  Expected: 45.0f +/- 0.00100000005f\r\n  But was:  58.5f\r\n",
-          "StackTrace": "at EmpireAtWar.Tests.Editor.WeaponTaxonomyTests.Executor_WeaponProfilesMatchBaseline (EmpireAtWar.Components.AttackComponent.WeaponType type, System.Single baselineDamage, System.Single foldedAccuracy, System.Int32 shots, System.Single reload, System.Single range) [0x0003c] in F:\\Private\\empire-at-war\\Assets\\Scripts\\Tests\\Editor\\WeaponTaxonomyTests.cs:169\r\n"
+          "StackTrace": "at EmpireAtWar.Tests.Editor.WeaponTaxonomyTests.Executor_WeaponProfilesMatchBaseline (EmpireAtWar.Battle.Combat.WeaponType type, System.Single baselineDamage, System.Single foldedAccuracy, System.Int32 shots, System.Single reload, System.Single range) [0x0003c] in F:\\Private\\empire-at-war\\Assets\\Scripts\\Tests\\Editor\\WeaponTaxonomyTests.cs:169\r\n"
         },
         {
           "FullName": "EmpireAtWar.Tests.Editor.WeaponTaxonomyTests.Executor_WeaponProfilesMatchBaseline(ExecutorHeavyDualTurbolaser,75.0f,1.2f,3,8.0f,877.5f)",
           "Status": "Failed",
           "Duration": 0.0001685,
           "Message": "  Expected: 90.0f +/- 0.00100000005f\r\n  But was:  117.0f\r\n",
-          "StackTrace": "at EmpireAtWar.Tests.Editor.WeaponTaxonomyTests.Executor_WeaponProfilesMatchBaseline (EmpireAtWar.Components.AttackComponent.WeaponType type, System.Single baselineDamage, System.Single foldedAccuracy, System.Int32 shots, System.Single reload, System.Single range) [0x0003c] in F:\\Private\\empire-at-war\\Assets\\Scripts\\Tests\\Editor\\WeaponTaxonomyTests.cs:169\r\n"
+          "StackTrace": "at EmpireAtWar.Tests.Editor.WeaponTaxonomyTests.Executor_WeaponProfilesMatchBaseline (EmpireAtWar.Battle.Combat.WeaponType type, System.Single baselineDamage, System.Single foldedAccuracy, System.Int32 shots, System.Single reload, System.Single range) [0x0003c] in F:\\Private\\empire-at-war\\Assets\\Scripts\\Tests\\Editor\\WeaponTaxonomyTests.cs:169\r\n"
         },
         {
           "FullName": "EmpireAtWar.Tests.Editor.WeaponTaxonomyTests.Executor_WeaponProfilesMatchBaseline(ExecutorHeavyDualIonCannon,140.625f,1.2f,2,12.0f,975.0f)",
           "Status": "Failed",
           "Duration": 0.0001495,
           "Message": "  Expected: 168.75f +/- 0.00100000005f\r\n  But was:  219.375f\r\n",
-          "StackTrace": "at EmpireAtWar.Tests.Editor.WeaponTaxonomyTests.Executor_WeaponProfilesMatchBaseline (EmpireAtWar.Components.AttackComponent.WeaponType type, System.Single baselineDamage, System.Single foldedAccuracy, System.Int32 shots, System.Single reload, System.Single range) [0x0003c] in F:\\Private\\empire-at-war\\Assets\\Scripts\\Tests\\Editor\\WeaponTaxonomyTests.cs:169\r\n"
+          "StackTrace": "at EmpireAtWar.Tests.Editor.WeaponTaxonomyTests.Executor_WeaponProfilesMatchBaseline (EmpireAtWar.Battle.Combat.WeaponType type, System.Single baselineDamage, System.Single foldedAccuracy, System.Int32 shots, System.Single reload, System.Single range) [0x0003c] in F:\\Private\\empire-at-war\\Assets\\Scripts\\Tests\\Editor\\WeaponTaxonomyTests.cs:169\r\n"
         },
         {
           "FullName": "EmpireAtWar.Tests.Editor.WeaponTaxonomyTests.Executor_WeaponProfilesMatchBaseline(ExecutorHeavyLaser,9.375f,1.0f,3,1.5f,390.0f)",
           "Status": "Failed",
           "Duration": 0.000141,
           "Message": "  Expected: 9.375f +/- 0.00100000005f\r\n  But was:  12.1875f\r\n",
-          "StackTrace": "at EmpireAtWar.Tests.Editor.WeaponTaxonomyTests.Executor_WeaponProfilesMatchBaseline (EmpireAtWar.Components.AttackComponent.WeaponType type, System.Single baselineDamage, System.Single foldedAccuracy, System.Int32 shots, System.Single reload, System.Single range) [0x0003c] in F:\\Private\\empire-at-war\\Assets\\Scripts\\Tests\\Editor\\WeaponTaxonomyTests.cs:169\r\n"
+          "StackTrace": "at EmpireAtWar.Tests.Editor.WeaponTaxonomyTests.Executor_WeaponProfilesMatchBaseline (EmpireAtWar.Battle.Combat.WeaponType type, System.Single baselineDamage, System.Single foldedAccuracy, System.Int32 shots, System.Single reload, System.Single range) [0x0003c] in F:\\Private\\empire-at-war\\Assets\\Scripts\\Tests\\Editor\\WeaponTaxonomyTests.cs:169\r\n"
         }
       ]
     },

@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Components.Combat;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Components.Squadrons.Flight;
 using EmpireAtWar.Entities.Squadrons;
 using EmpireAtWar.Utils;

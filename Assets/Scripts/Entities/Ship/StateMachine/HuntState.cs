@@ -1,8 +1,7 @@
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Components.Ship.Movement;
-using EmpireAtWar.Components.Weapon;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Patterns.StateMachine;
 using EmpireAtWar.Services.UnitOrders;

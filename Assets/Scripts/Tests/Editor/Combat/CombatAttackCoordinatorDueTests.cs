@@ -6,10 +6,8 @@ using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Text;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Components.AttackComponent;
-using EmpireAtWar.Components.Weapon;
-using EmpireAtWar.ViewComponents.Health;
 using NUnit.Framework;
 using UnityEngine;
 

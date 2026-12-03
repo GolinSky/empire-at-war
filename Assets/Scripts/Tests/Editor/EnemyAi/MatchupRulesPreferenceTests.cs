@@ -1,6 +1,6 @@
 using System;
 using System.Reflection;
-using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Entities.Units.Matchups;
 using NUnit.Framework;
 using UnityEditor;

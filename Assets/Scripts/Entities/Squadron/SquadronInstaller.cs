@@ -1,4 +1,4 @@
-using EmpireAtWar.Components.Combat;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Components.Squadrons.Health;
 using EmpireAtWar.Components.Squadrons.Flight;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;

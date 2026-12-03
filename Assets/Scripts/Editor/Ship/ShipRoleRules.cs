@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using EmpireAtWar.Components.AttackComponent;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Entities.Ship.Data;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Services.ShipAbilities;

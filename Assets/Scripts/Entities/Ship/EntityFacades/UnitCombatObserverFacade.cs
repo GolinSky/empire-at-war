@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Components.Weapon;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.BaseEntity.Orders;

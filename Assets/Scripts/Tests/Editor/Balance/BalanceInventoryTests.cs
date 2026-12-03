@@ -1,10 +1,10 @@
 using System.Linq;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Editor.Balance;
 using EmpireAtWar.Entities.DefendPlatform;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.Services.ShipAbilities.Abilities;
-using EmpireAtWar.ViewComponents.Health;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

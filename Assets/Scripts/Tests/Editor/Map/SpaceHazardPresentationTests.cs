@@ -1,4 +1,4 @@
-using EmpireAtWar.Components.Combat;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Components.Environment;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.Map.Hazards;

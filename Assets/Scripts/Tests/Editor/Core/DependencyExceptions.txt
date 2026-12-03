@@ -12,7 +12,7 @@ EmpireAtWar.Battle.Vision.RadarModel -> UnityEngine.Rendering.ObservableList`1  
 EmpireAtWar.Components.Ship.Selection.ShipBattleMarker -> EmpireAtWar.Models.ShipUi.IShipIconProvider  # R3; Battle/Entities -> Ui/Hud
 EmpireAtWar.Components.Ship.Selection.ShipBattleMarker -> VContainer.KeyAttribute  # R6; Battle/Entities -> VContainer
 EmpireAtWar.Components.Ship.Selection.ShipHullObstacle -> VContainer.KeyAttribute  # R6; Battle/Entities -> VContainer
-EmpireAtWar.Components.Weapon.WeaponModel -> VContainer.InjectAttribute  # R6; Battle/Combat -> VContainer
+EmpireAtWar.Battle.Combat.WeaponModel -> VContainer.InjectAttribute  # R6; Battle/Combat -> VContainer
 EmpireAtWar.Controllers.Game.BattleStartupSequence -> EmpireAtWar.Services.Fade.IFadeService  # R3; Battle/Flow -> Ui/Base
 EmpireAtWar.Controllers.Game.BattleStartupSequence -> EmpireAtWar.Services.Saves.BattleRestoreStep  # R3; Battle/Flow -> Platform/Saves
 EmpireAtWar.Controllers.Game.SkirmishFlowSubscriptions -> EmpireAtWar.Entities.Menu.IUserStateNotifier  # R3; Battle/Flow -> Ui/Hud
@@ -163,13 +163,13 @@ EmpireAtWar.Services.ControlGroups.ControlGroupAssignmentFlow -> EmpireAtWar.Ser
 EmpireAtWar.Services.ControlGroups.ControlGroupAssignmentFlow -> EmpireAtWar.Services.Popups.PopupHandle  # R3; Battle/Orders -> Ui/Base; standing; Q5 control-group popup
 EmpireAtWar.Services.Economy.EconomyService -> EmpireAtWar.Entities.EnemyFaction.Controllers.EnemyFactionController  # R3; Battle/Economy -> Battle/EnemyAi
 EmpireAtWar.Services.Economy.EconomyService -> EmpireAtWar.Services.Enemy.EnemyAiTelemetry  # R3; Battle/Economy -> Battle/EnemyAi
-EmpireAtWar.Services.Enemy.ForceCompositionBuilder -> EmpireAtWar.Entities.EnemyFaction.Models.Combat.EnemyFleetRating  # R3; Battle/Combat -> Battle/EnemyAi
-EmpireAtWar.Services.Enemy.ForceCompositionBuilder -> EmpireAtWar.Entities.EnemyFaction.Models.Combat.UnitStrengthMark  # R3; Battle/Combat -> Battle/EnemyAi
-EmpireAtWar.Services.Enemy.ForceCompositionBuilder -> EmpireAtWar.Entities.EnemyFaction.Models.Intel.HostileIntelModel  # R3; Battle/Combat -> Battle/EnemyAi
-EmpireAtWar.Services.Enemy.ForceCompositionBuilder -> EmpireAtWar.Entities.EnemyFaction.Models.Intel.HostileSighting  # R3; Battle/Combat -> Battle/EnemyAi
-EmpireAtWar.Services.Enemy.ForceCompositionBuilder -> EmpireAtWar.Services.Enemy.AiWorldSnapshot  # R3; Battle/Combat -> Battle/EnemyAi
+EmpireAtWar.Battle.Combat.ForceCompositionBuilder -> EmpireAtWar.Entities.EnemyFaction.Models.Combat.EnemyFleetRating  # R3; Battle/Combat -> Battle/EnemyAi
+EmpireAtWar.Battle.Combat.ForceCompositionBuilder -> EmpireAtWar.Entities.EnemyFaction.Models.Combat.UnitStrengthMark  # R3; Battle/Combat -> Battle/EnemyAi
+EmpireAtWar.Battle.Combat.ForceCompositionBuilder -> EmpireAtWar.Entities.EnemyFaction.Models.Intel.HostileIntelModel  # R3; Battle/Combat -> Battle/EnemyAi
+EmpireAtWar.Battle.Combat.ForceCompositionBuilder -> EmpireAtWar.Entities.EnemyFaction.Models.Intel.HostileSighting  # R3; Battle/Combat -> Battle/EnemyAi
+EmpireAtWar.Battle.Combat.ForceCompositionBuilder -> EmpireAtWar.Services.Enemy.AiWorldSnapshot  # R3; Battle/Combat -> Battle/EnemyAi
 EmpireAtWar.Services.Enemy.ShipOrderTelemetrySource -> VContainer.KeyAttribute  # R6; Battle/Entities -> VContainer
-EmpireAtWar.Services.Enemy.UnitCombatProfileCatalog -> EmpireAtWar.Entities.EnemyFaction.Models.Combat.UnitStrengthMark  # R3; Battle/Combat -> Battle/EnemyAi
+EmpireAtWar.Battle.Combat.UnitCombatProfileCatalog -> EmpireAtWar.Entities.EnemyFaction.Models.Combat.UnitStrengthMark  # R3; Battle/Combat -> Battle/EnemyAi
 EmpireAtWar.Services.Networking.AbandonedPlayerTakeover -> EmpireAtWar.Services.VContainer.PlayerScopeBootstrap  # R2; Platform/Networking -> Composition
 EmpireAtWar.Services.Networking.ClientPlayerEconomyFeedback -> EmpireAtWar.Services.BattleNotifications.EconomyNotifier  # R4; Platform/Networking -> Ui/Hud
 EmpireAtWar.Services.Networking.Online.OnlineMatchService -> EmpireAtWar.Entities.MainMenu.Skirmish.SkirmishLobbySeat  # R4; Platform/Networking -> Ui/Menu

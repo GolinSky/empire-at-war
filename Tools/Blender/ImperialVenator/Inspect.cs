@@ -2,7 +2,7 @@ using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
-using EmpireAtWar.ViewComponents.Health;
+using EmpireAtWar.Battle.Combat;
 
 public static class InspectImperialVenator
 {

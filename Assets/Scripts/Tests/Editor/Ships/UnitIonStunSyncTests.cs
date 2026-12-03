@@ -1,4 +1,4 @@
-using EmpireAtWar.Components.Combat;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Components.TeamColor;
 using NUnit.Framework;
 

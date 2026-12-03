@@ -1,4 +1,5 @@
 using System;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Services.Player;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.SpaceStation;

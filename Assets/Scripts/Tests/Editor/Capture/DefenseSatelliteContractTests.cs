@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Components.AttackComponent;
-using EmpireAtWar.Components.Combat;
 using EmpireAtWar.Components.Construction;
 using EmpireAtWar.Components.TeamColor;
 using EmpireAtWar.Entities.BaseEntity;

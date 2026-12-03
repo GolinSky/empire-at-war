@@ -1,10 +1,8 @@
 using System.Collections.Generic;
 using System.Reflection;
-using EmpireAtWar.Components.AttackComponent;
-using EmpireAtWar.Components.Weapon;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.ViewComponents.Weapon;
 using NUnit.Framework;
 using UnityEngine;
 using Object = UnityEngine.Object;

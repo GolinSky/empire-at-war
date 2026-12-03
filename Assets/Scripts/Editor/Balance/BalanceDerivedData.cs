@@ -1,9 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
-using EmpireAtWar.Components.AttackComponent;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Components.Squadrons.Health;
-using EmpireAtWar.Components.Weapon;
-using EmpireAtWar.ViewComponents.Health;
 using UnityEditor;
 
 namespace EmpireAtWar.Editor.Balance

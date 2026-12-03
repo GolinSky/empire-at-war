@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Entities.CaptureSites;
-using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
 
 namespace EmpireAtWar.Entities.EnemyFaction.Models
 {

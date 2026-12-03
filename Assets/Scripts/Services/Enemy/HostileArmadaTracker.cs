@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
 using UnityEngine;
+using EmpireAtWar.Battle.Combat;
 
 namespace EmpireAtWar.Services.Enemy
 {

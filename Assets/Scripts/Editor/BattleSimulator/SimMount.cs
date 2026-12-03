@@ -1,4 +1,4 @@
-using EmpireAtWar.Components.Weapon;
+using EmpireAtWar.Battle.Combat;
 
 namespace EmpireAtWar.Editor.BattleSimulator
 {

@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Commands.Game;
-using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Services.Networking;
 using EmpireAtWar.Services.Networking.Diagnostics;
 using EmpireAtWar.Services.Networking.Online;

@@ -4,10 +4,10 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEngine;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
 using Newtonsoft.Json.Linq;
 using EmpireAtWar.Components.Hangar;
-using EmpireAtWar.ViewComponents.Health;
 
 public static class InspectLiberator
 {

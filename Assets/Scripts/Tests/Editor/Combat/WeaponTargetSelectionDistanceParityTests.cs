@@ -1,12 +1,11 @@
-using EmpireAtWar.Components.AttackComponent;
-using EmpireAtWar.Components.Weapon;
+using EmpireAtWar.Battle.Combat;
 using NUnit.Framework;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Jobs;
 using Unity.Mathematics;
-using Input = EmpireAtWar.Components.Weapon.WeaponTargetSelectionJob.Input;
-using Result = EmpireAtWar.Components.Weapon.WeaponTargetSelectionJob.Result;
+using Input = EmpireAtWar.Battle.Combat.WeaponTargetSelectionJob.Input;
+using Result = EmpireAtWar.Battle.Combat.WeaponTargetSelectionJob.Result;
 
 namespace EmpireAtWar.Tests.Weapon
 {

@@ -1,12 +1,12 @@
 using System;
 using System.IO;
 using System.Linq;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEngine;
-using EmpireAtWar.ViewComponents.Health;
 
 public static class InspectCD273
 {
@@ -130,7 +130,7 @@ public static class InspectCD273
         {
             var definition=Enumerable.Range(0,definitions.arraySize).Select(i=>definitions.GetArrayElementAtIndex(i)).Single(p=>p.FindPropertyRelative("weaponType").intValue==type);
             int family=definition.FindPropertyRelative("family").intValue;
-            var resolved=((EmpireAtWar.Services.Audio.ShipSfxData)audio.targetObject).GetWeapon((EmpireAtWar.Components.AttackComponent.WeaponType)type,(EmpireAtWar.Components.AttackComponent.WeaponFamily)family);
+            var resolved=((EmpireAtWar.Services.Audio.ShipSfxData)audio.targetObject).GetWeapon((EmpireAtWar.Battle.Combat.WeaponType)type,(EmpireAtWar.Battle.Combat.WeaponFamily)family);
             Check(resolved!=null,"Resolved weapon audio");
         }
         Check(Enumerable.Range(0,audio.FindProperty("abilities").arraySize).Any(i=>audio.FindProperty("abilities").GetArrayElementAtIndex(i).FindPropertyRelative("abilityId").intValue==ABILITY_ID),"Ability audio");

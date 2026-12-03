@@ -1,4 +1,4 @@
-using EmpireAtWar.Components.Combat;
+using EmpireAtWar.Battle.Entities;
 
 namespace EmpireAtWar.Entities.BaseEntity.EntityFacades
 {

@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Entities.Units;
@@ -6,8 +8,6 @@ using EmpireAtWar.Models.Players;
 using EmpireAtWar.Tests.Editor;
 using System.Reflection;
 using EmpireAtWar.Components.Ship.Movement;
-using EmpireAtWar.Components.Combat;
-using EmpireAtWar.Components.Weapon;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.Map.Hazards;
 using EmpireAtWar.Models.SkirmishCamera;

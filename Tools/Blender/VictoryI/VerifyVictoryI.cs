@@ -1,14 +1,13 @@
 using System;
 using System.IO;
 using System.Linq;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEngine;
-using EmpireAtWar.ViewComponents.Health;
-using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.Services.ShipAbilities.Abilities;
 public static class VerifyVictoryI
@@ -61,7 +60,7 @@ public static class VerifyVictoryI
         var catalog=AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>("Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset");
         Check(catalog.Get((ShipAbilityId)19).Settings is FullSalvoSettings,"Full Salvo");
         var tractor=(TractorBeamSettings)catalog.Get((ShipAbilityId)22).Settings;
-        Check(tractor.SpeedMultiplier>0 && tractor.SpeedMultiplier<1 && tractor.Beam.ShotPrefab is EmpireAtWar.ViewComponents.Weapon.BeamShot,"Tractor Beam");
+        Check(tractor.SpeedMultiplier>0 && tractor.SpeedMultiplier<1 && tractor.Beam.ShotPrefab is EmpireAtWar.Battle.Combat.BeamShot,"Tractor Beam");
         var visual=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Models/Ships/Empire/VictoryI.prefab");
         var bounds=BoundsOf(visual);Check(Mathf.Abs(bounds.size.z-110)<.01f,"Hull scale");
         var preview=AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GetAssetPath(spawn));

@@ -1,4 +1,4 @@
-using EmpireAtWar.Components.Weapon;
+using EmpireAtWar.Battle.Combat;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

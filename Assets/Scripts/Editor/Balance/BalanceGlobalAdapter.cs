@@ -1,6 +1,6 @@
 using System;
 using System.Linq;
-using EmpireAtWar.Components.AttackComponent;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Entities.Units.Matchups;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Economy;

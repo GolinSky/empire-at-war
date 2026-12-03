@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Components.Combat;
 using EmpireAtWar.Models.Players;
 
 namespace EmpireAtWar.Services.Audio

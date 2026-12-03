@@ -56,7 +56,7 @@ var view = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Models/Squa
 var fighter = view.transform.Find("Fighter0");
 foreach (var c in fighter.GetComponentsInChildren<MonoBehaviour>(true)) output.AppendLine(Dump(c));
 foreach (var c in view.GetComponents<MonoBehaviour>()) output.AppendLine(Dump(c));
-output.AppendLine(Dump(view.GetComponentInChildren<EmpireAtWar.Components.Weapon.WeaponComponent>(true)));
+output.AppendLine(Dump(view.GetComponentInChildren<EmpireAtWar.Battle.Combat.WeaponComponent>(true)));
 foreach (var name in new[] { "Vulture", "V19Torrent", "TIEInterceptor", "Belbullab22SquadronView" })
 {
     var path = "Assets/Prefabs/Models/Squadrons/" + name + ".prefab";

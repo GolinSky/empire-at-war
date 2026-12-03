@@ -1,13 +1,11 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Components.AttackComponent;
-using EmpireAtWar.Components.Weapon;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
-using EmpireAtWar.ViewComponents.Weapon;
 using UnityEngine;
 using Object = UnityEngine.Object;
 

@@ -1,4 +1,5 @@
 using System;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Services.Player;
 using EmpireAtWar.Models.Players;
 using System.Collections.Generic;
@@ -10,7 +11,6 @@ using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Entities.EnemyFaction.Controllers;
 using EmpireAtWar.Entities.DefendPlatform;
 using EmpireAtWar.Entities.EnemyFaction.Models;
-using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
 using EmpireAtWar.Entities.MiningFacility;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Entities.SuperWeapons;

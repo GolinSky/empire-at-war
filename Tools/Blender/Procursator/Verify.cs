@@ -4,10 +4,9 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEngine;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
 using Newtonsoft.Json.Linq;
-using EmpireAtWar.ViewComponents.Health;
-using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Services.Audio;
 using EmpireAtWar.Services.ShipAbilities;
 

@@ -2,10 +2,9 @@
 using System.IO;
 using System.Linq;
 using EmpireAtWar;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Entities.DefendPlatform;
-using EmpireAtWar.Components.AttackComponent;
-using EmpireAtWar.ViewComponents.Health;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
@@ -112,7 +111,7 @@ public static class VerifyEmpress
         var data=AssetDatabase.LoadAssetAtPath<DefendPlatformData>(DATA);
         var golanData=AssetDatabase.LoadAssetAtPath<DefendPlatformData>("Assets/Settings/Data/Models/DefendPlatform/AotrGolanIIIDefensePlatformData.asset");
         Check(Mathf.Approximately(data.ComponentData.Hull,golanData.ComponentData.Hull*.6f)&&data.ComponentData.Shields==golanData.ComponentData.Shields*2,"Requested health");
-        var weapons=AssetDatabase.LoadAssetAtPath<EmpireAtWar.Components.AttackComponent.WeaponsData>("Assets/Settings/Data/Models/Weapon/WeaponsData.asset");
+        var weapons=AssetDatabase.LoadAssetAtPath<EmpireAtWar.Battle.Combat.WeaponsData>("Assets/Settings/Data/Models/Weapon/WeaponsData.asset");
         foreach(var point in points) Check(weapons.GetProfile(point.WeaponType)!=null,"Weapon profile");
         Check(weapons.GetProfile(WeaponType.HeavyLongRangeTripleTurbolaser).ShotsPerSalvo==3,"Three-shot turbolasers");
         Check(weapons.GetProfile(WeaponType.HeavyLongRangeTripleIonCannon).ShotsPerSalvo==3,"Three-shot turbo-ions");

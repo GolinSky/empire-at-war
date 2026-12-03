@@ -1,14 +1,13 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
-using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
 using EmpireAtWar.Entities.Ship.Abilities;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Extensions;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Services.Enemy;
 using EmpireAtWar.Utils;
 using UnityEngine;
 

@@ -1,12 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using EmpireAtWar.Components.Weapon;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Platform.Diagnostics.Telemetry;
 using EmpireAtWar.Services.Networking.Messages;
 using EmpireAtWar.Services.Networking.Online;
-using EmpireAtWar.ViewComponents.Weapon;
 using Mirror;
 using UnityEngine;
 using UnityEngine.SceneManagement;

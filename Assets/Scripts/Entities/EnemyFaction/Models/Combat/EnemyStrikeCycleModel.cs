@@ -1,4 +1,5 @@
 using System;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Mvc;
 
 namespace EmpireAtWar.Entities.EnemyFaction.Models.Combat

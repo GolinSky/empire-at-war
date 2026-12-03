@@ -24,7 +24,7 @@ def Property(text,name):
 view = Read('Assets/Prefabs/Models/Squadrons/YWingBomberSquadronView.prefab')
 data = Read('Assets/Settings/Data/Squadron/YWingBomberSquadronData.asset')
 members = view.count('Assembly-CSharp::EmpireAtWar.ViewComponents.Squadrons.FighterHardPoint')
-weapons = view.count('Assembly-CSharp::EmpireAtWar.ViewComponents.Health.WeaponHardPoint')
+weapons = view.count('Assembly-CSharp::EmpireAtWar.Battle.Combat.WeaponHardPoint')
 assert members == 6 and weapons == 24
 for field,value in {'MemberHull':30,'MemberShields':30,'CruiseSpeed':30,'CombatSpeed':30,'ShieldRegenerateValue':0.15,'LaserShieldDamageMultiplier':0.7,'HullRepairPerSecond':0}.items():
     assert Property(data,field) == value,(field,Property(data,field))
@@ -33,7 +33,7 @@ assert types.count('46') == 6 and types.count('47') == 6 and types.count('48') =
 gun_ids = []
 member_ids = []
 for block in view.split('--- !u!'):
-    if 'Assembly-CSharp::EmpireAtWar.ViewComponents.Health.WeaponHardPoint' in block:
+    if 'Assembly-CSharp::EmpireAtWar.Battle.Combat.WeaponHardPoint' in block:
         gun_ids.append(int(re.search(r'<Id>k__BackingField: (\d+)',block).group(1)))
     if 'Assembly-CSharp::EmpireAtWar.ViewComponents.Squadrons.FighterHardPoint' in block:
         member_ids.append(int(re.search(r'^  id: (\d+)',block,re.M).group(1)))

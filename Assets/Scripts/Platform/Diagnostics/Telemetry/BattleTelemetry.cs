@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
-using EmpireAtWar.Components.AttackComponent;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Platform.Diagnostics.Telemetry;
 using UnityEngine;

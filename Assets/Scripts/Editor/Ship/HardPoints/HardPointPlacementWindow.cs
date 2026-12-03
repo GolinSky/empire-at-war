@@ -1,10 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Editor.AI;
 using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.ViewComponents.Health;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;

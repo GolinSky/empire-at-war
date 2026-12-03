@@ -1,6 +1,5 @@
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Components.AttackComponent;
-using EmpireAtWar.ViewComponents.Health;
 using UnityEngine;
 using VContainer;
 using EmpireAtWar.Lifecycle;

@@ -1,6 +1,6 @@
 using System;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Components.AttackComponent;
 
 namespace EmpireAtWar.Entities.BaseEntity.EntityFacades
 {

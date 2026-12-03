@@ -1,7 +1,5 @@
 using System.Reflection;
-using EmpireAtWar.Components.AttackComponent;
-using EmpireAtWar.Components.Weapon;
-using EmpireAtWar.ViewComponents.Weapon;
+using EmpireAtWar.Battle.Combat;
 using NUnit.Framework;
 using UnityEngine;
 using Object = UnityEngine.Object;

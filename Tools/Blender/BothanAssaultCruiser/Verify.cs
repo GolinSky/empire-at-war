@@ -1,12 +1,12 @@
 using System;
 using System.IO;
 using System.Linq;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEngine;
-using EmpireAtWar.ViewComponents.Health;
 
 public static class VerifyBothanAssaultCruiser
 {
@@ -113,11 +113,11 @@ public static class VerifyBothanAssaultCruiser
         Check(ability.FindPropertyRelative("settings.fireDelayMultiplier").floatValue==.8f && ability.FindPropertyRelative("duration").floatValue==8 && ability.FindPropertyRelative("recoveryDelay").floatValue==40,"Coordinated Assault");
         var abilities=data.FindProperty("abilities");Check(abilities.arraySize==2 && abilities.GetArrayElementAtIndex(0).intValue==42 && abilities.GetArrayElementAtIndex(1).intValue==22,"Ability loadout");
         var audio=Load("Assets/Settings/Data/Models/Audio/ShipSfxData.asset");
-        var weaponData=AssetDatabase.LoadAssetAtPath<EmpireAtWar.Components.AttackComponent.WeaponsData>("Assets/Settings/Data/Models/Weapon/WeaponsData.asset");
+        var weaponData=AssetDatabase.LoadAssetAtPath<EmpireAtWar.Battle.Combat.WeaponsData>("Assets/Settings/Data/Models/Weapon/WeaponsData.asset");
         var soundData=(EmpireAtWar.Services.Audio.ShipSfxData)audio.targetObject;
         foreach(int profile in profiles)
         {
-            var type=(EmpireAtWar.Components.AttackComponent.WeaponType)profile;
+            var type=(EmpireAtWar.Battle.Combat.WeaponType)profile;
             Check(soundData.GetWeapon(type,weaponData.GetDefinition(type).Family)!=null,"Weapon family audio");
         }
         foreach(int abilityId in new[]{42,22}) Check(Enumerable.Range(0,audio.FindProperty("abilities").arraySize).Any(i=>audio.FindProperty("abilities").GetArrayElementAtIndex(i).FindPropertyRelative("abilityId").intValue==abilityId),"Ability audio");

@@ -1,6 +1,6 @@
-using EmpireAtWar.ViewComponents.Health;
 using UnityEditor;
 using UnityEngine;
+using EmpireAtWar.Battle.Combat;
 
 namespace EmpireAtWar.Editor.Ship.HardPoints
 {

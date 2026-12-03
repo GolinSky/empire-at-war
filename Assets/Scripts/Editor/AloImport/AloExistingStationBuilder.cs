@@ -1,10 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Entities.SpaceStation;
-using EmpireAtWar.ViewComponents.Health;
 using EmpireAtWar.ViewComponents.Station;
 using Newtonsoft.Json.Linq;
 using UnityEditor;

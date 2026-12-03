@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Threading;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Models.Players;
@@ -10,7 +11,6 @@ using EmpireAtWar.Services.Player;
 using UnityEngine;
 using EmpireAtWar.Services.Saves;
 using EmpireAtWar.Mvc;
-using EmpireAtWar.ViewComponents.Weapon;
 
 namespace EmpireAtWar.Controllers.Game
 {
