@@ -9,7 +9,6 @@ using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using UnityEngine;
-using ShipEntity = EmpireAtWar.Battle.Entities.Ships.Ship;
 
 namespace EmpireAtWar.Services.Cheats
 {

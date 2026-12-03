@@ -101,14 +101,14 @@ namespace EmpireAtWar.Platform.Saves
                 {
                     MiningFacilityType type = structure.MiningFacilityType;
                     _faction.ReserveStructure(_requests.ConstructUnitRequest(_roster.MiningFacilities[type], type));
-                    context.MiningFacilities[structure.Id].OnRelease += () =>
+                    context.MiningFacilities[structure.Id].GetFacade<IUnitDestroyedFacade>().Destroyed += () =>
                         _faction.ReleaseStructure<MiningFacilityUnitRequest>(type.ToString());
                 }
                 else
                 {
                     DefendPlatformType type = structure.DefendPlatformType;
                     _faction.ReserveStructure(_requests.ConstructUnitRequest(_roster.DefendPlatforms[type], type));
-                    context.DefendPlatforms[structure.Id].OnRelease += () =>
+                    context.DefendPlatforms[structure.Id].GetFacade<IUnitDestroyedFacade>().Destroyed += () =>
                         _faction.ReleaseStructure<DefendPlatformUnitRequest>(type.ToString());
                 }
             }

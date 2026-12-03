@@ -5,9 +5,6 @@ using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using UnityEngine;
-using DefendPlatformEntity = EmpireAtWar.Battle.Entities.DefendPlatforms.DefendPlatform;
-using MiningFacilityEntity = EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacility;
-using ShipEntity = EmpireAtWar.Battle.Entities.Ships.Ship;
 using SpaceStationEntity = EmpireAtWar.Battle.Entities.SpaceStations.SpaceStation;
 
 namespace EmpireAtWar.Battle.Players
@@ -54,11 +51,11 @@ namespace EmpireAtWar.Battle.Players
             long entityId) =>
             _players[owner].Stations.CreateSecond(owner, faction, position, entityId);
 
-        public MiningFacilityEntity SpawnRestoredMiningFacility(PlayerId owner, MiningFacilityType type, Vector3 position,
+        public IEntity SpawnRestoredMiningFacility(PlayerId owner, MiningFacilityType type, Vector3 position,
             long entityId, float buildDuration) =>
             _players[owner].MiningFacilities.Create(owner, type, position, entityId, buildDuration);
 
-        public DefendPlatformEntity SpawnRestoredDefendPlatform(PlayerId owner, DefendPlatformType type, Vector3 position,
+        public IEntity SpawnRestoredDefendPlatform(PlayerId owner, DefendPlatformType type, Vector3 position,
             Quaternion rotation, long entityId, float buildDuration) =>
             _players[owner].DefendPlatforms.Create(owner, type, position, rotation, entityId, buildDuration);
     }

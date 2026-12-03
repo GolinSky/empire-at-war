@@ -9,12 +9,10 @@ using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Entities.Squadrons;
+using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Core;
 using UnityEngine;
-using DefendPlatformEntity = EmpireAtWar.Battle.Entities.DefendPlatforms.DefendPlatform;
-using MiningFacilityEntity = EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacility;
-using ShipEntity = EmpireAtWar.Battle.Entities.Ships.Ship;
 using SpaceStationEntity = EmpireAtWar.Battle.Entities.SpaceStations.SpaceStation;
 
 namespace EmpireAtWar.Battle.EnemyAi
@@ -53,7 +51,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly Dictionary<UnitRequest, (bool AllowExtra, bool FirstOnly)> _defenseFlags =
             new Dictionary<UnitRequest, (bool, bool)>();
         private readonly HashSet<UnitRequest> _allySiegeBuilds = new HashSet<UnitRequest>();
-        private readonly HashSet<DefendPlatformEntity> _platforms = new HashSet<DefendPlatformEntity>();
+        private readonly HashSet<IEntity> _platforms = new HashSet<IEntity>();
         private readonly List<ForwardSpawnAnchor> _anchors = new List<ForwardSpawnAnchor>();
         private readonly List<Vector3> _anchorPositions = new List<Vector3>();
         // Ships placed this tick are anchors for the next ship before the world snapshot sees them.
@@ -112,7 +110,8 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>Living squadrons the AI paid for; hangar squadrons are free and never listed.</summary>
         internal IEnumerable<long> BuiltSquadrons => _builtSquadrons;
-        internal bool HasPlatformConstructing => _platforms.Any(platform => platform.IsConstructing);
+        internal bool HasPlatformConstructing =>
+            _platforms.Any(platform => platform.GetFacade<IConstructionFacade>().IsConstructing);
         private PlayerId Owner => _owner.Id;
         /// <summary>W56: the own station (main or second) stands; without it an assault capital lands only on the body.</summary>
         private bool HasOwnLivingStation => _productionAccess.ProductionHost == Owner && _productionAccess.HasHostBase;
@@ -247,13 +246,13 @@ namespace EmpireAtWar.Battle.EnemyAi
             Track(squadron, unitRequest);
         }
 
-        internal void AdoptMiningFacility(MiningFacilityEntity facility, MiningFacilityUnitRequest unitRequest)
+        internal void AdoptMiningFacility(IEntity facility, MiningFacilityUnitRequest unitRequest)
         {
             AdoptReservation(unitRequest);
             Track(facility, unitRequest);
         }
 
-        internal void AdoptDefendPlatform(DefendPlatformEntity platform, DefendPlatformUnitRequest unitRequest)
+        internal void AdoptDefendPlatform(IEntity platform, DefendPlatformUnitRequest unitRequest)
         {
             AdoptReservation(unitRequest);
             Track(platform, unitRequest);
@@ -700,10 +699,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             _squadronCommander.Command(squadron, unitRequest.Key);
         }
 
-        private void Track(MiningFacilityEntity facility, MiningFacilityUnitRequest unitRequest) =>
-            facility.OnRelease += () =>
+        private void Track(IEntity facility, MiningFacilityUnitRequest unitRequest) =>
+            facility.GetFacade<IUnitDestroyedFacade>().Destroyed += () =>
             {
-                _enemyStructurePlacementService.RecordDestroyedPosition(facility.transform.position);
+                _enemyStructurePlacementService.RecordDestroyedPosition(
+                    facility.GetFacade<IEntityTransformFacade>().Transform.position);
                 ReleaseUnit(unitRequest);
             };
 
@@ -714,13 +714,14 @@ namespace EmpireAtWar.Battle.EnemyAi
                 ReleaseUnit(unitRequest);
             };
 
-        private void Track(DefendPlatformEntity platform, DefendPlatformUnitRequest unitRequest)
+        private void Track(IEntity platform, DefendPlatformUnitRequest unitRequest)
         {
             _platforms.Add(platform);
-            platform.OnRelease += () =>
+            platform.GetFacade<IUnitDestroyedFacade>().Destroyed += () =>
             {
                 _platforms.Remove(platform);
-                _enemyStructurePlacementService.RecordDestroyedPosition(platform.transform.position);
+                _enemyStructurePlacementService.RecordDestroyedPosition(
+                    platform.GetFacade<IEntityTransformFacade>().Transform.position);
                 ReleaseUnit(unitRequest);
             };
         }

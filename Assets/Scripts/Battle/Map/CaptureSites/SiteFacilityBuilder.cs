@@ -3,11 +3,10 @@ using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
+using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
 using UnityEngine;
-using DefendPlatformEntity = EmpireAtWar.Battle.Entities.DefendPlatforms.DefendPlatform;
-using MiningFacilityEntity = EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacility;
 
 namespace EmpireAtWar.Battle.Map
 {
@@ -69,14 +68,14 @@ namespace EmpireAtWar.Battle.Map
             switch (facilityType)
             {
                 case SiteFacilityType.Mining:
-                    MiningFacilityEntity facility = _miningFacilityFactory.Create(
+                    IEntity facility = _miningFacilityFactory.Create(
                         _owner, MiningFacilityType.AsteroidMiner, position, entityId, buildDuration: _data.GetCost(facilityType).BuildTime);
                     facility.GetFacade<IUnitDestroyedFacade>().Destroyed += onDestroyed;
                     facility.GetFacade<IConstructionFacade>().ProgressChanged += onConstructionProgress;
                     onConstructionProgress(facility.GetFacade<IConstructionFacade>().Progress);
                     break;
                 case SiteFacilityType.BattleAsteroid:
-                    DefendPlatformEntity battleAsteroid = _defendPlatformFactory.Create(
+                    IEntity battleAsteroid = _defendPlatformFactory.Create(
                         _owner, DefendPlatformType.BattleAsteroid, position, entityId, buildDuration: _data.GetCost(facilityType).BuildTime);
                     battleAsteroid.GetFacade<IUnitDestroyedFacade>().Destroyed += onDestroyed;
                     battleAsteroid.GetFacade<IConstructionFacade>().ProgressChanged += onConstructionProgress;
@@ -88,7 +87,7 @@ namespace EmpireAtWar.Battle.Map
                 case SiteFacilityType.MassDriverSatellite:
                 case SiteFacilityType.MissileSatellite:
                 case SiteFacilityType.RepairSatellite:
-                    var satellite = _defendPlatformFactory.Create(_owner, facilityType.ToSatelliteType(), position, entityId,
+                    IEntity satellite = _defendPlatformFactory.Create(_owner, facilityType.ToSatelliteType(), position, entityId,
                         buildDuration: _data.GetCost(facilityType).BuildTime);
                     satellite.GetFacade<IUnitDestroyedFacade>().Destroyed += onDestroyed;
                     satellite.GetFacade<IConstructionFacade>().ProgressChanged += onConstructionProgress;

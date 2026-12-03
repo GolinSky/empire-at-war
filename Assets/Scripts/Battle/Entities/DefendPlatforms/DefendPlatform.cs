@@ -49,7 +49,6 @@ namespace EmpireAtWar.Battle.Entities.DefendPlatforms
 
         private Vector3 _startPosition;
 
-        public event Action OnRelease;
         public event Action Destroyed;
 
         private DefendPlatformData Data { get; set; }
@@ -127,7 +126,6 @@ namespace EmpireAtWar.Battle.Entities.DefendPlatforms
             if (playDeathEffects)
             {
                 _layerService.Apply(gameObject, LayerKey.Dead, true);
-                OnRelease?.Invoke();
                 Destroyed?.Invoke();
                 EntityComponentData componentData = Data.ComponentData;
                 PlayExplosion(UnitExplosionKind.Destruction);

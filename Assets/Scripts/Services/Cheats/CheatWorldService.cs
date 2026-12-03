@@ -1,5 +1,6 @@
 using System;
 using EmpireAtWar.Battle.Economy;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
@@ -77,9 +78,9 @@ namespace EmpireAtWar.Services.Cheats
                 Vector3 position = new Vector3(home.x + offset.x, 0f, home.z + offset.y);
                 if (!_spawnRule.CanSpawnStructure(_owner.Id, position)) continue;
 
-                DefendPlatform platform = _platformFactory.Create(_owner.Id, request.Key, position);
+                IEntity platform = _platformFactory.Create(_owner.Id, request.Key, position);
                 _faction.ReserveStructure(request);
-                platform.OnRelease += () => _faction.ReleaseStructure(request);
+                platform.GetFacade<IUnitDestroyedFacade>().Destroyed += () => _faction.ReleaseStructure(request);
                 return true;
             }
 

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
@@ -146,13 +147,13 @@ namespace EmpireAtWar.Platform.Networking
                 if (!site.HasFacility) continue;
                 if (context.MiningFacilities.TryGetValue(site.FacilityId, out var facility))
                 {
-                    facility.OnRelease += site.ReleaseFacility;
-                    facility.ConstructionProgressChanged += site.SetConstructionProgress;
+                    facility.GetFacade<IUnitDestroyedFacade>().Destroyed += site.ReleaseFacility;
+                    facility.GetFacade<IConstructionFacade>().ProgressChanged += site.SetConstructionProgress;
                 }
                 else if (context.DefendPlatforms.TryGetValue(site.FacilityId, out var platform))
                 {
-                    platform.OnRelease += site.ReleaseFacility;
-                    platform.ConstructionProgressChanged += site.SetConstructionProgress;
+                    platform.GetFacade<IUnitDestroyedFacade>().Destroyed += site.ReleaseFacility;
+                    platform.GetFacade<IConstructionFacade>().ProgressChanged += site.SetConstructionProgress;
                 }
             }
         }

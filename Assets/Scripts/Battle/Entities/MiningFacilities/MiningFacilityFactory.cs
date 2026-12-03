@@ -33,18 +33,18 @@ namespace EmpireAtWar.Battle.Entities.MiningFacilities
             _game = game;
         }
 
-        public virtual MiningFacility Create(PlayerId owner, MiningFacilityType type, Vector3 position, float? buildDuration = null) =>
+        public virtual IEntity Create(PlayerId owner, MiningFacilityType type, Vector3 position, float? buildDuration = null) =>
             Create(owner, type, position, _ids.GenerateUniqueId(), buildDuration);
 
         /// <summary>Creates a facility with a known id, e.g. one restored from a save.</summary>
-        public MiningFacility Create(PlayerId owner, MiningFacilityType type, Vector3 position, long entityId, float? buildDuration = null)
+        public IEntity Create(PlayerId owner, MiningFacilityType type, Vector3 position, long entityId, float? buildDuration = null)
         {
             MiningFacilityData data = Assets.Load<MiningFacilityData>(MiningFacilityAssets.GetDataKey(type));
             float buildTime = buildDuration ?? (type == MiningFacilityType.AsteroidMiner
                 ? Assets.Load<CaptureSiteData>(nameof(CaptureSiteData)).GetCost(SiteFacilityType.Mining).BuildTime
                 : _catalog.Get(type == MiningFacilityType.BattleMiner ? MiningFacilityType.CommonMiner : type).BuildTime);
             float income = GetIncome(owner, type, data);
-            return Spawn(Assets.LoadComponent<MiningFacility>(MiningFacilityAssets.GetViewKey(type)), position, Quaternion.identity,
+            return SpawnEntity(Assets.LoadComponent<MiningFacility>(MiningFacilityAssets.GetViewKey(type)), position, Quaternion.identity,
                 (builder, view) => new MiningFacilityInstaller(view, data,
                     _localPlayer, owner, entityId, position, type, income, buildTime).Install(builder));
         }

@@ -44,7 +44,6 @@ namespace EmpireAtWar.Battle.Entities.MiningFacilities
 
         private Vector3 _startPosition;
 
-        public event Action OnRelease;
         public event Action Destroyed;
 
         private MiningFacilityData Data { get; set; }
@@ -122,7 +121,6 @@ namespace EmpireAtWar.Battle.Entities.MiningFacilities
             _teamIncome.Release();
             if (playDeathEffects)
             {
-                OnRelease?.Invoke();
                 Destroyed?.Invoke();
                 EntityComponentData componentData = Data.ComponentData;
                 PlayExplosion(UnitExplosionKind.Destruction);

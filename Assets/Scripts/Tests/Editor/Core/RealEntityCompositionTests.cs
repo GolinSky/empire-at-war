@@ -1705,6 +1705,9 @@ namespace EmpireAtWar.Tests.Editor
             return scope;
         }
 
+        private EntityLifetimeScope AssertEntity(IEntity entity, AssetLifetimeScope player, PlayerSlot slot) =>
+            AssertEntity(entity.GetFacade<IEntityTransformFacade>().Transform.GetComponent<EntityView>(), player, slot);
+
         private static void AssertVoiceCapability(EntityLifetimeScope scope, PlayerSlot owner) =>
             Assert.That(scope.Container.Resolve<ContainerLocal<IReadOnlyList<IAudioDialogShipComponent>>>().Value.Count,
                 Is.EqualTo(owner.IsAi ? 0 : 1));

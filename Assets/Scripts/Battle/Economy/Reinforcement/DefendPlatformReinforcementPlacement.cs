@@ -1,7 +1,7 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Players;
 using UnityEngine;
-using DefendPlatformEntity = EmpireAtWar.Battle.Entities.DefendPlatforms.DefendPlatform;
 
 namespace EmpireAtWar.Battle.Economy
 {
@@ -44,8 +44,8 @@ namespace EmpireAtWar.Battle.Economy
 
         public void Spawn(Vector3 position, Quaternion rotation)
         {
-            DefendPlatformEntity platform = _defendPlatformFactory.Create(_owner, _platformType, position, rotation);
-            platform.OnRelease += () =>
+            IEntity platform = _defendPlatformFactory.Create(_owner, _platformType, position, rotation);
+            platform.GetFacade<IUnitDestroyedFacade>().Destroyed += () =>
                 _playerFactionModel.ReleaseStructure<DefendPlatformUnitRequest>(_platformType.ToString());
         }
     }

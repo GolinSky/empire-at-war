@@ -14,9 +14,6 @@ using EmpireAtWar.Battle.Players;
 using UnityEngine;
 using EmpireAtWar.Core;
 using EmpireAtWar.Lifecycle;
-using DefendPlatformEntity = EmpireAtWar.Battle.Entities.DefendPlatforms.DefendPlatform;
-using MiningFacilityEntity = EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacility;
-using ShipEntity = EmpireAtWar.Battle.Entities.Ships.Ship;
 using SpaceStationEntity = EmpireAtWar.Battle.Entities.SpaceStations.SpaceStation;
 
 namespace EmpireAtWar.Battle.EnemyAi
@@ -281,10 +278,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         public void AdoptSquadron(ISquadronFacade squadron, SquadronUnitRequest unitRequest) =>
             _deployment.AdoptSquadron(squadron, unitRequest);
 
-        public void AdoptMiningFacility(MiningFacilityEntity facility, MiningFacilityUnitRequest unitRequest) =>
+        public void AdoptMiningFacility(IEntity facility, MiningFacilityUnitRequest unitRequest) =>
             _deployment.AdoptMiningFacility(facility, unitRequest);
 
-        public void AdoptDefendPlatform(DefendPlatformEntity platform, DefendPlatformUnitRequest unitRequest) =>
+        public void AdoptDefendPlatform(IEntity platform, DefendPlatformUnitRequest unitRequest) =>
             _deployment.AdoptDefendPlatform(platform, unitRequest);
 
         public void AdoptSecondStation(SpaceStationEntity station, SecondStationUnitRequest unitRequest) =>

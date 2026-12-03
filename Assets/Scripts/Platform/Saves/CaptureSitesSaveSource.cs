@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Battle.Map;
 
 namespace EmpireAtWar.Platform.Saves
@@ -45,16 +47,16 @@ namespace EmpireAtWar.Platform.Saves
                 site.SetFacility(save.FacilityId);
                 if (context.MiningFacilities.TryGetValue(save.FacilityId, out var facility))
                 {
-                    facility.OnRelease += site.ReleaseFacility;
-                    facility.ConstructionProgressChanged += site.SetConstructionProgress;
-                    site.SetConstructionProgress(facility.ConstructionProgress);
+                    facility.GetFacade<IUnitDestroyedFacade>().Destroyed += site.ReleaseFacility;
+                    facility.GetFacade<IConstructionFacade>().ProgressChanged += site.SetConstructionProgress;
+                    site.SetConstructionProgress(facility.GetFacade<IConstructionFacade>().Progress);
                 }
                 else
                 {
                     var platform = context.DefendPlatforms[save.FacilityId];
-                    platform.OnRelease += site.ReleaseFacility;
-                    platform.ConstructionProgressChanged += site.SetConstructionProgress;
-                    site.SetConstructionProgress(platform.ConstructionProgress);
+                    platform.GetFacade<IUnitDestroyedFacade>().Destroyed += site.ReleaseFacility;
+                    platform.GetFacade<IConstructionFacade>().ProgressChanged += site.SetConstructionProgress;
+                    site.SetConstructionProgress(platform.GetFacade<IConstructionFacade>().Progress);
                 }
             }
         }

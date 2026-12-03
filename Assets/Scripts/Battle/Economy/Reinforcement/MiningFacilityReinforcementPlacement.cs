@@ -1,7 +1,7 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Players;
 using UnityEngine;
-using MiningFacilityEntity = EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacility;
 
 namespace EmpireAtWar.Battle.Economy
 {
@@ -44,8 +44,8 @@ namespace EmpireAtWar.Battle.Economy
 
         public void Spawn(Vector3 position, Quaternion rotation)
         {
-            MiningFacilityEntity facility = _miningFacilityFactory.Create(_owner, _facilityType, position);
-            facility.OnRelease += () =>
+            IEntity facility = _miningFacilityFactory.Create(_owner, _facilityType, position);
+            facility.GetFacade<IUnitDestroyedFacade>().Destroyed += () =>
                 _playerFactionModel.ReleaseStructure<MiningFacilityUnitRequest>(_facilityType.ToString());
         }
     }
