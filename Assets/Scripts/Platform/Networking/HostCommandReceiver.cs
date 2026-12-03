@@ -39,7 +39,7 @@ namespace EmpireAtWar.Platform.Networking
             Apply(_authority, message);
         }
 
-        public static PlayerId IssuerOf(PlayerCommandMessage message) => message.Kind switch
+        internal static PlayerId IssuerOf(PlayerCommandMessage message) => message.Kind switch
         {
             PlayerCommandKind.UnitOrder => message.UnitOrder.Issuer,
             PlayerCommandKind.Purchase => message.Purchase.Issuer,
@@ -53,7 +53,7 @@ namespace EmpireAtWar.Platform.Networking
             _ => throw new ArgumentOutOfRangeException(nameof(message), message.Kind, "Unknown command kind.")
         };
 
-        public static void Apply(IPlayerCommandSink sink, PlayerCommandMessage message)
+        private static void Apply(IPlayerCommandSink sink, PlayerCommandMessage message)
         {
             switch (message.Kind)
             {
