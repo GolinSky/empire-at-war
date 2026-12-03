@@ -119,6 +119,8 @@ Execution checklists for [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves]]
   - `BattleOutcomeServiceTests` (GameFlow): 3 `StructureSaveFacade` constructions; loss assertions now read the kind facade → register a `StructureKindFacade` on its fakes.
 - **Exception lines:** none (`IStructureSaveFacade -> StructureSave/UnitHealthSave` stay until W5-h).
 
+> [!warning] 2026-12-03 user decisions override the defaults in this note for Q2 (guard → `HangarComponent`), Q3 (rewire prefabs/assets), Q4 (factories → `Composition` behind interfaces; `WeaponModel` single ctor + registration lambda) and the wave-end run (no full suite). See the parent plan, W5. Paths in this note predate W4's final tree.
+
 ## W5-k (part) — Guard-carrier rule; `IHangarLaunchEvents` out of `Entity`
 
 - **Today:**

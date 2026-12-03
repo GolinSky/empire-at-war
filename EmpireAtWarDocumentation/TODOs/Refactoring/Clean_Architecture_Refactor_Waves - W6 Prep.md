@@ -132,6 +132,8 @@ Least risk and fewest shared files first; AI splits contiguous so one BattleAudi
 
 ## Open questions (ask once, at wave start)
 
+> [!done] Answered 2026-12-03 (user): defaults taken for 1, 2, 4, 5, 6, 7; 3 → lines surviving W5 may be renamed to the new class; 8 → union of categories, no full suite. Recorded in the parent plan, W6.
+
 1. `UnitMiniMapMarks`: move to W8 as a behaviour step (default), or keep in W6 as a rewrite?
 2. `OnlineMatchService`: reduced 3-piece split (default), or approve an 8th type `OnlineSessionState` for the full 7-class split?
 3. Dependency exceptions: if W5-e/W5-g have not removed them, may the 11 R3/R4 lines be retargeted to the new types (`ReinforcementDragPlacement`, `LobbyHost`)?
