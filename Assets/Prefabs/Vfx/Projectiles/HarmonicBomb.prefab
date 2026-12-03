@@ -241,8 +241,9 @@ MonoBehaviour:
     loop: 0
     localFeedback: 0
   pulsePeriod: 0.5
-  ignitionDuration: 0.4
-  collapseDuration: 0.1
+  ignitionDuration: 0.2
+  holdDuration: 0.4
+  collapseDuration: 0.15
   flashDuration: 0.15
   coreColor: {r: 0.91, g: 1, b: 1, a: 1}
   ringColor: {r: 0.263, g: 0.875, b: 1, a: 1}

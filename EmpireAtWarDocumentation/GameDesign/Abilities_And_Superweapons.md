@@ -78,7 +78,7 @@ verification: source-and-assets
 - AI and player autofire require three visible, uncloaked hostile members in range. Manual drops have no enemy-count requirement; detonation can hit unseen enemies.
 - Battle-owned pooled charges survive caster movement, death and despawn. Local area vision controls drawing; battle disposal/reset returns charges and views.
 - Successful local activation plays the pilot’s voice line; each fuse expiry requests `EXP_SIZEMIC_CHARGE_2.WAV` once at the fixed position, including an empty blast, without extra predelay.
-- Pooled visual (2026-11-30): fuse = core pulse (`0–1.0 s`) → ignition swell `4 → 8`, intensity `2 → 10` (`0.4 s`) → collapse to a point (`0.1 s`); detonation = white flash `0.15 s`; wave = nested `SeismicShockwave` (variant of `UnitShockwave`: ship-death distortion + blue `SeismicShockwaveRing.mat` fire ring, `1.7 s`, radius `0.05 → 1.2 ×` blast radius) + thin cyan leading-edge ring on the damage front.
+- Pooled visual (2026-12-03): core pulse → refractive sphere expands to `0.18 ×` blast radius (`0.20 s`), holds with animated refraction (`0.40 s`), then implodes (`0.15 s`). Detonation plays the white flash and planar XZ fire ring with a cyan edge that follows the damage front to the ability radius.
 - The distortion copies the frame only while the wave is fog-visible and inside the camera frustum (`ShockwaveView.SetOnScreen`). Not counted in `UnitExplosionService.MAX_ACTIVE_SHOCKWAVES`.
 - Evidence → [[Done/Features/Harmonic_Bomb_Ability]], [[Review/Features/Seismic_Charge_Travelling_Wave]]. In-battle acceptance pending.
 
