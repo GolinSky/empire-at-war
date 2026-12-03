@@ -1,6 +1,7 @@
 using EmpireAtWar.Entities.TutorialUi;
 using EmpireAtWar.Mvc;
-using EmpireAtWar.Services.Tutorial;
+using EmpireAtWar.Tutorial.Card;
+using EmpireAtWar.Tutorial.Hints;
 using global::VContainer;
 
 namespace EmpireAtWar.Services.VContainer

@@ -5,7 +5,7 @@ using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using System.Collections.Generic;
 using System.Linq;
-using EmpireAtWar.Services.Tutorial;
+using EmpireAtWar.Tutorial.Hints;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Base.Anchors;
 using EmpireAtWar.Ui.Base.Tooltip;

@@ -1,6 +1,6 @@
 using System;
-using EmpireAtWar.Entities.TutorialUi;
 using EmpireAtWar.Lifecycle;
+using EmpireAtWar.Tutorial.Card;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Base.Anchors;
 using UnityEngine;

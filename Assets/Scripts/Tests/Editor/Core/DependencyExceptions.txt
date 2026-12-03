@@ -126,7 +126,7 @@ EmpireAtWar.Battle.Entities.Squadrons.SquadronFactory -> EmpireAtWar.Services.VC
 EmpireAtWar.Battle.Entities.Squadrons.SquadronFactory -> VContainer.IContainerBuilder  # R6; Battle/Entities -> VContainer
 EmpireAtWar.Battle.Entities.Squadrons.SquadronFactory -> VContainer.Unity.LifetimeScope  # R6; Battle/Entities -> VContainer
 EmpireAtWar.Battle.Entities.Squadrons.SquadronInstaller -> EmpireAtWar.DynamicEntityInstaller`2  # R2; Battle/Entities -> Composition
-EmpireAtWar.Entities.TutorialUi.HintCheatPresenter -> EmpireAtWar.Services.Tutorial.IHintService  # R3; Battle/Abilities -> Tutorial
+EmpireAtWar.Entities.TutorialUi.HintCheatPresenter -> EmpireAtWar.Tutorial.Hints.IHintService  # R3; Battle/Abilities -> Tutorial
 EmpireAtWar.Lifecycle.CleanupFailures -> VContainer.IObjectResolver  # R6; Core -> VContainer
 EmpireAtWar.Lifecycle.CleanupFailures -> VContainer.Unity.LifetimeScope  # R6; Core -> VContainer
 EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacilityInstaller -> EmpireAtWar.DynamicEntityInstaller`2  # R2; Battle/Entities -> Composition
@@ -193,9 +193,9 @@ EmpireAtWar.Services.SceneService.SceneService -> VContainer.Unity.LifetimeScope
 EmpireAtWar.Battle.Abilities.ShipAbilityService -> VContainer.InjectAttribute  # R6; Battle/Abilities -> VContainer
 EmpireAtWar.Battle.Entities.Ships.IShipSpawnPoints -> EmpireAtWar.Battle.EnemyAi.PlacementThreatSnapshot  # R3; Battle/Entities -> Battle/EnemyAi
 EmpireAtWar.Battle.Entities.Ships.ShipSpawnPoints -> EmpireAtWar.Battle.EnemyAi.PlacementThreatSnapshot  # R3; Battle/Entities -> Battle/EnemyAi
-EmpireAtWar.Services.Tutorial.HintConditionFactory -> VContainer.IObjectResolver  # R6; Tutorial -> VContainer
-EmpireAtWar.Services.Tutorial.HintStates -> VContainer.IObjectResolver  # R6; Tutorial -> VContainer
-EmpireAtWar.Services.Tutorial.HintTargets -> VContainer.IObjectResolver  # R6; Tutorial -> VContainer
+EmpireAtWar.Tutorial.Hints.HintConditionFactory -> VContainer.IObjectResolver  # R6; Tutorial -> VContainer
+EmpireAtWar.Tutorial.Hints.HintStates -> VContainer.IObjectResolver  # R6; Tutorial -> VContainer
+EmpireAtWar.Tutorial.Hints.HintTargets -> VContainer.IObjectResolver  # R6; Tutorial -> VContainer
 EmpireAtWar.Battle.Health.UnitHullScorchBlasts -> VContainer.KeyAttribute  # R6; Battle/Health -> VContainer
 EmpireAtWar.Battle.Entities.Ships.ShipFactory -> EmpireAtWar.DynamicEntityInstaller`2  # R2; Battle/Entities -> Composition
 EmpireAtWar.Battle.Entities.Ships.ShipFactory -> EmpireAtWar.Services.Factory.BaseFactory  # R2; Battle/Entities -> Composition

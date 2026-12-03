@@ -1,5 +1,5 @@
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.Tutorial;
+using EmpireAtWar.Tutorial.Hints;
 using EmpireAtWar.Views.Cheats;
 
 namespace EmpireAtWar.Entities.TutorialUi

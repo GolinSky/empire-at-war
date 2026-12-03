@@ -1,5 +1,7 @@
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.VContainer;
+using EmpireAtWar.Tutorial.Guided;
+using EmpireAtWar.Tutorial.Hints;
 using global::VContainer;
 
 namespace EmpireAtWar.Services.Tutorial.Guided

@@ -3,10 +3,10 @@ using System.Threading.Tasks;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Services.Graphics;
 using EmpireAtWar.Services.Settings;
+using EmpireAtWar.Tutorial.Hints;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.Tutorial;
 using EmpireAtWar.Ui.Base.Tooltip;
 
 namespace EmpireAtWar.Ui.Menu.Settings
