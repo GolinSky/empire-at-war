@@ -21,6 +21,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
         private IReinforcementPresenter _presenter;
 
         [SerializeField] private Transform spawnTransform;
+        [SerializeField] private SpawnShipView reinforcementButton;
         [SerializeField] private ScrollRect unitScroll;
         [SerializeField] private GridLayoutGroup unitGrid;
         [SerializeField] private TooltipHoverView tooltipHover;
@@ -113,7 +114,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
             }
             else if (count > 0)
             {
-                ISpawnShipUi spawnShipUi = Instantiate(_data.ReinforcementButton, spawnTransform);
+                ISpawnShipUi spawnShipUi = Instantiate(reinforcementButton, spawnTransform);
                 spawnShipUi.Init(this, request, unitScroll);
                 tooltipHover.Register(((SpawnShipView)spawnShipUi).TooltipTrigger);
                 _spawnUnitUiDictionary.Add(key, spawnShipUi);

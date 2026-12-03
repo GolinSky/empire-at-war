@@ -2894,6 +2894,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   canvasGroup: {fileID: 7540030169161493753}
   spawnTransform: {fileID: 812305163281907676}
+  reinforcementButton: {fileID: -6947479030628330081, guid: 53891f2c9384e0343bde531bf54ebdcc,
+    type: 3}
   unitScroll: {fileID: 1293566982069020609}
   unitGrid: {fileID: 8921501007385466271}
   tooltipHover: {fileID: 7512777994941608494}

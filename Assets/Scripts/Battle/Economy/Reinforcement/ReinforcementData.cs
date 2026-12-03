@@ -7,7 +7,6 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using EmpireAtWar.Core;
-using EmpireAtWar.Ui.Hud.Economy;
 using Utilities.ScriptUtils.EditorSerialization;
 
 namespace EmpireAtWar.Battle.Economy
@@ -23,7 +22,6 @@ namespace EmpireAtWar.Battle.Economy
         [SerializeField] private DictionaryWrapper<DefendPlatformType, AssetReferenceGameObject> defendPlatformWrapper;
         [SerializeField] private DictionaryWrapper<FactionType, AssetReferenceGameObject> secondStationWrapper;
 
-        [field: SerializeField] public SpawnShipView ReinforcementButton { get; private set; }
         [field: SerializeField] public int MaxUnitCapacity { get; private set; }
 
         public string GetSpawnPrefabKey(ShipType shipType)
