@@ -51,7 +51,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         }
 
         /// <summary>Same layout as AlertBeacon.shader; _Time.y there is the time since level load.</summary>
-        public static uint EncodeUserValue(float startSeconds)
+        internal static uint EncodeUserValue(float startSeconds)
         {
             uint ticks = (uint)(startSeconds * TICKS_PER_SECOND) & TIME_MASK;
             return ON_BIT | (ticks << TIME_SHIFT);
