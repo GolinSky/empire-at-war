@@ -40,7 +40,7 @@ public static class StructureStatusIconAssets
     public static string Preview()
     {
         var data = AssetDatabase.LoadAssetAtPath<MiniMapData>(DATA_PATH);
-        StructureStatusIconArtwork artwork = data.StructureStatusIcons;
+        SiteStatusIconArtwork artwork = data.StructureStatusIcons;
         Scene scene = EditorSceneManager.NewPreviewScene();
         var texture = new RenderTexture(1040, 560, 24, RenderTextureFormat.ARGB32);
         Texture2D readback = null;
@@ -72,20 +72,20 @@ public static class StructureStatusIconAssets
             Label(root, "Artwork rendered by the Unity UI", -470, 192, 950, 16);
             Label(root, "Battle HUD · 48 px", -470, 45, 260, 18);
             Label(root, "Minimap · 26 px", -470, -65, 260, 18);
-            (string Label, StructureStatusIconState State)[] columns = {
-                ("CAPTURED", StructureStatusIconState.Captured),
-                ("DESTROYED", StructureStatusIconState.Destroyed),
-                ("BUILD AVAILABLE", StructureStatusIconState.BuildAvailable)
+            (string Label, SiteStatusIconState State)[] columns = {
+                ("CAPTURED", SiteStatusIconState.Captured),
+                ("DESTROYED", SiteStatusIconState.Destroyed),
+                ("BUILD AVAILABLE", SiteStatusIconState.BuildAvailable)
             };
             for (int column = 0; column < columns.Length; column++)
             {
-                (string label, StructureStatusIconState state) = columns[column];
+                (string label, SiteStatusIconState state) = columns[column];
                 float x = -100 + column * 220;
                 Label(root, label, x - 45, 125, 200, 17, FontStyle.Bold);
-                StructureStatusIconView world = StructureStatusIconView.Create(root, 48f, PREVIEW_LAYER);
+                SiteStatusIconView world = SiteStatusIconView.Create(root, 48f, PREVIEW_LAYER);
                 world.SetAppearance(artwork, state);
                 world.Display(true, 1f, new Vector2(x, 45));
-                StructureStatusIconView minimap = StructureStatusIconView.Create(root, 26f, PREVIEW_LAYER);
+                SiteStatusIconView minimap = SiteStatusIconView.Create(root, 26f, PREVIEW_LAYER);
                 minimap.SetAppearance(artwork, state);
                 minimap.Display(true, 1f, new Vector2(x, -65));
             }

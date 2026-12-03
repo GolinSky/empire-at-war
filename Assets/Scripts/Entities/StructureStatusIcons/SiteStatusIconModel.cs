@@ -2,7 +2,7 @@ using System;
 
 namespace EmpireAtWar.Entities.StructureStatusIcons
 {
-    public sealed class StructureStatusIconModel
+    public sealed class SiteStatusIconModel
     {
         public const float WORLD_DISPLAY_SECONDS = 2f;
         public const float MINIMAP_HOLD_SECONDS = 3f;
@@ -10,7 +10,7 @@ namespace EmpireAtWar.Entities.StructureStatusIcons
         public const float FADE_OUT_SECONDS = 0.3f;
         public const float MINIMAP_TOTAL_SECONDS = FADE_IN_SECONDS + MINIMAP_HOLD_SECONDS + FADE_OUT_SECONDS;
 
-        private StructureStatusIconRecord[] _records = Array.Empty<StructureStatusIconRecord>();
+        private SiteStatusIconRecord[] _records = Array.Empty<SiteStatusIconRecord>();
         private int[] _activeSources = Array.Empty<int>();
         private int[] _activePositions = Array.Empty<int>();
 
@@ -18,21 +18,21 @@ namespace EmpireAtWar.Entities.StructureStatusIcons
 
         public void Reset(int sourceCount)
         {
-            _records = new StructureStatusIconRecord[sourceCount];
+            _records = new SiteStatusIconRecord[sourceCount];
             _activeSources = new int[sourceCount];
             _activePositions = new int[sourceCount];
             for (int i = 0; i < sourceCount; i++) _activePositions[i] = -1;
             ActiveCount = 0;
         }
 
-        public StructureStatusIconRecord Get(int sourceIndex) => _records[sourceIndex];
+        public SiteStatusIconRecord Get(int sourceIndex) => _records[sourceIndex];
 
         // Advance/Clear swap-remove expired entries; iterate backwards when advancing a frame.
         public int GetActiveSource(int activeIndex) => _activeSources[activeIndex];
 
-        public void Show(int sourceIndex, StructureStatusIconState state, bool showBuildReminder = false)
+        public void Show(int sourceIndex, SiteStatusIconState state, bool showBuildReminder = false)
         {
-            _records[sourceIndex] = new StructureStatusIconRecord
+            _records[sourceIndex] = new SiteStatusIconRecord
             {
                 State = state,
                 ShowBuildReminder = showBuildReminder,
@@ -45,9 +45,9 @@ namespace EmpireAtWar.Entities.StructureStatusIcons
 
         public void RestoreBuildAvailable(int sourceIndex)
         {
-            _records[sourceIndex] = new StructureStatusIconRecord
+            _records[sourceIndex] = new SiteStatusIconRecord
             {
-                State = StructureStatusIconState.BuildAvailable,
+                State = SiteStatusIconState.BuildAvailable,
                 WorldActive = true
             };
             Activate(sourceIndex);
@@ -55,7 +55,7 @@ namespace EmpireAtWar.Entities.StructureStatusIcons
 
         public void Dismiss(int sourceIndex)
         {
-            ref StructureStatusIconRecord record = ref _records[sourceIndex];
+            ref SiteStatusIconRecord record = ref _records[sourceIndex];
             if (record.IsDismissing) return;
             record.WorldDismissAlpha = record.WorldAlpha;
             record.MinimapDismissAlpha = record.MinimapAlpha;
@@ -80,7 +80,7 @@ namespace EmpireAtWar.Entities.StructureStatusIcons
 
         public void Advance(int sourceIndex, float seconds, bool worldDisplayed, bool minimapDisplayed)
         {
-            ref StructureStatusIconRecord record = ref _records[sourceIndex];
+            ref SiteStatusIconRecord record = ref _records[sourceIndex];
             if (record.WorldActive && worldDisplayed)
             {
                 record.WorldFadeInSeconds = Math.Min(FADE_IN_SECONDS, record.WorldFadeInSeconds + seconds);
@@ -90,7 +90,7 @@ namespace EmpireAtWar.Entities.StructureStatusIcons
                     record.WorldActive = record.WorldSecondsLeft > 0f;
                     if (!record.WorldActive && record.ShowBuildReminder && !record.IsDismissing)
                     {
-                        record.State = StructureStatusIconState.BuildAvailable;
+                        record.State = SiteStatusIconState.BuildAvailable;
                         record.WorldActive = true;
                         record.WorldFadeInSeconds = 0f;
                         record.ShowBuildReminder = false;

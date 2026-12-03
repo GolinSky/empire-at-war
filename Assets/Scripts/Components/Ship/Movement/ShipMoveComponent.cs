@@ -61,7 +61,7 @@ namespace EmpireAtWar.Components.Ship.Movement
         private const float SETTLE_SUBSTITUTE_RADII = 2f;
 
         private IMapModelObserver _mapModel;
-        private IStationFacingService _stationFacingService;
+        private ISpawnFacing _stationFacingService;
         private IShipNavigationService _shipNavigationService;
         private IShipSpawnClearance _shipSpawnClearance;
         private IVisionService _visionService;
@@ -206,7 +206,7 @@ namespace EmpireAtWar.Components.Ship.Movement
 
         [Inject]
         private void Construct(IMapModelObserver mapModel,
-            IStationFacingService stationFacingService, IShipNavigationService shipNavigationService,
+            ISpawnFacing stationFacingService, IShipNavigationService shipNavigationService,
             IShipSpawnClearance shipSpawnClearance, IVisionService visionService,
             IRadarModelObserver radarModel,
             IWeaponFacing weaponFacing,

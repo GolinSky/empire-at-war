@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace EmpireAtWar.Services.StationFacing
 {
-    public sealed class CenteredStationFacing : IStationFacingService
+    public sealed class CenteredSpawnFacing : ISpawnFacing
     {
         public Quaternion GetRotation(PlayerId owner) => Quaternion.identity;
 

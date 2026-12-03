@@ -12,7 +12,7 @@ using UnityEngine;
 namespace EmpireAtWar.Tests.Editor
 {
     [Category("Ui")]
-    public sealed class StructureStatusIconSourcesTests
+    public sealed class SiteStatusIconSourcesTests
     {
         [Test]
         public void StartupReconstructsOnlyLocalOwnedEmptySitesAcrossAllSources()
@@ -24,14 +24,14 @@ namespace EmpireAtWar.Tests.Editor
                 new Site { Owner = TestPlayers.Human, State = CaptureSiteState.Operational },
                 new Site { Owner = TestPlayers.Enemy });
             var relays = new RelayEvents();
-            StructureStatusIconSources sources = Create(relays, first, second);
+            SiteStatusIconSources sources = Create(relays, first, second);
             sources.Initialize();
             Assert.That(sources.Count, Is.EqualTo(5));
             Assert.That(sources.Model.ActiveCount, Is.EqualTo(2));
             Assert.That(sources.Model.Get(0).WorldActive, Is.True);
             Assert.That(sources.Model.Get(1).WorldActive, Is.True);
-            Assert.That(sources.Model.Get(0).State, Is.EqualTo(StructureStatusIconState.BuildAvailable));
-            Assert.That(sources.Model.Get(1).State, Is.EqualTo(StructureStatusIconState.BuildAvailable));
+            Assert.That(sources.Model.Get(0).State, Is.EqualTo(SiteStatusIconState.BuildAvailable));
+            Assert.That(sources.Model.Get(1).State, Is.EqualTo(SiteStatusIconState.BuildAvailable));
             for (int i = 0; i < 5; i++) Assert.That(sources.Model.Get(i).MinimapActive, Is.False);
             sources.LateDispose();
         }
@@ -41,7 +41,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             var site = new Site { Owner = TestPlayers.Human, Kind = CaptureSiteKind.Satellite };
             var events = new SiteEvents(site);
-            StructureStatusIconSources sources = Create(new RelayEvents(), events);
+            SiteStatusIconSources sources = Create(new RelayEvents(), events);
             sources.Initialize();
             site.Owner = PlayerId.None;
             Vector3 position = new Vector3(12f, 4f, 8f);
@@ -49,7 +49,7 @@ namespace EmpireAtWar.Tests.Editor
             events.Emit(site, TestPlayers.Human, CaptureSiteStatusTransition.Destroyed, position);
             Assert.That(sources.GetRevision(0), Is.GreaterThan(revision),
                 "A fresh transition cannot inherit the previous icon's displayed frame interval.");
-            Assert.That(sources.Model.Get(0).State, Is.EqualTo(StructureStatusIconState.Destroyed));
+            Assert.That(sources.Model.Get(0).State, Is.EqualTo(SiteStatusIconState.Destroyed));
             Assert.That(sources.Model.Get(0).MinimapActive, Is.True);
             Assert.That(sources.GetPosition(0), Is.EqualTo(position));
             events.Emit(site, TestPlayers.Enemy, CaptureSiteStatusTransition.Destroyed, position);
@@ -63,7 +63,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             var site = new Site { Owner = TestPlayers.Human };
             var events = new SiteEvents(site);
-            StructureStatusIconSources sources = Create(new RelayEvents(), events);
+            SiteStatusIconSources sources = Create(new RelayEvents(), events);
             sources.Initialize();
             site.Owner = PlayerId.None;
             events.Emit(site, TestPlayers.Human, CaptureSiteStatusTransition.OwnershipLost, Vector3.zero);
@@ -87,9 +87,9 @@ namespace EmpireAtWar.Tests.Editor
             var first = new SiteEvents(new Site { Owner = TestPlayers.Human });
             var second = new SiteEvents(new Site { Owner = TestPlayers.Enemy });
             var relays = new RelayEvents();
-            StructureStatusIconSources sources = Create(relays, first, second);
+            SiteStatusIconSources sources = Create(relays, first, second);
             sources.Initialize();
-            sources.Model.Show(0, StructureStatusIconState.Destroyed);
+            sources.Model.Show(0, SiteStatusIconState.Destroyed);
             int version = sources.Version;
             first.Replace(new Site { Owner = TestPlayers.Enemy });
             Assert.That(sources.Version, Is.GreaterThan(version));
@@ -108,15 +108,15 @@ namespace EmpireAtWar.Tests.Editor
             var site = new Site { Owner = TestPlayers.Human, Kind = kind,
                 Center = new Vector3(12f, 3f, 8f), FacilityPosition = new Vector3(12f, 15f, 8f) };
             var events = new SiteEvents(site);
-            StructureStatusIconSources sources = Create(new RelayEvents(), events);
+            SiteStatusIconSources sources = Create(new RelayEvents(), events);
             sources.Initialize();
             Assert.That(sources.GetPosition(0), Is.EqualTo(site.FacilityPosition));
             Assert.That(sources.Model.Get(0).WorldActive, Is.True);
-            Assert.That(sources.Model.Get(0).State, Is.EqualTo(StructureStatusIconState.BuildAvailable));
+            Assert.That(sources.Model.Get(0).State, Is.EqualTo(SiteStatusIconState.BuildAvailable));
             Assert.That(sources.Model.Get(0).MinimapActive, Is.False);
             events.Emit(site, PlayerId.None, CaptureSiteStatusTransition.Captured, site.FacilityPosition);
             Assert.That(sources.GetPosition(0), Is.EqualTo(site.FacilityPosition));
-            Assert.That(sources.Model.Get(0).State, Is.EqualTo(StructureStatusIconState.Captured));
+            Assert.That(sources.Model.Get(0).State, Is.EqualTo(SiteStatusIconState.Captured));
             var replacement = new Site { Owner = TestPlayers.Human, Kind = kind,
                 State = CaptureSiteState.Constructing, Center = new Vector3(-8f, 2f, 4f),
                 FacilityPosition = new Vector3(-8f, 20f, 4f) };
@@ -132,11 +132,11 @@ namespace EmpireAtWar.Tests.Editor
         {
             var site = new Site { Owner = TestPlayers.Human, Kind = kind };
             var events = new SiteEvents(site);
-            StructureStatusIconSources sources = Create(new RelayEvents(), events);
+            SiteStatusIconSources sources = Create(new RelayEvents(), events);
             sources.Initialize();
             events.Emit(site, PlayerId.None, CaptureSiteStatusTransition.Captured, Vector3.zero);
             sources.Model.Advance(0, 2f, true, true);
-            Assert.That(sources.Model.Get(0).State, Is.EqualTo(StructureStatusIconState.BuildAvailable));
+            Assert.That(sources.Model.Get(0).State, Is.EqualTo(SiteStatusIconState.BuildAvailable));
             sources.Model.Advance(0, 0.25f, true, true);
             site.State = CaptureSiteState.Constructing;
             events.Emit(site, TestPlayers.Human, CaptureSiteStatusTransition.ConstructionStarted, Vector3.zero);
@@ -155,7 +155,7 @@ namespace EmpireAtWar.Tests.Editor
             var site = new Site { Owner = TestPlayers.Human, Kind = kind,
                 State = CaptureSiteState.Constructing };
             var events = new SiteEvents(site);
-            StructureStatusIconSources sources = Create(new RelayEvents(), events);
+            SiteStatusIconSources sources = Create(new RelayEvents(), events);
             sources.Initialize();
             Assert.That(sources.Model.ActiveCount, Is.Zero);
             events.Emit(site, PlayerId.None, CaptureSiteStatusTransition.Captured, Vector3.zero);
@@ -170,7 +170,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             var site = new Site { Owner = TestPlayers.Human };
             var events = new SiteEvents(site);
-            StructureStatusIconSources sources = Create(new RelayEvents(), events);
+            SiteStatusIconSources sources = Create(new RelayEvents(), events);
             sources.Initialize();
             sources.Model.Advance(0, 0.2f, true, false);
             Assert.That(sources.Model.Get(0).WorldAlpha, Is.EqualTo(1f));
@@ -182,8 +182,8 @@ namespace EmpireAtWar.Tests.Editor
             sources.LateDispose();
         }
 
-        private static StructureStatusIconSources Create(RelayEvents relays, params SiteEvents[] sites) =>
-            new StructureStatusIconSources(sites, relays, TestPlayers.CreateLocalPlayer(TestPlayers.CreateDuel()));
+        private static SiteStatusIconSources Create(RelayEvents relays, params SiteEvents[] sites) =>
+            new SiteStatusIconSources(sites, relays, TestPlayers.CreateLocalPlayer(TestPlayers.CreateDuel()));
 
         private sealed class SiteEvents : ICaptureSiteStatusEvents
         {

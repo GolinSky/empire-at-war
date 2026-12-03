@@ -4,7 +4,7 @@ using UnityEngine.UI;
 namespace EmpireAtWar.Entities.StructureStatusIcons
 {
     // Passive graphics: the presenter owns every update and the source-sized pool.
-    public sealed class StructureStatusIconView
+    public sealed class SiteStatusIconView
     {
         private readonly Image _icon;
         private readonly Image _outgoing;
@@ -14,14 +14,14 @@ namespace EmpireAtWar.Entities.StructureStatusIcons
         private float _outgoingSeconds;
         public RectTransform Root { get; }
 
-        private StructureStatusIconView(RectTransform root, Image icon, Image outgoing)
+        private SiteStatusIconView(RectTransform root, Image icon, Image outgoing)
         {
             Root = root;
             _icon = icon;
             _outgoing = outgoing;
         }
 
-        public static StructureStatusIconView Create(Transform parent, float size, int layer)
+        public static SiteStatusIconView Create(Transform parent, float size, int layer)
         {
             var root = new GameObject("StructureStatusIcon", typeof(RectTransform));
             root.layer = layer;
@@ -32,7 +32,7 @@ namespace EmpireAtWar.Entities.StructureStatusIcons
             outgoing.enabled = false;
             Image icon = CreateImage("Icon", rect, size, layer);
             root.SetActive(false);
-            return new StructureStatusIconView(rect, icon, outgoing);
+            return new SiteStatusIconView(rect, icon, outgoing);
         }
 
         private static Image CreateImage(string name, RectTransform parent, float size, int layer)
@@ -47,7 +47,7 @@ namespace EmpireAtWar.Entities.StructureStatusIcons
             return image;
         }
 
-        public void SetAppearance(StructureStatusIconArtwork artwork, StructureStatusIconState state)
+        public void SetAppearance(SiteStatusIconArtwork artwork, SiteStatusIconState state)
         {
             Sprite sprite = artwork.GetSprite(state);
             Color color = artwork.GetColor(state);
@@ -80,7 +80,7 @@ namespace EmpireAtWar.Entities.StructureStatusIcons
             {
                 _outgoingSeconds += seconds;
                 float outgoingAlpha = _outgoingAlpha * Mathf.Max(0f,
-                    1f - _outgoingSeconds / StructureStatusIconModel.FADE_OUT_SECONDS);
+                    1f - _outgoingSeconds / SiteStatusIconModel.FADE_OUT_SECONDS);
                 Color outgoingColor = _outgoing.color;
                 outgoingColor.a = outgoingAlpha;
                 _outgoing.color = outgoingColor;

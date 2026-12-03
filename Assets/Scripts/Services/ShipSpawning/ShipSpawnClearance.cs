@@ -16,7 +16,7 @@ namespace EmpireAtWar.Services.ShipSpawning
         private const string SHIP_VIEW_SUFFIX = "ShipView";
 
         private readonly IAssetService _assetService;
-        private readonly IStationFacingService _stationFacingService;
+        private readonly ISpawnFacing _stationFacingService;
 
         private readonly ShipsData _shipsData;
         private readonly Dictionary<ShipType, Hull> _hulls = new Dictionary<ShipType, Hull>();
@@ -28,7 +28,7 @@ namespace EmpireAtWar.Services.ShipSpawning
 
         public ShipSpawnClearance(
             IAssetService assetService,
-            IStationFacingService stationFacingService,
+            ISpawnFacing stationFacingService,
             ShipsData shipsData)
         {
             _assetService = assetService;

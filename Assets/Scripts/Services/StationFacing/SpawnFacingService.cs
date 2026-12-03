@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace EmpireAtWar.Services.StationFacing
 {
-    public interface IStationFacingService
+    public interface ISpawnFacing
     {
         Quaternion GetRotation(PlayerId owner);
 
@@ -16,7 +16,7 @@ namespace EmpireAtWar.Services.StationFacing
 
     /// <summary>Every station, and the units it launches, faces the map center where the players meet.
     /// Reinforcements face one designated enemy spawn: the hostile station nearest to the owner's own.</summary>
-    public sealed class StationFacingService : IStationFacingService
+    public sealed class SpawnFacingService : ISpawnFacing
     {
         private readonly Dictionary<PlayerId, Quaternion> _rotations = new Dictionary<PlayerId, Quaternion>();
         private readonly Dictionary<PlayerId, Vector3> _enemySpawns = new Dictionary<PlayerId, Vector3>();
@@ -24,7 +24,7 @@ namespace EmpireAtWar.Services.StationFacing
         private readonly IPlayerRoster _roster;
 
         // The map loads after binding, so each rotation is derived on its first request.
-        public StationFacingService(IMapModelObserver mapModel, IPlayerRoster roster)
+        public SpawnFacingService(IMapModelObserver mapModel, IPlayerRoster roster)
         {
             _mapModel = mapModel;
             _roster = roster;

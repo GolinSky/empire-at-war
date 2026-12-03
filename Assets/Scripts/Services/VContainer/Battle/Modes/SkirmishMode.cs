@@ -25,7 +25,7 @@ namespace EmpireAtWar.Services.VContainer
             builder.Register<BattleVictorySaveSource>(Lifetime.Singleton).As<IBattleSaveSource>();
             builder.Register<BattleVictoryReplicatedState>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<EnemyBaseFogLift>(Lifetime.Singleton).AsImplementedInterfaces();
-            builder.Register<StationFacingService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+            builder.Register<SpawnFacingService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
         }
     }
 }

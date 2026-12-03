@@ -133,7 +133,7 @@ namespace EmpireAtWar.Tests.Editor
             public GameObject LoadPrefab(string key) => throw new NotSupportedException();
         }
 
-        private sealed class FixedFacing : IStationFacingService
+        private sealed class FixedFacing : ISpawnFacing
         {
             public int Queries { get; set; }
 

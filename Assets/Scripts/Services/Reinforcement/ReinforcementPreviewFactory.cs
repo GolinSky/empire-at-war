@@ -8,11 +8,11 @@ namespace EmpireAtWar.Services.Reinforcement
 {
     public sealed class ReinforcementPreviewFactory
     {
-        private readonly IStationFacingService _stationFacingService;
+        private readonly ISpawnFacing _stationFacingService;
 
         private readonly PlayerSlot _owner;
 
-        public ReinforcementPreviewFactory(IStationFacingService stationFacingService, PlayerSlot owner)
+        public ReinforcementPreviewFactory(ISpawnFacing stationFacingService, PlayerSlot owner)
         {
             _stationFacingService = stationFacingService;
             _owner = owner;

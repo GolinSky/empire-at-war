@@ -24,11 +24,11 @@ using UnityCamera = UnityEngine.Camera;
 namespace EmpireAtWar.Tests.Editor
 {
     [Category("Ui")]
-    public sealed class StructureStatusIconPresenterTests
+    public sealed class SiteStatusIconPresenterTests
     {
         private const BindingFlags PRIVATE_INSTANCE = BindingFlags.Instance | BindingFlags.NonPublic;
-        private StructureStatusIconPresenter _presenter;
-        private StructureStatusIconSources _sources;
+        private SiteStatusIconPresenter _presenter;
+        private SiteStatusIconSources _sources;
         private SiteEvents _events;
         private Gates _gates;
         private MiniMapUi _map;
@@ -69,11 +69,11 @@ namespace EmpireAtWar.Tests.Editor
                 null, null, Array.Empty<IMiniMapOverlaySource>(), data, null, null, null, playerNames: null);
             SetField(_controller, "_miniMapView", _map);
             _events = new SiteEvents();
-            _sources = new StructureStatusIconSources(new[] { _events }, new RelayEvents(),
+            _sources = new SiteStatusIconSources(new[] { _events }, new RelayEvents(),
                 TestPlayers.CreateLocalPlayer(TestPlayers.CreateDuel()));
             _sources.Initialize();
             _gates = new Gates();
-            _presenter = new StructureStatusIconPresenter(_sources, _controller, data, _layer,
+            _presenter = new SiteStatusIconPresenter(_sources, _controller, data, _layer,
                 _gates, cameraService, _gates, _gates);
         }
 
@@ -322,7 +322,7 @@ namespace EmpireAtWar.Tests.Editor
             Advance(1f);
             Assert.That(world == null, Is.True);
             Assert.That(map == null, Is.True);
-            Assert.That(GetField<StructureStatusIconView[]>(_presenter, "_world"), Is.Empty);
+            Assert.That(GetField<SiteStatusIconView[]>(_presenter, "_world"), Is.Empty);
         }
 
         [Test]
@@ -332,7 +332,7 @@ namespace EmpireAtWar.Tests.Editor
             SetField(_controller, "_miniMapView", null);
             Advance(10f);
             AssertClocks(2f, 0f);
-            Assert.That(GetField<StructureStatusIconView[]>(_presenter, "_world"), Is.Empty);
+            Assert.That(GetField<SiteStatusIconView[]>(_presenter, "_world"), Is.Empty);
             SetField(_controller, "_miniMapView", _map);
             Advance(10f);
             AssertClocks(2f, 0f);
@@ -344,16 +344,16 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void BuildReminderReplacesWorldCaptureWithoutChangingTheMinimapSprite()
         {
-            StructureStatusIconArtwork artwork = AssetDatabase.LoadAssetAtPath<MiniMapData>(
+            SiteStatusIconArtwork artwork = AssetDatabase.LoadAssetAtPath<MiniMapData>(
                 "Assets/Settings/Data/Models/MiniMap/MiniMapData.asset").StructureStatusIcons;
-            Sprite captured = artwork.GetSprite(StructureStatusIconState.Captured);
+            Sprite captured = artwork.GetSprite(SiteStatusIconState.Captured);
             ShowAt(450f, 325f, CaptureSiteStatusTransition.Captured);
             Advance(0f);
             Assert.That(Icon("_world").sprite, Is.SameAs(captured));
             Assert.That(Icon("_map").sprite, Is.SameAs(captured));
 
             Advance(2f);
-            Assert.That(Icon("_world").sprite, Is.SameAs(artwork.GetSprite(StructureStatusIconState.BuildAvailable)));
+            Assert.That(Icon("_world").sprite, Is.SameAs(artwork.GetSprite(SiteStatusIconState.BuildAvailable)));
             AssertViewAlpha("_world", 0f);
             Assert.That(Icon("_map").sprite, Is.SameAs(captured));
             AssertViewAlpha("_map", 1f);
@@ -391,14 +391,14 @@ namespace EmpireAtWar.Tests.Editor
         private void AssertViewAlpha(string field, float expected) =>
             Assert.That(Icon(field).color.a, Is.EqualTo(expected).Within(0.00001f));
 
-        private void Advance(float seconds) => typeof(StructureStatusIconPresenter)
+        private void Advance(float seconds) => typeof(SiteStatusIconPresenter)
             .GetMethod("Advance", PRIVATE_INSTANCE).Invoke(_presenter, new object[] { seconds });
 
-        private StructureStatusIconView View(string field) => GetField<StructureStatusIconView[]>(_presenter, field)[0];
+        private SiteStatusIconView View(string field) => GetField<SiteStatusIconView[]>(_presenter, field)[0];
 
         private void AssertClocks(float world, float map)
         {
-            StructureStatusIconRecord record = _sources.Model.Get(0);
+            SiteStatusIconRecord record = _sources.Model.Get(0);
             Assert.That(record.WorldSecondsLeft, Is.EqualTo(world).Within(0.0001f));
             Assert.That(record.MinimapSeconds, Is.EqualTo(map).Within(0.0001f));
         }

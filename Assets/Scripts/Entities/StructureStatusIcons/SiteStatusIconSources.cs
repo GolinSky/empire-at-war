@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace EmpireAtWar.Entities.StructureStatusIcons
 {
-    public sealed class StructureStatusIconSources : IInitializable, ILateDisposable
+    public sealed class SiteStatusIconSources : IInitializable, ILateDisposable
     {
         private readonly IReadOnlyList<ICaptureSiteStatusEvents> _sites;
         private readonly IRelayStatusEvents _relays;
@@ -16,13 +16,13 @@ namespace EmpireAtWar.Entities.StructureStatusIcons
         private readonly Dictionary<object, int> _indices = new Dictionary<object, int>();
         private readonly List<Vector3> _positions = new List<Vector3>();
         private readonly List<int> _revisions = new List<int>();
-        public StructureStatusIconModel Model { get; } = new StructureStatusIconModel();
+        public SiteStatusIconModel Model { get; } = new SiteStatusIconModel();
         public int Version { get; private set; }
         public int Count => _positions.Count;
         public Vector3 GetPosition(int source) => _positions[source];
         public int GetRevision(int source) => _revisions[source];
 
-        public StructureStatusIconSources(IReadOnlyList<ICaptureSiteStatusEvents> sites,
+        public SiteStatusIconSources(IReadOnlyList<ICaptureSiteStatusEvents> sites,
             IRelayStatusEvents relays, ILocalPlayer localPlayer)
         {
             _sites = sites;
@@ -84,7 +84,7 @@ namespace EmpireAtWar.Entities.StructureStatusIcons
                     break;
                 case CaptureSiteStatusTransition.Captured:
                     if (_localPlayer.IsLocal(change.Owner) && change.Site.State == CaptureSiteState.Owned)
-                        Model.Show(index, StructureStatusIconState.Captured, showBuildReminder: true);
+                        Model.Show(index, SiteStatusIconState.Captured, showBuildReminder: true);
                     else Model.Dismiss(index);
                     break;
                 case CaptureSiteStatusTransition.Built:
@@ -94,7 +94,7 @@ namespace EmpireAtWar.Entities.StructureStatusIcons
                     break;
                 case CaptureSiteStatusTransition.Destroyed:
                     if (_localPlayer.IsLocal(change.PreviousOwner))
-                        Model.Show(index, StructureStatusIconState.Destroyed);
+                        Model.Show(index, SiteStatusIconState.Destroyed);
                     else Model.Dismiss(index);
                     break;
             }
@@ -106,7 +106,7 @@ namespace EmpireAtWar.Entities.StructureStatusIcons
             _revisions[index]++;
             _positions[index] = change.Position;
             if (_localPlayer.IsLocal(change.Owner))
-                Model.Show(index, StructureStatusIconState.Captured);
+                Model.Show(index, SiteStatusIconState.Captured);
             else Model.Dismiss(index);
         }
 

@@ -59,7 +59,7 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
-        private sealed class FakeStationFacing : IStationFacingService
+        private sealed class FakeStationFacing : ISpawnFacing
         {
             private readonly Quaternion _rotation;
             public FakeStationFacing(float yaw) => _rotation = Quaternion.Euler(0f, yaw, 0f);

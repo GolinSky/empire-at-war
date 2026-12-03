@@ -37,7 +37,7 @@ namespace EmpireAtWar.Services.VContainer
             builder.Register<SurvivalWaveComposer>(Lifetime.Singleton);
             builder.RegisterInstance(new SurvivalModel(waves.FirstPreparationSeconds, waves.PreparationSeconds));
             builder.Register<SurvivalOutcomeRule>(Lifetime.Singleton).As<IBattleOutcomeRule>();
-            builder.Register<CenteredStationFacing>(Lifetime.Singleton).AsImplementedInterfaces();
+            builder.Register<CenteredSpawnFacing>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<EdgeSpawnPoints>(Lifetime.Singleton).As<IEdgeSpawnPoints>();
             if (_online.IsInBattle && _online.Role == OnlineRole.Client)
                 builder.Register<SurvivalWaveDirector>(Lifetime.Singleton).AsSelf();

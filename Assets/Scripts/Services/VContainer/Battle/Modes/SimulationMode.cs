@@ -18,7 +18,7 @@ namespace EmpireAtWar.Services.VContainer
             builder.Register<SimulationLocalPlayer>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.RegisterInstance(new SimulationModel(_battle.Simulation));
             builder.Register<SimulationOutcomeRule>(Lifetime.Singleton).As<IBattleOutcomeRule>();
-            builder.Register<StationFacingService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+            builder.Register<SpawnFacingService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<SimulationResetService>(Lifetime.Singleton);
             builder.Register<SimulationTargeting>(Lifetime.Singleton);
             builder.Register<SimulationDirector>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();

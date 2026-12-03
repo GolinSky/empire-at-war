@@ -18,7 +18,7 @@ namespace EmpireAtWar.Services.Tutorial.Guided
                 Lifetime.Singleton);
             builder.Register<LocalPlayer>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<EliminationOutcomeRule>(Lifetime.Singleton).As<IBattleOutcomeRule>().AsSelf();
-            builder.Register<StationFacingService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+            builder.Register<SpawnFacingService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
         }
     }
 }

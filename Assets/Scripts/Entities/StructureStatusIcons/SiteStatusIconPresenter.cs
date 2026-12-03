@@ -11,12 +11,12 @@ using UnityEngine;
 
 namespace EmpireAtWar.Entities.StructureStatusIcons
 {
-    public sealed class StructureStatusIconPresenter : ILateTickable, ILateDisposable
+    public sealed class SiteStatusIconPresenter : ILateTickable, ILateDisposable
     {
         private const float WORLD_SIZE = 48f;
         private const float MINIMAP_SIZE = 26f;
         private const float WORLD_VERTICAL_OFFSET = 42f;
-        private readonly StructureStatusIconSources _sources;
+        private readonly SiteStatusIconSources _sources;
         private readonly MiniMapUiController _miniMap;
         private readonly MiniMapData _data;
         private readonly BattleMarkerLayer _layer;
@@ -24,8 +24,8 @@ namespace EmpireAtWar.Entities.StructureStatusIcons
         private readonly IHudVisibilityObserver _hud;
         private readonly IInputLock _inputLock;
         private readonly UnityEngine.Camera _camera;
-        private StructureStatusIconView[] _world = Array.Empty<StructureStatusIconView>();
-        private StructureStatusIconView[] _map = Array.Empty<StructureStatusIconView>();
+        private SiteStatusIconView[] _world = Array.Empty<SiteStatusIconView>();
+        private SiteStatusIconView[] _map = Array.Empty<SiteStatusIconView>();
         private Vector3[] _anchors = Array.Empty<Vector3>();
         private Vector2[] _projected = Array.Empty<Vector2>();
         private bool[] _inside = Array.Empty<bool>();
@@ -40,7 +40,7 @@ namespace EmpireAtWar.Entities.StructureStatusIcons
         private RectTransform _worldParent;
         private bool _disposed;
 
-        public StructureStatusIconPresenter(StructureStatusIconSources sources, MiniMapUiController miniMap,
+        public SiteStatusIconPresenter(SiteStatusIconSources sources, MiniMapUiController miniMap,
             MiniMapData data, BattleMarkerLayer layer, ICinematicCameraModelObserver cinematic,
             ICameraService camera, IHudVisibilityObserver hud, IInputLock inputLock)
         {
@@ -62,11 +62,11 @@ namespace EmpireAtWar.Entities.StructureStatusIcons
             MiniMapUi view = _miniMap.View;
             bool rebuilt = _version != _sources.Version;
             if (rebuilt) Prewarm(view);
-            StructureStatusIconModel model = _sources.Model;
+            SiteStatusIconModel model = _sources.Model;
             for (int i = 0; i < _previousCount; i++)
             {
                 int source = _previous[i];
-                StructureStatusIconRecord record = model.Get(source);
+                SiteStatusIconRecord record = model.Get(source);
                 if (!record.WorldActive) _world[source].Display(false, 0f, default);
                 if (!record.MinimapActive) _map[source].Display(false, 0f, default);
             }
@@ -91,7 +91,7 @@ namespace EmpireAtWar.Entities.StructureStatusIcons
                 model.Advance(source, seconds,
                     sameTransition && _worldDisplayed[source] && worldDisplayed && _inside[source],
                     sameTransition && _mapDisplayed[source] && mapDisplayed);
-                StructureStatusIconRecord record = model.Get(source);
+                SiteStatusIconRecord record = model.Get(source);
                 _worldDisplayed[source] = worldDisplayed && record.WorldActive && _inside[source];
                 _mapDisplayed[source] = mapDisplayed && record.MinimapActive;
                 _revisions[source] = _sources.GetRevision(source);
@@ -119,8 +119,8 @@ namespace EmpireAtWar.Entities.StructureStatusIcons
         {
             ReleaseViews();
             int count = _sources.Count;
-            _world = new StructureStatusIconView[count];
-            _map = new StructureStatusIconView[count];
+            _world = new SiteStatusIconView[count];
+            _map = new SiteStatusIconView[count];
             _anchors = new Vector3[count];
             _projected = new Vector2[count];
             _inside = new bool[count];
@@ -131,9 +131,9 @@ namespace EmpireAtWar.Entities.StructureStatusIcons
             _worldParent = (RectTransform)_layer.transform;
             for (int i = 0; i < count; i++)
             {
-                _world[i] = StructureStatusIconView.Create(_worldParent, WORLD_SIZE, _layer.gameObject.layer);
+                _world[i] = SiteStatusIconView.Create(_worldParent, WORLD_SIZE, _layer.gameObject.layer);
                 _layer.Attach(_world[i].Root, false);
-                _map[i] = StructureStatusIconView.Create(view.StructureIconParent, MINIMAP_SIZE, view.gameObject.layer);
+                _map[i] = SiteStatusIconView.Create(view.StructureIconParent, MINIMAP_SIZE, view.gameObject.layer);
                 _anchors[i] = new Vector3(float.NaN, float.NaN, float.NaN);
             }
             _version = _sources.Version;
@@ -142,8 +142,8 @@ namespace EmpireAtWar.Entities.StructureStatusIcons
         private void ReleaseViews()
         {
             for (int i = 0; i < _world.Length; i++) { _world[i].Release(); _map[i].Release(); }
-            _world = Array.Empty<StructureStatusIconView>();
-            _map = Array.Empty<StructureStatusIconView>();
+            _world = Array.Empty<SiteStatusIconView>();
+            _map = Array.Empty<SiteStatusIconView>();
             _previousCount = 0;
         }
 

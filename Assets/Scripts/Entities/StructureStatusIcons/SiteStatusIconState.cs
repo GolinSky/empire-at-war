@@ -1,6 +1,6 @@
 namespace EmpireAtWar.Entities.StructureStatusIcons
 {
-    public enum StructureStatusIconState
+    public enum SiteStatusIconState
     {
         Captured,
         Destroyed,

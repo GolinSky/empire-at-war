@@ -4,20 +4,20 @@ using NUnit.Framework;
 namespace EmpireAtWar.Tests.Editor
 {
     [Category("Ui")]
-    public sealed class StructureStatusIconModelTests
+    public sealed class SiteStatusIconModelTests
     {
-        private StructureStatusIconModel _model;
+        private SiteStatusIconModel _model;
 
         [SetUp]
         public void SetUp()
         {
-            _model = new StructureStatusIconModel();
+            _model = new SiteStatusIconModel();
             _model.Reset(3);
         }
 
-        [TestCase(StructureStatusIconState.Captured)]
-        [TestCase(StructureStatusIconState.Destroyed)]
-        public void WorldAcknowledgementAccumulatesOnlyDisplayedSeconds(StructureStatusIconState state)
+        [TestCase(SiteStatusIconState.Captured)]
+        [TestCase(SiteStatusIconState.Destroyed)]
+        public void WorldAcknowledgementAccumulatesOnlyDisplayedSeconds(SiteStatusIconState state)
         {
             _model.Show(0, state);
             _model.Advance(0, 1f, true, true);
@@ -32,15 +32,15 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void CaptureBecomesPersistentBuildReminderWithoutReplacingMinimapCapture()
         {
-            _model.Show(0, StructureStatusIconState.Captured, showBuildReminder: true);
+            _model.Show(0, SiteStatusIconState.Captured, showBuildReminder: true);
             _model.Advance(0, 1f, true, true);
             _model.Advance(0, 0.5f, false, true);
-            Assert.That(_model.Get(0).State, Is.EqualTo(StructureStatusIconState.Captured));
+            Assert.That(_model.Get(0).State, Is.EqualTo(SiteStatusIconState.Captured));
             _model.Advance(0, 1f, true, true);
 
-            StructureStatusIconRecord record = _model.Get(0);
-            Assert.That(record.State, Is.EqualTo(StructureStatusIconState.BuildAvailable));
-            Assert.That(record.MinimapState, Is.EqualTo(StructureStatusIconState.Captured));
+            SiteStatusIconRecord record = _model.Get(0);
+            Assert.That(record.State, Is.EqualTo(SiteStatusIconState.BuildAvailable));
+            Assert.That(record.MinimapState, Is.EqualTo(SiteStatusIconState.Captured));
             Assert.That(record.MinimapAlpha, Is.EqualTo(1f));
             Assert.That(record.WorldActive, Is.True);
             Assert.That(_model.ActiveCount, Is.EqualTo(1));
@@ -58,7 +58,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void RelayCaptureAcknowledgesAfterTwoDisplayedSeconds()
         {
-            _model.Show(0, StructureStatusIconState.Captured);
+            _model.Show(0, SiteStatusIconState.Captured);
             _model.Advance(0, 2f, true, true);
             Assert.That(_model.Get(0).WorldActive, Is.False);
             Assert.That(_model.Get(0).MinimapActive, Is.True);
@@ -67,7 +67,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void MinimapHoldsFullThreeSecondsThenFadesForPointThreeSeconds()
         {
-            _model.Show(0, StructureStatusIconState.Destroyed);
+            _model.Show(0, SiteStatusIconState.Destroyed);
             Assert.That(_model.Get(0).MinimapAlpha, Is.Zero);
             _model.Advance(0, 0.1f, false, true);
             Assert.That(_model.Get(0).MinimapAlpha, Is.EqualTo(0.5f).Within(0.00001f));
@@ -86,7 +86,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void HiddenHudSuspendsBothClocks()
         {
-            _model.Show(0, StructureStatusIconState.Destroyed);
+            _model.Show(0, SiteStatusIconState.Destroyed);
             _model.Advance(0, 100f, false, false);
             Assert.That(_model.Get(0).WorldSecondsLeft, Is.EqualTo(2f));
             Assert.That(_model.Get(0).MinimapAlpha, Is.Zero);
@@ -95,11 +95,11 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void LatestTransitionReplacesBothClocksWithoutQueuedReplay()
         {
-            _model.Show(0, StructureStatusIconState.Destroyed);
+            _model.Show(0, SiteStatusIconState.Destroyed);
             _model.Advance(0, 1f, true, true);
-            _model.Show(0, StructureStatusIconState.Captured, showBuildReminder: true);
-            _model.Show(0, StructureStatusIconState.Destroyed);
-            Assert.That(_model.Get(0).State, Is.EqualTo(StructureStatusIconState.Destroyed));
+            _model.Show(0, SiteStatusIconState.Captured, showBuildReminder: true);
+            _model.Show(0, SiteStatusIconState.Destroyed);
+            Assert.That(_model.Get(0).State, Is.EqualTo(SiteStatusIconState.Destroyed));
             Assert.That(_model.Get(0).WorldSecondsLeft, Is.EqualTo(2f));
             Assert.That(_model.ActiveCount, Is.EqualTo(1));
             _model.Advance(0, 3.5f, true, true);
@@ -110,7 +110,7 @@ namespace EmpireAtWar.Tests.Editor
         public void RestoringCurrentReminderDoesNotReplayMinimapEvent()
         {
             _model.RestoreBuildAvailable(0);
-            Assert.That(_model.Get(0).State, Is.EqualTo(StructureStatusIconState.BuildAvailable));
+            Assert.That(_model.Get(0).State, Is.EqualTo(SiteStatusIconState.BuildAvailable));
             Assert.That(_model.Get(0).WorldActive, Is.True);
             Assert.That(_model.Get(0).MinimapActive, Is.False);
             _model.Advance(0, 100f, true, true);
@@ -121,7 +121,7 @@ namespace EmpireAtWar.Tests.Editor
         public void BurstEventsKeepIndependentLifetimeAndReverseIterationCanRemoveAll()
         {
             for (int i = 0; i < 3; i++)
-                _model.Show(i, StructureStatusIconState.Captured);
+                _model.Show(i, SiteStatusIconState.Captured);
             _model.Advance(0, 1f, true, true);
             Assert.That(_model.Get(1).WorldSecondsLeft, Is.EqualTo(2f));
             for (int i = _model.ActiveCount - 1; i >= 0; i--)
@@ -133,12 +133,12 @@ namespace EmpireAtWar.Tests.Editor
         public void ClearingMiddleSourcePreservesOtherSourcesAndSlotCanBeReused()
         {
             for (int i = 0; i < 3; i++)
-                _model.Show(i, StructureStatusIconState.Captured, showBuildReminder: true);
+                _model.Show(i, SiteStatusIconState.Captured, showBuildReminder: true);
             _model.Clear(1);
             Assert.That(_model.ActiveCount, Is.EqualTo(2));
             Assert.That(_model.GetActiveSource(0), Is.EqualTo(0));
             Assert.That(_model.GetActiveSource(1), Is.EqualTo(2));
-            _model.Show(1, StructureStatusIconState.Destroyed);
+            _model.Show(1, SiteStatusIconState.Destroyed);
             Assert.That(_model.ActiveCount, Is.EqualTo(3));
             Assert.That(_model.Get(1).MinimapAlpha, Is.Zero);
         }
@@ -146,19 +146,19 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void MapResetDropsAllPreviousNotifications()
         {
-            _model.Show(0, StructureStatusIconState.Captured, showBuildReminder: true);
-            _model.Show(2, StructureStatusIconState.Captured);
+            _model.Show(0, SiteStatusIconState.Captured, showBuildReminder: true);
+            _model.Show(2, SiteStatusIconState.Captured);
             _model.Reset(1);
             Assert.That(_model.ActiveCount, Is.Zero);
             Assert.That(_model.Get(0).WorldActive, Is.False);
-            _model.Show(0, StructureStatusIconState.Destroyed);
+            _model.Show(0, SiteStatusIconState.Destroyed);
             Assert.That(_model.ActiveCount, Is.EqualTo(1));
-            Assert.That(_model.Get(0).State, Is.EqualTo(StructureStatusIconState.Destroyed));
+            Assert.That(_model.Get(0).State, Is.EqualTo(SiteStatusIconState.Destroyed));
         }
 
-        [TestCase(StructureStatusIconState.Captured)]
-        [TestCase(StructureStatusIconState.Destroyed)]
-        public void WorldIconsFadeInAndTransientIconsFadeOut(StructureStatusIconState state)
+        [TestCase(SiteStatusIconState.Captured)]
+        [TestCase(SiteStatusIconState.Destroyed)]
+        public void WorldIconsFadeInAndTransientIconsFadeOut(SiteStatusIconState state)
         {
             _model.Show(0, state);
             Assert.That(_model.Get(0).WorldAlpha, Is.Zero);
@@ -178,7 +178,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void DismissFadesFromCurrentOpacityWithoutRestartingOnDuplicateEvents()
         {
-            _model.Show(0, StructureStatusIconState.Captured, showBuildReminder: true);
+            _model.Show(0, SiteStatusIconState.Captured, showBuildReminder: true);
             _model.Advance(0, 0.1f, true, true);
             _model.Dismiss(0);
             Assert.That(_model.Get(0).WorldAlpha, Is.EqualTo(0.5f).Within(0.00001f));
@@ -202,7 +202,7 @@ namespace EmpireAtWar.Tests.Editor
             _model.Advance(0, 0.2f, true, false);
             Assert.That(_model.Get(0).WorldAlpha, Is.EqualTo(1f));
             _model.Dismiss(0);
-            _model.Show(0, StructureStatusIconState.Destroyed);
+            _model.Show(0, SiteStatusIconState.Destroyed);
             _model.Advance(0, 0.5f, true, true);
             Assert.That(_model.Get(0).WorldAlpha, Is.EqualTo(1f));
             Assert.That(_model.Get(0).MinimapAlpha, Is.EqualTo(1f));

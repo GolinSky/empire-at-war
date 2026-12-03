@@ -9,7 +9,7 @@ using UnityEngine;
 namespace EmpireAtWar.Tests.Editor
 {
     [Category("Navigation")]
-    public sealed class StationFacingServiceTests
+    public sealed class SpawnFacingServiceTests
     {
         [Test]
         public void GetRotation_FacesEveryStationTowardMapCenterOnce()
@@ -20,7 +20,7 @@ namespace EmpireAtWar.Tests.Editor
                 { TestPlayers.Human, new Vector3(-10f, 3f, 0f) },
                 { TestPlayers.Enemy, new Vector3(20f, 9f, 0f) },
             });
-            StationFacingService service = new StationFacingService(mapModel, TestPlayers.CreateDuel());
+            SpawnFacingService service = new SpawnFacingService(mapModel, TestPlayers.CreateDuel());
 
             Quaternion playerRotation = service.GetRotation(TestPlayers.Human);
             Quaternion opponentRotation = service.GetRotation(TestPlayers.Enemy);
@@ -46,7 +46,7 @@ namespace EmpireAtWar.Tests.Editor
                 { TestPlayers.Enemy, new Vector3(0f, 0f, 50f) },
                 { TestPlayers.SecondEnemy, new Vector3(-80f, 0f, 0f) },
             });
-            StationFacingService service = new StationFacingService(mapModel, TestPlayers.CreateTeamGame());
+            SpawnFacingService service = new SpawnFacingService(mapModel, TestPlayers.CreateTeamGame());
 
             Quaternion fromOrigin = service.GetEnemyFacing(TestPlayers.Human, Vector3.zero);
             int requestsAfterChoice = mapModel.PositionRequestCount;
