@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: StationLevelData
   m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Models.Factions.StationLevelData
   levels:
-  - matchups: {fileID: 0}
-    displayName: Level 2
+  - displayName: Level 2
     description: Upgrade the station to unlock higher-level production.
     role: Station upgrade
     iconKey: 2c7347a89cf4cc4448b118d2c696cc1b:21300000
     isHero: 0
+    isUnique: 0
     <Name>k__BackingField: Level 2
     <MaxCount>k__BackingField: 1
     <AvailableLevel>k__BackingField: 1
@@ -27,12 +27,12 @@ MonoBehaviour:
     <UnitCapacity>k__BackingField: 0
     <Icon>k__BackingField: {fileID: 21300000, guid: 2c7347a89cf4cc4448b118d2c696cc1b,
       type: 3}
-  - matchups: {fileID: 0}
-    displayName: Level 3
+  - displayName: Level 3
     description: Upgrade the station to unlock higher-level production.
     role: Station upgrade
     iconKey: 2c7347a89cf4cc4448b118d2c696cc1b:21300000
     isHero: 0
+    isUnique: 0
     <Name>k__BackingField: Level 3
     <MaxCount>k__BackingField: 1
     <AvailableLevel>k__BackingField: 2
@@ -41,12 +41,12 @@ MonoBehaviour:
     <UnitCapacity>k__BackingField: 0
     <Icon>k__BackingField: {fileID: 21300000, guid: 2c7347a89cf4cc4448b118d2c696cc1b,
       type: 3}
-  - matchups: {fileID: 0}
-    displayName: Level 4
+  - displayName: Level 4
     description: Upgrade the station to unlock higher-level production.
     role: Station upgrade
     iconKey: 2c7347a89cf4cc4448b118d2c696cc1b:21300000
     isHero: 0
+    isUnique: 0
     <Name>k__BackingField: Level 4
     <MaxCount>k__BackingField: 1
     <AvailableLevel>k__BackingField: 3
@@ -55,12 +55,12 @@ MonoBehaviour:
     <UnitCapacity>k__BackingField: 0
     <Icon>k__BackingField: {fileID: 21300000, guid: 2c7347a89cf4cc4448b118d2c696cc1b,
       type: 3}
-  - matchups: {fileID: 0}
-    displayName: Level 5
+  - displayName: Level 5
     description: Upgrade the station to unlock higher-level production.
     role: Station upgrade
     iconKey: 2c7347a89cf4cc4448b118d2c696cc1b:21300000
     isHero: 0
+    isUnique: 0
     <Name>k__BackingField: Level 5
     <MaxCount>k__BackingField: 1
     <AvailableLevel>k__BackingField: 4
@@ -70,7 +70,6 @@ MonoBehaviour:
     <Icon>k__BackingField: {fileID: 21300000, guid: 2c7347a89cf4cc4448b118d2c696cc1b,
       type: 3}
   secondStation:
-    matchups: {fileID: 0}
     displayName: Second Station
     description: A second space station, built at level 1 with its own upgrades.
       It shares your build queue, research and limits, and keeps you producing if
@@ -78,9 +77,10 @@ MonoBehaviour:
     role: Station
     iconKey: 2c7347a89cf4cc4448b118d2c696cc1b:21300000
     isHero: 0
+    isUnique: 0
     <Name>k__BackingField: Second Station
     <MaxCount>k__BackingField: 1
-    <AvailableLevel>k__BackingField: 1
+    <AvailableLevel>k__BackingField: 2
     <Price>k__BackingField: 3000
     <BuildTime>k__BackingField: 90
     <UnitCapacity>k__BackingField: 0
@@ -105,12 +105,12 @@ MonoBehaviour:
         sprite: {fileID: 21300000, guid: e9d860f13eb84c240be4bed18b6f570a, type: 3}
         key: e9d860f13eb84c240be4bed18b6f570a:21300000
   secondStationLevels:
-  - matchups: {fileID: 0}
-    displayName: 2nd Station Lv2
+  - displayName: 2nd Station Lv2
     description: Upgrade the second station.
     role: Station upgrade
     iconKey: 2c7347a89cf4cc4448b118d2c696cc1b:21300000
     isHero: 0
+    isUnique: 0
     <Name>k__BackingField: Second Station Level 2
     <MaxCount>k__BackingField: 1
     <AvailableLevel>k__BackingField: 1
@@ -119,12 +119,12 @@ MonoBehaviour:
     <UnitCapacity>k__BackingField: 0
     <Icon>k__BackingField: {fileID: 21300000, guid: 2c7347a89cf4cc4448b118d2c696cc1b,
       type: 3}
-  - matchups: {fileID: 0}
-    displayName: 2nd Station Lv3
+  - displayName: 2nd Station Lv3
     description: Upgrade the second station.
     role: Station upgrade
     iconKey: 2c7347a89cf4cc4448b118d2c696cc1b:21300000
     isHero: 0
+    isUnique: 0
     <Name>k__BackingField: Second Station Level 3
     <MaxCount>k__BackingField: 1
     <AvailableLevel>k__BackingField: 1
@@ -133,12 +133,12 @@ MonoBehaviour:
     <UnitCapacity>k__BackingField: 0
     <Icon>k__BackingField: {fileID: 21300000, guid: 2c7347a89cf4cc4448b118d2c696cc1b,
       type: 3}
-  - matchups: {fileID: 0}
-    displayName: 2nd Station Lv4
+  - displayName: 2nd Station Lv4
     description: Upgrade the second station.
     role: Station upgrade
     iconKey: 2c7347a89cf4cc4448b118d2c696cc1b:21300000
     isHero: 0
+    isUnique: 0
     <Name>k__BackingField: Second Station Level 4
     <MaxCount>k__BackingField: 1
     <AvailableLevel>k__BackingField: 1
@@ -147,12 +147,12 @@ MonoBehaviour:
     <UnitCapacity>k__BackingField: 0
     <Icon>k__BackingField: {fileID: 21300000, guid: 2c7347a89cf4cc4448b118d2c696cc1b,
       type: 3}
-  - matchups: {fileID: 0}
-    displayName: 2nd Station Lv5
+  - displayName: 2nd Station Lv5
     description: Upgrade the second station.
     role: Station upgrade
     iconKey: 2c7347a89cf4cc4448b118d2c696cc1b:21300000
     isHero: 0
+    isUnique: 0
     <Name>k__BackingField: Second Station Level 5
     <MaxCount>k__BackingField: 1
     <AvailableLevel>k__BackingField: 1
@@ -162,3 +162,6 @@ MonoBehaviour:
     <Icon>k__BackingField: {fileID: 21300000, guid: 2c7347a89cf4cc4448b118d2c696cc1b,
       type: 3}
   <MaxLevel>k__BackingField: 5
+  <AiFleetPlanLevel>k__BackingField: 2
+  <AiWingPatrolLevel>k__BackingField: 2
+  <AiSurplusShipLevel>k__BackingField: 2
