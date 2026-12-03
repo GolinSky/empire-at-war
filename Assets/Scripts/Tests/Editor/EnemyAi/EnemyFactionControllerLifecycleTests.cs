@@ -1295,15 +1295,20 @@ namespace EmpireAtWar.Tests.Editor
         public void SecondStation_RefundsAnUnsupportedUpgrade_AndKeepsAnUnplaceableStationQueued(bool upgrade)
         {
             var data = ScriptableObject.CreateInstance<ReinforcementData>();
+            var levels = ScriptableObject.CreateInstance<StationLevelData>();
             try
             {
                 var faction = new FactionData();
                 SetBackingField(faction, nameof(FactionData.MaxCount), 1);
                 SetBackingField(faction, nameof(FactionData.UnitCapacity), 1);
+                var secondStationData = new FactionData();
+                SetBackingField(secondStationData, nameof(FactionData.AvailableLevel), 2);
+                typeof(StationLevelData).GetField("secondStation", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .SetValue(levels, secondStationData);
                 var wallet = new TrackingWallet();
                 var limits = new EnemyUnitLimitModel();
                 var controller = CreateProduction(aiState: new IdleAiState(),
-                    model: new EnemyFactionModel(null, null), shipFactory: null,
+                    model: new EnemyFactionModel(levels, null), shipFactory: null,
                     miningFacilityFactory: null, defendPlatformFactory: null, research: null,
                     economyProvider: new TrackingEconomyProvider(), wallet: wallet, shipSpawnPoints: null,
                     unitLimitModel: limits, reinforcementData: data,
@@ -1340,7 +1345,11 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(wallet.RefundCount, Is.Zero);
                 Assert.That(controller.PendingBuilds, Has.Count.EqualTo(1));
             }
-            finally { UnityEngine.Object.DestroyImmediate(data); }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(data);
+                UnityEngine.Object.DestroyImmediate(levels);
+            }
         }
 
         // W1: the AI upgrades its second station with the real build time, never past the main station's level, one
