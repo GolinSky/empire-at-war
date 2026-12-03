@@ -6,12 +6,6 @@ namespace EmpireAtWar.Battle.EnemyAi
 {
     public sealed class EnemyUnitLimitModel : Model
     {
-        /// <summary>
-        /// Like a human, the AI may buy past the fleet cap into a held reserve, up to this many fleets beyond it
-        /// (user 2026-11-26); reserve units deploy only into live capacity.
-        /// </summary>
-        public const int RESERVE_FLEETS = 1;
-
         private readonly Dictionary<UnitLimitKey, int> _reservedCounts =
             new Dictionary<UnitLimitKey, int>();
         private readonly HashSet<UnitRequest> _deployed = new HashSet<UnitRequest>();
@@ -34,49 +28,33 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>
-        /// Reserves a purchase under the human limits (D6, W69): see <see cref="GetPurchaseLimit"/> and
-        /// <see cref="GetCapacity"/>. The AI takes the population slot at purchase, not at deployment.
+        /// Reserves a purchase under the human limits (D6, W69): see <see cref="EnemyPurchaseMath.GetPurchaseLimit"/> and
+        /// <see cref="EnemyPurchaseMath.GetCapacity"/>. The AI takes the population slot at purchase, not at deployment.
         /// </summary>
         public bool TryReserve(UnitRequest request, int maxUnitCapacity)
         {
             bool isCombatUnit = IsCombatUnit(request);
-            return TryReserve(UnitLimitKey.From(request), GetPurchaseLimit(request.FactionData, isCombatUnit),
-                GetCapacity(request.FactionData, isCombatUnit), maxUnitCapacity);
+            return TryReserve(UnitLimitKey.From(request), EnemyPurchaseMath.GetPurchaseLimit(request.FactionData, isCombatUnit),
+                EnemyPurchaseMath.GetCapacity(request.FactionData, isCombatUnit), maxUnitCapacity);
         }
 
         /// <summary>Takes a reservation for a unit restored from a save, which already passed the limits once.</summary>
         public void Adopt(UnitRequest request) =>
-            Adopt(UnitLimitKey.From(request), GetCapacity(request.FactionData, IsCombatUnit(request)));
+            Adopt(UnitLimitKey.From(request), EnemyPurchaseMath.GetCapacity(request.FactionData, IsCombatUnit(request)));
 
         public void Release(UnitRequest request)
         {
-            int capacity = GetCapacity(request.FactionData, IsCombatUnit(request));
+            int capacity = EnemyPurchaseMath.GetCapacity(request.FactionData, IsCombatUnit(request));
             if (_deployed.Remove(request)) DeployedUnitCapacity = System.Math.Max(0, DeployedUnitCapacity - capacity);
             Release(UnitLimitKey.From(request), capacity);
         }
-
-        /// <summary>
-        /// The human purchase limit (<c>ProductionModel.IsUnitLimitReached</c>): a ship or squadron type has none
-        /// except a unique one (hero, dreadnought), which exists once while queued, held or alive; a structure is limited to its
-        /// <see cref="FactionData.MaxCount"/> queued or built; research and upgrades to <see cref="FactionData.MaxCount"/>
-        /// in production, as the human queue limit.
-        /// </summary>
-        /// <param name="isCombatUnit">Ship or squadron.</param>
-        public static int GetPurchaseLimit(FactionData data, bool isCombatUnit) =>
-            !isCombatUnit ? data.MaxCount : data.IsUnique ? 1 : int.MaxValue;
-
-        /// <summary>Total population the AI may pay for: the fleet cap plus <see cref="RESERVE_FLEETS"/> fleets.</summary>
-        public static int GetPurchaseCapacityLimit(int maxUnitCapacity) => maxUnitCapacity * (1 + RESERVE_FLEETS);
 
         /// <summary>The unit landed on the map: its population now counts against the live fleet cap.</summary>
         public void MarkDeployed(UnitRequest request)
         {
             if (!_deployed.Add(request)) return;
-            DeployedUnitCapacity += GetCapacity(request.FactionData, IsCombatUnit(request));
+            DeployedUnitCapacity += EnemyPurchaseMath.GetCapacity(request.FactionData, IsCombatUnit(request));
         }
-
-        /// <summary>Only ships and squadrons use population, as for a human (<c>ReinforcementModel.UsesCapacity</c>).</summary>
-        public static int GetCapacity(FactionData data, bool isCombatUnit) => isCombatUnit ? data.UnitCapacity : 0;
 
         private static bool IsCombatUnit(UnitRequest request) => ReinforcementModel.UsesCapacity(request);
 

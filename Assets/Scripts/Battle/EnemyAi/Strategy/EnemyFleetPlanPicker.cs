@@ -219,8 +219,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool IsOfferedForPlan(UnitTypeId unit) =>
             _rules.TryGetData(unit, out FactionData data) && _rules.IsAvailable(data) && !data.IsHero &&
             (!unit.IsShip || _rules.IsShipClassAllowed(unit)) &&
-            _rules.GetReservedCount(unit) < EnemyUnitLimitModel.GetPurchaseLimit(data, true) &&
-            EnemyUnitLimitModel.GetCapacity(data, true) <= _rules.PurchaseCapacityLimit;
+            _rules.GetReservedCount(unit) < EnemyPurchaseMath.GetPurchaseLimit(data, true) &&
+            EnemyPurchaseMath.GetCapacity(data, true) <= _rules.PurchaseCapacityLimit;
 
         /// <summary><see cref="IsOfferedForPlan"/> and may be queued now: queue limit, no build of the type waiting.</summary>
         private bool CanOrderForPlan(UnitTypeId unit) =>

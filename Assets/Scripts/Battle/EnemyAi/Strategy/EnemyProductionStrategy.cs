@@ -182,14 +182,6 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
         }
 
-        /// <summary>P6 rule: the whole price of a choice that fits; at the cap a replacement's price while fighting, else none.</summary>
-        public static float SelectShipReserve(float choicePrice, bool choiceFits, bool fleetFighting,
-            float replacementPrice) =>
-            choiceFits ? choicePrice : fleetFighting ? Math.Min(choicePrice, replacementPrice) : 0f;
-
-        /// <summary>A ship of <paramref name="unitCapacity"/> fits once the largest own ship type is lost.</summary>
-        public static bool FitsAfterOneLoss(int unitCapacity, int freeCapacity, int largestOwnCapacity) =>
-            unitCapacity <= freeCapacity + largestOwnCapacity;
 
         private void RunScheduledProduction()
         {

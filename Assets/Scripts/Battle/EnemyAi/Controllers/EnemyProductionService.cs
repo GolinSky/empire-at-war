@@ -336,7 +336,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>True when an unlocked assault capital fits the free purchase capacity (fleet cap plus reserve).</summary>
         private bool AssaultCapitalFits()
         {
-            int free = EnemyUnitLimitModel.GetPurchaseCapacityLimit(_reinforcementData.MaxUnitCapacity) -
+            int free = EnemyPurchaseMath.GetPurchaseCapacityLimit(_reinforcementData.MaxUnitCapacity) -
                        _unitLimitModel.CurrentUnitCapacity;
             foreach (KeyValuePair<ShipType, FactionData> ship in Model.ShipFactionData)
                 if (ship.Value.AvailableLevel <= Model.CurrentLevel && ship.Value.UnitCapacity <= free &&
@@ -412,7 +412,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             FactionData factionData = unitRequest.FactionData;
             // The human purchase limits (D6): unique units (heroes, dreadnoughts) once, structures to MaxCount, other ships and squadrons by population only.
             if (!_unitLimitModel.TryReserve(unitRequest,
-                    EnemyUnitLimitModel.GetPurchaseCapacityLimit(_reinforcementData.MaxUnitCapacity)))
+                    EnemyPurchaseMath.GetPurchaseCapacityLimit(_reinforcementData.MaxUnitCapacity)))
             {
                 EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "purchaseRejected",
                     $"unit={unitRequest.Id};reason=capacity or unit limit;population={_unitLimitModel.CurrentUnitCapacity};required={factionData.UnitCapacity}");

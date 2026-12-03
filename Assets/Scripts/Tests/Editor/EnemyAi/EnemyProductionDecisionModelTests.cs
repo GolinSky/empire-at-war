@@ -103,13 +103,13 @@ namespace EmpireAtWar.Tests.Editor
             const float CHOICE = 3000f;
             const float REPLACEMENT = 1200f;
 
-            Assert.That(EnemyProductionStrategy.SelectShipReserve(CHOICE, true, false, 0f), Is.EqualTo(CHOICE),
+            Assert.That(EnemyPurchaseMath.SelectShipReserve(CHOICE, true, false, 0f), Is.EqualTo(CHOICE),
                 "A ship that fits keeps its whole price.");
-            Assert.That(EnemyProductionStrategy.SelectShipReserve(CHOICE, false, false, REPLACEMENT), Is.Zero,
+            Assert.That(EnemyPurchaseMath.SelectShipReserve(CHOICE, false, false, REPLACEMENT), Is.Zero,
                 "A quiet fleet at the cap lets satellites spend.");
-            Assert.That(EnemyProductionStrategy.SelectShipReserve(CHOICE, false, true, REPLACEMENT),
+            Assert.That(EnemyPurchaseMath.SelectShipReserve(CHOICE, false, true, REPLACEMENT),
                 Is.EqualTo(REPLACEMENT), "A fighting fleet at the cap keeps one replacement paid.");
-            Assert.That(EnemyProductionStrategy.SelectShipReserve(REPLACEMENT, false, true, CHOICE),
+            Assert.That(EnemyPurchaseMath.SelectShipReserve(REPLACEMENT, false, true, CHOICE),
                 Is.EqualTo(REPLACEMENT), "Never more than the chosen ship.");
         }
 
@@ -120,7 +120,7 @@ namespace EmpireAtWar.Tests.Editor
         public void FitsAfterOneLoss_FreeCapacityPlusTheLargestOwnShip(int capacity, int free, int largestOwn,
             bool expected)
         {
-            Assert.That(EnemyProductionStrategy.FitsAfterOneLoss(capacity, free, largestOwn), Is.EqualTo(expected));
+            Assert.That(EnemyPurchaseMath.FitsAfterOneLoss(capacity, free, largestOwn), Is.EqualTo(expected));
         }
 
         // P2: ship orders never drop when ships die, so a wiped fleet must not wait for a due level.
@@ -565,7 +565,7 @@ namespace EmpireAtWar.Tests.Editor
 
                 UnitLimitKey capacityHolder = GetUnitId<ShipUnitRequest>("capacity-holder");
                 // Fills the purchase capacity (fleet cap plus held reserve) up to room for one more Munificent.
-                int heldCapacity = EnemyUnitLimitModel.GetPurchaseCapacityLimit(MAX_UNIT_CAPACITY) -
+                int heldCapacity = EnemyPurchaseMath.GetPurchaseCapacityLimit(MAX_UNIT_CAPACITY) -
                     unitLimitModel.CurrentUnitCapacity - existingShipData.UnitCapacity;
                 if (capacityBlocked)
                 {
@@ -735,7 +735,7 @@ namespace EmpireAtWar.Tests.Editor
                 int maxUnitCapacity = limits.CurrentUnitCapacity + small.UnitCapacity;
                 SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), maxUnitCapacity);
                 limits.Adopt(GetUnitId<ShipUnitRequest>("reserve-holder"),
-                    EnemyUnitLimitModel.GetPurchaseCapacityLimit(maxUnitCapacity) - maxUnitCapacity);
+                    EnemyPurchaseMath.GetPurchaseCapacityLimit(maxUnitCapacity) - maxUnitCapacity);
                 float money = moneyForBoth ? big.Price + small.Price : big.Price + small.Price - 1f;
                 var purchases = new RecordingPurchaseProcessor();
 

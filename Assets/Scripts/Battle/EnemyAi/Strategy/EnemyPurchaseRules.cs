@@ -47,7 +47,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>Population the AI may pay for: the fleet cap plus the held reserve.</summary>
         internal int PurchaseCapacityLimit =>
-            EnemyUnitLimitModel.GetPurchaseCapacityLimit(_reinforcementData.MaxUnitCapacity);
+            EnemyPurchaseMath.GetPurchaseCapacityLimit(_reinforcementData.MaxUnitCapacity);
 
         internal bool CanReserve<TRequest>(string requestId, FactionData data, bool ignoreUsedCapacity = false)
         {
@@ -56,8 +56,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             return _purchaseProcessor.CanQueue(requestId, PurchaseLimits.GetQueueLimit(data, isCombatUnit)) &&
                 (typeof(TRequest) != typeof(ShipUnitRequest) || !_purchaseProcessor.HasWaitingBuild(requestId)) &&
                 _unitLimitModel.GetReservedCount<TRequest>(requestId) <
-                    EnemyUnitLimitModel.GetPurchaseLimit(data, isCombatUnit) &&
-                EnemyUnitLimitModel.GetCapacity(data, isCombatUnit) <= PurchaseCapacityLimit -
+                    EnemyPurchaseMath.GetPurchaseLimit(data, isCombatUnit) &&
+                EnemyPurchaseMath.GetCapacity(data, isCombatUnit) <= PurchaseCapacityLimit -
                     (ignoreUsedCapacity ? 0 : _unitLimitModel.CurrentUnitCapacity);
         }
 

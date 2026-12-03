@@ -164,7 +164,7 @@ namespace EmpireAtWar.Tests.Editor
             FactionData factionData = CreateFactionData(maxCount: 1, buildTime: 10);
             typeof(FactionData).GetField("isUnique", PRIVATE_INSTANCE).SetValue(factionData, true);
 
-            Assert.That(EnemyUnitLimitModel.GetPurchaseLimit(factionData, isCombatUnit: true), Is.EqualTo(1));
+            Assert.That(EnemyPurchaseMath.GetPurchaseLimit(factionData, isCombatUnit: true), Is.EqualTo(1));
         }
 
         [Test]

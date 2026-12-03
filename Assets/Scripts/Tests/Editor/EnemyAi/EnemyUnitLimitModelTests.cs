@@ -192,9 +192,9 @@ namespace EmpireAtWar.Tests.Editor
         public void PurchaseCapacityLimit_IsTheFleetCapPlusTheReserve()
         {
             const int MAX_UNIT_CAPACITY = 120;
-            Assert.That(EnemyUnitLimitModel.GetPurchaseCapacityLimit(MAX_UNIT_CAPACITY),
-                Is.EqualTo(MAX_UNIT_CAPACITY * (1 + EnemyUnitLimitModel.RESERVE_FLEETS)));
-            Assert.That(EnemyUnitLimitModel.GetPurchaseCapacityLimit(MAX_UNIT_CAPACITY), Is.GreaterThan(MAX_UNIT_CAPACITY));
+            Assert.That(EnemyPurchaseMath.GetPurchaseCapacityLimit(MAX_UNIT_CAPACITY),
+                Is.EqualTo(MAX_UNIT_CAPACITY * (1 + EnemyPurchaseMath.RESERVE_FLEETS)));
+            Assert.That(EnemyPurchaseMath.GetPurchaseCapacityLimit(MAX_UNIT_CAPACITY), Is.GreaterThan(MAX_UNIT_CAPACITY));
         }
 
         // Only units on the map count against the live cap; a held reserve unit counts only once it deploys.

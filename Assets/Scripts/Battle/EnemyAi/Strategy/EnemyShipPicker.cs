@@ -104,7 +104,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (!hasShipOption) return 0f;
             bool fits = _rules.FitsRemainingCapacity(shipChoice);
             bool fighting = !fits && IsFleetFighting(lastShipLossAt);
-            return EnemyProductionStrategy.SelectShipReserve(shipChoice.Price, fits, fighting,
+            return EnemyPurchaseMath.SelectShipReserve(shipChoice.Price, fits, fighting,
                 fighting ? GetReplacementPrice(shipChoice) : 0f);
         }
 
@@ -451,12 +451,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             int largestOwn = _rules.GetLargestOwnCapacity();
             int free = _rules.PurchaseCapacityLimit - _unitLimitModel.CurrentUnitCapacity;
-            if (EnemyProductionStrategy.FitsAfterOneLoss(shipChoice.UnitCapacity, free, largestOwn)) return shipChoice.Price;
+            if (EnemyPurchaseMath.FitsAfterOneLoss(shipChoice.UnitCapacity, free, largestOwn)) return shipChoice.Price;
             int dearest = 0;
             foreach (KeyValuePair<ShipType, FactionData> option in _factionModel.ShipFactionData)
             {
                 UnitTypeId unitType = UnitTypeId.Ship(option.Key);
-                if (EnemyProductionStrategy.FitsAfterOneLoss(option.Value.UnitCapacity, free, largestOwn) &&
+                if (EnemyPurchaseMath.FitsAfterOneLoss(option.Value.UnitCapacity, free, largestOwn) &&
                     _rules.IsAvailable(option.Value) &&
                     _rules.IsShipClassAllowed(unitType) && IsShipTierAllowed(option.Value, unitType) &&
                     _rules.CanReserve<ShipUnitRequest>(option.Key.ToString(), option.Value, true))
