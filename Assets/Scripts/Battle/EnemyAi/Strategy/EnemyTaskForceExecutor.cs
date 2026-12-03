@@ -312,7 +312,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (IShipEntity ship in context.Ships)
             {
                 if (marker.Type == TacticalMarkerType.Retreat &&
-                    !AllyAiMarkerSource.Near(ship.WorldPosition, marker.Point)) continue;
+                    !AllyAiMarkerRange.Near(ship.WorldPosition, marker.Point)) continue;
                 if (!_markerShips.Add(ship)) continue;
                 _memory.ForgetShip(ship);
                 receivers.Add(context.Receivers[ship]);

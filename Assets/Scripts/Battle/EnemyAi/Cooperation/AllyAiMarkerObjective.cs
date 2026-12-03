@@ -11,7 +11,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         public static void Apply(List<EnemyCaptureObjective> objectives, TacticalMarker marker, PlayerId owner)
         {
             int nearest = -1;
-            float distance = AllyAiMarkerSource.REQUEST_RADIUS * AllyAiMarkerSource.REQUEST_RADIUS;
+            float distance = AllyAiMarkerRange.REQUEST_RADIUS * AllyAiMarkerRange.REQUEST_RADIUS;
             for (int i = 0; i < objectives.Count; i++)
             {
                 float candidateDistance = (objectives[i].Position - marker.Point).sqrMagnitude;

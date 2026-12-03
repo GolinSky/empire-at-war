@@ -633,7 +633,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool IsMarkerApproachSafe(Vector3 point)
         {
             _teamPicture.EnsureRefreshed(Time.time);
-            return _routeSafety.IsObjectiveSafe(ToVector(CalculateFleetCenter(_group.OwnShips)), point, AllyAiMarkerSource.REQUEST_RADIUS, false);
+            return _routeSafety.IsObjectiveSafe(ToVector(CalculateFleetCenter(_group.OwnShips)), point, AllyAiMarkerRange.REQUEST_RADIUS, false);
         }
 
         public bool AssessStation(IReadOnlyList<IShipEntity> ships)

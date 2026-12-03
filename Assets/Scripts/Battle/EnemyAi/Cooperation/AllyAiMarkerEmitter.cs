@@ -152,7 +152,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool HasThreatAt(Vector3 point)
         {
             foreach (HostileSighting sighting in _intel.Sightings)
-                if (_intel.GetConfidence(sighting, Time.time) > 0f && AllyAiMarkerSource.Near(ToVector(sighting.Position), point)) return true;
+                if (_intel.GetConfidence(sighting, Time.time) > 0f && AllyAiMarkerRange.Near(ToVector(sighting.Position), point)) return true;
             return false;
         }
 

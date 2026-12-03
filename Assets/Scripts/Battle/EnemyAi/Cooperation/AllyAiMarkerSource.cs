@@ -13,7 +13,6 @@ namespace EmpireAtWar.Battle.EnemyAi
 {
     public sealed class AllyAiMarkerSource : IEnemyCaptureObjectiveSource, IInitializable, ILateDisposable, ITickable
     {
-        public const float REQUEST_RADIUS = 1000f;
         private const float DISTANT_REQUEST_DISTANCE = 6000f;
         private const float RECONSIDER_SECONDS = 3f;
         private readonly TacticalMarkerRegistry _markers;
@@ -132,11 +131,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 center += ship.WorldPosition;
                 count++;
                 _availableShips.Add(ship.EntityId);
-                local |= Near(ship.WorldPosition, marker.Point);
+                local |= AllyAiMarkerRange.Near(ship.WorldPosition, marker.Point);
             }
             if (count > 0) center /= count;
             _forces.Build(_ownForce, entity => _availableShips.Contains(entity.Id) &&
-                (marker.Type != TacticalMarkerType.Retreat || Near(entity.GetFacade<IEntityTransformFacade>().Transform.position, marker.Point)));
+                (marker.Type != TacticalMarkerType.Retreat || AllyAiMarkerRange.Near(entity.GetFacade<IEntityTransformFacade>().Transform.position, marker.Point)));
             BuildThreat(marker.Point);
             TacticalMarkerReplyStatus result = AllyAiMarkerDecision.Evaluate(marker.Type, count > 0,
                 CombatMatchup.Advantage(_ownForce, _threat), _station.HasPressure,
@@ -221,7 +220,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 bool local = false;
                 foreach (var ship in context.Ships)
                 {
-                    bool near = Near(ship.WorldPosition, marker.Point);
+                    bool near = AllyAiMarkerRange.Near(ship.WorldPosition, marker.Point);
                     local |= near;
                     if (marker.Type != TacticalMarkerType.Retreat || near) _ownForce.Add(context.ShipForces[ship]);
                 }
@@ -244,12 +243,6 @@ namespace EmpireAtWar.Battle.EnemyAi
             => _emitter.Observe(context, decision);
 
         private void BuildThreat(Vector3 point) => _forces.BuildKnown(_threat, _intel, Time.time,
-            sighting => _players.IsHostile(_owner.Id, sighting.Owner) && Near(ToVector(sighting.Position), point));
-
-        public static bool Near(Vector3 first, Vector3 second)
-        {
-            first.y = second.y;
-            return (first - second).sqrMagnitude <= REQUEST_RADIUS * REQUEST_RADIUS;
-        }
+            sighting => _players.IsHostile(_owner.Id, sighting.Owner) && AllyAiMarkerRange.Near(ToVector(sighting.Position), point));
     }
 }

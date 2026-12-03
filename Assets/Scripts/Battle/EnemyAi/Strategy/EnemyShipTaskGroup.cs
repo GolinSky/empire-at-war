@@ -190,7 +190,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 !threat.TryGetFacade(out IEntityTransformFacade transform)) return false;
             Vector3 offset = transform.Transform.position - requestPoint;
             offset.y = 0f;
-            return offset.magnitude > AllyAiMarkerSource.REQUEST_RADIUS + FleetCohesion.RADIUS;
+            return offset.magnitude > AllyAiMarkerRange.REQUEST_RADIUS + FleetCohesion.RADIUS;
         }
 
         /// <summary>
