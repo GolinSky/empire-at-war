@@ -1,10 +1,8 @@
 using System.Linq;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.EnemyFaction.Models;
-using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     public sealed class DirectCombatAiState : IEnemyAiStateProvider
     {

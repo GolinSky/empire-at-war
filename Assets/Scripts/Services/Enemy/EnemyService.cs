@@ -2,11 +2,10 @@ using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.EnemyFaction.Models;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     public class EnemyService : IInitializable, ILateDisposable, ITickable,
         IStationSpawner, IObserver<BattleState>

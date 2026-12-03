@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Orders;
@@ -13,7 +14,6 @@ using EmpireAtWar.Ui.Base;
 using UnityEngine;
 using VContainer;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.Enemy;
 using Unity.Profiling;
 using EmpireAtWar.Utils;
 

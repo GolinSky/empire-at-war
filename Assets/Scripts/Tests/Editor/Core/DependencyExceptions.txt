@@ -132,7 +132,7 @@ EmpireAtWar.Lifecycle.CleanupFailures -> VContainer.Unity.LifetimeScope  # R6; C
 EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacilityInstaller -> EmpireAtWar.DynamicEntityInstaller`2  # R2; Battle/Entities -> Composition
 EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacilityInstaller -> EmpireAtWar.Models.MiniMap.MarkType  # R3; Battle/Entities -> Ui/Hud
 EmpireAtWar.Battle.Economy.EconomyModel -> VContainer.InjectAttribute  # R6; Battle/Economy -> VContainer
-EmpireAtWar.Battle.Economy.FactionDefinition -> EmpireAtWar.Services.Enemy.FleetJobsData  # R3; Battle/Economy -> Battle/EnemyAi; standing; Q4 fleetJobs stays
+EmpireAtWar.Battle.Economy.FactionDefinition -> EmpireAtWar.Battle.EnemyAi.FleetJobsData  # R3; Battle/Economy -> Battle/EnemyAi; standing; Q4 fleetJobs stays
 EmpireAtWar.Battle.Health.ResearchHealthData -> VContainer.KeyAttribute  # R6; Battle/Health -> VContainer
 EmpireAtWar.Battle.Economy.ReinforcementData -> EmpireAtWar.SpawnShipView  # R3; Battle/Economy -> Ui/Hud
 EmpireAtWar.Battle.Orders.SelectionModel -> UnityEngine.Profiling.Profiler  # R7; Battle/Orders -> UnityEngine
@@ -149,34 +149,34 @@ EmpireAtWar.Services.Audio.UiClickListener -> EmpireAtWar.Components.Ui.UiSfxMut
 EmpireAtWar.Battle.Flow.BattleLossTracker -> EmpireAtWar.Services.Saves.BattleRestoreContext  # R3; Battle/Flow -> Platform/Saves
 EmpireAtWar.Battle.Flow.BattleLossTracker -> EmpireAtWar.Services.Saves.BattleSave  # R3; Battle/Flow -> Platform/Saves
 EmpireAtWar.Battle.Flow.BattleLossTracker -> EmpireAtWar.Services.Saves.IBattleSaveSource  # R3; Battle/Flow -> Platform/Saves
-EmpireAtWar.Battle.Flow.SimulationResetService -> EmpireAtWar.Services.Enemy.TeamIntelRegistry  # R3; Battle/Flow -> Battle/EnemyAi
+EmpireAtWar.Battle.Flow.SimulationResetService -> EmpireAtWar.Battle.EnemyAi.TeamIntelRegistry  # R3; Battle/Flow -> Battle/EnemyAi
 EmpireAtWar.Battle.Flow.SimulationResetService -> EmpireAtWar.Services.VContainer.PlayerScopeBootstrap  # R2; Battle/Flow -> Composition
-EmpireAtWar.Battle.Map.CaptureSitesSystem -> EmpireAtWar.Services.Enemy.EnemyAiTelemetry  # R3; Battle/Map -> Battle/EnemyAi
+EmpireAtWar.Battle.Map.CaptureSitesSystem -> EmpireAtWar.Battle.EnemyAi.EnemyAiTelemetry  # R3; Battle/Map -> Battle/EnemyAi
 EmpireAtWar.Battle.Map.CaptureSitesSystem -> EmpireAtWar.Services.Player.PlayerDisplayNames  # R3; Battle/Map -> Ui/Hud
 EmpireAtWar.Battle.Map.CaptureSitesSystem -> EmpireAtWar.Services.Tooltip.ITooltipService  # R3; Battle/Map -> Ui/Base
-EmpireAtWar.Services.Cheats.CheatWorldService -> EmpireAtWar.Entities.EnemyFaction.Controllers.IEnemyStationCheat  # R3; Battle/Abilities -> Battle/EnemyAi
+EmpireAtWar.Services.Cheats.CheatWorldService -> EmpireAtWar.Battle.EnemyAi.IEnemyStationCheat  # R3; Battle/Abilities -> Battle/EnemyAi
 EmpireAtWar.Battle.Orders.ControlGroupAssignmentFlow -> EmpireAtWar.Services.BattleNotifications.BattleNotificationPriority  # R3; Battle/Orders -> Ui/Hud; standing; Q5 control-group popup
 EmpireAtWar.Battle.Orders.ControlGroupAssignmentFlow -> EmpireAtWar.Services.BattleNotifications.IBattleNotifications  # R3; Battle/Orders -> Ui/Hud; standing; Q5 control-group popup
 EmpireAtWar.Battle.Orders.ControlGroupAssignmentFlow -> EmpireAtWar.Services.Popups.AcceptPopupContent  # R3; Battle/Orders -> Ui/Base; standing; Q5 control-group popup
 EmpireAtWar.Battle.Orders.ControlGroupAssignmentFlow -> EmpireAtWar.Services.Popups.ConfirmPopupResult  # R3; Battle/Orders -> Ui/Base; standing; Q5 control-group popup
 EmpireAtWar.Battle.Orders.ControlGroupAssignmentFlow -> EmpireAtWar.Services.Popups.IConfirmPopupService  # R3; Battle/Orders -> Ui/Base; standing; Q5 control-group popup
 EmpireAtWar.Battle.Orders.ControlGroupAssignmentFlow -> EmpireAtWar.Services.Popups.PopupHandle  # R3; Battle/Orders -> Ui/Base; standing; Q5 control-group popup
-EmpireAtWar.Battle.Economy.EconomyService -> EmpireAtWar.Entities.EnemyFaction.Controllers.EnemyFactionController  # R3; Battle/Economy -> Battle/EnemyAi
-EmpireAtWar.Battle.Economy.EconomyService -> EmpireAtWar.Services.Enemy.EnemyAiTelemetry  # R3; Battle/Economy -> Battle/EnemyAi
-EmpireAtWar.Battle.Combat.ForceCompositionBuilder -> EmpireAtWar.Entities.EnemyFaction.Models.Combat.EnemyFleetRating  # R3; Battle/Combat -> Battle/EnemyAi
-EmpireAtWar.Battle.Combat.ForceCompositionBuilder -> EmpireAtWar.Entities.EnemyFaction.Models.Combat.UnitStrengthMark  # R3; Battle/Combat -> Battle/EnemyAi
-EmpireAtWar.Battle.Combat.ForceCompositionBuilder -> EmpireAtWar.Entities.EnemyFaction.Models.Intel.HostileIntelModel  # R3; Battle/Combat -> Battle/EnemyAi
-EmpireAtWar.Battle.Combat.ForceCompositionBuilder -> EmpireAtWar.Entities.EnemyFaction.Models.Intel.HostileSighting  # R3; Battle/Combat -> Battle/EnemyAi
-EmpireAtWar.Battle.Combat.ForceCompositionBuilder -> EmpireAtWar.Services.Enemy.AiWorldSnapshot  # R3; Battle/Combat -> Battle/EnemyAi
+EmpireAtWar.Battle.Economy.EconomyService -> EmpireAtWar.Battle.EnemyAi.EnemyFactionController  # R3; Battle/Economy -> Battle/EnemyAi
+EmpireAtWar.Battle.Economy.EconomyService -> EmpireAtWar.Battle.EnemyAi.EnemyAiTelemetry  # R3; Battle/Economy -> Battle/EnemyAi
+EmpireAtWar.Battle.Combat.ForceCompositionBuilder -> EmpireAtWar.Battle.EnemyAi.EnemyFleetRating  # R3; Battle/Combat -> Battle/EnemyAi
+EmpireAtWar.Battle.Combat.ForceCompositionBuilder -> EmpireAtWar.Battle.EnemyAi.UnitStrengthMark  # R3; Battle/Combat -> Battle/EnemyAi
+EmpireAtWar.Battle.Combat.ForceCompositionBuilder -> EmpireAtWar.Battle.EnemyAi.HostileIntelModel  # R3; Battle/Combat -> Battle/EnemyAi
+EmpireAtWar.Battle.Combat.ForceCompositionBuilder -> EmpireAtWar.Battle.EnemyAi.HostileSighting  # R3; Battle/Combat -> Battle/EnemyAi
+EmpireAtWar.Battle.Combat.ForceCompositionBuilder -> EmpireAtWar.Battle.EnemyAi.AiWorldSnapshot  # R3; Battle/Combat -> Battle/EnemyAi
 EmpireAtWar.Services.Enemy.ShipOrderTelemetrySource -> VContainer.KeyAttribute  # R6; Battle/Entities -> VContainer
-EmpireAtWar.Battle.Combat.UnitCombatProfileCatalog -> EmpireAtWar.Entities.EnemyFaction.Models.Combat.UnitStrengthMark  # R3; Battle/Combat -> Battle/EnemyAi
+EmpireAtWar.Battle.Combat.UnitCombatProfileCatalog -> EmpireAtWar.Battle.EnemyAi.UnitStrengthMark  # R3; Battle/Combat -> Battle/EnemyAi
 EmpireAtWar.Services.Networking.AbandonedPlayerTakeover -> EmpireAtWar.Services.VContainer.PlayerScopeBootstrap  # R2; Platform/Networking -> Composition
 EmpireAtWar.Services.Networking.ClientPlayerEconomyFeedback -> EmpireAtWar.Services.BattleNotifications.EconomyNotifier  # R4; Platform/Networking -> Ui/Hud
 EmpireAtWar.Services.Networking.Online.OnlineMatchService -> EmpireAtWar.Entities.MainMenu.Skirmish.SkirmishLobbySeat  # R4; Platform/Networking -> Ui/Menu
 EmpireAtWar.Services.Networking.Online.OnlineMatchService -> EmpireAtWar.Entities.MainMenu.Skirmish.SkirmishLobbySnapshot  # R4; Platform/Networking -> Ui/Menu
 EmpireAtWar.Services.Networking.Online.OnlineMatchService -> EmpireAtWar.Entities.MainMenu.Skirmish.SkirmishModel  # R4; Platform/Networking -> Ui/Menu
-EmpireAtWar.Battle.Players.IPlayerRegistry -> EmpireAtWar.Entities.EnemyFaction.Controllers.IEnemyStationCheat  # R3; Battle/Players -> Battle/EnemyAi
-EmpireAtWar.Battle.Players.PlayerRegistry -> EmpireAtWar.Entities.EnemyFaction.Controllers.IEnemyStationCheat  # R3; Battle/Players -> Battle/EnemyAi
+EmpireAtWar.Battle.Players.IPlayerRegistry -> EmpireAtWar.Battle.EnemyAi.IEnemyStationCheat  # R3; Battle/Players -> Battle/EnemyAi
+EmpireAtWar.Battle.Players.PlayerRegistry -> EmpireAtWar.Battle.EnemyAi.IEnemyStationCheat  # R3; Battle/Players -> Battle/EnemyAi
 EmpireAtWar.Battle.Economy.ReinforcementService -> EmpireAtWar.Services.Tooltip.ITooltipService  # R3; Battle/Economy -> Ui/Base
 EmpireAtWar.Battle.Economy.ReinforcementService -> EmpireAtWar.Services.Tooltip.TooltipAnchor  # R3; Battle/Economy -> Ui/Base
 EmpireAtWar.Battle.Economy.ReinforcementService -> EmpireAtWar.Services.Tooltip.TooltipAnchorKind  # R3; Battle/Economy -> Ui/Base
@@ -185,14 +185,14 @@ EmpireAtWar.Battle.Economy.ReinforcementService -> EmpireAtWar.Services.Tooltip.
 EmpireAtWar.Battle.Economy.ReinforcementService -> EmpireAtWar.Services.Tooltip.TooltipRequests  # R3; Battle/Economy -> Ui/Base
 EmpireAtWar.Battle.Economy.ReinforcementService -> EmpireAtWar.Services.Tooltip.TooltipRequirement  # R3; Battle/Economy -> Ui/Base
 EmpireAtWar.Battle.Economy.ReinforcementService -> EmpireAtWar.Services.Tooltip.TooltipStat  # R3; Battle/Economy -> Ui/Base
-EmpireAtWar.Battle.Map.ReinforcementZonesSystem -> EmpireAtWar.Services.Enemy.EnemyAiTelemetry  # R3; Battle/Map -> Battle/EnemyAi
+EmpireAtWar.Battle.Map.ReinforcementZonesSystem -> EmpireAtWar.Battle.EnemyAi.EnemyAiTelemetry  # R3; Battle/Map -> Battle/EnemyAi
 EmpireAtWar.Battle.Map.ReinforcementZonesSystem -> EmpireAtWar.Services.Saves.ReinforcementZoneSave  # R3; Battle/Map -> Platform/Saves
 EmpireAtWar.Battle.Health.RepairSourceFacade -> VContainer.KeyAttribute  # R6; Battle/Health -> VContainer
 EmpireAtWar.Services.SceneService.SceneService -> EmpireAtWar.Services.VContainer.ProjectScope  # R2; Platform/Scenes -> Composition
 EmpireAtWar.Services.SceneService.SceneService -> VContainer.Unity.LifetimeScope  # R6; Platform/Scenes -> VContainer
 EmpireAtWar.Battle.Abilities.ShipAbilityService -> VContainer.InjectAttribute  # R6; Battle/Abilities -> VContainer
-EmpireAtWar.Battle.Entities.Ships.IShipSpawnPoints -> EmpireAtWar.Services.Enemy.PlacementThreatSnapshot  # R3; Battle/Entities -> Battle/EnemyAi
-EmpireAtWar.Battle.Entities.Ships.ShipSpawnPoints -> EmpireAtWar.Services.Enemy.PlacementThreatSnapshot  # R3; Battle/Entities -> Battle/EnemyAi
+EmpireAtWar.Battle.Entities.Ships.IShipSpawnPoints -> EmpireAtWar.Battle.EnemyAi.PlacementThreatSnapshot  # R3; Battle/Entities -> Battle/EnemyAi
+EmpireAtWar.Battle.Entities.Ships.ShipSpawnPoints -> EmpireAtWar.Battle.EnemyAi.PlacementThreatSnapshot  # R3; Battle/Entities -> Battle/EnemyAi
 EmpireAtWar.Services.Tutorial.HintConditionFactory -> VContainer.IObjectResolver  # R6; Tutorial -> VContainer
 EmpireAtWar.Services.Tutorial.HintStates -> VContainer.IObjectResolver  # R6; Tutorial -> VContainer
 EmpireAtWar.Services.Tutorial.HintTargets -> VContainer.IObjectResolver  # R6; Tutorial -> VContainer

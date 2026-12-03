@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Entities;
 
-namespace EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>What production knows about one unit type right now; the fleet plan reads it to fill its jobs.</summary>
     public interface IFleetUnitStatus

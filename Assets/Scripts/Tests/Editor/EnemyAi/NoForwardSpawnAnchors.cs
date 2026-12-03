@@ -1,6 +1,6 @@
 using System.Collections.Generic;
-using EmpireAtWar.Services.Enemy;
 using UnityEngine;
+using EmpireAtWar.Battle.EnemyAi;
 
 namespace EmpireAtWar.Tests.Editor
 {

@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     public enum EnemyCaptureObjectiveType
     {

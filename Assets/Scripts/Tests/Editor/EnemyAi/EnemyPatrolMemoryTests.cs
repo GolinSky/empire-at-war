@@ -1,9 +1,9 @@
+using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Services.Enemy;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;

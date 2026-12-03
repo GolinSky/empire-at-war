@@ -2,7 +2,7 @@ using System;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>A squadron under <see cref="EnemySquadronCommander"/> orders: its combat rating and release hook.</summary>
     public readonly struct CommandedSquadron

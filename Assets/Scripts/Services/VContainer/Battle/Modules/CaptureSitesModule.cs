@@ -1,11 +1,10 @@
+using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Entities.CaptureSites;
-using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Presenters.MiniMap;
 using EmpireAtWar.Services.CaptureSites;
-using EmpireAtWar.Services.Enemy;
 using EmpireAtWar.Services.Networking.States;
 using EmpireAtWar.Services.Saves;
 using EmpireAtWar.Services.Tooltip;

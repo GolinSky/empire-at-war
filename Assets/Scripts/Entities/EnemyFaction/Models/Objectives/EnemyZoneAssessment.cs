@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Entities.EnemyFaction.Models.Objectives
+namespace EmpireAtWar.Battle.EnemyAi
 {
     public readonly struct EnemyZoneAssessment
     {

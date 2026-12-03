@@ -1,7 +1,7 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.Enemy;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Entities.Ships

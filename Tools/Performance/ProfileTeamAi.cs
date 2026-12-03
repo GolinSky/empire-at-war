@@ -1,11 +1,10 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using EmpireAtWar.Battle.EnemyAi;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Commands.Game;
-using EmpireAtWar.Entities.Game;
-using EmpireAtWar.Services.Enemy;
 using EmpireAtWar.Services.VContainer;
 using Unity.Profiling;
 using UnityEngine;
@@ -53,7 +52,7 @@ public static class ProfileTeamAi
         return new
         {
             scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name,
-            state = scope.Container.Resolve<EmpireAtWar.Controllers.Game.SkirmishStateModel>().State.ToString(),
+            state = scope.Container.Resolve<EmpireAtWar.Battle.Flow.SkirmishStateModel>().State.ToString(),
             time = Time.time,
             aiScopes = Object.FindObjectsByType<AiPlayerScope>().Length,
             ships = Object.FindObjectsByType<EmpireAtWar.Battle.Entities.Ships.Ship>().Length

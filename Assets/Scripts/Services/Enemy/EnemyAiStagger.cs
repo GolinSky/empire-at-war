@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Players;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// Keeps AI players' periodic work on different frames. Players on one difficulty share every interval, so

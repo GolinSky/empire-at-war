@@ -1,6 +1,7 @@
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Economy;
+using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
@@ -18,7 +19,6 @@ using DG.Tweening;
 using EmpireAtWar.Entities.Faction.Ui;
 using EmpireAtWar.Entities.SuperWeapons.Controller;
 using EmpireAtWar.Entities.SuperWeapons.Ui;
-using EmpireAtWar.Services.Enemy;
 using EmpireAtWar.Services.Audio;
 using EmpireAtWar.Services.Input;
 using PlayerRegistry = EmpireAtWar.Battle.Players.PlayerRegistry;

@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
 
 namespace EmpireAtWar.Tests.Editor
 {

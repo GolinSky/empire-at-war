@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Abilities;
+using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Mvc;
-using EmpireAtWar.Services.Enemy;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Economy

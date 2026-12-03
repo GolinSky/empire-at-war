@@ -1,7 +1,6 @@
 using System.Collections.Generic;
-using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     public interface IEnemyCaptureObjectiveSource
     {

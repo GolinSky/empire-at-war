@@ -1,6 +1,6 @@
 using System;
 
-namespace EmpireAtWar.Entities.EnemyFaction.Models
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>Maps a measured value to a 0..1 utility around a threshold, with a soft ramp instead of a hard cut.</summary>
     public static class ResponseCurve

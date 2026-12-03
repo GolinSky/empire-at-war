@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>G5: an AI's part in its team's assault on one hostile station.</summary>
     public enum TeamAssaultRole

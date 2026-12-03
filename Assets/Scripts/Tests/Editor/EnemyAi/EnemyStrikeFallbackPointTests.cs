@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Navigation;
-using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

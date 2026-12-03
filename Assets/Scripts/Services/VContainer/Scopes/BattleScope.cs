@@ -1,6 +1,7 @@
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Economy;
+using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.SpaceStations;
@@ -39,8 +40,6 @@ using EmpireAtWar.Services.Diagnostics;
 using EmpireAtWar.Services.Audio;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Services.Camera;
-using EmpireAtWar.Services.Enemy;
-using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
 using EmpireAtWar.Services.Fade;
 using EmpireAtWar.Services.Layer;
 using EmpireAtWar.Services.Networking.Online;

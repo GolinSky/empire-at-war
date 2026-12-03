@@ -8,7 +8,7 @@ using EmpireAtWar.Lifecycle;
 using Unity.Profiling;
 using UnityEngine;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// Battle-scope AI scheduler that runs due AI work units (one ship task group, one squadron pass,

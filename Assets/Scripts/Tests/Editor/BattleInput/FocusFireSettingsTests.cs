@@ -1,9 +1,9 @@
 using System;
 using System.Linq;
+using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.EnemyFaction.Models;
 using NUnit.Framework;
 using UnityEditor;
 

@@ -9,12 +9,10 @@ using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
-using EmpireAtWar.Entities.EnemyFaction.Models.Objectives;
 using UnityEngine;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// Groups capture candidates into zone objectives: one per reinforcement zone holding a candidate, one per lone

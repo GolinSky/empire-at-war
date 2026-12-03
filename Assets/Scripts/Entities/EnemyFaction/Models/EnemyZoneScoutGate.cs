@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace EmpireAtWar.Entities.EnemyFaction.Models
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// W68 scout first: a force is sent to a zone only once its defenders are rated, i.e. the team saw the zone within

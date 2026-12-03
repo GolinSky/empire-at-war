@@ -10,7 +10,7 @@ using Unity.Profiling;
 using UnityEngine;
 using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// Battle-wide per-frame snapshot of living entities, pre-split by role and owner so multiple AIs

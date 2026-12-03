@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>Units per job in one wave of each budget tier, shared by every faction.</summary>
     public interface IFleetTemplates

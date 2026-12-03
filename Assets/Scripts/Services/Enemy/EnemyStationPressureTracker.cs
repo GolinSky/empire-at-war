@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>Own-station damage and visible contact memory shared by every group of one player.</summary>
     public sealed class EnemyStationPressureTracker

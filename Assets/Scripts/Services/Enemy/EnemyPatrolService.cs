@@ -5,12 +5,10 @@ using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Entities.EnemyFaction.Models;
-using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
 using UnityEngine;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     public sealed class EnemyPatrolService
     {

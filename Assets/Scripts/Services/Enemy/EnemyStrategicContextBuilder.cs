@@ -17,18 +17,13 @@ using static EmpireAtWar.Battle.Navigation.FormationConversion;
 using EmpireAtWar.Utils;
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Entities.EnemyFaction.Models;
-using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
-using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
-using EmpireAtWar.Entities.EnemyFaction.Models.Objectives;
 using UnityEngine;
 using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
-using EmpireAtWar.Services.TacticalMarkers;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using Unity.Profiling;
 #endif
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     public sealed class EnemyStrategicContext
     {

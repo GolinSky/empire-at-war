@@ -4,7 +4,7 @@ using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Squadrons;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// Whether a faction's capture wings are cheap. Cheap wings (CIS) open with 2 wings on the nearer outer zone and

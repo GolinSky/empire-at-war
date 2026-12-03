@@ -1,7 +1,7 @@
 using System;
 using EmpireAtWar.Battle.Economy;
 
-namespace EmpireAtWar.Entities.EnemyFaction.Models
+namespace EmpireAtWar.Battle.EnemyAi
 {
     public sealed class EnemyPendingBuild
     {

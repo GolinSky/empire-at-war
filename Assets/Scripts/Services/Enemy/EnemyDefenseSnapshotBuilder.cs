@@ -6,13 +6,11 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.EnemyFaction.Models;
-using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
 using EmpireAtWar.Mvc;
 using UnityEngine;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     public sealed class EnemyDefenseSnapshotBuilder
     {

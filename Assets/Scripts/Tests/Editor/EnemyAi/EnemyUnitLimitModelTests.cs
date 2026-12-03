@@ -1,8 +1,8 @@
 using System.Reflection;
 using EmpireAtWar.Battle.Economy;
+using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
-using EmpireAtWar.Entities.EnemyFaction.Models;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

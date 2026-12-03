@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Mvc;
 
-namespace EmpireAtWar.Entities.EnemyFaction.Models.Intel
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// One team's knowledge of hostile units. Every AI on the team reports what the team sees and reads the same

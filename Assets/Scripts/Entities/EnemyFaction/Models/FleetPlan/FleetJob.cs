@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>What a bought unit is for in the AI fleet. Hand-made per faction, never derived from roles.</summary>
     public enum FleetJob

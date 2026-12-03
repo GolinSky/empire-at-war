@@ -1,6 +1,4 @@
-using EmpireAtWar.Entities.EnemyFaction.Models;
-using EmpireAtWar.Entities.EnemyFaction.Models.Objectives;
-using EmpireAtWar.Services.Enemy;
+using EmpireAtWar.Battle.EnemyAi;
 using NUnit.Framework;
 using UnityEngine;
 

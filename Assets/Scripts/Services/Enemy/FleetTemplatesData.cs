@@ -1,9 +1,8 @@
 using System;
-using EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan;
 using EmpireAtWar.Mvc;
 using UnityEngine;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>Units per job in one AI fleet wave of each budget tier, shared by every faction.</summary>
     [CreateAssetMenu(fileName = nameof(FleetTemplatesData), menuName = "Data/AI/FleetTemplatesData")]

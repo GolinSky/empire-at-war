@@ -11,9 +11,8 @@ using System.Collections.Generic;
 using EmpireAtWar.Models.SkirmishCamera;
 using Unity.Profiling;
 using UnityEngine;
-using EmpireAtWar.Entities.EnemyFaction.Models;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>Searches safe structure positions from the station or recovery anchor, then allied zones and
     /// visible map space. Unexplored safe space supplies scouting targets when building is blocked.</summary>

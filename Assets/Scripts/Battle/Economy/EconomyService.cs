@@ -1,7 +1,7 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.EnemyFaction.Controllers;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
 
@@ -113,7 +113,7 @@ namespace EmpireAtWar.Battle.Economy
                 $"money={_model.Money:F0};income={_commonIncome:F1};sources="));
             foreach (KeyValuePair<string, (int Count, float Income)> source in sources)
                 text.Append(System.FormattableString.Invariant($"{source.Key}x{source.Value.Count}:{source.Value.Income:F1} "));
-            EmpireAtWar.Services.Enemy.EnemyAiTelemetry.RecordEvent(_owner, _slot.Faction, "economy", text.ToString());
+            EmpireAtWar.Battle.EnemyAi.EnemyAiTelemetry.RecordEvent(_owner, _slot.Faction, "economy", text.ToString());
         }
 
         public bool TrySpend(UnitRequest unitRequest)

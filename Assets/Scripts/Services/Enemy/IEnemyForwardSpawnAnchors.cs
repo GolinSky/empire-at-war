@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>Own units a new AI ship may spawn beside, best first.</summary>
     public interface IEnemyForwardSpawnAnchors

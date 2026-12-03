@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Navigation;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>Shared team visit history. Sampling and world queries belong to EnemyPatrolService.</summary>
     public sealed class EnemyPatrolMemory

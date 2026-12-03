@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     public interface IEnemyStructurePlacementService
     {

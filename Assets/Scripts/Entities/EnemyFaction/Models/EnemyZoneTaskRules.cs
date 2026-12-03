@@ -1,7 +1,6 @@
-using EmpireAtWar.Entities.EnemyFaction.Models.Objectives;
 using UnityEngine;
 
-namespace EmpireAtWar.Entities.EnemyFaction.Models
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>How a zone force carries out its zone's plan (W47, D4) once the allocator has sent it.</summary>
     public static class EnemyZoneTaskRules

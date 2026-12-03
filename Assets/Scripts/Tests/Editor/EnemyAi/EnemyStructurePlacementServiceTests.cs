@@ -1,6 +1,7 @@
 using System;
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Economy;
+using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
@@ -13,10 +14,8 @@ using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using System.Collections.Generic;
 using System.Reflection;
-using EmpireAtWar.Entities.EnemyFaction.Models;
 using UnityEditor;
 using EmpireAtWar.Models.SkirmishCamera;
-using EmpireAtWar.Services.Enemy;
 using EmpireAtWar.Services.Layer;
 using NUnit.Framework;
 using UnityEngine;

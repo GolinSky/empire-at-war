@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Economy;
+using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.Enemy;
 using UnityEngine;
 using Random = UnityEngine.Random;
 

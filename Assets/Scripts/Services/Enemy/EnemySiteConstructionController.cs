@@ -5,12 +5,10 @@ using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using Utilities.ScriptUtils.Time;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Entities.EnemyFaction.Models;
-using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
 using UnityEngine;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// Builds mines on safe owned sites as soon as affordable, and the required satellites (three per zone, one per mining point) without waiting for a fleet.

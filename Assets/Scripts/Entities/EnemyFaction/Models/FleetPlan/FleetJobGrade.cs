@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>How good a unit is at its job; the plan steps down from Quality by level, money and capacity.</summary>
     public enum FleetJobGrade

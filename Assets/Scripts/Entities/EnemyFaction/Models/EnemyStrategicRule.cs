@@ -1,6 +1,6 @@
 using System;
 
-namespace EmpireAtWar.Entities.EnemyFaction.Models
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// One option the AI can pick: its utility is <see cref="Weight"/> times a 0..1 consideration of the snapshot.

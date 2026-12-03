@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>When the wing commander re-sends an order and which order it sends back to a hold.</summary>
     public static class EnemyWingOrderRules

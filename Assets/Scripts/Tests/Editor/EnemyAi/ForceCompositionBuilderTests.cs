@@ -2,11 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Navigation;
-using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
-using EmpireAtWar.Services.Enemy;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

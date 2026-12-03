@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using EmpireAtWar.Services.Enemy;
+using EmpireAtWar.Battle.EnemyAi;
 using NUnit.Framework;
 using UnityEngine;
 

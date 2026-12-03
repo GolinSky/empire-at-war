@@ -1,6 +1,6 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan;
 
 namespace EmpireAtWar.Tests.Editor
 {

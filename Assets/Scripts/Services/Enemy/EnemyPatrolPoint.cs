@@ -1,7 +1,7 @@
 using System;
 using EmpireAtWar.Battle.Navigation;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     public sealed class EnemyPatrolPoint
     {

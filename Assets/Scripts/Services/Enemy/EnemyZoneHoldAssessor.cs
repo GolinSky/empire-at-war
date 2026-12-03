@@ -3,13 +3,10 @@ using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
-using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
-using EmpireAtWar.Entities.EnemyFaction.Models.Objectives;
 using UnityEngine;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// Fills the hold inputs and the plan of every pool zone (W47, decision D4) and keeps the player's

@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// The fleet plan pick the AI is saving for. Each plan evaluation starts fresh, so without it a unit that is payable

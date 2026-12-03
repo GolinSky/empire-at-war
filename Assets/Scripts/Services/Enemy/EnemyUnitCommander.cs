@@ -10,17 +10,16 @@ using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Entities.EnemyFaction.Models;
-using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
 using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
+using EmpireAtWar.Services.Enemy;
 using EmpireAtWar.Services.Saves;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using Unity.Profiling;
 #endif
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     public interface IEnemyAiDebugInfo
     {

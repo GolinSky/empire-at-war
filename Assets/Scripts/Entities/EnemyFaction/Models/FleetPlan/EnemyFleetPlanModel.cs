@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Mvc;
 
-namespace EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// Buys the AI fleet by jobs (anchor, carriers, line, artillery, screen, bombers, fighters) instead of round-robin

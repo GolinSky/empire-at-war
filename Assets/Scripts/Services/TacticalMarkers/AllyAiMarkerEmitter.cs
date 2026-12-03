@@ -6,14 +6,11 @@ using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Entities.EnemyFaction.Models;
-using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.Enemy;
 using UnityEngine;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 
-namespace EmpireAtWar.Services.TacticalMarkers
+namespace EmpireAtWar.Battle.EnemyAi
 {
     public sealed class AllyAiMarkerEmitter : IInitializable, ILateDisposable, ITickable
     {

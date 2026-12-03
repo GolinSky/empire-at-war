@@ -6,7 +6,7 @@ using EmpireAtWar.Battle.Players;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// AI ship abilities: every AI caster runs the same <see cref="AutoPowerDecider"/> the player's auto-power uses,

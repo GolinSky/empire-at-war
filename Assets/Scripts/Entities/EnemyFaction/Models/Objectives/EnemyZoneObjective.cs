@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Combat;
 
-namespace EmpireAtWar.Entities.EnemyFaction.Models.Objectives
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// One zone the AI may take: a reinforcement zone with its pads, mines and hostile structures, or a lone site

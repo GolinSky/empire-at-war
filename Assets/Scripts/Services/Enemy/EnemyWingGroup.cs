@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Map;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// A standing AI wing group: its members, its role and the zone it works. Group wings capture; they are never

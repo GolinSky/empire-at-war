@@ -1,9 +1,8 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.Enemy;
 
-namespace EmpireAtWar.Services.TacticalMarkers
+namespace EmpireAtWar.Battle.EnemyAi
 {
     public static class AllyAiMarkerObjective
     {

@@ -4,12 +4,11 @@ using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using System.Collections.Generic;
-using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
 using EmpireAtWar.Lifecycle;
 using UnityEngine;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// Runs one <see cref="HostileIntelModel"/> gather pass per active AI team instead of once per AI player,

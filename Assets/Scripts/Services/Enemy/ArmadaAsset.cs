@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>A team station or held zone, with the radius an armada must close to before it counts as near.</summary>
     public readonly struct ArmadaAsset

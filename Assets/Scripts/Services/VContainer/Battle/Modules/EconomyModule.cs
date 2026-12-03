@@ -1,16 +1,12 @@
 using EmpireAtWar.Battle.Economy;
+using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Entities.Economy.Ui;
-using EmpireAtWar.Entities.EnemyFaction.Controllers;
-using EmpireAtWar.Entities.EnemyFaction.Models;
-using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
-using EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan;
 using EmpireAtWar.Entities.Faction.Ui;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Presenters.Cheats;
 using EmpireAtWar.Services.Cheats;
-using EmpireAtWar.Services.Enemy;
 using EmpireAtWar.Services.Networking.States;
 using EmpireAtWar.Services.Saves;
 using EmpireAtWar.Views.Cheats;

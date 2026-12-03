@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Entities.EnemyFaction.Models
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// G3 (D2, 2026-11-30): a rich AI at the cap must act. When the paid reserve is full and the money pays one fleet

@@ -3,7 +3,7 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>Battle-scope registry of <see cref="TeamAiPicture"/> instances, one per active AI team.</summary>
     public sealed class TeamAiPictureRegistry

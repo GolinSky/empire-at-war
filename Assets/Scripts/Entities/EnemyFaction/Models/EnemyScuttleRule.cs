@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Entities.EnemyFaction.Models
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// G3 (2026-11-30): the AI scuttles its own ship only when all hold: its population is needed (station under pressure

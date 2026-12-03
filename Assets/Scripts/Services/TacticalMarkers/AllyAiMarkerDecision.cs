@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Orders;
 
-namespace EmpireAtWar.Services.TacticalMarkers
+namespace EmpireAtWar.Battle.EnemyAi
 {
     public static class AllyAiMarkerDecision
     {

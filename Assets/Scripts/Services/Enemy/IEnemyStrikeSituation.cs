@@ -1,10 +1,9 @@
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
 using UnityEngine;
 using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// What a hit-and-run cycle asks about the battle around its group. Answers refer to the last context the

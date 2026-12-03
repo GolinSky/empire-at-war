@@ -8,13 +8,11 @@ using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using System.Collections.Generic;
-using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
-using EmpireAtWar.Services.TacticalMarkers;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// Orders AI wings. Station-launched and bought wings are free and form groups (<see cref="EnemyWingGroup"/>):

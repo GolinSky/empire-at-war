@@ -1,10 +1,9 @@
 using System;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
 using EmpireAtWar.Mvc;
 using UnityEngine;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>Hit-and-run thresholds of the enemy AI, one entry per difficulty.</summary>
     [CreateAssetMenu(fileName = nameof(EnemyHitAndRunSettings), menuName = "Data/EnemyHitAndRunSettings")]

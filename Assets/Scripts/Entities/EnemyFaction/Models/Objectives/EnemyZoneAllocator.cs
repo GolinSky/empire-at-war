@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 
-namespace EmpireAtWar.Entities.EnemyFaction.Models.Objectives
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// Pools every available ship and sends forces to zones in rank order. A zone gets ships only when together they

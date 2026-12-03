@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace EmpireAtWar.Entities.EnemyFaction.Models.Objectives
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// Per-zone memory of one AI player (W47, decision D4): failed captures, retakes and own losses at each zone, and

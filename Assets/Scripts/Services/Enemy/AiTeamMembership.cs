@@ -1,7 +1,7 @@
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>Registers an AI player's team membership on scope init and removes it on disposal.</summary>
     public sealed class AiTeamMembership : IInitializable, ILateDisposable

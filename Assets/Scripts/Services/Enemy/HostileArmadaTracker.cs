@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using EmpireAtWar.Battle.Combat;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// Groups known hostile ships: ships within <see cref="LINK_RADIUS"/> of another ship of the group belong to it.

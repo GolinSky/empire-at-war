@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>When an AI ship keeps the attack target it has instead of taking the force's new one.</summary>
     public static class EnemyAttackTargetRules

@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Entities;
 
-namespace EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>The next unit the fleet plan wants, and why.</summary>
     public readonly struct FleetPlanPick

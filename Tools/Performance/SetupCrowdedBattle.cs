@@ -1,10 +1,9 @@
 using EmpireAtWar.Battle.Economy;
+using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Commands.Game;
-using EmpireAtWar.Entities.EnemyFaction.Models;
-using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Services.VContainer;
 using UnityEngine;
 using VContainer;
@@ -33,7 +32,7 @@ public static class SetupCrowdedBattle
         return new
         {
             scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name,
-            state = scope.Container.Resolve<EmpireAtWar.Controllers.Game.SkirmishStateModel>().State.ToString(),
+            state = scope.Container.Resolve<EmpireAtWar.Battle.Flow.SkirmishStateModel>().State.ToString(),
             time = Time.time,
             ships = Object.FindObjectsByType<EmpireAtWar.Battle.Entities.Ships.Ship>().Length,
             squadrons = Object.FindObjectsByType<EmpireAtWar.Battle.Entities.Squadrons.Squadron>().Count(s => s.gameObject.activeInHierarchy),
@@ -57,7 +56,7 @@ public static class SetupCrowdedBattle
         {
             ordered = ships.Count, destination,
             localLevel = Object.FindAnyObjectByType<LocalPlayerScope>().Container.Resolve<ProductionModel>().CurrentLevel,
-            enemyLevel = Object.FindAnyObjectByType<AiPlayerScope>().Container.Resolve<EmpireAtWar.Entities.EnemyFaction.Models.EnemyFactionModel>().CurrentLevel,
+            enemyLevel = Object.FindAnyObjectByType<AiPlayerScope>().Container.Resolve<EmpireAtWar.Battle.EnemyAi.EnemyFactionModel>().CurrentLevel,
             status = Status()
         };
     }
@@ -102,7 +101,7 @@ public static class SetupCrowdedBattle
         var ai = Object.FindAnyObjectByType<AiPlayerScope>().Container;
         var owner = new PlayerId(1);
         var roster = ai.Resolve<FactionRoster>();
-        var controller = ai.Resolve<EmpireAtWar.Entities.EnemyFaction.Controllers.EnemyFactionController>();
+        var controller = ai.Resolve<EmpireAtWar.Battle.EnemyAi.EnemyFactionController>();
         var factory = ai.Resolve<EmpireAtWar.Battle.Entities.Ships.ShipFactory>();
         var spawnPoints = ai.Resolve<EmpireAtWar.Battle.Entities.Ships.IShipSpawnPoints>();
         int shipsAdded = 0;

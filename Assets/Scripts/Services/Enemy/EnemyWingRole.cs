@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>What a wing group of the AI is for.</summary>
     public enum EnemyWingRole

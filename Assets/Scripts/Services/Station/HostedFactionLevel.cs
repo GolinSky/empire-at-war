@@ -1,6 +1,6 @@
 using System;
 using EmpireAtWar.Battle.Economy;
-using EmpireAtWar.Entities.EnemyFaction.Models;
+using EmpireAtWar.Battle.EnemyAi;
 
 namespace EmpireAtWar.Services.Stations
 {

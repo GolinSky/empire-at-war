@@ -9,14 +9,10 @@ using EmpireAtWar.Battle.Entities.Squadrons;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.EnemyFaction.Models;
-using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
-using EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan;
-using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
 using Unity.Profiling;
 using UnityEngine;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     public sealed class EnemyProductionStrategy
     {

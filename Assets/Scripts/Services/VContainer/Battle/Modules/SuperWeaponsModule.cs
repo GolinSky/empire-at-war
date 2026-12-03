@@ -1,9 +1,9 @@
 using EmpireAtWar.Battle.Abilities;
+using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Entities.SuperWeapons.Controller;
 using EmpireAtWar.Mvc;
-using EmpireAtWar.Services.Enemy;
 using EmpireAtWar.Services.Networking;
 using EmpireAtWar.Services.Saves;
 using EmpireAtWar.Services.BattleNotifications;

@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Entities;
 
-namespace EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>One unit's grade in one job of a faction's job list.</summary>
     public readonly struct FleetJobEntry

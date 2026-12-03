@@ -1,5 +1,6 @@
 using System;
 using EmpireAtWar.Battle.Abilities;
+using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Orders;
@@ -8,7 +9,6 @@ using EmpireAtWar.Battle.Vision;
 using System.Collections.Generic;
 using System.Reflection;
 using EmpireAtWar.Entities.Game;
-using EmpireAtWar.Services.Enemy;
 using NUnit.Framework;
 using UnityEngine;
 

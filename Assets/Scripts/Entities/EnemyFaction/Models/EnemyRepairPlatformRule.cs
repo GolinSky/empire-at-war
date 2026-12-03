@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 
-namespace EmpireAtWar.Entities.EnemyFaction.Models
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// The unarmed XQ-6 repair platform only supports armed platforms: never the first platform, then one per started

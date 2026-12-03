@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Entities.EnemyFaction.Models
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// W48 last stand: a fleet far weaker than the enemy (smoothed fleet advantage below <see cref="ADVANTAGE"/>) while a

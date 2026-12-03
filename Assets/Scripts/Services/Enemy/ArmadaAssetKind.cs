@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>A team asset a hostile armada can threaten.</summary>
     public enum ArmadaAssetKind

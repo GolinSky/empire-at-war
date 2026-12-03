@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Entities.EnemyFaction.Models.Objectives
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>What a force should do about one zone. There is no bare "no": a weak force assembles instead.</summary>
     public enum EnemyZoneVerdict

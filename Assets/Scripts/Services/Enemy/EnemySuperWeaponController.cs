@@ -6,12 +6,11 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Utils;
-using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Services.Saves;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// Buys superweapon charges from spare money once the station level allows it, and fires a ready weapon

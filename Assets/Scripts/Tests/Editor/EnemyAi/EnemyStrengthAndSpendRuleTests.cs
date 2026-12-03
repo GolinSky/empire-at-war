@@ -1,8 +1,7 @@
 using System;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Entities.EnemyFaction.Models;
-using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
 using NUnit.Framework;
 using UnityEditor;
 

@@ -1,8 +1,8 @@
 using System;
 using System.Linq;
 using EmpireAtWar.Battle.Abilities;
+using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.Enemy;
 
 namespace EmpireAtWar.Services.Saves
 {

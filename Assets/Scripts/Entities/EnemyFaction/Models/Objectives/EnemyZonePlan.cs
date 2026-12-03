@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Entities.EnemyFaction.Models.Objectives
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>What the AI does with a zone it takes (W47, decision D4). Picked from the zone's caution level.</summary>
     public enum EnemyZonePlan

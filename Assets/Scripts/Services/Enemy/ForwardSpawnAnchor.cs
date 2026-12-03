@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>An own unit a new ship may spawn beside; <see cref="Kind"/> is the telemetry label.</summary>
     public readonly struct ForwardSpawnAnchor

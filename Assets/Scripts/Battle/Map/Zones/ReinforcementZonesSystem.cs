@@ -1,4 +1,5 @@
 using System;
+using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Players;
@@ -12,7 +13,6 @@ using UnityEngine;
 using UnityEngine.Serialization;
 using VContainer;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.Enemy;
 
 namespace EmpireAtWar.Battle.Map
 {

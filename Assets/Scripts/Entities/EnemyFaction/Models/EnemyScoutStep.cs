@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Entities.EnemyFaction.Models
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>What a force newly sent to a zone does this cycle (W68 scout first).</summary>
     public enum EnemyScoutStep

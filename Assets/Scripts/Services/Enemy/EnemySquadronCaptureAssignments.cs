@@ -4,7 +4,7 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using UnityEngine;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// Spreads wings over capture targets. A target with known defenders (hostile units and armed structures in

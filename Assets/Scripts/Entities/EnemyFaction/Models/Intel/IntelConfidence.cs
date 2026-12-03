@@ -1,6 +1,6 @@
 using System;
 
-namespace EmpireAtWar.Entities.EnemyFaction.Models.Intel
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// Fuzzy trust in a sighting by its age. Two fuzzy sets, Fresh and Stale, fire two rules:

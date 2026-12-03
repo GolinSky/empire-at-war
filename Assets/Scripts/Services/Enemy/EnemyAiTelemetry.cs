@@ -6,12 +6,11 @@ using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Platform.Diagnostics.Telemetry;
 using EmpireAtWar.Services.Saves;
 using UnityEngine;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// Timeline of what each AI decided and bought, to explain battle results the damage telemetry cannot.

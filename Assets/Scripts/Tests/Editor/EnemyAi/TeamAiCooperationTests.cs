@@ -1,8 +1,8 @@
 using System;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.Enemy;
 using NUnit.Framework;
 using UnityEngine;
 

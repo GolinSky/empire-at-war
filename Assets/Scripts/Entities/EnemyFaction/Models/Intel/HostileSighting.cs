@@ -2,7 +2,7 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Players;
 
-namespace EmpireAtWar.Entities.EnemyFaction.Models.Intel
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>What a team last saw of one hostile unit, and when.</summary>
     public readonly struct HostileSighting

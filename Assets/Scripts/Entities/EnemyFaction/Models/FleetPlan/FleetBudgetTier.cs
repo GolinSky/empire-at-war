@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>Fleet template size; the richest one whose bill fits the wave budget is used.</summary>
     public enum FleetBudgetTier

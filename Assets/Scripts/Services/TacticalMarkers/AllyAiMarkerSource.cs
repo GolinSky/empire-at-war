@@ -5,14 +5,11 @@ using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.Enemy;
 using UnityEngine;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
-using EmpireAtWar.Entities.EnemyFaction.Models;
 
-namespace EmpireAtWar.Services.TacticalMarkers
+namespace EmpireAtWar.Battle.EnemyAi
 {
     public sealed class AllyAiMarkerSource : IEnemyCaptureObjectiveSource, IInitializable, ILateDisposable, ITickable
     {

@@ -1,4 +1,4 @@
-using EmpireAtWar.Services.Enemy;
+using EmpireAtWar.Battle.EnemyAi;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

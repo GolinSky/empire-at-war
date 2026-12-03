@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Entities.EnemyFaction.Models
+namespace EmpireAtWar.Battle.EnemyAi
 {
     public sealed class EnemyRecoveryLatch
     {

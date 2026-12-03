@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Orders;
-using EmpireAtWar.Services.TacticalMarkers;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

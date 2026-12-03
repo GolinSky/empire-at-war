@@ -1,9 +1,8 @@
 using System;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.EnemyFaction.Models;
-using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

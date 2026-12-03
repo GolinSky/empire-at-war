@@ -10,7 +10,7 @@ public static class ProcursatorCompositionRunner
   try
   {
    test.SetUp();
-   test.ActualScopes_AllSevenUnitFactoriesBuildForLocalAndAiOwnersAndPoolWithoutRebuilding(EmpireAtWar.Entities.Game.BattleFeatures.All, EmpireAtWar.Entities.Game.PlayerRole.AiOpponent);
+   test.ActualScopes_AllSevenUnitFactoriesBuildForLocalAndAiOwnersAndPoolWithoutRebuilding(EmpireAtWar.Battle.Flow.BattleFeatures.All, EmpireAtWar.Battle.Flow.PlayerRole.AiOpponent);
   }
   finally { test.TearDown(); }
   System.IO.File.WriteAllText("Tools/Blender/Procursator/Evidence/Composition.json","{\\"success\\":true,\\"scenario\\":\\"Actual project/battle/local and AI scopes spawn Procursator; health, voice, independent state and teardown verified\\"}");

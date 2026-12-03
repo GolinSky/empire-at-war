@@ -1,11 +1,10 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using EmpireAtWar.Battle.Economy;
-using EmpireAtWar.Entities.EnemyFaction.Models;
 using UnityEngine;
 using VContainer;
 using EmpireAtWar.Lifecycle;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     public sealed class EnemyEconomyDebugView : MonoBehaviour
     {

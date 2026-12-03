@@ -1,7 +1,7 @@
 using UnityEngine;
 using EmpireAtWar.Battle.Players;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     public sealed class EnemyCaptureObjective
     {

@@ -2,9 +2,10 @@ using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Orders;
+using EmpireAtWar.Services.Enemy;
 using UnityEngine;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// AI order filter (round 5, E9): a move, attack-move or attack is sent again to a ship only when its target

@@ -3,7 +3,7 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Players;
 using UnityEngine;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// Per-team cooperation state shared by allied AI commanders: capture reservations, main-force strike

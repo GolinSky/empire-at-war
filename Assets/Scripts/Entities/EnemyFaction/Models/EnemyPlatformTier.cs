@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Economy;
 
-namespace EmpireAtWar.Entities.EnemyFaction.Models
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// Station-bought platforms by tier, read from their queue build time (W50): a long build (Golan III, Empress) is a

@@ -2,7 +2,7 @@ using UnityEngine;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// Known hostile ships standing within one engagement radius of each other: where they are, what they weigh,

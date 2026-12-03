@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Entities.EnemyFaction.Models.Objectives;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

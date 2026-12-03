@@ -1,10 +1,8 @@
 using System.Linq;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Commands.Game;
-using EmpireAtWar.Controllers.Game;
-using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Services.VContainer;
 using UnityEngine;
 using VContainer;
@@ -72,7 +70,7 @@ public static class SurvivalSmoke
         {
             var scope = UnityEngine.Object.FindAnyObjectByType<BattleScope>();
             var model = scope.Container.Resolve<SurvivalModel>();
-            var director = scope.Container.Resolve<EmpireAtWar.Services.Battle.SurvivalWaveDirector>();
+            var director = scope.Container.Resolve<EmpireAtWar.Battle.Flow.SurvivalWaveDirector>();
             var pending = (System.Collections.ICollection)director.GetType().GetField("_pending", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(director);
             for (int wave = 1; wave <= 5; wave++)
             {

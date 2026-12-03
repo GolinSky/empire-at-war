@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Economy;
 
-namespace EmpireAtWar.Services.Enemy
+namespace EmpireAtWar.Battle.EnemyAi
 {
     public interface IEnemyPurchaseProcessor
     {

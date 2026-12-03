@@ -1,7 +1,7 @@
 using System;
 using EmpireAtWar.Battle.Economy;
+using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.EnemyFaction.Models;
 using UnityEngine;
 
 namespace EmpireAtWar.Services.Networking.States
