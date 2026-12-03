@@ -64,7 +64,7 @@ namespace EmpireAtWar.Battle.Orders
             List<Vector3> targets = new List<Vector3>();
             for (int i = 0; i < receivers.Count; i++)
             {
-                if (!IsAlive(receivers[i]) ||
+                if (!OrderEntityStatus.IsAlive(receivers[i]) ||
                     !receivers[i].TryGetFacade(out IMoveFacade command)) continue;
                 entities.Add(receivers[i]);
                 commands.Add(command);
@@ -84,7 +84,7 @@ namespace EmpireAtWar.Battle.Orders
         public void IssueAttack(IReadOnlyList<IEntity> receivers, IEntity target,
             IReadOnlyList<Vector3> offsets)
         {
-            if (target == null || !IsAlive(target)) return;
+            if (target == null || !OrderEntityStatus.IsAlive(target)) return;
             List<IEntity> overflow = new List<IEntity>();
             List<IEntity> attackers = _focusFireSplit.Split(receivers, target, overflow);
             IssueAttack(attackers, target, _focusFireSplit.AttackerOffsets(receivers, attackers, offsets),
@@ -101,7 +101,7 @@ namespace EmpireAtWar.Battle.Orders
         private void IssueCappedAttack(IReadOnlyList<IEntity> receivers, IEntity target, int hardPointId,
             MovePace pace)
         {
-            if (target == null || !IsAlive(target)) return;
+            if (target == null || !OrderEntityStatus.IsAlive(target)) return;
             receivers = ById(receivers);
             List<IEntity> overflow = new List<IEntity>();
             List<IEntity> attackers = _focusFireSplit.Split(receivers, target, overflow);
@@ -146,7 +146,7 @@ namespace EmpireAtWar.Battle.Orders
             float maximumRadius = 0f;
             foreach (IEntity receiver in receivers)
             {
-                if (!IsAlive(receiver) || !receiver.TryGetFacade(out IAttackFacade command)) continue;
+                if (!OrderEntityStatus.IsAlive(receiver) || !receiver.TryGetFacade(out IAttackFacade command)) continue;
                 if (receiver.TryGetFacade(out IHardPointAttackFacade _))
                 {
                     shipIndices.Add(offsets.Count);
@@ -203,7 +203,7 @@ namespace EmpireAtWar.Battle.Orders
         private void IssueAttack(IReadOnlyList<IEntity> receivers, IEntity target,
             IReadOnlyList<Vector3> offsets, int hardPointId, MovePace pace)
         {
-            if (target == null || !IsAlive(target)) return;
+            if (target == null || !OrderEntityStatus.IsAlive(target)) return;
             bool targetsHardPoint = hardPointId != UnitOrderModel.NO_HARD_POINT;
             Vector3 targetPosition = target.GetFacade<IEntityTransformFacade>().Transform.position;
             PaceCluster[] clusters = pace == MovePace.Formation
@@ -213,7 +213,7 @@ namespace EmpireAtWar.Battle.Orders
             int issued = 0;
             foreach (IEntity receiver in receivers)
             {
-                if (!IsAlive(receiver)) continue;
+                if (!OrderEntityStatus.IsAlive(receiver)) continue;
                 if (targetsHardPoint && receiver.TryGetFacade(out IHardPointAttackFacade hardPointAttack))
                 {
                     // Stations cannot move: no slot and no pace.
@@ -266,7 +266,7 @@ namespace EmpireAtWar.Battle.Orders
             List<Vector3> targets = new List<Vector3>();
             for (int i = 0; i < receivers.Count; i++)
             {
-                if (!IsAlive(receivers[i]) ||
+                if (!OrderEntityStatus.IsAlive(receivers[i]) ||
                     !receivers[i].TryGetFacade(out IAttackMoveFacade command)) continue;
                 entities.Add(receivers[i]);
                 commands.Add(command);
@@ -290,11 +290,11 @@ namespace EmpireAtWar.Battle.Orders
 
         public void IssueGuard(IReadOnlyList<IEntity> receivers, IEntity friendly)
         {
-            if (friendly == null || !IsAlive(friendly)) return;
+            if (friendly == null || !OrderEntityStatus.IsAlive(friendly)) return;
             receivers = ById(receivers);
             List<IGuardFacade> commands = new List<IGuardFacade>();
             foreach (IEntity receiver in receivers)
-                if (IsAlive(receiver) && receiver.Id != friendly.Id &&
+                if (OrderEntityStatus.IsAlive(receiver) && receiver.Id != friendly.Id &&
                     receiver.TryGetFacade(out IGuardFacade command)) commands.Add(command);
             Vector3 point = friendly.GetFacade<IEntityTransformFacade>().Transform.position;
             List<Vector3> slots = Compact(commands, point,
@@ -309,13 +309,13 @@ namespace EmpireAtWar.Battle.Orders
         public void IssueGuard(IReadOnlyList<IEntity> receivers, IEntity friendly,
             IReadOnlyList<Vector3> offsets)
         {
-            if (friendly == null || !IsAlive(friendly)) return;
+            if (friendly == null || !OrderEntityStatus.IsAlive(friendly)) return;
             if (friendly.TryGetFacade(out INavigationFootprintFacade footprint))
             {
                 int slot = 0;
                 foreach (IEntity receiver in receivers)
                 {
-                    if (!IsAlive(receiver) || receiver.Id == friendly.Id ||
+                    if (!OrderEntityStatus.IsAlive(receiver) || receiver.Id == friendly.Id ||
                         !receiver.TryGetFacade(out IGuardFacade guard)) continue;
                     Vector3 offset = offsets[slot++];
                     float clearance = footprint.NavigationRadius + guard.NavigationRadius;
@@ -326,7 +326,7 @@ namespace EmpireAtWar.Battle.Orders
             }
             int index = 0;
             foreach (IEntity receiver in receivers)
-                if (IsAlive(receiver) && receiver.Id != friendly.Id &&
+                if (OrderEntityStatus.IsAlive(receiver) && receiver.Id != friendly.Id &&
                     receiver.TryGetFacade(out IGuardFacade command))
                     command.Guard(friendly, offsets[index++]);
             Publish(UnitActionId.Guard, receivers, index,
@@ -387,7 +387,7 @@ namespace EmpireAtWar.Battle.Orders
             foreach (IEntity entity in _entityLocator.Entities)
             {
                 if (entity.Owner != side ||
-                    !entity.IsPlayerBase() || !IsAlive(entity)) continue;
+                    !entity.IsPlayerBase() || !OrderEntityStatus.IsAlive(entity)) continue;
                 Vector3 station = entity.GetFacade<IEntityTransformFacade>().Transform.position;
                 if (!_zones.TryGetDefaultZoneCenter(side, out Vector3 zone))
                     throw new InvalidOperationException(
@@ -405,7 +405,7 @@ namespace EmpireAtWar.Battle.Orders
         {
             List<TCommand> commands = new List<TCommand>();
             foreach (IEntity entity in receivers)
-                if (IsAlive(entity) && entity.TryGetFacade(out TCommand command))
+                if (OrderEntityStatus.IsAlive(entity) && entity.TryGetFacade(out TCommand command))
                     commands.Add(command);
             return commands;
         }
@@ -416,7 +416,7 @@ namespace EmpireAtWar.Battle.Orders
             List<TCommand> commands = new List<TCommand>();
             foreach (IEntity entity in receivers)
             {
-                if (!IsAlive(entity) || !entity.TryGetFacade(out TCommand command)) continue;
+                if (!OrderEntityStatus.IsAlive(entity) || !entity.TryGetFacade(out TCommand command)) continue;
                 entities.Add(entity);
                 commands.Add(command);
             }
@@ -432,8 +432,6 @@ namespace EmpireAtWar.Battle.Orders
             return sorted;
         }
 
-        private static bool IsAlive(IEntity entity) =>
-            !entity.Status.IsDestroyed && entity.Status.HasUnits;
 
         private List<Vector3> Compact<TCommand>(IReadOnlyList<TCommand> commands,
             Vector3 point, Func<TCommand, Vector3> position, Func<TCommand, float> radius,

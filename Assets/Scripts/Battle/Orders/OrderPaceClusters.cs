@@ -51,7 +51,7 @@ namespace EmpireAtWar.Battle.Orders
             _paceCandidates.Clear();
             foreach (IEntity receiver in receivers)
             {
-                if (!IsAlive(receiver) || !receiver.TryGetFacade(out IAttackFacade attack)) continue;
+                if (!OrderEntityStatus.IsAlive(receiver) || !receiver.TryGetFacade(out IAttackFacade attack)) continue;
                 Vector3 pos = attack.WorldPosition;
                 _paceCandidates.Add(new PaceMemberCandidate(
                     new System.Numerics.Vector2(pos.x, pos.z),
@@ -106,7 +106,5 @@ namespace EmpireAtWar.Battle.Orders
                 new Vector3(to.X, 0f, to.Y),
                 _obstacleBuffer, 0f, 0f, 0f);
 
-        private static bool IsAlive(IEntity entity) =>
-            !entity.Status.IsDestroyed && entity.Status.HasUnits;
     }
 }

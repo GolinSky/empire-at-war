@@ -38,7 +38,7 @@ namespace EmpireAtWar.Battle.Orders
             _slotCandidates.Clear();
             foreach (IEntity receiver in receivers)
             {
-                if (!IsAlive(receiver) || !receiver.TryGetFacade(out IAttackFacade attack) ||
+                if (!OrderEntityStatus.IsAlive(receiver) || !receiver.TryGetFacade(out IAttackFacade attack) ||
                     _focusFire.Holds(receiver, target)) continue;
                 Vector3 offset = attack.WorldPosition - point;
                 offset.y = 0f;
@@ -75,7 +75,7 @@ namespace EmpireAtWar.Battle.Orders
             {
                 bool isAttacker = attackerIndex < attackers.Count && ReferenceEquals(attackers[attackerIndex], receiver);
                 if (isAttacker) attackerIndex++;
-                if (!IsAlive(receiver) || !receiver.TryGetFacade(out IAttackFacade _)) continue;
+                if (!OrderEntityStatus.IsAlive(receiver) || !receiver.TryGetFacade(out IAttackFacade _)) continue;
                 if (isAttacker) kept.Add(offsets[movingIndex]);
                 movingIndex++;
             }
@@ -83,7 +83,5 @@ namespace EmpireAtWar.Battle.Orders
             return kept;
         }
 
-        private static bool IsAlive(IEntity entity) =>
-            !entity.Status.IsDestroyed && entity.Status.HasUnits;
     }
 }
