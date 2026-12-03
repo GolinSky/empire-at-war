@@ -225,6 +225,9 @@ Why: W4 took ~2 h, mostly fixed test cost (~15 s per category pass + ~60 s `Comp
     - Ships (4): `EnemyFactionController.cs:942`, `CheatService.cs:124`, `ShipReinforcementPlacement.cs:64`, `ReinforcementSaveSource.cs:76`.
     - Mining facilities and platforms (13): `EnemyFactionController.cs:962,987`; `SiteFacilityBuilder.cs:82,89,101`; `CheatWorldService.cs:87`; `AbandonedPlayerTakeover.cs:153,158`; `MiningFacilityReinforcementPlacement.cs:51`; `DefendPlatformReinforcementPlacement.cs:51`; `CaptureSitesSaveSource.cs:49,56`; `ReinforcementSaveSource.cs:104,111`.
     - Space stations, event `Destroyed` (4): `EnemyFactionController.cs:978`; `SecondStationReinforcementPlacement.cs:51`; `ReinforcementSaveSource.cs:94`.
+  - **Decision (user, 2026-12-03): Option A** from [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W8-d Prep]]. Do NOT move handlers to `HealthModel.OnDestroy` (it fires later: second-station slot would free after the upgrade refund and loss record; a torn-down capture-site facility hit late could free a rebuilt site). Instead add one death event on the shared entity facade, raised exactly where `OnRelease` / `Destroyed` are raised today (same cases, same order); factories then return `IEntity`.
+    - Steps: d0 six Composition tests that lock today's behaviour (list in the prep note) → d1 facade event → d2 ships → d3 mining facilities + defend platforms → d4 space stations. One commit each; tests at wave end per Speed rules.
+    - Prep note corrections: 21 sites confirmed; subtotals are mining facilities/platforms 14, stations 3; `Tools/Performance/SetupCrowdedBattle.cs` (`AdoptShip` with concrete `Ship`) changes with the factory return type.
   - These handlers release reinforcement capacity, free structure slots and clear capture-site facilities. **Behaviour check required per site:** the handler must fire in exactly the cases it fires today (death vs ordinary release, save-restore re-subscription, takeover). Re-run the grep with Serena before starting; a missed subscriber leaks capacity silently.
 - [ ] W8-e Pause menu calls the battle directly (analytics event kept).
 - [ ] W8-f Battle orchestrator is the only `Time.timeScale` writer. Two-PC check.
@@ -240,6 +243,14 @@ Why: W4 took ~2 h, mostly fixed test cost (~15 s per category pass + ~60 s `Comp
 
 ### W9 — Rules and documentation
 
+- Drafts ready: [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W9 Prep]] + [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W9 Prep - Project Organization]] (written mid-W4; re-check paths against the final tree before applying).
+- User decisions 2026-12-03:
+  - Component lookups: allow all 3 (`GetComponentInParent` raycast exception, `TryGetComponent` in `CachedAssetService` and `UiClickListener`); document them as the allowed list in `AGENTS.md`.
+  - 37 vault notes with old script paths → fixed in one scripted pass in W9.
+  - Hot-path conditions from `Clean_Architecture_Review/Q7_CPU_Hot_Path_Protection` copied into `Rules/BATTLE_PERFORMANCE_GUIDELINES`; `AGENTS.md` links that rule note, not the plan note.
+  - `Orchestrator` = a scene's entry point (`MainMenuOrchestrator`, `BattleOrchestrator`) — confirmed. `RenderAuditOrchestrator` (Editor) → rename `RenderAuditCaptureTool` (matches `RenderAudit*Tool`, `RenderAuditCaptureStatus`; update `Tools/EditorHub/README.md`). `TutorialDirector` keeps its name (agent's call: same role as `SimulationDirector`, `SurvivalWaveDirector`).
+  - Still open: optional rules C4/C7/C12 + 2 implicit rules (prep note item 5); closing `Type_File_Split_And_Placement` and `Injection_And_Guard_Conventions`, and when the 35 method null guards go (item 6).
+- [ ] `RenderAuditOrchestrator` → `RenderAuditCaptureTool` (rename only).
 - [ ] `AGENTS.md`: project rules from the decisions (feature tree, one-way rules, `[Inject]` only on MonoBehaviours, interface rule, facade naming, `Orchestrator` meaning, raycast exception, wave rule, hot-path rule, the code conventions above, test category table).
 - [ ] [[Architecture/PROJECT_ORGANIZATION]] rewritten; stale notes fixed (`Multiplayer_Reconnect`, `Enemy_AI_Objectives`, `Map_*`, `UNITY_JOBS_AND_THREADING_RULES`, `Faction_Scalability`, hardpoint-health plan).
 - [ ] Fold or close [[TODOs/Refactoring/Type_File_Split_And_Placement]], [[TODOs/Refactoring/Injection_And_Guard_Conventions]], [[TODOs/Refactoring/Project_Organization_Followup]].
