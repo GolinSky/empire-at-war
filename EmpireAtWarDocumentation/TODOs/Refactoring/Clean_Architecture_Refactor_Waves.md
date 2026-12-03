@@ -32,6 +32,13 @@ tags:
 - In-game, two-PC and Burst-inspector checks are the user's; each wave lists them. Agents do not enter Play Mode.
 - After each wave: update this note (checkbox + evidence) and the backlog entry.
 
+## Prep notes (written during W4, symbol-based; re-check paths after W4)
+
+- W5: [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W5 Prep]] — checklist per step, order 0–12, W5-j snapshot spec; corrections to the W5 text listed there.
+- W6: [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W6 Prep]] + [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W6 Prep - Classes]] — 17-step order; open: `UnitMiniMapMarks` → W8?, `OnlineMatchService` 3- vs 7-piece split, exception retargeting, H15 AI role words.
+- W8-d: [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W8-d Prep]] (decided: Option A).
+- W9: [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W9 Prep]] + [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W9 Prep - Project Organization]].
+
 ## Speed rules (W5 onward; user 2026-12-03)
 
 Why: W4 took ~2 h, mostly fixed test cost (~15 s per category pass + ~60 s `Composition`) paid after every step. Avoid: per-step test runs, per-step evidence writing, mid-wave user checks.
