@@ -80,7 +80,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
 
         public float PaceSpeed => _pace.PaceSpeed;
 
-        public bool IsEngaging => SquadronTargetSelector.IsAlive(_engaged) && !_engaged.IsCloaked();
+        public bool IsEngaging => SquadronTargetRules.IsAlive(_engaged) && !_engaged.IsCloaked();
 
         public float IdleLeashRadius => _data.GuardRadius * _orderSettings.SquadronLeashFactor;
 
@@ -104,9 +104,9 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         public void RetireLostTargets()
         {
             if ((_orders.Current == UnitOrderType.Attack || _orders.Current == UnitOrderType.Guard) &&
-                !SquadronTargetSelector.IsAlive(_orders.Target))
+                !SquadronTargetRules.IsAlive(_orders.Target))
                 Stop();
-            else if (_engaged != null && !SquadronTargetSelector.IsAlive(_engaged))
+            else if (_engaged != null && !SquadronTargetRules.IsAlive(_engaged))
             {
                 Disengage();
                 ResumeCourse();
@@ -142,7 +142,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         public void Attack(IEntity target, Vector3 formationOffset, PaceCluster pace = null)
         {
             // Fighters swarm the target, so a formation offset has no meaning for squadrons.
-            if (!SquadronTargetSelector.IsAlive(target) || target.IsCloaked()) return;
+            if (!SquadronTargetRules.IsAlive(target) || target.IsCloaked()) return;
             if (!_orders.Matches(UnitOrderType.Attack, target: target))
             {
                 _orders.Replace(UnitOrderType.Attack, target: target);
@@ -179,7 +179,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
 
         public void Guard(IEntity friendly)
         {
-            if (!SquadronTargetSelector.IsAlive(friendly) ||
+            if (!SquadronTargetRules.IsAlive(friendly) ||
                 _orders.Matches(UnitOrderType.Guard, target: friendly)) return;
             _pace.Leave();
             _orders.Replace(UnitOrderType.Guard, target: friendly);
@@ -233,14 +233,14 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             if (_isReplica)
             {
                 if (_orders.Current == UnitOrderType.Attack &&
-                    (!SquadronTargetSelector.IsAlive(_orders.Target) || _orders.Target.IsCloaked())) Stop();
+                    (!SquadronTargetRules.IsAlive(_orders.Target) || _orders.Target.IsCloaked())) Stop();
                 return;
             }
 
             switch (_orders.Current)
             {
                 case UnitOrderType.Attack:
-                    if (!SquadronTargetSelector.IsAlive(_orders.Target) || _orders.Target.IsCloaked())
+                    if (!SquadronTargetRules.IsAlive(_orders.Target) || _orders.Target.IsCloaked())
                     {
                         Stop();
                         break;
@@ -256,7 +256,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
                     UpdateAbilityCast();
                     break;
                 case UnitOrderType.Guard:
-                    if (!SquadronTargetSelector.IsAlive(_orders.Target))
+                    if (!SquadronTargetRules.IsAlive(_orders.Target))
                     {
                         Stop();
                         break;
@@ -354,7 +354,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         private void UpdateAbilityCast()
         {
             IEntity target = _orders.Target;
-            if (!SquadronTargetSelector.IsAlive(target) || target.IsCloaked())
+            if (!SquadronTargetRules.IsAlive(target) || target.IsCloaked())
             {
                 Stop();
                 return;
@@ -369,7 +369,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         private void UpdateHunt(float elapsed)
         {
             _huntRetargetTimer -= elapsed;
-            if (SquadronTargetSelector.IsAlive(_engaged) && !_engaged.IsCloaked() && _huntRetargetTimer > 0f) return;
+            if (SquadronTargetRules.IsAlive(_engaged) && !_engaged.IsCloaked() && _huntRetargetTimer > 0f) return;
             _huntRetargetTimer = _orderSettings.HuntRetargetInterval;
             IEntity target = _targetSelector.SelectAnywhere(_flight.Centroid);
             if (target != null) Engage(target);
@@ -439,7 +439,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         {
             IEntity friendly = _orders.Target;
             // Fighters orbit outside the guarded hull, so the guard area grows with its size.
-            _guardedRadius = SquadronPilot.GetRadius(friendly);
+            _guardedRadius = SquadronTargetRules.GetRadius(friendly);
             _pilot.Escort(friendly.GetFacade<IEntityTransformFacade>().Transform, _guardedRadius);
         }
 

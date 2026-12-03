@@ -66,7 +66,7 @@
 - `DrawCircle` creates `segments + 1` points at the Transform's height; `DebugRangeCircle` uses 96 local points with renderer looping and changes radius on demand. Their lifecycles and rendering contracts differ.
 - `SequenceExtensions.KillExt` cancels an optional sequence and reports whether it existed. Package `DotweenExtensions.KillIfExist` also checks active/playing state; these contracts are distinct. `DotweenExtensions_v2` renamed to `SequenceExtensions`.
 - `RandomFromArray` owns a System.Random instance. `RandomAudioClips` is a serialized concrete specialization, not a second selection algorithm.
-- `AttackMoveEngagement.IsAlive` excludes cloaked entities; `SquadronTargetSelector.IsAlive` permits cloaked entities and handles absent targets. Keep those policies separate.
+- `AttackMoveEngagement.IsAlive` excludes cloaked entities; `SquadronTargetRules.IsAlive` permits cloaked entities and handles absent targets. Keep those policies separate.
 - Unity/System.Numerics/Unity.Mathematics geometry stays in its existing execution domain. Pure models and Burst jobs must not acquire UnityEngine dependencies just to share arithmetic.
 - `ShipRoutePiece` evaluates lines and circular arcs by exact distance, tangent and signed curvature. Package `PathCalculationUtils` samples positions; replacing route evaluation with that helper would lose its contract.
 

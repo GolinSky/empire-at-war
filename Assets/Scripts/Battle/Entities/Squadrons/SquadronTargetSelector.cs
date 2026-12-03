@@ -114,10 +114,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             return SelectSeen(center, radius);
         }
 
-        public static bool IsAlive(IEntity entity) =>
-            entity != null && !entity.Status.IsDestroyed && entity.Status.HasUnits;
-
-        private bool IsValidEnemy(IEntity entity) => _relations.IsHostile(_side, entity.Owner) && IsAlive(entity);
+        private bool IsValidEnemy(IEntity entity) => _relations.IsHostile(_side, entity.Owner) && SquadronTargetRules.IsAlive(entity);
 
         /// <summary>
         /// True when <paramref name="target"/> is not this squadron's kind of target: a strikecraft for a bomber,

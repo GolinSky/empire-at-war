@@ -26,7 +26,6 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         private const float ORBIT_TRAIL_SPACINGS = 1.5f;
         private const float WOBBLE_SHARE = 0.25f;
         private const float AIM_REFRESH_INTERVAL = 0.5f;
-        private const float MIN_TARGET_RADIUS = 2f;
         private const float APPROACH_RADIUS_SHARE = 0.5f;
 
         private readonly ISquadronFlightComponent _flight;
@@ -150,7 +149,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             _mode = Mode.Engage;
             _target = target;
             _escortAnchor = null;
-            _targetRadius = GetRadius(target);
+            _targetRadius = SquadronTargetRules.GetRadius(target);
             _targetHealth = target.Health();
             _targetHealth.CopyShipUnits(_aimUnits);
             _aimRefreshTimer = AIM_REFRESH_INTERVAL;
@@ -179,19 +178,6 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
                     TickEngage(deltaTime);
                     break;
             }
-        }
-
-        /// <summary>Largest distance from the target's centre to any of its hardpoints.</summary>
-        public static float GetRadius(IEntity entity)
-        {
-            Vector3 center = entity.GetFacade<IEntityTransformFacade>().Transform.position;
-            float radius = MIN_TARGET_RADIUS;
-            foreach (IHardPointModel unit in entity.Health().GetShipUnits(HardPointType.Any))
-            {
-                radius = Mathf.Max(radius, Vector3.Distance(center, unit.Position));
-            }
-
-            return radius;
         }
 
         private void BeginLoiter(Vector3 center, float radius)

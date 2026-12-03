@@ -122,7 +122,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             if (!_pilot.IsFollowing) return;
             switch (_orders.Current)
             {
-                case UnitOrderType.Attack when SquadronTargetSelector.IsAlive(_orders.Target):
+                case UnitOrderType.Attack when SquadronTargetRules.IsAlive(_orders.Target):
                     _pilot.Engage(_orders.Target);
                     break;
                 case UnitOrderType.Move:
@@ -175,7 +175,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             if (_orders.Current == UnitOrderType.Attack)
             {
                 IEntity target = _orders.Target;
-                if (!SquadronTargetSelector.IsAlive(target))
+                if (!SquadronTargetRules.IsAlive(target))
                 {
                     remaining = float.NaN;
                     heading = default;
