@@ -780,6 +780,9 @@ namespace EmpireAtWar.Tests.Editor
             float[] memberHull = squadronEntity.HealthModel.HardPointModels.Select((_, i) => i == 0 ? 0f : 0.75f).ToArray();
             EntityLifetimeScope squadronScope = squadronEntity.GetFacade<IEntityTransformFacade>().Transform.parent
                 .GetComponent<EntityLifetimeScope>();
+            UnitOrderModel launchedOrder = squadronScope.Container.Resolve<UnitOrderModel>();
+            Assert.That(launchedOrder.Current, Is.EqualTo(UnitOrderType.Guard));
+            Assert.That(launchedOrder.Target, Is.SameAs(shipEntity), "A launched squadron guards its carrier.");
             squadronScope.Container.Resolve<SquadronHealthModel>().Restore(memberHull, memberHull.Select(_ => 1f).ToArray());
             UnitSaveService units = _battle.Container.Resolve<UnitSaveService>();
 

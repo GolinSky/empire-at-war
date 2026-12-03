@@ -41,7 +41,7 @@ namespace EmpireAtWar.Tests.Editor
                 Set(weapon, "_followsHost", replica);
                 var health = new Health { IsDestroyed = destroyed };
                 PlayerId victim = allied ? TestPlayers.Enemy : TestPlayers.Human;
-                var entity = new Entity(health, null, Array.Empty<IEntityFacade>(), victim, 7, null, null);
+                var entity = new Entity(health, null, Array.Empty<IEntityFacade>(), victim, 7, null);
                 var attack = new TargetGroup(health, null, HardPointType.Any, entity);
                 var reveals = new List<VisionReveal>();
 

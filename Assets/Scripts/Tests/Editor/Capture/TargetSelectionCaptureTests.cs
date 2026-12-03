@@ -303,8 +303,7 @@ namespace EmpireAtWar.Tests.Weapon
                     new CombatModifiersFacade(new CombatModifiers()),
                     new EntityTransformFacade(unit.Transform)
                 }, default, 1,
-                Array.Empty<IPooledEntityEvents>(),
-                Array.Empty<IHangarLaunchEvents>());
+                Array.Empty<IPooledEntityEvents>());
             TargetGroup group = new TargetGroup(health, null, unit, entity);
             capture.Acquire(unit, health);
             Assert.That(capture.CanAcquire(group, TestPlayers.Human, vision, out _), Is.True);
@@ -331,8 +330,7 @@ namespace EmpireAtWar.Tests.Weapon
             vision.Register(TestPlayers.Enemy, source, 10f);
             Entity entity = new Entity(health, null,
                 new IEntityFacade[] { new CombatModifiersFacade(modifiers), fog, new EntityTransformFacade(unit.Transform) }, default, 1,
-                System.Array.Empty<IPooledEntityEvents>(),
-                System.Array.Empty<IHangarLaunchEvents>());
+                System.Array.Empty<IPooledEntityEvents>());
             TargetGroup first = new TargetGroup(health, null, unit, entity);
             TargetGroup second = new TargetGroup(health, null, unit, entity);
 
@@ -386,7 +384,7 @@ namespace EmpireAtWar.Tests.Weapon
             });
             Entity entity = new Entity(health, null,
                 new IEntityFacade[] { new CombatModifiersFacade(modifiers), new EntityTransformFacade(unit.Transform), footprint },
-                TestPlayers.Enemy, 7, Array.Empty<IPooledEntityEvents>(), Array.Empty<IHangarLaunchEvents>());
+                TestPlayers.Enemy, 7, Array.Empty<IPooledEntityEvents>());
             TargetGroup group = new TargetGroup(health, null, unit, entity);
             VisionService vision = new VisionService(TestPlayers.CreateTeamGame());
             Transform source = Unit(Vector3.zero).Transform;

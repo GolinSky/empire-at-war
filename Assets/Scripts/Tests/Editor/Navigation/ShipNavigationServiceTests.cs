@@ -432,7 +432,7 @@ namespace EmpireAtWar.Tests.Movement
                 IEntityFacade[] facades = IsSecondStation
                     ? new IEntityFacade[] { Hull, new SecondStationFacade() }
                     : new IEntityFacade[] { Hull };
-                station = new Entity(null, null, facades, owner, 0, null, null);
+                station = new Entity(null, null, facades, owner, 0, null);
                 return IsAlive;
             }
         }

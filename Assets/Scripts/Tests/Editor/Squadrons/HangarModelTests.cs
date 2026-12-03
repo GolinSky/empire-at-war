@@ -38,7 +38,7 @@ namespace EmpireAtWar.Tests.Editor
                 var model = new HangarModel(data);
                 typeof(HangarComponent).GetMethod("Construct", BindingFlags.Instance | BindingFlags.NonPublic)
                     .Invoke(component, new object[] { data, healthComponent, model, null, null, default(PlayerId), 0L,
-                        new OfflineSession(TestPlayers.Human) });
+                        new OfflineSession(TestPlayers.Human), null });
                 component.Initialize();
                 Assert.That(model.TryLaunch(INITIAL_DELAY, out _), Is.True);
                 hardPointModel.ApplyDamage(hardPointModel.MaxHealth);
@@ -84,7 +84,7 @@ namespace EmpireAtWar.Tests.Editor
                     : new ClosedSquadronLaunchSlots();
                 typeof(HangarComponent).GetMethod("Construct", BindingFlags.Instance | BindingFlags.NonPublic)
                     .Invoke(component, new object[] { data, null, model, null, launchSlots, TestPlayers.Human, 0L,
-                        new OnlineSession(authority, TestPlayers.Human) });
+                        new OnlineSession(authority, TestPlayers.Human), null });
 
                 Assert.That(component.CanRequestReplacement, Is.EqualTo(canRequest));
                 if (!authority)

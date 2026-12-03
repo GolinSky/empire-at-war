@@ -234,7 +234,7 @@ namespace EmpireAtWar.Tests.Editor
 
         private void AddDestroyTarget(long id, RecordingDeath health, params IEntityFacade[] facades) =>
             _entities.AddEntity(new Entity(health, _entities, facades, health.Owner, id,
-                Array.Empty<IPooledEntityEvents>(), Array.Empty<IHangarLaunchEvents>()));
+                Array.Empty<IPooledEntityEvents>()));
 
         private sealed class FakeEntity : IEntity
         {

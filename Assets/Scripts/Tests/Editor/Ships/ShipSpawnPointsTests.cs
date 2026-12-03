@@ -115,8 +115,7 @@ namespace EmpireAtWar.Tests.Editor
             var station = new Entity(health, entities, new IEntityFacade[]
             {
                 new PlayerBaseFacade(), new EntityTransformFacade(stationObject.transform)
-            }, TestPlayers.Human, 1, System.Array.Empty<IPooledEntityEvents>(),
-                System.Array.Empty<IHangarLaunchEvents>());
+            }, TestPlayers.Human, 1, System.Array.Empty<IPooledEntityEvents>());
             entities.AddEntity(station);
             ShipSpawnPoints spawnPoints = CreateSpawnPoints(TestPlayers.Ally, new OpenEverywhere(), entities);
             Assert.That(spawnPoints.TryGetSpawnPositionNear(TestPlayers.Human, ShipType.Arquitens,

@@ -50,8 +50,7 @@ namespace EmpireAtWar.Tests.Editor
                 EntityLocator entities = new EntityLocator();
                 StationTarget health = new StationTarget(stationView.transform);
                 Entity station = new Entity(health, entities, new IEntityFacade[] { health },
-                    TestPlayers.Human, 1, System.Array.Empty<IPooledEntityEvents>(),
-                    System.Array.Empty<IHangarLaunchEvents>());
+                    TestPlayers.Human, 1, System.Array.Empty<IPooledEntityEvents>());
                 entities.AddEntity(station);
                 RecordingSuperWeaponFireService fireService = new RecordingSuperWeaponFireService();
                 SuperWeaponModel model = new SuperWeaponModel();
@@ -121,8 +120,7 @@ namespace EmpireAtWar.Tests.Editor
                 EntityLocator entities = new EntityLocator();
                 StationTarget health = new StationTarget(stationView.transform);
                 entities.AddEntity(new Entity(health, entities, new IEntityFacade[] { health },
-                    TestPlayers.Human, 1, Array.Empty<IPooledEntityEvents>(),
-                    Array.Empty<IHangarLaunchEvents>()));
+                    TestPlayers.Human, 1, Array.Empty<IPooledEntityEvents>()));
                 vision.Register(TestPlayers.Enemy, scout.transform, 20f);
                 RecordingSuperWeaponFireService fireService = new RecordingSuperWeaponFireService();
                 SuperWeaponModel model = new SuperWeaponModel();
@@ -189,8 +187,7 @@ namespace EmpireAtWar.Tests.Editor
             EntityLocator entities = new EntityLocator();
             StationTarget health = new StationTarget(view.transform);
             Entity target = new Entity(health, entities, new IEntityFacade[] { health },
-                TestPlayers.Human, 123, Array.Empty<IPooledEntityEvents>(),
-                Array.Empty<IHangarLaunchEvents>());
+                TestPlayers.Human, 123, Array.Empty<IPooledEntityEvents>());
             entities.AddEntity(target);
             SuperWeaponData data = LoadData();
             SuperWeaponFireService fire = CreateFireService(entities, data, audio);
@@ -269,8 +266,7 @@ namespace EmpireAtWar.Tests.Editor
             EntityLocator entities = new EntityLocator();
             StationTarget health = new StationTarget(view.transform);
             Entity target = new Entity(health, entities, new IEntityFacade[] { health },
-                TestPlayers.Human, 123, Array.Empty<IPooledEntityEvents>(),
-                Array.Empty<IHangarLaunchEvents>());
+                TestPlayers.Human, 123, Array.Empty<IPooledEntityEvents>());
             entities.AddEntity(target);
             SuperWeaponData data = AssetDatabase.LoadAssetAtPath<SuperWeaponData>(
                 "Assets/Settings/Data/Models/SuperWeapons/SuperWeaponData.asset");
@@ -349,8 +345,7 @@ namespace EmpireAtWar.Tests.Editor
             EntityLocator entities = new EntityLocator();
             StationTarget health = new StationTarget(view.transform);
             Entity target = new Entity(health, entities, new IEntityFacade[] { health },
-                TestPlayers.Human, 123, Array.Empty<IPooledEntityEvents>(),
-                Array.Empty<IHangarLaunchEvents>());
+                TestPlayers.Human, 123, Array.Empty<IPooledEntityEvents>());
             entities.AddEntity(target);
             SuperWeaponFireService fire = CreateFireService(entities, null, audio);
             SuperWeaponFireService restored = CreateFireService(entities, null, audio);
@@ -435,7 +430,7 @@ namespace EmpireAtWar.Tests.Editor
             var entities = new EntityLocator();
             var health = new StationTarget(view.transform);
             var target = new Entity(health, entities, new IEntityFacade[] { health }, TestPlayers.Human, 123,
-                Array.Empty<IPooledEntityEvents>(), Array.Empty<IHangarLaunchEvents>());
+                Array.Empty<IPooledEntityEvents>());
             SuperWeaponData data = LoadData();
             SuperWeaponFireService fire = CreateFireService(entities, data, audio, recording, boltFlights);
             try

@@ -85,8 +85,7 @@ namespace EmpireAtWar.Tests.Editor
             vision.CopyActiveReveals(reveals);
             Assert.That(reveals, Is.Empty);
 
-            entities.AddEntity(new Entity(null, entities, Array.Empty<IEntityFacade>(), TestPlayers.Enemy, 42,
-                null, null));
+            entities.AddEntity(new Entity(null, entities, Array.Empty<IEntityFacade>(), TestPlayers.Enemy, 42, null));
             vision.CopyActiveReveals(reveals);
             Assert.That(reveals, Is.Empty, "An ignored pre-spawn message must not be replayed.");
 
@@ -101,8 +100,7 @@ namespace EmpireAtWar.Tests.Editor
             float clock = 0f;
             var vision = new VisionService(TestPlayers.CreateTeamGame(), true, () => clock);
             var entities = new EntityLocator();
-            var entity = new Entity(null, entities, Array.Empty<IEntityFacade>(), TestPlayers.Enemy, 42,
-                null, null);
+            var entity = new Entity(null, entities, Array.Empty<IEntityFacade>(), TestPlayers.Enemy, 42, null);
             entities.AddEntity(entity);
             var receiver = new ClientVisionRevealReceiver(vision, entities);
             var reveals = new List<VisionReveal>();

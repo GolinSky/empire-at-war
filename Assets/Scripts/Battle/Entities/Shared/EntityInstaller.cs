@@ -15,9 +15,7 @@ namespace EmpireAtWar.Battle.Entities
                 .WithParameter<IReadOnlyList<IEntityFacade>>(resolver =>
                     resolver.Resolve<ContainerLocal<IReadOnlyList<IEntityFacade>>>().Value)
                 .WithParameter<IReadOnlyList<IPooledEntityEvents>>(resolver =>
-                    resolver.Resolve<ContainerLocal<IReadOnlyList<IPooledEntityEvents>>>().Value)
-                .WithParameter<IReadOnlyList<IHangarLaunchEvents>>(resolver =>
-                    resolver.Resolve<ContainerLocal<IReadOnlyList<IHangarLaunchEvents>>>().Value);
+                    resolver.Resolve<ContainerLocal<IReadOnlyList<IPooledEntityEvents>>>().Value);
             builder.Register<EntityTransformFacade>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.RegisterComponent(view.gameObject.AddComponent<ViewEntity>()).AsImplementedInterfaces().AsSelf();
             builder.Register<MiniMapUnitMarkerPresenter>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf()

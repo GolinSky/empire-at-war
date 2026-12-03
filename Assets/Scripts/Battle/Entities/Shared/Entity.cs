@@ -1,10 +1,8 @@
 using System;
-using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
 using System.Collections.Generic;
-using UnityEngine;
 
 namespace EmpireAtWar.Battle.Entities
 {
@@ -25,7 +23,6 @@ namespace EmpireAtWar.Battle.Entities
         private readonly IEntityLocator _entityLocator;
         private readonly IReadOnlyList<IEntityFacade> _facades;
         private readonly IReadOnlyList<IPooledEntityEvents> _poolEvents;
-        private readonly IReadOnlyList<IHangarLaunchEvents> _hangarEvents;
 
         public long Id { get; }
 
@@ -38,13 +35,11 @@ namespace EmpireAtWar.Battle.Entities
             IReadOnlyList<IEntityFacade> facades,
             PlayerId owner,
             long id,
-            IReadOnlyList<IPooledEntityEvents> poolEvents,
-            IReadOnlyList<IHangarLaunchEvents> hangarEvents)
+            IReadOnlyList<IPooledEntityEvents> poolEvents)
         {
             _facades = facades;
             _entityLocator = entityLocator;
             _poolEvents = poolEvents;
-            _hangarEvents = hangarEvents;
             Owner = owner;
             Id = id;
             HealthModel = healthModel;
@@ -57,8 +52,6 @@ namespace EmpireAtWar.Battle.Entities
                 pool.Respawned += HandleRespawned;
                 pool.Despawned += HandleDespawned;
             }
-            foreach (IHangarLaunchEvents hangar in _hangarEvents)
-                hangar.SquadronLaunched += HandleSquadronLaunched;
             _entityLocator.AddEntity(this);
         }
 
@@ -69,16 +62,12 @@ namespace EmpireAtWar.Battle.Entities
                 pool.Respawned -= HandleRespawned;
                 pool.Despawned -= HandleDespawned;
             }
-            foreach (IHangarLaunchEvents hangar in _hangarEvents)
-                hangar.SquadronLaunched -= HandleSquadronLaunched;
             _entityLocator.RemoveEntity(this);
         }
 
         private void HandleRespawned() => _entityLocator.AddEntity(this);
 
         private void HandleDespawned() => _entityLocator.RemoveEntity(this);
-
-        private void HandleSquadronLaunched(ISquadronFacade squadron) => squadron.Guard(this, Vector3.zero);
 
         public bool TryGetFacade<TFacade>(out TFacade destinationFacade) where TFacade : IEntityFacade
         {

@@ -192,9 +192,9 @@ namespace EmpireAtWar.Tests.Editor
         public void EntityWithoutHull_RevealSharesWithAlliesAndExpiresWithoutRevealingNearbySpace()
         {
             var target = new Entity(null, null,
-                new IEntityFacade[] { new EntityTransformFacade(_root.transform) }, TestPlayers.Enemy, 42, null, null);
+                new IEntityFacade[] { new EntityTransformFacade(_root.transform) }, TestPlayers.Enemy, 42, null);
             var neighbor = new Entity(null, null,
-                new IEntityFacade[] { new EntityTransformFacade(_root.transform) }, TestPlayers.Enemy, 43, null, null);
+                new IEntityFacade[] { new EntityTransformFacade(_root.transform) }, TestPlayers.Enemy, 43, null);
             Assert.That(_vision.IsVisible(TestPlayers.Human, target), Is.False);
             _vision.Reveal(TestPlayers.Human, target.Id, 5f);
             Assert.That(_vision.IsVisible(TestPlayers.Human, target), Is.True);

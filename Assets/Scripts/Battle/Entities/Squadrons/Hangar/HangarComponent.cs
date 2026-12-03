@@ -18,7 +18,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
     /// <see cref="Launch"/> launches extra squadrons outside the reserve.
     /// </summary>
     public sealed class HangarComponent : MonoComponent<HangarModel>, IHangarFacade, IInitializable, ITickable,
-        ILateDisposable, IHangarLaunchEvents, IHangarSaveFacade, IHangarAirWingFacade
+        ILateDisposable, IHangarSaveFacade, IHangarAirWingFacade
     {
         private IHangarData _data;
         private IHealthModelObserver _health;
@@ -35,8 +35,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         private ISquadronSpawner _squadronSpawner;
         private ISquadronLaunchSlots _launchSlots;
         private IMatchSession _session;
-
-        public event Action<ISquadronFacade> SquadronLaunched;
+        private IEntityLocator _entities;
 
         private PlayerId _owner;
         private long _carrierId;
@@ -46,7 +45,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         [Inject]
         private void Construct(IHangarData data, IHealthModelObserver health, HangarModel model,
             ISquadronSpawner squadronSpawner, ISquadronLaunchSlots launchSlots,
-            PlayerId owner, long entityId, IMatchSession session)
+            PlayerId owner, long entityId, IMatchSession session, IEntityLocator entities)
         {
             SetModel(model);
             _data = data;
@@ -56,6 +55,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             _owner = owner;
             _carrierId = entityId;
             _health = health;
+            _entities = entities;
         }
 
         public void Initialize()
@@ -218,7 +218,8 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         {
             ISquadronFacade squadron = _squadronSpawner.Spawn(_owner, squadronType,
                 point.position, point.rotation);
-            SquadronLaunched?.Invoke(squadron);
+            // A launched squadron guards its carrier; launches come only from a living carrier in the locator.
+            squadron.Guard(_entities.GetEntity(_carrierId), Vector3.zero);
             return squadron;
         }
 

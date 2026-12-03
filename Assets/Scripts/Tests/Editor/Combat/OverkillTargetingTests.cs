@@ -47,7 +47,7 @@ namespace EmpireAtWar.Tests.Editor
                 defense.Add(new CombatStatModifier(1f, 1f, 1f, 1f, 0.8f));
                 var facades = new List<IEntityFacade> { new CombatModifiersFacade(defense) };
                 if (kind.HasValue) facades.Add(new StructureKindFacade(kind.Value, 0));
-                var target = new Entity(health, null, facades, PlayerId.None, 1, null, null);
+                var target = new Entity(health, null, facades, PlayerId.None, 1, null);
                 var modifiers = new CombatModifiers();
                 modifiers.Add(new CombatStatModifier(1.2f, 1f, 1f, 1f, 1f));
                 modifiers.SetFocusFire(target, 1.25f);

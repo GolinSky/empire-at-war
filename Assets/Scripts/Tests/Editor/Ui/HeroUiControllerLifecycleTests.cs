@@ -45,8 +45,7 @@ namespace EmpireAtWar.Tests.Editor
                     null, null, battleState, null);
                 Entity hero = new Entity(new LivingHealth(), entities,
                     new IEntityFacade[] { new UnitTypeFacade(UnitTypeId.Ship(heroType)) },
-                    TestPlayers.Human, 42, System.Array.Empty<IPooledEntityEvents>(),
-                    System.Array.Empty<IHangarLaunchEvents>());
+                    TestPlayers.Human, 42, System.Array.Empty<IPooledEntityEvents>());
                 ContainerBuilder builder = new ContainerBuilder();
                 builder.RegisterInstance(controller).AsImplementedInterfaces();
                 builder.RegisterLifecycle();

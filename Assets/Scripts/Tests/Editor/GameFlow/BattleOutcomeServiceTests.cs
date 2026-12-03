@@ -104,7 +104,7 @@ namespace EmpireAtWar.Tests.Editor
             entities.AddEntity(enemyBase);
             entities.AddEntity(new Entity(new Health(), entities,
                 new[] { new UnitTypeFacade(UnitTypeId.Squadron(SquadronType.Delta7)) }, TestPlayers.Enemy, 3,
-                Array.Empty<IPooledEntityEvents>(), Array.Empty<IHangarLaunchEvents>()));
+                Array.Empty<IPooledEntityEvents>()));
 
             Assert.That(victory.Evaluate(BattleVictoryCondition.DestroyEnemyFleet, Collect(service), new TeamId(0)),
                 Is.EqualTo(BattleOutcome.None));
@@ -347,7 +347,7 @@ namespace EmpireAtWar.Tests.Editor
 
         private static Entity CreateEntity(EntityLocator entities, long id, PlayerId owner, params IEntityFacade[] facades) =>
             new Entity(new Health(), entities, facades, owner, id,
-                Array.Empty<IPooledEntityEvents>(), Array.Empty<IHangarLaunchEvents>());
+                Array.Empty<IPooledEntityEvents>());
 
         private static List<PlayerBattleState> Collect(BattleOutcomeService service)
         {

@@ -154,7 +154,7 @@ namespace EmpireAtWar.Tests.Editor
         private static ShipUiEntry[] Entries(HealthStub health, int count, int firstId = 0) => Enumerable.Range(firstId, count)
             .Select(id => new ShipUiEntry(Array.Empty<ShipAbilitySlot>(), health,
                 new Entity(health, null, Array.Empty<IEntityFacade>(), health.Owner, id,
-                    Array.Empty<IPooledEntityEvents>(), Array.Empty<IHangarLaunchEvents>()))).ToArray();
+                    Array.Empty<IPooledEntityEvents>()))).ToArray();
 
         private sealed class HealthStub : IHealthModelObserver
         {

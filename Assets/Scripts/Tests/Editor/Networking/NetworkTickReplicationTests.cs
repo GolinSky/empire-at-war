@@ -366,11 +366,11 @@ namespace EmpireAtWar.Tests.Editor
                 {
                     new EntityTransformFacade(root.transform), new UnitTypeFacade(UnitTypeId.Ship(ShipType.Nebula)),
                     new ShipDestroyFacade(hostHealth)
-                }, TestPlayers.Ally, SHIP_ID, Array.Empty<IPooledEntityEvents>(), Array.Empty<IHangarLaunchEvents>());
+                }, TestPlayers.Ally, SHIP_ID, Array.Empty<IPooledEntityEvents>());
                 Entity replica = new Entity(clientObserver, clientEntities, new IEntityFacade[]
                 {
                     new DeathReplicaFacade(clientHealth)
-                }, TestPlayers.Ally, SHIP_ID, Array.Empty<IPooledEntityEvents>(), Array.Empty<IHangarLaunchEvents>());
+                }, TestPlayers.Ally, SHIP_ID, Array.Empty<IPooledEntityEvents>());
                 hostEntities.AddEntity(ship);
                 clientEntities.AddEntity(replica);
 

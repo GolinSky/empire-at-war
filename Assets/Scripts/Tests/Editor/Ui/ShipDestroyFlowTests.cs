@@ -256,7 +256,7 @@ namespace EmpireAtWar.Tests.Editor
             var health = new ShipHealth();
             _entities.AddEntity(new Entity(health, _entities,
                 new IEntityFacade[] { new UnitTypeFacade(UnitTypeId.Ship(default)) }, health.Owner, id,
-                Array.Empty<IPooledEntityEvents>(), Array.Empty<IHangarLaunchEvents>()));
+                Array.Empty<IPooledEntityEvents>()));
             return health;
         }
 

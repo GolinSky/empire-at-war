@@ -727,8 +727,7 @@ namespace EmpireAtWar.Tests.Editor
                 }));
             Entity entity = new Entity(new HealthStub { ShipClass = shipClass }, _locator,
                 facades.ToArray(),
-                owner ?? TestPlayers.Enemy, _candidates.Count + 1, System.Array.Empty<IPooledEntityEvents>(),
-                System.Array.Empty<IHangarLaunchEvents>());
+                owner ?? TestPlayers.Enemy, _candidates.Count + 1, System.Array.Empty<IPooledEntityEvents>());
             _locator.AddEntity(entity);
             _candidates.Add(entity);
             return entity;
@@ -740,8 +739,7 @@ namespace EmpireAtWar.Tests.Editor
             _objects.Add(item);
             return new Entity(new HealthStub { ShipClass = ShipClass.Frigate }, _locator,
                 new IEntityFacade[] { new EntityTransformFacade(item.transform), new CombatObserverStub(fought) },
-                TestPlayers.Human, 1000 + _objects.Count, System.Array.Empty<IPooledEntityEvents>(),
-                System.Array.Empty<IHangarLaunchEvents>());
+                TestPlayers.Human, 1000 + _objects.Count, System.Array.Empty<IPooledEntityEvents>());
         }
 
         private sealed class CombatObserverStub : IUnitCombatObserverFacade
