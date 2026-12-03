@@ -136,7 +136,11 @@ Plan maintenance is part of the task. When creating, executing, or completing a 
 ## C# Editing Workflow
 
 - Edit and rename C# through Serena symbol tools: `replace_symbol_body`, `insert_before_symbol`, `insert_after_symbol`, `rename_symbol`, `safe_delete_symbol`. Use the built-in Edit tool only for small edits not tied to one symbol (`using` lines, attributes, comments).
-- Never run Python, sed, awk or PowerShell scripts that rewrite `.cs` files.
+- Never write ad-hoc Python, sed, awk or PowerShell rewrites of `.cs` files. One exception: bulk mechanical moves (folder moves, namespaces, `using` lines, qualified names) run through `Tools/Refactor/feature_move.py <spec>`.
+  - Spec in `Tools/Refactor/specs/` → `--dry-run` and read the move/edit list → one real run → one `unity recompile --json`. `Tools/Refactor/run_specs.sh <spec>...` chains move → recompile → commit.
+  - The same pass rewrites qualified names in `.txt`, `.md`, `.py` and `.ps1` under `Assets/Scripts` and `Tools`, and in `#else` branches.
+  - After the run, check `git status` for half-moved folders (W4 steps 3, 15 and 16 needed fix-ups).
+  - Symbol renames stay with Serena `rename_symbol`. The language server skips inactive `#if`/`#else` code and non-C# files: grep the old name there and fix by hand.
 - Serena's C# server reloads a `.csproj` within seconds of Unity regenerating it (patched adapter, see `Tools/Serena/README.md`). New or moved `.cs` files become visible only after Unity imports them: add, move or delete files through Unity, then `unity recompile --json`, before a rename or reference search.
 - Rename or references still miss a file → call `restart_language_server` (~2 min load); if the tool is missing, run `Tools/Serena/Stop-Serena.ps1` then `Tools/Serena/Start-Serena.ps1`.
 - After a rename, compare its change count with a grep for the old name. Mismatch → fix the missed references and report it.

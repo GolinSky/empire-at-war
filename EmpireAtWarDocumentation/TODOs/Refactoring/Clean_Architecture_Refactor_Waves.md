@@ -50,7 +50,7 @@ Why: W4 took ~2 h, mostly fixed test cost (~15 s per category pass + ~60 s `Comp
 5. **Evidence:** one block per wave at the end: commit range, categories + pass counts, open user checks. No per-step evidence paragraphs.
 6. **User checks:** collected per wave into one list at wave end (one skirmish, one online session if networking or saves were touched). No mid-wave stops.
 7. **Test edits ride with the code:** reflection/fake/fixture updates go in the same commit as the code they follow; no separate test-only commits.
-8. **Bulk mechanical edits** (renames, usings, namespaces): one scripted pass + one recompile, not file-by-file recompiles.
+8. **Bulk mechanical edits:** folder moves, namespaces, usings → one `Tools/Refactor/feature_move.py <spec>` pass + one recompile (`AGENTS.md` → `C# Editing Workflow`). Symbol renames → Serena `rename_symbol`, batched, then one recompile + grep of `#else` branches and non-C# files. No file-by-file recompiles.
 9. **New `.cs` files:** run `AssetDatabase.Refresh()` before the recompile. If a new fixture is not found by the runner ("filter matched no tests"), the file was imported mid-compile: rename it with `AssetDatabase.MoveAsset` and back, then recompile (seen 2026-12-03 in W2).
 10. `Tools/Jenkins/TEST_INVENTORY.md` rows for new fixtures: once, in W9.
 
