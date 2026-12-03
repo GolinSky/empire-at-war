@@ -10,6 +10,7 @@ using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Platform.Diagnostics;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
 using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
@@ -730,7 +731,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return;
             }
 
-            Debug.Log(
+            if (DiagnosticsSwitches.DetailedConsoleLogs) Debug.Log(
                 $"[EnemyAI] BattleTime={BattleClock.CurrentElapsed:F1}, Player={_owner.Id}:{_owner.Faction}, Difficulty={_owner.Difficulty}, " +
                 $"Group={_cyclePrimary.Id}:{(_cyclePrimary.IsMainForce ? "main" : _cyclePrimary.ContextBuilder.AssignedZoneId)}, " +
                 $"Objective={_gameModel.VictoryCondition}, State={decision.State}, " +

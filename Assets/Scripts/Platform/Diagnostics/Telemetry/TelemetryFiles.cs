@@ -22,6 +22,7 @@ namespace EmpireAtWar.Platform.Diagnostics
         /// <summary>Writes a whole snapshot file, replacing any earlier content.</summary>
         public static void Write(string path, string text)
         {
+            if (!DiagnosticsSwitches.WriteBattleLogFiles) return;
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             File.WriteAllText(path, text);
         }

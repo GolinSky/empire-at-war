@@ -6,6 +6,7 @@ using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
+using EmpireAtWar.Platform.Diagnostics;
 using UnityEngine;
 using EmpireAtWar.Core;
 using EmpireAtWar.Lifecycle;
@@ -144,7 +145,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _model.StartCharging(type);
             _chargeTimeLeft[type] = data.BuildTime;
             _production.ReserveExternalPipeline(type.ToString());
-            Debug.Log($"[EnemyAI:SuperWeapon] BattleTime={BattleClock.CurrentElapsed:F1}, Player={_owner.Id}:{_owner.Faction}, Purchased {type}, Cost={data.Price}, Money={_economyModel.Money}, SpentShare={_spent / _economyModel.TotalEarned:F2}");
+            if (DiagnosticsSwitches.DetailedConsoleLogs) Debug.Log($"[EnemyAI:SuperWeapon] BattleTime={BattleClock.CurrentElapsed:F1}, Player={_owner.Id}:{_owner.Faction}, Purchased {type}, Cost={data.Price}, Money={_economyModel.Money}, SpentShare={_spent / _economyModel.TotalEarned:F2}");
             return true;
         }
 
@@ -177,7 +178,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             _model.Consume(type);
             _superWeaponFireService.Fire(_owner.Id, type, target);
-            Debug.Log($"[EnemyAI:SuperWeapon] BattleTime={BattleClock.CurrentElapsed:F1}, Player={_owner.Id}:{_owner.Faction}, Fired {type} at {target.Status.ShipClass} ({target.Id})");
+            if (DiagnosticsSwitches.DetailedConsoleLogs) Debug.Log($"[EnemyAI:SuperWeapon] BattleTime={BattleClock.CurrentElapsed:F1}, Player={_owner.Id}:{_owner.Faction}, Fired {type} at {target.Status.ShipClass} ({target.Id})");
             return true;
         }
 

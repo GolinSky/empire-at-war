@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Unity.Mathematics;
+using EmpireAtWar.Platform.Diagnostics;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Navigation
@@ -90,6 +91,7 @@ namespace EmpireAtWar.Battle.Navigation
 
         public void SaveAndReport()
         {
+            if (!DiagnosticsSwitches.WriteBattleLogFiles) return;
             try
             {
                 string path = Save(Path.Combine(Application.persistentDataPath, "ShipNavigationFailures"));

@@ -56,6 +56,10 @@ namespace EmpireAtWar.Ui.Menu.Settings
 
         void SetShareUsageData(bool isOn);
 
+        void SetWriteBattleLogFiles(bool isOn);
+
+        void SetDetailedConsoleLogs(bool isOn);
+
         void StartRebind(int row);
 
         void ResetBinding(int row);

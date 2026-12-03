@@ -47,6 +47,8 @@ namespace EmpireAtWar.Ui.Menu.Settings
         [SerializeField] private SettingsToggleRow showFpsRow;
         [SerializeField] private Button resetHintsButton;
         [SerializeField] private SettingsToggleRow shareUsageDataRow;
+        [SerializeField] private SettingsToggleRow writeBattleLogFilesRow;
+        [SerializeField] private SettingsToggleRow detailedConsoleLogsRow;
         [Tooltip("Inactive row cloned once per rebindable binding into its parent.")]
         [SerializeField] private KeyBindingRow keyBindingRowTemplate;
         [SerializeField] private SettingsPromptView promptView;
@@ -138,6 +140,8 @@ namespace EmpireAtWar.Ui.Menu.Settings
             showHintsRow.Render(_model.ShowHints);
             showFpsRow.Render(_model.ShowFps);
             shareUsageDataRow.Render(_model.ShareUsageData);
+            writeBattleLogFilesRow.Render(_model.WriteBattleLogFiles);
+            detailedConsoleLogsRow.Render(_model.DetailedConsoleLogs);
 
             RenderKeyBindings();
 
@@ -206,6 +210,10 @@ namespace EmpireAtWar.Ui.Menu.Settings
             resetHintsButton.onClick.AddListener(_presenter.ResetHints);
             shareUsageDataRow.Initialize();
             shareUsageDataRow.ValueChanged += _presenter.SetShareUsageData;
+            writeBattleLogFilesRow.Initialize();
+            writeBattleLogFilesRow.ValueChanged += _presenter.SetWriteBattleLogFiles;
+            detailedConsoleLogsRow.Initialize();
+            detailedConsoleLogsRow.ValueChanged += _presenter.SetDetailedConsoleLogs;
         }
 
         private void DisposeRows()
@@ -261,6 +269,10 @@ namespace EmpireAtWar.Ui.Menu.Settings
             autoPowerAbilitiesRow.Dispose();
             shareUsageDataRow.ValueChanged -= _presenter.SetShareUsageData;
             shareUsageDataRow.Dispose();
+            writeBattleLogFilesRow.ValueChanged -= _presenter.SetWriteBattleLogFiles;
+            writeBattleLogFilesRow.Dispose();
+            detailedConsoleLogsRow.ValueChanged -= _presenter.SetDetailedConsoleLogs;
+            detailedConsoleLogsRow.Dispose();
 
             foreach (KeyBindingRow row in _keyBindingRows)
             {

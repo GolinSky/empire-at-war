@@ -12,6 +12,7 @@ using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Core;
+using EmpireAtWar.Platform.Diagnostics;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.EnemyAi
@@ -597,7 +598,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                         // Every team base fell during the build, so nothing can launch the squadron.
                         ReleaseUnit(squadronUnitRequest);
                         _wallet.Refund(squadronUnitRequest);
-                        Debug.Log(
+                        if (DiagnosticsSwitches.DetailedConsoleLogs) Debug.Log(
                             $"[EnemyAI:Production] {squadronUnitRequest.Id} not launched: " +
                             "no living station. Purchase refunded.");
                         return;

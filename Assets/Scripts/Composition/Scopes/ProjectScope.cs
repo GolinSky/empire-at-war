@@ -119,6 +119,7 @@ namespace EmpireAtWar.Composition
             builder.Register<GraphicsSettingsApplier>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<AudioSettingsApplier>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<AnalyticsConsentApplier>(Lifetime.Singleton).AsImplementedInterfaces();
+            builder.Register<DiagnosticsSettingsApplier>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<UnityCrashContext>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<SettingsService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<AudioService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();

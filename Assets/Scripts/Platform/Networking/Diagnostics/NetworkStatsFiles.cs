@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using EmpireAtWar.Platform.Diagnostics;
 using UnityEngine;
 
 namespace EmpireAtWar.Platform.Networking
@@ -38,6 +39,7 @@ namespace EmpireAtWar.Platform.Networking
 
         public static NetworkStatsFiles Open(string folder, string stem, IReadOnlyList<KeyValuePair<string, string>> comments)
         {
+            if (!DiagnosticsSwitches.WriteBattleLogFiles) return new NetworkStatsFiles(null);
             string statsPath = null;
             var opened = new List<StreamWriter>(3);
             try

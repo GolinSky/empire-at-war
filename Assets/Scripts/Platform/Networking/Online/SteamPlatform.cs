@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Steamworks;
+using EmpireAtWar.Platform.Diagnostics;
 using UnityEngine;
 
 namespace EmpireAtWar.Platform.Networking
@@ -68,7 +69,7 @@ namespace EmpireAtWar.Platform.Networking
             private set
             {
                 _status = value;
-                Debug.Log($"[Online][Steam] {value}");
+                if (DiagnosticsSwitches.DetailedConsoleLogs) Debug.Log($"[Online][Steam] {value}");
             }
         }
         public bool InLobby => _lobby != CSteamID.Nil;

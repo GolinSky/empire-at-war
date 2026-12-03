@@ -35,6 +35,8 @@ namespace EmpireAtWar.Ui.Menu.Settings
         bool ShowHints { get; }
         bool ShowFps { get; }
         bool ShareUsageData { get; }
+        bool WriteBattleLogFiles { get; }
+        bool DetailedConsoleLogs { get; }
 
         IReadOnlyList<KeyBindingRowState> Bindings { get; }
 

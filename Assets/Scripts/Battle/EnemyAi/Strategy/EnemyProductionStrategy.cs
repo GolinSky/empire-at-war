@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 using Unity.Profiling;
+using EmpireAtWar.Platform.Diagnostics;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.EnemyAi
@@ -503,7 +504,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             DefenseReserve = request.FactionData.Price;
 
-            Debug.Log(
+            if (DiagnosticsSwitches.DetailedConsoleLogs) Debug.Log(
                 $"[EnemyAI:Production] BattleTime={BattleClock.CurrentElapsed:F1}, Player={_owner.Id}:{_owner.Faction}, State={_stateProvider.CurrentState}, " +
                 $"FactionLevel={_factionModel.CurrentLevel}, Category={category}, Counter={hasPick && !pickedByPlan}, " +
                 $"FleetPlan={pickedByPlan}, " +
@@ -658,7 +659,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             UnitRequest request = _requestFactory.ConstructUnitRequest(scout.Value, scout.Key);
-            Debug.Log(
+            if (DiagnosticsSwitches.DetailedConsoleLogs) Debug.Log(
                 $"[EnemyAI:Production] BattleTime={BattleClock.CurrentElapsed:F1}, Player={_owner.Id}:{_owner.Faction}, Category=Scout, Unit={request.Id}, " +
                 $"Cost={request.FactionData.Price}, Money={_economyModel.Money}");
             RecordExtraPurchase(request);

@@ -95,6 +95,7 @@ namespace EmpireAtWar.Ui.Menu.Settings
             _model.SetSquadModifier(new SettingsChoice(SQUAD_MODIFIER_LABELS, (int)Draft.Input.ControlGroupModifier, true));
             _model.SetGameplay(Draft.Gameplay.AutoPowerAbilities, Draft.Gameplay.ShowHints, Draft.Gameplay.ShowFps);
             _model.SetPrivacy(Draft.Privacy.ShareUsageData);
+            _model.SetDiagnostics(Draft.Diagnostics.WriteBattleLogFiles, Draft.Diagnostics.DetailedConsoleLogs);
             _model.SetDirty(_settingsService.IsDirty);
         }
 
@@ -240,6 +241,18 @@ namespace EmpireAtWar.Ui.Menu.Settings
         public void SetShareUsageData(bool isOn)
         {
             Draft.Privacy.Answer(isOn);
+            Refresh();
+        }
+
+        public void SetWriteBattleLogFiles(bool isOn)
+        {
+            Draft.Diagnostics.WriteBattleLogFiles = isOn;
+            Refresh();
+        }
+
+        public void SetDetailedConsoleLogs(bool isOn)
+        {
+            Draft.Diagnostics.DetailedConsoleLogs = isOn;
             Refresh();
         }
 

@@ -28,6 +28,8 @@ namespace EmpireAtWar.Ui.Menu.Settings
             "Reset hints" => "Show every hint again from the next match. Applies immediately.",
             "Ships use power abilities automatically" =>"Automatically use eligible ship power abilities. Individual selection pauses new automatic starts; running abilities keep their ordinary duration and cooldown.",
             "Share gameplay statistics" => $"Send gameplay statistics such as match results and performance. Crash diagnostics are collected separately. Currently {(model.ShareUsageData ? "On" : "Off")}.",
+            "Write battle log files" => $"Save battle logs (AI, orders, network, navigation) as files for bug reports. Currently {(model.WriteBattleLogFiles ? "On" : "Off")}.",
+            "Detailed console logs" => $"Write extra AI and online messages to the game log. Currently {(model.DetailedConsoleLogs ? "On" : "Off")}.",
             "Invert zoom" => $"Reverse camera zoom input. Currently {(model.InvertZoom ? "On" : "Off")}.",
             "Master volume" => "Overall game volume. Changes are heard immediately.",
             "Music volume" => "Volume of the soundtrack.",

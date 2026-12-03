@@ -287,6 +287,10 @@ namespace EmpireAtWar.Ui.Menu.Settings
 
         public void SetShareUsageData(bool isOn) => _draftEditor.SetShareUsageData(isOn);
 
+        public void SetWriteBattleLogFiles(bool isOn) => _draftEditor.SetWriteBattleLogFiles(isOn);
+
+        public void SetDetailedConsoleLogs(bool isOn) => _draftEditor.SetDetailedConsoleLogs(isOn);
+
         public void StartRebind(int row) => _keyBindingEditor.StartRebind(row);
 
         public void ResetBinding(int row) => _keyBindingEditor.ResetBinding(row);

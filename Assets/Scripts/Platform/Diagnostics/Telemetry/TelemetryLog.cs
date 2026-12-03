@@ -56,6 +56,7 @@ namespace EmpireAtWar.Platform.Diagnostics
 
         public void AppendLine(string line)
         {
+            if (!DiagnosticsSwitches.WriteBattleLogFiles) return;
             _lines.AppendLine(line);
             if (Time.unscaledTime >= _nextFlush) Flush();
         }
@@ -64,6 +65,12 @@ namespace EmpireAtWar.Platform.Diagnostics
         {
             _nextFlush = Time.unscaledTime + FLUSH_INTERVAL;
             if (_lines.Length == 0) return;
+            // Turned off mid-battle: rows buffered before the change are dropped, not written.
+            if (!DiagnosticsSwitches.WriteBattleLogFiles)
+            {
+                _lines.Clear();
+                return;
+            }
             if (_failureMessage == null)
             {
                 Write();

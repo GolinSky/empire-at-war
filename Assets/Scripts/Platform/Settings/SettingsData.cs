@@ -9,7 +9,7 @@ namespace EmpireAtWar.Platform.Settings
     [Serializable]
     public sealed class SettingsData
     {
-        public const int CURRENT_SCHEMA_VERSION = 1;
+        public const int CURRENT_SCHEMA_VERSION = 2;
 
         [SerializeField] private DisplaySettingsData display = new DisplaySettingsData();
         [SerializeField] private GraphicsSettingsData graphics = new GraphicsSettingsData();
@@ -19,6 +19,7 @@ namespace EmpireAtWar.Platform.Settings
         [SerializeField] private GameplaySettingsData gameplay = new GameplaySettingsData();
         [SerializeField] private PrivacySettingsData privacy = new PrivacySettingsData();
         [SerializeField] private LobbySettingsData lobby = new LobbySettingsData();
+        [SerializeField] private DiagnosticsSettingsData diagnostics = new DiagnosticsSettingsData();
 
         [SerializeField] private int schemaVersion = CURRENT_SCHEMA_VERSION;
 
@@ -31,6 +32,7 @@ namespace EmpireAtWar.Platform.Settings
         public GameplaySettingsData Gameplay => gameplay;
         public PrivacySettingsData Privacy => privacy;
         public LobbySettingsData Lobby => lobby;
+        public DiagnosticsSettingsData Diagnostics => diagnostics;
 
         public string ToJson()
         {
@@ -55,7 +57,8 @@ namespace EmpireAtWar.Platform.Settings
         {
             return display.Matches(other.display) && graphics.Matches(other.graphics) &&
                    audio.Matches(other.audio) && camera.Matches(other.camera) && input.Matches(other.input) && gameplay.Matches(other.gameplay) &&
-                   privacy.Matches(other.privacy) && lobby.Matches(other.lobby);
+                   privacy.Matches(other.privacy) && lobby.Matches(other.lobby) &&
+                   diagnostics.Matches(other.diagnostics);
         }
 
         public SettingsData Clone()

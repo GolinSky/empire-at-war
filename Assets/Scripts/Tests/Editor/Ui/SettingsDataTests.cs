@@ -34,6 +34,21 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
+        public void Diagnostics_OldSettingsDefaultOnAndAnExplicitOffSurvivesClone()
+        {
+            SettingsData old = SettingsData.FromJson("{\"schemaVersion\":1}");
+            Assert.That(old.Diagnostics.WriteBattleLogFiles, Is.True, "Settings saved before the group keep logs on.");
+            Assert.That(old.Diagnostics.DetailedConsoleLogs, Is.True);
+
+            SettingsData changed = old.Clone();
+            changed.Diagnostics.WriteBattleLogFiles = false;
+            Assert.That(changed.Matches(old), Is.False);
+            SettingsData reloaded = SettingsData.FromJson(changed.ToJson());
+            Assert.That(reloaded.Diagnostics.WriteBattleLogFiles, Is.False);
+            Assert.That(reloaded.Diagnostics.DetailedConsoleLogs, Is.True);
+        }
+
+        [Test]
         public void Gameplay_ExplicitFalseSurvivesCloneAndOldEmptySectionDefaultsOn()
         {
             SettingsData disabled = SettingsData.FromJson("{\"gameplay\":{\"autoPowerAbilities\":false}}");

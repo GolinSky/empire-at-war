@@ -8,6 +8,7 @@ using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Networking.Online.Messages;
 using Mirror;
+using EmpireAtWar.Platform.Diagnostics;
 using UnityEngine;
 
 namespace EmpireAtWar.Platform.Networking
@@ -810,7 +811,7 @@ namespace EmpireAtWar.Platform.Networking
 
         private void Reject(NetworkConnectionToClient connection, OnlineError reason)
         {
-            Debug.Log($"[Online] Connection {connection.connectionId} rejected: {reason}.");
+            if (DiagnosticsSwitches.DetailedConsoleLogs) Debug.Log($"[Online] Connection {connection.connectionId} rejected: {reason}.");
             connection.Send(new LobbyRejectedMessage { Reason = reason });
             _pendingKicks.Add((connection, Time.unscaledTime + KICK_DISCONNECT_DELAY));
         }

@@ -43,6 +43,8 @@ namespace EmpireAtWar.Ui.Menu.Settings
         public bool ShowHints { get; private set; }
         public bool ShowFps { get; private set; }
         public bool ShareUsageData { get; private set; }
+        public bool WriteBattleLogFiles { get; private set; }
+        public bool DetailedConsoleLogs { get; private set; }
 
         public IReadOnlyList<KeyBindingRowState> Bindings { get; private set; } = new KeyBindingRowState[0];
 
@@ -121,6 +123,13 @@ namespace EmpireAtWar.Ui.Menu.Settings
         public void SetPrivacy(bool shareUsageData)
         {
             ShareUsageData = shareUsageData;
+            Changed?.Invoke();
+        }
+
+        public void SetDiagnostics(bool writeBattleLogFiles, bool detailedConsoleLogs)
+        {
+            WriteBattleLogFiles = writeBattleLogFiles;
+            DetailedConsoleLogs = detailedConsoleLogs;
             Changed?.Invoke();
         }
 

@@ -4,6 +4,7 @@ using System.Linq;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Services.Networking.Online.Messages;
 using Mirror;
+using EmpireAtWar.Platform.Diagnostics;
 using UnityEngine;
 
 namespace EmpireAtWar.Platform.Networking
@@ -79,7 +80,7 @@ namespace EmpireAtWar.Platform.Networking
             if (previousConnection != connection.connectionId &&
                 NetworkServer.connections.TryGetValue(previousConnection, out NetworkConnectionToClient stale))
                 stale.Disconnect();
-            Debug.Log($"[Online] Rejoin accepted for slot {slot}; remaining {_reservations.Remaining(slot, Time.unscaledTime):F0}s.");
+            if (DiagnosticsSwitches.DetailedConsoleLogs) Debug.Log($"[Online] Rejoin accepted for slot {slot}; remaining {_reservations.Remaining(slot, Time.unscaledTime):F0}s.");
             connection.Send(_battleStartFor(connection.connectionId, slot,
                 _reservations.Remaining(slot, Time.unscaledTime)));
             _broadcastLobby();

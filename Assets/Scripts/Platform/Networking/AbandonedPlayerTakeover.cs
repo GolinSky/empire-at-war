@@ -10,6 +10,7 @@ using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Platform.Saves;
+using EmpireAtWar.Platform.Diagnostics;
 using UnityEngine;
 
 namespace EmpireAtWar.Platform.Networking
@@ -62,7 +63,7 @@ namespace EmpireAtWar.Platform.Networking
             // An ended battle has nothing left to play.
             if (!_saves.CanSave)
             {
-                Debug.Log($"[Online] Player {player} left; the battle is not running, so no AI takes over.");
+                if (DiagnosticsSwitches.DetailedConsoleLogs) Debug.Log($"[Online] Player {player} left; the battle is not running, so no AI takes over.");
                 return;
             }
 
@@ -102,7 +103,7 @@ namespace EmpireAtWar.Platform.Networking
                 _ticks.EndHandover();
             }
 
-            Debug.Log($"[Online] Player {player} did not reconnect within {OnlineMatchService.RECONNECT_GRACE_SECONDS}s; an AI took over.");
+            if (DiagnosticsSwitches.DetailedConsoleLogs) Debug.Log($"[Online] Player {player} did not reconnect within {OnlineMatchService.RECONNECT_GRACE_SECONDS}s; an AI took over.");
         }
 
         // Turrets and stations of other players (radar and AI targets, not only orders) aim at the rebuilt entities.
