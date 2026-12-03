@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.SpaceStations;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Lifecycle;
@@ -29,12 +30,14 @@ namespace EmpireAtWar.Ui.Hud.Notifications
             IFogVisibilityFacade, Action<bool>)>();
 
         private readonly HashSet<IEntity> _visibleEnemies = new HashSet<IEntity>();
+        private readonly BattleClock _clock;
         private float _fleetQuietSince = float.NegativeInfinity;
 
         public EnemyContactNotifier(IBattleNotifications notifications, IEntityLocator entities, ILocalPlayer local,
-            StationLevelData stationLevels, PlayerDisplayNames names)
+            StationLevelData stationLevels, PlayerDisplayNames names, BattleClock clock)
         {
             _names = names;
+            _clock = clock;
             _notifications = notifications;
             _entities = entities;
             _local = local;
@@ -92,11 +95,11 @@ namespace EmpireAtWar.Ui.Hud.Notifications
         {
             if (!visible)
             {
-                if (_visibleEnemies.Remove(entity) && _visibleEnemies.Count == 0) _fleetQuietSince = Time.unscaledTime;
+                if (_visibleEnemies.Remove(entity) && _visibleEnemies.Count == 0) _fleetQuietSince = _clock.Elapsed;
                 return;
             }
             bool isFirst = _visibleEnemies.Count == 0;
-            if (_visibleEnemies.Add(entity) && isFirst && Time.unscaledTime - _fleetQuietSince >= FLEET_QUIET_PERIOD)//todo: review why we're using Time.unscaledTime - use ITimer
+            if (_visibleEnemies.Add(entity) && isFirst && _clock.Elapsed - _fleetQuietSince >= FLEET_QUIET_PERIOD)
             {
                 _notifications.Post(BattleNotificationPriority.Urgent, "Enemy fleet approaching");
             }

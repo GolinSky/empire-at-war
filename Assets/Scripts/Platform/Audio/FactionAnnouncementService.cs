@@ -43,6 +43,7 @@ namespace EmpireAtWar.Platform.Audio
         private FactionAnnouncerSet _clips;
         private bool _capReached;
         private bool _ended;
+        private readonly BattleClock _clock;
         private float _fleetQuietSince = float.NegativeInfinity;
 
         public FactionAnnouncerSet Clips => _clips;
@@ -51,8 +52,9 @@ namespace EmpireAtWar.Platform.Audio
             ProductionService faction, ProductionModel model, FactionRoster roster,
             ReinforcementDeployment reinforcements, ReinforcementModel capacity, ILocalPlayer local,
             IProductionAccess production, IEntityLocator entities,
-            INotifier<BattleResult> results, ICameraService camera)
+            INotifier<BattleResult> results, ICameraService camera, BattleClock clock)
         {
+            _clock = clock;
             _audio = audio;
             _data = data;
             _ships = ships;
@@ -262,11 +264,11 @@ namespace EmpireAtWar.Platform.Audio
         {
             if (!visible)
             {
-                if (_visibleEnemies.Remove(entity) && _visibleEnemies.Count == 0) _fleetQuietSince = Time.unscaledTime;
+                if (_visibleEnemies.Remove(entity) && _visibleEnemies.Count == 0) _fleetQuietSince = _clock.Elapsed;
                 return;
             }
             bool first = _visibleEnemies.Count == 0;
-            if (_visibleEnemies.Add(entity) && first && Time.unscaledTime - _fleetQuietSince >= FLEET_QUIET_PERIOD)
+            if (_visibleEnemies.Add(entity) && first && _clock.Elapsed - _fleetQuietSince >= FLEET_QUIET_PERIOD)
                 Announce(_clips.EnemyFleetApproaching, AnnouncementPriority.Progress, FLEET_QUIET_PERIOD);
         }
 

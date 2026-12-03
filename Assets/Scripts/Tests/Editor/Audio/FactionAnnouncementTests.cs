@@ -32,6 +32,7 @@ namespace EmpireAtWar.Tests.Editor
         private RecordingAudio _audio;
         private FactionAnnouncerSet _clips;
         private ReinforcementModel _capacity;
+        private BattleClock _clock;
         private FactionAnnouncementService _service;
         private CaptureSiteAnnouncer _siteAnnouncer;
 
@@ -56,9 +57,10 @@ namespace EmpireAtWar.Tests.Editor
             _capacity = new ReinforcementModel(data);
             ShipSfxData ships = AssetDatabase.LoadAssetAtPath<ShipSfxData>("Assets/Settings/Data/Models/Audio/ShipSfxData.asset");
             var local = TestPlayers.CreateLocalPlayer(TestPlayers.CreateDuel());
+            _clock = new BattleClock(new SkirmishStateModel());
             _service = new FactionAnnouncementService(_audio, null, ships, null, null, null,
                 null, _capacity, local, null, null, null,
-                new CameraStub());
+                new CameraStub(), _clock);
             SetField(_service, "_clips", _clips);
             _siteAnnouncer = new CaptureSiteAnnouncer(null, local, _service);
         }
@@ -436,7 +438,7 @@ namespace EmpireAtWar.Tests.Editor
             fog.SetVisible(true);
             Assert.That(_audio.Clips.Count, Is.EqualTo(1));
             fog.SetVisible(false);
-            SetField(_service, "_fleetQuietSince", Time.unscaledTime - 21f);
+            SetField(_service, "_fleetQuietSince", _clock.Elapsed - 21f);
             ((Dictionary<AudioClip, float>)GetField(_service, "_readyAt")).Clear();
             fog.SetVisible(true);
             Assert.That(_audio.Clips.Count, Is.EqualTo(2));
