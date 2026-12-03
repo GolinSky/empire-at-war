@@ -79,8 +79,8 @@ namespace EmpireAtWar.Tests.Editor
         public void OverlappingCarriers_KeepOneBonusUntilBothEffectsEnd()
         {
             var modifiers = new CombatModifiers();
-            modifiers.AddFighterCoordination();
-            modifiers.AddFighterCoordination();
+            modifiers.AddFighterCoordination(1.15f, 1.2f);
+            modifiers.AddFighterCoordination(1.15f, 1.2f);
             Assert.That(modifiers.AccuracyMultiplier, Is.EqualTo(1.2f));
             Assert.That(modifiers.SpeedMultiplier, Is.EqualTo(1.15f));
             modifiers.RemoveFighterCoordination();
@@ -98,7 +98,7 @@ namespace EmpireAtWar.Tests.Editor
             var modifiers = new CombatModifiers();
             var speed = new CombatStatModifier(1f, 1f, 1.3f, 1f, 1f);
             modifiers.Add(speed);
-            modifiers.AddFighterCoordination();
+            modifiers.AddFighterCoordination(1.15f, 1.2f);
             Assert.That(modifiers.AccuracyMultiplier, Is.EqualTo(1.2f));
             Assert.That(modifiers.SpeedMultiplier, Is.EqualTo(1.3f * 1.15f).Within(.0001f));
             modifiers.RemoveFighterCoordination();

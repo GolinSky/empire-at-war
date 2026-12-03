@@ -12,9 +12,6 @@ namespace EmpireAtWar.Battle.Entities
         private const float FLEET_COMMAND_HULL_MULTIPLIER = 1.2f;
         private const float FLEET_COMMAND_SHIELDS_MULTIPLIER = 1.1f;
         private const float FLEET_COMMAND_VISION_MULTIPLIER = 1.5f;
-        private const float FIGHTER_COORDINATION_SPEED_MULTIPLIER = 1.15f;
-        private const float FIGHTER_COORDINATION_ACCURACY_MULTIPLIER = 1.2f;
-        private const float SENSOR_JAMMING_ACCURACY_MULTIPLIER = 0.8f;
 
         private readonly List<CombatModifierHandle> _active = new List<CombatModifierHandle>();
         private bool _fleetCommandActive;
@@ -36,6 +33,10 @@ namespace EmpireAtWar.Battle.Entities
         private int _movementAnchors;
         private int _sensorJammers;
         private int _fighterCoordinations;
+        // Set by the ability settings on each Add; every source of one ability carries the same values.
+        private float _sensorJammingAccuracyMultiplier = UNMODIFIED_MULTIPLIER;
+        private float _fighterCoordinationSpeedMultiplier = UNMODIFIED_MULTIPLIER;
+        private float _fighterCoordinationAccuracyMultiplier = UNMODIFIED_MULTIPLIER;
         private int _abilitySuppressions;
         private int _shieldSuppressions;
         public bool IsAbilitySuppressed => _abilitySuppressions > 0;
@@ -43,8 +44,8 @@ namespace EmpireAtWar.Battle.Entities
         public bool IsShieldSuppressed => _shieldSuppressions > 0;
         public float ShieldRecoveryDelay { get; private set; }
         public float AccuracyMultiplier =>
-            (_sensorJammers > 0 ? SENSOR_JAMMING_ACCURACY_MULTIPLIER : UNMODIFIED_MULTIPLIER) *
-            (_fighterCoordinations > 0 ? FIGHTER_COORDINATION_ACCURACY_MULTIPLIER : UNMODIFIED_MULTIPLIER);
+            (_sensorJammers > 0 ? _sensorJammingAccuracyMultiplier : UNMODIFIED_MULTIPLIER) *
+            (_fighterCoordinations > 0 ? _fighterCoordinationAccuracyMultiplier : UNMODIFIED_MULTIPLIER);
         /// <summary>Translation is blocked; turning and firing stay available.</summary>
         public bool IsAnchored => _movementAnchors > 0;
         public bool IsIonDisabled => _superWeaponDisabled || _ionPulseDisables > 0;
@@ -55,8 +56,9 @@ namespace EmpireAtWar.Battle.Entities
                                            WeaponPowerShotIntervalMultiplier != 1f;
         public bool IsCloaked { get; private set; }
 
-        public void AddSensorJamming()
+        public void AddSensorJamming(float accuracyMultiplier)
         {
+            _sensorJammingAccuracyMultiplier = accuracyMultiplier;
             _sensorJammers++;
             Changed?.Invoke();
         }
@@ -88,8 +90,10 @@ namespace EmpireAtWar.Battle.Entities
             Changed?.Invoke();
         }
 
-        public void AddFighterCoordination()
+        public void AddFighterCoordination(float speedMultiplier, float accuracyMultiplier)
         {
+            _fighterCoordinationSpeedMultiplier = speedMultiplier;
+            _fighterCoordinationAccuracyMultiplier = accuracyMultiplier;
             _fighterCoordinations++;
             Recalculate();
         }
@@ -259,7 +263,7 @@ namespace EmpireAtWar.Battle.Entities
             float fireDelay = UNMODIFIED_MULTIPLIER;
             float shotInterval = UNMODIFIED_MULTIPLIER;
             float speed = (_fleetCommandActive ? FLEET_COMMAND_SPEED_MULTIPLIER : UNMODIFIED_MULTIPLIER) *
-                          (_fighterCoordinations > 0 ? FIGHTER_COORDINATION_SPEED_MULTIPLIER : UNMODIFIED_MULTIPLIER);
+                          (_fighterCoordinations > 0 ? _fighterCoordinationSpeedMultiplier : UNMODIFIED_MULTIPLIER);
             float shieldRegen = UNMODIFIED_MULTIPLIER;
             // Defense is represented by incoming damage reduction in this combat system.
             float damageTaken = _fleetCommandActive ? FLEET_COMMAND_DAMAGE_TAKEN_MULTIPLIER : UNMODIFIED_MULTIPLIER;

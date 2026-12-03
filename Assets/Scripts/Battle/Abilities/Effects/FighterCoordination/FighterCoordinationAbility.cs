@@ -44,7 +44,7 @@ namespace EmpireAtWar.Battle.Abilities
                     continue;
 
                 var modifiers = entity.GetFacade<ICombatModifiersFacade>().Modifiers;
-                modifiers.AddFighterCoordination();
+                modifiers.AddFighterCoordination(_settings.SpeedMultiplier, _settings.AccuracyMultiplier);
                 _affected.Add(modifiers);
             }
         }

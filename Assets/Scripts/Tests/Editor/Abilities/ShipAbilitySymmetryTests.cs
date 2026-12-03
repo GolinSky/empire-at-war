@@ -149,7 +149,7 @@ namespace EmpireAtWar.Tests.Editor
             entities.AddEntity(first.Entity);
             entities.AddEntity(second.Entity);
             entities.AddEntity(target.Entity);
-            target.Modifiers.AddFighterCoordination();
+            target.Modifiers.AddFighterCoordination(1.15f, 1.2f);
             try
             {
                 Assert.That(service.TryActivate(first, ShipAbilityId.DauntlessSensorJamming, null), Is.True);

@@ -79,7 +79,7 @@ namespace EmpireAtWar.Tests.Editor
             _modifiers.SetMainBatteries(true, 0.5f);
             uint before = _lamps[0].GetShaderUserValue();
 
-            _modifiers.AddSensorJamming();
+            _modifiers.AddSensorJamming(0.8f);
 
             Assert.That(_lamps[0].GetShaderUserValue(), Is.EqualTo(before));
         }

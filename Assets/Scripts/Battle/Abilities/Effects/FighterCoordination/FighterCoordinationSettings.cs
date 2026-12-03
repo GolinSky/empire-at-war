@@ -10,8 +10,12 @@ namespace EmpireAtWar.Battle.Abilities
     public sealed class FighterCoordinationSettings : ShipAbilitySettings
     {
         [SerializeField] private float commandRadius = 750f;
+        [SerializeField] private float speedMultiplier = 1.15f;
+        [SerializeField] private float accuracyMultiplier = 1.2f;
 
         public float CommandRadius => commandRadius;
+        public float SpeedMultiplier => speedMultiplier;
+        public float AccuracyMultiplier => accuracyMultiplier;
 
         internal override HardPointType RequiredSubsystem => HardPointType.CommandArray;
 

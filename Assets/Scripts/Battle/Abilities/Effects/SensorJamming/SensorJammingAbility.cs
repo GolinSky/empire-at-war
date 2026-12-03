@@ -43,7 +43,7 @@ namespace EmpireAtWar.Battle.Abilities
                     PlanarGeometry.Distance(_caster.WorldPosition, transform.Transform.position) > _range)
                     continue;
                 _nearby.Add(enemy.Modifiers);
-                if (_affected.Add(enemy.Modifiers)) enemy.Modifiers.AddSensorJamming();
+                if (_affected.Add(enemy.Modifiers)) enemy.Modifiers.AddSensorJamming(_settings.AccuracyMultiplier);
             }
             _affected.RemoveWhere(RemoveDistant);
         }

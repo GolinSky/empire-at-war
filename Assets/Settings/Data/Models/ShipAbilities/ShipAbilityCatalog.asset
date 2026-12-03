@@ -496,12 +496,10 @@ MonoBehaviour:
     version: 2
     RefIds:
     - rid: 2035977045847834708
-      type: {class: ReplenishWingmenSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
-        asm: Assembly-CSharp}
+      type: {class: ReplenishWingmenSettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
       data: 
     - rid: 2035977048858300924
-      type: {class: LuckyShotSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
-        asm: Assembly-CSharp}
+      type: {class: LuckyShotSettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
       data:
         damage: 8000
         windup: 1.25
@@ -523,14 +521,12 @@ MonoBehaviour:
           color: {r: 0.3, g: 0.6, b: 1, a: 1}
           size: {x: 9, y: 9, z: 9}
     - rid: 2035977070347550801
-      type: {class: GravityWellSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
-        asm: Assembly-CSharp}
+      type: {class: GravityWellSettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
       data:
         viewPrefab: {fileID: 1838102808029866456, guid: b88f679593772ab4992be65f1cbd6cd5,
           type: 3}
     - rid: 2035977204905279572
-      type: {class: SuperlaserSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
-        asm: Assembly-CSharp}
+      type: {class: SuperlaserSettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
       data:
         damageType: 17
         damage: 65520
@@ -544,8 +540,7 @@ MonoBehaviour:
         vsCruiser: 0.5
         vsOther: 0.2
     - rid: 6801466862182334539
-      type: {class: IonPulseSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
-        asm: Assembly-CSharp}
+      type: {class: IonPulseSettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
       data:
         viewPrefab: {fileID: 3312737823744789419, guid: d548686123b65a746bc6c7f7f32924a6,
           type: 3}
@@ -555,8 +550,7 @@ MonoBehaviour:
         waveThickness: 8
         disableDuration: 10
     - rid: 6801466898397790283
-      type: {class: IonShotSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
-        asm: Assembly-CSharp}
+      type: {class: IonShotSettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
       data:
         projectile:
           weaponType: 6
@@ -577,12 +571,10 @@ MonoBehaviour:
           size: {x: 1.2, y: 1.2, z: 1.2}
         disableDuration: 1.5
     - rid: 6801466898397790284
-      type: {class: CloakSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
-        asm: Assembly-CSharp}
+      type: {class: CloakSettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
       data: 
     - rid: 6801466898397790291
-      type: {class: LockSFoilsSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
-        asm: Assembly-CSharp}
+      type: {class: LockSFoilsSettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
       data:
         statModifier:
           damageMultiplier: 1
@@ -592,14 +584,12 @@ MonoBehaviour:
           damageTakenMultiplier: 1
           shotIntervalMultiplier: 1
     - rid: 6801466921437888590
-      type: {class: FullSalvoSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
-        asm: Assembly-CSharp}
+      type: {class: FullSalvoSettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
       data:
         projectileFireDelayMultiplier: 0.5
         otherFireDelayMultiplier: 3
     - rid: 6801466921437888597
-      type: {class: TractorBeamSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
-        asm: Assembly-CSharp}
+      type: {class: TractorBeamSettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
       data:
         speedMultiplier: 0.25
         beam:
@@ -620,12 +610,11 @@ MonoBehaviour:
           color: {r: 1, g: 1, b: 1, a: 1}
           size: {x: 3.5, y: 0.4, z: 1}
     - rid: 6801466921437888600
-      type: {class: CompositeBeamSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
-        asm: Assembly-CSharp}
+      type: {class: CompositeBeamSettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
       data:
         damage: 4000
     - rid: 6801466921437888601
-      type: {class: PowerToMainBatteriesSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
+      type: {class: PowerToMainBatteriesSettings, ns: EmpireAtWar.Battle.Abilities,
         asm: Assembly-CSharp}
       data:
         fireDelayMultiplier: 0.25
@@ -637,8 +626,7 @@ MonoBehaviour:
           damageTakenMultiplier: 1
           shotIntervalMultiplier: 1
     - rid: 6801466944227639371
-      type: {class: BoostEnginePowerSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
-        asm: Assembly-CSharp}
+      type: {class: BoostEnginePowerSettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
       data:
         statModifier:
           damageMultiplier: 1
@@ -648,38 +636,36 @@ MonoBehaviour:
           damageTakenMultiplier: 1
           shotIntervalMultiplier: 0.5
     - rid: 6801466989490733131
-      type: {class: FullSalvoSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
-        asm: Assembly-CSharp}
+      type: {class: FullSalvoSettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
       data:
         projectileFireDelayMultiplier: 1
         otherFireDelayMultiplier: 0.5
     - rid: 6801467062609510480
-      type: {class: FighterReinforcementsSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
+      type: {class: FighterReinforcementsSettings, ns: EmpireAtWar.Battle.Abilities,
         asm: Assembly-CSharp}
       data: 
     - rid: 6801467062609510483
-      type: {class: SensorJammingSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
-        asm: Assembly-CSharp}
-      data: 
+      type: {class: SensorJammingSettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
+      data:
+        accuracyMultiplier: 0.8
     - rid: 6801467062609510485
-      type: {class: RapidDeploymentSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
-        asm: Assembly-CSharp}
+      type: {class: RapidDeploymentSettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
       data: 
     - rid: 6801467062609510488
-      type: {class: FighterCoordinationSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
+      type: {class: FighterCoordinationSettings, ns: EmpireAtWar.Battle.Abilities,
         asm: Assembly-CSharp}
       data:
         commandRadius: 750
+        speedMultiplier: 1.15
+        accuracyMultiplier: 1.2
     - rid: 7607833764655792203
-      type: {class: ProtonBeamSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
-        asm: Assembly-CSharp}
+      type: {class: ProtonBeamSettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
       data:
         damageType: 7
         damage: 5000
         beamColor: {r: 0.04, g: 0.32, b: 1, a: 1}
     - rid: 7607833764655792204
-      type: {class: InvulnerabilitySettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
-        asm: Assembly-CSharp}
+      type: {class: InvulnerabilitySettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
       data:
         statModifier:
           damageMultiplier: 1
@@ -689,8 +675,7 @@ MonoBehaviour:
           damageTakenMultiplier: 0
           shotIntervalMultiplier: 1
     - rid: 7607833764655792205
-      type: {class: BoostShieldPowerSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
-        asm: Assembly-CSharp}
+      type: {class: BoostShieldPowerSettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
       data:
         statModifier:
           damageMultiplier: 0.95
@@ -700,8 +685,7 @@ MonoBehaviour:
           damageTakenMultiplier: 1
           shotIntervalMultiplier: 1
     - rid: 7607833764655792206
-      type: {class: BoostEnginePowerSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
-        asm: Assembly-CSharp}
+      type: {class: BoostEnginePowerSettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
       data:
         statModifier:
           damageMultiplier: 1
@@ -711,8 +695,7 @@ MonoBehaviour:
           damageTakenMultiplier: 1
           shotIntervalMultiplier: 1
     - rid: 7607833764655792207
-      type: {class: BoostWeaponPowerSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
-        asm: Assembly-CSharp}
+      type: {class: BoostWeaponPowerSettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
       data:
         statModifier:
           damageMultiplier: 1
@@ -723,8 +706,7 @@ MonoBehaviour:
           shotIntervalMultiplier: 1
         shotIntervalMultiplier: 0.5
     - rid: 7607833764655792208
-      type: {class: AssaultSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
-        asm: Assembly-CSharp}
+      type: {class: AssaultSettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
       data:
         statModifier:
           damageMultiplier: 1
@@ -734,8 +716,7 @@ MonoBehaviour:
           damageTakenMultiplier: 1
           shotIntervalMultiplier: 0.5
     - rid: 7607833764655792209
-      type: {class: ConcentrateFireSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
-        asm: Assembly-CSharp}
+      type: {class: ConcentrateFireSettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
       data:
         allyStatModifier:
           damageMultiplier: 1
@@ -747,22 +728,19 @@ MonoBehaviour:
         commandRadius: 400
         targetDamageMultiplier: 1
     - rid: 7607833764655792233
-      type: {class: ProtonBeamSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
-        asm: Assembly-CSharp}
+      type: {class: ProtonBeamSettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
       data:
         damageType: 7
         damage: 20000
         beamColor: {r: 1, g: 0.45, b: 0.05, a: 1}
     - rid: 7607833764655792234
-      type: {class: ProtonBeamSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
-        asm: Assembly-CSharp}
+      type: {class: ProtonBeamSettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
       data:
         damageType: 7
         damage: 3000
         beamColor: {r: 0.04, g: 0.32, b: 1, a: 1}
     - rid: 7607833764655792235
-      type: {class: HarmonicBombSettings, ns: EmpireAtWar.Services.ShipAbilities.Abilities,
-        asm: Assembly-CSharp}
+      type: {class: HarmonicBombSettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
       data:
         radius: 336
         damage: 360

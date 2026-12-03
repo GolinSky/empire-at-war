@@ -111,7 +111,7 @@ namespace EmpireAtWar.Tests.Editor
             int changes = 0;
             modifiers.Changed += () => changes++;
 
-            modifiers.AddSensorJamming();
+            modifiers.AddSensorJamming(0.8f);
             modifiers.RemoveSensorJamming();
             modifiers.SetFocusFire(null, 1.5f);
             modifiers.ClearFocusFire();
