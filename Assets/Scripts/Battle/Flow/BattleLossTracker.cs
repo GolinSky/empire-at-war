@@ -116,7 +116,7 @@ namespace EmpireAtWar.Battle.Flow
                     ? () => Record(entity.Owner, BattleLossKind.Ship, (int)type.ShipType)
                     : () => Record(entity.Owner, BattleLossKind.Squadron, (int)type.SquadronType);
             }
-            else if (entity.TryGetFacade(out IStructureSaveFacade structure))
+            else if (entity.TryGetFacade(out IStructureKindFacade structure))
             {
                 onDestroy = structure.Kind switch
                 {

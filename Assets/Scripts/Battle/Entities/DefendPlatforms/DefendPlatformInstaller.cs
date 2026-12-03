@@ -35,7 +35,7 @@ namespace EmpireAtWar.Battle.Entities.DefendPlatforms
             builder.Register<DefendPlatformTooltipFacade>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<DefendPlatformTypeFacade>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<StructureKindFacade>(Lifetime.Singleton).AsImplementedInterfaces()
-                .WithParameter(StructureKind.DefendPlatform);
+                .WithParameter(StructureKind.DefendPlatform).WithParameter("typeId", (int)_type);
             builder.Register<StructureSaveFacade>(Lifetime.Singleton).AsImplementedInterfaces()
                 .WithParameter(StructureKind.DefendPlatform).WithParameter("type", (int)_type);
             if (isProductionBase) builder.Register<ProductionBaseFacade>(Lifetime.Singleton).AsImplementedInterfaces();

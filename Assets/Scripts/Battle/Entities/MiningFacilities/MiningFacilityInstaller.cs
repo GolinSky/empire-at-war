@@ -51,6 +51,9 @@ namespace EmpireAtWar.Battle.Entities.MiningFacilities
             EntityFeatureBindings.RegisterRadar(builder, Bindings);
             EntityFeatureBindings.RegisterFog(builder, Bindings, !LocalPlayer.IsFriendly(Owner));
             EntityFeatureBindings.RegisterStructureVision(builder);
+            // Registered last: mining facilities gained the kind facade after the other facades were in place.
+            builder.Register<StructureKindFacade>(Lifetime.Singleton).AsImplementedInterfaces()
+                .WithParameter(StructureKind.MiningFacility).WithParameter("typeId", (int)_type);
         }
     }
 }

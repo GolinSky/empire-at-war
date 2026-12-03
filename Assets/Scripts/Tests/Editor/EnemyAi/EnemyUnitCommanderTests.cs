@@ -4977,6 +4977,7 @@ namespace EmpireAtWar.Tests.Editor
             public bool IsUnit { get; set; } = true;
             public bool IsDefendPlatform { get; set; }
             public StructureKind Kind => StructureKind.DefendPlatform;
+            public int TypeId => 0;
             public bool IsMine { get; set; }
             public float GrossIncome { get; set; }
             public bool IsBase { get; set; }

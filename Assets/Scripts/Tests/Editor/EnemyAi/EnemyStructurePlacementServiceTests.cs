@@ -625,6 +625,7 @@ namespace EmpireAtWar.Tests.Editor
             public IHealthModelObserver HealthModel => this;
             public PlayerId Owner => TestPlayers.Enemy;
             public StructureKind Kind => StructureKind.DefendPlatform;
+            public int TypeId => 0;
             public ShipClass ShipClass => ShipClass.Structure;
             public IReadOnlyList<IReadOnlyHardPointModel> HardPointModels => Array.Empty<IReadOnlyHardPointModel>();
             public float Hull => 1f;

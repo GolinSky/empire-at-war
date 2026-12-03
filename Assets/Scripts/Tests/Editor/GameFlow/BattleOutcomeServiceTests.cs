@@ -311,11 +311,9 @@ namespace EmpireAtWar.Tests.Editor
             tracker.Initialize();
             var level = new SecondStationLevelModel();
             var station = CreateEntity(entities, 1, TestPlayers.Human,
-                new StructureSaveFacade(1, TestPlayers.Human, StructureKind.SecondStation, (int)FactionType.Republic,
-                    null, null), new StationLevelFacade(level));
+                new StructureKindFacade(StructureKind.SecondStation, (int)FactionType.Republic), new StationLevelFacade(level));
             var platform = CreateEntity(entities, 2, TestPlayers.Enemy,
-                new StructureSaveFacade(2, TestPlayers.Enemy, StructureKind.DefendPlatform, (int)DefendPlatformType.GolanIII,
-                    null, null));
+                new StructureKindFacade(StructureKind.DefendPlatform, (int)DefendPlatformType.GolanIII));
             station.Initialize();
             platform.Initialize();
             state.SetState(BattleState.Running);
@@ -333,8 +331,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(stationLoss.StationLevel, Is.EqualTo(3));
             Assert.That(stationLoss.Count, Is.EqualTo(1));
             var rebuiltPlatform = CreateEntity(entities, 3, TestPlayers.Enemy,
-                new StructureSaveFacade(3, TestPlayers.Enemy, StructureKind.DefendPlatform, (int)DefendPlatformType.GolanIII,
-                    null, null));
+                new StructureKindFacade(StructureKind.DefendPlatform, (int)DefendPlatformType.GolanIII));
             rebuiltPlatform.Initialize();
             ((Health)rebuiltPlatform.HealthModel).Destroy();
             BattleUnitLoss platformLoss = tracker.GetEnemyLosses().Single();

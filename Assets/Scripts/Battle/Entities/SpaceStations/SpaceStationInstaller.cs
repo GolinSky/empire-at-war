@@ -50,7 +50,8 @@ namespace EmpireAtWar.Battle.Entities.SpaceStations
                 builder.RegisterInstance(_secondStationLevel).As<IFactionLevelObserver>();
                 builder.Register<SecondStationFacade>(Lifetime.Singleton).AsImplementedInterfaces();
             }
-            builder.Register<StructureKindFacade>(Lifetime.Singleton).AsImplementedInterfaces().WithParameter(kind);
+            builder.Register<StructureKindFacade>(Lifetime.Singleton).AsImplementedInterfaces().WithParameter(kind)
+                .WithParameter("typeId", (int)_factionType);
             builder.Register<StructureSaveFacade>(Lifetime.Singleton).AsImplementedInterfaces()
                 .WithParameter(kind).WithParameter("type", (int)_factionType);
             EntityFeatureBindings.RegisterSelection(builder, Bindings, SelectionType.Base, SelectionType.Base);

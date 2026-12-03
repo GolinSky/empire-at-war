@@ -626,7 +626,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _reservedCaptureObjectives = null;
             CollectCaptureObjectives();
             PlayerId focusEnemy = FindFocusEnemy(home);
-            GameEntity enemyBase = FindClosestEntity(EntityRoles.IsPlayerBase, owner => owner == focusEnemy, home);
+            GameEntity enemyBase = FindClosestEntity(SpaceStationRoles.IsPlayerBase, owner => owner == focusEnemy, home);
             _strategicCenter = enemyBase == null ? home :
                 (home + enemyBase.GetFacade<IEntityTransformFacade>().Transform.position) * 0.5f;
             _zoneCandidates.Clear();
@@ -1344,7 +1344,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool spendsOnFleet = _faction.IsAtUnitCap || _faction.HasAssaultSurplus;
             EndGameSituation = spendsOnFleet && _faction.IsAtTopLevel;
             GameEntity hostileBase = spendsOnFleet
-                ? FindClosestEntity(EntityRoles.IsPlayerBase, owner => owner == focusEnemy, origin) : null;
+                ? FindClosestEntity(SpaceStationRoles.IsPlayerBase, owner => owner == focusEnemy, origin) : null;
             PressSituation = hostileBase != null && !_fleetForce.IsEmpty &&
                 ClampAdvantage(GetTradeCorrection(focusEnemy, now) * RateReachAt(_fleetForce, fleetValue,
                     hostileBase.GetFacade<IEntityTransformFacade>().Transform.position, false)) >=
@@ -1516,7 +1516,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _teamPicture.Cooperation.FocusEnemy = focusEnemy;
             }
             GameEntity enemyBaseTarget = allyAssaultStation ??
-                FindClosestEntity(EntityRoles.IsPlayerBase, owner => owner == focusEnemy, origin);
+                FindClosestEntity(SpaceStationRoles.IsPlayerBase, owner => owner == focusEnemy, origin);
             _strategicCenter = enemyBaseTarget == null ? home :
                 (home + enemyBaseTarget.GetFacade<IEntityTransformFacade>().Transform.position) * 0.5f;
             float now = Time.time;
@@ -2045,7 +2045,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private PlayerId FindFocusEnemy(Vector3 home)
         {
             PlayerId self = _owner.Id;
-            GameEntity closestStation = FindClosestEntity(EntityRoles.IsPlayerBase,
+            GameEntity closestStation = FindClosestEntity(SpaceStationRoles.IsPlayerBase,
                 owner => _playerRoster.IsHostile(self, owner),
                 home);
             PlayerId focus;
@@ -2059,7 +2059,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 // Allies keep the team's focus while that enemy still has a living station.
                 PlayerId shared = _teamPicture.Cooperation.FocusEnemy;
                 if (!shared.IsNone && shared != closestStation.Owner && _playerRoster.IsHostile(self, shared) &&
-                    FindClosestEntity(EntityRoles.IsPlayerBase, owner => owner == shared, home) != null)
+                    FindClosestEntity(SpaceStationRoles.IsPlayerBase, owner => owner == shared, home) != null)
                     return shared;
                 focus = closestStation.Owner;
             }

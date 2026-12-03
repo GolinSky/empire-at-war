@@ -1,5 +1,3 @@
-using EmpireAtWar.Battle.Entities.SpaceStations;
-
 namespace EmpireAtWar.Battle.Entities
 {
     public static class EntityRoles
@@ -11,8 +9,6 @@ namespace EmpireAtWar.Battle.Entities
 
         public static bool IsSquadron(this IEntity entity) =>
             entity.TryGetFacade(out IUnitTypeFacade unit) && unit.UnitTypeId.IsSquadron;
-
-        public static bool IsPlayerBase(this IEntity entity) => entity.TryGetFacade(out IPlayerBaseFacade _);
 
         public static bool IsSameUnitType(this IEntity entity, IEntity other) =>
             entity.TryGetFacade(out IUnitTypeFacade unit) &&
