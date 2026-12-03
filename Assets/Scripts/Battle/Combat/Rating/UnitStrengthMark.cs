@@ -47,7 +47,7 @@ namespace EmpireAtWar.Battle.Combat
             return new UnitStrengthMark(defense * SpeedFactor(profile.Speed), defense, durability);
         }
 
-        public static float SpeedFactor(float speed) => speed <= 0f ? 1f :
+        internal static float SpeedFactor(float speed) => speed <= 0f ? 1f :
             Math.Min(MAX_SPEED_FACTOR, Math.Max(MIN_SPEED_FACTOR,
                 (float)Math.Pow(speed / REFERENCE_SPEED, SPEED_EXPONENT)));
 
