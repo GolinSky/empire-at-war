@@ -11,8 +11,6 @@ using EmpireAtWar.Platform.Camera;
 using EmpireAtWar.Platform.Input;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;
-using EmpireAtWar.Ui.Base.Tooltip;
-using EmpireAtWar.Ui.Hud.Shared;
 using VContainer;
 using EmpireAtWar.Lifecycle;
 using Unity.Profiling;
@@ -43,8 +41,6 @@ namespace EmpireAtWar.Battle.Map
         private IPlayerRegistry _playerRegistry;
         private IPlayerRoster _playerRoster;
         private ILocalPlayer _localPlayer;
-        private PlayerDisplayNames _playerNames;
-        private ITooltipService _tooltipService;
         private INotifier<BattleMap> _battleMap;
         private IPlayerCommandSink _commands;
         private PlayerCommandHandlers _commandHandlers;
@@ -84,8 +80,6 @@ namespace EmpireAtWar.Battle.Map
             IPlayerRegistry playerRegistry,
             IPlayerRoster playerRoster,
             ILocalPlayer localPlayer,
-            PlayerDisplayNames playerNames,
-            ITooltipService tooltipService,
             INotifier<BattleMap> battleMap,
             CaptureSiteData data,
             MapGenerationSettings mapSettings,
@@ -97,7 +91,6 @@ namespace EmpireAtWar.Battle.Map
             _commandHandlers = commandHandlers;
             _areaWriter = areaWriter;
             _battleMap = battleMap;
-            _tooltipService = tooltipService;
             _shipService = shipService;
             _squadronRegistry = squadronRegistry;
             _data = data;
@@ -109,7 +102,6 @@ namespace EmpireAtWar.Battle.Map
             _playerRegistry = playerRegistry;
             _playerRoster = playerRoster;
             _localPlayer = localPlayer;
-            _playerNames = playerNames;
             _strengthSampler = new CaptureStrengthSampler(shipService, squadronRegistry, playerRoster, data.SquadronCaptureWeight);
         }
 
@@ -130,7 +122,7 @@ namespace EmpireAtWar.Battle.Map
                     captureDuration: view.CaptureDuration, captureSpeedPerNetShip: _data.CaptureSpeedPerNetShip, relations: _playerRoster, startingOwner: view.StartingOwner,
                     facilityType: _data.GetAllowedFacilities(view.Kind)[0]);
                 CaptureSite site = new CaptureSite(model: model, view: view, data: _data, localPlayer: _localPlayer,
-                    tooltipService: _tooltipService, playerNames: _playerNames, kind: view.Kind, pointId: view.PointId);
+                    kind: view.Kind, pointId: view.PointId);
                 _sites.Add(site);
                 site.Captured += HandleSiteCaptured;
                 site.Lost += HandleSiteLost;
@@ -177,7 +169,6 @@ namespace EmpireAtWar.Battle.Map
                 site.Lost -= HandleSiteLost;
                 site.StatusChanged -= HandleStatusChanged;
                 site.ConstructionCompleted -= HandleConstructionCompleted;
-                site.Dispose();
             }
 
             _sites.Clear();

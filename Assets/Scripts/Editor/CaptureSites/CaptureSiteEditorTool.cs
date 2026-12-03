@@ -195,7 +195,6 @@ namespace EmpireAtWar.Editor.CaptureSites
             serializedRing.FindProperty("contestedColor").colorValue = new Color(1f, .75f, .1f, .07f);
             serializedRing.ApplyModifiedPropertiesWithoutUndo();
             serializedView.FindProperty("captureRing").objectReferenceValue = captureRing;
-            serializedView.FindProperty("tooltipHover").objectReferenceValue = root.AddComponent<TooltipHoverView>();
             serializedView.FindProperty("asteroidRocks").objectReferenceValue = rocks.transform;
             serializedView.FindProperty("statusCanvas").objectReferenceValue = canvas;
             serializedView.FindProperty("progressFill").objectReferenceValue = progress;

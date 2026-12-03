@@ -1,14 +1,11 @@
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Core;
-using EmpireAtWar.Ui.Base.Tooltip;
-using EmpireAtWar.Ui.Hud.Map;
-using EmpireAtWar.Ui.Hud.Shared;
 using System;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Map
 {
-    public sealed class CaptureSite : ICaptureSite, IDisposable
+    public sealed class CaptureSite : ICaptureSite
     {
         private const float MINING_CAPTURE_RANGE_MULTIPLIER = 1.5f;
 
@@ -16,9 +13,6 @@ namespace EmpireAtWar.Battle.Map
         private readonly ILocalPlayer _localPlayer;
         private readonly CaptureSiteModel _model;
         private readonly CaptureSiteData _data;
-        private readonly PlayerDisplayNames _playerNames;
-        private readonly TooltipRequests _tooltips;
-        private readonly TooltipHoverSubscription _tooltipHover;
         private SiteFacilityType? _renderedFacilityType;
         private string _facilityName;
 
@@ -60,9 +54,8 @@ namespace EmpireAtWar.Battle.Map
         public CaptureSite(
             ICaptureSiteComponent view,
             ILocalPlayer localPlayer,
-            ITooltipService tooltipService,
             CaptureSiteModel model,
-            CaptureSiteData data, PlayerDisplayNames playerNames, CaptureSiteKind kind = CaptureSiteKind.Mining, int pointId = -1)
+            CaptureSiteData data, CaptureSiteKind kind = CaptureSiteKind.Mining, int pointId = -1)
         {
             Kind = kind;
             PointId = pointId;
@@ -70,17 +63,8 @@ namespace EmpireAtWar.Battle.Map
             _model = model;
             _view = view;
             _data = data;
-            _playerNames = playerNames;
-            _tooltips = new TooltipRequests(tooltipService);
-            _tooltipHover = new TooltipHoverSubscription(
-                view.TooltipHover, HandleTooltipHover, _tooltips);
             Render();
             SetVisibility(false);
-        }
-
-        public void Dispose()
-        {
-            _tooltipHover.Dispose();
         }
 
         public SiteFacilityCost GetCost(SiteFacilityType facilityType)
@@ -165,9 +149,5 @@ namespace EmpireAtWar.Battle.Map
             bool isCapturing = _model.CapturingPlayer != PlayerId.None || _model.IsContested;
             _view.SetVisibility(true, isVisible && isCapturing);
         }
-
-        private void HandleTooltipHover(object key, TooltipAnchor anchor, object source)
-            => _tooltips.Show(source, key, anchor, () => IsRevealed,
-                () => CaptureSiteTooltipSource.BuildContent(this, _data, _playerNames));
     }
 }

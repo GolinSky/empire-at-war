@@ -28,23 +28,20 @@ namespace EmpireAtWar.Tests.Editor
         {
             _tooltipObject = new GameObject("Capture site tooltip");
             _tooltipObject.SetActive(false);
-            _view = new FakeView(_tooltipObject.AddComponent<TooltipHoverView>());
+            _view = new FakeView();
             _roster = TestPlayers.CreateDuel();
             _playerNames = new PlayerDisplayNames(
                 new OnlineMatchService(null, new OnlineRecoveryProgress(), new SteamPlatform(apiEnabled: false)), _roster);
             _data = AssetDatabase.LoadAssetAtPath<CaptureSiteData>(
                 "Assets/Settings/Data/Models/CaptureSites/CaptureSiteData.asset");
             Assert.That(_data, Is.Not.Null);
-            TooltipService tooltips = new TooltipService(new FixedClock(), new TooltipModel(),
-                new TooltipTiming(0.35f, 0.1f));
             _presenter = new CaptureSite(_view, TestPlayers.CreateLocalPlayer(_roster),
-                tooltips, new CaptureSiteModel(_roster, 10f, 1f), _data, _playerNames);
+                new CaptureSiteModel(_roster, 10f, 1f), _data);
         }
 
         [TearDown]
         public void TearDown()
         {
-            _presenter.Dispose();
             Object.DestroyImmediate(_tooltipObject);
         }
 
@@ -280,12 +277,10 @@ namespace EmpireAtWar.Tests.Editor
         {
             if (type == SiteFacilityType.QuadLaserSatellite)
             {
-                _presenter.Dispose();
-                var tooltips = new TooltipService(new FixedClock(), new TooltipModel(), new TooltipTiming(0.35f, 0.1f));
                 var data = AssetDatabase.LoadAssetAtPath<CaptureSiteData>(
                     "Assets/Settings/Data/Models/CaptureSites/CaptureSiteData.asset");
                 _presenter = new CaptureSite(_view, TestPlayers.CreateLocalPlayer(_roster),
-                    tooltips, new CaptureSiteModel(_roster, 10f, 1f), data, _playerNames, CaptureSiteKind.Satellite);
+                    new CaptureSiteModel(_roster, 10f, 1f), data, CaptureSiteKind.Satellite);
             }
             CaptureSitesSystem system = CreateSystem();
             var registry = new PlayerRegistry();
@@ -346,14 +341,8 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
-        private sealed class FixedClock : ITooltipClock
-        {
-            public float DeltaTime => 0f;
-        }
-
         private sealed class FakeView : ICaptureSiteComponent
         {
-            public TooltipHoverView TooltipHover { get; }
             public Vector3 Center { get; }
             public float HitDistance { get; set; } = float.PositiveInfinity;
             public float PointerHitDistance(Ray ray) => HitDistance;
@@ -363,9 +352,8 @@ namespace EmpireAtWar.Tests.Editor
             public bool IsVisible { get; private set; }
             public bool ShowStatus { get; private set; }
 
-            public FakeView(TooltipHoverView tooltipHover, Vector3 center = default)
+            public FakeView(Vector3 center = default)
             {
-                TooltipHover = tooltipHover;
                 Center = center;
             }
 

@@ -1,12 +1,10 @@
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Ui.Base.Tooltip;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Map
 {
     public interface ICaptureSiteComponent
     {
-        TooltipHoverView TooltipHover { get; }
 
         Vector3 Center { get; }
         float Radius { get; }

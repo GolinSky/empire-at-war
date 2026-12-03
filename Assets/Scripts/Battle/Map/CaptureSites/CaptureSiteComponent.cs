@@ -1,7 +1,6 @@
 using EmpireAtWar.Battle.Players;
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Ui.Base.Tooltip;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -17,7 +16,6 @@ namespace EmpireAtWar.Battle.Map
         [SerializeField] private Canvas statusCanvas;
         [SerializeField] private Image progressFill;
         [SerializeField] private TMP_Text statusText;
-        [SerializeField] private TooltipHoverView tooltipHover;
         private Camera _camera;
         private RectTransform _canvasTransform;
         private (OwnerRelation, CaptureSiteState, string, OwnerRelation, int, int, bool) _statusKey;
@@ -37,8 +35,6 @@ namespace EmpireAtWar.Battle.Map
             StartingOwner = owner;
             PointId = pointId;
         }
-
-        public TooltipHoverView TooltipHover => tooltipHover;
 
         public void ConfigureSettings(CaptureSiteSettings settings) => _settings = settings;
 
