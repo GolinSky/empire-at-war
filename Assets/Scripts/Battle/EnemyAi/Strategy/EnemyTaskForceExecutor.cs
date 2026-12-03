@@ -109,7 +109,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             // W49: a new state that sends the ships to the point they already hold or head for keeps their assignments.
             Vector3? orderPoint = GetOrderPoint(decision.State, context);
             bool samePoint = orderPoint.HasValue && _lastOrderPoint.HasValue &&
-                PlanarDistance(orderPoint.Value, _lastOrderPoint.Value) <= ORDER_POINT_KEEP_DISTANCE;
+                EnemyZoneGeometry.PlanarDistance(orderPoint.Value, _lastOrderPoint.Value) <= ORDER_POINT_KEEP_DISTANCE;
             _lastOrderPoint = orderPoint;
             if (_memory.LastState != decision.State && !samePoint)
             {
@@ -249,8 +249,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             Vector3 center = Vector3.zero;
             foreach (IShipEntity ship in context.Ships) center += ship.WorldPosition;
             center /= context.Ships.Count;
-            if (PlanarDistance(center, _rearPoint) <= FleetCohesion.RADIUS ||
-                PlanarDistance(center, attackerPosition) <= standOff)
+            if (EnemyZoneGeometry.PlanarDistance(center, _rearPoint) <= FleetCohesion.RADIUS ||
+                EnemyZoneGeometry.PlanarDistance(center, attackerPosition) <= standOff)
             {
                 _rearReached = true;
                 return false;
@@ -372,7 +372,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 bool arrived = _memory.AssignedShips.Contains(ship) && ship.CurrentOrder == UnitOrderType.None &&
                     (!context.RetreatAnchor.HasValue ||
-                     PlanarDistance(ship.WorldPosition, context.RetreatAnchor.Value) <=
+                     EnemyZoneGeometry.PlanarDistance(ship.WorldPosition, context.RetreatAnchor.Value) <=
                      FleetCohesion.RADIUS + ship.NavigationRadius);
                 if (!anchorChanged && (ship.CurrentOrder == UnitOrderType.Retreat || arrived)) continue;
                 receivers.Add(context.Receivers[ship]);
@@ -386,12 +386,6 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (IShipEntity ship in context.Ships) _memory.AssignedShips.Add(ship);
         }
 
-        private static float PlanarDistance(Vector3 from, Vector3 to)
-        {
-            Vector3 offset = from - to;
-            offset.y = 0f;
-            return offset.magnitude;
-        }
 
         /// <summary>
         /// How many of <paramref name="ships"/> (the first <paramref name="count"/>) may hold <paramref name="target"/> as

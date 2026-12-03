@@ -92,7 +92,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     _capture.IsCaptureReserved(candidate.Id) || IsInZoneReservedByAlly(candidate.Position) ||
                     _capture.IsBesideAlliedAiBase(candidate)) continue;
                 _zoneCandidates.Add(candidate);
-                _zonePriorities.Add(PlanarDistance(home, candidate.Position) - _capture.GetCaptureScore(home, candidate));
+                _zonePriorities.Add(EnemyZoneGeometry.PlanarDistance(home, candidate.Position) - _capture.GetCaptureScore(home, candidate));
             }
             AddKeptZoneCandidates(home);
             _zoneObjectives.Collect(_zoneCandidates, _zonePriorities, home, speed, _targets.IsNearHostileBaseCheck);
@@ -160,7 +160,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 var kept = new EnemyCaptureObjective(_teamPicture.GetZoneId(i), EnemyCaptureObjectiveType.ReinforcementZone,
                     zone.Owner, zone.Center, zone.Radius, 1f);
                 _zoneCandidates.Add(kept);
-                _zonePriorities.Add(PlanarDistance(home, kept.Position) - _capture.GetCaptureScore(home, kept));
+                _zonePriorities.Add(EnemyZoneGeometry.PlanarDistance(home, kept.Position) - _capture.GetCaptureScore(home, kept));
             }
         }
 
@@ -198,14 +198,14 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             if (!sighting.UnitTypeId.IsShip || !_playerRoster.IsHostile(_owner.Id, sighting.Owner)) return false;
             Vector3 position = ToVector(sighting.Position);
-            if (PlanarDistance(position, _routeDefenderEnd) <= _routeDefenderSkip) return false;
+            if (EnemyZoneGeometry.PlanarDistance(position, _routeDefenderEnd) <= _routeDefenderSkip) return false;
             Vector3 segment = _routeDefenderEnd - _routeDefenderOrigin;
             segment.y = 0f;
             Vector3 offset = position - _routeDefenderOrigin;
             offset.y = 0f;
             float lengthSquared = segment.sqrMagnitude;
             float t = lengthSquared > 0f ? Mathf.Clamp01(Vector3.Dot(offset, segment) / lengthSquared) : 0f;
-            return PlanarDistance(position, _routeDefenderOrigin + segment * t) <=
+            return EnemyZoneGeometry.PlanarDistance(position, _routeDefenderOrigin + segment * t) <=
                 EnemyStrategicContextBuilder.ROUTE_DEFENDER_REACH;
         }
 
@@ -221,12 +221,5 @@ namespace EmpireAtWar.Battle.EnemyAi
         private float GetTradeCorrection(PlayerId hostile, float now) =>
             hostile.IsNone ? 1f : _fleet.GetTradeLedger(_playerRoster.Get(hostile).Team).GetCorrection(now);
 
-        // W7: copy of EnemyStrategicContextBuilder.PlanarDistance.
-        private static float PlanarDistance(Vector3 a, Vector3 b)
-        {
-            Vector3 offset = a - b;
-            offset.y = 0f;
-            return offset.magnitude;
-        }
     }
 }

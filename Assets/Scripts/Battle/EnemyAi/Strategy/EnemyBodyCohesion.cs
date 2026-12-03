@@ -169,11 +169,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 IShipEntity ship = ships[i];
                 _memory.RallyAnchors.Remove(ship);
                 bool holding = _memory.HoldPoints.TryGetValue(ship, out Vector3 previous) &&
-                    PlanarDistance(previous, point) <= EnemyTaskForceExecutor.ORDER_POINT_KEEP_DISTANCE &&
+                    EnemyZoneGeometry.PlanarDistance(previous, point) <= EnemyTaskForceExecutor.ORDER_POINT_KEEP_DISTANCE &&
                     (ship.CurrentOrder == UnitOrderType.AttackMove && _orderFilter.WasLastSent(context.Receivers[ship],
                          UnitOrderType.AttackMove, previous, AiOrderDeduplicator.SAME_POINT_DISTANCE) ||
                      ship.CurrentOrder is UnitOrderType.None or UnitOrderType.Attack &&
-                     PlanarDistance(ship.WorldPosition, point) <= FleetCohesion.RADIUS + ship.NavigationRadius);
+                     EnemyZoneGeometry.PlanarDistance(ship.WorldPosition, point) <= FleetCohesion.RADIUS + ship.NavigationRadius);
                 if (holding) continue;
                 // The point a ship was last sent to stays its hold point until it is sent again.
                 _memory.HoldPoints[ship] = point;
@@ -227,24 +227,17 @@ namespace EmpireAtWar.Battle.EnemyAi
             center /= located;
             // A detour keeps its waypoint until the group reaches it: a new one each cycle would re-send the order.
             bool sameLeg = _transitVia.HasValue &&
-                PlanarDistance(_transitDestination, destination) <= EnemyTaskForceExecutor.ORDER_POINT_KEEP_DISTANCE &&
-                PlanarDistance(center, _transitVia.Value) > FleetCohesion.RADIUS;
+                EnemyZoneGeometry.PlanarDistance(_transitDestination, destination) <= EnemyTaskForceExecutor.ORDER_POINT_KEEP_DISTANCE &&
+                EnemyZoneGeometry.PlanarDistance(center, _transitVia.Value) > FleetCohesion.RADIUS;
             if (!sameLeg)
             {
                 Vector3 via = context.RouteVia(center, destination);
-                _transitVia = PlanarDistance(via, destination) > EnemyTaskForceExecutor.ORDER_POINT_KEEP_DISTANCE
+                _transitVia = EnemyZoneGeometry.PlanarDistance(via, destination) > EnemyTaskForceExecutor.ORDER_POINT_KEEP_DISTANCE
                     ? via : (Vector3?)null;
                 _transitDestination = destination;
             }
             _unitOrderService.IssueAttackMove(receivers, _transitVia ?? destination, MovePace.Transit);
         }
 
-        // W7: same helper in EnemyTaskForceExecutor, EnemyStrikeOrders and EnemyDefenseOrders.
-        private static float PlanarDistance(Vector3 from, Vector3 to)
-        {
-            Vector3 offset = from - to;
-            offset.y = 0f;
-            return offset.magnitude;
-        }
     }
 }

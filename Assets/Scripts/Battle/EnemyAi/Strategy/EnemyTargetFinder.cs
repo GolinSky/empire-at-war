@@ -120,7 +120,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (!sighting.UnitTypeId.IsShip || !_playerRoster.IsHostile(_owner.Id, sighting.Owner) ||
                     _intel.GetConfidence(sighting, now) <= 0f ||
-                    PlanarDistance(origin, ToVector(sighting.Position)) > LOCAL_ENGAGEMENT_RADIUS ||
+                    EnemyZoneGeometry.PlanarDistance(origin, ToVector(sighting.Position)) > LOCAL_ENGAGEMENT_RADIUS ||
                     !_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity entity) ||
                     entity.Status.IsDestroyed || entity.IsCloaked() || !_vision.IsVisible(_owner.Id, entity)) continue;
                 IHealthModelObserver health = entity.Health();
@@ -139,7 +139,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (!entry.IsMiningFacility || !_playerRoster.IsHostile(_owner.Id, entry.Owner) ||
                     entry.Entity.Status.IsDestroyed || !_vision.IsVisible(_owner.Id, entry.Entity)) continue;
-                float candidate = PlanarDistance(origin, entry.Position);
+                float candidate = EnemyZoneGeometry.PlanarDistance(origin, entry.Position);
                 if (candidate > distance) continue;
                 distance = candidate;
                 mine = entry.Entity;
@@ -289,17 +289,17 @@ namespace EmpireAtWar.Battle.EnemyAi
             // assault at another base for minutes (2026-11-26).
             if (LocalThreat != null && LocalThreat.TryGetFacade(out IUnitTypeFacade threatType) &&
                 threatType.UnitTypeId.IsShip &&
-                PlanarDistance(LocalThreat.GetFacade<IEntityTransformFacade>().Transform.position, stationPosition) <=
-                PlanarDistance(origin, stationPosition)) return LocalThreat;
+                EnemyZoneGeometry.PlanarDistance(LocalThreat.GetFacade<IEntityTransformFacade>().Transform.position, stationPosition) <=
+                EnemyZoneGeometry.PlanarDistance(origin, stationPosition)) return LocalThreat;
             GameEntity best = null;
             float bestDistance = float.PositiveInfinity;
             foreach (HostileSighting sighting in _intel.Sightings)
             {
                 Vector3 position = ToVector(sighting.Position);
                 if (!sighting.UnitTypeId.IsShip || !_playerRoster.IsHostile(_owner.Id, sighting.Owner) ||
-                    PlanarDistance(position, stationPosition) > BASE_EXCLUSION_MARGIN ||
+                    EnemyZoneGeometry.PlanarDistance(position, stationPosition) > BASE_EXCLUSION_MARGIN ||
                     _intel.GetConfidence(sighting, now) <= 0f) continue;
-                float distance = PlanarDistance(origin, position);
+                float distance = EnemyZoneGeometry.PlanarDistance(origin, position);
                 if (distance >= bestDistance ||
                     !_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity entity) ||
                     entity.Status.IsDestroyed || entity.IsCloaked()) continue;
@@ -312,10 +312,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 AiWorldSnapshot.Entry entry = structures[i];
                 if (!_playerRoster.IsHostile(_owner.Id, entry.Owner) || entry.Entity.Status.IsDestroyed ||
-                    PlanarDistance(entry.Position, stationPosition) > BASE_EXCLUSION_MARGIN ||
+                    EnemyZoneGeometry.PlanarDistance(entry.Position, stationPosition) > BASE_EXCLUSION_MARGIN ||
                     !entry.Entity.TryGetFacade(out IStructureKindFacade structure) ||
                     structure.Kind != StructureKind.DefendPlatform || !_vision.IsVisible(_owner.Id, entry.Entity)) continue;
-                float distance = PlanarDistance(origin, entry.Position);
+                float distance = EnemyZoneGeometry.PlanarDistance(origin, entry.Position);
                 if (distance >= bestDistance) continue;
                 best = entry.Entity;
                 bestDistance = distance;
@@ -332,7 +332,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (!sighting.UnitTypeId.IsShip || !_playerRoster.IsHostile(_owner.Id, sighting.Owner) ||
                     _intel.GetConfidence(sighting, now) <= 0f) continue;
-                float candidate = PlanarDistance(station, ToVector(sighting.Position));
+                float candidate = EnemyZoneGeometry.PlanarDistance(station, ToVector(sighting.Position));
                 if (candidate > LOCAL_ENGAGEMENT_RADIUS || candidate >= distance ||
                     !_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity entity) ||
                     entity.Status.IsDestroyed || entity.IsCloaked() || !_vision.IsVisible(_owner.Id, entity)) continue;
@@ -348,7 +348,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             IReadOnlyList<AiWorldSnapshot.Entry> bases = _worldSnapshot.Bases;
             for (int i = 0; i < bases.Count; i++)
                 if (_playerRoster.IsHostile(_owner.Id, bases[i].Owner) &&
-                    PlanarDistance(position, bases[i].Position) <= BASE_EXCLUSION_MARGIN)
+                    EnemyZoneGeometry.PlanarDistance(position, bases[i].Position) <= BASE_EXCLUSION_MARGIN)
                     return true;
             return false;
         }
@@ -379,12 +379,12 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private bool HostileReachesFirst(Vector3 origin, Vector3 position, float now)
         {
-            float ownDistance = PlanarDistance(origin, position);
+            float ownDistance = EnemyZoneGeometry.PlanarDistance(origin, position);
             foreach (HostileSighting sighting in _intel.Sightings)
             {
                 if (!_playerRoster.IsHostile(_owner.Id, sighting.Owner) || _intel.GetConfidence(sighting, now) <= 0f)
                     continue;
-                float distance = PlanarDistance(position, ToVector(sighting.Position));
+                float distance = EnemyZoneGeometry.PlanarDistance(position, ToVector(sighting.Position));
                 if (distance <= RAID_CONTEST_RADIUS && distance < ownDistance) return true;
             }
             return false;
@@ -395,12 +395,5 @@ namespace EmpireAtWar.Battle.EnemyAi
             return (position - origin).sqrMagnitude * (1f + _group.IonRiskWeight * _routeSafety.GetIonCost(position));
         }
 
-        // W7: copy of EnemyStrategicContextBuilder.PlanarDistance.
-        private static float PlanarDistance(Vector3 a, Vector3 b)
-        {
-            Vector3 offset = a - b;
-            offset.y = 0f;
-            return offset.magnitude;
-        }
     }
 }

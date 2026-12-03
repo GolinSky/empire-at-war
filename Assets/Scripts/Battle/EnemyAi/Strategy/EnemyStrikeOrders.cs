@@ -90,7 +90,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     foreach (IShipEntity ship in context.Strikers)
                     {
                         if (_cycleRetreatPoints.TryGetValue(ship, out Vector3 previous) &&
-                            PlanarDistance(previous, point) <= EnemyTaskForceExecutor.ORDER_POINT_KEEP_DISTANCE) continue;
+                            EnemyZoneGeometry.PlanarDistance(previous, point) <= EnemyTaskForceExecutor.ORDER_POINT_KEEP_DISTANCE) continue;
                         _cycleRetreatPoints[ship] = point;
                         _memory.StrikeTargets.Remove(ship);
                         _memory.OverflowTargets.Remove(ship);
@@ -318,8 +318,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                     if (ratesTarget)
                         return _memory.AttackForce.TargetDps(context, second)
                             .CompareTo(_memory.AttackForce.TargetDps(context, first));
-                    return PlanarDistance(first.WorldPosition, targetPosition)
-                        .CompareTo(PlanarDistance(second.WorldPosition, targetPosition));
+                    return EnemyZoneGeometry.PlanarDistance(first.WorldPosition, targetPosition)
+                        .CompareTo(EnemyZoneGeometry.PlanarDistance(second.WorldPosition, targetPosition));
                 });
                 for (int i = limit; i < _strikeOrder.Count; i++) _overflowShips.Add(_strikeOrder[i]);
                 foreach (IShipEntity ship in _overflowShips)
@@ -372,8 +372,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             _strikeOrder.Sort((first, second) =>
             {
                 int rank = StrikeRank(context, target, first).CompareTo(StrikeRank(context, target, second));
-                return rank != 0 ? rank : PlanarDistance(first.WorldPosition, targetPosition)
-                    .CompareTo(PlanarDistance(second.WorldPosition, targetPosition));
+                return rank != 0 ? rank : EnemyZoneGeometry.PlanarDistance(first.WorldPosition, targetPosition)
+                    .CompareTo(EnemyZoneGeometry.PlanarDistance(second.WorldPosition, targetPosition));
             });
             List<GameEntity> attackers = new List<GameEntity>(limit);
             List<GameEntity> overflow = new List<GameEntity>();
@@ -494,12 +494,5 @@ namespace EmpireAtWar.Battle.EnemyAi
             return receivers;
         }
 
-        // W7: same helper in EnemyTaskForceExecutor, EnemyBodyCohesion and EnemyDefenseOrders.
-        private static float PlanarDistance(Vector3 from, Vector3 to)
-        {
-            Vector3 offset = from - to;
-            offset.y = 0f;
-            return offset.magnitude;
-        }
     }
 }

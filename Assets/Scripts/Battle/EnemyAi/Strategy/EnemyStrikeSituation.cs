@@ -85,7 +85,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     closest = entity;
                     break;
                 }
-                float distance = PlanarDistance(_group.LocalOrigin, ToVector(sighting.Position));
+                float distance = EnemyZoneGeometry.PlanarDistance(_group.LocalOrigin, ToVector(sighting.Position));
                 if (distance > closestDistance || !_vision.IsVisible(_owner.Id, entity)) continue;
                 closest = entity;
                 closestDistance = distance;
@@ -123,7 +123,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             float reach = target.GetFacade<IUnitCombatObserverFacade>().WeaponRange +
                 target.GetFacade<INavigationFootprintFacade>().NavigationRadius;
-            return PlanarDistance(target.GetFacade<IEntityTransformFacade>().Transform.position, point) <= reach;
+            return EnemyZoneGeometry.PlanarDistance(target.GetFacade<IEntityTransformFacade>().Transform.position, point) <= reach;
         }
 
         public float GetHostileRepairPerSecond(GameEntity target)
@@ -167,7 +167,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 AiWorldSnapshot.Entry entry = structures[i];
                 if (!_playerRoster.IsAllied(_owner.Id, entry.Owner) || entry.Entity.Status.IsDestroyed ||
                     !entry.Entity.TryGetFacade(out IRepairSourceFacade source) || !source.CanRepair) continue;
-                float distance = PlanarDistance(origin, entry.Position);
+                float distance = EnemyZoneGeometry.PlanarDistance(origin, entry.Position);
                 if (distance >= bestDistance) continue;
                 Vector3 toOrigin = origin - entry.Position;
                 toOrigin.y = 0f;
@@ -219,16 +219,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < sightings.Count; i++)
                 if (sightings[i].EntityId != target.Id && sightings[i].UnitTypeId.IsShip &&
                     _playerRoster.IsHostile(_owner.Id, sightings[i].Owner) &&
-                    PlanarDistance(ToVector(sightings[i].Position), point) <= FALLBACK_HOSTILE_REACH) return true;
+                    EnemyZoneGeometry.PlanarDistance(ToVector(sightings[i].Position), point) <= FALLBACK_HOSTILE_REACH) return true;
             return false;
         }
 
-        // W7: copy of EnemyStrategicContextBuilder.PlanarDistance.
-        private static float PlanarDistance(Vector3 a, Vector3 b)
-        {
-            Vector3 offset = a - b;
-            offset.y = 0f;
-            return offset.magnitude;
-        }
     }
 }

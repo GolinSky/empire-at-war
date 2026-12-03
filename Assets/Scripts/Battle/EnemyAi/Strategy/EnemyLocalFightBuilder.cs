@@ -114,7 +114,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             _nearby.BuildHostilesNear(_group.LocalThreatForce, origin, LOCAL_ENGAGEMENT_RADIUS);
             _nearby.BuildOwnNear(_group.LocalOwnForce, origin, LOCAL_ENGAGEMENT_RADIUS);
-            float deathDistance = PlanarDistance(origin, _lastDeathPosition);
+            float deathDistance = EnemyZoneGeometry.PlanarDistance(origin, _lastDeathPosition);
             if (!_group.GroupScoped || now - _lastDeathTime > DEATH_RERATE_SECONDS ||
                 deathDistance <= DEATH_RERATE_MIN_DISTANCE || deathDistance > LOCAL_ENGAGEMENT_RADIUS) return origin;
             _nearby.BuildHostilesNear(_deathThreatForce, _lastDeathPosition, LOCAL_ENGAGEMENT_RADIUS);
@@ -138,7 +138,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             float ownValue = 0f;
             for (int i = 0; i < ownShips.Count; i++)
-                if (PlanarDistance(ownShips[i].WorldPosition, origin) <= LOCAL_ENGAGEMENT_RADIUS &&
+                if (EnemyZoneGeometry.PlanarDistance(ownShips[i].WorldPosition, origin) <= LOCAL_ENGAGEMENT_RADIUS &&
                     _groupShipTypes.TryGetValue(ownShips[i].EntityId, out UnitTypeId type))
                     ownValue += _forceBuilder.GetProfile(type).Price;
             float hostileValue = 0f;
@@ -148,7 +148,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 HostileSighting sighting = sightings[i];
                 if (!sighting.UnitTypeId.IsShip || !_playerRoster.IsHostile(_owner.Id, sighting.Owner) ||
-                    PlanarDistance(ToVector(sighting.Position), origin) > LOCAL_ENGAGEMENT_RADIUS) continue;
+                    EnemyZoneGeometry.PlanarDistance(ToVector(sighting.Position), origin) > LOCAL_ENGAGEMENT_RADIUS) continue;
                 hostileValue += _forceBuilder.GetProfile(sighting.UnitTypeId).Price;
                 if (hostileOwner.IsNone) hostileOwner = sighting.Owner;
             }
@@ -162,7 +162,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 HostileSighting sighting = sightings[i];
                 if (!sighting.UnitTypeId.IsShip || !_playerRoster.IsHostile(_owner.Id, sighting.Owner) ||
-                    PlanarDistance(ToVector(sighting.Position), origin) > LOCAL_ENGAGEMENT_RADIUS) continue;
+                    EnemyZoneGeometry.PlanarDistance(ToVector(sighting.Position), origin) > LOCAL_ENGAGEMENT_RADIUS) continue;
                 _fight.TrackHostile(sighting.EntityId, _playerRoster.Get(sighting.Owner).Team,
                     _forceBuilder.GetProfile(sighting.UnitTypeId).Price);
             }
@@ -201,12 +201,5 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool IsHostileGone(long entityId) =>
             !_entityLocator.TryGetEntity(entityId, out GameEntity entity) || entity.Status.IsDestroyed;
 
-        // W7: copy of EnemyStrategicContextBuilder.PlanarDistance.
-        private static float PlanarDistance(Vector3 a, Vector3 b)
-        {
-            Vector3 offset = a - b;
-            offset.y = 0f;
-            return offset.magnitude;
-        }
     }
 }

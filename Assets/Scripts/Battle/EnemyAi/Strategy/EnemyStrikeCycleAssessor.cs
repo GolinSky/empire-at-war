@@ -242,7 +242,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (found)
                 {
                     _lastSafePoint = point;
-                    _safePointDistance = PlanarDistance(centre, point);
+                    _safePointDistance = EnemyZoneGeometry.PlanarDistance(centre, point);
                 }
             }
             input.HasSafePoint = SafePoint.HasValue;
@@ -251,7 +251,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 input.SafePointIsStationCover = _safePointKind == EnemyStrikeFallbackKind.Station;
                 input.SafePointDistance = _safePointDistance;
                 input.SlowestStrikerSpeed = slowest;
-                input.TravelSeconds = slowest > 0f ? PlanarDistance(targetPosition, safePoint) / slowest : float.PositiveInfinity;
+                input.TravelSeconds = slowest > 0f ? EnemyZoneGeometry.PlanarDistance(targetPosition, safePoint) / slowest : float.PositiveInfinity;
                 input.IsHullRepairAvailable = _situation.HasFieldRepairs(_strikers[0].Owner) ||
                     _situation.IsRepairCovered(safePoint);
                 input.IsChased = frozen && _situation.CanTargetReach(target, safePoint);
@@ -261,11 +261,5 @@ namespace EmpireAtWar.Battle.EnemyAi
             input.HaveStrikersArrived = _decisionsInPhase >= 1 && !anyRetreating;
         }
 
-        private static float PlanarDistance(Vector3 from, Vector3 to)
-        {
-            Vector3 offset = from - to;
-            offset.y = 0f;
-            return offset.magnitude;
-        }
     }
 }

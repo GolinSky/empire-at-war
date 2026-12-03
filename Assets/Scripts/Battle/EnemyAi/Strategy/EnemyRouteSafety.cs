@@ -166,7 +166,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 clearance = escaping ? Mathf.Max(clearance, ship.NavigationRadius) :
                     Mathf.Min(clearance, ship.NavigationRadius);
-                float distance = PlanarDistance(ship.WorldPosition, destination);
+                float distance = EnemyZoneGeometry.PlanarDistance(ship.WorldPosition, destination);
                 if (escaping && distance > EnemyRecoveryAnchor.LOCAL_ANCHOR_RANGE)
                 {
                     _objectiveSafetyReason = "retreat destination is too far from a ship in this group.";
@@ -200,7 +200,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _objectiveSafetyReason = "destination ion cost exceeds the current position.";
                 return false;
             }
-            if (!escaping && objectiveId != null && PlanarDistance(origin, destination) <= Mathf.Epsilon)
+            if (!escaping && objectiveId != null && EnemyZoneGeometry.PlanarDistance(origin, destination) <= Mathf.Epsilon)
             {
                 ForceComposition cachedThreat = _teamPicture.GetOrBuildObjectiveThreat(objectiveId, destination, radius);
                 return IsThreatSafe(cachedThreat, safetyScale, escaping);
@@ -225,7 +225,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (IShipEntity ship in _group.OwnShips)
             {
                 clearance = Mathf.Min(clearance, ship.NavigationRadius);
-                alreadyInside |= PlanarDistance(ship.WorldPosition, destination) <= radius;
+                alreadyInside |= EnemyZoneGeometry.PlanarDistance(ship.WorldPosition, destination) <= radius;
             }
             if (!alreadyInside && !_navigation.IsPositionClear(destination, clearance, includeReservations: false))
             {
@@ -270,18 +270,18 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (IsFleetUnderFire(Time.time)) return null;
             foreach (AiWorldSnapshot.Entry station in _worldSnapshot.Bases)
                 if (_playerRoster.IsAllied(_owner.Id, station.Owner) &&
-                    PlanarDistance(origin, station.Position) <= LOCAL_ENGAGEMENT_RADIUS) return null;
+                    EnemyZoneGeometry.PlanarDistance(origin, station.Position) <= LOCAL_ENGAGEMENT_RADIUS) return null;
             // 2026-11-28: the nearest held zone in a straight line was often across the map, through the centre and
             // the zones the enemy held; ~37 of ~130 Rebel losses died on the way. A point behind hostile ground is
             // skipped; with none left the group does not withdraw.
             Vector3? best = CrossesHostileGround(origin, home) ? (Vector3?)null : home;
-            float bestDistance = best.HasValue ? PlanarDistance(origin, home) : float.PositiveInfinity;
+            float bestDistance = best.HasValue ? EnemyZoneGeometry.PlanarDistance(origin, home) : float.PositiveInfinity;
             foreach (ReinforcementZone zone in _zones.Zones)
             {
                 if (zone.IsContested || zone.Owner.IsNone || !_playerRoster.IsAllied(_owner.Id, zone.Owner)) continue;
                 if (EnemyZoneGeometry.IsInZone(zone, origin)) return null;
                 if (_zoneObjectives.HasHostileNear(zone.Center, zone.Radius)) continue;
-                float distance = PlanarDistance(origin, zone.Center);
+                float distance = EnemyZoneGeometry.PlanarDistance(origin, zone.Center);
                 if (distance >= bestDistance) continue;
                 Vector3 point = ToVector(ToPoint(zone.Center));
                 if (CrossesHostileGround(origin, point)) continue;
@@ -313,14 +313,14 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         internal static bool IsRouteThrough(Vector3 origin, Vector3 destination, Vector3 centre, float radius)
         {
-            if (PlanarDistance(origin, centre) <= radius) return false;
+            if (EnemyZoneGeometry.PlanarDistance(origin, centre) <= radius) return false;
             Vector3 segment = destination - origin;
             segment.y = 0f;
             Vector3 offset = centre - origin;
             offset.y = 0f;
             float lengthSquared = segment.sqrMagnitude;
             float along = lengthSquared > 0f ? Mathf.Clamp01(Vector3.Dot(offset, segment) / lengthSquared) : 0f;
-            return PlanarDistance(origin + segment * along, centre) <= radius;
+            return EnemyZoneGeometry.PlanarDistance(origin + segment * along, centre) <= radius;
         }
 
         /// <summary>
@@ -416,11 +416,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 ReinforcementZone zone = zones[i];
                 if (zone.Owner.IsNone || !_playerRoster.IsHostile(_owner.Id, zone.Owner) ||
                     _playerRoster.Get(zone.Owner).IsAi ||
-                    PlanarDistance(destination, zone.Center) <= zone.Radius + radius) continue;
+                    EnemyZoneGeometry.PlanarDistance(destination, zone.Center) <= zone.Radius + radius) continue;
                 Vector3 offset = zone.Center - origin;
                 offset.y = 0f;
                 float t = lengthSquared > 0f ? Mathf.Clamp01(Vector3.Dot(offset, segment) / lengthSquared) : 0f;
-                if (PlanarDistance(zone.Center, origin + segment * t) <= zone.Radius + radius) return true;
+                if (EnemyZoneGeometry.PlanarDistance(zone.Center, origin + segment * t) <= zone.Radius + radius) return true;
             }
             for (int i = 0; i < structures.Count; i++)
             {
@@ -430,7 +430,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 Vector3 offset = entry.Position - origin;
                 offset.y = 0f;
                 float t = lengthSquared > 0f ? Mathf.Clamp01(Vector3.Dot(offset, segment) / lengthSquared) : 0f;
-                if (PlanarDistance(entry.Position, origin + segment * t) <=
+                if (EnemyZoneGeometry.PlanarDistance(entry.Position, origin + segment * t) <=
                     EnemyZoneObjectiveCollector.STATIC_DEFENSE_REACH + radius) return true;
             }
             return false;
@@ -456,8 +456,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             float t = lengthSquared > 0f ? Mathf.Clamp01(Vector3.Dot(offset, _routeSegment) / lengthSquared) : 0f;
             // Hostiles behind a withdrawing fleet can be left behind; hostiles on its approach cannot.
             if (_routeEscaping && Vector3.Dot(offset, _routeSegment) < 0f) return false;
-            bool nearDestination = PlanarDistance(position, _routeDestination) <= _routeDestinationRadius;
-            bool alongRoute = PlanarDistance(position, _routeOrigin + _routeSegment * t) <= LOCAL_ENGAGEMENT_RADIUS;
+            bool nearDestination = EnemyZoneGeometry.PlanarDistance(position, _routeDestination) <= _routeDestinationRadius;
+            bool alongRoute = EnemyZoneGeometry.PlanarDistance(position, _routeOrigin + _routeSegment * t) <= LOCAL_ENGAGEMENT_RADIUS;
             return nearDestination || alongRoute;
         }
 
@@ -470,7 +470,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             float length = _routeSegment.magnitude;
             float along = Vector3.Dot(offset, _routeSegment) / length;
             if (along < WITHDRAW_BLOCK_REACH) return false;
-            return PlanarDistance(position, _routeOrigin + _routeSegment * Mathf.Clamp01(along / length)) <=
+            return EnemyZoneGeometry.PlanarDistance(position, _routeOrigin + _routeSegment * Mathf.Clamp01(along / length)) <=
                 WITHDRAW_BLOCK_REACH;
         }
 
@@ -491,7 +491,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                         !_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity hostile) ||
                         hostile.Status.IsDestroyed ||
                         !hostile.TryGetFacade(out IUnitCombatObserverFacade combat) ||
-                        PlanarDistance(ship.WorldPosition, ToVector(sighting.Position)) >
+                        EnemyZoneGeometry.PlanarDistance(ship.WorldPosition, ToVector(sighting.Position)) >
                         combat.WeaponRange + ship.NavigationRadius) continue;
                     underFire++;
                     break;
@@ -500,12 +500,5 @@ namespace EmpireAtWar.Battle.EnemyAi
             return underFire * 2 >= _group.OwnShips.Count;
         }
 
-        // W7: copy of EnemyStrategicContextBuilder.PlanarDistance.
-        private static float PlanarDistance(Vector3 a, Vector3 b)
-        {
-            Vector3 offset = a - b;
-            offset.y = 0f;
-            return offset.magnitude;
-        }
     }
 }

@@ -85,7 +85,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 AiWorldSnapshot.Entry station = bases[i];
                 if (_playerRoster.IsAllied(_owner.Id, station.Owner) && !station.Entity.Status.IsDestroyed &&
-                    PlanarDistance(station.Position, center) <= radius) _forceBuilder.AddStation(force, station.Entity);
+                    EnemyZoneGeometry.PlanarDistance(station.Position, center) <= radius) _forceBuilder.AddStation(force, station.Entity);
             }
         }
 
@@ -100,7 +100,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 AiWorldSnapshot.Entry station = bases[i];
                 if (!_playerRoster.IsHostile(_owner.Id, station.Owner) || station.Entity.Status.IsDestroyed ||
-                    PlanarDistance(station.Position, center) > radius) continue;
+                    EnemyZoneGeometry.PlanarDistance(station.Position, center) > radius) continue;
                 if (_vision.IsVisible(_owner.Id, station.Entity)) _intel.RememberStructure(station.Id);
                 else if (!_intel.IsStructureKnown(station.Id)) continue;
                 _forceBuilder.AddStation(force, station.Entity);
@@ -115,12 +115,5 @@ namespace EmpireAtWar.Battle.EnemyAi
             return offset.sqrMagnitude <= _nearbyRadiusSquared;
         }
 
-        // W7: copy of EnemyStrategicContextBuilder.PlanarDistance.
-        private static float PlanarDistance(Vector3 a, Vector3 b)
-        {
-            Vector3 offset = a - b;
-            offset.y = 0f;
-            return offset.magnitude;
-        }
     }
 }

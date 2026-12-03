@@ -42,6 +42,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             return fallback;
         }
 
+        /// <summary>Distance on the map plane (height ignored).</summary>
+        internal static float PlanarDistance(Vector3 a, Vector3 b)
+        {
+            Vector3 offset = a - b;
+            offset.y = 0f;
+            return offset.magnitude;
+        }
+
         private static float DistanceSquared(Vector3 first, Vector3 second)
         {
             Vector3 offset = first - second;

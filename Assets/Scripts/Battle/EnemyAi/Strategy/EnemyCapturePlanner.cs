@@ -362,7 +362,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             // Value is measured in equivalent travel distance. Relays open deployment lanes; mines fund production.
             float value = candidate.Kind == EnemyCaptureObjectiveType.ReinforcementZone
-                ? Mathf.Max(0f, 400f - PlanarDistance(_group.StrategicCenter, candidate.Position) * 0.25f)
+                ? Mathf.Max(0f, 400f - EnemyZoneGeometry.PlanarDistance(_group.StrategicCenter, candidate.Position) * 0.25f)
                 : candidate.IsMine ? 300f : 0f;
             if (IsLowPriorityAllyMine(candidate))
                 value -= ALLY_BASE_MINE_PENALTY;
@@ -379,7 +379,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (AiWorldSnapshot.Entry station in _worldSnapshot.Bases)
                 if (station.Owner != _owner.Id && _playerRoster.IsAllied(_owner.Id, station.Owner) &&
                     _playerRoster.Get(station.Owner).IsAi &&
-                    PlanarDistance(station.Position, candidate.Position) <= EnemySquadronCommander.ALLIED_BASE_SITE_RADIUS)
+                    EnemyZoneGeometry.PlanarDistance(station.Position, candidate.Position) <= EnemySquadronCommander.ALLIED_BASE_SITE_RADIUS)
                     return true;
             return false;
         }
@@ -447,7 +447,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 AiWorldSnapshot.Entry entry = structures[i];
                 if (entry.Id != facilityId &&
                     EnemyZoneObjectiveCollector.IsArmedHostileStructure(entry, _playerRoster, _vision, _owner.Id) &&
-                    PlanarDistance(entry.Position, repairer.Position) <= repairer.Profile.Radius) return true;
+                    EnemyZoneGeometry.PlanarDistance(entry.Position, repairer.Position) <= repairer.Profile.Radius) return true;
             }
             return false;
         }
@@ -542,14 +542,14 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private float GetTravelCost(Vector3 origin, Vector3 position)
         {
-            return PlanarDistance(origin, position) * (1f + _group.IonRiskWeight * _routeSafety.GetIonCost(position));
+            return EnemyZoneGeometry.PlanarDistance(origin, position) * (1f + _group.IonRiskWeight * _routeSafety.GetIonCost(position));
         }
 
         private float CaptureDistance(EnemyCaptureObjective objective)
         {
             float distance = float.MaxValue;
             foreach (IShipEntity ship in _group.OwnShips)
-                distance = Mathf.Min(distance, Mathf.Max(0f, PlanarDistance(ship.WorldPosition, objective.Position) - objective.Radius));
+                distance = Mathf.Min(distance, Mathf.Max(0f, EnemyZoneGeometry.PlanarDistance(ship.WorldPosition, objective.Position) - objective.Radius));
             return distance;
         }
 
@@ -559,18 +559,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (!candidate.IsMine || candidate.IsThreatened || candidate.BlockingFacilityId.HasValue) return false;
             foreach (AiWorldSnapshot.Entry station in _worldSnapshot.Bases)
                 if (station.Owner != _owner.Id && _playerRoster.IsAllied(_owner.Id, station.Owner) &&
-                    PlanarDistance(candidate.Position, station.Position) <= LOCAL_ENGAGEMENT_RADIUS)
+                    EnemyZoneGeometry.PlanarDistance(candidate.Position, station.Position) <= LOCAL_ENGAGEMENT_RADIUS)
                     return true;
             return false;
         }
 
-        // W7: copy of EnemyStrategicContextBuilder.PlanarDistance.
-        private static float PlanarDistance(Vector3 a, Vector3 b)
-        {
-            Vector3 offset = a - b;
-            offset.y = 0f;
-            return offset.magnitude;
-        }
 
         private readonly struct RankedCapture
         {

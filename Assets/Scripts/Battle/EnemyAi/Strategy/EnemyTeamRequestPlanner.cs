@@ -165,7 +165,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     float value = RateAgainstArmada(_group.OwnForce, _group.OwnForceValue, candidate, true);
                     if (tracking)
                     {
-                        float distance = PlanarDistance(_armadaMarker.Point, _armadaMarker.Type == TacticalMarkerType.Attack
+                        float distance = EnemyZoneGeometry.PlanarDistance(_armadaMarker.Point, _armadaMarker.Type == TacticalMarkerType.Attack
                             ? candidate.Centre : candidate.AssetPosition);
                         if (distance < trackedDistance)
                         {
@@ -218,7 +218,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             Vector3 point = intercept ? armada.Centre : armada.AssetPosition;
             // Each new point re-orders every ship: keep it while the armada moves less than one weapon range.
             if (_armadaMarker == null || _armadaMarker.Type != type ||
-                PlanarDistance(_armadaMarker.Point, point) > ARMADA_REPOINT_DISTANCE)
+                EnemyZoneGeometry.PlanarDistance(_armadaMarker.Point, point) > ARMADA_REPOINT_DISTANCE)
             {
                 _armadaMarker = new TacticalMarker(ARMADA_MARKER_ID, type, _owner.Id, _owner.Team, point, -1, now,
                     now + TeamAiCooperation.STALE_SECONDS);
@@ -296,7 +296,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 AiWorldSnapshot.Entry station = bases[i];
                 if (!_playerRoster.IsAllied(_owner.Id, station.Owner) || station.Entity.Status.IsDestroyed) continue;
                 int platforms = CountTeamPlatforms(station.Position);
-                float distance = PlanarDistance(station.Position, origin);
+                float distance = EnemyZoneGeometry.PlanarDistance(station.Position, origin);
                 if (platforms < bestPlatforms || platforms == bestPlatforms && distance >= bestDistance) continue;
                 best = station;
                 bestPlatforms = platforms;
@@ -336,8 +336,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 GetWeaponRange(station) + ASSAULT_STAGE_MARGIN;
             Vector3 staging = stationPosition + (role == TeamAssaultRole.Lead ? bearing : -bearing) * standOff;
             // L6: a force already inside the stand-off is in the fight; it is never pulled back out to stage.
-            bool staged = PlanarDistance(approach, staging) <= FleetCohesion.RADIUS ||
-                PlanarDistance(approach, stationPosition) <= standOff;
+            bool staged = EnemyZoneGeometry.PlanarDistance(approach, staging) <= FleetCohesion.RADIUS ||
+                EnemyZoneGeometry.PlanarDistance(approach, stationPosition) <= standOff;
             cooperation.ReportStaged(_owner.Id, station.Id, staged);
             if (!cooperation.CanStartFinalLeg(station.Id, now)) context.AssaultStaging = staging;
             context.AssaultGate += $";staged={staged};finalLeg={context.AssaultStaging == null}";
@@ -378,7 +378,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
                 _humanStationCenter = station.Position;
                 _includeHumanStationThreat ??= sighting => _playerRoster.IsHostile(_owner.Id, sighting.Owner) &&
-                    PlanarDistance(ToVector(sighting.Position), _humanStationCenter) <= LOCAL_ENGAGEMENT_RADIUS;
+                    EnemyZoneGeometry.PlanarDistance(ToVector(sighting.Position), _humanStationCenter) <= LOCAL_ENGAGEMENT_RADIUS;
                 _forceBuilder.BuildKnown(_humanStationAttackers, _intel, now, _includeHumanStationThreat);
                 _nearby.BuildOwnNear(_humanStationDefenders, station.Position, LOCAL_ENGAGEMENT_RADIUS);
                 _teamPicture.Cooperation.RequestDefense(station.Owner, station.Position, now, _humanStationAttackers,
@@ -409,7 +409,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 AiWorldSnapshot.Entry station = bases[i];
                 if (!_playerRoster.IsHostile(_owner.Id, station.Owner) || station.Entity.Status.IsDestroyed) continue;
                 AllySiegeEvidence evidence = GetSiegeEvidence(station, out int humanShips);
-                _siegeLatch.Observe(station.Id, evidence, humanShips, PlanarDistance(origin, station.Position), now);
+                _siegeLatch.Observe(station.Id, evidence, humanShips, EnemyZoneGeometry.PlanarDistance(origin, station.Position), now);
                 if (station.Id == _siegeLatch.StationId) latched = station.Entity;
             }
             long siegeId = _siegeLatch.Resolve(now);
@@ -461,7 +461,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (_playerRoster.IsAllied(_owner.Id, entry.Owner) && !entry.Entity.Status.IsDestroyed &&
                     entry.Entity.TryGetFacade(out IStructureKindFacade structure) &&
                     structure.Kind == StructureKind.DefendPlatform &&
-                    PlanarDistance(entry.Position, station) <= LAST_STAND_PLATFORM_REACH) count++;
+                    EnemyZoneGeometry.PlanarDistance(entry.Position, station) <= LAST_STAND_PLATFORM_REACH) count++;
             }
             return count;
         }
@@ -474,7 +474,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < _allyHumanShips.Count; i++)
             {
                 Vector3 position = _allyHumanShips[i].GetFacade<IEntityTransformFacade>().Transform.position;
-                if (PlanarDistance(position, station) > 2f * LOCAL_ENGAGEMENT_RADIUS) continue;
+                if (EnemyZoneGeometry.PlanarDistance(position, station) > 2f * LOCAL_ENGAGEMENT_RADIUS) continue;
                 sum += position;
                 count++;
             }
@@ -497,7 +497,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 // (its radar reaches it); an order given across the map flagged a siege 250 s before any damage.
                 if (hasCombat && human.TryGetFacade(out IUnitOrderObserverFacade orders) &&
                     orders.CurrentOrder == UnitOrderType.Attack && orders.AttackTarget != null &&
-                    PlanarDistance(human.GetFacade<IEntityTransformFacade>().Transform.position, station.Position) <=
+                    EnemyZoneGeometry.PlanarDistance(human.GetFacade<IEntityTransformFacade>().Transform.position, station.Position) <=
                     hullRadius + stationReach + combat.RadarRange &&
                     IsStationSide(orders.AttackTarget, station, hullRadius, stationReach, out _))
                     shipEvidence |= AllySiegeEvidence.Orders;
@@ -508,7 +508,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     bool structure = target == station.Entity || target.TryGetFacade(out IStructureKindFacade kind) &&
                         kind.Kind == StructureKind.DefendPlatform;
                     if (structure) shipEvidence |= AllySiegeEvidence.Damage;
-                    else if (PlanarDistance(human.GetFacade<IEntityTransformFacade>().Transform.position,
+                    else if (EnemyZoneGeometry.PlanarDistance(human.GetFacade<IEntityTransformFacade>().Transform.position,
                                  station.Position) >= targetDistance)
                         shipEvidence |= AllySiegeEvidence.Fight;
                 }
@@ -531,7 +531,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (target.Status.IsDestroyed || !_playerRoster.IsHostile(_owner.Id, target.Owner) ||
                 !_playerRoster.IsAllied(station.Owner, target.Owner) ||
                 !target.TryGetFacade(out IEntityTransformFacade transform)) return false;
-            distance = PlanarDistance(transform.Transform.position, station.Position);
+            distance = EnemyZoneGeometry.PlanarDistance(transform.Transform.position, station.Position);
             return distance <= hullRadius + Mathf.Max(stationReach, GetWeaponRange(target));
         }
 
@@ -539,12 +539,5 @@ namespace EmpireAtWar.Battle.EnemyAi
             entity.TryGetFacade(out IUnitCombatObserverFacade combat) ? combat.WeaponRange :
             entity.TryGetFacade(out IWeaponReachFacade reach) ? reach.WeaponRange : 0f;
 
-        // W7: copy of EnemyStrategicContextBuilder.PlanarDistance.
-        private static float PlanarDistance(Vector3 a, Vector3 b)
-        {
-            Vector3 offset = a - b;
-            offset.y = 0f;
-            return offset.magnitude;
-        }
     }
 }

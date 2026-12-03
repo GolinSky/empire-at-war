@@ -133,7 +133,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             ForceComposition force = NextForce();
             _forceBuilder.BuildKnown(force, _intel, now, sighting =>
                 sighting.EntityId != target.Id && _playerRoster.IsHostile(_owner.Id, sighting.Owner) &&
-                PlanarDistance(center, ToVector(sighting.Position)) <= EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS);
+                EnemyZoneGeometry.PlanarDistance(center, ToVector(sighting.Position)) <= EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS);
             if (target.IsUnit()) _forceBuilder.AddUnit(force, target);
             // W62: an assaulted station fights back with its own weapons; its hull is rated as the target itself.
             else if (target.IsPlayerBase()) _forceBuilder.AddStationWeapons(force, target);
@@ -238,17 +238,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             if (!_playerRoster.IsHostile(_owner.Id, sighting.Owner)) return false;
             if (_reachUnlimited) return true;
-            return CombatMatchup.CanReach(PlanarDistance(ToVector(sighting.Position), _reachArea),
+            return CombatMatchup.CanReach(EnemyZoneGeometry.PlanarDistance(ToVector(sighting.Position), _reachArea),
                 EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS, _forceBuilder.GetProfile(sighting.UnitTypeId).Speed,
                 EnemyFleetRating.REACH_WINDOW_SECONDS);
         }
 
-        // W7: copy of EnemyStrategicContextBuilder.PlanarDistance.
-        private static float PlanarDistance(Vector3 a, Vector3 b)
-        {
-            Vector3 offset = a - b;
-            offset.y = 0f;
-            return offset.magnitude;
-        }
     }
 }

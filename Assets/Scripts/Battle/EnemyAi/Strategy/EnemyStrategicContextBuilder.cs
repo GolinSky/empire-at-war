@@ -138,20 +138,20 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (ReinforcementZone zone in _zones.Zones)
             {
                 if (zone.Owner.IsNone || !_playerRoster.IsAllied(_owner.Id, zone.Owner)) continue;
-                float distance = PlanarDistance(zone.Center, rally);
+                float distance = EnemyZoneGeometry.PlanarDistance(zone.Center, rally);
                 if (distance >= nearest) continue;
                 nearest = distance;
                 relay = zone;
             }
             if (relay == null) return true;
             foreach (AiWorldSnapshot.Entry station in _worldSnapshot.Bases)
-                if (_playerRoster.IsAllied(_owner.Id, station.Owner) && PlanarDistance(station.Position, rally) <= nearest)
+                if (_playerRoster.IsAllied(_owner.Id, station.Owner) && EnemyZoneGeometry.PlanarDistance(station.Position, rally) <= nearest)
                     return true;
             if (relay.IsContested) return false;
             _teamPicture.EnsureRefreshed(Time.time);
             foreach (HostileSighting sighting in _teamPicture.ConfidentSightings)
                 if (sighting.UnitTypeId.IsShip &&
-                    PlanarDistance(ToVector(sighting.Position), relay.Center) <= CAPITAL_LANDING_SAFE_RADIUS)
+                    EnemyZoneGeometry.PlanarDistance(ToVector(sighting.Position), relay.Center) <= CAPITAL_LANDING_SAFE_RADIUS)
                     return false;
             return true;
         }
@@ -822,7 +822,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 withdrawPoint = _retreatPoint;
             else _retreatPoint = withdrawPoint;
             bool reachedRetreatPoint = !retreating || !_retreatPoint.HasValue ||
-                PlanarDistance(origin, _retreatPoint.Value) <= FleetCohesion.RADIUS;
+                EnemyZoneGeometry.PlanarDistance(origin, _retreatPoint.Value) <= FleetCohesion.RADIUS;
             Vector3? retreatAnchor = withdrawPoint ?? _routeSafety.FindRetreatAnchor(origin, ownBase);
             ReinforcementZone centre = EnemyZoneGeometry.GetCentre(_zones.Zones);
             bool securedCentre = centre != null && !centre.IsContested && _playerRoster.IsAllied(self, centre.Owner);
@@ -1053,7 +1053,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 AiWorldSnapshot.Entry entry = structures[i];
                 if (entry.Owner != _owner.Id || entry.IsMiningFacility ||
                     !EnemyZoneGeometry.IsInZone(zone, entry.Position)) continue;
-                float distance = PlanarDistance(entry.Position, origin);
+                float distance = EnemyZoneGeometry.PlanarDistance(entry.Position, origin);
                 if (distance >= bestDistance) continue;
                 best = entry.Position;
                 bestDistance = distance;
@@ -1198,7 +1198,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < units.Count; i++)
                 if (units[i].Id != ship.Id && units[i].UnitTypeId.IsShip &&
                     _playerRoster.IsAllied(_owner.Id, units[i].Owner) &&
-                    PlanarDistance(units[i].Position, position) <= FleetCohesion.RADIUS) return false;
+                    EnemyZoneGeometry.PlanarDistance(units[i].Position, position) <= FleetCohesion.RADIUS) return false;
             return true;
         }
 
@@ -1206,15 +1206,15 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             foreach (HostileSighting sighting in _intel.Sightings)
                 if (_intel.GetConfidence(sighting, now) > 0f &&
-                    PlanarDistance(ToVector(sighting.Position), position) <= LOCAL_ENGAGEMENT_RADIUS) return true;
+                    EnemyZoneGeometry.PlanarDistance(ToVector(sighting.Position), position) <= LOCAL_ENGAGEMENT_RADIUS) return true;
             IReadOnlyList<AiWorldSnapshot.Entry> structures = _worldSnapshot.Structures;
             for (int i = 0; i < structures.Count; i++)
                 if (_playerRoster.IsAllied(_owner.Id, structures[i].Owner) &&
-                    PlanarDistance(structures[i].Position, position) <= LOCAL_ENGAGEMENT_RADIUS) return true;
+                    EnemyZoneGeometry.PlanarDistance(structures[i].Position, position) <= LOCAL_ENGAGEMENT_RADIUS) return true;
             IReadOnlyList<AiWorldSnapshot.Entry> bases = _worldSnapshot.Bases;
             for (int i = 0; i < bases.Count; i++)
                 if (_playerRoster.IsAllied(_owner.Id, bases[i].Owner) &&
-                    PlanarDistance(bases[i].Position, position) <= LOCAL_ENGAGEMENT_RADIUS) return true;
+                    EnemyZoneGeometry.PlanarDistance(bases[i].Position, position) <= LOCAL_ENGAGEMENT_RADIUS) return true;
             return false;
         }
 
@@ -1251,7 +1251,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (zone.IsContested || !_playerRoster.IsAllied(_owner.Id, zone.Owner)) continue;
                 Vector3 position = ToVector(ToPoint(zone.Center));
-                float candidate = PlanarDistance(origin, position);
+                float candidate = EnemyZoneGeometry.PlanarDistance(origin, position);
                 if (candidate > distance) continue;
                 closest = position;
                 distance = candidate;
@@ -1259,12 +1259,6 @@ namespace EmpireAtWar.Battle.EnemyAi
             return closest;
         }
 
-        private static float PlanarDistance(Vector3 a, Vector3 b)
-        {
-            Vector3 offset = a - b;
-            offset.y = 0f;
-            return offset.magnitude;
-        }
 
         private List<IShipEntity> GetShips(PlayerId owner)
         {
@@ -1380,7 +1374,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     if (!_vision.IsVisible(_owner.Id, hostile) && !(recentlyDamaged && attackingBase)) continue;
                     Vector3 position = hostile.GetFacade<IEntityTransformFacade>().Transform.position;
                     float hostileRadius = hostile.TryGetFacade(out INavigationFootprintFacade body) ? body.NavigationRadius : 0f;
-                    float distance = PlanarDistance(position, center);
+                    float distance = EnemyZoneGeometry.PlanarDistance(position, center);
                     if (!CanThreatenStation(distance, footprint, hostileRadius, combat.WeaponRange)) continue;
                     // Hull-edge reach requires a commanded or weapon-tracked station attack. Other contacts must be
                     // close enough to engage from their centre or at their navigation contact distance.
@@ -1470,7 +1464,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 {
                     float assetRadius = asset.Entity.TryGetFacade(out INavigationFootprintFacade footprint)
                         ? footprint.NavigationRadius : 0f;
-                    float distance = PlanarDistance(position, asset.Position);
+                    float distance = EnemyZoneGeometry.PlanarDistance(position, asset.Position);
                     bool attackingAsset = combat.IsAttacking(asset.Entity);
                     if (!CanThreatenStation(distance, assetRadius, hostileRadius, combat.WeaponRange) ||
                         !attackingAsset && distance > Mathf.Max(combat.WeaponRange, assetRadius + hostileRadius)) continue;
@@ -1501,7 +1495,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             IReadOnlyList<AiWorldSnapshot.Entry> bases = _worldSnapshot.Bases;
             for (int i = 0; i < bases.Count; i++)
                 if (_playerRoster.IsAllied(_owner.Id, bases[i].Owner) &&
-                    PlanarDistance(position, bases[i].Position) <= LOCAL_ENGAGEMENT_RADIUS) return true;
+                    EnemyZoneGeometry.PlanarDistance(position, bases[i].Position) <= LOCAL_ENGAGEMENT_RADIUS) return true;
             return false;
         }
 

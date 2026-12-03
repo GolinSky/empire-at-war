@@ -124,7 +124,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 for (int index = 0; index < zones.Count; index++)
                 {
                     ReinforcementZone zone = zones[index];
-                    if (!zone.IsCapturable || PlanarDistance(entry.Position, zone.Center) >
+                    if (!zone.IsCapturable || EnemyZoneGeometry.PlanarDistance(entry.Position, zone.Center) >
                         zone.Radius + EnemyZoneObjectiveCollector.ZONE_DEFENDER_MARGIN) continue;
                     string id = _picture.GetZoneId(index);
                     _nearNext[entry.Id] = (id, price);
@@ -163,7 +163,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 AiWorldSnapshot.Entry entry = units[i];
                 if (!entry.UnitTypeId.IsShip || !_roster.IsAllied(_owner, entry.Owner) ||
                     entry.Entity.Status.IsDestroyed) continue;
-                float distance = PlanarDistance(entry.Position, centre);
+                float distance = EnemyZoneGeometry.PlanarDistance(entry.Position, centre);
                 float shipSpeed = _forces.GetProfile(entry.UnitTypeId).Speed;
                 if (distance <= outside || shipSpeed <= 0f) continue;
                 _arrivals.Add((distance - radius) / shipSpeed);
@@ -204,13 +204,13 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private bool IncludeThreat(HostileSighting sighting) =>
             _roster.IsHostile(_owner, sighting.Owner) && CombatMatchup.CanReach(
-                PlanarDistance(ToVector(sighting.Position), _threatCentre), _threatRadius,
+                EnemyZoneGeometry.PlanarDistance(ToVector(sighting.Position), _threatCentre), _threatRadius,
                 _forces.GetProfile(sighting.UnitTypeId).Speed, _threatSeconds);
 
         private bool IsArmadaHeadingFor(Vector3 centre, float radius)
         {
             foreach (HostileArmada armada in _picture.Armadas)
-                if (armada.ThreatensHeldAsset && PlanarDistance(armada.AssetPosition, centre) <=
+                if (armada.ThreatensHeldAsset && EnemyZoneGeometry.PlanarDistance(armada.AssetPosition, centre) <=
                     radius + EnemyZoneObjectiveCollector.ZONE_DEFENDER_MARGIN) return true;
             return false;
         }
@@ -219,7 +219,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             float nearest = float.PositiveInfinity;
             foreach (HostileArmada armada in _picture.Armadas)
-                nearest = Mathf.Min(nearest, PlanarDistance(armada.Centre, centre));
+                nearest = Mathf.Min(nearest, EnemyZoneGeometry.PlanarDistance(armada.Centre, centre));
             return nearest;
         }
 
@@ -234,22 +234,16 @@ namespace EmpireAtWar.Battle.EnemyAi
             float nearest = float.PositiveInfinity;
             foreach (ReinforcementZone zone in _zones.Zones)
                 if (!zone.Owner.IsNone && !zone.IsContested && IsSide(zone.Owner, hostile))
-                    nearest = Mathf.Min(nearest, PlanarDistance(zone.Center, centre));
+                    nearest = Mathf.Min(nearest, EnemyZoneGeometry.PlanarDistance(zone.Center, centre));
             IReadOnlyList<AiWorldSnapshot.Entry> bases = _world.Bases;
             for (int i = 0; i < bases.Count; i++)
                 if (IsSide(bases[i].Owner, hostile) && !bases[i].Entity.Status.IsDestroyed)
-                    nearest = Mathf.Min(nearest, PlanarDistance(bases[i].Position, centre));
+                    nearest = Mathf.Min(nearest, EnemyZoneGeometry.PlanarDistance(bases[i].Position, centre));
             return nearest;
         }
 
         private bool IsSide(PlayerId player, bool hostile) =>
             hostile ? _roster.IsHostile(_owner, player) : _roster.IsAllied(_owner, player);
 
-        private static float PlanarDistance(Vector3 a, Vector3 b)
-        {
-            Vector3 offset = a - b;
-            offset.y = 0f;
-            return offset.magnitude;
-        }
     }
 }

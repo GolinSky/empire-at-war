@@ -88,7 +88,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 GameEntity entity = context.Receivers[ships[i]];
                 if (!entity.TryGetFacade(out IUnitCombatObserverFacade combat) || combat.Target == null) continue;
                 Vector3 targetPosition = combat.Target.GetFacade<IEntityTransformFacade>().Transform.position;
-                firing |= PlanarDistance(ships[i].WorldPosition, targetPosition) <= combat.WeaponRange;
+                firing |= EnemyZoneGeometry.PlanarDistance(ships[i].WorldPosition, targetPosition) <= combat.WeaponRange;
             }
             if (firing || Time.time - pressure.LastDamageTime > 5f || !hasBearing) _memory.NoFiringSince = -1f;
             else if (_memory.NoFiringSince < 0f) _memory.NoFiringSince = Time.time;
@@ -97,7 +97,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _memory.DefenseAdvance = leash;
                 _memory.NoFiringSince = Time.time;
             }
-            bool intercept = target != null && PlanarDistance(center,
+            bool intercept = target != null && EnemyZoneGeometry.PlanarDistance(center,
                 target.GetFacade<IEntityTransformFacade>().Transform.position) <= leash;
             if (intercept) _memory.AttackForce.Assemble(context, target, count);
             else _memory.AttackForce.Clear();
@@ -239,19 +239,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         private int CompareDefenseDistance(IShipEntity first, IShipEntity second)
         {
             int byDefending = IsDefending(second).CompareTo(IsDefending(first));
-            return byDefending != 0 ? byDefending : PlanarDistance(first.WorldPosition, _defenseCenter)
-                .CompareTo(PlanarDistance(second.WorldPosition, _defenseCenter));
+            return byDefending != 0 ? byDefending : EnemyZoneGeometry.PlanarDistance(first.WorldPosition, _defenseCenter)
+                .CompareTo(EnemyZoneGeometry.PlanarDistance(second.WorldPosition, _defenseCenter));
         }
 
         private bool IsDefending(IShipEntity ship) =>
             _memory.DefensePoints.ContainsKey(ship) || _memory.DefenseTargets.ContainsKey(ship);
 
-        // W7: same helper in EnemyTaskForceExecutor, EnemyBodyCohesion and EnemyStrikeOrders.
-        private static float PlanarDistance(Vector3 from, Vector3 to)
-        {
-            Vector3 offset = from - to;
-            offset.y = 0f;
-            return offset.magnitude;
-        }
     }
 }
