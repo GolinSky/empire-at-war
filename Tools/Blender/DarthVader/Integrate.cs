@@ -57,7 +57,7 @@ public static class VaderIntegration
         entry.FindPropertyRelative("canCancel").boolValue=false;entry.FindPropertyRelative("isToggle").boolValue=false;
         entry.FindPropertyRelative("requiresEnemyTarget").boolValue=false;entry.FindPropertyRelative("range").floatValue=0f;
         entry.FindPropertyRelative("aiUse").intValue=2;entry.FindPropertyRelative("autoPower").intValue=0;
-        entry.FindPropertyRelative("settings").managedReferenceValue=new EmpireAtWar.Services.ShipAbilities.Abilities.ReplenishWingmenSettings();
+        entry.FindPropertyRelative("settings").managedReferenceValue=new EmpireAtWar.Battle.Abilities.ReplenishWingmenSettings();
         Save(catalog);AssetDatabase.SaveAssets();
     }
 

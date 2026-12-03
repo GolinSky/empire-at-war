@@ -132,8 +132,8 @@ public static class BuildPelesetShip
         data.FindProperty("<Wreck>k__BackingField").objectReferenceValue = wreck.targetObject;
         var abilities = data.FindProperty("abilities");
         abilities.arraySize = 2;
-        abilities.GetArrayElementAtIndex(0).intValue = (int)EmpireAtWar.Services.ShipAbilities.ShipAbilityId.BoostShieldPower;
-        abilities.GetArrayElementAtIndex(1).intValue = (int)EmpireAtWar.Services.ShipAbilities.ShipAbilityId.BoostWeaponPower;
+        abilities.GetArrayElementAtIndex(0).intValue = (int)EmpireAtWar.Battle.Abilities.ShipAbilityId.BoostShieldPower;
+        abilities.GetArrayElementAtIndex(1).intValue = (int)EmpireAtWar.Battle.Abilities.ShipAbilityId.BoostWeaponPower;
         data.FindProperty("hangarBays").arraySize = 0;
         var loadout = data.FindProperty("weaponLoadout");
         var groups = types.GroupBy(t => t).ToArray(); loadout.arraySize = groups.Length;

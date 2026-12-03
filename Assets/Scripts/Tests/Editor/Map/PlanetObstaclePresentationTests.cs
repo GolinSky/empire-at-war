@@ -1,10 +1,10 @@
 using System;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.Planet;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Factory;
-using EmpireAtWar.Services.SuperWeapons;
 using EmpireAtWar.Services.VContainer;
 using NUnit.Framework;
 using UnityEditor;

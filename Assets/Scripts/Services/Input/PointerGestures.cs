@@ -1,8 +1,7 @@
 using System;
-using EmpireAtWar.Entities.SuperWeapons;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Entities.UnitActions.Model;
 using EmpireAtWar.Entities.UnitActions;
-using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.Utils;
 using UnityEngine;
 using UnityEngine.InputSystem;

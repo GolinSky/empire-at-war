@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Reflection;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.Structures;
@@ -7,7 +8,6 @@ using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Controllers.Economy;
 using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Entities.CaptureSites;
-using EmpireAtWar.Entities.SuperWeapons;
 using EmpireAtWar.Models.Economy;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Services.Economy;

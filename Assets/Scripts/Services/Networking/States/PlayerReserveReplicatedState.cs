@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Controllers.Factions;
-using EmpireAtWar.Entities.SuperWeapons;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Reinforcement;
 using EmpireAtWar.Services.Reinforcement;

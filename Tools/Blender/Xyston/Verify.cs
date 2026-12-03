@@ -1,11 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Services.ShipAbilities;
-using EmpireAtWar.Services.ShipAbilities.Abilities;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEngine;

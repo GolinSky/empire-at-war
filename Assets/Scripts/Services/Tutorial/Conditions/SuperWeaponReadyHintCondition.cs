@@ -1,4 +1,4 @@
-using EmpireAtWar.Entities.SuperWeapons;
+using EmpireAtWar.Battle.Abilities;
 
 namespace EmpireAtWar.Services.Tutorial
 {

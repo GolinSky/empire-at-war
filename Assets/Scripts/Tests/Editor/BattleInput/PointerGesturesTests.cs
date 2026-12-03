@@ -1,12 +1,11 @@
 using System;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Components.Selection.Marquee;
-using EmpireAtWar.Entities.SuperWeapons;
 using EmpireAtWar.Entities.UnitActions;
 using EmpireAtWar.Entities.UnitActions.Model;
 using EmpireAtWar.Entities.TacticalMarkers;
 using EmpireAtWar.Services.Input;
-using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.Ui.Base;
 using NUnit.Framework;
 using UnityEngine;

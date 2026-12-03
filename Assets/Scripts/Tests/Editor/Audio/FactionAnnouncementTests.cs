@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
@@ -19,7 +20,6 @@ using EmpireAtWar.Services.Camera;
 using EmpireAtWar.Services.Networking;
 using EmpireAtWar.Services.Networking.Messages;
 using EmpireAtWar.Services.Stations;
-using EmpireAtWar.Entities.SuperWeapons;
 using EmpireAtWar.Utils.Random;
 using NUnit.Framework;
 using UnityEditor;

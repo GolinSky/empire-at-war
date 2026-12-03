@@ -4,7 +4,6 @@ using System.Linq;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Editor.Balance;
-using EmpireAtWar.ViewComponents.Health;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

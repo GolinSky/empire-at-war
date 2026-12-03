@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Players;
@@ -5,7 +6,6 @@ using EmpireAtWar.Entities.BaseEntity.Orders;
 using EmpireAtWar.Models.Selection;
 using EmpireAtWar.Services.Audio;
 using EmpireAtWar.Services.Selection;
-using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.Services.UnitOrders;
 using UnityEngine;
 using VContainer;

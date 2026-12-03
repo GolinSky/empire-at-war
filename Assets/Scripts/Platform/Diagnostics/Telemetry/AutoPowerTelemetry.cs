@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Entities.Ship.Abilities;
 using EmpireAtWar.Platform.Diagnostics.Telemetry;
 using UnityEngine;
 

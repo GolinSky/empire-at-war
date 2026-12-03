@@ -1,8 +1,8 @@
 using System;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Services.Audio;
-using EmpireAtWar.Services.ShipAbilities;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

@@ -1,4 +1,4 @@
-using EmpireAtWar.Entities.SuperWeapons;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Models.Factions;
 
 namespace EmpireAtWar.Controllers.Factions

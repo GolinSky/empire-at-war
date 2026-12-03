@@ -1,6 +1,6 @@
 using System;
-using EmpireAtWar.Services.SuperWeapons;
 using UnityEngine;
+using EmpireAtWar.Battle.Abilities;
 using VContainer;
 
 namespace EmpireAtWar.Entities.Planet

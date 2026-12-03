@@ -1,5 +1,4 @@
-using EmpireAtWar.Entities.Ship.Abilities;
-using EmpireAtWar.Services.ShipAbilities;
+using EmpireAtWar.Battle.Abilities;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

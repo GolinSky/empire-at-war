@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
@@ -8,7 +9,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using EmpireAtWar.Components.Ui.Tooltip;
-using EmpireAtWar.Entities.Ship.Abilities;
 using EmpireAtWar.Models.ShipUi;
 using EmpireAtWar.Views;
 using NUnit.Framework;

@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Controllers.Factions;
-using EmpireAtWar.Entities.SuperWeapons;
 using EmpireAtWar.Services.Factions;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Services.Cheats;

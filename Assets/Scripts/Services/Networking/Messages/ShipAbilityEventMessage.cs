@@ -1,5 +1,4 @@
-using EmpireAtWar.Entities.Ship.Abilities;
-using EmpireAtWar.Services.ShipAbilities;
+using EmpireAtWar.Battle.Abilities;
 using Mirror;
 
 namespace EmpireAtWar.Services.Networking.Messages

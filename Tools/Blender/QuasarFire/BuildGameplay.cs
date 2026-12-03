@@ -130,8 +130,8 @@ public static class BuildQuasarFireGameplay
         int[] types={0,1,4,7};float[] values={150,250,200,150};
         for(int i=0;i<4;i++){var row=hpHealth.GetArrayElementAtIndex(i);row.FindPropertyRelative("hardPointType").intValue=types[i];row.FindPropertyRelative("health").floatValue=values[i];row.FindPropertyRelative("hullDamageMultiplier").floatValue=1;}
         var abilities=data.FindProperty("abilities");abilities.arraySize=2;
-        abilities.GetArrayElementAtIndex(0).intValue=(int)EmpireAtWar.Services.ShipAbilities.ShipAbilityId.FighterReinforcements;
-        abilities.GetArrayElementAtIndex(1).intValue=(int)EmpireAtWar.Services.ShipAbilities.ShipAbilityId.TractorBeam;
+        abilities.GetArrayElementAtIndex(0).intValue=(int)EmpireAtWar.Battle.Abilities.ShipAbilityId.FighterReinforcements;
+        abilities.GetArrayElementAtIndex(1).intValue=(int)EmpireAtWar.Battle.Abilities.ShipAbilityId.TractorBeam;
         var bays=data.FindProperty("hangarBays");bays.arraySize=2;
         int[] squadrons={300,3};
         for(int i=0;i<2;i++){var bay=bays.GetArrayElementAtIndex(i);bay.FindPropertyRelative("squadronType").intValue=squadrons[i];bay.FindPropertyRelative("reserve").intValue=2;bay.FindPropertyRelative("maxActive").intValue=1;}

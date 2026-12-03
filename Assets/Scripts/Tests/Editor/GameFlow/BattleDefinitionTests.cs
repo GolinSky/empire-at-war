@@ -1,6 +1,7 @@
 using System;
 using SurvivalModel = EmpireAtWar.Entities.MainMenu.Survival.SurvivalModel;
 using System.Linq;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Entities.EnemyFaction.Models;
@@ -9,7 +10,6 @@ using EmpireAtWar.Entities.MainMenu.Skirmish;
 using EmpireAtWar.Entities.MainMenu.Survival;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.Planet;
-using EmpireAtWar.Entities.SuperWeapons;
 using EmpireAtWar.Services.VContainer;
 using NUnit.Framework;
 

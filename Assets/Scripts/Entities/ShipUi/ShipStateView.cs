@@ -1,8 +1,7 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.BaseEntity.Orders;
-using EmpireAtWar.Entities.Ship.Abilities;
-using EmpireAtWar.Services.ShipAbilities;
 using UnityEngine;
 using UnityEngine.UI;
 

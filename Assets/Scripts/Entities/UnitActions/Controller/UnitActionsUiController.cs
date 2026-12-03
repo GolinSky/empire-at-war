@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Components.Ui.Tooltip;
 using EmpireAtWar.Entities.Tooltip;
@@ -8,7 +9,6 @@ using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Entities.UnitActions.Model;
 using EmpireAtWar.Entities.UnitActions.Ui;
 using EmpireAtWar.Services.Battle;
-using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.Services.UnitOrders;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Lifecycle;

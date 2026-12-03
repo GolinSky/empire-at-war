@@ -85,7 +85,7 @@ EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacilityTooltipFacade -> Empi
 EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacilityTooltipFacade -> EmpireAtWar.Services.Tooltip.TooltipRequirement  # R3; Battle/Entities -> Ui/Base
 EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacilityTooltipFacade -> EmpireAtWar.Services.Tooltip.TooltipStat  # R3; Battle/Entities -> Ui/Base
 EmpireAtWar.Entities.Planet.PlanetSpawner -> EmpireAtWar.Services.Factory.PlanetFactory  # R2; Battle/Map -> Composition
-EmpireAtWar.Entities.Ship.Abilities.ShipAbilityFacade -> VContainer.KeyAttribute  # R6; Battle/Abilities -> VContainer
+EmpireAtWar.Battle.Abilities.ShipAbilityFacade -> VContainer.KeyAttribute  # R6; Battle/Abilities -> VContainer
 EmpireAtWar.Battle.Entities.Ships.ShipSaveFacade -> EmpireAtWar.Services.Saves.UnitHealthSave  # R3; Battle/Entities -> Platform/Saves
 EmpireAtWar.Battle.Entities.Ships.ShipSaveFacade -> EmpireAtWar.Services.Saves.UnitOrderSave  # R3; Battle/Entities -> Platform/Saves
 EmpireAtWar.Battle.Entities.Ships.ShipSaveFacade -> EmpireAtWar.Services.Saves.UnitSave  # R3; Battle/Entities -> Platform/Saves
@@ -190,7 +190,7 @@ EmpireAtWar.Services.ReinforcementZones.ReinforcementZonesSystem -> EmpireAtWar.
 EmpireAtWar.Battle.Health.RepairSourceFacade -> VContainer.KeyAttribute  # R6; Battle/Health -> VContainer
 EmpireAtWar.Services.SceneService.SceneService -> EmpireAtWar.Services.VContainer.ProjectScope  # R2; Platform/Scenes -> Composition
 EmpireAtWar.Services.SceneService.SceneService -> VContainer.Unity.LifetimeScope  # R6; Platform/Scenes -> VContainer
-EmpireAtWar.Services.ShipAbilities.ShipAbilityService -> VContainer.InjectAttribute  # R6; Battle/Abilities -> VContainer
+EmpireAtWar.Battle.Abilities.ShipAbilityService -> VContainer.InjectAttribute  # R6; Battle/Abilities -> VContainer
 EmpireAtWar.Battle.Entities.Ships.IShipSpawnPoints -> EmpireAtWar.Services.Enemy.PlacementThreatSnapshot  # R3; Battle/Entities -> Battle/EnemyAi
 EmpireAtWar.Battle.Entities.Ships.ShipSpawnPoints -> EmpireAtWar.Services.Enemy.PlacementThreatSnapshot  # R3; Battle/Entities -> Battle/EnemyAi
 EmpireAtWar.Services.Tutorial.HintConditionFactory -> VContainer.IObjectResolver  # R6; Tutorial -> VContainer

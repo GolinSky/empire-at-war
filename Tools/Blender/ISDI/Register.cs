@@ -5,9 +5,9 @@ using System.Reflection;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEngine;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Services.ShipAbilities.Abilities;
 
 public static class RegisterImperialAdvanced
 {

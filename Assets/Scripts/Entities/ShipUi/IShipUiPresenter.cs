@@ -1,6 +1,6 @@
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.ShipUi;
-using EmpireAtWar.Services.ShipAbilities;
 
 namespace EmpireAtWar.Entities.ShipUi
 {

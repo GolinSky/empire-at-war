@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
@@ -8,7 +9,6 @@ using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEngine;
-using EmpireAtWar.Services.ShipAbilities;
 
 public static class InspectQuasarFire
 {
@@ -90,7 +90,7 @@ public static class InspectQuasarFire
         Check(Refs((MonoBehaviour)preview,"meshRenderers").Cast<MeshRenderer>().All(r=>r.sharedMaterials.Contains(hologram)),"Hologram slots");
         var catalog=Load("Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset");
         var ability=Row(catalog.FindProperty("definitions.keyValue"),(int)ShipAbilityId.FighterReinforcements).FindPropertyRelative("value");
-        Check(ability.FindPropertyRelative("recoveryDelay").floatValue==30 && ability.FindPropertyRelative("settings").managedReferenceValue is EmpireAtWar.Services.ShipAbilities.Abilities.FighterReinforcementsSettings,"Ability catalog");
+        Check(ability.FindPropertyRelative("recoveryDelay").floatValue==30 && ability.FindPropertyRelative("settings").managedReferenceValue is EmpireAtWar.Battle.Abilities.FighterReinforcementsSettings,"Ability catalog");
         var report=new JObject{["shipId"]=id,["abilityId"]=(int)ShipAbilityId.FighterReinforcements,["sourceMeshes"]=9,["sourceTriangles"]=triangles,["sourceBones"]=((JObject)conversion["before"]["bones"]).Count,["unityBoneError"]=boneError,["targetableHardpoints"]=points.Length,["weapons"]=weapons.Length,["savedReferencesVerified"]=true,["runtimeVerified"]=false};
         File.WriteAllText(TASK+"VerifiedRegistration.json",report.ToString());
         return report.ToString();

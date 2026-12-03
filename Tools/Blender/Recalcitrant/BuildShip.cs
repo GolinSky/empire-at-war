@@ -135,7 +135,7 @@ public static class BuildRecalcitrantShip
         data.FindProperty("<Wreck>k__BackingField").objectReferenceValue = wreck.targetObject;
         var abilities = data.FindProperty("abilities");
         abilities.arraySize = 1;
-        abilities.GetArrayElementAtIndex(0).intValue = (int)EmpireAtWar.Services.ShipAbilities.ShipAbilityId.TIEAvengerPowerToWeapons;
+        abilities.GetArrayElementAtIndex(0).intValue = (int)EmpireAtWar.Battle.Abilities.ShipAbilityId.TIEAvengerPowerToWeapons;
         data.FindProperty("hangarBays").arraySize = 0;
         var loadout = data.FindProperty("weaponLoadout");
         var groups = types.GroupBy(t => t).ToArray(); loadout.arraySize = groups.Length;

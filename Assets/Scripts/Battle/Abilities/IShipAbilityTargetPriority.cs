@@ -1,0 +1,13 @@
+using EmpireAtWar.Battle.Entities;
+
+namespace EmpireAtWar.Battle.Abilities
+{
+    /// <summary>
+    /// Automatic target order for a targeted ability without an attack order: the highest priority in range wins,
+    /// then the nearest. Enemy stations become automatic candidates. A live attack-order target always overrides it.
+    /// </summary>
+    public interface IShipAbilityTargetPriority
+    {
+        int GetTargetPriority(IEntity target);
+    }
+}

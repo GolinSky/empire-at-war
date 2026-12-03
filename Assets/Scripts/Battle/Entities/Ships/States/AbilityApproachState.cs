@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.Utils;
 using UnityEngine;
 

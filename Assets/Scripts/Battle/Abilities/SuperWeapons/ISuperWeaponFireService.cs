@@ -1,0 +1,16 @@
+using System;
+using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Players;
+
+namespace EmpireAtWar.Battle.Abilities
+{
+    public interface ISuperWeaponFireService
+    {
+        /// <summary>Raised for accepted firing, so the firing and targeted sides can be notified.</summary>
+        event Action<PlayerId, SuperWeaponType, IEntity> Fired;
+
+        bool CanTarget(PlayerId owner, IEntity target);
+
+        void Fire(PlayerId issuer, SuperWeaponType type, IEntity target);
+    }
+}

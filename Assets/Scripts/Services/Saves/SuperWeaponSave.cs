@@ -1,6 +1,6 @@
 using System;
-using EmpireAtWar.Entities.SuperWeapons;
 using UnityEngine;
+using EmpireAtWar.Battle.Abilities;
 
 namespace EmpireAtWar.Services.Saves
 {

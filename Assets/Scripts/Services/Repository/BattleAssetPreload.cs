@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
@@ -15,7 +16,6 @@ using EmpireAtWar.Components.Ship.Health.HardPointOverlay;
 using EmpireAtWar.Components.Ship.Selection;
 using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Entities.Game;
-using EmpireAtWar.Entities.SuperWeapons;
 using EmpireAtWar.Entities.Tooltip;
 using EmpireAtWar.Models.Economy;
 using EmpireAtWar.Models.Factions;
@@ -24,7 +24,6 @@ using EmpireAtWar.Models.Reinforcement;
 using EmpireAtWar.Models.ShipUi;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Camera;
-using EmpireAtWar.Services.ShipAbilities;
 using UnityEngine;
 
 namespace EmpireAtWar.Repository

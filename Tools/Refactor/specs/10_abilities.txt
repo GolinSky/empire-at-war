@@ -1,0 +1,23 @@
+# W4 commit 10: Battle/Abilities
+move Services/ShipAbilities Battle/Abilities EmpireAtWar.Battle.Abilities
+move Services/ShipAbilities/Abilities Battle/Abilities/Effects EmpireAtWar.Battle.Abilities
+move Entities/Ship/Abilities Battle/Abilities EmpireAtWar.Battle.Abilities
+move Components/ViewComponents/Weapon/GravityWellEmitter.cs Battle/Abilities/Effects/GravityWell EmpireAtWar.Battle.Abilities
+move Components/ViewComponents/Weapon/GravityWellRingVfx.cs Battle/Abilities/Effects/GravityWell EmpireAtWar.Battle.Abilities
+move Components/ViewComponents/Weapon/HarmonicBombVfx.cs Battle/Abilities/Effects/HarmonicBomb EmpireAtWar.Battle.Abilities
+move Components/ViewComponents/Weapon/IonPulseVfx.cs Battle/Abilities/Effects/IonPulse EmpireAtWar.Battle.Abilities
+move Components/ViewComponents/Weapon/IIonPulseVfx.cs Battle/Abilities/Effects/IonPulse EmpireAtWar.Battle.Abilities
+move Components/ViewComponents/Health/IonStunFieldVfx.cs Battle/Abilities/Effects EmpireAtWar.Battle.Abilities
+move Entities/SuperWeapon/Data Battle/Abilities/SuperWeapons EmpireAtWar.Battle.Abilities
+move Entities/SuperWeapon/Model Battle/Abilities/SuperWeapons EmpireAtWar.Battle.Abilities
+move Services/SuperWeapons Battle/Abilities/SuperWeapons EmpireAtWar.Battle.Abilities
+skip Services/SuperWeapons/OrbitalConstructionCancellation.cs   # -> Ui/Hud/Economy
+move Services/ShipAbilities/AutoPowerCombatSnapshot.cs Battle/Abilities/AutoPower EmpireAtWar.Battle.Abilities
+move Services/ShipAbilities/AutoPowerDecider.cs Battle/Abilities/AutoPower EmpireAtWar.Battle.Abilities
+move Services/ShipAbilities/AutoPowerMonitor.cs Battle/Abilities/AutoPower EmpireAtWar.Battle.Abilities
+move Services/ShipAbilities/AutoPowerReason.cs Battle/Abilities/AutoPower EmpireAtWar.Battle.Abilities
+move Services/ShipAbilities/AutoPowerRole.cs Battle/Abilities/AutoPower EmpireAtWar.Battle.Abilities
+move Services/ShipAbilities/AutoPowerShieldLoss.cs Battle/Abilities/AutoPower EmpireAtWar.Battle.Abilities
+move Services/ShipAbilities/AutoPowerSituation.cs Battle/Abilities/AutoPower EmpireAtWar.Battle.Abilities
+move Services/ShipAbilities/AutoPowerTuning.cs Battle/Abilities/AutoPower EmpireAtWar.Battle.Abilities
+move Services/ShipAbilities/PlayerAutoPowerService.cs Battle/Abilities/AutoPower EmpireAtWar.Battle.Abilities

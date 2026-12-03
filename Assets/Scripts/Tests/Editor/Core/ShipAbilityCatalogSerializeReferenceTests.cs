@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using EmpireAtWar.Services.ShipAbilities;
+using EmpireAtWar.Battle.Abilities;
 using NUnit.Framework;
 using UnityEditor;
 using Utilities.ScriptUtils.EditorSerialization;

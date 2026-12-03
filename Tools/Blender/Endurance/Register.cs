@@ -2,7 +2,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEngine;
-using EmpireAtWar.Services.ShipAbilities.Abilities;
+using EmpireAtWar.Battle.Abilities;
 
 public static class RegisterEndurance
 {

@@ -4,11 +4,11 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEngine;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
 using Newtonsoft.Json.Linq;
 using EmpireAtWar.Services.Audio;
-using EmpireAtWar.Services.ShipAbilities;
 
 public static class VerifyProcursator
 {

@@ -1,10 +1,9 @@
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.SuperWeapons;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Networking.Messages;
 using EmpireAtWar.Services.Networking.Online;
-using EmpireAtWar.Services.SuperWeapons;
 using Mirror;
 
 namespace EmpireAtWar.Services.Networking

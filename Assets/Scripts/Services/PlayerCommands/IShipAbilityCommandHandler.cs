@@ -1,6 +1,6 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Services.ShipAbilities;
 
 namespace EmpireAtWar.Services.PlayerCommands
 {

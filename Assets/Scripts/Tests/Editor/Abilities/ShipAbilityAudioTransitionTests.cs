@@ -1,10 +1,9 @@
 using System.Collections.Generic;
 using System.Reflection;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities.Ships;
-using EmpireAtWar.Entities.Ship.Abilities;
 using EmpireAtWar.Services.Audio;
-using EmpireAtWar.Services.ShipAbilities;
 using NUnit.Framework;
 using UnityEngine;
 

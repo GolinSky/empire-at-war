@@ -1,7 +1,6 @@
 using System;
-using EmpireAtWar.Entities.Ship.Abilities;
-using EmpireAtWar.Services.ShipAbilities;
 using UnityEngine;
+using EmpireAtWar.Battle.Abilities;
 
 namespace EmpireAtWar.Services.Saves
 {

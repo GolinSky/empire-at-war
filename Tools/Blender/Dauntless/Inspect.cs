@@ -1,13 +1,13 @@
 using System;
 using System.IO;
 using System.Linq;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEngine;
-using EmpireAtWar.Services.ShipAbilities.Abilities;
 using EmpireAtWar.Services.Audio;
 
 public static class InspectDauntless
@@ -110,7 +110,7 @@ public static class InspectDauntless
         var audio=Load("Assets/Settings/Data/Models/Audio/ShipSfxData.asset");
         var weaponData=(WeaponsData)Load("Assets/Settings/Data/Models/Weapon/WeaponsData.asset").targetObject;
         foreach(var profile in profiles){var definition=weaponData.GetDefinition((WeaponType)profile);Check(((ShipSfxData)audio.targetObject).GetWeapon((WeaponType)profile,definition.Family)!=null,"Weapon/family audio");}
-        Check(((ShipSfxData)audio.targetObject).GetAbility((EmpireAtWar.Services.ShipAbilities.ShipAbilityId)39)!=null,"Ability audio");
+        Check(((ShipSfxData)audio.targetObject).GetAbility((EmpireAtWar.Battle.Abilities.ShipAbilityId)39)!=null,"Ability audio");
         var helpers=EmpireAtWar.Editor.Rendering.UnitHelperMeshStripper.FindHelpers(new[]{VISUAL,VIEW,PREVIEW,WRECK},new string[0]);
         Check(helpers.All(h=>h.BlockedBy!=null),"Strippable helpers");
         var report=new JObject{["checks"]=_checks,["meshCount"]=13,["triangleCount"]=triangles,["boneErrorUnits"]=error,["prefabs"]=prefabs,["targetableHardpoints"]=23,["weaponCounts"]=new JArray(counts),["shipId"]=310,["abilityId"]=39};

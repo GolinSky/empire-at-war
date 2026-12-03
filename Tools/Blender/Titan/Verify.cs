@@ -9,7 +9,6 @@ using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEngine;
 using EmpireAtWar.Services.ShipAbilities;
-using EmpireAtWar.Services.ShipAbilities.Abilities;
 
 public static class VerifyTitan
 {

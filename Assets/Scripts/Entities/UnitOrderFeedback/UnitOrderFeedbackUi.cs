@@ -1,6 +1,6 @@
 using System;
 using DG.Tweening;
-using EmpireAtWar.Entities.SuperWeapons;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Services.UnitOrders;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;

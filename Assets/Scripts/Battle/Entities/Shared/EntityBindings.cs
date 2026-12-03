@@ -1,10 +1,10 @@
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.Ship.Selection;
-using EmpireAtWar.ViewComponents.Weapon;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Entities

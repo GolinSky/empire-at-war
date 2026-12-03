@@ -4,7 +4,6 @@ using EmpireAtWar.Battle.Entities;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Mvc;
-using EmpireAtWar.ViewComponents;
 using UnityEngine;
 using Utilities.ScriptUtils.Time;
 using VContainer;

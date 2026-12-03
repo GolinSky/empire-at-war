@@ -1,5 +1,5 @@
 using System.Reflection;
-using EmpireAtWar.Entities.SuperWeapons;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Entities.UnitOrderFeedback;
 using EmpireAtWar.Services.UnitOrders;
 using NUnit.Framework;

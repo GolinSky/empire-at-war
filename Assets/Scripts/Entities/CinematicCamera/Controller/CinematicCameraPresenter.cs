@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.CinematicCamera.Model;
@@ -13,8 +14,6 @@ using EmpireAtWar.Lifecycle;
 using Random = System.Random;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.UnitActions.Model;
-using EmpireAtWar.Entities.SuperWeapons;
-using EmpireAtWar.Services.ShipAbilities;
 
 namespace EmpireAtWar.Entities.CinematicCamera.Controller
 {

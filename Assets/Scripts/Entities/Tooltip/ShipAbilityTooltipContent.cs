@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Entities.Ship.Abilities;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Services.Input;
-using EmpireAtWar.Services.ShipAbilities;
-using EmpireAtWar.Services.ShipAbilities.Abilities;
 using EmpireAtWar.Services.Tooltip;
 
 namespace EmpireAtWar.Entities.Tooltip

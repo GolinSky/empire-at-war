@@ -1,8 +1,8 @@
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Mvc;
-using EmpireAtWar.Services.ShipAbilities;
 using UnityEngine;
 using Utilities.ScriptUtils.EditorSerialization;
 using Utilities.ScriptUtils.Math;

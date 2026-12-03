@@ -1,9 +1,9 @@
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Components.Ui.Tooltip;
 using System.Collections.Generic;
 using System;
 using EmpireAtWar.Models.ShipUi;
-using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;
 

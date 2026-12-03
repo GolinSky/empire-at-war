@@ -1,4 +1,4 @@
-using EmpireAtWar.Services.ShipAbilities;
+using EmpireAtWar.Battle.Abilities;
 using NUnit.Framework;
 using UnityEngine;
 

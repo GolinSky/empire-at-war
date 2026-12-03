@@ -3,12 +3,12 @@ using System.Linq;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.TeamColor;
 using EmpireAtWar.Components.Ship.Selection;
-using EmpireAtWar.Services.ShipAbilities;
 using Object = UnityEngine.Object;
 
 public static class YWingBomberGameplay

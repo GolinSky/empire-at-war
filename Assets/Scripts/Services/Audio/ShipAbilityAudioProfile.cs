@@ -1,6 +1,6 @@
 using System;
-using EmpireAtWar.Services.ShipAbilities;
 using UnityEngine;
+using EmpireAtWar.Battle.Abilities;
 
 namespace EmpireAtWar.Services.Audio
 {

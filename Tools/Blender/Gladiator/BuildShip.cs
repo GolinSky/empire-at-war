@@ -151,7 +151,7 @@ public static class BuildGladiatorShip
         data.FindProperty("<Wreck>k__BackingField").objectReferenceValue = wreck.targetObject;
         var abilities = data.FindProperty("abilities");
         abilities.arraySize = 1;
-        abilities.GetArrayElementAtIndex(0).intValue = (int)EmpireAtWar.Services.ShipAbilities.ShipAbilityId.BoostShieldPower;
+        abilities.GetArrayElementAtIndex(0).intValue = (int)EmpireAtWar.Battle.Abilities.ShipAbilityId.BoostShieldPower;
         var bays = data.FindProperty("hangarBays"); bays.arraySize = 6;
         for (int i = 0; i < 6; i++)
         {

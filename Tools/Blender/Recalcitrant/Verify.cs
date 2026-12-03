@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
@@ -11,7 +12,6 @@ using UnityEditor.AddressableAssets;
 using UnityEngine;
 using EmpireAtWar.Editor.Balance;
 using EmpireAtWar.Editor.BattleSimulator;
-using EmpireAtWar.Services.ShipAbilities;
 
 public static class VerifyRecalcitrant
 {

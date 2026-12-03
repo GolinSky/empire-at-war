@@ -42,7 +42,7 @@ namespace EmpireAtWar.Tests.Editor
 
         private static readonly string[] ExpectedOrderZeroTicks =
         {
-            "EmpireAtWar.Services.SuperWeapons.SuperWeaponFireService",
+            "EmpireAtWar.Battle.Abilities.SuperWeaponFireService",
             "EmpireAtWar.Services.CaptureSites.CaptureSitesSystem",
             "EmpireAtWar.Entities.CaptureSites.CaptureSiteBuildUiController",
             "EmpireAtWar.Battle.Vision.VisionService",
@@ -65,12 +65,12 @@ namespace EmpireAtWar.Tests.Editor
             "EmpireAtWar.Entities.BattleNotifications.BattleNotificationUiController",
             "EmpireAtWar.Entities.PerformanceOverlay.PerformanceOverlayUiController",
             "EmpireAtWar.Entities.MainMenu.Settings.SettingsRouteUiController",
-            "EmpireAtWar.Services.ShipAbilities.Abilities.HarmonicBombEffects",
-            "EmpireAtWar.Services.ShipAbilities.HarmonicBombService",
+            "EmpireAtWar.Battle.Abilities.HarmonicBombEffects",
+            "EmpireAtWar.Battle.Abilities.HarmonicBombService",
             "EmpireAtWar.Battle.Health.RepairService",
             "EmpireAtWar.Battle.Health.FieldRepairService",
-            "EmpireAtWar.Services.ShipAbilities.Abilities.GravityWellEffects",
-            "EmpireAtWar.Services.ShipAbilities.ShipAbilityService",
+            "EmpireAtWar.Battle.Abilities.GravityWellEffects",
+            "EmpireAtWar.Battle.Abilities.ShipAbilityService",
             "EmpireAtWar.Entities.TacticalMarkers.MarkerInputController",
             "EmpireAtWar.Services.Analytics.PerformanceAnalyticsSampler",
             "EmpireAtWar.Entities.CoreGameUi.CoreGameUiController",
@@ -100,7 +100,7 @@ namespace EmpireAtWar.Tests.Editor
 
         private static readonly string[] ExpectedPostTicks =
         {
-            "0 EmpireAtWar.Services.ShipAbilities.PlayerAutoPowerService",
+            "0 EmpireAtWar.Battle.Abilities.PlayerAutoPowerService",
             "0 EmpireAtWar.Battle.Combat.BoltFlightBatch",
             "0 EmpireAtWar.Battle.Entities.Squadrons.FighterPoseBatch",
         };

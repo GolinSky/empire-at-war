@@ -1,0 +1,21 @@
+using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Battle.Vision;
+using UnityEngine;
+
+namespace EmpireAtWar.Battle.Abilities
+{
+    public sealed class CompositeBeamAbility : SustainedBeamAbility
+    {
+        public CompositeBeamAbility(CompositeBeamSettings settings,
+            ImpactEffects impactPresenter, WeaponsData weaponsData, IVisionService vision, IMatchSession session)
+            : base(impactPresenter, weaponsData.GetProfile(WeaponType.CompositeBeam), DamageType.CompositeBeam, settings.Damage,
+                vision, session)
+        {
+        }
+
+        protected override Transform GetMuzzle(IAbilityCasterFacade caster) =>
+            caster.Entity.GetFacade<ICompositeBeamFacade>().Muzzle;
+    }
+}
