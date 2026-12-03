@@ -1,6 +1,6 @@
 using System;
-using EmpireAtWar.Entities.MainMenu.Settings;
 using EmpireAtWar.Ui.Base.Tooltip;
+using EmpireAtWar.Ui.Menu.Settings;
 using TMPro;
 using UnityEditor;
 using UnityEngine;

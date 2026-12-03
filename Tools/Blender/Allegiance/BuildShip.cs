@@ -9,7 +9,6 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEngine;
-using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.Editor.Rendering;
 using EmpireAtWar.Editor;
 

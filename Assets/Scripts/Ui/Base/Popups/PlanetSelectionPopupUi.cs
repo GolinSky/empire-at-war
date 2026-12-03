@@ -1,7 +1,7 @@
 using System;
 using EmpireAtWar.Battle.Map;
-using EmpireAtWar.Entities.MainMenu.Skirmish;
 using EmpireAtWar.Ui.Base;
+using EmpireAtWar.Ui.Menu.Skirmish;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;

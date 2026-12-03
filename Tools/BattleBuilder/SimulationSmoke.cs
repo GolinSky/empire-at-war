@@ -3,11 +3,11 @@ using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Services.VContainer;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using EmpireAtWar.Ui.Hud.Flow;
 using VContainer;
 
 public static class SimulationSmoke
@@ -91,7 +91,7 @@ public static class SimulationSmoke
                 throw new System.Exception("Replacement reloaded the scene or retained old entities.");
             scope.Container.Resolve<ISimulationHudPresenter>().New();
             if (state.State != BattleState.Paused) throw new System.Exception("New setup did not pause simulation.");
-            scope.Container.Resolve<EmpireAtWar.Entities.MainMenu.Simulation.ISimulationSetupPresenter>().Close();
+            scope.Container.Resolve<EmpireAtWar.Ui.Menu.Simulation.ISimulationSetupPresenter>().Close();
             if (state.State != BattleState.Running) throw new System.Exception("Cancel setup did not resume simulation.");
             flow.ToggleSpeedUp();
             while (model.Result == null) await Awaitable.NextFrameAsync();

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using EmpireAtWar.Entities.MainMenu.Settings;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Base.Tooltip;
+using EmpireAtWar.Ui.Menu.Settings;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

@@ -4,9 +4,9 @@ using UnityEngine.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine.SceneManagement;
-using EmpireAtWar.Entities.Menu;
-using EmpireAtWar.Entities.MainMenu.Play;
-using EmpireAtWar.Entities.Saves;
+using EmpireAtWar.Ui.Hud.Flow;
+using EmpireAtWar.Ui.Menu;
+using EmpireAtWar.Ui.Menu.Play;
 
 public static class PreviewSaveUi
 {

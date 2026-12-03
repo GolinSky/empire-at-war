@@ -1,4 +1,4 @@
-using EmpireAtWar.Entities.MainMenu.Settings;
+using EmpireAtWar.Ui.Menu.Settings;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

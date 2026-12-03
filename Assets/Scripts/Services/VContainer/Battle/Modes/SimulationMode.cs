@@ -1,8 +1,8 @@
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.MainMenu.Simulation;
 using EmpireAtWar.Ui.Hud.Flow;
+using EmpireAtWar.Ui.Menu.Simulation;
 using global::VContainer;
 
 namespace EmpireAtWar.Services.VContainer

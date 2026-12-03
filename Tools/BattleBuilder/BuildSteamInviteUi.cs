@@ -1,7 +1,7 @@
 using System;
-using EmpireAtWar.Entities.MainMenu.Online;
-using EmpireAtWar.Entities.MainMenu.Survival;
 using EmpireAtWar.Ui.Base.Popups;
+using EmpireAtWar.Ui.Menu.Online;
+using EmpireAtWar.Ui.Menu.Survival;
 using MPUIKIT;
 using TMPro;
 using UnityEditor;

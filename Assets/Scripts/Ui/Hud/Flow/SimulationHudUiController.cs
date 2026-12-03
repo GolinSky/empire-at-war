@@ -1,8 +1,8 @@
 using EmpireAtWar.Battle.Flow;
-using EmpireAtWar.Entities.MainMenu.Simulation;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Hud.CoreGame;
+using EmpireAtWar.Ui.Menu.Simulation;
 
 namespace EmpireAtWar.Ui.Hud.Flow
 {

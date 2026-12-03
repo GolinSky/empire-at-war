@@ -1,9 +1,9 @@
 using System;
 using System.Linq;
 using EmpireAtWar.Battle.Map;
-using EmpireAtWar.Entities.MainMenu.Skirmish;
 using EmpireAtWar.Repository.Data;
 using EmpireAtWar.Ui.Base.Popups;
+using EmpireAtWar.Ui.Menu.Skirmish;
 using MPUIKIT;
 using TMPro;
 using UnityEditor;

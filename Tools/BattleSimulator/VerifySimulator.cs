@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.Editor.Balance;
 using EmpireAtWar.Editor.BattleSimulator;
 

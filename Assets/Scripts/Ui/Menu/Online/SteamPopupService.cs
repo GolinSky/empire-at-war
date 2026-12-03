@@ -1,0 +1,45 @@
+using System;
+using EmpireAtWar.Services.Networking.Online;
+using EmpireAtWar.Ui.Base;
+using EmpireAtWar.Ui.Base.Popups;
+using EmpireAtWar.Ui.Base.Tooltip;
+
+namespace EmpireAtWar.Ui.Menu.Online
+{
+    public sealed class SteamPopupService : ISteamPopupService
+    {
+        private readonly IUiService _uiService;
+        private readonly IPopupService _popups;
+        private readonly IConfirmPopupService _confirmPopups;
+        private readonly SteamPlatform _steam;
+        private readonly ITooltipService _tooltips;
+        private PopupHandle _invitePicker;
+
+        public SteamPopupService(IUiService uiService, IPopupService popupService,
+            IConfirmPopupService confirmPopups, OnlineMatchService online, ITooltipService tooltips)
+        {
+            _uiService = uiService;
+            _popups = popupService;
+            _confirmPopups = confirmPopups;
+            _steam = online.Steam;
+            _tooltips = tooltips;
+        }
+
+        public PopupHandle OpenInvitePicker()
+        {
+            if (!_popups.IsOpen(_invitePicker))
+                _invitePicker = _popups.Open(new SteamInvitePopupUiController(_uiService, _steam, _tooltips));
+
+            return _invitePicker;
+        }
+
+        public void CloseInvitePicker(PopupHandle handle) => _popups.Close(handle);
+
+        public void ShowInviteReceived(string from, Action<ConfirmPopupResult> answered) =>
+            _confirmPopups.ShowAccept(new AcceptPopupContent(
+                title: "Game invite",
+                message: $"{from} invited you to join their online lobby.",
+                acceptLabel: "Join",
+                declineLabel: "Later"), answered);
+    }
+}

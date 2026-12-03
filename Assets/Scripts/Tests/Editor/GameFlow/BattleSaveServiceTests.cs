@@ -15,16 +15,16 @@ using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.CinematicCamera.Controller;
-using EmpireAtWar.Entities.MainMenu.Skirmish;
 using EmpireAtWar.Repository;
 using EmpireAtWar.Services.Camera;
 using EmpireAtWar.Services.Saves;
+using EmpireAtWar.Ui.Menu.Skirmish;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
-using SurvivalSetupModel = EmpireAtWar.Entities.MainMenu.Survival.SurvivalModel;
+using SurvivalSetupModel = EmpireAtWar.Ui.Menu.Survival.SurvivalModel;
 using ShipEntity = EmpireAtWar.Battle.Entities.Ships.Ship;
 
 namespace EmpireAtWar.Tests.Editor

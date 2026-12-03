@@ -3,7 +3,7 @@ using System.Linq;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.Game;
+using EmpireAtWar.Ui.Hud.Flow;
 using TMPro;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
@@ -78,7 +78,7 @@ public static class BuildSurvival
             }
             var title = Label("Wave", "WAVE 1/5", -8);
             var status = Label("Status", "Prepare defenses · 120s", -40);
-            var buttonDonor = new SerializedObject(donor.GetComponent<EmpireAtWar.Entities.MainMenu.Survival.SurvivalUi>())
+            var buttonDonor = new SerializedObject(donor.GetComponent<EmpireAtWar.Ui.Menu.Survival.SurvivalUi>())
                 .FindProperty("startButton").objectReferenceValue as Button;
             var button = UnityEngine.Object.Instantiate(buttonDonor, panel.transform); button.name = "StartWaveButton";
             button.onClick = new Button.ButtonClickedEvent(); button.interactable = true;

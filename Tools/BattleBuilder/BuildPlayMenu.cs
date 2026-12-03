@@ -4,9 +4,9 @@ using UnityEditor.AddressableAssets;
 using UnityEngine;
 using UnityEngine.UI;
 using EmpireAtWar.Ui.Base.Tooltip;
+using EmpireAtWar.Ui.Menu.Main;
+using EmpireAtWar.Ui.Menu.Play;
 using TMPro;
-using EmpireAtWar.Entities.MainMenu.Main;
-using EmpireAtWar.Entities.MainMenu.Play;
 
 public static class BuildPlayMenu
 {

@@ -4,7 +4,6 @@ using System.Linq;
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.Editor.AI;
 using EmpireAtWar.Services.Audio;
 using Newtonsoft.Json.Linq;

@@ -1,5 +1,5 @@
-using EmpireAtWar.Entities.Loading;
 using UnityEngine;
+using EmpireAtWar.Ui.Menu;
 using global::VContainer;
 using global::VContainer.Unity;
 

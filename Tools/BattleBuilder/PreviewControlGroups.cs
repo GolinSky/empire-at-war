@@ -1,8 +1,8 @@
 using System.IO;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Entities.ControlGroups;
-using EmpireAtWar.Entities.MainMenu.Settings;
-using EmpireAtWar.Models.ShipUi;
+using EmpireAtWar.Ui.Hud.Orders;
+using EmpireAtWar.Ui.Hud.ShipSelection;
+using EmpireAtWar.Ui.Menu.Settings;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;

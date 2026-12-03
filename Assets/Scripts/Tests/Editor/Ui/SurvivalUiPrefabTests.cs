@@ -1,8 +1,8 @@
 using System;
-using SurvivalModel = EmpireAtWar.Entities.MainMenu.Survival.SurvivalModel;
+using SurvivalModel = EmpireAtWar.Ui.Menu.Survival.SurvivalModel;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.MainMenu.Survival;
+using EmpireAtWar.Ui.Menu.Survival;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;

@@ -1,6 +1,6 @@
-using EmpireAtWar.Entities.MainMenu.Online;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Base.Tooltip;
+using EmpireAtWar.Ui.Menu.Online;
 using UnityEngine;
 
 namespace EmpireAtWar.Ui.Base.Popups

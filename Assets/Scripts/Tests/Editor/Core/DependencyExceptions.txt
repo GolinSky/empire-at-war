@@ -172,9 +172,9 @@ EmpireAtWar.Services.Enemy.ShipOrderTelemetrySource -> VContainer.KeyAttribute  
 EmpireAtWar.Battle.Combat.UnitCombatProfileCatalog -> EmpireAtWar.Battle.EnemyAi.UnitStrengthMark  # R3; Battle/Combat -> Battle/EnemyAi
 EmpireAtWar.Services.Networking.AbandonedPlayerTakeover -> EmpireAtWar.Services.VContainer.PlayerScopeBootstrap  # R2; Platform/Networking -> Composition
 EmpireAtWar.Services.Networking.ClientPlayerEconomyFeedback -> EmpireAtWar.Ui.Hud.Notifications.EconomyNotifier  # R4; Platform/Networking -> Ui/Hud
-EmpireAtWar.Services.Networking.Online.OnlineMatchService -> EmpireAtWar.Entities.MainMenu.Skirmish.SkirmishLobbySeat  # R4; Platform/Networking -> Ui/Menu
-EmpireAtWar.Services.Networking.Online.OnlineMatchService -> EmpireAtWar.Entities.MainMenu.Skirmish.SkirmishLobbySnapshot  # R4; Platform/Networking -> Ui/Menu
-EmpireAtWar.Services.Networking.Online.OnlineMatchService -> EmpireAtWar.Entities.MainMenu.Skirmish.SkirmishModel  # R4; Platform/Networking -> Ui/Menu
+EmpireAtWar.Services.Networking.Online.OnlineMatchService -> EmpireAtWar.Ui.Menu.Skirmish.SkirmishLobbySeat  # R4; Platform/Networking -> Ui/Menu
+EmpireAtWar.Services.Networking.Online.OnlineMatchService -> EmpireAtWar.Ui.Menu.Skirmish.SkirmishLobbySnapshot  # R4; Platform/Networking -> Ui/Menu
+EmpireAtWar.Services.Networking.Online.OnlineMatchService -> EmpireAtWar.Ui.Menu.Skirmish.SkirmishModel  # R4; Platform/Networking -> Ui/Menu
 EmpireAtWar.Battle.Players.IPlayerRegistry -> EmpireAtWar.Battle.EnemyAi.IEnemyStationCheat  # R3; Battle/Players -> Battle/EnemyAi
 EmpireAtWar.Battle.Players.PlayerRegistry -> EmpireAtWar.Battle.EnemyAi.IEnemyStationCheat  # R3; Battle/Players -> Battle/EnemyAi
 EmpireAtWar.Battle.Economy.ReinforcementService -> EmpireAtWar.Ui.Base.Tooltip.ITooltipService  # R3; Battle/Economy -> Ui/Base

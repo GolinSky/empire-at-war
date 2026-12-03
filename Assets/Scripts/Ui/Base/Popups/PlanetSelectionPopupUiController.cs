@@ -1,8 +1,8 @@
 using System;
 using UnityEngine;
 using EmpireAtWar.Battle.Map;
-using EmpireAtWar.Entities.MainMenu.Skirmish;
 using EmpireAtWar.Ui.Base;
+using EmpireAtWar.Ui.Menu.Skirmish;
 
 namespace EmpireAtWar.Ui.Base.Popups
 {

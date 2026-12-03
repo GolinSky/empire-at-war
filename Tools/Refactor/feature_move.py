@@ -300,14 +300,14 @@ def main():
         if len(dup[t]) > 1:
             print(f"WARN type name {t} exists in {sorted(dup[t])}")
 
-    qualified = [(re.compile(r"\b" + re.escape(o) + r"\." + re.escape(t) + r"\b"), f"{n}.{t}")
+    qualified = [(t, re.compile(r"\b" + re.escape(o) + r"\." + re.escape(t) + r"\b"), f"{n}.{t}")
                  for t, (o, n) in moved_types.items() if o != n]
     # partial qualification from inside EmpireAtWar.*: Entities.CaptureSites.SiteFacilityType
     for t, (o, n) in moved_types.items():
         parts = o.split(".")
         for k in range(1, len(parts)):
             suffix = ".".join(parts[k:])
-            qualified.append((re.compile(r"(?<![\w.])" + re.escape(suffix) + r"\." + re.escape(t) + r"\b"),
+            qualified.append((t, re.compile(r"(?<![\w.])" + re.escape(suffix) + r"\." + re.escape(t) + r"\b"),
                               f"{n}.{t}"))
 
     edits = {}
@@ -345,8 +345,9 @@ def main():
         if p in new_ns_of and new_ns != old_ns:
             text = re.sub(r"(^\s*namespace\s+)" + re.escape(old_ns) + r"(?=\s*[;{\r\n])", r"\g<1>" + new_ns,
                           text, count=1, flags=re.M)
-        for rx, repl in qualified:
-            text = rx.sub(repl, text)
+        for t, rx, repl in qualified:
+            if t in text:
+                text = rx.sub(repl, text)
         if drop:
             text = remove_usings(text, drop)
         if need:
@@ -368,8 +369,9 @@ def main():
                     except (UnicodeDecodeError, OSError):
                         continue
                     t1 = t0
-                    for rx, repl in qualified:
-                        t1 = rx.sub(repl, t1)
+                    for t, rx, repl in qualified:
+                        if t in t1:
+                            t1 = rx.sub(repl, t1)
                     if t1 != t0:
                         edits[p] = t1
 
@@ -385,13 +387,14 @@ def main():
         bom = p in files and files[p].bom
         with open(os.path.join(ROOT, p), "wb") as fh:
             fh.write((b"\xef\xbb\xbf" if bom else b"") + text.encode("utf-8"))
-    for src, (dst, _) in sorted(moves.items()):
-        if src == dst:
-            continue
-        os.makedirs(os.path.join(ROOT, os.path.dirname(dst)), exist_ok=True)
-        git_mv(src, dst)
-        if os.path.exists(os.path.join(ROOT, src + ".meta")):
-            git_mv(src + ".meta", dst + ".meta")
+    pairs = [(s0, d0) for s0, (d0, _) in sorted(moves.items()) if s0 != d0]
+    os.makedirs(os.path.join(ROOT, "Temp"), exist_ok=True)
+    with open(os.path.join(ROOT, "Temp", "w4_moves.txt"), "w", encoding="utf-8") as fh:
+        fh.write("\n".join(f"{a}|{b}" for a, b in pairs))
+    if pairs:
+        r = subprocess.run(["unity", "command", "script", "eval", "--file", "Tools/Refactor/UnityBatchMove.cs",
+                            "--timeout", "600", "--json"], cwd=ROOT, capture_output=True, text=True, shell=True)
+        print(r.stdout.strip()[:2000] or r.stderr.strip()[:2000])
     # remove emptied source folders (+ their .meta)
     for src in sorted({os.path.dirname(s) for s in moves}, key=len, reverse=True):
         d = src

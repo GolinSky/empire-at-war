@@ -1,28 +1,27 @@
 using System;
 using System.Linq;
 using EmpireAtWar.Battle.Flow;
-using EmpireAtWar.Entities.MainMenu;
-using EmpireAtWar.Entities.MainMenu.Main;
-using EmpireAtWar.Entities.MainMenu.Online;
-using EmpireAtWar.Entities.MainMenu.Play;
-using EmpireAtWar.Entities.MainMenu.Settings;
-using EmpireAtWar.Entities.MainMenu.Simulation;
-using EmpireAtWar.Entities.MainMenu.SinglePlayer;
-using EmpireAtWar.Entities.MainMenu.Skirmish;
-using EmpireAtWar.Entities.MainMenu.Survival;
-using EmpireAtWar.Entities.MainMenu.Tutorial;
-using EmpireAtWar.Entities.Saves;
 using EmpireAtWar.Services.Saves;
 using EmpireAtWar.Services.Settings;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Base.Popups;
 using EmpireAtWar.Ui.Base.Tooltip;
+using EmpireAtWar.Ui.Menu;
+using EmpireAtWar.Ui.Menu.Main;
+using EmpireAtWar.Ui.Menu.Online;
+using EmpireAtWar.Ui.Menu.Play;
+using EmpireAtWar.Ui.Menu.Settings;
+using EmpireAtWar.Ui.Menu.Simulation;
+using EmpireAtWar.Ui.Menu.SinglePlayer;
+using EmpireAtWar.Ui.Menu.Skirmish;
+using EmpireAtWar.Ui.Menu.Survival;
+using EmpireAtWar.Ui.Menu.Tutorial;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 using GameSettingsService = EmpireAtWar.Services.Settings.SettingsService;
-using SurvivalSetupModel = EmpireAtWar.Entities.MainMenu.Survival.SurvivalModel;
+using SurvivalSetupModel = EmpireAtWar.Ui.Menu.Survival.SurvivalModel;
 
 namespace EmpireAtWar.Tests.Editor
 {

@@ -1,7 +1,7 @@
 using System.IO;
-using EmpireAtWar.Entities.MainMenu.Simulation;
 using EmpireAtWar.Services.VContainer;
 using UnityEngine;
+using EmpireAtWar.Ui.Menu.Simulation;
 using VContainer;
 
 public static class ModeUiSmoke

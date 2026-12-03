@@ -1,9 +1,9 @@
 using System;
 using System.Linq;
 using EmpireAtWar.Battle.Map;
-using EmpireAtWar.Entities.Game;
-using EmpireAtWar.Entities.MainMenu.Simulation;
-using EmpireAtWar.Entities.MainMenu.Survival;
+using EmpireAtWar.Ui.Hud.Flow;
+using EmpireAtWar.Ui.Menu.Simulation;
+using EmpireAtWar.Ui.Menu.Survival;
 using TMPro;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
@@ -32,7 +32,7 @@ public static class BuildSimulationUi
             var core = PrefabUtility.LoadPrefabContents("Assets/Prefabs/Ui/SkirmishGame/CoreGameUi.prefab");
             try
             {
-                var coreFields = new SerializedObject(core.GetComponent<EmpireAtWar.Entities.CoreGameUi.CoreGameUi>());
+                var coreFields = new SerializedObject(core.GetComponent<EmpireAtWar.Ui.Hud.CoreGame.CoreGameUi>());
                 Bind(coreFields, "modeLabel", core.GetComponentsInChildren<TMP_Text>(true).Single(label => label.text == "SKIRMISH"));
                 coreFields.ApplyModifiedPropertiesWithoutUndo();
                 PrefabUtility.SaveAsPrefabAsset(core, "Assets/Prefabs/Ui/SkirmishGame/CoreGameUi.prefab");
@@ -70,7 +70,7 @@ public static class BuildSimulationUi
         {
             foreach (var label in play.GetComponentsInChildren<TMP_Text>(true))
                 if (label.text.Contains("COMING SOON")) label.text = "AI VS AI";
-            var fields = new SerializedObject(play.GetComponent<EmpireAtWar.Entities.MainMenu.Play.PlayUi>());
+            var fields = new SerializedObject(play.GetComponent<EmpireAtWar.Ui.Menu.Play.PlayUi>());
             ((Button)fields.FindProperty("simulationButton").objectReferenceValue).interactable = true;
             PrefabUtility.SaveAsPrefabAsset(play, "Assets/Prefabs/Ui/MainMenu/PlayUi.prefab");
         }

@@ -1,5 +1,5 @@
-using EmpireAtWar.Entities.MainMenu.Main;
 using EmpireAtWar.Services.Versioning;
+using EmpireAtWar.Ui.Menu.Main;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;

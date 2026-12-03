@@ -1,0 +1,31 @@
+using EmpireAtWar.Ui.Base;
+using EmpireAtWar.Ui.Base.Popups;
+
+namespace EmpireAtWar.Ui.Menu.Skirmish
+{
+    public sealed class SkirmishPlanetPicker
+    {
+        private readonly IUiService _uiService;
+        private readonly IPopupService _popups;
+        private PopupHandle _handle;
+
+        public SkirmishPlanetPicker(IUiService uiService, IPopupService popups)
+        {
+            _uiService = uiService;
+            _popups = popups;
+        }
+
+        public void Open(ISkirmishModelObserver model, ISkirmishPresenter presenter, SkirmishUi view)
+        {
+            if (!model.CanEditSettings || _popups.IsOpen(_handle)) return;
+            _handle = _popups.Open(new PlanetSelectionPopupUiController(_uiService, model, presenter,
+                view.RestorePlanetFocus, view.GetPlanetPreview));
+        }
+
+        public void Close()
+        {
+            _popups.Close(_handle);
+            _handle = null;
+        }
+    }
+}

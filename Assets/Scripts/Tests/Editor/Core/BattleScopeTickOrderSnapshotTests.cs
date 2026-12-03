@@ -60,7 +60,7 @@ namespace EmpireAtWar.Tests.Editor
             "EmpireAtWar.Battle.Flow.BattleOutcomeService",
             "EmpireAtWar.Ui.Hud.Notifications.BattleNotificationUiController",
             "EmpireAtWar.Ui.Hud.PerformanceOverlay.PerformanceOverlayUiController",
-            "EmpireAtWar.Entities.MainMenu.Settings.SettingsRouteUiController",
+            "EmpireAtWar.Ui.Menu.Settings.SettingsRouteUiController",
             "EmpireAtWar.Battle.Abilities.HarmonicBombEffects",
             "EmpireAtWar.Battle.Abilities.HarmonicBombService",
             "EmpireAtWar.Battle.Health.RepairService",

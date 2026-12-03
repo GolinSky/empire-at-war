@@ -4,7 +4,7 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.MainMenu.Skirmish;
+using EmpireAtWar.Ui.Menu.Skirmish;
 using NUnit.Framework;
 using UnityEngine;
 

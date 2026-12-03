@@ -1,5 +1,5 @@
-using EmpireAtWar.Entities.MainMenu.Online;
 using EmpireAtWar.Services.Networking.Online;
+using EmpireAtWar.Ui.Menu.Online;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;

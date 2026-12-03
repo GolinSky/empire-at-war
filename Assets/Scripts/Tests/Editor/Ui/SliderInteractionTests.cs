@@ -1,7 +1,7 @@
 #if UNITY_EDITOR
 using System.Collections.Generic;
-using EmpireAtWar.Entities.MainMenu.Settings;
-using EmpireAtWar.Entities.MainMenu.Skirmish;
+using EmpireAtWar.Ui.Menu.Settings;
+using EmpireAtWar.Ui.Menu.Skirmish;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

@@ -1,11 +1,11 @@
 using System.IO;
 using System.Linq;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.MainMenu.Skirmish;
-using EmpireAtWar.Entities.MainMenu.Survival;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Audio;
 using EmpireAtWar.Ui.Base.Popups;
+using EmpireAtWar.Ui.Menu.Skirmish;
+using EmpireAtWar.Ui.Menu.Survival;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

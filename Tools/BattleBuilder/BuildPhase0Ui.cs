@@ -3,9 +3,9 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEditor;
+using EmpireAtWar.Ui.Menu.Skirmish;
+using EmpireAtWar.Ui.Menu.Survival;
 using TMPro;
-using EmpireAtWar.Entities.MainMenu.Skirmish;
-using EmpireAtWar.Entities.MainMenu.Survival;
 using UnityEditor.AddressableAssets;
 
 public static class BuildPhase0Ui

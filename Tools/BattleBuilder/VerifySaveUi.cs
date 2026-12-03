@@ -5,8 +5,8 @@ using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEngine;
 using UnityEngine.UI;
+using EmpireAtWar.Ui.Menu;
 using TMPro;
-using EmpireAtWar.Entities.Saves;
 
 public static class VerifySaveUi
 {
