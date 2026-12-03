@@ -11,20 +11,20 @@ using UnityEngine.UI;
 
 namespace EmpireAtWar.Entities.ShipUi
 {
-    public sealed class ShipAbilityBarUi : MonoBehaviour
+    public sealed class ShipAbilityBarView : MonoBehaviour
     {
         private IShipUiModelObserver _model;
 
-        [SerializeField] private ShipAbilityButtonUi buttonPrefab;
+        [SerializeField] private ShipAbilityButtonView buttonPrefab;
         [SerializeField] private Transform buttonParent;
-        [SerializeField] private ShipAutoPowerButtonUi autoPowerButton;
+        [SerializeField] private ShipAutoPowerButtonView autoPowerButton;
         [Tooltip("The bar's AbilityBar anchor; it also marks the first ability button for tutorial hints.")]
         [SerializeField] private TutorialAnchor tutorialAnchor;
         [Tooltip("Scrolls the buttons only while they overflow the bar.")]
         [SerializeField] private ScrollRect scrollRect;
         [Tooltip("Clips the buttons only while they overflow the bar.")]
         [SerializeField] private RectMask2D viewportMask;
-        private readonly List<ShipAbilityButtonUi> _buttons = new List<ShipAbilityButtonUi>();
+        private readonly List<ShipAbilityButtonView> _buttons = new List<ShipAbilityButtonView>();
         private readonly Dictionary<ShipAbilityId, List<ShipAbilitySlot>> _groups =
             new Dictionary<ShipAbilityId, List<ShipAbilitySlot>>();
         private TooltipHoverView _tooltipHover;

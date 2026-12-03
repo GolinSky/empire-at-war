@@ -7,7 +7,7 @@ namespace EmpireAtWar.Entities.Tooltip
     [CreateAssetMenu(fileName = nameof(TooltipIconData), menuName = "Data/Tooltip/Icons")]
     public sealed class TooltipIconData : Data
     {
-        [SerializeField] private TooltipIconEntry[] icons;
+        [SerializeField] private IconEntry[] icons;
         private Dictionary<string, Sprite> _sprites;
 
         private Dictionary<string, Sprite> Sprites
@@ -17,7 +17,7 @@ namespace EmpireAtWar.Entities.Tooltip
                 if (_sprites == null)
                 {
                     _sprites = new Dictionary<string, Sprite>();
-                    foreach (TooltipIconEntry icon in icons) _sprites.Add(icon.Key, icon.Sprite);
+                    foreach (IconEntry icon in icons) _sprites.Add(icon.Key, icon.Sprite);
                 }
                 return _sprites;
             }

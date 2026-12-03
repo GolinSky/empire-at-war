@@ -17,15 +17,15 @@ namespace EmpireAtWar.Tests.Editor
         public void AbilityBarsHaveBoundAutoPowerControls(string path)
         {
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-            ShipAbilityBarUi[] bars = prefab.GetComponentsInChildren<ShipAbilityBarUi>(true);
+            ShipAbilityBarView[] bars = prefab.GetComponentsInChildren<ShipAbilityBarView>(true);
             Assert.That(bars, Is.Not.Empty);
-            foreach (ShipAbilityBarUi bar in bars)
+            foreach (ShipAbilityBarView bar in bars)
             {
                 SerializedObject serializedBar = new SerializedObject(bar);
                 Assert.That(serializedBar.FindProperty("scrollRect").objectReferenceValue, Is.InstanceOf<ScrollRect>());
                 Assert.That(serializedBar.FindProperty("viewportMask").objectReferenceValue, Is.InstanceOf<RectMask2D>());
                 Object control = serializedBar.FindProperty("autoPowerButton").objectReferenceValue;
-                Assert.That(control, Is.InstanceOf<ShipAutoPowerButtonUi>());
+                Assert.That(control, Is.InstanceOf<ShipAutoPowerButtonView>());
                 SerializedObject serializedControl = new SerializedObject(control);
                 foreach (string field in new[] { "button", "label", "activeHighlight", "tooltipTrigger" })
                     Assert.That(serializedControl.FindProperty(field).objectReferenceValue, Is.Not.Null, field);
@@ -42,7 +42,7 @@ namespace EmpireAtWar.Tests.Editor
                 "Assets/Prefabs/Ui/Ship/ShipUi.prefab"));
             try
             {
-                ShipAutoPowerButtonUi control = root.GetComponentInChildren<ShipAutoPowerButtonUi>(true);
+                ShipAutoPowerButtonView control = root.GetComponentInChildren<ShipAutoPowerButtonView>(true);
                 SerializedObject serialized = new SerializedObject(control);
                 Button button = (Button)serialized.FindProperty("button").objectReferenceValue;
                 TMP_Text label = (TMP_Text)serialized.FindProperty("label").objectReferenceValue;

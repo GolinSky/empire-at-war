@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace EmpireAtWar.Entities.Heroes
 {
-    public sealed class HeroIconUi : MonoBehaviour, IPointerClickHandler
+    public sealed class HeroIconView : MonoBehaviour, IPointerClickHandler
     {
         [SerializeField] private Image iconImage;
         [SerializeField] private Button focusButton;

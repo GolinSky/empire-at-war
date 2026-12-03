@@ -75,7 +75,7 @@ namespace EmpireAtWar.Tests.Editor
                 ShipAbilitySlot slot = CreateCaster(CreateHardPoint(_requiredType, false)).Slots[0];
                 typeof(ShipAbilitySlot).GetMethod("Restore", BindingFlags.Instance | BindingFlags.NonPublic)
                     .Invoke(slot, new object[] { ShipAbilityState.Recovering, 1.8f });
-                var view = root.AddComponent<ShipAbilityButtonUi>();
+                var view = root.AddComponent<ShipAbilityButtonView>();
                 var label = labelObject.AddComponent<TextMeshProUGUI>();
                 SetViewField(view, "_slots", new[] { slot });
                 SetViewField(view, "button", root.AddComponent<Button>());
@@ -86,7 +86,7 @@ namespace EmpireAtWar.Tests.Editor
                 SetViewField(view, "targetingHighlight", targeting);
                 SetViewField(view, "cooldownText", label);
                 var update = (Action)Delegate.CreateDelegate(typeof(Action), view,
-                    typeof(ShipAbilityButtonUi).GetMethod("Update", BindingFlags.Instance | BindingFlags.NonPublic));
+                    typeof(ShipAbilityButtonView).GetMethod("Update", BindingFlags.Instance | BindingFlags.NonPublic));
                 update();
                 string original = label.text;
                 Assert.That(original, Is.EqualTo("2s"));
@@ -117,8 +117,8 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
-        private static void SetViewField(ShipAbilityButtonUi view, string name, object value) =>
-            typeof(ShipAbilityButtonUi).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)
+        private static void SetViewField(ShipAbilityButtonView view, string name, object value) =>
+            typeof(ShipAbilityButtonView).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)
                 .SetValue(view, value);
 
         private TestCaster CreateCaster(params HardPointModel[] hardPoints)

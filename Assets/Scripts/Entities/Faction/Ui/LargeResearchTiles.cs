@@ -42,7 +42,7 @@ namespace EmpireAtWar.Entities.Faction.Ui
                 research ? cards.rect.width : _originalDividerWidth);
         }
 
-        internal void ApplyCard(FactionUnitUi card)
+        internal void ApplyCard(FactionUnitView card)
         {
             if (card.Request is ResearchUnitRequest research)
                 card.RenderLargeResearchTile(cardIcons[(int)research.Key], research.Tier);

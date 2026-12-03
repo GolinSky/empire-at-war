@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace EmpireAtWar.Entities.MainMenu.Simulation
 {
-    public sealed class SimulationFleetRowUi : MonoBehaviour
+    public sealed class SimulationFleetRowView : MonoBehaviour
     {
         [SerializeField] private TMP_Text label;
         [SerializeField] private Button removeButton;

@@ -13,7 +13,7 @@ namespace EmpireAtWar.Entities.MainMenu.Simulation
         [SerializeField] private TMP_Dropdown[] unitTypes;
         [SerializeField] private TMP_Dropdown[] units;
         [SerializeField] private RectTransform[] fleetContents;
-        [SerializeField] private SimulationFleetRowUi[] fleetRowTemplates;
+        [SerializeField] private SimulationFleetRowView[] fleetRowTemplates;
         [SerializeField] private Slider[] quantities;
         [SerializeField] private TMP_Text[] quantityLabels;
         [SerializeField] private Slider distance;
@@ -28,8 +28,8 @@ namespace EmpireAtWar.Entities.MainMenu.Simulation
         [SerializeField] private Button closeButton;
         private ISimulationSetupPresenter _presenter;
         private bool _initialized;
-        private readonly List<SimulationFleetRowUi>[] _fleetRows =
-            { new List<SimulationFleetRowUi>(), new List<SimulationFleetRowUi>() };
+        private readonly List<SimulationFleetRowView>[] _fleetRows =
+            { new List<SimulationFleetRowView>(), new List<SimulationFleetRowView>() };
         public override UiSlot Slot => UiSlot.Modal;
 
         public void AssignPresenter(ISimulationSetupPresenter presenter) => _presenter = presenter;

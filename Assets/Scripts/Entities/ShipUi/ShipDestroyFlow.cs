@@ -23,7 +23,7 @@ namespace EmpireAtWar.Entities.ShipUi
         private readonly IUiCancelRouter _cancelRouter;
         private readonly IConfirmPopupService _confirmPopups;
         private readonly IUiPlacement _placement;
-        private ShipDestroyMenuUi _menu;
+        private ShipDestroyMenuView _menu;
         private IEntity _target;
         private string _displayName;
         private PopupHandle _confirmation;
@@ -48,7 +48,7 @@ namespace EmpireAtWar.Entities.ShipUi
         private bool IsRemoteClient => _session.IsOnline && !_session.IsAuthority;
         private bool IsBattleActive => _battle.State is BattleState.Running or BattleState.Paused;
 
-        public void Initialize(ShipDestroyMenuUi menu)
+        public void Initialize(ShipDestroyMenuView menu)
         {
             _menu = menu;
             _menu.Hide();

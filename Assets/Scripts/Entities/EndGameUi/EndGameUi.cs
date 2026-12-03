@@ -19,7 +19,7 @@ namespace EmpireAtWar.Entities.EndGameUi
         [SerializeField] private TMP_Text battleDurationText;
         [SerializeField] private ScrollRect playerLosses;
         [SerializeField] private ScrollRect enemyLosses;
-        [SerializeField] private EndGameLossRow lossRowTemplate;
+        [SerializeField] private EndGameLossRowView lossRowTemplate;
         [SerializeField] private Button returnToMenuButton;
         [SerializeField] private TooltipHoverView tooltipHover;
 
@@ -110,7 +110,7 @@ namespace EmpireAtWar.Entities.EndGameUi
 
         private void AddRow(RectTransform parent, string name, Sprite icon, int count)
         {
-            EndGameLossRow row = Instantiate(lossRowTemplate, parent);
+            EndGameLossRowView row = Instantiate(lossRowTemplate, parent);
             row.Show(name, icon, count);
             row.gameObject.SetActive(true);
         }

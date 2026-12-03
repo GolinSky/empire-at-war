@@ -10,7 +10,7 @@ using UnityEngine.UI;
 
 namespace EmpireAtWar
 {
-    public class SpawnShipUi : MonoBehaviour, IInitializePotentialDragHandler,
+    public class SpawnShipView : MonoBehaviour, IInitializePotentialDragHandler,
         IBeginDragHandler, IDragHandler, IEndDragHandler, ISpawnShipUi
     {
         private const int DEFAULT_COUNT_VALUE = 1;

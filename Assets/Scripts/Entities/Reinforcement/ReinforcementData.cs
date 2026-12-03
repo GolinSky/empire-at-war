@@ -23,7 +23,7 @@ namespace EmpireAtWar.Models.Reinforcement
         [SerializeField] private DictionaryWrapper<DefendPlatformType, AssetReferenceGameObject> defendPlatformWrapper;
         [SerializeField] private DictionaryWrapper<FactionType, AssetReferenceGameObject> secondStationWrapper;
 
-        [field: SerializeField] public SpawnShipUi ReinforcementButton { get; private set; }
+        [field: SerializeField] public SpawnShipView ReinforcementButton { get; private set; }
         [field: SerializeField] public int MaxUnitCapacity { get; private set; }
 
         public string GetSpawnPrefabKey(ShipType shipType)

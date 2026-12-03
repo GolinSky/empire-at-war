@@ -25,14 +25,14 @@ namespace EmpireAtWar.Entities.ShipUi
         [SerializeField] private TMP_Text unitNameText;
         [SerializeField] private Button disableSelectionButton;
         [SerializeField] private Button focusButton;
-        [SerializeField] private ShipAbilityBarUi abilityBar;
-        [SerializeField] private ShipStateUi stateIndicators;
+        [SerializeField] private ShipAbilityBarView abilityBar;
+        [SerializeField] private ShipStateView stateIndicators;
         [SerializeField] private Image healthFill;
         [SerializeField] private Image shieldFill;
         [SerializeField] private TooltipHoverView tooltipHover;
         [SerializeField] private TMP_Text hazardStatus;
         [SerializeField] private ShipCardContextInput contextInput;
-        [SerializeField] private ShipDestroyMenuUi destroyMenu;
+        [SerializeField] private ShipDestroyMenuView destroyMenu;
         private Action _onSelected;
         private Action _onFocused;
 
@@ -43,7 +43,7 @@ namespace EmpireAtWar.Entities.ShipUi
         public override UiSlot Slot => UiSlot.ShipContent;
 
         public TooltipHoverView TooltipHover => tooltipHover;
-        public ShipDestroyMenuUi DestroyMenu => destroyMenu;
+        public ShipDestroyMenuView DestroyMenu => destroyMenu;
 
         public void SetDestroyTarget(long targetId, string displayName, Action<long, string, Vector2> openDestroy) =>
             contextInput.Bind(targetId, displayName, openDestroy);

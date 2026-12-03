@@ -32,7 +32,7 @@ namespace EmpireAtWar.Tests.Editor
 
         private GameObject _canvas;
         private ShipUi _shipCard;
-        private ShipDestroyMenuUi _menu;
+        private ShipDestroyMenuView _menu;
         private InputActionsProvider _input;
         private InputLockService _inputLock;
         private PopupService _popups;
@@ -55,7 +55,7 @@ namespace EmpireAtWar.Tests.Editor
             var ui = new FixtureUi(_canvas.transform);
             ShipUi prefab = AssetDatabase.LoadAssetAtPath<ShipUi>("Assets/Prefabs/Ui/Ship/ShipUi.prefab");
             _shipCard = Object.Instantiate(prefab, _canvas.transform);
-            _menu = Reference<ShipDestroyMenuUi>(_shipCard, "destroyMenu");
+            _menu = Reference<ShipDestroyMenuView>(_shipCard, "destroyMenu");
             _input = new InputActionsProvider();
             _inputLock = new InputLockService(_input);
             _inputLock.Initialize();

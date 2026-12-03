@@ -31,10 +31,10 @@ namespace EmpireAtWar.Tests.Editor
         {
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Ui/Ship/ShipGroupUi.prefab");
             ShipGroupUi root = prefab.GetComponent<ShipGroupUi>();
-            ShipSelectionGroupUi template = (ShipSelectionGroupUi)new SerializedObject(root)
+            ShipSelectionGroupView template = (ShipSelectionGroupView)new SerializedObject(root)
                 .FindProperty("groupPrefab").objectReferenceValue;
             GameObject hoverObject = new GameObject("Test tooltip hover", typeof(TooltipHoverView));
-            ShipSelectionGroupUi group = Object.Instantiate(template);
+            ShipSelectionGroupView group = Object.Instantiate(template);
             HealthStub oldHealth = new HealthStub();
             HealthStub newHealth = new HealthStub();
             int clicks = 0;
@@ -77,10 +77,10 @@ namespace EmpireAtWar.Tests.Editor
         public void RightClick_UsesEachIndividualCardTargetAcrossCollapseAndReuse()
         {
             ShipGroupUi prefab = AssetDatabase.LoadAssetAtPath<ShipGroupUi>("Assets/Prefabs/Ui/Ship/ShipGroupUi.prefab");
-            var template = (ShipSelectionGroupUi)new SerializedObject(prefab)
+            var template = (ShipSelectionGroupView)new SerializedObject(prefab)
                 .FindProperty("groupPrefab").objectReferenceValue;
             var hoverObject = new GameObject("Test tooltip hover", typeof(TooltipHoverView));
-            ShipSelectionGroupUi group = Object.Instantiate(template);
+            ShipSelectionGroupView group = Object.Instantiate(template);
             var requests = new List<(long Id, string Name, Vector2 Position)>();
             var pointer = new PointerEventData(null)
             {

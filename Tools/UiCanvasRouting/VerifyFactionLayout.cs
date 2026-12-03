@@ -11,8 +11,8 @@ try
     faction.SetParent(layout.Viewport);
     faction.SetContentLayout(layout);
     var factionProperties = new UnityEditor.SerializedObject(faction);
-    var card = (EmpireAtWar.Entities.Faction.Ui.FactionUnitUi)factionProperties.FindProperty("stationUnitPrefab").objectReferenceValue;
-    var baseCard = (EmpireAtWar.Entities.Faction.Ui.FactionUnitUi)factionProperties.FindProperty("factionUnitPrefab").objectReferenceValue;
+    var card = (EmpireAtWar.Entities.Faction.Ui.FactionUnitView)factionProperties.FindProperty("stationUnitPrefab").objectReferenceValue;
+    var baseCard = (EmpireAtWar.Entities.Faction.Ui.FactionUnitView)factionProperties.FindProperty("factionUnitPrefab").objectReferenceValue;
     var row = (UnityEngine.RectTransform)factionProperties.FindProperty("unitsRow").objectReferenceValue;
     for (int i = 0; i < 60; i++) UnityEngine.Object.Instantiate(card, row);
     var cardSize = ((UnityEngine.RectTransform)card.transform).rect.size;

@@ -73,7 +73,7 @@ namespace EmpireAtWar.Entities.Faction.Ui
             return buff;
         }
 
-        internal void ApplyResearchTile(FactionUnitUi card)
+        internal void ApplyResearchTile(FactionUnitView card)
         {
             if (useLargeResearchTiles)
                 largeResearchTiles.ApplyCard(card);
@@ -89,11 +89,11 @@ namespace EmpireAtWar.Entities.Faction.Ui
             if (!available) Close();
         }
 
-        public void RefreshAvailableCards(IReadOnlyList<FactionUnitUi> cards)
+        public void RefreshAvailableCards(IReadOnlyList<FactionUnitView> cards)
         {
             for (int i = 0; i < cards.Count; i++)
             {
-                FactionUnitUi card = cards[i];
+                FactionUnitView card = cards[i];
                 if (!card.gameObject.activeSelf) continue;
                 if (card.transform.parent == researchCards) _research.Add(card.Request);
                 else if (card.transform.parent == structureCards) _structures.Add(card.Request);

@@ -81,7 +81,7 @@ namespace EmpireAtWar.Tests.Editor
                 view.Initialize();
 
                 Assert.That(roster.SuperWeapons, Is.Not.Empty);
-                FactionUnitUi[] cards = view.GetComponentsInChildren<FactionUnitUi>(true);
+                FactionUnitView[] cards = view.GetComponentsInChildren<FactionUnitView>(true);
                 Assert.That(cards.Any(card => card.Request is ShipUnitRequest), Is.True);
                 Assert.That(cards.Any(card => card.FactionData.IsHero && card.Request is ShipUnitRequest), Is.True);
                 Assert.That(cards.Any(card => card.FactionData.IsHero && card.Request is SquadronUnitRequest), Is.True);
@@ -94,11 +94,11 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(stationGrid.GetComponent<GridLayoutGroup>().constraintCount, Is.EqualTo(2));
                 if (selectionType == SelectionType.Base)
                 {
-                    FactionUnitUi lastCard = cards.Last(card => card.gameObject.activeSelf);
+                    FactionUnitView lastCard = cards.Last(card => card.gameObject.activeSelf);
                     Assert.That(lastCard.Request.GetType(), Is.EqualTo(secondStation
                         ? typeof(SecondStationLevelUnitRequest) : typeof(LevelUnitRequest)));
                 }
-                var researchCards = hud.ProductionMenus.ResearchCards.GetComponentsInChildren<FactionUnitUi>(true);
+                var researchCards = hud.ProductionMenus.ResearchCards.GetComponentsInChildren<FactionUnitView>(true);
                 Assert.That(researchCards.Any(card => card.Request is ResearchUnitRequest
                     { Key: ResearchType.IncreasedProduction }), Is.True);
                 Assert.That(researchCards.Any(card => card.Request is ResearchUnitRequest
@@ -109,7 +109,7 @@ namespace EmpireAtWar.Tests.Editor
                     Is.SameAs(cards.Single(card => card.Request is LevelUnitRequest).Request));
                 Assert.That(researchCards.Single(card => card.Request is SecondStationLevelUnitRequest).Request,
                     Is.SameAs(cards.Single(card => card.Request is SecondStationLevelUnitRequest).Request));
-                foreach (FactionUnitUi card in researchCards)
+                foreach (FactionUnitView card in researchCards)
                 {
                     var tierText = (TextMeshProUGUI)new SerializedObject(card).FindProperty("tierText").objectReferenceValue;
                     Assert.That(tierText.enableAutoSizing, Is.True, card.RequestId);
@@ -117,14 +117,14 @@ namespace EmpireAtWar.Tests.Editor
                     Assert.That(tierText.fontSizeMax, Is.EqualTo(14f), card.RequestId);
                     Assert.That(tierText.textWrappingMode, Is.EqualTo(TextWrappingModes.NoWrap), card.RequestId);
                 }
-                var structures = hud.ProductionMenus.StructureCards.GetComponentsInChildren<FactionUnitUi>(true);
+                var structures = hud.ProductionMenus.StructureCards.GetComponentsInChildren<FactionUnitView>(true);
                 Assert.That(structures.Any(card => card.Request is MiningFacilityUnitRequest), Is.True);
                 Assert.That(structures.Any(card => card.Request is DefendPlatformUnitRequest), Is.True);
                 Assert.That(structures.Any(card => card.Request is SecondStationUnitRequest), Is.True);
                 Assert.That(structures.All(card => card.Request is MiningFacilityUnitRequest or
                     DefendPlatformUnitRequest or SecondStationUnitRequest), Is.True);
 
-                foreach (FactionUnitUi card in cards.Concat(researchCards).Concat(structures))
+                foreach (FactionUnitView card in cards.Concat(researchCards).Concat(structures))
                 {
                     var background = (MPImage)card.GetComponent<Button>().targetGraphic;
                     var (width, color) = card.Request switch
@@ -169,7 +169,7 @@ namespace EmpireAtWar.Tests.Editor
                 }
 
                 view.RefreshAvailability(10000f, false);
-                foreach (FactionUnitUi card in cards)
+                foreach (FactionUnitView card in cards)
                 {
                     bool expected = selectionType == SelectionType.Base && (card.Request switch
                     {
@@ -179,7 +179,7 @@ namespace EmpireAtWar.Tests.Editor
                     });
                     Assert.That(card.gameObject.activeSelf, Is.EqualTo(expected), card.Request.Id);
                 }
-                foreach (FactionUnitUi card in researchCards)
+                foreach (FactionUnitView card in researchCards)
                 {
                     Assert.That(card.gameObject.activeSelf, Is.True, card.Request.Id);
                 }
@@ -248,16 +248,16 @@ namespace EmpireAtWar.Tests.Editor
                     .AvailableLevel;
                 while (model.CurrentLevel < unlockLevel)
                     model.CompleteLevelUpgrade();
-                var unlockedTier = menus.ResearchCards.GetComponentsInChildren<FactionUnitUi>(true)
+                var unlockedTier = menus.ResearchCards.GetComponentsInChildren<FactionUnitView>(true)
                     .Single(card => card.Request is ResearchUnitRequest { Key: ResearchType.IncreasedProduction });
                 Assert.That(unlockedTier.gameObject.activeSelf, Is.True);
                 Assert.That(researchMarker.activeSelf, Is.True);
                 Assert.That(structuresMarker.activeSelf, Is.False);
 
                 secondStationModel.CompleteLevelUpgrade();
-                FactionUnitUi stationUpgrade = view.GetComponentsInChildren<FactionUnitUi>(true)
+                FactionUnitView stationUpgrade = view.GetComponentsInChildren<FactionUnitView>(true)
                     .Single(card => card.Request is SecondStationLevelUnitRequest);
-                FactionUnitUi researchUpgrade = menus.ResearchCards.GetComponentsInChildren<FactionUnitUi>(true)
+                FactionUnitView researchUpgrade = menus.ResearchCards.GetComponentsInChildren<FactionUnitView>(true)
                     .Single(card => card.Request is SecondStationLevelUnitRequest);
                 Assert.That(((SecondStationLevelUnitRequest)researchUpgrade.Request).Level,
                     Is.EqualTo(secondStationModel.CurrentLevel));
@@ -268,9 +268,9 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(stationUpgrade.gameObject.activeSelf || researchUpgrade.gameObject.activeSelf, Is.False);
 
                 secondStationModel.HandleLost();
-                Assert.That(view.GetComponentsInChildren<FactionUnitUi>(true)
+                Assert.That(view.GetComponentsInChildren<FactionUnitView>(true)
                     .Any(card => card.Request is SecondStationLevelUnitRequest), Is.False);
-                Assert.That(menus.ResearchCards.GetComponentsInChildren<FactionUnitUi>(true)
+                Assert.That(menus.ResearchCards.GetComponentsInChildren<FactionUnitView>(true)
                     .Any(card => card.Request is SecondStationLevelUnitRequest), Is.False);
                 menus.Dispose();
             }
@@ -281,7 +281,7 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
-        private static void VerifyRosterFilters(ProductionUi view, FactionUnitUi[] cards)
+        private static void VerifyRosterFilters(ProductionUi view, FactionUnitView[] cards)
         {
             var serializedView = new SerializedObject(view);
             var all = (Button)serializedView.FindProperty("allUnitsFilter").objectReferenceValue;
@@ -356,12 +356,12 @@ namespace EmpireAtWar.Tests.Editor
         public void VisibilityRefresh_PreservesPurchaseRestrictions(
             bool affordable, bool battleEnded, bool atLimit)
         {
-            FactionUnitUi prefab = AssetDatabase.LoadAssetAtPath<FactionUnitUi>(
+            FactionUnitView prefab = AssetDatabase.LoadAssetAtPath<FactionUnitView>(
                 "Assets/Prefabs/Ui/Factions/FactionUnit.prefab");
             Assert.That(prefab, Is.Not.Null);
             ProductionUi view = Object.Instantiate(AssetDatabase.LoadAssetAtPath<ProductionUi>(
                 "Assets/Prefabs/Ui/Factions/ProductionUi.prefab"));
-            FactionUnitUi card = Object.Instantiate(prefab, view.transform);
+            FactionUnitView card = Object.Instantiate(prefab, view.transform);
 
             try
             {
@@ -369,7 +369,7 @@ namespace EmpireAtWar.Tests.Editor
                 card.SetData(data, view, new ShipUnitRequest(data, ShipType.HomeOne));
                 FieldInfo cardsField = typeof(ProductionUi).GetField("_factionUnitsUi",
                     BindingFlags.Instance | BindingFlags.NonPublic);
-                ((List<FactionUnitUi>)cardsField.GetValue(view)).Add(card);
+                ((List<FactionUnitView>)cardsField.GetValue(view)).Add(card);
                 typeof(ProductionUi).GetField("_presenter", BindingFlags.Instance | BindingFlags.NonPublic)
                     .SetValue(view, new UnlockedPresenter(CreatePresenter(null)));
                 typeof(ProductionUi).GetField("_isRouteActive", BindingFlags.Instance | BindingFlags.NonPublic)
@@ -406,12 +406,12 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(false, true)]
         public void LockedCards_HideOnSelectionAndRefreshUntilUnlocked(bool unlocked, bool heroReserved)
         {
-            FactionUnitUi prefab = AssetDatabase.LoadAssetAtPath<FactionUnitUi>(
+            FactionUnitView prefab = AssetDatabase.LoadAssetAtPath<FactionUnitView>(
                 "Assets/Prefabs/Ui/Factions/FactionUnit.prefab");
             Assert.That(prefab, Is.Not.Null);
             ProductionUi view = Object.Instantiate(AssetDatabase.LoadAssetAtPath<ProductionUi>(
                 "Assets/Prefabs/Ui/Factions/ProductionUi.prefab"));
-            FactionUnitUi card = Object.Instantiate(prefab, view.transform);
+            FactionUnitView card = Object.Instantiate(prefab, view.transform);
             var model = new ProductionModel(null, null) { SelectionType = SelectionType.Base };
             var presenter = new AvailabilityPresenter { Unlocked = unlocked, HeroReserved = heroReserved };
             var data = new FactionData();
@@ -419,7 +419,7 @@ namespace EmpireAtWar.Tests.Editor
 
             try
             {
-                ((List<FactionUnitUi>)typeof(ProductionUi).GetField("_factionUnitsUi",
+                ((List<FactionUnitView>)typeof(ProductionUi).GetField("_factionUnitsUi",
                     BindingFlags.Instance | BindingFlags.NonPublic).GetValue(view)).Add(card);
                 view.SetModel(model);
                 view.AssignPresenter(presenter);
@@ -480,12 +480,12 @@ namespace EmpireAtWar.Tests.Editor
             };
             var model = new ProductionModel(null, null) { SelectionType = SelectionType.Base };
             ProductionUiController presenter = CreatePresenter(model);
-            FactionUnitUi prefab = AssetDatabase.LoadAssetAtPath<FactionUnitUi>(
+            FactionUnitView prefab = AssetDatabase.LoadAssetAtPath<FactionUnitView>(
                 "Assets/Prefabs/Ui/Factions/FactionUnit.prefab");
             Assert.That(prefab, Is.Not.Null);
             GameObject root = new GameObject("Faction purchase limit test");
             ProductionUi view = root.AddComponent<ProductionUi>();
-            FactionUnitUi card = Object.Instantiate(prefab, root.transform);
+            FactionUnitView card = Object.Instantiate(prefab, root.transform);
             var serializedCard = new SerializedObject(card);
             var button = (Button)serializedCard.FindProperty("purchaseButton").objectReferenceValue;
             var marker = ((Graphic)serializedCard.FindProperty("queuedHighlight").objectReferenceValue).gameObject;
@@ -493,7 +493,7 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 card.SetData(data, view, request);
-                ((List<FactionUnitUi>)typeof(ProductionUi).GetField("_factionUnitsUi",
+                ((List<FactionUnitView>)typeof(ProductionUi).GetField("_factionUnitsUi",
                     BindingFlags.Instance | BindingFlags.NonPublic).GetValue(view)).Add(card);
                 view.SetModel(model);
                 view.AssignPresenter(presenter);

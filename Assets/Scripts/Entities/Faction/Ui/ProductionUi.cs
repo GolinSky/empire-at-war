@@ -32,8 +32,8 @@ namespace EmpireAtWar.Entities.Faction.Ui
         private IProductionPresenter _presenter;
         private IUnitRequestFactory _unitRequestFactory;
 
-        [SerializeField] private FactionUnitUi factionUnitPrefab;
-        [SerializeField] private FactionUnitUi stationUnitPrefab;
+        [SerializeField] private FactionUnitView factionUnitPrefab;
+        [SerializeField] private FactionUnitView stationUnitPrefab;
         [SerializeField] private TooltipHoverView tooltipHover;
         [SerializeField] private RectTransform unitsRow;
         [SerializeField] private UnityEngine.UI.ContentSizeFitter layoutFitter;
@@ -53,13 +53,13 @@ namespace EmpireAtWar.Entities.Faction.Ui
         private RosterCategory _category;
         private ShipClass? _unitClass;
         private readonly List<(Button Button, ShipClass? UnitClass)> _typeButtons = new();
-        private readonly List<FactionUnitUi> _factionUnitsUi =
-            new List<FactionUnitUi>();
-        private readonly Dictionary<ResearchType, FactionUnitUi> _researchUnitsUi =
-            new Dictionary<ResearchType, FactionUnitUi>();
+        private readonly List<FactionUnitView> _factionUnitsUi =
+            new List<FactionUnitView>();
+        private readonly Dictionary<ResearchType, FactionUnitView> _researchUnitsUi =
+            new Dictionary<ResearchType, FactionUnitView>();
         private readonly Dictionary<ResearchType, ResearchBuffIcon> _researchBuffs = new();
-        private (FactionUnitUi Station, FactionUnitUi Research) _levelCards;
-        private (FactionUnitUi Station, FactionUnitUi Research) _secondLevelCards;
+        private (FactionUnitView Station, FactionUnitView Research) _levelCards;
+        private (FactionUnitView Station, FactionUnitView Research) _secondLevelCards;
         private SecondStationLevelModel _secondStation;
         private StationLevelData _stationLevels;
         private FactionRoster _roster;
@@ -234,7 +234,7 @@ namespace EmpireAtWar.Entities.Faction.Ui
         public void RefreshAvailability(float credits, bool battleEnded)
         {
             if (!_isRouteActive) return;
-            foreach (FactionUnitUi unit in _factionUnitsUi)
+            foreach (FactionUnitView unit in _factionUnitsUi)
             {
                 bool queued = _model.IsQueued(unit.RequestId);
                 bool unlocked = _presenter.IsUnitAvailable(unit.FactionData);
@@ -270,11 +270,11 @@ namespace EmpireAtWar.Entities.Faction.Ui
             base.Hide();
         }
 
-        private FactionUnitUi AddUi(UnitRequest unitRequest) => AddUi(unitRequest, GetRow(unitRequest));
+        private FactionUnitView AddUi(UnitRequest unitRequest) => AddUi(unitRequest, GetRow(unitRequest));
 
-        private FactionUnitUi AddUi(UnitRequest unitRequest, RectTransform row)
+        private FactionUnitView AddUi(UnitRequest unitRequest, RectTransform row)
         {
-            FactionUnitUi unitUi = Instantiate(row == unitsRow ? stationUnitPrefab : factionUnitPrefab, row);
+            FactionUnitView unitUi = Instantiate(row == unitsRow ? stationUnitPrefab : factionUnitPrefab, row);
             unitUi.SetData(unitRequest.FactionData, this, unitRequest);
             if (row == _productionMenus.ResearchCards)
                 _productionMenus.ApplyResearchTile(unitUi);
@@ -306,7 +306,7 @@ namespace EmpireAtWar.Entities.Faction.Ui
 
         private void UpdateResearchUnit(ResearchType researchType)
         {
-            FactionUnitUi unitUi = _researchUnitsUi[researchType];
+            FactionUnitView unitUi = _researchUnitsUi[researchType];
             _researchUnitsUi.Remove(researchType);
             _factionUnitsUi.Remove(unitUi);
             unitUi.Destroy();
@@ -361,10 +361,10 @@ namespace EmpireAtWar.Entities.Faction.Ui
 
         private void HandleSecondStationBuiltChanged(bool isBuilt) => UpdateSecondLevelUnit(_secondStation.CurrentLevel);
 
-        private (FactionUnitUi Station, FactionUnitUi Research) AddLevelCards(UnitRequest request) =>
+        private (FactionUnitView Station, FactionUnitView Research) AddLevelCards(UnitRequest request) =>
             (AddUi(request, unitsRow), AddUi(request, _productionMenus.ResearchCards));
 
-        private void RemoveLevelCards(ref (FactionUnitUi Station, FactionUnitUi Research) cards)
+        private void RemoveLevelCards(ref (FactionUnitView Station, FactionUnitView Research) cards)
         {
             if (cards.Station == null) return;
 
@@ -379,11 +379,11 @@ namespace EmpireAtWar.Entities.Faction.Ui
 
         // Unique units (heroes, dreadnoughts), structure population caps, station upgrades and research tiers hide at their limit.
         // Ship and squadron queue limits only block the card: it becomes buyable again as the queue drains.
-        private static bool HidesAtLimit(FactionUnitUi unit) =>
+        private static bool HidesAtLimit(FactionUnitView unit) =>
             unit.FactionData.IsUnique || unit.Request is MiningFacilityUnitRequest or DefendPlatformUnitRequest
                 or LevelUnitRequest or ResearchUnitRequest or SecondStationUnitRequest or SecondStationLevelUnitRequest;
 
-        private bool IsInProductionMenu(FactionUnitUi card, SelectionType selectionType) => card.Request switch
+        private bool IsInProductionMenu(FactionUnitView card, SelectionType selectionType) => card.Request switch
         {
             ResearchUnitRequest or DefendPlatformUnitRequest or MiningFacilityUnitRequest
                 or SecondStationUnitRequest => true,
@@ -494,7 +494,7 @@ namespace EmpireAtWar.Entities.Faction.Ui
             RefreshUnitVisibility(_model.SelectionType);
         }
 
-        private static bool MatchesCategory(FactionUnitUi card, RosterCategory category) => category switch
+        private static bool MatchesCategory(FactionUnitView card, RosterCategory category) => category switch
         {
             RosterCategory.Squadrons => card.Request is SquadronUnitRequest,
             RosterCategory.Ships => card.Request is ShipUnitRequest,
@@ -510,15 +510,15 @@ namespace EmpireAtWar.Entities.Faction.Ui
         {
             if (!_isRouteActive)
             {
-                foreach (FactionUnitUi unitUi in _factionUnitsUi)
+                foreach (FactionUnitView unitUi in _factionUnitsUi)
                     unitUi.SetActive(false);
                 return;
             }
 
-            FactionUnitUi firstShip = null, firstScout = null, level = null;
-            FactionUnitUi economyResearch = null, fleetResearch = null, newShip = null, miningFacility = null;
+            FactionUnitView firstShip = null, firstScout = null, level = null;
+            FactionUnitView economyResearch = null, fleetResearch = null, newShip = null, miningFacility = null;
             bool isNewShipCarrier = false;
-            foreach (FactionUnitUi unitUi in _factionUnitsUi
+            foreach (FactionUnitView unitUi in _factionUnitsUi
                          .OrderBy(unit => _presenter.GetUnitSortOrder(unit.Request))
                          .ThenBy(unit => unit.Request is ShipUnitRequest or SquadronUnitRequest
                              ? unit.FactionData.Price : 0)
@@ -573,7 +573,7 @@ namespace EmpireAtWar.Entities.Faction.Ui
         }
 
         // The tutorial's new unit: a carrier first, otherwise the most expensive (strongest) new ship.
-        private bool IsBetterNewShip(FactionUnitUi candidate, FactionUnitUi best, bool isBestCarrier, out bool isCarrier)
+        private bool IsBetterNewShip(FactionUnitView candidate, FactionUnitView best, bool isBestCarrier, out bool isCarrier)
         {
             isCarrier = _presenter.IsCarrier(candidate.Request);
             if (best == null || isCarrier != isBestCarrier) return best == null || isCarrier;
@@ -581,7 +581,7 @@ namespace EmpireAtWar.Entities.Faction.Ui
         }
 
         // Tutorial hints point at one deterministic button: the first shown in panel order.
-        private void MarkTutorialButton(TutorialAnchorId id, FactionUnitUi unitUi)
+        private void MarkTutorialButton(TutorialAnchorId id, FactionUnitView unitUi)
         {
             if (unitUi == null) tutorialAnchor.Unmark(id);
             else tutorialAnchor.Mark(id, (RectTransform)unitUi.transform, unitUi.TutorialHighlight);

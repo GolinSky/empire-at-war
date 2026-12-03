@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace EmpireAtWar.Entities.ShipUi
 {
-    public sealed class ShipAutoPowerButtonUi : MonoBehaviour
+    public sealed class ShipAutoPowerButtonView : MonoBehaviour
     {
         [SerializeField] private Button button;
         [SerializeField] private TMP_Text label;

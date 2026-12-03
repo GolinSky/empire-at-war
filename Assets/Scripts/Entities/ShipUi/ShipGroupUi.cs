@@ -20,9 +20,9 @@ namespace EmpireAtWar.Entities.ShipUi
         private IShipUiPresenter _presenter;
         private Action<long, string, Vector2> _openDestroy;
 
-        [SerializeField] private ShipSelectionGroupUi groupPrefab;
+        [SerializeField] private ShipSelectionGroupView groupPrefab;
         [SerializeField] private TooltipHoverView tooltipHover;
-        private readonly List<ShipSelectionGroupUi> _groups = new List<ShipSelectionGroupUi>();
+        private readonly List<ShipSelectionGroupView> _groups = new List<ShipSelectionGroupView>();
         private int _groupCount;
         private RectTransform _content;
         private RectTransform _viewport;
@@ -90,7 +90,7 @@ namespace EmpireAtWar.Entities.ShipUi
         public void AddGroup(ShipType shipType, string displayName, IReadOnlyList<ShipUiEntry> ships,
             Action<ShipAbilityId> pressAbility, ShipAutoPowerUiState autoPower, Action toggleAutoPower)
         {
-            ShipSelectionGroupUi group = GetGroup();
+            ShipSelectionGroupView group = GetGroup();
             group.Configure(shipType, _icons.GetShipIcon(shipType), displayName, ships, _model,
                 _presenter.SelectShipGroup, _presenter.SelectShip, pressAbility, autoPower, toggleAutoPower, _openDestroy);
             group.gameObject.SetActive(true);
@@ -100,7 +100,7 @@ namespace EmpireAtWar.Entities.ShipUi
         public void AddGroup(SquadronType squadronType, string displayName, IReadOnlyList<ShipUiEntry> squadrons,
             Action<ShipAbilityId> pressAbility, ShipAutoPowerUiState autoPower, Action toggleAutoPower)
         {
-            ShipSelectionGroupUi group = GetGroup();
+            ShipSelectionGroupView group = GetGroup();
             group.Configure(squadronType, _icons.GetSquadronIcon(squadronType), displayName, squadrons, _model,
                 _presenter.SelectSquadronGroup, _presenter.SelectShip, pressAbility, autoPower, toggleAutoPower);
             group.gameObject.SetActive(true);
@@ -114,7 +114,7 @@ namespace EmpireAtWar.Entities.ShipUi
         {
             while (_groups.Count < groupCount)
             {
-                ShipSelectionGroupUi group = Instantiate(groupPrefab);
+                ShipSelectionGroupView group = Instantiate(groupPrefab);
                 group.gameObject.SetActive(true);
                 group.PrewarmEntries();
                 group.gameObject.SetActive(false);
@@ -124,15 +124,15 @@ namespace EmpireAtWar.Entities.ShipUi
             }
         }
 
-        private ShipSelectionGroupUi GetGroup()
+        private ShipSelectionGroupView GetGroup()
         {
             if (_groupCount == _groups.Count) CreateGroup();
             return _groups[_groupCount++];
         }
 
-        private ShipSelectionGroupUi CreateGroup()
+        private ShipSelectionGroupView CreateGroup()
         {
-            ShipSelectionGroupUi group = Instantiate(groupPrefab, transform);
+            ShipSelectionGroupView group = Instantiate(groupPrefab, transform);
             group.SetTooltipHover(tooltipHover);
             _groups.Add(group);
             return group;

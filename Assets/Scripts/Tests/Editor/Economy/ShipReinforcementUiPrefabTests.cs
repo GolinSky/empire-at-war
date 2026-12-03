@@ -88,7 +88,7 @@ namespace EmpireAtWar.Tests.Editor
                 for (int i = requests.Length - 1; i > 0; i--)
                 {
                     GameObject card = scroll.content.GetChild(i).gameObject;
-                    view.OnRelease(card.GetComponent<SpawnShipUi>());
+                    view.OnRelease(card.GetComponent<SpawnShipView>());
                     Object.DestroyImmediate(card);
                 }
                 Assert.That(panel.sizeDelta, Is.EqualTo(compactSize));
@@ -110,7 +110,7 @@ namespace EmpireAtWar.Tests.Editor
             var scrollObject = new GameObject("Scroll", typeof(RectTransform), typeof(ScrollRect));
             try
             {
-                SpawnShipUi view = root.GetComponent<SpawnShipUi>();
+                SpawnShipView view = root.GetComponent<SpawnShipView>();
                 var visitor = new ReinforcementVisitor();
                 var request = new ShipUnitRequest(new FactionData(), ShipType.ISDII);
                 ((ISpawnShipUi)view).Init(visitor, request, scrollObject.GetComponent<ScrollRect>());
@@ -152,7 +152,7 @@ namespace EmpireAtWar.Tests.Editor
             var scrollObject = new GameObject("Scroll", typeof(RectTransform), typeof(ScrollRect));
             try
             {
-                var view = (ISpawnShipUi)root.GetComponent<SpawnShipUi>();
+                var view = (ISpawnShipUi)root.GetComponent<SpawnShipView>();
                 MPImage background = root.GetComponent<MPImage>();
                 view.Init(new ReinforcementVisitor(), request, scrollObject.GetComponent<ScrollRect>());
 
@@ -176,9 +176,9 @@ namespace EmpireAtWar.Tests.Editor
             GameObject root = PrefabUtility.LoadPrefabContents(PREFAB_PATH);
             try
             {
-                SpawnShipUi spawnShipUi = root.GetComponent<SpawnShipUi>();
-                Assert.That(spawnShipUi, Is.Not.Null, "SpawnShipUi component must be on the root GameObject.");
-                Assert.That(spawnShipUi, Is.InstanceOf<MonoBehaviour>(), "SpawnShipUi must inherit from MonoBehaviour.");
+                SpawnShipView spawnShipUi = root.GetComponent<SpawnShipView>();
+                Assert.That(spawnShipUi, Is.Not.Null, "SpawnShipView component must be on the root GameObject.");
+                Assert.That(spawnShipUi, Is.InstanceOf<MonoBehaviour>(), "SpawnShipView must inherit from MonoBehaviour.");
 
                 SerializedObject serializedObj = new SerializedObject(spawnShipUi);
                 SerializedProperty iconImageProp = serializedObj.FindProperty("iconImage");

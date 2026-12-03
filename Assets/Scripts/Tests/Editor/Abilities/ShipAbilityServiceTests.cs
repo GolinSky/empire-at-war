@@ -1114,9 +1114,9 @@ namespace EmpireAtWar.Tests.Editor
             FakeCommand ready = CreateCaster();
             service.TryActivate(active, ShipAbilityId.BoostEnginePower, null);
             GameObject prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(
-                "Assets/Prefabs/Ui/Ship/ShipAbilityButtonUi.prefab");
+                "Assets/Prefabs/Ui/Ship/ShipAbilityButtonView.prefab");
             GameObject instance = UnityEngine.Object.Instantiate(prefab);
-            ShipAbilityButtonUi view = instance.GetComponent<ShipAbilityButtonUi>();
+            ShipAbilityButtonView view = instance.GetComponent<ShipAbilityButtonView>();
             try
             {
                 view.Configure(ShipAbilityId.BoostEnginePower,
@@ -1147,9 +1147,9 @@ namespace EmpireAtWar.Tests.Editor
             FakeCommand second = CreateCaster();
             List<ShipAbilitySlot> pooledSlots = new List<ShipAbilitySlot> { first.Slots[0] };
             GameObject prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(
-                "Assets/Prefabs/Ui/Ship/ShipAbilityButtonUi.prefab");
+                "Assets/Prefabs/Ui/Ship/ShipAbilityButtonView.prefab");
             GameObject instance = UnityEngine.Object.Instantiate(prefab);
-            ShipAbilityButtonUi view = instance.GetComponent<ShipAbilityButtonUi>();
+            ShipAbilityButtonView view = instance.GetComponent<ShipAbilityButtonView>();
             try
             {
                 view.Configure(ShipAbilityId.BoostEnginePower, pooledSlots, null, _ => { });
@@ -1187,11 +1187,11 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
-        private static void InvokeButtonLifecycle(ShipAbilityButtonUi view, string method) =>
-            typeof(ShipAbilityButtonUi).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic)
+        private static void InvokeButtonLifecycle(ShipAbilityButtonView view, string method) =>
+            typeof(ShipAbilityButtonView).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic)
                 .Invoke(view, null);
 
-        private static bool HasButtonSubscriber(ShipAbilitySlot slot, ShipAbilityButtonUi view)
+        private static bool HasButtonSubscriber(ShipAbilitySlot slot, ShipAbilityButtonView view)
         {
             Action changed = (Action)typeof(ShipAbilitySlot).GetField("StateChanged",
                 BindingFlags.Instance | BindingFlags.NonPublic).GetValue(slot);

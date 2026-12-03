@@ -4,7 +4,7 @@ using UnityEngine;
 namespace EmpireAtWar.Entities.Tooltip
 {
     [Serializable]
-    public sealed class TooltipIconEntry
+    public sealed class IconEntry
     {
         [SerializeField] private Sprite sprite;
 

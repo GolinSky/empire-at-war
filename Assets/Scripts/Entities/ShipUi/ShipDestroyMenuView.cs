@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace EmpireAtWar.Entities.ShipUi
 {
-    public sealed class ShipDestroyMenuUi : MonoBehaviour, IPointerClickHandler
+    public sealed class ShipDestroyMenuView : MonoBehaviour, IPointerClickHandler
     {
         [SerializeField] private Button destroyButton;
 

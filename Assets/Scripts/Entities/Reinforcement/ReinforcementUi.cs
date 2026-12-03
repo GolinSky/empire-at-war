@@ -117,7 +117,7 @@ namespace EmpireAtWar.Entities.Reinforcement
             {
                 ISpawnShipUi spawnShipUi = Instantiate(_data.ReinforcementButton, spawnTransform);
                 spawnShipUi.Init(this, request, unitScroll);
-                tooltipHover.Register(((SpawnShipUi)spawnShipUi).TooltipTrigger);
+                tooltipHover.Register(((SpawnShipView)spawnShipUi).TooltipTrigger);
                 _spawnUnitUiDictionary.Add(key, spawnShipUi);
                 spawnShipUi.SetUnitCount(count);
                 ActivateUnitUi(spawnShipUi);
@@ -128,12 +128,12 @@ namespace EmpireAtWar.Entities.Reinforcement
 
         private void RefreshTutorialMarks()
         {
-            SpawnShipUi first = null;
-            SpawnShipUi facility = null;
-            SpawnShipUi stack = null;
+            SpawnShipView first = null;
+            SpawnShipView facility = null;
+            SpawnShipView stack = null;
             foreach (KeyValuePair<UnitLimitKey, ISpawnShipUi> entry in _spawnUnitUiDictionary)
             {
-                SpawnShipUi card = (SpawnShipUi)entry.Value;
+                SpawnShipView card = (SpawnShipView)entry.Value;
                 if (first == null || card.transform.GetSiblingIndex() < first.transform.GetSiblingIndex()) first = card;
                 if (entry.Key.RequestType == typeof(MiningFacilityUnitRequest)) facility = card;
                 else if (_counts.TryGetValue(entry.Key, out int count) && count >= 2 &&
@@ -145,11 +145,11 @@ namespace EmpireAtWar.Entities.Reinforcement
             Mark(TutorialAnchorId.ReinforcementStack, stack);
             Mark(TutorialAnchorId.ReinforcementNewUnit,
                 _hasNewest && _spawnUnitUiDictionary.TryGetValue(_newestKey, out ISpawnShipUi newest)
-                    ? (SpawnShipUi)newest
+                    ? (SpawnShipView)newest
                     : null);
         }
 
-        private void Mark(TutorialAnchorId id, SpawnShipUi card)
+        private void Mark(TutorialAnchorId id, SpawnShipView card)
         {
             if (card == null) tutorialAnchor.Unmark(id);
             else tutorialAnchor.Mark(id, (RectTransform)card.transform, card.TutorialHighlight);

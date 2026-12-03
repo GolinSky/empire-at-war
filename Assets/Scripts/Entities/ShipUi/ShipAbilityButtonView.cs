@@ -10,7 +10,7 @@ using TMPro;
 
 namespace EmpireAtWar.Entities.ShipUi
 {
-    public sealed class ShipAbilityButtonUi : MonoBehaviour
+    public sealed class ShipAbilityButtonView : MonoBehaviour
     {
         private IReadOnlyList<ShipAbilitySlot> _slots;
         private readonly List<ShipAbilitySlot> _observedSlots = new List<ShipAbilitySlot>();

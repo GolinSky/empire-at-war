@@ -332,7 +332,7 @@ GameObject:
   - component: {fileID: 2469834788194866533}
   - component: {fileID: 6535353081585864705}
   m_Layer: 5
-  m_Name: ShipAbilityButtonUi
+  m_Name: ShipAbilityButtonView
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

@@ -134,7 +134,7 @@ EmpireAtWar.MiningFacility.MiningFacilityInstaller -> EmpireAtWar.Models.MiniMap
 EmpireAtWar.Models.Economy.EconomyModel -> VContainer.InjectAttribute  # R6; Battle/Economy -> VContainer
 EmpireAtWar.Models.Factions.FactionDefinition -> EmpireAtWar.Services.Enemy.FleetJobsData  # R3; Battle/Economy -> Battle/EnemyAi; standing; Q4 fleetJobs stays
 EmpireAtWar.Models.Health.ResearchHealthData -> VContainer.KeyAttribute  # R6; Battle/Health -> VContainer
-EmpireAtWar.Models.Reinforcement.ReinforcementData -> EmpireAtWar.SpawnShipUi  # R3; Battle/Economy -> Ui/Hud
+EmpireAtWar.Models.Reinforcement.ReinforcementData -> EmpireAtWar.SpawnShipView  # R3; Battle/Economy -> Ui/Hud
 EmpireAtWar.Models.Selection.SelectionModel -> UnityEngine.Profiling.Profiler  # R7; Battle/Orders -> UnityEngine
 EmpireAtWar.Presenters.Cheats.NetworkStatusCheatPresenter -> EmpireAtWar.Services.Networking.Diagnostics.NetworkStatusModel  # R3; Battle/Abilities -> Platform/Networking
 EmpireAtWar.Presenters.MiniMap.MiniMapUnitMarkerPresenter -> VContainer.KeyAttribute  # R6; Ui/Hud -> VContainer

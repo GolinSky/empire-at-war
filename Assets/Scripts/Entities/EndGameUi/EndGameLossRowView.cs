@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace EmpireAtWar.Entities.EndGameUi
 {
-    public sealed class EndGameLossRow : MonoBehaviour
+    public sealed class EndGameLossRowView : MonoBehaviour
     {
         [SerializeField] private Image unitIcon;
         [SerializeField] private TMP_Text unitName;

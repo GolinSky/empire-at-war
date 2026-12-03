@@ -9,9 +9,9 @@ namespace EmpireAtWar.Entities.Heroes
     {
         [SerializeField] private RectTransform friendlyHeroes;
         [SerializeField] private RectTransform enemyHeroes;
-        [SerializeField] private HeroIconUi iconPrefab;
+        [SerializeField] private HeroIconView iconPrefab;
 
-        private readonly Dictionary<long, HeroIconUi> _icons = new Dictionary<long, HeroIconUi>();
+        private readonly Dictionary<long, HeroIconView> _icons = new Dictionary<long, HeroIconView>();
         private IHeroPresenter _presenter;
         private bool _isDisposed;
 
@@ -32,7 +32,7 @@ namespace EmpireAtWar.Entities.Heroes
         public void AddHero(long entityId, Sprite icon, bool isFriendly, bool canFocus)
         {
             RectTransform row = isFriendly ? friendlyHeroes : enemyHeroes;
-            HeroIconUi item = Instantiate(iconPrefab, row);
+            HeroIconView item = Instantiate(iconPrefab, row);
             item.Initialize(entityId, icon, _presenter, canFocus);
             _icons.Add(entityId, item);
             row.gameObject.SetActive(true);
@@ -40,7 +40,7 @@ namespace EmpireAtWar.Entities.Heroes
 
         public void RemoveHero(long entityId)
         {
-            HeroIconUi item = _icons[entityId];
+            HeroIconView item = _icons[entityId];
             Transform row = item.transform.parent;
             item.Dispose();
             item.gameObject.SetActive(false);
@@ -58,7 +58,7 @@ namespace EmpireAtWar.Entities.Heroes
                 return;
 
             _isDisposed = true;
-            foreach (HeroIconUi icon in _icons.Values)
+            foreach (HeroIconView icon in _icons.Values)
                 icon.Dispose();
             _icons.Clear();
         }

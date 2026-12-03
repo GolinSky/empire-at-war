@@ -12,7 +12,7 @@ using UnityEngine.UI;
 
 namespace EmpireAtWar.Entities.Faction.Ui
 {
-    public class FactionUnitUi : MonoBehaviour
+    public class FactionUnitView : MonoBehaviour
     {
         private const float CLASS_FRAME_WIDTH = 2f;
         private const float QUEUE_PULSE_DURATION = 0.7f;

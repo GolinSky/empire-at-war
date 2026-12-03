@@ -13,7 +13,7 @@ using UnityEngine.UI;
 
 namespace EmpireAtWar.Entities.ShipUi
 {
-    public sealed class ShipSelectionGroupUi : MonoBehaviour
+    public sealed class ShipSelectionGroupView : MonoBehaviour
     {
         private const int MAX_INDIVIDUAL_SHIPS = 4;
 
@@ -30,10 +30,10 @@ namespace EmpireAtWar.Entities.ShipUi
         [SerializeField] private RectTransform groupRect;
         [SerializeField] private GridLayoutGroup entriesLayout;
         [SerializeField] private ShipUi entryPrefab;
-        [SerializeField] private ShipAbilityBarUi abilityBar;
+        [SerializeField] private ShipAbilityBarView abilityBar;
         [SerializeField] private RectTransform abilityBarRect;
         [SerializeField] private GameObject summaryCard;
-        [SerializeField] private ShipStateUi summaryStateIndicators;
+        [SerializeField] private ShipStateView summaryStateIndicators;
         [SerializeField] private Image summaryIcon;
         [SerializeField] private TMP_Text summaryCount;
         [SerializeField] private TMP_Text unitNameText;

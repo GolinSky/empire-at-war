@@ -12,7 +12,7 @@ namespace EmpireAtWar.Models.Factions
         [SerializeField] private FactionData[] levels;
         [Tooltip("Purchase of a second station; it is built at level 1.")]
         [SerializeField] private FactionData secondStation;
-        [SerializeField] private DictionaryWrapper<FactionType, TooltipIconEntry> stationIcons;
+        [SerializeField] private DictionaryWrapper<FactionType, IconEntry> stationIcons;
         [Tooltip("Second station upgrade costs, one per level like levels.")]
         [SerializeField] private FactionData[] secondStationLevels;
 

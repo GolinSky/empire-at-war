@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 namespace EmpireAtWar.Entities.ShipUi
 {
-    public sealed class ShipStateUi : MonoBehaviour
+    public sealed class ShipStateView : MonoBehaviour
     {
         private const int COLUMNS = 2;
         private const float ICON_SIZE = 18f;
