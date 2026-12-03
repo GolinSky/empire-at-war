@@ -91,7 +91,7 @@ namespace EmpireAtWar.Platform.Saves
                          structure.Owner == Owner && structure.Kind == StructureKind.SecondStation))
             {
                 _faction.ReserveStructure(_requests.ConstructSecondStationRequest(_levels.GetSecondStationFactionData(_roster.FactionType)));
-                context.SecondStations[structure.Id].Destroyed += () =>
+                context.SecondStations[structure.Id].GetFacade<IUnitDestroyedFacade>().Destroyed += () =>
                     _faction.ReleaseStructure<SecondStationUnitRequest>(SecondStationUnitRequest.REQUEST_ID);
             }
 

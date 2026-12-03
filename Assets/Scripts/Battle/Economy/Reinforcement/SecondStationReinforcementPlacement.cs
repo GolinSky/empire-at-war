@@ -1,7 +1,7 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Players;
 using UnityEngine;
-using SpaceStationEntity = EmpireAtWar.Battle.Entities.SpaceStations.SpaceStation;
 
 namespace EmpireAtWar.Battle.Economy
 {
@@ -44,8 +44,8 @@ namespace EmpireAtWar.Battle.Economy
 
         public void Spawn(Vector3 position, Quaternion rotation)
         {
-            SpaceStationEntity station = _stationFactory.CreateSecond(_owner, _faction, position);
-            station.Destroyed += () =>
+            IEntity station = _stationFactory.CreateSecond(_owner, _faction, position);
+            station.GetFacade<IUnitDestroyedFacade>().Destroyed += () =>
                 _playerFactionModel.ReleaseStructure<SecondStationUnitRequest>(SecondStationUnitRequest.REQUEST_ID);
         }
     }

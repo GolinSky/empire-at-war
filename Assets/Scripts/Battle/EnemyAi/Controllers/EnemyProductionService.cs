@@ -14,7 +14,6 @@ using EmpireAtWar.Battle.Players;
 using UnityEngine;
 using EmpireAtWar.Core;
 using EmpireAtWar.Lifecycle;
-using SpaceStationEntity = EmpireAtWar.Battle.Entities.SpaceStations.SpaceStation;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {
@@ -284,7 +283,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         public void AdoptDefendPlatform(IEntity platform, DefendPlatformUnitRequest unitRequest) =>
             _deployment.AdoptDefendPlatform(platform, unitRequest);
 
-        public void AdoptSecondStation(SpaceStationEntity station, SecondStationUnitRequest unitRequest) =>
+        public void AdoptSecondStation(IEntity station, SecondStationUnitRequest unitRequest) =>
             _deployment.AdoptSecondStation(station, unitRequest);
 
         /// <summary>

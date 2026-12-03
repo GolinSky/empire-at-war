@@ -42,7 +42,6 @@ using global::VContainer.Internal;
 using global::VContainer.Unity;
 using Object = UnityEngine.Object;
 using ShipEntity = EmpireAtWar.Battle.Entities.Ships.Ship;
-using SpaceStationEntity = EmpireAtWar.Battle.Entities.SpaceStations.SpaceStation;
 using ILifecycleInitializable = EmpireAtWar.Lifecycle.IInitializable;
 using ILifecycleTickable = EmpireAtWar.Lifecycle.ITickable;
 
@@ -1504,7 +1503,7 @@ namespace EmpireAtWar.Tests.Editor
             var secondStation = battle.Ai.Container.Resolve<SecondStationLevelModel>();
             var levels = battle.Ai.Container.Resolve<StationLevelData>();
             var request = new SecondStationUnitRequest(levels.GetSecondStationFactionData(battle.AiSlot.Faction));
-            SpaceStationEntity station = battle.Ai.Container.Resolve<SpaceStationFactory>()
+            IEntity station = battle.Ai.Container.Resolve<SpaceStationFactory>()
                 .CreateSecond(battle.AiSlot.Id, battle.AiSlot.Faction, battle.AiHome + Vector3.right * 600f);
             production.AdoptSecondStation(station, request);
             Assert.That(secondStation.IsBuilt, Is.True);

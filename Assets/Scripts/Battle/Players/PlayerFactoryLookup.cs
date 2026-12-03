@@ -5,7 +5,6 @@ using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using UnityEngine;
-using SpaceStationEntity = EmpireAtWar.Battle.Entities.SpaceStations.SpaceStation;
 
 namespace EmpireAtWar.Battle.Players
 {
@@ -44,10 +43,10 @@ namespace EmpireAtWar.Battle.Players
             Quaternion rotation, long entityId) =>
             _players[owner].Squadrons.SpawnRestored(owner, squadronType, position, rotation, entityId);
 
-        public SpaceStationEntity SpawnRestoredStation(PlayerId owner, FactionType faction, Vector3 position, long entityId) =>
+        public IEntity SpawnRestoredStation(PlayerId owner, FactionType faction, Vector3 position, long entityId) =>
             _players[owner].Stations.Create(owner, faction, position, entityId);
 
-        public SpaceStationEntity SpawnRestoredSecondStation(PlayerId owner, FactionType faction, Vector3 position,
+        public IEntity SpawnRestoredSecondStation(PlayerId owner, FactionType faction, Vector3 position,
             long entityId) =>
             _players[owner].Stations.CreateSecond(owner, faction, position, entityId);
 

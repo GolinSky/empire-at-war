@@ -13,7 +13,6 @@ using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Core;
 using UnityEngine;
-using SpaceStationEntity = EmpireAtWar.Battle.Entities.SpaceStations.SpaceStation;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {
@@ -258,7 +257,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             Track(platform, unitRequest);
         }
 
-        internal void AdoptSecondStation(SpaceStationEntity station, SecondStationUnitRequest unitRequest)
+        internal void AdoptSecondStation(IEntity station, SecondStationUnitRequest unitRequest)
         {
             // A living second station in an older save establishes at least one completed build.
             if (_model.AdditionalStationsBuilt == 0)
@@ -707,10 +706,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 ReleaseUnit(unitRequest);
             };
 
-        private void Track(SpaceStationEntity station, SecondStationUnitRequest unitRequest) =>
-            station.Destroyed += () =>
+        private void Track(IEntity station, SecondStationUnitRequest unitRequest) =>
+            station.GetFacade<IUnitDestroyedFacade>().Destroyed += () =>
             {
-                _enemyStructurePlacementService.RecordDestroyedPosition(station.transform.position);
+                _enemyStructurePlacementService.RecordDestroyedPosition(
+                    station.GetFacade<IEntityTransformFacade>().Transform.position);
                 ReleaseUnit(unitRequest);
             };
 
