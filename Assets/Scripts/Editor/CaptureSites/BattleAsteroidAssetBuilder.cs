@@ -1,9 +1,8 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Editor.Rendering;
-using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.Components.Weapon;
-using EmpireAtWar.ViewComponents.Health;
 using UnityEditor;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;

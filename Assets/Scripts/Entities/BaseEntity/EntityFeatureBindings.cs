@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Lifecycle;
@@ -12,9 +13,7 @@ using EmpireAtWar.Components.Ship.Selection;
 using EmpireAtWar.Components.Weapon;
 using EmpireAtWar.Components.TeamColor;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
-using EmpireAtWar.Models.Health;
 using EmpireAtWar.Models.Selection;
-using EmpireAtWar.Services.Repair;
 using EmpireAtWar.Services.Selection;
 using EmpireAtWar.Services.UnitExplosion;
 using EmpireAtWar.Ship;

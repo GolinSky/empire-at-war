@@ -1,8 +1,8 @@
 using System;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Models.Players;
 using System.Collections.Generic;
 using EmpireAtWar.Components.Selection.Marquee;
-using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.Components.Ship.Health.HardPointOverlay;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
@@ -11,7 +11,6 @@ using EmpireAtWar.Entities.MiniMap;
 using EmpireAtWar.Entities.SuperWeapons;
 using EmpireAtWar.Entities.UnitActions;
 using EmpireAtWar.Entities.UnitActions.Model;
-using EmpireAtWar.Models.Health;
 using EmpireAtWar.Models.MiniMap;
 using EmpireAtWar.Services.Battle;
 using EmpireAtWar.Services.Camera;

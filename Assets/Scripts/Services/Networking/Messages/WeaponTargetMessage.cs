@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Components.AttackComponent;
-using EmpireAtWar.Components.Ship.Health;
 using Mirror;
 
 namespace EmpireAtWar.Services.Networking.Messages

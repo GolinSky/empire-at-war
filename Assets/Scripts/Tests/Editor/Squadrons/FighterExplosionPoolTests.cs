@@ -1,8 +1,7 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Services.UnitExplosion;
-using EmpireAtWar.ViewComponents.Health;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

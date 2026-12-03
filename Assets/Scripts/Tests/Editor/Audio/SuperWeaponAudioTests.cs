@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.Ui.Tooltip;
 using EmpireAtWar.Controllers.Game;
@@ -14,7 +15,6 @@ using EmpireAtWar.Services.Audio;
 using EmpireAtWar.Services.PlayerCommands;
 using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.Services.SuperWeapons;
-using EmpireAtWar.Models.Health;
 using EmpireAtWar.Services.BattleNotifications;
 using EmpireAtWar.Services.Input;
 using NUnit.Framework;

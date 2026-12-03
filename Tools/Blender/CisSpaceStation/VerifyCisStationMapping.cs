@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
-using EmpireAtWar.ViewComponents.Health;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.ViewComponents.Station;
 using Newtonsoft.Json.Linq;
 using UnityEditor;

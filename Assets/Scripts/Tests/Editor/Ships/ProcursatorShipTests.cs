@@ -1,14 +1,13 @@
 using System.Linq;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Components.Combat;
 using EmpireAtWar.Components.Hangar;
 using EmpireAtWar.Components.Ship.EngineGlow;
-using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.Components.TeamColor;
 using EmpireAtWar.Entities.Ship.Data;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Models.Health;
 using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.ViewComponents.Health;
 using NUnit.Framework;

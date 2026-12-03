@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using EmpireAtWar.Components.Ship.Health;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Editor.Balance;
 using UnityEditor.UIElements;
 using UnityEngine.UIElements;

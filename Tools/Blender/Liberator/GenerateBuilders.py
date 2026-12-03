@@ -46,7 +46,7 @@ game = game[:start] + '''            void Mount(string name,int type,int profile
 ''' + game[end:]
 start = game.index('            var hangar = Component(root,"HangarComponent");')
 end = game.index('            foreach (var image', start)
-game = game[:start] + '''            var bays=targetable.Where(h=>h.HardPointType==EmpireAtWar.Components.Ship.Health.HardPointType.Hangar).ToArray();
+game = game[:start] + '''            var bays=targetable.Where(h=>h.HardPointType==EmpireAtWar.Battle.Health.HardPointType.Hangar).ToArray();
             var exits=new Transform[2];
             for(int i=0;i<2;i++)
             {

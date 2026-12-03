@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Navigation;
-using EmpireAtWar.Models.Health;
 using EmpireAtWar.Components.AttackComponent;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 using EmpireAtWar.Models.Players;

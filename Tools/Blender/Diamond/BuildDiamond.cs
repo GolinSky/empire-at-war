@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using EmpireAtWar.Components.Ship.Health;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Editor;
 using EmpireAtWar.Editor.Rendering;
 using EmpireAtWar.Models.Factions;

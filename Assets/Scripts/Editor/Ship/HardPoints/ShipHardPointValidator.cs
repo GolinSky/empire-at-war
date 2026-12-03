@@ -1,13 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
-using EmpireAtWar.Components.Ship.Health;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Components.Weapon;
 using EmpireAtWar.Editor.AI;
 using EmpireAtWar.Editor.Balance;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.Ship.Data;
 using EmpireAtWar.Entities.Units;
-using EmpireAtWar.Models.Health;
 using EmpireAtWar.ViewComponents.Health;
 using UnityEditor;
 

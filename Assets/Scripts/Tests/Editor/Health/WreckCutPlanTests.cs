@@ -1,5 +1,5 @@
 using System;
-using EmpireAtWar.Services.UnitWreck;
+using EmpireAtWar.Battle.Health;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

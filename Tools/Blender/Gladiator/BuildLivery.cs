@@ -93,7 +93,7 @@ public static class BuildGladiatorLivery
             ReplaceStripes(body, stripes);
             var hull = view.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.enabled && r.sharedMaterials.All(m => m.shader.name == "EmpireAtWar/Ship Lit")).ToArray();
             Assign(Component(view, "Ship"), "explosionHullRenderers", hull);
-            var visibleBounds = view.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.enabled && r.GetComponents<EmpireAtWar.ViewComponents.Health.Shield>().Length == 0).Select(r => r.bounds).ToArray();
+            var visibleBounds = view.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.enabled && r.GetComponents<EmpireAtWar.Battle.Health.Shield>().Length == 0).Select(r => r.bounds).ToArray();
             var selectionBounds = visibleBounds[0];
             foreach (var item in visibleBounds.Skip(1)) selectionBounds.Encapsulate(item);
             var selection = new SerializedObject(Component(view, "SelectionComponent"));

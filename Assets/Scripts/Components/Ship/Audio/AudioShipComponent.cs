@@ -1,10 +1,10 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Components.Ship.Movement;
 using EmpireAtWar.Entities.Ship.Abilities;
 using EmpireAtWar.Extensions;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Models.Health;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Audio;

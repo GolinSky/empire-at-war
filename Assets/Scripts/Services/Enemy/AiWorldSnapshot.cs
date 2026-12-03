@@ -1,11 +1,11 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Components.Hangar;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.MiningFacility;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Models.Health;
 using EmpireAtWar.Models.Players;
 using Unity.Profiling;
 using UnityEngine;

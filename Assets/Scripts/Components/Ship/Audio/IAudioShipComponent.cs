@@ -1,8 +1,8 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Entities.Ship.Abilities;
 using UnityEngine;
-using EmpireAtWar.Models.Health;
 
 namespace EmpireAtWar.Components.Ship.Audio
 {

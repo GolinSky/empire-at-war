@@ -4,6 +4,7 @@ using System.Linq;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.ViewComponents.Health;
 using EmpireAtWar.Editor;
 using EmpireAtWar.Editor.Rendering;
@@ -68,7 +69,7 @@ public static class BuildEnduranceShip
             var box=root.GetComponents<BoxCollider>().Single();box.center=bounds.center;box.size=bounds.size;
             var hangarComponent=Component(root,"HangarComponent");
             var hangar=new SerializedObject(hangarComponent);
-            var bays=targets.Where(h=>h.HardPointType==EmpireAtWar.Components.Ship.Health.HardPointType.Hangar).ToArray();
+            var bays=targets.Where(h=>h.HardPointType==EmpireAtWar.Battle.Health.HardPointType.Hangar).ToArray();
             var launches=new List<Transform>();
             foreach(var bay in bays)
             {
@@ -89,7 +90,7 @@ public static class BuildEnduranceShip
             health.FindProperty("ionFieldBounds").boundsValue=bounds;health.ApplyModifiedPropertiesWithoutUndo();
             var fog=new SerializedObject(Component(root,"FogVisibilityComponent"));fog.ApplyModifiedPropertiesWithoutUndo();
             foreach(var rect in root.GetComponentsInChildren<RectTransform>(true).Where(r=>r.name=="SelectedImage"))rect.sizeDelta=new Vector2(bounds.size.z*1.17f,bounds.size.z*1.17f);
-            ShieldHullBaker.Bake(root.transform,(EmpireAtWar.ViewComponents.Health.Shield)shield);
+            ShieldHullBaker.Bake(root.transform,(EmpireAtWar.Battle.Health.Shield)shield);
             PrefabUtility.SaveAsPrefabAsset(root,VIEW);
             Transform Bone(string name)
             {

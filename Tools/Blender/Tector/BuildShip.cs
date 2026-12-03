@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Health;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
@@ -96,7 +97,7 @@ public static class BuildTectorShip
             Assign(Component(root,"FogVisibilityComponent"),"renderers",root.GetComponentsInChildren<Renderer>(true).Where(r=>r.enabled).ToArray());
             Assign(Component(root,"FogVisibilityComponent"),"hardPoints",weapons.Cast<HardPoint>().Concat(targets.Where(t=>!(t is WeaponHardPoint))).ToArray());
             Assign(Component(root,"TeamColorView"),"meshRenderers",root.GetComponentsInChildren<MeshRenderer>(true));
-            ShieldHullBaker.Bake(root.transform,(EmpireAtWar.ViewComponents.Health.Shield)shield);
+            ShieldHullBaker.Bake(root.transform,(EmpireAtWar.Battle.Health.Shield)shield);
             PrefabUtility.SaveAsPrefabAsset(root,GAMEPLAY);
             File.WriteAllText("Temp/TectorImport/HardpointMapping.json",JsonConvert.SerializeObject(mappings,Formatting.Indented));
         }

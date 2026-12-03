@@ -2,8 +2,8 @@ using System;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.Components.TeamColor;
 public static class RepairProcursatorInjection
 {

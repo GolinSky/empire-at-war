@@ -1,8 +1,7 @@
 using System.Collections.Generic;
-using EmpireAtWar.Components.Ship.Health;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Components.Squadrons.Flight;
 using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Models.Health;
 using EmpireAtWar.Utils;
 using UnityEngine;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;

@@ -1,5 +1,6 @@
 using System;
 using System.Threading;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Entities.Fade;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.MainMenu.Main;
@@ -8,7 +9,6 @@ using EmpireAtWar.Entities.Tooltip;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Models.Audio;
 using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Models.Health;
 using EmpireAtWar.Repository;
 using EmpireAtWar.Services.Analytics;
 using EmpireAtWar.Services.Diagnostics;

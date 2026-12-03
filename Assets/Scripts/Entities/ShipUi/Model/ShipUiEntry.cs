@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Entities.Ship.Abilities;
 using EmpireAtWar.Services.ShipAbilities;
-using EmpireAtWar.Models.Health;
 using EmpireAtWar.Entities.BaseEntity;
 
 namespace EmpireAtWar.Models.ShipUi

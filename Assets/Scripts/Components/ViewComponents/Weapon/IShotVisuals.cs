@@ -1,6 +1,6 @@
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Components.Weapon;
-using EmpireAtWar.Models.Health;
 using UnityEngine;
 
 namespace EmpireAtWar.ViewComponents.Weapon

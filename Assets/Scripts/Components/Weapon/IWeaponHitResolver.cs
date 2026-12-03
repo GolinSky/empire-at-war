@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Components.AttackComponent;
-using EmpireAtWar.Models.Health;
 
 namespace EmpireAtWar.Components.Weapon
 {

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Entities.Tooltip;
-using EmpireAtWar.Models.Health;
 using EmpireAtWar.Services.Tooltip;
 
 namespace EmpireAtWar.Entities.DefendPlatform

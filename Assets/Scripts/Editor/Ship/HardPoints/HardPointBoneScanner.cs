@@ -2,9 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
-using EmpireAtWar.Components.Ship.Health;
-using EmpireAtWar.ViewComponents.Health;
 using UnityEngine;
+using EmpireAtWar.Battle.Health;
 
 namespace EmpireAtWar.Editor.Ship.HardPoints
 {

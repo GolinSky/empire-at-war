@@ -1,7 +1,7 @@
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using UnityEngine;
 
-namespace EmpireAtWar.Services.UnitExplosion
+namespace EmpireAtWar.Battle.Health
 {
     public interface IHullScorchBlastPool
     {

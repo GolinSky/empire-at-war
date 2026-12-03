@@ -1,6 +1,6 @@
 using System.Linq;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Extensions;
-using EmpireAtWar.Models.Health;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Saves;
 using UnityEngine;

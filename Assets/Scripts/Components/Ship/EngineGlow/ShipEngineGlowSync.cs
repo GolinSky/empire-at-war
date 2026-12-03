@@ -1,11 +1,10 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Components.Combat;
 using EmpireAtWar.Components.Ship.EngineGlow;
-using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.Components.Ship.Movement;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Models.Health;
 using EmpireAtWar.Ship;
 
 namespace EmpireAtWar.Components.Ship.EngineGlow

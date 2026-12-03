@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
-using EmpireAtWar.ViewComponents.Health;
 using UnityEngine;
+using EmpireAtWar.Battle.Health;
 
 namespace EmpireAtWar.Editor.Ship.HardPoints
 {

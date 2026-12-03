@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.ViewComponents.Health;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using EmpireAtWar.Battle.Health;
 using Newtonsoft.Json.Linq;
 using EmpireAtWar.ViewComponents.Health;
 
@@ -91,7 +92,7 @@ public static class BuildQuasarFireGameplay
             shield.transform.localRotation = Quaternion.identity;
             shield.transform.localScale = new Vector3(bounds.size.x/shieldMesh.size.x,bounds.size.y/shieldMesh.size.y,bounds.size.z/shieldMesh.size.z)*1.08f;
             shield.transform.SetParent(body,true);
-            EmpireAtWar.Editor.ShieldHullBaker.Bake(root.transform,(EmpireAtWar.ViewComponents.Health.Shield)shield);
+            EmpireAtWar.Editor.ShieldHullBaker.Bake(root.transform,(EmpireAtWar.Battle.Health.Shield)shield);
             var hangar = Component(root,"HangarComponent");
             var hangarTargets=targetable.Where(h=>(int)h.HardPointType==4).ToArray();
             var launches=hangarTargets.Select((bay,index)=>{

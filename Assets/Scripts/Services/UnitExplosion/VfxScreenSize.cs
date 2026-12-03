@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace EmpireAtWar.Services.UnitExplosion
+namespace EmpireAtWar.Battle.Health
 {
     /// <summary>How large a world-space effect appears in the battle camera's output.</summary>
     public static class VfxScreenSize

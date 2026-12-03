@@ -3,9 +3,9 @@ using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Editor;
 using EmpireAtWar.Editor.Rendering;
-using EmpireAtWar.ViewComponents.Health;
 
 public static class IntegrateTibanna
 {

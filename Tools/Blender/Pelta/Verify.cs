@@ -1,13 +1,13 @@
 using System;
 using System.IO;
 using System.Linq;
+using EmpireAtWar.Battle.Health;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEngine;
 using UnityEngine.Rendering;
 using EmpireAtWar.Components.AttackComponent;
-using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.ViewComponents.Health;
 
 public static class VerifyPelta

@@ -1,6 +1,6 @@
 using System.Linq;
 using System.Reflection;
-using EmpireAtWar.ViewComponents.Health;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.ViewComponents.Station;
 using NUnit.Framework;
 using UnityEditor;

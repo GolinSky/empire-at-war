@@ -1,5 +1,5 @@
-using EmpireAtWar.ViewComponents.Health;
 using UnityEngine;
+using EmpireAtWar.Battle.Health;
 
 namespace EmpireAtWar.ViewComponents.Station
 {

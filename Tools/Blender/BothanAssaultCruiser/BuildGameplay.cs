@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using EmpireAtWar.Battle.Health;
 using Newtonsoft.Json.Linq;
 using EmpireAtWar.ViewComponents.Health;
 
@@ -105,7 +106,7 @@ public static class BuildBothanAssaultCruiserGameplay
             shield.transform.localRotation = Quaternion.identity;
             shield.transform.localScale = new Vector3(bounds.size.x/shieldMesh.size.x,bounds.size.y/shieldMesh.size.y,bounds.size.z/shieldMesh.size.z)*1.08f;
             var hangar = Component(root,"HangarComponent");
-            var hangarUnits=targetable.Where(h=>h.HardPointType==EmpireAtWar.Components.Ship.Health.HardPointType.Hangar).ToArray();
+            var hangarUnits=targetable.Where(h=>h.HardPointType==EmpireAtWar.Battle.Health.HardPointType.Hangar).ToArray();
             var launches=hangarUnits.Select((bay,i)=>{
                 var launch=new GameObject("BothanLaunchPoint"+i).transform; launch.SetParent(body,false);
                 launch.localPosition=new Vector3(bay.transform.localPosition.x,bounds.min.y-8,bay.transform.localPosition.z);

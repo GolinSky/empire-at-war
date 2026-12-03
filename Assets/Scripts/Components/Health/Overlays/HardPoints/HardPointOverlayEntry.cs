@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using EmpireAtWar.Battle.Health;
 
 namespace EmpireAtWar.Components.Ship.Health.HardPointOverlay
 {

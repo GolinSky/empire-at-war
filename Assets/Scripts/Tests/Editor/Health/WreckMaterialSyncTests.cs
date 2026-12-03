@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Editor.Rendering;
-using EmpireAtWar.ViewComponents.Wreck;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

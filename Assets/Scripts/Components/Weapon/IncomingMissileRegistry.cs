@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using EmpireAtWar.Models.Health;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Models.Players;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;

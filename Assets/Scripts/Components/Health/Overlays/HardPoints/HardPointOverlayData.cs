@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Mvc;
 using UnityEngine;
 using UnityEngine.Serialization;

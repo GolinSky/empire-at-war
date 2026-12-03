@@ -1,13 +1,12 @@
 using System;
 using EmpireAtWar.Components.AttackComponent;
-using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Extensions;
 using EmpireAtWar.Lifecycle;
 using UnityEngine;
 using VContainer;
 
-namespace EmpireAtWar.Services.UnitExplosion
+namespace EmpireAtWar.Battle.Health
 {
     /// <summary>
     /// A short blast on hull hits, near the hit hardpoint with a random offset across the hull. One unit waits

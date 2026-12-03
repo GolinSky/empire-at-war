@@ -1,7 +1,7 @@
 using System.Linq;
-using EmpireAtWar.ViewComponents.Health;
 using UnityEditor;
 using UnityEngine;
+using EmpireAtWar.Battle.Health;
 using ShipEntity = EmpireAtWar.Ship.Ship;
 
 namespace EmpireAtWar.Editor.Ship

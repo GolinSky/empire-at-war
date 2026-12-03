@@ -133,7 +133,7 @@ EmpireAtWar.MiningFacility.MiningFacilityInstaller -> EmpireAtWar.DynamicEntityI
 EmpireAtWar.MiningFacility.MiningFacilityInstaller -> EmpireAtWar.Models.MiniMap.MarkType  # R3; Battle/Entities -> Ui/Hud
 EmpireAtWar.Models.Economy.EconomyModel -> VContainer.InjectAttribute  # R6; Battle/Economy -> VContainer
 EmpireAtWar.Models.Factions.FactionDefinition -> EmpireAtWar.Services.Enemy.FleetJobsData  # R3; Battle/Economy -> Battle/EnemyAi; standing; Q4 fleetJobs stays
-EmpireAtWar.Models.Health.ResearchHealthData -> VContainer.KeyAttribute  # R6; Battle/Health -> VContainer
+EmpireAtWar.Battle.Health.ResearchHealthData -> VContainer.KeyAttribute  # R6; Battle/Health -> VContainer
 EmpireAtWar.Models.Reinforcement.ReinforcementData -> EmpireAtWar.SpawnShipView  # R3; Battle/Economy -> Ui/Hud
 EmpireAtWar.Models.Selection.SelectionModel -> UnityEngine.Profiling.Profiler  # R7; Battle/Orders -> UnityEngine
 EmpireAtWar.Presenters.Cheats.NetworkStatusCheatPresenter -> EmpireAtWar.Services.Networking.Diagnostics.NetworkStatusModel  # R3; Battle/Abilities -> Platform/Networking
@@ -187,7 +187,7 @@ EmpireAtWar.Services.Reinforcement.ReinforcementService -> EmpireAtWar.Services.
 EmpireAtWar.Services.Reinforcement.ReinforcementService -> EmpireAtWar.Services.Tooltip.TooltipStat  # R3; Battle/Economy -> Ui/Base
 EmpireAtWar.Services.ReinforcementZones.ReinforcementZonesSystem -> EmpireAtWar.Services.Enemy.EnemyAiTelemetry  # R3; Battle/Map -> Battle/EnemyAi
 EmpireAtWar.Services.ReinforcementZones.ReinforcementZonesSystem -> EmpireAtWar.Services.Saves.ReinforcementZoneSave  # R3; Battle/Map -> Platform/Saves
-EmpireAtWar.Services.Repair.RepairSourceFacade -> VContainer.KeyAttribute  # R6; Battle/Health -> VContainer
+EmpireAtWar.Battle.Health.RepairSourceFacade -> VContainer.KeyAttribute  # R6; Battle/Health -> VContainer
 EmpireAtWar.Services.SceneService.SceneService -> EmpireAtWar.Services.VContainer.ProjectScope  # R2; Platform/Scenes -> Composition
 EmpireAtWar.Services.SceneService.SceneService -> VContainer.Unity.LifetimeScope  # R6; Platform/Scenes -> VContainer
 EmpireAtWar.Services.ShipAbilities.ShipAbilityService -> VContainer.InjectAttribute  # R6; Battle/Abilities -> VContainer
@@ -196,7 +196,7 @@ EmpireAtWar.Services.ShipSpawning.ShipSpawnPoints -> EmpireAtWar.Services.Enemy.
 EmpireAtWar.Services.Tutorial.HintConditionFactory -> VContainer.IObjectResolver  # R6; Tutorial -> VContainer
 EmpireAtWar.Services.Tutorial.HintStates -> VContainer.IObjectResolver  # R6; Tutorial -> VContainer
 EmpireAtWar.Services.Tutorial.HintTargets -> VContainer.IObjectResolver  # R6; Tutorial -> VContainer
-EmpireAtWar.Services.UnitExplosion.UnitHullScorchBlasts -> VContainer.KeyAttribute  # R6; Battle/Health -> VContainer
+EmpireAtWar.Battle.Health.UnitHullScorchBlasts -> VContainer.KeyAttribute  # R6; Battle/Health -> VContainer
 EmpireAtWar.Ship.ShipFactory -> EmpireAtWar.DynamicEntityInstaller`2  # R2; Battle/Entities -> Composition
 EmpireAtWar.Ship.ShipFactory -> EmpireAtWar.Services.Factory.BaseFactory  # R2; Battle/Entities -> Composition
 EmpireAtWar.Ship.ShipFactory -> EmpireAtWar.Services.VContainer.EntityScopeOwnership  # R2; Battle/Entities -> Composition

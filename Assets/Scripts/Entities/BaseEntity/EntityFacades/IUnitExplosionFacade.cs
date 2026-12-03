@@ -1,4 +1,4 @@
-using EmpireAtWar.Services.UnitExplosion;
+using EmpireAtWar.Battle.Health;
 
 namespace EmpireAtWar.Entities.BaseEntity.EntityFacades
 {

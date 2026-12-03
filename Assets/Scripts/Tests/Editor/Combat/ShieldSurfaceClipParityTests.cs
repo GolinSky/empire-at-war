@@ -1,4 +1,4 @@
-using EmpireAtWar.ViewComponents.Health;
+using EmpireAtWar.Battle.Health;
 using NUnit.Framework;
 using Unity.Burst;
 using Unity.Collections;

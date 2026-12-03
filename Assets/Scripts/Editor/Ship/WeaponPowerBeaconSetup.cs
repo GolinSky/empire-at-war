@@ -1,14 +1,13 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.Components.Ship.WeaponPowerBeacons;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.Ship.Data;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Services.ShipAbilities;
-using EmpireAtWar.ViewComponents.Health;
 using Unity.Collections;
 using UnityEditor;
 using UnityEditor.AddressableAssets;

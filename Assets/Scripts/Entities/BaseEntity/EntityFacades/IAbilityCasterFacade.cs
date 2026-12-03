@@ -1,7 +1,7 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Components.Combat;
 using EmpireAtWar.Entities.Ship.Abilities;
-using EmpireAtWar.Models.Health;
 using UnityEngine;
 
 namespace EmpireAtWar.Entities.BaseEntity.EntityFacades

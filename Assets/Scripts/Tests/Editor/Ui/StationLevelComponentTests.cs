@@ -1,11 +1,10 @@
 using System.Linq;
 using System.Reflection;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Components.AttackComponent;
-using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.Editor.Rendering;
 using EmpireAtWar.Entities.SpaceStation;
 using EmpireAtWar.Models.Factions;
-using EmpireAtWar.ViewComponents.Health;
 using EmpireAtWar.ViewComponents.Station;
 using NUnit.Framework;
 using UnityEditor;

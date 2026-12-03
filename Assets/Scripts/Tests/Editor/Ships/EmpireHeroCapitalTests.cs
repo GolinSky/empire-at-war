@@ -1,6 +1,6 @@
 using System.Linq;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Components.AttackComponent;
-using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.Entities.Ship.Data;
 using EmpireAtWar.Entities.Tooltip;
 using EmpireAtWar.Models.Factions;

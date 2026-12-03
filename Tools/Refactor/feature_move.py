@@ -234,6 +234,15 @@ def remove_usings(text, gone):
     return text
 
 
+def git_mv(src, dst):
+    import time
+    for attempt in range(10):
+        if subprocess.call(["git", "mv", src, dst], cwd=ROOT) == 0:
+            return
+        time.sleep(1.5)
+    sys.exit(f"git mv failed: {src} -> {dst}")
+
+
 def main():
     spec, dry = sys.argv[1], "--dry-run" in sys.argv
     moves = parse_spec(spec)
@@ -369,9 +378,9 @@ def main():
             fh.write((b"\xef\xbb\xbf" if bom else b"") + text.encode("utf-8"))
     for src, (dst, _) in sorted(moves.items()):
         os.makedirs(os.path.join(ROOT, os.path.dirname(dst)), exist_ok=True)
-        subprocess.check_call(["git", "mv", src, dst], cwd=ROOT)
+        git_mv(src, dst)
         if os.path.exists(os.path.join(ROOT, src + ".meta")):
-            subprocess.check_call(["git", "mv", src + ".meta", dst + ".meta"], cwd=ROOT)
+            git_mv(src + ".meta", dst + ".meta")
     # remove emptied source folders (+ their .meta)
     for src in sorted({os.path.dirname(s) for s in moves}, key=len, reverse=True):
         d = src

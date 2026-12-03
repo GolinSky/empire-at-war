@@ -1,0 +1,32 @@
+# W4 commit 3: Battle/Health
+move Components/Health Battle/Health EmpireAtWar.Battle.Health
+skip Components/Health/Overlays/HardPoints/HardPointIconImage.cs
+skip Components/Health/Overlays/HardPoints/HardPointMarkerData.cs
+skip Components/Health/Overlays/HardPoints/HardPointMarkerLayout.cs
+skip Components/Health/Overlays/HardPoints/HardPointMarkerView.cs
+skip Components/Health/Overlays/HardPoints/HardPointOverlayData.cs
+skip Components/Health/Overlays/HardPoints/HardPointOverlayEntry.cs
+skip Components/Health/Overlays/HardPoints/HardPointOverlayModel.cs
+skip Components/Health/Overlays/HardPoints/HardPointOverlayPresenter.cs
+skip Components/Health/Overlays/HardPoints/HardPointOverlayView.cs
+skip Components/Health/Overlays/HardPoints/HardPointTargetRing.cs
+skip Components/Health/Overlays/HardPoints/IHardPointHoverObserver.cs
+skip Components/Health/Overlays/HardPoints/IHardPointOverlayLayout.cs
+skip Components/Health/Overlays/HardPoints/IHardPointOverlayView.cs
+skip Components/Health/Overlays/Health/HealthOverlayPresenter.cs
+skip Components/Health/Overlays/Health/HealthOverlayView.cs
+move Components/Repair Battle/Health/Repair EmpireAtWar.Battle.Health
+move Services/Repair Battle/Health/Repair EmpireAtWar.Battle.Health
+move Services/UnitExplosion Battle/Health/Effects EmpireAtWar.Battle.Health
+skip Services/UnitExplosion/UnitMuzzleBlasts.cs     # -> Combat
+skip Services/UnitExplosion/IMuzzleBlastPool.cs
+skip Services/UnitExplosion/MuzzleBlastPool.cs
+move Services/UnitWreck Battle/Health/Wreck EmpireAtWar.Battle.Health
+move Components/ViewComponents/Wreck Battle/Health/Wreck EmpireAtWar.Battle.Health
+move Components/ViewComponents/Health Battle/Health/Visuals EmpireAtWar.Battle.Health
+skip Components/ViewComponents/Health/WeaponHardPoint.cs              # -> Combat
+skip Components/ViewComponents/Health/MissileInterceptorHardPoint.cs  # -> Combat
+skip Components/ViewComponents/Health/FighterTorpedoHardPoint.cs      # -> Squadrons
+skip Components/ViewComponents/Health/IonStunFieldVfx.cs              # -> Abilities
+move Services/Player/HullDamageService.cs Battle/Health EmpireAtWar.Battle.Health
+move Services/Player/HullDamageSettings.cs Battle/Health EmpireAtWar.Battle.Health

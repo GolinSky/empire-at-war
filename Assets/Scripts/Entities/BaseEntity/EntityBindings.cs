@@ -1,9 +1,8 @@
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.Hangar;
-using EmpireAtWar.Components.Repair;
 using EmpireAtWar.Components.Ship.Audio;
 using EmpireAtWar.Components.Ship.Cloak;
-using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.Components.Ship.Movement;
 using EmpireAtWar.Components.Ship.Selection;
 using EmpireAtWar.Components.Ship.WeaponPowerBeacons;

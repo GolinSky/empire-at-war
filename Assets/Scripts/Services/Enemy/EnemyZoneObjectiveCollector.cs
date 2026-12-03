@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
@@ -9,7 +10,6 @@ using EmpireAtWar.Entities.MiningFacility;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Presenters.ReinforcementZones;
 using EmpireAtWar.Services.ReinforcementZones;
-using EmpireAtWar.Services.Repair;
 using EmpireAtWar.Services.Saves;
 using UnityEngine;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;

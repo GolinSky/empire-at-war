@@ -1,6 +1,7 @@
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.AttackComponent;
@@ -8,7 +9,6 @@ using EmpireAtWar.Components.Combat;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Selection;
 using EmpireAtWar.Components.Ship.Audio;
-using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.Components.Squadrons.Flight;
 using EmpireAtWar.Components.Squadrons.Health;
 using EmpireAtWar.Components.Squadrons.Icon;

@@ -1,6 +1,5 @@
-using EmpireAtWar.Components.Ship.Health;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Models.Health;
 
 namespace EmpireAtWar.Components.TeamColor
 {

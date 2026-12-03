@@ -1,5 +1,5 @@
 using System.Reflection;
-using EmpireAtWar.ViewComponents.Health;
+using EmpireAtWar.Battle.Health;
 using NUnit.Framework;
 using UnityEngine;
 

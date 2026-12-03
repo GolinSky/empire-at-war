@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.ViewComponents.Station;
-using EmpireAtWar.ViewComponents.Wreck;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEditor.AddressableAssets.Settings;

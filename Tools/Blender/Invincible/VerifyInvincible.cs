@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Entities.Reinforcement;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.ViewComponents.Health;

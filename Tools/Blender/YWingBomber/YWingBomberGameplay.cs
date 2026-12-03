@@ -12,7 +12,6 @@ using EmpireAtWar.Components.Squadrons.Icon;
 using EmpireAtWar.Components.Weapon;
 using EmpireAtWar.Components.Ship.Selection;
 using EmpireAtWar.Entities.Squadrons.Data;
-using EmpireAtWar.Views.Reinforcement;
 using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.ViewComponents.Health;
 using EmpireAtWar.ViewComponents.Squadrons;

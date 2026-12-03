@@ -1,8 +1,8 @@
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Models.Health;
 using System.Collections.Generic;
 using EmpireAtWar.Components.Ship.Health.HardPointOverlay;
 using EmpireAtWar.Entities.BaseEntity;

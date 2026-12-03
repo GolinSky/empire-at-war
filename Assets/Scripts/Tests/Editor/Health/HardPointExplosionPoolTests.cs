@@ -1,9 +1,7 @@
 using System.Collections.Generic;
 using System.Reflection;
-using EmpireAtWar.Components.Ship.Health;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
-using EmpireAtWar.Services.UnitExplosion;
-using EmpireAtWar.ViewComponents.Health;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

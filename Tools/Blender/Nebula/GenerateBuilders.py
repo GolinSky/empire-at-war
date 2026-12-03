@@ -61,7 +61,7 @@ game = game[:start] + '''            HardPoint Mount(string name,int type,int pr
 ''' + game[end:]
 start = game.index('            var hangar = Component(root,"HangarComponent");')
 end = game.index('            foreach (var image', start)
-game = game[:start] + '''            var hangars=targetable.Where(h=>h.HardPointType==EmpireAtWar.Components.Ship.Health.HardPointType.Hangar).ToArray();
+game = game[:start] + '''            var hangars=targetable.Where(h=>h.HardPointType==EmpireAtWar.Battle.Health.HardPointType.Hangar).ToArray();
             var launches=hangars.Select((h,i)=>
             {
                 var launch=new GameObject("NebulaLaunchPoint_"+i).transform;launch.SetParent(body,false);

@@ -1,0 +1,18 @@
+﻿namespace EmpireAtWar.Battle.Health
+{
+    public enum HardPointType
+    {
+        Weapon = 0,
+        Engines = 1,
+        ShieldGenerator = 2,
+        Any = 3,
+        Hangar = 4,
+        SupplyDock = 5,
+        IonPulseCannon = 6,
+        TractorBeam = 7,
+        PointDefense = 8,
+        MissileDefense = 9,
+        SensorArray = 10,
+        CommandArray = 11,
+    }
+}

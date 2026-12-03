@@ -1,8 +1,8 @@
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using System;
 using EmpireAtWar.Components.AttackComponent;
-using EmpireAtWar.Components.Ship.Health;
 using UnityEngine;
 using EmpireAtWar.Entities.Units;
 

@@ -4,11 +4,10 @@ using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Pooling;
-using EmpireAtWar.ViewComponents.Health;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
 
-namespace EmpireAtWar.Services.UnitExplosion
+namespace EmpireAtWar.Battle.Health
 {
     public sealed class UnitExplosionService : IUnitExplosionService, ITickable, IOrderedDisposable
     {

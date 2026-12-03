@@ -33,7 +33,7 @@ namespace EmpireAtWar.Tests.Editor
             public EntityStub(long id) => Id = id;
 
             public long Id { get; }
-            public EmpireAtWar.Models.Health.IHealthModelObserver HealthModel => null;
+            public EmpireAtWar.Battle.Health.IHealthModelObserver HealthModel => null;
             public EmpireAtWar.Models.Players.PlayerId Owner => default;
 
             public bool TryGetFacade<TFacade>(out TFacade entityFacade) where TFacade : IEntityFacade

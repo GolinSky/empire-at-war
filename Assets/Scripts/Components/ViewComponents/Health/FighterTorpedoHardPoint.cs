@@ -1,6 +1,6 @@
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Components.Squadrons.Flight;
-using EmpireAtWar.Models.Health;
 using UnityEngine;
 using VContainer;
 using EmpireAtWar.Lifecycle;

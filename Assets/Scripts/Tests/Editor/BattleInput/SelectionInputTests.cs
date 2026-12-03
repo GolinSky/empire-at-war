@@ -1,16 +1,15 @@
 using System;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Tests.Editor;
 using EmpireAtWar.Models.Players;
 using System.Collections.Generic;
 using System.Reflection;
 using DG.Tweening;
 using EmpireAtWar.Components.Selection.Marquee;
-using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.SpaceStation;
 using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Models.Health;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Battle;
 using EmpireAtWar.Services.Input;

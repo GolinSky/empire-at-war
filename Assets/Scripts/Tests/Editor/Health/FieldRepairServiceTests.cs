@@ -1,14 +1,12 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Components.Ship.Health;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Models.Health;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Player;
-using EmpireAtWar.Services.Repair;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Text;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Components.Ship.Movement;
-using EmpireAtWar.ViewComponents.Health;
 using UnityEditor;
 using UnityEngine;
 

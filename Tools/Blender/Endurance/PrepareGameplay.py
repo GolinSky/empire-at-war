@@ -29,7 +29,7 @@ source = source[:start] + '''            var solidHull=hull.Where(r=>r.sharedMat
             var box=root.GetComponents<BoxCollider>().Single();box.center=bounds.center;box.size=bounds.size;
             var hangarComponent=Component(root,"HangarComponent");
             var hangar=new SerializedObject(hangarComponent);
-            var bays=targets.Where(h=>h.HardPointType==EmpireAtWar.Components.Ship.Health.HardPointType.Hangar).ToArray();
+            var bays=targets.Where(h=>h.HardPointType==EmpireAtWar.Battle.Health.HardPointType.Hangar).ToArray();
             var launches=new List<Transform>();
             foreach(var bay in bays)
             {

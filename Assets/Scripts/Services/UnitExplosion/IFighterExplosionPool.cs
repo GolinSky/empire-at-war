@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace EmpireAtWar.Services.UnitExplosion
+namespace EmpireAtWar.Battle.Health
 {
     public interface IFighterExplosionPool
     {

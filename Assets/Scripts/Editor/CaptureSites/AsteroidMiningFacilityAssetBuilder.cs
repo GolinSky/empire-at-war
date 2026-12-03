@@ -1,8 +1,7 @@
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Editor.Rendering;
 using EmpireAtWar.MiningFacility;
-using EmpireAtWar.Components.Ship.Health;
-using EmpireAtWar.ViewComponents.Health;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEditor.AddressableAssets.Settings;

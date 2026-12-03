@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using EmpireAtWar.Battle.Health;
 using Newtonsoft.Json.Linq;
 using EmpireAtWar.ViewComponents.Health;
 
@@ -98,7 +99,7 @@ public static class BuildMC80IndependenceGameplay
             shield.transform.localRotation = Quaternion.identity;
             shield.transform.localScale = new Vector3(bounds.size.x/shieldMesh.size.x,bounds.size.y/shieldMesh.size.y,bounds.size.z/shieldMesh.size.z)*1.08f;
             var hangar = Component(root,"HangarComponent");
-            var hangarTargets = targetable.Where(h=>h.HardPointType==EmpireAtWar.Components.Ship.Health.HardPointType.Hangar).ToArray();
+            var hangarTargets = targetable.Where(h=>h.HardPointType==EmpireAtWar.Battle.Health.HardPointType.Hangar).ToArray();
             var launches = new Transform[hangarTargets.Length];
             for(int i=0;i<hangarTargets.Length;i++)
             {

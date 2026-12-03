@@ -1,7 +1,7 @@
 using System.Linq;
 using System.IO;
 using System.Security.Cryptography;
-using EmpireAtWar.ViewComponents.Health;
+using EmpireAtWar.Battle.Health;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEngine;

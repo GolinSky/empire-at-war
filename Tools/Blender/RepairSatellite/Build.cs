@@ -1,11 +1,10 @@
 using System;
 using System.IO;
 using System.Linq;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Components.Weapon;
 using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Entities.DefendPlatform;
-using EmpireAtWar.Services.Repair;
-using EmpireAtWar.ViewComponents.Health;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
@@ -337,7 +336,7 @@ public static class BuildRepairSatellite
         var view = PrefabUtility.LoadPrefabContents(viewPath);
         try
         {
-            var existing = view.GetComponentsInChildren<EmpireAtWar.Components.Repair.RepairRangeComponent>(true);
+            var existing = view.GetComponentsInChildren<EmpireAtWar.Battle.Health.RepairRangeComponent>(true);
             foreach (var old in existing) UnityEngine.Object.DestroyImmediate(old.gameObject);
             var go = new GameObject("RepairRange");
             go.transform.SetParent(view.transform, false);
@@ -351,7 +350,7 @@ public static class BuildRepairSatellite
             line.startColor = line.endColor = new Color(.35f, 1f, .55f, .8f);
             line.shadowCastingMode = ShadowCastingMode.Off;
             line.receiveShadows = false;
-            var ringView = go.AddComponent<EmpireAtWar.Components.Repair.RepairRangeComponent>();
+            var ringView = go.AddComponent<EmpireAtWar.Battle.Health.RepairRangeComponent>();
             var serializedRing = new SerializedObject(ringView);
             serializedRing.FindProperty("ring").objectReferenceValue = line;
             serializedRing.ApplyModifiedPropertiesWithoutUndo();

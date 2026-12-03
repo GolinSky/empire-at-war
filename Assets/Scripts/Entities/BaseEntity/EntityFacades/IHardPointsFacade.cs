@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using EmpireAtWar.Models.Health;
+using EmpireAtWar.Battle.Health;
 
 namespace EmpireAtWar.Entities.BaseEntity.EntityFacades
 {

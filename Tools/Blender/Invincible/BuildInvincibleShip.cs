@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using EmpireAtWar.Battle.Health;
 using Newtonsoft.Json;
 using UnityEditor;
 using UnityEngine;
 using EmpireAtWar.Editor;
 using EmpireAtWar.Editor.Rendering;
-using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.ViewComponents.Health;
 
 public static class BuildInvincibleShip

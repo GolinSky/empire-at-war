@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Entities.Tooltip;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Entities.Units.Matchups;
-using EmpireAtWar.Models.Health;
 using EmpireAtWar.Services.Tooltip;
 
 namespace EmpireAtWar.Entities.Squadrons.EntityFacades

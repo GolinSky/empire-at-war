@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Players;
@@ -15,8 +16,6 @@ using EmpireAtWar.Services.ShipSpawning;
 using EmpireAtWar.Components.Obstacles;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
-using EmpireAtWar.Components.Ship.Health;
-using EmpireAtWar.Models.Health;
 using EmpireAtWar.Ship;
 using EmpireAtWar.Entities.SpaceStation;
 using EmpireAtWar.Mvc;

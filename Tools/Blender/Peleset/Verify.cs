@@ -1,15 +1,14 @@
 using System;
 using System.IO;
 using System.Linq;
+using EmpireAtWar.Battle.Health;
 using Newtonsoft.Json;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEngine;
 using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Components.Combat;
-using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.Entities.Ship.Data;
-using EmpireAtWar.Models.Health;
 using EmpireAtWar.Editor.Balance;
 using EmpireAtWar.Editor.BattleSimulator;
 using EmpireAtWar.ViewComponents.Health;

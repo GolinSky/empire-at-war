@@ -1,8 +1,8 @@
 using System;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Components.Hangar;
 using EmpireAtWar.Entities.Squadrons;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Models.Health;
 using EmpireAtWar.Lifecycle;
 using System.Collections.Generic;
 using UnityEngine;

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using EmpireAtWar.Battle.Health;
 using Newtonsoft.Json.Linq;
 using EmpireAtWar.ViewComponents.Health;
 
@@ -101,7 +102,7 @@ public static class BuildNebulaGameplay
             shield.transform.localPosition = bounds.center;
             shield.transform.localRotation = Quaternion.identity;
             shield.transform.localScale = new Vector3(bounds.size.x/shieldMesh.size.x,bounds.size.y/shieldMesh.size.y,bounds.size.z/shieldMesh.size.z)*1.08f;
-            var hangars=targetable.Where(h=>h.HardPointType==EmpireAtWar.Components.Ship.Health.HardPointType.Hangar).ToArray();
+            var hangars=targetable.Where(h=>h.HardPointType==EmpireAtWar.Battle.Health.HardPointType.Hangar).ToArray();
             var launches=hangars.Select((h,i)=>
             {
                 var launch=new GameObject("NebulaLaunchPoint_"+i).transform;launch.SetParent(body,false);

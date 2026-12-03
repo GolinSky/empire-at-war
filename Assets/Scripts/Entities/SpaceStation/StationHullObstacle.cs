@@ -1,7 +1,7 @@
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Components.Squadrons.Icon;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Models.Health;
 using UnityEngine;
 
 namespace EmpireAtWar.Entities.SpaceStation

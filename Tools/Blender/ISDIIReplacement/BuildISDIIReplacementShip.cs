@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Health;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEngine;
@@ -76,7 +77,7 @@ public static class BuildISDIIReplacementShip
             health.FindProperty("ionFieldBounds").boundsValue=bounds;health.ApplyModifiedPropertiesWithoutUndo();
             var fog=new SerializedObject(Component(root,"FogVisibilityComponent"));fog.FindProperty("revealRadius").floatValue=105;fog.ApplyModifiedPropertiesWithoutUndo();
             foreach(var rect in root.GetComponentsInChildren<RectTransform>(true).Where(r=>r.name=="SelectedImage"))rect.sizeDelta=new Vector2(210,210);
-            ShieldHullBaker.Bake(root.transform,(EmpireAtWar.ViewComponents.Health.Shield)shield);
+            ShieldHullBaker.Bake(root.transform,(EmpireAtWar.Battle.Health.Shield)shield);
             PrefabUtility.SaveAsPrefabAsset(root,VIEW);
             Transform Bone(string name)
             {

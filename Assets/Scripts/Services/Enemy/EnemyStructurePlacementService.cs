@@ -1,4 +1,5 @@
 using System;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Models.Players;
 using System.Collections.Generic;
@@ -15,7 +16,6 @@ using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.DefendPlatform;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Presenters.ReinforcementZones;
-using EmpireAtWar.Services.Repair;
 using EmpireAtWar.Services.Saves;
 
 namespace EmpireAtWar.Services.Enemy

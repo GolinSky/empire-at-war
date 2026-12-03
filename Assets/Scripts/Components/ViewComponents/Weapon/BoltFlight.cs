@@ -1,8 +1,8 @@
 using System;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Components.Weapon;
 using EmpireAtWar.Entities.Units;
-using EmpireAtWar.Models.Health;
 using Unity.Mathematics;
 using UnityEngine;
 using Random = UnityEngine.Random;

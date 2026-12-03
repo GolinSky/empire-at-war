@@ -1,6 +1,6 @@
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Components.Combat;
 using EmpireAtWar.Components.Weapon;
-using EmpireAtWar.Models.Health;
 using UnityEngine;
 using Utilities.ScriptUtils.Time;
 using VContainer;

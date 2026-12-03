@@ -1,6 +1,6 @@
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Components.Combat;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Models.Health;
 
 namespace EmpireAtWar.Services.Audio
 {

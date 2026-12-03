@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Components.Ui.Tooltip;
 using EmpireAtWar.Components.Combat;
 using TMPro;
@@ -6,7 +7,6 @@ using System;
 using System.Collections.Generic;
 using EmpireAtWar.Entities.Ship.Abilities;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
-using EmpireAtWar.Models.Health;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;
 using UnityEngine.UI;

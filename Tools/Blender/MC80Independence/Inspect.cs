@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using EmpireAtWar.Battle.Health;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
@@ -142,7 +143,7 @@ public static class InspectMC80Independence
         if(registrationChecks.Properties().Any(p=>!(bool)p.Value)) throw new InvalidOperationException("A ship registration failed: "+registrationChecks);
         File.WriteAllText(DIRECTORY+"UnityInspection.json",report.ToString());
         if(targetable.Length!=20 || weapons.Length!=36 || all.Length!=42) throw new InvalidOperationException("Independence hardpoint counts differ from the request.");
-        if(targetable.Count(h=>h.HardPointType==EmpireAtWar.Components.Ship.Health.HardPointType.Engines)!=3 || targetable.Count(h=>h.HardPointType==EmpireAtWar.Components.Ship.Health.HardPointType.Hangar)!=3) throw new InvalidOperationException("Independence systems are incomplete.");
+        if(targetable.Count(h=>h.HardPointType==EmpireAtWar.Battle.Health.HardPointType.Engines)!=3 || targetable.Count(h=>h.HardPointType==EmpireAtWar.Battle.Health.HardPointType.Hangar)!=3) throw new InvalidOperationException("Independence systems are incomplete.");
         if(all.Select(h=>h.Id).Distinct().Count()!=42) throw new InvalidOperationException("Hardpoint IDs must be unique.");
         if(boneError>.00001f || parentMismatches.Count!=0) throw new InvalidOperationException("Unity bone conversion differs from source.");
         if(meshes.Any(m=>(int)m["triangles"]!=(int)m["sourceTriangles"] || (int)m["uvCount"]!=(int)m["vertices"])) throw new InvalidOperationException("Mesh triangles or UVs differ from the conversion.");

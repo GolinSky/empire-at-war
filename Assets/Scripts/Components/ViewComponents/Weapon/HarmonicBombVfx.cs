@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Services.Audio;
-using EmpireAtWar.ViewComponents.Health;
 using UnityEngine;
 
 namespace EmpireAtWar.ViewComponents.Weapon

@@ -1,5 +1,4 @@
-using EmpireAtWar.Components.Ship.Health;
-using EmpireAtWar.Models.Health;
+using EmpireAtWar.Battle.Health;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

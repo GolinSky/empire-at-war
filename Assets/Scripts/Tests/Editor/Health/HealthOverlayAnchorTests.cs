@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Components.Ship.EngineGlow;
 using EmpireAtWar.Components.Ship.Selection;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.Selection;
-using EmpireAtWar.ViewComponents.Health;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

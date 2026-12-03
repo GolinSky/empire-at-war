@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using EmpireAtWar.Battle.Health;
 using Newtonsoft.Json.Linq;
 using EmpireAtWar.ViewComponents.Health;
 
@@ -99,7 +100,7 @@ public static class BuildMC75Gameplay
             var hangar = Component(root,"HangarComponent");
             var launch = new GameObject("MC75LaunchPoint").transform;
             launch.SetParent(body,false);
-            var bay = targetable.Single(h=>h.HardPointType==EmpireAtWar.Components.Ship.Health.HardPointType.Hangar);
+            var bay = targetable.Single(h=>h.HardPointType==EmpireAtWar.Battle.Health.HardPointType.Hangar);
             launch.localPosition = new Vector3(bay.transform.localPosition.x,bounds.min.y-8,bay.transform.localPosition.z);
             launch.localRotation = Quaternion.identity;
             so = new SerializedObject(hangar);

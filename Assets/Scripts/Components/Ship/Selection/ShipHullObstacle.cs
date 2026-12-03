@@ -1,9 +1,9 @@
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Components.Squadrons.Icon;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Extensions;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Models.Health;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Services.ShipSpawning;
 using UnityEngine;

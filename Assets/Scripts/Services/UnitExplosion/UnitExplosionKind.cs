@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Services.UnitExplosion
+namespace EmpireAtWar.Battle.Health
 {
     public enum UnitExplosionKind
     {
