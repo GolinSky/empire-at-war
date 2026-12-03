@@ -237,7 +237,7 @@ namespace EmpireAtWar.Tutorial.Hints
         private bool CanJudgeSkip(HintDefinition step)
         {
             foreach (HintRequirement requirement in step.Requires)
-                if (!HintStates.IsEnteredByStep(requirement.State) && !_states.IsSatisfied(requirement.State))
+                if (!HintStateRules.IsEnteredByStep(requirement.State) && !_states.IsSatisfied(requirement.State))
                     return false;
             return true;
         }
