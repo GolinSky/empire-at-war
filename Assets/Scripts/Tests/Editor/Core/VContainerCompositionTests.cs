@@ -240,9 +240,9 @@ namespace EmpireAtWar.Tests.Editor
             HealthProbe probe = new HealthProbe();
             ContainerBuilder builder = new ContainerBuilder();
             builder.RegisterInstance<IFactionResearchModelObserver>(research);
-            builder.RegisterInstance<IHealthData>(baseData).Keyed(EntityBindType.HealthData);
-            builder.Register<ResearchHealthData>(Lifetime.Singleton)
-                .As<IHealthData>();
+            // Same registration as EntityFeatureBindings.RegisterHealth.
+            builder.Register<IHealthData>(resolver => new ResearchHealthData(baseData,
+                resolver.Resolve<IReadOnlyList<IFactionResearchModelObserver>>()), Lifetime.Singleton);
             builder.RegisterComponent(probe);
 
             using (builder.Build())

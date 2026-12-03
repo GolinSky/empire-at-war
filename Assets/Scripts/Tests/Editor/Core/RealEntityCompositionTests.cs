@@ -1513,8 +1513,10 @@ namespace EmpireAtWar.Tests.Editor
 
         private static void AssertDecoratedHealth(EntityLifetimeScope scope, IHealthData baseData)
         {
-            Assert.That(scope.Container.Resolve<IHealthData>(EntityBindType.HealthData), Is.SameAs(baseData));
-            Assert.That(scope.Container.Resolve<IHealthData>(), Is.TypeOf<ResearchHealthData>());
+            IHealthData decorated = scope.Container.Resolve<IHealthData>();
+            Assert.That(decorated, Is.TypeOf<ResearchHealthData>());
+            Assert.That(decorated.ShipClass, Is.EqualTo(baseData.ShipClass), "The decoration wraps the entity's own data.");
+            Assert.That(decorated.HardPointHealth, Is.SameAs(baseData.HardPointHealth));
             Assert.That(scope.Container.Resolve<HealthModel>(), Is.Not.Null);
         }
 

@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
@@ -62,8 +64,10 @@ namespace EmpireAtWar.Battle.Entities
 
         public static void RegisterHealth(IContainerBuilder builder, EntityBindings bindings, IHealthData baseData)
         {
-            builder.Register<ResearchHealthData>(Lifetime.Singleton).As<IHealthData>()
-                .WithParameter<IHealthData>(baseData);
+            // A factory, not WithParameter: ResearchHealthData is an IHealthData that wraps one, and VContainer's
+            // circular-dependency check ignores WithParameter.
+            builder.Register<IHealthData>(resolver => new ResearchHealthData(baseData,
+                resolver.Resolve<IReadOnlyList<IFactionResearchModelObserver>>()), Lifetime.Singleton);
             builder.Register<HealthModel>(Lifetime.Singleton);
             RegisterComponents(builder, bindings.Health);
             builder.Register<HealthFacade>(Lifetime.Singleton).AsImplementedInterfaces();
