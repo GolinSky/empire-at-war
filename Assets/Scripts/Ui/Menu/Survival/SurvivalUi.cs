@@ -80,10 +80,10 @@ namespace EmpireAtWar.Ui.Menu.Survival
 
         public void Render()
         {
-            playerFaction.SetValueWithoutNotify(Array.IndexOf((FactionType[])Enum.GetValues(typeof(FactionType)), _model.PlayerFaction));
+            playerFaction.SetValueWithoutNotify(SurvivalFactionOptions.IndexOf(_model.PlayerFaction));
             allyFaction.SetValueWithoutNotify(_model.AllyFaction.HasValue
-                ? Array.IndexOf((FactionType[])Enum.GetValues(typeof(FactionType)), _model.AllyFaction.Value) + 1 : 0);
-            enemyFaction.SetValueWithoutNotify(Array.IndexOf((FactionType[])Enum.GetValues(typeof(FactionType)), _model.EnemyFaction));
+                ? SurvivalFactionOptions.IndexOf(_model.AllyFaction.Value) + 1 : 0);
+            enemyFaction.SetValueWithoutNotify(SurvivalFactionOptions.IndexOf(_model.EnemyFaction));
             mapSize.SetValueWithoutNotify(Array.IndexOf(_mapSizes, _model.MapSize));
             difficulty.SetValueWithoutNotify((int)_model.Difficulty);
             superWeapons.SetIsOnWithoutNotify(_model.SuperWeapons);

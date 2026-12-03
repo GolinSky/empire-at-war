@@ -147,9 +147,9 @@ namespace EmpireAtWar.Ui.Menu.Online
         }
 
         // Settings are the host's; clients cannot open these controls.
-        public void SelectPlayer(int index) => _model.SelectPlayer(FactionAt(index));
-        public void SelectAlly(int index) => _model.SelectAlly(index == 0 ? null : FactionAt(index - 1));
-        public void SelectEnemy(int index) => _model.SelectEnemy(FactionAt(index));
+        public void SelectPlayer(int index) => _model.SelectPlayer(SurvivalFactionOptions.FactionAt(index));
+        public void SelectAlly(int index) => _model.SelectAlly(index == 0 ? null : SurvivalFactionOptions.FactionAt(index - 1));
+        public void SelectEnemy(int index) => _model.SelectEnemy(SurvivalFactionOptions.FactionAt(index));
         public void SelectMapSize(MapSize size) => _model.SelectMapSize(size);
         public void SelectDifficulty(int index) => _model.SelectDifficulty((EnemyAiDifficulty)index);
         public void SelectSuperWeapons(bool enabled) => _model.SelectSuperWeapons(enabled);
@@ -239,7 +239,5 @@ namespace EmpireAtWar.Ui.Menu.Online
             _invitePicker = null;
         }
 
-        private static FactionType FactionAt(int index) =>
-            (FactionType)Enum.GetValues(typeof(FactionType)).GetValue(index);
     }
 }
