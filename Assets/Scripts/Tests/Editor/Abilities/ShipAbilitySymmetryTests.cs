@@ -345,7 +345,7 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 ability.Start(caster, definition, null);
-                GravityWellView view = GameObject.Find("Gravity Wells").GetComponentInChildren<GravityWellView>();
+                GravityWellRingVfx view = GameObject.Find("Gravity Wells").GetComponentInChildren<GravityWellRingVfx>();
                 MeshRenderer ring = view.GetComponent<MeshRenderer>();
                 Assert.That(ring.enabled, Is.False);
                 Assert.That(view.enabled, Is.False);
@@ -411,7 +411,7 @@ namespace EmpireAtWar.Tests.Editor
             out GameObject prefabObject)
         {
             prefabObject = new GameObject("GravityWellPrefab", typeof(MeshRenderer));
-            GravityWellView view = prefabObject.AddComponent<GravityWellView>();
+            GravityWellRingVfx view = prefabObject.AddComponent<GravityWellRingVfx>();
             SetField(view, "ring", prefabObject.GetComponent<MeshRenderer>());
             SetField(settings, "viewPrefab", view);
             return new GravityWellEffects(relations, new OfflineSession(TestPlayers.Human), null);

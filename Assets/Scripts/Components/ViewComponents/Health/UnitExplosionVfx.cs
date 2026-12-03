@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace EmpireAtWar.ViewComponents.Health
 {
-    public sealed class UnitExplosionView : MonoBehaviour
+    public sealed class UnitExplosionVfx : MonoBehaviour
     {
         [SerializeField] private ParticleSystem particles;
         [SerializeField] private ParticleSystem envelope;

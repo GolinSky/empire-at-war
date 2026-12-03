@@ -83,7 +83,7 @@ public static class VerifyAcclamatorAssault
         Check((BoundsOf(preview).size-opaqueBounds.size).magnitude<.01f && preview.GetComponentsInChildren<MeshRenderer>(true).Count(r=>r.enabled)==opaque.Length,"Matching opaque placement geometry");
         var wreckData=new SerializedObject(data.FindProperty("<Wreck>k__BackingField").objectReferenceValue);var wreck=((Component)wreckData.FindProperty("<Prefab>k__BackingField").objectReferenceValue).gameObject;
         Check(AssetDatabase.GetAssetPath(wreck)=="Assets/Prefabs/Models/Wrecks/AcclamatorAssaultWreckView.prefab","Own wreck");
-        Check(References(Config(wreck,"UnitWreckView").FindProperty("meshRenderers")).Length==opaque.Length,"Complete wreck geometry");
+        Check(References(Config(wreck,"UnitWreckVfx").FindProperty("meshRenderers")).Length==opaque.Length,"Complete wreck geometry");
         var team=References(Config(root,"TeamColorView").FindProperty("meshRenderers")).Cast<MeshRenderer>().ToArray();
         Check(root.GetComponentsInChildren<MeshRenderer>(true).Where(r=>r.enabled).All(r=>team.Contains(r)),"Visible team renderer bindings");
         var stripe=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/Models/EmpireShips/AcclamatorAssault/AcclamatorAssault_HullStripeMask.png");

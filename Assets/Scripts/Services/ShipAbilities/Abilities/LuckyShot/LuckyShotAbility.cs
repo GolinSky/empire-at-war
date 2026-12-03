@@ -17,7 +17,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
     {
         private readonly LuckyShotSettings _settings;
         private readonly IEntityLocator _entities;
-        private readonly ImpactEffectPresenter _impacts;
+        private readonly ImpactEffects _impacts;
         private readonly IVisionService _vision;
         private readonly IMatchSession _session;
         private IShipAbilityFacade _caster;
@@ -45,7 +45,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
             }
         }
 
-        public LuckyShotAbility(LuckyShotSettings settings, IEntityLocator entities, ImpactEffectPresenter impacts,
+        public LuckyShotAbility(LuckyShotSettings settings, IEntityLocator entities, ImpactEffects impacts,
             IVisionService vision, IMatchSession session)
         {
             _settings = settings;

@@ -64,7 +64,7 @@ public static class RenderMC80Independence
                 foreach(var material in slots)
                 {
                 wreckMaterials.Add(material);
-                // Freeze every submesh of the fresh wreck preview; runtime timing comes from UnitWreckView.Show.
+                // Freeze every submesh of the fresh wreck preview; runtime timing comes from UnitWreckVfx.Show.
                 material.SetVector("_WreckAxis",Vector3.forward);
                 material.SetVector("_WreckCenter",Vector3.zero);
                 material.SetVector("_WreckCuts",new Vector4(-18,20,1000000,1000000));

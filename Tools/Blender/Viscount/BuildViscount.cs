@@ -470,7 +470,7 @@ public static class ViscountBuilder
 
     private static void BuildData(Variant v, Fit fit)
     {
-        UnitWreckView wreckView = ShipWreckBuilder.Build(v.View);
+        UnitWreckVfx wreckView = ShipWreckBuilder.Build(v.View);
         CopyAsset(DONOR_WRECK, v.WreckData);
         var wreck = Load(v.WreckData);
         wreck.targetObject.name = v.Name + "WreckData";

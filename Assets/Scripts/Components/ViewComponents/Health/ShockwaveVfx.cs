@@ -6,7 +6,7 @@ namespace EmpireAtWar.ViewComponents.Health
     /// An expanding refraction sphere around a destroyed unit, drawn by <see cref="ShockwaveRefractionFeature"/>,
     /// with a flat fire ring on its equator. Both share one progress value.
     /// </summary>
-    public sealed class ShockwaveView : MonoBehaviour
+    public sealed class ShockwaveVfx : MonoBehaviour
     {
         private static readonly int _progressId = Shader.PropertyToID("_Progress");
         // The fire ring is this much wider than the sphere.

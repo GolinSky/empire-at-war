@@ -87,7 +87,7 @@ namespace EmpireAtWar.Editor.AloImport
                         filters.Add(geometry.Filters[index]);
                     }
                     if (renderers.Count == 0) throw new InvalidOperationException("Wreck selection has no enabled opaque hull geometry.");
-                    var view = geometry.Root.AddComponent<UnitWreckView>();
+                    var view = geometry.Root.AddComponent<UnitWreckVfx>();
                     var serialized = new SerializedObject(view);
                     SetArray(serialized.FindProperty("meshRenderers"), renderers.Cast<Object>().ToArray());
                     SetArray(serialized.FindProperty("meshFilters"), filters.Cast<Object>().ToArray());

@@ -11,7 +11,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
     public sealed class CompositeBeamAbility : SustainedBeamAbility
     {
         public CompositeBeamAbility(CompositeBeamSettings settings,
-            ImpactEffectPresenter impactPresenter, WeaponsData weaponsData, IVisionService vision, IMatchSession session)
+            ImpactEffects impactPresenter, WeaponsData weaponsData, IVisionService vision, IMatchSession session)
             : base(impactPresenter, weaponsData.GetProfile(WeaponType.CompositeBeam), DamageType.CompositeBeam, settings.Damage,
                 vision, session)
         {

@@ -29,7 +29,7 @@ namespace EmpireAtWar.Tests.Editor
         public void EverySettingsType_CreatesANewAbilityEachTime()
         {
             ShipAbilityDependencies dependencies = new ShipAbilityDependencies(
-                new EntityLocator(), TestPlayers.CreateDuel(), new ImpactEffectPresenter(null, null),
+                new EntityLocator(), TestPlayers.CreateDuel(), new ImpactEffects(null, null),
                 AssetDatabase.LoadAssetAtPath<WeaponsData>("Assets/Settings/Data/Models/Weapon/WeaponsData.asset"),
                 null, new VisionService(TestPlayers.CreateDuel(), fogEnabled: false),
                 new OfflineSession(TestPlayers.Human), new BattleAreaService(TestPlayers.CreateDuel()),

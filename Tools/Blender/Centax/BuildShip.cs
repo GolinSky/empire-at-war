@@ -175,7 +175,7 @@ public static class BuildCentaxShip
                     return material;
                 }).ToArray();
             }
-            var wreckView = Component(root, "UnitWreckView");
+            var wreckView = Component(root, "UnitWreckVfx");
             Assign(wreckView, "meshRenderers", hull);
             Assign(wreckView, "meshFilters", hull.Select(r => r.GetComponents<MeshFilter>().Single()).ToArray());
             PrefabUtility.SaveAsPrefabAsset(root, wreckPath);

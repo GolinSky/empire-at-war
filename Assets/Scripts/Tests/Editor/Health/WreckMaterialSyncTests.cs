@@ -38,7 +38,7 @@ namespace EmpireAtWar.Tests.Editor
         public void AuthoredDeathWreck_PreservesSourceGeometryAndBoundMaterials(string viewPath, string sourcePath, int meshCount)
         {
             GameObject view = AssetDatabase.LoadAssetAtPath<GameObject>(viewPath);
-            UnitWreckView wreck = AssetDatabase.LoadAssetAtPath<UnitWreckView>(ShipWreckBuilder.GetWreckPrefabPath(view));
+            UnitWreckVfx wreck = AssetDatabase.LoadAssetAtPath<UnitWreckVfx>(ShipWreckBuilder.GetWreckPrefabPath(view));
             MeshRenderer[] renderers = wreck.GetComponentsInChildren<MeshRenderer>(true).Where(renderer => renderer.enabled).ToArray();
             Assert.That(wreck.transform.localScale, Is.EqualTo(view.transform.localScale));
             Assert.That(renderers.Length, Is.EqualTo(meshCount));
@@ -73,7 +73,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Wreck_MatchesViewScaleAndMeshes(string viewPath)
         {
             GameObject view = AssetDatabase.LoadAssetAtPath<GameObject>(viewPath);
-            UnitWreckView wreck = AssetDatabase.LoadAssetAtPath<UnitWreckView>(ShipWreckBuilder.GetWreckPrefabPath(view));
+            UnitWreckVfx wreck = AssetDatabase.LoadAssetAtPath<UnitWreckVfx>(ShipWreckBuilder.GetWreckPrefabPath(view));
             List<MeshRenderer> sources = ShipWreckBuilder.GetSourceRenderers(view);
             MeshRenderer[] copies = wreck.GetComponentsInChildren<MeshRenderer>(true).Where(renderer => renderer.enabled).ToArray();
 
@@ -90,7 +90,7 @@ namespace EmpireAtWar.Tests.Editor
         public void WreckMaterials_MatchSourceMaterials(string viewPath)
         {
             GameObject view = AssetDatabase.LoadAssetAtPath<GameObject>(viewPath);
-            UnitWreckView wreck = AssetDatabase.LoadAssetAtPath<UnitWreckView>(ShipWreckBuilder.GetWreckPrefabPath(view));
+            UnitWreckVfx wreck = AssetDatabase.LoadAssetAtPath<UnitWreckVfx>(ShipWreckBuilder.GetWreckPrefabPath(view));
             List<MeshRenderer> sources = ShipWreckBuilder.GetSourceRenderers(view);
             MeshRenderer[] copies = wreck.GetComponentsInChildren<MeshRenderer>(true).Where(renderer => renderer.enabled).ToArray();
 

@@ -119,7 +119,7 @@ public static class BuildMC75Gameplay
         AssetDatabase.CopyAsset("Assets/Settings/Data/Models/Wrecks/Rebellion/HomeOneWreckData.asset",WRECK_DATA);
         var data = Load(WRECK_DATA);
         data.targetObject.name="MC75ProfundityWreckData";
-        data.FindProperty("<Prefab>k__BackingField").objectReferenceValue=Component(AssetDatabase.LoadAssetAtPath<GameObject>(WRECK),"UnitWreckView");
+        data.FindProperty("<Prefab>k__BackingField").objectReferenceValue=Component(AssetDatabase.LoadAssetAtPath<GameObject>(WRECK),"UnitWreckVfx");
         Save(data);
         AssetDatabase.CopyAsset("Assets/Settings/Data/Ship/Rebellion/HomeOneShipData.asset",DATA);
         data=Load(DATA); data.targetObject.name="MC75ProfundityShipData";
@@ -159,7 +159,7 @@ public static class BuildMC75Gameplay
                     AssetDatabase.CreateAsset(material,"Assets/Art/Materials/Wrecks/Rebellion/MC75Profundity/"+source.name+"_Wreck.mat");
                     foreach(var renderer in renderers.Where(r=>r.sharedMaterial==source))renderer.sharedMaterial=material;
                 }
-                var view=Component(root,"UnitWreckView");Assign(view,"meshRenderers",renderers);Assign(view,"meshFilters",renderers.Select(r=>r.GetComponent<MeshFilter>()).ToArray());
+                var view=Component(root,"UnitWreckVfx");Assign(view,"meshRenderers",renderers);Assign(view,"meshFilters",renderers.Select(r=>r.GetComponent<MeshFilter>()).ToArray());
             }
             else
             {

@@ -20,7 +20,7 @@ namespace EmpireAtWar.Tests.Weapon
         private Transform _target;
         private BoltTestRig.VisualHealth _health;
         private BoltTestRig.RecordingImpactView _impactView;
-        private ImpactEffectPresenter _impacts;
+        private ImpactEffects _impacts;
 
         [SetUp]
         public void SetUp()

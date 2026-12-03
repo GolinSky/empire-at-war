@@ -346,7 +346,7 @@ public static class BuildXystonTeamStripes
                 renderer.sharedMaterial = material;
                 renderers.Add(renderer); filters.Add(filter);
             }
-            var view = root.GetComponents<MonoBehaviour>().Single(c => c.GetType().Name == "UnitWreckView");
+            var view = root.GetComponents<MonoBehaviour>().Single(c => c.GetType().Name == "UnitWreckVfx");
             Replace(view, "meshRenderers", renderers.ToArray());
             Replace(view, "meshFilters", filters.ToArray());
             PrefabUtility.SaveAsPrefabAsset(root, WRECK);

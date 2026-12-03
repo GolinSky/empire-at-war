@@ -93,7 +93,7 @@ namespace EmpireAtWar.Tests.Weapon
         {
             var health = new BoltTestRig.VisualHealth { HasShields = true };
             BeamShot shot = CreateBeamShot();
-            ImpactEffectPresenter impacts = BoltTestRig.Impacts(new BoltTestRig.RecordingImpactView());
+            ImpactEffects impacts = BoltTestRig.Impacts(new BoltTestRig.RecordingImpactView());
             shot.PrepareImpact(impacts, health, DamageType.Laser, 150f, 1f, true);
             GameObject target = new GameObject("Beam target");
             target.transform.SetParent(_root.transform);

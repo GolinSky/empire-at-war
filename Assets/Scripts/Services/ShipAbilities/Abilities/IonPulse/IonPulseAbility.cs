@@ -31,7 +31,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
         public IEntity Target => _target;
         private PlayerId _owner;
         private IonPulseModel _model;
-        private IIonPulseView _view;
+        private IIonPulseVfx _view;
         private Vector3 _origin;
         private Vector3 _aimPoint;
         private Vector3 _direction;

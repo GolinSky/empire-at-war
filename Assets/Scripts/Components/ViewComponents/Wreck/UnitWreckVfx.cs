@@ -8,7 +8,7 @@ namespace EmpireAtWar.ViewComponents.Wreck
     /// Pooled wreck of a destroyed unit. Renders the EmpireAtWar/Ship Wreck shader, which cuts the ship's
     /// own meshes into parts and animates them on the GPU from the values written here once per spawn.
     /// </summary>
-    public sealed class UnitWreckView : MonoBehaviour
+    public sealed class UnitWreckVfx : MonoBehaviour
     {
         // Past the end of any mesh: puts unused cut slots out of reach.
         private const float NO_CUT = 1000000f;

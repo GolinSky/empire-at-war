@@ -126,7 +126,7 @@ public static class BuildEnduranceShip
         BuildVariant(WRECK,"Assets/Prefabs/Models/Wrecks/HomeOneWreckView.prefab",true,bounds);
         Copy("Assets/Settings/Data/Models/Wrecks/Rebellion/HomeOneWreckData.asset",WRECK_DATA);
         var wd=Load(WRECK_DATA);wd.targetObject.name="EnduranceWreckData";
-        wd.FindProperty("<Prefab>k__BackingField").objectReferenceValue=Component(AssetDatabase.LoadAssetAtPath<GameObject>(WRECK),"UnitWreckView");Save(wd);
+        wd.FindProperty("<Prefab>k__BackingField").objectReferenceValue=Component(AssetDatabase.LoadAssetAtPath<GameObject>(WRECK),"UnitWreckVfx");Save(wd);
         Copy("Assets/Settings/Data/Ship/Rebellion/HomeOneShipData.asset",DATA);
         var data=Load(DATA);data.targetObject.name="EnduranceShipData";
         SetFloat(data,"Hull",9000);SetFloat(data,"Shields",7000);SetFloat(data,"Speed",18);
@@ -177,7 +177,7 @@ public static class BuildEnduranceShip
                     if(material==null){material=new Material(source){shader=Shader.Find("EmpireAtWar/Ship Wreck")};AssetDatabase.CreateAsset(material,materialPath);}
                     foreach(var renderer in renderers)renderer.sharedMaterials=renderer.sharedMaterials.Select(m=>m==source?material:m).ToArray();
                 }
-                var view=Component(root,"UnitWreckView");Assign(view,"meshRenderers",renderers);Assign(view,"meshFilters",renderers.Select(r=>r.GetComponent<MeshFilter>()).ToArray());
+                var view=Component(root,"UnitWreckVfx");Assign(view,"meshRenderers",renderers);Assign(view,"meshFilters",renderers.Select(r=>r.GetComponent<MeshFilter>()).ToArray());
             }
             else
             {

@@ -39,7 +39,7 @@ namespace EmpireAtWar.ViewComponents.Weapon
 
         /// <returns>Seconds until the bolt lands.</returns>
         public float Launch(BoltShot prefab, WeaponProfile profile, Transform muzzle, Transform target,
-            Transform targetPivot, Vector3 aimOffset, IHealthModelObserver targetHealth, ImpactEffectPresenter impacts,
+            Transform targetPivot, Vector3 aimOffset, IHealthModelObserver targetHealth, ImpactEffects impacts,
             float impactDamage, float impactSize, bool isHit, IncomingMissile missile, float lateSeconds)
         {
             BoltLayer layer = GetLayer(prefab);

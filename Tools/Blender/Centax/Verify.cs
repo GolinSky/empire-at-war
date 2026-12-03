@@ -82,7 +82,7 @@ public static class VerifyCentax
         }
         var wreckRenderers = wreck.GetComponentsInChildren<MeshRenderer>(true);
         Check(wreckRenderers.All(r => r.sharedMaterials.All(m => m.shader == AssetDatabase.LoadAssetAtPath<Shader>("Assets/Art/Shaders/Units/ShipWreck.shader"))), "Dedicated wreck shader");
-        var wreckConfig = Config(wreck, "UnitWreckView");
+        var wreckConfig = Config(wreck, "UnitWreckVfx");
         Check(References(wreckConfig.FindProperty("meshRenderers")).SequenceEqual(wreckRenderers.Cast<UnityEngine.Object>())
             && References(wreckConfig.FindProperty("meshFilters")).SequenceEqual(wreckRenderers.Select(r => r.GetComponents<MeshFilter>().Single()).Cast<UnityEngine.Object>()), "Paired damaged-wreck mesh bindings");
         var data = Load(DATA);

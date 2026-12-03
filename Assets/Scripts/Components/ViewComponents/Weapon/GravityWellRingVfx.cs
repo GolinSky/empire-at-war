@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace EmpireAtWar.ViewComponents.Weapon
 {
-    public sealed class GravityWellView : MonoBehaviour
+    public sealed class GravityWellRingVfx : MonoBehaviour
     {
         private const float PLANE_Y = -2f;
         private static readonly int COLOR_ID = Shader.PropertyToID("_BaseColor");

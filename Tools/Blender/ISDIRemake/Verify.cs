@@ -134,7 +134,7 @@ public static class VerifyISDIRemake
         Check(AssetDatabase.GetAssetPath(wreckObject)=="Assets/Prefabs/Models/Wrecks/ISDIWreckView.prefab","Dedicated source wreck reference");
         var wreck=AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GetAssetPath(wreckObject));
         Check(Visible(wreck).All(r=>r.sharedMaterials.All(m=>m.shader.name=="EmpireAtWar/Ship Wreck" && m.GetTexture("_BaseMap")!=null)),"Textured opaque source wreck");
-        var wreckView=Config(wreck,"UnitWreckView");Check(References(wreckView.FindProperty("meshRenderers")).Length==Visible(wreck).Length && References(wreckView.FindProperty("meshFilters")).Length==Visible(wreck).Length,"Wreck renderer/filter bindings");
+        var wreckView=Config(wreck,"UnitWreckVfx");Check(References(wreckView.FindProperty("meshRenderers")).Length==Visible(wreck).Length && References(wreckView.FindProperty("meshFilters")).Length==Visible(wreck).Length,"Wreck renderer/filter bindings");
         var paths=new[]{VIEW,"Assets/Prefabs/Models/Ships/Empire/ISDI.prefab",previewPath,"Assets/Prefabs/Models/Wrecks/Source/ISDIShipView.prefab","Assets/Prefabs/Models/Wrecks/ISDIWreckView.prefab"};
         Check(UnitHelperMeshStripper.FindHelpers(paths,Array.Empty<string>()).All(h=>h.BlockedBy!=null),"No strippable helper meshes");
         foreach(string path in paths)

@@ -111,8 +111,8 @@ public static class ReplaceTectorVisuals
                     return wreckMaterial;
                 }).ToArray();
             }
-            Assign(Component(root, "UnitWreckView"), "meshRenderers", renderers);
-            Assign(Component(root, "UnitWreckView"), "meshFilters", filters);
+            Assign(Component(root, "UnitWreckVfx"), "meshRenderers", renderers);
+            Assign(Component(root, "UnitWreckVfx"), "meshFilters", filters);
             PrefabUtility.SaveAsPrefabAsset(root, WRECK);
         }
         finally { PrefabUtility.UnloadPrefabContents(root); }

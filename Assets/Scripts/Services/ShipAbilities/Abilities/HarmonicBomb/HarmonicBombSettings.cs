@@ -16,14 +16,14 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
         [SerializeField] private float shipDamage = 1200f;
         [SerializeField] private DamageType damageType = DamageType.SeismicCharge;
         [SerializeField] private int minimumTargets = 3;
-        [SerializeField] private HarmonicBombView viewPrefab;
+        [SerializeField] private HarmonicBombVfx viewPrefab;
 
         public float Radius => radius;
         public float Damage => damage;
         public float FighterDamageMultiplier => fighterDamageMultiplier;
         public float ShipDamage => shipDamage;
         public DamageType DamageType => damageType;
-        public HarmonicBombView ViewPrefab => viewPrefab;
+        public HarmonicBombVfx ViewPrefab => viewPrefab;
 
         public bool ShouldAutoActivate(ShipAbilityDependencies dependencies, IShipAbilityFacade caster) =>
             dependencies.HarmonicBombs.HasEnoughTargets(caster.Entity.Owner, caster.WorldPosition, radius, minimumTargets);

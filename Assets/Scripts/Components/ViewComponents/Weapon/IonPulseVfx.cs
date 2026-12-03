@@ -3,11 +3,11 @@ using UnityEngine;
 
 namespace EmpireAtWar.ViewComponents.Weapon
 {
-    public sealed class IonPulseView : MonoBehaviour, IIonPulseView
+    public sealed class IonPulseVfx : MonoBehaviour, IIonPulseVfx
     {
         private const int SEGMENTS = 64;
         [SerializeField] private LineRenderer wave;
-        [SerializeField] private IonStunView ionStunField;
+        [SerializeField] private IonStunFieldVfx ionStunField;
 
         private float _radius = -1f;
 

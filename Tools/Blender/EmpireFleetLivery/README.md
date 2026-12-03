@@ -47,7 +47,7 @@ Unity command: `unity command script run --file Tools/Blender/EmpireFleetLivery/
 - All three reuse the generated wear texture `Assets/Art/Textures/Models/EmpireShips/ISDI/ISDI_TeamStripes_TeamMask.png`. No additional image generation or source texture edits.
 - New stripe meshes/materials live in each ship's existing `Assets/Art/Models/EmpireShips/<ship>/` and `Assets/Art/Materials/Models/EmpireShips/<ship>/` directories. Wreck materials live in `Assets/Art/Materials/Wrecks/<ship>/`.
 - Build: `unity command script run --file Tools/Blender/EmpireFleetLivery/BuildSmallTeamMasks.cs --args '["Executor"]' --json`; supported names: `ArquitensImperialCruiser`, `Procursator`, `Executor`.
-- New live stripes are bound to team color and fog; wreck stripes are bound to `UnitWreckView`. Existing wreck geometry remains intact.
+- New live stripes are bound to team color and fog; wreck stripes are bound to `UnitWreckVfx`. Existing wreck geometry remains intact.
 - `RenderWornMasks.cs` accepts optional second argument `true` for saved wreck previews. Twenty-four live/wreck neutral/blue/red/green images are in `Previews/WornMasks/<ship>/` and its `Wreck/` subfolder.
 - Verification: six saved live/wreck reference checks passed; all six live/wreck blue-green comparisons differ; Executor tests `8/8`, Procursator tests `6/6`. Evidence: `SmallMaskReferenceVerification.json`, `SmallMaskRenderVerification.json`, `ExecutorSmallMaskTests.json`, `ProcursatorSmallMaskTests.json`.
 

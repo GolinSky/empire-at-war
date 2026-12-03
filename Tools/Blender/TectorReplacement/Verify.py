@@ -6,7 +6,7 @@ from PIL import Image, ImageChops
 OUTPUT = Path('F:/CodexArtifacts/tector-preview/UnityReplacement')
 before = json.loads((OUTPUT/'UnityBaseline.json').read_text())
 after = json.loads((OUTPUT/'UnityAfter.json').read_text())
-allowed = {'Ship': {'explosionHullRenderers'}, 'TeamColorView': {'meshRenderers'}, 'FogVisibilityComponent': {'renderers'}, 'Shield': {'hullPlanes'}, 'UnitSpawnView': {'meshRenderers'}, 'UnitWreckView': {'meshRenderers','meshFilters'}}
+allowed = {'Ship': {'explosionHullRenderers'}, 'TeamColorView': {'meshRenderers'}, 'FogVisibilityComponent': {'renderers'}, 'Shield': {'hullPlanes'}, 'UnitSpawnView': {'meshRenderers'}, 'UnitWreckVfx': {'meshRenderers','meshFilters'}}
 checked = 0
 for path, original in before.items():
     current = after[path]

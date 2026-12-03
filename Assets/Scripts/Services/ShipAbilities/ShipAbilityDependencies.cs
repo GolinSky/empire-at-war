@@ -14,7 +14,7 @@ namespace EmpireAtWar.Services.ShipAbilities
     {
         public IEntityLocator Entities { get; }
         public IPlayerRelations Relations { get; }
-        public ImpactEffectPresenter ImpactPresenter { get; }
+        public ImpactEffects ImpactPresenter { get; }
         public WeaponsData WeaponsData { get; }
         public HarmonicBombService HarmonicBombs { get; }
         public IVisionService Vision { get; }
@@ -25,7 +25,7 @@ namespace EmpireAtWar.Services.ShipAbilities
         public IReinforcementZoneSource Zones { get; }
 
         public ShipAbilityDependencies(IEntityLocator entities, IPlayerRelations relations,
-            ImpactEffectPresenter impactPresenter, WeaponsData weaponsData, HarmonicBombService harmonicBombs, IVisionService vision, IMatchSession session,
+            ImpactEffects impactPresenter, WeaponsData weaponsData, HarmonicBombService harmonicBombs, IVisionService vision, IMatchSession session,
             IBattleAreaWriter battleAreas, GravityWellEffects gravityWells, IReinforcementZoneSource zones)
         {
             Entities = entities;

@@ -164,10 +164,10 @@ public static class BuildImperialTeamStripes
             {
                 var serialized = new SerializedObject(component);
                 string type = component.GetType().Name;
-                if (type == "TeamColorView" || type == "UnitWreckView") Append(serialized.FindProperty("meshRenderers"), renderer);
+                if (type == "TeamColorView" || type == "UnitWreckVfx") Append(serialized.FindProperty("meshRenderers"), renderer);
                 if (type == "FogVisibilityComponent") Append(serialized.FindProperty("renderers"), renderer);
                 if (type == "Ship") Append(serialized.FindProperty("explosionHullRenderers"), renderer);
-                if (type == "UnitWreckView") Append(serialized.FindProperty("meshFilters"), filter);
+                if (type == "UnitWreckVfx") Append(serialized.FindProperty("meshFilters"), filter);
                 serialized.ApplyModifiedPropertiesWithoutUndo();
             }
             PrefabUtility.SaveAsPrefabAsset(root, path);

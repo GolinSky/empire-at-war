@@ -18,9 +18,9 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
     [Serializable]
     public sealed class GravityWellSettings : ShipAbilitySettings, IShipAbilityAutoUseRule, IShipAbilityAutoStopRule
     {
-        [SerializeField] private GravityWellView viewPrefab;
+        [SerializeField] private GravityWellRingVfx viewPrefab;
 
-        public GravityWellView ViewPrefab => viewPrefab;
+        public GravityWellRingVfx ViewPrefab => viewPrefab;
 
         public bool ShouldAutoActivate(ShipAbilityDependencies dependencies, IShipAbilityFacade caster) =>
             HasInterdictionTarget(dependencies, caster);

@@ -98,8 +98,8 @@ public static class VerifyHeavyDreadnought
             Check(copy.sharedMaterials.Length == source.sharedMaterials.Length, "Wreck material slots " + source.name);
             for (int i = 0; i < source.sharedMaterials.Length; i++) CheckMaterial(source.sharedMaterials[i], copy.sharedMaterials[i]);
         }
-        Same(References(Config(wreck, "UnitWreckView").FindProperty("meshRenderers")), wreckRenderers, "Wreck renderer array");
-        Check(References(Config(wreck, "UnitWreckView").FindProperty("meshFilters")).SequenceEqual(References(Config(wreck, "UnitWreckView").FindProperty("meshRenderers")).Cast<MeshRenderer>().Select(r => (UnityEngine.Object)r.GetComponents<MeshFilter>().Single())), "Wreck filter/renderer pairs align");
+        Same(References(Config(wreck, "UnitWreckVfx").FindProperty("meshRenderers")), wreckRenderers, "Wreck renderer array");
+        Check(References(Config(wreck, "UnitWreckVfx").FindProperty("meshFilters")).SequenceEqual(References(Config(wreck, "UnitWreckVfx").FindProperty("meshRenderers")).Cast<MeshRenderer>().Select(r => (UnityEngine.Object)r.GetComponents<MeshFilter>().Single())), "Wreck filter/renderer pairs align");
         var wreckData = Load(WRECK_DATA);
         Check(data.FindProperty("<Wreck>k__BackingField").objectReferenceValue == wreckData.targetObject && wreckData.FindProperty("prefab.m_AssetGUID").stringValue == WRECK_GUID && AssetDatabase.AssetPathToGUID(WRECK) == WRECK_GUID, "Existing Addressable wreck identity retained");
         Check(Value(wreckData, "MinParts") == 2 && Value(wreckData, "MaxParts") == 3 && Value(wreckData, "Lifetime") == 30 && Value(wreckData, "DissolveDuration") == 8, "Existing procedural wreck timing and part count retained");

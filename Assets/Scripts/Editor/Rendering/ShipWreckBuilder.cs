@@ -83,7 +83,7 @@ namespace EmpireAtWar.Editor.Rendering
                 if (path.StartsWith(PREFAB_FOLDER) || !path.EndsWith(VIEW_SUFFIX + ".prefab")) continue;
 
                 GameObject view = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-                if (AssetDatabase.LoadAssetAtPath<UnitWreckView>(GetWreckPrefabPath(view)) != null)
+                if (AssetDatabase.LoadAssetAtPath<UnitWreckVfx>(GetWreckPrefabPath(view)) != null)
                 {
                     paths.Add(path);
                 }
@@ -160,9 +160,9 @@ namespace EmpireAtWar.Editor.Rendering
         }
 
         /// <param name="stationLevel">For a station, the level to wreck; 0 is the top level.</param>
-        public static UnitWreckView Build(string viewPrefabPath, int stationLevel = 0)
+        public static UnitWreckVfx Build(string viewPrefabPath, int stationLevel = 0)
         {
-            // In Play Mode AddComponent runs UnitWreckView.Awake before its renderers are assigned.
+            // In Play Mode AddComponent runs UnitWreckVfx.Awake before its renderers are assigned.
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 throw new System.InvalidOperationException("Exit Play Mode (including test runs) before building wrecks.");
 
@@ -198,7 +198,7 @@ namespace EmpireAtWar.Editor.Rendering
                     filters.Add(filter);
                 }
 
-                UnitWreckView wreckView = root.AddComponent<UnitWreckView>();
+                UnitWreckVfx wreckView = root.AddComponent<UnitWreckVfx>();
                 SerializedObject serializedView = new SerializedObject(wreckView);
                 SetArray(serializedView.FindProperty("meshRenderers"), renderers);
                 SetArray(serializedView.FindProperty("meshFilters"), filters);
@@ -211,7 +211,7 @@ namespace EmpireAtWar.Editor.Rendering
                 AddressableAssetEntry entry = settings.CreateOrMoveEntry(AssetDatabase.AssetPathToGUID(prefabPath), group);
                 entry.SetAddress(prefab.name);
                 AssetDatabase.SaveAssets();
-                return prefab.GetComponent<UnitWreckView>();
+                return prefab.GetComponent<UnitWreckVfx>();
             }
             finally
             {

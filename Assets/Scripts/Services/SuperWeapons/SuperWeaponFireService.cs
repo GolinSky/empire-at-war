@@ -34,7 +34,7 @@ namespace EmpireAtWar.Services.SuperWeapons
         private readonly ISuperWeaponOrigin _origin;
 
         private readonly SuperWeaponData _data;
-        private readonly ImpactEffectPresenter _impactPresenter;
+        private readonly ImpactEffects _impactPresenter;
         private readonly BoltFlightBatch _boltFlights;
         private readonly IAudioService _audioService;
         private readonly ShipSfxData _sfxData;
@@ -88,7 +88,7 @@ namespace EmpireAtWar.Services.SuperWeapons
 
         public SuperWeaponFireService(IEntityLocator entities, ISuperWeaponOrigin origin,
             IPlayerRelations relations, IPlayerRegistry players, SuperWeaponData data,
-            ImpactEffectPresenter impactPresenter, BoltFlightBatch boltFlights, IAudioService audioService,
+            ImpactEffects impactPresenter, BoltFlightBatch boltFlights, IAudioService audioService,
             ShipSfxData sfxData, ShipSfxSources sfxSources)
         {
             _boltFlights = boltFlights;

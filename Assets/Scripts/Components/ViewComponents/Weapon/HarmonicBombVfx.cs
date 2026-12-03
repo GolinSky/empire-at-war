@@ -8,7 +8,7 @@ namespace EmpireAtWar.ViewComponents.Weapon
     /// Seismic Charge visuals: a pulsing core during the fuse that ignites and collapses, then a white flash and a
     /// travelling wave. <see cref="shockwave"/> is the single source of the wave radius, so damage follows the ring.
     /// </summary>
-    public sealed class HarmonicBombView : MonoBehaviour
+    public sealed class HarmonicBombVfx : MonoBehaviour
     {
         private const float SHADER_RADIUS = 0.9f;
         private const float MARKER_SCALE = 4f;
@@ -26,7 +26,7 @@ namespace EmpireAtWar.ViewComponents.Weapon
         [Tooltip("Thin cyan leading edge of the wave.")]
         [SerializeField] private MeshRenderer shockwaveRing;
         [Tooltip("Distortion sphere and blue fire ring; its radius curve is the damage front.")]
-        [SerializeField] private ShockwaveView shockwave;
+        [SerializeField] private ShockwaveVfx shockwave;
         [SerializeField] private SfxProfile detonation;
         [SerializeField] private float pulsePeriod = 0.5f;
         [Tooltip("Seconds before detonation the core starts to swell.")]
@@ -46,7 +46,7 @@ namespace EmpireAtWar.ViewComponents.Weapon
         private float _travelTime;
 
         public SfxProfile Detonation => detonation;
-        public ShockwaveView Shockwave => shockwave;
+        public ShockwaveVfx Shockwave => shockwave;
         public bool IsBlasting => _elapsed >= 0f;
         public float VisibilityRadius => _elapsed < 0f ? 2f : WaveRadiusAt(_elapsed, _blastRadius);
 

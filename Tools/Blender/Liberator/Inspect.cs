@@ -113,7 +113,7 @@ public static class InspectLiberator
             Check(Enumerable.Range(0,mapping.arraySize).Select(i=>mapping.GetArrayElementAtIndex(i)).Single(p=>p.FindPropertyRelative("key").stringValue==entry.address).FindPropertyRelative("value.m_AssetGUID").stringValue==entry.guid,"Asset mapping");
         }
         var wreckData=new SerializedObject(data.FindProperty("<Wreck>k__BackingField").objectReferenceValue);
-        Check(wreckData.FindProperty("<Prefab>k__BackingField").objectReferenceValue==Component(AssetDatabase.LoadAssetAtPath<GameObject>(WRECK),"UnitWreckView"),"Wreck binding");
+        Check(wreckData.FindProperty("<Prefab>k__BackingField").objectReferenceValue==Component(AssetDatabase.LoadAssetAtPath<GameObject>(WRECK),"UnitWreckVfx"),"Wreck binding");
         var ability=Row(Load("Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").FindProperty("definitions.keyValue"),51).FindPropertyRelative("value");
         Check(ability.FindPropertyRelative("recoveryDelay").floatValue==45 && ability.FindPropertyRelative("duration").floatValue==0 && ability.FindPropertyRelative("settings").managedReferenceValue is EmpireAtWar.Services.ShipAbilities.Abilities.RapidDeploymentSettings,"Rapid Deployment definition");
         var report=new JObject{["models"]=manifest.Count,["meshes"]=meshes,["triangles"]=triangles,["sourceZeroAreaTrianglesRemovedByUnity"]=16,["maxUnityBoneError"]=boneError,["visibleSize"]=new JArray(bounds.size.x,bounds.size.y,bounds.size.z),["hardpoints"]=18,["weapons"]=12,["activeXWings"]=3,["replacementXWings"]=3,["rapidDeploymentCooldownSeconds"]=45,["checksPassed"]=true};

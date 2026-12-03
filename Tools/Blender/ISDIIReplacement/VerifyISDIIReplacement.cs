@@ -93,7 +93,7 @@ public static class VerifyISDIIReplacement
             foreach(var component in prefab.GetComponentsInChildren<MonoBehaviour>(true))
             {
                 string type=component.GetType().Name;
-                if(type=="TeamColorView"||type=="UnitSpawnView"||type=="UnitWreckView")
+                if(type=="TeamColorView"||type=="UnitSpawnView"||type=="UnitWreckVfx")
                 {
                     var array=new SerializedObject(component).FindProperty("meshRenderers");
                     var bound=Enumerable.Range(0,array.arraySize).Select(i=>(MeshRenderer)array.GetArrayElementAtIndex(i).objectReferenceValue).ToArray();

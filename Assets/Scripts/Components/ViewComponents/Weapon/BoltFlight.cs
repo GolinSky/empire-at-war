@@ -31,7 +31,7 @@ namespace EmpireAtWar.ViewComponents.Weapon
         private Transform _target;
         private Transform _targetPivot;
         private IHealthModelObserver _impactTarget;
-        private ImpactEffectPresenter _impacts;
+        private ImpactEffects _impacts;
         private IncomingMissile _missile;
         private DamageType _damageType;
         private float _impactSize;
@@ -74,7 +74,7 @@ namespace EmpireAtWar.ViewComponents.Weapon
 
         /// <returns>Seconds until the bolt lands.</returns>
         internal float Launch(BoltShot prefab, WeaponProfile profile, Vector3 muzzle, Transform target,
-            Transform targetPivot, Vector3 aimOffset, IHealthModelObserver targetHealth, ImpactEffectPresenter impacts,
+            Transform targetPivot, Vector3 aimOffset, IHealthModelObserver targetHealth, ImpactEffects impacts,
             float impactDamage, float impactSize, bool isHit, IncomingMissile missile, float lateSeconds)
         {
             _impacts = impacts;

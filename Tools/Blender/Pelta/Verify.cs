@@ -92,7 +92,7 @@ public static class VerifyPelta
             Check(copy.sharedMaterials.Length == hull[i].sharedMaterials.Length, "Wreck material slot count");
             for (int j = 0; j < copy.sharedMaterials.Length; j++) CheckMaterial(hull[i].sharedMaterials[j], copy.sharedMaterials[j]);
         }
-        Check(References(Config(wreck, "UnitWreckView").FindProperty("meshRenderers")).SequenceEqual(wreckRenderers.Cast<UnityEngine.Object>()) && References(Config(wreck, "UnitWreckView").FindProperty("meshFilters")).SequenceEqual(wreckRenderers.Select(r => (UnityEngine.Object)r.GetComponents<MeshFilter>().Single())), "Wreck renderer/filter bindings");
+        Check(References(Config(wreck, "UnitWreckVfx").FindProperty("meshRenderers")).SequenceEqual(wreckRenderers.Cast<UnityEngine.Object>()) && References(Config(wreck, "UnitWreckVfx").FindProperty("meshFilters")).SequenceEqual(wreckRenderers.Select(r => (UnityEngine.Object)r.GetComponents<MeshFilter>().Single())), "Wreck renderer/filter bindings");
         Check(References(Config(preview, "UnitSpawnView").FindProperty("meshRenderers")).Length == 3 && preview.GetComponents<BoxCollider>().Single().isTrigger, "Own placement hull and trigger collider");
         foreach (var source in hull) Check(preview.GetComponentsInChildren<MeshFilter>(true).Any(f => f.sharedMesh == Mesh(source)), "Placement source mesh " + source.name);
         var faction = Entry(Load("Assets/Settings/Data/Factions/Republic/RepublicFaction.asset").FindProperty("ships.keyValue"), SHIP_ID);

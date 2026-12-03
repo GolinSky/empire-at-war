@@ -32,7 +32,7 @@ Evidence:
 - None of the readable importers has addCollider enabled.
 - Searched runtime project code for vertex/index/normal/UV access, mesh combining, read-only MeshData, runtime NavMesh building, CanvasRenderer.SetMesh and StaticBatchingUtility: no imported mesh CPU-data consumer found.
 - NebulaImpostor constructor creates its own Mesh; its vertices/UV/triangles writes do not require imported assets to remain readable.
-- UnitWreckView, FogOfWarSystem read sharedMesh.bounds; Shield assigns sharedMesh. These are not CPU vertex-array access.
+- UnitWreckVfx, FogOfWarSystem read sharedMesh.bounds; Shield assigns sharedMesh. These are not CPU vertex-array access.
 - ThirdParty VolumetricLines generates its own meshes. Mirror PredictionUtils.MoveMeshColliders has a readability warning/requirement for moved colliders; no project runtime invocation of this utility found in the searched code.
 - Editor-only import/build/bake scripts use mesh data. Editor outside game/render loop can read non-readable meshes; this does not establish a runtime need, but editor tool assumptions still deserve review if flags are changed later.
 - No new measured Player-memory savings are claimed. Importer Read/Write enabled retains a CPU copy; exact savings depend on meshes/subassets loaded.

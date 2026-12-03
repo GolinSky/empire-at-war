@@ -69,7 +69,7 @@ namespace EmpireAtWar.Components.Weapon
         private DamageMatrixData _damageMatrix;
         private IncomingMissileRegistry _missiles;
         private DebugRangeCircleFactory _rangeCircleFactory;
-        private ImpactEffectPresenter _impactPresenter;
+        private ImpactEffects _impactPresenter;
         private ShotPoolPrewarmer _poolPrewarmer;
         private ArtilleryCapability _artillery;
         private List<TargetGroup> _attackDataList = new List<TargetGroup>();
@@ -150,7 +150,7 @@ namespace EmpireAtWar.Components.Weapon
             CombatAttackCoordinator attackCoordinator, CombatModifiers modifiers, WeaponsData weaponsData,
             DamageMatrixData damageMatrix, DebugRangeCircleFactory rangeCircleFactory, IncomingMissileRegistry missiles,
             IVisionService visionService, IPlayerRoster playerRoster, PlayerId owner,
-            ImpactEffectPresenter impactPresenter, ShotPoolPrewarmer poolPrewarmer,
+            ImpactEffects impactPresenter, ShotPoolPrewarmer poolPrewarmer,
             [Key(EntityBindType.ViewTransform)] Transform viewTransform, IMatchSession session,
             ShipClass attackerClass, long entityId)
         {

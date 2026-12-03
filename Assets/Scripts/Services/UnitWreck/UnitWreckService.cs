@@ -18,8 +18,8 @@ namespace EmpireAtWar.Services.UnitWreck
     {
         private readonly IAssetService _assetService;
 
-        private readonly Dictionary<UnitWreckData, ViewPool<UnitWreckView>> _pools =
-            new Dictionary<UnitWreckData, ViewPool<UnitWreckView>>();
+        private readonly Dictionary<UnitWreckData, ViewPool<UnitWreckVfx>> _pools =
+            new Dictionary<UnitWreckData, ViewPool<UnitWreckVfx>>();
         private readonly List<ActiveWreck> _activeWrecks = new List<ActiveWreck>();
         private readonly System.Random _random = new System.Random();
 
@@ -32,7 +32,7 @@ namespace EmpireAtWar.Services.UnitWreck
         {
             Clear();
 
-            foreach (ViewPool<UnitWreckView> pool in _pools.Values)
+            foreach (ViewPool<UnitWreckVfx> pool in _pools.Values)
             {
                 pool.Dispose();
             }
@@ -54,7 +54,7 @@ namespace EmpireAtWar.Services.UnitWreck
 
             float startTime = Time.time + delay;
             WreckCutPlan cutPlan = WreckCutPlan.Create(data.MinParts, data.MaxParts, data.MinCutRatio, data.MaxCutRatio, _random);
-            UnitWreckView view = GetPool(data).Get();
+            UnitWreckVfx view = GetPool(data).Get();
             view.Show(unit.position, unit.rotation, renderUserValue, startTime,
                 cutPlan, (float)_random.NextDouble(), data);
             _activeWrecks.Add(new ActiveWreck(data, view, startTime + data.Lifetime));
@@ -72,14 +72,14 @@ namespace EmpireAtWar.Services.UnitWreck
             }
         }
 
-        private ViewPool<UnitWreckView> GetPool(UnitWreckData data)
+        private ViewPool<UnitWreckVfx> GetPool(UnitWreckData data)
         {
-            if (_pools.TryGetValue(data, out ViewPool<UnitWreckView> pool))
+            if (_pools.TryGetValue(data, out ViewPool<UnitWreckVfx> pool))
             {
                 return pool;
             }
 
-            pool = new ViewPool<UnitWreckView>(prefab: _assetService.LoadComponent<UnitWreckView>(data.PrefabKey),
+            pool = new ViewPool<UnitWreckVfx>(prefab: _assetService.LoadComponent<UnitWreckVfx>(data.PrefabKey),
                 rootName: $"UnitWrecks_{data.name}", hide: view => view.Hide(),
                 maxSize: data.MaxActive);
             _pools.Add(data, pool);
@@ -120,10 +120,10 @@ namespace EmpireAtWar.Services.UnitWreck
         private readonly struct ActiveWreck
         {
             public UnitWreckData Data { get; }
-            public UnitWreckView View { get; }
+            public UnitWreckVfx View { get; }
             public float EndTime { get; }
 
-            public ActiveWreck(UnitWreckData data, UnitWreckView view, float endTime)
+            public ActiveWreck(UnitWreckData data, UnitWreckVfx view, float endTime)
             {
                 Data = data;
                 View = view;

@@ -78,7 +78,7 @@ public static class VerifyArquitensImperialCruiser
         var wreckData = new SerializedObject(data.FindProperty("<Wreck>k__BackingField").objectReferenceValue);
         var wreck = ((Component)wreckData.FindProperty("<Prefab>k__BackingField").objectReferenceValue).gameObject;
         Check(AssetDatabase.GetAssetPath(wreck) == "Assets/Prefabs/Models/Wrecks/ArquitensImperialCruiserWreckView.prefab", "Own wreck");
-        var wreckBindings = Config(wreck, "UnitWreckView");
+        var wreckBindings = Config(wreck, "UnitWreckVfx");
         Check(References(wreckBindings.FindProperty("meshRenderers")).Length == opaque.Length && References(wreckBindings.FindProperty("meshFilters")).Length == opaque.Length, "Complete opaque wreck bindings");
         foreach (var prefab in new[] {root, visual, preview, wreck})
         {

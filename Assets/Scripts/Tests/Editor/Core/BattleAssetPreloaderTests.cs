@@ -69,7 +69,7 @@ namespace EmpireAtWar.Tests.Editor
                         {
                             ShipData data = assets.Load<ShipData>(ships.GetShipDataPath(ship));
                             assets.LoadComponent<ShipEntity>(ship + "ShipView");
-                            if (data.Wreck != null) assets.LoadComponent<UnitWreckView>(data.Wreck.PrefabKey);
+                            if (data.Wreck != null) assets.LoadComponent<UnitWreckVfx>(data.Wreck.PrefabKey);
                         }
                         foreach (SquadronType squadron in faction.Squadrons.Keys)
                         {
@@ -78,7 +78,7 @@ namespace EmpireAtWar.Tests.Editor
                         }
                         if (stations.TryGetWrecks(factionType, out var stationWrecks))
                             foreach (var stationWreck in stationWrecks.Levels)
-                                assets.LoadComponent<UnitWreckView>(stationWreck.PrefabKey);
+                                assets.LoadComponent<UnitWreckVfx>(stationWreck.PrefabKey);
                     }
                     assets.LoadPrefab("CoreGameUi");
                     assets.LoadPrefab("ControlGroupUi");
@@ -86,7 +86,7 @@ namespace EmpireAtWar.Tests.Editor
                     {
                         DefendPlatformData data = assets.Load<DefendPlatformData>(DefendPlatformAssets.GetDataName(platform));
                         assets.LoadComponent<DefendPlatform>(DefendPlatformAssets.GetViewName(platform));
-                        if (data.Wreck != null) assets.LoadComponent<UnitWreckView>(data.Wreck.PrefabKey);
+                        if (data.Wreck != null) assets.LoadComponent<UnitWreckVfx>(data.Wreck.PrefabKey);
                     }
                     if (mode == GameMode.Survival) assets.LoadPrefab("SurvivalHudUi");
                     if (mode == GameMode.BattleSimulation) assets.LoadPrefab("SimulationHudUi");
@@ -139,7 +139,7 @@ namespace EmpireAtWar.Tests.Editor
                     {
                         DefendPlatformData data = assets.Load<DefendPlatformData>(DefendPlatformAssets.GetDataName(platform));
                         assets.LoadComponent<DefendPlatform>(DefendPlatformAssets.GetViewName(platform));
-                        if (data.Wreck != null) assets.LoadComponent<UnitWreckView>(data.Wreck.PrefabKey);
+                        if (data.Wreck != null) assets.LoadComponent<UnitWreckVfx>(data.Wreck.PrefabKey);
                     }
                     Assert.That(loader.Handles.Count, Is.EqualTo(warmedCount), "Factory keys must hit the warmed cache.");
                 }

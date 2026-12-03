@@ -485,7 +485,7 @@ public static class ResurgentBuilder
 
     private static void BuildData(Fit fit)
     {
-        UnitWreckView wreckView = ShipWreckBuilder.Build(VIEW);
+        UnitWreckVfx wreckView = ShipWreckBuilder.Build(VIEW);
         CopyAsset(DONOR_WRECK, WRECK_DATA);
         var wreck = Load(WRECK_DATA);
         wreck.targetObject.name = NAME + "WreckData";

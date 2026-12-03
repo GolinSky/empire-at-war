@@ -22,7 +22,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
         private readonly UnityEngine.Camera _camera;
         private readonly Plane[] _planes = new Plane[6];
         private readonly List<IGravityWellEmitterFacade> _emitters = new List<IGravityWellEmitterFacade>();
-        private ViewPool<GravityWellView> _pool;
+        private ViewPool<GravityWellRingVfx> _pool;
 
         public GravityWellEffects(IPlayerRelations relations, IMatchSession session, UnityEngine.Camera camera)
         {
@@ -31,17 +31,17 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
             _camera = camera;
         }
 
-        public GravityWellView Show(GravityWellView prefab, PlayerId owner, Transform caster, float radius,
+        public GravityWellRingVfx Show(GravityWellRingVfx prefab, PlayerId owner, Transform caster, float radius,
             ISelectionModelObserver selection)
         {
-            _pool ??= new ViewPool<GravityWellView>(prefab, view => view.Hide(), "Gravity Wells", MAX_IDLE_VIEWS);
-            GravityWellView view = _pool.Get();
+            _pool ??= new ViewPool<GravityWellRingVfx>(prefab, view => view.Hide(), "Gravity Wells", MAX_IDLE_VIEWS);
+            GravityWellRingVfx view = _pool.Get();
             bool hostile = !_session.LocalPlayerId.IsNone && _relations.IsHostile(_session.LocalPlayerId, owner);
             view.Show(caster, radius, hostile, selection);
             return view;
         }
 
-        public void Hide(GravityWellView view)
+        public void Hide(GravityWellRingVfx view)
         {
             _pool.Release(view);
         }

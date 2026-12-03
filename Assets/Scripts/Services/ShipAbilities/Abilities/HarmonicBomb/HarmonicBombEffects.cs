@@ -19,8 +19,8 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
         private readonly IWorldSfxService _sfx;
         private readonly UnityEngine.Camera _camera;
         private readonly Plane[] _planes = new Plane[6];
-        private readonly List<HarmonicBombView> _active = new List<HarmonicBombView>();
-        private ViewPool<HarmonicBombView> _pool;
+        private readonly List<HarmonicBombVfx> _active = new List<HarmonicBombVfx>();
+        private ViewPool<HarmonicBombVfx> _pool;
         private SfxProfile _detonation;
 
         public HarmonicBombEffects(IVisionService vision, ILocalPlayer localPlayer, IWorldSfxService sfx,
@@ -32,22 +32,22 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
             _camera = camera;
         }
 
-        public HarmonicBombView Drop(Vector3 position, float fuse, HarmonicBombView prefab)
+        public HarmonicBombVfx Drop(Vector3 position, float fuse, HarmonicBombVfx prefab)
         {
             if (_pool == null)
             {
-                _pool = new ViewPool<HarmonicBombView>(prefab, view => view.gameObject.SetActive(false),
+                _pool = new ViewPool<HarmonicBombVfx>(prefab, view => view.gameObject.SetActive(false),
                     "Harmonic Bombs", MAX_IDLE_VIEWS);
                 _detonation = prefab.Detonation;
             }
-            HarmonicBombView marker = _pool.Get();
+            HarmonicBombVfx marker = _pool.Get();
             marker.ShowMarker(position, fuse);
             UpdateVisibility(marker);
             _active.Add(marker);
             return marker;
         }
 
-        public void Detonate(HarmonicBombView marker, float radius, PlayerId owner, Vector3 position)
+        public void Detonate(HarmonicBombVfx marker, float radius, PlayerId owner, Vector3 position)
         {
             marker.BeginBlast(radius);
             _sfx.TryPlayOneShot(owner, _detonation, position);
@@ -59,7 +59,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
             GeometryUtility.CalculateFrustumPlanes(_camera, _planes);
             for (int i = _active.Count - 1; i >= 0; i--)
             {
-                HarmonicBombView view = _active[i];
+                HarmonicBombVfx view = _active[i];
                 if (!view.Advance(Time.deltaTime))
                 {
                     UpdateVisibility(view);
@@ -70,12 +70,12 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
             }
         }
 
-        private void UpdateVisibility(HarmonicBombView view)
+        private void UpdateVisibility(HarmonicBombVfx view)
         {
             bool visible = _vision.IsAreaVisible(_localPlayer.Id, view.transform.position, view.VisibilityRadius);
             view.SetVisible(visible);
             // The distortion copies the frame each frame it is on screen, so only a seen wave in the camera's view counts.
-            ShockwaveView shockwave = view.Shockwave;
+            ShockwaveVfx shockwave = view.Shockwave;
             shockwave.SetOnScreen(visible && view.IsBlasting &&
                                   GeometryUtility.TestPlanesAABB(_planes, shockwave.Bounds));
         }
@@ -84,7 +84,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
         {
             if (_pool == null) return;
             _sfx.StopOneShots(_detonation);
-            foreach (HarmonicBombView view in _active) _pool.Release(view);
+            foreach (HarmonicBombVfx view in _active) _pool.Release(view);
             _active.Clear();
             _pool.Dispose();
             _pool = null;

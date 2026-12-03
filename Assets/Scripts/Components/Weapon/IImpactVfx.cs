@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace EmpireAtWar.Components.Weapon
 {
-    public interface IImpactEffectView
+    public interface IImpactVfx
     {
         void Emit(ImpactSurface surface, Vector3 position, Vector3 direction, float size);
     }

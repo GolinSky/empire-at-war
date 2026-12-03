@@ -58,7 +58,7 @@ source = source[:start] + '''        const string WRECK="Assets/Prefabs/Models/W
         BuildVariant(WRECK,"Assets/Prefabs/Models/Wrecks/HomeOneWreckView.prefab",true,bounds);
         Copy("Assets/Settings/Data/Models/Wrecks/Rebellion/HomeOneWreckData.asset",WRECK_DATA);
         var wd=Load(WRECK_DATA);wd.targetObject.name="EnduranceWreckData";
-        wd.FindProperty("<Prefab>k__BackingField").objectReferenceValue=Component(AssetDatabase.LoadAssetAtPath<GameObject>(WRECK),"UnitWreckView");Save(wd);
+        wd.FindProperty("<Prefab>k__BackingField").objectReferenceValue=Component(AssetDatabase.LoadAssetAtPath<GameObject>(WRECK),"UnitWreckVfx");Save(wd);
         Copy("Assets/Settings/Data/Ship/Rebellion/HomeOneShipData.asset",DATA);
         var data=Load(DATA);data.targetObject.name="EnduranceShipData";
         SetFloat(data,"Hull",9000);SetFloat(data,"Shields",7000);SetFloat(data,"Speed",18);

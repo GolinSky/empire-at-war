@@ -18,8 +18,8 @@ namespace EmpireAtWar.ViewComponents.Weapon
         private IHealthModelObserver _impactTarget;
         private IncomingMissile _missile;
 
-        [SerializeField] private MuzzleFlashView muzzleFlash;
-        private ImpactEffectPresenter _impactPresenter;
+        [SerializeField] private MuzzleFlashVfx muzzleFlash;
+        private ImpactEffects _impactPresenter;
 
         private DamageType _impactDamageType;
         private ImpactSurface _impactSurface;
@@ -48,7 +48,7 @@ namespace EmpireAtWar.ViewComponents.Weapon
             _impactPresenter.ResolveSurface(_impactTarget, _impactDamageType) == ImpactSurface.Armor;
         protected bool IsImpactTargetDestroyed => _impactTarget != null && _impactTarget.IsDestroyed;
 
-        public void PrepareImpact(ImpactEffectPresenter presenter, IHealthModelObserver target,
+        public void PrepareImpact(ImpactEffects presenter, IHealthModelObserver target,
             DamageType damageType, float damage, float size, bool isHit)
         {
             _impactPresenter = presenter;
@@ -110,7 +110,7 @@ namespace EmpireAtWar.ViewComponents.Weapon
             return travelTime - Mathf.Min(lateSeconds, travelTime);
         }
 
-        internal MuzzleFlashView MuzzleFlash => muzzleFlash;
+        internal MuzzleFlashVfx MuzzleFlash => muzzleFlash;
 
         /// <summary>Stops the visual early if missile defense shoots this shot down.</summary>
         public void TrackInterception(IncomingMissile missile)

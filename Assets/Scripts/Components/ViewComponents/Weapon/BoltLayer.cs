@@ -24,8 +24,8 @@ namespace EmpireAtWar.ViewComponents.Weapon
         private readonly Transform _root;
         private readonly BoltShot _host;
         private readonly ParticleSystem _particles;
-        private readonly Stack<MuzzleFlashView> _idleFlashes = new Stack<MuzzleFlashView>();
-        private readonly List<MuzzleFlashView> _activeFlashes = new List<MuzzleFlashView>();
+        private readonly Stack<MuzzleFlashVfx> _idleFlashes = new Stack<MuzzleFlashVfx>();
+        private readonly List<MuzzleFlashVfx> _activeFlashes = new List<MuzzleFlashVfx>();
         private NativeArray<float3> _offsets;
         private NativeArray<BoltPose> _poses;
         private NativeArray<BoltLook> _looks;
@@ -97,7 +97,7 @@ namespace EmpireAtWar.ViewComponents.Weapon
                 if (_flashCount + _flashDemand < MAX_FLASHES) _flashDemand++;
                 return;
             }
-            MuzzleFlashView flash = _idleFlashes.Pop();
+            MuzzleFlashVfx flash = _idleFlashes.Pop();
             flash.Play(muzzle, aimPoint, color, size);
             _activeFlashes.Add(flash);
         }
@@ -106,7 +106,7 @@ namespace EmpireAtWar.ViewComponents.Weapon
         {
             for (int i = _activeFlashes.Count - 1; i >= 0; i--)
             {
-                MuzzleFlashView flash = _activeFlashes[i];
+                MuzzleFlashVfx flash = _activeFlashes[i];
                 flash.Tick();
                 if (flash.IsPlaying) continue;
                 _activeFlashes[i] = _activeFlashes[_activeFlashes.Count - 1];
@@ -126,7 +126,7 @@ namespace EmpireAtWar.ViewComponents.Weapon
 
         private void CreateFlash()
         {
-            MuzzleFlashView flash = Object.Instantiate(_prefab.MuzzleFlash, _root);
+            MuzzleFlashVfx flash = Object.Instantiate(_prefab.MuzzleFlash, _root);
             flash.Stop();
             _idleFlashes.Push(flash);
             _flashCount++;
@@ -170,7 +170,7 @@ namespace EmpireAtWar.ViewComponents.Weapon
             _scheduledCount = 0;
             _drawnCount = 0;
             if (_particles != null) _particles.Clear(false);
-            foreach (MuzzleFlashView flash in _activeFlashes)
+            foreach (MuzzleFlashVfx flash in _activeFlashes)
             {
                 if (flash == null) continue;
                 flash.Stop();

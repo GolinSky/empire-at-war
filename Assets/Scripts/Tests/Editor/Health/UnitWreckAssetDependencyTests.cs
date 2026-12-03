@@ -59,7 +59,7 @@ namespace EmpireAtWar.Tests.Editor
                 string prefabPath = AssetDatabase.GUIDToAssetPath(data.PrefabKey);
                 Assert.That(prefabPath, Does.StartWith("Assets/Prefabs/Models/Wrecks/"), path);
                 GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
-                Assert.That(prefab.TryGetComponent(out UnitWreckView _), Is.True, path);
+                Assert.That(prefab.TryGetComponent(out UnitWreckVfx _), Is.True, path);
                 Assert.That(AddressableAssetSettingsDefaultObject.Settings.FindAssetEntry(data.PrefabKey).parentGroup.Name,
                     Does.EndWith("UnitViews").Or.EqualTo("View"), path);
                 Assert.That(AssetDatabase.GetDependencies(path, true), Does.Not.Contain(prefabPath), path);

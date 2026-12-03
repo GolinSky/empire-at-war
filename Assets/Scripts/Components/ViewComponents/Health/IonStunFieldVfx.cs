@@ -4,7 +4,7 @@ using Utilities.ScriptUtils.Time;
 namespace EmpireAtWar.ViewComponents.Health
 {
     /// <summary>Spherical arc field of the ion pulse wave. Stunned hulls use the ShipIonStun shader pass instead.</summary>
-    public sealed class IonStunView : MonoBehaviour
+    public sealed class IonStunFieldVfx : MonoBehaviour
     {
         private const int ARC_POINTS = 20;
 

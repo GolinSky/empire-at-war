@@ -101,10 +101,10 @@ namespace EmpireAtWar.Services.VContainer
         [SerializeField] private ExplosionVfx hullScorchBlast;
         [SerializeField] private HullBlastLimits hullBlastLimits = new HullBlastLimits();
         [SerializeField] private ExplosionVfx muzzleBlast;
-        [SerializeField] private ImpactEffectView impactEffectPrefab;
-        [SerializeField] private UnitExplosionView unitExplosionPrefab;
-        [SerializeField] private UnitExplosionView orbitalHitExplosionPrefab;
-        [SerializeField] private ShockwaveView unitShockwavePrefab;
+        [SerializeField] private ImpactVfx impactEffectPrefab;
+        [SerializeField] private UnitExplosionVfx unitExplosionPrefab;
+        [SerializeField] private UnitExplosionVfx orbitalHitExplosionPrefab;
+        [SerializeField] private ShockwaveVfx unitShockwavePrefab;
         [SerializeField] private Material rangeDebugLineMaterial;
         [SerializeField] private Material battleMarkerIconMaterial;
         [SerializeField] private Material battleMarkerFrameMaterial;

@@ -61,7 +61,7 @@ public static class RenderCD273
                 if(renderer.sharedMaterial.shader.name!="EmpireAtWar/Ship Lit"){renderer.enabled=false;continue;}
                 var material=new Material(AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/Materials/Wrecks/Rebellion/CD273/"+renderer.sharedMaterial.name+"_Wreck.mat"));
                 wreckMaterials.Add(material);
-                // Freeze the fresh wreck preview; runtime timing comes from UnitWreckView.Show.
+                // Freeze the fresh wreck preview; runtime timing comes from UnitWreckVfx.Show.
                 material.SetVector("_WreckAxis",Vector3.forward);
                 material.SetVector("_WreckCenter",Vector3.zero);
                 material.SetVector("_WreckCuts",new Vector4(-18,20,1000000,1000000));

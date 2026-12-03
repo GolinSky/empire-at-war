@@ -36,7 +36,7 @@ namespace EmpireAtWar.Services.ShipAbilities
             public float FighterDamageMultiplier;
             public float ShipDamage;
             public DamageType DamageType;
-            public HarmonicBombView Marker;
+            public HarmonicBombVfx Marker;
         }
 
         private readonly IEntityLocator _entities;
@@ -116,7 +116,7 @@ namespace EmpireAtWar.Services.ShipAbilities
                     bomb.WaveAge += deltaTime;
                 }
 
-                HarmonicBombView marker = bomb.Marker;
+                HarmonicBombVfx marker = bomb.Marker;
                 float front = Mathf.Min(marker.WaveRadiusAt(bomb.WaveAge, bomb.Radius), bomb.Radius);
                 bool isDone = front >= bomb.Radius || bomb.WaveAge >= marker.WaveDuration;
                 if (isDone)

@@ -12,10 +12,10 @@ namespace EmpireAtWar.ViewComponents.Weapon
         private readonly BoltShot _prefab;
         private readonly WeaponProfile _profile;
         private readonly Transform _owner;
-        private readonly ImpactEffectPresenter _impacts;
+        private readonly ImpactEffects _impacts;
 
         internal BoltShotVisuals(BoltFlightBatch bolts, BoltShot prefab, WeaponProfile profile, Transform owner,
-            ImpactEffectPresenter impacts)
+            ImpactEffects impacts)
         {
             _bolts = bolts;
             _prefab = prefab;

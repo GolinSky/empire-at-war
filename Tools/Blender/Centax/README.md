@@ -29,7 +29,7 @@
 - Provisional project tuning: length `28` units, speed `30`, turn/acceleration `45/45`, bank `15°`, radar `500`, height tier `7`, build cap `10`, Frigate armor class. Shared weapon profiles remain unchanged.
 - Living model: two opaque meshes, `4582` visible triangles; five helper meshes retained only in FBX/blend. Root scale `1`, centered bounds approximately `4.75 × 4.63 × 28` units; bow `+Z`, up `+Y`; navigation radius `17`.
 - Team mask uses **direct source hull alpha**, not inverse alpha: four authored stripe areas, `0.87824%` nonzero coverage, linear import, strength `1`. `UnitRenderStateComponent` owns hull/shield renderers.
-- Damaged ALO supplies all three wreck meshes (`13100` triangles), aligned with the intact source transform. Current `UnitWreckService` pools Addressable `UnitWreckView` instances, applies owner color and procedural cuts, separation and dissolve. Dedicated wreck materials retain the same mask. Wreck lifetime/dissolve `30/8 s`; data has no hard reference to the wreck prefab.
+- Damaged ALO supplies all three wreck meshes (`13100` triangles), aligned with the intact source transform. Current `UnitWreckService` pools Addressable `UnitWreckVfx` instances, applies owner color and procedural cuts, separation and dissolve. Dedicated wreck materials retain the same mask. Wreck lifetime/dissolve `30/8 s`; data has no hard reference to the wreck prefab.
 - Dedicated gameplay, visual, damaged visual, wreck, reinforcement, icon and matchup assets. Registered in Republic roster, ship data lookup, asset mapping, existing View/Data Addressables groups, HUD/tooltip icons, placement lookup and icon generator.
 
 ## Verification — 2026-10-24

@@ -31,8 +31,8 @@ namespace EmpireAtWar.Services.VContainer
     public static class SkirmishServiceRegistrations
     {
         public static void Register(IContainerBuilder builder, IAssetService assets, Transform owner,
-            ImpactEffectView impactEffectPrefab, UnitExplosionView unitExplosionPrefab,
-            UnitExplosionView orbitalHitExplosionPrefab, ShockwaveView unitShockwavePrefab,
+            ImpactVfx impactEffectPrefab, UnitExplosionVfx unitExplosionPrefab,
+            UnitExplosionVfx orbitalHitExplosionPrefab, ShockwaveVfx unitShockwavePrefab,
             Material rangeDebugLineMaterial, ShipSfxData shipSfxData, InterfaceSfxData interfaceSfxData,
             ShipAmbienceData shipAmbienceData, ShipSfxSources shipSfxSourcesPrefab,
             CameraService cameraService, Material battleMarkerIconMaterial, Material battleMarkerFrameMaterial)
@@ -46,9 +46,9 @@ namespace EmpireAtWar.Services.VContainer
             builder.Register<InterfaceSfxService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<AbilityTargetingSfx>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<ShipAmbienceService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            ImpactEffectView impactView = Object.Instantiate(impactEffectPrefab, owner);
+            ImpactVfx impactView = Object.Instantiate(impactEffectPrefab, owner);
             builder.RegisterComponent(impactView).AsImplementedInterfaces().AsSelf();
-            builder.Register<ImpactEffectPresenter>(Lifetime.Singleton);
+            builder.Register<ImpactEffects>(Lifetime.Singleton);
             builder.Register<BoltFlightBatch>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<ShotPoolPrewarmer>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<FighterPoseBatch>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();

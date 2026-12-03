@@ -5,13 +5,13 @@ using UnityEngine;
 
 namespace EmpireAtWar.Components.Weapon
 {
-    public sealed class ImpactEffectPresenter
+    public sealed class ImpactEffects
     {
-        private readonly IImpactEffectView _view;
+        private readonly IImpactVfx _view;
 
         private readonly DamageMatrixData _damageMatrix;
 
-        public ImpactEffectPresenter(IImpactEffectView view, DamageMatrixData damageMatrix)
+        public ImpactEffects(IImpactVfx view, DamageMatrixData damageMatrix)
         {
             _view = view;
             _damageMatrix = damageMatrix;

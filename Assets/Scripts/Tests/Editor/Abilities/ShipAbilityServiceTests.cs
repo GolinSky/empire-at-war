@@ -347,7 +347,7 @@ namespace EmpireAtWar.Tests.Editor
             var matrix = UnityEditor.AssetDatabase.LoadAssetAtPath<DamageMatrixData>(
                 "Assets/Settings/Data/Models/Weapon/DamageMatrixData.asset");
             var ability = new LuckyShotAbility(settings, entities,
-                new ImpactEffectPresenter(null, matrix), vision,
+                new ImpactEffects(null, matrix), vision,
                 new OnlineSession(authority, TestPlayers.Human));
             var service = new ShipAbilityService(new SingleAbilityFactory(ability), relations, vision);
             var muzzle = new GameObject("LukeMuzzle");
@@ -468,7 +468,7 @@ namespace EmpireAtWar.Tests.Editor
         public void TearDown()
         {
             // A fired wave's view is a scene root; Release uses Destroy, which edit mode refuses.
-            foreach (IonPulseView view in UnityEngine.Object.FindObjectsByType<IonPulseView>())
+            foreach (IonPulseVfx view in UnityEngine.Object.FindObjectsByType<IonPulseVfx>())
                 UnityEngine.Object.DestroyImmediate(view.gameObject);
             if (_targetView != null) UnityEngine.Object.DestroyImmediate(_targetView);
         }
@@ -549,7 +549,7 @@ namespace EmpireAtWar.Tests.Editor
 
             Assert.That(ability.SurvivesCasterDeath, Is.True);
             Assert.That(fired, Is.Zero);
-            IonPulseView view = FindFiredIonPulseView();
+            IonPulseVfx view = FindFiredIonPulseView();
             Assert.That(view, Is.Not.Null);
             Vector3 expected = hostFire.Origin + hostFire.Direction * Mathf.Min(hostFire.Range, settings.WaveSpeed * 0.1f);
             Assert.That(Vector3.Distance(view.transform.position, expected), Is.LessThan(0.001f));
@@ -574,22 +574,22 @@ namespace EmpireAtWar.Tests.Editor
             const BindingFlags PRIVATE_INSTANCE = BindingFlags.Instance | BindingFlags.NonPublic;
             GameObject prefab = new GameObject("Ion pulse view prefab");
             prefab.transform.SetParent(_targetView.transform);
-            IonPulseView view = prefab.AddComponent<IonPulseView>();
+            IonPulseVfx view = prefab.AddComponent<IonPulseVfx>();
             GameObject stun = new GameObject("Ion pulse stun field");
             stun.transform.SetParent(prefab.transform);
-            IonStunView stunView = stun.AddComponent<IonStunView>();
-            typeof(IonStunView).GetField("shimmer", PRIVATE_INSTANCE).SetValue(stunView, stun.AddComponent<MeshRenderer>());
-            typeof(IonStunView).GetField("arcs", PRIVATE_INSTANCE).SetValue(stunView, new LineRenderer[0]);
-            typeof(IonPulseView).GetField("wave", PRIVATE_INSTANCE).SetValue(view, prefab.AddComponent<LineRenderer>());
-            typeof(IonPulseView).GetField("ionStunField", PRIVATE_INSTANCE).SetValue(view, stunView);
+            IonStunFieldVfx stunView = stun.AddComponent<IonStunFieldVfx>();
+            typeof(IonStunFieldVfx).GetField("shimmer", PRIVATE_INSTANCE).SetValue(stunView, stun.AddComponent<MeshRenderer>());
+            typeof(IonStunFieldVfx).GetField("arcs", PRIVATE_INSTANCE).SetValue(stunView, new LineRenderer[0]);
+            typeof(IonPulseVfx).GetField("wave", PRIVATE_INSTANCE).SetValue(view, prefab.AddComponent<LineRenderer>());
+            typeof(IonPulseVfx).GetField("ionStunField", PRIVATE_INSTANCE).SetValue(view, stunView);
             var settings = new IonPulseSettings();
             typeof(IonPulseSettings).GetField("viewPrefab", PRIVATE_INSTANCE).SetValue(settings, view);
             return settings;
         }
 
-        private static IonPulseView FindFiredIonPulseView()
+        private static IonPulseVfx FindFiredIonPulseView()
         {
-            foreach (IonPulseView view in UnityEngine.Object.FindObjectsByType<IonPulseView>())
+            foreach (IonPulseVfx view in UnityEngine.Object.FindObjectsByType<IonPulseVfx>())
                 if (view.transform.parent == null) return view;
             return null;
         }

@@ -32,11 +32,11 @@ namespace EmpireAtWar.Tests.Weapon
             return profile;
         }
 
-        internal static ImpactEffectPresenter Impacts(IImpactEffectView view) =>
-            new ImpactEffectPresenter(view, LoadDamageMatrix());
+        internal static ImpactEffects Impacts(IImpactVfx view) =>
+            new ImpactEffects(view, LoadDamageMatrix());
 
         internal static float Launch(BoltFlightBatch flights, BoltShot prefab, WeaponProfile profile, Transform muzzle,
-            Transform target, IHealthModelObserver health, ImpactEffectPresenter impacts, bool isHit = false,
+            Transform target, IHealthModelObserver health, ImpactEffects impacts, bool isHit = false,
             float lateSeconds = 0f) =>
             flights.Launch(prefab, profile, muzzle, target, target, Vector3.zero, health, impacts, 1f, 1f, isHit, null,
                 lateSeconds);
@@ -54,7 +54,7 @@ namespace EmpireAtWar.Tests.Weapon
             return pose.Start + pose.Path * pose.Progress;
         }
 
-        internal sealed class RecordingImpactView : IImpactEffectView
+        internal sealed class RecordingImpactView : IImpactVfx
         {
             public readonly List<Vector3> Positions = new List<Vector3>();
 

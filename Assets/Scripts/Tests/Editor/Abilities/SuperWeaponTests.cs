@@ -415,7 +415,7 @@ namespace EmpireAtWar.Tests.Editor
             ShipSfxData sfx = AssetDatabase.LoadAssetAtPath<ShipSfxData>(
                 "Assets/Settings/Data/Models/Audio/ShipSfxData.asset");
             return new SuperWeaponFireService(entities, null, TestPlayers.CreateTeamGame(), new PlayerRegistry(), data,
-                new ImpactEffectPresenter(null, null), boltFlights, audioService, sfx, sources);
+                new ImpactEffects(null, null), boltFlights, audioService, sfx, sources);
         }
 
 

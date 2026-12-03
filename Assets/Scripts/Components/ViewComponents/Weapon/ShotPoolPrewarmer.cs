@@ -48,7 +48,7 @@ namespace EmpireAtWar.ViewComponents.Weapon
         }
 
         /// <param name="capacity">Shots this mount expects in flight; pre-sizes its lease set.</param>
-        public IShotVisuals CreateVisuals(WeaponProfile profile, Transform owner, ImpactEffectPresenter impacts,
+        public IShotVisuals CreateVisuals(WeaponProfile profile, Transform owner, ImpactEffects impacts,
             int capacity, bool strikecraft = false)
         {
             if (profile.ShotPrefab is BoltShot bolt) return new BoltShotVisuals(_bolts, bolt, profile, owner, impacts);

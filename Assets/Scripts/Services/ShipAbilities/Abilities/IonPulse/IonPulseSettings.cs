@@ -12,14 +12,14 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
     public sealed class IonPulseSettings : ShipAbilitySettings, IShipAbilityTargetRule, IShipAbilityReadiness,
         IShipAbilityTargetPriority
     {
-        [SerializeField] private IonPulseView viewPrefab;
+        [SerializeField] private IonPulseVfx viewPrefab;
         [SerializeField] private float alignmentTolerance = 5f;
         [SerializeField] private float waveSpeed = 350f;
         [SerializeField] private float waveRadius = 60f;
         [SerializeField] private float waveThickness = 8f;
         [SerializeField] private float disableDuration = 10f;
 
-        public IonPulseView ViewPrefab => viewPrefab;
+        public IonPulseVfx ViewPrefab => viewPrefab;
         public float AlignmentTolerance => alignmentTolerance;
         public float WaveSpeed => waveSpeed;
         public float WaveRadius => waveRadius;

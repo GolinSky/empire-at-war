@@ -78,8 +78,8 @@ public static class VerifyCarrack
         var wreckRenderer = wreck.GetComponentsInChildren<MeshRenderer>(true).Single();
         Check(wreckRenderer.sharedMaterials.All(m => m.shader == AssetDatabase.LoadAssetAtPath<Shader>("Assets/Art/Shaders/Units/ShipWreck.shader")
             && m.GetTexture("_TeamMaskMap") == material.GetTexture("_TeamMaskMap") && Mathf.Approximately(m.GetFloat("_TeamMaskStrength"), .15f)), "Wreck shader retains team tint");
-        Check(References(Config(wreck, "UnitWreckView").FindProperty("meshRenderers")).Single() == wreckRenderer
-            && References(Config(wreck, "UnitWreckView").FindProperty("meshFilters")).Single() == wreckRenderer.GetComponents<MeshFilter>().Single(), "Wreck mesh bindings");
+        Check(References(Config(wreck, "UnitWreckVfx").FindProperty("meshRenderers")).Single() == wreckRenderer
+            && References(Config(wreck, "UnitWreckVfx").FindProperty("meshFilters")).Single() == wreckRenderer.GetComponents<MeshFilter>().Single(), "Wreck mesh bindings");
         var data = Load(DATA);
         Check(Value(data, "Hull") == 1600 && Value(data, "Shields") == 1000 && Mathf.Abs(Value(data, "ShieldRegenerateValue") - 1000f / 120f) < .00001f, "Requested hull/shields and regeneration");
         Check(Value(data, "Speed") == 40 && data.FindProperty("hangarBays").arraySize == 0 && !view.GetComponentsInChildren<MonoBehaviour>(true).Any(m => m.GetType().Name == "HangarComponent"), "Inherited speed and no hangar");

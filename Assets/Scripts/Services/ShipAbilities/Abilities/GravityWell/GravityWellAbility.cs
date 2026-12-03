@@ -14,7 +14,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
         private IShipAbilityFacade _caster;
         private Transform _casterTransform;
         private IGravityWellEmitterFacade _emitter;
-        private GravityWellView _view;
+        private GravityWellRingVfx _view;
 
         public GravityWellAbility(IBattleAreaWriter areas, GravityWellEffects effects, GravityWellSettings settings)
         {

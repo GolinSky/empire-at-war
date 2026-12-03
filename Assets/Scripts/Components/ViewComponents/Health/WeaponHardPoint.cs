@@ -24,7 +24,7 @@ namespace EmpireAtWar.ViewComponents.Health
         private WeaponProfile _profile;
         private CombatAttackCoordinator _attackCoordinator;
         private CombatModifiers _modifiers;
-        private ImpactEffectPresenter _impactPresenter;
+        private ImpactEffects _impactPresenter;
         private ShotPoolPrewarmer _poolPrewarmer;
         private IncomingMissileRegistry _missiles;
         private bool _strikecraftOwner;
@@ -114,7 +114,7 @@ namespace EmpireAtWar.ViewComponents.Health
 
         public void SetData(WeaponProfile profile, float maxAttackDistance, float missSpread,
             IWeaponHitResolver weaponPresenter, CombatAttackCoordinator attackCoordinator, CombatModifiers modifiers,
-            ImpactEffectPresenter impactPresenter, IncomingMissileRegistry missiles, ShotPoolPrewarmer poolPrewarmer,
+            ImpactEffects impactPresenter, IncomingMissileRegistry missiles, ShotPoolPrewarmer poolPrewarmer,
             bool strikecraftOwner = false)
         {
             _strikecraftOwner = strikecraftOwner;

@@ -23,13 +23,13 @@ namespace EmpireAtWar.Services.UnitExplosion
         // Largest share of the camera distance an explosion moves towards the camera.
         private const float MAX_CAMERA_SHARE = 0.5f;
 
-        private readonly UnitExplosionView _destructionPrefab;
-        private readonly UnitExplosionView _orbitalHitPrefab;
-        private readonly ViewPool<UnitExplosionView> _destructionPool;
-        private readonly ViewPool<UnitExplosionView> _orbitalHitPool;
-        private readonly ViewPool<ShockwaveView> _shockwavePool;
+        private readonly UnitExplosionVfx _destructionPrefab;
+        private readonly UnitExplosionVfx _orbitalHitPrefab;
+        private readonly ViewPool<UnitExplosionVfx> _destructionPool;
+        private readonly ViewPool<UnitExplosionVfx> _orbitalHitPool;
+        private readonly ViewPool<ShockwaveVfx> _shockwavePool;
         private readonly List<ActiveExplosion> _active = new List<ActiveExplosion>();
-        private readonly List<ShockwaveView> _activeShockwaves = new List<ShockwaveView>();
+        private readonly List<ShockwaveVfx> _activeShockwaves = new List<ShockwaveVfx>();
         private readonly Plane[] _planes = new Plane[6];
         private readonly IVisionService _vision;
         private readonly ILocalPlayer _localPlayer;
@@ -38,19 +38,19 @@ namespace EmpireAtWar.Services.UnitExplosion
 
         private readonly UnityEngine.Camera _camera;
 
-        public UnitExplosionService(UnitExplosionView destructionPrefab, UnitExplosionView orbitalHitPrefab,
-            ShockwaveView shockwavePrefab, UnityEngine.Camera camera, IVisionService vision, ILocalPlayer localPlayer)
+        public UnitExplosionService(UnitExplosionVfx destructionPrefab, UnitExplosionVfx orbitalHitPrefab,
+            ShockwaveVfx shockwavePrefab, UnityEngine.Camera camera, IVisionService vision, ILocalPlayer localPlayer)
         {
             _camera = camera;
             _vision = vision;
             _localPlayer = localPlayer;
             _destructionPrefab = destructionPrefab;
             _orbitalHitPrefab = orbitalHitPrefab;
-            _destructionPool = new ViewPool<UnitExplosionView>(prefab: destructionPrefab, rootName: "UnitExplosions",
+            _destructionPool = new ViewPool<UnitExplosionVfx>(prefab: destructionPrefab, rootName: "UnitExplosions",
                 hide: view => view.Hide(), maxSize: MAX_IDLE_EXPLOSIONS);
-            _orbitalHitPool = new ViewPool<UnitExplosionView>(prefab: orbitalHitPrefab, rootName: "OrbitalHitExplosions",
+            _orbitalHitPool = new ViewPool<UnitExplosionVfx>(prefab: orbitalHitPrefab, rootName: "OrbitalHitExplosions",
                 hide: view => view.Hide(), maxSize: MAX_IDLE_EXPLOSIONS);
-            _shockwavePool = new ViewPool<ShockwaveView>(prefab: shockwavePrefab, rootName: "UnitShockwaves",
+            _shockwavePool = new ViewPool<ShockwaveVfx>(prefab: shockwavePrefab, rootName: "UnitShockwaves",
                 hide: view => view.Hide(), maxSize: MAX_IDLE_SHOCKWAVES);
         }
 
@@ -75,7 +75,7 @@ namespace EmpireAtWar.Services.UnitExplosion
             }
 
             _active.Clear();
-            foreach (ShockwaveView shockwave in _activeShockwaves)
+            foreach (ShockwaveVfx shockwave in _activeShockwaves)
             {
                 _shockwavePool.Release(shockwave);
             }
@@ -95,9 +95,9 @@ namespace EmpireAtWar.Services.UnitExplosion
             float diameter = bounds.extents.magnitude * 2f * COVERAGE_PADDING * coverageScale;
             bool isOrbitalHit = kind == UnitExplosionKind.OrbitalHit;
             if (isOrbitalHit) diameter = Mathf.Min(diameter, MAX_ORBITAL_HIT_DIAMETER);
-            ViewPool<UnitExplosionView> pool = isOrbitalHit ? _orbitalHitPool : _destructionPool;
-            UnitExplosionView prefab = isOrbitalHit ? _orbitalHitPrefab : _destructionPrefab;
-            UnitExplosionView view = pool.Get();
+            ViewPool<UnitExplosionVfx> pool = isOrbitalHit ? _orbitalHitPool : _destructionPool;
+            UnitExplosionVfx prefab = isOrbitalHit ? _orbitalHitPrefab : _destructionPrefab;
+            UnitExplosionVfx view = pool.Get();
             float radius = diameter * 0.5f;
             view.Play(InFrontOfHull(bounds.center, radius), diameter / prefab.Diameter);
             _active.Add(new ActiveExplosion(view, pool, bounds.center, radius));
@@ -106,7 +106,7 @@ namespace EmpireAtWar.Services.UnitExplosion
             if (!isOrbitalHit && _activeShockwaves.Count < MAX_ACTIVE_SHOCKWAVES &&
                 _vision.IsAreaVisible(_localPlayer.Id, bounds.center, hullRadius))
             {
-                ShockwaveView shockwave = _shockwavePool.Get();
+                ShockwaveVfx shockwave = _shockwavePool.Get();
                 shockwave.Play(bounds.center, hullRadius);
                 GeometryUtility.CalculateFrustumPlanes(_camera, _planes);
                 shockwave.SetOnScreen(GeometryUtility.TestPlanesAABB(_planes, shockwave.Bounds));
@@ -143,7 +143,7 @@ namespace EmpireAtWar.Services.UnitExplosion
             GeometryUtility.CalculateFrustumPlanes(_camera, _planes);
             for (int i = _activeShockwaves.Count - 1; i >= 0; i--)
             {
-                ShockwaveView shockwave = _activeShockwaves[i];
+                ShockwaveVfx shockwave = _activeShockwaves[i];
                 shockwave.Advance(deltaTime);
                 if (shockwave.IsAlive)
                 {
@@ -170,7 +170,7 @@ namespace EmpireAtWar.Services.UnitExplosion
 
         private readonly struct ActiveExplosion
         {
-            public ActiveExplosion(UnitExplosionView view, ViewPool<UnitExplosionView> pool, Vector3 center, float radius)
+            public ActiveExplosion(UnitExplosionVfx view, ViewPool<UnitExplosionVfx> pool, Vector3 center, float radius)
             {
                 View = view;
                 Pool = pool;
@@ -178,8 +178,8 @@ namespace EmpireAtWar.Services.UnitExplosion
                 Radius = radius;
             }
 
-            public UnitExplosionView View { get; }
-            public ViewPool<UnitExplosionView> Pool { get; }
+            public UnitExplosionVfx View { get; }
+            public ViewPool<UnitExplosionVfx> Pool { get; }
             public Vector3 Center { get; }
             public float Radius { get; }
         }

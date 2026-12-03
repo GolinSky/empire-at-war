@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace EmpireAtWar.ViewComponents.Weapon
 {
-    public sealed class MuzzleFlashView : MonoBehaviour
+    public sealed class MuzzleFlashVfx : MonoBehaviour
     {
         private const float WIDTH_MULTIPLIER = 3f;
         private const float LENGTH_MULTIPLIER = 6f;

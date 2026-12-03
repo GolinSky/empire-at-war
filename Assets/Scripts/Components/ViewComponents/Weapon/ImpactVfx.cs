@@ -4,7 +4,7 @@ using UnityEngine;
 namespace EmpireAtWar.ViewComponents.Weapon
 {
     /// <summary>Shared, bounded world-space particle buffers; no GameObject or coroutine per impact.</summary>
-    public sealed class ImpactEffectView : MonoBehaviour, IImpactEffectView
+    public sealed class ImpactVfx : MonoBehaviour, IImpactVfx
     {
         private const int SPARK_COUNT = 8;
 

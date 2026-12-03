@@ -16,7 +16,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
     public abstract class SustainedBeamAbility : IAdvancingShipAbility, ITargetedShipAbility, IReplicaPersistentShipAbility
     {
         private const float DAMAGE_TICK_INTERVAL = 0.2f;
-        private readonly ImpactEffectPresenter _impactPresenter;
+        private readonly ImpactEffects _impactPresenter;
         private readonly WeaponProfile _profile;
         private readonly DamageType _damageType;
         private readonly float _damage;
@@ -31,7 +31,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
         private float _timeLeft;
         private float _pendingTime;
 
-        protected SustainedBeamAbility(ImpactEffectPresenter impactPresenter, WeaponProfile profile,
+        protected SustainedBeamAbility(ImpactEffects impactPresenter, WeaponProfile profile,
             DamageType damageType, float damage, IVisionService vision, IMatchSession session)
         {
             _impactPresenter = impactPresenter;

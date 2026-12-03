@@ -19,7 +19,7 @@ namespace EmpireAtWar.ViewComponents.Weapon
 
         private readonly Transform _owner;
         private readonly WeaponProfile _profile;
-        private readonly ImpactEffectPresenter _impactPresenter;
+        private readonly ImpactEffects _impactPresenter;
         private readonly ShotEffectCache _cache;
         private readonly HashSet<ShotEffect> _active;
         private readonly Action<ShotEffect, int> _onCompleted;
@@ -30,7 +30,7 @@ namespace EmpireAtWar.ViewComponents.Weapon
 
         internal int ActiveCount => _active.Count;
 
-        internal ShotEffectPool(WeaponProfile profile, Transform owner, ImpactEffectPresenter impactPresenter,
+        internal ShotEffectPool(WeaponProfile profile, Transform owner, ImpactEffects impactPresenter,
             ShotEffectCache cache, int capacity = 0)
         {
             _profile = profile;

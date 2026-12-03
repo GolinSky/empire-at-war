@@ -143,7 +143,7 @@ public static class BuildSmallTeamMasks
                 ApplyPaint(material, renderer.sharedMaterial, AssetDatabase.LoadAssetAtPath<Texture2D>(MASK_PATH));
                 go.AddComponent<MeshRenderer>().sharedMaterial = material;
             }
-            var view = Component(root, "UnitWreckView");
+            var view = Component(root, "UnitWreckVfx");
             Assign(view, "meshRenderers", root.GetComponentsInChildren<MeshRenderer>(true));
             Assign(view, "meshFilters", root.GetComponentsInChildren<MeshFilter>(true));
             PrefabUtility.SaveAsPrefabAsset(root, path);
