@@ -1,6 +1,6 @@
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Entities.CaptureSites;
-using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Presenters.MiniMap;
@@ -8,7 +8,6 @@ using EmpireAtWar.Services.CaptureSites;
 using EmpireAtWar.Services.Enemy;
 using EmpireAtWar.Services.Networking.States;
 using EmpireAtWar.Services.Saves;
-using EmpireAtWar.Services.Battle;
 using EmpireAtWar.Services.Tooltip;
 using EmpireAtWar.Services.BattleNotifications;
 using global::VContainer;

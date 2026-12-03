@@ -1,0 +1,222 @@
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using EmpireAtWar.Battle.Abilities;
+using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Economy;
+using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.DefendPlatforms;
+using EmpireAtWar.Battle.Entities.MiningFacilities;
+using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Entities.SpaceStations;
+using EmpireAtWar.Battle.Entities.Squadrons;
+using EmpireAtWar.Battle.Health;
+using EmpireAtWar.Battle.Map;
+using EmpireAtWar.Battle.Orders;
+using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Components.Radar;
+using EmpireAtWar.Components.Ship.Health.HardPointOverlay;
+using EmpireAtWar.Entities.Tooltip;
+using EmpireAtWar.Models.MiniMap;
+using EmpireAtWar.Models.ShipUi;
+using EmpireAtWar.Mvc;
+using EmpireAtWar.Repository;
+using EmpireAtWar.Services.Camera;
+using UnityEngine;
+
+namespace EmpireAtWar.Battle.Flow
+{
+    // Loads what the battle needs before Running in three batches; each batch starts every load at once and needs
+    // only data from the batches before it. Normally BattleAssetWarmup handles later spawns and deaths, except
+    // for the packed first-use waits measured above a frame. Restores and simulations need every prefab up front.
+    public static class BattleAssetPreload
+    {
+        private static readonly string[] UI_KEYS =
+        {
+            "UiService", "FadeUi", "PerformanceOverlayUi", "CoreGameUi", "ProductionUi", "ShipBuildUi", "ShipUi",
+            "ShipGroupUi", "ControlGroupUi", "EconomyUi", "MiniMapUi", "ReinforcementUi", "UnitOrderFeedbackUi",
+            "FocusFireCounterUi",
+            "TooltipUi", "PauseMenuUi", "SettingsUi", "SaveBrowserUi", "EndGameUi", "HeroUi", "MarkerRadialUi"
+        };
+        private static readonly MiningFacilityType[] MINING_FACILITIES =
+            { MiningFacilityType.CommonMiner, MiningFacilityType.AsteroidMiner, MiningFacilityType.TibannaGasStation };
+
+        public static async Awaitable LoadAsync(CachedAssetService assets, BattleDefinition battle, bool restoresSave,
+            CancellationToken cancellationToken)
+        {
+            BeginShared(assets, battle);
+            await assets.CompletePreloadsAsync(cancellationToken);
+
+            FactionCatalog factions = assets.Load<FactionCatalog>(nameof(FactionCatalog));
+            ShipsData ships = assets.Load<ShipsData>(nameof(ShipsData));
+            BeginStructureData(assets);
+            foreach (FactionType faction in Factions(battle))
+            {
+                assets.BeginPreload<GameObject>(faction + "SpaceStationView");
+                foreach (ShipType ship in factions.Get(faction).Ships.Keys)
+                {
+                    assets.BeginPreload<ShipData>(ships.GetShipDataPath(ship));
+                    if (PreloadShipViewBeforeRunning(ship)) assets.BeginPreload<GameObject>(ship + "ShipView");
+                }
+            }
+            foreach (string key in PreviewKeys(assets, battle, factions)) assets.BeginPreload<GameObject>(key);
+            await assets.CompletePreloadsAsync(cancellationToken);
+
+            foreach (SquadronType squadron in Squadrons(assets, battle))
+            {
+                assets.BeginPreload<SquadronData>(squadron + "SquadronData");
+                assets.BeginPreload<GameObject>(squadron + "SquadronView");
+            }
+            if (restoresSave || battle.Mode == GameMode.BattleSimulation)
+            {
+                foreach (string key in DeferredPrefabKeys(assets, battle)) assets.BeginPreload<GameObject>(key);
+            }
+            await assets.CompletePreloadsAsync(cancellationToken);
+        }
+
+        // Prefabs first instantiated after startup: ship and structure views, then every wreck. Needs the data
+        // loaded by LoadAsync.
+        public static List<string> DeferredPrefabKeys(CachedAssetService assets, BattleDefinition battle)
+        {
+            FactionCatalog factions = assets.Load<FactionCatalog>(nameof(FactionCatalog));
+            ShipsData ships = assets.Load<ShipsData>(nameof(ShipsData));
+            SpaceStationData stations = assets.Load<SpaceStationData>(nameof(SpaceStationData));
+            List<string> views = new List<string>();
+            List<string> wrecks = new List<string>();
+            foreach (FactionType faction in Factions(battle))
+            {
+                foreach (ShipType ship in factions.Get(faction).Ships.Keys)
+                {
+                    if (!PreloadShipViewBeforeRunning(ship)) views.Add(ship + "ShipView");
+                    AddWreck(wrecks, assets.Load<ShipData>(ships.GetShipDataPath(ship)).Wreck);
+                }
+                if (stations.TryGetWrecks(faction, out StationLevelWrecks stationWrecks))
+                    foreach (UnitWreckData stationWreck in stationWrecks.Levels) AddWreck(wrecks, stationWreck);
+            }
+            foreach (MiningFacilityType type in MINING_FACILITIES)
+            {
+                string assetName = MiningFacilityAssets.GetName(type);
+                // The basic facility view is required while the battle scope builds.
+                if (type != MiningFacilityType.CommonMiner) views.Add(assetName + "View");
+                AddWreck(wrecks, assets.Load<MiningFacilityData>(assetName + "Data").Wreck);
+            }
+            foreach (DefendPlatformType type in Enum.GetValues(typeof(DefendPlatformType)))
+            {
+                if (type != DefendPlatformType.Xq6) views.Add(DefendPlatformAssets.GetViewName(type));
+                AddWreck(wrecks, assets.Load<DefendPlatformData>(DefendPlatformAssets.GetDataName(type)).Wreck);
+            }
+            views.AddRange(wrecks);
+            return views;
+        }
+
+        // These two packed first-spawn waits exceeded a frame. Keep other ship views in the paced warmup.
+        private static bool PreloadShipViewBeforeRunning(ShipType ship) => ship is ShipType.CR70 or ShipType.Providence;
+
+        private static HashSet<FactionType> Factions(BattleDefinition battle)
+        {
+            HashSet<FactionType> factions = new HashSet<FactionType>();
+            foreach (var slot in battle.Slots) factions.Add(slot.Faction);
+            return factions;
+        }
+
+        // Reinforcement placement previews for the factions whose units the local player places: their own and any
+        // hosted ally's. Other factions never show a preview, so their art stays unloaded.
+        private static HashSet<string> PreviewKeys(CachedAssetService assets, BattleDefinition battle, FactionCatalog factions)
+        {
+            ReinforcementData reinforcement = assets.Load<ReinforcementData>(nameof(ReinforcementData));
+            HashSet<string> keys = new HashSet<string>();
+            foreach (BattlePlayer player in battle.Players)
+            {
+                if (player.Role != PlayerRole.Human && !player.IsHosted) continue;
+                keys.UnionWith(reinforcement.GetPreviewKeys(factions.Get(player.Slot.Faction)));
+            }
+            return keys;
+        }
+
+        // Squadrons the factions can build plus every type a ship or station hangar launches; SquadronPool
+        // prewarms them during startup.
+        internal static HashSet<SquadronType> Squadrons(IAssetService assets, BattleDefinition battle)
+        {
+            FactionCatalog factions = assets.Load<FactionCatalog>(nameof(FactionCatalog));
+            ShipsData ships = assets.Load<ShipsData>(nameof(ShipsData));
+            SpaceStationData stations = assets.Load<SpaceStationData>(nameof(SpaceStationData));
+            HashSet<SquadronType> squadrons = new HashSet<SquadronType>();
+            foreach (FactionType faction in Factions(battle))
+            {
+                FactionDefinition definition = factions.Get(faction);
+                AddBay(squadrons, stations.GetHangarBay(faction));
+                foreach (ShipType ship in definition.Ships.Keys)
+                {
+                    ShipData shipData = assets.Load<ShipData>(ships.GetShipDataPath(ship));
+                    if (shipData.HangarMaxActive == 0) continue;
+                    foreach (HangarBay bay in shipData.HangarBays)
+                        AddBay(squadrons, bay);
+                }
+                foreach (SquadronType squadron in definition.Squadrons.Keys) squadrons.Add(squadron);
+            }
+            return squadrons;
+        }
+
+        private static void BeginShared(CachedAssetService assets, BattleDefinition battle)
+        {
+            assets.BeginPreload<FactionCatalog>(nameof(FactionCatalog));
+            assets.BeginPreload<ShipsData>(nameof(ShipsData));
+            assets.BeginPreload<SpaceStationData>(nameof(SpaceStationData));
+            assets.BeginPreload<StationLevelData>(nameof(StationLevelData));
+            assets.BeginPreload<MiningFacilityCatalog>(nameof(MiningFacilityCatalog));
+            assets.BeginPreload<DefendPlatformCatalog>(nameof(DefendPlatformCatalog));
+            assets.BeginPreload<SuperWeaponCatalog>(nameof(SuperWeaponCatalog));
+            assets.BeginPreload<WeaponsData>(nameof(WeaponsData));
+            assets.BeginPreload<DamageMatrixData>(nameof(DamageMatrixData));
+            assets.BeginPreload<LayerData>(nameof(LayerData));
+            assets.BeginPreload<ReinforcementData>(nameof(ReinforcementData));
+            assets.BeginPreload<MatchupRules>(nameof(MatchupRules));
+            assets.BeginPreload<HardPointOverlayData>(nameof(HardPointOverlayData));
+            assets.BeginPreload<TooltipSettings>(nameof(TooltipSettings));
+            assets.BeginPreload<TooltipIconData>(nameof(TooltipIconData));
+            assets.BeginPreload<ShipUiData>(nameof(ShipUiData));
+            assets.BeginPreload<ShipAbilityCatalog>(nameof(ShipAbilityCatalog));
+            assets.BeginPreload<MiniMapData>(nameof(MiniMapData));
+            assets.BeginPreload<CameraData>(nameof(CameraData));
+            assets.BeginPreload<CinematicCameraData>(nameof(CinematicCameraData));
+            assets.BeginPreload<SharedSelectionData>(nameof(SharedSelectionData));
+            assets.BeginPreload<SuperWeaponData>(nameof(SuperWeaponData));
+            assets.BeginPreload<EconomyData>(nameof(EconomyData));
+            assets.BeginPreload<CaptureSiteData>(nameof(CaptureSiteData));
+            foreach (string key in UI_KEYS) assets.BeginPreload<GameObject>(key);
+            if (battle.Mode == GameMode.Survival)
+            {
+                assets.BeginPreload<SurvivalWaveData>(nameof(SurvivalWaveData));
+                assets.BeginPreload<GameObject>("SurvivalHudUi");
+            }
+            if (battle.Mode == GameMode.BattleSimulation)
+                assets.BeginPreload<GameObject>("SimulationHudUi");
+        }
+
+        internal static IEnumerable<string> PlatformDataKeys()
+        {
+            foreach (DefendPlatformType type in Enum.GetValues(typeof(DefendPlatformType)))
+                yield return DefendPlatformAssets.GetDataName(type);
+        }
+
+        // BattleScope reads the basic platform and facility colliders while it builds.
+        private static void BeginStructureData(CachedAssetService assets)
+        {
+            assets.BeginPreload<GameObject>("DefendPlatformView");
+            assets.BeginPreload<GameObject>("MiningFacilityView");
+            foreach (MiningFacilityType type in MINING_FACILITIES)
+                assets.BeginPreload<MiningFacilityData>(MiningFacilityAssets.GetName(type) + "Data");
+            foreach (string key in PlatformDataKeys()) assets.BeginPreload<DefendPlatformData>(key);
+        }
+
+        private static void AddWreck(List<string> keys, UnitWreckData wreck)
+        {
+            if (wreck != null) keys.Add(wreck.PrefabKey);
+        }
+
+        private static void AddBay(HashSet<SquadronType> squadrons, HangarBay bay)
+        {
+            if (bay.Reserve > 0 && bay.MaxActive > 0) squadrons.Add(bay.SquadronType);
+        }
+    }
+}

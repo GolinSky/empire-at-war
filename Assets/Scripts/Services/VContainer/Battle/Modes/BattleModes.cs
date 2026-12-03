@@ -1,5 +1,5 @@
 using System;
-using EmpireAtWar.Entities.Game;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Networking.Online;
 using EmpireAtWar.Services.Tutorial.Guided;

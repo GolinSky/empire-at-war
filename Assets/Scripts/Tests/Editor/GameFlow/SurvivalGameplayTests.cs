@@ -1,12 +1,11 @@
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.Game;
 using System.Linq;
 using UnityEditor;
 using NUnit.Framework;
-using EmpireAtWar.Services.Battle;
 using UnityEngine;
 
 namespace EmpireAtWar.Tests.Editor

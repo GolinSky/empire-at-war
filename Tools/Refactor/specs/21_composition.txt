@@ -1,0 +1,8 @@
+# W4 step 21: Composition
+move Services/VContainer Composition EmpireAtWar.Composition
+move Services/VContainer/Lifecycle Composition/Lifecycle =
+move Services/Factory Composition/Entities EmpireAtWar.Composition
+move Services/SceneContext Composition/Entities EmpireAtWar.Composition
+move Services/Station/HostedFactionLevel.cs Composition EmpireAtWar.Composition
+move Services/Tutorial/Guided/TutorialMode.cs Composition EmpireAtWar.Composition
+move Services/Tutorial/Guided/GuidedTutorialRegistrations.cs Composition EmpireAtWar.Composition

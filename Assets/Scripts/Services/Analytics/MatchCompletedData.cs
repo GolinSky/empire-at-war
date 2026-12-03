@@ -1,6 +1,6 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.Game;
 
 namespace EmpireAtWar.Services.Analytics
 {

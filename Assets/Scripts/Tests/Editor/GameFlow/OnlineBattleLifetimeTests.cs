@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 using System.Reflection;
-using EmpireAtWar.Controllers.Game;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Services.Networking;
 using EmpireAtWar.Services.Networking.Online;
 using EmpireAtWar.Services.Networking.Online.Messages;

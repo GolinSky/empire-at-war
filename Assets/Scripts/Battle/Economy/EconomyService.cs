@@ -1,6 +1,6 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Entities.EnemyFaction.Controllers;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;

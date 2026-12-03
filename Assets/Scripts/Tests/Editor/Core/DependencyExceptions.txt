@@ -2,7 +2,7 @@
 #   From.Type -> To.Type  # rules; from module -> to module[; standing; reason]
 # The test fails on a violation not listed here and on a line that matches no violation (stale).
 # This list only shrinks: a wave deletes its lines in the commit that fixes the code. `standing` = approved, never shrinks.
-EmpireAtWar.Commands.Game.IGameFlow -> EmpireAtWar.Services.Saves.BattleSave  # R3; Battle/Flow -> Platform/Saves
+EmpireAtWar.Battle.Flow.IGameFlow -> EmpireAtWar.Services.Saves.BattleSave  # R3; Battle/Flow -> Platform/Saves
 EmpireAtWar.Battle.Vision.FogVisionSource -> VContainer.KeyAttribute  # R6; Battle/Vision -> VContainer
 EmpireAtWar.Battle.Map.SpawnBlockerSource -> VContainer.KeyAttribute  # R6; Battle/Map -> VContainer
 EmpireAtWar.Battle.Entities.Squadrons.HangarComponent -> EmpireAtWar.Services.Saves.HangarSave  # R3; Battle/Entities -> Platform/Saves
@@ -13,11 +13,11 @@ EmpireAtWar.Battle.Entities.Ships.ShipBattleMarker -> EmpireAtWar.Models.ShipUi.
 EmpireAtWar.Battle.Entities.Ships.ShipBattleMarker -> VContainer.KeyAttribute  # R6; Battle/Entities -> VContainer
 EmpireAtWar.Battle.Entities.Ships.ShipHullObstacle -> VContainer.KeyAttribute  # R6; Battle/Entities -> VContainer
 EmpireAtWar.Battle.Combat.WeaponModel -> VContainer.InjectAttribute  # R6; Battle/Combat -> VContainer
-EmpireAtWar.Controllers.Game.BattleStartupSequence -> EmpireAtWar.Services.Fade.IFadeService  # R3; Battle/Flow -> Ui/Base
-EmpireAtWar.Controllers.Game.BattleStartupSequence -> EmpireAtWar.Services.Saves.BattleRestoreStep  # R3; Battle/Flow -> Platform/Saves
-EmpireAtWar.Controllers.Game.SkirmishFlowSubscriptions -> EmpireAtWar.Entities.Menu.IUserStateNotifier  # R3; Battle/Flow -> Ui/Hud
-EmpireAtWar.Controllers.Game.SkirmishFlowSubscriptions -> EmpireAtWar.Entities.Menu.UserNotifierState  # R3; Battle/Flow -> Ui/Hud
-EmpireAtWar.Controllers.Game.BattleOrchestrator -> EmpireAtWar.Entities.Menu.UserNotifierState  # R3; Battle/Flow -> Ui/Hud
+EmpireAtWar.Battle.Flow.BattleStartupSequence -> EmpireAtWar.Services.Fade.IFadeService  # R3; Battle/Flow -> Ui/Base
+EmpireAtWar.Battle.Flow.BattleStartupSequence -> EmpireAtWar.Services.Saves.BattleRestoreStep  # R3; Battle/Flow -> Platform/Saves
+EmpireAtWar.Battle.Flow.SkirmishFlowSubscriptions -> EmpireAtWar.Entities.Menu.IUserStateNotifier  # R3; Battle/Flow -> Ui/Hud
+EmpireAtWar.Battle.Flow.SkirmishFlowSubscriptions -> EmpireAtWar.Entities.Menu.UserNotifierState  # R3; Battle/Flow -> Ui/Hud
+EmpireAtWar.Battle.Flow.BattleOrchestrator -> EmpireAtWar.Entities.Menu.UserNotifierState  # R3; Battle/Flow -> Ui/Hud
 EmpireAtWar.Battle.Entities.DefendPlatforms.DefendPlatformInstaller -> EmpireAtWar.DynamicEntityInstaller`2  # R2; Battle/Entities -> Composition
 EmpireAtWar.Battle.Entities.EntityTransformFacade -> VContainer.KeyAttribute  # R6; Battle/Entities -> VContainer
 EmpireAtWar.Battle.Entities.IStructureSaveFacade -> EmpireAtWar.Services.Saves.StructureSave  # R3; Battle/Entities -> Platform/Saves
@@ -66,10 +66,10 @@ EmpireAtWar.Battle.Entities.DefendPlatforms.DefendPlatformTooltipFacade -> Empir
 EmpireAtWar.Battle.Entities.DefendPlatforms.DefendPlatformTooltipFacade -> EmpireAtWar.Services.Tooltip.TooltipIcon  # R3; Battle/Entities -> Ui/Base
 EmpireAtWar.Battle.Entities.DefendPlatforms.DefendPlatformTooltipFacade -> EmpireAtWar.Services.Tooltip.TooltipRequirement  # R3; Battle/Entities -> Ui/Base
 EmpireAtWar.Battle.Entities.DefendPlatforms.DefendPlatformTooltipFacade -> EmpireAtWar.Services.Tooltip.TooltipStat  # R3; Battle/Entities -> Ui/Base
-EmpireAtWar.Entities.Game.GameFlow -> EmpireAtWar.Services.Saves.BattleSave  # R3; Battle/Flow -> Platform/Saves
-EmpireAtWar.Entities.Game.GameFlow -> EmpireAtWar.Services.Saves.BattleSaveHeader  # R3; Battle/Flow -> Platform/Saves
-EmpireAtWar.Entities.Game.GameFlow -> EmpireAtWar.Services.Saves.BattleSaveValidator  # R3; Battle/Flow -> Platform/Saves
-EmpireAtWar.Entities.Game.GameData -> EmpireAtWar.Services.Saves.BattleSave  # R3; Battle/Flow -> Platform/Saves
+EmpireAtWar.Battle.Flow.GameFlow -> EmpireAtWar.Services.Saves.BattleSave  # R3; Battle/Flow -> Platform/Saves
+EmpireAtWar.Battle.Flow.GameFlow -> EmpireAtWar.Services.Saves.BattleSaveHeader  # R3; Battle/Flow -> Platform/Saves
+EmpireAtWar.Battle.Flow.GameFlow -> EmpireAtWar.Services.Saves.BattleSaveValidator  # R3; Battle/Flow -> Platform/Saves
+EmpireAtWar.Battle.Flow.GameData -> EmpireAtWar.Services.Saves.BattleSave  # R3; Battle/Flow -> Platform/Saves
 EmpireAtWar.Battle.Map.BattleMapLoader -> EmpireAtWar.Services.Saves.BattleSave  # R3; Battle/Map -> Platform/Saves
 EmpireAtWar.Battle.Map.BattleMapLoader -> EmpireAtWar.Services.Saves.CaptureSiteSave  # R3; Battle/Map -> Platform/Saves
 EmpireAtWar.Battle.Map.MapGenerationSettings -> EmpireAtWar.Services.VContainer.PlanetScope  # R2; Battle/Map -> Composition
@@ -138,19 +138,19 @@ EmpireAtWar.Battle.Economy.ReinforcementData -> EmpireAtWar.SpawnShipView  # R3;
 EmpireAtWar.Battle.Orders.SelectionModel -> UnityEngine.Profiling.Profiler  # R7; Battle/Orders -> UnityEngine
 EmpireAtWar.Presenters.Cheats.NetworkStatusCheatPresenter -> EmpireAtWar.Services.Networking.Diagnostics.NetworkStatusModel  # R3; Battle/Abilities -> Platform/Networking
 EmpireAtWar.Presenters.MiniMap.MiniMapUnitMarkerPresenter -> VContainer.KeyAttribute  # R6; Ui/Hud -> VContainer
-EmpireAtWar.Repository.BattleAssetPreload -> EmpireAtWar.Components.Ship.Health.HardPointOverlay.HardPointOverlayData  # R3; Battle/Flow -> Ui/Hud
-EmpireAtWar.Repository.BattleAssetPreload -> EmpireAtWar.Entities.Tooltip.TooltipIconData  # R3; Battle/Flow -> Ui/Base
-EmpireAtWar.Repository.BattleAssetPreload -> EmpireAtWar.Entities.Tooltip.TooltipSettings  # R3; Battle/Flow -> Ui/Base
-EmpireAtWar.Repository.BattleAssetPreload -> EmpireAtWar.Models.MiniMap.MiniMapData  # R3; Battle/Flow -> Ui/Hud
-EmpireAtWar.Repository.BattleAssetPreload -> EmpireAtWar.Models.ShipUi.ShipUiData  # R3; Battle/Flow -> Ui/Hud
+EmpireAtWar.Battle.Flow.BattleAssetPreload -> EmpireAtWar.Components.Ship.Health.HardPointOverlay.HardPointOverlayData  # R3; Battle/Flow -> Ui/Hud
+EmpireAtWar.Battle.Flow.BattleAssetPreload -> EmpireAtWar.Entities.Tooltip.TooltipIconData  # R3; Battle/Flow -> Ui/Base
+EmpireAtWar.Battle.Flow.BattleAssetPreload -> EmpireAtWar.Entities.Tooltip.TooltipSettings  # R3; Battle/Flow -> Ui/Base
+EmpireAtWar.Battle.Flow.BattleAssetPreload -> EmpireAtWar.Models.MiniMap.MiniMapData  # R3; Battle/Flow -> Ui/Hud
+EmpireAtWar.Battle.Flow.BattleAssetPreload -> EmpireAtWar.Models.ShipUi.ShipUiData  # R3; Battle/Flow -> Ui/Hud
 EmpireAtWar.Services.Analytics.MatchAnalyticsTracker -> EmpireAtWar.Entities.Menu.IUserStateNotifier  # R4; Platform/Analytics -> Ui/Hud
 EmpireAtWar.Services.Analytics.MatchAnalyticsTracker -> EmpireAtWar.Entities.Menu.UserNotifierState  # R4; Platform/Analytics -> Ui/Hud
 EmpireAtWar.Services.Audio.UiClickListener -> EmpireAtWar.Components.Ui.UiSfxMute  # R4; Platform/Audio -> Ui/Base
-EmpireAtWar.Services.Battle.BattleLossTracker -> EmpireAtWar.Services.Saves.BattleRestoreContext  # R3; Battle/Flow -> Platform/Saves
-EmpireAtWar.Services.Battle.BattleLossTracker -> EmpireAtWar.Services.Saves.BattleSave  # R3; Battle/Flow -> Platform/Saves
-EmpireAtWar.Services.Battle.BattleLossTracker -> EmpireAtWar.Services.Saves.IBattleSaveSource  # R3; Battle/Flow -> Platform/Saves
-EmpireAtWar.Services.Battle.SimulationResetService -> EmpireAtWar.Services.Enemy.TeamIntelRegistry  # R3; Battle/Flow -> Battle/EnemyAi
-EmpireAtWar.Services.Battle.SimulationResetService -> EmpireAtWar.Services.VContainer.PlayerScopeBootstrap  # R2; Battle/Flow -> Composition
+EmpireAtWar.Battle.Flow.BattleLossTracker -> EmpireAtWar.Services.Saves.BattleRestoreContext  # R3; Battle/Flow -> Platform/Saves
+EmpireAtWar.Battle.Flow.BattleLossTracker -> EmpireAtWar.Services.Saves.BattleSave  # R3; Battle/Flow -> Platform/Saves
+EmpireAtWar.Battle.Flow.BattleLossTracker -> EmpireAtWar.Services.Saves.IBattleSaveSource  # R3; Battle/Flow -> Platform/Saves
+EmpireAtWar.Battle.Flow.SimulationResetService -> EmpireAtWar.Services.Enemy.TeamIntelRegistry  # R3; Battle/Flow -> Battle/EnemyAi
+EmpireAtWar.Battle.Flow.SimulationResetService -> EmpireAtWar.Services.VContainer.PlayerScopeBootstrap  # R2; Battle/Flow -> Composition
 EmpireAtWar.Battle.Map.CaptureSitesSystem -> EmpireAtWar.Services.Enemy.EnemyAiTelemetry  # R3; Battle/Map -> Battle/EnemyAi
 EmpireAtWar.Battle.Map.CaptureSitesSystem -> EmpireAtWar.Services.Player.PlayerDisplayNames  # R3; Battle/Map -> Ui/Hud
 EmpireAtWar.Battle.Map.CaptureSitesSystem -> EmpireAtWar.Services.Tooltip.ITooltipService  # R3; Battle/Map -> Ui/Base

@@ -1,0 +1,8 @@
+# W4 step 19: Tutorial
+move Services/Tutorial Tutorial/Hints EmpireAtWar.Tutorial.Hints
+move Services/Tutorial/Guided Tutorial/Guided EmpireAtWar.Tutorial.Guided
+skip Services/Tutorial/Guided/TutorialMode.cs                  # -> Composition
+skip Services/Tutorial/Guided/GuidedTutorialRegistrations.cs   # -> Composition
+move Services/Tutorial/JsonHintProgressRepository.cs Platform/Saves EmpireAtWar.Platform.Saves
+move Entities/TutorialUi Tutorial/Card EmpireAtWar.Tutorial.Card
+skip Entities/TutorialUi/HintCheatPresenter.cs                 # cheats home held (H11)

@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.MainMenu.Skirmish;
 using EmpireAtWar.Mvc;
 

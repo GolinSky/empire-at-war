@@ -3,7 +3,7 @@ using Mirror;
 namespace EmpireAtWar.Services.Networking.Online.Messages
 {
     /// <summary>
-    /// Host → one client, reliable: the battle setup (<see cref="EmpireAtWar.Entities.Game.BattleSetupSave"/> JSON,
+    /// Host → one client, reliable: the battle setup (<see cref="EmpireAtWar.Battle.Flow.BattleSetupSave"/> JSON,
     /// map seed included) and the slot this PC controls. Also sent to a reconnecting player.
     /// </summary>
     public struct BattleStartMessage : NetworkMessage

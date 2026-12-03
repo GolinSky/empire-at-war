@@ -9,12 +9,10 @@ using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Entities.Structures;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Controllers.Game;
-using EmpireAtWar.Entities.Game;
-using EmpireAtWar.Services.Battle;
 using EmpireAtWar.Services.Saves;
 using NUnit.Framework;
 

@@ -1,4 +1,4 @@
-using EmpireAtWar.Controllers.Game;
+using EmpireAtWar.Battle.Flow;
 
 namespace EmpireAtWar.Services.Tutorial
 {

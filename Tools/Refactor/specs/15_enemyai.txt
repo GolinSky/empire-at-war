@@ -1,0 +1,9 @@
+# W4 step 15: Battle/EnemyAi
+move Entities/EnemyFaction Battle/EnemyAi EmpireAtWar.Battle.EnemyAi
+move Services/Enemy Battle/EnemyAi/Strategy EmpireAtWar.Battle.EnemyAi
+skip Services/Enemy/ShipOrderTelemetry.cs        # W5-f (H9)
+skip Services/Enemy/ShipOrderTelemetrySource.cs
+move Services/TacticalMarkers/AllyAiMarkerDecision.cs Battle/EnemyAi/Cooperation EmpireAtWar.Battle.EnemyAi
+move Services/TacticalMarkers/AllyAiMarkerEmitter.cs Battle/EnemyAi/Cooperation EmpireAtWar.Battle.EnemyAi
+move Services/TacticalMarkers/AllyAiMarkerObjective.cs Battle/EnemyAi/Cooperation EmpireAtWar.Battle.EnemyAi
+move Services/TacticalMarkers/AllyAiMarkerSource.cs Battle/EnemyAi/Cooperation EmpireAtWar.Battle.EnemyAi

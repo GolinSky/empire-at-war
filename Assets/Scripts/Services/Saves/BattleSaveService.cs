@@ -1,8 +1,7 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Controllers.Game;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Entities.CinematicCamera.Controller;
-using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Services.Camera;
 using UnityEngine;
 

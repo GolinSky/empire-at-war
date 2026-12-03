@@ -1,9 +1,9 @@
 using EmpireAtWar.Battle.Economy;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Fade;
 using EmpireAtWar.Entities.MainMenu;
 using EmpireAtWar.Entities.MainMenu.Simulation;
-using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.MainMenu.Main;
 using EmpireAtWar.Entities.MainMenu.Play;
 using EmpireAtWar.Entities.MainMenu.Settings;

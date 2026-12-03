@@ -1,10 +1,8 @@
 using System.Linq;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Controllers.Game;
-using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.Saves;
 
 namespace EmpireAtWar.Services.Analytics
 {

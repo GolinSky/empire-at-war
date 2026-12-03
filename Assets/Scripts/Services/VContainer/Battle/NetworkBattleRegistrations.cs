@@ -1,7 +1,7 @@
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities.Squadrons;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Orders;
-using EmpireAtWar.Commands.Game;
 using EmpireAtWar.Services.Networking;
 using EmpireAtWar.Services.Networking.Diagnostics;
 using EmpireAtWar.Services.Networking.Online;

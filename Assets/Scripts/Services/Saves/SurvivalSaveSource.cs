@@ -1,7 +1,6 @@
 using System.IO;
 using System.Linq;
-using EmpireAtWar.Entities.Game;
-using EmpireAtWar.Services.Battle;
+using EmpireAtWar.Battle.Flow;
 
 namespace EmpireAtWar.Services.Saves
 {

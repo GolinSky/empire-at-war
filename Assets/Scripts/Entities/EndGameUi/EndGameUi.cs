@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.Popups;
 using EmpireAtWar.Ui.Base;

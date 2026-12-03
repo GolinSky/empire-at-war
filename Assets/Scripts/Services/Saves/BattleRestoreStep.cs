@@ -1,6 +1,5 @@
 using System;
-using EmpireAtWar.Controllers.Game;
-using EmpireAtWar.Entities.Game;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Services.Camera;
 
 namespace EmpireAtWar.Services.Saves

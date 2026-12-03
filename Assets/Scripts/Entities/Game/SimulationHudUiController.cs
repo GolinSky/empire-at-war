@@ -1,4 +1,4 @@
-using EmpireAtWar.Controllers.Game;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Entities.CoreGameUi;
 using EmpireAtWar.Entities.MainMenu.Simulation;
 using EmpireAtWar.Lifecycle;

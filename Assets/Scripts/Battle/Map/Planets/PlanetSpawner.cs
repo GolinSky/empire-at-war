@@ -1,4 +1,4 @@
-using EmpireAtWar.Entities.Game;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Factory;
 

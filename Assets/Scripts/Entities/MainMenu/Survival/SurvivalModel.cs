@@ -1,7 +1,7 @@
 using System;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.Game;
 
 namespace EmpireAtWar.Entities.MainMenu.Survival
 {

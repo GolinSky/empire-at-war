@@ -1,6 +1,6 @@
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.EnemyFaction.Models;
-using EmpireAtWar.Entities.Game;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

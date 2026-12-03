@@ -1,7 +1,7 @@
 using System;
 using SurvivalModel = EmpireAtWar.Entities.MainMenu.Survival.SurvivalModel;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.MainMenu.Survival;
 using NUnit.Framework;
 using TMPro;

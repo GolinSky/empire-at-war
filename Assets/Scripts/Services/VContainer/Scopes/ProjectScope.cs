@@ -1,10 +1,10 @@
 using System;
 using System.Threading;
 using EmpireAtWar.Battle.Economy;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Entities.Fade;
-using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.MainMenu.Main;
 using EmpireAtWar.Entities.Tooltip;
 using EmpireAtWar.Lifecycle;

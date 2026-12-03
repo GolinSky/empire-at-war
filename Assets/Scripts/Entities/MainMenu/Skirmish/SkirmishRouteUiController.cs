@@ -1,8 +1,7 @@
 using System;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Commands.Game;
-using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Services.Audio;
 using EmpireAtWar.Services.Popups;
 using EmpireAtWar.Services.Settings;

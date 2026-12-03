@@ -1,4 +1,4 @@
-using EmpireAtWar.Controllers.Game;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.BattleNotifications;
 using EmpireAtWar.Ui.Base;

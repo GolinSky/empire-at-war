@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Services.Input;
 using UnityEngine.InputSystem;
 

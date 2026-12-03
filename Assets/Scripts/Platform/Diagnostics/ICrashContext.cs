@@ -1,7 +1,6 @@
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Controllers.Game;
-using EmpireAtWar.Entities.Game;
 
 namespace EmpireAtWar.Services.Diagnostics
 {

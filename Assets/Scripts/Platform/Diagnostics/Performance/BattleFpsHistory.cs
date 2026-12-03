@@ -1,7 +1,7 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System;
 using System.IO;
-using EmpireAtWar.Entities.Game;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Services.Timing;
 using UnityEngine;
 using UnityEngine.Profiling;

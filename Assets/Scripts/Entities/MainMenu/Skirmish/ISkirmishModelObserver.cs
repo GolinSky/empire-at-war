@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
-using EmpireAtWar.Entities.Game;
 
 namespace EmpireAtWar.Entities.MainMenu.Skirmish
 {

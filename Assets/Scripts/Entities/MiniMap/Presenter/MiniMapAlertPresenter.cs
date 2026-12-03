@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Models.MiniMap;
 using EmpireAtWar.Models.SkirmishCamera;

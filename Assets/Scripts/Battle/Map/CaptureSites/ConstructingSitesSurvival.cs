@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using EmpireAtWar.Services.Battle;
+using EmpireAtWar.Battle.Flow;
 
 namespace EmpireAtWar.Battle.Map
 {

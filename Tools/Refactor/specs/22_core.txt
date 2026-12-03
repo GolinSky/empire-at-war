@@ -1,0 +1,3 @@
+# W4 step 22: Core namespace (legacy roots end); EmpireAtWar.Lifecycle kept
+move Core Core EmpireAtWar.Core
+move Core/Lifecycle Core/Lifecycle =

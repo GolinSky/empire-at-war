@@ -3,10 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Components.Ship.Health.Overlay;
-using EmpireAtWar.Controllers.Game;
-using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Repository;
 using EmpireAtWar.Services.Settings;
@@ -56,9 +55,9 @@ namespace EmpireAtWar.Tests.Editor
             "EmpireAtWar.Battle.Orders.UnitHoverService",
             "EmpireAtWar.Entities.Tooltip.WorldTooltipPresenter",
             "EmpireAtWar.Services.Saves.BattleAutosave",
-            "EmpireAtWar.Services.Vision.EnemyBaseFogLift",
-            "EmpireAtWar.Services.Saves.BattleClock",
-            "EmpireAtWar.Services.Battle.BattleOutcomeService",
+            "EmpireAtWar.Battle.Flow.EnemyBaseFogLift",
+            "EmpireAtWar.Battle.Flow.BattleClock",
+            "EmpireAtWar.Battle.Flow.BattleOutcomeService",
             "EmpireAtWar.Entities.BattleNotifications.BattleNotificationUiController",
             "EmpireAtWar.Entities.PerformanceOverlay.PerformanceOverlayUiController",
             "EmpireAtWar.Entities.MainMenu.Settings.SettingsRouteUiController",

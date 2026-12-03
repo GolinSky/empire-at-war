@@ -1,0 +1,17 @@
+# W4 step 14: Battle/Flow
+move Entities/CoreGame Battle/Flow EmpireAtWar.Battle.Flow
+move Entities/Game Battle/Flow EmpireAtWar.Battle.Flow
+skip Entities/Game/SimulationHudUi.cs
+skip Entities/Game/SimulationHudUiController.cs
+skip Entities/Game/ISimulationHudPresenter.cs
+skip Entities/Game/SurvivalHudUi.cs
+skip Entities/Game/SurvivalHudUiController.cs
+skip Entities/Game/ISurvivalHudPresenter.cs
+skip Entities/Game/BattleDuration.cs
+move Services/BattleService Battle/Flow EmpireAtWar.Battle.Flow
+move Battle/Flow/IGameFlow.cs Battle/Flow EmpireAtWar.Battle.Flow
+move Services/Saves/BattleClock.cs Battle/Flow EmpireAtWar.Battle.Flow
+move Services/Vision/EnemyBaseFogLift.cs Battle/Flow EmpireAtWar.Battle.Flow
+move Entities/MainMenu/Simulation/SimulationBattleLauncher.cs Battle/Flow/Simulation EmpireAtWar.Battle.Flow
+move Services/Repository/BattleAssetPreload.cs Battle/Flow/Startup EmpireAtWar.Battle.Flow
+move Services/Repository/BattleAssetWarmup.cs Battle/Flow/Startup EmpireAtWar.Battle.Flow

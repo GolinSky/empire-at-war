@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Settings;
 using EmpireAtWar.Services.ShipAbilities;

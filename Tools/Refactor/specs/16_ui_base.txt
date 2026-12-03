@@ -1,0 +1,14 @@
+# W4 step 16: Ui/Base
+move Components/Ui Ui/Base/Widgets EmpireAtWar.Ui.Base
+move Components/Ui/Tooltip Ui/Base/Tooltip EmpireAtWar.Ui.Base.Tooltip
+skip Components/Ui/HeroCardPalette.cs     # -> Ui/Hud/Economy
+move Entities/Fade Ui/Base/Fade EmpireAtWar.Ui.Base
+move Services/Fade Ui/Base/Fade EmpireAtWar.Ui.Base
+move Entities/Popups Ui/Base/Popups EmpireAtWar.Ui.Base.Popups
+move Services/Popups Ui/Base/Popups EmpireAtWar.Ui.Base.Popups
+move Services/UiRouting Ui/Base EmpireAtWar.Ui.Base
+move Entities/Tooltip Ui/Base/Tooltip EmpireAtWar.Ui.Base.Tooltip
+move Services/Tooltip Ui/Base/Tooltip EmpireAtWar.Ui.Base.Tooltip
+move Entities/TutorialUi/TutorialAnchor.cs Ui/Base/Anchors EmpireAtWar.Ui.Base.Anchors
+move Entities/TutorialUi/TutorialAnchorTracker.cs Ui/Base/Anchors EmpireAtWar.Ui.Base.Anchors
+move Services/Tutorial/TutorialAnchorId.cs Ui/Base/Anchors EmpireAtWar.Ui.Base.Anchors

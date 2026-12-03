@@ -1,6 +1,6 @@
-using EmpireAtWar.Entities.Game;
 using global::VContainer;
 using UnityEngine;
+using EmpireAtWar.Battle.Flow;
 
 namespace EmpireAtWar.Services.VContainer
 {

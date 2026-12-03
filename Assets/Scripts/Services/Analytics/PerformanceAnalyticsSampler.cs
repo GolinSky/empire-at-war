@@ -1,6 +1,5 @@
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Controllers.Game;
-using EmpireAtWar.Entities.Game;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Timing;
 using UnityEngine;

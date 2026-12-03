@@ -1,7 +1,6 @@
 using System;
 using System.Linq;
-using EmpireAtWar.Controllers.Game;
-using EmpireAtWar.Entities.Game;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Entities.MainMenu;
 using EmpireAtWar.Entities.MainMenu.Main;
 using EmpireAtWar.Entities.MainMenu.Online;

@@ -1,7 +1,7 @@
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Lifecycle;
 using System;
 using EmpireAtWar.Ui.Base;
-using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Components.Ui.Tooltip;
 using EmpireAtWar.Entities.Tooltip;
 using EmpireAtWar.Services.Tooltip;

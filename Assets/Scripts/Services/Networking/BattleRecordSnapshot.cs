@@ -1,9 +1,7 @@
 using System;
 using System.Linq;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.Game;
-using EmpireAtWar.Services.Battle;
-using EmpireAtWar.Services.Saves;
 using UnityEngine;
 
 namespace EmpireAtWar.Services.Networking

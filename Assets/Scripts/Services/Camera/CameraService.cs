@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
-using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Models.SkirmishCamera;
 using EmpireAtWar.Services.Settings;
 using EmpireAtWar.Services.Input;

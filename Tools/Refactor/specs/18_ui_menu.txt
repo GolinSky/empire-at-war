@@ -1,0 +1,14 @@
+# W4 step 18: Ui/Menu
+move Entities/MainMenu/MainMenuOrchestrator.cs Ui/Menu EmpireAtWar.Ui.Menu
+move Entities/MainMenu/Main Ui/Menu/Main EmpireAtWar.Ui.Menu.Main
+move Entities/MainMenu/Online Ui/Menu/Online EmpireAtWar.Ui.Menu.Online
+move Entities/MainMenu/Play Ui/Menu/Play EmpireAtWar.Ui.Menu.Play
+move Entities/MainMenu/ServerBrowser Ui/Menu/ServerBrowser EmpireAtWar.Ui.Menu.ServerBrowser
+move Entities/MainMenu/Settings Ui/Menu/Settings EmpireAtWar.Ui.Menu.Settings
+move Entities/MainMenu/Simulation Ui/Menu/Simulation EmpireAtWar.Ui.Menu.Simulation
+move Entities/MainMenu/SinglePlayer Ui/Menu/SinglePlayer EmpireAtWar.Ui.Menu.SinglePlayer
+move Entities/MainMenu/Skirmish Ui/Menu/Skirmish EmpireAtWar.Ui.Menu.Skirmish
+move Entities/MainMenu/Survival Ui/Menu/Survival EmpireAtWar.Ui.Menu.Survival
+move Entities/MainMenu/Tutorial Ui/Menu/Tutorial EmpireAtWar.Ui.Menu.Tutorial
+move Entities/Loading Ui/Menu/Loading EmpireAtWar.Ui.Menu
+move Entities/Saves Ui/Menu/Saves EmpireAtWar.Ui.Menu

@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using EmpireAtWar.Entities.Game;
+using EmpireAtWar.Battle.Flow;
 
 namespace EmpireAtWar.Services.Saves
 {

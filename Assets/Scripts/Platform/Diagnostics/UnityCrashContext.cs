@@ -1,8 +1,7 @@
 using System.Globalization;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Controllers.Game;
-using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Services.Versioning;
 using UnityEngine;
 using UnityEngine.CrashReportHandler;

@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Services.Saves;
 using EmpireAtWar.Services.Input;
@@ -7,9 +8,7 @@ using EmpireAtWar.Entities.Tooltip;
 using EmpireAtWar.Services.Tooltip;
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Entities.CoreGameUi;
-using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.MainMenu.Settings;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Navigation;

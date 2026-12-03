@@ -1,7 +1,7 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Models.MiniMap;
 using EmpireAtWar.Lifecycle;
 

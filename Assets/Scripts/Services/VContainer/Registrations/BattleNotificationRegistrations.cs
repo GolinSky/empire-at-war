@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Entities.BattleNotifications;
-using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Services.BattleNotifications;
 using global::VContainer;
 

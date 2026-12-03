@@ -1,8 +1,7 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Controllers.Game;
-using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.Menu;
 using EmpireAtWar.Entities.Saves;
 using EmpireAtWar.Services.Input;

@@ -1,5 +1,6 @@
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Orders;
@@ -7,10 +8,8 @@ using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Components.Ui.Tooltip;
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Commands.Game;
 using EmpireAtWar.Entities.UnitActions.Controller;
 using EmpireAtWar.Entities.UnitActions.Ui;
-using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Ui.Base;
 using NUnit.Framework;

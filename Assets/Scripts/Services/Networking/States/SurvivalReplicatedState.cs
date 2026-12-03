@@ -1,6 +1,6 @@
 using System;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.Game;
 using UnityEngine;
 
 namespace EmpireAtWar.Services.Networking.States

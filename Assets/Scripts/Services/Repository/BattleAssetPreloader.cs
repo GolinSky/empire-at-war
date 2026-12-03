@@ -1,7 +1,7 @@
 using System;
 using System.Threading;
-using EmpireAtWar.Entities.Game;
 using UnityEngine;
+using EmpireAtWar.Battle.Flow;
 
 namespace EmpireAtWar.Repository
 {

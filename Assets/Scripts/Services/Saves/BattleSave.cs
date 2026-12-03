@@ -1,6 +1,6 @@
 using System;
-using EmpireAtWar.Entities.Game;
 using UnityEngine;
+using EmpireAtWar.Battle.Flow;
 
 namespace EmpireAtWar.Services.Saves
 {

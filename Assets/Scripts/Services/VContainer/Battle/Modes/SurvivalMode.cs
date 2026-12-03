@@ -1,10 +1,10 @@
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Analytics;
-using EmpireAtWar.Services.Battle;
 using EmpireAtWar.Services.BattleNotifications;
 using EmpireAtWar.Services.Networking.Online;
 using EmpireAtWar.Services.Networking.States;

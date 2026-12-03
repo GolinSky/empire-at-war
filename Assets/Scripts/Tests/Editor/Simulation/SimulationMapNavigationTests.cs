@@ -1,7 +1,7 @@
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.Game;
 using NUnit.Framework;
 using UnityEngine;
 

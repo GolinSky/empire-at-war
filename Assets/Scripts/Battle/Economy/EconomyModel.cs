@@ -1,5 +1,5 @@
 using System;
-using EmpireAtWar.Entities.Game;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Mvc;
 using VContainer;
 using EmpireAtWar.Lifecycle;

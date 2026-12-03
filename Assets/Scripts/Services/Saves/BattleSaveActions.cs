@@ -1,7 +1,6 @@
 using System;
 using System.Threading.Tasks;
-using EmpireAtWar.Commands.Game;
-using EmpireAtWar.Entities.Game;
+using EmpireAtWar.Battle.Flow;
 
 namespace EmpireAtWar.Services.Saves
 {

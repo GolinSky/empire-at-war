@@ -86,7 +86,10 @@ class SourceFile:
         self.extension_methods = set()
         self.usings = set()
         self._scan()
-        self.ids = set(IDENT.findall(self.code))
+        # strings kept: interpolation holes ($"{BattleClock.Now}") reference types too
+        no_comments = re.sub(r"/\*.*?\*/", " ", self.text, flags=re.S)
+        no_comments = re.sub(r"(?m)^\s*//.*$", " ", no_comments)
+        self.ids = set(IDENT.findall(no_comments))
 
     def _scan(self):
         for m in re.finditer(r"^\s*(?:global\s+)?using\s+(?!static\b)([A-Za-z_][\w.]*)\s*;", self.code, re.M):
@@ -269,6 +272,8 @@ def main():
         if not f.namespaces:
             print(f"WARN no namespace in {src} (left global)")
             continue
+        if ns == "=":  # keep namespace (e.g. Mirror *Message types)
+            ns = f.namespace
         new_ns_of[src] = ns
         for t in f.types:
             moved_types[t] = (f.namespace, ns)

@@ -8,7 +8,6 @@ using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using System.Collections.Generic;
 using EmpireAtWar.Mvc;
-using EmpireAtWar.Services.Battle;
 using EmpireAtWar.Services.Layer;
 using EmpireAtWar.Services.Timing;
 using UnityEngine;
