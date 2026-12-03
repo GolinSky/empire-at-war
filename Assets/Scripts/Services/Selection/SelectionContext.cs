@@ -21,7 +21,7 @@ namespace EmpireAtWar.Services.Battle
 
         public IEntity Entity => _entries.Count > 0 ? _entries[0].Entity : null;
         public IReadOnlyList<IEntity> Entities => _readOnlyEntities;
-        public IEntitySelectionFacade SelectionFacade =>
+        public ISelectionFacade SelectionFacade =>
             _entries.Count > 0 ? _entries[0].Command : null;
         public SelectionType SelectionType { get; private set; } = SelectionType.None;
         public bool HasSelectable => _entries.Count > 0;

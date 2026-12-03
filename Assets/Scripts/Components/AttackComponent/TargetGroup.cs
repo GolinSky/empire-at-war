@@ -23,7 +23,7 @@ namespace EmpireAtWar.Components.AttackComponent
             remove => _shipUnitsProvider.OnDestroy -= value;
         }
 
-        private IHealthFacade HealthFacade { get; }
+        private IDamageableFacade HealthFacade { get; }
 
         public bool IsDestroyed => _shipUnitsProvider == null || _shipUnitsProvider.IsDestroyed;
         public ShipClass TargetClass => _shipUnitsProvider.ShipClass;
@@ -34,7 +34,7 @@ namespace EmpireAtWar.Components.AttackComponent
         public HardPointType HardPointType => _hardPointType;
         public List<IHardPointModel> Units { get; }
 
-        public TargetGroup(IHealthModelObserver shipUnitsProvider, IHealthFacade healthFacade, HardPointType hardPointType, IEntity targetEntity)
+        public TargetGroup(IHealthModelObserver shipUnitsProvider, IDamageableFacade healthFacade, HardPointType hardPointType, IEntity targetEntity)
         {
             _targetEntity = targetEntity;
             _shipUnitsProvider = shipUnitsProvider;
@@ -44,7 +44,7 @@ namespace EmpireAtWar.Components.AttackComponent
         }
 
         /// <summary>Focuses fire on one hardpoint the player picked explicitly.</summary>
-        public TargetGroup(IHealthModelObserver shipUnitsProvider, IHealthFacade healthFacade, IHardPointModel hardPoint, IEntity targetEntity)
+        public TargetGroup(IHealthModelObserver shipUnitsProvider, IDamageableFacade healthFacade, IHardPointModel hardPoint, IEntity targetEntity)
         {
             _targetEntity = targetEntity;
             _shipUnitsProvider = shipUnitsProvider;
@@ -108,7 +108,7 @@ namespace EmpireAtWar.Components.AttackComponent
             HealthFacade.ApplyDamage(damage, damageType, id);
         }
 
-        public bool IsFrom(IHealthFacade healthFacade) =>
+        public bool IsFrom(IDamageableFacade healthFacade) =>
             HealthFacade != null && HealthFacade == healthFacade;
 
         // The health model, not the facade: online clients share one no-damage facade across every target.

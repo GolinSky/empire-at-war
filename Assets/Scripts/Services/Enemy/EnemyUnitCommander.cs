@@ -630,7 +630,7 @@ namespace EmpireAtWar.Services.Enemy
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "scuttle",
                 FormattableString.Invariant($"entity={ship.Id};hull={health.Hull:F0}"));
             // Precision strike goes straight to the hull; twice the remaining hull and shields ends the ship.
-            ship.GetFacade<IHealthFacade>().ApplyDamage(2f * (health.Hull + health.Shields) + 1f,
+            ship.GetFacade<IDamageableFacade>().ApplyDamage(2f * (health.Hull + health.Shields) + 1f,
                 DamageType.PrecisionStrike, 0);
         }
 

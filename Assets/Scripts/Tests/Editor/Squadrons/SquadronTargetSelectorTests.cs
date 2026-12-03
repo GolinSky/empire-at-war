@@ -709,7 +709,7 @@ namespace EmpireAtWar.Tests.Editor
             public TargetPreference PreferredTarget => throw new NotSupportedException();
             public float GetEngagementRange(ShipClass targetClass) => throw new NotSupportedException();
             public void AddTarget(TargetGroup attackData, AttackType attackType) { }
-            public bool HasTarget(IHealthFacade healthFacade) => throw new NotSupportedException();
+            public bool HasTarget(IDamageableFacade healthFacade) => throw new NotSupportedException();
             public bool HasEnoughRange(float distance, float contactDistance, ShipClass targetClass) => throw new NotSupportedException();
             public bool IsWithinReach(float distance, float contactDistance, ShipClass targetClass) => throw new NotSupportedException();
             public bool MainBatteryReaches(IEntity target, float contactDistance, float reachFactor, bool isHolding) => throw new NotSupportedException();
@@ -736,7 +736,7 @@ namespace EmpireAtWar.Tests.Editor
             item.transform.position = Vector3.forward * distance;
             var facades = new List<IEntityFacade> { new EntityTransformFacade(item.transform), new CombatSpy() };
             if (hasFootprint)
-                facades.Add(new ShipVisionFootprint(item.transform, _candidates.Count + 1, new[]
+                facades.Add(new ShipVisionFootprintFacade(item.transform, _candidates.Count + 1, new[]
                 {
                     new Vector2(-5f, -10f), new Vector2(5f, -10f), new Vector2(0f, 10f)
                 }));

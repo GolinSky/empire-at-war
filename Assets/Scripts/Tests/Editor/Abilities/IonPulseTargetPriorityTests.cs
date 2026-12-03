@@ -222,7 +222,7 @@ namespace EmpireAtWar.Tests.Editor
             public IShipAbility Create(ShipAbilityDefinition definition) => throw new InvalidOperationException();
         }
 
-        private sealed class FakeCaster : IShipAbilityFacade, IUnitOrderObserverFacade
+        private sealed class FakeCaster : IAbilityCasterFacade, IUnitOrderObserverFacade
         {
             private IEntity _attackTarget;
 

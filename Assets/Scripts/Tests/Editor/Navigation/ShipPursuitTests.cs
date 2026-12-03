@@ -1972,7 +1972,7 @@ namespace EmpireAtWar.Tests.Movement
             abilities.Clear();
         }
 
-        private sealed class AbilityCaster : IShipAbilityFacade
+        private sealed class AbilityCaster : IAbilityCasterFacade
         {
             private readonly Movement _movement;
             public IReadOnlyList<ShipAbilitySlot> Slots { get; }
@@ -2125,8 +2125,8 @@ namespace EmpireAtWar.Tests.Movement
 
         private sealed class AnchorAbility : IStoppableShipAbility
         {
-            private IShipAbilityFacade _caster;
-            public void Start(IShipAbilityFacade caster, ShipAbilityDefinition definition, IEntity target)
+            private IAbilityCasterFacade _caster;
+            public void Start(IAbilityCasterFacade caster, ShipAbilityDefinition definition, IEntity target)
             {
                 _caster = caster;
                 caster.Modifiers.AddMovementAnchor();
@@ -2143,7 +2143,7 @@ namespace EmpireAtWar.Tests.Movement
         private sealed class RecordingAbility : IShipAbility
         {
             public int StartCount { get; private set; }
-            public void Start(IShipAbilityFacade caster, ShipAbilityDefinition definition, IEntity target) => StartCount++;
+            public void Start(IAbilityCasterFacade caster, ShipAbilityDefinition definition, IEntity target) => StartCount++;
         }
 
         private sealed class Movement : IShipMovement
@@ -2223,7 +2223,7 @@ namespace EmpireAtWar.Tests.Movement
             {
                 if (type != AttackType.Base) MainTargetAdds++;
             }
-            public bool HasTarget(IHealthFacade healthFacade) => false;
+            public bool HasTarget(IDamageableFacade healthFacade) => false;
             public void ResetTarget() { }
             public bool SpreadsFire { get; private set; }
             public void SetSpreadFire(bool spreads) => SpreadsFire = spreads;
@@ -2251,7 +2251,7 @@ namespace EmpireAtWar.Tests.Movement
         }
 
         private sealed class Target : IEntity, IEntityTransformFacade, INavigationFootprintFacade, IStationHullFacade,
-            IHealthFacade, IUnitOrderObserverFacade
+            IDamageableFacade, IUnitOrderObserverFacade
         {
             public long Id { get; set; } = 1;
             public Health Health { get; } = new Health();
@@ -2277,7 +2277,7 @@ namespace EmpireAtWar.Tests.Movement
             public bool TryGetFacade<T>(out T facade) where T : IEntityFacade
             {
                 if ((HasStationHull || typeof(T) != typeof(IStationHullFacade)) &&
-                    (HasHealthFacade || typeof(T) != typeof(IHealthFacade)) &&
+                    (HasHealthFacade || typeof(T) != typeof(IDamageableFacade)) &&
                     (HasOrders || typeof(T) != typeof(IUnitOrderObserverFacade)) && this is T found)
                 { facade = found; return true; }
                 facade = default;

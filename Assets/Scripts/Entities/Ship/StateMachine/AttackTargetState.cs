@@ -215,7 +215,7 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
             _hasHardPointApproach = false;
             // Ordered attackers come past the cap split; a replacement pick over the cap attacks without a slot.
             _focusFire.TryClaim(_mainTargetEntity);
-            if (_mainTargetEntity.TryGetFacade(out IHealthFacade _))
+            if (_mainTargetEntity.TryGetFacade(out IDamageableFacade _))
             {
                 _attackData = _focusedHardPoint == null || _focusedHardPoint.IsDestroyed
                     ? _attackDataFactory.ConstructData(_mainTargetEntity)

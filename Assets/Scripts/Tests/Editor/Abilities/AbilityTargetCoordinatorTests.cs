@@ -267,11 +267,11 @@ namespace EmpireAtWar.Tests.Editor
         {
             public IEntity Target { get; private set; }
 
-            public void Start(IShipAbilityFacade caster, ShipAbilityDefinition definition, IEntity target) =>
+            public void Start(IAbilityCasterFacade caster, ShipAbilityDefinition definition, IEntity target) =>
                 Target = target;
         }
 
-        private sealed class FakeCaster : IShipAbilityFacade, IUnitOrderObserverFacade
+        private sealed class FakeCaster : IAbilityCasterFacade, IUnitOrderObserverFacade
         {
             private IEntity _attackTarget;
 

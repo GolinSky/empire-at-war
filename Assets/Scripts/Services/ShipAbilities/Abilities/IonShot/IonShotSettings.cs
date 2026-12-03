@@ -19,7 +19,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
 
         public override float GetEffectDuration(float activeDuration) => disableDuration;
 
-        public bool CanTarget(IShipAbilityFacade caster, IEntity target)
+        public bool CanTarget(IAbilityCasterFacade caster, IEntity target)
         {
             if (!target.TryGetFacade(out ICombatModifiersFacade _)) return false;
             foreach (IHardPointModel member in caster.Health.GetShipUnits(HardPointType.Any))

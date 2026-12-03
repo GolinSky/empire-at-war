@@ -94,10 +94,10 @@ namespace EmpireAtWar.Services.Battle
         private void SetHovered(IEntity entity)
         {
             if (ReferenceEquals(_hovered, entity)) return;
-            if (_hovered != null && _hovered.TryGetFacade(out IEntityHighlightFacade previous))
+            if (_hovered != null && _hovered.TryGetFacade(out IHighlightFacade previous))
                 previous.SetHovered(false);
             _hovered = entity;
-            if (_hovered != null && _hovered.TryGetFacade(out IEntityHighlightFacade current))
+            if (_hovered != null && _hovered.TryGetFacade(out IHighlightFacade current))
                 current.SetHovered(true);
         }
 

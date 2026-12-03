@@ -14,10 +14,10 @@ namespace EmpireAtWar.Services.ShipAbilities
 
         public static bool HasRule(ShipAbilityDefinition definition) => definition.Settings is IShipAbilityAutoUseRule;
 
-        public bool ShouldActivate(IShipAbilityFacade caster, ShipAbilityDefinition definition) =>
+        public bool ShouldActivate(IAbilityCasterFacade caster, ShipAbilityDefinition definition) =>
             definition.Settings is IShipAbilityAutoUseRule rule && rule.ShouldAutoActivate(_dependencies, caster);
 
-        public bool ShouldStop(IShipAbilityFacade caster, ShipAbilityDefinition definition) =>
+        public bool ShouldStop(IAbilityCasterFacade caster, ShipAbilityDefinition definition) =>
             definition.Settings is IShipAbilityAutoStopRule rule && rule.ShouldAutoStop(_dependencies, caster);
     }
 }

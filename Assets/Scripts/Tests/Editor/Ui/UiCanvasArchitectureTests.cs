@@ -370,7 +370,7 @@ namespace EmpireAtWar.Tests.Editor
             public ProductionSelectionContext(SelectionType selectionType) => SelectionType = selectionType;
             public IEntity Entity => null;
             public IReadOnlyList<IEntity> Entities => System.Array.Empty<IEntity>();
-            public IEntitySelectionFacade SelectionFacade => null;
+            public ISelectionFacade SelectionFacade => null;
             public SelectionType SelectionType { get; }
             public bool HasSelectable => SelectionType != SelectionType.None;
             public int Count => HasSelectable ? 1 : 0;

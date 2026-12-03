@@ -70,12 +70,12 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class HangarEvents : IHangarLaunchEvents
         {
-            public event Action<ISquadron> SquadronLaunched;
+            public event Action<ISquadronFacade> SquadronLaunched;
 
-            public void Launch(ISquadron squadron) => SquadronLaunched?.Invoke(squadron);
+            public void Launch(ISquadronFacade squadron) => SquadronLaunched?.Invoke(squadron);
         }
 
-        private sealed class SquadronSpy : ISquadron
+        private sealed class SquadronSpy : ISquadronFacade
         {
             public event Action Released { add { } remove { } }
             public long EntityId => 0;

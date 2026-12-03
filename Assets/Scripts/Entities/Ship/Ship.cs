@@ -112,7 +112,7 @@ namespace EmpireAtWar.Ship
             IUnitExplosionService unitExplosionService,
             ShipOrderRunner orders,
             long entityId,
-            IShipAbilityFacade abilityFacade,
+            IAbilityCasterFacade abilityFacade,
             ContainerLocal<IReadOnlyList<IMonoComponent>> monoComponents,
             IEntityScopeRelease scopeRelease,
             PlayerId owner, IShipService shipService, IShipData data, ShipType shipType)
@@ -288,7 +288,7 @@ namespace EmpireAtWar.Ship
         {
             IEntity enemy = args.item;
             IHealthModelObserver healthModel = enemy.HealthModel;
-            if (healthModel.HasUnits && enemy.TryGetFacade(out IHealthFacade healthFacade) &&
+            if (healthModel.HasUnits && enemy.TryGetFacade(out IDamageableFacade healthFacade) &&
                 !_weaponComponent.HasTarget(healthFacade))
             {
                 _weaponComponent.AddTarget(

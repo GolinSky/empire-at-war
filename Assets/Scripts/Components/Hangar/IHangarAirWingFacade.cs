@@ -15,6 +15,6 @@ namespace EmpireAtWar.Components.Hangar
         /// <summary>Free active slots that operational bays can fill from their remaining reserve.</summary>
         int PendingLaunchCount { get; }
 
-        ISquadron GetLaunched(int index);
+        ISquadronFacade GetLaunched(int index);
     }
 }

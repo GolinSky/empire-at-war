@@ -11,7 +11,7 @@ namespace EmpireAtWar.Entities.Ship.Abilities
 
         public ShipAbilityId Id { get; }
         public ShipAbilityDefinition Definition { get; }
-        public IShipAbilityFacade Owner { get; }
+        public IAbilityCasterFacade Owner { get; }
         // A restored cooldown can be longer than the recovery delay; the bar measures against the longer one.
         private float _recoveryTotal;
 
@@ -33,7 +33,7 @@ namespace EmpireAtWar.Entities.Ship.Abilities
             _ => 0f
         };
 
-        public ShipAbilitySlot(IShipAbilityFacade owner, ShipAbilityDefinition definition,
+        public ShipAbilitySlot(IAbilityCasterFacade owner, ShipAbilityDefinition definition,
             ShipAbilityId id)
         {
             Id = id;

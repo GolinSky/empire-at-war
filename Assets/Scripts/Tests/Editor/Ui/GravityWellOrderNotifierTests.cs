@@ -107,7 +107,7 @@ namespace EmpireAtWar.Tests.Editor
             public ISelectionContext OtherSelectionContext => throw new NotSupportedException();
             public IEntity Entity => Entities[0];
             public IReadOnlyList<IEntity> Entities { get; }
-            public IEntitySelectionFacade SelectionFacade => throw new NotSupportedException();
+            public ISelectionFacade SelectionFacade => throw new NotSupportedException();
             public SelectionType SelectionType => SelectionType.Ship;
             public bool HasSelectable => Entities.Count > 0;
             public int Count => Entities.Count;

@@ -242,12 +242,12 @@ namespace EmpireAtWar.Tests.Editor
             assignments.AddTarget(farSpot, isMine: true);
             assignments.AddTarget(new Vector3(-470f, 0f, 0f), isSatellitePad: true, captureRadius: PAD_RADIUS);
             assignments.RateTargets((target, defenders) => { });
-            var wings = new ISquadron[] { new Squadron(home), new Squadron(home) };
+            var wings = new ISquadronFacade[] { new Squadron(home), new Squadron(home) };
 
             assignments.BeginAssignment();
             assignments.AssignInZone(wings, Vector3.zero, 1000f, home, AddWing);
 
-            foreach (ISquadron wing in wings)
+            foreach (ISquadronFacade wing in wings)
             {
                 Assert.That(assignments.TryGetTarget(wing, out Vector3 target), Is.True);
                 Assert.That(target, Is.EqualTo(nearSpot), "The whole group lands on the base-side mining spot.");
@@ -274,7 +274,7 @@ namespace EmpireAtWar.Tests.Editor
             var wing = new Squadron(home);
 
             assignments.BeginAssignment();
-            assignments.AssignInZone(new ISquadron[] { wing }, Vector3.zero, 1000f, home, AddWing);
+            assignments.AssignInZone(new ISquadronFacade[] { wing }, Vector3.zero, 1000f, home, AddWing);
 
             Assert.That(assignments.TryGetTarget(wing, out Vector3 target), Is.True);
             Assert.That(target, Is.EqualTo(padSpot),
@@ -294,16 +294,16 @@ namespace EmpireAtWar.Tests.Editor
             assignments.AddTarget(free, isMine: true);
             assignments.RateTargets((target, defenders) => { if (target == contested) AddWings(defenders, 2); });
             var lone = new Squadron(home);
-            var group = new ISquadron[] { new Squadron(home), new Squadron(home), new Squadron(home) };
+            var group = new ISquadronFacade[] { new Squadron(home), new Squadron(home), new Squadron(home) };
 
             assignments.BeginAssignment();
-            assignments.AssignInZone(new ISquadron[] { lone }, Vector3.zero, 1000f, home, AddWing);
+            assignments.AssignInZone(new ISquadronFacade[] { lone }, Vector3.zero, 1000f, home, AddWing);
             assignments.TryGetTarget(lone, out Vector3 loneTarget);
             assignments.BeginAssignment();
             assignments.AssignInZone(group, Vector3.zero, 1000f, home, AddWing);
 
             Assert.That(loneTarget, Is.EqualTo(free), "One wing cannot beat two defenders: it takes the next spot.");
-            foreach (ISquadron wing in group)
+            foreach (ISquadronFacade wing in group)
             {
                 Assert.That(assignments.TryGetTarget(wing, out Vector3 target), Is.True);
                 Assert.That(target, Is.EqualTo(contested), "Three wings beat two defenders and fight for the spot.");
@@ -323,7 +323,7 @@ namespace EmpireAtWar.Tests.Editor
             assignments.AddTarget(nearSpot, isMine: true);
             assignments.AddTarget(farSpot, isMine: true);
             assignments.RateTargets((target, defenders) => { });
-            var wings = new ISquadron[EnemySquadronCaptureAssignments.SPLIT_GROUP_WINGS];
+            var wings = new ISquadronFacade[EnemySquadronCaptureAssignments.SPLIT_GROUP_WINGS];
             for (int i = 0; i < wings.Length; i++) wings[i] = new Squadron(home);
 
             assignments.BeginAssignment();
@@ -331,7 +331,7 @@ namespace EmpireAtWar.Tests.Editor
 
             int atNear = 0;
             int atFar = 0;
-            foreach (ISquadron wing in wings)
+            foreach (ISquadronFacade wing in wings)
             {
                 assignments.TryGetTarget(wing, out Vector3 target);
                 if (target == nearSpot) atNear++;
@@ -362,13 +362,13 @@ namespace EmpireAtWar.Tests.Editor
 
             assignments.RateTargets(rate);
             assignments.BeginAssignment();
-            assignments.AssignInZone(new ISquadron[] { wing }, Vector3.zero, 1000f, home, AddWing);
+            assignments.AssignInZone(new ISquadronFacade[] { wing }, Vector3.zero, 1000f, home, AddWing);
             assignments.TryGetTarget(wing, out Vector3 freeTarget);
 
             padContested = true;
             assignments.RateTargets(rate);
             assignments.BeginAssignment();
-            assignments.AssignInZone(new ISquadron[] { wing }, Vector3.zero, 1000f, home, AddWing);
+            assignments.AssignInZone(new ISquadronFacade[] { wing }, Vector3.zero, 1000f, home, AddWing);
             assignments.TryGetTarget(wing, out Vector3 foughtTarget);
 
             Assert.That(freeTarget, Is.EqualTo(freePad), "With no winnable spot the wing takes the free pad.");
@@ -390,14 +390,14 @@ namespace EmpireAtWar.Tests.Editor
             }
             // The base-side spot is held by one defender: a two-wing part wins it.
             assignments.RateTargets((target, defenders) => { if (target == spots[0]) AddWings(defenders, 1); });
-            var wings = new ISquadron[5];
+            var wings = new ISquadronFacade[5];
             for (int i = 0; i < wings.Length; i++) wings[i] = new Squadron(home);
 
             assignments.BeginAssignment();
             assignments.AssignInZone(wings, Vector3.zero, 1000f, home, AddWing, spread: true);
 
             var counts = new Dictionary<Vector3, int>();
-            foreach (ISquadron wing in wings)
+            foreach (ISquadronFacade wing in wings)
             {
                 Assert.That(assignments.TryGetTarget(wing, out Vector3 target), Is.True, "No wing is left idle.");
                 counts[target] = counts.TryGetValue(target, out int count) ? count + 1 : 1;
@@ -419,19 +419,19 @@ namespace EmpireAtWar.Tests.Editor
             assignments.AddTarget(spot, isMine: true);
             assignments.AddTarget(pad, isSatellitePad: true, captureRadius: PAD_RADIUS);
             assignments.RateTargets((target, defenders) => AddWings(defenders, 5));
-            var wings = new ISquadron[] { new Squadron(home), new Squadron(home) };
+            var wings = new ISquadronFacade[] { new Squadron(home), new Squadron(home) };
 
             assignments.BeginAssignment();
             assignments.AssignInZone(wings, Vector3.zero, 1000f, home, AddWing, spread: true);
 
-            foreach (ISquadron wing in wings)
+            foreach (ISquadronFacade wing in wings)
             {
                 Assert.That(assignments.TryGetTarget(wing, out Vector3 target), Is.True);
                 Assert.That(target, Is.EqualTo(Vector3.zero), "Group A holds the zone centre instead.");
             }
         }
 
-        private static void AddWing(ISquadron squadron, ForceComposition force) => AddWings(force, 1);
+        private static void AddWing(ISquadronFacade squadron, ForceComposition force) => AddWings(force, 1);
 
         // Equal units on both sides: N wings against M defenders is an N / M advantage.
         private static void AddWings(ForceComposition force, int count)
@@ -480,7 +480,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(first, Is.Not.EqualTo(second));
         }
 
-        private sealed class Squadron : ISquadron
+        private sealed class Squadron : ISquadronFacade
         {
             public event Action Released { add { } remove { } }
             public long EntityId => 0;

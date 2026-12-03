@@ -158,7 +158,7 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 Vector2[] localHull = { new Vector2(2f, 3f), new Vector2(5f, 3f), new Vector2(2f, 7f) };
-                var footprint = new ShipVisionFootprint(owner.transform, 37, localHull);
+                var footprint = new ShipVisionFootprintFacade(owner.transform, 37, localHull);
                 IReadOnlyList<Vector2> first = footprint.WorldHull;
                 Assert.That(first[0], Is.EqualTo(new Vector2(2f, 3f)));
                 owner.transform.SetPositionAndRotation(new Vector3(100f, 900f, 200f),
@@ -191,7 +191,7 @@ namespace EmpireAtWar.Tests.Editor
             GameObject owner = new GameObject(nameof(VisionHullGeometryTests));
             try
             {
-                var footprint = new ShipVisionFootprint(owner.transform, 37, _wedge);
+                var footprint = new ShipVisionFootprintFacade(owner.transform, 37, _wedge);
                 Assert.That(VisionHullGeometry.IntersectsCircle(footprint.WorldHull, new Vector2(0f, 55f), 10f),
                     Is.True);
                 owner.transform.rotation = Quaternion.Euler(0f, 90f, 0f);

@@ -31,10 +31,10 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
         public override float GetEffectDuration(float activeDuration) => disableDuration;
 
         // The hull cannot turn during the hyperspace arrival, so the pulse waits until the ship is in the battle.
-        public bool IsReady(IShipAbilityFacade caster) =>
+        public bool IsReady(IAbilityCasterFacade caster) =>
             !(caster.Entity.TryGetFacade(out IShipArrivalFacade arrival) && arrival.IsArriving);
 
-        public bool CanTarget(IShipAbilityFacade caster, IEntity target) => !target.HealthModel.ShipClass.IsStrikecraft();
+        public bool CanTarget(IAbilityCasterFacade caster, IEntity target) => !target.HealthModel.ShipClass.IsStrikecraft();
 
         // Automatic order: station, then Dreadnought > BattleCruiser > Capital, then any other ship.
         public int GetTargetPriority(IEntity target)

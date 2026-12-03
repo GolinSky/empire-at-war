@@ -4,6 +4,6 @@ namespace EmpireAtWar.Services.ShipAbilities
 {
     public interface IShipAbilityReadiness
     {
-        bool IsReady(IShipAbilityFacade caster);
+        bool IsReady(IAbilityCasterFacade caster);
     }
 }

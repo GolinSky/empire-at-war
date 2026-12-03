@@ -14,7 +14,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
 
         public AssaultAbility(AssaultSettings settings) { _settings = settings; }
 
-        public void Start(IShipAbilityFacade caster, ShipAbilityDefinition definition, IEntity target)
+        public void Start(IAbilityCasterFacade caster, ShipAbilityDefinition definition, IEntity target)
         {
             if (!caster.Entity.TryGetFacade(out IAttackFacade attack))
                 throw new InvalidOperationException($"{nameof(AssaultAbility)} requires an {nameof(IAttackFacade)} on the caster.");

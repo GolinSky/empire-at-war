@@ -11,7 +11,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
         private readonly IBattleAreaWriter _areas;
         private readonly GravityWellEffects _effects;
         private readonly GravityWellSettings _settings;
-        private IShipAbilityFacade _caster;
+        private IAbilityCasterFacade _caster;
         private Transform _casterTransform;
         private IGravityWellEmitterFacade _emitter;
         private GravityWellRingVfx _view;
@@ -23,7 +23,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
             _settings = settings;
         }
 
-        public void Start(IShipAbilityFacade caster, ShipAbilityDefinition definition, IEntity target)
+        public void Start(IAbilityCasterFacade caster, ShipAbilityDefinition definition, IEntity target)
         {
             Stop();
             _caster = caster;
@@ -34,7 +34,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
             _effects.StartEmitter(_emitter);
             _areas.Register(BattleAreaLayer.SpawnBlock, caster.Entity.Owner, _casterTransform, definition.Range);
             _view = _effects.Show(_settings.ViewPrefab, caster.Entity.Owner, _casterTransform, definition.Range,
-                caster.Entity.GetFacade<IEntitySelectionObserverFacade>().Selection);
+                caster.Entity.GetFacade<ISelectionObserverFacade>().Selection);
         }
 
         public void Stop()

@@ -46,12 +46,12 @@ namespace EmpireAtWar.Ship
             builder.RegisterInstance(_shipType);
             builder.RegisterInstance(_pose);
             builder.RegisterInstance(Data).AsSelf().As<IShipData, IShipMoveData, IRadarData, IHangarData>();
-            builder.Register(resolver => new ShipVisionFootprint(View.transform,
+            builder.Register(resolver => new ShipVisionFootprintFacade(View.transform,
                     resolver.Resolve<long>(), Data.VisionHull), Lifetime.Singleton).AsImplementedInterfaces();
             EntityFeatureBindings.RegisterSelection(builder, Bindings, SelectionType.Ship, SelectionType.Ship);
             if (Data.ShipClass is ShipClass.HeavyCruiser or ShipClass.Capital or ShipClass.BattleCruiser or ShipClass.Dreadnought)
             {
-                builder.Register(resolver => new ShipMarqueeHull(View.transform,
+                builder.Register(resolver => new ShipMarqueeHullFacade(View.transform,
                     resolver.Resolve<ShipSpawnClearance>().GetLocalHullBounds(_shipType)), Lifetime.Singleton)
                     .AsImplementedInterfaces();
             }
@@ -97,7 +97,7 @@ namespace EmpireAtWar.Ship
             if (Data.Abilities.Contains(ShipAbilityId.CompositeBeam) || Data.Abilities.Contains(ShipAbilityId.XystonSuperlaser))
                 builder.Register<CompositeBeamFacade>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<ShipOrderFacade>(Lifetime.Singleton).AsImplementedInterfaces();
-            builder.Register<ShipCombatObserverFacade>(Lifetime.Singleton).AsImplementedInterfaces();
+            builder.Register<UnitCombatObserverFacade>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<ShipDestroyFacade>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<ShipTooltipFacade>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<ShipSaveFacade>(Lifetime.Singleton).AsImplementedInterfaces();

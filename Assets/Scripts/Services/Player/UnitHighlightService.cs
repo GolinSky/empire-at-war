@@ -20,7 +20,7 @@ namespace EmpireAtWar.Services.Player
         private readonly IUnitOrderService _orders;
         private readonly ILocalPlayer _localPlayer;
         private readonly IEntityLocator _entities;
-        private readonly List<(IEntity Entity, IEntityHighlightFacade Facade, float ExpiresAt)> _targets = new();
+        private readonly List<(IEntity Entity, IHighlightFacade Facade, float ExpiresAt)> _targets = new();
 
         public UnitHighlightService(UnitHighlightSettings settings, IUnitOrderService orders,
             ILocalPlayer localPlayer, IEntityLocator entities)
@@ -69,7 +69,7 @@ namespace EmpireAtWar.Services.Player
                 order.Target.IsHiddenByFog() ||
                 !_entities.TryGetEntity(order.Target.Id, out IEntity current) ||
                 !ReferenceEquals(current, order.Target) ||
-                !order.Target.TryGetFacade(out IEntityHighlightFacade facade))
+                !order.Target.TryGetFacade(out IHighlightFacade facade))
                 return;
 
             float expiresAt = Time.time + _settings.AttackDuration;

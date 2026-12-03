@@ -94,14 +94,14 @@ namespace EmpireAtWar.Services.Networking
         public void OnAbilityFire(ShipAbilityFireMessage message)
         {
             if (_entities.TryGetEntity(message.CasterId, out IEntity casterEntity) &&
-                casterEntity.TryGetFacade(out IShipAbilityFacade caster))
+                casterEntity.TryGetFacade(out IAbilityCasterFacade caster))
                 _abilities.FireReplica(caster, message.Ability, message.Fire);
         }
 
         public void OnAbility(ShipAbilityEventMessage message)
         {
             if (!_entities.TryGetEntity(message.CasterId, out IEntity casterEntity) ||
-                !casterEntity.TryGetFacade(out IShipAbilityFacade caster)) return;
+                !casterEntity.TryGetFacade(out IAbilityCasterFacade caster)) return;
             if (message.Canceled)
             {
                 _abilities.CancelReplica(caster, message.Ability);

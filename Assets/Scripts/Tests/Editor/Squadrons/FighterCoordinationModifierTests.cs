@@ -111,7 +111,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(modifiers.SpeedMultiplier, Is.EqualTo(1.3f));
         }
 
-        private sealed class TestUnit : IEntity, IShipAbilityFacade, ICombatModifiersFacade,
+        private sealed class TestUnit : IEntity, IAbilityCasterFacade, ICombatModifiersFacade,
             IUnitTypeFacade, IEntityTransformFacade, IHealthModelObserver, IHardPointModel
         {
             public long Id { get; }

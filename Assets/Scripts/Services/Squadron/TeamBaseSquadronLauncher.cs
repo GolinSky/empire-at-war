@@ -25,7 +25,7 @@ namespace EmpireAtWar.Services.Squadrons
             _spawner = spawner;
         }
 
-        public bool TryLaunchFromStation(PlayerId owner, SquadronType squadronType, out ISquadron squadron)
+        public bool TryLaunchFromStation(PlayerId owner, SquadronType squadronType, out ISquadronFacade squadron)
         {
             if (_ownStation.TryLaunchFromStation(owner, squadronType, out squadron)) return true;
 

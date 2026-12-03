@@ -6,7 +6,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
 {
     public sealed class FighterReinforcementsAbility : IShipAbility
     {
-        public void Start(IShipAbilityFacade caster, ShipAbilityDefinition definition, IEntity target) =>
-            caster.Entity.GetFacade<IHangarCommand>().TryLaunchReplacement();
+        public void Start(IAbilityCasterFacade caster, ShipAbilityDefinition definition, IEntity target) =>
+            caster.Entity.GetFacade<IHangarFacade>().TryLaunchReplacement();
     }
 }

@@ -118,7 +118,7 @@ namespace EmpireAtWar.Services.PlayerCommands
             if (_battle.State is not (BattleState.Running or BattleState.Paused) || command.Issuer.IsNone ||
                 !_entities.TryGetEntity(command.TargetId, out IEntity ship) || ship.Owner != command.Issuer ||
                 !ship.IsShip() || ship.HealthModel.IsDestroyed ||
-                !ship.TryGetFacade(out IEntityDestroyFacade destroyFacade))
+                !ship.TryGetFacade(out IDestroyFacade destroyFacade))
                 return;
 
             destroyFacade.Destroy();

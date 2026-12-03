@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace EmpireAtWar.Entities.Ship.EntityFacades
 {
-    public sealed class ShipVisionFootprint : IVisionFootprintFacade
+    public sealed class ShipVisionFootprintFacade : IVisionFootprintFacade
     {
         private readonly Transform _transform;
         private readonly IReadOnlyList<Vector2> _localHull;
@@ -13,7 +13,7 @@ namespace EmpireAtWar.Entities.Ship.EntityFacades
         private Matrix4x4 _lastMatrix;
         private Rect _worldBounds;
 
-        public ShipVisionFootprint(Transform transform, long entityId, IReadOnlyList<Vector2> localHull)
+        public ShipVisionFootprintFacade(Transform transform, long entityId, IReadOnlyList<Vector2> localHull)
         {
             _transform = transform;
             EntityId = entityId;

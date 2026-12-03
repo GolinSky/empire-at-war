@@ -23,7 +23,7 @@ namespace EmpireAtWar.Entities.Ship.Abilities
         public int ShieldRevision { get; private set; }
         public bool CanRegenerateShields => _health.MaxShields > 0f && _regeneration.ShieldRegeneration > 0f;
 
-        public ShipAutoPowerFacade(HealthModel health, IHealthTooltipObserver regeneration, IShipAbilityFacade abilities,
+        public ShipAutoPowerFacade(HealthModel health, IHealthTooltipObserver regeneration, IAbilityCasterFacade abilities,
             IAutoPowerWeaponObserver weapons)
         {
             _health = health;

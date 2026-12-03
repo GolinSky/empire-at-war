@@ -10,7 +10,7 @@ using UnityEngine;
 namespace EmpireAtWar.Entities.Squadrons.EntityFacades
 {
     public sealed class SquadronOrderFacade : IUnitOrderObserverFacade, IMoveFacade, IAttackFacade, IAttackMoveFacade, IStopFacade,
-        IGuardFacade, IWaypointMoveFacade, IHuntFacade, IRetreatFacade, IShipAbilityCastFacade, IUnitOrderReplicaFacade
+        IGuardFacade, IWaypointMoveFacade, IHuntFacade, IRetreatFacade, IAbilityCastFacade, IUnitOrderReplicaFacade
     {
         private readonly Squadron _squadron;
 

@@ -794,7 +794,7 @@ namespace EmpireAtWar.Tests.Weapon
             public void Respawn() => IsDestroyed = false;
         }
 
-        private sealed class HealthFacadeStub : IHealthFacade
+        private sealed class HealthFacadeStub : IDamageableFacade
         {
             public void ApplyDamage(float damage, DamageType damageType, int id) { }
         }

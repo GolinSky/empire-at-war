@@ -10,7 +10,7 @@ namespace EmpireAtWar.Services.Enemy
         /// <summary>W68: a zone the ships wait to attack until a scout sees its defenders; null when none.</summary>
         void SetZoneScoutTarget(UnityEngine.Vector3? target);
 
-        void Command(ISquadron squadron, SquadronType squadronType);
+        void Command(ISquadronFacade squadron, SquadronType squadronType);
 
         /// <summary>Wings sent to the own-side outer zone at the opening: 2 when fighter wings are cheap, else 1.</summary>
         void SetOuterWingCount(int count);

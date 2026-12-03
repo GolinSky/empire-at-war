@@ -160,7 +160,7 @@ namespace EmpireAtWar.Tests.Editor
             public void CollectInside(MarqueeRectangle rectangle, ICollection<SelectionEntry> results) => throw new NotSupportedException();
         }
 
-        private sealed class EntityStub : IEntity, IEntityHighlightFacade, IFogVisibilityFacade
+        private sealed class EntityStub : IEntity, IHighlightFacade, IFogVisibilityFacade
         {
             public event System.Action<bool> VisibilityChanged { add { } remove { } }
             public long Id { get; }

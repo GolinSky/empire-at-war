@@ -15,7 +15,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             SquadronLauncher launcher = new SquadronLauncher(new NoStationRegistry());
 
-            bool launched = launcher.TryLaunchFromStation(TestPlayers.Enemy, SquadronType.Vulture, out ISquadron squadron);
+            bool launched = launcher.TryLaunchFromStation(TestPlayers.Enemy, SquadronType.Vulture, out ISquadronFacade squadron);
 
             Assert.That(launched, Is.False);
             Assert.That(squadron, Is.Null);

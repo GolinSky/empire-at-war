@@ -35,7 +35,7 @@ namespace EmpireAtWar.Tests.Editor
                 float now = 0f;
                 var vision = new VisionService(relations, true, () => now);
                 var modifiers = new CombatModifiers();
-                var footprint = new ShipVisionFootprint(target.transform, 7, new[]
+                var footprint = new ShipVisionFootprintFacade(target.transform, 7, new[]
                 {
                     new Vector2(-250f, 0f), new Vector2(50f, -50f), new Vector2(50f, 50f)
                 });

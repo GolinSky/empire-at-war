@@ -16,10 +16,10 @@ namespace EmpireAtWar.Services.Squadrons
             _stationRegistry = stationRegistry;
         }
 
-        public bool TryLaunchFromStation(PlayerId owner, SquadronType squadronType, out ISquadron squadron)
+        public bool TryLaunchFromStation(PlayerId owner, SquadronType squadronType, out ISquadronFacade squadron)
         {
             if (_stationRegistry.TryGetLivingStation(owner, out IEntity station) &&
-                station.TryGetFacade(out IHangarCommand hangar))
+                station.TryGetFacade(out IHangarFacade hangar))
             {
                 squadron = hangar.Launch(squadronType);
                 return true;

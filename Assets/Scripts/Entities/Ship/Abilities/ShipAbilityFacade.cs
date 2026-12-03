@@ -14,7 +14,7 @@ using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Entities.Ship.Abilities
 {
-    public sealed class ShipAbilityFacade : IShipAbilityFacade
+    public sealed class ShipAbilityFacade : IAbilityCasterFacade
     {
         private readonly IEntityLocator _entities;
 

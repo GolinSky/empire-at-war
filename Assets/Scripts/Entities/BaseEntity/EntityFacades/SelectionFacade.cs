@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace EmpireAtWar.Entities.BaseEntity.EntityFacades
 {
-    public class SelectionFacade: IEntitySelectionFacade, IEntitySelectionObserverFacade, ISelectionPositionProvider
+    public class SelectionFacade: ISelectionFacade, ISelectionObserverFacade, ISelectionPositionProvider
     {
         private readonly ISelectionComponent _selectionComponent;
 

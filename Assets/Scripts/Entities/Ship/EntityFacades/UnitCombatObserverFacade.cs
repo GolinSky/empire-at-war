@@ -6,7 +6,7 @@ using EmpireAtWar.Entities.BaseEntity.Orders;
 
 namespace EmpireAtWar.Entities.Ship.EntityFacades
 {
-    public sealed class ShipCombatObserverFacade : IUnitCombatObserverFacade
+    public sealed class UnitCombatObserverFacade : IUnitCombatObserverFacade
     {
         private readonly IWeaponComponent _weapon;
         private readonly IRadarModelObserver _radar;
@@ -30,9 +30,9 @@ namespace EmpireAtWar.Entities.Ship.EntityFacades
         }
 
         public bool IsAttacking(IEntity target) =>
-            ReferenceEquals(_orders.Target, target) || _weapon.HasTarget(target.GetFacade<IHealthFacade>());
+            ReferenceEquals(_orders.Target, target) || _weapon.HasTarget(target.GetFacade<IDamageableFacade>());
 
-        public ShipCombatObserverFacade(IWeaponComponent weapon, IRadarModelObserver radar, UnitOrderModel orders)
+        public UnitCombatObserverFacade(IWeaponComponent weapon, IRadarModelObserver radar, UnitOrderModel orders)
         {
             _weapon = weapon;
             _radar = radar;

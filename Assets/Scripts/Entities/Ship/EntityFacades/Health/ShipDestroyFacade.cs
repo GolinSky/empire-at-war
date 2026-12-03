@@ -3,7 +3,7 @@ using EmpireAtWar.Models.Health;
 
 namespace EmpireAtWar.Entities.Ship.EntityFacades.Health
 {
-    public sealed class ShipDestroyFacade : IEntityDestroyFacade
+    public sealed class ShipDestroyFacade : IDestroyFacade
     {
         private readonly HealthModel _healthModel;
 

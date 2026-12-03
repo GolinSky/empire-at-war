@@ -23,7 +23,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
         public bool CanTarget(ShipClass caster, ShipClass target) =>
             target.HullTier() > 0 && target.HullTier() < caster.HullTier();
 
-        public bool CanTarget(IShipAbilityFacade caster, IEntity target) =>
+        public bool CanTarget(IAbilityCasterFacade caster, IEntity target) =>
             CanTarget(caster.Entity.HealthModel.ShipClass, target.HealthModel.ShipClass) &&
             target.TryGetFacade(out ICombatModifiersFacade _);
 

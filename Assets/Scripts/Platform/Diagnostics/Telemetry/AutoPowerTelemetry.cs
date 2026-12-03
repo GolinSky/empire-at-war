@@ -24,7 +24,7 @@ namespace EmpireAtWar.Services.ShipAbilities
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Install() => _log.Install();
 
-        public static void Record(IEntity entity, IShipAbilityFacade caster, IShipAutoPowerFacade automation,
+        public static void Record(IEntity entity, IAbilityCasterFacade caster, IShipAutoPowerFacade automation,
             AutoPowerReason reason, AutoPowerRole role, ShipAbilityId ability, AutoPowerShieldLoss shieldLoss,
             AutoPowerSituation? situation)
         {
@@ -66,7 +66,7 @@ namespace EmpireAtWar.Services.ShipAbilities
         }
 
         // Why shield regeneration is zero, which keeps a shield boost from being chosen; empty while it regenerates.
-        private static string RegenBlock(IShipAbilityFacade caster, IShipAutoPowerFacade automation)
+        private static string RegenBlock(IAbilityCasterFacade caster, IShipAutoPowerFacade automation)
         {
             if (automation == null) return "noAutoPower";
             if (automation.CanRegenerateShields) return "";

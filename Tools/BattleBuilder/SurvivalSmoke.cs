@@ -45,7 +45,7 @@ public static class SurvivalSmoke
         var enemies = scope.Container.Resolve<IEntityLocator>().Entities.Where(entity => entity.Owner.Index == owner).ToArray();
         foreach (var entity in enemies)
         {
-            if (entity.TryGetFacade<IEntityDestroyFacade>(out var destroy)) destroy.Destroy();
+            if (entity.TryGetFacade<IDestroyFacade>(out var destroy)) destroy.Destroy();
             else
             {
                 var health = (EmpireAtWar.Components.Squadrons.Health.SquadronHealthComponent)entity.HealthModel;

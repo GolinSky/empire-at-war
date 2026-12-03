@@ -1238,7 +1238,7 @@ namespace EmpireAtWar.Components.Weapon
         }
 
         // Destroyed groups stay listed until the next rebuild; they no longer count as targets.
-        public bool HasTarget(IHealthFacade healthFacade)
+        public bool HasTarget(IDamageableFacade healthFacade)
         {
             for (int i = 0; i < _attackDataList.Count; i++)
                 if (!_attackDataList[i].IsDestroyed && _attackDataList[i].IsFrom(healthFacade)) return true;

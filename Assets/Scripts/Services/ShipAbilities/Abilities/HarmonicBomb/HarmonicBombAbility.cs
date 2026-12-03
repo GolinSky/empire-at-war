@@ -14,7 +14,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
             _settings = settings;
         }
 
-        public void Start(IShipAbilityFacade caster, ShipAbilityDefinition definition, IEntity target) =>
+        public void Start(IAbilityCasterFacade caster, ShipAbilityDefinition definition, IEntity target) =>
             _bombs.Drop(caster.Entity.Owner, caster.WorldPosition, definition.Duration, _settings);
     }
 }

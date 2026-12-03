@@ -29,7 +29,7 @@ namespace EmpireAtWar.Components.Ship.Audio
 
         [Inject]
         private void Construct(IShipSfxService shipSfxService, IPlayerRoster playerRoster, ShipSfxData data, PlayerId owner,
-            IUnitTypeFacade unitType, IShipAbilityFacade abilities)
+            IUnitTypeFacade unitType, IAbilityCasterFacade abilities)
         {
             _voices = data.GetVoiceSet(playerRoster.Get(owner).Faction, unitType.UnitTypeId);
             _shipSfxService = shipSfxService;

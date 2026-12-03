@@ -87,7 +87,7 @@ namespace EmpireAtWar.Services.Networking
         private void Die(long entityId)
         {
             if (_entities.TryGetEntity(entityId, out IEntity entity) && !entity.HealthModel.IsDestroyed)
-                entity.GetFacade<IReplicaDeathFacade>().Die();
+                entity.GetFacade<IDeathReplicaFacade>().Die();
         }
 
         private void OnKeyframes(EntityKeyframesMessage message) => _replica.OnKeyframes(message, NetworkTime.localTime);

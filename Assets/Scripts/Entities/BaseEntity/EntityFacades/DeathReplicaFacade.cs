@@ -3,11 +3,11 @@ using EmpireAtWar.Models.Health;
 
 namespace EmpireAtWar.Entities.BaseEntity.EntityFacades
 {
-    public sealed class HealthReplicaDeathFacade : IReplicaDeathFacade
+    public sealed class DeathReplicaFacade : IDeathReplicaFacade
     {
         private readonly HealthModel _healthModel;
 
-        public HealthReplicaDeathFacade(HealthModel healthModel)
+        public DeathReplicaFacade(HealthModel healthModel)
         {
             _healthModel = healthModel;
         }

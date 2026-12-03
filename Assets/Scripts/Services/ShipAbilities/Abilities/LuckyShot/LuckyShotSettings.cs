@@ -24,16 +24,16 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
             ShipClass.Cruiser or ShipClass.HeavyCruiser or ShipClass.Capital or ShipClass.BattleCruiser or
             ShipClass.Dreadnought or ShipClass.Structure;
 
-        public bool CanTarget(IShipAbilityFacade caster, IEntity target)
+        public bool CanTarget(IAbilityCasterFacade caster, IEntity target)
         {
-            return CanTarget(target.HealthModel.ShipClass) && target.TryGetFacade(out IHealthFacade _) &&
+            return CanTarget(target.HealthModel.ShipClass) && target.TryGetFacade(out IDamageableFacade _) &&
                    IsLukeAlive(caster);
         }
 
-        public bool ShouldAutoActivate(ShipAbilityDependencies dependencies, IShipAbilityFacade caster) =>
+        public bool ShouldAutoActivate(ShipAbilityDependencies dependencies, IAbilityCasterFacade caster) =>
             IsLukeAlive(caster);
 
-        private static bool IsLukeAlive(IShipAbilityFacade caster)
+        private static bool IsLukeAlive(IAbilityCasterFacade caster)
         {
             var members = caster.Health.GetShipUnits(HardPointType.Any);
             return members.Length > 0 && members[0].Id == 0 && !members[0].IsDestroyed;

@@ -241,7 +241,7 @@ namespace EmpireAtWar.Services.UnitOrders
             {
                 // Allied units can be escorted too.
                 if (target != null && _localPlayer.IsFriendly(target.Owner) &&
-                    target.TryGetFacade(out IEntitySelectionFacade _))
+                    target.TryGetFacade(out ISelectionFacade _))
                     _playerOrders.IssueGuard(receivers, target);
                 _targeting.Cancel();
                 return;

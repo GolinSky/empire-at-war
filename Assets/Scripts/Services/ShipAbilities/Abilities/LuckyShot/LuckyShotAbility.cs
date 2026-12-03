@@ -20,7 +20,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
         private readonly ImpactEffects _impacts;
         private readonly IVisionService _vision;
         private readonly IMatchSession _session;
-        private IShipAbilityFacade _caster;
+        private IAbilityCasterFacade _caster;
         private IEntity _target;
         private IHardPointModel _leader;
         private IUnitOrderObserverFacade _orders;
@@ -55,7 +55,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
             _session = session;
         }
 
-        public void Start(IShipAbilityFacade caster, ShipAbilityDefinition definition, IEntity target)
+        public void Start(IAbilityCasterFacade caster, ShipAbilityDefinition definition, IEntity target)
         {
             _caster = caster;
             _target = target;
@@ -100,7 +100,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
             }
 
             if (_session.IsAuthority)
-                _target.GetFacade<IHealthFacade>().ApplyDamage(_settings.Damage, DamageType.PrecisionStrike, 0);
+                _target.GetFacade<IDamageableFacade>().ApplyDamage(_settings.Damage, DamageType.PrecisionStrike, 0);
             _hit = true;
             IsComplete = true;
         }

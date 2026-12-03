@@ -4,14 +4,14 @@ using EmpireAtWar.Models.Selection;
 
 namespace EmpireAtWar.Entities.BaseEntity.EntityFacades
 {
-    public sealed class UnitHighlightFacade : IEntityHighlightFacade, IInitializable, ILateDisposable,
+    public sealed class HighlightFacade : IHighlightFacade, IInitializable, ILateDisposable,
         IRespawnable, IDespawnable
     {
         private readonly ISelectionModelObserver _selection;
         private readonly IUnitRenderStateComponent _renderState;
         private UnitHighlight _highlight;
 
-        public UnitHighlightFacade(ISelectionModelObserver selection, IUnitRenderStateComponent renderState)
+        public HighlightFacade(ISelectionModelObserver selection, IUnitRenderStateComponent renderState)
         {
             _selection = selection;
             _renderState = renderState;

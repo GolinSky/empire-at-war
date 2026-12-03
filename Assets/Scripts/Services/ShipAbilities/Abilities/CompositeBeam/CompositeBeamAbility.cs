@@ -17,7 +17,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
         {
         }
 
-        protected override Transform GetMuzzle(IShipAbilityFacade caster) =>
+        protected override Transform GetMuzzle(IAbilityCasterFacade caster) =>
             caster.Entity.GetFacade<ICompositeBeamFacade>().Muzzle;
     }
 }

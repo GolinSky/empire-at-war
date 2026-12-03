@@ -378,7 +378,7 @@ namespace EmpireAtWar.Tests.Editor
                 }, TestPlayers.Ally, SHIP_ID, Array.Empty<IPooledEntityEvents>(), Array.Empty<IHangarLaunchEvents>());
                 Entity replica = new Entity(clientObserver, clientEntities, new IEntityFacade[]
                 {
-                    new HealthReplicaDeathFacade(clientHealth)
+                    new DeathReplicaFacade(clientHealth)
                 }, TestPlayers.Ally, SHIP_ID, Array.Empty<IPooledEntityEvents>(), Array.Empty<IHangarLaunchEvents>());
                 hostEntities.AddEntity(ship);
                 clientEntities.AddEntity(replica);

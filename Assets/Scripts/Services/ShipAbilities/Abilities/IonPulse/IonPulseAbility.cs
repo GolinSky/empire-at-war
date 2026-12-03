@@ -24,7 +24,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
             new List<(CombatModifiers, CombatModifierHandle, float)>();
         private readonly HashSet<IEntity> _hits = new HashSet<IEntity>();
         private readonly CombatStatModifier _disable = new CombatStatModifier(1f, 1f, 0f, 1f, 1f);
-        private IShipAbilityFacade _caster;
+        private IAbilityCasterFacade _caster;
         private IAbilityFacingFacade _facing;
         private IHardPointModel _cannon;
         private IEntity _target;
@@ -56,7 +56,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
             _session = session;
         }
 
-        public void Start(IShipAbilityFacade caster, ShipAbilityDefinition definition, IEntity target)
+        public void Start(IAbilityCasterFacade caster, ShipAbilityDefinition definition, IEntity target)
         {
             _caster = caster;
             _owner = caster.Entity.Owner;

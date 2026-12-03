@@ -238,7 +238,7 @@ namespace EmpireAtWar.Tests.Editor
             FakeCommand target = CreateCaster();
             var enemy = new FakeEntity(target, target.FakeHealth, TestPlayers.Enemy, 2);
             _targetView = new GameObject("Hidden beam caster");
-            var footprint = new ShipVisionFootprint(_targetView.transform, caster.Entity.Id,
+            var footprint = new ShipVisionFootprintFacade(_targetView.transform, caster.Entity.Id,
                 new[] { Vector2.zero, Vector2.right, Vector2.up });
             SetBeamField(beam, "_caster", caster);
             SetBeamField(beam, "_target", enemy);
@@ -484,7 +484,7 @@ namespace EmpireAtWar.Tests.Editor
             var ability = new IonPulseAbility(settings, new EntityLocator(), relations, new OfflineSession(TestPlayers.Human));
             var service = new ShipAbilityService(new SingleAbilityFactory(ability), relations,
                 new VisionService(relations, fogEnabled: false));
-            var fires = new List<(IShipAbilityFacade Caster, ShipAbilityId Id, ShipAbilityFire Fire)>();
+            var fires = new List<(IAbilityCasterFacade Caster, ShipAbilityId Id, ShipAbilityFire Fire)>();
             service.Fired += (firedCaster, id, fire) => fires.Add((firedCaster, id, fire));
             Assert.That(service.TryActivate(caster, ShipAbilityId.BoostEnginePower, target.Entity), Is.True);
 
@@ -924,7 +924,7 @@ namespace EmpireAtWar.Tests.Editor
             _targetView.transform.position = Vector3.right * 300f;
             var target = new FakeEntity(null, new FakeHealth(_targetView.transform), TestPlayers.Enemy, id: 2)
             {
-                Footprint = new ShipVisionFootprint(_targetView.transform, 2, new[]
+                Footprint = new ShipVisionFootprintFacade(_targetView.transform, 2, new[]
                 {
                     new Vector2(-250f, 0f), new Vector2(50f, -50f), new Vector2(50f, 50f)
                 })
@@ -1494,7 +1494,7 @@ namespace EmpireAtWar.Tests.Editor
             public int StopCount { get; private set; }
             public int StartCount { get; private set; }
 
-            public void Start(IShipAbilityFacade caster, ShipAbilityDefinition definition,
+            public void Start(IAbilityCasterFacade caster, ShipAbilityDefinition definition,
                 IEntity target) => StartCount++;
 
             public void Stop() => StopCount++;
@@ -1511,7 +1511,7 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class RecordingAdvancingAbility : IAdvancingShipAbility, IShipAbilityInterruptionPolicy
         {
-            private IShipAbilityFacade _caster;
+            private IAbilityCasterFacade _caster;
             private bool _complete;
 
             public int AdvanceCount { get; private set; }
@@ -1522,7 +1522,7 @@ namespace EmpireAtWar.Tests.Editor
             public bool SurvivesCasterDeath { get; set; }
             public bool SurvivesHazardSuppression { get; set; }
 
-            public void Start(IShipAbilityFacade caster, ShipAbilityDefinition definition, IEntity target) => _caster = caster;
+            public void Start(IAbilityCasterFacade caster, ShipAbilityDefinition definition, IEntity target) => _caster = caster;
             public void Advance(float deltaTime)
             {
                 AdvanceCount++;
@@ -1536,7 +1536,7 @@ namespace EmpireAtWar.Tests.Editor
             public bool IsComplete { get; set; }
             public int StopCount { get; private set; }
 
-            public void Start(IShipAbilityFacade caster, ShipAbilityDefinition definition, IEntity target) => IsComplete = false;
+            public void Start(IAbilityCasterFacade caster, ShipAbilityDefinition definition, IEntity target) => IsComplete = false;
 
             public void Stop() => StopCount++;
         }
@@ -1558,7 +1558,7 @@ namespace EmpireAtWar.Tests.Editor
             public Transform Pivot => null;
         }
 
-        private sealed class FakeCommand : IShipAbilityFacade, ICombatModifiersFacade, IAbilityFacingFacade, IHangarCommand,
+        private sealed class FakeCommand : IAbilityCasterFacade, ICombatModifiersFacade, IAbilityFacingFacade, IHangarFacade,
             IAttackFacade, IUnitOrderObserverFacade
         {
             public IReadOnlyList<ShipAbilitySlot> Slots { get; }
@@ -1596,7 +1596,7 @@ namespace EmpireAtWar.Tests.Editor
                 CanLaunchReplacement = false;
                 return true;
             }
-            public ISquadron Launch(SquadronType type) => throw new NotSupportedException();
+            public ISquadronFacade Launch(SquadronType type) => throw new NotSupportedException();
             public bool CanLaunchImmediately => throw new NotSupportedException();
             public bool TryLaunchImmediately() => throw new NotSupportedException();
 
@@ -1612,14 +1612,14 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class FakeEntity : IEntity
         {
-            private readonly IShipAbilityFacade _command;
+            private readonly IAbilityCasterFacade _command;
             public IVisionFootprintFacade Footprint { get; set; }
 
             public long Id { get; }
             public IHealthModelObserver HealthModel { get; }
             public PlayerId Owner { get; }
 
-            public FakeEntity(IShipAbilityFacade command, IHealthModelObserver health,
+            public FakeEntity(IAbilityCasterFacade command, IHealthModelObserver health,
                 PlayerId owner, long id = 1)
             {
                 Id = id;
@@ -1645,7 +1645,7 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
-        private sealed class FakeHealth : IHealthModelObserver, IEntityTransformFacade, IHealthFacade,
+        private sealed class FakeHealth : IHealthModelObserver, IEntityTransformFacade, IDamageableFacade,
             INavigationFootprintFacade
         {
             public float NavigationRadius { get; set; }

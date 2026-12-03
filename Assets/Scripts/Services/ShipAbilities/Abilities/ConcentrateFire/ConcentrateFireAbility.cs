@@ -23,10 +23,10 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
             _entities = entities;
         }
 
-        public void Start(IShipAbilityFacade caster, ShipAbilityDefinition definition, IEntity target) =>
+        public void Start(IAbilityCasterFacade caster, ShipAbilityDefinition definition, IEntity target) =>
             Start(caster, target, automatic: false, issueOrders: true);
 
-        internal void Start(IShipAbilityFacade caster, IEntity target, bool automatic, bool issueOrders)
+        internal void Start(IAbilityCasterFacade caster, IEntity target, bool automatic, bool issueOrders)
         {
             if (_settings.TargetDamageMultiplier > 1f)
             {
@@ -48,7 +48,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
             foreach (IEntity entity in _entities.Entities)
             {
                 if (entity.Owner != caster.Entity.Owner || entity.HealthModel.IsDestroyed ||
-                    !entity.TryGetFacade(out IShipAbilityFacade ally) ||
+                    !entity.TryGetFacade(out IAbilityCasterFacade ally) ||
                     !entity.TryGetFacade(out IAttackFacade attack) ||
                     PlanarGeometry.Distance(caster.WorldPosition, ally.WorldPosition) > _settings.CommandRadius)
                     continue;

@@ -14,7 +14,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
         private readonly SensorJammingSettings _settings;
         private readonly HashSet<CombatModifiers> _affected = new HashSet<CombatModifiers>();
         private readonly HashSet<CombatModifiers> _nearby = new HashSet<CombatModifiers>();
-        private IShipAbilityFacade _caster;
+        private IAbilityCasterFacade _caster;
         private float _range;
 
         public SensorJammingAbility(IEntityLocator entities, IPlayerRelations relations, SensorJammingSettings settings)
@@ -26,7 +26,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
 
         public bool IsComplete => !_settings.HasRequiredSubsystem(_caster.Health) || _caster.Modifiers.AbilitiesSuppressed;
 
-        public void Start(IShipAbilityFacade caster, ShipAbilityDefinition definition, IEntity target)
+        public void Start(IAbilityCasterFacade caster, ShipAbilityDefinition definition, IEntity target)
         {
             _caster = caster;
             _range = definition.Range;

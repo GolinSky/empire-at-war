@@ -94,7 +94,7 @@ namespace EmpireAtWar.Services.BattleNotifications
 
         private void WatchStructure(IEntity entity, Subscription subscription, bool isStation)
         {
-            subscription.Damage = entity.GetFacade<IHealthDamageFacade>();
+            subscription.Damage = entity.GetFacade<IDamageObserverFacade>();
             // Held, not posted: the card stays while hits keep coming and leaves a lifetime after the last one.
             subscription.Damaged = () =>
             {
@@ -180,7 +180,7 @@ namespace EmpireAtWar.Services.BattleNotifications
             //todo: review - mixed order of class state
             public IStationLevelFacade Level;
             public Action<int> LevelChanged;
-            public IHealthDamageFacade Damage;
+            public IDamageObserverFacade Damage;
             public Action Damaged;
             public IHealthModelObserver Health;
             public Action HealthChanged;

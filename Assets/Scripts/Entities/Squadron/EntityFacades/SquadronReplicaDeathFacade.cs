@@ -3,7 +3,7 @@ using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 
 namespace EmpireAtWar.Entities.Squadrons.EntityFacades
 {
-    public sealed class SquadronReplicaDeathFacade : IReplicaDeathFacade
+    public sealed class SquadronReplicaDeathFacade : IDeathReplicaFacade
     {
         private readonly SquadronHealthModel _health;
 

@@ -58,7 +58,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
             };
         }
 
-        public bool CanTarget(IShipAbilityFacade caster, IEntity target) =>
+        public bool CanTarget(IAbilityCasterFacade caster, IEntity target) =>
             target.HealthModel.ShipClass is ShipClass.Frigate or ShipClass.Cruiser or ShipClass.HeavyCruiser or
                 ShipClass.Capital or ShipClass.BattleCruiser or ShipClass.Dreadnought or ShipClass.Structure ||
             target.IsPlayerBase();

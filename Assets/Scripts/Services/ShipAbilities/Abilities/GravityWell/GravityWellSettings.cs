@@ -22,16 +22,16 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
 
         public GravityWellRingVfx ViewPrefab => viewPrefab;
 
-        public bool ShouldAutoActivate(ShipAbilityDependencies dependencies, IShipAbilityFacade caster) =>
+        public bool ShouldAutoActivate(ShipAbilityDependencies dependencies, IAbilityCasterFacade caster) =>
             HasInterdictionTarget(dependencies, caster);
 
-        public bool ShouldAutoStop(ShipAbilityDependencies dependencies, IShipAbilityFacade caster) =>
+        public bool ShouldAutoStop(ShipAbilityDependencies dependencies, IAbilityCasterFacade caster) =>
             !HasInterdictionTarget(dependencies, caster);
 
         public override IShipAbility CreateAbility(ShipAbilityDependencies dependencies) =>
             new GravityWellAbility(dependencies.BattleAreas, dependencies.GravityWells, this);
 
-        private bool HasInterdictionTarget(ShipAbilityDependencies dependencies, IShipAbilityFacade caster)
+        private bool HasInterdictionTarget(ShipAbilityDependencies dependencies, IAbilityCasterFacade caster)
         {
             float range = GetRange(caster);
             if (range <= 0f) return false;
@@ -57,7 +57,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
             return false;
         }
 
-        private float GetRange(IShipAbilityFacade caster)
+        private float GetRange(IAbilityCasterFacade caster)
         {
             foreach (ShipAbilitySlot slot in caster.Slots)
                 if (ReferenceEquals(slot.Definition.Settings, this)) return slot.Definition.Range;

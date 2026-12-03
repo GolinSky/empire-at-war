@@ -495,7 +495,7 @@ namespace EmpireAtWar.Tests.Editor
         public void PlayerAutoPower_RuntimeOnlyMonitorsOwnedShipsAndUsesNormalLifecycle()
         {
             using AutoPowerRuntime runtime = CreateAutoPowerRuntime();
-            Assert.That(runtime.Caster.GetFacade<IHangarCommand>().TryLaunchImmediately(), Is.True);
+            Assert.That(runtime.Caster.GetFacade<IHangarFacade>().TryLaunchImmediately(), Is.True);
             IEntity squadron = runtime.Entities.Entities.Single(entity =>
                 entity.Id != runtime.Caster.Id && entity.Id != runtime.Enemy.Id);
             Assert.That(squadron.TryGetFacade(out IShipAutoPowerFacade _), Is.False);
@@ -580,7 +580,7 @@ namespace EmpireAtWar.Tests.Editor
         public void PlayerAutoPower_WeaponsStackOnShieldBoostAndChosenCooldownIsNotRestarted()
         {
             using AutoPowerRuntime runtime = CreateAutoPowerRuntime();
-            Assert.That(runtime.Abilities.TryActivate(runtime.Caster.GetFacade<IShipAbilityFacade>(),
+            Assert.That(runtime.Abilities.TryActivate(runtime.Caster.GetFacade<IAbilityCasterFacade>(),
                 runtime.Shields.Id, null), Is.True);
             runtime.TickAt(1f);
             runtime.TickAt(1.5f);
@@ -602,7 +602,7 @@ namespace EmpireAtWar.Tests.Editor
         public void PlayerAutoPower_ShieldBoostStartsWhileAnotherAbilityRuns()
         {
             using AutoPowerRuntime runtime = CreateAutoPowerRuntime();
-            Assert.That(runtime.Abilities.TryActivate(runtime.Caster.GetFacade<IShipAbilityFacade>(),
+            Assert.That(runtime.Abilities.TryActivate(runtime.Caster.GetFacade<IAbilityCasterFacade>(),
                 runtime.Weapon.Id, null), Is.True);
             float lowShields = runtime.Catalog.AutoPower.ShieldBoostBelow * 0.5f;
             runtime.Health.Restore(1f, lowShields, runtime.Health.HardPointModels.Select(_ => 1f).ToArray());
@@ -620,7 +620,7 @@ namespace EmpireAtWar.Tests.Editor
         public void PlayerAutoPower_MainBatteriesUsesNormalLifecycle(ShipType shipType)
         {
             using AutoPowerRuntime runtime = CreateAutoPowerRuntime(shipType);
-            ShipAbilitySlot batteries = runtime.Caster.GetFacade<IShipAbilityFacade>().Slots.Single(slot =>
+            ShipAbilitySlot batteries = runtime.Caster.GetFacade<IAbilityCasterFacade>().Slots.Single(slot =>
                 slot.Id == ShipAbilityId.PowerToMainBatteries);
             Assert.That(runtime.Automation.Eligible, Is.True);
 
@@ -629,7 +629,7 @@ namespace EmpireAtWar.Tests.Editor
             runtime.TickAt(1.5f);
             Assert.That(batteries.State, Is.EqualTo(ShipAbilityState.Active));
             Assert.That(batteries.TimeLeft, Is.EqualTo(batteries.Definition.Duration));
-            Assert.That(runtime.Caster.GetFacade<IShipAbilityFacade>().Slots.Single(slot =>
+            Assert.That(runtime.Caster.GetFacade<IAbilityCasterFacade>().Slots.Single(slot =>
                 slot.Id == ShipAbilityId.TractorBeam).State, Is.EqualTo(ShipAbilityState.Ready));
 
             runtime.Abilities.Advance(batteries.Definition.Duration);
@@ -666,7 +666,7 @@ namespace EmpireAtWar.Tests.Editor
                     _battle.Container.Resolve<IVisionService>()),
                 profiles, new ForceCompositionBuilder(entities, profiles, _battle.Container.Resolve<AiWorldSnapshot>()), catalog);
             combat.Capture();
-            Assert.That(combat.Decide(caster.GetFacade<IShipAbilityFacade>(), caster.GetFacade<IShipAutoPowerFacade>(),
+            Assert.That(combat.Decide(caster.GetFacade<IAbilityCasterFacade>(), caster.GetFacade<IShipAutoPowerFacade>(),
                 AutoPowerShieldLoss.None), Is.EqualTo(AutoPowerRole.Weapons), "The fixture must establish a useful engagement.");
             var selection = new SelectionService(null, null, null, entities, null, null, local);
             var abilities = _battle.Container.Resolve<ShipAbilityService>();
@@ -692,9 +692,9 @@ namespace EmpireAtWar.Tests.Editor
             public HealthModel Health { get; }
             public ShipAbilityCatalog Catalog { get; }
             public IShipAutoPowerFacade Automation => Caster.GetFacade<IShipAutoPowerFacade>();
-            public ShipAbilitySlot Weapon => Caster.GetFacade<IShipAbilityFacade>().Slots.Single(slot =>
+            public ShipAbilitySlot Weapon => Caster.GetFacade<IAbilityCasterFacade>().Slots.Single(slot =>
                 slot.Definition.Settings is BoostWeaponPowerSettings);
-            public ShipAbilitySlot Shields => Caster.GetFacade<IShipAbilityFacade>().Slots.Single(slot =>
+            public ShipAbilitySlot Shields => Caster.GetFacade<IAbilityCasterFacade>().Slots.Single(slot =>
                 slot.Definition.Settings is BoostShieldPowerSettings);
 
             public AutoPowerRuntime(PlayerAutoPowerService service, ShipAbilityService abilities, IEntityLocator entities,
@@ -716,7 +716,7 @@ namespace EmpireAtWar.Tests.Editor
             }
 
             public void Select(params IEntity[] units) => _selection.Replace(units.Select(entity =>
-                new SelectionEntry(entity, entity.GetFacade<IEntitySelectionFacade>())).ToArray());
+                new SelectionEntry(entity, entity.GetFacade<ISelectionFacade>())).ToArray());
 
             public void Dispose()
             {
@@ -736,7 +736,7 @@ namespace EmpireAtWar.Tests.Editor
             ShipEntity ship = human.Container.Resolve<ShipFactory>().Create(owner.Id, ShipType.Xyston,
                 layout.GetStationPosition(owner.Id));
             IEntity entity = _battle.Container.Resolve<IEntityLocator>().GetEntity(ship.EntityId);
-            IShipAbilityFacade abilities = entity.GetFacade<IShipAbilityFacade>();
+            IAbilityCasterFacade abilities = entity.GetFacade<IAbilityCasterFacade>();
             Assert.That(abilities.Slots.Select(slot => slot.Id),
                 Is.SupersetOf(new[] { ShipAbilityId.XystonSuperlaser, ShipAbilityId.TractorBeam }));
             Assert.That(abilities.Slots.Single(slot => slot.Id == ShipAbilityId.XystonSuperlaser).State,
@@ -756,7 +756,7 @@ namespace EmpireAtWar.Tests.Editor
             ShipEntity ship = human.Container.Resolve<ShipFactory>().Create(owner.Id, shipType,
                 layout.GetStationPosition(owner.Id));
             IEntity entity = _battle.Container.Resolve<IEntityLocator>().GetEntity(ship.EntityId);
-            foreach (ShipAbilitySlot slot in entity.GetFacade<IShipAbilityFacade>().Slots)
+            foreach (ShipAbilitySlot slot in entity.GetFacade<IAbilityCasterFacade>().Slots)
             {
                 Assert.That(slot.IsAvailable, Is.True, slot.Id + " available");
                 Assert.That(slot.CanPress, Is.True, slot.Id + " pressable");
@@ -813,12 +813,12 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(autoPower.Enabled, Is.True);
             Assert.That(autoPower.Eligible, Is.True);
             autoPower.SetEnabled(false);
-            Assert.That(shipEntity.GetFacade<IHangarCommand>().TryLaunchImmediately(), Is.True);
+            Assert.That(shipEntity.GetFacade<IHangarFacade>().TryLaunchImmediately(), Is.True);
             HealthModel health = shipScope.Container.Resolve<HealthModel>();
             float[] hardPoints = health.HardPointModels.Select((point, i) =>
                 point.HardPointType == HardPointType.Hangar ? 1f : i % 3 == 0 ? 0f : 0.5f).ToArray();
             health.Restore(0.4f, 0.3f, hardPoints);
-            ShipAbilitySlot ability = shipEntity.GetFacade<IShipAbilityFacade>().Slots[0];
+            ShipAbilitySlot ability = shipEntity.GetFacade<IAbilityCasterFacade>().Slots[0];
             abilities.Restore(ability, ShipAbilityState.Recovering, ability.Definition.RecoveryDelay * 3f);
             IEntity squadronEntity = locator.Entities.Single(entity => entity.Id != ship.EntityId);
             Assert.That(squadronEntity.TryGetFacade(out IShipAutoPowerFacade _), Is.False,
@@ -860,7 +860,7 @@ namespace EmpireAtWar.Tests.Editor
             HealthModel restoredHealth = restoredScope.Container.Resolve<HealthModel>();
             Assert.That(restoredHealth.HullPercentage, Is.EqualTo(0.4f).Within(0.0001f));
             Assert.That(restoredHealth.HardPointModels.Select(point => point.HealthPercentage), Is.EqualTo(hardPoints));
-            ShipAbilitySlot restoredAbility = restoredShip.GetFacade<IShipAbilityFacade>().Slots[0];
+            ShipAbilitySlot restoredAbility = restoredShip.GetFacade<IAbilityCasterFacade>().Slots[0];
             Assert.That(restoredAbility.State, Is.EqualTo(ShipAbilityState.Recovering));
             Assert.That(restoredAbility.TimeLeft, Is.EqualTo(ability.Definition.RecoveryDelay * 3f));
             Assert.That(restoredAbility.Progress01, Is.EqualTo(1f));
@@ -1357,7 +1357,7 @@ namespace EmpireAtWar.Tests.Editor
                 Squadron squadron = player.Container.Resolve<SquadronFactory>().Create(
                     slot.Id, squadronType, origin + Vector3.right * 100f, Quaternion.identity);
                 EntityLifetimeScope squadronScope = AssertEntity(squadron, player, slot);
-                Assert.That(squadronScope.Container.Resolve<IEntity>().GetFacade<ISquadron>(), Is.SameAs(squadron));
+                Assert.That(squadronScope.Container.Resolve<IEntity>().GetFacade<ISquadronFacade>(), Is.SameAs(squadron));
                 AssertRepairable(squadronScope, false);
                 AssertVoiceCapability(squadronScope, slot);
                 int[] poseSlots = AssertFightersBank(squadron);
@@ -1587,7 +1587,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(entity.HealthModel.HasUnits, Is.True);
             Assert.That(entity.HealthModel.HardPointModels.All(unit => !unit.IsDestroyed), Is.True);
             Assert.That(callbacks.Count, Is.EqualTo(callbackCount));
-            Assert.That(entity.GetFacade<IShipAbilityFacade>().Entity, Is.SameAs(entity));
+            Assert.That(entity.GetFacade<IAbilityCasterFacade>().Entity, Is.SameAs(entity));
         }
 
         // A fresh squadron initializes while inactive; its pose batch slots must already hold the authored rest.

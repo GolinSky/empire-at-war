@@ -168,7 +168,7 @@ namespace EmpireAtWar.Services.Cheats
             foreach (IEntity entity in _ownEntities)
             {
                 if (!entity.HealthModel.IsDestroyed &&
-                    entity.TryGetFacade(out IEntityDestroyFacade destroyFacade))
+                    entity.TryGetFacade(out IDestroyFacade destroyFacade))
                 {
                     destroyFacade.Destroy();
                     destroyed++;
@@ -191,7 +191,7 @@ namespace EmpireAtWar.Services.Cheats
             {
                 IHealthModelObserver health = entity.HealthModel;
                 if (health.IsDestroyed || health.HullPercentage <= 0f ||
-                    !entity.TryGetFacade(out IHealthFacade healthFacade)) continue;
+                    !entity.TryGetFacade(out IDamageableFacade healthFacade)) continue;
 
                 float maxHull = health.Hull / health.HullPercentage;
                 // Precision strike goes straight to the hull: no shields, no hardpoints.

@@ -234,7 +234,7 @@ namespace EmpireAtWar.Tests.Editor
         private static SuperWeaponData LoadData() => AssetDatabase.LoadAssetAtPath<SuperWeaponData>(
             "Assets/Settings/Data/Models/SuperWeapons/SuperWeaponData.asset");
 
-        private sealed class StationTarget : IHealthModelObserver, IEntityTransformFacade, IHealthFacade, ICombatModifiersFacade,
+        private sealed class StationTarget : IHealthModelObserver, IEntityTransformFacade, IDamageableFacade, ICombatModifiersFacade,
             IUnitExplosionFacade
         {
             public CombatModifiers Modifiers { get; } = new CombatModifiers();

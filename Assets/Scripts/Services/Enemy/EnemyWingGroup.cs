@@ -12,7 +12,7 @@ namespace EmpireAtWar.Services.Enemy
     public sealed class EnemyWingGroup
     {
         public EnemyWingRole Role { get; }
-        public List<ISquadron> Members { get; } = new List<ISquadron>();
+        public List<ISquadronFacade> Members { get; } = new List<ISquadronFacade>();
         /// <summary>The zone the group works; null when it has none (no centre on the map, or no outer zone left).</summary>
         public ReinforcementZone Zone { get; set; }
         /// <summary>The outer zone the group was formed for; it fills the group's quota. Null for the centre group.</summary>

@@ -89,7 +89,7 @@ namespace EmpireAtWar.Services.ShipAbilities
         /// Live units, and stations on request, around the caster out to the ability's widest reach; the exact
         /// range is the caller's check. The list is reused by the next collection.
         /// </summary>
-        internal List<(IEntity Entity, Vector3 Position)> CollectTargets(IShipAbilityFacade caster, float range,
+        internal List<(IEntity Entity, Vector3 Position)> CollectTargets(IAbilityCasterFacade caster, float range,
             bool includeStations)
         {
             float searchRange = ShipAbilityRange.MaximumDistance(ShipAbilityRange.FootprintRadius(caster.Entity),
@@ -99,11 +99,11 @@ namespace EmpireAtWar.Services.ShipAbilities
             return _nearby;
         }
 
-        public AutoPowerRole Decide(IShipAbilityFacade caster, IShipAutoPowerFacade automation,
+        public AutoPowerRole Decide(IAbilityCasterFacade caster, IShipAutoPowerFacade automation,
             AutoPowerShieldLoss shieldLoss) =>
             Assess(caster, automation, shieldLoss, travelling: false).Power;
 
-        public AutoPowerSituation Assess(IShipAbilityFacade caster, IShipAutoPowerFacade automation,
+        public AutoPowerSituation Assess(IAbilityCasterFacade caster, IShipAutoPowerFacade automation,
             AutoPowerShieldLoss shieldLoss, bool travelling)
         {
             _own.Clear();

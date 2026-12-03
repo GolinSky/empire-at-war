@@ -38,7 +38,7 @@ namespace EmpireAtWar.Services.Saves
                 if (entity.HealthModel.IsDestroyed || !entity.TryGetFacade(out IUnitSaveFacade unit)) continue;
                 UnitSave save = unit.Capture();
                 if (entity.TryGetFacade(out IShipAutoPowerFacade autoPower)) save.WithAutoPower(autoPower.Enabled);
-                if (entity.TryGetFacade(out IShipAbilityFacade abilities))
+                if (entity.TryGetFacade(out IAbilityCasterFacade abilities))
                     save.WithAbilities(abilities.Slots.Select(AbilitySlotSave.From).ToArray());
                 if (entity.TryGetFacade(out IHangarSaveFacade hangar)) save.WithHangar(hangar.Capture());
                 saves.Add(save);
@@ -143,7 +143,7 @@ namespace EmpireAtWar.Services.Saves
 
         private void RestoreAbilities(IEntity entity, IReadOnlyList<AbilitySlotSave> saves)
         {
-            if (!entity.TryGetFacade(out IShipAbilityFacade facade))
+            if (!entity.TryGetFacade(out IAbilityCasterFacade facade))
             {
                 if (saves.Count != 0)
                     throw new InvalidOperationException($"Unit {entity.Id} has no abilities, but {saves.Count} were saved.");

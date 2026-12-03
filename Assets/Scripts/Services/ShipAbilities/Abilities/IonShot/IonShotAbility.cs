@@ -36,7 +36,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
             _session = session;
         }
 
-        public void Start(IShipAbilityFacade caster, ShipAbilityDefinition definition, IEntity target)
+        public void Start(IAbilityCasterFacade caster, ShipAbilityDefinition definition, IEntity target)
         {
             _target = target;
             _targetModifiers = target.GetFacade<ICombatModifiersFacade>().Modifiers;

@@ -24,7 +24,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
         protected override float GetTargetDamageMultiplier(IEntity target) => _settings.GetDamageMultiplier(target);
 
         // The ship's bound beam muzzle (Ship.compositeBeamMuzzle) sits on the spinal cannon's fire point.
-        protected override Transform GetMuzzle(IShipAbilityFacade caster) =>
+        protected override Transform GetMuzzle(IAbilityCasterFacade caster) =>
             caster.Entity.GetFacade<ICompositeBeamFacade>().Muzzle;
     }
 }

@@ -5,6 +5,6 @@ namespace EmpireAtWar.Services.ShipAbilities
 {
     public interface IShipAbilityTargetRule
     {
-        bool CanTarget(IShipAbilityFacade caster, IEntity target);
+        bool CanTarget(IAbilityCasterFacade caster, IEntity target);
     }
 }

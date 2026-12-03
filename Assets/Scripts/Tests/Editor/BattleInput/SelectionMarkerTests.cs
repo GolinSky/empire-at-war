@@ -194,7 +194,7 @@ namespace EmpireAtWar.Tests.Editor
             public bool IsPruningSelection => false;
             public IEntity Entity => throw new NotSupportedException();
             public IReadOnlyList<IEntity> Entities => throw new NotSupportedException();
-            public IEntitySelectionFacade SelectionFacade => throw new NotSupportedException();
+            public ISelectionFacade SelectionFacade => throw new NotSupportedException();
             public SelectionType SelectionType => SelectionType.Ship;
             public bool HasSelectable => Count > 0;
             public int Count { get; private set; }

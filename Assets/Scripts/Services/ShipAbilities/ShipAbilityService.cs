@@ -35,10 +35,10 @@ namespace EmpireAtWar.Services.ShipAbilities
         public event Action<IReadOnlyList<IEntity>> TargetRejected;
         public event Action<IReadOnlyList<IEntity>> TargetingCanceled;
         /// <summary>Any ability start (players and AI); the online host relays it to clients.</summary>
-        public event Action<IShipAbilityFacade, ShipAbilityId, IEntity> Activated;
-        public event Action<IShipAbilityFacade, ShipAbilityId> Canceled;
+        public event Action<IAbilityCasterFacade, ShipAbilityId, IEntity> Activated;
+        public event Action<IAbilityCasterFacade, ShipAbilityId> Canceled;
         /// <summary>A running ability fired (authority only); the online host relays it so clients play the same shot.</summary>
-        public event Action<IShipAbilityFacade, ShipAbilityId, ShipAbilityFire> Fired;
+        public event Action<IAbilityCasterFacade, ShipAbilityId, ShipAbilityFire> Fired;
         public event Action<ShipAbilitySlot> StateChanged;
 
         public bool IsWaitingForTarget { get; private set; }
@@ -88,7 +88,7 @@ namespace EmpireAtWar.Services.ShipAbilities
         {
             ManualAction?.Invoke(casters);
             if (allowCancel && casters.Count == 1 &&
-                casters[0].TryGetFacade(out IShipAbilityFacade caster) && CanCancel(caster, id))
+                casters[0].TryGetFacade(out IAbilityCasterFacade caster) && CanCancel(caster, id))
             {
                 _requestExecution(casters, id, null, true, false);
                 CancelTargeting();
@@ -98,7 +98,7 @@ namespace EmpireAtWar.Services.ShipAbilities
             ShipAbilityDefinition definition = null;
             for (int i = 0; i < casters.Count; i++)
             {
-                if (casters[i].TryGetFacade(out IShipAbilityFacade command) &&
+                if (casters[i].TryGetFacade(out IAbilityCasterFacade command) &&
                     TryFindSlot(command, id, out ShipAbilitySlot slot) &&
                     slot.CanActivate)
                 {
@@ -126,7 +126,7 @@ namespace EmpireAtWar.Services.ShipAbilities
             bool accepted = false;
             for (int i = 0; i < casters.Count && !accepted; i++)
             {
-                if (casters[i].TryGetFacade(out IShipAbilityFacade command))
+                if (casters[i].TryGetFacade(out IAbilityCasterFacade command))
                     accepted = CanActivateNow(command, id, null);
             }
             if (accepted) _requestExecution(casters, id, null, false, false);
@@ -139,9 +139,9 @@ namespace EmpireAtWar.Services.ShipAbilities
             for (int i = 0; i < _pendingCasters.Count; i++)
             {
                 IEntity entity = _pendingCasters[i];
-                if (entity.TryGetFacade(out IShipAbilityFacade command) &&
+                if (entity.TryGetFacade(out IAbilityCasterFacade command) &&
                     TryFindUsableSlot(command, PendingAbilityId, target, out ShipAbilitySlot slot) &&
-                    (IsInRange(slot, target) || entity.TryGetFacade(out IShipAbilityCastFacade _)))
+                    (IsInRange(slot, target) || entity.TryGetFacade(out IAbilityCastFacade _)))
                     return true;
             }
             return false;
@@ -171,7 +171,7 @@ namespace EmpireAtWar.Services.ShipAbilities
         {
             for (int i = 0; i < casters.Count; i++)
             {
-                if (!casters[i].TryGetFacade(out IShipAbilityFacade command)) continue;
+                if (!casters[i].TryGetFacade(out IAbilityCasterFacade command)) continue;
                 if (cancel)
                 {
                     TryOwnerCancel(command, id);
@@ -201,7 +201,7 @@ namespace EmpireAtWar.Services.ShipAbilities
                 }
                 if (slot.Definition.RequiresEnemyTarget && !CanTarget(command, slot.Definition, target)) continue;
                 if (IsInRange(slot, target)) Activate(slot, target);
-                else if (casters[i].TryGetFacade(out IShipAbilityCastFacade cast))
+                else if (casters[i].TryGetFacade(out IAbilityCastFacade cast))
                     cast.CastAbility(id, target, slot.Definition.Range);
             }
         }
@@ -210,7 +210,7 @@ namespace EmpireAtWar.Services.ShipAbilities
         /// Automatic start for a player's ship: goes through the player command path like a press, so an online
         /// client asks the host instead of starting it only locally. False when it cannot start right now.
         /// </summary>
-        public bool TryRequestActivation(IShipAbilityFacade caster, ShipAbilityId id, IEntity target)
+        public bool TryRequestActivation(IAbilityCasterFacade caster, ShipAbilityId id, IEntity target)
         {
             if (!CanActivateNow(caster, id, target)) return false;
             _requestExecution(new[] { caster.Entity }, id, target, false, true);
@@ -218,18 +218,18 @@ namespace EmpireAtWar.Services.ShipAbilities
         }
 
         /// <summary>Automatic end of a player's lasting ability, through the player command path like a press.</summary>
-        public bool TryRequestCancel(IShipAbilityFacade caster, ShipAbilityId id)
+        public bool TryRequestCancel(IAbilityCasterFacade caster, ShipAbilityId id)
         {
             if (!CanCancel(caster, id)) return false;
             _requestExecution(new[] { caster.Entity }, id, null, true, true);
             return true;
         }
 
-        private bool CanCancel(IShipAbilityFacade caster, ShipAbilityId id) =>
+        private bool CanCancel(IAbilityCasterFacade caster, ShipAbilityId id) =>
             TryFindSlot(caster, id, out ShipAbilitySlot slot) &&
             slot.CanCancel;
 
-        private bool CanActivateNow(IShipAbilityFacade caster, ShipAbilityId id, IEntity target) =>
+        private bool CanActivateNow(IAbilityCasterFacade caster, ShipAbilityId id, IEntity target) =>
             TryFindUsableSlot(caster, id, target, out ShipAbilitySlot slot) && IsInRange(slot, target);
 
         private static bool IsInRange(ShipAbilitySlot slot, IEntity target) =>
@@ -256,7 +256,7 @@ namespace EmpireAtWar.Services.ShipAbilities
             if (!IsWaitingForTarget) return;
             _pendingCasters.RemoveAll(caster => caster.HealthModel.IsDestroyed ||
                 !Contains(selection, caster) ||
-                !caster.TryGetFacade(out IShipAbilityFacade abilities) ||
+                !caster.TryGetFacade(out IAbilityCasterFacade abilities) ||
                 !TryFindSlot(abilities, PendingAbilityId, out ShipAbilitySlot slot) || !slot.CanActivate);
             if (_pendingCasters.Count == 0) ClearTargeting();
             else TargetingChanged?.Invoke();
@@ -296,10 +296,10 @@ namespace EmpireAtWar.Services.ShipAbilities
         /// The owner (player press, auto power, AI) asks to end an ability early: allowed only for abilities the
         /// owner may end (toggles for now). Game rules that end an effect use <see cref="TryCancel"/>.
         /// </summary>
-        public bool TryOwnerCancel(IShipAbilityFacade caster, ShipAbilityId id) =>
+        public bool TryOwnerCancel(IAbilityCasterFacade caster, ShipAbilityId id) =>
             CanCancel(caster, id) && TryCancel(caster, id);
 
-        public bool TryCancel(IShipAbilityFacade caster, ShipAbilityId id)
+        public bool TryCancel(IAbilityCasterFacade caster, ShipAbilityId id)
         {
             if (!TryFindSlot(caster, id, out ShipAbilitySlot slot) ||
                 slot.State != ShipAbilityState.Active || !slot.Definition.CanCancel) return false;
@@ -308,7 +308,7 @@ namespace EmpireAtWar.Services.ShipAbilities
             return true;
         }
 
-        public bool TryActivate(IShipAbilityFacade caster, ShipAbilityId id, IEntity target)
+        public bool TryActivate(IAbilityCasterFacade caster, ShipAbilityId id, IEntity target)
         {
             if (!TryFindUsableSlot(caster, id, target, out ShipAbilitySlot slot) || !IsInRange(slot, target)) return false;
             Activate(slot, target);
@@ -325,7 +325,7 @@ namespace EmpireAtWar.Services.ShipAbilities
         /// Online client: the host started this ability. Range and readiness were checked there; replicated
         /// positions and cooldowns can differ slightly, so only a slot that is already running is skipped.
         /// </summary>
-        public void ActivateReplica(IShipAbilityFacade caster, ShipAbilityId id, IEntity target)
+        public void ActivateReplica(IAbilityCasterFacade caster, ShipAbilityId id, IEntity target)
         {
             if (!TryFindSlot(caster, id, out ShipAbilitySlot slot) || slot.State == ShipAbilityState.Active) return;
             if (_running.Contains(slot)) _running.Remove(slot);
@@ -333,20 +333,20 @@ namespace EmpireAtWar.Services.ShipAbilities
         }
 
         /// <summary>Online client: the host canceled this ability.</summary>
-        public void CancelReplica(IShipAbilityFacade caster, ShipAbilityId id)
+        public void CancelReplica(IAbilityCasterFacade caster, ShipAbilityId id)
         {
             if (TryFindSlot(caster, id, out ShipAbilitySlot slot) && slot.State == ShipAbilityState.Active) Stop(slot);
         }
 
         /// <summary>Online client: the host's running ability fired. Dropped when this slot is not running it.</summary>
-        public void FireReplica(IShipAbilityFacade caster, ShipAbilityId id, ShipAbilityFire fire)
+        public void FireReplica(IAbilityCasterFacade caster, ShipAbilityId id, ShipAbilityFire fire)
         {
             if (TryFindSlot(caster, id, out ShipAbilitySlot slot) && slot.State == ShipAbilityState.Active &&
                 slot.RunningAbility is IFiringShipAbility firing)
                 firing.FireReplica(fire);
         }
 
-        public void RestoreReplicaState(IShipAbilityFacade caster, ShipAbilityId id, ShipAbilityState state,
+        public void RestoreReplicaState(IAbilityCasterFacade caster, ShipAbilityId id, ShipAbilityState state,
             float timeLeft, IEntity target)
         {
             if (!TryFindSlot(caster, id, out ShipAbilitySlot slot)) return;
@@ -370,7 +370,7 @@ namespace EmpireAtWar.Services.ShipAbilities
             if (state != ShipAbilityState.Ready) _running.Add(slot);
         }
 
-        private void Start(ShipAbilitySlot slot, IShipAbilityFacade caster, IEntity target,
+        private void Start(ShipAbilitySlot slot, IAbilityCasterFacade caster, IEntity target,
             bool automatic = false, bool replica = false)
         {
             IShipAbility ability = _shipAbilityFactory.Create(slot.Definition);
@@ -468,12 +468,12 @@ namespace EmpireAtWar.Services.ShipAbilities
             StateChanged?.Invoke(slot);
         }
 
-        private bool TryFindUsableSlot(IShipAbilityFacade caster, ShipAbilityId id, IEntity target,
+        private bool TryFindUsableSlot(IAbilityCasterFacade caster, ShipAbilityId id, IEntity target,
             out ShipAbilitySlot slot) =>
             TryFindSlot(caster, id, out slot) && slot.CanActivate &&
             (!slot.Definition.RequiresEnemyTarget || CanTarget(caster, slot.Definition, target));
 
-        public bool CanTarget(IShipAbilityFacade caster, ShipAbilityDefinition definition, IEntity target) =>
+        public bool CanTarget(IAbilityCasterFacade caster, ShipAbilityDefinition definition, IEntity target) =>
             IsVisibleHostile(caster.Entity.Owner, target) &&
             (!(definition.Settings is IShipAbilityTargetRule rule) || rule.CanTarget(caster, target));
 
@@ -482,7 +482,7 @@ namespace EmpireAtWar.Services.ShipAbilities
             _relations.IsHostile(viewer, target.Owner) &&
             (!_vision.FogEnabled || _vision.IsVisible(viewer, target));
 
-        private static bool TryFindSlot(IShipAbilityFacade caster, ShipAbilityId id, out ShipAbilitySlot slot)
+        private static bool TryFindSlot(IAbilityCasterFacade caster, ShipAbilityId id, out ShipAbilitySlot slot)
         {
             for (int i = 0; i < caster.Slots.Count; i++)
             {

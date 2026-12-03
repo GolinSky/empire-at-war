@@ -189,13 +189,13 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class AudibleEntity : IEntity, ICombatModifiersFacade
         {
-            private readonly ShipVisionFootprint _footprint;
+            private readonly ShipVisionFootprintFacade _footprint;
             public long Id => 42;
             public PlayerId Owner => TestPlayers.Enemy;
             public IHealthModelObserver HealthModel { get; } = new HealthStub();
             public CombatModifiers Modifiers { get; } = new CombatModifiers();
 
-            public AudibleEntity(Transform transform) => _footprint = new ShipVisionFootprint(transform, Id,
+            public AudibleEntity(Transform transform) => _footprint = new ShipVisionFootprintFacade(transform, Id,
                 new[] { new Vector2(-20f, -50f), new Vector2(20f, -50f), new Vector2(0f, 50f) });
 
             public bool TryGetFacade<TFacade>(out TFacade entityFacade) where TFacade : IEntityFacade

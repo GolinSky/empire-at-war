@@ -519,7 +519,7 @@ namespace EmpireAtWar.Tests.Selection
             var observer = new CountingSelectionObserver();
             FakeEntity first = AddUnitAt(query, new Vector2(1f, 0f), local.Id, 1);
             FakeEntity second = AddUnitAt(query, new Vector2(2f, 0f), local.Id, 2);
-            var secondCommand = second.GetFacade<IEntitySelectionFacade>();
+            var secondCommand = second.GetFacade<ISelectionFacade>();
             service.AddObserver(observer);
             service.Initialize();
             try
@@ -903,7 +903,7 @@ namespace EmpireAtWar.Tests.Selection
             public event Action<MarqueeRectangle> Completed { add { } remove { } }
         }
 
-        internal sealed class FakeSelectionCommand : IEntitySelectionFacade
+        internal sealed class FakeSelectionCommand : ISelectionFacade
         {
             public SelectionType SelectionType { get; set; }
             public bool IsSelected { get; private set; }
@@ -948,7 +948,7 @@ namespace EmpireAtWar.Tests.Selection
 
         internal sealed class FakeEntity : GameEntity
         {
-            private readonly IEntitySelectionFacade _selectionCommand;
+            private readonly ISelectionFacade _selectionCommand;
             private readonly IEntityFacade[] _extraFacades;
 
             public long Id { get; }
@@ -957,7 +957,7 @@ namespace EmpireAtWar.Tests.Selection
             public PlayerId Owner { get; }
 
             public FakeEntity(
-                IEntitySelectionFacade selectionCommand,
+                ISelectionFacade selectionCommand,
                 PlayerId owner,
                 long id, params IEntityFacade[] extraFacades)
             {

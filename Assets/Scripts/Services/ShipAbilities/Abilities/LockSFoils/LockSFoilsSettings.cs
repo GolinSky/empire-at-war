@@ -13,13 +13,13 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
         [SerializeField] private CombatStatModifier statModifier;
         public CombatStatModifier StatModifier => statModifier;
 
-        public bool ShouldAutoActivate(ShipAbilityDependencies dependencies, IShipAbilityFacade caster) =>
+        public bool ShouldAutoActivate(ShipAbilityDependencies dependencies, IAbilityCasterFacade caster) =>
             IsTravelling(caster);
 
-        public bool ShouldAutoStop(ShipAbilityDependencies dependencies, IShipAbilityFacade caster) =>
+        public bool ShouldAutoStop(ShipAbilityDependencies dependencies, IAbilityCasterFacade caster) =>
             !IsTravelling(caster);
 
-        private static bool IsTravelling(IShipAbilityFacade caster) =>
+        private static bool IsTravelling(IAbilityCasterFacade caster) =>
             caster.Entity.GetFacade<IUnitOrderObserverFacade>().CurrentOrder is
                 UnitOrderType.Move or UnitOrderType.WaypointMove or UnitOrderType.Retreat;
 

@@ -33,19 +33,19 @@ namespace EmpireAtWar.Services.Enemy
         private readonly Dictionary<Vector3, float> _spots = new Dictionary<Vector3, float>();
         private readonly List<Vector3> _zoneSpots = new List<Vector3>();
         private readonly List<Vector3> _zoneSites = new List<Vector3>();
-        private readonly List<ISquadron> _part = new List<ISquadron>();
+        private readonly List<ISquadronFacade> _part = new List<ISquadronFacade>();
         private readonly HashSet<Vector3> _takenSpots = new HashSet<Vector3>();
         // Wings sent to an uncontested mining spot: they hold inside its circle (a move, not an attack-move).
-        private readonly Dictionary<ISquadron, float> _holds = new Dictionary<ISquadron, float>();
+        private readonly Dictionary<ISquadronFacade, float> _holds = new Dictionary<ISquadronFacade, float>();
         private Vector3 _zoneHome;
         private readonly Comparison<Vector3> _compareByHome;
         // Free sites beside an allied base: income is shared, so they are taken only after other free sites.
         private readonly HashSet<Vector3> _lowPriority = new HashSet<Vector3>();
         private readonly List<Vector3> _contestedTargets = new List<Vector3>();
         private readonly List<Vector3> _openingTargets = new List<Vector3>();
-        private readonly Dictionary<ISquadron, Vector3> _assignments = new Dictionary<ISquadron, Vector3>();
-        private readonly Dictionary<ISquadron, Vector3> _previous = new Dictionary<ISquadron, Vector3>();
-        private readonly List<ISquadron> _picked = new List<ISquadron>();
+        private readonly Dictionary<ISquadronFacade, Vector3> _assignments = new Dictionary<ISquadronFacade, Vector3>();
+        private readonly Dictionary<ISquadronFacade, Vector3> _previous = new Dictionary<ISquadronFacade, Vector3>();
+        private readonly List<ISquadronFacade> _picked = new List<ISquadronFacade>();
         private readonly ForceComposition _wingForce = new ForceComposition();
 
         public bool HasTargets => _targets.Count > 0;
@@ -56,7 +56,7 @@ namespace EmpireAtWar.Services.Enemy
         /// The wing goes to an uncontested mining spot: once inside <paramref name="radius"/> of it, it holds there
         /// with a move order until the mine and the pads around flip.
         /// </summary>
-        public bool TryGetHold(ISquadron squadron, out float radius) => _holds.TryGetValue(squadron, out radius);
+        public bool TryGetHold(ISquadronFacade squadron, out float radius) => _holds.TryGetValue(squadron, out radius);
 
         /// <summary>One wing per opening target, as far as the wings reach.</summary>
         public int GetOpeningWingBudget(int availableWings) => Mathf.Min(_openingTargets.Count, availableWings);
@@ -175,7 +175,7 @@ namespace EmpireAtWar.Services.Enemy
         }
 
         /// <param name="addWing">Adds a wing at its current strength to a force; needed once a target is contested.</param>
-        public void Assign(IReadOnlyList<ISquadron> squadrons, Action<ISquadron, ForceComposition> addWing = null)
+        public void Assign(IReadOnlyList<ISquadronFacade> squadrons, Action<ISquadronFacade, ForceComposition> addWing = null)
         {
             BeginAssignment();
             AssignRemaining(squadrons, addWing);
@@ -185,7 +185,7 @@ namespace EmpireAtWar.Services.Enemy
         public void BeginAssignment()
         {
             _previous.Clear();
-            foreach (KeyValuePair<ISquadron, Vector3> pair in _assignments)
+            foreach (KeyValuePair<ISquadronFacade, Vector3> pair in _assignments)
                 _previous.Add(pair.Key, pair.Value);
             _assignments.Clear();
             _holds.Clear();
@@ -203,8 +203,8 @@ namespace EmpireAtWar.Services.Enemy
         /// cannot win: with no free site left it holds the zone centre.
         /// </summary>
         /// <param name="addWing">Adds a wing at its current strength to a force, to rate a contested spot.</param>
-        public void AssignInZone(IReadOnlyList<ISquadron> wings, Vector3 centre, float reach, Vector3 home,
-            Action<ISquadron, ForceComposition> addWing, bool spread = false)
+        public void AssignInZone(IReadOnlyList<ISquadronFacade> wings, Vector3 centre, float reach, Vector3 home,
+            Action<ISquadronFacade, ForceComposition> addWing, bool spread = false)
         {
             if (wings.Count == 0) return;
             _zoneHome = home;
@@ -232,8 +232,8 @@ namespace EmpireAtWar.Services.Enemy
         }
 
         /// <returns>The mining spot the part took, or null when it went elsewhere or (without fallback) nowhere.</returns>
-        private Vector3? AssignPart(IReadOnlyList<ISquadron> wings, int from, int to, Vector3 centre,
-            Action<ISquadron, ForceComposition> addWing, bool fallback, bool parkOnContested)
+        private Vector3? AssignPart(IReadOnlyList<ISquadronFacade> wings, int from, int to, Vector3 centre,
+            Action<ISquadronFacade, ForceComposition> addWing, bool fallback, bool parkOnContested)
         {
             _part.Clear();
             for (int i = from; i < to; i++)
@@ -263,7 +263,7 @@ namespace EmpireAtWar.Services.Enemy
 
         private void AssignPartTo(Vector3 target, float? holdRadius)
         {
-            foreach (ISquadron wing in _part)
+            foreach (ISquadronFacade wing in _part)
             {
                 _assignments.Add(wing, target);
                 if (_targets.ContainsKey(target)) _targets[target]++;
@@ -271,10 +271,10 @@ namespace EmpireAtWar.Services.Enemy
             }
         }
 
-        private bool Wins(Vector3 spot, Action<ISquadron, ForceComposition> addWing)
+        private bool Wins(Vector3 spot, Action<ISquadronFacade, ForceComposition> addWing)
         {
             _wingForce.Clear();
-            foreach (ISquadron wing in _part) addWing(wing, _wingForce);
+            foreach (ISquadronFacade wing in _part) addWing(wing, _wingForce);
             return CombatMatchup.Advantage(_wingForce, _defenders[spot]) >= EVEN_FIGHT;
         }
 
@@ -302,7 +302,7 @@ namespace EmpireAtWar.Services.Enemy
         }
 
         /// <summary>Spreads every wing not yet assigned in this pass, as <see cref="Assign"/> does.</summary>
-        public void AssignRemaining(IReadOnlyList<ISquadron> squadrons, Action<ISquadron, ForceComposition> addWing = null)
+        public void AssignRemaining(IReadOnlyList<ISquadronFacade> squadrons, Action<ISquadronFacade, ForceComposition> addWing = null)
         {
 
             foreach (Vector3 target in _threatened)
@@ -314,7 +314,7 @@ namespace EmpireAtWar.Services.Enemy
                 AssignForce(squadrons, target, addWing);
 
             // Fill uncovered sites before adding extra wings to any of them.
-            foreach (ISquadron squadron in squadrons)
+            foreach (ISquadronFacade squadron in squadrons)
             {
                 if (!_assignments.ContainsKey(squadron) &&
                     _previous.TryGetValue(squadron, out Vector3 target) && _targets.ContainsKey(target))
@@ -327,7 +327,7 @@ namespace EmpireAtWar.Services.Enemy
             foreach (Vector3 target in _contestedTargets)
                 AssignForce(squadrons, target, addWing);
 
-            foreach (ISquadron squadron in squadrons)
+            foreach (ISquadronFacade squadron in squadrons)
             {
                 if (_assignments.ContainsKey(squadron)) continue;
                 bool found = false;
@@ -366,8 +366,8 @@ namespace EmpireAtWar.Services.Enemy
         /// Gives an uncovered target its force: one wing when uncontested, otherwise the closest free wings until
         /// they match the defenders. Assigns nothing when the free wings together are not enough.
         /// </summary>
-        private void AssignForce(IReadOnlyList<ISquadron> squadrons, Vector3 target,
-            Action<ISquadron, ForceComposition> addWing)
+        private void AssignForce(IReadOnlyList<ISquadronFacade> squadrons, Vector3 target,
+            Action<ISquadronFacade, ForceComposition> addWing)
         {
             if (_targets[target] != 0) return;
             bool contested = IsContested(target);
@@ -375,25 +375,25 @@ namespace EmpireAtWar.Services.Enemy
             _wingForce.Clear();
             while (true)
             {
-                ISquadron closest = FindClosestFree(squadrons, target);
+                ISquadronFacade closest = FindClosestFree(squadrons, target);
                 if (closest == null) return;
                 _picked.Add(closest);
                 if (!contested) break;
                 addWing(closest, _wingForce);
                 if (CombatMatchup.Advantage(_wingForce, _defenders[target]) >= EVEN_FIGHT) break;
             }
-            foreach (ISquadron squadron in _picked)
+            foreach (ISquadronFacade squadron in _picked)
             {
                 _assignments.Add(squadron, target);
                 _targets[target]++;
             }
         }
 
-        private ISquadron FindClosestFree(IReadOnlyList<ISquadron> squadrons, Vector3 target)
+        private ISquadronFacade FindClosestFree(IReadOnlyList<ISquadronFacade> squadrons, Vector3 target)
         {
-            ISquadron closest = null;
+            ISquadronFacade closest = null;
             float closestDistance = float.MaxValue;
-            foreach (ISquadron squadron in squadrons)
+            foreach (ISquadronFacade squadron in squadrons)
             {
                 if (_assignments.ContainsKey(squadron) || _picked.Contains(squadron)) continue;
                 float distance = (target - squadron.WorldPosition).sqrMagnitude;
@@ -427,10 +427,10 @@ namespace EmpireAtWar.Services.Enemy
             return text.ToString();
         }
 
-        public bool TryGetTarget(ISquadron squadron, out Vector3 target) =>
+        public bool TryGetTarget(ISquadronFacade squadron, out Vector3 target) =>
             _assignments.TryGetValue(squadron, out target);
 
-        public void Release(ISquadron squadron)
+        public void Release(ISquadronFacade squadron)
         {
             _assignments.Remove(squadron);
             _holds.Remove(squadron);

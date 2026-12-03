@@ -3,10 +3,10 @@ using EmpireAtWar.Entities.Squadrons;
 
 namespace EmpireAtWar.Components.Hangar
 {
-    public interface IHangarCommand : IEntityFacade
+    public interface IHangarFacade : IEntityFacade
     {
         /// <summary>Launches a squadron outside the bay reserve, e.g. one bought at the space station.</summary>
-        ISquadron Launch(SquadronType squadronType);
+        ISquadronFacade Launch(SquadronType squadronType);
 
         bool CanRequestReplacement { get; }
         bool TryLaunchReplacement();

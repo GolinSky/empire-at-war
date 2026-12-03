@@ -12,7 +12,7 @@ using UnityEngine;
 
 namespace EmpireAtWar.Entities.Squadrons.EntityFacades
 {
-    public sealed class SquadronAbilityFacade : IShipAbilityFacade, IRespawnable
+    public sealed class SquadronAbilityFacade : IAbilityCasterFacade, IRespawnable
     {
         private readonly IEntityLocator _entities;
         private readonly ISquadronFlightComponent _flight;

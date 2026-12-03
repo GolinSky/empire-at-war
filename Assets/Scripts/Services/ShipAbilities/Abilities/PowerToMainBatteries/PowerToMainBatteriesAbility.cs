@@ -12,7 +12,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
 
         public PowerToMainBatteriesAbility(PowerToMainBatteriesSettings settings) { _settings = settings; }
 
-        public void Start(IShipAbilityFacade caster, ShipAbilityDefinition definition, IEntity target)
+        public void Start(IAbilityCasterFacade caster, ShipAbilityDefinition definition, IEntity target)
         {
             _modifiers = caster.Modifiers;
             _modifiers.SetMainBatteries(true, _settings.FireDelayMultiplier);

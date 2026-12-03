@@ -8,7 +8,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
     {
         private CombatModifiers _modifiers;
 
-        public void Start(IShipAbilityFacade caster, ShipAbilityDefinition definition, IEntity target)
+        public void Start(IAbilityCasterFacade caster, ShipAbilityDefinition definition, IEntity target)
         {
             _modifiers = caster.Modifiers;
             _modifiers.SetCloaked(true);

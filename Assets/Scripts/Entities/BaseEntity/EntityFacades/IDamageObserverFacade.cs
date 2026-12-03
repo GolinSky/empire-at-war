@@ -2,7 +2,7 @@ using System;
 
 namespace EmpireAtWar.Entities.BaseEntity.EntityFacades
 {
-    public interface IHealthDamageFacade : IEntityFacade
+    public interface IDamageObserverFacade : IEntityFacade
     {
         event Action Damaged;
     }

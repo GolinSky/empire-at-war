@@ -129,7 +129,7 @@ namespace EmpireAtWar.Tests.Editor
             var modifiers = new CombatModifiers();
             float now = 0f;
             var vision = new VisionService(TestPlayers.CreateTeamGame(), true, () => now);
-            var footprint = new ShipVisionFootprint(owner.transform, 42, new[]
+            var footprint = new ShipVisionFootprintFacade(owner.transform, 42, new[]
             {
                 new Vector2(-1f, -1f), new Vector2(1f, -1f), new Vector2(0f, 1f)
             });
@@ -231,7 +231,7 @@ namespace EmpireAtWar.Tests.Editor
             const BindingFlags PRIVATE_INSTANCE = BindingFlags.Instance | BindingFlags.NonPublic;
             typeof(FogVisibilityComponent).GetField("renderers", PRIVATE_INSTANCE)
                 .SetValue(fog, Array.Empty<Renderer>());
-            var footprint = new ShipVisionFootprint(owner.transform, entityId, new[]
+            var footprint = new ShipVisionFootprintFacade(owner.transform, entityId, new[]
             {
                 new Vector2(-1f, -1f), new Vector2(1f, -1f), new Vector2(0f, 1f)
             });

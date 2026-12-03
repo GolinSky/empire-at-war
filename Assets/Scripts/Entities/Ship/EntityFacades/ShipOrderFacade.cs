@@ -15,7 +15,7 @@ namespace EmpireAtWar.Entities.Ship.EntityFacades
     public sealed class ShipOrderFacade : IMoveFacade, IAttackFacade, IHardPointAttackFacade,
         IAttackMoveFacade, IStopFacade, IGuardFacade, IWaypointMoveFacade,
         IHuntFacade, IRetreatFacade, IUnitOrderObserverFacade, IAbilityFacingFacade,
-        IShipAbilityCastFacade, INavigationFootprintFacade, IShipArrivalFacade, IUnitOrderReplicaFacade,
+        IAbilityCastFacade, INavigationFootprintFacade, IShipArrivalFacade, IUnitOrderReplicaFacade,
         IShipEngagementFacade
     {
         private readonly IShipMovement _movement;

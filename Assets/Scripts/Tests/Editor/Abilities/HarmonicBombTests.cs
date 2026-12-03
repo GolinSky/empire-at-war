@@ -315,7 +315,7 @@ namespace EmpireAtWar.Tests.Editor
             return hull;
         }
 
-        private sealed class Hull : IHealthFacade, IEntityTransformFacade, INavigationFootprintFacade
+        private sealed class Hull : IDamageableFacade, IEntityTransformFacade, INavigationFootprintFacade
         {
             public List<(float, DamageType, int)> Hits { get; } = new();
             public Transform Transform { get; }
@@ -357,7 +357,7 @@ namespace EmpireAtWar.Tests.Editor
             public event Action OnDestroyed { add { } remove { } }
         }
 
-        private sealed class Wing : IHealthModelObserver, ISquadronMembersFacade, IHealthFacade
+        private sealed class Wing : IHealthModelObserver, ISquadronMembersFacade, IDamageableFacade
         {
             public List<(float, DamageType, int)> Hits { get; } = new();
             public Member[] Units { get; }

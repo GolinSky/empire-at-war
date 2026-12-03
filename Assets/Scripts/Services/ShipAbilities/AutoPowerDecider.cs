@@ -20,15 +20,15 @@ namespace EmpireAtWar.Services.ShipAbilities
         private readonly AbilityTargetCoordinator _targets;
         private readonly ShipAbilityAutoUse _autoUse;
         private readonly AutoPowerTuning _tuning;
-        private readonly Func<IShipAbilityFacade, ShipAbilityId, IEntity, bool> _activate;
-        private readonly Func<IShipAbilityFacade, ShipAbilityId, bool> _cancel;
+        private readonly Func<IAbilityCasterFacade, ShipAbilityId, IEntity, bool> _activate;
+        private readonly Func<IAbilityCasterFacade, ShipAbilityId, bool> _cancel;
         private readonly Dictionary<long, AutoPowerMonitor> _monitors = new Dictionary<long, AutoPowerMonitor>();
 
         /// <param name="activate">Starts the ability: a request from a player, a direct start for the host AI.</param>
         /// <param name="cancel">Ends a lasting ability whose stop rule says so, the same way.</param>
         public AutoPowerDecider(ShipAbilityService abilities, AutoPowerCombatSnapshot combat,
-            AbilityTargetCoordinator targets, ShipAbilityAutoUse autoUse, AutoPowerTuning tuning, Func<IShipAbilityFacade, ShipAbilityId, IEntity, bool> activate,
-            Func<IShipAbilityFacade, ShipAbilityId, bool> cancel)
+            AbilityTargetCoordinator targets, ShipAbilityAutoUse autoUse, AutoPowerTuning tuning, Func<IAbilityCasterFacade, ShipAbilityId, IEntity, bool> activate,
+            Func<IAbilityCasterFacade, ShipAbilityId, bool> cancel)
         {
             _abilities = abilities;
             _combat = combat;
@@ -59,7 +59,7 @@ namespace EmpireAtWar.Services.ShipAbilities
         public void Clear() => _monitors.Clear();
 
         /// <summary>Samples shield loss only, between checks the owner's pace skips.</summary>
-        public void Observe(IEntity entity, IShipAbilityFacade caster, IShipAutoPowerFacade automation, float now)
+        public void Observe(IEntity entity, IAbilityCasterFacade caster, IShipAutoPowerFacade automation, float now)
         {
             if (automation != null)
                 GetMonitor(entity.Id).Sample(now, caster.Health.Shields, automation.MaxShields,
@@ -68,7 +68,7 @@ namespace EmpireAtWar.Services.ShipAbilities
 
         /// <summary>One check of one caster; true when it started an ability.</summary>
         /// <param name="automation">Null for a caster without auto-power roles (auto-use rules only).</param>
-        public bool Check(IEntity entity, IShipAbilityFacade caster, IShipAutoPowerFacade automation, float now)
+        public bool Check(IEntity entity, IAbilityCasterFacade caster, IShipAutoPowerFacade automation, float now)
         {
             AutoPowerMonitor monitor = GetMonitor(entity.Id);
             monitor.MarkSeen(now);
@@ -137,13 +137,13 @@ namespace EmpireAtWar.Services.ShipAbilities
                 decision, chosen, shieldLoss, situation, started);
         }
 
-        private static bool Report(IEntity entity, IShipAbilityFacade caster, IShipAutoPowerFacade automation,
+        private static bool Report(IEntity entity, IAbilityCasterFacade caster, IShipAutoPowerFacade automation,
             AutoPowerReason reason, ShipAbilitySlot slot, AutoPowerShieldLoss shieldLoss, bool started) =>
             Report(entity, caster, automation, reason, slot?.Definition.AutoPower ?? AutoPowerRole.None, slot, shieldLoss,
                 null, started);
 
         // Every exit of a check reports its reason; the telemetry keeps only changes per caster.
-        private static bool Report(IEntity entity, IShipAbilityFacade caster, IShipAutoPowerFacade automation,
+        private static bool Report(IEntity entity, IAbilityCasterFacade caster, IShipAutoPowerFacade automation,
             AutoPowerReason reason, AutoPowerRole role, ShipAbilitySlot slot, AutoPowerShieldLoss shieldLoss,
             AutoPowerSituation? situation, bool started)
         {
@@ -156,7 +156,7 @@ namespace EmpireAtWar.Services.ShipAbilities
         // only: the one role allowed beside an active ability (None = any); busy: no role is. Target is always
         // allowed. A slot inside its start delay is skipped.
         // wanted: the first role the situation asks for, ready or not.
-        private AutoPowerRole Choose(IShipAbilityFacade caster, AutoPowerMonitor monitor, float now,
+        private AutoPowerRole Choose(IAbilityCasterFacade caster, AutoPowerMonitor monitor, float now,
             AutoPowerSituation situation, AutoPowerRole only, bool busy, out ShipAbilitySlot chosen, out IEntity target,
             out AutoPowerRole wanted)
         {

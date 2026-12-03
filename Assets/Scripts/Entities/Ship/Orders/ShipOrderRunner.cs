@@ -27,7 +27,7 @@ namespace EmpireAtWar.Entities.Ship.Orders
         private readonly IShipMovement _movement;
         private readonly IWeaponComponent _weapon;
         private readonly ShipAbilityService _abilities;
-        private readonly IShipAbilityFacade _abilityCaster;
+        private readonly IAbilityCasterFacade _abilityCaster;
         private readonly IRadarComponent _radar;
         private readonly ITeamContacts _teamContacts;
         private readonly PlayerId _owner;
@@ -110,7 +110,7 @@ namespace EmpireAtWar.Entities.Ship.Orders
             IdleState idleState, NavigateState navigateState,
             AttackTargetState attackTargetState, AttackMoveState attackMoveState, GuardState guardState,
             HuntState huntState, AbilityApproachState abilityApproachState,
-            ShipAbilityService abilities, IShipAbilityFacade abilityCaster, IRadarComponent radar
+            ShipAbilityService abilities, IAbilityCasterFacade abilityCaster, IRadarComponent radar
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             , ShipOrderTelemetrySource telemetrySource
 #endif

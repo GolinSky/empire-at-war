@@ -13,7 +13,7 @@ namespace EmpireAtWar.Entities.Squadrons.EntityFacades
     /// Squadron selection without a world ring: the squadron icon shows the selected state.
     /// Only the local player's own squadrons become selected.
     /// </summary>
-    public sealed class SquadronSelectionFacade : IEntitySelectionFacade, IEntitySelectionObserverFacade,
+    public sealed class SquadronSelectionFacade : ISelectionFacade, ISelectionObserverFacade,
         ISelectionPositionProvider, IRespawnable
     {
         private readonly SelectionModel _model;

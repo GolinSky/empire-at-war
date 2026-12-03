@@ -131,7 +131,7 @@ namespace EmpireAtWar.Services.SuperWeapons
             return target != null && _relations.IsHostile(owner, target.Owner) &&
                    !target.HealthModel.IsDestroyed && target.HealthModel.HasUnits &&
                    !target.HealthModel.ShipClass.IsStrikecraft() &&
-                   target.TryGetFacade(out IHealthFacade _);
+                   target.TryGetFacade(out IDamageableFacade _);
         }
 
         public void Fire(PlayerId issuer, SuperWeaponType type, IEntity target)
@@ -273,7 +273,7 @@ namespace EmpireAtWar.Services.SuperWeapons
 
         private void ApplyDamage(IEntity entity, float damage, SuperWeaponProfile profile)
         {
-            if (!entity.TryGetFacade(out IHealthFacade health)) return;
+            if (!entity.TryGetFacade(out IDamageableFacade health)) return;
             if (IsStunned(entity)) damage *= profile.StunnedTargetDamageMultiplier;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             IHealthModelObserver target = entity.HealthModel;

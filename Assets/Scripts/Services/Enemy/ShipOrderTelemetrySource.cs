@@ -43,7 +43,7 @@ namespace EmpireAtWar.Services.Enemy
 
         public ShipOrderTelemetrySource(long entityId, PlayerId owner, ShipType shipType,
             [Key(EntityBindType.ViewTransform)] Transform viewTransform, IRadarModelObserver radar,
-            IHealthDamageFacade damage, IWeaponFireEvents fireEvents)
+            IDamageObserverFacade damage, IWeaponFireEvents fireEvents)
         {
             EntityId = entityId;
             Owner = owner;

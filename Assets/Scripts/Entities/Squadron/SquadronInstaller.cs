@@ -74,7 +74,7 @@ namespace EmpireAtWar.Entities.Squadrons
             EntityFeatureBindings.RegisterComponent(builder, Bindings.SquadronIcon);
             if (LocalPlayer.IsLocal(Owner)) EntityFeatureBindings.RegisterComponent(builder, Bindings.AudioDialog);
             builder.Register<SquadronOrderFacade>(Lifetime.Singleton).AsImplementedInterfaces();
-            builder.Register<ShipCombatObserverFacade>(Lifetime.Singleton)
+            builder.Register<UnitCombatObserverFacade>(Lifetime.Singleton)
                 .AsImplementedInterfaces();
             builder.Register<SquadronAbilityFacade>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<HealthFacade>(Lifetime.Singleton).AsImplementedInterfaces();

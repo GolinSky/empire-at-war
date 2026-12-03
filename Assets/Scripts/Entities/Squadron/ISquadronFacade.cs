@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace EmpireAtWar.Entities.Squadrons
 {
-    public interface ISquadron : IEntityFacade
+    public interface ISquadronFacade : IEntityFacade
     {
         event Action Released;
 

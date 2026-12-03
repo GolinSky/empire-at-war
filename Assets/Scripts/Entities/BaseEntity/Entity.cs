@@ -79,7 +79,7 @@ namespace EmpireAtWar.Entities.BaseEntity
 
         private void HandleDespawned() => _entityLocator.RemoveEntity(this);
 
-        private void HandleSquadronLaunched(ISquadron squadron) => squadron.Guard(this, Vector3.zero);
+        private void HandleSquadronLaunched(ISquadronFacade squadron) => squadron.Guard(this, Vector3.zero);
 
         public bool TryGetFacade<TFacade>(out TFacade destinationFacade) where TFacade : IEntityFacade
         {

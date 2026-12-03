@@ -580,7 +580,7 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
-        private sealed class FakeFacilitySelection : IEntitySelectionFacade
+        private sealed class FakeFacilitySelection : ISelectionFacade
         {
             public SelectionType SelectionType { get; set; } = SelectionType.MiningFacility;
             public void Select(bool isSelected) { }
@@ -706,7 +706,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             public IEntity Entity { get; }
             public IReadOnlyList<IEntity> Entities => new[] { Entity };
-            public IEntitySelectionFacade SelectionFacade => null;
+            public ISelectionFacade SelectionFacade => null;
             public SelectionType SelectionType => SelectionType.Ship;
             public bool HasSelectable => true;
             public int Count => 1;
@@ -733,7 +733,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             public IEntity Target { get; set; }
             public IEntity BehindTarget { get; set; }
-            public IEntitySelectionFacade Command { get; set; }
+            public ISelectionFacade Command { get; set; }
             public SelectionEntry PressedMarker { get; set; }
 
             public bool ReturnEnemy { get; set; } = true;
@@ -874,7 +874,7 @@ namespace EmpireAtWar.Tests.Editor
             public bool TryGetFacade<TCommand>(out TCommand command)
                 where TCommand : IEntityFacade
             { if (HealthModel is TCommand transformFacade) { command = transformFacade; return true; }
-                if (IsSelectable && typeof(TCommand) == typeof(IEntitySelectionFacade))
+                if (IsSelectable && typeof(TCommand) == typeof(ISelectionFacade))
                 {
                     command = (TCommand)(IEntityFacade)new FakeSelectionFacade();
                     return true;
@@ -891,7 +891,7 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
-        private sealed class FakeSelectionFacade : IEntitySelectionFacade
+        private sealed class FakeSelectionFacade : ISelectionFacade
         {
             public SelectionType SelectionType { get; set; }
             public void Select(bool isSelected) { }

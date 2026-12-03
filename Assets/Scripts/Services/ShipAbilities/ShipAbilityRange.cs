@@ -21,7 +21,7 @@ namespace EmpireAtWar.Services.ShipAbilities
                 MaximumDistance(casterRadius, FootprintRadius(target), range);
         }
 
-        public static bool IsInRange(IShipAbilityFacade caster, IEntity target, float range) =>
+        public static bool IsInRange(IAbilityCasterFacade caster, IEntity target, float range) =>
             IsInRange(caster.WorldPosition, FootprintRadius(caster.Entity), target, range);
 
         internal static float MaximumDistance(float casterRadius, float targetRadius, float range) =>

@@ -29,7 +29,7 @@ namespace EmpireAtWar.Entities.BaseEntity
         public static void RegisterHighlight(IContainerBuilder builder, EntityBindings bindings)
         {
             builder.RegisterInstance<IUnitRenderStateComponent>(bindings.Injectables.OfType<UnitRenderStateComponent>().Single());
-            builder.Register<UnitHighlightFacade>(Lifetime.Singleton).AsImplementedInterfaces();
+            builder.Register<HighlightFacade>(Lifetime.Singleton).AsImplementedInterfaces();
         }
 
         /// <summary>
@@ -77,7 +77,7 @@ namespace EmpireAtWar.Entities.BaseEntity
             RegisterComponents(builder, bindings.Health);
             builder.Register<HealthFacade>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<HardPointsFacade>(Lifetime.Singleton).AsImplementedInterfaces();
-            builder.Register<HealthReplicaDeathFacade>(Lifetime.Singleton).AsImplementedInterfaces();
+            builder.Register<DeathReplicaFacade>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<RepairableFacade>(Lifetime.Singleton).AsImplementedInterfaces();
         }
 

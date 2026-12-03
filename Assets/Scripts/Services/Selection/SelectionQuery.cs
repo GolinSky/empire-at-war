@@ -133,7 +133,7 @@ namespace EmpireAtWar.Services.Battle
         {
             if (_entityLocator.TryGetEntity(marker.EntityId, out IEntity entity) &&
                 !entity.HealthModel.IsDestroyed && !entity.IsHiddenByFog() &&
-                entity.TryGetFacade(out IEntitySelectionFacade selection))
+                entity.TryGetFacade(out ISelectionFacade selection))
             {
                 entry = new SelectionEntry(entity, selection, marker.DrawOrder);
                 return true;
@@ -170,7 +170,7 @@ namespace EmpireAtWar.Services.Battle
                 if (!_entityLocator.TryGetEntity(hit, out IEntity entity) ||
                     entity.HealthModel.IsDestroyed ||
                     entity.IsHiddenByFog() ||
-                    !entity.TryGetFacade(out IEntitySelectionFacade command) ||
+                    !entity.TryGetFacade(out ISelectionFacade command) ||
                     // The hull box encloses empty space and nearby platforms; the level meshes take the pick.
                     (entity.TryGetFacade(out IStationHullFacade hull) && hull.IsHullBox(hit.collider)))
                 {
@@ -271,7 +271,7 @@ namespace EmpireAtWar.Services.Battle
                     entity.HealthModel.IsDestroyed ||
                     entity.Owner != selected.Entity.Owner ||
                     !selected.Entity.IsSameUnitType(entity) ||
-                    !entity.TryGetFacade(out IEntitySelectionFacade command) ||
+                    !entity.TryGetFacade(out ISelectionFacade command) ||
                     !IsOnScreen(command))
                 {
                     continue;
@@ -288,7 +288,7 @@ namespace EmpireAtWar.Services.Battle
                 if (!_localPlayer.IsLocal(entity.Owner) ||
                     entity.HealthModel.IsDestroyed ||
                     !entity.IsUnit() ||
-                    !entity.TryGetFacade(out IEntitySelectionFacade command))
+                    !entity.TryGetFacade(out ISelectionFacade command))
                 {
                     continue;
                 }
@@ -304,7 +304,7 @@ namespace EmpireAtWar.Services.Battle
                 if (!_localPlayer.IsLocal(entity.Owner) ||
                     entity.HealthModel.IsDestroyed ||
                     !entity.IsUnit() ||
-                    !entity.TryGetFacade(out IEntitySelectionFacade command) ||
+                    !entity.TryGetFacade(out ISelectionFacade command) ||
                     !IsOnScreen(command))
                 {
                     continue;
@@ -314,7 +314,7 @@ namespace EmpireAtWar.Services.Battle
             }
         }
 
-        private bool IsOnScreen(IEntitySelectionFacade command)
+        private bool IsOnScreen(ISelectionFacade command)
         {
             if (!(command is ISelectionPositionProvider positionProvider))
             {
@@ -343,7 +343,7 @@ namespace EmpireAtWar.Services.Battle
             foreach (IEntity entity in _entityLocator.Entities)
             {
                 if (!_localPlayer.IsLocal(entity.Owner) || entity.HealthModel.IsDestroyed || entity.IsHiddenByFog() ||
-                    !entity.TryGetFacade(out IEntitySelectionFacade command) ||
+                    !entity.TryGetFacade(out ISelectionFacade command) ||
                     (!_marqueeMarkerIds.Contains(entity.Id) && !IsInsideMarquee(entity, command, rectangle)))
                 {
                     continue;
@@ -365,7 +365,7 @@ namespace EmpireAtWar.Services.Battle
             }
         }
 
-        private bool IsInsideMarquee(IEntity entity, IEntitySelectionFacade command, MarqueeRectangle rectangle)
+        private bool IsInsideMarquee(IEntity entity, ISelectionFacade command, MarqueeRectangle rectangle)
         {
             if (command is ISelectionPositionProvider positionProvider)
             {
@@ -378,7 +378,7 @@ namespace EmpireAtWar.Services.Battle
                 }
             }
 
-            return entity.TryGetFacade(out ShipMarqueeHull hull) &&
+            return entity.TryGetFacade(out ShipMarqueeHullFacade hull) &&
                    hull.Overlaps(rectangle, _cameraService.SceneCamera);
         }
 

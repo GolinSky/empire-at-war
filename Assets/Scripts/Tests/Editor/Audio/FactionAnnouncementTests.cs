@@ -706,7 +706,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             public UnitTypeId UnitTypeId => UnitTypeId.Ship(default);
         }
-        private sealed class DamageEvents : IHealthDamageFacade
+        private sealed class DamageEvents : IDamageObserverFacade
         {
             public event Action Damaged = delegate { };
             public void Raise() => Damaged();

@@ -45,7 +45,7 @@ namespace EmpireAtWar.Services.ShipAbilities
         private readonly HarmonicBombEffects _effects;
         private readonly List<Bomb> _bombs = new();
         private readonly Stack<Bomb> _idleBombs = new();
-        private readonly List<(IEntity Entity, IHealthFacade Health, IHardPointModel Member, int Generation, int Id, float Damage)> _hits = new();
+        private readonly List<(IEntity Entity, IDamageableFacade Health, IHardPointModel Member, int Generation, int Id, float Damage)> _hits = new();
 
         public HarmonicBombService(IEntityLocator entities, IPlayerRelations relations, IVisionService vision,
             HarmonicBombEffects effects)
@@ -141,7 +141,7 @@ namespace EmpireAtWar.Services.ShipAbilities
             foreach (IEntity entity in _entities.Entities)
             {
                 if (!_relations.IsHostile(bomb.Owner, entity.Owner) || entity.HealthModel.IsDestroyed ||
-                    !entity.HealthModel.HasUnits || !entity.TryGetFacade(out IHealthFacade health)) continue;
+                    !entity.HealthModel.HasUnits || !entity.TryGetFacade(out IDamageableFacade health)) continue;
                 if (entity.TryGetFacade(out ISquadronMembersFacade squadron))
                 {
                     foreach (IHardPointModel member in squadron.Members)

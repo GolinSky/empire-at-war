@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace EmpireAtWar.Entities.BaseEntity.EntityFacades
 {
-    public interface IShipAbilityFacade : IEntityFacade
+    public interface IAbilityCasterFacade : IEntityFacade
     {
         IReadOnlyList<ShipAbilitySlot> Slots { get; }
         CombatModifiers Modifiers { get; }

@@ -13,7 +13,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
     {
         private readonly TractorBeamSettings _settings;
         private readonly CombatStatModifier _movementPenalty;
-        private IShipAbilityFacade _caster;
+        private IAbilityCasterFacade _caster;
         private IEntity _target;
         public IEntity Target => _target;
         private IHardPointModel _hardPoint;
@@ -33,7 +33,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
             _movementPenalty = new CombatStatModifier(1f, 1f, settings.SpeedMultiplier, 1f, 1f);
         }
 
-        public void Start(IShipAbilityFacade caster, ShipAbilityDefinition definition, IEntity target)
+        public void Start(IAbilityCasterFacade caster, ShipAbilityDefinition definition, IEntity target)
         {
             _caster = caster;
             _target = target;

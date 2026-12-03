@@ -25,7 +25,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
         public DamageType DamageType => damageType;
         public HarmonicBombVfx ViewPrefab => viewPrefab;
 
-        public bool ShouldAutoActivate(ShipAbilityDependencies dependencies, IShipAbilityFacade caster) =>
+        public bool ShouldAutoActivate(ShipAbilityDependencies dependencies, IAbilityCasterFacade caster) =>
             dependencies.HarmonicBombs.HasEnoughTargets(caster.Entity.Owner, caster.WorldPosition, radius, minimumTargets);
 
         public override IShipAbility CreateAbility(ShipAbilityDependencies dependencies) =>

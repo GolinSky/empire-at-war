@@ -22,7 +22,7 @@ namespace EmpireAtWar.Services.Tutorial
         public void UpdateState(ISelectionSubject value)
         {
             foreach (IEntity entity in value.PlayerSelectionContext.Entities)
-                if (_player.IsLocal(entity.Owner) && entity.TryGetFacade(out IShipAbilityFacade abilities) &&
+                if (_player.IsLocal(entity.Owner) && entity.TryGetFacade(out IAbilityCasterFacade abilities) &&
                     abilities.Slots.Count > 0)
                 {
                     IsMet = true;

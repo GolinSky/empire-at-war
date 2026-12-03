@@ -66,7 +66,7 @@ namespace EmpireAtWar.Services.ShipAbilities
             for (; _nextCaster < end; _nextCaster++) Check(_casters[_nextCaster]);
         }
 
-        private bool CanMonitor(IEntity entity, out IShipAbilityFacade caster, out IShipAutoPowerFacade automation)
+        private bool CanMonitor(IEntity entity, out IAbilityCasterFacade caster, out IShipAutoPowerFacade automation)
         {
             caster = null; automation = null;
             return _entities.TryGetEntity(entity.Id, out IEntity registered) && ReferenceEquals(entity, registered) &&
@@ -75,7 +75,7 @@ namespace EmpireAtWar.Services.ShipAbilities
                 (entity.TryGetFacade(out automation) && automation.Eligible || HasAutoUseRule(caster));
         }
 
-        internal static bool HasAutoUseRule(IShipAbilityFacade caster)
+        internal static bool HasAutoUseRule(IAbilityCasterFacade caster)
         {
             for (int i = 0; i < caster.Slots.Count; i++)
                 if (ShipAbilityAutoUse.HasRule(caster.Slots[i].Definition)) return true;
@@ -84,7 +84,7 @@ namespace EmpireAtWar.Services.ShipAbilities
 
         private void Check(IEntity entity)
         {
-            if (!CanMonitor(entity, out IShipAbilityFacade caster, out IShipAutoPowerFacade automation)) return;
+            if (!CanMonitor(entity, out IAbilityCasterFacade caster, out IShipAutoPowerFacade automation)) return;
             if (automation != null && !automation.Enabled)
             {
                 _decider.Suspend(entity.Id);

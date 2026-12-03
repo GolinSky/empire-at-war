@@ -239,7 +239,7 @@ namespace EmpireAtWar.Tests.Editor
         [Serializable]
         private sealed class AlwaysSettings : ShipAbilitySettings, IShipAbilityAutoUseRule
         {
-            public bool ShouldAutoActivate(ShipAbilityDependencies dependencies, IShipAbilityFacade caster) => true;
+            public bool ShouldAutoActivate(ShipAbilityDependencies dependencies, IAbilityCasterFacade caster) => true;
 
             // ShipAbilityFactoryTests creates every settings type and expects its matching *Ability type.
             public override IShipAbility CreateAbility(ShipAbilityDependencies dependencies) => new AlwaysAbility();
@@ -247,7 +247,7 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class AlwaysAbility : IShipAbility
         {
-            public void Start(IShipAbilityFacade caster, ShipAbilityDefinition definition, IEntity target) { }
+            public void Start(IAbilityCasterFacade caster, ShipAbilityDefinition definition, IEntity target) { }
         }
 
         private sealed class TargetedFactory : IShipAbilityFactory
@@ -267,7 +267,7 @@ namespace EmpireAtWar.Tests.Editor
 
                 public TargetedAbility(TargetedFactory factory) => _factory = factory;
 
-                public void Start(IShipAbilityFacade caster, ShipAbilityDefinition definition,
+                public void Start(IAbilityCasterFacade caster, ShipAbilityDefinition definition,
                     IEntity target) => _factory.ActivatedTarget = target;
             }
         }
@@ -306,13 +306,13 @@ namespace EmpireAtWar.Tests.Editor
                 _onStop = onStop;
             }
 
-            public void Start(IShipAbilityFacade caster, ShipAbilityDefinition definition,
+            public void Start(IAbilityCasterFacade caster, ShipAbilityDefinition definition,
                 IEntity target) => _onStart();
 
             public void Stop() => _onStop();
         }
 
-        private sealed class FakeCommand : IShipAbilityFacade, IUnitOrderObserverFacade
+        private sealed class FakeCommand : IAbilityCasterFacade, IUnitOrderObserverFacade
         {
             public UnitOrderType CurrentOrder { get; set; }
             public IEntity AttackTarget { get; set; }
@@ -335,7 +335,7 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         // Resolves its entity through the locator like ShipAbilityFacade, so it throws once the unit is removed.
-        private sealed class LocatedCommand : IShipAbilityFacade
+        private sealed class LocatedCommand : IAbilityCasterFacade
         {
             private readonly IEntityLocator _entities;
             private readonly long _id;
@@ -361,13 +361,13 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class FakeEntity : IEntity
         {
-            private readonly IShipAbilityFacade _command;
+            private readonly IAbilityCasterFacade _command;
 
             public long Id { get; }
             public IHealthModelObserver HealthModel { get; }
             public PlayerId Owner { get; }
 
-            public FakeEntity(IHealthModelObserver health, IShipAbilityFacade command, PlayerId owner,
+            public FakeEntity(IHealthModelObserver health, IAbilityCasterFacade command, PlayerId owner,
                 long id)
             {
                 Id = id;

@@ -109,7 +109,7 @@ namespace EmpireAtWar.Services.Battle
 
         public void SelectEntity(IEntity entity)
         {
-            if (entity.HealthModel.IsDestroyed || !entity.TryGetFacade(out IEntitySelectionFacade command))
+            if (entity.HealthModel.IsDestroyed || !entity.TryGetFacade(out ISelectionFacade command))
                 return;
 
             _lastTappedEntityId = null;
@@ -126,7 +126,7 @@ namespace EmpireAtWar.Services.Battle
             {
                 IEntity entity = entities[i];
                 if (_localPlayer.IsLocal(entity.Owner) && !entity.HealthModel.IsDestroyed &&
-                    entity.TryGetFacade(out IEntitySelectionFacade command))
+                    entity.TryGetFacade(out ISelectionFacade command))
                     _selectionBuffer.Add(new SelectionEntry(entity, command));
             }
             if (_selectionBuffer.Count == 0) return;
@@ -142,7 +142,7 @@ namespace EmpireAtWar.Services.Battle
             {
                 if (entity.IsUnitType(unitTypeId) &&
                     !entity.HealthModel.IsDestroyed &&
-                    entity.TryGetFacade(out IEntitySelectionFacade command))
+                    entity.TryGetFacade(out ISelectionFacade command))
                 {
                     _selectionBuffer.Add(new SelectionEntry(entity, command));
                 }

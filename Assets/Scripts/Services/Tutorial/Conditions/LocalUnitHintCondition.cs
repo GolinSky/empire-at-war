@@ -52,9 +52,9 @@ namespace EmpireAtWar.Services.Tutorial
             {
                 case LocalUnitKind.Hero: return data.IsHero;
                 case LocalUnitKind.Carrier:
-                    return type.IsShip && entity.TryGetFacade(out IHangarCommand _) && entity.TryGetFacade(out IMoveFacade _);
+                    return type.IsShip && entity.TryGetFacade(out IHangarFacade _) && entity.TryGetFacade(out IMoveFacade _);
                 default:
-                    return type.IsShip && entity.TryGetFacade(out IShipAbilityFacade abilities) && abilities.Slots.Count > 0;
+                    return type.IsShip && entity.TryGetFacade(out IAbilityCasterFacade abilities) && abilities.Slots.Count > 0;
             }
         }
 

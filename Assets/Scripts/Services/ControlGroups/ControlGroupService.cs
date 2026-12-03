@@ -107,7 +107,7 @@ namespace EmpireAtWar.Services.ControlGroups
         public void Clear() => _model.Clear();
 
         private bool IsEligible(IEntity entity) => _localPlayer.IsLocal(entity.Owner) && entity.IsUnit() &&
-            !entity.HealthModel.IsDestroyed && entity.TryGetFacade(out IEntitySelectionFacade _);
+            !entity.HealthModel.IsDestroyed && entity.TryGetFacade(out ISelectionFacade _);
 
         private void Prune(int slot) => _model.Prune(slot, _isPermanentlyInvalid);
 

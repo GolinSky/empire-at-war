@@ -54,7 +54,7 @@ namespace EmpireAtWar.Services.Networking.Diagnostics
 
         private string ActiveAbilities(IEntity entity)
         {
-            if (!entity.TryGetFacade(out IShipAbilityFacade caster)) return "";
+            if (!entity.TryGetFacade(out IAbilityCasterFacade caster)) return "";
             _abilities.Clear();
             foreach (ShipAbilitySlot slot in caster.Slots)
             {

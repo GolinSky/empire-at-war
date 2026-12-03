@@ -78,10 +78,10 @@ namespace EmpireAtWar.Services.Enemy
 #endif
 
         private readonly PlayerSlot _owner;
-        private readonly Dictionary<ISquadron, CommandedSquadron> _squadrons =
-            new Dictionary<ISquadron, CommandedSquadron>();
-        private readonly List<ISquadron> _orderBuffer = new List<ISquadron>();
-        private readonly List<ISquadron> _captureSquadrons = new List<ISquadron>();
+        private readonly Dictionary<ISquadronFacade, CommandedSquadron> _squadrons =
+            new Dictionary<ISquadronFacade, CommandedSquadron>();
+        private readonly List<ISquadronFacade> _orderBuffer = new List<ISquadronFacade>();
+        private readonly List<ISquadronFacade> _captureSquadrons = new List<ISquadronFacade>();
         private readonly EnemySquadronCaptureAssignments _captureAssignments = new EnemySquadronCaptureAssignments();
         private readonly ForceComposition _hostileStrikecraft = new ForceComposition();
         private readonly ForceComposition _hostileShips = new ForceComposition();
@@ -89,33 +89,33 @@ namespace EmpireAtWar.Services.Enemy
         private readonly ForceComposition _escortForce = new ForceComposition();
         private readonly List<IEntity> _escortTargets = new List<IEntity>();
         private readonly List<Vector3> _ownShipPositions = new List<Vector3>();
-        private readonly HashSet<ISquadron> _escorts = new HashSet<ISquadron>();
-        private readonly List<KeyValuePair<ISquadron, float>> _escortCandidates =
-            new List<KeyValuePair<ISquadron, float>>();
+        private readonly HashSet<ISquadronFacade> _escorts = new HashSet<ISquadronFacade>();
+        private readonly List<KeyValuePair<ISquadronFacade, float>> _escortCandidates =
+            new List<KeyValuePair<ISquadronFacade, float>>();
         private readonly EnemyWingGroup _centreGroup = new EnemyWingGroup(EnemyWingRole.Centre);
         // One group per outer zone, nearest home first.
         private readonly List<EnemyWingGroup> _outerGroups = new List<EnemyWingGroup>();
         private readonly ForceComposition _groupForce = new ForceComposition();
         private readonly ForceComposition _zoneDefenders = new ForceComposition();
-        private readonly List<ISquadron> _groupWings = new List<ISquadron>();
-        private readonly List<ISquadron> _scoutPool = new List<ISquadron>();
+        private readonly List<ISquadronFacade> _groupWings = new List<ISquadronFacade>();
+        private readonly List<ISquadronFacade> _scoutPool = new List<ISquadronFacade>();
         private readonly ForceComposition _raidForce = new ForceComposition();
         private readonly ForceComposition _raidDefenders = new ForceComposition();
-        private readonly List<ISquadron> _raidWings = new List<ISquadron>();
-        private readonly Predicate<ISquadron> _leftGroup;
+        private readonly List<ISquadronFacade> _raidWings = new List<ISquadronFacade>();
+        private readonly Predicate<ISquadronFacade> _leftGroup;
         private int _outerWingCount = 1;
         private bool _wingPatrol;
-        private ISquadron _patrolWing;
+        private ISquadronFacade _patrolWing;
         private Vector3? _beacon;
         private float _beaconUntil;
         private readonly List<Vector3> _seenShips = new List<Vector3>();
-        private readonly List<ISquadron> _idleBombers = new List<ISquadron>();
+        private readonly List<ISquadronFacade> _idleBombers = new List<ISquadronFacade>();
         // Bombers without a raid attack the ship their team's ships are fighting.
-        private readonly Dictionary<ISquadron, IEntity> _bomberStrikes = new Dictionary<ISquadron, IEntity>();
+        private readonly Dictionary<ISquadronFacade, IEntity> _bomberStrikes = new Dictionary<ISquadronFacade, IEntity>();
         // Bombers without a winnable mine hold at the centre of the nearest own held zone.
-        private readonly Dictionary<ISquadron, Vector3> _bomberHolds = new Dictionary<ISquadron, Vector3>();
+        private readonly Dictionary<ISquadronFacade, Vector3> _bomberHolds = new Dictionary<ISquadronFacade, Vector3>();
         /// <summary>Uncontested hold spots each wing has reached since it was sent there.</summary>
-        private readonly Dictionary<ISquadron, Vector3> _reachedHolds = new Dictionary<ISquadron, Vector3>();
+        private readonly Dictionary<ISquadronFacade, Vector3> _reachedHolds = new Dictionary<ISquadronFacade, Vector3>();
 
         private readonly IEnemyStructurePlacementService _structurePlacement;
         private readonly HostileIntelModel _intel;
@@ -154,15 +154,15 @@ namespace EmpireAtWar.Services.Enemy
         private int _nextEscortTarget;
 
         /// <summary>Squadron revealing fog because no build space is visible; null when none is needed.</summary>
-        private ISquadron _scout;
+        private ISquadronFacade _scout;
 
         private Vector3 _scoutTarget;
         private readonly Dictionary<EnemyWingGroup, string> _raidSkipReasons = new Dictionary<EnemyWingGroup, string>();
-        private readonly Dictionary<ISquadron, HostileSighting> _raids =
-            new Dictionary<ISquadron, HostileSighting>();
+        private readonly Dictionary<ISquadronFacade, HostileSighting> _raids =
+            new Dictionary<ISquadronFacade, HostileSighting>();
         private readonly HashSet<long> _reservedRaidTargets = new HashSet<long>();
         private readonly Action<Vector3, ForceComposition> _fillTargetDefenders;
-        private readonly Action<ISquadron, ForceComposition> _addWingForce;
+        private readonly Action<ISquadronFacade, ForceComposition> _addWingForce;
         private readonly Predicate<HostileSighting> _includeTargetDefender;
         private Vector3 _ratedTarget;
 
@@ -226,7 +226,7 @@ namespace EmpireAtWar.Services.Enemy
             }
             _battleState.RemoveObserver(this);
             _isRunning = false;
-            foreach (KeyValuePair<ISquadron, CommandedSquadron> pair in _squadrons)
+            foreach (KeyValuePair<ISquadronFacade, CommandedSquadron> pair in _squadrons)
             {
                 pair.Key.Released -= pair.Value.ReleaseHandler;
             }
@@ -234,7 +234,7 @@ namespace EmpireAtWar.Services.Enemy
             _squadrons.Clear();
         }
 
-        public void Command(ISquadron squadron, SquadronType squadronType)
+        public void Command(ISquadronFacade squadron, SquadronType squadronType)
         {
             Track(squadron, squadronType);
             if (!_isRunning) return;
@@ -244,7 +244,7 @@ namespace EmpireAtWar.Services.Enemy
 #endif
 
             Decide();
-            foreach (ISquadron wing in _squadrons.Keys)
+            foreach (ISquadronFacade wing in _squadrons.Keys)
                 IssueOrder(wing);
         }
 
@@ -270,7 +270,7 @@ namespace EmpireAtWar.Services.Enemy
             Decide();
             _orderBuffer.Clear();
             _orderBuffer.AddRange(_squadrons.Keys);
-            foreach (ISquadron squadron in _orderBuffer)
+            foreach (ISquadronFacade squadron in _orderBuffer)
             {
                 IssueOrder(squadron);
             }
@@ -297,7 +297,7 @@ namespace EmpireAtWar.Services.Enemy
             {
                 AiWorldSnapshot.Entry entry = owned[i];
                 if (!entry.UnitTypeId.IsSquadron ||
-                    !entry.Entity.TryGetFacade(out ISquadron squadron) || _squadrons.ContainsKey(squadron)) continue;
+                    !entry.Entity.TryGetFacade(out ISquadronFacade squadron) || _squadrons.ContainsKey(squadron)) continue;
                 if (IsBesideOwnStation(entry.Position))
                     Track(squadron, entry.UnitTypeId.SquadronType);
                 else
@@ -325,7 +325,7 @@ namespace EmpireAtWar.Services.Enemy
         private static bool IsFree(CommandedSquadron commanded) =>
             !commanded.IsHangarLaunched || commanded.Orders.CurrentOrder != UnitOrderType.Guard;
 
-        private void Track(ISquadron squadron, SquadronType squadronType)
+        private void Track(ISquadronFacade squadron, SquadronType squadronType)
         {
             if (_squadrons.ContainsKey(squadron))
             {
@@ -338,7 +338,7 @@ namespace EmpireAtWar.Services.Enemy
             squadron.Released += handler;
         }
 
-        private void Track(ISquadron squadron, SquadronType squadronType, IUnitOrderObserverFacade orders)
+        private void Track(ISquadronFacade squadron, SquadronType squadronType, IUnitOrderObserverFacade orders)
         {
             if (_squadrons.ContainsKey(squadron))
             {
@@ -358,7 +358,7 @@ namespace EmpireAtWar.Services.Enemy
         /// </summary>
         private void AssignScout(int captureWings)
         {
-            ISquadron previous = _scout;
+            ISquadronFacade previous = _scout;
             _scout = null;
             // Ungrouped wings scout when they are surplus. Group wings scout only for build space, while group A
             // keeps at least one wing capturing.
@@ -368,14 +368,14 @@ namespace EmpireAtWar.Services.Enemy
             if (_scoutPool.Count == 0 && !_structurePlacement.TryGetPosition(out _) &&
                 _structurePlacement.TryGetScoutTarget(out _))
             {
-                foreach (ISquadron wing in _centreGroup.Members)
+                foreach (ISquadronFacade wing in _centreGroup.Members)
                     if (!_raids.ContainsKey(wing)) _scoutPool.Add(wing);
                 keep = 1;
             }
             if (_zoneScoutTarget.HasValue)
             {
                 if (_scoutPool.Count == 0)
-                    foreach (ISquadron wing in _centreGroup.Members)
+                    foreach (ISquadronFacade wing in _centreGroup.Members)
                         if (!_raids.ContainsKey(wing)) _scoutPool.Add(wing);
                 keep = 0;
             }
@@ -387,7 +387,7 @@ namespace EmpireAtWar.Services.Enemy
             }
 
             float closest = float.MaxValue;
-            foreach (ISquadron squadron in _scoutPool)
+            foreach (ISquadronFacade squadron in _scoutPool)
             {
                 float distance = (squadron.WorldPosition - _scoutTarget).sqrMagnitude;
                 if (!_squadrons[squadron].IsHangarLaunched && distance < closest)
@@ -398,13 +398,13 @@ namespace EmpireAtWar.Services.Enemy
             }
             if (previous != null && _scoutPool.Contains(previous) && !_squadrons[previous].IsHangarLaunched)
                 _scout = previous;
-            ISquadron candidate = _scout;
+            ISquadronFacade candidate = _scout;
             if (_scout != null && !TryGetScoutTarget(_scout, out _scoutTarget)) _scout = null;
             if (previous != null && previous != _scout && previous != candidate)
                 _patrol.Release($"squadron:{previous.EntityId}");
         }
 
-        private bool TryGetScoutTarget(ISquadron scout, out Vector3 target)
+        private bool TryGetScoutTarget(ISquadronFacade scout, out Vector3 target)
         {
             if (_zoneScoutTarget is Vector3 zone)
             {
@@ -436,7 +436,7 @@ namespace EmpireAtWar.Services.Enemy
             position = default;
             float closest = float.MaxValue;
             Vector3 origin = default;
-            foreach (ISquadron squadron in _squadrons.Keys)
+            foreach (ISquadronFacade squadron in _squadrons.Keys)
             {
                 origin = squadron.WorldPosition;
                 break;
@@ -468,7 +468,7 @@ namespace EmpireAtWar.Services.Enemy
         /// (and none held) the wing attack-moves onto it instead, as order overflow does. Strikes bypassed the cap
         /// before (2026-11-26 review of the 19:24 log).
         /// </summary>
-        private void AttackWithinCap(ISquadron squadron, IEntity target)
+        private void AttackWithinCap(ISquadronFacade squadron, IEntity target)
         {
             IEntity wing = _entityLocator.GetEntity(squadron.EntityId);
             if (_focusFire.HasSlotFor(wing, target))
@@ -476,7 +476,7 @@ namespace EmpireAtWar.Services.Enemy
             else squadron.AttackMoveTo(target.GetFacade<IEntityTransformFacade>().Transform.position);
         }
 
-        private void IssueOrder(ISquadron squadron)
+        private void IssueOrder(ISquadronFacade squadron)
         {
             if (_stationDefense.HasValue && !_squadrons[squadron].IsHangarLaunched)
             {
@@ -566,7 +566,7 @@ namespace EmpireAtWar.Services.Enemy
         }
 
         /// <summary>No new order for a wing fighting within its idle leash of <paramref name="point"/>.</summary>
-        private static bool KeepsFight(ISquadron squadron, Vector3 point) =>
+        private static bool KeepsFight(ISquadronFacade squadron, Vector3 point) =>
             EnemyWingOrderRules.KeepsFight(squadron.IsEngaging, squadron.WorldPosition, point, squadron.IdleLeashRadius);
 
         /// <summary>
@@ -664,18 +664,18 @@ namespace EmpireAtWar.Services.Enemy
             }
 
             _escortCandidates.Clear();
-            foreach (KeyValuePair<ISquadron, CommandedSquadron> pair in _squadrons)
+            foreach (KeyValuePair<ISquadronFacade, CommandedSquadron> pair in _squadrons)
             {
                 if (pair.Value.IsHangarLaunched && !_raids.ContainsKey(pair.Key) && !IsGrouped(pair.Key) &&
                     TryRateEscort(pair.Value.Profile, out float timeToClearStrikecraft))
                 {
-                    _escortCandidates.Add(new KeyValuePair<ISquadron, float>(pair.Key, timeToClearStrikecraft));
+                    _escortCandidates.Add(new KeyValuePair<ISquadronFacade, float>(pair.Key, timeToClearStrikecraft));
                 }
             }
 
             _escortCandidates.Sort((first, second) => first.Value.CompareTo(second.Value));
             _escortForce.Clear();
-            foreach (KeyValuePair<ISquadron, float> candidate in _escortCandidates)
+            foreach (KeyValuePair<ISquadronFacade, float> candidate in _escortCandidates)
             {
                 if (CombatMatchup.Advantage(_escortForce, _hostileStrikecraft) >= EVEN_FIGHT)
                 {
@@ -730,7 +730,7 @@ namespace EmpireAtWar.Services.Enemy
                 UpdateOuterZone(group);
             }
             UpdatePatrolWing();
-            foreach (KeyValuePair<ISquadron, CommandedSquadron> pair in _squadrons)
+            foreach (KeyValuePair<ISquadronFacade, CommandedSquadron> pair in _squadrons)
             {
                 if (!IsFree(pair.Value) || IsGrouped(pair.Key) || pair.Key == _patrolWing) continue;
                 EnemyWingGroup group = pair.Value.Profile.ShipClass == ShipClass.Bomber
@@ -839,7 +839,7 @@ namespace EmpireAtWar.Services.Enemy
         private ReinforcementZone SelectWinnableZone(EnemyWingGroup group)
         {
             _groupForce.Clear();
-            foreach (ISquadron wing in group.Members) AddWingForce(wing, _groupForce);
+            foreach (ISquadronFacade wing in group.Members) AddWingForce(wing, _groupForce);
             foreach (EnemyWingGroup candidate in _outerGroups)
             {
                 ReinforcementZone zone = candidate.HomeZone;
@@ -879,7 +879,7 @@ namespace EmpireAtWar.Services.Enemy
         private int CountCapturers(EnemyWingGroup group)
         {
             int count = 0;
-            foreach (ISquadron wing in group.Members)
+            foreach (ISquadronFacade wing in group.Members)
                 if (_squadrons[wing].Profile.ShipClass != ShipClass.Bomber) count++;
             return count;
         }
@@ -887,7 +887,7 @@ namespace EmpireAtWar.Services.Enemy
         private bool HasTargetsIn(ReinforcementZone zone) =>
             _captureAssignments.HasTargetIn(ToVector(ToPoint(zone.Center)), 2f * zone.Radius);
 
-        private bool IsGrouped(ISquadron wing)
+        private bool IsGrouped(ISquadronFacade wing)
         {
             if (_centreGroup.Members.Contains(wing)) return true;
             foreach (EnemyWingGroup group in _outerGroups)
@@ -898,7 +898,7 @@ namespace EmpireAtWar.Services.Enemy
         private Vector3 GetHome()
         {
             Vector3 fallback = default;
-            foreach (ISquadron wing in _squadrons.Keys)
+            foreach (ISquadronFacade wing in _squadrons.Keys)
             {
                 fallback = wing.WorldPosition;
                 break;
@@ -965,7 +965,7 @@ namespace EmpireAtWar.Services.Enemy
         {
             _groupWings.Clear();
             _idleBombers.Clear();
-            foreach (ISquadron wing in group.Members)
+            foreach (ISquadronFacade wing in group.Members)
             {
                 if (_raids.ContainsKey(wing) || _escorts.Contains(wing)) continue;
                 if (_squadrons[wing].Profile.ShipClass == ShipClass.Bomber) _idleBombers.Add(wing);
@@ -993,7 +993,7 @@ namespace EmpireAtWar.Services.Enemy
             if (_idleBombers.Count == 0) return;
             for (int i = _idleBombers.Count - 1; i >= 0; i--)
             {
-                ISquadron bomber = _idleBombers[i];
+                ISquadronFacade bomber = _idleBombers[i];
                 if (!TryFindShipFightTarget(bomber.WorldPosition, out IEntity target)) continue;
                 _bomberStrikes[bomber] = target;
                 _idleBombers.RemoveAt(i);
@@ -1009,7 +1009,7 @@ namespace EmpireAtWar.Services.Enemy
                 nearest = distance;
                 hold = ToVector(ToPoint(zone.Center));
             }
-            foreach (ISquadron bomber in _idleBombers) _bomberHolds[bomber] = hold;
+            foreach (ISquadronFacade bomber in _idleBombers) _bomberHolds[bomber] = hold;
         }
 
         /// <summary>The visible hostile ship nearest <paramref name="origin"/> that an own ship has an attack order on.</summary>
@@ -1048,7 +1048,7 @@ namespace EmpireAtWar.Services.Enemy
                 return;
             }
             if (_patrolWing != null) return;
-            foreach (KeyValuePair<ISquadron, CommandedSquadron> pair in _squadrons)
+            foreach (KeyValuePair<ISquadronFacade, CommandedSquadron> pair in _squadrons)
                 if (IsFree(pair.Value) && !pair.Value.IsHangarLaunched && !IsGrouped(pair.Key) &&
                     IsPatrolClass(pair.Value.Profile.ShipClass))
                 {
@@ -1058,7 +1058,7 @@ namespace EmpireAtWar.Services.Enemy
             if (_centreGroup.Members.Count <= PATROL_SPARE_GROUP_WINGS) return;
             for (int i = _centreGroup.Members.Count - 1; i >= 0; i--)
             {
-                ISquadron wing = _centreGroup.Members[i];
+                ISquadronFacade wing = _centreGroup.Members[i];
                 if (_squadrons[wing].IsHangarLaunched || !IsPatrolClass(_squadrons[wing].Profile.ShipClass)) continue;
                 _centreGroup.Members.RemoveAt(i);
                 AssignPatrolWing(wing, "groupA");
@@ -1069,7 +1069,7 @@ namespace EmpireAtWar.Services.Enemy
         private static bool IsPatrolClass(ShipClass shipClass) =>
             shipClass == ShipClass.Fighter || shipClass == ShipClass.Interceptor;
 
-        private void AssignPatrolWing(ISquadron wing, string source)
+        private void AssignPatrolWing(ISquadronFacade wing, string source)
         {
             _patrolWing = wing;
             _beacon = null;
@@ -1092,7 +1092,7 @@ namespace EmpireAtWar.Services.Enemy
         /// beacon (outside hostile block circles, away from hostile relays and the ships) and holds there, so new
         /// ships can arrive beside it.
         /// </summary>
-        private void IssuePatrolOrder(ISquadron wing)
+        private void IssuePatrolOrder(ISquadronFacade wing)
         {
             float now = Time.time;
             CollectSeenShips(now);
@@ -1200,7 +1200,7 @@ namespace EmpireAtWar.Services.Enemy
             _raidWings.Clear();
             float damage = 0f;
             bool hasBomber = false;
-            foreach (ISquadron wing in group.Members)
+            foreach (ISquadronFacade wing in group.Members)
             {
                 if (_raids.ContainsKey(wing)) continue;
                 UnitCombatProfile profile = _squadrons[wing].Profile;
@@ -1217,7 +1217,7 @@ namespace EmpireAtWar.Services.Enemy
             }
 
             _raidForce.Clear();
-            foreach (ISquadron wing in _raidWings) AddWingForce(wing, _raidForce);
+            foreach (ISquadronFacade wing in _raidWings) AddWingForce(wing, _raidForce);
             Vector3 origin = _raidWings[0].WorldPosition;
             HostileSighting best = default;
             float bestScore = 0f;
@@ -1241,7 +1241,7 @@ namespace EmpireAtWar.Services.Enemy
             }
             _raidSkipReasons.Remove(group);
             _reservedRaidTargets.Add(best.EntityId);
-            foreach (ISquadron wing in _raidWings) _raids.Add(wing, best);
+            foreach (ISquadronFacade wing in _raidWings) _raids.Add(wing, best);
         }
 
         /// <summary>
@@ -1253,7 +1253,7 @@ namespace EmpireAtWar.Services.Enemy
         {
             _raidWings.Clear();
             bool hasBomber = false;
-            foreach (ISquadron wing in group.Members)
+            foreach (ISquadronFacade wing in group.Members)
             {
                 if (_raids.ContainsKey(wing)) continue;
                 hasBomber |= _squadrons[wing].Profile.ShipClass == ShipClass.Bomber;
@@ -1278,13 +1278,13 @@ namespace EmpireAtWar.Services.Enemy
             if (float.IsPositiveInfinity(bestDistance)) return;
 
             _raidForce.Clear();
-            foreach (ISquadron wing in _raidWings) AddWingForce(wing, _raidForce);
+            foreach (ISquadronFacade wing in _raidWings) AddWingForce(wing, _raidForce);
             _raidDefenders.Clear();
             FillTargetDefenders(best.Position, _raidDefenders);
             if (CombatMatchup.Advantage(_raidForce, _raidDefenders) < EVEN_FIGHT) return;
             var sighting = new HostileSighting(best.Id, default, best.Owner, ToPoint(best.Position),
                 best.Entity.HealthModel.Hull, best.Entity.HealthModel.Shields, 1f, Time.time);
-            foreach (ISquadron wing in _raidWings) _raids.Add(wing, sighting);
+            foreach (ISquadronFacade wing in _raidWings) _raids.Add(wing, sighting);
         }
 
         /// <summary>Why a group's mine raid did not start; one row each time the reason changes.</summary>
@@ -1323,10 +1323,10 @@ namespace EmpireAtWar.Services.Enemy
             EnemyZoneObjectiveCollector.DEFENDER_REACH * EnemyZoneObjectiveCollector.DEFENDER_REACH;
 
         // A wing counts at its current strength: type profile, surviving craft and remaining hull.
-        private void AddWingForce(ISquadron squadron, ForceComposition force) =>
+        private void AddWingForce(ISquadronFacade squadron, ForceComposition force) =>
             _forceBuilder.AddUnit(force, _entityLocator.GetEntity(squadron.EntityId));
 
-        private void Release(ISquadron squadron)
+        private void Release(ISquadronFacade squadron)
         {
             foreach (EnemyWingGroup group in _outerGroups)
                 if (group.Zone != null && group.Members.Contains(squadron) &&

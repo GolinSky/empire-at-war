@@ -10,7 +10,7 @@ namespace EmpireAtWar.Services.Battle
     {
         IEntity Entity { get; }
         IReadOnlyList<IEntity> Entities { get; }
-        IEntitySelectionFacade SelectionFacade { get; }
+        ISelectionFacade SelectionFacade { get; }
         SelectionType SelectionType { get; }
         bool HasSelectable { get; }
         int Count { get; }

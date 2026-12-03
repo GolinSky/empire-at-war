@@ -6,7 +6,7 @@ using EmpireAtWar.Models.Players;
 
 namespace EmpireAtWar.Entities.BaseEntity.EntityFacades
 {
-    public class HealthFacade: IHealthFacade, IHealthDamageFacade
+    public class HealthFacade: IDamageableFacade, IDamageObserverFacade
     {
         private readonly IHealthComponent _healthComponent;
         private readonly IMatchSession _session;

@@ -19,7 +19,7 @@ namespace EmpireAtWar.Components.Hangar
     /// Reserve launching pauses while its hangar hardpoints are destroyed and stops when its owner is destroyed.
     /// <see cref="Launch"/> launches extra squadrons outside the reserve.
     /// </summary>
-    public sealed class HangarComponent : MonoComponent<HangarModel>, IHangarCommand, IInitializable, ITickable,
+    public sealed class HangarComponent : MonoComponent<HangarModel>, IHangarFacade, IInitializable, ITickable,
         ILateDisposable, IHangarLaunchEvents, IHangarSaveFacade, IHangarAirWingFacade
     {
         private IHangarData _data;
@@ -32,13 +32,13 @@ namespace EmpireAtWar.Components.Hangar
         [SerializeField] private HardPoint[] bayHardPoints = Array.Empty<HardPoint>();
         [SerializeField] private Transform[] bayLaunchPoints = Array.Empty<Transform>();
         [SerializeField] private bool isDestroyable = true;
-        private readonly List<(ISquadron Squadron, int Bay, Action Handler)> _launched =
-            new List<(ISquadron Squadron, int Bay, Action Handler)>();
+        private readonly List<(ISquadronFacade Squadron, int Bay, Action Handler)> _launched =
+            new List<(ISquadronFacade Squadron, int Bay, Action Handler)>();
         private ISquadronSpawner _squadronSpawner;
         private ISquadronLaunchSlots _launchSlots;
         private IMatchSession _session;
 
-        public event Action<ISquadron> SquadronLaunched;
+        public event Action<ISquadronFacade> SquadronLaunched;
 
         private PlayerId _owner;
         private long _carrierId;
@@ -152,7 +152,7 @@ namespace EmpireAtWar.Components.Hangar
                 _hangarUnits.Clear();
             }
             Model.Shutdown();
-            foreach ((ISquadron squadron, int _, Action handler) in _launched)
+            foreach ((ISquadronFacade squadron, int _, Action handler) in _launched)
             {
                 squadron.Released -= handler;
             }
@@ -160,7 +160,7 @@ namespace EmpireAtWar.Components.Hangar
             _launched.Clear();
         }
 
-        public ISquadron Launch(SquadronType squadronType) => Launch(squadronType, launchPoint);
+        public ISquadronFacade Launch(SquadronType squadronType) => Launch(squadronType, launchPoint);
 
         public HangarSave Capture()
         {
@@ -191,7 +191,7 @@ namespace EmpireAtWar.Components.Hangar
 
         public int PendingLaunchCount => _isReleased ? 0 : Model.PendingLaunchCount;
 
-        public ISquadron GetLaunched(int index) => _launched[index].Squadron;
+        public ISquadronFacade GetLaunched(int index) => _launched[index].Squadron;
 
         // Reserve and active bay counts live on the authority.
         public bool CanRequestReplacement => !_isReleased &&
@@ -216,9 +216,9 @@ namespace EmpireAtWar.Components.Hangar
             return true;
         }
 
-        private ISquadron Launch(SquadronType squadronType, Transform point)
+        private ISquadronFacade Launch(SquadronType squadronType, Transform point)
         {
-            ISquadron squadron = _squadronSpawner.Spawn(_owner, squadronType,
+            ISquadronFacade squadron = _squadronSpawner.Spawn(_owner, squadronType,
                 point.position, point.rotation);
             SquadronLaunched?.Invoke(squadron);
             return squadron;
@@ -238,7 +238,7 @@ namespace EmpireAtWar.Components.Hangar
         private void LaunchFromBay(int bay, string source)
         {
             Transform point = bayLaunchPoints.Length == 0 ? launchPoint : bayLaunchPoints[bay];
-            ISquadron squadron = Launch(_data.HangarBays[bay].SquadronType, point);
+            ISquadronFacade squadron = Launch(_data.HangarBays[bay].SquadronType, point);
             Track(squadron, bay);
             SquadronTelemetry.Hangar("launch", _owner, _carrierId, bay, squadron.EntityId,
                 _data.HangarBays[bay].SquadronType.ToString(), point.position,
@@ -260,7 +260,7 @@ namespace EmpireAtWar.Components.Hangar
         }
 
         // Losing a bay's squadron frees the bay for a replacement.
-        private void Track(ISquadron squadron, int bay)
+        private void Track(ISquadronFacade squadron, int bay)
         {
             Action handler = null;
             handler = () =>

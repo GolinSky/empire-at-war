@@ -316,7 +316,7 @@ namespace EmpireAtWar.Tests.Editor
                 camera.fieldOfView = 90f;
                 camera.aspect = 1f;
                 ship.transform.SetPositionAndRotation(new Vector3(0f, 0f, 10f), Quaternion.Euler(0f, 0f, 45f));
-                var hull = new ShipMarqueeHull(ship.transform, new Bounds(Vector3.zero, new Vector3(8f, 1f, 1f)));
+                var hull = new ShipMarqueeHullFacade(ship.transform, new Bounds(Vector3.zero, new Vector3(8f, 1f, 1f)));
                 var capital = new FakeEntity(1, SelectionType.Ship, isUnit: true, extraFacade: hull);
                 var locator = new EntityLocator();
                 locator.AddEntity(capital);
@@ -371,7 +371,7 @@ namespace EmpireAtWar.Tests.Editor
             List<SelectionEntry> results = new List<SelectionEntry>();
 
             CreateQuery(locator).CollectSameShipType(
-                new SelectionEntry(tapped, tapped.GetFacade<IEntitySelectionFacade>()),
+                new SelectionEntry(tapped, tapped.GetFacade<ISelectionFacade>()),
                 results);
 
             Assert.That(results, Has.Count.EqualTo(2));
@@ -426,7 +426,7 @@ namespace EmpireAtWar.Tests.Editor
             public void SetCullingMask(LayerMask mask) { }
         }
 
-        private sealed class FakeSelection : IEntitySelectionFacade, ISelectionPositionProvider
+        private sealed class FakeSelection : ISelectionFacade, ISelectionPositionProvider
         {
             public SelectionType SelectionType { get; set; }
             public Vector3 WorldPosition { get; }

@@ -27,8 +27,8 @@ namespace EmpireAtWar.Services.Enemy
         private readonly AutoPowerTuning _tuning;
         // The caster's entity is kept beside its facade: the facade resolves its entity through the locator,
         // which throws once the unit has left the battle.
-        private readonly List<(IEntity Entity, IShipAbilityFacade Caster)> _casters =
-            new List<(IEntity, IShipAbilityFacade)>();
+        private readonly List<(IEntity Entity, IAbilityCasterFacade Caster)> _casters =
+            new List<(IEntity, IAbilityCasterFacade)>();
         private int _nextCaster;
 
         private float _now;
@@ -72,7 +72,7 @@ namespace EmpireAtWar.Services.Enemy
             _nextCaster = 0;
             foreach (IEntity entity in _entities.Entities)
                 if (!entity.HealthModel.IsDestroyed && entity.Owner == _owner.Id &&
-                    entity.TryGetFacade(out IShipAbilityFacade caster))
+                    entity.TryGetFacade(out IAbilityCasterFacade caster))
                     _casters.Add((entity, caster));
             _decider.Capture();
         }
@@ -82,7 +82,7 @@ namespace EmpireAtWar.Services.Enemy
             int end = Mathf.Min(_nextCaster + CASTERS_PER_TICK, _casters.Count);
             for (; _nextCaster < end; _nextCaster++)
             {
-                (IEntity entity, IShipAbilityFacade caster) = _casters[_nextCaster];
+                (IEntity entity, IAbilityCasterFacade caster) = _casters[_nextCaster];
                 if (!_entities.TryGetEntity(entity.Id, out IEntity current) ||
                     !ReferenceEquals(current, entity) || entity.HealthModel.IsDestroyed)
                 {

@@ -115,7 +115,7 @@ namespace EmpireAtWar.Components.Ship.Health.Overlay
             ISelectionPositionProvider targetPositionProvider = null;
             if (target != null)
             {
-                if (!target.TryGetFacade(out IEntitySelectionFacade selectionCommand) ||
+                if (!target.TryGetFacade(out ISelectionFacade selectionCommand) ||
                     !(selectionCommand is ISelectionPositionProvider positionProvider))
                 {
                     throw new InvalidOperationException(

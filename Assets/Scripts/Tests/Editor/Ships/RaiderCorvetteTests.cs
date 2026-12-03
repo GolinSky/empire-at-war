@@ -130,7 +130,7 @@ namespace EmpireAtWar.Tests.Editor
                 .Single(p => p.FindPropertyRelative("key").intValue == (int)ShipType.RaiderCorvette).FindPropertyRelative("value");
         }
 
-        private sealed class SelfCaster : IShipAbilityFacade
+        private sealed class SelfCaster : IAbilityCasterFacade
         {
             public CombatModifiers Modifiers { get; } = new CombatModifiers();
             public IReadOnlyList<ShipAbilitySlot> Slots => Array.Empty<ShipAbilitySlot>();

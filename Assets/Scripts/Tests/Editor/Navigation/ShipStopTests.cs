@@ -70,7 +70,7 @@ namespace EmpireAtWar.Tests.Editor
 
             public void AddTarget(TargetGroup data, AttackType type) { }
 
-            public bool HasTarget(IHealthFacade healthFacade) => false;
+            public bool HasTarget(IDamageableFacade healthFacade) => false;
 
             public bool HasEnoughRange(float distance, float contactDistance, ShipClass targetClass) => true;
             public bool IsWithinReach(float distance, float contactDistance, ShipClass targetClass) => true;

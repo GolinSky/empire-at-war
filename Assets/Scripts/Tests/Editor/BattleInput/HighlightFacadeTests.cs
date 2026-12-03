@@ -6,14 +6,14 @@ using NUnit.Framework;
 namespace EmpireAtWar.Tests.Editor
 {
     [Category("BattleInput")]
-    public sealed class UnitHighlightFacadeTests
+    public sealed class HighlightFacadeTests
     {
         [Test]
         public void HoverAndSelection_ClearIndependently()
         {
             SelectionModel selection = new SelectionModel();
             RenderState renderState = new RenderState();
-            UnitHighlightFacade facade = new UnitHighlightFacade(selection, renderState);
+            HighlightFacade facade = new HighlightFacade(selection, renderState);
             facade.Initialize();
 
             facade.SetHovered(true);
@@ -35,7 +35,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             SelectionModel selection = new SelectionModel { IsSelected = true };
             RenderState renderState = new RenderState();
-            UnitHighlightFacade facade = new UnitHighlightFacade(selection, renderState);
+            HighlightFacade facade = new HighlightFacade(selection, renderState);
             facade.Initialize();
             facade.SetHovered(true);
             facade.SetAttackTargeted(true);
@@ -54,7 +54,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             SelectionModel selection = new SelectionModel { IsSelected = true };
             RenderState renderState = new RenderState();
-            UnitHighlightFacade facade = new UnitHighlightFacade(selection, renderState);
+            HighlightFacade facade = new HighlightFacade(selection, renderState);
             facade.Initialize();
             Assert.That(renderState.Highlight, Is.EqualTo(UnitHighlight.Selected));
             facade.LateDispose();
@@ -65,7 +65,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             SelectionModel selection = new SelectionModel();
             RenderState renderState = new RenderState();
-            UnitHighlightFacade facade = new UnitHighlightFacade(selection, renderState);
+            HighlightFacade facade = new HighlightFacade(selection, renderState);
             facade.Initialize();
             selection.IsSelected = true;
             facade.SetHovered(true);

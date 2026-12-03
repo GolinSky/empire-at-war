@@ -81,7 +81,7 @@ namespace EmpireAtWar.Services.Enemy
 #endif
 
         [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]
-        public static void Sample(ShipOrderTelemetrySource source, IShipAbilityFacade caster, UnitOrderModel orders, IShipMovement movement,
+        public static void Sample(ShipOrderTelemetrySource source, IAbilityCasterFacade caster, UnitOrderModel orders, IShipMovement movement,
             IWeaponComponent weapon, IRadarComponent radar, string state, string attack = "",
             IEntity attackMoveTarget = null, bool? heldInReach = null)
         {
@@ -103,7 +103,7 @@ namespace EmpireAtWar.Services.Enemy
         }
 
         [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]
-        public static void Record(ShipOrderTelemetrySource source, IShipAbilityFacade caster, UnitOrderModel orders, IShipMovement movement,
+        public static void Record(ShipOrderTelemetrySource source, IAbilityCasterFacade caster, UnitOrderModel orders, IShipMovement movement,
             IWeaponComponent weapon, IRadarComponent radar, string kind, string reason, string state, string attack = "",
             IEntity attackMoveTarget = null, bool? heldInReach = null)
         {
@@ -116,7 +116,7 @@ namespace EmpireAtWar.Services.Enemy
             {
                 IEntity contact = radar.Enemies[i];
                 if (!contact.HealthModel.IsDestroyed && contact.HealthModel.HasUnits &&
-                    weapon.HasTarget(contact.GetFacade<IHealthFacade>()))
+                    weapon.HasTarget(contact.GetFacade<IDamageableFacade>()))
                 {
                     tracked = contact;
                     break;

@@ -110,7 +110,7 @@ namespace EmpireAtWar.Tests.Editor
             weapon.SetData(profile, 100f, 0f, null, null, modifiers, null, null, prewarmer);
         }
 
-        private sealed class TestFacade : IShipAbilityFacade
+        private sealed class TestFacade : IAbilityCasterFacade
         {
             public CombatModifiers Modifiers { get; }
             public IReadOnlyList<ShipAbilitySlot> Slots => System.Array.Empty<ShipAbilitySlot>();

@@ -8,10 +8,10 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
     [Serializable]
     public sealed class ReplenishWingmenSettings : ShipAbilitySettings, IShipAbilityReadiness, IShipAbilityAutoUseRule
     {
-        public bool IsReady(IShipAbilityFacade caster) =>
+        public bool IsReady(IAbilityCasterFacade caster) =>
             caster.Entity.GetFacade<IReplenishWingmenFacade>().CanReplenishWingmen;
 
-        public bool ShouldAutoActivate(ShipAbilityDependencies dependencies, IShipAbilityFacade caster) =>
+        public bool ShouldAutoActivate(ShipAbilityDependencies dependencies, IAbilityCasterFacade caster) =>
             IsReady(caster);
 
         public override IShipAbility CreateAbility(ShipAbilityDependencies dependencies) =>

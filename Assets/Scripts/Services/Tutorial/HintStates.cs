@@ -103,7 +103,7 @@ namespace EmpireAtWar.Services.Tutorial
         private bool TryGetSelectedAbility(out ShipAbilityDefinition ability)
         {
             foreach (IEntity entity in _selection.PlayerSelectionContext.Entities)
-                if (_player.IsLocal(entity.Owner) && entity.TryGetFacade(out IShipAbilityFacade abilities) &&
+                if (_player.IsLocal(entity.Owner) && entity.TryGetFacade(out IAbilityCasterFacade abilities) &&
                     abilities.Slots.Count > 0)
                 {
                     ShipAbilitySlot slot = abilities.Slots[0];

@@ -43,7 +43,7 @@ namespace EmpireAtWar.Entities.Squadrons
     /// through <see cref="SquadronPilot"/>, and weapons fire whenever a nose lines up with an enemy.
     /// A destroyed squadron is not destroyed as a GameObject: the squadron pool despawns and later respawns it.
     /// </summary>
-    public sealed class Squadron : EntityView, ISquadron, IInitializable, ITickable,
+    public sealed class Squadron : EntityView, ISquadronFacade, IInitializable, ITickable,
         ILateDisposable, IPooledEntityEvents
     {
         // Idle and guarding squadrons scan every enemy in range; spacing those scans keeps large air battles cheap.
@@ -67,7 +67,7 @@ namespace EmpireAtWar.Entities.Squadrons
         private ITargetGroupFactory _attackDataFactory;
         private ILayerService _layerService;
         private ShipAbilityService _abilities;
-        private IShipAbilityFacade _abilityCaster;
+        private IAbilityCasterFacade _abilityCaster;
         private CombatModifiers _modifiers;
         private IEntity _engaged;
         // Host-only and not saved, like the ships' pace.
@@ -154,7 +154,7 @@ namespace EmpireAtWar.Entities.Squadrons
             IEntityPoolActivation poolActivation, ShipSfxHandle audioHandle, ContainerLocal<IReadOnlyList<IMonoComponent>> monoComponents,
             IWeaponFireEvents weaponFireEvents, IShipSfxService shipSfxService, ShipSfxData sfxData, SquadronType squadronType,
             SFoilsModel sFoils, ContainerLocal<IReadOnlyList<ISFoilsComponent>> sFoilsViews,
-            ShipAbilityService abilities, IShipAbilityFacade abilityCaster, ISelectionModelObserver selectionModel,
+            ShipAbilityService abilities, IAbilityCasterFacade abilityCaster, ISelectionModelObserver selectionModel,
             CombatModifiers modifiers, ContainerLocal<IReadOnlyList<IRespawnable>> respawnables,
             ContainerLocal<IReadOnlyList<IDespawnable>> despawnables,
             ContainerLocal<IReadOnlyList<IAudioDialogShipComponent>> audioDialogs, SquadronData data, LifecycleTickGate tickGate,
@@ -608,7 +608,7 @@ namespace EmpireAtWar.Entities.Squadrons
         private void HandleEnemyAdded(ObservableList<IEntity> sender, ListChangedEventArgs<IEntity> args)
         {
             IEntity entity = args.item;
-            if (entity.HealthModel.HasUnits && entity.TryGetFacade(out IHealthFacade healthFacade) &&
+            if (entity.HealthModel.HasUnits && entity.TryGetFacade(out IDamageableFacade healthFacade) &&
                 !_weapon.HasTarget(healthFacade))
             {
                 _weapon.AddTarget(new TargetGroup(entity.HealthModel, healthFacade, HardPointType.Any, entity),

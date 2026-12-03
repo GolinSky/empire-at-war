@@ -385,7 +385,7 @@ namespace EmpireAtWar.Tests.Weapon
             HealthStub health = new HealthStub();
             CombatModifiers modifiers = new CombatModifiers();
             HardPointStub unit = Unit(Vector3.right * 300f);
-            var footprint = new ShipVisionFootprint(unit.Transform, 7, new[]
+            var footprint = new ShipVisionFootprintFacade(unit.Transform, 7, new[]
             {
                 new Vector2(-250f, 0f), new Vector2(50f, -50f), new Vector2(50f, 50f)
             });

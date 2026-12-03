@@ -265,7 +265,7 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
-        private sealed class RecordingDeath : IHealthModelObserver, IEntityDestroyFacade
+        private sealed class RecordingDeath : IHealthModelObserver, IDestroyFacade
         {
             public RecordingDeath(PlayerId owner, bool alreadyDestroyed = false)
             {

@@ -44,7 +44,7 @@ namespace EmpireAtWar.Services.ShipAbilities
         }
 
         /// <summary>The target this slot may start on now, or null to wait.</summary>
-        public IEntity FindTarget(IShipAbilityFacade caster, ShipAbilitySlot slot)
+        public IEntity FindTarget(IAbilityCasterFacade caster, ShipAbilitySlot slot)
         {
             ShipAbilityDefinition definition = slot.Definition;
             IUnitOrderObserverFacade order = caster.Entity.GetFacade<IUnitOrderObserverFacade>();
@@ -64,7 +64,7 @@ namespace EmpireAtWar.Services.ShipAbilities
         // Highest rank in range, then the nearest. Ranked abilities may open on stations; the others take ships
         // before strikecraft. A ship that is not an anti-strikecraft escort never opens on strikecraft: Assault
         // ordered a Heavy Dreadnought onto Coyote bombers and turned its hull 132° (battle 2026-12-01 19:07).
-        private IEntity FindFreeTarget(IShipAbilityFacade caster, ShipAbilitySlot slot)
+        private IEntity FindFreeTarget(IAbilityCasterFacade caster, ShipAbilitySlot slot)
         {
             ShipAbilityDefinition definition = slot.Definition;
             var priority = definition.Settings as IShipAbilityTargetPriority;
@@ -106,7 +106,7 @@ namespace EmpireAtWar.Services.ShipAbilities
             }
         }
 
-        private IEntity Reserve(IShipAbilityFacade caster, ShipAbilitySlot slot, IEntity target)
+        private IEntity Reserve(IAbilityCasterFacade caster, ShipAbilitySlot slot, IEntity target)
         {
             float now = Time.time;
             _claims.Reserve(slot, caster.Entity.Id, target.Id, EstimateDamage(slot.Definition, target), now,
@@ -114,7 +114,7 @@ namespace EmpireAtWar.Services.ShipAbilities
             return target;
         }
 
-        private bool IsPickingTarget(IShipAbilityFacade caster, ShipAbilitySlot slot)
+        private bool IsPickingTarget(IAbilityCasterFacade caster, ShipAbilitySlot slot)
         {
             if (!_abilities.IsWaitingForTarget || _abilities.PendingAbilityId != slot.Id) return false;
             IReadOnlyList<IEntity> casters = _abilities.PendingCasters;

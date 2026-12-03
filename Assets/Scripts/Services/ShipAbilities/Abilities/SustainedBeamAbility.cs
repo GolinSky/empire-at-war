@@ -23,10 +23,10 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
         private readonly IVisionService _vision;
         private readonly IMatchSession _session;
         private BeamShot _view;
-        private IShipAbilityFacade _caster;
+        private IAbilityCasterFacade _caster;
         private IEntity _target;
         public IEntity Target => _target;
-        private IHealthFacade _health;
+        private IDamageableFacade _health;
         private float _damagePerSecond;
         private float _timeLeft;
         private float _pendingTime;
@@ -45,16 +45,16 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
         public bool IsComplete => _timeLeft <= 0f || _target.HealthModel.IsDestroyed ||
             _target.IsCloaked() || _caster.Modifiers.AbilitiesSuppressed;
 
-        protected abstract Transform GetMuzzle(IShipAbilityFacade caster);
+        protected abstract Transform GetMuzzle(IAbilityCasterFacade caster);
 
         /// <summary>Scale on the whole beam against this target, shields and hull alike.</summary>
         protected virtual float GetTargetDamageMultiplier(IEntity target) => 1f;
 
-        public void Start(IShipAbilityFacade caster, ShipAbilityDefinition definition, IEntity target)
+        public void Start(IAbilityCasterFacade caster, ShipAbilityDefinition definition, IEntity target)
         {
             _caster = caster;
             _target = target;
-            _health = target.GetFacade<IHealthFacade>();
+            _health = target.GetFacade<IDamageableFacade>();
             _timeLeft = definition.Duration;
             _damagePerSecond = _damage * GetTargetDamageMultiplier(target) / definition.Duration;
             _pendingTime = 0f;

@@ -5,6 +5,6 @@ namespace EmpireAtWar.Components.Hangar
 {
     public interface IHangarLaunchEvents
     {
-        event Action<ISquadron> SquadronLaunched;
+        event Action<ISquadronFacade> SquadronLaunched;
     }
 }

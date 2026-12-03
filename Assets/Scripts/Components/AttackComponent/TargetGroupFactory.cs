@@ -17,7 +17,7 @@ namespace EmpireAtWar.Components.AttackComponent
         {
             return new TargetGroup(
                 entity.HealthModel,
-                entity.GetFacade<IHealthFacade>(),
+                entity.GetFacade<IDamageableFacade>(),
                 hardPointType, entity);
         }
 
@@ -25,7 +25,7 @@ namespace EmpireAtWar.Components.AttackComponent
         {
             return new TargetGroup(
                 entity.HealthModel,
-                entity.GetFacade<IHealthFacade>(),
+                entity.GetFacade<IDamageableFacade>(),
                 entity.GetFacade<IHardPointsFacade>().HardPoints[hardPointId], entity);
         }
     }

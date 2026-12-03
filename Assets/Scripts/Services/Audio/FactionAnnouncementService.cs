@@ -245,7 +245,7 @@ namespace EmpireAtWar.Services.Audio
             }
             if ((station || mine) && entity.Owner == _local.Id)
             {
-                subscription.Damage = entity.GetFacade<IHealthDamageFacade>();
+                subscription.Damage = entity.GetFacade<IDamageObserverFacade>();
                 subscription.Damaged = () =>
                 {
                     if (entity.HealthModel.IsDestroyed || Time.unscaledTime < subscription.DamageReadyAt) return;
@@ -313,7 +313,7 @@ namespace EmpireAtWar.Services.Audio
         {
             public IStationLevelFacade Level;
             public Action<int> LevelChanged;
-            public IHealthDamageFacade Damage;
+            public IDamageObserverFacade Damage;
             public Action Damaged;
             public float DamageReadyAt;
             public IFogVisibilityFacade Fog;

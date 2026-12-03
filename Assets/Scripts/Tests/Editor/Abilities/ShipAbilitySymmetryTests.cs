@@ -449,8 +449,8 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(modifiers.DamageTakenMultiplier, Is.EqualTo(1f));
         }
 
-        private sealed class TestCommand : IShipAbilityFacade, IAttackFacade, ICombatModifiersFacade,
-            IGravityWellEmitterFacade, IEntitySelectionObserverFacade, IUnitOrderObserverFacade
+        private sealed class TestCommand : IAbilityCasterFacade, IAttackFacade, ICombatModifiersFacade,
+            IGravityWellEmitterFacade, ISelectionObserverFacade, IUnitOrderObserverFacade
         {
             public UnitOrderType CurrentOrder => UnitOrderType.None;
             public IEntity AttackTarget => null;

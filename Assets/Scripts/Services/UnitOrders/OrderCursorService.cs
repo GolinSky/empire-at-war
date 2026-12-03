@@ -67,7 +67,7 @@ namespace EmpireAtWar.Services.UnitOrders
                     return OrderCursor.Attack;
                 case UnitActionId.Guard:
                     return hasHovered && _localPlayer.IsFriendly(hovered.Owner) &&
-                           !hovered.TryGetFacade(out IEntitySelectionFacade _)
+                           !hovered.TryGetFacade(out ISelectionFacade _)
                         ? OrderCursor.Invalid : OrderCursor.Guard;
                 case UnitActionId.WaypointMove:
                     return OrderCursor.Waypoint;

@@ -4,13 +4,13 @@ using UnityEngine;
 
 namespace EmpireAtWar.Services.Selection
 {
-    public sealed class ShipMarqueeHull : IEntityFacade
+    public sealed class ShipMarqueeHullFacade : IEntityFacade
     {
         private readonly Transform _ship;
         private readonly Bounds _localBounds;
         private readonly Vector3[] _corners = new Vector3[8];
 
-        public ShipMarqueeHull(Transform ship, Bounds localBounds)
+        public ShipMarqueeHullFacade(Transform ship, Bounds localBounds)
         {
             _ship = ship;
             _localBounds = localBounds;

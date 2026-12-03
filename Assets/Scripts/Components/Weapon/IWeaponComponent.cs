@@ -21,7 +21,7 @@ namespace EmpireAtWar.Components.Weapon
         void AddTarget(TargetGroup attackData, AttackType attackType);
 
         /// <summary>True when a target from this health source is already tracked; lets callers skip building TargetGroup.</summary>
-        bool HasTarget(IHealthFacade healthFacade);
+        bool HasTarget(IDamageableFacade healthFacade);
 
         bool HasEnoughRange(float distance, float contactDistance, ShipClass targetClass);
 

@@ -12,7 +12,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
 
         public BoostWeaponPowerAbility(BoostWeaponPowerSettings settings) { _settings = settings; }
 
-        public void Start(IShipAbilityFacade caster, ShipAbilityDefinition definition, IEntity target)
+        public void Start(IAbilityCasterFacade caster, ShipAbilityDefinition definition, IEntity target)
         {
             _modifiers = caster.Modifiers;
             CombatStatModifier stats = _settings.StatModifier;

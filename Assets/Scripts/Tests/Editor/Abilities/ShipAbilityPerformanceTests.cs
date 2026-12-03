@@ -131,7 +131,7 @@ namespace EmpireAtWar.Tests.Editor
             return new TestCaster(_abilityId, definition, hardPoints);
         }
 
-        private sealed class TestCaster : IShipAbilityFacade, IEntity
+        private sealed class TestCaster : IAbilityCasterFacade, IEntity
         {
             public IReadOnlyList<ShipAbilitySlot> Slots { get; }
             public CombatModifiers Modifiers { get; } = new CombatModifiers();

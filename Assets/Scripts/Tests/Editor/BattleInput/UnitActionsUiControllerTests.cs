@@ -218,7 +218,7 @@ namespace EmpireAtWar.Tests.Editor
             public bool IsPruningSelection { get; set; }
             public IEntity Entity => _entities.Count > 0 ? _entities[0] : null;
             public IReadOnlyList<IEntity> Entities => _entities;
-            public IEntitySelectionFacade SelectionFacade => null;
+            public ISelectionFacade SelectionFacade => null;
             public SelectionType SelectionType => SelectionType.Ship;
             public bool HasSelectable => _entities.Count > 0;
             public int Count => _entities.Count;

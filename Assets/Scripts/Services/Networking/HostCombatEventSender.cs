@@ -72,7 +72,7 @@ namespace EmpireAtWar.Services.Networking
             _events.MarkBaseline(connection.connectionId);
             foreach (IEntity entity in _entities.Entities)
             {
-                if (!entity.TryGetFacade(out IShipAbilityFacade caster)) continue;
+                if (!entity.TryGetFacade(out IAbilityCasterFacade caster)) continue;
                 foreach (ShipAbilitySlot slot in caster.Slots)
                     connection.Send(ShipAbilityEventMessage.Capture(slot));
             }
@@ -136,7 +136,7 @@ namespace EmpireAtWar.Services.Networking
             _pendingAttacks.Enqueue((_events.Next(), new AttackTargetMessage { ReceiverIds = ids, TargetId = target.Id, HardPointId = hardPointId }));
         }
 
-        private void OnActivated(IShipAbilityFacade caster, ShipAbilityId id, IEntity target)
+        private void OnActivated(IAbilityCasterFacade caster, ShipAbilityId id, IEntity target)
         {
             if (!_online.HasBegun) return;
             _pendingAbilities.Enqueue((_events.Next(), new ShipAbilityEventMessage
@@ -147,7 +147,7 @@ namespace EmpireAtWar.Services.Networking
             }));
         }
 
-        private void OnFired(IShipAbilityFacade caster, ShipAbilityId id, ShipAbilityFire fire)
+        private void OnFired(IAbilityCasterFacade caster, ShipAbilityId id, ShipAbilityFire fire)
         {
             if (!_online.HasBegun) return;
             _pendingFires.Enqueue((_events.Next(), new ShipAbilityFireMessage
@@ -161,7 +161,7 @@ namespace EmpireAtWar.Services.Networking
             }));
         }
 
-        private void OnCanceled(IShipAbilityFacade caster, ShipAbilityId id)
+        private void OnCanceled(IAbilityCasterFacade caster, ShipAbilityId id)
         {
             if (!_online.HasBegun) return;
             _pendingAbilities.Enqueue((_events.Next(), new ShipAbilityEventMessage { CasterId = caster.EntityId, Ability = id, Canceled = true }));

@@ -6,14 +6,14 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
 {
     public sealed class RapidDeploymentAbility : IAdvancingShipAbility
     {
-        private IHangarCommand _hangar;
+        private IHangarFacade _hangar;
         private int _remaining;
 
         public bool IsComplete => _remaining == 0;
 
-        public void Start(IShipAbilityFacade caster, ShipAbilityDefinition definition, IEntity target)
+        public void Start(IAbilityCasterFacade caster, ShipAbilityDefinition definition, IEntity target)
         {
-            _hangar = caster.Entity.GetFacade<IHangarCommand>();
+            _hangar = caster.Entity.GetFacade<IHangarFacade>();
             _remaining = 2;
             Advance(0);
         }

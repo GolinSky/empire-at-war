@@ -675,7 +675,7 @@ namespace EmpireAtWar.Entities.EnemyFaction.Controllers
             Track(ship, unitRequest);
         }
 
-        public void AdoptSquadron(ISquadron squadron, SquadronUnitRequest unitRequest)
+        public void AdoptSquadron(ISquadronFacade squadron, SquadronUnitRequest unitRequest)
         {
             AdoptReservation(unitRequest);
             Track(squadron, unitRequest);
@@ -852,7 +852,7 @@ namespace EmpireAtWar.Entities.EnemyFaction.Controllers
                         _builds.HoldForCapacity(squadronUnitRequest, DEPLOYMENT_RETRY_INTERVAL);
                         return;
                     }
-                    if (!_squadronLauncher.TryLaunchFromStation(Owner, squadronUnitRequest.Key, out ISquadron squadron))
+                    if (!_squadronLauncher.TryLaunchFromStation(Owner, squadronUnitRequest.Key, out ISquadronFacade squadron))
                     {
                         // Every team base fell during the build, so nothing can launch the squadron.
                         ReleaseUnit(squadronUnitRequest);
@@ -941,7 +941,7 @@ namespace EmpireAtWar.Entities.EnemyFaction.Controllers
             ship.OnRelease += _ => ReleaseUnit(unitRequest);
         }
 
-        private void Track(ISquadron squadron, SquadronUnitRequest unitRequest)
+        private void Track(ISquadronFacade squadron, SquadronUnitRequest unitRequest)
         {
             long squadronId = squadron.EntityId;
             Action handler = null;

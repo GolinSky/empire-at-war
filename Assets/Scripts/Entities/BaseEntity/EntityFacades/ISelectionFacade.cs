@@ -2,7 +2,7 @@
 
 namespace EmpireAtWar.Entities.BaseEntity.EntityFacades
 {
-    public interface IEntitySelectionFacade : IEntityFacade
+    public interface ISelectionFacade : IEntityFacade
     {
         SelectionType SelectionType { get; set; }
 

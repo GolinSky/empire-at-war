@@ -132,7 +132,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             _vision.Register(TestPlayers.Ally, CreateSource(Vector3.zero), 2f);
             Transform target = CreateSource(new Vector3(0f, -500f, 10f));
-            var footprint = new ShipVisionFootprint(target, 42, new[]
+            var footprint = new ShipVisionFootprintFacade(target, 42, new[]
             {
                 new Vector2(-4f, 5f), new Vector2(4f, 5f), new Vector2(0f, -9f)
             });
@@ -147,7 +147,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void FiringReveal_IsSharedOnlyWithVictimTeam_ExpiresAfterLastShot()
         {
-            var footprint = new ShipVisionFootprint(CreateSource(Vector3.zero), 42, new[]
+            var footprint = new ShipVisionFootprintFacade(CreateSource(Vector3.zero), 42, new[]
             {
                 new Vector2(-1f, -1f), new Vector2(1f, -1f), new Vector2(0f, 1f)
             });
@@ -175,7 +175,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void FiringReveal_ExpiringOneVictimDoesNotRemoveAnotherTeamsReveal()
         {
-            var footprint = new ShipVisionFootprint(CreateSource(Vector3.zero), 42, new[]
+            var footprint = new ShipVisionFootprintFacade(CreateSource(Vector3.zero), 42, new[]
             {
                 new Vector2(-1f, -1f), new Vector2(1f, -1f), new Vector2(0f, 1f)
             });

@@ -30,7 +30,7 @@ namespace EmpireAtWar.Entities.Ship.StateMachine
 
         public bool WasDamagedRecently => Time.time - _lastDamageTime <= RECENT_DAMAGE_SECONDS;
 
-        public ShipThreatSense(IHealthDamageFacade damage, IEntityLocator entities, long entityId,
+        public ShipThreatSense(IDamageObserverFacade damage, IEntityLocator entities, long entityId,
             ITeamContacts teamContacts, IPlayerRelations relations, PlayerId owner, IShipData data)
         {
             PicksStrikecraft = ShipEngagement.PicksStrikecraft(data.Roles, data.ShipClass);

@@ -11,7 +11,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
 
         public FullSalvoAbility(FullSalvoSettings settings) { _settings = settings; }
 
-        public void Start(IShipAbilityFacade caster, ShipAbilityDefinition definition, IEntity target)
+        public void Start(IAbilityCasterFacade caster, ShipAbilityDefinition definition, IEntity target)
         {
             _modifiers = caster.Modifiers;
             _modifiers.SetFullSalvo(_settings.ProjectileFireDelayMultiplier, _settings.OtherFireDelayMultiplier);
