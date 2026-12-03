@@ -133,6 +133,15 @@ Plan maintenance is part of the task. When creating, executing, or completing a 
 - Serena uses one shared HTTP backend at `http://127.0.0.1:9122/mcp` for this exact checkout. `Tools/Serena/Start-Serena.ps1` starts it idempotently and activates `empire-at-war`; setup installs a per-user sign-in shortcut. If unavailable, run that launcher and inspect `.serena/service/` logs. Never switch the shared backend to another project or worktree; use a separate backend and endpoint for another checkout. See `Tools/Serena/README.md`.
 - Do not run Serena onboarding or write Serena memories automatically. `AGENTS.md` is the source of durable agent instructions; use Serena memories only when the user explicitly requests them.
 
+## C# Editing Workflow
+
+- Edit and rename C# through Serena symbol tools: `replace_symbol_body`, `insert_before_symbol`, `insert_after_symbol`, `rename_symbol`, `safe_delete_symbol`. Use the built-in Edit tool only for small edits not tied to one symbol (`using` lines, attributes, comments).
+- Never run Python, sed, awk or PowerShell scripts that rewrite `.cs` files.
+- Serena's C# server loads the solution once at start and does not reload it. A file moved or added since then → `find_referencing_symbols` and `rename_symbol` silently miss it. Before a rename or reference search after file moves, new files or a Unity `.csproj` regeneration, call `restart_language_server` (~2 min load); if the tool is missing, run `Tools/Serena/Stop-Serena.ps1` then `Tools/Serena/Start-Serena.ps1`.
+- After a rename, compare its change count with a grep for the old name. Mismatch → fix the missed references and report it.
+- After every C# edit: `unity recompile --json` (waits; returns `errors` with file/line), then `unity command console get --level error`. The console buffer can keep entries from an earlier compile; the recompile result is the truth.
+- Never hand-edit `.meta`, `.unity` (scene) or `.prefab` files. Use Unity CLI `asset`, `prefab` and `scene` commands, or `PrefabUtility` / `EditorSceneManager` through `unity command script run`. Delete or move assets with `unity command asset delete|move` so `.meta` files follow.
+
 ## Code Navigation and Custom Roles
 
 - Use Serena MCP for live C# symbol work and Graphify MCP for graph-based codebase exploration. Verify graph findings against live source before making changes.
@@ -352,7 +361,7 @@ Run the tests for the areas a change touches, not the whole suite. Every EditMod
 
 Unity assets must be fully imported and saved after every agent mutation. Never require the user to focus Unity, open an asset, press Ctrl+S, or manually save the project.
 
-When a serialized Unity asset is modified directly on disk, including `.prefab`, `.unity`, `.asset`, `.mat`, `.controller`, `.anim`, or `.overrideController`:
+Never modify `.prefab`, `.unity` or `.meta` files directly on disk; use the Unity API steps below. When another serialized Unity asset is modified directly on disk, including `.asset`, `.mat`, `.controller`, `.anim`, or `.overrideController`:
 
 1. Run `unity command script eval --code 'UnityEditor.AssetDatabase.Refresh();'`.
 2. Re-serialize only the changed asset paths with `UnityEditor.AssetDatabase.ForceReserializeAssets(...)`, then call `UnityEditor.AssetDatabase.SaveAssets()`.
@@ -381,7 +390,7 @@ After any Unity asset mutation, verify that Unity imported the change, the asset
 
 - Generic Unity CLI usage (command names, groups, parameters, discovery) comes from Unity's official `unity-cli` skill, installed for Claude Code (`~/.claude/skills`), Codex (`~/.agents/skills`) and Antigravity (`~/.gemini/config/skills`). Load it before Unity CLI work. Update with `unity skill sync <client>`; check with `unity skill install --list`.
 - With a shell, use `unity command`, not the Unity MCP server. MCP is for clients without a shell.
-- Versions: package `com.unity.pipeline` `1.0.0`, CLI `unity` `1.0.1`. 0.6 ungrouped names (`run_script`, `eval_file`, `run_tests`, `list_open_scenes`) are removed; old Tool READMEs, evidence files and `Done/` notes may still show them.
+- Versions: package `com.unity.pipeline` `1.0.1`, CLI `unity` `1.2.0`. Recompile with `unity recompile --json`. 0.6 ungrouped names (`run_script`, `eval_file`, `run_tests`, `list_open_scenes`) are removed; old Tool READMEs, evidence files and `Done/` notes may still show them.
 - Project `[CliCommand]` tools live in group `global` and keep their declared snake_case names and params: `unity command render_audit_capture --timeout_seconds 15`. MCP names: `mcp__unity__global_<name>`.
 - Scripts parse `--json` output: it is the raw result, with no `success`/`data.result` wrapper. `script run` → `{"result": <entry return>, "diagnostics": [...]}`.
 - Scripts check the exit code, never a `success` field: `6` command failure (including a throwing entry point), `2` bad parameter, `14` batch timeout, `130` cancelled `test status`.

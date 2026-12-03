@@ -24,7 +24,12 @@ for ($index = $owned.Count - 1; $index -ge 0; $index--) {
     $captured = $owned[$index]
     $live = Get-CimInstance Win32_Process -Filter "ProcessId = $($captured.ProcessId)"
     if ($live -and $live.CreationDate -eq $captured.CreationDate) {
-        Stop-Process -Id $live.ProcessId -Force
+        try {
+            Stop-Process -Id $live.ProcessId -Force
+        } catch {
+            # Stopping a deeper process can make this one exit first; only a survivor is an error.
+            if (Get-CimInstance Win32_Process -Filter "ProcessId = $($live.ProcessId)") { throw }
+        }
     }
 }
 Write-Output 'Stopped the managed Serena service and its captured descendants.'
