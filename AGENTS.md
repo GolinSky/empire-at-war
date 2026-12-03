@@ -149,7 +149,9 @@ Plan maintenance is part of the task. When creating, executing, or completing a 
 
 ## Code Navigation and Custom Roles
 
-- Use Serena MCP for live C# symbol work. Graphify has no MCP server or background watcher in this checkout; run it only on explicit request (`/graphify` skill or `graphify` CLI), then verify its findings against live source. See `Tools/Graphify/README.md`.
+- Use Serena MCP for live C# symbol work: exact references, renames and edits.
+- Use Graphify MCP (`mcp__graphify__*`, read-only) to orient, find subsystems, estimate impact (`affected`) and trace what connects A to B. Confirm with Serena `find_referencing_symbols` before any edit or rename; never treat the graph as proof that a reference is absent.
+- The graph updates itself: a hidden per-user task runs stock `graphify watch` (~35 s after saves settle) and git hooks rebuild after commit, checkout, merge and rebase. Never run `graphify update`, restart the MCP server or add another watcher; `graph_stats` shows the build commit. Setup and recovery: `Tools/Graphify/README.md`.
 - Project-specific custom subagent roles are disabled.
 
 

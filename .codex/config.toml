@@ -30,6 +30,31 @@ url = "http://127.0.0.1:9123/mcp"
 [mcp_servers.empire-vault.tools.read_note]
 approval_mode = "approve"
 
+# Stock read-only Graphify server; it reloads graph.json when the watcher or git hooks rebuild it.
+[mcp_servers.graphify]
+enabled = true
+command = "graphify-mcp"
+args = ["F:/Private/empire-at-war/graphify-out/graph.json"]
+enabled_tools = [
+  "query_graph",
+  "affected",
+  "import_cycles",
+  "get_node",
+  "get_section",
+  "get_neighbors",
+  "get_community",
+  "god_nodes",
+  "graph_stats",
+  "shortest_path",
+]
+default_tools_approval_mode = "auto"
+startup_timeout_sec = 45
+tool_timeout_sec = 60
+
+[mcp_servers.graphify.env]
+GRAPHIFY_QUERY_LOG_DISABLE = "1"
+GRAPHIFY_NO_BACKUP = "1"
+
 # Use the project-local bridge instead of the inherited user-level connection.
 # Placeholder URL keeps the disabled entry valid; it is never contacted.
 [mcp_servers.penpot]

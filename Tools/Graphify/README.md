@@ -1,39 +1,55 @@
-# Graphify (on demand)
+# Graphify (automatic)
 
-Graphify is an optional, on-demand code graph. This checkout has **no Graphify MCP
-server, scheduled task or background watcher** (removed 2026-12-03): Serena covers
-live C# symbol and reference work, and the watcher-driven MCP failed most queries
-while code changed (lock waits, "code kept changing", 78 MB rebuilds).
+Graphify 0.9.125 keeps a code graph of `Assets/Scripts` current with no manual steps.
+Setup follows the official docs ([keep the graph fresh](https://docs.graphify.com/open-source/features/keep-the-graph-fresh.md),
+[MCP server](https://docs.graphify.com/open-source/mcp-server.md)).
 
-## Use
+## How it stays current
 
-- Run only on explicit request: the `/graphify` skill or the `graphify` CLI from the
-  repository root. Verify every finding against live source.
-- Input scope comes from the root `.graphifyignore` (`Assets/Scripts`, minus
-  `Assets/Scripts/Editor` and the generated input actions file).
-- Output goes to `graphify-out/`: generated local state, ignored by Git, never
-  authoritative documentation.
+| Layer | What | When |
+|---|---|---|
+| Watcher | per-user task `empire-at-war Graphify` → `watch_service.py` → stock `graphify watch .` | ~35 s after saves settle (3 s debounce + ~30 s rebuild), uncommitted edits included |
+| Catch-up | `watch_service.py` runs `graphify update .` before watching | at sign-in / task restart |
+| Git hooks | `graphify hook install`: post-commit, post-checkout, post-merge, post-rewrite (appended after the Git LFS lines) | after git events, in the background |
+| MCP | stock read-only `graphify-mcp <abs>/graphify-out/graph.json` in every agent config | reloads `graph.json` on change; never rebuilds, never needs a restart |
 
-## Install and update
+- Rebuilds share Graphify's per-repository lock (works on Windows since the upgrade), so watch and hooks queue instead of racing.
+- The task runs hidden (`pythonw.exe`), ignores a second instance and restarts the watcher within 5 min if it exits.
+- Code-only (`.graphify_build.json`: `code_only`): local tree-sitter parsing, no LLM, no API key.
+
+## Scope
+
+Root `.graphifyignore`: `Assets/Scripts` only, minus `Assets/Scripts/Editor`, `*.meta`, `*.asmdef`
+and the generated `Platform/Input/GameInputActions.cs`. `graphify-out/` is Git-ignored local
+state, never authoritative documentation.
+
+## Setup (once per clone/user, safe to repeat)
 
 ```powershell
-uv tool install graphifyy      # first time
-uv tool upgrade graphifyy      # later; close sessions running Graphify first
-graphify --version
+& ./Tools/Graphify/Setup-Graphify.ps1
 ```
 
-An upgrade fails with `Access is denied` while any process still runs from the tool's
-environment (for example a Graphify MCP server started by an old agent session).
+Installs `graphifyy[watch,mcp]`, sets `GRAPHIFY_NO_BACKUP=1` (user), builds the graph if missing,
+installs the git hooks and registers/starts the task. The MCP entries in `.mcp.json`,
+`.codex/config.toml`, `.agents`, `.antigravity` and `.gemini` use the absolute path
+`F:/Private/empire-at-war/graphify-out/graph.json`; another checkout path needs those edited.
 
-## Dated backup folders
+## Status and recovery
 
-Graphify 0.9.54 copies the graph into `graphify-out/<YYYY-MM-DD>/` (~70 MB) before a
-rebuild when labels look curated. Its own rebuild writes hub-named labels, so every
-rebuild qualified and folders were never pruned (64 folders, 4.8 GB by 2026-12-03).
+```powershell
+Get-ScheduledTask -TaskName 'empire-at-war Graphify'
+Get-Content graphify-out/watch.log -Tail 20      # watcher
+Get-Content ~/.cache/graphify-rebuild.log -Tail 20 # git hooks
+graphify hook status
+```
 
-- Disabled per user with the environment variable `GRAPHIFY_NO_BACKUP=1`
-  (Windows user scope). Set it again on another machine or user account:
+- Full rebuild from scratch: stop the task, delete `graphify-out/`, rerun setup.
+- Upgrade: `Stop-ScheduledTask` the task and close sessions running `graphify-mcp`
+  (they lock the tool's files: `Access is denied`), then `uv tool upgrade graphifyy` and rerun setup.
 
-  ```powershell
-  [Environment]::SetEnvironmentVariable('GRAPHIFY_NO_BACKUP', '1', 'User')
-  ```
+## Known issues (0.9.125)
+
+- **Dated backup folders:** before each rebuild Graphify copies the graph to `graphify-out/<YYYY-MM-DD>/`
+  (~70 MB) when labels look curated, and its own hub labels always do. `GRAPHIFY_NO_BACKUP=1`
+  (user env, task, MCP env) disables it. 0.9.54 had accumulated 64 folders / 4.8 GB.
+- Graph structure is syntactic (tree-sitter): less exact than Serena's Roslyn references.

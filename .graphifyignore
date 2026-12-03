@@ -2,5 +2,7 @@
 !Assets/
 !Assets/Scripts/
 !Assets/Scripts/**
-Assets/Scripts/Services/Input/ProjectInputActions.cs
+Assets/Scripts/**/*.meta
+Assets/Scripts/**/*.asmdef
+Assets/Scripts/Platform/Input/GameInputActions.cs
 Assets/Scripts/Editor/**

@@ -7,7 +7,7 @@
 
 - Authority and Configuration Ownership; Penpot Project Scope; Obsidian Configuration Protection.
 - Obsidian Writing Flow; Obsidian Plan Lifecycle (acceptance queue → [[TODOs/User_Acceptance_Queue]]).
-- Unity Tooling; Code Navigation (Serena); C# Editing Workflow; Graphify on demand only.
+- Unity Tooling; Code Navigation (Serena); C# Editing Workflow; Graphify (self-updating, read-only MCP).
 - Architecture: Model-View-Presenter; SOLID and GRASP; Preferred Design Patterns; Entity Communication.
 - Unity Constraints & Error Handling — naming, explicit binding, no silent nulls, **no constructor null guards**.
 - Code Simplicity; Serialized Field Naming; C# File Organization.

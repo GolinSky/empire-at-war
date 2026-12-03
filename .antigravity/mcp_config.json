@@ -20,6 +20,14 @@
     "empire-vault": {
       "serverUrl": "http://127.0.0.1:9123/mcp"
     },
+    "graphify": {
+      "command": "graphify-mcp",
+      "args": ["F:/Private/empire-at-war/graphify-out/graph.json"],
+      "env": {
+        "GRAPHIFY_QUERY_LOG_DISABLE": "1",
+        "GRAPHIFY_NO_BACKUP": "1"
+      }
+    },
     "unity": {
       "command": "unity",
       "args": [

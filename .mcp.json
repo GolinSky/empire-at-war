@@ -33,6 +33,14 @@
         "Tools/McpVault/node_modules/@bitbonsai/mcpvault/dist/server.js",
         "EmpireAtWarDocumentation"
       ]
+    },
+    "graphify": {
+      "command": "graphify-mcp",
+      "args": ["F:/Private/empire-at-war/graphify-out/graph.json"],
+      "env": {
+        "GRAPHIFY_QUERY_LOG_DISABLE": "1",
+        "GRAPHIFY_NO_BACKUP": "1"
+      }
     }
   }
 }
