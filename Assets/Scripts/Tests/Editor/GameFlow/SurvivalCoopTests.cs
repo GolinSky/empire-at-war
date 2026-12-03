@@ -112,7 +112,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             BattleDefinition battle = Coop(MapSize.Medium, null, FactionType.Separatist);
             SurvivalModel model = new SurvivalModel();
-            SurvivalOutcomeRule rule = new SurvivalOutcomeRule(model, battle);
+            SurvivalOutcomeRule rule = new SurvivalOutcomeRule(model, battle, new OfflineSession(new PlayerId(0)));
 
             Assert.That(rule.Evaluate(BattleVictoryCondition.DestroyOpponentBase, States(true, false), new TeamId(0)),
                 Is.EqualTo(BattleOutcome.None));
@@ -120,6 +120,29 @@ namespace EmpireAtWar.Tests.Editor
 
             Assert.That(rule.Evaluate(BattleVictoryCondition.DestroyOpponentBase, States(false, false), new TeamId(0)),
                 Is.EqualTo(BattleOutcome.EnemyVictory));
+        }
+
+        [Test]
+        public void Outcome_ClientNeverDecidesDefeat_ItFollowsTheHostPhase()
+        {
+            BattleDefinition battle = Coop(MapSize.Medium, null, FactionType.Separatist);
+            SurvivalModel model = new SurvivalModel();
+            SurvivalOutcomeRule rule = new SurvivalOutcomeRule(model, battle, new ClientSession());
+
+            Assert.That(rule.Evaluate(BattleVictoryCondition.DestroyOpponentBase, States(false, false), new TeamId(0)),
+                Is.EqualTo(BattleOutcome.None), "A client's own station view does not end Survival.");
+            Assert.That(model.Phase, Is.Not.EqualTo(SurvivalPhase.Lost));
+
+            model.Restore(model.WaveIndex, SurvivalPhase.Lost, 0f);
+            Assert.That(rule.Evaluate(BattleVictoryCondition.DestroyOpponentBase, States(true, true), new TeamId(0)),
+                Is.EqualTo(BattleOutcome.EnemyVictory), "The host's replicated defeat ends it.");
+        }
+
+        private sealed class ClientSession : IMatchSession
+        {
+            public bool IsOnline => true;
+            public bool IsAuthority => false;
+            public PlayerId LocalPlayerId => new PlayerId(1);
         }
 
         private static PlayerBattleState[] States(bool firstStationAlive, bool secondStationAlive) => new[]
