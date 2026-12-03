@@ -353,8 +353,9 @@ namespace EmpireAtWar.Tests.Editor
             view.transform.position = Vector3.right * distance;
             _hullObjects.Add(view);
             Hull hull = new Hull(view.transform, footprint);
-            _entities.AddEntity(new Entity(new Wing(owner, Array.Empty<float>()), _entities,
-                new IEntityFacade[] { hull }, owner, _entities.Entities.Count + 1,
+            Wing health = new Wing(owner, Array.Empty<float>());
+            _entities.AddEntity(new Entity(health, _entities,
+                new IEntityFacade[] { hull, new HealthObserverFacade(health) }, owner, _entities.Entities.Count + 1,
                 Array.Empty<IPooledEntityEvents>()));
             return hull;
         }
@@ -381,8 +382,8 @@ namespace EmpireAtWar.Tests.Editor
         {
             Wing wing = new Wing(owner, distances);
             _entities.AddEntity(new Entity(wing, _entities,
-                new IEntityFacade[] { wing, new UnitTypeFacade(UnitTypeId.Squadron(type)) }, owner,
-                _entities.Entities.Count + 1, Array.Empty<IPooledEntityEvents>()));
+                new IEntityFacade[] { wing, new UnitTypeFacade(UnitTypeId.Squadron(type)), new HealthObserverFacade(wing) },
+                owner, _entities.Entities.Count + 1, Array.Empty<IPooledEntityEvents>()));
             return wing;
         }
 
