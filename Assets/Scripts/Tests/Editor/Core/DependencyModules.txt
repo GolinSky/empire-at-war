@@ -149,7 +149,6 @@ type TutorialMode = Composition
 type GuidedTutorialRegistrations = Composition
 type JsonHintProgressRepository = Platform/Saves
 folder Services/UiRouting = Ui/Base
-folder Services/UnitExplosion = Battle/Health
 folder Services/VContainer = Composition
 folder Services/Vision = Battle/Vision
 type EnemyBaseFogLift = Battle/Flow
