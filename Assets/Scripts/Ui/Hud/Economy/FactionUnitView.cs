@@ -96,26 +96,26 @@ namespace EmpireAtWar.Ui.Hud.Economy
             unitIconImage.sprite = sprite;
             cardBackground.OutlineWidth = 0f;
             RectTransform tile = unitIconImage.rectTransform;
-            LargeResearchTiles.Place(tile, top, top, new Vector2(0f, -4f), new Vector2(SIZE, SIZE));
+            LargeResearchTileLayout.Place(tile, top, top, new Vector2(0f, -4f), new Vector2(SIZE, SIZE));
 
             unitNameText.rectTransform.SetParent(tile, false);
             unitNameText.alignment = TextAlignmentOptions.Center;
             unitNameText.fontSizeMax = 16f;
-            LargeResearchTiles.Place(unitNameText.rectTransform, top, top, new Vector2(0f, -SIZE * .825f),
+            LargeResearchTileLayout.Place(unitNameText.rectTransform, top, top, new Vector2(0f, -SIZE * .825f),
                 new Vector2(SIZE - 15f, SIZE * .155f));
 
             tierText.rectTransform.SetParent(tile, false);
-            LargeResearchTiles.Place(tierText.rectTransform, Vector2.one, Vector2.one, new Vector2(-8f, -7f),
+            LargeResearchTileLayout.Place(tierText.rectTransform, Vector2.one, Vector2.one, new Vector2(-8f, -7f),
                 new Vector2(21f, 14f));
             if (researchTier > 0)
             {
-                tierText.text = LargeResearchTiles.FormatTier(researchTier);
+                tierText.text = LargeResearchTileLayout.FormatTier(researchTier);
                 string suffix = " " + tierText.text;
                 if (unitNameText.text.EndsWith(suffix, StringComparison.Ordinal))
                     unitNameText.text = unitNameText.text.Substring(0, unitNameText.text.Length - suffix.Length);
             }
 
-            LargeResearchTiles.Place(priceHolder, top, top, new Vector2(0f, -SIZE - 6f), new Vector2(68f, 18f));
+            LargeResearchTileLayout.Place(priceHolder, top, top, new Vector2(0f, -SIZE - 6f), new Vector2(68f, 18f));
         }
 
         private void OnEnable() => StartQueuePulse();

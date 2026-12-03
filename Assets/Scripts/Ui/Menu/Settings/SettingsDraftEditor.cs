@@ -251,7 +251,7 @@ namespace EmpireAtWar.Ui.Menu.Settings
                 labels[i] = FRAME_RATE_LIMITS[i] == GraphicsSettingsData.UNLIMITED_FRAME_RATE
                     ? UNLIMITED_FRAME_RATE_LABEL
                     : FRAME_RATE_LIMITS[i] == GraphicsSettingsData.MONITOR_FRAME_RATE
-                        ? $"Monitor ({SettingsDisplayEditor.FormatRate(_displayOptions.CurrentRefreshRate)})"
+                        ? $"Monitor ({DisplayRateText.FormatRate(_displayOptions.CurrentRefreshRate)})"
                         : $"{FRAME_RATE_LIMITS[i]} FPS";
             }
 

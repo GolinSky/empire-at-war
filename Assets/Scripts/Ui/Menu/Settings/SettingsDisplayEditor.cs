@@ -79,14 +79,14 @@ namespace EmpireAtWar.Ui.Menu.Settings
             bool exclusive = Draft.WindowMode == DisplayWindowMode.ExclusiveFullscreen;
             _rates = _options.RefreshRatesFor(Draft.UsesDesktopResolution
                 ? _options.DesktopResolution : new Vector2Int(Draft.Width, Draft.Height));
-            string[] rateLabels = exclusive ? new string[_rates.Count + 1] : new[] { FormatRate(_options.CurrentRefreshRate) };
+            string[] rateLabels = exclusive ? new string[_rates.Count + 1] : new[] { DisplayRateText.FormatRate(_options.CurrentRefreshRate) };
             int rateIndex = 0;
             if (exclusive)
             {
                 rateLabels[0] = "Monitor default";
                 for (int i = 0; i < _rates.Count; i++)
                 {
-                    rateLabels[i + 1] = FormatRate(_rates[i]);
+                    rateLabels[i + 1] = DisplayRateText.FormatRate(_rates[i]);
                     if (Matches(_rates[i])) rateIndex = i + 1;
                 }
             }
@@ -141,8 +141,5 @@ namespace EmpireAtWar.Ui.Menu.Settings
 
         private bool Matches(RefreshRate rate) =>
             (ulong)rate.numerator * Draft.RefreshDenominator == (ulong)Draft.RefreshNumerator * rate.denominator;
-
-        public static string FormatRate(RefreshRate rate) =>
-            rate.value.ToString("0.##", CultureInfo.InvariantCulture) + " Hz";
     }
 }

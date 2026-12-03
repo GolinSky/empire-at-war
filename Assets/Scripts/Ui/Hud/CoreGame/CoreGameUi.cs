@@ -182,7 +182,7 @@ namespace EmpireAtWar.Ui.Hud.CoreGame
             _hasContentLayout = true;
             _isFactionLayout = isFactionSelection;
             _isShipGroupLayout = isShipGroupSelection;
-            UiContentLayout.SetPanelLayout(panelImage.rectTransform, isFactionSelection);
+            UiPanelLayout.SetPanelLayout(panelImage.rectTransform, isFactionSelection);
             selectionSlots.SetActive(!isFactionSelection);
             clearFleetButton.gameObject.SetActive(isShipGroupSelection);
             UpdateShipActionsVisibility();
