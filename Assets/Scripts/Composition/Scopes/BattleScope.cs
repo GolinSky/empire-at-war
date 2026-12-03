@@ -113,7 +113,7 @@ namespace EmpireAtWar.Composition
             builder.RegisterInstance(hullDamageSettings);
             builder.Register<HullDamageService>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<PlayerColors>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<TeamIntelRegistry>(Lifetime.Singleton);
+            builder.Register<TeamIntelRegistry>(Lifetime.Singleton).AsSelf().As<IBattleResettable>();
             builder.Register<AiWorldSnapshot>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<TeamHostileIntelService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<TeamAiPictureRegistry>(Lifetime.Singleton);

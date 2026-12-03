@@ -1,10 +1,11 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>Scene-wide intel per team, so allied AIs read and write the same hostile records.</summary>
-    public sealed class TeamIntelRegistry
+    public sealed class TeamIntelRegistry : IBattleResettable
     {
         private readonly Dictionary<TeamId, HostileIntelModel> _teams = new Dictionary<TeamId, HostileIntelModel>();
         private readonly Dictionary<TeamId, EnemyPatrolMemory> _patrols = new Dictionary<TeamId, EnemyPatrolMemory>();
@@ -13,6 +14,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             _teams.Clear();
             _patrols.Clear();
         }
+
+        public void ResetForSimulation() => Clear();
 
         public EnemyPatrolMemory GetPatrol(TeamId team)
         {

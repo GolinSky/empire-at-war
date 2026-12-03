@@ -17,7 +17,7 @@ namespace EmpireAtWar.Composition
 {
     [LifecycleOrder(Initialize = LifecycleOrders.PLAYER_SCOPES_INITIALIZE,
         Dispose = LifecycleOrders.PLAYER_SCOPES_DISPOSE)]
-    public sealed class PlayerScopeBootstrap : IInitializable, IOrderedDisposable
+    public sealed class PlayerScopeBootstrap : IInitializable, IOrderedDisposable, IPlayerScopes
     {
         private readonly BattleScope _owner;
         private readonly IPlayerRoster _roster;
@@ -146,6 +146,10 @@ namespace EmpireAtWar.Composition
             ReleasePlayers(failures);
             failures.ThrowIfAny();
         }
+
+        void IPlayerScopes.Rebuild() => Initialize();
+
+        void IPlayerScopes.DisposeAll() => Dispose();
 
         private void ReleasePlayers(CleanupFailures failures)
         {
