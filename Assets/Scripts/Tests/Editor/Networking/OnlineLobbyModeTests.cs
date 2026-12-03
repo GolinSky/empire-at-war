@@ -20,7 +20,7 @@ namespace EmpireAtWar.Tests.Editor
         public void BroadcastLobby_AllRowsClosed_SeatsEightMembersBeforeNotifyingWithoutUi()
         {
             OnlineMatchService online = CreateHost(out OnlineLobby lobby);
-            var setup = new SkirmishModel();
+            var setup = new SkirmishModel(TestStartingMoney.Default);
             setup.BeginHostLobby(OnlineLobby.HOST_CONNECTION_ID, "Host");
             setup.SelectSlotOccupant(1, SkirmishSlotOccupant.Closed);
             setup.SelectMapSize(MapSize.Large);
@@ -59,7 +59,7 @@ namespace EmpireAtWar.Tests.Editor
         public void BroadcastLobby_JoinAfterClosingSeat_PreservesChoicesAndReopensSeat()
         {
             OnlineMatchService online = CreateHost(out OnlineLobby lobby);
-            var setup = new SkirmishModel();
+            var setup = new SkirmishModel(TestStartingMoney.Default);
             setup.BeginHostLobby(OnlineLobby.HOST_CONNECTION_ID, "Host");
             setup.SelectSlotOccupant(1, SkirmishSlotOccupant.Closed);
             setup.SelectSlotTeam(1, 3);
@@ -142,7 +142,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             Assert.That(NetworkServer.active || NetworkClient.active, Is.False, "Requires no running network session.");
             Assert.That(NetworkServer.connections, Is.Empty);
-            var online = new OnlineMatchService(null, new OnlineRecoveryProgress(), new SteamPlatform(apiEnabled: false), new SkirmishLobbySetup());
+            var online = new OnlineMatchService(null, new OnlineRecoveryProgress(), new SteamPlatform(apiEnabled: false), new SkirmishLobbySetup(TestStartingMoney.Default));
             typeof(OnlineMatchService).GetProperty(nameof(OnlineMatchService.Role)).SetValue(online, OnlineRole.Host);
             typeof(OnlineMatchService).GetProperty(nameof(OnlineMatchService.Mode)).SetValue(online, LobbyMode.Skirmish);
             lobby = (OnlineLobby)typeof(OnlineMatchService)
@@ -192,7 +192,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(LobbyMode.Survival)]
         public void SwitchLobbyMode_IsRefusedWhenNotHosting(LobbyMode mode)
         {
-            var online = new OnlineMatchService(null, new OnlineRecoveryProgress(), new SteamPlatform(apiEnabled: false), new SkirmishLobbySetup());
+            var online = new OnlineMatchService(null, new OnlineRecoveryProgress(), new SteamPlatform(apiEnabled: false), new SkirmishLobbySetup(TestStartingMoney.Default));
 
             Assert.That(online.CanSwitchLobbyMode(mode), Is.False);
             Assert.Throws<System.InvalidOperationException>(() => online.SwitchLobbyMode(mode));

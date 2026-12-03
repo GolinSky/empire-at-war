@@ -340,7 +340,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test, Category("Squadrons")]
         public void SquadronPrewarm_LeavesTheFalconAvailableForPurchase()
         {
-            var setup = new SkirmishModel();
+            var setup = new SkirmishModel(TestStartingMoney.Default);
             setup.SelectSlotFaction(0, FactionType.Rebellion);
             BuildSaveProject(setup.CreateBattle());
             BuildSaveBattle();

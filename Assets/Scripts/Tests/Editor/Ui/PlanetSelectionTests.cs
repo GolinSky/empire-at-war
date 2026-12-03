@@ -33,7 +33,7 @@ namespace EmpireAtWar.Tests.Editor
                         entry.FindPropertyRelative("value").objectReferenceValue);
                 }
 
-                var model = new SkirmishModel();
+                var model = new SkirmishModel(TestStartingMoney.Default);
                 var mapType = model.CreateBattle().Map.Type;
                 foreach (PlanetType type in Enum.GetValues(typeof(PlanetType)))
                 {

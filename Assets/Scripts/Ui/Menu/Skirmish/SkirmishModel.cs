@@ -2,6 +2,7 @@ using EmpireAtWar.Platform.Networking;
 using System;
 using System.Linq;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
@@ -12,11 +13,9 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
     public class SkirmishModel : Model, ISkirmishModelObserver
     {
         public const int NO_MEMBER = -1;
-        private const float MIN_STARTING_MONEY = 5000f;
-        private const float MAX_STARTING_MONEY = 30000f;
-        private const float DEFAULT_STARTING_MONEY = 12000f;
         private const float MONEY_STEP = 500f;
 
+        private readonly IStartingMoneyData _startingMoney;
         private readonly SkirmishSlotSetup[] _slots =
         {
             new SkirmishSlotSetup(SkirmishSlotOccupant.Human, FactionType.Republic, 0, 0),
@@ -38,9 +37,9 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
         public PlanetType Planet { get; private set; }
         public MapSize MapSize { get; private set; }
         public BattleVictoryCondition VictoryCondition { get; private set; }
-        public float MinStartingMoney => MIN_STARTING_MONEY;
-        public float MaxStartingMoney => MAX_STARTING_MONEY;
-        public float StartingMoney { get; private set; } = DEFAULT_STARTING_MONEY;
+        public float MinStartingMoney => _startingMoney.MinStartingMoney;
+        public float MaxStartingMoney => _startingMoney.MaxStartingMoney;
+        public float StartingMoney { get; private set; }
         public bool CanStart => ActiveTeamCount >= 2 && ActivePlayerCount <= MatchRules.GetMaxPlayers(MapSize);
         public bool SuperWeapons { get; private set; } = true;
 
@@ -52,6 +51,12 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
         public int ReadyHumanCount => _slots.Count(slot => slot.IsHuman && slot.Ready);
         public bool AllHumansReady => ReadyHumanCount == HumanCount;
         public bool IsLocalReady => _slots.Any(slot => slot.IsHuman && IsLocal(slot) && slot.Ready);
+
+        public SkirmishModel(IStartingMoneyData startingMoney)
+        {
+            _startingMoney = startingMoney;
+            StartingMoney = startingMoney.DefaultStartingMoney;
+        }
 
         /// <summary>Offline: the human row; online: the row this PC's member sits in.</summary>
         public bool IsLocalSlot(int slotIndex) => IsLocal(_slots[slotIndex]);
@@ -205,8 +210,8 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
         public void SelectStartingMoney(float rawValue)
         {
             float snappedValue = (float)Math.Round(rawValue / MONEY_STEP) * MONEY_STEP;
-            StartingMoney = Math.Max(MIN_STARTING_MONEY,
-                Math.Min(MAX_STARTING_MONEY, snappedValue));
+            StartingMoney = Math.Max(MinStartingMoney,
+                Math.Min(MaxStartingMoney, snappedValue));
             Changed?.Invoke();
         }
 

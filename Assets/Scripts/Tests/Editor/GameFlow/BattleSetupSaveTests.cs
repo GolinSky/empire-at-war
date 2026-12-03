@@ -28,7 +28,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Skirmish_SetupScreenBattle_RoundTripsWithItsSeed()
         {
-            BattleDefinition battle = new SkirmishModel().CreateBattle();
+            BattleDefinition battle = new SkirmishModel(TestStartingMoney.Default).CreateBattle();
 
             BattleDefinition rebuilt = RoundTrip(battle);
 
@@ -39,7 +39,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Skirmish_SetupScreen_PicksNewSeedPerBattle()
         {
-            SkirmishModel model = new SkirmishModel();
+            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default);
 
             Assert.That(model.CreateBattle().Map.Seed, Is.Not.EqualTo(model.CreateBattle().Map.Seed));
         }

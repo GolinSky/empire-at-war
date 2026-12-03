@@ -139,7 +139,7 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 SkirmishUi popup = root.GetComponent<SkirmishUi>();
-                SkirmishModel model = new SkirmishModel();
+                SkirmishModel model = new SkirmishModel(TestStartingMoney.Default);
                 popup.SetModel(model);
                 popup.AssignPresenter(new SkirmishPresenterStub(model));
                 TeamColorPalette teamColors = AssetDatabase.LoadAssetAtPath<TeamColorPalette>(PALETTE_PATH);

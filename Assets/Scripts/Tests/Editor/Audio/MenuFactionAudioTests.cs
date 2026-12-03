@@ -82,7 +82,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SkirmishOnlyAnnouncesChangedHumanFaction()
         {
-            var model = new SkirmishModel();
+            var model = new SkirmishModel(TestStartingMoney.Default);
             var audio = new SelectionAudio();
             var controller = new SkirmishRouteUiController(null, null, null, null, model, null, audio, new UnexpectedPopupService(), null);
             controller.SelectSlotFaction(0, (int)FactionType.Republic);
@@ -113,7 +113,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void DirectSetupAndRestorationRemainSilent()
         {
-            var model = new SkirmishModel();
+            var model = new SkirmishModel(TestStartingMoney.Default);
             var audio = new SelectionAudio();
             _ = new SkirmishRouteUiController(null, null, null, null, model, null, audio, new UnexpectedPopupService(), null);
             model.SelectSlotFaction(0, FactionType.Empire);

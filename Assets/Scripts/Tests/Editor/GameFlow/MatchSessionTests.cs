@@ -42,7 +42,7 @@ namespace EmpireAtWar.Tests.Editor
         [Category("Networking")]
         public void OnlineLocalSlot_OutsideBattle_ReturnsFalseAndNoPlayer()
         {
-            IOnlineLocalSlot online = new OnlineMatchService(null, new OnlineRecoveryProgress(), new SteamPlatform(apiEnabled: false), new SkirmishLobbySetup());
+            IOnlineLocalSlot online = new OnlineMatchService(null, new OnlineRecoveryProgress(), new SteamPlatform(apiEnabled: false), new SkirmishLobbySetup(TestStartingMoney.Default));
 
             Assert.That(online.TryGetLocalSlot(out PlayerId player), Is.False);
             Assert.That(player, Is.EqualTo(PlayerId.None));

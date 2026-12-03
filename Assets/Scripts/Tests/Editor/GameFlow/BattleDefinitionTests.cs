@@ -31,7 +31,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Skirmish_ToggleOverridesPresetWithoutChangingOtherFeatures()
         {
-            SkirmishModel model = new SkirmishModel();
+            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default);
             model.SelectSuperWeapons(false);
             Assert.That(model.CreateBattle().Features, Is.EqualTo(BattleFeatures.All & ~BattleFeatures.SuperWeapons));
             model.SelectSuperWeapons(true);

@@ -63,7 +63,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(BattleState.Paused)]
         public void Capture_RunningOrPausedBattle_RecordsHeaderSetupAndCamera(BattleState state)
         {
-            BattleDefinition battle = new SkirmishModel().CreateBattle();
+            BattleDefinition battle = new SkirmishModel(TestStartingMoney.Default).CreateBattle();
             _state.SetState(state);
             _state.SetSpeed(GameSpeed.Fast);
             BattleSaveService service = CreateService(battle);
@@ -610,7 +610,7 @@ namespace EmpireAtWar.Tests.Editor
             MapGenerationSettings settings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>(
                 "Assets/Settings/Data/Models/Map/MapGenerationSettings.asset");
             BattleDefinition defaults = SkirmishPreset.Default();
-            var setup = new SkirmishModel();
+            var setup = new SkirmishModel(TestStartingMoney.Default);
             for (int i = 2; i < playerCount; i++)
                 setup.SelectSlotOccupant(i, SkirmishSlotOccupant.AiMedium);
             IReadOnlyList<PlayerSlot> players = setup.CreatePlayers();

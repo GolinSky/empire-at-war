@@ -103,6 +103,8 @@ namespace EmpireAtWar.Composition
             // repeatedly, and the Steam API cannot be started and stopped reliably inside one Editor process.
             builder.RegisterInstance(new SteamPlatform(
                 apiEnabled: Application.isPlaying && !SteamTestIsolation.IsActive));
+            // Menu and lobby read the skirmish credit range; loaded on first use, kept for the session.
+            builder.Register<IStartingMoneyData>(_ => Assets.Load<EconomyData>(nameof(EconomyData)), Lifetime.Singleton);
             builder.Register<SkirmishLobbySetup>(Lifetime.Singleton).As<ISkirmishLobbySetup>();
             builder.Register<OnlineMatchService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<HostLeftBattleExit>(Lifetime.Singleton).AsImplementedInterfaces();

@@ -1,6 +1,7 @@
 using EmpireAtWar.Platform.Input;
 using System;
 using System.Linq;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
@@ -34,7 +35,7 @@ namespace EmpireAtWar.Ui.Menu.Online
         private readonly SkirmishPlanetPicker _planetPicker;
         private TooltipHoverSubscription _tooltipHover;
         // The lobby keeps its own setup so the offline Skirmish screen is untouched.
-        private readonly SkirmishModel _model = new SkirmishModel();
+        private readonly SkirmishModel _model;
         private SkirmishUi _ui;
         private PopupHandle _invitePicker;
         private PopupHandle _leavePopup;
@@ -45,9 +46,10 @@ namespace EmpireAtWar.Ui.Menu.Online
         public OnlineSkirmishLobbyUiController(IUiService uiService, IUiCancelRouter cancelRouter,
             OnlineMatchService online, TeamColorPalette palette, IMenuFactionSfxService factionAudio,
             ITooltipService tooltipService, ISteamPopupService steamPopups, IPopupService popups,
-            IConfirmPopupService confirmPopups, ISettingsService settings)
+            IConfirmPopupService confirmPopups, ISettingsService settings, IStartingMoneyData startingMoney)
             : base(uiService, cancelRouter)
         {
+            _model = new SkirmishModel(startingMoney);
             _settings = settings;
             _confirmPopups = confirmPopups;
             _tooltips = new TooltipRequests(tooltipService);

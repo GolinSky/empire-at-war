@@ -72,7 +72,7 @@ namespace EmpireAtWar.Tests.Editor
             Slider slider = Object.Instantiate(source, canvas.transform);
             try
             {
-                SkirmishModel model = new SkirmishModel();
+                SkirmishModel model = new SkirmishModel(TestStartingMoney.Default);
                 slider.onValueChanged.AddListener(model.SelectStartingMoney);
                 model.Changed += () => slider.SetValueWithoutNotify(model.StartingMoney);
                 slider.SetValueWithoutNotify(fraction == 0f ? slider.maxValue : slider.minValue);

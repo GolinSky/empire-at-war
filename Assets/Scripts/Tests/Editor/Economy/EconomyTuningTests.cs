@@ -195,6 +195,16 @@ namespace EmpireAtWar.Tests.Editor
                 MiningFacilityAssets.GetName((MiningFacilityType)999));
         }
 
+        [Test]
+        public void SkirmishStartingCredits_DefaultLiesInsideAPositiveRange()
+        {
+            IStartingMoneyData data = Load<EconomyData>("Assets/Settings/Data/Economy/EconomyData.asset");
+
+            Assert.That(data.MinStartingMoney, Is.GreaterThan(0f));
+            Assert.That(data.DefaultStartingMoney, Is.InRange(data.MinStartingMoney, data.MaxStartingMoney));
+            Assert.That(data.MaxStartingMoney, Is.GreaterThan(data.MinStartingMoney));
+        }
+
         [TestCase("Empire", MiningFacilityType.TibannaGasStation)]
         [TestCase("Rebellion", MiningFacilityType.TibannaGasStation)]
         [TestCase("Republic", MiningFacilityType.CommonMiner)]

@@ -17,7 +17,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SeatMembers_ClosedRowsOpenForSevenFriendsWithStableUniqueSeats()
         {
-            var model = new SkirmishModel();
+            var model = new SkirmishModel(TestStartingMoney.Default);
             model.BeginHostLobby(0, "Host");
             model.SelectSlotOccupant(1, SkirmishSlotOccupant.Closed);
             var members = new List<SkirmishLobbySeat> { new SkirmishLobbySeat(0, "Host", true, 0UL) };
@@ -35,7 +35,7 @@ namespace EmpireAtWar.Tests.Editor
             }
 
             Assert.That(model.CreateMemberSlots().Count, Is.EqualTo(8));
-            var client = new SkirmishModel();
+            var client = new SkirmishModel(TestStartingMoney.Default);
             client.BeginClientLobby();
             client.ApplyLobby(model.CaptureLobby(), 7);
             Assert.That(client.HumanCount, Is.EqualTo(8));
@@ -47,7 +47,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SeatMembers_DepartureAndRejoin_PreserveOtherPlayersAndSeatChoices()
         {
-            var model = new SkirmishModel();
+            var model = new SkirmishModel(TestStartingMoney.Default);
             model.BeginHostLobby(0, "Host");
             var members = new List<SkirmishLobbySeat>
             {
@@ -100,7 +100,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(MapSize.Large, 8)]
         public void CreateBattle_MapCapacity_AcceptsMaximumAndRejectsExcess(MapSize size, int capacity)
         {
-            SkirmishModel model = new SkirmishModel();
+            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default);
             model.SelectMapSize(size);
             for (int i = 2; i < capacity; i++)
                 model.SelectSlotOccupant(i, SkirmishSlotOccupant.AiMedium);
@@ -117,7 +117,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SelectMapSize_ShrinkingKeepsRosterButBlocksStartUntilItFits()
         {
-            SkirmishModel model = new SkirmishModel();
+            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default);
             model.SelectMapSize(MapSize.Large);
             for (int i = 2; i < MatchRules.MAX_PLAYERS; i++)
                 model.SelectSlotOccupant(i, SkirmishSlotOccupant.AiMedium);
@@ -133,12 +133,12 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(15)]
         public void CaptureAndApplyLobby_EightRowsKeepTheirChoices(int colorIndex)
         {
-            SkirmishModel host = new SkirmishModel();
+            SkirmishModel host = new SkirmishModel(TestStartingMoney.Default);
             host.SelectMapSize(MapSize.Large);
             host.SelectSlotOccupant(7, SkirmishSlotOccupant.AiHard);
             host.SelectSlotTeam(7, 7);
             host.SelectSlotColor(7, colorIndex);
-            SkirmishModel client = new SkirmishModel();
+            SkirmishModel client = new SkirmishModel(TestStartingMoney.Default);
             client.BeginClientLobby();
             client.ApplyLobby(host.CaptureLobby(), SkirmishModel.NO_MEMBER);
 
@@ -152,7 +152,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SaveSetup_EightPlayersRebuildWithStableIndexesTeamsAndColors()
         {
-            SkirmishModel model = new SkirmishModel();
+            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default);
             model.SelectMapSize(MapSize.Large);
             for (int i = 2; i < MatchRules.MAX_PLAYERS; i++)
             {
@@ -177,7 +177,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SelectSlotColor_ColorUsedByAnotherRow_SwapsTheTwoColors()
         {
-            SkirmishModel model = new SkirmishModel();
+            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default);
 
             model.SelectSlotColor(0, model.Slots[2].ColorIndex);
 
@@ -188,7 +188,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SelectSlotColor_FreeColor_OnlyChangesThatRow()
         {
-            SkirmishModel model = new SkirmishModel();
+            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default);
 
             model.SelectSlotColor(1, 6);
 
@@ -199,7 +199,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void CreatePlayers_KeepsEachRowsColor()
         {
-            SkirmishModel model = new SkirmishModel();
+            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default);
             model.SelectSlotColor(0, 5);
 
             var players = model.CreatePlayers();
