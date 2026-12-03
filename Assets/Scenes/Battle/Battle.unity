@@ -164,6 +164,16 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.y
       value: -82
       objectReference: {fileID: 0}
+    - target: {fileID: 4733128395568298559, guid: 78c9a2efe6e06854c820c86f9d0360a7,
+        type: 3}
+      propertyPath: m_SoftShadowQuality
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 4733128395568298559, guid: 78c9a2efe6e06854c820c86f9d0360a7,
+        type: 3}
+      propertyPath: m_UsePipelineSettings
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5148086223573607964, guid: 78c9a2efe6e06854c820c86f9d0360a7,
         type: 3}
       propertyPath: m_Color.b
@@ -181,8 +191,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5148086223573607964, guid: 78c9a2efe6e06854c820c86f9d0360a7,
         type: 3}
+      propertyPath: m_Shadows.m_Bias
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5148086223573607964, guid: 78c9a2efe6e06854c820c86f9d0360a7,
+        type: 3}
       propertyPath: m_Shadows.m_Strength
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5148086223573607964, guid: 78c9a2efe6e06854c820c86f9d0360a7,
+        type: 3}
+      propertyPath: m_Shadows.m_NearPlane
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5148086223573607964, guid: 78c9a2efe6e06854c820c86f9d0360a7,
+        type: 3}
+      propertyPath: m_Shadows.m_NormalBias
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5922927045858997487, guid: 78c9a2efe6e06854c820c86f9d0360a7,
         type: 3}
