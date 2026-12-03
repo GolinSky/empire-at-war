@@ -142,7 +142,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _structureClearance = structureClearance;
             _vision = vision;
             _areas = areas;
-            _stationBounds = StructureSpawnClearance.GetSpawnBounds(stationPrefab);
+            _stationBounds = PrefabSpawnBounds.GetSpawnBounds(stationPrefab);
             Vector3 stationReach = _stationBounds.extents + new Vector3(
                 Mathf.Abs(_stationBounds.center.x), Mathf.Abs(_stationBounds.center.y),
                 Mathf.Abs(_stationBounds.center.z));

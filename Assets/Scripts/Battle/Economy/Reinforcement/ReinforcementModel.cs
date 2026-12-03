@@ -98,17 +98,13 @@ namespace EmpireAtWar.Battle.Economy
             PlacementHazardUpdated?.Invoke();
         }
 
-        /// <summary>Ships and squadrons count against population; structures never do.</summary>
-        public static bool UsesCapacity(UnitRequest request) =>
-            request is ShipUnitRequest || request is SquadronUnitRequest;
-
         public bool HasRoomFor(UnitRequest request) => request.FactionData.UnitCapacity <= CapacityLeft;
 
         /// <summary>How many reserve units of this kind fit under the population limit right now.</summary>
         public int GetDeployableCount(UnitRequest request)
         {
             int reserve = GetReserveCount(request);
-            if (!UsesCapacity(request)) return reserve;
+            if (!PurchaseLimits.UsesCapacity(request)) return reserve;
             int cost = request.FactionData.UnitCapacity;
             return cost > 0 ? Math.Min(reserve, CapacityLeft / cost) : reserve;
         }

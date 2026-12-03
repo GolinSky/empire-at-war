@@ -177,7 +177,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
                         new TooltipStat(label: "Used fleet capacity", current: _model.CurrentUnitCapacity, max: _model.MaxUnitCapacity)
                     }, status: $"Uses {request.FactionData.UnitCapacity} fleet capacity.\n" +
                         (request.FactionData.UnitCapacity > _model.CapacityLeft
-                        ? "Fleet capacity limit reached" : ReinforcementModel.UsesCapacity(request)
+                        ? "Fleet capacity limit reached" : PurchaseLimits.UsesCapacity(request)
                             ? "Drag to a visible, unblocked location. Ships need clear, reachable space. Release to deploy." +
                               DeployAllHint(request)
                             : "Drag to a visible, unblocked location clear of reinforcement zones and capture sites. Release to deploy." +

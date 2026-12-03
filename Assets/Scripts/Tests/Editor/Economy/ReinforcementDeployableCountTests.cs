@@ -73,11 +73,11 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void UsesCapacity_OnlyShipsAndSquadrons()
         {
-            Assert.That(ReinforcementModel.UsesCapacity(new ShipUnitRequest(Faction(1), default)), Is.True);
-            Assert.That(ReinforcementModel.UsesCapacity(new SquadronUnitRequest(Faction(1), default)), Is.True);
-            Assert.That(ReinforcementModel.UsesCapacity(new MiningFacilityUnitRequest(Faction(0), default)),
+            Assert.That(PurchaseLimits.UsesCapacity(new ShipUnitRequest(Faction(1), default)), Is.True);
+            Assert.That(PurchaseLimits.UsesCapacity(new SquadronUnitRequest(Faction(1), default)), Is.True);
+            Assert.That(PurchaseLimits.UsesCapacity(new MiningFacilityUnitRequest(Faction(0), default)),
                 Is.False);
-            Assert.That(ReinforcementModel.UsesCapacity(new DefendPlatformUnitRequest(Faction(0), default)),
+            Assert.That(PurchaseLimits.UsesCapacity(new DefendPlatformUnitRequest(Faction(0), default)),
                 Is.False);
         }
 

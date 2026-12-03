@@ -91,7 +91,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < _builds.Count; i++)
             {
                 UnitRequest request = _builds[i].Request;
-                if (_builds[i].TimeLeft <= 0f && ReinforcementModel.UsesCapacity(request))
+                if (_builds[i].TimeLeft <= 0f && PurchaseLimits.UsesCapacity(request))
                     capacity += request.FactionData.UnitCapacity;
             }
             return capacity;

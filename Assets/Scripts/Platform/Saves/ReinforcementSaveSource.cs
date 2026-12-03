@@ -56,7 +56,7 @@ namespace EmpireAtWar.Platform.Saves
                     request is SecondStationUnitRequest)
                     _faction.ReserveStructure(request);
                 // So does a built unique ship or squadron (hero, dreadnought): only one may be queued, in reserve or deployed.
-                if (ProductionModel.IsUniqueRequest(request, out UnitTypeId unique))
+                if (PurchaseLimits.IsUniqueRequest(request, out UnitTypeId unique))
                     _faction.SetUniqueReserved(unique, true);
                 _reinforcementService.Add(request);
             }
@@ -68,7 +68,7 @@ namespace EmpireAtWar.Platform.Saves
             {
                 if (unit.UnitType.IsShip)
                 {
-                    _reinforcements.UpdateShipData(UnitRequestSave.RestoreShipRequest(
+                    _reinforcements.UpdateShipData(ShipRequestRestore.RestoreShipRequest(
                         _requests, _roster, _factions, unit.UnitType.ShipType));
                     _reinforcements.AddUnitCapacity(unit.UnitType.ShipType);
                     context.Ships[unit.Id].OnRelease += _reinforcements.RemoveUnitCapacity;

@@ -39,20 +39,7 @@ namespace EmpireAtWar.Battle.Economy
         internal UnitRequest RestoreRequest(IUnitRequestFactory factory, FactionRoster roster, StationLevelData levels,
             FactionCatalog factions) =>
             Kind == UnitRequestKind.Ship
-                ? RestoreShipRequest(factory, roster, factions, (ShipType)Key)
+                ? ShipRequestRestore.RestoreShipRequest(factory, roster, factions, (ShipType)Key)
                 : ToRequest(factory, roster, levels);
-
-        internal static bool CanRestoreShip(FactionRoster roster, ShipType shipType) =>
-            roster.Ships.ContainsKey(shipType) || IsLegacyRebelQuasar(roster, shipType);
-
-        internal static ShipUnitRequest RestoreShipRequest(IUnitRequestFactory factory, FactionRoster roster,
-            FactionCatalog factions, ShipType shipType) =>
-            factory.ConstructUnitRequest(IsLegacyRebelQuasar(roster, shipType)
-                ? factions.Get(FactionType.Empire).Ships[shipType]
-                : roster.Ships[shipType], shipType);
-
-        // Existing battles may still own Quasars acquired before the move to Empire.
-        private static bool IsLegacyRebelQuasar(FactionRoster roster, ShipType shipType) =>
-            roster.FactionType == FactionType.Rebellion && shipType == ShipType.QuasarFire;
     }
 }

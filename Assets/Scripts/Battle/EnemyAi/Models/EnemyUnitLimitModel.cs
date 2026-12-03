@@ -56,7 +56,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             DeployedUnitCapacity += EnemyPurchaseMath.GetCapacity(request.FactionData, IsCombatUnit(request));
         }
 
-        private static bool IsCombatUnit(UnitRequest request) => ReinforcementModel.UsesCapacity(request);
+        private static bool IsCombatUnit(UnitRequest request) => PurchaseLimits.UsesCapacity(request);
 
         public bool TryReserve(
             UnitLimitKey unitId,

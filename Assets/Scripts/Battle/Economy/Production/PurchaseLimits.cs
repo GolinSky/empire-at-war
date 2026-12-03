@@ -1,3 +1,5 @@
+using EmpireAtWar.Battle.Entities;
+
 namespace EmpireAtWar.Battle.Economy
 {
     /// <summary>Purchase limits the human production queue and the AI build queue share.</summary>
@@ -21,6 +23,28 @@ namespace EmpireAtWar.Battle.Economy
                 return data.MaxCount;
 
             return data.IsUnique ? 1 : STANDARD_UNIT_QUEUE_LIMIT;
+        }
+
+        /// <summary>Ships and squadrons count against population; structures never do.</summary>
+        public static bool UsesCapacity(UnitRequest request) =>
+            request is ShipUnitRequest || request is SquadronUnitRequest;
+
+        public static bool IsUniqueRequest(UnitRequest unitRequest, out UnitTypeId unitType)
+        {
+            switch (unitRequest)
+            {
+                case ShipUnitRequest ship:
+                    unitType = UnitTypeId.Ship(ship.Key);
+                    break;
+                case SquadronUnitRequest squadron:
+                    unitType = UnitTypeId.Squadron(squadron.Key);
+                    break;
+                default:
+                    unitType = default;
+                    return false;
+            }
+
+            return unitRequest.FactionData.IsUnique;
         }
     }
 }

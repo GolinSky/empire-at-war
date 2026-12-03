@@ -110,7 +110,7 @@ namespace EmpireAtWar.Battle.Economy
                 throw new ArgumentNullException(nameof(unitRequest));
             }
 
-            if (IsUniqueRequest(unitRequest, out UnitTypeId unique) && _reservedUniqueUnits.Contains(unique)) return true;
+            if (PurchaseLimits.IsUniqueRequest(unitRequest, out UnitTypeId unique) && _reservedUniqueUnits.Contains(unique)) return true;
 
             if (IsStructureRequest(unitRequest) &&
                 GetStructureCount(unitRequest.GetType(), unitRequest.Id) >=
@@ -150,7 +150,7 @@ namespace EmpireAtWar.Battle.Economy
             }
 
             queue.Enqueue(new ProductionQueueItem(unitRequest));
-            if (IsUniqueRequest(unitRequest, out UnitTypeId unique)) _reservedUniqueUnits.Add(unique);
+            if (PurchaseLimits.IsUniqueRequest(unitRequest, out UnitTypeId unique)) _reservedUniqueUnits.Add(unique);
             NotifyProductionChanged();
         }
 
@@ -181,7 +181,7 @@ namespace EmpireAtWar.Battle.Economy
                 }
 
                 queue.Enqueue(item);
-                if (IsUniqueRequest(unitRequest, out UnitTypeId unique)) _reservedUniqueUnits.Add(unique);
+                if (PurchaseLimits.IsUniqueRequest(unitRequest, out UnitTypeId unique)) _reservedUniqueUnits.Add(unique);
                 if (IsStructureRequest(unitRequest)) ReserveStructure(unitRequest);
             }
 
@@ -199,7 +199,7 @@ namespace EmpireAtWar.Battle.Economy
             _reservedUniqueUnits.Clear();
             foreach (UnitRequest request in reservations)
             {
-                if (IsUniqueRequest(request, out UnitTypeId unique)) _reservedUniqueUnits.Add(unique);
+                if (PurchaseLimits.IsUniqueRequest(request, out UnitTypeId unique)) _reservedUniqueUnits.Add(unique);
                 if (IsStructureRequest(request)) ReserveStructure(request);
             }
 
@@ -259,7 +259,7 @@ namespace EmpireAtWar.Battle.Economy
             }
 
             unitRequest = queue.Dequeue().UnitRequest;
-            if (IsUniqueRequest(unitRequest, out UnitTypeId unique)) _reservedUniqueUnits.Remove(unique);
+            if (PurchaseLimits.IsUniqueRequest(unitRequest, out UnitTypeId unique)) _reservedUniqueUnits.Remove(unique);
             if (IsStructureRequest(unitRequest))
             {
                 ReleaseStructure(unitRequest);
@@ -293,24 +293,6 @@ namespace EmpireAtWar.Battle.Economy
         {
             if (reserved ? _reservedUniqueUnits.Add(unitType) : _reservedUniqueUnits.Remove(unitType))
                 NotifyProductionChanged();
-        }
-
-        public static bool IsUniqueRequest(UnitRequest unitRequest, out UnitTypeId unitType)
-        {
-            switch (unitRequest)
-            {
-                case ShipUnitRequest ship:
-                    unitType = UnitTypeId.Ship(ship.Key);
-                    break;
-                case SquadronUnitRequest squadron:
-                    unitType = UnitTypeId.Squadron(squadron.Key);
-                    break;
-                default:
-                    unitType = default;
-                    return false;
-            }
-
-            return unitRequest.FactionData.IsUnique;
         }
 
         public void ReleaseStructure<TRequest>(string id) where TRequest : UnitRequest

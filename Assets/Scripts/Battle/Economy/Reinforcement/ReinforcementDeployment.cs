@@ -91,7 +91,7 @@ namespace EmpireAtWar.Battle.Economy
                 return;
             }
 
-            bool usesCapacity = ReinforcementModel.UsesCapacity(request);
+            bool usesCapacity = PurchaseLimits.UsesCapacity(request);
             bool isCapacityBlocked = false;
             int deployedCount = 0;
             Quaternion rotation = Quaternion.Euler(0f, command.Yaw, 0f);

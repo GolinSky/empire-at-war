@@ -284,7 +284,7 @@ namespace EmpireAtWar.Platform.Saves
             {
                 ShipType shipType = unit.UnitType.ShipType;
                 if (!IsFielded(factions, unit.UnitType) ||
-                    (rosters.TryGetValue(unit.Owner, out FactionRoster roster) && !UnitRequestSave.CanRestoreShip(roster, shipType)))
+                    (rosters.TryGetValue(unit.Owner, out FactionRoster roster) && !ShipRequestRestore.CanRestoreShip(roster, shipType)))
                     throw new InvalidDataException($"Ship {shipType} cannot be restored for {unit.Owner}.");
                 ShipData data = _assets.Load<ShipData>(shipsData.GetShipDataPath(shipType));
                 ShipEntity view = _assets.LoadComponent<ShipEntity>(ShipAssets.GetViewKey(shipType));
@@ -490,7 +490,7 @@ namespace EmpireAtWar.Platform.Saves
                 bool valid = request.Kind switch
                 {
                     UnitRequestKind.Ship => Enum.IsDefined(typeof(ShipType), (ShipType)request.Key) &&
-                        UnitRequestSave.CanRestoreShip(roster, (ShipType)request.Key),
+                        ShipRequestRestore.CanRestoreShip(roster, (ShipType)request.Key),
                     UnitRequestKind.Squadron => Enum.IsDefined(typeof(SquadronType), (SquadronType)request.Key) &&
                         roster.Squadrons.ContainsKey((SquadronType)request.Key),
                     UnitRequestKind.Level => request.Key >= 1 && levels.GetLevelFactionData(request.Key) != null,

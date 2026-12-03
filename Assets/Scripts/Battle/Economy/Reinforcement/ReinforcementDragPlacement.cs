@@ -174,7 +174,7 @@ namespace EmpireAtWar.Battle.Economy
                 for (int i = 0; i < count; i++)
                     _previews.Add(placement.CreatePreview());
                 _slotSpacing = _previews[0].PlanarRadius * SLOT_SPACING_FACTOR;
-                bool placingStructure = !ReinforcementModel.UsesCapacity(request);
+                bool placingStructure = !PurchaseLimits.UsesCapacity(request);
                 if (placingStructure)
                     _slotSpacing = Mathf.Max(_slotSpacing, _structureClearance.Radius * SLOT_SPACING_FACTOR);
                 _isPinned = false;
@@ -264,7 +264,7 @@ namespace EmpireAtWar.Battle.Economy
         }
 
         private bool IsPlacementCapacityBlocked() =>
-            ReinforcementModel.UsesCapacity(_currentRequest) && !_model.HasRoomFor(_currentRequest);
+            PurchaseLimits.UsesCapacity(_currentRequest) && !_model.HasRoomFor(_currentRequest);
 
         /// <summary>Applies this frame's turn, aim and reset input; returns where the previews stand.</summary>
         private Vector3 UpdateFacing(Vector3 cursor)

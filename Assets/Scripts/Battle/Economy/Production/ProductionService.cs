@@ -128,7 +128,7 @@ namespace EmpireAtWar.Battle.Economy
                         ? !_productionAccess.HasHostBase
                         : !_productionAccess.CanProduce && _productionAccess.ProductionHost != _owner.Id)
             {
-                if (ProductionModel.IsUniqueRequest(unitRequest, out UnitTypeId unique))
+                if (PurchaseLimits.IsUniqueRequest(unitRequest, out UnitTypeId unique))
                     _model.SetUniqueReserved(unique, false);
                 if (unitRequest is MiningFacilityUnitRequest ||
                     unitRequest is DefendPlatformUnitRequest ||

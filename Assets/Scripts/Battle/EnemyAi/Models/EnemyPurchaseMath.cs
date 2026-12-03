@@ -25,7 +25,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>Total population the AI may pay for: the fleet cap plus <see cref="RESERVE_FLEETS"/> fleets.</summary>
         public static int GetPurchaseCapacityLimit(int maxUnitCapacity) => maxUnitCapacity * (1 + RESERVE_FLEETS);
 
-        /// <summary>Only ships and squadrons use population, as for a human (<c>ReinforcementModel.UsesCapacity</c>).</summary>
+        /// <summary>Only ships and squadrons use population, as for a human (<c>PurchaseLimits.UsesCapacity</c>).</summary>
         public static int GetCapacity(FactionData data, bool isCombatUnit) => isCombatUnit ? data.UnitCapacity : 0;
 
         /// <summary>P6 rule: the whole price of a choice that fits; at the cap a replacement's price while fighting, else none.</summary>

@@ -121,7 +121,7 @@ namespace EmpireAtWar.Battle.Economy
         public void Show(PlayerId team, UnitRequest request, Func<Vector3, bool> isPositionValid)
         {
             _team = team;
-            _placingStructure = !ReinforcementModel.UsesCapacity(request);
+            _placingStructure = !PurchaseLimits.UsesCapacity(request);
             _shipRequest = request as ShipUnitRequest;
             _isPositionValid = isPositionValid;
             _reachabilityTimer = REACHABILITY_INTERVAL;

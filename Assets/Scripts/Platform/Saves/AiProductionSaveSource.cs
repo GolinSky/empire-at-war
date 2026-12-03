@@ -77,7 +77,7 @@ namespace EmpireAtWar.Platform.Saves
                 {
                     var shipType = unit.UnitType.ShipType;
                     _controller.AdoptShip(context.Ships[unit.Id],
-                        UnitRequestSave.RestoreShipRequest(_requests, _roster, _factions, shipType));
+                        ShipRequestRestore.RestoreShipRequest(_requests, _roster, _factions, shipType));
                 }
                 else if (save.PaidSquadrons.Contains(unit.Id))
                 {
