@@ -1276,8 +1276,7 @@ namespace EmpireAtWar.Tests.Editor
                 catalog, registry, new VisionService(roster, fogEnabled: false),
                 owner, null, new TestHazards(), null, null, new EnemyStationPressureTracker(), CreateRecovery(roster));
             BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-            var ownForce = (ForceComposition)typeof(EnemyStrategicContextBuilder)
-                .GetField("_ownForce", flags).GetValue(builder);
+            ForceComposition ownForce = builder.Group.OwnForce;
             for (int i = 0; i < ownShipCount; i++) ownForce.AddNew(profile, false);
             MethodInfo defended = typeof(EnemyStrategicContextBuilder).GetMethod("IsDefended", flags);
 
@@ -1329,8 +1328,7 @@ namespace EmpireAtWar.Tests.Editor
                     catalog, registry, new VisionService(roster, fogEnabled: false),
                     owner, null, new TestHazards(), null, null, new EnemyStationPressureTracker(), CreateRecovery(roster));
                 BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-                ((ForceComposition)typeof(EnemyStrategicContextBuilder).GetField("_localOwnForce", flags)
-                    .GetValue(builder)).AddNew(profile, false);
+                builder.Group.LocalOwnForce.AddNew(profile, false);
                 MethodInfo find = typeof(EnemyStrategicContextBuilder).GetMethod("FindRaidTarget", flags);
 
                 object raid = find.Invoke(builder, new object[] { Vector3.zero, 0f });
@@ -3361,8 +3359,8 @@ namespace EmpireAtWar.Tests.Editor
             var sites = new SiteSource(new CaptureSiteStub(Vector3.right * 100f));
             EnemyStrategicContextBuilder builder = CaptureBuilder(roster, zones, sites, new TestHazards());
             BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-            typeof(EnemyStrategicContextBuilder).GetField("_preferStrategicObjectives", flags).SetValue(builder, true);
-            typeof(EnemyStrategicContextBuilder).GetField("_strategicCenter", flags).SetValue(builder, relay);
+            builder.Group.PreferStrategicObjectives = true;
+            builder.Group.StrategicCenter = relay;
 
             Assert.That(SelectCapture(builder).Id, Is.EqualTo("site:0"));
         }
@@ -3412,9 +3410,9 @@ namespace EmpireAtWar.Tests.Editor
             var builder = CreateContextBuilder(null, null, Array.Empty<IEnemyCaptureObjectiveSource>(),
                 new EntityLocator(), null, roster, catalog, registry, new VisionService(roster, fogEnabled: false),
                 owner, null, new TestHazards(), zones, null, new EnemyStationPressureTracker(), CreateRecovery(roster, zones));
-            var ships = (List<IShipEntity>)typeof(EnemyStrategicContextBuilder).GetField("_ownShips", flags).GetValue(builder);
+            var ships = builder.Group.OwnShips;
             ships.Add(new FakeShip(destination, 4));
-            var ownForce = (ForceComposition)typeof(EnemyStrategicContextBuilder).GetField("_ownForce", flags).GetValue(builder);
+            var ownForce = builder.Group.OwnForce;
             ownForce.Add(CombatForce(60000f, 0.01f, fighterDps: 10f));
 
             // The zone fighter increases the killable hull share, lifting the advantage from below to above an even fight.
@@ -3533,8 +3531,7 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 EnemyStrategicContextBuilder builder = CaptureBuilder(roster, zones, new SiteSource(), hazards, navigation);
-                List<IShipEntity> ships = (List<IShipEntity>)typeof(EnemyStrategicContextBuilder)
-                    .GetField("_ownShips", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(builder);
+                List<IShipEntity> ships = builder.Group.OwnShips;
                 ((FakeShip)ships[0]).WorldPosition = Vector3.zero;
                 MethodInfo findAnchor = typeof(EnemyStrategicContextBuilder)
                     .GetMethod("FindRetreatAnchor", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -3884,10 +3881,9 @@ namespace EmpireAtWar.Tests.Editor
         {
             var (builder, weak, _, _) = CaptureProbeBuilder(isCentre: isCentre);
             BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-            ((List<IShipEntity>)typeof(EnemyStrategicContextBuilder).GetField("_ownShips", flags).GetValue(builder))
+            (builder.Group.OwnShips)
                 .Add(weak);
-            Assert.That(builder.TryBuildShipForce(weak, (ForceComposition)typeof(EnemyStrategicContextBuilder)
-                .GetField("_ownForce", flags).GetValue(builder)), Is.True);
+            Assert.That(builder.TryBuildShipForce(weak, builder.Group.OwnForce), Is.True);
 
             EnemyCaptureObjective objective = SelectCapture(builder, Time.time);
 
@@ -4118,8 +4114,7 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 var builder = CaptureBuilder(roster, new ZoneSource(roster, center), new SiteSource(), hazards, navigation);
-                var ships = (List<IShipEntity>)typeof(EnemyStrategicContextBuilder)
-                    .GetField("_ownShips", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(builder);
+                var ships = builder.Group.OwnShips;
                 ships.Clear();
                 ships.Add(new FakeShip(Vector3.zero, 1) { NavigationRadius = 5f });
                 ships.Add(new FakeShip(Vector3.zero, 2) { NavigationRadius = 100f });
@@ -4142,8 +4137,7 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 var builder = CaptureBuilder(roster, new ZoneSource(roster, center), new SiteSource(), hazards, navigation);
-                var ships = (List<IShipEntity>)typeof(EnemyStrategicContextBuilder)
-                    .GetField("_ownShips", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(builder);
+                var ships = builder.Group.OwnShips;
                 ((FakeShip)ships[0]).WorldPosition = Vector3.zero;
                 var range = new Vector2Range();
                 Type rangeType = range.GetType().BaseType;
@@ -4319,8 +4313,7 @@ namespace EmpireAtWar.Tests.Editor
                     intel, new VisionService(roster, fogEnabled: false),
                     roster.Get(TestPlayers.Enemy), new WithdrawalProduction(), hazards, zones,
                     navigation, new EnemyStationPressureTracker(), CreateRecovery(roster, zones));
-                var ownShipsField = (List<IShipEntity>)typeof(EnemyStrategicContextBuilder)
-                    .GetField("_ownShips", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(builder);
+                var ownShipsField = builder.Group.OwnShips;
                 ownShipsField.AddRange(ships);
 
                 EnemyCaptureObjective selected = SelectCapture(builder, Time.time);
@@ -4348,8 +4341,7 @@ namespace EmpireAtWar.Tests.Editor
                 new TeamIntelRegistry(), new VisionService(roster, fogEnabled: false),
                 roster.Get(TestPlayers.Enemy), null, hazards, zones,
                 navigation, new EnemyStationPressureTracker(), CreateRecovery(roster, zones));
-            List<IShipEntity> ships = (List<IShipEntity>)typeof(EnemyStrategicContextBuilder)
-                .GetField("_ownShips", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(builder);
+            List<IShipEntity> ships = builder.Group.OwnShips;
             foreach (ReinforcementZone zone in zones.Zones)
                 ships.Add(new FakeShip(zone.Center, ships.Count + 1));
             foreach (ICaptureSite site in sites.Sites)

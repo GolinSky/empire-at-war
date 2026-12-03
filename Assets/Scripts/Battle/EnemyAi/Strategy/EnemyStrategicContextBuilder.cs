@@ -29,14 +29,12 @@ namespace EmpireAtWar.Battle.EnemyAi
     {
         private readonly EnemyStationPressureTracker _stationPressure;
         private readonly EnemyRecoveryAnchor _recovery;
-        // Task groups share the commander's fleet-wide decision to leave the forward station.
-        private bool _preferStrategicObjectives;
 
         public Vector3? CentrePosition => EnemyShipTaskGroupPlanner.GetCentre(_zones.Zones)?.Center;
         /// <summary>Zone the allocator sent this group to; null for the reserve and for a group that picks freely.</summary>
-        public string AssignedZoneId { get; set; }
+        public string AssignedZoneId { get => _group.AssignedZoneId; set => _group.AssignedZoneId = value; }
         /// <summary>The reserve takes no zone itself: the allocator sends forces from it.</summary>
-        public bool IsReserve { get; set; }
+        public bool IsReserve { get => _group.IsReserve; set => _group.IsReserve = value; }
         /// <summary>Where the reserve gathers for the next zone; null when every zone is served.</summary>
         public Vector3? ReserveStagingPoint { get; set; }
         /// <summary>W48: under a last stand the reserve gathers and guards here, before any other gather point.</summary>
@@ -53,20 +51,24 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// Ships the group's executor committed with its body on the last order. The local fight is rated around
         /// them, so idle or straggling group ships do not pull the rating away from the fight (W32).
         /// </summary>
-        public IReadOnlyList<IShipEntity> CommittedBody { get; set; }
+        public IReadOnlyList<IShipEntity> CommittedBody
+        {
+            get => _group.CommittedBody;
+            set => _group.CommittedBody = value;
+        }
         /// <summary>
         /// Ships the hit-and-run cycle of the group orders. Their retreat order is a pull-back of the strike group,
         /// not a retreat of the group: it keeps no retreat point (W49).
         /// </summary>
         public IReadOnlyList<IShipEntity> StrikeCycleShips { get; set; }
         /// <summary>Centre of the main fleet body, set for zone forces: a strike group may pull back to it.</summary>
-        public Vector3? MainBodyPoint { get; set; }
+        public Vector3? MainBodyPoint { get => _group.MainBodyPoint; set => _group.MainBodyPoint = value; }
         /// <summary>
         /// Seconds the known hostiles in the local fight of the group need to destroy the own units there, from the
         /// last build; infinite with no hostile near.
         /// </summary>
-        public float LocalTimeToLossSeconds => _localThreatForce.IsEmpty
-            ? float.PositiveInfinity : CombatMatchup.TimeToDestroy(_localThreatForce, _localOwnForce);
+        public float LocalTimeToLossSeconds => _group.LocalThreatForce.IsEmpty
+            ? float.PositiveInfinity : CombatMatchup.TimeToDestroy(_group.LocalThreatForce, _group.LocalOwnForce);
         /// <summary>The group's last decision was <see cref="EnemyStrategicState.AssaultBase"/>.</summary>
         public bool AssaultUnderWay { get; set; }
         /// <summary><c>canAssault</c> parts of the last build, for the decision row (W43).</summary>
@@ -75,7 +77,6 @@ namespace EmpireAtWar.Battle.EnemyAi
         public const float ASSAULT_KEEP_ADVANTAGE = 2f;
         /// <summary>Where the last local rating was centred: <c>body</c>, <c>all</c> or <c>death</c> (telemetry).</summary>
         public string LocalOriginSource { get; private set; } = "all";
-        private Vector3 _strategicCenter;
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         private const float CAPTURE_BLOCKED_REPORT_INTERVAL = 15f;
@@ -88,7 +89,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private const float UNSAFE_GRACE_SECONDS = 3f;
 
         /// <summary>Hostiles this close to the fleet center can engage it soon: twice the common ship weapon range (500).</summary>
-        private const float LOCAL_ENGAGEMENT_RADIUS = 1000f;
+        internal const float LOCAL_ENGAGEMENT_RADIUS = 1000f;
         /// <summary>A hostile this far ahead on the way back, and this close to it, blocks a pull-back: weapon range (500).</summary>
         private const float WITHDRAW_BLOCK_REACH = 500f;
         /// <summary>The home gathering point is tried at 1..3 steps of this distance ahead of the station.</summary>
@@ -99,7 +100,6 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private readonly IShipService _shipService;
         private ISet<string> _reservedCaptureObjectives;
-        private bool _groupScoped;
         private float _hostileIncome;
         private const float HOSTILE_INCOME_TO_FLEET_SHARE = 0.5f;
         private const float UNSEEN_FLEET_WINDOW = 90f;
@@ -158,8 +158,6 @@ namespace EmpireAtWar.Battle.EnemyAi
         private int _assembleArea = -1;
         private int _selectedArea = -1;
         private bool _behindOnZones;
-        private Vector3 _home;
-        private ForceComposition _assessedForce;
         // ForceCompositionBuilder consumes these predicates synchronously.
         private readonly Predicate<HostileSighting> _includeDefender;
         private readonly Predicate<HostileSighting> _includeRouteThreat;
@@ -168,6 +166,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         // IsDefended's centre for _includeDefender; EnemyNearbyForces keeps its own centre scratch.
         private Vector3 _nearbyCenter;
         private readonly EnemyNearbyForces _nearby;
+        private readonly EnemyGroupForces _group;
         private Vector3 _routeOrigin;
         private Vector3 _routeDestination;
         private Vector3 _routeSegment;
@@ -250,18 +249,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         public AllyAiMarkerSource AlliedMarkers { get; }
         public TeamAiCooperation TeamCooperation => _teamPicture.Cooperation;
         private TacticalMarker _allyDefenseMarker;
-        private readonly List<IShipEntity> _ownShips = new List<IShipEntity>();
-        private readonly HashSet<long> _ownShipIds = new HashSet<long>();
         private readonly List<FormationPoint> _formationPositions = new List<FormationPoint>();
         private readonly List<float> _formationRadii = new List<float>();
-        private readonly Dictionary<IShipEntity, GameEntity> _receivers = new Dictionary<IShipEntity, GameEntity>();
-        private readonly Dictionary<IShipEntity, ForceComposition> _shipForces = new Dictionary<IShipEntity, ForceComposition>();
-        private readonly Dictionary<GameEntity, ForceComposition> _targetForces = new Dictionary<GameEntity, ForceComposition>();
-        private readonly List<ForceComposition> _forcePool = new List<ForceComposition>();
-        private int _usedForces;
-        private float _ionRiskWeight = 1f;
-        // Summed price of _ownForce at the last Build: the reference that turns credits into strength (W63).
-        private float _ownForceValue;
         // Targets stay picked while still valid: a new pick re-orders every committed ship, and each order makes
         // the ship's weapons re-sort their candidates.
         private GameEntity _localThreat;
@@ -281,9 +270,6 @@ namespace EmpireAtWar.Battle.EnemyAi
         private static readonly ProfilerMarker FORCE_BUILDS_MARKER = new ProfilerMarker("EnemyAI.Context.ForceBuilds");
         private static readonly ProfilerMarker ADD_TARGET_FORCE_MARKER = new ProfilerMarker("EnemyAI.Context.AddTargetForce");
 #endif
-        private readonly ForceComposition _ownForce = new ForceComposition();
-        private readonly ForceComposition _ownTeamForce = new ForceComposition();
-        private readonly ForceComposition _focusTeamForce = new ForceComposition();
         private readonly ForceComposition _combinedStrikeForce = new ForceComposition();
         private readonly ForceComposition _baseThreatForce = new ForceComposition();
         private readonly ForceComposition _stationDefenders = new ForceComposition();
@@ -292,8 +278,6 @@ namespace EmpireAtWar.Battle.EnemyAi
         private Predicate<HostileSighting> _includeStationThreat;
         private TacticalMarker _armadaMarker;
         private string _lastArmadaResponse;
-        private readonly ForceComposition _localThreatForce = new ForceComposition();
-        private readonly ForceComposition _localOwnForce = new ForceComposition();
         private readonly ForceComposition _deathThreatForce = new ForceComposition();
         private readonly ForceComposition _deathOwnForce = new ForceComposition();
         /// <summary>Last known position of each group ship, to find where a group ship died (W32).</summary>
@@ -319,25 +303,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyFightRecorder _fight;
         private readonly Func<long, bool> _isHostileGone;
         private readonly Dictionary<long, UnitTypeId> _groupShipTypes = new Dictionary<long, UnitTypeId>();
-        // W63 reach rating: what can be at the rated area within EnemyFleetRating.REACH_WINDOW_SECONDS.
-        private readonly ForceComposition _reachOwnForce = new ForceComposition();
-        private readonly ForceComposition _reachHostileForce = new ForceComposition();
-        private readonly ForceComposition _ratedOwnForce = new ForceComposition();
-        private readonly ForceComposition _ratedHostileForce = new ForceComposition();
-        private readonly Predicate<GameEntity> _includeReachableOwn;
-        private readonly Predicate<HostileSighting> _includeReachableHostile;
-        private readonly HashSet<long> _reachExcluded = new HashSet<long>();
-        private Vector3 _reachArea;
-        private bool _reachUnlimited;
         private float _ownIncome;
-        private float _ownCredits;
-        private float _hostileIncomeCredits;
         // W49: the gathering point a retreating group is heading for, kept until it is reached.
         private Vector3? _retreatPoint;
         private readonly IPlayerRegistry _playerRegistry;
-        // Hit-and-run queries read the last build: where its local fight was rated and which station it defends.
-        private Vector3 _localOrigin;
-        private GameEntity _builtOwnBase;
         private readonly ForceComposition _strikeScratchForce = new ForceComposition();
         private readonly List<EnemyStrikeFallbackCandidate> _fallbackCandidates = new List<EnemyStrikeFallbackCandidate>();
         private readonly List<Vector3> _fallbackPoints = new List<Vector3>();
@@ -402,12 +371,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _zoneCaution);
             _includeOwnUnit = IncludeOwnUnit;
             _rateZoneReach = RateZoneReach;
-            _assessedForce = _ownForce;
+            _group = new EnemyGroupForces(owner, playerRoster, forceBuilder, worldSnapshot, _teamPicture, _intel, _nearby);
             _root = this;
             _fight = new EnemyFightRecorder(GetTradeLedger);
             _isHostileGone = IsHostileGone;
-            _includeReachableOwn = IncludeReachableOwn;
-            _includeReachableHostile = IncludeReachableHostile;
         }
 
         private EnemyStrategicContextBuilder(EnemyStrategicContextBuilder source)
@@ -446,12 +413,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             _zoneHold = source._zoneHold;
             _includeOwnUnit = IncludeOwnUnit;
             _rateZoneReach = RateZoneReach;
-            _assessedForce = _ownForce;
+            _group = new EnemyGroupForces(_owner, _playerRoster, _forceBuilder, _worldSnapshot, _teamPicture, _intel,
+                _nearby);
             _root = source._root;
             _fight = new EnemyFightRecorder(GetTradeLedger);
             _isHostileGone = IsHostileGone;
-            _includeReachableOwn = IncludeReachableOwn;
-            _includeReachableHostile = IncludeReachableHostile;
         }
 
         /// <summary>
@@ -484,6 +450,9 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         public EnemyStrategicContextBuilder CreateGroupBuilder() => new EnemyStrategicContextBuilder(this);
 
+        /// <summary>Per-builder state the context pieces read (tests).</summary>
+        internal EnemyGroupForces Group => _group;
+
         /// <summary>
         /// Rates every zone for the whole ship pool as seen from <paramref name="home"/>: the allocator's input.
         /// Zones an allied AI reserved are left out. Borrowed until the next call on this builder. Priorities carry no
@@ -498,7 +467,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             CollectCaptureObjectives();
             PlayerId focusEnemy = FindFocusEnemy(home);
             GameEntity enemyBase = FindClosestEntity(SpaceStationRoles.IsPlayerBase, owner => owner == focusEnemy, home);
-            _strategicCenter = enemyBase == null ? home :
+            _group.StrategicCenter = enemyBase == null ? home :
                 (home + enemyBase.GetFacade<IEntityTransformFacade>().Transform.position) * 0.5f;
             _zoneCandidates.Clear();
             _zonePriorities.Clear();
@@ -526,8 +495,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             _forceBuilder.Build(_zoneOwnFleet, _includeOwnUnit);
             GetHostileEconomyPressure(focusEnemy);
             UpdateReinforcementCredits();
-            _reachExcluded.Clear();
-            foreach (AiWorldSnapshot.Entry entry in _worldSnapshot.GetOwnedUnits(_owner.Id)) _reachExcluded.Add(entry.Id);
+            _group.ReachExcluded.Clear();
+            foreach (AiWorldSnapshot.Entry entry in _worldSnapshot.GetOwnedUnits(_owner.Id)) _group.ReachExcluded.Add(entry.Id);
             _zoneHold.Apply(_zoneObjectives, now, speed, _zoneOwnFleet, OwnReinforcement, _hostileIncome,
                 GetTradeCorrection(focusEnemy, now), _rateZoneReach);
         }
@@ -801,7 +770,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _allyDefenseMarker = new TacticalMarker(id, TacticalMarkerType.Defend, requester, _owner.Team, station,
                     -1, now, now + TeamAiCooperation.STALE_SECONDS);
             attacker = FindStationAttacker(station, now, out float attackerDistance);
-            bool idle = attacker == null && _localThreatForce.IsEmpty;
+            bool idle = attacker == null && _group.LocalThreatForce.IsEmpty;
             if (!idle) _allyDefenseIdleSince = float.NaN;
             else if (float.IsNaN(_allyDefenseIdleSince)) _allyDefenseIdleSince = now;
             float idleSeconds = float.IsNaN(_allyDefenseIdleSince) ? 0f : now - _allyDefenseIdleSince;
@@ -931,16 +900,16 @@ namespace EmpireAtWar.Battle.EnemyAi
             HostileArmada tracked = null;
             float trackedAdvantage = float.PositiveInfinity;
             float trackedDistance = ARMADA_TRACK_DISTANCE;
-            bool canRespond = !_stationPressure.HasPressure && _ownShips.Count > 0 && planned is not (
+            bool canRespond = !_stationPressure.HasPressure && _group.OwnShips.Count > 0 && planned is not (
                 EnemyStrategicState.HuntFleet or EnemyStrategicState.AssaultBase or EnemyStrategicState.DefendBase or
                 EnemyStrategicState.RetreatValue);
             if (canRespond)
                 foreach (HostileArmada candidate in _teamPicture.Armadas)
                 {
                     if (!candidate.ThreatensAsset ||
-                        !HostileArmadaTracker.IsArmada(candidate, CombatMatchup.Advantage(_ownForce, candidate.Strength)))
+                        !HostileArmadaTracker.IsArmada(candidate, CombatMatchup.Advantage(_group.OwnForce, candidate.Strength)))
                         continue;
-                    float value = RateAgainstArmada(_ownForce, _ownForceValue, candidate, true);
+                    float value = RateAgainstArmada(_group.OwnForce, _group.OwnForceValue, candidate, true);
                     if (tracking)
                     {
                         float distance = PlanarDistance(_armadaMarker.Point, _armadaMarker.Type == TacticalMarkerType.Attack
@@ -978,7 +947,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             EnemyAiDifficultyProfile profile = EnemyAiDifficultyProfile.Get(_owner.Difficulty);
             // The platforms at the asset fight only where they stand: away from them the ships must win alone.
-            float mobile = RateAgainstArmada(_ownForce, _ownForceValue, armada, false);
+            float mobile = RateAgainstArmada(_group.OwnForce, _group.OwnForceValue, armada, false);
             bool intercept = mobile >= profile.RequiredAttackRatio;
             // A response is kept for ARMADA_RESPONSE_HOLD_SECONDS: gather and intercept flipped every 3–40 s (W37).
             if (_armadaMarker != null && now - _armadaResponseSince < ARMADA_RESPONSE_HOLD_SECONDS)
@@ -1041,22 +1010,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// fight too (a fight held there). Call it on a group builder after its Build: the group's own ships are the ones
         /// left out of the team's units.
         /// </summary>
-        public float RateReachAt(ForceComposition own, float ownValue, Vector3 area, bool withStructures)
-        {
-            CollectReach(own, area, false);
-            if (withStructures)
-            {
-                EnemyZoneObjectiveCollector.AddAlliedArmedStructures(_reachOwnForce, _worldSnapshot, _playerRoster,
-                    _forceBuilder, _owner.Id, area, LOCAL_ENGAGEMENT_RADIUS);
-                _nearby.AddTeamStations(_reachOwnForce, area, LOCAL_ENGAGEMENT_RADIUS);
-            }
-            return EnemyFleetRating.Rate(_reachOwnForce, _reachHostileForce, own, ownValue, _ownCredits,
-                _hostileIncomeCredits, _ratedOwnForce, _ratedHostileForce);
-        }
+        public float RateReachAt(ForceComposition own, float ownValue, Vector3 area, bool withStructures) =>
+            _group.RateReachAt(own, ownValue, area, withStructures);
 
         /// <summary>W63 reach rating of this group at a hostile target, with the loss-exchange correction (W67).</summary>
         private float RateAtTarget(GameEntity target, float tradeCorrection) => ClampAdvantage(tradeCorrection *
-            RateReachAt(_ownForce, _ownForceValue, target.GetFacade<IEntityTransformFacade>().Transform.position, false));
+            RateReachAt(_group.OwnForce, _group.OwnForceValue, target.GetFacade<IEntityTransformFacade>().Transform.position, false));
 
         /// <summary>W47 AllyCombined: asks the team for a combined strike on a pool zone (see <see cref="TeamAiCooperation.RequestZoneStrike"/>).</summary>
         public void RequestAllyZoneStrike(string zoneId, Vector3 centre, Vector3 staging, ForceComposition needed,
@@ -1195,7 +1154,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _fleetForce.Clear();
             float fleetValue = 0f;
             int fleetCapitals = 0;
-            _reachExcluded.Clear();
+            _group.ReachExcluded.Clear();
             foreach (IShipEntity ship in ships)
             {
                 if (!_entityLocator.TryGetEntity(ship.EntityId, out GameEntity entity) || entity.Status.IsDestroyed ||
@@ -1203,7 +1162,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _forceBuilder.AddUnit(_fleetForce, entity);
                 UnitTypeId unitType = entity.GetFacade<IUnitTypeFacade>().UnitTypeId;
                 fleetValue += _forceBuilder.GetProfile(unitType).Price;
-                _reachExcluded.Add(entity.Id);
+                _group.ReachExcluded.Add(entity.Id);
                 if (_faction.CurrentLevel >= 4 && unitType.IsShip &&
                     _faction.IsAssaultCapital(unitType.ShipType, entity.Status.ShipClass)) fleetCapitals++;
             }
@@ -1240,42 +1199,14 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>
-        /// W63: fills <see cref="_reachOwnForce"/> with <paramref name="group"/> and the team's other units that reach
-        /// <paramref name="area"/> (within <see cref="LOCAL_ENGAGEMENT_RADIUS"/>) in the reach window, and
-        /// <see cref="_reachHostileForce"/> with the known hostile units that reach it. Stations and platforms never
-        /// move: they are no fleet. <see cref="_reachExcluded"/> holds the group's own ids. Unlimited: everything counts.
-        /// </summary>
-        private void CollectReach(ForceComposition group, Vector3 area, bool unlimited)
-        {
-            _reachArea = area;
-            _reachUnlimited = unlimited;
-            _reachOwnForce.CopyFrom(group);
-            _forceBuilder.AddReachable(_reachOwnForce, _includeReachableOwn, area,
-                unlimited ? float.PositiveInfinity : LOCAL_ENGAGEMENT_RADIUS, EnemyFleetRating.REACH_WINDOW_SECONDS);
-            _teamPicture.BuildKnownFromConfident(_reachHostileForce, _includeReachableHostile);
-        }
-
-        private bool IncludeReachableOwn(GameEntity entity) =>
-            _playerRoster.IsAllied(_owner.Id, entity.Owner) && !_reachExcluded.Contains(entity.Id);
-
-        private bool IncludeReachableHostile(HostileSighting sighting)
-        {
-            if (!_playerRoster.IsHostile(_owner.Id, sighting.Owner)) return false;
-            if (_reachUnlimited) return true;
-            return CombatMatchup.CanReach(PlanarDistance(ToVector(sighting.Position), _reachArea),
-                LOCAL_ENGAGEMENT_RADIUS, _forceBuilder.GetProfile(sighting.UnitTypeId).Speed,
-                EnemyFleetRating.REACH_WINDOW_SECONDS);
-        }
-
-        /// <summary>
         /// Credits each side turns into ships within the reach window (W63 addendum): own bank and income limited by the
         /// free unit capacity; hostile income only (bank and capacity unknown), after the same build delay.
         /// </summary>
         private void UpdateReinforcementCredits()
         {
             EnemyReinforcementBudget budget = OwnReinforcement;
-            _ownCredits = budget.CreditsWithin(_ownIncome, EnemyFleetRating.REACH_WINDOW_SECONDS);
-            _hostileIncomeCredits = new EnemyReinforcementBudget(0f, float.PositiveInfinity, budget.ReadySeconds)
+            _group.OwnCredits = budget.CreditsWithin(_ownIncome, EnemyFleetRating.REACH_WINDOW_SECONDS);
+            _group.HostileIncomeCredits = new EnemyReinforcementBudget(0f, float.PositiveInfinity, budget.ReadySeconds)
                 .CreditsWithin(_hostileIncome, EnemyFleetRating.REACH_WINDOW_SECONDS);
         }
 
@@ -1286,7 +1217,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool IsMarkerApproachSafe(Vector3 point)
         {
             _teamPicture.EnsureRefreshed(Time.time);
-            return IsObjectiveSafe(ToVector(CalculateFleetCenter(_ownShips)), point, AllyAiMarkerSource.REQUEST_RADIUS, false);
+            return IsObjectiveSafe(ToVector(CalculateFleetCenter(_group.OwnShips)), point, AllyAiMarkerSource.REQUEST_RADIUS, false);
         }
 
         public bool AssessStation(IReadOnlyList<IShipEntity> ships)
@@ -1308,14 +1239,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             else _teamPicture.Cooperation.ClearDefense(_owner.Id);
             AssessHumanAllyStations(now);
             UpdateArmadaSituation(ships, origin, now);
-            _groupScoped = false;
-            _ownShips.Clear();
-            _ownShips.AddRange(ships);
-            _forceBuilder.Build(_ownTeamForce, entity => _playerRoster.IsAllied(_owner.Id, entity.Owner));
-            _forceBuilder.BuildKnown(_focusTeamForce, _intel, Time.time,
+            _group.GroupScoped = false;
+            _group.OwnShips.Clear();
+            _group.OwnShips.AddRange(ships);
+            _forceBuilder.Build(_group.OwnTeamForce, entity => _playerRoster.IsAllied(_owner.Id, entity.Owner));
+            _forceBuilder.BuildKnown(_group.FocusTeamForce, _intel, Time.time,
                 sighting => _playerRoster.IsHostile(_owner.Id, sighting.Owner));
-            _nearby.BuildOwnNear(_localOwnForce, origin, LOCAL_ENGAGEMENT_RADIUS);
-            _nearby.BuildHostilesNear(_localThreatForce, origin, LOCAL_ENGAGEMENT_RADIUS);
+            _nearby.BuildOwnNear(_group.LocalOwnForce, origin, LOCAL_ENGAGEMENT_RADIUS);
+            _nearby.BuildHostilesNear(_group.LocalThreatForce, origin, LOCAL_ENGAGEMENT_RADIUS);
             UpdateRecovery(origin, ownBase, now);
             return _stationPressure.HasPressure;
         }
@@ -1325,28 +1256,28 @@ namespace EmpireAtWar.Battle.EnemyAi
             ISet<string> reservedCaptureObjectives = null, bool preferStrategicObjectives = false,
             bool unbuiltMinesOnly = false)
         {
-            _preferStrategicObjectives = preferStrategicObjectives;
+            _group.PreferStrategicObjectives = preferStrategicObjectives;
             PlayerId self = _owner.Id;
-            _groupScoped = ships != null;
+            _group.GroupScoped = ships != null;
             List<IShipEntity> ownShips;
             if (ships == null) ownShips = GetShips(self);
             else
             {
-                _ownShips.Clear();
+                _group.OwnShips.Clear();
                 for (int i = 0; i < ships.Count; i++)
                 {
                     IShipEntity ship = ships[i];
                     if (_entityLocator.TryGetEntity(ship.EntityId, out GameEntity entity) &&
                         !entity.Status.IsDestroyed)
                     {
-                        _ownShips.Add(ship);
+                        _group.OwnShips.Add(ship);
                     }
                 }
-                ownShips = _ownShips;
+                ownShips = _group.OwnShips;
             }
             _reservedCaptureObjectives = reservedCaptureObjectives;
-            _ionRiskWeight = 1f;
-            _ownShipIds.Clear();
+            _group.IonRiskWeight = 1f;
+            _group.OwnShipIds.Clear();
             _assaultCapitals.Clear();
             float assaultInvestment = 0f;
             const float EARLY_FLEET_CREDITS_PER_SHIP = 1000f;
@@ -1354,7 +1285,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 ownShips.Count * EARLY_FLEET_CREDITS_PER_SHIP;
             foreach (IShipEntity ship in ownShips)
             {
-                if (_groupScoped) _ownShipIds.Add(ship.EntityId);
+                if (_group.GroupScoped) _group.OwnShipIds.Add(ship.EntityId);
                 if (!_entityLocator.TryGetEntity(ship.EntityId, out GameEntity shipEntity)) continue;
                 IHealthModelObserver health = shipEntity.Health();
                 if (_faction.CurrentLevel >= 4 && shipEntity.TryGetFacade(out IUnitTypeFacade unit) && unit.UnitTypeId.IsShip &&
@@ -1370,7 +1301,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 float durability = health.Hull + health.Shields;
                 if (durability <= 0f) continue;
                 float capitalWeight = health.ShipClass is ShipClass.Capital or ShipClass.BattleCruiser or ShipClass.Dreadnought ? 2f : 1f;
-                _ionRiskWeight = Mathf.Max(_ionRiskWeight, 1f + capitalWeight * health.Shields / durability);
+                _group.IonRiskWeight = Mathf.Max(_group.IonRiskWeight, 1f + capitalWeight * health.Shields / durability);
             }
             Vector3 origin = ToVector(CalculateFleetCenter(ownShips));
             GameEntity ownBase = FindOwnBase(origin);
@@ -1388,7 +1319,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             GameEntity enemyBaseTarget = allyAssaultStation ??
                 FindClosestEntity(SpaceStationRoles.IsPlayerBase, owner => owner == focusEnemy, origin);
-            _strategicCenter = enemyBaseTarget == null ? home :
+            _group.StrategicCenter = enemyBaseTarget == null ? home :
                 (home + enemyBaseTarget.GetFacade<IEntityTransformFacade>().Transform.position) * 0.5f;
             float now = Time.time;
             _teamPicture.EnsureRefreshed(now);
@@ -1401,11 +1332,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             using (FORCE_BUILDS_MARKER.Auto())
             {
 #endif
-            _ownForceValue = _forceBuilder.Build(_ownForce, entity => entity.Owner == self &&
-                (!_groupScoped || _ownShipIds.Contains(entity.Id)));
+            _group.OwnForceValue = _forceBuilder.Build(_group.OwnForce, entity => entity.Owner == self &&
+                (!_group.GroupScoped || _group.OwnShipIds.Contains(entity.Id)));
             if (ships == null)
-                _forceBuilder.Build(_ownTeamForce, entity => _playerRoster.IsAllied(self, entity.Owner));
-            _forceBuilder.BuildKnown(_focusTeamForce, _intel, now,
+                _forceBuilder.Build(_group.OwnTeamForce, entity => _playerRoster.IsAllied(self, entity.Owner));
+            _forceBuilder.BuildKnown(_group.FocusTeamForce, _intel, now,
                 sighting => focusEnemy != PlayerId.None && _playerRoster.IsAllied(focusEnemy, sighting.Owner));
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             }
@@ -1426,8 +1357,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
 #endif
             localOrigin = BuildLocalForces(ownShips, origin, now);
-            _localOrigin = localOrigin;
-            _builtOwnBase = ownBase;
+            _group.LocalOrigin = localOrigin;
+            _group.BuiltOwnBase = ownBase;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             }
 #endif
@@ -1440,20 +1371,20 @@ namespace EmpireAtWar.Battle.EnemyAi
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             }
 #endif
-            if (!_groupScoped) UpdateRecovery(origin, ownBase, now);
-            ForceComposition strikeForce = _ownForce;
+            if (!_group.GroupScoped) UpdateRecovery(origin, ownBase, now);
+            ForceComposition strikeForce = _group.OwnForce;
             if (ships != null && preferStrategicObjectives)
             {
                 // Allied main forces aimed at the same enemy attack together once their summed strength passes.
-                _teamPicture.Cooperation.PublishStrike(self, _ownForce, focusEnemy, origin,
+                _teamPicture.Cooperation.PublishStrike(self, _group.OwnForce, focusEnemy, origin,
                     !_stationPressure.HasPressure, now);
-                _combinedStrikeForce.CopyFrom(_ownForce);
+                _combinedStrikeForce.CopyFrom(_group.OwnForce);
                 _teamPicture.Cooperation.AddAlliedStrikeStrength(_combinedStrikeForce, self, focusEnemy, now);
                 strikeForce = _combinedStrikeForce;
             }
             // Zones are rated for the force that would go: the main force counts allied strike strength.
-            _assessedForce = strikeForce;
-            _home = home;
+            _group.AssessedForce = strikeForce;
+            _group.Home = home;
             int teamHeldZones = CountTeamHeldZones(self, out bool hasZoneMajority);
             _behindOnZones = IsBehindOnZones(teamHeldZones);
             EnemyCaptureObjective captureObjective;
@@ -1468,7 +1399,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             // An outmatched group away from held ground pulls back to its gathering point instead of dying in place.
             Vector3? withdrawPoint = FindWithdrawPoint(origin, home);
             // W49: a group already retreating keeps the point it retreats to until it gets there.
-            bool retreating = _groupScoped && !_stationPressure.HasPressure && IsRetreating(ownShips);
+            bool retreating = _group.GroupScoped && !_stationPressure.HasPressure && IsRetreating(ownShips);
             // A kept point whose route now crosses hostile ground is dropped for a new one (2026-11-28: retreats kept
             // heading through the centre the enemy had taken).
             if (retreating && _retreatPoint.HasValue && !CrossesHostileGround(origin, _retreatPoint.Value))
@@ -1496,28 +1427,28 @@ namespace EmpireAtWar.Battle.EnemyAi
                 : "No safe local retreat anchor.";
             float baseThreatRatio = _baseThreatForce.IsEmpty
                 ? 0f
-                : 1f / CombatMatchup.Advantage(_ownForce, _baseThreatForce);
+                : 1f / CombatMatchup.Advantage(_group.OwnForce, _baseThreatForce);
 
-            float localRaw = CombatMatchup.Advantage(_localOwnForce, _localThreatForce);
-            if (_groupScoped) RecordFight(ownShips, localOrigin, localRaw, now);
+            float localRaw = CombatMatchup.Advantage(_group.LocalOwnForce, _group.LocalThreatForce);
+            if (_group.GroupScoped) RecordFight(ownShips, localOrigin, localRaw, now);
             // W63: the group against what can reach its area in the reach window, both sides with the credits they turn
             // into ships in that time (hostile: estimated income; the unseen estimate below is its unseen fleet). Income
             // now counts on both sides, so the old one-way economy-pressure divisor is gone.
             UpdateReinforcementCredits();
-            _reachExcluded.Clear();
-            if (_groupScoped) _reachExcluded.UnionWith(_ownShipIds);
+            _group.ReachExcluded.Clear();
+            if (_group.GroupScoped) _group.ReachExcluded.UnionWith(_group.OwnShipIds);
             else
-                foreach (AiWorldSnapshot.Entry entry in _worldSnapshot.GetOwnedUnits(self)) _reachExcluded.Add(entry.Id);
-            CollectReach(_ownForce, origin, ships == null);
-            float visibleAdvantage = EnemyFleetRating.Rate(_reachOwnForce, _reachHostileForce, _ownForce, _ownForceValue,
-                _ownCredits, _hostileIncomeCredits, _ratedOwnForce, _ratedHostileForce);
+                foreach (AiWorldSnapshot.Entry entry in _worldSnapshot.GetOwnedUnits(self)) _group.ReachExcluded.Add(entry.Id);
+            _group.CollectReach(_group.OwnForce, origin, ships == null);
+            float visibleAdvantage = EnemyFleetRating.Rate(_group.ReachOwnForce, _group.ReachHostileForce, _group.OwnForce, _group.OwnForceValue,
+                _group.OwnCredits, _group.HostileIncomeCredits, _group.RatedOwnForce, _group.RatedHostileForce);
             float unseenInvestment = EstimateUnseenFleetInvestment(focusEnemy, now, fleetInvestment);
             float fleetRaw = visibleAdvantage;
             if (unseenInvestment > 0f)
-                fleetRaw = Mathf.Max(EnemyFleetRating.Rate(_reachOwnForce, _reachHostileForce, _ownForce,
-                        _ownForceValue, _ownCredits, _hostileIncomeCredits + unseenInvestment, _ratedOwnForce,
-                        _ratedHostileForce), visibleAdvantage * MAX_UNSEEN_INVESTMENT_SHARE);
-            bool hasFleetThreat = !_reachHostileForce.IsEmpty || unseenInvestment > 0f;
+                fleetRaw = Mathf.Max(EnemyFleetRating.Rate(_group.ReachOwnForce, _group.ReachHostileForce, _group.OwnForce,
+                        _group.OwnForceValue, _group.OwnCredits, _group.HostileIncomeCredits + unseenInvestment, _group.RatedOwnForce,
+                        _group.RatedHostileForce), visibleAdvantage * MAX_UNSEEN_INVESTMENT_SHARE);
+            bool hasFleetThreat = !_group.ReachHostileForce.IsEmpty || unseenInvestment > 0f;
             // W67: both ratings carry the loss exchange seen against this enemy so far.
             float tradeCorrection = GetTradeCorrection(focusEnemy, now);
             localRaw = ClampAdvantage(localRaw * tradeCorrection);
@@ -1552,7 +1483,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 $"capitals={_assaultCapitals.Count};fleetCapitals={FleetAssaultCapitals};heldCapitals={_faction.HeldAssaultCapitals};reinforcementPlan={_faction.HasAssaultReinforcementPlan};zoneMajority={hasZoneMajority};decisiveSurplus={hasDecisiveSurplus};keep={keepsAssault};assaultRaw={assaultRaw:F2};objective={_gameModel.VictoryCondition};securedCentre={securedCentre};stationPressure={_stationPressure.HasPressure};hostBase={_productionAccess.HasHostBase};reserveShips={ownShips.Count};press={PressSituation};endGame={endGame};allyAssault={allyAssault};canAssault={canAssault};reserveReady={_faction.ReserveReadyCapacity};{SiegeTelemetry}");
             EnemyAiDifficultyProfile profile = EnemyAiDifficultyProfile.Get(_owner.Difficulty);
             float retreatLine = profile.RetreatAdvantage;
-            _advantageSmoother.Sample(localRaw, fleetRaw, now, !_localThreatForce.IsEmpty, hasFleetThreat, retreatLine);
+            _advantageSmoother.Sample(localRaw, fleetRaw, now, !_group.LocalThreatForce.IsEmpty, hasFleetThreat, retreatLine);
             // A held centre keeps the fleet home unless it may assault, or it clearly outmatches the enemy (the decision
             // model's press rule): 2026-11-27, 28 ships at 5-85x sat at the centre for 10 minutes with no capitals.
             bool pressesAdvantage = _advantageSmoother.Fleet >=
@@ -1603,30 +1534,27 @@ namespace EmpireAtWar.Battle.EnemyAi
                 joinsAllyAssault: allyAssault,
                 strengthRatio: strengthRatio,
                 mustSpend: mustSpend);
-            _receivers.Clear();
-            _shipForces.Clear();
-            _targetForces.Clear();
-            _usedForces = 0;
+            _group.ResetLent();
             foreach (IShipEntity ship in ownShips)
             {
                 if (!_entityLocator.TryGetEntity(ship.EntityId, out GameEntity entity)) continue;
-                _receivers.Add(ship, entity);
-                ForceComposition force = NextForce();
+                _group.Receivers.Add(ship, entity);
+                ForceComposition force = _group.NextForce();
                 force.Clear();
                 _forceBuilder.AddUnit(force, entity);
                 AddEscortingAirWing(force, entity);
-                _shipForces.Add(ship, force);
+                _group.ShipForces.Add(ship, force);
             }
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             using (ADD_TARGET_FORCE_MARKER.Auto())
             {
 #endif
-            AddTargetForce(enemyFleetTarget, now);
-            AddTargetForce(enemyBaseTarget, now);
-            AddTargetForce(assaultTarget, now);
-            AddTargetForce(_raidTarget, now);
-            AddTargetForce(_localThreat, now);
-            AddTargetForce(defenseTarget, now);
+            _group.AddTargetForce(enemyFleetTarget, now);
+            _group.AddTargetForce(enemyBaseTarget, now);
+            _group.AddTargetForce(assaultTarget, now);
+            _group.AddTargetForce(_raidTarget, now);
+            _group.AddTargetForce(_localThreat, now);
+            _group.AddTargetForce(defenseTarget, now);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             }
 #endif
@@ -1650,9 +1578,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                 enemyFleetTarget: enemyFleetTarget,
                 enemyBaseTarget: enemyBaseTarget,
                 ownBase: ownBase,
-                receivers: _receivers,
-                shipForces: _shipForces,
-                targetForces: _targetForces,
+                receivers: _group.Receivers,
+                shipForces: _group.ShipForces,
+                targetForces: _group.TargetForces,
                 localThreatTarget: _localThreat,
                 raidTarget: _raidTarget,
                 captureObjective: captureObjective,
@@ -1761,7 +1689,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 IHealthModelObserver health = entity.Health();
                 float remaining = health.Hull + health.Shields;
                 if (remaining >= durability ||
-                    CombatMatchup.TimeToDestroyTarget(_localOwnForce, health.ShipClass, health.Hull, health.Shields,
+                    CombatMatchup.TimeToDestroyTarget(_group.LocalOwnForce, health.ShipClass, health.Hull, health.Shields,
                         null) >= CombatMatchup.MAX_TIME) continue;
                 durability = remaining;
                 weakest = entity;
@@ -1780,26 +1708,6 @@ namespace EmpireAtWar.Battle.EnemyAi
                 mine = entry.Entity;
             }
             return mine;
-        }
-
-        private ForceComposition NextForce()
-        {
-            if (_usedForces == _forcePool.Count) _forcePool.Add(new ForceComposition());
-            return _forcePool[_usedForces++];
-        }
-
-        private void AddTargetForce(GameEntity target, float now)
-        {
-            if (target == null || _targetForces.ContainsKey(target)) return;
-            Vector3 center = target.GetFacade<IEntityTransformFacade>().Transform.position;
-            ForceComposition force = NextForce();
-            _forceBuilder.BuildKnown(force, _intel, now, sighting =>
-                sighting.EntityId != target.Id && _playerRoster.IsHostile(_owner.Id, sighting.Owner) &&
-                PlanarDistance(center, ToVector(sighting.Position)) <= LOCAL_ENGAGEMENT_RADIUS);
-            if (target.IsUnit()) _forceBuilder.AddUnit(force, target);
-            // W62: an assaulted station fights back with its own weapons; its hull is rated as the target itself.
-            else if (target.IsPlayerBase()) _forceBuilder.AddStationWeapons(force, target);
-            _targetForces.Add(target, force);
         }
 
         /// <summary>
@@ -1897,7 +1805,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             _zoneObjectives.AddStaticDefenders(_objectiveThreat, position);
             return !_objectiveThreat.IsEmpty &&
-                CombatMatchup.Advantage(_ownForce, _objectiveThreat) <
+                CombatMatchup.Advantage(_group.OwnForce, _objectiveThreat) <
                 EnemyAiDifficultyProfile.Get(_owner.Difficulty).RequiredAttackRatio;
         }
 
@@ -1990,7 +1898,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private float GetTargetScore(Vector3 origin, Vector3 position)
         {
-            return (position - origin).sqrMagnitude * (1f + _ionRiskWeight * GetIonCost(position));
+            return (position - origin).sqrMagnitude * (1f + _group.IonRiskWeight * GetIonCost(position));
         }
 
         private float GetIonCost(Vector3 position)
@@ -2087,7 +1995,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             float commit = EnemyZoneEvaluator.COMMIT_ADVANTAGE;
             _zoneObjectives.Collect(_zoneCandidates, _zonePriorities, origin, GetGroupSpeed(), _isNearHostileBase);
             bool strongEconomy = HasStrongEconomy();
-            _selectedArea = _zoneEvaluator.Select(_zoneObjectives.Objectives, _assessedForce, commit, _behindOnZones,
+            _selectedArea = _zoneEvaluator.Select(_zoneObjectives.Objectives, _group.AssessedForce, commit, _behindOnZones,
                 _zoneAssessments, strongEconomy);
             // A group the allocator sent takes sites only in its own zone.
             if (AssignedZoneId != null) _selectedArea = FindZoneArea(AssignedZoneId);
@@ -2240,7 +2148,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private float GetGroupSpeed()
         {
             float speed = float.PositiveInfinity;
-            foreach (IShipEntity ship in _ownShips)
+            foreach (IShipEntity ship in _group.OwnShips)
                 if (ship.NavigationSpeed > 0f) speed = Mathf.Min(speed, ship.NavigationSpeed);
             return float.IsPositiveInfinity(speed) ? 1f : speed;
         }
@@ -2258,9 +2166,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                     continue;
                 _reportedVerdicts[zone.Id] = assessment.Verdict;
                 Vector3 staging = assessment.Verdict == EnemyZoneVerdict.Assemble
-                    ? GetStagingPoint(i, _home) : _zoneObjectives.GetCentre(i);
+                    ? GetStagingPoint(i, _group.Home) : _zoneObjectives.GetCentre(i);
                 EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "zoneEval", FormattableString.Invariant(
-                    $"zone={zone.Id};verdict={assessment.Verdict};selected={i == _selectedArea};required={assessment.RequiredScale:F2};advantage={assessment.Advantage:F2};assigned={_ownShips.Count};defenders={zone.Defenders.UnitCount};statics={zone.StaticDefenders};eta={zone.TravelSeconds:F1};score={assessment.Score:F0};priority={zone.Priority:F0};staging=({staging.x:F0} {staging.z:F0});mainForce={_preferStrategicObjectives};assignedZone={AssignedZoneId ?? "none"};behind={_behindOnZones};reason={assessment.Reason};battleTime={BattleClock.CurrentElapsed:F1}"));
+                    $"zone={zone.Id};verdict={assessment.Verdict};selected={i == _selectedArea};required={assessment.RequiredScale:F2};advantage={assessment.Advantage:F2};assigned={_group.OwnShips.Count};defenders={zone.Defenders.UnitCount};statics={zone.StaticDefenders};eta={zone.TravelSeconds:F1};score={assessment.Score:F0};priority={zone.Priority:F0};staging=({staging.x:F0} {staging.z:F0});mainForce={_group.PreferStrategicObjectives};assignedZone={AssignedZoneId ?? "none"};behind={_behindOnZones};reason={assessment.Reason};battleTime={BattleClock.CurrentElapsed:F1}"));
             }
 #endif
         }
@@ -2288,12 +2196,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void RecordCaptureBlocked(bool blocked, float now)
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            if (blocked && _ownShips.Count > 0 && now >= _nextCaptureBlockedReport)
+            if (blocked && _group.OwnShips.Count > 0 && now >= _nextCaptureBlockedReport)
             {
                 _nextCaptureBlockedReport = now + CAPTURE_BLOCKED_REPORT_INTERVAL;
                 var text = new System.Text.StringBuilder();
                 text.Append(FormattableString.Invariant(
-                    $"ships={_ownShips.Count};mainForce={_preferStrategicObjectives};assignedZone={AssignedZoneId ?? "none"};candidates={_captureCandidates.Count};ranked={_rankedCaptures.Count}"));
+                    $"ships={_group.OwnShips.Count};mainForce={_group.PreferStrategicObjectives};assignedZone={AssignedZoneId ?? "none"};candidates={_captureCandidates.Count};ranked={_rankedCaptures.Count}"));
                 foreach (KeyValuePair<string, int> pair in _captureFilterCounts)
                     text.Append(';').Append(pair.Key).Append('=').Append(pair.Value);
                 EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "captureBlocked", text.ToString());
@@ -2349,7 +2257,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             // Value is measured in equivalent travel distance. Relays open deployment lanes; mines fund production.
             float value = candidate.Kind == EnemyCaptureObjectiveType.ReinforcementZone
-                ? Mathf.Max(0f, 400f - PlanarDistance(_strategicCenter, candidate.Position) * 0.25f)
+                ? Mathf.Max(0f, 400f - PlanarDistance(_group.StrategicCenter, candidate.Position) * 0.25f)
                 : candidate.IsMine ? 300f : 0f;
             if (IsLowPriorityAllyMine(candidate))
                 value -= ALLY_BASE_MINE_PENALTY;
@@ -2364,13 +2272,13 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private float GetTravelCost(Vector3 origin, Vector3 position)
         {
-            return PlanarDistance(origin, position) * (1f + _ionRiskWeight * GetIonCost(position));
+            return PlanarDistance(origin, position) * (1f + _group.IonRiskWeight * GetIonCost(position));
         }
 
         private float CaptureDistance(EnemyCaptureObjective objective)
         {
             float distance = float.MaxValue;
-            foreach (IShipEntity ship in _ownShips)
+            foreach (IShipEntity ship in _group.OwnShips)
                 distance = Mathf.Min(distance, Mathf.Max(0f, PlanarDistance(ship.WorldPosition, objective.Position) - objective.Radius));
             return distance;
         }
@@ -2379,14 +2287,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             float safetyScale = 1f, string objectiveId = null)
         {
             _objectiveSafetyReason = "";
-            if (_ownShips.Count == 0)
+            if (_group.OwnShips.Count == 0)
             {
                 _objectiveSafetyReason = "no ships are available.";
                 return false;
             }
             float clearance = escaping ? 0f : float.MaxValue;
             bool alreadyInside = false;
-            foreach (IShipEntity ship in _ownShips)
+            foreach (IShipEntity ship in _group.OwnShips)
             {
                 clearance = escaping ? Mathf.Max(clearance, ship.NavigationRadius) :
                     Mathf.Min(clearance, ship.NavigationRadius);
@@ -2439,14 +2347,14 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool IsDestinationReachable(Vector3 origin, Vector3 destination, float radius)
         {
             _objectiveSafetyReason = "";
-            if (_ownShips.Count == 0)
+            if (_group.OwnShips.Count == 0)
             {
                 _objectiveSafetyReason = "no ships are available.";
                 return false;
             }
             float clearance = float.MaxValue;
             bool alreadyInside = false;
-            foreach (IShipEntity ship in _ownShips)
+            foreach (IShipEntity ship in _group.OwnShips)
             {
                 clearance = Mathf.Min(clearance, ship.NavigationRadius);
                 alreadyInside |= PlanarDistance(ship.WorldPosition, destination) <= radius;
@@ -2572,7 +2480,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool IsThreatSafe(ForceComposition threat, float safetyScale, bool escaping)
         {
             if (threat.IsEmpty) return true;
-            float advantage = CombatMatchup.Advantage(_groupScoped ? _ownForce : _localOwnForce, threat);
+            float advantage = CombatMatchup.Advantage(_group.GroupScoped ? _group.OwnForce : _group.LocalOwnForce, threat);
             float threshold = EnemyAiDifficultyProfile.Get(_owner.Difficulty).RetreatAdvantage * safetyScale;
             if (advantage > threshold) return true;
             _objectiveSafetyReason = $"hostile: known route/local force advantage {advantage:F2} <= safety threshold {threshold:F2}.";
@@ -2596,7 +2504,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private Vector3? FindRetreatAnchor(Vector3 origin, GameEntity ownBase)
         {
-            if (_ownShips.Count == 0) return null;
+            if (_group.OwnShips.Count == 0) return null;
             return _recovery.FindRetreatAnchor(origin, ownBase != null,
                 (position, radius) => IsObjectiveSafe(origin, position, radius, true));
         }
@@ -2655,7 +2563,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             // Mine sightings carry effective income, including the last observed production modifiers.
             float unseen = _hostileIncome * Mathf.Clamp(now - lastSeen, 0f, UNSEEN_FLEET_WINDOW) *
                            HOSTILE_INCOME_TO_FLEET_SHARE +
-                           (_focusTeamForce.IsEmpty ? UNSCOUTED_FLEET_INVESTMENT : 0f);
+                           (_group.FocusTeamForce.IsEmpty ? UNSCOUTED_FLEET_INVESTMENT : 0f);
             if (ownFleetInvestment > 0f)
                 unseen = Mathf.Min(unseen, ownFleetInvestment * MAX_UNSEEN_INVESTMENT_SHARE);
             return unseen;
@@ -2712,7 +2620,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         private Vector3? FindWithdrawPoint(Vector3 origin, Vector3 home)
         {
-            if (_ownShips.Count == 0 || _localThreatForce.IsEmpty || _stationPressure.HasPressure) return null;
+            if (_group.OwnShips.Count == 0 || _group.LocalThreatForce.IsEmpty || _stationPressure.HasPressure) return null;
             // N4 (2026-11-30 battle): a fleet already under the hostiles' guns dies on the way out (9 ships lost
             // retreating at 150 s); it fights where it stands instead.
             if (IsFleetUnderFire(Time.time)) return null;
@@ -2781,7 +2689,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _routeSegment = destination - origin;
             _routeSegment.y = 0f;
             _teamPicture.BuildKnownFromConfident(_objectiveThreat, _includeWithdrawBlocker);
-            return !_objectiveThreat.IsEmpty && CombatMatchup.Advantage(_ownForce, _objectiveThreat) <=
+            return !_objectiveThreat.IsEmpty && CombatMatchup.Advantage(_group.OwnForce, _objectiveThreat) <=
                 EnemyAiDifficultyProfile.Get(_owner.Difficulty).RetreatAdvantage;
         }
 
@@ -3020,9 +2928,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool IsFleetUnderFire(float now)
         {
             int underFire = 0;
-            for (int i = 0; i < _ownShips.Count; i++)
+            for (int i = 0; i < _group.OwnShips.Count; i++)
             {
-                IShipEntity ship = _ownShips[i];
+                IShipEntity ship = _group.OwnShips[i];
                 foreach (HostileSighting sighting in _intel.Sightings)
                 {
                     if (!sighting.UnitTypeId.IsShip || !_playerRoster.IsHostile(_owner.Id, sighting.Owner) ||
@@ -3036,7 +2944,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     break;
                 }
             }
-            return underFire * 2 >= _ownShips.Count;
+            return underFire * 2 >= _group.OwnShips.Count;
         }
 
         private readonly EnemyAllySiegeLatch _siegeLatch = new EnemyAllySiegeLatch();
@@ -3189,17 +3097,17 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void UpdateRecovery(Vector3 origin, GameEntity ownBase, float now)
         {
             bool hasOwnStation = ownBase != null && ownBase.Owner == _owner.Id;
-            bool inLocalFight = !_localThreatForce.IsEmpty;
-            float fleetAdvantage = CombatMatchup.Advantage(_ownTeamForce, _focusTeamForce) /
+            bool inLocalFight = !_group.LocalThreatForce.IsEmpty;
+            float fleetAdvantage = CombatMatchup.Advantage(_group.OwnTeamForce, _group.FocusTeamForce) /
                 GetHostileEconomyPressure(FindFocusEnemy(origin));
-            float localAdvantage = CombatMatchup.Advantage(_localOwnForce, _localThreatForce);
-            if (_ownShips.Count == 0 && ownBase != null)
+            float localAdvantage = CombatMatchup.Advantage(_group.LocalOwnForce, _group.LocalThreatForce);
+            if (_group.OwnShips.Count == 0 && ownBase != null)
                 origin = ownBase.GetFacade<IEntityTransformFacade>().Transform.position;
             bool weakInLocalFight = inLocalFight &&
                 localAdvantage < EnemyAiDifficultyProfile.Get(_owner.Difficulty).RetreatAdvantage;
             _recovery.Update(origin, fleetAdvantage, weakInLocalFight, hasOwnStation, now,
-                (position, radius) => _ownShips.Count == 0 || IsObjectiveSafe(origin, position, radius, true),
-                !_focusTeamForce.IsEmpty);
+                (position, radius) => _group.OwnShips.Count == 0 || IsObjectiveSafe(origin, position, radius, true),
+                !_group.FocusTeamForce.IsEmpty);
         }
 
         private Vector3? FindNearbyHeldZone(Vector3 origin)
@@ -3227,7 +3135,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private List<IShipEntity> GetShips(PlayerId owner)
         {
-            _ownShips.Clear();
+            _group.OwnShips.Clear();
             foreach (IShipEntity ship in _shipService.Ships)
             {
                 // Ships join the service before their entity is registered.
@@ -3235,10 +3143,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                     _entityLocator.TryGetEntity(ship.EntityId, out GameEntity entity) &&
                     !entity.Status.IsDestroyed)
                 {
-                    _ownShips.Add(ship);
+                    _group.OwnShips.Add(ship);
                 }
             }
-            return _ownShips;
+            return _group.OwnShips;
         }
 
         // W55: hull gaps, so a hull wider than the cohesion radius (Viscount) can count as regrouped.
@@ -3265,7 +3173,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             Vector3 origin = fleetCenter;
             LocalOriginSource = "all";
-            if (_groupScoped)
+            if (_group.GroupScoped)
             {
                 TrackGroupDeaths(ownShips, now);
                 if (CommittedBody != null && CommittedBody.Count > 0)
@@ -3290,18 +3198,18 @@ namespace EmpireAtWar.Battle.EnemyAi
                     }
                 }
             }
-            _nearby.BuildHostilesNear(_localThreatForce, origin, LOCAL_ENGAGEMENT_RADIUS);
-            _nearby.BuildOwnNear(_localOwnForce, origin, LOCAL_ENGAGEMENT_RADIUS);
+            _nearby.BuildHostilesNear(_group.LocalThreatForce, origin, LOCAL_ENGAGEMENT_RADIUS);
+            _nearby.BuildOwnNear(_group.LocalOwnForce, origin, LOCAL_ENGAGEMENT_RADIUS);
             float deathDistance = PlanarDistance(origin, _lastDeathPosition);
-            if (!_groupScoped || now - _lastDeathTime > DEATH_RERATE_SECONDS ||
+            if (!_group.GroupScoped || now - _lastDeathTime > DEATH_RERATE_SECONDS ||
                 deathDistance <= DEATH_RERATE_MIN_DISTANCE || deathDistance > LOCAL_ENGAGEMENT_RADIUS) return origin;
             _nearby.BuildHostilesNear(_deathThreatForce, _lastDeathPosition, LOCAL_ENGAGEMENT_RADIUS);
             if (_deathThreatForce.IsEmpty) return origin;
             _nearby.BuildOwnNear(_deathOwnForce, _lastDeathPosition, LOCAL_ENGAGEMENT_RADIUS);
-            if (!_localThreatForce.IsEmpty && CombatMatchup.Advantage(_deathOwnForce, _deathThreatForce) >=
-                CombatMatchup.Advantage(_localOwnForce, _localThreatForce)) return origin;
-            _localThreatForce.CopyFrom(_deathThreatForce);
-            _localOwnForce.CopyFrom(_deathOwnForce);
+            if (!_group.LocalThreatForce.IsEmpty && CombatMatchup.Advantage(_deathOwnForce, _deathThreatForce) >=
+                CombatMatchup.Advantage(_group.LocalOwnForce, _group.LocalThreatForce)) return origin;
+            _group.LocalThreatForce.CopyFrom(_deathThreatForce);
+            _group.LocalOwnForce.CopyFrom(_deathOwnForce);
             LocalOriginSource = "death";
             return _lastDeathPosition;
         }
@@ -3314,7 +3222,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             _goneShipIds.Clear();
             foreach (long id in _lastShipPositions.Keys)
-                if (!_ownShipIds.Contains(id)) _goneShipIds.Add(id);
+                if (!_group.OwnShipIds.Contains(id)) _goneShipIds.Add(id);
             foreach (long id in _goneShipIds)
             {
                 if (!_entityLocator.TryGetEntity(id, out GameEntity entity) || entity.Status.IsDestroyed)
@@ -3413,12 +3321,12 @@ namespace EmpireAtWar.Battle.EnemyAi
                     closest = entity;
                     break;
                 }
-                float distance = PlanarDistance(_localOrigin, ToVector(sighting.Position));
+                float distance = PlanarDistance(_group.LocalOrigin, ToVector(sighting.Position));
                 if (distance > closestDistance || !_vision.IsVisible(_owner.Id, entity)) continue;
                 closest = entity;
                 closestDistance = distance;
             }
-            AddTargetForce(closest, now);
+            _group.AddTargetForce(closest, now);
             return closest;
         }
 
@@ -3434,14 +3342,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             AddStationFallback(origin, target, shipRadius);
             if (MainBodyPoint is Vector3 mainBody) AddFallback(EnemyStrikeFallbackKind.MainBody, origin, mainBody, target);
             // FindWithdrawPoint already rejects a way back that is cut off.
-            if (FindWithdrawPoint(origin, _home) is Vector3 heldZone)
+            if (FindWithdrawPoint(origin, _group.Home) is Vector3 heldZone)
             {
                 _fallbackCandidates.Add(new EnemyStrikeFallbackCandidate(EnemyStrikeFallbackKind.HeldZone, false,
                     IsInHostileReach(heldZone, target)));
                 _fallbackPoints.Add(heldZone);
             }
             int selected = EnemyStrikeFallbackRules.Select(_fallbackCandidates,
-                _stationPressure.HasPressure && _builtOwnBase != null);
+                _stationPressure.HasPressure && _group.BuiltOwnBase != null);
             point = selected < 0 ? default : _fallbackPoints[selected];
             kind = selected < 0 ? default : _fallbackCandidates[selected].Kind;
             return selected >= 0;
@@ -3478,9 +3386,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         // Behind the own station as seen from the threat, at the first clear point on that side.
         private void AddStationFallback(Vector3 origin, GameEntity target, float shipRadius)
         {
-            if (_builtOwnBase == null || _builtOwnBase.Status.IsDestroyed) return;
-            Vector3 station = _builtOwnBase.GetFacade<IEntityTransformFacade>().Transform.position;
-            float stationRadius = _builtOwnBase.GetFacade<INavigationFootprintFacade>().NavigationRadius;
+            if (_group.BuiltOwnBase == null || _group.BuiltOwnBase.Status.IsDestroyed) return;
+            Vector3 station = _group.BuiltOwnBase.GetFacade<IEntityTransformFacade>().Transform.position;
+            float stationRadius = _group.BuiltOwnBase.GetFacade<INavigationFootprintFacade>().NavigationRadius;
             Vector3 threat = _stationPressure.HasPressure && _stationPressure.HasThreatPosition
                 ? new Vector3(_stationPressure.ThreatX, _stationPressure.ThreatY, _stationPressure.ThreatZ)
                 : target.GetFacade<IEntityTransformFacade>().Transform.position;

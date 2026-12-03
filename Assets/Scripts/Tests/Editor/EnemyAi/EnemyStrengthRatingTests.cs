@@ -330,14 +330,12 @@ namespace EmpireAtWar.Tests.Editor
             scene.AddShip(2, TestPlayers.Human, Vector3.right * 1500f, 1000f);
             scene.AddShip(3, TestPlayers.Human, Vector3.right * 20000f, 1000f);
             scene.RefreshPicture(1f);
-            MethodInfo collect = typeof(EnemyStrategicContextBuilder).GetMethod("CollectReach", PRIVATE);
-            var hostile = (ForceComposition)typeof(EnemyStrategicContextBuilder).GetField("_reachHostileForce", PRIVATE)
-                .GetValue(scene.Builder);
+            ForceComposition hostile = scene.Builder.Group.ReachHostileForce;
 
-            collect.Invoke(scene.Builder, new object[] { new ForceComposition(), Vector3.zero, false });
+            scene.Builder.Group.CollectReach(new ForceComposition(), Vector3.zero, false);
             Assert.That(hostile.UnitCount, Is.EqualTo(1), "The far ship cannot be there in time.");
 
-            collect.Invoke(scene.Builder, new object[] { new ForceComposition(), Vector3.zero, true });
+            scene.Builder.Group.CollectReach(new ForceComposition(), Vector3.zero, true);
             Assert.That(hostile.UnitCount, Is.EqualTo(2));
         }
 
@@ -424,9 +422,8 @@ namespace EmpireAtWar.Tests.Editor
             public float RateGroupFight(long shipId, Vector3? death)
             {
                 RefreshPicture(0f);
-                typeof(EnemyStrategicContextBuilder).GetField("_groupScoped", PRIVATE).SetValue(Builder, true);
-                var ids = (HashSet<long>)typeof(EnemyStrategicContextBuilder).GetField("_ownShipIds", PRIVATE)
-                    .GetValue(Builder);
+                Builder.Group.GroupScoped = true;
+                HashSet<long> ids = Builder.Group.OwnShipIds;
                 ids.Clear();
                 ids.Add(shipId);
                 typeof(EnemyStrategicContextBuilder).GetField("_lastDeathPosition", PRIVATE)
@@ -443,10 +440,8 @@ namespace EmpireAtWar.Tests.Editor
                 ((TeamAiPicture)typeof(EnemyStrategicContextBuilder).GetField("_teamPicture", PRIVATE).GetValue(Builder))
                     .Refresh(now);
 
-            private float LocalRating() => CombatMatchup.Advantage(Field("_localOwnForce"), Field("_localThreatForce"));
-
-            private ForceComposition Field(string name) =>
-                (ForceComposition)typeof(EnemyStrategicContextBuilder).GetField(name, PRIVATE).GetValue(Builder);
+            private float LocalRating() =>
+                CombatMatchup.Advantage(Builder.Group.LocalOwnForce, Builder.Group.LocalThreatForce);
 
             private StubEntity Add(long id, PlayerId owner, Vector3 position, float hull, ShipClass shipClass)
             {
