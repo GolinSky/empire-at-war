@@ -1149,7 +1149,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 IHealthModelObserver health = ship.Health();
                 UnitStrengthMark mark = _forceBuilder.GetStrengthMark(type.UnitTypeId);
                 own += mark.Offense * mark.LiveShare(health.Hull, health.Shields,
-                    ForceCompositionBuilder.GetOffenseScale(health));
+                    UnitCombatScaling.GetOffenseScale(health));
             }
             float hostile = 0f;
             if (focusEnemy != PlayerId.None)

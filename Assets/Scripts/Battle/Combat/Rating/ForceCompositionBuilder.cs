@@ -59,7 +59,7 @@ namespace EmpireAtWar.Battle.Combat
 
                 UnitCombatProfile profile = _catalog.Get(entry.UnitTypeId);
                 force.Add(profile, entry.Hull, entry.Shields, entry.OffenseScale,
-                    GetShieldRegen(profile, entry.Entity.Health()));
+                    UnitCombatScaling.GetShieldRegen(profile, entry.Entity.Health()));
                 value += profile.Price;
                 if (unitCounts != null)
                 {
@@ -87,7 +87,7 @@ namespace EmpireAtWar.Battle.Combat
                 float z = entry.Position.z - area.z;
                 if (!CombatMatchup.CanReach(Mathf.Sqrt(x * x + z * z), areaRadius, profile.Speed, seconds)) continue;
                 force.Add(profile, entry.Hull, entry.Shields, entry.OffenseScale,
-                    GetShieldRegen(profile, entry.Entity.Health()));
+                    UnitCombatScaling.GetShieldRegen(profile, entry.Entity.Health()));
             }
         }
 
@@ -143,7 +143,7 @@ namespace EmpireAtWar.Battle.Combat
         {
             IHealthModelObserver health = entity.Health();
             UnitCombatProfile profile = _catalog.Get(entity.GetFacade<IUnitTypeFacade>().UnitTypeId);
-            force.Add(profile, health.Hull, health.Shields, GetOffenseScale(health), GetShieldRegen(profile, health));
+            force.Add(profile, health.Hull, health.Shields, UnitCombatScaling.GetOffenseScale(health), UnitCombatScaling.GetShieldRegen(profile, health));
         }
 
         /// <summary>Adds a satellite or defend platform at its current health, rated by its platform type.</summary>
@@ -151,12 +151,8 @@ namespace EmpireAtWar.Battle.Combat
         {
             IHealthModelObserver health = structure.Health();
             UnitCombatProfile profile = _catalog.GetPlatform(structure.GetFacade<IDefendPlatformTypeFacade>().Type);
-            force.Add(profile, health.Hull, health.Shields, GetOffenseScale(health), GetShieldRegen(profile, health));
+            force.Add(profile, health.Hull, health.Shields, UnitCombatScaling.GetOffenseScale(health), UnitCombatScaling.GetShieldRegen(profile, health));
         }
-
-        /// <summary>A unit that lost its shield generator regenerates nothing.</summary>
-        public static float GetShieldRegen(UnitCombatProfile profile, IHealthModelObserver health) =>
-            health.IsLostShieldGenerator ? 0f : profile.ShieldRegen;
 
         /// <summary>Counts live carrier wings and usable empty slots; records deployed ship counts for pending purchases.</summary>
         public int CountHangarSquadrons(PlayerId owner, Dictionary<UnitTypeId, int> liveShips)
@@ -173,28 +169,6 @@ namespace EmpireAtWar.Battle.Combat
                 count += entry.HangarSquadrons;
             }
             return count;
-        }
-
-        /// <summary>Destroyed hardpoints (ship systems, squadron fighters) stop firing.</summary>
-        public static float GetOffenseScale(IHealthModelObserver health)
-        {
-            IReadOnlyList<IReadOnlyHardPointModel> hardPoints = health.HardPointModels;
-            if (hardPoints.Count == 0)
-            {
-                return 1f;
-            }
-
-            // Indexed: foreach over the interface boxes an enumerator per call (~250 calls/frame).
-            int alive = 0;
-            for (int i = 0; i < hardPoints.Count; i++)
-            {
-                if (!hardPoints[i].IsDestroyed)
-                {
-                    alive++;
-                }
-            }
-
-            return (float)alive / hardPoints.Count;
         }
     }
 }

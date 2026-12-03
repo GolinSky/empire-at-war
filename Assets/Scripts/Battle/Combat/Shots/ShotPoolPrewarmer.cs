@@ -82,7 +82,7 @@ namespace EmpireAtWar.Battle.Combat
                     continue;
                 }
                 targets.TryGetValue(profile.ShotPrefab, out int count);
-                targets[profile.ShotPrefab] = count + WeaponHardPoint.ExpectedShotsInFlight(profile);
+                targets[profile.ShotPrefab] = count + ShotVisualSizing.ExpectedShotsInFlight(profile);
             }
             foreach (KeyValuePair<ShotEffect, int> target in targets) WarmLoadout(GetCache(target.Key, strikecraft), target.Value);
         }
@@ -263,7 +263,7 @@ namespace EmpireAtWar.Battle.Combat
                     .WithWarheadMultipliers(warheadDamageMultiplier, warheadReloadMultiplier);
                 unitTargets.TryGetValue(profile.ShotPrefab, out int count);
                 unitTargets[profile.ShotPrefab] = count + entry.Count *
-                    WeaponHardPoint.ExpectedShotsInFlight(profile);
+                    ShotVisualSizing.ExpectedShotsInFlight(profile);
             }
             foreach (KeyValuePair<ShotEffect, int> target in unitTargets)
             {

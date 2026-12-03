@@ -12,8 +12,6 @@ namespace EmpireAtWar.Battle.Combat
     /// </summary>
     public sealed class ShotEffectPool : IShotVisuals
     {
-        private const float MIN_IMPACT_SIZE = 0.75f;
-        private const float STRIKECRAFT_IMPACT_SCALE = 0.3f;
 
         private readonly Transform _owner;
         private readonly WeaponProfile _profile;
@@ -50,17 +48,11 @@ namespace EmpireAtWar.Battle.Combat
             effect.EffectCompleted += _onCompleted;
             effect.EffectDestroyed += _onDestroyed;
             effect.PrepareImpact(_impactPresenter, attackData.TargetHealth, _profile.DamageType, _profile.Damage,
-                GetImpactSize(_profile, attackData.TargetClass), isHit);
+                ShotVisualSizing.GetImpactSize(_profile, attackData.TargetClass), isHit);
             effect.Fire(_owner, target.Transform, target.Pivot, aimOffset, _profile, lateSeconds);
             if (missile != null) effect.TrackInterception(missile);
             _active.Add(effect);
             AttackSequenceDiagnostics.RecordPoolActivated();
-        }
-
-        internal static float GetImpactSize(WeaponProfile profile, ShipClass targetClass)
-        {
-            float size = Mathf.Max(profile.Size.x, MIN_IMPACT_SIZE);
-            return targetClass.IsStrikecraft() ? size * STRIKECRAFT_IMPACT_SCALE : size;
         }
 
         public void Release()

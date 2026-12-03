@@ -148,9 +148,9 @@ namespace EmpireAtWar.Tests.Weapon
             float range, float speed, int baseline, int boosted)
         {
             WeaponProfile profile = Profile(shots, interval, reload, range, speed);
-            Assert.That(WeaponHardPoint.ExpectedShotsInFlight(profile), Is.EqualTo(baseline));
-            Assert.That(WeaponHardPoint.ExpectedShotsInFlight(profile, 1f, 1f), Is.EqualTo(baseline));
-            Assert.That(WeaponHardPoint.ExpectedShotsInFlight(profile, 0.1f, 0.1f), Is.EqualTo(boosted));
+            Assert.That(ShotVisualSizing.ExpectedShotsInFlight(profile), Is.EqualTo(baseline));
+            Assert.That(ShotVisualSizing.ExpectedShotsInFlight(profile, 1f, 1f), Is.EqualTo(baseline));
+            Assert.That(ShotVisualSizing.ExpectedShotsInFlight(profile, 0.1f, 0.1f), Is.EqualTo(boosted));
         }
 
         private WeaponProfile Profile(int shots, float interval, float reload, float range, float speed,

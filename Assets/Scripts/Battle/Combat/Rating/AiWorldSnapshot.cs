@@ -201,7 +201,7 @@ namespace EmpireAtWar.Battle.Combat
                 bool isUnit = entity.IsUnit();
                 bool isPlayerBase = entity.IsPlayerBase();
                 bool isMiningFacility = !isUnit && !isPlayerBase && entity.TryGetFacade(out IMiningFacilityFacade _);
-                float offenseScale = hasUnitType ? ForceCompositionBuilder.GetOffenseScale(health) : 1f;
+                float offenseScale = hasUnitType ? UnitCombatScaling.GetOffenseScale(health) : 1f;
                 int hangarSquadrons = hasUnitType && unitTypeId.IsShip && entity.TryGetFacade(out IHangarAirWingFacade airWing)
                     ? airWing.LaunchedCount + airWing.PendingLaunchCount
                     : 0;

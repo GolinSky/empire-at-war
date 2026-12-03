@@ -251,22 +251,8 @@ namespace EmpireAtWar.Battle.Combat
         {
             if (_visuals != null) return _visuals;
             _visuals = _poolPrewarmer.CreateVisuals(_profile, transform, _impactPresenter,
-                ExpectedShotsInFlight(_profile, _reloadMultiplier, _intervalMultiplier), _strikecraftOwner);
+                ShotVisualSizing.ExpectedShotsInFlight(_profile, _reloadMultiplier, _intervalMultiplier), _strikecraftOwner);
             return _visuals;
-        }
-
-        /// <summary>One salvo plus every further salvo fired while the slowest shot is still flying; sizes visual stock.</summary>
-        internal static int ExpectedShotsInFlight(WeaponProfile profile) => ExpectedShotsInFlight(profile, 1f, 1f);
-
-        internal static int ExpectedShotsInFlight(WeaponProfile profile, float reloadMultiplier, float intervalMultiplier)
-        {
-            // A lease lasts until the visual ends: flight plus trail fade or beam hold.
-            float flightSeconds = (profile.ProjectileSpeed > 0f ? profile.Range / profile.ProjectileSpeed : 0f) +
-                                  profile.ShotPrefab.PostImpactSeconds;
-            float cycle = Mathf.Max(profile.Reload * reloadMultiplier,
-                (profile.ShotsPerSalvo - 1) * profile.ShotInterval * intervalMultiplier);
-            int salvos = 1 + Mathf.CeilToInt(flightSeconds / Mathf.Max(cycle, 0.01f));
-            return profile.ShotsPerSalvo * salvos;
         }
 
         protected override void OnStateUpdated(float healthPercentage)

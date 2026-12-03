@@ -144,7 +144,7 @@ namespace EmpireAtWar.Tests.Weapon
             float lifetime = (profile.ProjectileSpeed > 0f ? profile.Range / profile.ProjectileSpeed : 0f) +
                              profile.ShotPrefab.PostImpactSeconds;
             float cycle = Mathf.Max(profile.Reload, (profile.ShotsPerSalvo - 1) * profile.ShotInterval, 0.01f);
-            Assert.That(WeaponHardPoint.ExpectedShotsInFlight(profile),
+            Assert.That(ShotVisualSizing.ExpectedShotsInFlight(profile),
                 Is.GreaterThanOrEqualTo(profile.ShotsPerSalvo * Mathf.CeilToInt(lifetime / cycle)));
         }
 
@@ -159,9 +159,9 @@ namespace EmpireAtWar.Tests.Weapon
                 var targets = (IDictionary)typeof(ShotPoolPrewarmer).GetField("_targets", PRIVATE_INSTANCE)
                     .GetValue(prewarmer);
                 Assert.That(targets.Count, Is.EqualTo(1));
-                int baseline = 2 * WeaponHardPoint.ExpectedShotsInFlight(profile);
+                int baseline = 2 * ShotVisualSizing.ExpectedShotsInFlight(profile);
                 foreach (DictionaryEntry target in targets) Assert.That(target.Value, Is.EqualTo(baseline));
-                ShotEffectPool pool = Pool(prewarmer, profile, WeaponHardPoint.ExpectedShotsInFlight(profile, 0.1f, 0.1f));
+                ShotEffectPool pool = Pool(prewarmer, profile, ShotVisualSizing.ExpectedShotsInFlight(profile, 0.1f, 0.1f));
                 Assert.That(Cache(pool).TotalCount, Is.Zero, "Creating a mount's visuals never instantiates.");
                 Assert.That(Cache(pool).RequiredCount, Is.Zero);
                 foreach (DictionaryEntry target in targets) Assert.That(target.Value, Is.EqualTo(baseline));
@@ -196,7 +196,7 @@ namespace EmpireAtWar.Tests.Weapon
         public void SteadySalvos_ReuseExpectedStockWithoutSkippingOrCreating(float cadence)
         {
             WeaponProfile profile = Profile();
-            int cap = WeaponHardPoint.ExpectedShotsInFlight(profile, cadence, cadence);
+            int cap = ShotVisualSizing.ExpectedShotsInFlight(profile, cadence, cadence);
             var prewarmer = new ShotPoolPrewarmer(null);
             ShotEffectPool pool = Pool(prewarmer, profile, cap);
             var flying = new Queue<ShotEffect>();

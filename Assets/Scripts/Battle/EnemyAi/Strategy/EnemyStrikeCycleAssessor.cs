@@ -195,7 +195,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 GameEntity entity = context.Receivers[ship];
                 IHealthModelObserver health = entity.Health();
                 UnitCombatProfile profile = _situation.GetProfile(entity);
-                float regen = ForceCompositionBuilder.GetShieldRegen(profile, health);
+                float regen = UnitCombatScaling.GetShieldRegen(profile, health);
                 input.StrikerMaxShields += profile.Shields;
                 input.StrikerShieldRegen += regen;
                 if (regen > 0f && profile.Shields > 0f)
@@ -226,7 +226,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             input.TargetShields = targetHealth.Shields;
             input.TargetMaxShields = targetProfile.Shields;
-            input.TargetShieldRegen = ForceCompositionBuilder.GetShieldRegen(targetProfile, targetHealth);
+            input.TargetShieldRegen = UnitCombatScaling.GetShieldRegen(targetProfile, targetHealth);
             input.TargetMaxHull = targetProfile.Hull;
             input.TargetSpeed = targetProfile.Speed;
             input.TargetWeaponRange = target.GetFacade<IUnitCombatObserverFacade>().WeaponRange;

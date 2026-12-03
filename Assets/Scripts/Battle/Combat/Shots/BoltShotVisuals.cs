@@ -26,7 +26,7 @@ namespace EmpireAtWar.Battle.Combat
             IncomingMissile missile, float lateSeconds)
         {
             _bolts.Launch(_prefab, _profile, _owner, target.Transform, target.Pivot, aimOffset, attackData.TargetHealth,
-                _impacts, _profile.Damage, ShotEffectPool.GetImpactSize(_profile, attackData.TargetClass), isHit,
+                _impacts, _profile.Damage, ShotVisualSizing.GetImpactSize(_profile, attackData.TargetClass), isHit,
                 missile, lateSeconds);
         }
 
