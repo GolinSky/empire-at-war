@@ -1,3 +1,4 @@
+using EmpireAtWar.Ui.Menu.Skirmish;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using System.Collections.Generic;
@@ -31,7 +32,7 @@ namespace EmpireAtWar.Tests.Editor
             _view = new FakeView();
             _roster = TestPlayers.CreateDuel();
             _playerNames = new PlayerDisplayNames(
-                new OnlineMatchService(null, new OnlineRecoveryProgress(), new SteamPlatform(apiEnabled: false)), _roster);
+                new OnlineMatchService(null, new OnlineRecoveryProgress(), new SteamPlatform(apiEnabled: false), new SkirmishLobbySetup()), _roster);
             _data = AssetDatabase.LoadAssetAtPath<CaptureSiteData>(
                 "Assets/Settings/Data/Models/CaptureSites/CaptureSiteData.asset");
             Assert.That(_data, Is.Not.Null);

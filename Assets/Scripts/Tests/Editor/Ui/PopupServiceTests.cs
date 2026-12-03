@@ -142,7 +142,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SteamInviteOverPicker_EscapeRestoresSelectionAndDuplicateOpenReusesPicker()
         {
-            var steam = new SteamPopupService(_ui, _popups, _confirm, new OnlineMatchService(null, new OnlineRecoveryProgress(), new SteamPlatform(apiEnabled: false)), new TooltipServiceStub());
+            var steam = new SteamPopupService(_ui, _popups, _confirm, new OnlineMatchService(null, new OnlineRecoveryProgress(), new SteamPlatform(apiEnabled: false), new SkirmishLobbySetup()), new TooltipServiceStub());
             PopupHandle picker = steam.OpenInvitePicker();
             Assert.That(steam.OpenInvitePicker(), Is.SameAs(picker));
             Assert.That(_root.GetComponentsInChildren<SteamInvitePopupUi>(true).Length, Is.EqualTo(1));
@@ -172,7 +172,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void RepeatedPickerOpenClose_BalancesAvatarSubscriptions()
         {
-            var online = new OnlineMatchService(null, new OnlineRecoveryProgress(), new SteamPlatform(apiEnabled: false));
+            var online = new OnlineMatchService(null, new OnlineRecoveryProgress(), new SteamPlatform(apiEnabled: false), new SkirmishLobbySetup());
             var steam = new SteamPopupService(_ui, _popups, _confirm, online, new TooltipServiceStub());
             FieldInfo avatarLoaded = typeof(SteamPlatform).GetField("AvatarLoaded",
                 BindingFlags.Instance | BindingFlags.NonPublic);
@@ -228,7 +228,7 @@ namespace EmpireAtWar.Tests.Editor
         public void JoinedLobby_ShowsInviteButtonOnlyForSteamMembers(LobbyMode mode, bool inSteamLobby)
         {
             var platform = new SteamPlatform(apiEnabled: false);
-            var online = new OnlineMatchService(null, new OnlineRecoveryProgress(), platform);
+            var online = new OnlineMatchService(null, new OnlineRecoveryProgress(), platform, new SkirmishLobbySetup());
             typeof(OnlineMatchService).GetProperty(nameof(OnlineMatchService.Role)).SetValue(online, OnlineRole.Client);
             typeof(OnlineMatchService).GetProperty(nameof(OnlineMatchService.Mode)).SetValue(online, mode);
             typeof(OnlineMatchService).GetField("_inLobby", BindingFlags.Instance | BindingFlags.NonPublic)
@@ -253,7 +253,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(LobbyMode.Survival)]
         public void LobbyLeave_ClosesCoveredPickerAndKeepsTopInvite(LobbyMode mode)
         {
-            var online = new OnlineMatchService(null, new OnlineRecoveryProgress(), new SteamPlatform(apiEnabled: false));
+            var online = new OnlineMatchService(null, new OnlineRecoveryProgress(), new SteamPlatform(apiEnabled: false), new SkirmishLobbySetup());
             var steam = new SteamPopupService(_ui, _popups, _confirm, online, new TooltipServiceStub());
             IOnlineLobbyScreen lobby = CreateLobby(mode, online, steam);
             try

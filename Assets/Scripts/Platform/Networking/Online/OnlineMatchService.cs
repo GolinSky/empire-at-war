@@ -8,7 +8,6 @@ using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Networking.Online.Messages;
-using EmpireAtWar.Ui.Menu.Skirmish;
 using kcp2k;
 using Mirror;
 using Mirror.FizzySteam;
@@ -33,6 +32,7 @@ namespace EmpireAtWar.Platform.Networking
         private readonly IGameFlow _gameCommand;
         private readonly OnlineRecoveryProgress _recoveryProgress;
         private readonly SteamPlatform _steam;
+        private readonly ISkirmishLobbySetup _lobbySetup;
         private readonly OnlineLobby _lobby = new OnlineLobby();
         private readonly HashSet<int> _loaded = new HashSet<int>();
         private readonly ReconnectReservations _reservations = new ReconnectReservations();
@@ -71,8 +71,10 @@ namespace EmpireAtWar.Platform.Networking
         public bool IsReconnecting => _recovering && Role == OnlineRole.Client && !HasBegun;
         public string RecoveryStatus { get; private set; } = string.Empty;
 
-        public OnlineMatchService(IGameFlow gameCommand, OnlineRecoveryProgress recoveryProgress, SteamPlatform steam)
+        public OnlineMatchService(IGameFlow gameCommand, OnlineRecoveryProgress recoveryProgress, SteamPlatform steam,
+            ISkirmishLobbySetup lobbySetup)
         {
+            _lobbySetup = lobbySetup;
             _gameCommand = gameCommand;
             _recoveryProgress = recoveryProgress;
             _steam = steam;
@@ -943,16 +945,10 @@ namespace EmpireAtWar.Platform.Networking
         // Seat every accepted member before publishing; lobby correctness must not depend on a visible UI.
         private void SynchronizeSkirmishSetup()
         {
-            SkirmishModel setup = new SkirmishModel();
-            if (SetupJson.Length == 0)
-                setup.BeginHostLobby(OnlineLobby.HOST_CONNECTION_ID, _steam.PersonaName);
-            else
-                setup.ApplyLobby(JsonUtility.FromJson<SkirmishLobbySnapshot>(SetupJson), OnlineLobby.HOST_CONNECTION_ID);
-            setup.SeatMembers(_lobby.Members
+            SetupJson = _lobbySetup.Seat(SetupJson, OnlineLobby.HOST_CONNECTION_ID, _steam.PersonaName, _lobby.Members
                 .Where(member => member.Connected)
                 .Select(member => new SkirmishLobbySeat(member.ConnectionId, member.Name, member.Ready, member.SteamId))
                 .ToList());
-            SetupJson = JsonUtility.ToJson(setup.CaptureLobby());
         }
 
         private void BroadcastLobby()

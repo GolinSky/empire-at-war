@@ -1,6 +1,6 @@
 using System;
 
-namespace EmpireAtWar.Ui.Menu.Skirmish
+namespace EmpireAtWar.Platform.Networking
 {
     /// <summary>The host's Skirmish setup screen, sent to every lobby client as JSON.</summary>
     [Serializable]

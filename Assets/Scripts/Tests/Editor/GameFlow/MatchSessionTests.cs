@@ -1,3 +1,4 @@
+using EmpireAtWar.Ui.Menu.Skirmish;
 using System;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
@@ -41,7 +42,7 @@ namespace EmpireAtWar.Tests.Editor
         [Category("Networking")]
         public void OnlineLocalSlot_OutsideBattle_ReturnsFalseAndNoPlayer()
         {
-            IOnlineLocalSlot online = new OnlineMatchService(null, new OnlineRecoveryProgress(), new SteamPlatform(apiEnabled: false));
+            IOnlineLocalSlot online = new OnlineMatchService(null, new OnlineRecoveryProgress(), new SteamPlatform(apiEnabled: false), new SkirmishLobbySetup());
 
             Assert.That(online.TryGetLocalSlot(out PlayerId player), Is.False);
             Assert.That(player, Is.EqualTo(PlayerId.None));

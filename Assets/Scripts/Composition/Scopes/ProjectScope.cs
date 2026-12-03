@@ -20,6 +20,7 @@ using EmpireAtWar.Platform.Settings;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Base.Tooltip;
 using EmpireAtWar.Ui.Menu.Main;
+using EmpireAtWar.Ui.Menu.Skirmish;
 using Utilities.ScriptUtils.Time;
 using Unity.Profiling;
 using UnityEngine;
@@ -106,6 +107,7 @@ namespace EmpireAtWar.Composition
             // repeatedly, and the Steam API cannot be started and stopped reliably inside one Editor process.
             builder.RegisterInstance(new SteamPlatform(
                 apiEnabled: Application.isPlaying && !SteamTestIsolation.IsActive));
+            builder.Register<SkirmishLobbySetup>(Lifetime.Singleton).As<ISkirmishLobbySetup>();
             builder.Register<OnlineMatchService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<HostLeftBattleExit>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<SceneLoader>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();

@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Ui.Menu.Skirmish
+namespace EmpireAtWar.Platform.Networking
 {
     /// <summary>One online lobby member as the setup screen needs it.</summary>
     public readonly struct SkirmishLobbySeat

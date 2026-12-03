@@ -1,3 +1,4 @@
+using EmpireAtWar.Ui.Menu.Skirmish;
 using System.Collections.Generic;
 using System.Reflection;
 using EmpireAtWar.Battle.Flow;
@@ -34,7 +35,7 @@ namespace EmpireAtWar.Tests.Editor
                 NetworkServer.connections.Clear();
                 foreach (RecordingConnection connection in new[] { ally, enemy, unloaded, unknown })
                     NetworkServer.connections.Add(connection.connectionId, connection);
-                OnlineMatchService online = new OnlineMatchService(null, new OnlineRecoveryProgress(), new SteamPlatform(apiEnabled: false));
+                OnlineMatchService online = new OnlineMatchService(null, new OnlineRecoveryProgress(), new SteamPlatform(apiEnabled: false), new SkirmishLobbySetup());
                 HashSet<int> loaded = (HashSet<int>)typeof(OnlineMatchService)
                     .GetField("_loaded", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(online);
                 loaded.UnionWith(new[] { 71, 72, 74 });

@@ -1,6 +1,6 @@
 using System;
 
-namespace EmpireAtWar.Ui.Menu.Skirmish
+namespace EmpireAtWar.Platform.Networking
 {
     /// <summary>One row of <see cref="SkirmishLobbySnapshot"/>.</summary>
     [Serializable]
