@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Commands.Game;
@@ -5,7 +6,6 @@ using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.Planet;
-using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Services.VContainer;
 using UnityEngine;
 using VContainer;
@@ -66,7 +66,7 @@ public static class SetupCrowdedBattle
     public static async System.Threading.Tasks.Task<object> Prepare()
     {
         var local = Object.FindAnyObjectByType<LocalPlayerScope>().Container;
-        var faction = local.Resolve<EmpireAtWar.Services.Factions.IProductionService>();
+        var faction = local.Resolve<EmpireAtWar.Battle.Economy.IProductionService>();
         var cheats = local.Resolve<EmpireAtWar.Services.Cheats.ICheatService>();
         var world = local.Resolve<EmpireAtWar.Services.Cheats.CheatWorldService>();
         var enemy = new PlayerId(1);
@@ -87,7 +87,7 @@ public static class SetupCrowdedBattle
             {
                 if (ship.Value.AvailableLevel > 5 || ship.Value.IsHero && pass > 0 ||
                     population + ship.Value.UnitCapacity > 120) continue;
-                if (!cheats.ForceSpawnShipAtDefaultZone(new EmpireAtWar.Controllers.Factions.ShipUnitRequest(ship.Value, ship.Key)))
+                if (!cheats.ForceSpawnShipAtDefaultZone(new EmpireAtWar.Battle.Economy.ShipUnitRequest(ship.Value, ship.Key)))
                     continue;
                 population += ship.Value.UnitCapacity;
                 spawned.Add(ship.Key.ToString());
@@ -114,7 +114,7 @@ public static class SetupCrowdedBattle
                 if (pair.Value.IsHero && pass > 0) continue;
                 if (!spawnPoints.TryGetDefaultZoneSpawnPosition(owner, pair.Key, out Vector3 position)) continue;
                 var ship = factory.Create(owner, pair.Key, position);
-                controller.AdoptShip(ship, new EmpireAtWar.Controllers.Factions.ShipUnitRequest(pair.Value, pair.Key));
+                controller.AdoptShip(ship, new EmpireAtWar.Battle.Economy.ShipUnitRequest(pair.Value, pair.Key));
                 shipsAdded++;
                 await Awaitable.NextFrameAsync();
                 if (Object.FindObjectsByType<EmpireAtWar.Battle.Entities.Ships.Ship>().Length >= 80) break;
@@ -131,7 +131,7 @@ public static class SetupCrowdedBattle
             var pair = types[squadronsAdded % types.Length];
             Vector2 offset = Random.insideUnitCircle * 500f;
             var squadron = spawner.Spawn(owner, pair.Key, home + new Vector3(offset.x, 0, offset.y), Quaternion.identity);
-            controller.AdoptSquadron(squadron, new EmpireAtWar.Controllers.Factions.SquadronUnitRequest(pair.Value, pair.Key));
+            controller.AdoptSquadron(squadron, new EmpireAtWar.Battle.Economy.SquadronUnitRequest(pair.Value, pair.Key));
             squadronsAdded++;
             await Awaitable.NextFrameAsync();
         }

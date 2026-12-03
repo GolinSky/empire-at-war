@@ -1,9 +1,6 @@
 using System.Linq;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Controllers.Economy;
-using EmpireAtWar.Controllers.Factions;
-using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Services.Factions;
 
 namespace EmpireAtWar.Services.Saves
 {

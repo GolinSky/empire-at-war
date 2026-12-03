@@ -1,5 +1,5 @@
 using System;
-using EmpireAtWar.Controllers.Factions;
+using EmpireAtWar.Battle.Economy;
 
 namespace EmpireAtWar.Entities.EnemyFaction.Models
 {

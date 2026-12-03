@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.Radar;
-using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Utils;
 using MPUIKIT;
 using UnityEditor;

@@ -1,14 +1,9 @@
 using System.Collections.Generic;
 using System.Reflection;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Controllers.Economy;
-using EmpireAtWar.Controllers.Factions;
-using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Services.Factions;
-using EmpireAtWar.Services.Reinforcement;
-using EmpireAtWar.Services.Stations;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

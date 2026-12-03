@@ -1,11 +1,8 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Controllers.Factions;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Services.Audio;
-using EmpireAtWar.Services.Factions;
-using EmpireAtWar.Services.Reinforcement;
 
 namespace EmpireAtWar.Services.BattleNotifications
 {

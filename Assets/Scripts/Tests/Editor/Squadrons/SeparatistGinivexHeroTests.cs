@@ -1,9 +1,9 @@
 using System.Linq;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.ShipUi;
 using NUnit.Framework;
 using UnityEditor;

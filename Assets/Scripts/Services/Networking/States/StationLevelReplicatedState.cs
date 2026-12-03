@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Models.Factions;
 using UnityEngine;
 
 namespace EmpireAtWar.Services.Networking.States

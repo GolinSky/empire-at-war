@@ -1,4 +1,4 @@
-using EmpireAtWar.Controllers.Factions;
+using EmpireAtWar.Battle.Economy;
 using MPUIKIT;
 using UnityEngine;
 

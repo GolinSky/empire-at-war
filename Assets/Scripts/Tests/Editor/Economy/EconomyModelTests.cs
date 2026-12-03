@@ -1,4 +1,4 @@
-using EmpireAtWar.Models.Economy;
+using EmpireAtWar.Battle.Economy;
 using NUnit.Framework;
 using UnityEngine;
 

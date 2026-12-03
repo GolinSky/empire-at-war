@@ -1,8 +1,8 @@
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Models.Factions;
 using System.Linq;
 using UnityEditor;
 using NUnit.Framework;

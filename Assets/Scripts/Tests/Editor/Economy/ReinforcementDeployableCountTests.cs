@@ -1,8 +1,6 @@
 using System.Collections.Generic;
 using System.Reflection;
-using EmpireAtWar.Controllers.Factions;
-using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Models.Reinforcement;
+using EmpireAtWar.Battle.Economy;
 using NUnit.Framework;
 using UnityEngine;
 

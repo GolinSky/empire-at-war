@@ -167,7 +167,7 @@ try
             renderer.sharedMaterials = Enumerable.Repeat(hologram, renderer.sharedMaterials.Length).ToArray();
     }
     var shown = preview.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.enabled).ToArray();
-    FieldList(preview.GetComponent<EmpireAtWar.Entities.Reinforcement.UnitSpawnView>(), "meshRenderers", shown);
+    FieldList(preview.GetComponent<EmpireAtWar.Battle.Economy.UnitSpawnView>(), "meshRenderers", shown);
     previewBounds = LocalBounds(preview.transform, shown.Select(r => r.GetComponent<MeshFilter>()));
     var box = preview.GetComponent<BoxCollider>();
     box.center = previewBounds.center; box.size = previewBounds.size;

@@ -1,9 +1,9 @@
 using EmpireAtWar.Battle.Abilities;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Models.Factions;
 
 namespace EmpireAtWar.Services.BattleNotifications
 {

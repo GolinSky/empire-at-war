@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Entities.Heroes;
-using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Ui.Base;
 using NUnit.Framework;
 using UnityEditor;

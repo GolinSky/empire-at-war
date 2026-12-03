@@ -1,0 +1,33 @@
+using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Services.StationFacing;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace EmpireAtWar.Battle.Economy
+{
+    public sealed class ReinforcementPreviewFactory
+    {
+        private readonly ISpawnFacing _stationFacingService;
+
+        private readonly PlayerSlot _owner;
+
+        public ReinforcementPreviewFactory(ISpawnFacing stationFacingService, PlayerSlot owner)
+        {
+            _stationFacingService = stationFacingService;
+            _owner = owner;
+        }
+
+        public UnitSpawnView Create(UnitSpawnView prefab) =>
+            Create(prefab, _stationFacingService.GetRotation(_owner.Id));
+
+        public UnitSpawnView Create(UnitSpawnView prefab, Quaternion rotation)
+        {
+            UnitSpawnView preview = Object.Instantiate(prefab);
+            preview.UpdatePosition(preview.Position);
+            preview.SetRotation(rotation);
+            return preview;
+        }
+
+        public Quaternion GetEnemyFacing(Vector3 position) => _stationFacingService.GetEnemyFacing(_owner.Id, position);
+    }
+}

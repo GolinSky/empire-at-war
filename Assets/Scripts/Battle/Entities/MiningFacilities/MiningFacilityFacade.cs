@@ -1,4 +1,4 @@
-using EmpireAtWar.Models.Factions;
+using EmpireAtWar.Battle.Economy;
 
 namespace EmpireAtWar.Battle.Entities.MiningFacilities
 {

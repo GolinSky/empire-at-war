@@ -59,7 +59,7 @@ foreach (var fighter in fighters)
 
 var preview = AssetDatabase.LoadAssetAtPath<GameObject>(PREVIEW);
 var holo = preview.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.enabled).ToArray();
-var listed = Items(preview.GetComponent<EmpireAtWar.Entities.Reinforcement.UnitSpawnView>(), "meshRenderers");
+var listed = Items(preview.GetComponent<EmpireAtWar.Battle.Economy.UnitSpawnView>(), "meshRenderers");
 Check(holo.Length == 8 && holo.All(r => r.sharedMaterials.All(m => m.name == "Hologram")), "preview: 8 hologram hulls");
 Check(listed.Length == 8 && listed.All(r => holo.Contains(r)), "preview: UnitSpawnView meshRenderers == shown");
 Check(NoMissing(preview) && preview.transform.localScale == Vector3.one, "preview: root identity scale, no missing scripts");

@@ -1,7 +1,6 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
-using EmpireAtWar.Controllers.Factions;
-using EmpireAtWar.Models.Factions;
 
 namespace EmpireAtWar.Services.Tutorial
 {

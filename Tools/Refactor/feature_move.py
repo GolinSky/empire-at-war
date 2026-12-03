@@ -273,7 +273,7 @@ def main():
         for t in f.types:
             moved_types[t] = (f.namespace, ns)
         for m in f.extension_methods:
-            moved_ext[m] = (f.namespace, ns)
+            moved_ext.setdefault(m, set()).add((f.namespace, ns))
         if f.extension_methods:
             moved_ext_files.add(src)
 
@@ -310,10 +310,11 @@ def main():
         for t, (o, n) in moved_types.items():
             if t in f.ids and t not in f.types and visible(o, old_ns, f.usings) and not visible(n, new_ns, f.usings):
                 need.add(n)
-        for m, (o, n) in moved_ext.items():
-            if m in f.ids and p not in moved_ext_files and visible(o, old_ns, f.usings) \
-                    and not visible(n, new_ns, f.usings):
-                need.add(n)
+        for m, pairs in moved_ext.items():
+            for o, n in pairs:
+                if m in f.ids and p not in moved_ext_files and visible(o, old_ns, f.usings) \
+                        and not visible(n, new_ns, f.usings):
+                    need.add(n)
         if p in new_ns_of and new_ns != old_ns:
             for ns, ts in ns_types_before.items():
                 if not visible(ns, old_ns, f.usings) or visible(ns, new_ns, f.usings):

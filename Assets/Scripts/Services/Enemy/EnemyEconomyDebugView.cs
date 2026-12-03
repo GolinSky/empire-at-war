@@ -1,7 +1,6 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Entities.EnemyFaction.Models;
-using EmpireAtWar.Models.Economy;
-using EmpireAtWar.Services.Economy;
 using UnityEngine;
 using VContainer;
 using EmpireAtWar.Lifecycle;

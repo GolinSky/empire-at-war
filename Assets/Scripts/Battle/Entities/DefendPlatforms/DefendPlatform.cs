@@ -1,4 +1,5 @@
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Battle.Health;
@@ -7,8 +8,6 @@ using EmpireAtWar.Battle.Vision;
 using UnityEngine.Rendering;
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Controllers.Economy;
-using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Mvc;
 using UnityEngine;
 using EmpireAtWar.Services.Layer;

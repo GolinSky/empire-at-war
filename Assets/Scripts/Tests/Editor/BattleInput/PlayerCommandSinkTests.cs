@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Abilities;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
@@ -9,7 +10,6 @@ using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Services.Networking.Messages;
-using EmpireAtWar.Controllers.Factions;
 using Mirror;
 using NUnit.Framework;
 using UnityEngine;

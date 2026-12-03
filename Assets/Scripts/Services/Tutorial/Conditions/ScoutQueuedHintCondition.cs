@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using EmpireAtWar.Models.Factions;
+using EmpireAtWar.Battle.Economy;
 
 namespace EmpireAtWar.Services.Tutorial
 {

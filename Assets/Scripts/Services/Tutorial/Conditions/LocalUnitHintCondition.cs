@@ -1,7 +1,7 @@
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Models.Factions;
 using UnityEngine;
 
 namespace EmpireAtWar.Services.Tutorial

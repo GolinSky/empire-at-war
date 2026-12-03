@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using EmpireAtWar.Models.Factions;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Ui.Base;
 using TMPro;
 using UnityEngine;

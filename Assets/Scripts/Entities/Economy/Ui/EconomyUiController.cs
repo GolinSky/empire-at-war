@@ -1,11 +1,10 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Entities.Tooltip;
 using EmpireAtWar.Services.Tooltip;
-using EmpireAtWar.Models.Economy;
 using EmpireAtWar.Services.UiRouting;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.Economy;
 
 namespace EmpireAtWar.Entities.Economy.Ui
 {

@@ -316,14 +316,14 @@ Run the tests for the areas a change touches, not the whole suite. Every EditMod
 | Changed path | Categories |
 |---|---|
 | `Entities/Map`, `Entities/Planet`, `Services/Hazards`, `Components/Environment`, `Components/Obstacles` | `Map`; plus `MapGeneration` (explicit) when map generation changes |
-| `Battle/Navigation`, `Services/SpawnBlocking`, `Services/StationFacing`, `Services/FleetCommand`, `Entities/SpawnArea` | `Navigation`; `NavigationExhaustive` only on explicit user request |
+| `Battle/Navigation`, `Services/SpawnBlocking`, `Services/StationFacing`, `Services/FleetCommand` | `Navigation`; `NavigationExhaustive` only on explicit user request |
 | `Battle/Combat`, `Battle/Entities/Shared` (`CombatModifiers`), `Components/ViewComponents`, `Core/Pooling` | `Combat` |
 | `Battle/Health`, `Components/Health`, `Services/UnitExplosion` | `Health` |
 | `Battle/Entities/Ships`, `Battle/Entities/SpaceStations`, `Battle/Entities/DefendPlatforms`, `Editor/Ship` | `Ships` |
 | `Battle/Entities/Squadrons`, `Battle/Entities/Shared/Markers`, `Editor/Squadron` | `Squadrons` |
 | `Battle/Abilities`, `Entities/SuperWeapon`, `Services/SuperWeapons`, `Entities/Cheats`, `Services/Cheats` | `Abilities` |
 | `Entities/Capture*`, `Entities/ReinforcementZones`, `Services/CaptureSites`, `Services/ReinforcementZones`, `Editor/CaptureSites` | `Capture` |
-| `Entities/Economy`, `Battle/Entities/MiningFacilities`, `Battle/Entities/Structures`, `Entities/Reinforcement`, `Entities/Faction`, `Services/Economy`, `Services/Reinforcement`, `Services/Faction`, `Services/Station` | `Economy` |
+| `Battle/Economy`, `Battle/Entities/MiningFacilities`, `Battle/Entities/Structures`, `Entities/Economy`, `Entities/Reinforcement`, `Entities/Faction`, `Services/Station` | `Economy` |
 | `Entities/EnemyFaction`, `Services/Enemy`, `Editor/AI` | `EnemyAi` |
 | `Battle/Vision`, `Components/FogOfWar`, `Services/Vision` | `Vision` |
 | `Battle/Orders`, `Entities/CinematicCamera`, `Entities/UnitActions`, `Entities/UnitOrderFeedback`, `Services/Input`, `Services/Camera`, `Services/UiRouting` | `BattleInput` |

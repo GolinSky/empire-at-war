@@ -2,14 +2,12 @@ using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Controllers.Factions;
-using EmpireAtWar.Models.Economy;
-using EmpireAtWar.Models.Reinforcement;
 using UnityEngine;
 using ShipEntity = EmpireAtWar.Battle.Entities.Ships.Ship;
 

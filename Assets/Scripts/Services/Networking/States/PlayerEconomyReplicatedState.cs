@@ -1,12 +1,7 @@
 using System;
 using System.Linq;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Controllers.Economy;
-using EmpireAtWar.Controllers.Factions;
-using EmpireAtWar.Models.Economy;
-using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Services.Economy;
-using EmpireAtWar.Services.Factions;
 using EmpireAtWar.Services.Saves;
 using UnityEngine;
 

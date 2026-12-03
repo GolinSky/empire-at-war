@@ -1,6 +1,5 @@
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Controllers.Factions;
-using EmpireAtWar.Models.Factions;
 
 namespace EmpireAtWar.Entities.Faction.Ui
 {

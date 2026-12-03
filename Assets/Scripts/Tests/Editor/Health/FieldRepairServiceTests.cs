@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Models.Factions;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

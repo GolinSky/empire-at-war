@@ -1,7 +1,6 @@
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Services.Audio;
 using EmpireAtWar.Services.BattleNotifications;
 using EmpireAtWar.Services.Networking.Messages;

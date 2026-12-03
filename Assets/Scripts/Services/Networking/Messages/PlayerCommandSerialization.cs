@@ -1,9 +1,9 @@
 using System;
 using EmpireAtWar.Battle.Abilities;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.CaptureSites;
-using EmpireAtWar.Controllers.Factions;
 using Mirror;
 using UnityEngine;
 

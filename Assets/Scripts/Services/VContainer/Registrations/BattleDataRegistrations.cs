@@ -1,12 +1,11 @@
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Components.Radar;
-using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Models.Reinforcement;
 using EmpireAtWar.Mvc;
 using global::VContainer;
 

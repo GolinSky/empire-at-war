@@ -1,9 +1,7 @@
 using System.Linq;
 using EmpireAtWar;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Controllers.Factions;
-using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Models.Reinforcement;
 using MPUIKIT;
 using NUnit.Framework;
 using TMPro;

@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Components.Weapon;
-using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Services.Audio;
 using UnityEngine;
 using Object = UnityEngine.Object;

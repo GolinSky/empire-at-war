@@ -1,6 +1,6 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Models.Factions;
 using VContainer;
 
 namespace EmpireAtWar.Battle.Health

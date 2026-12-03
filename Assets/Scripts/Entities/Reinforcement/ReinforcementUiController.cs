@@ -1,10 +1,8 @@
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Components.Ui.Tooltip;
 using EmpireAtWar.Entities.Tooltip;
 using EmpireAtWar.Services.Tooltip;
 using System;
-using EmpireAtWar.Controllers.Factions;
-using EmpireAtWar.Models.Reinforcement;
-using EmpireAtWar.Services.Reinforcement;
 using EmpireAtWar.Services.UiRouting;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;

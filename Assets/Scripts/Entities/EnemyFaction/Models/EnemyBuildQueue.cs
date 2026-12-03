@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Controllers.Factions;
-using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Models.Reinforcement;
+using EmpireAtWar.Battle.Economy;
 
 namespace EmpireAtWar.Entities.EnemyFaction.Models
 {

@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Controllers.Factions;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Orders

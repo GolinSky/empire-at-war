@@ -104,7 +104,7 @@ public static class VerifyGolan
         }
         foreach(string faction in new[]{"Empire","Rebellion","Republic","Separatist"})
         {
-            var definition=AssetDatabase.LoadAssetAtPath<EmpireAtWar.Models.Factions.FactionDefinition>("Assets/Settings/Data/Factions/"+faction+"/"+faction+"Faction.asset");
+            var definition=AssetDatabase.LoadAssetAtPath<EmpireAtWar.Battle.Economy.FactionDefinition>("Assets/Settings/Data/Factions/"+faction+"/"+faction+"Faction.asset");
             Check(definition.DefendPlatforms.Contains(DefendPlatformType.GolanIII)&&definition.DefendPlatforms.Contains(DefendPlatformType.Xq6),"Shared roster: "+faction);
         }
         var dependencies=AssetDatabase.GetDependencies(VIEW,true);

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
@@ -11,7 +12,6 @@ using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Networking;
 using EmpireAtWar.Services.Networking.Messages;
-using EmpireAtWar.Controllers.Factions;
 using Mirror;
 using NUnit.Framework;
 using UnityEngine;

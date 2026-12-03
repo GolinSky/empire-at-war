@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Models.Factions;
 using NUnit.Framework;
 using UnityEditor;
 

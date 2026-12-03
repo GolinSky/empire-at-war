@@ -1,0 +1,277 @@
+using EmpireAtWar.Battle.Abilities;
+using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.SpaceStations;
+using EmpireAtWar.Battle.Orders;
+using EmpireAtWar.Battle.Players;
+using UnityEngine;
+using EmpireAtWar.Lifecycle;
+
+namespace EmpireAtWar.Battle.Economy
+{
+    public interface IProductionService
+    {
+        bool ForceUpgradeStation();
+
+        void TryPurchaseUnit(UnitRequest unitRequest);
+
+        void CancelBuilding(string id);
+    }
+
+    public class ProductionService : IProductionService, IInitializable, ILateDisposable,
+        IIncomeProvider, IObserver<ISelectionSubject>, ITickable
+    {
+        private readonly ISelectionService _selectionService;
+        private readonly IWallet _wallet;
+        private readonly IReinforcementPool _reinforcementPool;
+        private readonly IEconomyProvider _economyProvider;
+        private readonly IProductionAccess _productionAccess;
+        private readonly IEntityLocator _entities;
+        private ISelectionContext _selectionContext;
+
+        private readonly PlayerSlot _owner;
+        private readonly ILocalPlayer _localPlayer;
+        private readonly ProductionModel _model;
+        private readonly FactionResearchModel _research;
+        private readonly SuperWeaponModel _superWeapons;
+        private readonly SecondStationLevelModel _secondStation;
+
+        private bool _isInitialized;
+        private bool _followsHost;
+
+        public event System.Action<UnitRequest> PurchaseAccepted;
+        public event System.Action<UnitRequest> PurchaseCanceled;
+        public event System.Action<UnitRequest> UnitProduced;
+        public event System.Action<ResearchType> ResearchCompleted;
+        public event System.Action StationUpgraded;
+
+        public float Income => StationIncome.Get(_model.CurrentLevel, _research.StationIncomeMultiplier, _secondStation.IsBuilt);
+
+        public ProductionService(
+            ISelectionService selectionService,
+            IWallet wallet,
+            IReinforcementPool reinforcementPool,
+            IEconomyProvider economyProvider,
+            IProductionAccess productionAccess,
+            ProductionModel model,
+            FactionResearchModel research,
+            SuperWeaponModel superWeapons,
+            PlayerSlot owner,
+            IEntityLocator entities,
+            SecondStationLevelModel secondStation,
+            ILocalPlayer localPlayer)
+        {
+            _localPlayer = localPlayer;
+            _secondStation = secondStation;
+            _owner = owner;
+            _model = model;
+            _research = research;
+            _superWeapons = superWeapons;
+            _selectionService = selectionService;
+            _wallet = wallet;
+            _reinforcementPool = reinforcementPool;
+            _economyProvider = economyProvider;
+            _productionAccess = productionAccess;
+            _entities = entities;
+        }
+
+        public void Initialize()
+        {
+            if (_isInitialized)
+            {
+                return;
+            }
+
+            _selectionService.AddObserver(this);
+            _economyProvider.AddProvider(this);
+            _model.OnUnitCompleted += BuildUnit;
+            _entities.EntityAdded += HandleEntityAdded;
+            _entities.EntityRemoved += HandleEntityRemoved;
+            _secondStation.BuiltChanged += HandleSecondStationChanged;
+            foreach (IEntity entity in _entities.Entities) HandleEntityAdded(entity);
+            _isInitialized = true;
+        }
+
+        public void LateDispose()
+        {
+            if (!_isInitialized)
+            {
+                return;
+            }
+
+            _selectionService.RemoveObserver(this);
+            _economyProvider.RemoveProvider(this);
+            _model.OnUnitCompleted -= BuildUnit;
+            _entities.EntityAdded -= HandleEntityAdded;
+            _entities.EntityRemoved -= HandleEntityRemoved;
+            _secondStation.BuiltChanged -= HandleSecondStationChanged;
+            _isInitialized = false;
+        }
+
+        private void HandleSecondStationChanged(bool built) => _economyProvider.RecalculateIncome(this);
+
+        public void CloseSelection()
+        {
+            if(_selectionContext != null)
+            {
+                _selectionService.RemoveSelectable(_selectionContext);
+            }
+        }
+
+        private void BuildUnit(UnitRequest unitRequest)
+        {
+            // Own queued units still reach the reinforcement pool after every team base falls; a hosted
+            // player's queue needs a team base, and station upgrades and super weapons need the host's own.
+            // A second-station upgrade needs that station standing.
+            if (unitRequest is SecondStationLevelUnitRequest
+                    ? !_secondStation.IsBuilt
+                    : NeedsHostBase(unitRequest)
+                        ? !_productionAccess.HasHostBase
+                        : !_productionAccess.CanProduce && _productionAccess.ProductionHost != _owner.Id)
+            {
+                if (ProductionModel.IsUniqueRequest(unitRequest, out UnitTypeId unique))
+                    _model.SetUniqueReserved(unique, false);
+                if (unitRequest is MiningFacilityUnitRequest ||
+                    unitRequest is DefendPlatformUnitRequest ||
+                    unitRequest is SecondStationUnitRequest)
+                {
+                    _model.ReleaseStructure(unitRequest);
+                }
+                if (unitRequest is SuperWeaponUnitRequest revertedSuperWeapon)
+                {
+                    _superWeapons.CancelCharging(revertedSuperWeapon.Key);
+                }
+                _wallet.Refund(unitRequest);
+                return;
+            }
+
+            switch (unitRequest)
+            {
+                case LevelUnitRequest levelUnitRequest:
+                    _model.CompleteLevelUpgrade();
+                    _economyProvider.RecalculateIncome(this);
+                    StationUpgraded?.Invoke();
+                    return;
+                case ResearchUnitRequest researchUnitRequest:
+                    _research.Complete(researchUnitRequest.Key);
+                    ResearchCompleted?.Invoke(researchUnitRequest.Key);
+                    return;
+                case SuperWeaponUnitRequest superWeaponUnitRequest:
+                    _superWeapons.CompleteCharging(superWeaponUnitRequest.Key);
+                    return;
+                case SecondStationLevelUnitRequest:
+                    _secondStation.CompleteLevelUpgrade();
+                    StationUpgraded?.Invoke();
+                    return;
+            }
+
+            _reinforcementPool.Add(unitRequest);
+            UnitProduced?.Invoke(unitRequest);
+        }
+
+        public void TryPurchaseUnit(UnitRequest unitRequest)
+        {
+            if (!_productionAccess.CanProduce ||
+                unitRequest is LevelUnitRequest && _productionAccess.ProductionHost != _owner.Id ||
+                NeedsHostBase(unitRequest) && !_productionAccess.HasHostBase ||
+                unitRequest is SecondStationLevelUnitRequest secondLevel &&
+                (!_secondStation.IsBuilt || secondLevel.Level != _secondStation.CurrentLevel) ||
+                !_model.CanQueueUnit(unitRequest) ||
+                unitRequest is SuperWeaponUnitRequest superWeapon && !_superWeapons.CanPurchase(superWeapon.Key))
+            {
+                return;
+            }
+
+            if (!_wallet.TrySpend(unitRequest))
+            {
+                return;
+            }
+
+            _model.QueueUnit(unitRequest);
+            if (unitRequest is SuperWeaponUnitRequest purchasedSuperWeapon)
+            {
+                _superWeapons.StartCharging(purchasedSuperWeapon.Key);
+            }
+            PurchaseAccepted?.Invoke(unitRequest);
+        }
+
+        private static bool NeedsHostBase(UnitRequest unitRequest) =>
+            unitRequest is LevelUnitRequest || unitRequest is SuperWeaponUnitRequest;
+
+        private bool IsOwnedUniqueUnit(IEntity entity, out UnitTypeId unique)
+        {
+            unique = default;
+            if (entity.Owner != _owner.Id || !entity.TryGetFacade(out IUnitTypeFacade type)) return false;
+            unique = type.UnitTypeId;
+            return _model.IsUniqueUnit(unique);
+        }
+
+        private void HandleEntityAdded(IEntity entity)
+        {
+            if (IsOwnedUniqueUnit(entity, out UnitTypeId unique)) _model.SetUniqueReserved(unique, true);
+        }
+
+        private void HandleEntityRemoved(IEntity entity)
+        {
+            if (IsOwnedUniqueUnit(entity, out UnitTypeId unique) && entity.HealthModel.IsDestroyed)
+                _model.SetUniqueReserved(unique, false);
+        }
+
+        public void CancelBuilding(string id)
+        {
+            CancelBuilding(id, true);
+        }
+
+        private void CancelBuilding(string id, bool notify)
+        {
+            if (_model.TryCancelCurrentUnit(id, out UnitRequest unitRequest))
+            {
+                if (unitRequest is SuperWeaponUnitRequest superWeapon)
+                {
+                    _superWeapons.CancelCharging(superWeapon.Key);
+                }
+                _wallet.Refund(unitRequest);
+                if (notify) PurchaseCanceled?.Invoke(unitRequest);
+            }
+        }
+
+        public bool ForceUpgradeStation()
+        {
+            FactionData upgrade = _model.GetCurrentLevelFactionData();
+            if (_productionAccess.ProductionHost != _owner.Id ||
+                upgrade == null || !_productionAccess.HasHostBase) return false;
+
+            // Refund queued upgrades so their later completion cannot exceed the level limit.
+            foreach (ProductionQueueSnapshot queued in _model.GetProductionQueueSnapshots())
+            {
+                if (queued.UnitRequest is LevelUnitRequest)
+                {
+                    for (int index = 0; index < queued.Count; index++)
+                        CancelBuilding(queued.UnitRequest.Id, false);
+                }
+            }
+
+            BuildUnit(new LevelUnitRequest(upgrade, _model.CurrentLevel));
+            return true;
+        }
+
+        /// <summary>Online client: production and its completions happen on the host; the queue is replicated.</summary>
+        public void FollowHost() => _followsHost = true;
+
+        public void Tick()
+        {
+            if (_isInitialized && !_followsHost)
+            {
+                _model.Advance(Time.deltaTime);
+            }
+        }
+
+        public void UpdateState(ISelectionSubject selectionSubject)
+        {
+            _selectionContext = SelectionContext.ForProduction(selectionSubject, _localPlayer);
+            _model.IsSecondStationSelected = _selectionContext.Entity != null &&
+                _selectionContext.Entity.Owner == _owner.Id &&
+                _selectionContext.Entity.TryGetFacade(out ISecondStationFacade _);
+            _model.SelectionType = _selectionContext.SelectionType;
+        }
+    }
+}

@@ -1,6 +1,6 @@
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Models.Factions;
 
 namespace EmpireAtWar.Entities.Tooltip
 {

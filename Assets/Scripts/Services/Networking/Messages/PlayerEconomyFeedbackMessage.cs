@@ -1,6 +1,6 @@
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Services.Audio;
-using EmpireAtWar.Controllers.Factions;
 using Mirror;
 
 namespace EmpireAtWar.Services.Networking.Messages

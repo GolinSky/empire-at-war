@@ -1,5 +1,4 @@
-using EmpireAtWar.Models.Economy;
-using EmpireAtWar.Models.Factions;
+using EmpireAtWar.Battle.Economy;
 
 namespace EmpireAtWar.Services.Tutorial
 {

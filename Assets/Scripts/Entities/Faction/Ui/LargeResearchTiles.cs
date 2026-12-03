@@ -1,7 +1,6 @@
-using EmpireAtWar.Controllers.Factions;
-using EmpireAtWar.Models.Factions;
 using UnityEngine;
 using UnityEngine.UI;
+using EmpireAtWar.Battle.Economy;
 
 namespace EmpireAtWar.Entities.Faction.Ui
 {

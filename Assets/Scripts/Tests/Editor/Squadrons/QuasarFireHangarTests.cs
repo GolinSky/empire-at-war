@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Models.Factions;
 using NUnit.Framework;
 using UnityEditor;
 

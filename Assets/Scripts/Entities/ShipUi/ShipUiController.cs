@@ -1,4 +1,5 @@
 using EmpireAtWar.Battle.Abilities;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Orders;
@@ -9,7 +10,6 @@ using EmpireAtWar.Services.Tooltip;
 using System;
 using UnityEngine;
 using System.Collections.Generic;
-using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.ShipUi;
 using EmpireAtWar.Services.Camera;
 using EmpireAtWar.Services.Settings;

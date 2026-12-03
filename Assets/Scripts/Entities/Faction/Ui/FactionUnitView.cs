@@ -1,10 +1,9 @@
 using System;
 using DG.Tweening;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Components.Ui;
 using EmpireAtWar.Components.Ui.Tooltip;
-using EmpireAtWar.Controllers.Factions;
-using EmpireAtWar.Models.Factions;
 using MPUIKIT;
 using TMPro;
 using UnityEngine;

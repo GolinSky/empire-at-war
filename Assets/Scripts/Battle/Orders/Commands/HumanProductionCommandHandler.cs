@@ -1,8 +1,6 @@
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Services.Factions;
 
 namespace EmpireAtWar.Battle.Orders
 {

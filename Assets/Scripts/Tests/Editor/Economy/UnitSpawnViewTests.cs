@@ -1,5 +1,5 @@
 using System.Reflection;
-using EmpireAtWar.Entities.Reinforcement;
+using EmpireAtWar.Battle.Economy;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

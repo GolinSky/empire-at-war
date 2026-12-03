@@ -1,7 +1,7 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Services.Tooltip;
 
 namespace EmpireAtWar.Entities.Tooltip

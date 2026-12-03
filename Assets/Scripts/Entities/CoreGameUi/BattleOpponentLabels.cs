@@ -1,7 +1,7 @@
 using System.Linq;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Game;
-using EmpireAtWar.Models.Factions;
 
 namespace EmpireAtWar.Entities.CoreGameUi
 {

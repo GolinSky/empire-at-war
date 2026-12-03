@@ -1,8 +1,7 @@
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Components.Ui.Tooltip;
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Controllers.Factions;
-using EmpireAtWar.Models.Reinforcement;
 using EmpireAtWar.Entities.TutorialUi;
 using EmpireAtWar.Services.Tutorial;
 using EmpireAtWar.Ui.Base;

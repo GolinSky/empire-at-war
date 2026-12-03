@@ -1,6 +1,6 @@
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
-using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Mvc;
 
 namespace EmpireAtWar.Services.Tutorial

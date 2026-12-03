@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.ShipUi;
 using UnityEditor;
 using UnityEngine;

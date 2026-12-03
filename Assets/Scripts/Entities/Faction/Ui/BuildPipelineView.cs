@@ -1,9 +1,8 @@
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Components.Ui.Tooltip;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using EmpireAtWar.Controllers.Factions;
-using EmpireAtWar.Models.Factions;
 using UnityEngine;
 
 namespace EmpireAtWar.Entities.Faction.Ui

@@ -1,7 +1,7 @@
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Entities.Reinforcement;
 using EmpireAtWar.Components.Ui;
 using EmpireAtWar.Components.Ui.Tooltip;
-using EmpireAtWar.Controllers.Factions;
 using MPUIKIT;
 using TMPro;
 using UnityEngine;

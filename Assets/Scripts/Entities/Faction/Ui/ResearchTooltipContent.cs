@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Models.Factions;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Services.Tooltip;
 
 namespace EmpireAtWar.Entities.Faction.Ui
