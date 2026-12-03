@@ -674,6 +674,8 @@ namespace EmpireAtWar.Tests.Editor
             public TargetPreference PreferredTarget => throw new NotSupportedException();
             public float GetEngagementRange(ShipClass targetClass) => throw new NotSupportedException();
             public void AddTarget(TargetGroup attackData, AttackType attackType) { }
+
+            public void AddBaseTarget(IEntity enemy) { }
             public bool HasTarget(IDamageableFacade healthFacade) => throw new NotSupportedException();
             public bool HasEnoughRange(float distance, float contactDistance, ShipClass targetClass) => throw new NotSupportedException();
             public bool IsWithinReach(float distance, float contactDistance, ShipClass targetClass) => throw new NotSupportedException();

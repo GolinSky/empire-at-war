@@ -18,6 +18,9 @@ namespace EmpireAtWar.Battle.Combat
 
         void AddTarget(TargetGroup attackData, AttackType attackType);
 
+        /// <summary>Radar contact → base target, skipped when the contact is destroyed or has no units.</summary>
+        void AddBaseTarget(IEntity enemy);
+
         /// <summary>True when a target from this health source is already tracked; lets callers skip building TargetGroup.</summary>
         bool HasTarget(IDamageableFacade healthFacade);
 

@@ -2210,6 +2210,8 @@ namespace EmpireAtWar.Tests.Movement
             {
                 if (type != AttackType.Base) MainTargetAdds++;
             }
+
+            public void AddBaseTarget(IEntity enemy) { }
             public bool HasTarget(IDamageableFacade healthFacade) => false;
             public void ResetTarget() { }
             public bool SpreadsFire { get; private set; }

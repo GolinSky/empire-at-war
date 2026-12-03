@@ -40,7 +40,6 @@ namespace EmpireAtWar.Battle.Entities.DefendPlatforms
         private IUnitRenderStateComponent _renderState;
         private IWeaponComponent _weaponComponent;
         private IRadarModelObserver _radarModel;
-        private ITargetGroupFactory _attackDataFactory;
         private ILayerService _layerService;
 
         [SerializeField] private Renderer[] explosionHullRenderers;
@@ -76,7 +75,6 @@ namespace EmpireAtWar.Battle.Entities.DefendPlatforms
             ILayerService layerService,
             IWeaponComponent weaponComponent,
             IRadarModelObserver radarModel,
-            ITargetGroupFactory attackDataFactory,
             ContainerLocal<IReadOnlyList<IMonoComponent>> monoComponents,
             LifetimeScope scope,
             Vector3 startPosition,
@@ -95,7 +93,6 @@ namespace EmpireAtWar.Battle.Entities.DefendPlatforms
             _layerService = layerService;
             _weaponComponent = weaponComponent;
             _radarModel = radarModel;
-            _attackDataFactory = attackDataFactory;
             Data = data;
             _teamIncome = new TeamIncomeSource(data.Income, construction, research, playerRoster, playerRegistry, owner);
         }
@@ -144,12 +141,8 @@ namespace EmpireAtWar.Battle.Entities.DefendPlatforms
         private void HandleDestroyed() => Release(true);
 
         // Every detected enemy becomes a base target for the station's weapons.
-        private void HandleEnemyAdded(ObservableList<IEntity> sender, ListChangedEventArgs<IEntity> args)
-        {
-            IEntity enemy = args.item;
-            if (enemy.Status.IsDestroyed || !enemy.Status.HasUnits) return;
-            _weaponComponent.AddTarget(_attackDataFactory.ConstructData(enemy), AttackType.Base);
-        }
+        private void HandleEnemyAdded(ObservableList<IEntity> sender, ListChangedEventArgs<IEntity> args) =>
+            _weaponComponent.AddBaseTarget(args.item);
 
         private void HandleConstructionProgress(float progress)
         {

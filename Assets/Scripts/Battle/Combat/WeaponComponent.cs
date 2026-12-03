@@ -58,6 +58,7 @@ namespace EmpireAtWar.Battle.Combat
         private ImpactEffects _impactPresenter;
         private ShotPoolPrewarmer _poolPrewarmer;
         private ArtilleryCapability _artillery;
+        private ITargetGroupFactory _targetGroupFactory;
         private readonly WeaponTargets _targets = new WeaponTargets();
         private readonly WeaponCandidateTable _candidates = new WeaponCandidateTable();
         private readonly WeaponReach _reach = new WeaponReach();
@@ -113,7 +114,7 @@ namespace EmpireAtWar.Battle.Combat
             IVisionService visionService, IPlayerRoster playerRoster, PlayerId owner,
             ImpactEffects impactPresenter, ShotPoolPrewarmer poolPrewarmer,
             [Key(EntityBindType.ViewTransform)] Transform viewTransform, IMatchSession session,
-            ShipClass attackerClass, long entityId)
+            ShipClass attackerClass, long entityId, ITargetGroupFactory targetGroupFactory)
         {
             _entityId = entityId;
             _attackerClass = attackerClass;
@@ -132,6 +133,7 @@ namespace EmpireAtWar.Battle.Combat
             _damageMatrix = damageMatrix;
             _rangeCircleFactory = rangeCircleFactory;
             _selection = selection;
+            _targetGroupFactory = targetGroupFactory;
         }
 
         public void ConfigureWarheads(float damageMultiplier, float reloadMultiplier)
@@ -285,6 +287,12 @@ namespace EmpireAtWar.Battle.Combat
             if (_followsHost) return;
             ApplyTarget(attackData, attackType);
             if (TargetAdded != null) TargetAdded.Invoke(attackData, attackType);
+        }
+
+        public void AddBaseTarget(IEntity enemy)
+        {
+            if (enemy.Status.IsDestroyed || !enemy.Status.HasUnits) return;
+            AddTarget(_targetGroupFactory.ConstructData(enemy), AttackType.Base);
         }
 
         public void AddReplicaTarget(TargetGroup attackData, AttackType attackType) =>

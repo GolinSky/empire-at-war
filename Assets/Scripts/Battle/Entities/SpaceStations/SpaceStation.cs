@@ -30,7 +30,6 @@ namespace EmpireAtWar.Battle.Entities.SpaceStations
         private IUnitRenderStateComponent _renderState;
         private IWeaponComponent _weaponComponent;
         private IRadarModelObserver _radarModel;
-        private ITargetGroupFactory _attackDataFactory;
 
         [SerializeField] private Renderer[] explosionHullRenderers;
         [Tooltip("Optional for factions that use a distinct model at each station level.")]
@@ -66,7 +65,6 @@ namespace EmpireAtWar.Battle.Entities.SpaceStations
             IUnitExplosionService unitExplosionService,
             IWeaponComponent weaponComponent,
             IRadarModelObserver radarModel,
-            ITargetGroupFactory attackDataFactory,
             ContainerLocal<IReadOnlyList<IMonoComponent>> monoComponents,
             LifetimeScope scope,
             PlayerId owner,
@@ -86,7 +84,6 @@ namespace EmpireAtWar.Battle.Entities.SpaceStations
             _unitExplosionService = unitExplosionService;
             _weaponComponent = weaponComponent;
             _radarModel = radarModel;
-            _attackDataFactory = attackDataFactory;
             _scope = scope;
             _factionType = factionType;
             Data = data;
@@ -116,12 +113,8 @@ namespace EmpireAtWar.Battle.Entities.SpaceStations
         }
 
         // Every detected enemy becomes a base target for the station's weapons.
-        private void HandleEnemyAdded(ObservableList<IEntity> sender, ListChangedEventArgs<IEntity> args)
-        {
-            IEntity enemy = args.item;
-            if (enemy.Status.IsDestroyed || !enemy.Status.HasUnits) return;
-            _weaponComponent.AddTarget(_attackDataFactory.ConstructData(enemy), AttackType.Base);
-        }
+        private void HandleEnemyAdded(ObservableList<IEntity> sender, ListChangedEventArgs<IEntity> args) =>
+            _weaponComponent.AddBaseTarget(args.item);
 
         // Each level toughens the station, installs that level's hardpoints and restores destroyed ones.
         private void ApplyLevel(int level)
