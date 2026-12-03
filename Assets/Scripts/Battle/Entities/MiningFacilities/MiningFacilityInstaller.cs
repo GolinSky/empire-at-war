@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Health;
 ﻿using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Battle.Map;
@@ -40,7 +41,7 @@ namespace EmpireAtWar.Battle.Entities.MiningFacilities
             builder.RegisterInstance(Data.ComponentData).AsSelf().As<IRadarData, IFogVisionData, ISpawnBlockerData>();
             builder.Register<MiningFacilityModel>(Lifetime.Singleton).AsSelf().AsImplementedInterfaces()
                 .WithParameter("baseIncome", _income);
-            builder.Register<MiningFacilityTooltipFacade>(Lifetime.Singleton).AsImplementedInterfaces();
+            builder.Register<HealthTooltipFacade>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<MiningFacilityFacade>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<StructureSaveFacade>(Lifetime.Singleton).AsImplementedInterfaces()
                 .WithParameter("kind", StructureKind.MiningFacility).WithParameter("type", (int)_type);

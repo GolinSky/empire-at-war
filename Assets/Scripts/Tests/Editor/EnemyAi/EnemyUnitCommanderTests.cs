@@ -4980,6 +4980,7 @@ namespace EmpireAtWar.Tests.Editor
             public int TypeId => 0;
             public bool IsMine { get; set; }
             public float GrossIncome { get; set; }
+            public float BaseIncome => 0f;
             public bool IsBase { get; set; }
             public bool IsSecondStation { get; set; }
             public IRetreatFacade RetreatCommand { get; set; }

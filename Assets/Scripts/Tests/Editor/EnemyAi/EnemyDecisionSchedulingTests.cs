@@ -555,6 +555,7 @@ namespace EmpireAtWar.Tests.Editor
             public bool IsUnit { get; set; }
             public bool IsMiningFacility { get; set; }
             public float GrossIncome { get; set; }
+            public float BaseIncome => 0f;
             public bool IsPlayerBase { get; set; }
             public UnitTypeId UnitTypeId { get; set; }
             public CombatModifiers Modifiers { get; } = new CombatModifiers();

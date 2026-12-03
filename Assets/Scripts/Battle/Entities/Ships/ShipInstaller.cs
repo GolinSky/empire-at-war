@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Health;
 using System.Linq;
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
@@ -87,7 +88,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             builder.Register<ShipOrderFacade>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<UnitCombatObserverFacade>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<ShipDestroyFacade>(Lifetime.Singleton).AsImplementedInterfaces();
-            builder.Register<ShipTooltipFacade>(Lifetime.Singleton).AsImplementedInterfaces();
+            builder.Register<HealthTooltipFacade>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<ShipSaveFacade>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<UnitTypeFacade>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf()
                 .WithParameter("unitTypeId", UnitTypeId.Ship(_shipType));

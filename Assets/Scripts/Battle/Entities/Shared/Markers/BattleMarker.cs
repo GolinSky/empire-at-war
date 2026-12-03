@@ -1,6 +1,5 @@
 using System;
 using DG.Tweening;
-using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using UnityEngine;
 using UnityEngine.UI;
@@ -205,11 +204,5 @@ namespace EmpireAtWar.Battle.Entities
                 _root.gameObject.SetActive(true);
             }
         }
-
-        public bool ContainsScreenPoint(Vector2 screenPoint) => IsShown && ScreenRect.Contains(screenPoint);
-
-        public bool OverlapsMarquee(MarqueeRectangle rectangle) =>
-            IsShown && rectangle.MinX <= ScreenRect.xMax && rectangle.MaxX >= ScreenRect.xMin &&
-            rectangle.MinY <= ScreenRect.yMax && rectangle.MaxY >= ScreenRect.yMin;
     }
 }

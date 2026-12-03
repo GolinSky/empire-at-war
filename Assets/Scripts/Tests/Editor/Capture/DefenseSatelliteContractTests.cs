@@ -6,6 +6,7 @@ using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Map;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Ui.Base.Tooltip;
 using NUnit.Framework;
 using UnityEditor;
@@ -25,6 +26,38 @@ namespace EmpireAtWar.Tests.Editor
             public bool IsShieldRecovering => false;
             public float ShieldRegeneration => 0f;
             public float ShieldRegenerationInterval => 0f;
+        }
+
+        private sealed class PlatformEntity : IEntity, IEntityStatus
+        {
+            private readonly IEntityFacade[] _facades;
+
+            public PlatformEntity(params IEntityFacade[] facades) => _facades = facades;
+
+            public event System.Action OnDestroy { add { } remove { } }
+            public long Id => 1;
+            public IEntityStatus Status => this;
+            public PlayerId Owner => PlayerId.None;
+            public bool IsDestroyed => false;
+            public bool HasUnits => true;
+            public ShipClass ShipClass => ShipClass.Structure;
+
+            public bool TryGetFacade<TFacade>(out TFacade facade) where TFacade : IEntityFacade
+            {
+                foreach (IEntityFacade candidate in _facades)
+                {
+                    if (candidate is TFacade found)
+                    {
+                        facade = found;
+                        return true;
+                    }
+                }
+                facade = default;
+                return false;
+            }
+
+            public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade =>
+                TryGetFacade(out TFacade facade) ? facade : throw new System.InvalidOperationException(typeof(TFacade).Name);
         }
 
         [TestCase(SiteFacilityType.QuadLaserSatellite, DefendPlatformType.QuadLaserSatellite, WeaponType.DualRepeatingPointDefense)]
@@ -175,15 +208,16 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(DefendPlatformType.RepairSatellite, "Repair Satellite")]
         [TestCase(DefendPlatformType.Xq6Repair, "XQ-6 Repair")]
         [TestCase(DefendPlatformType.BattleAsteroid, "Battle Asteroid")]
-        public void DefendPlatformTooltipFacade_ShowsPlatformTypeAsTitle(DefendPlatformType platform, string expectedTitle)
+        public void EntityTooltip_ShowsPlatformTypeAsTitle(DefendPlatformType platform, string expectedTitle)
         {
             var catalog = AssetDatabase.LoadAssetAtPath<DefendPlatformCatalog>(
                 "Assets/Settings/Data/Factions/Shared/DefendPlatformCatalog.asset");
             var icons = AssetDatabase.LoadAssetAtPath<TooltipIconData>(
                 "Assets/Settings/Data/Tooltip/TooltipIconData.asset");
-            var facade = new DefendPlatformTooltipFacade(catalog, platform, new StubHealthTooltip());
+            var entity = new PlatformEntity(new DefendPlatformTypeFacade(platform),
+                new HealthTooltipFacade(new StubHealthTooltip()));
 
-            TooltipContent content = facade.Build(new List<TooltipStat>(), "Owner: Player · Structure");
+            TooltipContent content = new EntityTooltipContent(null, null, catalog, null).Build(entity, "Player");
 
             Assert.That(content.Title, Is.EqualTo(expectedTitle));
             if (platform == DefendPlatformType.BattleAsteroid)

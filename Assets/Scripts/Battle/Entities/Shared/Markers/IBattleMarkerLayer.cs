@@ -3,9 +3,10 @@ using UnityEngine;
 
 namespace EmpireAtWar.Battle.Entities
 {
-    public interface IBattleMarkerLayer
+    public interface IBattleMarkerLayer : ISelectableMarkers
     {
-        IReadOnlyList<IBattleMarker> Markers { get; }
+        new IReadOnlyList<IBattleMarker> Markers { get; }
+        IReadOnlyList<ISelectableMarker> ISelectableMarkers.Markers => Markers;
         BattleMarker CreateShipMarker(Sprite icon, Transform anchor);
         void Attach(RectTransform root, bool isSquadron);
         void Register(IBattleMarker marker);

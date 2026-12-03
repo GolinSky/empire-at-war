@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Health;
 ﻿using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Entities.Structures;
@@ -32,7 +33,7 @@ namespace EmpireAtWar.Battle.Entities.DefendPlatforms
             EntityFeatureBindings.RegisterComponent(builder, View.Construction);
             builder.RegisterInstance(_type);
             builder.RegisterInstance(Data.ComponentData).AsSelf().As<IRadarData, IFogVisionData, ISpawnBlockerData>();
-            builder.Register<DefendPlatformTooltipFacade>(Lifetime.Singleton).AsImplementedInterfaces();
+            builder.Register<HealthTooltipFacade>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<DefendPlatformTypeFacade>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<StructureKindFacade>(Lifetime.Singleton).AsImplementedInterfaces()
                 .WithParameter(StructureKind.DefendPlatform).WithParameter("typeId", (int)_type);

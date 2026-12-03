@@ -46,6 +46,7 @@ namespace EmpireAtWar.Ui.Hud.ShipSelection
         private readonly TooltipIconData _tooltipIcons;
         private readonly FactionCatalog _factions;
         private readonly UnitRosterTooltips _unitTooltips;
+        private readonly EntityTooltipContent _entityTooltips;
         private TooltipHoverSubscription _shipTooltipHover;
         private TooltipHoverSubscription _groupTooltipHover;
 
@@ -69,9 +70,10 @@ namespace EmpireAtWar.Ui.Hud.ShipSelection
             TooltipIconData tooltipIcons,
             FactionCatalog factions,
             ISettingsService settings, ILocalPlayer localPlayer, ShipDestroyFlow destroyFlow,
-            UnitRosterTooltips unitTooltips) : base(uiService, cancelRouter)
+            UnitRosterTooltips unitTooltips, EntityTooltipContent entityTooltips) : base(uiService, cancelRouter)
         {
             _unitTooltips = unitTooltips;
+            _entityTooltips = entityTooltips;
             _selectionService = selectionService;
             _settings = settings;
             _localPlayer = localPlayer;
@@ -425,7 +427,7 @@ namespace EmpireAtWar.Ui.Hud.ShipSelection
             if (key is IReadOnlyList<ShipAbilitySlot> slots)
                 return ShipAbilityTooltipContent.Build(slots, _bindings, _tooltipIcons);
             if (key is ShipUiEntry entry)
-                return EntityTooltipContent.Build(entry.Entity, OWN_OWNER_LABEL,
+                return _entityTooltips.Build(entry.Entity, OWN_OWNER_LABEL,
                     "Click to select this unit. Double-click to focus it if it is off-screen.");
             if (key is ShipType || key is SquadronType)
             {
@@ -446,7 +448,7 @@ namespace EmpireAtWar.Ui.Hud.ShipSelection
                     new TooltipStat(label: "Damaged", current: damaged)
                 }, status: "Click to select this unit type.");
             }
-            return EntityTooltipContent.Build(_playerSelectionContext.Entity, OWN_OWNER_LABEL);
+            return _entityTooltips.Build(_playerSelectionContext.Entity, OWN_OWNER_LABEL);
         }
     }
 }

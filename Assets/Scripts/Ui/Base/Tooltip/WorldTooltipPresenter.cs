@@ -25,6 +25,7 @@ namespace EmpireAtWar.Ui.Base.Tooltip
         private readonly IReadOnlyList<IWorldTooltipSource> _sources;
         private readonly ICameraService _cameraService;
         private readonly PlayerDisplayNames _names;
+        private readonly EntityTooltipContent _entityTooltips;
 
         private readonly HardPointOverlayData _hardPointData;
         private readonly INotifier<BattleMap> _battleMap;
@@ -37,9 +38,10 @@ namespace EmpireAtWar.Ui.Base.Tooltip
         public WorldTooltipPresenter(IHoveredEntityObserver hover, IPointerInput pointerInput,
             ITooltipService tooltipService, IVisionService visionService, ILocalPlayer local,
             IReadOnlyList<IWorldTooltipSource> sources, ICameraService cameraService, HardPointOverlayData hardPointData,
-            INotifier<BattleMap> battleMap, PlayerDisplayNames names)
+            INotifier<BattleMap> battleMap, PlayerDisplayNames names, EntityTooltipContent entityTooltips)
         {
             _names = names;
+            _entityTooltips = entityTooltips;
             _hover = hover; _pointerInput = pointerInput; _tooltipService = tooltipService;
             _visionService = visionService; _local = local;
             _hardPointData = hardPointData; _sources = sources; _cameraService = cameraService;
@@ -74,7 +76,7 @@ namespace EmpireAtWar.Ui.Base.Tooltip
             {
                 _handle = _tooltipService.Show(new TooltipContentProvider(this, entity.Id,
                     () => _hover.TryGetHovered(out IEntity current) && current.Id == entity.Id,
-                    () => EntityTooltipContent.Build(entity, _names.Get(entity.Owner))), anchor);
+                    () => _entityTooltips.Build(entity, _names.Get(entity.Owner))), anchor);
             }
             else
             {

@@ -39,7 +39,7 @@ namespace EmpireAtWar.Battle.Orders
         private readonly ICameraService _cameraService;
         private readonly IEntityLocator _entityLocator;
         private readonly ILocalPlayer _localPlayer;
-        private readonly IBattleMarkerLayer _markerLayer;
+        private readonly ISelectableMarkers _markerLayer;
 
         private readonly List<SelectionEntry> _marqueeResults = new List<SelectionEntry>();
         private readonly HashSet<long> _marqueeMarkerIds = new HashSet<long>();
@@ -49,7 +49,7 @@ namespace EmpireAtWar.Battle.Orders
         private readonly List<SelectionEntry> _pointResults = new List<SelectionEntry>();
 
         public SelectionQuery(ICameraService cameraService, IEntityLocator entityLocator, ILocalPlayer localPlayer,
-            IBattleMarkerLayer markerLayer)
+            ISelectableMarkers markerLayer)
         {
             _localPlayer = localPlayer;
             _cameraService = cameraService;
@@ -78,10 +78,10 @@ namespace EmpireAtWar.Battle.Orders
         public bool IsMarkerAvailable(SelectionEntry selection)
         {
             using ProfilerMarker.AutoScope sample = MARKER_HIT_QUERY.Auto();
-            IReadOnlyList<IBattleMarker> markers = _markerLayer.Markers;
+            IReadOnlyList<ISelectableMarker> markers = _markerLayer.Markers;
             for (int i = 0; i < markers.Count; i++)
             {
-                IBattleMarker marker = markers[i];
+                ISelectableMarker marker = markers[i];
                 if (marker.IsShown && marker.EntityId == selection.Entity.Id &&
                     marker.DrawOrder == selection.MarkerDrawOrder)
                     return TryResolveMarker(marker, out SelectionEntry current) &&
@@ -108,11 +108,11 @@ namespace EmpireAtWar.Battle.Orders
         {
             using ProfilerMarker.AutoScope sample = MARKER_HIT_QUERY.Auto();
             _markerCandidates.Clear();
-            IReadOnlyList<IBattleMarker> markers = _markerLayer.Markers;
+            IReadOnlyList<ISelectableMarker> markers = _markerLayer.Markers;
             for (int i = 0; i < markers.Count; i++)
             {
-                IBattleMarker marker = markers[i];
-                if (!marker.IsShown || !marker.ContainsScreenPoint(screenPosition) ||
+                ISelectableMarker marker = markers[i];
+                if (!marker.IsShown || !ContainsScreenPoint(marker, screenPosition) ||
                     !TryResolveMarker(marker, out SelectionEntry entry))
                     continue;
 
@@ -123,7 +123,7 @@ namespace EmpireAtWar.Battle.Orders
             _markerCandidates.Sort(COMPARE_MARKER_CANDIDATES);
         }
 
-        private bool TryResolveMarker(IBattleMarker marker, out SelectionEntry entry)
+        private bool TryResolveMarker(ISelectableMarker marker, out SelectionEntry entry)
         {
             if (_entityLocator.TryGetEntity(marker.EntityId, out IEntity entity) &&
                 !entity.Status.IsDestroyed && !entity.IsHiddenByFog() &&
@@ -327,11 +327,11 @@ namespace EmpireAtWar.Battle.Orders
             using (MARKER_HIT_QUERY.Auto())
             {
                 _marqueeMarkerIds.Clear();
-                IReadOnlyList<IBattleMarker> markers = _markerLayer.Markers;
+                IReadOnlyList<ISelectableMarker> markers = _markerLayer.Markers;
                 for (int i = 0; i < markers.Count; i++)
                 {
-                    IBattleMarker marker = markers[i];
-                    if (marker.IsShown && marker.OverlapsMarquee(rectangle))
+                    ISelectableMarker marker = markers[i];
+                    if (marker.IsShown && OverlapsMarquee(marker, rectangle))
                         _marqueeMarkerIds.Add(marker.EntityId);
                 }
             }
@@ -378,6 +378,14 @@ namespace EmpireAtWar.Battle.Orders
             return entity.TryGetFacade(out ShipMarqueeHullFacade hull) &&
                    hull.Overlaps(rectangle, _cameraService.SceneCamera);
         }
+
+        // Hit tests on the displayed marker rectangle (internal for SquadronIconPrefabTests).
+        internal static bool ContainsScreenPoint(ISelectableMarker marker, Vector2 screenPoint) =>
+            marker.IsShown && marker.ScreenRect.Contains(screenPoint);
+
+        internal static bool OverlapsMarquee(ISelectableMarker marker, MarqueeRectangle rectangle) =>
+            marker.IsShown && rectangle.MinX <= marker.ScreenRect.xMax && rectangle.MaxX >= marker.ScreenRect.xMin &&
+            rectangle.MinY <= marker.ScreenRect.yMax && rectangle.MaxY >= marker.ScreenRect.yMin;
 
         private readonly struct MarkerCandidate
         {

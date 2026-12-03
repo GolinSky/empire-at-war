@@ -27,14 +27,14 @@ namespace EmpireAtWar.Tests.Editor
                 marker.Display(new Vector2(100f, 100f), viewport, 1f, 0L, 0.016f);
                 Assert.That(marker.ScreenRect.center, Is.EqualTo(new Vector2(100f, 100f)));
                 Assert.That(marker.ScreenRect.width, Is.EqualTo(72f), "The hit rectangle is the visual cell, not a larger click area.");
-                Assert.That(marker.ContainsScreenPoint(new Vector2(135f, 100f)), Is.True);
-                Assert.That(marker.ContainsScreenPoint(new Vector2(137f, 100f)), Is.False);
-                Assert.That(marker.OverlapsMarquee(new MarqueeRectangle(
+                Assert.That(SelectionQuery.ContainsScreenPoint(marker, new Vector2(135f, 100f)), Is.True);
+                Assert.That(SelectionQuery.ContainsScreenPoint(marker, new Vector2(137f, 100f)), Is.False);
+                Assert.That(SelectionQuery.OverlapsMarquee(marker, new MarqueeRectangle(
                     new MarqueePoint(135f, 98f), new MarqueePoint(140f, 102f))), Is.True);
 
                 marker.Hide();
-                Assert.That(marker.ContainsScreenPoint(new Vector2(100f, 100f)), Is.False);
-                Assert.That(marker.OverlapsMarquee(new MarqueeRectangle(
+                Assert.That(SelectionQuery.ContainsScreenPoint(marker, new Vector2(100f, 100f)), Is.False);
+                Assert.That(SelectionQuery.OverlapsMarquee(marker, new MarqueeRectangle(
                     new MarqueePoint(99f, 98f), new MarqueePoint(101f, 102f))), Is.False);
             }
             finally

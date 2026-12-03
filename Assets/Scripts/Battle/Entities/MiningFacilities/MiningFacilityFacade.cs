@@ -17,5 +17,7 @@ namespace EmpireAtWar.Battle.Entities.MiningFacilities
         }
 
         public float GrossIncome => _facility.IsConstructing ? 0f : _model.BaseIncome * _research.IncomeMultiplier;
+
+        public float BaseIncome => _model.BaseIncome;
     }
 }

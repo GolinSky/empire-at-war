@@ -70,7 +70,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
                 .AsImplementedInterfaces();
             builder.Register<SquadronAbilityFacade>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<HealthFacade>(Lifetime.Singleton).AsImplementedInterfaces();
-            builder.Register<SquadronTooltipFacade>(Lifetime.Singleton).AsImplementedInterfaces();
+            builder.Register<HealthTooltipFacade>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<SquadronSaveFacade>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<SquadronReplicaDeathFacade>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<SquadronDestroyFacade>(Lifetime.Singleton).AsImplementedInterfaces();
