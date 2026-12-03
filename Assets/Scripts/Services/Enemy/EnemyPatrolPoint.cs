@@ -1,5 +1,5 @@
 using System;
-using EmpireAtWar.Components.Movement.Formation;
+using EmpireAtWar.Battle.Navigation;
 
 namespace EmpireAtWar.Services.Enemy
 {

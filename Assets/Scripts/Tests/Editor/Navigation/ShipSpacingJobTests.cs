@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using EmpireAtWar.Services.ShipNavigation;
+using EmpireAtWar.Battle.Navigation;
 using NUnit.Framework;
 using Unity.Collections;
 using Unity.Mathematics;

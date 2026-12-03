@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Services.ShipNavigation;
 using System.Reflection;
 using NUnit.Framework;

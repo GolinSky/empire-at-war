@@ -11,7 +11,7 @@ using EmpireAtWar.Presenters.ReinforcementZones;
 using EmpireAtWar.Services.ReinforcementZones;
 using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
 using UnityEngine;
-using static EmpireAtWar.Utils.FormationConversion;
+using static EmpireAtWar.Battle.Navigation.FormationConversion;
 
 namespace EmpireAtWar.Services.Enemy
 {

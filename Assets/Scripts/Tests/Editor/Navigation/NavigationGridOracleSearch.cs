@@ -1,5 +1,6 @@
 using Unity.Collections;
 using Unity.Mathematics;
+using EmpireAtWar.Battle.Navigation;
 
 namespace EmpireAtWar.Services.ShipNavigation
 {

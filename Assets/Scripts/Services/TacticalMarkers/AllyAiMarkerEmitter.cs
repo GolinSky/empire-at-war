@@ -13,7 +13,7 @@ using EmpireAtWar.Services.PlayerCommands;
 using EmpireAtWar.Services.ReinforcementZones;
 using EmpireAtWar.Services.Saves;
 using UnityEngine;
-using static EmpireAtWar.Utils.FormationConversion;
+using static EmpireAtWar.Battle.Navigation.FormationConversion;
 using EmpireAtWar.Entities.BaseEntity;
 
 namespace EmpireAtWar.Services.TacticalMarkers

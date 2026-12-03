@@ -6,7 +6,7 @@ using EmpireAtWar.Models.Players;
 using EmpireAtWar.Presenters.ReinforcementZones;
 using EmpireAtWar.Services.ReinforcementZones;
 using UnityEngine;
-using static EmpireAtWar.Utils.FormationConversion;
+using static EmpireAtWar.Battle.Navigation.FormationConversion;
 
 namespace EmpireAtWar.Services.Enemy
 {

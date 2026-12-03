@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Reflection;
-using EmpireAtWar.Components.Movement.Formation;
+using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Entities.EnemyFaction.Models.Intel;

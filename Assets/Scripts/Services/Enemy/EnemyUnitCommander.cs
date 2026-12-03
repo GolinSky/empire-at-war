@@ -1,11 +1,11 @@
+using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Models.Health;
 using EmpireAtWar.Components.AttackComponent;
-using static EmpireAtWar.Utils.FormationConversion;
+using static EmpireAtWar.Battle.Navigation.FormationConversion;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Controllers.Game;
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Components.Movement.Formation;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Entities.EnemyFaction.Models.Combat;

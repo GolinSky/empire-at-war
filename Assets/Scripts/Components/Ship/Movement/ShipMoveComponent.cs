@@ -1,9 +1,9 @@
 using System;
+using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Players;
 using DG.Tweening;
-using EmpireAtWar.Components.Radar;
 using EmpireAtWar.Components.Combat;
 using EmpireAtWar.Components.Weapon;
 using EmpireAtWar.Entities.BaseEntity;
@@ -11,7 +11,6 @@ using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Services.ShipNavigation;
 using EmpireAtWar.Services.ShipSpawning;
 using EmpireAtWar.Services.Ships;
 using EmpireAtWar.Services.StationFacing;

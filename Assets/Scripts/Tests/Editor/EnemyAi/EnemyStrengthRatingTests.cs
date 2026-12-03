@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.Entities.BaseEntity;
@@ -11,7 +12,6 @@ using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.SpaceStation;
 using EmpireAtWar.Entities.Units;
-using EmpireAtWar.Components.Movement.Formation;
 using EmpireAtWar.Entities.BaseEntity.Orders;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Health;

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Components.Ship.Movement;
 using NUnit.Framework;
 using UnityEngine;

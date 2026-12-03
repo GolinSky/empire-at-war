@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
@@ -7,7 +8,7 @@ using EmpireAtWar.Services.CaptureSites;
 using EmpireAtWar.Utils;
 using UnityEngine;
 using EmpireAtWar.Presenters.ReinforcementZones;
-using static EmpireAtWar.Utils.FormationConversion;
+using static EmpireAtWar.Battle.Navigation.FormationConversion;
 
 namespace EmpireAtWar.Services.Enemy
 {

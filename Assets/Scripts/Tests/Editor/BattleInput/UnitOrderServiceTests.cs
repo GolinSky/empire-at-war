@@ -1,5 +1,4 @@
 using System;
-using EmpireAtWar.Components.Movement.Formation;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Players;
 using System.Collections.Generic;

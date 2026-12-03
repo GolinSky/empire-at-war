@@ -1,4 +1,4 @@
-using EmpireAtWar.Components.Movement.Formation;
+using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
 using NUnit.Framework;
 

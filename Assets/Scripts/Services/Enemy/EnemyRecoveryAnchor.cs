@@ -14,7 +14,7 @@ using EmpireAtWar.Services.ReinforcementZones;
 using EmpireAtWar.Services.SpawnBlocking;
 using EmpireAtWar.Services.Stations;
 using UnityEngine;
-using static EmpireAtWar.Utils.FormationConversion;
+using static EmpireAtWar.Battle.Navigation.FormationConversion;
 
 namespace EmpireAtWar.Services.Enemy
 {

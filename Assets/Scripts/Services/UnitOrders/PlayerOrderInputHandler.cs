@@ -1,10 +1,10 @@
-using static EmpireAtWar.Utils.FormationConversion;
+using static EmpireAtWar.Battle.Navigation.FormationConversion;
+using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.Health;
 using System.Collections.Generic;
 using EmpireAtWar.Components.Ship.Health.HardPointOverlay;
-using EmpireAtWar.Components.Movement.Formation;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.BaseEntity.Orders;

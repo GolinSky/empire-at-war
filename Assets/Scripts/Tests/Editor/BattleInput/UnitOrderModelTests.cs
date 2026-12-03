@@ -1,4 +1,4 @@
-using EmpireAtWar.Components.Movement.Formation;
+using EmpireAtWar.Battle.Navigation;
 using NUnit.Framework;
 using EmpireAtWar.Entities.BaseEntity.Orders;
 

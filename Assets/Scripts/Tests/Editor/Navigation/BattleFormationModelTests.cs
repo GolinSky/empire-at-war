@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using EmpireAtWar.Components.Movement.Formation;
+using EmpireAtWar.Battle.Navigation;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

@@ -9,7 +9,7 @@ using EmpireAtWar.Services.Enemy;
 using EmpireAtWar.Services.Ships;
 using EmpireAtWar.Services.Saves;
 using UnityEngine;
-using static EmpireAtWar.Utils.FormationConversion;
+using static EmpireAtWar.Battle.Navigation.FormationConversion;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 
 namespace EmpireAtWar.Services.TacticalMarkers

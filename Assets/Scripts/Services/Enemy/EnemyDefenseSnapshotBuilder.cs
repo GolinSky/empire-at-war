@@ -19,7 +19,7 @@ using EmpireAtWar.Services.Stations;
 using EmpireAtWar.Services.ReinforcementZones;
 using EmpireAtWar.Presenters.ReinforcementZones;
 using UnityEngine;
-using static EmpireAtWar.Utils.FormationConversion;
+using static EmpireAtWar.Battle.Navigation.FormationConversion;
 
 namespace EmpireAtWar.Services.Enemy
 {

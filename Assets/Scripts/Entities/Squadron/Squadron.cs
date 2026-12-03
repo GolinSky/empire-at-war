@@ -1,10 +1,10 @@
-using static EmpireAtWar.Utils.FormationConversion;
+using static EmpireAtWar.Battle.Navigation.FormationConversion;
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Components.Combat;
-using EmpireAtWar.Components.Movement.Formation;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Selection;
 using EmpireAtWar.Components.Ship.Audio;

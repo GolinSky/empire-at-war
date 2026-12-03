@@ -248,6 +248,8 @@ def main():
         ns_ext_before[f.namespace] |= f.extension_methods
 
     moved_types = {}  # name -> (old, new)
+    moved_ext = {}    # extension method name -> (old, new)
+    moved_ext_files = set()
     new_ns_of = {}
     for src, (dst, ns) in moves.items():
         if not src.endswith(".cs"):
@@ -261,6 +263,10 @@ def main():
         new_ns_of[src] = ns
         for t in f.types:
             moved_types[t] = (f.namespace, ns)
+        for m in f.extension_methods:
+            moved_ext[m] = (f.namespace, ns)
+        if f.extension_methods:
+            moved_ext_files.add(src)
 
     ns_types_after = defaultdict(set)
     ns_ext_after = defaultdict(set)
@@ -273,8 +279,8 @@ def main():
     for ns in list(all_ns_after):
         all_ns_after |= ancestors(ns)
     # namespaces declared by files outside the decl index (tests, sandbox) still count
-    for f in files.values():
-        all_ns_after |= ancestors(f.namespace)
+    for p0, f in files.items():
+        all_ns_after |= ancestors(new_ns_of.get(p0, f.namespace))
 
     dup = defaultdict(set)
     for ns, ts in ns_types_after.items():
@@ -295,6 +301,10 @@ def main():
         for t, (o, n) in moved_types.items():
             if t in f.ids and t not in f.types and visible(o, old_ns, f.usings) and not visible(n, new_ns, f.usings):
                 need.add(n)
+        for m, (o, n) in moved_ext.items():
+            if m in f.ids and p not in moved_ext_files and visible(o, old_ns, f.usings) \
+                    and not visible(n, new_ns, f.usings):
+                need.add(n)
         if p in new_ns_of and new_ns != old_ns:
             for ns, ts in ns_types_before.items():
                 if not visible(ns, old_ns, f.usings) or visible(ns, new_ns, f.usings):
@@ -304,10 +314,10 @@ def main():
                 if still or ext:
                     need.add(ns)
         for u in f.usings:
+            if u.startswith("EmpireAtWar") and u not in all_ns_after:
+                drop.add(u); continue
             if u not in {o for o, _ in moved_types.values()}:
                 continue
-            if u not in all_ns_after:
-                drop.add(u); continue
             if not (ns_types_after.get(u, set()) & f.ids) and not (ns_ext_after.get(u, set()) & f.ids) \
                     and any(t in f.ids for t, (o, _) in moved_types.items() if o == u):
                 drop.add(u)

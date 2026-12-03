@@ -12,7 +12,7 @@ using EmpireAtWar.Services.ReinforcementZones;
 using EmpireAtWar.Services.Repair;
 using EmpireAtWar.Services.Saves;
 using UnityEngine;
-using static EmpireAtWar.Utils.FormationConversion;
+using static EmpireAtWar.Battle.Navigation.FormationConversion;
 
 namespace EmpireAtWar.Services.Enemy
 {

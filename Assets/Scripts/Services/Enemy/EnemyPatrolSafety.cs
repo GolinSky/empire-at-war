@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
@@ -6,10 +7,9 @@ using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Services.ShipNavigation;
 using EmpireAtWar.Services.SpawnBlocking;
 using UnityEngine;
-using static EmpireAtWar.Utils.FormationConversion;
+using static EmpireAtWar.Battle.Navigation.FormationConversion;
 
 namespace EmpireAtWar.Services.Enemy
 {

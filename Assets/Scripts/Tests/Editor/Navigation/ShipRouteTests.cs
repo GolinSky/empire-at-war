@@ -1,4 +1,4 @@
-using EmpireAtWar.Components.Ship.Movement;
+using EmpireAtWar.Battle.Navigation;
 using NUnit.Framework;
 using Unity.Collections;
 using UnityEngine;

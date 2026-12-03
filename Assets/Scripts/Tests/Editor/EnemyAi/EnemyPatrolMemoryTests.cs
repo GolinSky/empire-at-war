@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Components.Movement.Formation;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Services.Enemy;

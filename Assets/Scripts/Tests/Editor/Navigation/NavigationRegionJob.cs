@@ -1,6 +1,7 @@
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Jobs;
+using EmpireAtWar.Battle.Navigation;
 
 namespace EmpireAtWar.Services.ShipNavigation
 {

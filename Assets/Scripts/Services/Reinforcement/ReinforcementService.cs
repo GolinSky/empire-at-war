@@ -1,7 +1,7 @@
+using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Entities.Reinforcement;
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Components.Movement.Formation;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Entities.Game;

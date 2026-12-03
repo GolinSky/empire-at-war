@@ -1,6 +1,5 @@
-using EmpireAtWar.Components.Radar;
-using EmpireAtWar.Services.ShipNavigation;
 using UnityEngine;
+using EmpireAtWar.Battle.Navigation;
 
 namespace EmpireAtWar.Components.Obstacles
 {

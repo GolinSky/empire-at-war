@@ -1,6 +1,5 @@
 using System;
-using EmpireAtWar.Components.Movement.Formation;
-using EmpireAtWar.Services.ShipNavigation;
+using EmpireAtWar.Battle.Navigation;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Movement

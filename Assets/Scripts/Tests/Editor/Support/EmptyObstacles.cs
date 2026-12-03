@@ -1,6 +1,5 @@
 using System.Collections.Generic;
-using EmpireAtWar.Components.Radar;
-using EmpireAtWar.Services.ShipNavigation;
+using EmpireAtWar.Battle.Navigation;
 
 namespace EmpireAtWar.Tests.Editor
 {

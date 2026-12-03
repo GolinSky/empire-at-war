@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using EmpireAtWar.Components.Movement.Formation;
+using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Entities.BaseEntity;
 
 namespace EmpireAtWar.Entities.BaseEntity.Orders

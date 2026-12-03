@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using EmpireAtWar.Components.Movement.Formation;
+using EmpireAtWar.Battle.Navigation;
 
 namespace EmpireAtWar.Entities.EnemyFaction.Models
 {

@@ -1,5 +1,5 @@
-using EmpireAtWar.Components.Radar;
 using UnityEngine;
+using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Models.Players;
 
 namespace EmpireAtWar.Components.Obstacles

@@ -1,6 +1,6 @@
 using System;
 using DG.Tweening;
-using EmpireAtWar.Services.ShipNavigation;
+using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Utils;
 using UnityEngine;
 

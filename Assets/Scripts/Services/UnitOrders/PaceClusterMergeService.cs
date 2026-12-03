@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Components.Radar;
-using EmpireAtWar.Components.Ship.Movement;
+using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Entities.BaseEntity.Orders;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.ShipNavigation;
 using UnityEngine;
 using Vector2 = System.Numerics.Vector2;
 

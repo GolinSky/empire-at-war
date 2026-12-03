@@ -1,4 +1,5 @@
 // Frozen pre-optimization kernel for exact route parity.
+using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Services.ShipNavigation;
 using Unity.Burst;
 using Unity.Collections;

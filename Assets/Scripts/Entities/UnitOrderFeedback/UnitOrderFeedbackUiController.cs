@@ -1,4 +1,4 @@
-using static EmpireAtWar.Utils.FormationConversion;
+using static EmpireAtWar.Battle.Navigation.FormationConversion;
 using System.Collections.Generic;
 using EmpireAtWar.Components.Squadrons.Icon;
 using EmpireAtWar.Models.Players;

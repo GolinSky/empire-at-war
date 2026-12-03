@@ -1,6 +1,5 @@
 using System.Reflection;
-using EmpireAtWar.Components.Movement.Formation;
-using EmpireAtWar.Services.ShipNavigation;
+using EmpireAtWar.Battle.Navigation;
 using NUnit.Framework;
 using Unity.Jobs;
 using UnityEngine;

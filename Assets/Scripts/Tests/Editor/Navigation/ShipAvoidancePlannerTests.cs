@@ -1,6 +1,5 @@
 using System.Collections.Generic;
-using EmpireAtWar.Components.Radar;
-using EmpireAtWar.Components.Ship.Movement;
+using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Models.SkirmishCamera;
 using NUnit.Framework;
 using UnityEngine;

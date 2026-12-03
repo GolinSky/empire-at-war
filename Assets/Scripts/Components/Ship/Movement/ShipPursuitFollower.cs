@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Utils;
 using UnityEngine;
 

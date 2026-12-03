@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
-using EmpireAtWar.Components.Movement.Formation;
+using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 using NUnit.Framework;
 

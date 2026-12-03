@@ -1,6 +1,6 @@
 using System;
 using System.IO;
-using EmpireAtWar.Services.ShipNavigation;
+using EmpireAtWar.Battle.Navigation;
 using NUnit.Framework;
 using Unity.Mathematics;
 using UnityEngine;

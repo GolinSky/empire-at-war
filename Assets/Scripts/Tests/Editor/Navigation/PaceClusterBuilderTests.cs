@@ -1,8 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
-using EmpireAtWar.Components.Radar;
+using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Entities.BaseEntity.Orders;
-using EmpireAtWar.Services.ShipNavigation;
 using EmpireAtWar.Services.UnitOrders;
 using NUnit.Framework;
 using UnityEngine;

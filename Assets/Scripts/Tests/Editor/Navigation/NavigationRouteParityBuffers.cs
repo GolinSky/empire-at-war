@@ -1,4 +1,5 @@
 using System;
+using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Services.ShipNavigation;
 using Unity.Collections;
 using Unity.Mathematics;
