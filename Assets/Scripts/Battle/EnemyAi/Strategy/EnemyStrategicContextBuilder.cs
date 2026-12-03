@@ -164,10 +164,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly Predicate<HostileSighting> _includeDefender;
         private readonly Predicate<HostileSighting> _includeRouteThreat;
         private readonly Predicate<HostileSighting> _includeWithdrawBlocker;
-        private readonly Predicate<GameEntity> _includeNearbyOwn;
         private readonly Func<Vector3, bool> _isNearHostileBase;
+        // IsDefended's centre for _includeDefender; EnemyNearbyForces keeps its own centre scratch.
         private Vector3 _nearbyCenter;
-        private float _nearbyRadiusSquared;
+        private readonly EnemyNearbyForces _nearby;
         private Vector3 _routeOrigin;
         private Vector3 _routeDestination;
         private Vector3 _routeSegment;
@@ -392,7 +392,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _includeDefender = IncludeDefender;
             _includeRouteThreat = IncludeRouteThreat;
             _includeWithdrawBlocker = IncludeWithdrawBlocker;
-            _includeNearbyOwn = IncludeNearbyOwn;
+            _nearby = new EnemyNearbyForces(owner, playerRoster, forceBuilder, worldSnapshot, _teamPicture, vision, _intel);
             _isNearHostileBase = IsNearHostileBase;
             _includeRouteDefender = IncludeRouteDefender;
             _zoneObjectives = new EnemyZoneObjectiveCollector(zones, playerRoster, worldSnapshot, vision, _teamPicture,
@@ -436,7 +436,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             _includeDefender = IncludeDefender;
             _includeRouteThreat = IncludeRouteThreat;
             _includeWithdrawBlocker = IncludeWithdrawBlocker;
-            _includeNearbyOwn = IncludeNearbyOwn;
+            _nearby = new EnemyNearbyForces(_owner, _playerRoster, _forceBuilder, _worldSnapshot, _teamPicture, _vision,
+                _intel);
             _isNearHostileBase = IsNearHostileBase;
             _includeRouteDefender = IncludeRouteDefender;
             _zoneObjectives = new EnemyZoneObjectiveCollector(_zones, _playerRoster, _worldSnapshot, _vision, _teamPicture,
@@ -1047,7 +1048,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 EnemyZoneObjectiveCollector.AddAlliedArmedStructures(_reachOwnForce, _worldSnapshot, _playerRoster,
                     _forceBuilder, _owner.Id, area, LOCAL_ENGAGEMENT_RADIUS);
-                AddTeamStations(_reachOwnForce, area, LOCAL_ENGAGEMENT_RADIUS);
+                _nearby.AddTeamStations(_reachOwnForce, area, LOCAL_ENGAGEMENT_RADIUS);
             }
             return EnemyFleetRating.Rate(_reachOwnForce, _reachHostileForce, own, ownValue, _ownCredits,
                 _hostileIncomeCredits, _ratedOwnForce, _ratedHostileForce);
@@ -1301,7 +1302,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 Vector3 station = ownBase.GetFacade<IEntityTransformFacade>().Transform.position;
                 _includeStationThreat ??= sighting => _stationThreats.Contains(sighting.EntityId);
                 _forceBuilder.BuildKnown(_baseThreatForce, _intel, now, _includeStationThreat);
-                BuildOwnNear(_stationDefenders, station, LOCAL_ENGAGEMENT_RADIUS);
+                _nearby.BuildOwnNear(_stationDefenders, station, LOCAL_ENGAGEMENT_RADIUS);
                 _teamPicture.Cooperation.RequestDefense(_owner.Id, station, now, _baseThreatForce, _stationDefenders);
             }
             else _teamPicture.Cooperation.ClearDefense(_owner.Id);
@@ -1313,8 +1314,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             _forceBuilder.Build(_ownTeamForce, entity => _playerRoster.IsAllied(_owner.Id, entity.Owner));
             _forceBuilder.BuildKnown(_focusTeamForce, _intel, Time.time,
                 sighting => _playerRoster.IsHostile(_owner.Id, sighting.Owner));
-            BuildOwnNear(_localOwnForce, origin, LOCAL_ENGAGEMENT_RADIUS);
-            BuildHostilesNear(_localThreatForce, origin, LOCAL_ENGAGEMENT_RADIUS);
+            _nearby.BuildOwnNear(_localOwnForce, origin, LOCAL_ENGAGEMENT_RADIUS);
+            _nearby.BuildHostilesNear(_localThreatForce, origin, LOCAL_ENGAGEMENT_RADIUS);
             UpdateRecovery(origin, ownBase, now);
             return _stationPressure.HasPressure;
         }
@@ -3006,7 +3007,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _includeHumanStationThreat ??= sighting => _playerRoster.IsHostile(_owner.Id, sighting.Owner) &&
                     PlanarDistance(ToVector(sighting.Position), _humanStationCenter) <= LOCAL_ENGAGEMENT_RADIUS;
                 _forceBuilder.BuildKnown(_humanStationAttackers, _intel, now, _includeHumanStationThreat);
-                BuildOwnNear(_humanStationDefenders, station.Position, LOCAL_ENGAGEMENT_RADIUS);
+                _nearby.BuildOwnNear(_humanStationDefenders, station.Position, LOCAL_ENGAGEMENT_RADIUS);
                 _teamPicture.Cooperation.RequestDefense(station.Owner, station.Position, now, _humanStationAttackers,
                     _humanStationDefenders);
             }
@@ -3289,14 +3290,14 @@ namespace EmpireAtWar.Battle.EnemyAi
                     }
                 }
             }
-            BuildHostilesNear(_localThreatForce, origin, LOCAL_ENGAGEMENT_RADIUS);
-            BuildOwnNear(_localOwnForce, origin, LOCAL_ENGAGEMENT_RADIUS);
+            _nearby.BuildHostilesNear(_localThreatForce, origin, LOCAL_ENGAGEMENT_RADIUS);
+            _nearby.BuildOwnNear(_localOwnForce, origin, LOCAL_ENGAGEMENT_RADIUS);
             float deathDistance = PlanarDistance(origin, _lastDeathPosition);
             if (!_groupScoped || now - _lastDeathTime > DEATH_RERATE_SECONDS ||
                 deathDistance <= DEATH_RERATE_MIN_DISTANCE || deathDistance > LOCAL_ENGAGEMENT_RADIUS) return origin;
-            BuildHostilesNear(_deathThreatForce, _lastDeathPosition, LOCAL_ENGAGEMENT_RADIUS);
+            _nearby.BuildHostilesNear(_deathThreatForce, _lastDeathPosition, LOCAL_ENGAGEMENT_RADIUS);
             if (_deathThreatForce.IsEmpty) return origin;
-            BuildOwnNear(_deathOwnForce, _lastDeathPosition, LOCAL_ENGAGEMENT_RADIUS);
+            _nearby.BuildOwnNear(_deathOwnForce, _lastDeathPosition, LOCAL_ENGAGEMENT_RADIUS);
             if (!_localThreatForce.IsEmpty && CombatMatchup.Advantage(_deathOwnForce, _deathThreatForce) >=
                 CombatMatchup.Advantage(_localOwnForce, _localThreatForce)) return origin;
             _localThreatForce.CopyFrom(_deathThreatForce);
@@ -3534,7 +3535,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             Vector3 position = target.GetFacade<IEntityTransformFacade>().Transform.position;
             _strikeScratchForce.Clear();
             _zoneObjectives.AddStaticDefenders(_strikeScratchForce, position);
-            AddHostileStations(_strikeScratchForce, position, LOCAL_ENGAGEMENT_RADIUS);
+            _nearby.AddHostileStations(_strikeScratchForce, position, LOCAL_ENGAGEMENT_RADIUS);
             return !_strikeScratchForce.IsEmpty && CombatMatchup.Advantage(group, _strikeScratchForce) < 1f;
         }
 
@@ -3780,80 +3781,6 @@ namespace EmpireAtWar.Battle.EnemyAi
         public static bool CanThreatenStation(float distance, float stationRadius, float hostileRadius, float weaponRange)
         {
             return weaponRange > 0f && distance <= stationRadius + hostileRadius + weaponRange;
-        }
-
-        /// <summary>
-        /// Allied ships, squadrons, armed structures and stations within <paramref name="radius"/> of
-        /// <paramref name="center"/> (ground plane), healed by the allied repairers covering the centre.
-        /// </summary>
-        private void BuildOwnNear(ForceComposition force, Vector3 center, float radius)
-        {
-            _nearbyCenter = center;
-            _nearbyRadiusSquared = radius * radius;
-            _forceBuilder.Build(force, _includeNearbyOwn);
-            EnemyZoneObjectiveCollector.AddAlliedArmedStructures(force, _worldSnapshot, _playerRoster, _forceBuilder,
-                _owner.Id, center, radius);
-            AddTeamStations(force, center, radius);
-            EnemyZoneObjectiveCollector.AddAlliedRepairSources(force, _worldSnapshot, _playerRoster, _owner.Id, center);
-        }
-
-        /// <summary>W62: the team's stations within <paramref name="radius"/> fight in a local fight there.</summary>
-        private void AddTeamStations(ForceComposition force, Vector3 center, float radius)
-        {
-            IReadOnlyList<AiWorldSnapshot.Entry> bases = _worldSnapshot.Bases;
-            for (int i = 0; i < bases.Count; i++)
-            {
-                AiWorldSnapshot.Entry station = bases[i];
-                if (_playerRoster.IsAllied(_owner.Id, station.Owner) && !station.Entity.Status.IsDestroyed &&
-                    PlanarDistance(station.Position, center) <= radius) _forceBuilder.AddStation(force, station.Entity);
-            }
-        }
-
-        /// <summary>
-        /// W62: known hostile stations within <paramref name="radius"/> fight in a local fight there. A station seen
-        /// once stays known while it stands, like a platform.
-        /// </summary>
-        private void AddHostileStations(ForceComposition force, Vector3 center, float radius)
-        {
-            IReadOnlyList<AiWorldSnapshot.Entry> bases = _worldSnapshot.Bases;
-            for (int i = 0; i < bases.Count; i++)
-            {
-                AiWorldSnapshot.Entry station = bases[i];
-                if (!_playerRoster.IsHostile(_owner.Id, station.Owner) || station.Entity.Status.IsDestroyed ||
-                    PlanarDistance(station.Position, center) > radius) continue;
-                if (_vision.IsVisible(_owner.Id, station.Entity)) _intel.RememberStructure(station.Id);
-                else if (!_intel.IsStructureKnown(station.Id)) continue;
-                _forceBuilder.AddStation(force, station.Entity);
-            }
-        }
-
-        private bool IncludeNearbyOwn(GameEntity entity)
-        {
-            if (!_playerRoster.IsAllied(_owner.Id, entity.Owner)) return false;
-            Vector3 offset = entity.GetFacade<IEntityTransformFacade>().Transform.position - _nearbyCenter;
-            offset.y = 0f;
-            return offset.sqrMagnitude <= _nearbyRadiusSquared;
-        }
-
-        /// <summary>
-        /// Known hostile ships, squadrons, armed structures and stations within <paramref name="radius"/> of
-        /// <paramref name="center"/> (ground plane), healed by the known hostile repairers covering the centre. Without
-        /// the structures a fight under hostile platforms reads as even.
-        /// </summary>
-        private void BuildHostilesNear(ForceComposition force, Vector3 center, float radius)
-        {
-            float radiusSquared = radius * radius;
-            _teamPicture.BuildKnownFromConfident(force, sighting =>
-            {
-                Vector3 offset = ToVector(sighting.Position) - center;
-                offset.y = 0f;
-                return offset.sqrMagnitude <= radiusSquared;
-            });
-            EnemyZoneObjectiveCollector.AddArmedStructures(force, _worldSnapshot, _playerRoster, _vision, _forceBuilder,
-                _intel, _owner.Id, center, radius);
-            AddHostileStations(force, center, radius);
-            EnemyZoneObjectiveCollector.AddHostileRepairSources(force, _worldSnapshot, _playerRoster, _vision, _intel,
-                _owner.Id, center);
         }
 
         private GameEntity FindClosestEntity(Predicate<GameEntity> hasRole, Predicate<PlayerId> includeOwner, Vector3 origin)
