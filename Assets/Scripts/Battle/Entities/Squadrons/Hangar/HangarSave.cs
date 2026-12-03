@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace EmpireAtWar.Platform.Saves
+namespace EmpireAtWar.Battle.Entities.Squadrons
 {
     /// <summary>Bay reserves and the launch timer; disabled bays follow from the restored hangar hardpoints.</summary>
     [Serializable]

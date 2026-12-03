@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using EmpireAtWar.Battle.Abilities;
 
-namespace EmpireAtWar.Platform.Saves
+namespace EmpireAtWar.Battle.Abilities
 {
     [Serializable]
     public sealed class AbilitySlotSave

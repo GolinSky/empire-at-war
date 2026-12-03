@@ -1,3 +1,5 @@
+using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Health;
 using System;
 using System.IO;
 using System.Linq;

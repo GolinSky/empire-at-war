@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace EmpireAtWar.Platform.Saves
+namespace EmpireAtWar.Battle.Health
 {
     /// <summary>
     /// Health as fractions of the maximum: research and fleet command rescale maxima after a load,

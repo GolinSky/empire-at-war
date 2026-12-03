@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using EmpireAtWar.Battle.Players;
 
-namespace EmpireAtWar.Platform.Saves
+namespace EmpireAtWar.Battle.Orders
 {
     [Serializable]
     public sealed class ControlGroupSave

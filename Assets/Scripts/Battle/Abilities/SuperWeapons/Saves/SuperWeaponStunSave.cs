@@ -4,7 +4,7 @@ using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities;
 using UnityEngine;
 
-namespace EmpireAtWar.Platform.Saves
+namespace EmpireAtWar.Battle.Abilities
 {
     [Serializable]
     public sealed class SuperWeaponStunSave

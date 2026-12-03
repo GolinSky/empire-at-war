@@ -1,10 +1,13 @@
+using EmpireAtWar.Battle.Orders;
+using EmpireAtWar.Battle.Abilities;
+using EmpireAtWar.Battle.Health;
 using System;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Players;
 using UnityEngine;
 
-namespace EmpireAtWar.Platform.Saves
+namespace EmpireAtWar.Battle.Entities
 {
     /// <summary>One living ship or squadron: identity, pose, health and order. Abilities and hangar are filled in by the save service.</summary>
     [Serializable]

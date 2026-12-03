@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace EmpireAtWar.Platform.Saves
+namespace EmpireAtWar.Battle.Entities.Squadrons
 {
     /// <summary>A squadron a hangar bay launched; losing it frees the bay for a replacement.</summary>
     [Serializable]

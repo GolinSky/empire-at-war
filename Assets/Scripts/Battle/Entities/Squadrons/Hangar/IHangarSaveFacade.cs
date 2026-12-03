@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Platform.Saves;
 
 namespace EmpireAtWar.Battle.Entities.Squadrons
 {

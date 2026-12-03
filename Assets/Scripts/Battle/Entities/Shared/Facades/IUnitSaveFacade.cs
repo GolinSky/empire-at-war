@@ -1,4 +1,4 @@
-using EmpireAtWar.Platform.Saves;
+using EmpireAtWar.Battle.Health;
 
 namespace EmpireAtWar.Battle.Entities
 {

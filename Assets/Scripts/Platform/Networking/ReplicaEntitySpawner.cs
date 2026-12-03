@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Health;
 using System;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Structures;

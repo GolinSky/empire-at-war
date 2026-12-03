@@ -4,7 +4,7 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Players;
 using UnityEngine;
 
-namespace EmpireAtWar.Platform.Saves
+namespace EmpireAtWar.Battle.Economy
 {
     /// <summary>A saved purchase: its <see cref="UnitRequestKey"/> plus remaining build time.</summary>
     [Serializable]

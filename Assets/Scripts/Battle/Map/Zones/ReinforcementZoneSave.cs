@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using EmpireAtWar.Battle.Players;
 
-namespace EmpireAtWar.Platform.Saves
+namespace EmpireAtWar.Battle.Map
 {
     /// <summary>One reinforcement relay, matched by its index in the seeded map layout.</summary>
     [Serializable]

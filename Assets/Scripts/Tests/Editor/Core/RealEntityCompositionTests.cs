@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Ui.Hud;
 using System;
 using System.Collections.Generic;

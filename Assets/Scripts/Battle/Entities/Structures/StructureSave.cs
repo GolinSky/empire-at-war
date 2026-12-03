@@ -1,3 +1,5 @@
+using EmpireAtWar.Battle.Entities.Squadrons;
+using EmpireAtWar.Battle.Health;
 using System;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
@@ -5,7 +7,7 @@ using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Battle.Players;
 using UnityEngine;
 
-namespace EmpireAtWar.Platform.Saves
+namespace EmpireAtWar.Battle.Entities.Structures
 {
     /// <summary>One living station, mining facility or defense platform; its level follows the owner's station level.</summary>
     [Serializable]

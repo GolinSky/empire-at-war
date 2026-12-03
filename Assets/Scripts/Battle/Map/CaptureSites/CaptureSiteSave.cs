@@ -3,7 +3,7 @@ using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using UnityEngine;
 
-namespace EmpireAtWar.Platform.Saves
+namespace EmpireAtWar.Battle.Map
 {
     /// <summary>One capture site, matched by its index in the seeded map layout.</summary>
     [Serializable]

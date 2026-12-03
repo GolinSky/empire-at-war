@@ -7,7 +7,6 @@ using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Core;
 using EmpireAtWar.Platform.Camera;
 using EmpireAtWar.Platform.Input;
-using EmpireAtWar.Platform.Saves;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;

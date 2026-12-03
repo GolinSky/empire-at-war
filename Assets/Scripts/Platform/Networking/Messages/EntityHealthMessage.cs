@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Health;
 using Mirror;
 
 namespace EmpireAtWar.Services.Networking.Messages

@@ -6,7 +6,7 @@ using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Orders;
 using UnityEngine;
 
-namespace EmpireAtWar.Platform.Saves
+namespace EmpireAtWar.Battle.Orders
 {
     /// <summary>
     /// The unit's current order; a load issues it again through the unit's order facades.

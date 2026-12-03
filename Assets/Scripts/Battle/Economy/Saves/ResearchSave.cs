@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine;
 using EmpireAtWar.Battle.Economy;
 
-namespace EmpireAtWar.Platform.Saves
+namespace EmpireAtWar.Battle.Economy
 {
     [Serializable]
     public sealed class ResearchSave

@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using EmpireAtWar.Battle.Flow;
 
-namespace EmpireAtWar.Platform.Saves
+namespace EmpireAtWar.Battle.Flow
 {
     /// <summary>Survival progress: the wave and its phase, plus the wave director's queue.</summary>
     [Serializable]
