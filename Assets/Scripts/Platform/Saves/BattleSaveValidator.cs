@@ -286,7 +286,7 @@ namespace EmpireAtWar.Platform.Saves
                     (rosters.TryGetValue(unit.Owner, out FactionRoster roster) && !UnitRequestSave.CanRestoreShip(roster, shipType)))
                     throw new InvalidDataException($"Ship {shipType} cannot be restored for {unit.Owner}.");
                 ShipData data = _assets.Load<ShipData>(shipsData.GetShipDataPath(shipType));
-                ShipEntity view = _assets.LoadComponent<ShipEntity>(shipType + "ShipView");
+                ShipEntity view = _assets.LoadComponent<ShipEntity>(ShipAssets.GetViewKey(shipType));
                 UnitHealthSave health = unit.Health;
                 (int legacyCount, int currentCount) = shipType switch
                 {

@@ -51,7 +51,7 @@ namespace EmpireAtWar.Battle.Flow
                 foreach (ShipType ship in factions.Get(faction).Ships.Keys)
                 {
                     assets.BeginPreload<ShipData>(ships.GetShipDataPath(ship));
-                    if (PreloadShipViewBeforeRunning(ship)) assets.BeginPreload<GameObject>(ship + "ShipView");
+                    if (PreloadShipViewBeforeRunning(ship)) assets.BeginPreload<GameObject>(ShipAssets.GetViewKey(ship));
                 }
             }
             foreach (string key in PreviewKeys(assets, battle, factions)) assets.BeginPreload<GameObject>(key);
@@ -82,7 +82,7 @@ namespace EmpireAtWar.Battle.Flow
             {
                 foreach (ShipType ship in factions.Get(faction).Ships.Keys)
                 {
-                    if (!PreloadShipViewBeforeRunning(ship)) views.Add(ship + "ShipView");
+                    if (!PreloadShipViewBeforeRunning(ship)) views.Add(ShipAssets.GetViewKey(ship));
                     AddWreck(wrecks, assets.Load<ShipData>(ships.GetShipDataPath(ship)).Wreck);
                 }
                 if (stations.TryGetWrecks(faction, out StationLevelWrecks stationWrecks))

@@ -10,8 +10,6 @@ namespace EmpireAtWar.Battle.Entities.Ships
 {
     public sealed class ShipSpawnClearance : IShipSpawnClearance
     {
-        // Matches ShipInstaller's prefab path: "<ShipType>" + "Ship" + "View".
-        private const string SHIP_VIEW_SUFFIX = "ShipView";
 
         private readonly IAssetService _assetService;
         private readonly ISpawnFacing _stationFacingService;
@@ -141,7 +139,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 return hull;
             }
 
-            BoxCollider collider = _assetService.LoadComponent<BoxCollider>(shipType + SHIP_VIEW_SUFFIX);
+            BoxCollider collider = _assetService.LoadComponent<BoxCollider>(ShipAssets.GetViewKey(shipType));
             Vector3 scale = collider.transform.lossyScale;
             ShipData shipData = _assetService.Load<ShipData>(_shipsData.GetShipDataPath(shipType));
             hull = new Hull(new Bounds(collider.center, collider.size), scale, shipData.Height);

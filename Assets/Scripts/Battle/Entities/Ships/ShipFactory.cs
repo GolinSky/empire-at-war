@@ -40,7 +40,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         {
             ShipData data = Assets.Load<ShipData>(_shipsData.GetShipDataPath(shipType));
             FactionType shipFaction = _factions.GetShipFaction(shipType, _players.Get(owner).Faction);
-            return Spawn(Assets.LoadComponent<Ship>(shipType + "ShipView"), position, Quaternion.identity,
+            return Spawn(Assets.LoadComponent<Ship>(ShipAssets.GetViewKey(shipType)), position, Quaternion.identity,
                 (builder, view) => new ShipInstaller(view, data, _localPlayer, owner, entityId, position, shipType, pose,
                     shipFaction).Install(builder));
         }
