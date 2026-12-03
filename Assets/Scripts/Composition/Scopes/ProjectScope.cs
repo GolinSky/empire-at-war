@@ -1,3 +1,4 @@
+using EmpireAtWar.Ui.Hud;
 using System;
 using System.Threading;
 using EmpireAtWar.Battle.Economy;
@@ -57,7 +58,7 @@ namespace EmpireAtWar.Composition
             try
             {
                 await _assetLoader.InitializeAsync(cancellationToken);
-                BattlePreloader = new BattleAssetPreloader(_assetLoader);
+                BattlePreloader = new BattleAssetPreloader(_assetLoader, new UiBattlePreload());
                 assets.BeginPreload<GameData>(nameof(GameData));
                 assets.BeginPreload<SceneData>(nameof(SceneData));
                 assets.BeginPreload<MusicAudioData>(nameof(MusicAudioData));

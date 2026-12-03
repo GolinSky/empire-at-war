@@ -1,3 +1,4 @@
+using EmpireAtWar.Ui.Hud;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -40,7 +41,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Prepare_TransfersTypedCacheAndItsHandleOwnership(GameMode mode, FactionType first, FactionType second)
         {
             using (var loader = new EditorAssetLoader())
-            using (var preloader = new BattleAssetPreloader(loader))
+            using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload()))
             {
                 preloader.PrepareAsync(CreateBattle(mode, first, second), true, CancellationToken.None).GetAwaiter().GetResult();
                 int loadedCount = loader.Handles.Count;
@@ -100,7 +101,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             BattleDefinition battle = CreateBattle(GameMode.Skirmish, first, second);
             using (var loader = new EditorAssetLoader())
-            using (var preloader = new BattleAssetPreloader(loader))
+            using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload()))
             {
                 preloader.PrepareAsync(battle, false, CancellationToken.None).GetAwaiter().GetResult();
                 using (CachedAssetService assets = preloader.TakeAssets())
@@ -149,7 +150,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             using (var cancellation = new CancellationTokenSource())
             using (var loader = new EditorAssetLoader())
-            using (var preloader = new BattleAssetPreloader(loader))
+            using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload()))
             {
                 if (cancel)
                     loader.AfterLoad = () => { if (loader.Handles.Count == 4) cancellation.Cancel(); };

@@ -1,3 +1,4 @@
+using EmpireAtWar.Ui.Hud;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -1473,7 +1474,7 @@ namespace EmpireAtWar.Tests.Editor
                 typeof(ProjectScope).GetProperty(nameof(ProjectScope.GameData))
                     .SetValue(project, Object.Instantiate(assets.Load<GameData>(nameof(GameData))));
                 typeof(ProjectScope).GetProperty(nameof(ProjectScope.BattlePreloader))
-                    .SetValue(project, new BattleAssetPreloader(loader));
+                    .SetValue(project, new BattleAssetPreloader(loader, new UiBattlePreload()));
             }
             return scope;
         }

@@ -8,12 +8,14 @@ namespace EmpireAtWar.Platform.Assets
     public sealed class BattleAssetPreloader : IDisposable
     {
         private readonly IAssetHandleLoader _loader;
+        private readonly IBattlePreloadContribution _ui;
         private CachedAssetService _pendingAssets;
         private bool _isReady;
 
-        public BattleAssetPreloader(IAssetHandleLoader loader)
+        public BattleAssetPreloader(IAssetHandleLoader loader, IBattlePreloadContribution ui)
         {
             _loader = loader;
+            _ui = ui;
         }
 
         public async Awaitable PrepareAsync(BattleDefinition battle, bool restoresSave, CancellationToken cancellationToken)
@@ -23,7 +25,7 @@ namespace EmpireAtWar.Platform.Assets
             _pendingAssets = assets;
             try
             {
-                await BattleAssetPreload.LoadAsync(assets, battle, restoresSave, cancellationToken);
+                await BattleAssetPreload.LoadAsync(assets, battle, restoresSave, _ui, cancellationToken);
                 cancellationToken.ThrowIfCancellationRequested();
                 _isReady = true;
             }

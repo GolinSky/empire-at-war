@@ -17,10 +17,6 @@ using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Core;
 using EmpireAtWar.Platform.Assets;
 using EmpireAtWar.Platform.Camera;
-using EmpireAtWar.Ui.Base.Tooltip;
-using EmpireAtWar.Ui.Hud.Map;
-using EmpireAtWar.Ui.Hud.ShipSelection;
-using EmpireAtWar.Ui.Hud.UnitOverlays;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Flow
@@ -41,9 +37,9 @@ namespace EmpireAtWar.Battle.Flow
             { MiningFacilityType.CommonMiner, MiningFacilityType.AsteroidMiner, MiningFacilityType.TibannaGasStation };
 
         public static async Awaitable LoadAsync(CachedAssetService assets, BattleDefinition battle, bool restoresSave,
-            CancellationToken cancellationToken)
+            IBattlePreloadContribution ui, CancellationToken cancellationToken)
         {
-            BeginShared(assets, battle);
+            BeginShared(assets, battle, ui);
             await assets.CompletePreloadsAsync(cancellationToken);
 
             FactionCatalog factions = assets.Load<FactionCatalog>(nameof(FactionCatalog));
@@ -156,7 +152,7 @@ namespace EmpireAtWar.Battle.Flow
             return squadrons;
         }
 
-        private static void BeginShared(CachedAssetService assets, BattleDefinition battle)
+        private static void BeginShared(CachedAssetService assets, BattleDefinition battle, IBattlePreloadContribution ui)
         {
             assets.BeginPreload<FactionCatalog>(nameof(FactionCatalog));
             assets.BeginPreload<ShipsData>(nameof(ShipsData));
@@ -170,12 +166,9 @@ namespace EmpireAtWar.Battle.Flow
             assets.BeginPreload<LayerData>(nameof(LayerData));
             assets.BeginPreload<ReinforcementData>(nameof(ReinforcementData));
             assets.BeginPreload<MatchupRules>(nameof(MatchupRules));
-            assets.BeginPreload<HardPointOverlayData>(nameof(HardPointOverlayData));
-            assets.BeginPreload<TooltipSettings>(nameof(TooltipSettings));
-            assets.BeginPreload<TooltipIconData>(nameof(TooltipIconData));
-            assets.BeginPreload<ShipUiData>(nameof(ShipUiData));
+            // Same batch as before; MiniMapData now starts one slot earlier (loads in a batch run concurrently).
+            ui.BeginShared(assets);
             assets.BeginPreload<ShipAbilityCatalog>(nameof(ShipAbilityCatalog));
-            assets.BeginPreload<MiniMapData>(nameof(MiniMapData));
             assets.BeginPreload<CameraData>(nameof(CameraData));
             assets.BeginPreload<CinematicCameraData>(nameof(CinematicCameraData));
             assets.BeginPreload<SharedSelectionData>(nameof(SharedSelectionData));
