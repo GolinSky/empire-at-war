@@ -897,15 +897,14 @@ namespace EmpireAtWar.Tests.Editor
                 new EntityLocator(), null, roster, null, new TeamIntelRegistry(), null,
                 roster.Get(TestPlayers.Enemy), null, new TestHazards(), zones, null,
                 new EnemyStationPressureTracker(), null);
-            MethodInfo route = typeof(EnemyStrategicContextBuilder).GetMethod("RouteAroundHostileCentre",
-                BindingFlags.Instance | BindingFlags.NonPublic);
+            EnemyRouteSafety route = builder.RouteSafety;
             Vector3 origin = new Vector3(-2000f, 0f, 0f);
             Vector3 target = new Vector3(2000f, 0f, 100f);
 
-            var waypoint = (Vector3)route.Invoke(builder, new object[] { origin, target });
-            var inCentre = (Vector3)route.Invoke(builder, new object[] { origin, Vector3.right * 5f });
+            Vector3 waypoint = route.RouteAroundHostileCentre(origin, target);
+            Vector3 inCentre = route.RouteAroundHostileCentre(origin, Vector3.right * 5f);
             zones.Zones[0].Restore(TestPlayers.Enemy, PlayerId.None, 0f, false);
-            var ownCentre = (Vector3)route.Invoke(builder, new object[] { origin, target });
+            Vector3 ownCentre = route.RouteAroundHostileCentre(origin, target);
 
             Assert.That(waypoint, Is.Not.EqualTo(target));
             Assert.That(new Vector2(waypoint.x, waypoint.z).magnitude, Is.GreaterThan(2f * zones.Zones[0].Radius),
@@ -1278,10 +1277,9 @@ namespace EmpireAtWar.Tests.Editor
             BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
             ForceComposition ownForce = builder.Group.OwnForce;
             for (int i = 0; i < ownShipCount; i++) ownForce.AddNew(profile, false);
-            MethodInfo defended = typeof(EnemyStrategicContextBuilder).GetMethod("IsDefended", flags);
 
             // Entity id 0 has no cached structure threat, so the defenders are read from intel at the position.
-            Assert.That(defended.Invoke(builder, new object[] { 0L, Vector3.zero, 0f }), Is.EqualTo(expectedDefended));
+            Assert.That(builder.RouteSafety.IsDefended(0L, Vector3.zero, 0f), Is.EqualTo(expectedDefended));
         }
 
         // Hostiles on the way no longer block a raid (the encounter is a local fight or a pull-back);
@@ -3533,9 +3531,8 @@ namespace EmpireAtWar.Tests.Editor
                 EnemyStrategicContextBuilder builder = CaptureBuilder(roster, zones, new SiteSource(), hazards, navigation);
                 List<IShipEntity> ships = builder.Group.OwnShips;
                 ((FakeShip)ships[0]).WorldPosition = Vector3.zero;
-                MethodInfo findAnchor = typeof(EnemyStrategicContextBuilder)
-                    .GetMethod("FindRetreatAnchor", BindingFlags.Instance | BindingFlags.NonPublic);
-                Assert.That(findAnchor.Invoke(builder, new object[] { Vector3.zero, null }), Is.EqualTo(anchor));
+                EnemyRouteSafety routeSafety = builder.RouteSafety;
+                Assert.That(routeSafety.FindRetreatAnchor(Vector3.zero, null), Is.EqualTo(anchor));
 
                 Vector2Range range = new Vector2Range();
                 Type rangeType = range.GetType().BaseType;
@@ -3554,10 +3551,10 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(retreat.Destination, Is.EqualTo(anchor));
                 Assert.That(navigation.IsPositionClear(anchor, retreat.NavigationRadius), Is.False,
                     "The real retreat route must reserve its destination before the next strategic evaluation.");
-                Assert.That(findAnchor.Invoke(builder, new object[] { Vector3.zero, null }), Is.EqualTo(anchor));
+                Assert.That(routeSafety.FindRetreatAnchor(Vector3.zero, null), Is.EqualTo(anchor));
 
                 obstacles.Contacts.Add(new ObstacleContact(anchor, 30f, false));
-                Assert.That(findAnchor.Invoke(builder, new object[] { Vector3.zero, null }), Is.Null,
+                Assert.That(routeSafety.FindRetreatAnchor(Vector3.zero, null), Is.Null,
                     "Ignoring destination reservations must still reject static obstacles.");
                 obstacles.Contacts.Clear();
                 SerializedObject serialized = new SerializedObject(hazardData);
@@ -3565,7 +3562,7 @@ namespace EmpireAtWar.Tests.Editor
                 serialized.ApplyModifiedPropertiesWithoutUndo();
                 hazards.Sources = new IHazardSource[]
                     { TestHazards.CreateEllipse(hazardData, anchor, Vector3.right, 20f, 20f) };
-                Assert.That(findAnchor.Invoke(builder, new object[] { Vector3.zero, null }), Is.Null,
+                Assert.That(routeSafety.FindRetreatAnchor(Vector3.zero, null), Is.Null,
                     "Ignoring destination reservations must still reject increased ion risk.");
             }
             finally

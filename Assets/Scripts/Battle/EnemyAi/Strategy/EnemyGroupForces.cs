@@ -85,12 +85,20 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal float OwnCredits { get; set; }
         internal float HostileIncomeCredits { get; set; }
 
+        /// <summary>Why the capture objective was chosen or dropped; capture selection and route safety append to it.</summary>
+        internal string CaptureReason { get; set; }
+
         // Lent by the context until the next Build.
         internal Dictionary<IShipEntity, GameEntity> Receivers { get; } = new Dictionary<IShipEntity, GameEntity>();
         internal Dictionary<IShipEntity, ForceComposition> ShipForces { get; } =
             new Dictionary<IShipEntity, ForceComposition>();
         internal Dictionary<GameEntity, ForceComposition> TargetForces { get; } =
             new Dictionary<GameEntity, ForceComposition>();
+
+        internal void AppendCaptureReason(string reason)
+        {
+            if (CaptureReason.Length < 512) CaptureReason += " " + reason;
+        }
 
         /// <summary>Clears the lent collections and returns every pooled force for reuse.</summary>
         internal void ResetLent()

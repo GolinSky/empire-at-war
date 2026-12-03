@@ -1,0 +1,511 @@
+using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Map;
+using EmpireAtWar.Battle.Navigation;
+using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Battle.Vision;
+using EmpireAtWar.Core;
+using static EmpireAtWar.Battle.Navigation.FormationConversion;
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
+
+namespace EmpireAtWar.Battle.EnemyAi
+{
+    /// <summary>
+    /// Objective and route safety for one context builder: reachability, known hostiles along a route, static
+    /// defense, ion cost, the withdraw point, cut-off and retreat anchor, and whether a target is defended.
+    /// </summary>
+    internal sealed class EnemyRouteSafety
+    {
+        /// <summary>A hostile this far ahead on the way back, and this close to it, blocks a pull-back: weapon range (500).</summary>
+        private const float WITHDRAW_BLOCK_REACH = 500f;
+        /// <summary>Ships route this far outside twice the radius of a hostile-held centre: one common weapon range.</summary>
+        private const float CENTRE_ROUTE_MARGIN = 500f;
+        private const float LOCAL_ENGAGEMENT_RADIUS = EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS;
+        /// <summary>G6.3: detour offsets from the route midpoint, in <see cref="LOCAL_ENGAGEMENT_RADIUS"/> units.</summary>
+        private static readonly float[] DETOUR_OFFSETS = { 1.5f, 3f };
+
+        private readonly PlayerSlot _owner;
+        private readonly IPlayerRoster _playerRoster;
+        private readonly AiWorldSnapshot _worldSnapshot;
+        private readonly IReinforcementZoneSource _zones;
+        private readonly TeamAiPicture _teamPicture;
+        private readonly IVisionService _vision;
+        private readonly IShipNavigationService _navigation;
+        private readonly IHazardService _hazards;
+        private readonly EnemyZoneObjectiveCollector _zoneObjectives;
+        private readonly EnemyStationPressureTracker _stationPressure;
+        private readonly EnemyRecoveryAnchor _recovery;
+        private readonly HostileIntelModel _intel;
+        private readonly IEntityLocator _entityLocator;
+        private readonly EnemyGroupForces _group;
+        private readonly ForceComposition _objectiveThreat = new ForceComposition();
+        // ForceCompositionBuilder consumes these predicates synchronously.
+        private readonly Predicate<HostileSighting> _includeDefender;
+        private readonly Predicate<HostileSighting> _includeRouteThreat;
+        private readonly Predicate<HostileSighting> _includeWithdrawBlocker;
+        private Func<Vector3, Vector3, Vector3> _routeVia;
+        // IsDefended's centre for _includeDefender.
+        private Vector3 _defenderCenter;
+        private Vector3 _routeOrigin;
+        private Vector3 _routeDestination;
+        private Vector3 _routeSegment;
+        private float _routeDestinationRadius;
+        private bool _routeEscaping;
+        private string _objectiveSafetyReason;
+
+        public EnemyRouteSafety(PlayerSlot owner, IPlayerRoster playerRoster, AiWorldSnapshot worldSnapshot,
+            IReinforcementZoneSource zones, TeamAiPicture teamPicture, IVisionService vision,
+            IShipNavigationService navigation, IHazardService hazards, EnemyZoneObjectiveCollector zoneObjectives,
+            EnemyStationPressureTracker stationPressure, EnemyRecoveryAnchor recovery, HostileIntelModel intel,
+            IEntityLocator entityLocator, EnemyGroupForces group)
+        {
+            _owner = owner;
+            _playerRoster = playerRoster;
+            _worldSnapshot = worldSnapshot;
+            _zones = zones;
+            _teamPicture = teamPicture;
+            _vision = vision;
+            _navigation = navigation;
+            _hazards = hazards;
+            _zoneObjectives = zoneObjectives;
+            _stationPressure = stationPressure;
+            _recovery = recovery;
+            _intel = intel;
+            _entityLocator = entityLocator;
+            _group = group;
+            _includeDefender = IncludeDefender;
+            _includeRouteThreat = IncludeRouteThreat;
+            _includeWithdrawBlocker = IncludeWithdrawBlocker;
+        }
+
+        /// <summary>Why the last objective check failed; empty when it passed.</summary>
+        internal string ObjectiveSafetyReason => _objectiveSafetyReason;
+
+        /// <summary>G6.3 route for the context; created on first use.</summary>
+        internal Func<Vector3, Vector3, Vector3> RouteVia => _routeVia ??= GetRouteVia;
+
+        /// <summary>
+        /// A capture move whose straight line passes a hostile-held centre goes first to a waypoint beside it:
+        /// <see cref="CENTRE_ROUTE_MARGIN"/> beyond twice the centre radius, on the side the group comes from. A
+        /// target inside the centre, or a group already inside its keep-out circle, keeps the direct line.
+        /// </summary>
+        internal Vector3 RouteAroundHostileCentre(Vector3 origin, Vector3 target)
+        {
+            ReinforcementZone centre = EnemyShipTaskGroupPlanner.GetCentre(_zones.Zones);
+            if (centre == null || centre.Owner.IsNone || !_playerRoster.IsHostile(_owner.Id, centre.Owner) ||
+                EnemyShipTaskGroupPlanner.IsInZone(centre, target)) return target;
+            Vector3 middle = ToVector(ToPoint(centre.Center));
+            float keepOut = 2f * centre.Radius + CENTRE_ROUTE_MARGIN;
+            if (PlanarGeometry.Distance(origin, middle) <= keepOut) return target;
+            Vector3 line = target - origin;
+            line.y = 0f;
+            float length = line.magnitude;
+            if (length < 1f) return target;
+            Vector3 direction = line / length;
+            Vector3 toMiddle = middle - origin;
+            toMiddle.y = 0f;
+            float along = Vector3.Dot(toMiddle, direction);
+            if (along <= 0f || along >= length) return target;
+            Vector3 closest = origin + direction * along;
+            Vector3 side = closest - middle;
+            side.y = 0f;
+            if (side.magnitude >= keepOut) return target;
+            Vector3 normal = side.sqrMagnitude > 1f ? side.normalized : new Vector3(-direction.z, 0f, direction.x);
+            return middle + normal * keepOut;
+        }
+
+        /// <summary>
+        /// Known hostile units near the structure plus the armed structures covering it are more than this group
+        /// can attack.
+        /// </summary>
+        internal bool IsDefended(long entityId, Vector3 position, float now)
+        {
+            if (_teamPicture.TryGetStructureThreat(entityId, out ForceComposition cachedThreat))
+                _objectiveThreat.CopyFrom(cachedThreat);
+            else
+            {
+                _teamPicture.EnsureRefreshed(now);
+                _defenderCenter = position;
+                _teamPicture.BuildKnownFromConfident(_objectiveThreat, _includeDefender);
+            }
+            _zoneObjectives.AddStaticDefenders(_objectiveThreat, position);
+            return !_objectiveThreat.IsEmpty &&
+                CombatMatchup.Advantage(_group.OwnForce, _objectiveThreat) <
+                EnemyAiDifficultyProfile.Get(_owner.Difficulty).RequiredAttackRatio;
+        }
+
+        internal float GetIonCost(Vector3 position)
+        {
+            float cost = 0f;
+            IReadOnlyList<IHazardSource> hazards = _hazards.Sources;
+            for (int i = 0; i < hazards.Count; i++)
+            {
+                IHazardSource hazard = hazards[i];
+                if (hazard.Data.DisablesShields && hazard.Contains(position, 0f, false))
+                    cost += hazard.Data.PathCost;
+            }
+            return cost;
+        }
+
+        internal bool IsObjectiveSafe(Vector3 origin, Vector3 destination, float radius, bool escaping,
+            float safetyScale = 1f, string objectiveId = null)
+        {
+            _objectiveSafetyReason = "";
+            if (_group.OwnShips.Count == 0)
+            {
+                _objectiveSafetyReason = "no ships are available.";
+                return false;
+            }
+            float clearance = escaping ? 0f : float.MaxValue;
+            bool alreadyInside = false;
+            foreach (IShipEntity ship in _group.OwnShips)
+            {
+                clearance = escaping ? Mathf.Max(clearance, ship.NavigationRadius) :
+                    Mathf.Min(clearance, ship.NavigationRadius);
+                float distance = PlanarDistance(ship.WorldPosition, destination);
+                if (escaping && distance > EnemyRecoveryAnchor.LOCAL_ANCHOR_RANGE)
+                {
+                    _objectiveSafetyReason = "retreat destination is too far from a ship in this group.";
+                    return false;
+                }
+                alreadyInside |= distance <= radius;
+            }
+            // Strategic areas ignore transient reservations (including this fleet's own positions).
+            // Tactical formation placement still enforces ship clearance on the issued orders.
+            if (!escaping && !alreadyInside &&
+                _navigation.IsPositionClear(destination, clearance, includeReservations: false) &&
+                !_navigation.IsPositionClear(destination, clearance, includeReservations: true))
+                _group.AppendCaptureReason("transientReservation: ship reservations, including own fleet, ignored for strategic fit.");
+            if (!alreadyInside && !_navigation.IsPositionClear(destination, clearance, includeReservations: false))
+            {
+                bool hasClearPoint = false;
+                for (int i = 0; i < 4; i++)
+                {
+                    float angle = i * Mathf.PI * 0.5f;
+                    Vector3 point = destination + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius * 0.5f;
+                    hasClearPoint |= _navigation.IsPositionClear(point, clearance, includeReservations: false);
+                }
+                if (!hasClearPoint)
+                {
+                    _objectiveSafetyReason = "obstacle: no clear point fits the capturing ships.";
+                    return false;
+                }
+            }
+            if (GetIonCost(destination) > GetIonCost(origin))
+            {
+                _objectiveSafetyReason = "destination ion cost exceeds the current position.";
+                return false;
+            }
+            if (!escaping && objectiveId != null && PlanarDistance(origin, destination) <= Mathf.Epsilon)
+            {
+                ForceComposition cachedThreat = _teamPicture.GetOrBuildObjectiveThreat(objectiveId, destination, radius);
+                return IsThreatSafe(cachedThreat, safetyScale, escaping);
+            }
+            return IsRouteSafe(origin, destination, radius, escaping, safetyScale);
+        }
+
+        /// <summary>
+        /// Hard reachability only: a clear point in the objective fits the group and the destination is not deeper in
+        /// an ion field than the group already is. Hostile strength is the zone verdict's job.
+        /// </summary>
+        internal bool IsDestinationReachable(Vector3 origin, Vector3 destination, float radius)
+        {
+            _objectiveSafetyReason = "";
+            if (_group.OwnShips.Count == 0)
+            {
+                _objectiveSafetyReason = "no ships are available.";
+                return false;
+            }
+            float clearance = float.MaxValue;
+            bool alreadyInside = false;
+            foreach (IShipEntity ship in _group.OwnShips)
+            {
+                clearance = Mathf.Min(clearance, ship.NavigationRadius);
+                alreadyInside |= PlanarDistance(ship.WorldPosition, destination) <= radius;
+            }
+            if (!alreadyInside && !_navigation.IsPositionClear(destination, clearance, includeReservations: false))
+            {
+                bool hasClearPoint = false;
+                for (int i = 0; i < 4; i++)
+                {
+                    float angle = i * Mathf.PI * 0.5f;
+                    Vector3 point = destination + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius * 0.5f;
+                    hasClearPoint |= _navigation.IsPositionClear(point, clearance, includeReservations: false);
+                }
+                if (!hasClearPoint)
+                {
+                    _objectiveSafetyReason = "obstacle: no clear point fits the capturing ships.";
+                    return false;
+                }
+            }
+            if (GetIonCost(destination) > GetIonCost(origin))
+            {
+                _objectiveSafetyReason = "destination ion cost exceeds the current position.";
+                return false;
+            }
+            return true;
+        }
+
+        internal Vector3? FindRetreatAnchor(Vector3 origin, GameEntity ownBase)
+        {
+            if (_group.OwnShips.Count == 0) return null;
+            return _recovery.FindRetreatAnchor(origin, ownBase != null,
+                (position, radius) => IsObjectiveSafe(origin, position, radius, true));
+        }
+
+        /// <summary>
+        /// Where an outmatched group pulls back to: the nearest uncontested team-held zone with no known hostile near
+        /// it, otherwise home. Null (fight in place) while defending the station or a held zone, with no local fight,
+        /// when already at the point, or when a force the group cannot beat stands ahead on the way back (cut off).
+        /// </summary>
+        internal Vector3? FindWithdrawPoint(Vector3 origin, Vector3 home)
+        {
+            if (_group.OwnShips.Count == 0 || _group.LocalThreatForce.IsEmpty || _stationPressure.HasPressure) return null;
+            // N4 (2026-11-30 battle): a fleet already under the hostiles' guns dies on the way out (9 ships lost
+            // retreating at 150 s); it fights where it stands instead.
+            if (IsFleetUnderFire(Time.time)) return null;
+            foreach (AiWorldSnapshot.Entry station in _worldSnapshot.Bases)
+                if (_playerRoster.IsAllied(_owner.Id, station.Owner) &&
+                    PlanarDistance(origin, station.Position) <= LOCAL_ENGAGEMENT_RADIUS) return null;
+            // 2026-11-28: the nearest held zone in a straight line was often across the map, through the centre and
+            // the zones the enemy held; ~37 of ~130 Rebel losses died on the way. A point behind hostile ground is
+            // skipped; with none left the group does not withdraw.
+            Vector3? best = CrossesHostileGround(origin, home) ? (Vector3?)null : home;
+            float bestDistance = best.HasValue ? PlanarDistance(origin, home) : float.PositiveInfinity;
+            foreach (ReinforcementZone zone in _zones.Zones)
+            {
+                if (zone.IsContested || zone.Owner.IsNone || !_playerRoster.IsAllied(_owner.Id, zone.Owner)) continue;
+                if (EnemyShipTaskGroupPlanner.IsInZone(zone, origin)) return null;
+                if (_zoneObjectives.HasHostileNear(zone.Center, zone.Radius)) continue;
+                float distance = PlanarDistance(origin, zone.Center);
+                if (distance >= bestDistance) continue;
+                Vector3 point = ToVector(ToPoint(zone.Center));
+                if (CrossesHostileGround(origin, point)) continue;
+                best = point;
+                bestDistance = distance;
+            }
+            if (!best.HasValue || bestDistance <= FleetCohesion.RADIUS || IsCutOff(origin, best.Value)) return null;
+            return best;
+        }
+
+        /// <summary>
+        /// The straight route passes through a zone a hostile team holds or within <see cref="LOCAL_ENGAGEMENT_RADIUS"/>
+        /// of a hostile station. Ground the group already stands in does not count: it is leaving it.
+        /// </summary>
+        internal bool CrossesHostileGround(Vector3 origin, Vector3 destination)
+        {
+            foreach (ReinforcementZone zone in _zones.Zones)
+                if (!zone.Owner.IsNone && _playerRoster.IsHostile(_owner.Id, zone.Owner) &&
+                    IsRouteThrough(origin, destination, zone.Center, zone.Radius)) return true;
+            foreach (AiWorldSnapshot.Entry station in _worldSnapshot.Bases)
+                if (_playerRoster.IsHostile(_owner.Id, station.Owner) &&
+                    IsRouteThrough(origin, destination, station.Position, LOCAL_ENGAGEMENT_RADIUS)) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// The planar segment from <paramref name="origin"/> to <paramref name="destination"/> comes within
+        /// <paramref name="radius"/> of <paramref name="centre"/>; false when the origin is already inside.
+        /// </summary>
+        internal static bool IsRouteThrough(Vector3 origin, Vector3 destination, Vector3 centre, float radius)
+        {
+            if (PlanarDistance(origin, centre) <= radius) return false;
+            Vector3 segment = destination - origin;
+            segment.y = 0f;
+            Vector3 offset = centre - origin;
+            offset.y = 0f;
+            float lengthSquared = segment.sqrMagnitude;
+            float along = lengthSquared > 0f ? Mathf.Clamp01(Vector3.Dot(offset, segment) / lengthSquared) : 0f;
+            return PlanarDistance(origin + segment * along, centre) <= radius;
+        }
+
+        /// <summary>
+        /// A known force the group cannot beat stands ahead on the way to <paramref name="destination"/>: past the
+        /// current fight and within weapon reach of the route. Hostiles beside or behind the group do not cut it off.
+        /// </summary>
+        internal bool IsCutOff(Vector3 origin, Vector3 destination)
+        {
+            _routeOrigin = origin;
+            _routeSegment = destination - origin;
+            _routeSegment.y = 0f;
+            _teamPicture.BuildKnownFromConfident(_objectiveThreat, _includeWithdrawBlocker);
+            return !_objectiveThreat.IsEmpty && CombatMatchup.Advantage(_group.OwnForce, _objectiveThreat) <=
+                EnemyAiDifficultyProfile.Get(_owner.Difficulty).RetreatAdvantage;
+        }
+
+        private bool IncludeDefender(HostileSighting sighting)
+        {
+            Vector3 offset = ToVector(sighting.Position) - _defenderCenter;
+            offset.y = 0f;
+            return _playerRoster.IsHostile(_owner.Id, sighting.Owner) &&
+                offset.sqrMagnitude <= LOCAL_ENGAGEMENT_RADIUS * LOCAL_ENGAGEMENT_RADIUS;
+        }
+
+        /// <summary>
+        /// G6.3: the destination when the straight route is safe or short; else the first waypoint beside the route
+        /// midpoint from which both legs are safe; else the destination (the transit order fights through).
+        /// </summary>
+        private Vector3 GetRouteVia(Vector3 origin, Vector3 destination)
+        {
+            Vector3 segment = destination - origin;
+            segment.y = 0f;
+            float length = segment.magnitude;
+            if (length < 2f * LOCAL_ENGAGEMENT_RADIUS) return destination;
+            string reason = _objectiveSafetyReason;
+            try
+            {
+                if (IsRouteSafe(origin, destination, 0f, false)) return destination;
+                Vector3 side = new Vector3(-segment.z, 0f, segment.x) / length;
+                Vector3 middle = origin + segment * 0.5f;
+                foreach (float offset in DETOUR_OFFSETS)
+                    for (int sign = -1; sign <= 1; sign += 2)
+                    {
+                        Vector3 via = middle + side * (sign * offset * LOCAL_ENGAGEMENT_RADIUS);
+                        if (_navigation.IsPositionClear(via, 0f, includeReservations: false) &&
+                            IsRouteSafe(origin, via, 0f, false) && IsRouteSafe(via, destination, 0f, false))
+                            return via;
+                    }
+                return destination;
+            }
+            finally
+            {
+                _objectiveSafetyReason = reason;
+            }
+        }
+
+        /// <summary>Known hostiles at the origin, along the route or near the destination are beatable.</summary>
+        private bool IsRouteSafe(Vector3 origin, Vector3 destination, float radius, bool escaping, float safetyScale = 1f)
+        {
+            _routeOrigin = origin;
+            _routeDestination = destination;
+            _routeSegment = destination - origin;
+            _routeSegment.y = 0f;
+            _routeDestinationRadius = LOCAL_ENGAGEMENT_RADIUS + radius;
+            _routeEscaping = escaping;
+            if (IsInsideStaticDefense(origin, destination, radius))
+            {
+                _objectiveSafetyReason = "hostile: the route or destination is inside a visible static defense range.";
+                return false;
+            }
+            _teamPicture.BuildKnownFromConfident(_objectiveThreat, _includeRouteThreat);
+            if (escaping && !_objectiveThreat.IsEmpty)
+            {
+                _objectiveSafetyReason = "hostile: the retreat route crosses a known force.";
+                return false;
+            }
+            return IsThreatSafe(_objectiveThreat, safetyScale, escaping);
+        }
+
+        /// <summary>
+        /// Armed hostile structures (satellites, defend platforms) are not units, so intel never lists them. G6.3: a
+        /// relay a hostile human holds spawns fresh ships, so the route keeps out of it unless it is the destination.
+        /// </summary>
+        private bool IsInsideStaticDefense(Vector3 origin, Vector3 destination, float radius)
+        {
+            IReadOnlyList<AiWorldSnapshot.Entry> structures = _worldSnapshot.RaidStructures;
+            Vector3 segment = destination - origin;
+            segment.y = 0f;
+            float lengthSquared = segment.sqrMagnitude;
+            IReadOnlyList<ReinforcementZone> zones = _zones.Zones;
+            for (int i = 0; i < zones.Count; i++)
+            {
+                ReinforcementZone zone = zones[i];
+                if (zone.Owner.IsNone || !_playerRoster.IsHostile(_owner.Id, zone.Owner) ||
+                    _playerRoster.Get(zone.Owner).IsAi ||
+                    PlanarDistance(destination, zone.Center) <= zone.Radius + radius) continue;
+                Vector3 offset = zone.Center - origin;
+                offset.y = 0f;
+                float t = lengthSquared > 0f ? Mathf.Clamp01(Vector3.Dot(offset, segment) / lengthSquared) : 0f;
+                if (PlanarDistance(zone.Center, origin + segment * t) <= zone.Radius + radius) return true;
+            }
+            for (int i = 0; i < structures.Count; i++)
+            {
+                AiWorldSnapshot.Entry entry = structures[i];
+                if (!EnemyZoneObjectiveCollector.IsArmedHostileStructure(entry, _playerRoster, _vision, _owner.Id))
+                    continue;
+                Vector3 offset = entry.Position - origin;
+                offset.y = 0f;
+                float t = lengthSquared > 0f ? Mathf.Clamp01(Vector3.Dot(offset, segment) / lengthSquared) : 0f;
+                if (PlanarDistance(entry.Position, origin + segment * t) <=
+                    EnemyZoneObjectiveCollector.STATIC_DEFENSE_REACH + radius) return true;
+            }
+            return false;
+        }
+
+        private bool IsThreatSafe(ForceComposition threat, float safetyScale, bool escaping)
+        {
+            if (threat.IsEmpty) return true;
+            float advantage = CombatMatchup.Advantage(_group.GroupScoped ? _group.OwnForce : _group.LocalOwnForce, threat);
+            float threshold = EnemyAiDifficultyProfile.Get(_owner.Difficulty).RetreatAdvantage * safetyScale;
+            if (advantage > threshold) return true;
+            _objectiveSafetyReason = $"hostile: known route/local force advantage {advantage:F2} <= safety threshold {threshold:F2}.";
+            return false;
+        }
+
+        private bool IncludeRouteThreat(HostileSighting sighting)
+        {
+            if (!_playerRoster.IsHostile(_owner.Id, sighting.Owner)) return false;
+            Vector3 position = ToVector(sighting.Position);
+            Vector3 offset = position - _routeOrigin;
+            offset.y = 0f;
+            float lengthSquared = _routeSegment.sqrMagnitude;
+            float t = lengthSquared > 0f ? Mathf.Clamp01(Vector3.Dot(offset, _routeSegment) / lengthSquared) : 0f;
+            // Hostiles behind a withdrawing fleet can be left behind; hostiles on its approach cannot.
+            if (_routeEscaping && Vector3.Dot(offset, _routeSegment) < 0f) return false;
+            bool nearDestination = PlanarDistance(position, _routeDestination) <= _routeDestinationRadius;
+            bool alongRoute = PlanarDistance(position, _routeOrigin + _routeSegment * t) <= LOCAL_ENGAGEMENT_RADIUS;
+            return nearDestination || alongRoute;
+        }
+
+        private bool IncludeWithdrawBlocker(HostileSighting sighting)
+        {
+            if (!_playerRoster.IsHostile(_owner.Id, sighting.Owner)) return false;
+            Vector3 position = ToVector(sighting.Position);
+            Vector3 offset = position - _routeOrigin;
+            offset.y = 0f;
+            float length = _routeSegment.magnitude;
+            float along = Vector3.Dot(offset, _routeSegment) / length;
+            if (along < WITHDRAW_BLOCK_REACH) return false;
+            return PlanarDistance(position, _routeOrigin + _routeSegment * Mathf.Clamp01(along / length)) <=
+                WITHDRAW_BLOCK_REACH;
+        }
+
+        /// <summary>
+        /// N4: at least half the group's ships stand inside the weapon reach of a known hostile ship: a retreat now
+        /// turns its back to guns that already reach it.
+        /// </summary>
+        private bool IsFleetUnderFire(float now)
+        {
+            int underFire = 0;
+            for (int i = 0; i < _group.OwnShips.Count; i++)
+            {
+                IShipEntity ship = _group.OwnShips[i];
+                foreach (HostileSighting sighting in _intel.Sightings)
+                {
+                    if (!sighting.UnitTypeId.IsShip || !_playerRoster.IsHostile(_owner.Id, sighting.Owner) ||
+                        _intel.GetConfidence(sighting, now) <= 0f ||
+                        !_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity hostile) ||
+                        hostile.Status.IsDestroyed ||
+                        !hostile.TryGetFacade(out IUnitCombatObserverFacade combat) ||
+                        PlanarDistance(ship.WorldPosition, ToVector(sighting.Position)) >
+                        combat.WeaponRange + ship.NavigationRadius) continue;
+                    underFire++;
+                    break;
+                }
+            }
+            return underFire * 2 >= _group.OwnShips.Count;
+        }
+
+        // W7: copy of EnemyStrategicContextBuilder.PlanarDistance.
+        private static float PlanarDistance(Vector3 a, Vector3 b)
+        {
+            Vector3 offset = a - b;
+            offset.y = 0f;
+            return offset.magnitude;
+        }
+    }
+}
