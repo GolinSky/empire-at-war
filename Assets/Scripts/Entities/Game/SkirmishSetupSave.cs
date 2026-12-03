@@ -1,9 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Entities.Planet;
 using UnityEngine;
+using EmpireAtWar.Battle.Map;
 
 namespace EmpireAtWar.Entities.Game
 {

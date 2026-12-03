@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
@@ -9,7 +10,6 @@ using EmpireAtWar.Services.Input;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Ui.Base;
-using EmpireAtWar.Services.Hazards;
 using EmpireAtWar.Services.Tooltip;
 
 namespace EmpireAtWar.Battle.Economy

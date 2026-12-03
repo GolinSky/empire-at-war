@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.Map;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Entities.SpaceStations

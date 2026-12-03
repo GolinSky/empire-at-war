@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Navigation;
-using EmpireAtWar.Entities.Map.Hazards;
 using EmpireAtWar.Models.SkirmishCamera;
 using NUnit.Framework;
 using Unity.Collections;

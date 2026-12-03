@@ -1,8 +1,7 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Services.Hazards;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Entities.Ships

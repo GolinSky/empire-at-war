@@ -1,7 +1,5 @@
 using System;
-using EmpireAtWar.Components.Environment;
-using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Entities.Planet;
+using EmpireAtWar.Battle.Map;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

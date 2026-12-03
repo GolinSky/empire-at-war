@@ -1,8 +1,7 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Game;
-using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Entities.Planet;
 
 namespace EmpireAtWar.Services.Analytics
 {

@@ -6,7 +6,6 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
-using EmpireAtWar.Entities.Map;
 
 public static class BuildPlanetDecorationArt
 {

@@ -1,5 +1,4 @@
-using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Entities.Planet;
+using EmpireAtWar.Battle.Map;
 
 namespace EmpireAtWar.Entities.Game
 {

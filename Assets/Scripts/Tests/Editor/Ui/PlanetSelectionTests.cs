@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Entities.MainMenu.Skirmish;
-using EmpireAtWar.Entities.Planet;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

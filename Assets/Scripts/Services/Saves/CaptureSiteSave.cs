@@ -1,6 +1,6 @@
 using System;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.CaptureSites;
 using UnityEngine;
 
 namespace EmpireAtWar.Services.Saves

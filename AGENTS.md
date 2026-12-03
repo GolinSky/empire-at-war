@@ -315,17 +315,17 @@ Run the tests for the areas a change touches, not the whole suite. Every EditMod
 
 | Changed path | Categories |
 |---|---|
-| `Entities/Map`, `Entities/Planet`, `Services/Hazards`, `Components/Environment`, `Components/Obstacles` | `Map`; plus `MapGeneration` (explicit) when map generation changes |
-| `Battle/Navigation`, `Services/SpawnBlocking`, `Services/StationFacing`, `Services/FleetCommand` | `Navigation`; `NavigationExhaustive` only on explicit user request |
+| `Battle/Map` (except `CaptureSites`, `Capture`, `Zones`) | `Map`; plus `MapGeneration` (explicit) when map generation changes |
+| `Battle/Navigation`, `Battle/Map/Areas`, `Battle/Map/SpawnFacingService` | `Navigation`; `NavigationExhaustive` only on explicit user request |
 | `Battle/Combat`, `Battle/Entities/Shared` (`CombatModifiers`), `Components/ViewComponents`, `Core/Pooling` | `Combat` |
 | `Battle/Health`, `Components/Health`, `Services/UnitExplosion` | `Health` |
 | `Battle/Entities/Ships`, `Battle/Entities/SpaceStations`, `Battle/Entities/DefendPlatforms`, `Editor/Ship` | `Ships` |
 | `Battle/Entities/Squadrons`, `Battle/Entities/Shared/Markers`, `Editor/Squadron` | `Squadrons` |
 | `Battle/Abilities`, `Entities/SuperWeapon`, `Services/SuperWeapons`, `Entities/Cheats`, `Services/Cheats` | `Abilities` |
-| `Entities/Capture*`, `Entities/ReinforcementZones`, `Services/CaptureSites`, `Services/ReinforcementZones`, `Editor/CaptureSites` | `Capture` |
+| `Battle/Map/Capture`, `Battle/Map/CaptureSites`, `Battle/Map/Zones`, `Entities/CaptureSites` (build screen), `Editor/CaptureSites` | `Capture` |
 | `Battle/Economy`, `Battle/Entities/MiningFacilities`, `Battle/Entities/Structures`, `Entities/Economy`, `Entities/Reinforcement`, `Entities/Faction`, `Services/Station` | `Economy` |
 | `Entities/EnemyFaction`, `Services/Enemy`, `Editor/AI` | `EnemyAi` |
-| `Battle/Vision`, `Components/FogOfWar`, `Services/Vision` | `Vision` |
+| `Battle/Vision`, `Services/Vision` | `Vision` |
 | `Battle/Orders`, `Entities/CinematicCamera`, `Entities/UnitActions`, `Entities/UnitOrderFeedback`, `Services/Input`, `Services/Camera`, `Services/UiRouting` | `BattleInput` |
 | `Components/Ui`, `Components/TeamColor`, `Entities/*Ui`, `Entities/BattleNotifications`, `Entities/StructureStatusIcons`, `Services/BattleNotifications`, `Services/Tutorial` (no `Tutorial` category until a fixture exists), `Entities/Tooltip`, `Entities/MainMenu`, `Entities/Menu`, `Entities/MiniMap`, `Entities/Loading`, `Entities/Fade`, `Entities/Heroes`, `Services/Tooltip`, `Services/Settings`, `Services/Fade` | `Ui` |
 | `Services/Audio` | `Audio` |
@@ -338,7 +338,7 @@ Run the tests for the areas a change touches, not the whole suite. Every EditMod
 
 1. Before a feature, name the categories it touches from the table; add a fixture's own category when a test file changes.
 2. While iterating, run only those categories.
-3. `MapLayoutGeneratorTests` is explicit and excluded from standard runs. When map generation changes (`Entities/Map/Generation`, `Entities/Map/Hazards`, map settings assets) and tests are authorized, use `MapGeneration` (3 seeds) with `--include-explicit true`. `MapExhaustive` (all seeds, minutes) is optional and requires the separate exhaustive authorization above; never run it automatically before finishing.
+3. `MapLayoutGeneratorTests` is explicit and excluded from standard runs. When map generation changes (`Battle/Map/Generation`, `Battle/Map/Hazards`, map settings assets) and tests are authorized, use `MapGeneration` (3 seeds) with `--include-explicit true`. `MapExhaustive` (all seeds, minutes) is optional and requires the separate exhaustive authorization above; never run it automatically before finishing.
 4. Run the full EditMode suite only when the user asks.
 5. Report which categories ran; never imply the full suite passed when only categories ran.
 

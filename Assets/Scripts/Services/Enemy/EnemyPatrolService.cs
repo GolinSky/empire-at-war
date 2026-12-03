@@ -1,16 +1,12 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
-using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Services.CaptureSites;
-using EmpireAtWar.Services.ReinforcementZones;
-using EmpireAtWar.Services.SpawnBlocking;
 using UnityEngine;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 

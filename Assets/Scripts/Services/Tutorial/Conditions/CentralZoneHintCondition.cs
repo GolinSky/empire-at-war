@@ -1,6 +1,5 @@
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.CaptureSites;
-using EmpireAtWar.Services.CaptureSites;
 
 namespace EmpireAtWar.Services.Tutorial
 {

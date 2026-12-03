@@ -1,10 +1,10 @@
 using System;
 using EmpireAtWar.Battle.Economy;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Components.Ui.Tooltip;
 using System.Collections.Generic;
 using EmpireAtWar.Entities.MainMenu.Online;
-using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Ui.Base;
 using TMPro;
 using UnityEngine;

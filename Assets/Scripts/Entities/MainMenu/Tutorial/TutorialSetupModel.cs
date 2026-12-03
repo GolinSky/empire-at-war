@@ -1,11 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.MainMenu.Skirmish;
-using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Entities.Planet;
 using EmpireAtWar.Mvc;
 
 namespace EmpireAtWar.Entities.MainMenu.Tutorial

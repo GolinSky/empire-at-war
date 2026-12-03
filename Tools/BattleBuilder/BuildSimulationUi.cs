@@ -1,9 +1,9 @@
 using System;
 using System.Linq;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.MainMenu.Simulation;
 using EmpireAtWar.Entities.MainMenu.Survival;
-using EmpireAtWar.Entities.Map;
 using TMPro;
 using UnityEditor;
 using UnityEditor.AddressableAssets;

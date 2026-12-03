@@ -7,8 +7,6 @@ using EmpireAtWar.Commands.Game;
 using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Entities.Menu;
 using EmpireAtWar.Entities.Game;
-using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Entities.Planet;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Services.Battle;
 using EmpireAtWar.Services.Saves;

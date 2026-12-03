@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Entities.Map.Hazards;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Models.SkirmishCamera;
 using EmpireAtWar.Services.Timing;
 using UnityEngine;

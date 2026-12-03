@@ -1,5 +1,5 @@
 using System.Reflection;
-using EmpireAtWar.Entities.Map;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Models.SkirmishCamera;
 using EmpireAtWar.Services.Camera;
 using NUnit.Framework;

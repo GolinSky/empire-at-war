@@ -1,15 +1,11 @@
 using System;
 using System.IO;
 using System.Linq;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEngine;
-using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Entities.Map.Generation;
-using EmpireAtWar.Entities.Planet;
-using EmpireAtWar.Entities.CaptureSites;
-using EmpireAtWar.Views.ReinforcementZones;
 public static class InspectPlanetDecorations
 {
  public static string Main()

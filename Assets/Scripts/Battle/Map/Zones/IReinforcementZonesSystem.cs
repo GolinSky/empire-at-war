@@ -1,0 +1,26 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using EmpireAtWar.Battle.Players;
+
+namespace EmpireAtWar.Battle.Map
+{
+    public interface IReinforcementZonesSystem
+    {
+        event Action OwnershipChanged;
+
+        void CopyOwnedCapturableZoneBounds(PlayerId owner, List<Bounds> destination);
+
+        int GetOwnedCapturableZoneCount(PlayerId owner);
+
+        bool TryGetDefaultZoneCenter(PlayerId owner, out Vector3 position);
+
+        bool TryGetDefaultZoneExitPosition(
+            PlayerId owner,
+            Vector3 shipPosition,
+            float shipRadius,
+            out Vector3 position);
+
+        bool TryGetCaptureTarget(PlayerId owner, Vector3 origin, out Vector3 position);
+    }
+}

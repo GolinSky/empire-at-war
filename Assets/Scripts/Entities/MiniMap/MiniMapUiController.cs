@@ -1,16 +1,14 @@
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Components.Ui.Tooltip;
-using EmpireAtWar.Components.Obstacles;
 using EmpireAtWar.Entities.Tooltip;
 using EmpireAtWar.Services.Tooltip;
 using System.Collections.Generic;
 using System.Linq;
-using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Models.MiniMap;
 using EmpireAtWar.Presenters.MiniMap;
 using EmpireAtWar.Services.Camera;
-using EmpireAtWar.Services.SpawnBlocking;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Services.UiRouting;
 using EmpireAtWar.Ui.Base;

@@ -1,9 +1,9 @@
 using System;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Tooltip;
 using EmpireAtWar.Services.Tooltip;
 using EmpireAtWar.Commands.Game;
-using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Audio;
 using EmpireAtWar.Ui.Base;

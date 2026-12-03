@@ -1,8 +1,5 @@
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.Capture;
-using EmpireAtWar.Entities.CaptureSites;
-using EmpireAtWar.Models.Players;
-using EmpireAtWar.Models.ReinforcementZones;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

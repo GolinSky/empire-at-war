@@ -1,9 +1,7 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.CaptureSites;
-using EmpireAtWar.Services.ReinforcementZones;
 using UnityEngine;
 
 namespace EmpireAtWar.Entities.StructureStatusIcons

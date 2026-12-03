@@ -1,4 +1,4 @@
-using EmpireAtWar.Entities.CaptureSites;
+using EmpireAtWar.Battle.Map;
 
 namespace EmpireAtWar.Entities.EnemyFaction.Models
 {

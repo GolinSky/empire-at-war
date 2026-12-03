@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Entities.CaptureSites;
 using NUnit.Framework;
 using UnityEditor;

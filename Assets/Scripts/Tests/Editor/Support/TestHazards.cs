@@ -1,8 +1,7 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Entities.Map.Hazards;
-using EmpireAtWar.Services.Hazards;
+using EmpireAtWar.Battle.Map;
 using UnityEngine;
 
 namespace EmpireAtWar.Tests.Editor

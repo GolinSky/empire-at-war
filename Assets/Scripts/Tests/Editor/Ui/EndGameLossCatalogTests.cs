@@ -4,7 +4,7 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.Squadrons;
-using EmpireAtWar.Entities.CaptureSites;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Entities.EndGameUi;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Models.ShipUi;

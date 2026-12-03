@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Entities.Game;
-using EmpireAtWar.Entities.Map;
 using System;
 using System.Collections.Generic;
 

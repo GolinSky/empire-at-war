@@ -1,8 +1,7 @@
 using System;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Game;
-using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Entities.Planet;
 using EmpireAtWar.Services.Networking.Online;
 using NUnit.Framework;
 

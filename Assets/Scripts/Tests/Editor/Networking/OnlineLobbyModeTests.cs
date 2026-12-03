@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Entities.MainMenu.Skirmish;
-using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Services.Networking.Online;
 using EmpireAtWar.Services.Networking.Online.Messages;
 using kcp2k;

@@ -3,13 +3,12 @@ using SurvivalModel = EmpireAtWar.Entities.MainMenu.Survival.SurvivalModel;
 using System.Linq;
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Economy;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.MainMenu.Skirmish;
 using EmpireAtWar.Entities.MainMenu.Survival;
-using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Entities.Planet;
 using EmpireAtWar.Services.VContainer;
 using NUnit.Framework;
 

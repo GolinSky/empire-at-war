@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Entities.MiniMap;
-using EmpireAtWar.Entities.Map.Hazards;
 using EmpireAtWar.Entities.ShipUi;
 using EmpireAtWar.Views.MiniMap;
 using TMPro;

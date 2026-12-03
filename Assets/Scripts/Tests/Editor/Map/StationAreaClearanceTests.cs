@@ -1,8 +1,7 @@
 using System.Linq;
 using EmpireAtWar.Battle.Entities.SpaceStations;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Entities.Map.Generation;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

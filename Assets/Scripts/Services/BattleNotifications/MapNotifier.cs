@@ -1,12 +1,10 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.Map.Hazards;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.Hazards;
-using EmpireAtWar.Services.ReinforcementZones;
 
 namespace EmpireAtWar.Services.BattleNotifications
 {

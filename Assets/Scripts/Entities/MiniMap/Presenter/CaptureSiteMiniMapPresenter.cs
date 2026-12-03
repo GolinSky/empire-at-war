@@ -1,9 +1,8 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Controllers.Game;
-using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Models.MiniMap;
-using EmpireAtWar.Services.CaptureSites;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Presenters.MiniMap

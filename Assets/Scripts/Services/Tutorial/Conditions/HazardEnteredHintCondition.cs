@@ -1,9 +1,8 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.Map.Hazards;
-using EmpireAtWar.Services.Hazards;
 using UnityEngine;
 
 namespace EmpireAtWar.Services.Tutorial

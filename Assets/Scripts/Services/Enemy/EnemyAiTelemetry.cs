@@ -55,7 +55,7 @@ namespace EmpireAtWar.Services.Enemy
         private static readonly Dictionary<(PlayerId, string), float> _nextAllocation = new Dictionary<(PlayerId, string), float>();
         private static readonly Dictionary<PlayerId, float> _nextSample = new Dictionary<PlayerId, float>();
         private static readonly Dictionary<PlayerId, string> _lastObjective = new Dictionary<PlayerId, string>();
-        private static readonly Dictionary<(PlayerId, Entities.CaptureSites.SiteFacilityType), int> _satelliteCounts = new();
+        private static readonly Dictionary<(PlayerId, EmpireAtWar.Battle.Map.SiteFacilityType), int> _satelliteCounts = new();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Install() => _log.Install();

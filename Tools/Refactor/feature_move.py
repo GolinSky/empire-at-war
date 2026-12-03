@@ -301,6 +301,13 @@ def main():
 
     qualified = [(re.compile(r"\b" + re.escape(o) + r"\." + re.escape(t) + r"\b"), f"{n}.{t}")
                  for t, (o, n) in moved_types.items() if o != n]
+    # partial qualification from inside EmpireAtWar.*: Entities.CaptureSites.SiteFacilityType
+    for t, (o, n) in moved_types.items():
+        parts = o.split(".")
+        for k in range(1, len(parts)):
+            suffix = ".".join(parts[k:])
+            qualified.append((re.compile(r"(?<![\w.])" + re.escape(suffix) + r"\." + re.escape(t) + r"\b"),
+                              f"{n}.{t}"))
 
     edits = {}
     for p, f in files.items():

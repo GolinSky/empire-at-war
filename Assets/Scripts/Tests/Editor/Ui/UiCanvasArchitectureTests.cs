@@ -1,4 +1,5 @@
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Components.Ui;

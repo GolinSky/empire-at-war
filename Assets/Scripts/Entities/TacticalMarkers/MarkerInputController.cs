@@ -1,14 +1,13 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Entities.CinematicCamera.Model;
 using EmpireAtWar.Entities.MiniMap;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Camera;
-using EmpireAtWar.Services.CaptureSites;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;

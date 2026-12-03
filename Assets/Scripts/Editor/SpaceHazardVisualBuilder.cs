@@ -1,7 +1,5 @@
 using System.IO;
-using EmpireAtWar.Components.Environment;
-using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Entities.Map.Hazards;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Services.VContainer;
 using UnityEditor;
 using UnityEngine;

@@ -1,11 +1,10 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Mvc;
-using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Entities.Game;
-using EmpireAtWar.Services.CaptureSites;
 using EmpireAtWar.Services.VContainer;
 using EmpireAtWar.Services.Factory;
 using UnityEngine;

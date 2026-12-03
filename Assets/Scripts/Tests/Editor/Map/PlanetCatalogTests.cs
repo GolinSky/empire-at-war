@@ -1,7 +1,6 @@
 using System;
 using System.Linq;
-using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Entities.Planet;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Services.VContainer;
 using NUnit.Framework;
 using UnityEditor;

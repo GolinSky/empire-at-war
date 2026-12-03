@@ -1,6 +1,6 @@
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Controllers.Game;
-using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Models.SkirmishCamera;
 using EmpireAtWar.Services.Camera;
 using UnityEngine;

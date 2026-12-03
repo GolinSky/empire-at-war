@@ -1,4 +1,5 @@
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
@@ -7,8 +8,6 @@ using NUnit.Framework;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
-using EmpireAtWar.Services.CaptureSites;
-using EmpireAtWar.Services.SpawnBlocking;
 using UnityEngine;
 
 namespace EmpireAtWar.Tests.Editor

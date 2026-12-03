@@ -1,9 +1,8 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities.SpaceStations;
-using EmpireAtWar.Entities.Map;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Components.Obstacles;
 
 namespace EmpireAtWar.Battle.Navigation
 {

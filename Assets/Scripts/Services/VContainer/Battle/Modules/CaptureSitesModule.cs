@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.EnemyFaction.Models;

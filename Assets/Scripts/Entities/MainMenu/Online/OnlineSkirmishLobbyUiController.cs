@@ -1,13 +1,12 @@
 using System;
 using System.Linq;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Components.Ui.Tooltip;
 using EmpireAtWar.Entities.Tooltip;
 using EmpireAtWar.Services.Tooltip;
 using EmpireAtWar.Entities.Game;
-using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.MainMenu.Skirmish;
-using EmpireAtWar.Entities.Planet;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Audio;
 using EmpireAtWar.Services.Settings;

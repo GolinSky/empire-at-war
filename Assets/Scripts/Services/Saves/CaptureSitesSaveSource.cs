@@ -1,8 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using EmpireAtWar.Entities.CaptureSites;
-using EmpireAtWar.Services.CaptureSites;
+using EmpireAtWar.Battle.Map;
 
 namespace EmpireAtWar.Services.Saves
 {

@@ -1,10 +1,8 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
-using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Presenters.ReinforcementZones;
-using EmpireAtWar.Services.ReinforcementZones;
 using UnityEngine;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 

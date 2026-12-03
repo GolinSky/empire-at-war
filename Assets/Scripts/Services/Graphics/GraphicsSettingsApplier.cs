@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Services.Settings;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
-using EmpireAtWar.Components.Environment;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Services.Graphics

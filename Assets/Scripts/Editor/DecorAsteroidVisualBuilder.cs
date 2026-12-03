@@ -1,9 +1,8 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Components.Environment;
-using EmpireAtWar.Entities.Map;
 using UnityEditor;
 using UnityEngine;
+using EmpireAtWar.Battle.Map;
 
 namespace EmpireAtWar.Editor
 {

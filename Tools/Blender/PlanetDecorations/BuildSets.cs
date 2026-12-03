@@ -1,10 +1,10 @@
 using System;
 using System.IO;
 using System.Linq;
+using EmpireAtWar.Battle.Map;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEngine;
-using EmpireAtWar.Entities.Map;
 
 public static class BuildPlanetDecorationSets
 {

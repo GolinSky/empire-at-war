@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Entities.Planet;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.VContainer;
 using UnityEngine;

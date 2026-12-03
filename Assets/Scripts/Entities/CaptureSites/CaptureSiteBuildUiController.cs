@@ -1,4 +1,4 @@
-using EmpireAtWar.Services.CaptureSites;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Services.BattleNotifications;
 using EmpireAtWar.Components.Ui.Tooltip;
 using EmpireAtWar.Entities.CaptureSites;

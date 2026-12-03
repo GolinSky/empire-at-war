@@ -2,16 +2,11 @@ using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Squadrons;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
-using EmpireAtWar.Models.ReinforcementZones;
-using EmpireAtWar.Presenters.ReinforcementZones;
-using EmpireAtWar.Services.CaptureSites;
 using EmpireAtWar.Services.Enemy;
-using EmpireAtWar.Services.ReinforcementZones;
-using EmpireAtWar.Views.ReinforcementZones;
 using NUnit.Framework;
 using UnityEngine;
 

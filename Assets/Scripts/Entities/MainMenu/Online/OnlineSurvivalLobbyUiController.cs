@@ -1,10 +1,10 @@
 using System;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Tooltip;
 using EmpireAtWar.Services.Tooltip;
 using System.Collections.Generic;
 using System.Linq;
-using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.MainMenu.Survival;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Networking.Online;

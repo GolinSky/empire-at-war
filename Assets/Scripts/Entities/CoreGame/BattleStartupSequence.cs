@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Threading;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Game;
-using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Services.Camera;
 using EmpireAtWar.Services.Fade;
 using EmpireAtWar.Services.Networking;

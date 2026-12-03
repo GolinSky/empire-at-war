@@ -1,9 +1,9 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.MainMenu.Skirmish;
-using EmpireAtWar.Entities.Planet;
 using EmpireAtWar.Entities.Popups;
 using EmpireAtWar.Entities.Game;
 using MPUIKIT;

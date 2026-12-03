@@ -1,6 +1,5 @@
 using System.Collections.Generic;
-using EmpireAtWar.Entities.Map.Generation;
-using EmpireAtWar.Entities.Map.Hazards;
+using EmpireAtWar.Battle.Map;
 using NUnit.Framework;
 using UnityEngine;
 using Random = System.Random;

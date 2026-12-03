@@ -1,10 +1,6 @@
 using System.IO;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.CaptureSites;
-using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Entities.Map.Generation;
-using EmpireAtWar.Entities.Planet;
-using EmpireAtWar.Views.ReinforcementZones;
 using UnityEditor;
 using UnityEngine;
 using Random = System.Random;

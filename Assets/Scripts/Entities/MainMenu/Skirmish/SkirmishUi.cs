@@ -1,10 +1,9 @@
 using System;
 using EmpireAtWar.Battle.Economy;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.MainMenu.Online;
-using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Entities.Planet;
 using EmpireAtWar.Entities.Popups;
 using EmpireAtWar.Ui.Base;
 using TMPro;

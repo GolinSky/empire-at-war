@@ -1,8 +1,8 @@
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Entities.Squadrons;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Entities.EnemyFaction.Controllers;
-using EmpireAtWar.Services.CaptureSites;
 
 namespace EmpireAtWar.Battle.Players
 {

@@ -2,11 +2,9 @@ using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Models.ReinforcementZones;
-using EmpireAtWar.Presenters.ReinforcementZones;
 using EmpireAtWar.Services.Enemy;
-using EmpireAtWar.Services.ReinforcementZones;
 using UnityEngine;
 using Random = UnityEngine.Random;
 

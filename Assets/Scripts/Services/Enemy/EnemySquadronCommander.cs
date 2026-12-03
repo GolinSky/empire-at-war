@@ -2,18 +2,17 @@ using System;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Squadrons;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Controllers.Game;
 using System.Collections.Generic;
 using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
-using EmpireAtWar.Services.ReinforcementZones;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 using EmpireAtWar.Services.TacticalMarkers;
-using EmpireAtWar.Presenters.ReinforcementZones;
 
 namespace EmpireAtWar.Services.Enemy
 {

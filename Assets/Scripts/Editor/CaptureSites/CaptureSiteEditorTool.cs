@@ -1,7 +1,5 @@
-using EmpireAtWar.Components.Obstacles;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Components.Ui.Tooltip;
-using EmpireAtWar.Entities.Capture;
-using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Models.MiniMap;
 using MPUIKIT;
 using TMPro;

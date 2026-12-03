@@ -1,12 +1,11 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
 using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
 using EmpireAtWar.Entities.EnemyFaction.Models.Objectives;
-using EmpireAtWar.Presenters.ReinforcementZones;
-using EmpireAtWar.Services.ReinforcementZones;
 using UnityEngine;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 

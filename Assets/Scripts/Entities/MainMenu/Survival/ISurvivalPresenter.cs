@@ -1,4 +1,4 @@
-using EmpireAtWar.Entities.Map;
+using EmpireAtWar.Battle.Map;
 
 namespace EmpireAtWar.Entities.MainMenu.Survival
 {

@@ -1,7 +1,6 @@
 using System;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Entities.Planet;
 
 namespace EmpireAtWar.Entities.Game
 {

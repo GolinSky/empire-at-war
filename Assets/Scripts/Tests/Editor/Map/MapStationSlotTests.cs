@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Entities.Map.Generation;
-using EmpireAtWar.Entities.Planet;
 using EmpireAtWar.Utils;
 using NUnit.Framework;
 using UnityEditor;

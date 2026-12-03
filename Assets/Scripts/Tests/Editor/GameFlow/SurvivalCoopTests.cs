@@ -1,11 +1,8 @@
 using System.Linq;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Entities.Game;
-using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Entities.Map.Generation;
 using EmpireAtWar.Utils;
-using EmpireAtWar.Views.ReinforcementZones;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

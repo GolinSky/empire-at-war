@@ -1,8 +1,7 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Models.MiniMap;
-using EmpireAtWar.Presenters.ReinforcementZones;
-using EmpireAtWar.Services.ReinforcementZones;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Presenters.MiniMap

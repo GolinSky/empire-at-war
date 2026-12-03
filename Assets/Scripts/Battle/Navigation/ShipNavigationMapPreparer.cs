@@ -1,4 +1,4 @@
-using EmpireAtWar.Entities.Map;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Battle.Navigation

@@ -1,10 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
-using EmpireAtWar.Components.Environment;
-using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Entities.Map.Generation;
-using EmpireAtWar.Entities.Map.Hazards;
+using EmpireAtWar.Battle.Map;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

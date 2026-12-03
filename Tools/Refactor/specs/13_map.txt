@@ -1,0 +1,22 @@
+# W4 commit 13: Battle/Map
+move Entities/Map Battle/Map EmpireAtWar.Battle.Map
+move Components/Environment Battle/Map/Environment EmpireAtWar.Battle.Map
+move Components/Obstacles Battle/Map EmpireAtWar.Battle.Map
+move Components/ViewComponents/Rendering Battle/Map EmpireAtWar.Battle.Map
+move Entities/Planet Battle/Map/Planets EmpireAtWar.Battle.Map
+move Entities/Capture Battle/Map/Capture EmpireAtWar.Battle.Map
+move Entities/Players/CaptureStrength.cs Battle/Map/Capture EmpireAtWar.Battle.Map
+move Entities/Players/CaptureStrengthBuilder.cs Battle/Map/Capture EmpireAtWar.Battle.Map
+move Entities/CaptureSites Battle/Map/CaptureSites EmpireAtWar.Battle.Map
+skip Entities/CaptureSites/CaptureSiteBuildUi.cs            # -> Ui/Hud/Map
+skip Entities/CaptureSites/CaptureSiteBuildUiController.cs
+skip Entities/CaptureSites/ICaptureSiteBuildPresenter.cs
+skip Entities/CaptureSites/SiteFacilityOptionView.cs
+move Services/CaptureSites Battle/Map/CaptureSites EmpireAtWar.Battle.Map
+skip Services/CaptureSites/CaptureSiteTooltipSource.cs      # -> Ui/Hud/Map
+move Entities/ReinforcementZones Battle/Map/Zones EmpireAtWar.Battle.Map
+move Services/ReinforcementZones Battle/Map/Zones EmpireAtWar.Battle.Map
+move Services/Hazards Battle/Map/Hazards EmpireAtWar.Battle.Map
+move Services/SpawnBlocking Battle/Map/Areas EmpireAtWar.Battle.Map
+move Components/FogOfWar/SpawnBlockerSource.cs Battle/Map/Areas EmpireAtWar.Battle.Map
+move Services/StationFacing Battle/Map EmpireAtWar.Battle.Map

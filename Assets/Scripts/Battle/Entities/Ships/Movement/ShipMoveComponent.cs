@@ -1,13 +1,12 @@
 using System;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using DG.Tweening;
-using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Mvc;
-using EmpireAtWar.Services.StationFacing;
 using EmpireAtWar.Services.Timing;
 using EmpireAtWar.Utils;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD

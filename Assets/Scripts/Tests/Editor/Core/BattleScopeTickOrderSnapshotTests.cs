@@ -3,14 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Components.Ship.Health.Overlay;
 using EmpireAtWar.Controllers.Game;
-using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Entities.Game;
-using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Entities.Map.Generation;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Models.ReinforcementZones;
 using EmpireAtWar.Repository;
 using EmpireAtWar.Services.Settings;
 using EmpireAtWar.Services.VContainer;
@@ -43,7 +40,7 @@ namespace EmpireAtWar.Tests.Editor
         private static readonly string[] ExpectedOrderZeroTicks =
         {
             "EmpireAtWar.Battle.Abilities.SuperWeaponFireService",
-            "EmpireAtWar.Services.CaptureSites.CaptureSitesSystem",
+            "EmpireAtWar.Battle.Map.CaptureSitesSystem",
             "EmpireAtWar.Entities.CaptureSites.CaptureSiteBuildUiController",
             "EmpireAtWar.Battle.Vision.VisionService",
             "EmpireAtWar.Presenters.MiniMap.MiniMapFogMask",
@@ -91,11 +88,11 @@ namespace EmpireAtWar.Tests.Editor
             "EmpireAtWar.Services.Input.PointerGestures",
             "EmpireAtWar.Services.Camera.CameraInput",
             "EmpireAtWar.Battle.Orders.SelectionInput",
-            "EmpireAtWar.Services.Hazards.HazardService",
+            "EmpireAtWar.Battle.Map.HazardService",
             "EmpireAtWar.Battle.Vision.RadarScanService",
             "EmpireAtWar.Battle.Health.UnitWreckService",
             "EmpireAtWar.Battle.Health.UnitExplosionService",
-            "EmpireAtWar.Services.ReinforcementZones.ReinforcementZonesSystem",
+            "EmpireAtWar.Battle.Map.ReinforcementZonesSystem",
         };
 
         private static readonly string[] ExpectedPostTicks =

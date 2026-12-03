@@ -1,5 +1,5 @@
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Services.SpawnBlocking;
+using EmpireAtWar.Battle.Map;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Abilities

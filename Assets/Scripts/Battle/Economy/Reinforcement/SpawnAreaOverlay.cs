@@ -1,10 +1,8 @@
 using System;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Entities.Map.Hazards;
-using EmpireAtWar.Services.SpawnBlocking;
 using Unity.Collections;
 using Unity.Profiling;
 using UnityEngine;

@@ -1,6 +1,6 @@
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.MiniMap;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;

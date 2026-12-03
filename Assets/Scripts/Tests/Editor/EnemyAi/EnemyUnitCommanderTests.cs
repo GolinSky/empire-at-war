@@ -10,19 +10,17 @@ using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Battle.Health;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Controllers.Game;
-using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Utils;
 using System.Collections.Generic;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Services.Enemy;
-using EmpireAtWar.Services.Hazards;
-using EmpireAtWar.Services.ReinforcementZones;
 using EmpireAtWar.Services.Saves;
 using NUnit.Framework;
 using UnityEngine;
@@ -31,15 +29,8 @@ using System.Linq;
 using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
 using EmpireAtWar.Entities.EnemyFaction.Models.Objectives;
 using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
-using EmpireAtWar.Entities.Map.Hazards;
-using EmpireAtWar.Entities.CaptureSites;
-using EmpireAtWar.Models.ReinforcementZones;
-using EmpireAtWar.Presenters.ReinforcementZones;
-using EmpireAtWar.Services.CaptureSites;
-using EmpireAtWar.Views.ReinforcementZones;
 using EmpireAtWar.Models.SkirmishCamera;
 using UnityEditor;
-using EmpireAtWar.Services.SpawnBlocking;
 
 namespace EmpireAtWar.Tests.Editor
 {

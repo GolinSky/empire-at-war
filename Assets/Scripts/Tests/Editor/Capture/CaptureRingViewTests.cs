@@ -1,9 +1,7 @@
 using System.Reflection;
 using DG.Tweening;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.Capture;
-using EmpireAtWar.Entities.CaptureSites;
-using EmpireAtWar.Views.ReinforcementZones;
 using UnityEditor;
 using NUnit.Framework;
 using UnityEngine;

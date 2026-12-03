@@ -6,20 +6,16 @@ using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.MiniMap;
 using EmpireAtWar.Presenters.MiniMap;
 using NUnit.Framework;
 using UnityEngine;
 using Object = UnityEngine.Object;
-using EmpireAtWar.Components.Obstacles;
-using EmpireAtWar.Entities.CaptureSites;
-using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Utils;
-using EmpireAtWar.Views.ReinforcementZones;
 using UnityEditor;
 
 namespace EmpireAtWar.Tests.Editor

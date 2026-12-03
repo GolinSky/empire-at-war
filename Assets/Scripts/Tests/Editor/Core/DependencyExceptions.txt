@@ -4,7 +4,7 @@
 # This list only shrinks: a wave deletes its lines in the commit that fixes the code. `standing` = approved, never shrinks.
 EmpireAtWar.Commands.Game.IGameFlow -> EmpireAtWar.Services.Saves.BattleSave  # R3; Battle/Flow -> Platform/Saves
 EmpireAtWar.Battle.Vision.FogVisionSource -> VContainer.KeyAttribute  # R6; Battle/Vision -> VContainer
-EmpireAtWar.Components.FogOfWar.SpawnBlockerSource -> VContainer.KeyAttribute  # R6; Battle/Map -> VContainer
+EmpireAtWar.Battle.Map.SpawnBlockerSource -> VContainer.KeyAttribute  # R6; Battle/Map -> VContainer
 EmpireAtWar.Battle.Entities.Squadrons.HangarComponent -> EmpireAtWar.Services.Saves.HangarSave  # R3; Battle/Entities -> Platform/Saves
 EmpireAtWar.Battle.Entities.Squadrons.HangarComponent -> EmpireAtWar.Services.Saves.LaunchedSquadronSave  # R3; Battle/Entities -> Platform/Saves
 EmpireAtWar.Battle.Entities.Squadrons.IHangarSaveFacade -> EmpireAtWar.Services.Saves.HangarSave  # R3; Battle/Entities -> Platform/Saves
@@ -42,16 +42,16 @@ EmpireAtWar.Battle.Entities.EntityInstaller -> VContainer.Internal.ContainerLoca
 EmpireAtWar.Battle.Entities.EntityInstaller -> VContainer.Lifetime  # R6; Battle/Entities -> VContainer
 EmpireAtWar.Battle.Entities.EntityInstaller -> VContainer.RegistrationBuilder  # R6; Battle/Entities -> VContainer
 EmpireAtWar.Battle.Entities.EntityInstaller -> VContainer.Unity.ContainerBuilderUnityExtensions  # R6; Battle/Entities -> VContainer
-EmpireAtWar.Entities.CaptureSites.CaptureSite -> EmpireAtWar.Components.Ui.Tooltip.TooltipHoverView  # R3; Battle/Map -> Ui/Base
-EmpireAtWar.Entities.CaptureSites.CaptureSite -> EmpireAtWar.Entities.Tooltip.TooltipHoverSubscription  # R3; Battle/Map -> Ui/Base
-EmpireAtWar.Entities.CaptureSites.CaptureSite -> EmpireAtWar.Services.CaptureSites.CaptureSiteTooltipSource  # R3; Battle/Map -> Ui/Hud
-EmpireAtWar.Entities.CaptureSites.CaptureSite -> EmpireAtWar.Services.Player.PlayerDisplayNames  # R3; Battle/Map -> Ui/Hud
-EmpireAtWar.Entities.CaptureSites.CaptureSite -> EmpireAtWar.Services.Tooltip.ITooltipService  # R3; Battle/Map -> Ui/Base
-EmpireAtWar.Entities.CaptureSites.CaptureSite -> EmpireAtWar.Services.Tooltip.TooltipAnchor  # R3; Battle/Map -> Ui/Base
-EmpireAtWar.Entities.CaptureSites.CaptureSite -> EmpireAtWar.Services.Tooltip.TooltipContent  # R3; Battle/Map -> Ui/Base
-EmpireAtWar.Entities.CaptureSites.CaptureSite -> EmpireAtWar.Services.Tooltip.TooltipRequests  # R3; Battle/Map -> Ui/Base
-EmpireAtWar.Entities.CaptureSites.CaptureSiteComponent -> EmpireAtWar.Components.Ui.Tooltip.TooltipHoverView  # R3; Battle/Map -> Ui/Base
-EmpireAtWar.Entities.CaptureSites.ICaptureSiteComponent -> EmpireAtWar.Components.Ui.Tooltip.TooltipHoverView  # R3; Battle/Map -> Ui/Base
+EmpireAtWar.Battle.Map.CaptureSite -> EmpireAtWar.Components.Ui.Tooltip.TooltipHoverView  # R3; Battle/Map -> Ui/Base
+EmpireAtWar.Battle.Map.CaptureSite -> EmpireAtWar.Entities.Tooltip.TooltipHoverSubscription  # R3; Battle/Map -> Ui/Base
+EmpireAtWar.Battle.Map.CaptureSite -> EmpireAtWar.Services.CaptureSites.CaptureSiteTooltipSource  # R3; Battle/Map -> Ui/Hud
+EmpireAtWar.Battle.Map.CaptureSite -> EmpireAtWar.Services.Player.PlayerDisplayNames  # R3; Battle/Map -> Ui/Hud
+EmpireAtWar.Battle.Map.CaptureSite -> EmpireAtWar.Services.Tooltip.ITooltipService  # R3; Battle/Map -> Ui/Base
+EmpireAtWar.Battle.Map.CaptureSite -> EmpireAtWar.Services.Tooltip.TooltipAnchor  # R3; Battle/Map -> Ui/Base
+EmpireAtWar.Battle.Map.CaptureSite -> EmpireAtWar.Services.Tooltip.TooltipContent  # R3; Battle/Map -> Ui/Base
+EmpireAtWar.Battle.Map.CaptureSite -> EmpireAtWar.Services.Tooltip.TooltipRequests  # R3; Battle/Map -> Ui/Base
+EmpireAtWar.Battle.Map.CaptureSiteComponent -> EmpireAtWar.Components.Ui.Tooltip.TooltipHoverView  # R3; Battle/Map -> Ui/Base
+EmpireAtWar.Battle.Map.ICaptureSiteComponent -> EmpireAtWar.Components.Ui.Tooltip.TooltipHoverView  # R3; Battle/Map -> Ui/Base
 EmpireAtWar.Entities.CinematicCamera.Controller.CinematicCameraPresenter -> EmpireAtWar.Ui.Base.IUiService  # R4; Platform/Camera -> Ui/Base
 EmpireAtWar.Entities.CinematicCamera.Controller.CinematicCameraPresenter -> EmpireAtWar.Ui.Base.UiController  # R4; Platform/Camera -> Ui/Base
 EmpireAtWar.Battle.Entities.DefendPlatforms.DefendPlatformFactory -> EmpireAtWar.DynamicEntityInstaller`2  # R2; Battle/Entities -> Composition
@@ -70,9 +70,9 @@ EmpireAtWar.Entities.Game.GameFlow -> EmpireAtWar.Services.Saves.BattleSave  # R
 EmpireAtWar.Entities.Game.GameFlow -> EmpireAtWar.Services.Saves.BattleSaveHeader  # R3; Battle/Flow -> Platform/Saves
 EmpireAtWar.Entities.Game.GameFlow -> EmpireAtWar.Services.Saves.BattleSaveValidator  # R3; Battle/Flow -> Platform/Saves
 EmpireAtWar.Entities.Game.GameData -> EmpireAtWar.Services.Saves.BattleSave  # R3; Battle/Flow -> Platform/Saves
-EmpireAtWar.Entities.Map.BattleMapLoader -> EmpireAtWar.Services.Saves.BattleSave  # R3; Battle/Map -> Platform/Saves
-EmpireAtWar.Entities.Map.BattleMapLoader -> EmpireAtWar.Services.Saves.CaptureSiteSave  # R3; Battle/Map -> Platform/Saves
-EmpireAtWar.Entities.Map.MapGenerationSettings -> EmpireAtWar.Services.VContainer.PlanetScope  # R2; Battle/Map -> Composition
+EmpireAtWar.Battle.Map.BattleMapLoader -> EmpireAtWar.Services.Saves.BattleSave  # R3; Battle/Map -> Platform/Saves
+EmpireAtWar.Battle.Map.BattleMapLoader -> EmpireAtWar.Services.Saves.CaptureSiteSave  # R3; Battle/Map -> Platform/Saves
+EmpireAtWar.Battle.Map.MapGenerationSettings -> EmpireAtWar.Services.VContainer.PlanetScope  # R2; Battle/Map -> Composition
 EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacilityFactory -> EmpireAtWar.DynamicEntityInstaller`2  # R2; Battle/Entities -> Composition
 EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacilityFactory -> EmpireAtWar.Services.Factory.BaseFactory  # R2; Battle/Entities -> Composition
 EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacilityFactory -> EmpireAtWar.Services.VContainer.EntityScopeOwnership  # R2; Battle/Entities -> Composition
@@ -84,7 +84,7 @@ EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacilityTooltipFacade -> Empi
 EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacilityTooltipFacade -> EmpireAtWar.Services.Tooltip.TooltipIcon  # R3; Battle/Entities -> Ui/Base
 EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacilityTooltipFacade -> EmpireAtWar.Services.Tooltip.TooltipRequirement  # R3; Battle/Entities -> Ui/Base
 EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacilityTooltipFacade -> EmpireAtWar.Services.Tooltip.TooltipStat  # R3; Battle/Entities -> Ui/Base
-EmpireAtWar.Entities.Planet.PlanetSpawner -> EmpireAtWar.Services.Factory.PlanetFactory  # R2; Battle/Map -> Composition
+EmpireAtWar.Battle.Map.PlanetSpawner -> EmpireAtWar.Services.Factory.PlanetFactory  # R2; Battle/Map -> Composition
 EmpireAtWar.Battle.Abilities.ShipAbilityFacade -> VContainer.KeyAttribute  # R6; Battle/Abilities -> VContainer
 EmpireAtWar.Battle.Entities.Ships.ShipSaveFacade -> EmpireAtWar.Services.Saves.UnitHealthSave  # R3; Battle/Entities -> Platform/Saves
 EmpireAtWar.Battle.Entities.Ships.ShipSaveFacade -> EmpireAtWar.Services.Saves.UnitOrderSave  # R3; Battle/Entities -> Platform/Saves
@@ -151,9 +151,9 @@ EmpireAtWar.Services.Battle.BattleLossTracker -> EmpireAtWar.Services.Saves.Batt
 EmpireAtWar.Services.Battle.BattleLossTracker -> EmpireAtWar.Services.Saves.IBattleSaveSource  # R3; Battle/Flow -> Platform/Saves
 EmpireAtWar.Services.Battle.SimulationResetService -> EmpireAtWar.Services.Enemy.TeamIntelRegistry  # R3; Battle/Flow -> Battle/EnemyAi
 EmpireAtWar.Services.Battle.SimulationResetService -> EmpireAtWar.Services.VContainer.PlayerScopeBootstrap  # R2; Battle/Flow -> Composition
-EmpireAtWar.Services.CaptureSites.CaptureSitesSystem -> EmpireAtWar.Services.Enemy.EnemyAiTelemetry  # R3; Battle/Map -> Battle/EnemyAi
-EmpireAtWar.Services.CaptureSites.CaptureSitesSystem -> EmpireAtWar.Services.Player.PlayerDisplayNames  # R3; Battle/Map -> Ui/Hud
-EmpireAtWar.Services.CaptureSites.CaptureSitesSystem -> EmpireAtWar.Services.Tooltip.ITooltipService  # R3; Battle/Map -> Ui/Base
+EmpireAtWar.Battle.Map.CaptureSitesSystem -> EmpireAtWar.Services.Enemy.EnemyAiTelemetry  # R3; Battle/Map -> Battle/EnemyAi
+EmpireAtWar.Battle.Map.CaptureSitesSystem -> EmpireAtWar.Services.Player.PlayerDisplayNames  # R3; Battle/Map -> Ui/Hud
+EmpireAtWar.Battle.Map.CaptureSitesSystem -> EmpireAtWar.Services.Tooltip.ITooltipService  # R3; Battle/Map -> Ui/Base
 EmpireAtWar.Services.Cheats.CheatWorldService -> EmpireAtWar.Entities.EnemyFaction.Controllers.IEnemyStationCheat  # R3; Battle/Abilities -> Battle/EnemyAi
 EmpireAtWar.Battle.Orders.ControlGroupAssignmentFlow -> EmpireAtWar.Services.BattleNotifications.BattleNotificationPriority  # R3; Battle/Orders -> Ui/Hud; standing; Q5 control-group popup
 EmpireAtWar.Battle.Orders.ControlGroupAssignmentFlow -> EmpireAtWar.Services.BattleNotifications.IBattleNotifications  # R3; Battle/Orders -> Ui/Hud; standing; Q5 control-group popup
@@ -185,8 +185,8 @@ EmpireAtWar.Battle.Economy.ReinforcementService -> EmpireAtWar.Services.Tooltip.
 EmpireAtWar.Battle.Economy.ReinforcementService -> EmpireAtWar.Services.Tooltip.TooltipRequests  # R3; Battle/Economy -> Ui/Base
 EmpireAtWar.Battle.Economy.ReinforcementService -> EmpireAtWar.Services.Tooltip.TooltipRequirement  # R3; Battle/Economy -> Ui/Base
 EmpireAtWar.Battle.Economy.ReinforcementService -> EmpireAtWar.Services.Tooltip.TooltipStat  # R3; Battle/Economy -> Ui/Base
-EmpireAtWar.Services.ReinforcementZones.ReinforcementZonesSystem -> EmpireAtWar.Services.Enemy.EnemyAiTelemetry  # R3; Battle/Map -> Battle/EnemyAi
-EmpireAtWar.Services.ReinforcementZones.ReinforcementZonesSystem -> EmpireAtWar.Services.Saves.ReinforcementZoneSave  # R3; Battle/Map -> Platform/Saves
+EmpireAtWar.Battle.Map.ReinforcementZonesSystem -> EmpireAtWar.Services.Enemy.EnemyAiTelemetry  # R3; Battle/Map -> Battle/EnemyAi
+EmpireAtWar.Battle.Map.ReinforcementZonesSystem -> EmpireAtWar.Services.Saves.ReinforcementZoneSave  # R3; Battle/Map -> Platform/Saves
 EmpireAtWar.Battle.Health.RepairSourceFacade -> VContainer.KeyAttribute  # R6; Battle/Health -> VContainer
 EmpireAtWar.Services.SceneService.SceneService -> EmpireAtWar.Services.VContainer.ProjectScope  # R2; Platform/Scenes -> Composition
 EmpireAtWar.Services.SceneService.SceneService -> VContainer.Unity.LifetimeScope  # R6; Platform/Scenes -> VContainer

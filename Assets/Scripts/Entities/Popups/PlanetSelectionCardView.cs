@@ -1,5 +1,5 @@
 using System;
-using EmpireAtWar.Entities.Planet;
+using EmpireAtWar.Battle.Map;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;

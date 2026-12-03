@@ -1,5 +1,5 @@
-using EmpireAtWar.Entities.Map.Hazards;
 using UnityEngine;
+using EmpireAtWar.Battle.Map;
 
 namespace EmpireAtWar.Models.MiniMap
 {

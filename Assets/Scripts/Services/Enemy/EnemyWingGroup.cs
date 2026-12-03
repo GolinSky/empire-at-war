@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities.Squadrons;
-using EmpireAtWar.Presenters.ReinforcementZones;
+using EmpireAtWar.Battle.Map;
 
 namespace EmpireAtWar.Services.Enemy
 {

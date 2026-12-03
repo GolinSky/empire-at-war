@@ -1,11 +1,10 @@
 using System;
 using System.IO;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Game;
-using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Entities.Planet;
 using EmpireAtWar.Repository;
 using EmpireAtWar.Services.Saves;
 using EmpireAtWar.Services.SceneService;

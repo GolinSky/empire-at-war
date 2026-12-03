@@ -1,6 +1,6 @@
 using System;
-using EmpireAtWar.Entities.Planet;
 using UnityEngine;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Entities.MainMenu.Skirmish;
 using EmpireAtWar.Services.Popups;
 using EmpireAtWar.Ui.Base;

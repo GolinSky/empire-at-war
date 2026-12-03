@@ -1,11 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using EmpireAtWar.Entities.Capture;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Entities.CaptureSites;
-using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Models.MiniMap;
-using EmpireAtWar.Views.ReinforcementZones;
 using TMPro;
 using UnityEditor;
 using UnityEngine;

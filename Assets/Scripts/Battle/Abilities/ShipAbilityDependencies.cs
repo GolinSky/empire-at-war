@@ -1,9 +1,8 @@
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Services.ReinforcementZones;
-using EmpireAtWar.Services.SpawnBlocking;
 
 namespace EmpireAtWar.Battle.Abilities
 {
