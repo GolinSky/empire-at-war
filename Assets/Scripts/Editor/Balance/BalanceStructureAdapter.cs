@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using EmpireAtWar.Entities.DefendPlatform;
+using EmpireAtWar.Battle.Entities.DefendPlatforms;
+using EmpireAtWar.Battle.Entities.MiningFacilities;
+using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Entities.CaptureSites;
-using EmpireAtWar.Entities.MiningFacility;
-using EmpireAtWar.Entities.SpaceStation;
 using EmpireAtWar.Entities.SuperWeapons;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Repository.Data;

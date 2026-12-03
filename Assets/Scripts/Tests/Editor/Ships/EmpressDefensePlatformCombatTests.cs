@@ -1,6 +1,6 @@
 using System.Linq;
 using EmpireAtWar.Battle.Combat;
-using EmpireAtWar.Entities.DefendPlatform;
+using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

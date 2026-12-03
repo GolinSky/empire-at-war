@@ -1,4 +1,5 @@
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Models.Players;
 
 namespace EmpireAtWar.Services.Stations

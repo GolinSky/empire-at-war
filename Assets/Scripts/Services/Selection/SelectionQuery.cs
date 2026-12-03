@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Components.Selection.Marquee;
 using EmpireAtWar.Components.Ship.Selection;
-using EmpireAtWar.Entities.SpaceStation;
 using EmpireAtWar.Services.Camera;
 using EmpireAtWar.Services.Selection;
 using Unity.Profiling;

@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Entities.SpaceStation;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.ShipAbilities.Abilities;
 using NUnit.Framework;

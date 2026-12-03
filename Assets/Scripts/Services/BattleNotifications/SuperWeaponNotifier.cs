@@ -1,5 +1,5 @@
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Entities.SpaceStation;
+using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Entities.SuperWeapons;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Models.Factions;

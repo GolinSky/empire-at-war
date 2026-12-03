@@ -3,14 +3,14 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Editor.Ship;
-using EmpireAtWar.Entities.DefendPlatform;
 using UnityEditor;
 using UnityEngine;
 using ShipEntity = EmpireAtWar.Battle.Entities.Ships.Ship;
-using MiningFacilityEntity = EmpireAtWar.Entities.MiningFacility.MiningFacility;
-using SpaceStationEntity = EmpireAtWar.Entities.SpaceStation.SpaceStation;
+using MiningFacilityEntity = EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacility;
+using SpaceStationEntity = EmpireAtWar.Battle.Entities.SpaceStations.SpaceStation;
 
 namespace EmpireAtWar.Editor.Rendering
 {

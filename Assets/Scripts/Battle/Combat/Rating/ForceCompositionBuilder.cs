@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
 using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
 using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
-using EmpireAtWar.Entities.DefendPlatform;
 using EmpireAtWar.Services.Enemy;
 using UnityEngine;
 

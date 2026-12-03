@@ -1,8 +1,8 @@
 using System;
 using System.Linq;
+using EmpireAtWar.Battle.Entities.DefendPlatforms;
+using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Entities.DefendPlatform;
-using EmpireAtWar.Entities.SpaceStation;
 using EmpireAtWar.Models.Factions;
 using NUnit.Framework;
 using UnityEditor;

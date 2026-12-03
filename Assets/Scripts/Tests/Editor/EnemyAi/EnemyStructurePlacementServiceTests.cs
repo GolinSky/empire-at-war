@@ -1,14 +1,15 @@
 using System;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.DefendPlatforms;
+using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Models.Players;
 using System.Collections.Generic;
 using System.Reflection;
-using EmpireAtWar.Entities.DefendPlatform;
 using EmpireAtWar.Entities.EnemyFaction.Models;
-using EmpireAtWar.Entities.MiningFacility;
 using EmpireAtWar.Entities.SuperWeapons;
 using UnityEditor;
 using EmpireAtWar.Entities.Map;

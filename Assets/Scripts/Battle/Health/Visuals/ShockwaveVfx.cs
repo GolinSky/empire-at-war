@@ -34,6 +34,7 @@ namespace EmpireAtWar.Battle.Health
         public static int OnScreenCount { get; private set; }
 
         public bool IsAlive => _age < duration;
+        public bool IsRefracting => gameObject.activeInHierarchy && sphere.enabled;
 
         /// <summary>Seconds from <see cref="Play"/> until the wave fades out.</summary>
         public float Duration => duration;
@@ -79,12 +80,26 @@ namespace EmpireAtWar.Battle.Health
             OnScreenCount += onScreen ? 1 : -1;
         }
 
-        public void Play(Vector3 center, float hullRadius)
+        public void ShowBuildup(float radius, float progress)
+        {
+            _block ??= new MaterialPropertyBlock();
+            transform.localScale = Vector3.one * (radius * 2f);
+            _block.SetFloat(_progressId, progress);
+            sphere.SetPropertyBlock(_block);
+            sphere.enabled = true;
+            fireRing.enabled = false;
+            gameObject.SetActive(true);
+        }
+
+        public void Play(Vector3 center, float hullRadius, bool showRefraction = true)
         {
             _block ??= new MaterialPropertyBlock();
             _hullRadius = hullRadius;
             _age = 0f;
             transform.SetPositionAndRotation(center, Quaternion.identity);
+            sphere.enabled = showRefraction;
+            fireRing.enabled = true;
+            if (!showRefraction) SetOnScreen(false);
             gameObject.SetActive(true);
             Apply();
         }

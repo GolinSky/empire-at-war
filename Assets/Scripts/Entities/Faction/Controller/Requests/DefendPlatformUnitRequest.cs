@@ -1,4 +1,4 @@
-﻿using EmpireAtWar.Entities.DefendPlatform;
+﻿using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Models.Factions;
 
 namespace EmpireAtWar.Controllers.Factions

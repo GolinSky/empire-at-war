@@ -1,8 +1,8 @@
 using System;
 using System.IO;
 using System.Linq;
+using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.ViewComponents.Station;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEngine;
@@ -21,7 +21,7 @@ public static class BuildRebelStationView
         try
         {
             root.name = "RebellionSpaceStationView";
-            var entity = root.GetComponent<EmpireAtWar.Entities.SpaceStation.SpaceStation>();
+            var entity = root.GetComponent<EmpireAtWar.Battle.Entities.SpaceStations.SpaceStation>();
             var entitySerialized = new SerializedObject(entity);
             var oldRenderers = entitySerialized.FindProperty("explosionHullRenderers");
             if (root.GetComponent<StationLevelComponent>() == null)

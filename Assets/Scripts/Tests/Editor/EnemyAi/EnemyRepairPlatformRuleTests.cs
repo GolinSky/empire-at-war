@@ -1,4 +1,4 @@
-using EmpireAtWar.Entities.DefendPlatform;
+using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 using NUnit.Framework;
 

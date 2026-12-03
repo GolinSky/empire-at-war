@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Services.Stations;
 
 namespace EmpireAtWar.Battle.Entities.Squadrons
 {

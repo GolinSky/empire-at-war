@@ -1,10 +1,10 @@
+using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Entities.Reinforcement;
 using EmpireAtWar.Controllers.Factions;
-using EmpireAtWar.Entities.DefendPlatform;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
 using UnityEngine;
-using DefendPlatformEntity = EmpireAtWar.Entities.DefendPlatform.DefendPlatform;
+using DefendPlatformEntity = EmpireAtWar.Battle.Entities.DefendPlatforms.DefendPlatform;
 
 namespace EmpireAtWar.Services.Reinforcement
 {

@@ -1,6 +1,7 @@
 using System;
-using EmpireAtWar.Entities.DefendPlatform;
-using EmpireAtWar.Entities.MiningFacility;
+using EmpireAtWar.Battle.Entities.DefendPlatforms;
+using EmpireAtWar.Battle.Entities.MiningFacilities;
+using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
 using UnityEngine;

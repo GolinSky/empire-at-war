@@ -28,7 +28,7 @@ public static class CaptureCisStationBaseline
         foreach (string path in new[] {"Assets/Settings/Data/Factions/Shared/StationLevelData.asset", "Assets/Settings/Data/Models/SpaceStation/SpaceStationData.asset"}
             .Concat(new[] {"Republic", "Rebellion", "Empire"}.Select(f => "Assets/Prefabs/Models/Stations/" + f + "/" + f + "SpaceStationView.prefab")))
             using (var hash = SHA256.Create()) hashes[path] = System.BitConverter.ToString(hash.ComputeHash(File.ReadAllBytes(path)));
-        var renderers = new SerializedObject(root.GetComponent<EmpireAtWar.Entities.SpaceStation.SpaceStation>()).FindProperty("explosionHullRenderers");
+        var renderers = new SerializedObject(root.GetComponent<EmpireAtWar.Battle.Entities.SpaceStations.SpaceStation>()).FindProperty("explosionHullRenderers");
         Bounds bounds = ((Renderer)renderers.GetArrayElementAtIndex(0).objectReferenceValue).bounds;
         for (int i = 1; i < renderers.arraySize; i++) bounds.Encapsulate(((Renderer)renderers.GetArrayElementAtIndex(i).objectReferenceValue).bounds);
         var snapshot = new JObject { ["hardpoints"] = hardpoints, ["routes"] = routes, ["hashes"] = hashes,

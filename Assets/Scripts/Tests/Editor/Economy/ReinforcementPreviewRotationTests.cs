@@ -1,4 +1,4 @@
-using EmpireAtWar.Entities.DefendPlatform;
+using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Entities.Reinforcement;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Reinforcement;

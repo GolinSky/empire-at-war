@@ -1,5 +1,5 @@
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Services.Saves;
+using EmpireAtWar.Battle.Entities.Structures;
 
 namespace EmpireAtWar.Battle.Combat
 {

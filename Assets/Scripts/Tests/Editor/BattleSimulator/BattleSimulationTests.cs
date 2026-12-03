@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Editor.BattleSimulator;
-using EmpireAtWar.Services.Saves;
 using NUnit.Framework;
 using UnityEngine;
 

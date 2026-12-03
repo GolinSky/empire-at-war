@@ -5,15 +5,15 @@ using UnityEngine;
 namespace EmpireAtWar.ViewComponents.Weapon
 {
     /// <summary>
-    /// Seismic Charge visuals: a pulsing core during the fuse that ignites and collapses, then a white flash and a
-    /// travelling wave. <see cref="shockwave"/> is the single source of the wave radius, so damage follows the ring.
+    /// Seismic Charge visuals: a pulsing marker, a refractive sphere that expands and implodes, then a planar wave.
+    /// <see cref="shockwave"/> supplies the wave radius curve so damage follows the leading edge.
     /// </summary>
     public sealed class HarmonicBombVfx : MonoBehaviour
     {
         private const float SHADER_RADIUS = 0.9f;
         private const float MARKER_SCALE = 4f;
-        private const float IGNITED_SCALE = 8f;
-        private const float COLLAPSED_SCALE = 0.4f;
+        private const float BUILDUP_RADIUS_FRACTION = 0.18f;
+        private const float BUILDUP_POINT_RADIUS = 0.2f;
         private static readonly int RADIUS_ID = Shader.PropertyToID("_Radius");
         private static readonly int WIDTH_ID = Shader.PropertyToID("_Width");
         private static readonly int COLOR_ID = Shader.PropertyToID("_Color");
@@ -25,14 +25,13 @@ namespace EmpireAtWar.ViewComponents.Weapon
         [SerializeField] private MeshRenderer coreFlash;
         [Tooltip("Thin cyan leading edge of the wave.")]
         [SerializeField] private MeshRenderer shockwaveRing;
-        [Tooltip("Distortion sphere and blue fire ring; its radius curve is the damage front.")]
+        [Tooltip("Refraction sphere for the fuse and a blue fire ring for the damage wave.")]
         [SerializeField] private ShockwaveVfx shockwave;
         [SerializeField] private SfxProfile detonation;
         [SerializeField] private float pulsePeriod = 0.5f;
-        [Tooltip("Seconds before detonation the core starts to swell.")]
-        [SerializeField] private float ignitionDuration = 0.4f;
-        [Tooltip("Seconds before detonation the core shrinks to a point.")]
-        [SerializeField] private float collapseDuration = 0.1f;
+        [SerializeField, Min(0.01f)] private float ignitionDuration = 0.2f;
+        [SerializeField, Min(0f)] private float holdDuration = 0.4f;
+        [SerializeField, Min(0.01f)] private float collapseDuration = 0.15f;
         [SerializeField] private float flashDuration = 0.15f;
         [SerializeField] private Color coreColor = new Color(0.91f, 1f, 1f);
         [SerializeField] private Color ringColor = new Color(0.263f, 0.875f, 1f);
@@ -47,8 +46,8 @@ namespace EmpireAtWar.ViewComponents.Weapon
 
         public SfxProfile Detonation => detonation;
         public ShockwaveVfx Shockwave => shockwave;
-        public bool IsBlasting => _elapsed >= 0f;
-        public float VisibilityRadius => _elapsed < 0f ? 2f : WaveRadiusAt(_elapsed, _blastRadius);
+        public float VisibilityRadius => _elapsed >= 0f ? WaveRadiusAt(_elapsed, _blastRadius)
+            : shockwave.IsRefracting ? shockwave.transform.localScale.x * 0.5f : 2f;
 
         /// <summary>Wave front radius <paramref name="elapsed"/> seconds after a detonation sized for <paramref name="blastRadius"/>.</summary>
         public float WaveRadiusAt(float elapsed, float blastRadius) => shockwave.RadiusAt(elapsed, blastRadius);
@@ -59,10 +58,11 @@ namespace EmpireAtWar.ViewComponents.Weapon
         /// <summary>Seconds from detonation until the wave has faded.</summary>
         public float WaveDuration => shockwave.Duration;
 
-        public void ShowMarker(Vector3 position, float fuse)
+        public void ShowMarker(Vector3 position, float fuse, float radius)
         {
             _properties ??= new MaterialPropertyBlock();
             _fuse = fuse;
+            _blastRadius = radius;
             _fuseElapsed = 0f;
             _elapsed = -1f;
             transform.SetPositionAndRotation(position, Quaternion.identity);
@@ -81,7 +81,7 @@ namespace EmpireAtWar.ViewComponents.Weapon
             _visualRadius = WaveRadiusAt(WaveDuration, radius);
             _travelTime = WaveTravelTime(radius);
             shockwaveRing.transform.localScale = Vector3.one * (2f * _visualRadius / SHADER_RADIUS);
-            shockwave.Play(transform.position, radius);
+            shockwave.Play(transform.position, radius, showRefraction: false);
             AnimateBlast();
         }
 
@@ -107,33 +107,35 @@ namespace EmpireAtWar.ViewComponents.Weapon
             return _elapsed >= WaveDuration;
         }
 
-        // Deployment pulse → ignition swell → collapse to a point; the detonation flash follows.
         private void AnimateFuse()
         {
             float time = Mathf.Min(_fuseElapsed, _fuse);
-            float collapseStart = _fuse - collapseDuration;
-            float ignitionStart = collapseStart - ignitionDuration;
-            float scale;
-            float intensity;
-            if (time < ignitionStart)
+            float buildupDuration = ignitionDuration + holdDuration + collapseDuration;
+            float buildupTime = buildupDuration - (_fuse - time);
+            coreFlash.enabled = buildupTime < 0f;
+            if (coreFlash.enabled)
             {
-                scale = MARKER_SCALE;
-                intensity = Mathf.Lerp(1.5f, 3f, 0.5f - 0.5f * Mathf.Cos(time * 2f * Mathf.PI / pulsePeriod));
+                coreFlash.transform.localScale = Vector3.one * MARKER_SCALE;
+                float intensity = Mathf.Lerp(1.5f, 3f, 0.5f - 0.5f * Mathf.Cos(time * 2f * Mathf.PI / pulsePeriod));
+                SetAppearance(coreFlash, SHADER_RADIUS, 0.1f, coreColor, intensity, 1f, true);
+                return;
             }
-            else if (time < collapseStart)
+
+            float peakRadius = _blastRadius * BUILDUP_RADIUS_FRACTION;
+            float pointRadius = Mathf.Min(BUILDUP_POINT_RADIUS, peakRadius);
+            if (buildupTime < ignitionDuration)
             {
-                float ignition = Mathf.InverseLerp(ignitionStart, collapseStart, time);
-                scale = Mathf.Lerp(MARKER_SCALE, IGNITED_SCALE, ignition);
-                intensity = Mathf.Lerp(2f, 10f, ignition);
+                float ignition = buildupTime / ignitionDuration;
+                float remaining = 1f - ignition;
+                float swell = 1f - remaining * remaining * remaining;
+                shockwave.ShowBuildup(Mathf.Lerp(pointRadius, peakRadius, swell), ignition * 0.2f);
             }
             else
             {
-                float collapse = Mathf.InverseLerp(collapseStart, _fuse, time);
-                scale = Mathf.Lerp(IGNITED_SCALE, COLLAPSED_SCALE, collapse * collapse);
-                intensity = 10f;
+                float collapse = Mathf.InverseLerp(ignitionDuration + holdDuration, buildupDuration, buildupTime);
+                float radius = Mathf.Lerp(peakRadius, pointRadius, collapse * collapse * collapse);
+                shockwave.ShowBuildup(radius, Mathf.Lerp(0.2f, 1f, collapse));
             }
-            coreFlash.transform.localScale = Vector3.one * scale;
-            SetAppearance(coreFlash, SHADER_RADIUS, 0.1f, coreColor, intensity, 1f, true);
         }
 
         private void AnimateBlast()

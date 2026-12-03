@@ -1,6 +1,6 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Editor;
-using EmpireAtWar.Entities.MiningFacility;
 using EmpireAtWar.Repository.Data;
 using NUnit.Framework;
 using UnityEditor;

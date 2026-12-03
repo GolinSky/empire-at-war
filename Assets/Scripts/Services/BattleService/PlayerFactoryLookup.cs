@@ -1,16 +1,16 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.DefendPlatforms;
+using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
-using EmpireAtWar.Entities.DefendPlatform;
-using EmpireAtWar.Entities.MiningFacility;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
 using UnityEngine;
-using DefendPlatformEntity = EmpireAtWar.Entities.DefendPlatform.DefendPlatform;
-using MiningFacilityEntity = EmpireAtWar.Entities.MiningFacility.MiningFacility;
+using DefendPlatformEntity = EmpireAtWar.Battle.Entities.DefendPlatforms.DefendPlatform;
+using MiningFacilityEntity = EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacility;
 using ShipEntity = EmpireAtWar.Battle.Entities.Ships.Ship;
-using SpaceStationEntity = EmpireAtWar.Entities.SpaceStation.SpaceStation;
+using SpaceStationEntity = EmpireAtWar.Battle.Entities.SpaceStations.SpaceStation;
 
 namespace EmpireAtWar.Services.Battle
 {

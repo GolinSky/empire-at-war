@@ -1,5 +1,6 @@
 using System;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Services.Battle;
 using EmpireAtWar.Services.Networking.Messages;
 using EmpireAtWar.Services.Saves;

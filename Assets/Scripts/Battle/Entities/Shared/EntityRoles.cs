@@ -1,4 +1,4 @@
-using EmpireAtWar.Entities.SpaceStation;
+using EmpireAtWar.Battle.Entities.SpaceStations;
 
 namespace EmpireAtWar.Battle.Entities
 {

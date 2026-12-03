@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.MiningFacilities;
+using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Entities.Game;
-using EmpireAtWar.Entities.MiningFacility;
-using EmpireAtWar.Entities.SpaceStation;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;

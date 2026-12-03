@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Entities.DefendPlatform;
-using EmpireAtWar.Entities.MiningFacility;
+using EmpireAtWar.Battle.Entities.DefendPlatforms;
+using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Entities.SuperWeapons;
 using EmpireAtWar.Models.Factions;
 

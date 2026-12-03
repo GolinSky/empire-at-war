@@ -1,6 +1,6 @@
 using System;
+using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Controllers.Factions;
-using EmpireAtWar.Entities.DefendPlatform;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.Reinforcement;

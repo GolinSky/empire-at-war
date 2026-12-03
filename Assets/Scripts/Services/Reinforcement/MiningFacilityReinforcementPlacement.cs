@@ -1,10 +1,10 @@
+using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Entities.Reinforcement;
 using EmpireAtWar.Controllers.Factions;
-using EmpireAtWar.Entities.MiningFacility;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
 using UnityEngine;
-using MiningFacilityEntity = EmpireAtWar.Entities.MiningFacility.MiningFacility;
+using MiningFacilityEntity = EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacility;
 
 namespace EmpireAtWar.Services.Reinforcement
 {

@@ -1,7 +1,7 @@
 using System.Linq;
 using System.Reflection;
+using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.ViewComponents.Station;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

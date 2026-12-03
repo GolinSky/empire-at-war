@@ -1,9 +1,9 @@
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Health;
 using System;
 using EmpireAtWar.Entities.BaseEntity.Orders;
-using EmpireAtWar.Entities.SpaceStation;
 using EmpireAtWar.Services.UnitOrders;
 using EmpireAtWar.Utils;
 using UnityEngine;

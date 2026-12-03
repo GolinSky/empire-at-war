@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Services.Saves;
+using EmpireAtWar.Battle.Entities.Structures;
 
 namespace EmpireAtWar.Entities.EnemyFaction.Models.Combat
 {

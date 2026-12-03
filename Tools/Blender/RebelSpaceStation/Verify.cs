@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
-using EmpireAtWar.ViewComponents.Station;
+using EmpireAtWar.Battle.Entities.SpaceStations;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEngine;

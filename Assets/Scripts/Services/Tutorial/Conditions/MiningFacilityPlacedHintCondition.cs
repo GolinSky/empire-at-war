@@ -1,5 +1,5 @@
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Entities.MiningFacility;
+using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Models.Players;
 
 namespace EmpireAtWar.Services.Tutorial

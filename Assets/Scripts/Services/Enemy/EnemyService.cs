@@ -1,7 +1,7 @@
+using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Entities.SpaceStation;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Player;
 using UnityEngine;

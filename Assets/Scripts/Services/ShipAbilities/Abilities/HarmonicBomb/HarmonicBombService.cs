@@ -69,7 +69,7 @@ namespace EmpireAtWar.Services.ShipAbilities
             bomb.FighterDamageMultiplier = settings.FighterDamageMultiplier;
             bomb.ShipDamage = settings.ShipDamage;
             bomb.DamageType = settings.DamageType;
-            bomb.Marker = _effects.Drop(position, fuse, settings.ViewPrefab);
+            bomb.Marker = _effects.Drop(position, fuse, bomb.Radius, settings.ViewPrefab);
             _bombs.Add(bomb);
         }
 

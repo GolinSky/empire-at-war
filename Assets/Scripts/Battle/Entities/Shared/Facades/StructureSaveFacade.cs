@@ -1,4 +1,5 @@
 using System.Linq;
+using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Saves;

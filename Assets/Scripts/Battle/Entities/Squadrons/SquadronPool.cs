@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
-using EmpireAtWar.Entities.SpaceStation;
+using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Mvc;

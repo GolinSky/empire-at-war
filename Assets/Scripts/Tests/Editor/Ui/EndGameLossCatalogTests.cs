@@ -1,11 +1,11 @@
 using System;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.DefendPlatforms;
+using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Entities.CaptureSites;
-using EmpireAtWar.Entities.DefendPlatform;
 using EmpireAtWar.Entities.EndGameUi;
 using EmpireAtWar.Entities.Game;
-using EmpireAtWar.Entities.MiningFacility;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.ShipUi;
 using NUnit.Framework;

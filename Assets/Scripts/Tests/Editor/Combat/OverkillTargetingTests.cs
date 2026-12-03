@@ -4,9 +4,9 @@ using System.Collections;
 using System.Reflection;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Services.Saves;
 using NUnit.Framework;
 using UnityEngine;
 

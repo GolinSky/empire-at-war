@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities.Squadrons;
-using DefendPlatformEntity = EmpireAtWar.Entities.DefendPlatform.DefendPlatform;
-using MiningFacilityEntity = EmpireAtWar.Entities.MiningFacility.MiningFacility;
+using DefendPlatformEntity = EmpireAtWar.Battle.Entities.DefendPlatforms.DefendPlatform;
+using MiningFacilityEntity = EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacility;
 using ShipEntity = EmpireAtWar.Battle.Entities.Ships.Ship;
-using SpaceStationEntity = EmpireAtWar.Entities.SpaceStation.SpaceStation;
+using SpaceStationEntity = EmpireAtWar.Battle.Entities.SpaceStations.SpaceStation;
 
 namespace EmpireAtWar.Services.Saves
 {

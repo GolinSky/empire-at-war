@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using EmpireAtWar.Entities.MiningFacility;
+using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Models.Economy;
 using EmpireAtWar.Models.Factions;
 

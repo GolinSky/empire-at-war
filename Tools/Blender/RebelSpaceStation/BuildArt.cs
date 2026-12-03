@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
-using EmpireAtWar.ViewComponents.Station;
+using EmpireAtWar.Battle.Entities.SpaceStations;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEngine;
@@ -79,7 +79,7 @@ public static class BuildRebelStationArt
         }
 
         var donor = AssetDatabase.LoadAssetAtPath<GameObject>(PREFABS + "RepublicSpaceStationView.prefab");
-        var donorRenderers = new SerializedObject(donor.GetComponent<EmpireAtWar.Entities.SpaceStation.SpaceStation>()).FindProperty("explosionHullRenderers");
+        var donorRenderers = new SerializedObject(donor.GetComponent<EmpireAtWar.Battle.Entities.SpaceStations.SpaceStation>()).FindProperty("explosionHullRenderers");
         Bounds donorBounds = ((Renderer)donorRenderers.GetArrayElementAtIndex(0).objectReferenceValue).bounds;
         for (int i = 1; i < donorRenderers.arraySize; i++) donorBounds.Encapsulate(((Renderer)donorRenderers.GetArrayElementAtIndex(i).objectReferenceValue).bounds);
         float targetWidth = Mathf.Max(donorBounds.size.x, donorBounds.size.z);

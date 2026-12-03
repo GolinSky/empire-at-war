@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Models.Players;
@@ -11,9 +12,7 @@ using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.Map.Hazards;
 using EmpireAtWar.Models.SkirmishCamera;
 using EmpireAtWar.Components.Obstacles;
-using EmpireAtWar.Entities.SpaceStation;
 using EmpireAtWar.Mvc;
-using EmpireAtWar.Services.Stations;
 using NUnit.Framework;
 using UnityEngine;
 

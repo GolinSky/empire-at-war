@@ -1,4 +1,4 @@
-﻿using EmpireAtWar.Entities.MiningFacility;
+﻿using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Models.Factions;
 
 namespace EmpireAtWar.Controllers.Factions

@@ -1,10 +1,10 @@
+using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Entities.Reinforcement;
-using EmpireAtWar.Entities.SpaceStation;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
 using UnityEngine;
-using SpaceStationEntity = EmpireAtWar.Entities.SpaceStation.SpaceStation;
+using SpaceStationEntity = EmpireAtWar.Battle.Entities.SpaceStations.SpaceStation;
 
 namespace EmpireAtWar.Services.Reinforcement
 {

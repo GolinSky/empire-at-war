@@ -1,7 +1,7 @@
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Services.Stations;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

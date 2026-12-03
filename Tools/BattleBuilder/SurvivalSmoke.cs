@@ -60,7 +60,7 @@ public static class SurvivalSmoke
     public static string DestroyStation()
     {
         var scope = Object.FindAnyObjectByType<BattleScope>();
-        scope.Container.Resolve<EmpireAtWar.Services.Stations.IStationRegistry>().TryGetLivingStation(new EmpireAtWar.Models.Players.PlayerId(0), out var station);
+        scope.Container.Resolve<EmpireAtWar.Battle.Entities.SpaceStations.IStationRegistry>().TryGetLivingStation(new EmpireAtWar.Models.Players.PlayerId(0), out var station);
         ((Component)station.HealthModel).GetComponentInParent<EntityLifetimeScope>().Container.Resolve<EmpireAtWar.Battle.Health.HealthModel>().Kill();
         return "Destroyed defending station.";
     }

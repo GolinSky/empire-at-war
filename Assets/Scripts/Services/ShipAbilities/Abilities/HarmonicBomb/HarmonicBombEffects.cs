@@ -32,7 +32,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
             _camera = camera;
         }
 
-        public HarmonicBombVfx Drop(Vector3 position, float fuse, HarmonicBombVfx prefab)
+        public HarmonicBombVfx Drop(Vector3 position, float fuse, float radius, HarmonicBombVfx prefab)
         {
             if (_pool == null)
             {
@@ -41,7 +41,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
                 _detonation = prefab.Detonation;
             }
             HarmonicBombVfx marker = _pool.Get();
-            marker.ShowMarker(position, fuse);
+            marker.ShowMarker(position, fuse, radius);
             UpdateVisibility(marker);
             _active.Add(marker);
             return marker;
@@ -76,7 +76,7 @@ namespace EmpireAtWar.Services.ShipAbilities.Abilities
             view.SetVisible(visible);
             // The distortion copies the frame each frame it is on screen, so only a seen wave in the camera's view counts.
             ShockwaveVfx shockwave = view.Shockwave;
-            shockwave.SetOnScreen(visible && view.IsBlasting &&
+            shockwave.SetOnScreen(visible && shockwave.IsRefracting &&
                                   GeometryUtility.TestPlanesAABB(_planes, shockwave.Bounds));
         }
 

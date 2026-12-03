@@ -1,13 +1,13 @@
 using System.Linq;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Entities.DefendPlatform;
+using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Editor.Rendering;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using ShipEntity = EmpireAtWar.Battle.Entities.Ships.Ship;
-using SpaceStationEntity = EmpireAtWar.Entities.SpaceStation.SpaceStation;
-using MiningFacilityEntity = EmpireAtWar.Entities.MiningFacility.MiningFacility;
+using SpaceStationEntity = EmpireAtWar.Battle.Entities.SpaceStations.SpaceStation;
+using MiningFacilityEntity = EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacility;
 
 namespace EmpireAtWar.Tests.Editor
 {

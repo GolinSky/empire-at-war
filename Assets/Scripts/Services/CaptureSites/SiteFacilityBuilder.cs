@@ -1,15 +1,15 @@
 using System;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.DefendPlatforms;
+using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Player;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Entities.CaptureSites;
-using EmpireAtWar.Entities.DefendPlatform;
-using EmpireAtWar.Entities.MiningFacility;
 using EmpireAtWar.Models.Economy;
 using UnityEngine;
-using DefendPlatformEntity = EmpireAtWar.Entities.DefendPlatform.DefendPlatform;
-using MiningFacilityEntity = EmpireAtWar.Entities.MiningFacility.MiningFacility;
+using DefendPlatformEntity = EmpireAtWar.Battle.Entities.DefendPlatforms.DefendPlatform;
+using MiningFacilityEntity = EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacility;
 
 namespace EmpireAtWar.Services.CaptureSites
 {

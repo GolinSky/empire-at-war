@@ -1,4 +1,4 @@
-using EmpireAtWar.Entities.DefendPlatform;
+using EmpireAtWar.Battle.Entities.DefendPlatforms;
 
 namespace EmpireAtWar.Entities.EnemyFaction.Models
 {

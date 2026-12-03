@@ -1,0 +1,11 @@
+# W4 commit 8: Battle/Entities structures (H8 plural folders)
+move Entities/SpaceStation Battle/Entities/SpaceStations EmpireAtWar.Battle.Entities.SpaceStations
+move Components/ViewComponents/Station Battle/Entities/SpaceStations/Visuals EmpireAtWar.Battle.Entities.SpaceStations
+move Services/Player/PlayerService.cs Battle/Entities/SpaceStations EmpireAtWar.Battle.Entities.SpaceStations
+move Services/Player/IStationSpawner.cs Battle/Entities/SpaceStations EmpireAtWar.Battle.Entities.SpaceStations
+move Services/Station/StationRegistry.cs Battle/Entities/SpaceStations EmpireAtWar.Battle.Entities.SpaceStations
+move Services/Station/IStationRegistry.cs Battle/Entities/SpaceStations EmpireAtWar.Battle.Entities.SpaceStations
+move Entities/DefendPlatform Battle/Entities/DefendPlatforms EmpireAtWar.Battle.Entities.DefendPlatforms
+move Entities/MiningFacility Battle/Entities/MiningFacilities EmpireAtWar.Battle.Entities.MiningFacilities
+move Components/Construction Battle/Entities/Structures EmpireAtWar.Battle.Entities.Structures
+move Services/Saves/StructureKind.cs Battle/Entities/Structures EmpireAtWar.Battle.Entities.Structures

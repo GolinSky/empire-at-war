@@ -1,10 +1,9 @@
 ﻿using System;
 using System.IO;
 using System.Linq;
-using EmpireAtWar;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Entities.DefendPlatform;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEditor.AddressableAssets;

@@ -1,14 +1,14 @@
 using System.Linq;
+using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.Map.Generation;
-using EmpireAtWar.Entities.SpaceStation;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
-using StationEntity = EmpireAtWar.Entities.SpaceStation.SpaceStation;
+using StationEntity = EmpireAtWar.Battle.Entities.SpaceStations.SpaceStation;
 
 namespace EmpireAtWar.Tests.Editor
 {

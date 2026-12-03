@@ -2,8 +2,8 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
+using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.ViewComponents.Station;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
@@ -37,7 +37,7 @@ public static class VerifyRepublicStationMapping
         if (capture)
         {
             var station = AssetDatabase.LoadAssetAtPath<GameObject>(VIEW);
-            var renderers = new SerializedObject(station.GetComponent<EmpireAtWar.Entities.SpaceStation.SpaceStation>()).FindProperty("explosionHullRenderers");
+            var renderers = new SerializedObject(station.GetComponent<EmpireAtWar.Battle.Entities.SpaceStations.SpaceStation>()).FindProperty("explosionHullRenderers");
             Bounds bounds = ((Renderer)renderers.GetArrayElementAtIndex(0).objectReferenceValue).bounds;
             for (int i = 1; i < renderers.arraySize; i++) bounds.Encapsulate(((Renderer)renderers.GetArrayElementAtIndex(i).objectReferenceValue).bounds);
             var levelView = station.GetComponent<StationLevelComponent>();

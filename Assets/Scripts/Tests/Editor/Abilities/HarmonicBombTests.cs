@@ -27,6 +27,55 @@ namespace EmpireAtWar.Tests.Editor
         private readonly List<GameObject> _hullObjects = new();
 
         [Test]
+        public void RefractionSphereExpandsHoldsAndCollapsesBeforeThePlanarWave()
+        {
+            ShipAbilityDefinition definition = AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>(
+                "Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(ShipAbilityId.HarmonicBomb);
+            var settings = (HarmonicBombSettings)definition.Settings;
+            var view = UnityEngine.Object.Instantiate(settings.ViewPrefab);
+            try
+            {
+                using var serialized = new SerializedObject(view);
+                float ignition = serialized.FindProperty("ignitionDuration").floatValue;
+                float hold = serialized.FindProperty("holdDuration").floatValue;
+                float collapse = serialized.FindProperty("collapseDuration").floatValue;
+                float markerDuration = definition.Duration - (ignition + hold + collapse);
+                using var wave = new SerializedObject(view.Shockwave);
+                var fireRing = (MeshRenderer)wave.FindProperty("fireRing").objectReferenceValue;
+
+                view.ShowMarker(Vector3.zero, definition.Duration, settings.Radius);
+                Assert.That(view.Shockwave.IsRefracting, Is.False);
+                view.Advance(markerDuration + ignition * 0.25f);
+                Assert.That(view.Shockwave.IsRefracting, Is.True);
+                Assert.That(fireRing.enabled, Is.False);
+                float expandingRadius = view.VisibilityRadius;
+
+                view.Advance(ignition * 0.75f + hold * 0.25f);
+                float peakRadius = view.VisibilityRadius;
+                Assert.That(peakRadius, Is.GreaterThan(expandingRadius).And.LessThan(settings.Radius));
+                view.Advance(hold * 0.5f);
+                Assert.That(view.VisibilityRadius, Is.EqualTo(peakRadius));
+                view.Advance(hold * 0.25f + collapse * 0.75f);
+                Assert.That(view.VisibilityRadius, Is.LessThan(peakRadius));
+                Assert.That(fireRing.enabled, Is.False);
+
+                view.BeginBlast(settings.Radius);
+                Assert.That(view.Shockwave.IsRefracting, Is.False);
+                Assert.That(fireRing.enabled, Is.True);
+                view.Advance(view.WaveTravelTime(settings.Radius));
+                Assert.That(view.VisibilityRadius, Is.EqualTo(settings.Radius).Within(settings.Radius * 0.0001f));
+
+                view.ShowMarker(Vector3.zero, definition.Duration, settings.Radius);
+                Assert.That(view.Shockwave.IsRefracting, Is.False);
+                Assert.That(fireRing.gameObject.activeInHierarchy, Is.False);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(view.gameObject);
+            }
+        }
+
+        [Test]
         public void DetonationDamagesEachHostileMemberInsideTheSphereOncePerBomb()
         {
             PlayerRoster roster = TestPlayers.CreateTeamGame();

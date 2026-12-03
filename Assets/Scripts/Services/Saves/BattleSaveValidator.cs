@@ -2,15 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.DefendPlatforms;
+using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
+using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Entities.CaptureSites;
-using EmpireAtWar.Entities.DefendPlatform;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.Map.Generation;
-using EmpireAtWar.Entities.MiningFacility;
 using EmpireAtWar.Entities.Ship.Abilities;
 using EmpireAtWar.Entities.SuperWeapons;
 using EmpireAtWar.Models.Factions;
@@ -20,9 +21,9 @@ using EmpireAtWar.Repository;
 using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.Services.ControlGroups;
 using ShipEntity = EmpireAtWar.Battle.Entities.Ships.Ship;
-using SpaceStationEntity = EmpireAtWar.Entities.SpaceStation.SpaceStation;
-using MiningFacilityEntity = EmpireAtWar.Entities.MiningFacility.MiningFacility;
-using DefendPlatformEntity = EmpireAtWar.Entities.DefendPlatform.DefendPlatform;
+using SpaceStationEntity = EmpireAtWar.Battle.Entities.SpaceStations.SpaceStation;
+using MiningFacilityEntity = EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacility;
+using DefendPlatformEntity = EmpireAtWar.Battle.Entities.DefendPlatforms.DefendPlatform;
 
 namespace EmpireAtWar.Services.Saves
 {

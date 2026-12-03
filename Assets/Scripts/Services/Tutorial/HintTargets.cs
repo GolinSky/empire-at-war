@@ -1,8 +1,8 @@
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.CaptureSites;
-using EmpireAtWar.Services.Stations;
 using UnityEngine;
 using VContainer;
 

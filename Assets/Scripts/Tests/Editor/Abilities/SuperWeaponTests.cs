@@ -1,5 +1,7 @@
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.DefendPlatforms;
+using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
@@ -10,9 +12,7 @@ using System.Reflection;
 using DG.Tweening;
 using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Controllers.Game;
-using EmpireAtWar.Entities.DefendPlatform;
 using EmpireAtWar.Entities.Faction.Ui;
-using EmpireAtWar.Entities.MiningFacility;
 using EmpireAtWar.Entities.SuperWeapons;
 using EmpireAtWar.Entities.SuperWeapons.Controller;
 using EmpireAtWar.Entities.SuperWeapons.Ui;
