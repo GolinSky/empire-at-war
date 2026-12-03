@@ -77,7 +77,7 @@ namespace EmpireAtWar.Battle.Abilities
         private static bool HasAutoUseRule(IAbilityCasterFacade caster)
         {
             for (int i = 0; i < caster.Slots.Count; i++)
-                if (ShipAbilityAutoUse.HasRule(caster.Slots[i].Definition)) return true;
+                if (ShipAbilityAutoUseRules.HasRule(caster.Slots[i].Definition)) return true;
             return false;
         }
 

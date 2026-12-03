@@ -12,8 +12,6 @@ namespace EmpireAtWar.Battle.Abilities
             _dependencies = dependencies;
         }
 
-        public static bool HasRule(ShipAbilityDefinition definition) => definition.Settings is IShipAbilityAutoUseRule;
-
         public bool ShouldActivate(IAbilityCasterFacade caster, ShipAbilityDefinition definition) =>
             definition.Settings is IShipAbilityAutoUseRule rule && rule.ShouldAutoActivate(_dependencies, caster);
 

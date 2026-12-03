@@ -64,7 +64,7 @@ namespace EmpireAtWar.Tests.Editor
             ShipAbilityCatalog catalog =
                 AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>(CATALOG_PATH);
             foreach (KeyValuePair<ShipAbilityId, ShipAbilityDefinition> pair in Definitions(catalog))
-                Assert.That(pair.Value.AutoPower != AutoPowerRole.None || ShipAbilityAutoUse.HasRule(pair.Value),
+                Assert.That(pair.Value.AutoPower != AutoPowerRole.None || ShipAbilityAutoUseRules.HasRule(pair.Value),
                     Is.True, $"{pair.Key} has neither an auto-power role nor an auto-use rule.");
         }
 

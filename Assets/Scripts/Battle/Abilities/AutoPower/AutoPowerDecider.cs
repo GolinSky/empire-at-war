@@ -98,7 +98,7 @@ namespace EmpireAtWar.Battle.Abilities
             for (int i = 0; i < caster.Slots.Count && !shieldsBoosted && !otherActive; i++)
             {
                 ShipAbilitySlot slot = caster.Slots[i];
-                if (!slot.CanActivate || !ShipAbilityAutoUse.HasRule(slot.Definition) ||
+                if (!slot.CanActivate || !ShipAbilityAutoUseRules.HasRule(slot.Definition) ||
                     !monitor.IsWarmedUp(now, slot.Definition.AutoUseStartDelay) ||
                     !_autoUse.ShouldActivate(caster, slot.Definition)) continue;
                 // A targeted rule ability takes the same target an auto-power role would.
