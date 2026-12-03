@@ -27,7 +27,7 @@ namespace EmpireAtWar.Platform.Graphics
                 if (supportsStp || SystemInfo.graphicsShaderLevel >= 45) options.Add(GraphicsUpscaler.Fsr1);
                 if (supportsStp) options.Add(GraphicsUpscaler.Stp);
 #if ENABLE_UPSCALER_FRAMEWORK
-                if (Fsr3Upscaler.IsSupported() &&
+                if (Fsr3Support.IsSupported() &&
                     UpscalerRegistry.s_RegisteredUpscalers.ContainsKey(typeof(Fsr3Upscaler)))
                     options.Add(GraphicsUpscaler.Fsr3);
 #endif
