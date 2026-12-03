@@ -151,7 +151,8 @@ namespace EmpireAtWar.Tests.Editor
             }
 
             public bool TryGetFacade<T>(out T facade) where T : IEntityFacade
-            {
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out facade)) return true;
+
                 if (_production is T production)
                 {
                     facade = production;
@@ -169,6 +170,7 @@ namespace EmpireAtWar.Tests.Editor
             }
 
             public T GetFacade<T>() where T : IEntityFacade =>
+                EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out T healthFacade) ? healthFacade :
                 TryGetFacade(out T facade) ? facade : throw new InvalidOperationException(typeof(T).Name);
         }
 

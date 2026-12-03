@@ -710,10 +710,12 @@ namespace EmpireAtWar.Tests.Weapon
             public PlayerId Owner => default;
 
             public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade =>
+                EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TFacade healthFacade) ? healthFacade :
                 _transform is TFacade facade ? facade : throw new InvalidOperationException("Missing fixture facade.");
 
             public bool TryGetFacade<TFacade>(out TFacade facade) where TFacade : IEntityFacade
-            {
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out facade)) return true;
+
                 facade = default;
                 return false;
             }

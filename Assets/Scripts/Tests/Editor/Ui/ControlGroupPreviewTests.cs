@@ -153,11 +153,13 @@ namespace EmpireAtWar.Tests.Editor
             public PlayerId Owner => new PlayerId(0);
             public IEntityStatus Status { get; }
             public bool TryGetFacade<TFacade>(out TFacade facade) where TFacade : IEntityFacade
-            {
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out facade)) return true;
+
                 facade = _type is TFacade match ? match : default;
                 return _type is TFacade;
             }
             public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade =>
+                EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TFacade healthFacade) ? healthFacade :
                 TryGetFacade(out TFacade facade) ? facade : throw new InvalidOperationException();
         }
 

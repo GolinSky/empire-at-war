@@ -196,7 +196,8 @@ namespace EmpireAtWar.Tests.Editor
                 new[] { new Vector2(-20f, -50f), new Vector2(20f, -50f), new Vector2(0f, 50f) });
 
             public bool TryGetFacade<TFacade>(out TFacade entityFacade) where TFacade : IEntityFacade
-            {
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out entityFacade)) return true;
+
                 if (_footprint is TFacade footprint) { entityFacade = footprint; return true; }
                 if (this is TFacade modifiers) { entityFacade = modifiers; return true; }
                 entityFacade = default;
@@ -204,6 +205,7 @@ namespace EmpireAtWar.Tests.Editor
             }
 
             public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade =>
+                EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TFacade healthFacade) ? healthFacade :
                 TryGetFacade(out TFacade facade) ? facade : throw new InvalidOperationException();
         }
 

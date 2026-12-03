@@ -646,13 +646,15 @@ namespace EmpireAtWar.Tests.Editor
             public PlayerId Owner { get; }
             public EntityStub(PlayerId owner, params IEntityFacade[] facades) { Owner = owner; _facades = facades; }
             public bool TryGetFacade<T>(out T facade) where T : IEntityFacade
-            {
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out facade)) return true;
+
                 foreach (IEntityFacade candidate in _facades)
                     if (candidate is T match) { facade = match; return true; }
                 facade = default;
                 return false;
             }
-            public T GetFacade<T>() where T : IEntityFacade => TryGetFacade(out T facade)
+            public T GetFacade<T>() where T : IEntityFacade => EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out T healthFacade) ? healthFacade :
+                TryGetFacade(out T facade)
                 ? facade : throw new InvalidOperationException("Missing test facade.");
         }
 

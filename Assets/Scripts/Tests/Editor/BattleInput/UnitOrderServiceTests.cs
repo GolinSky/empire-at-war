@@ -730,11 +730,13 @@ namespace EmpireAtWar.Tests.Editor
             }
 
             public TCommand GetFacade<TCommand>() where TCommand : IEntityFacade
-            { TryGetFacade(out TCommand facade); return facade; }
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TCommand healthFacade)) return healthFacade;
+ TryGetFacade(out TCommand facade); return facade; }
 
             public bool TryGetFacade<TCommand>(out TCommand command)
                 where TCommand : IEntityFacade
-            { if (Status is TCommand transformFacade) { command = transformFacade; return true; }
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out command)) return true;
+ if (Status is TCommand transformFacade) { command = transformFacade; return true; }
                 if (_role is TCommand roleFacade)
                 {
                     command = roleFacade;

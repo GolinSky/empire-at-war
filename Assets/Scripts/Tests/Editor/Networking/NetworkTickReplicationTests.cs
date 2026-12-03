@@ -502,10 +502,12 @@ namespace EmpireAtWar.Tests.Editor
             public Transform Transform { get; }
 
             public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade =>
+                EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TFacade healthFacade) ? healthFacade :
                 TryGetFacade(out TFacade facade) ? facade : throw new NotSupportedException();
 
             public bool TryGetFacade<TFacade>(out TFacade facade) where TFacade : IEntityFacade
-            {
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out facade)) return true;
+
                 if (this is TFacade self)
                 {
                     facade = self;

@@ -2260,9 +2260,11 @@ namespace EmpireAtWar.Tests.Movement
             public void ApplyDamage(float damage, DamageType damageType, int id) => throw new NotSupportedException();
             public Target(Transform transform) => Transform = transform;
             public T GetFacade<T>() where T : IEntityFacade =>
+                EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out T healthFacade) ? healthFacade :
                 this is T facade ? facade : throw new InvalidOperationException(typeof(T).Name);
             public bool TryGetFacade<T>(out T facade) where T : IEntityFacade
-            {
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out facade)) return true;
+
                 if ((HasStationHull || typeof(T) != typeof(IStationHullFacade)) &&
                     (HasHealthFacade || typeof(T) != typeof(IDamageableFacade)) &&
                     (HasOrders || typeof(T) != typeof(IUnitOrderObserverFacade)) && this is T found)

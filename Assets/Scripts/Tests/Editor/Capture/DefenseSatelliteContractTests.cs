@@ -43,7 +43,8 @@ namespace EmpireAtWar.Tests.Editor
             public ShipClass ShipClass => ShipClass.Structure;
 
             public bool TryGetFacade<TFacade>(out TFacade facade) where TFacade : IEntityFacade
-            {
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out facade)) return true;
+
                 foreach (IEntityFacade candidate in _facades)
                 {
                     if (candidate is TFacade found)
@@ -57,6 +58,7 @@ namespace EmpireAtWar.Tests.Editor
             }
 
             public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade =>
+                EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TFacade healthFacade) ? healthFacade :
                 TryGetFacade(out TFacade facade) ? facade : throw new System.InvalidOperationException(typeof(TFacade).Name);
         }
 

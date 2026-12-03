@@ -248,10 +248,12 @@ namespace EmpireAtWar.Tests.Editor
             public IEntityStatus Status => null;
             public PlayerId Owner { get; }
 
-            public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade => throw new NotSupportedException();
+            public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade => EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TFacade healthFacade) ? healthFacade :
+                throw new NotSupportedException();
 
             public bool TryGetFacade<TFacade>(out TFacade facade) where TFacade : IEntityFacade
-            {
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out facade)) return true;
+
                 facade = default;
                 return false;
             }

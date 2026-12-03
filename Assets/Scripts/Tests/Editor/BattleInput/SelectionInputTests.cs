@@ -959,11 +959,13 @@ namespace EmpireAtWar.Tests.Selection
             }
 
             public TCommand GetFacade<TCommand>() where TCommand : IEntityFacade
-            { TryGetFacade(out TCommand facade); return facade; }
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TCommand healthFacade)) return healthFacade;
+ TryGetFacade(out TCommand facade); return facade; }
 
             public bool TryGetFacade<TCommand>(out TCommand entityCommand)
                 where TCommand : IEntityFacade
-            {
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out entityCommand)) return true;
+
                 foreach (IEntityFacade facade in _extraFacades)
                 {
                     if (facade is TCommand extra)

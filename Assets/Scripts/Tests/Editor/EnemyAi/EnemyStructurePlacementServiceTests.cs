@@ -651,7 +651,8 @@ namespace EmpireAtWar.Tests.Editor
             public IHardPointModel[] GetShipUnits(HardPointType hardPointType) => Array.Empty<IHardPointModel>();
 
             public bool TryGetFacade<TFacade>(out TFacade entityFacade) where TFacade : IEntityFacade
-            {
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out entityFacade)) return true;
+
                 if (this is TFacade facade)
                 {
                     entityFacade = facade;
@@ -662,7 +663,8 @@ namespace EmpireAtWar.Tests.Editor
             }
 
             public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade
-            {
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TFacade healthFacade)) return healthFacade;
+
                 if (TryGetFacade(out TFacade facade)) return facade;
                 throw new InvalidOperationException($"Entity {Id} has no {typeof(TFacade).Name}.");
             }
@@ -782,7 +784,8 @@ namespace EmpireAtWar.Tests.Editor
             public IHardPointModel[] GetShipUnits(HardPointType hardPointType) => Array.Empty<IHardPointModel>();
 
             public bool TryGetFacade<TFacade>(out TFacade entityFacade) where TFacade : IEntityFacade
-            {
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out entityFacade)) return true;
+
                 if (this is TFacade facade)
                 {
                     entityFacade = facade;
@@ -793,7 +796,8 @@ namespace EmpireAtWar.Tests.Editor
             }
 
             public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade
-            {
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TFacade healthFacade)) return healthFacade;
+
                 if (TryGetFacade(out TFacade facade)) return facade;
                 throw new InvalidOperationException($"Entity {Id} has no {typeof(TFacade).Name}.");
             }

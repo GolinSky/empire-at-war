@@ -169,9 +169,11 @@ namespace EmpireAtWar.Tests.Editor
             public void SetHovered(bool value) => Changes.Add(value);
             public void SetAttackTargeted(bool value) { }
             public T GetFacade<T>() where T : IEntityFacade
-            { TryGetFacade(out T facade); return facade; }
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out T healthFacade)) return healthFacade;
+ TryGetFacade(out T facade); return facade; }
             public bool TryGetFacade<T>(out T facade) where T : IEntityFacade
-            { if (this is T result) { facade = result; return true; } facade = default; return false; }
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out facade)) return true;
+ if (this is T result) { facade = result; return true; } facade = default; return false; }
         }
 
         private sealed class HealthStub : IHealthModelObserver

@@ -285,13 +285,15 @@ namespace EmpireAtWar.Tests.Editor
             public FakeRepairSource Source { get; set; }
 
             public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade
-            {
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TFacade healthFacade)) return healthFacade;
+
                 if (!TryGetFacade(out TFacade facade)) throw new InvalidOperationException(typeof(TFacade).Name);
                 return facade;
             }
 
             public bool TryGetFacade<TFacade>(out TFacade facade) where TFacade : IEntityFacade
-            {
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out facade)) return true;
+
                 foreach (IEntityFacade candidate in new IEntityFacade[] { _transform, Repairable, Source })
                 {
                     if (candidate is not TFacade match) continue;

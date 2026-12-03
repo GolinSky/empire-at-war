@@ -381,13 +381,15 @@ namespace EmpireAtWar.Tests.Editor
             }
 
             public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade
-            {
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TFacade healthFacade)) return healthFacade;
+
                 if (TryGetFacade(out TFacade facade)) return facade;
                 throw new InvalidOperationException($"No {typeof(TFacade).Name}.");
             }
 
             public bool TryGetFacade<TFacade>(out TFacade entityFacade) where TFacade : IEntityFacade
-            {
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out entityFacade)) return true;
+
                 if (_transformFacade is TFacade facade)
                 {
                     entityFacade = facade;

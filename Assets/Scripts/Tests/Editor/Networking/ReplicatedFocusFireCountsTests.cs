@@ -37,12 +37,14 @@ namespace EmpireAtWar.Tests.Editor
             public EmpireAtWar.Battle.Players.PlayerId Owner => default;
 
             public bool TryGetFacade<TFacade>(out TFacade entityFacade) where TFacade : IEntityFacade
-            {
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out entityFacade)) return true;
+
                 entityFacade = default;
                 return false;
             }
 
             public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade =>
+                EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TFacade healthFacade) ? healthFacade :
                 throw new System.NotSupportedException();
         }
     }

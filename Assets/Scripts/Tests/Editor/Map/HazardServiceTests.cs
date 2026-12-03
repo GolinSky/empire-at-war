@@ -206,9 +206,11 @@ namespace EmpireAtWar.Tests.Editor
             public TestEntity(Transform transform) => Transform = transform;
             public void MoveTo(Vector3 worldPosition, PaceCluster pace = null) => Transform.position = worldPosition;
             public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade =>
+                EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TFacade healthFacade) ? healthFacade :
                 this is TFacade facade ? facade : throw new InvalidOperationException();
             public bool TryGetFacade<TFacade>(out TFacade facade) where TFacade : IEntityFacade
-            {
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out facade)) return true;
+
                 if (this is TFacade found) { facade = found; return true; }
                 facade = default;
                 return false;

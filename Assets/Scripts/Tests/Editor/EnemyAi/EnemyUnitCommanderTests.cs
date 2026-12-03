@@ -1147,9 +1147,11 @@ namespace EmpireAtWar.Tests.Editor
             public void AttackMoveTo(Vector3 position) => OrdersReceived++;
             public void Hunt() => OrdersReceived++;
             public void Release() => Released();
-            public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade => (TFacade)(object)this;
+            public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade => EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TFacade healthFacade) ? healthFacade :
+                (TFacade)(object)this;
             public bool TryGetFacade<TFacade>(out TFacade facade) where TFacade : IEntityFacade
-            {
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out facade)) return true;
+
                 if (this is TFacade found) { facade = found; return true; }
                 facade = default;
                 return false;
@@ -4998,11 +5000,13 @@ namespace EmpireAtWar.Tests.Editor
             { Id = id; Owner = side; Status = health; MaximumDurability = health.Hull + health.Shields; }
 
             public TCommand GetFacade<TCommand>() where TCommand : IEntityFacade
-            { TryGetFacade(out TCommand facade); return facade; }
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TCommand healthFacade)) return healthFacade;
+ TryGetFacade(out TCommand facade); return facade; }
 
             public bool TryGetFacade<TCommand>(out TCommand command)
                 where TCommand : IEntityFacade
-            {
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out command)) return true;
+
                 if (!IsUnit && typeof(TCommand) == typeof(IUnitTypeFacade) ||
                     !IsMine && typeof(TCommand) == typeof(IMiningFacilityFacade) ||
                     !IsBase && typeof(TCommand) == typeof(IPlayerBaseFacade) ||

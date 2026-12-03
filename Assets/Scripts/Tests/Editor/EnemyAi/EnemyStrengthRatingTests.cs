@@ -480,7 +480,8 @@ namespace EmpireAtWar.Tests.Editor
             }
 
             public bool TryGetFacade<TFacade>(out TFacade facade) where TFacade : IEntityFacade
-            {
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out facade)) return true;
+
                 if (!HasUnitType && typeof(TFacade) == typeof(IUnitTypeFacade) ||
                     !IsPlayerBase && typeof(TFacade) == typeof(IPlayerBaseFacade) || !(this is TFacade self))
                 {
@@ -492,6 +493,7 @@ namespace EmpireAtWar.Tests.Editor
             }
 
             public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade =>
+                EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TFacade healthFacade) ? healthFacade :
                 TryGetFacade(out TFacade facade) ? facade : throw new InvalidOperationException(typeof(TFacade).Name);
         }
 

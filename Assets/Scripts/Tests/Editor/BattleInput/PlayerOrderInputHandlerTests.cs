@@ -856,11 +856,13 @@ namespace EmpireAtWar.Tests.Editor
             { Id = id; Owner = side; Status = new FakeHealth(transform); }
 
             public TCommand GetFacade<TCommand>() where TCommand : IEntityFacade
-            { TryGetFacade(out TCommand facade); return facade; }
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TCommand healthFacade)) return healthFacade;
+ TryGetFacade(out TCommand facade); return facade; }
 
             public bool TryGetFacade<TCommand>(out TCommand command)
                 where TCommand : IEntityFacade
-            { if (Status is TCommand transformFacade) { command = transformFacade; return true; }
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out command)) return true;
+ if (Status is TCommand transformFacade) { command = transformFacade; return true; }
                 if (IsSelectable && typeof(TCommand) == typeof(ISelectionFacade))
                 {
                     command = (TCommand)(IEntityFacade)new FakeSelectionFacade();

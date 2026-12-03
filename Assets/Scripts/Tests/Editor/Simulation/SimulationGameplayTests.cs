@@ -238,9 +238,11 @@ namespace EmpireAtWar.Tests.Editor
             public IEntityStatus Status => Health;
             public Transform Transform => Root.transform;
             public Unit(long id, float x, int side = 0) { Id = id; Owner = new PlayerId(side); Root.transform.position = new Vector3(x, 0, 0); }
-            public T GetFacade<T>() where T : IEntityFacade => (T)(object)this;
+            public T GetFacade<T>() where T : IEntityFacade => EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out T healthFacade) ? healthFacade :
+                (T)(object)this;
             public bool TryGetFacade<T>(out T facade) where T : IEntityFacade
-            {
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out facade)) return true;
+
                 facade = this is T result ? result : default;
                 return this is T;
             }

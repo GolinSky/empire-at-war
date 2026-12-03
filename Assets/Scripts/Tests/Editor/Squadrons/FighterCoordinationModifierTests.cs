@@ -151,9 +151,11 @@ namespace EmpireAtWar.Tests.Editor
             }
 
             public IHardPointModel[] GetShipUnits(HardPointType type) => new IHardPointModel[] { this };
-            public T GetFacade<T>() where T : IEntityFacade => (T)(object)this;
+            public T GetFacade<T>() where T : IEntityFacade => EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out T healthFacade) ? healthFacade :
+                (T)(object)this;
             public bool TryGetFacade<T>(out T facade) where T : IEntityFacade
-            {
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out facade)) return true;
+
                 facade = this is T matching ? matching : default;
                 return this is T;
             }

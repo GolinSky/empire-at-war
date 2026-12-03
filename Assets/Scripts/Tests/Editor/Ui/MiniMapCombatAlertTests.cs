@@ -90,8 +90,10 @@ namespace EmpireAtWar.Tests.Editor
             public Unit(long id, PlayerId owner, Transform transform)
             { Id = id; Owner = owner; Transform = transform; }
             public bool TryGetFacade<T>(out T facade) where T : IEntityFacade
-            { if (this is T result) { facade = result; return true; } facade = default; return false; }
-            public T GetFacade<T>() where T : IEntityFacade => this is T result ? result : throw new InvalidOperationException();
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out facade)) return true;
+ if (this is T result) { facade = result; return true; } facade = default; return false; }
+            public T GetFacade<T>() where T : IEntityFacade => EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out T healthFacade) ? healthFacade :
+                this is T result ? result : throw new InvalidOperationException();
         }
 
         private sealed class Health : IHealthModelObserver

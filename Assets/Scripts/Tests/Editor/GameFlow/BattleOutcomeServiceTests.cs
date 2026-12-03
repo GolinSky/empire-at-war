@@ -376,9 +376,11 @@ namespace EmpireAtWar.Tests.Editor
                 _isBase = isBase;
                 _shipType = !isBase && isShip ? new UnitTypeFacade(UnitTypeId.Ship(ShipType.Venator)) : null;
             }
-            public T GetFacade<T>() where T : IEntityFacade => throw new NotSupportedException();
+            public T GetFacade<T>() where T : IEntityFacade => EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out T healthFacade) ? healthFacade :
+                throw new NotSupportedException();
             public bool TryGetFacade<T>(out T facade) where T : IEntityFacade
-            {
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out facade)) return true;
+
                 if (_isBase && typeof(T) == typeof(IPlayerBaseFacade)) { facade = (T)(object)this; return true; }
                 if (_shipType != null && typeof(T) == typeof(IUnitTypeFacade)) { facade = (T)(object)_shipType; return true; }
                 facade = default;

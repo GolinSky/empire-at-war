@@ -85,7 +85,6 @@ type HintCheatPresenter = Battle/Abilities               # cheats home, H11
 # --- Services ---
 type CaptureSiteTooltipSource = Ui/Hud
 folder Services/Cheats = Battle/Abilities                # H11 unresolved; spec default
-folder Services/Enemy = Battle/EnemyAi
 type ShipOrderTelemetry = Battle/Entities                # H9
 type ShipOrderTelemetrySource = Battle/Entities
 type IBattleStartGate = Battle/Flow

@@ -1684,9 +1684,11 @@ namespace EmpireAtWar.Tests.Movement
             public bool IsDestroyed { get; set; }
             public bool HasUnits => true;
             public SpacingTarget(Transform transform) => Transform = transform;
-            public T GetFacade<T>() where T : IEntityFacade => (T)(IEntityFacade)this;
+            public T GetFacade<T>() where T : IEntityFacade => EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out T healthFacade) ? healthFacade :
+                (T)(IEntityFacade)this;
             public bool TryGetFacade<T>(out T facade) where T : IEntityFacade
-            { facade = this is T value ? value : default; return facade != null; }
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out facade)) return true;
+ facade = this is T value ? value : default; return facade != null; }
             public event System.Action OnDestroy { add { } remove { } }
             public event System.Action OnValueChanged { add { } remove { } }
             public IReadOnlyList<IReadOnlyHardPointModel> HardPointModels => System.Array.Empty<HardPointModel>();
