@@ -160,7 +160,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 foreach (HostileArmada candidate in _teamPicture.Armadas)
                 {
                     if (!candidate.ThreatensAsset ||
-                        !HostileArmadaTracker.IsArmada(candidate, CombatMatchup.Advantage(_group.OwnForce, candidate.Strength)))
+                        !EnemyStrikeRules.IsArmada(candidate, CombatMatchup.Advantage(_group.OwnForce, candidate.Strength)))
                         continue;
                     float value = RateAgainstArmada(_group.OwnForce, _group.OwnForceValue, candidate, true);
                     if (tracking)

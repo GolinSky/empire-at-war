@@ -159,7 +159,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             IHealthModelObserver health = target.Health();
             _rules.Select(_candidates, _roles, defenders, health.ShipClass, health.Hull, health.Shields,
                 EnemyAiDifficultyProfile.Get(context.Snapshot.Difficulty).RequiredAttackRatio, _retained,
-                EnemyTaskForceExecutor.GetStrikeLimit(_focusFire, context, target, ships, ships.Count), _selected);
+                EnemyStrikeRules.GetStrikeLimit(_focusFire, context, target, ships, ships.Count), _selected);
             _strikers.Clear();
             _strikerEntities.Clear();
             foreach (int index in _selected)

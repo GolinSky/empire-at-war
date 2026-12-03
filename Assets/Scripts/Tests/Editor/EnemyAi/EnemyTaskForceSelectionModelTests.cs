@@ -73,7 +73,7 @@ namespace EmpireAtWar.Tests.Editor
 
             Assert.That(ready, Is.True);
             Assert.That(selected, Is.EquivalentTo(new[] { 0, 1 }));
-            Assert.That(EnemyTaskForceSelectionModel.IsReady(screen, defenders,
+            Assert.That(EnemyStrikeRules.IsReady(screen, defenders,
                 ShipClass.Capital, 1000f, 0f, 1.1f), Is.False);
         }
 

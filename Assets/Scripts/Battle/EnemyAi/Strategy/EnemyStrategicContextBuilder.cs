@@ -616,7 +616,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (HostileArmada armada in _teamPicture.Armadas)
             {
                 if (!armada.ThreatensHeldAsset ||
-                    !HostileArmadaTracker.IsArmada(armada, CombatMatchup.Advantage(_fleetForce, armada.Strength)))
+                    !EnemyStrikeRules.IsArmada(armada, CombatMatchup.Advantage(_fleetForce, armada.Strength)))
                     continue;
                 float value = RateAgainstArmada(_fleetForce, fleetValue, armada, true);
                 if (value >= advantage) continue;

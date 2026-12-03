@@ -78,7 +78,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     _intel.GetConfidence(sighting, now) <= 0f ||
                     !_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity entity) ||
                     entity.Status.IsDestroyed || entity.IsCloaked() ||
-                    !EnemyStrikeGroupRules.IsStrikeTargetClass(entity.Status.ShipClass)) continue;
+                    !EnemyStrikeRules.IsStrikeTargetClass(entity.Status.ShipClass)) continue;
                 // The struck ship stays the target while it lives and is known, also out of sight and out of range.
                 if (ReferenceEquals(entity, previous))
                 {

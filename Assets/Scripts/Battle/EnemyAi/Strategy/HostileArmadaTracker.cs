@@ -15,12 +15,6 @@ namespace EmpireAtWar.Battle.EnemyAi
     {
         /// <summary>One engagement radius: twice the common ship weapon range (500).</summary>
         public const float LINK_RADIUS = 1000f;
-        /// <summary>A lone ship is a defender or a raider, never an armada: a single zone guard must not switch on late-game rules.</summary>
-        public const int MIN_SHIPS = 2;
-        /// <summary>A group with this many capital-class ships is an armada whatever the own fleet (W37).</summary>
-        public const int MIN_CAPITAL_SHIPS = 2;
-        /// <summary>A group the own fleet does not beat by this ratio is an armada (W37).</summary>
-        public const float OUTMATCH_RATIO = 2f;
         /// <summary>An armada this close to an asset's edge, now or after the look-ahead, threatens it.</summary>
         public const float THREAT_REACH = 1000f;
         public const float LOOKAHEAD_SECONDS = 20f;
@@ -71,15 +65,6 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             _spare.AddRange(_previous);
         }
-
-        /// <summary>
-        /// A group of at least <see cref="MIN_SHIPS"/> ships is an armada by strength, not by count: it holds
-        /// <see cref="MIN_CAPITAL_SHIPS"/> capital-class ships, or the own fleet's advantage over it is below
-        /// <see cref="OUTMATCH_RATIO"/>. Human fleets of 4–5 capitals were never armadas under the old six-ship count.
-        /// </summary>
-        public static bool IsArmada(HostileArmada group, float fleetAdvantage) =>
-            group.Strength.UnitCount >= MIN_SHIPS &&
-            (group.CapitalShips >= MIN_CAPITAL_SHIPS || fleetAdvantage < OUTMATCH_RATIO);
 
         /// <summary>Single-linkage groups: <see cref="_group"/>[i] is the lowest index of ship i's group.</summary>
         private void Group(IReadOnlyList<Vector3> ships)

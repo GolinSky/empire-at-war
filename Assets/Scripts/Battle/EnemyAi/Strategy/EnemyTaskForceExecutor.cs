@@ -387,24 +387,6 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
 
-        /// <summary>
-        /// How many of <paramref name="ships"/> (the first <paramref name="count"/>) may hold <paramref name="target"/> as
-        /// main target: the focus fire ship cap scaled by difficulty (rounded up, at least 1), never more than the
-        /// team's free slots plus the slots these ships already hold. <see cref="int.MaxValue"/> for unlimited targets.
-        /// </summary>
-        public static int GetStrikeLimit(IFocusFireSlots focusFire, EnemyStrategicContext context, GameEntity target,
-            IReadOnlyList<IShipEntity> ships, int count)
-        {
-            int cap = focusFire.GetCap(target, isSquadron: false);
-            if (cap == FocusFireCaps.UNLIMITED || count == 0) return int.MaxValue;
-            float scale = EnemyAiDifficultyProfile.Get(context.Snapshot.Difficulty).FocusFireScale;
-            int scaled = Math.Max(1, Mathf.CeilToInt(cap * scale));
-            int held = 0;
-            for (int i = 0; i < count; i++)
-                if (focusFire.Holds(context.Receivers[ships[i]], target)) held++;
-            return Math.Min(scaled, held + focusFire.FreeSlots(ships[0].Owner, target, isSquadron: false));
-        }
-
         private void ForgetLostRallies(EnemyStrategicContext context)
         {
             _memory.LostShips.Clear();

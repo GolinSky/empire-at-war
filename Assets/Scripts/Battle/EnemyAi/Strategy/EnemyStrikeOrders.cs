@@ -291,9 +291,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                     _unitOrderService.IssueAttack(group.Value.Receivers, target, group.Value.Offsets);
         }
 
-        /// <inheritdoc cref="EnemyTaskForceExecutor.GetStrikeLimit"/>
+        /// <inheritdoc cref="EnemyStrikeRules.GetStrikeLimit"/>
         internal int StrikeLimit(EnemyStrategicContext context, GameEntity target, IReadOnlyList<IShipEntity> ships,
-            int count) => EnemyTaskForceExecutor.GetStrikeLimit(_focusFire, context, target, ships, count);
+            int count) => EnemyStrikeRules.GetStrikeLimit(_focusFire, context, target, ships, count);
 
         /// <summary>
         /// Focus fire (approach 5): strike ships past <see cref="StrikeLimit"/> leave <see cref="_strikeShips"/> for

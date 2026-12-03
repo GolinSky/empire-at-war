@@ -109,7 +109,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(ShipClass.Structure, false)]
         public void IsStrikeTargetClass_CoversOnlyBigWarships(ShipClass shipClass, bool expected)
         {
-            Assert.That(EnemyStrikeGroupRules.IsStrikeTargetClass(shipClass), Is.EqualTo(expected));
+            Assert.That(EnemyStrikeRules.IsStrikeTargetClass(shipClass), Is.EqualTo(expected));
         }
 
         private static List<int> Select(ForceComposition[] candidates, ForceComposition defenders, int maximumCount,

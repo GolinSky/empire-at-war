@@ -27,7 +27,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             // Keep a viable force committed; rebuild an inadequate composition against changed defenders.
-            if (!IsReady(_selectedForce, defenders, targetClass, targetHull, targetShields, requiredAdvantage, targetKind))
+            if (!EnemyStrikeRules.IsReady(_selectedForce, defenders, targetClass, targetHull, targetShields, requiredAdvantage, targetKind))
             {
                 selected.Clear();
                 _selectedForce.Clear();
@@ -58,15 +58,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _selectedForce.Add(candidates[best]);
             }
 
-            return IsReady(_selectedForce, defenders, targetClass, targetHull, targetShields, requiredAdvantage, targetKind);
+            return EnemyStrikeRules.IsReady(_selectedForce, defenders, targetClass, targetHull, targetShields, requiredAdvantage, targetKind);
         }
-
-        public static bool IsReady(ForceComposition force, ForceComposition defenders,
-            ShipClass targetClass, float targetHull, float targetShields, float requiredAdvantage,
-            StructureKind? targetKind = null) =>
-            !force.IsEmpty &&
-            CombatMatchup.TimeToDestroyTarget(force, targetClass, targetHull, targetShields, targetKind) < CombatMatchup.MAX_TIME &&
-            CombatMatchup.Advantage(force, defenders) >= requiredAdvantage;
 
         private static bool CanContribute(ForceComposition force, ForceComposition defenders,
             ShipClass targetClass, float targetShields) =>

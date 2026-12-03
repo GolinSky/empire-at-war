@@ -30,7 +30,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>
         /// Fills <paramref name="selected"/> with candidate indices. Members in <paramref name="retained"/> stay while
         /// they still damage the target; ships are then added by rank until
-        /// <see cref="EnemyTaskForceSelectionModel.IsReady"/> passes or <paramref name="maximumCount"/> is reached.
+        /// <see cref="EnemyStrikeRules.IsReady"/> passes or <paramref name="maximumCount"/> is reached.
         /// False, with an empty selection, below <see cref="MINIMUM_STRIKERS"/>.
         /// </summary>
         /// <param name="defenders">The target and its nearby support.</param>
@@ -60,7 +60,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (int index in _ranked)
             {
                 if (selected.Count >= maximumCount || selected.Count >= MINIMUM_STRIKERS &&
-                    EnemyTaskForceSelectionModel.IsReady(_selectedForce, defenders, targetClass, targetHull,
+                    EnemyStrikeRules.IsReady(_selectedForce, defenders, targetClass, targetHull,
                         targetShields, requiredAdvantage)) break;
                 if (selected.Contains(index)) continue;
                 selected.Add(index);
@@ -70,10 +70,6 @@ namespace EmpireAtWar.Battle.EnemyAi
             selected.Clear();
             return false;
         }
-
-        /// <summary>Hit-and-run is for hostile big ships; smaller ships and strikecraft are fought normally.</summary>
-        public static bool IsStrikeTargetClass(ShipClass shipClass) =>
-            shipClass is ShipClass.HeavyCruiser or ShipClass.Capital or ShipClass.BattleCruiser or ShipClass.Dreadnought;
 
         /// <summary>Hull and shield points per second <paramref name="force"/> removes from the target; 0 when it cannot destroy it.</summary>
         private static float EffectiveDps(ForceComposition force, ShipClass targetClass, float hull, float shields)

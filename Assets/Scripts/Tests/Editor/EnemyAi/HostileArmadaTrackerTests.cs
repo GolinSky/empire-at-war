@@ -40,13 +40,13 @@ namespace EmpireAtWar.Tests.Editor
             var corvettes = new HostileArmada();
             for (int i = 0; i < CLUSTER_SHIPS; i++) corvettes.Strength.Add(SHIP, 100f, 0f, 1f);
 
-            Assert.That(HostileArmadaTracker.IsArmada(capitals, HostileArmadaTracker.OUTMATCH_RATIO * 10f), Is.True);
-            Assert.That(HostileArmadaTracker.IsArmada(corvettes, HostileArmadaTracker.OUTMATCH_RATIO * 2f), Is.False);
-            Assert.That(HostileArmadaTracker.IsArmada(corvettes, HostileArmadaTracker.OUTMATCH_RATIO * 0.5f), Is.True,
+            Assert.That(EnemyStrikeRules.IsArmada(capitals, EnemyStrikeRules.OUTMATCH_RATIO * 10f), Is.True);
+            Assert.That(EnemyStrikeRules.IsArmada(corvettes, EnemyStrikeRules.OUTMATCH_RATIO * 2f), Is.False);
+            Assert.That(EnemyStrikeRules.IsArmada(corvettes, EnemyStrikeRules.OUTMATCH_RATIO * 0.5f), Is.True,
                 "A group the fleet does not beat 2 : 1 is an armada whatever its size.");
             var lone = new HostileArmada();
             lone.Strength.Add(CreateProfile(ShipClass.Capital), 100f, 0f, 1f);
-            Assert.That(HostileArmadaTracker.IsArmada(lone, HostileArmadaTracker.OUTMATCH_RATIO * 0.5f), Is.False,
+            Assert.That(EnemyStrikeRules.IsArmada(lone, EnemyStrikeRules.OUTMATCH_RATIO * 0.5f), Is.False,
                 "A lone zone guard never switches on the late-game rules.");
         }
 

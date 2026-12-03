@@ -65,7 +65,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _bodyForce.Clear();
             foreach (IShipEntity ship in body) _bodyForce.Add(context.ShipForces[ship]);
             IHealthModelObserver health = _target.Health();
-            return EnemyTaskForceSelectionModel.IsReady(_bodyForce, context.TargetForces[_target],
+            return EnemyStrikeRules.IsReady(_bodyForce, context.TargetForces[_target],
                 health.ShipClass, health.Hull, health.Shields,
                 EnemyAiDifficultyProfile.Get(context.Snapshot.Difficulty).RequiredAttackRatio, _targetKind);
         }
