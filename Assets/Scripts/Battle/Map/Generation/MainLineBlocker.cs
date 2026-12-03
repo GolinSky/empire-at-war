@@ -128,7 +128,7 @@ namespace EmpireAtWar.Battle.Map
             throw new System.InvalidOperationException("Main relay node is required for shortcut blocking.");
         }
 
-        public static bool IsBlocked(Vector3 start, Vector3 end, float startClearance, float endClearance,
+        internal static bool IsBlocked(Vector3 start, Vector3 end, float startClearance, float endClearance,
             float minimumWidth, IReadOnlyList<AsteroidField> fields, IReadOnlyList<HazardShape> hazards)
         {
             Vector3 direction = PlanarGeometry.NormalizeDirection(end - start, Vector3.forward);
