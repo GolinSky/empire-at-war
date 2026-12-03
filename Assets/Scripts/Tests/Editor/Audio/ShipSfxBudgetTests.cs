@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Runtime.Serialization;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
@@ -40,6 +41,8 @@ namespace EmpireAtWar.Tests.Editor
             _slots = Array.CreateInstance(_slotType, 4);
             SetField(_service, "_data", _data);
             SetField(_service, "_slots", _slots);
+            // Cooldowns run on battle time (W8-h).
+            SetField(_service, "_clock", new BattleClock(new SkirmishStateModel()));
         }
 
         [TearDown]

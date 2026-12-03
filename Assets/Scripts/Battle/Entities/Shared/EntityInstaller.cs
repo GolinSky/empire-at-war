@@ -22,8 +22,9 @@ namespace EmpireAtWar.Battle.Entities
             builder.RegisterComponent(view.gameObject.AddComponent<ViewEntity>()).AsImplementedInterfaces().AsSelf();
             // Registered last so the existing facade scan order stays the same.
             builder.Register<HealthObserverFacade>(Lifetime.Singleton).AsImplementedInterfaces();
-            builder.Register<IMiniMapKindFacade>(resolver =>
-                new MiniMapKindFacade(miniMapKindOverride ?? KindOf(resolver.Resolve<SelectionType>())), Lifetime.Singleton);
+            builder.Register(resolver =>
+                    new MiniMapKindFacade(miniMapKindOverride ?? KindOf(resolver.Resolve<SelectionType>())), Lifetime.Singleton)
+                .AsImplementedInterfaces();
         }
 
         // The unit's own selection type (a production-base platform still shows as a platform); stations: no mark.
