@@ -9,7 +9,6 @@ namespace EmpireAtWar.Battle.Map
 {
     public sealed class SurvivalLayoutGenerator
     {
-        private const int SATELLITE_PADS_PER_POINT = 3;
 
         private readonly MapGenerationSettings _settings;
         private readonly MapFeatureRadii _radii;
@@ -18,10 +17,6 @@ namespace EmpireAtWar.Battle.Map
             _settings = settings;
             _radii = radii;
         }
-
-        internal static int GetSiteCount(MapSizeSettings size, bool useLegacyMiningLayout) =>
-            size.SurvivalMiningSiteCount * (SATELLITE_PADS_PER_POINT +
-                (useLegacyMiningLayout ? SATELLITE_PADS_PER_POINT : 1));
 
         public MapLayout Generate(BattleDefinition battle, bool useLegacyMiningLayout = false)
         {
@@ -80,7 +75,7 @@ namespace EmpireAtWar.Battle.Map
                 if (!useLegacyMiningLayout)
                     sites.Add(new SiteSpot(point, CaptureSiteKind.Mining, PlayerId.None, i));
                 // Older saves restore capture sites by index, so keep their original positions and order.
-                for (int site = 0; site < SATELLITE_PADS_PER_POINT; site++)
+                for (int site = 0; site < SurvivalSiteCounts.SATELLITE_PADS_PER_POINT; site++)
                 {
                     if (useLegacyMiningLayout)
                     {

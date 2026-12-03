@@ -15,5 +15,10 @@ namespace EmpireAtWar.Battle.Map
             SiteFacilityType.RepairSatellite => DefendPlatformType.RepairSatellite,
             _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
         };
+
+        public static bool IsSatellite(SiteFacilityType type) => type is SiteFacilityType.QuadLaserSatellite or
+            SiteFacilityType.TurbolaserSatellite or SiteFacilityType.IonSatellite or
+            SiteFacilityType.MassDriverSatellite or SiteFacilityType.MissileSatellite or
+            SiteFacilityType.RepairSatellite;
     }
 }

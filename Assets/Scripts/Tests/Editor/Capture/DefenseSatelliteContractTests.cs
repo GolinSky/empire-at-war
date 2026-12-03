@@ -233,7 +233,7 @@ namespace EmpireAtWar.Tests.Editor
         public void RepairSatellite_IsAnUnarmedBuildableSatelliteWithARepairProfileAndRangeRing()
         {
             Assert.That(SiteFacilityType.RepairSatellite.ToSatelliteType(), Is.EqualTo(DefendPlatformType.RepairSatellite));
-            Assert.That(SiteFacilityBuilder.IsSatellite(SiteFacilityType.RepairSatellite), Is.True);
+            Assert.That(SiteFacilityTypeExtensions.IsSatellite(SiteFacilityType.RepairSatellite), Is.True);
             DefendPlatformData data = LoadData(DefendPlatformType.RepairSatellite);
             Assert.That(data.Income, Is.Zero);
             Assert.That(data.WeaponLoadout, Is.Empty);

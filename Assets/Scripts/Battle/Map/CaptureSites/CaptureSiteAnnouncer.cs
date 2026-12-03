@@ -44,7 +44,7 @@ namespace EmpireAtWar.Battle.Map
 
         private void HandleConstructionCompleted(PlayerId owner, SiteFacilityType type)
         {
-            if (owner == _local.Id && SiteFacilityBuilder.IsSatellite(type))
+            if (owner == _local.Id && SiteFacilityTypeExtensions.IsSatellite(type))
                 _announcer.Announce(_announcer.Clips.ConstructionComplete, AnnouncementPriority.Progress,
                     AnnouncementCooldowns.CONSTRUCTION);
         }
@@ -64,7 +64,7 @@ namespace EmpireAtWar.Battle.Map
             if (type == SiteFacilityType.Mining)
                 _announcer.Announce(_announcer.Clips.MiningDestroyed, AnnouncementPriority.Warning,
                     AnnouncementCooldowns.EVENT);
-            else if (SiteFacilityBuilder.IsSatellite(type))
+            else if (SiteFacilityTypeExtensions.IsSatellite(type))
                 _announcer.Announce(_announcer.Clips.UnitDestroyed, AnnouncementPriority.Notification,
                     AnnouncementCooldowns.LOSS);
         }

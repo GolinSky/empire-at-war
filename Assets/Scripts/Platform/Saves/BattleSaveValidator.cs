@@ -169,8 +169,8 @@ namespace EmpireAtWar.Platform.Saves
             {
                 if (definition.Map.Type == MapType.Survival)
                 {
-                    if (save.CaptureSites.Length == SurvivalLayoutGenerator.GetSiteCount(size, true)) return;
-                    expectedSites = SurvivalLayoutGenerator.GetSiteCount(size, false);
+                    if (save.CaptureSites.Length == SurvivalSiteCounts.GetSiteCount(size, true)) return;
+                    expectedSites = SurvivalSiteCounts.GetSiteCount(size, false);
                 }
                 else if (definition.Map.Type == MapType.Full)
                     expectedSites = definition.Slots.Count * (1 + _mapSettings.HomeSatelliteCount) +

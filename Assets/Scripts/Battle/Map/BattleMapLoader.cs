@@ -47,7 +47,7 @@ namespace EmpireAtWar.Battle.Map
             // DictionaryWrapper builds its dictionaries on first read; build them here so the worker only reads.
             MapSizeSettings size = _settings.GetSize(mapSize);
             bool useLegacyMiningLayout = _battle.Map.Type == MapType.Survival &&
-                _gameData.PendingBattleSave?.CaptureSites.Length == SurvivalLayoutGenerator.GetSiteCount(size, true);
+                _gameData.PendingBattleSave?.CaptureSites.Length == SurvivalSiteCounts.GetSiteCount(size, true);
             _settings.GetStationRadius(players[0].Faction);
             _settings.GetRockLayer(AsteroidSize.Large);
             MapLayout simulationLayout = _battle.Map.Type == MapType.Empty

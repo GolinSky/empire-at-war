@@ -77,8 +77,8 @@ namespace EmpireAtWar.Battle.Map
                     if (PlanarGeometry.Distance(candidate, mirror) < size.AdditionalZoneSpacing ||
                         !IsSpaced(candidate, size, nodes) || !IsSpaced(mirror, size, nodes))
                     { spacingRejected++; continue; }
-                    if (MainZonePlacer.GetNearestTeam(candidate, stations, players) ==
-                        MainZonePlacer.GetNearestTeam(mirror, stations, players))
+                    if (MapTeamLookup.GetNearestTeam(candidate, stations, players) ==
+                        MapTeamLookup.GetNearestTeam(mirror, stations, players))
                     { teamRejected++; continue; }
                     List<MapNode> group = CreatePair(candidate, center, pointId, first,
                         (float)random.NextDouble() * FULL_TURN);
@@ -130,8 +130,8 @@ namespace EmpireAtWar.Battle.Map
                         hasMirror = true;
                         break;
                     }
-                if (!hasMirror || MainZonePlacer.GetNearestTeam(station.Position, stations, players) ==
-                    MainZonePlacer.GetNearestTeam(reflected, stations, players))
+                if (!hasMirror || MapTeamLookup.GetNearestTeam(station.Position, stations, players) ==
+                    MapTeamLookup.GetNearestTeam(reflected, stations, players))
                     return false;
             }
             int teamSize = -1;

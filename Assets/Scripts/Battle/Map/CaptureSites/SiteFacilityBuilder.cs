@@ -62,11 +62,6 @@ namespace EmpireAtWar.Battle.Map
             return _economyModel.TrySpend(price);
         }
 
-        public static bool IsSatellite(SiteFacilityType type) => type is SiteFacilityType.QuadLaserSatellite or
-            SiteFacilityType.TurbolaserSatellite or SiteFacilityType.IonSatellite or
-            SiteFacilityType.MassDriverSatellite or SiteFacilityType.MissileSatellite or
-            SiteFacilityType.RepairSatellite;
-
         public long Build(SiteFacilityType facilityType, Vector3 position, Action onDestroyed,
             Action<float> onConstructionProgress)
         {
@@ -76,16 +71,16 @@ namespace EmpireAtWar.Battle.Map
                 case SiteFacilityType.Mining:
                     MiningFacilityEntity facility = _miningFacilityFactory.Create(
                         _owner, MiningFacilityType.AsteroidMiner, position, entityId, buildDuration: _data.GetCost(facilityType).BuildTime);
-                    facility.OnRelease += onDestroyed;
-                    facility.ConstructionProgressChanged += onConstructionProgress;
-                    onConstructionProgress(facility.ConstructionProgress);
+                    facility.GetFacade<IUnitDestroyedFacade>().Destroyed += onDestroyed;
+                    facility.GetFacade<IConstructionFacade>().ProgressChanged += onConstructionProgress;
+                    onConstructionProgress(facility.GetFacade<IConstructionFacade>().Progress);
                     break;
                 case SiteFacilityType.BattleAsteroid:
                     DefendPlatformEntity battleAsteroid = _defendPlatformFactory.Create(
                         _owner, DefendPlatformType.BattleAsteroid, position, entityId, buildDuration: _data.GetCost(facilityType).BuildTime);
-                    battleAsteroid.OnRelease += onDestroyed;
-                    battleAsteroid.ConstructionProgressChanged += onConstructionProgress;
-                    onConstructionProgress(battleAsteroid.ConstructionProgress);
+                    battleAsteroid.GetFacade<IUnitDestroyedFacade>().Destroyed += onDestroyed;
+                    battleAsteroid.GetFacade<IConstructionFacade>().ProgressChanged += onConstructionProgress;
+                    onConstructionProgress(battleAsteroid.GetFacade<IConstructionFacade>().Progress);
                     break;
                 case SiteFacilityType.QuadLaserSatellite:
                 case SiteFacilityType.TurbolaserSatellite:
@@ -95,9 +90,9 @@ namespace EmpireAtWar.Battle.Map
                 case SiteFacilityType.RepairSatellite:
                     var satellite = _defendPlatformFactory.Create(_owner, facilityType.ToSatelliteType(), position, entityId,
                         buildDuration: _data.GetCost(facilityType).BuildTime);
-                    satellite.OnRelease += onDestroyed;
-                    satellite.ConstructionProgressChanged += onConstructionProgress;
-                    onConstructionProgress(satellite.ConstructionProgress);
+                    satellite.GetFacade<IUnitDestroyedFacade>().Destroyed += onDestroyed;
+                    satellite.GetFacade<IConstructionFacade>().ProgressChanged += onConstructionProgress;
+                    onConstructionProgress(satellite.GetFacade<IConstructionFacade>().Progress);
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(facilityType), facilityType, null);
