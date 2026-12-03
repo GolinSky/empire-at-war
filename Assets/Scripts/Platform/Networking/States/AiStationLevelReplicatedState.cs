@@ -21,7 +21,7 @@ namespace EmpireAtWar.Platform.Networking
             _secondStation = secondStation;
         }
 
-        public override string Key => StationLevelReplicatedState.KeyFor(_owner.Id);
+        public override string Key => StationLevelStateKeys.KeyFor(_owner.Id);
 
         public override string Capture() => JsonUtility.ToJson(new StationLevelSnapshot
             { Level = _level.CurrentLevel, SecondStationLevel = _secondStation.CurrentLevel });

@@ -138,7 +138,7 @@ namespace EmpireAtWar.Platform.Networking
             foreach (ShotPoolSample pool in _poolStats.StarvingPools) _files.WritePool(battleSeconds, pool);
             foreach (NetworkLinkSample link in _links)
             {
-                _details.Add(SteamLinkAggregate.FormatLink(link));
+                _details.Add(NetworkLinkText.FormatLink(link));
                 _files.WriteLink(battleSeconds, link);
             }
             foreach (SlowShipSample ship in _slowShips) _files.WriteSlowShip(battleSeconds, ship);

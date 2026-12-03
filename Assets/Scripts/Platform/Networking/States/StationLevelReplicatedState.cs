@@ -23,9 +23,7 @@ namespace EmpireAtWar.Platform.Networking
             _secondStation = secondStation;
         }
 
-        public override string Key => KeyFor(_owner.Id);
-
-        public static string KeyFor(PlayerId player) => $"player-{player.Index}-level";
+        public override string Key => StationLevelStateKeys.KeyFor(_owner.Id);
 
         public override string Capture() => JsonUtility.ToJson(new StationLevelSnapshot
             { Level = _faction.CurrentLevel, SecondStationLevel = _secondStation.CurrentLevel });
