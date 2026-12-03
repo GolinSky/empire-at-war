@@ -1,7 +1,7 @@
 using EmpireAtWar.Battle.Orders;
 using Mirror;
 
-namespace EmpireAtWar.Services.Networking.Messages
+namespace EmpireAtWar.Platform.Networking.Messages
 {
     /// <summary>Client → host, reliable. Exactly one command field is set, chosen by <see cref="Kind"/>.</summary>
     public struct PlayerCommandMessage : NetworkMessage

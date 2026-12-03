@@ -3,8 +3,8 @@ using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Lifecycle;
+using EmpireAtWar.Platform.Networking.Messages;
 using EmpireAtWar.Platform.Saves;
-using EmpireAtWar.Services.Networking.Messages;
 using Mirror;
 using UnityEngine;
 

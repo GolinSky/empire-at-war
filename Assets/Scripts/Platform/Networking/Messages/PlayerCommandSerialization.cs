@@ -7,7 +7,7 @@ using EmpireAtWar.Battle.Players;
 using Mirror;
 using UnityEngine;
 
-namespace EmpireAtWar.Services.Networking.Messages
+namespace EmpireAtWar.Platform.Networking.Messages
 {
     /// <summary>
     /// Mirror reader/writer extensions for the read-only command structs (the weaver only handles public fields).

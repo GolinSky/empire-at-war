@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Services.Networking.Messages
+namespace EmpireAtWar.Platform.Networking.Messages
 {
     public enum PlayerCommandKind : byte
     {

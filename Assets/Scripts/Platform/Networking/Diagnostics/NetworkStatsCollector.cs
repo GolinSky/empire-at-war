@@ -4,7 +4,7 @@ using System.Globalization;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Platform.Diagnostics;
-using EmpireAtWar.Services.Networking.Messages;
+using EmpireAtWar.Platform.Networking.Messages;
 using Mirror;
 using UnityEngine;
 using UnityEngine.SceneManagement;

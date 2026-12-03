@@ -1,6 +1,6 @@
 using Mirror;
 
-namespace EmpireAtWar.Services.Networking.Messages
+namespace EmpireAtWar.Platform.Networking.Messages
 {
     /// <summary>
     /// Host → all, reliable, 1 Hz: host numbers for the client's network status overlay and CSV.

@@ -1,6 +1,6 @@
 using Mirror;
 
-namespace EmpireAtWar.Services.Networking.Messages
+namespace EmpireAtWar.Platform.Networking.Messages
 {
     /// <summary>Host → clients, reliable: the latest JSON of one <see cref="IReplicatedState"/>.</summary>
     public struct ReplicatedStateMessage : NetworkMessage

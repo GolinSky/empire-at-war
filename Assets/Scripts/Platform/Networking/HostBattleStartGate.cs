@@ -1,7 +1,7 @@
 using EmpireAtWar.Battle.Flow;
 using System.Threading;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.Networking.Online.Messages;
+using EmpireAtWar.Platform.Networking.Online.Messages;
 using Mirror;
 using UnityEngine;
 

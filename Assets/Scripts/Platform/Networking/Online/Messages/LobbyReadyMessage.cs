@@ -1,6 +1,6 @@
 using Mirror;
 
-namespace EmpireAtWar.Services.Networking.Online.Messages
+namespace EmpireAtWar.Platform.Networking.Online.Messages
 {
     /// <summary>Client → host, reliable: ready tick toggled.</summary>
     public struct LobbyReadyMessage : NetworkMessage

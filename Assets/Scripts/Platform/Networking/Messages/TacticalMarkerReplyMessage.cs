@@ -2,7 +2,7 @@ using EmpireAtWar.Battle.Orders;
 using Mirror;
 using UnityEngine;
 
-namespace EmpireAtWar.Services.Networking.Messages
+namespace EmpireAtWar.Platform.Networking.Messages
 {
     public struct TacticalMarkerReplyMessage : NetworkMessage
     {

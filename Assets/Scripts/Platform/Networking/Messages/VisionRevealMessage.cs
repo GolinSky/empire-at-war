@@ -1,7 +1,7 @@
 using EmpireAtWar.Battle.Players;
 using Mirror;
 
-namespace EmpireAtWar.Services.Networking.Messages
+namespace EmpireAtWar.Platform.Networking.Messages
 {
     /// <summary>Host → clients, reliable: firing exposes a ship to the attacked player's team.</summary>
     public struct VisionRevealMessage : NetworkMessage

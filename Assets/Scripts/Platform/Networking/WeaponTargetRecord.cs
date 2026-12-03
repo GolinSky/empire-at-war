@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Services.Networking.Messages;
+using EmpireAtWar.Platform.Networking.Messages;
 
 namespace EmpireAtWar.Platform.Networking
 {

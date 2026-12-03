@@ -3,7 +3,7 @@ using EmpireAtWar.Battle.Players;
 using Mirror;
 using UnityEngine;
 
-namespace EmpireAtWar.Services.Networking.Messages
+namespace EmpireAtWar.Platform.Networking.Messages
 {
     /// <summary>Host → issuing client: accepted order feedback, without executing the order again.</summary>
     public struct OrderFeedbackMessage : NetworkMessage

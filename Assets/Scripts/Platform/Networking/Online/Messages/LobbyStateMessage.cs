@@ -1,7 +1,7 @@
 using EmpireAtWar.Platform.Networking;
 using Mirror;
 
-namespace EmpireAtWar.Services.Networking.Online.Messages
+namespace EmpireAtWar.Platform.Networking.Online.Messages
 {
     /// <summary>
     /// Host → all, reliable: the full member list and battle setup after any lobby change. The setup is the

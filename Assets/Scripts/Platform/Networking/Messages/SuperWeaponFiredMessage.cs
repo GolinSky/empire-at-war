@@ -2,7 +2,7 @@ using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Players;
 using Mirror;
 
-namespace EmpireAtWar.Services.Networking.Messages
+namespace EmpireAtWar.Platform.Networking.Messages
 {
     /// <summary>Host → clients, reliable: a superweapon salvo was fired at a target.</summary>
     public struct SuperWeaponFiredMessage : NetworkMessage

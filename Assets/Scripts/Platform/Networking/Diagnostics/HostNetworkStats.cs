@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Services.Networking.Messages;
+using EmpireAtWar.Platform.Networking.Messages;
 using Mirror;
 using Steamworks;
 

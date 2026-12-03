@@ -9,7 +9,7 @@ using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.Networking.Messages;
+using EmpireAtWar.Platform.Networking.Messages;
 using Mirror;
 using NUnit.Framework;
 using UnityEngine;

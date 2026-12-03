@@ -1,7 +1,7 @@
 using EmpireAtWar.Battle.Health;
 using Mirror;
 
-namespace EmpireAtWar.Services.Networking.Messages
+namespace EmpireAtWar.Platform.Networking.Messages
 {
     /// <summary>Host → all, reliable: a unit's health changed (<see cref="EmpireAtWar.Platform.Saves.UnitHealthSave"/> JSON).</summary>
     public struct EntityHealthMessage : NetworkMessage

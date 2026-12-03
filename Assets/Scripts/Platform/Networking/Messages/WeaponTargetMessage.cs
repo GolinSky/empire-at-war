@@ -2,7 +2,7 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
 using Mirror;
 
-namespace EmpireAtWar.Services.Networking.Messages
+namespace EmpireAtWar.Platform.Networking.Messages
 {
     /// <summary>
     /// Host → clients, reliable: a weapon's target changed (radar, AI or order). <see cref="Reset"/> drops the main

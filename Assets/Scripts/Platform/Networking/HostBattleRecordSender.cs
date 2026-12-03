@@ -1,5 +1,5 @@
 using EmpireAtWar.Battle.Flow;
-using EmpireAtWar.Services.Networking.Messages;
+using EmpireAtWar.Platform.Networking.Messages;
 using Mirror;
 
 namespace EmpireAtWar.Platform.Networking

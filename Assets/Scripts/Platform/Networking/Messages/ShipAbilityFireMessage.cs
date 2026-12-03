@@ -2,7 +2,7 @@ using EmpireAtWar.Battle.Abilities;
 using Mirror;
 using UnityEngine;
 
-namespace EmpireAtWar.Services.Networking.Messages
+namespace EmpireAtWar.Platform.Networking.Messages
 {
     /// <summary>Host → clients, reliable: a running ability fired; clients play this shot instead of deciding their own.</summary>
     public struct ShipAbilityFireMessage : NetworkMessage

@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Platform.Networking;
-using EmpireAtWar.Services.Networking.Messages;
+using EmpireAtWar.Platform.Networking.Messages;
 using NUnit.Framework;
 using Steamworks;
 using UnityEditor;

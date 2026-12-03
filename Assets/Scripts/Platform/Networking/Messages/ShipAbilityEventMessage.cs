@@ -1,7 +1,7 @@
 using EmpireAtWar.Battle.Abilities;
 using Mirror;
 
-namespace EmpireAtWar.Services.Networking.Messages
+namespace EmpireAtWar.Platform.Networking.Messages
 {
     /// <summary>Host → clients, reliable: an ability started (target 0 = none) or was canceled.</summary>
     public struct ShipAbilityEventMessage : NetworkMessage

@@ -2,8 +2,8 @@ using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Lifecycle;
+using EmpireAtWar.Platform.Networking.Messages;
 using EmpireAtWar.Platform.Saves;
-using EmpireAtWar.Services.Networking.Messages;
 using Mirror;
 using UnityEngine;
 

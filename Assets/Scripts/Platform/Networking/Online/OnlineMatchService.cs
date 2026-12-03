@@ -6,7 +6,7 @@ using System.Net.Sockets;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.Networking.Online.Messages;
+using EmpireAtWar.Platform.Networking.Online.Messages;
 using Mirror;
 using EmpireAtWar.Platform.Diagnostics;
 using UnityEngine;
@@ -22,7 +22,7 @@ namespace EmpireAtWar.Platform.Networking
         IOnlineLocalSlot
     {
         public const float RECONNECT_GRACE_SECONDS = ReconnectReservations.GRACE_SECONDS;
-        internal const int LOBBY_PROTOCOL_VERSION = 4;
+        internal const int LOBBY_PROTOCOL_VERSION = 5;
         private const float CONNECT_TIMEOUT_SECONDS = 30f;
         private const float KICK_DISCONNECT_DELAY = 0.5f;
 

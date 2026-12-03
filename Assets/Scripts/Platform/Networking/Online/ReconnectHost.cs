@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.Networking.Online.Messages;
+using EmpireAtWar.Platform.Networking.Online.Messages;
 using Mirror;
 using EmpireAtWar.Platform.Diagnostics;
 using UnityEngine;

@@ -1,7 +1,7 @@
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.Networking.Messages;
+using EmpireAtWar.Platform.Networking.Messages;
 using Mirror;
 
 namespace EmpireAtWar.Platform.Networking

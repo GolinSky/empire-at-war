@@ -7,7 +7,7 @@ using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Composition;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Platform.Networking;
-using EmpireAtWar.Services.Networking.Messages;
+using EmpireAtWar.Platform.Networking.Messages;
 using EmpireAtWar.Ui.Hud.Economy;
 using Mirror;
 using NUnit.Framework;

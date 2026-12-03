@@ -1,7 +1,7 @@
 using EmpireAtWar.Battle.Orders;
 using Mirror;
 
-namespace EmpireAtWar.Services.Networking.Messages
+namespace EmpireAtWar.Platform.Networking.Messages
 {
     /// <summary>Host → clients, reliable: a unit's current order changed; <see cref="IsNewOrder"/> for a fresh order.</summary>
     public struct UnitOrderStateMessage : NetworkMessage

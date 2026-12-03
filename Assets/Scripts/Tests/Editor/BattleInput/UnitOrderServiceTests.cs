@@ -8,8 +8,8 @@ using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Platform.Networking;
+using EmpireAtWar.Platform.Networking.Messages;
 using EmpireAtWar.Platform.Saves;
-using EmpireAtWar.Services.Networking.Messages;
 using NUnit.Framework;
 using UnityEngine;
 

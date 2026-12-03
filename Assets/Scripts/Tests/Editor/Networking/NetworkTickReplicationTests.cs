@@ -11,7 +11,7 @@ using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Core;
 using EmpireAtWar.Platform.Networking;
-using EmpireAtWar.Services.Networking.Messages;
+using EmpireAtWar.Platform.Networking.Messages;
 using Mirror;
 using NUnit.Framework;
 using UnityEngine;

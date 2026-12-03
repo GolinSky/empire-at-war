@@ -3,7 +3,7 @@ using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Platform.Audio;
 using Mirror;
 
-namespace EmpireAtWar.Services.Networking.Messages
+namespace EmpireAtWar.Platform.Networking.Messages
 {
     /// <summary>A live, accepted player event. Baseline snapshots never contain announcements.</summary>
     public struct PlayerEconomyFeedbackMessage : NetworkMessage

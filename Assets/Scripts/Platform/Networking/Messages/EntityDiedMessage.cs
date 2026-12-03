@@ -1,6 +1,6 @@
 using Mirror;
 
-namespace EmpireAtWar.Services.Networking.Messages
+namespace EmpireAtWar.Platform.Networking.Messages
 {
     /// <summary>Host → all, reliable: the entity died; clients play its death now (it despawns later).</summary>
     public struct EntityDiedMessage : NetworkMessage

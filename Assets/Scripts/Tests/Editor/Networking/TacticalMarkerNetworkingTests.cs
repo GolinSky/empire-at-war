@@ -1,3 +1,4 @@
+using EmpireAtWar.Platform.Networking.Messages;
 using EmpireAtWar.Ui.Menu.Skirmish;
 using System.Collections.Generic;
 using System.Reflection;
@@ -5,7 +6,6 @@ using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Platform.Networking;
-using EmpireAtWar.Services.Networking.Messages;
 using Mirror;
 using NUnit.Framework;
 using UnityEngine;

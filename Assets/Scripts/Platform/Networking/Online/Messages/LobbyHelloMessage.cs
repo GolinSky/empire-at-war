@@ -1,6 +1,6 @@
 using Mirror;
 
-namespace EmpireAtWar.Services.Networking.Online.Messages
+namespace EmpireAtWar.Platform.Networking.Online.Messages
 {
     /// <summary>Client → host, reliable, first message after connecting.</summary>
     public struct LobbyHelloMessage : NetworkMessage

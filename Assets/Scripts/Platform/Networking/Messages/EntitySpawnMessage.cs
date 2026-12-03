@@ -1,7 +1,7 @@
 using EmpireAtWar.Platform.Networking;
 using Mirror;
 
-namespace EmpireAtWar.Services.Networking.Messages
+namespace EmpireAtWar.Platform.Networking.Messages
 {
     /// <summary>
     /// Host → all, reliable: binds an entity id to its net index with its first keyframe.

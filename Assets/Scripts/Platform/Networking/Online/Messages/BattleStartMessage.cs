@@ -1,6 +1,6 @@
 using Mirror;
 
-namespace EmpireAtWar.Services.Networking.Online.Messages
+namespace EmpireAtWar.Platform.Networking.Online.Messages
 {
     /// <summary>
     /// Host → one client, reliable: the battle setup (<see cref="EmpireAtWar.Battle.Flow.BattleSetupSave"/> JSON,

@@ -3,7 +3,7 @@ using System.Linq;
 using System.Reflection;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Platform.Networking;
-using EmpireAtWar.Services.Networking.Online.Messages;
+using EmpireAtWar.Platform.Networking.Online.Messages;
 using EmpireAtWar.Ui.Menu.Skirmish;
 using kcp2k;
 using Mirror;

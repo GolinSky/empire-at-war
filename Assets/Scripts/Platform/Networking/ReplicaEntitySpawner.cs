@@ -3,8 +3,8 @@ using System;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Platform.Networking.Messages;
 using EmpireAtWar.Platform.Saves;
-using EmpireAtWar.Services.Networking.Messages;
 using UnityEngine;
 
 namespace EmpireAtWar.Platform.Networking

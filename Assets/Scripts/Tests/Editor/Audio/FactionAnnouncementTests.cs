@@ -16,7 +16,7 @@ using EmpireAtWar.Core;
 using EmpireAtWar.Platform.Audio;
 using EmpireAtWar.Platform.Camera;
 using EmpireAtWar.Platform.Networking;
-using EmpireAtWar.Services.Networking.Messages;
+using EmpireAtWar.Platform.Networking.Messages;
 using EmpireAtWar.Ui.Hud.Notifications;
 using NUnit.Framework;
 using UnityEditor;

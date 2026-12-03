@@ -1,6 +1,6 @@
 using Mirror;
 
-namespace EmpireAtWar.Services.Networking.Messages
+namespace EmpireAtWar.Platform.Networking.Messages
 {
     /// <summary>Host → all, reliable: host-owned pause and speed; clients set <c>Time.timeScale</c> to match.</summary>
     public struct MatchStateMessage : NetworkMessage
