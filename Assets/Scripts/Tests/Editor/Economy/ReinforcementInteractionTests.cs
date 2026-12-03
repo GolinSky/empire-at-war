@@ -45,7 +45,7 @@ namespace EmpireAtWar.Tests.Editor
             _overlay = new FakeOverlay();
             _placementLock = new PlacementLock();
             _service = new ReinforcementService(_inputLock, null, null, null,
-                _overlay, _model, null, null, null, _hitTest, _router, null, null, null, null, null, null);
+                _overlay, _model, null, null, null, _hitTest, _router, null, null, null, null, null);
             ((List<UnitSpawnView>)typeof(ReinforcementService)
                 .GetField("_previews", BindingFlags.Instance | BindingFlags.NonPublic)
                 .GetValue(_service)).Add(preview);
@@ -98,7 +98,7 @@ namespace EmpireAtWar.Tests.Editor
             int placementEnded = 0;
             model.OnPlacementEnded += () => placementEnded++;
             var service = new ReinforcementService(_inputLock, null, null, null,
-                _overlay, model, null, null, null, _hitTest, _router, null, null,
+                _overlay, model, null, null, null, _hitTest, _router, null,
                 new FakeDeployInput(deployAll), null, null, null);
             var request = new MiningFacilityUnitRequest(null, default);
 

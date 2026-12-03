@@ -10,7 +10,6 @@ using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Platform.Camera;
 using EmpireAtWar.Platform.Input;
 using EmpireAtWar.Ui.Base;
-using EmpireAtWar.Ui.Base.Tooltip;
 
 namespace EmpireAtWar.Battle.Economy
 {
@@ -59,7 +58,6 @@ namespace EmpireAtWar.Battle.Economy
 
         private bool _hasBattleEnded;
         private readonly IHazardService _hazards;
-        private readonly TooltipRequests _tooltips;
 
         public event Action<UnitRequest> ReinforcementDeployed;
         public event Action CapacityRejected;
@@ -78,7 +76,6 @@ namespace EmpireAtWar.Battle.Economy
             IUiHitTest uiHitTest,
             IUiCancelRouter cancelRouter,
             IHazardService hazards,
-            ITooltipService tooltipService,
             IReinforcementDeployInput deployInput,
             IStructureSpawnClearance structureClearance,
             IPlayerCommandSink commands,
@@ -98,7 +95,6 @@ namespace EmpireAtWar.Battle.Economy
             _uiHitTest = uiHitTest;
             _cancelRouter = cancelRouter;
             _hazards = hazards;
-            _tooltips = new TooltipRequests(tooltipService);
             _deployInput = deployInput;
             _structureClearance = structureClearance;
         }
@@ -151,13 +147,9 @@ namespace EmpireAtWar.Battle.Economy
                 hasValidSlot |= _previews[i].CanSpawn;
             }
             _model.CanDeployPreview = hasValidSlot;
-            if (_hazards.TryGetHazardAt(position, out var hazard) && hazard.BlocksReinforcements)
-                _tooltips.Show(this, hazard, new TooltipAnchor(TooltipAnchorKind.Cursor,
-                    _pointerInput.Position.x, _pointerInput.Position.y), () => _model.IsTrySpawning,
-                    () => new TooltipContent(title: hazard.DisplayName,
-                        description: "Reinforcements cannot arrive inside this hazard."));
-            else
-                _tooltips.Hide(this);
+            // The UI shows the hazard tooltip at the cursor (ReinforcementUiController).
+            _model.UpdatePlacementHazard(_hazards.TryGetHazardAt(position, out var hazard) && hazard.BlocksReinforcements
+                ? hazard : null);
         }
 
         public void Add(UnitRequest request)
@@ -249,7 +241,7 @@ namespace EmpireAtWar.Battle.Economy
 
         private void CancelPlacement()
         {
-            _tooltips.HideAll();
+            _model.UpdatePlacementHazard(null);
             if (!_model.IsTrySpawning)
             {
                 return;

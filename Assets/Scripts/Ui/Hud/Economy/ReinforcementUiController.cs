@@ -1,5 +1,6 @@
 using EmpireAtWar.Platform.Input;
 using EmpireAtWar.Battle.Economy;
+using EmpireAtWar.Battle.Map;
 using System;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;
@@ -21,6 +22,9 @@ namespace EmpireAtWar.Ui.Hud.Economy
         private readonly ReinforcementData _data;
         private readonly TooltipRequests _tooltips;
         private readonly UnitRosterTooltips _unitTooltips;
+        private readonly IPointerInput _pointerInput;
+        // Own request set: hiding the hazard tooltip must not hide the roster tooltips.
+        private readonly TooltipRequests _hazardTooltips;
         private TooltipHoverSubscription _tooltipHover;
 
         private bool _isTooltipActive;
@@ -39,9 +43,12 @@ namespace EmpireAtWar.Ui.Hud.Economy
             ReinforcementModel model,
             ReinforcementData data,
             ICoreGameHudStatus hud,
-            UnitRosterTooltips unitTooltips) : base(uiService, cancelRouter)
+            UnitRosterTooltips unitTooltips,
+            IPointerInput pointerInput) : base(uiService, cancelRouter)
         {
             _unitTooltips = unitTooltips;
+            _pointerInput = pointerInput;
+            _hazardTooltips = new TooltipRequests(tooltipService);
             _reinforcementService = reinforcementService;
             _model = model;
             _data = data;
@@ -54,6 +61,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
         {
             _model.OnCapacityChanged += UpdatePopulationCapacity;
             _model.OnReinforcementAdded += OnReinforcementAdded;
+            _model.PlacementHazardUpdated += ShowPlacementHazard;
             UpdatePopulationCapacity(_model.CurrentUnitCapacity);
             _routeNavigation.SetRouteActive(
                 SkirmishUiRoutePosition.Reinforcement,
@@ -63,12 +71,28 @@ namespace EmpireAtWar.Ui.Hud.Economy
                 this);
         }
 
+        private void ShowPlacementHazard()
+        {
+            SpaceHazardData hazard = _model.PlacementHazard;
+            if (hazard == null)
+            {
+                _hazardTooltips.HideAll();
+                return;
+            }
+
+            _hazardTooltips.Show(this, hazard, new TooltipAnchor(TooltipAnchorKind.Cursor,
+                _pointerInput.Position.x, _pointerInput.Position.y), () => _model.IsTrySpawning,
+                () => new TooltipContent(title: hazard.DisplayName,
+                    description: "Reinforcements cannot arrive inside this hazard."));
+        }
+
         public void LateDispose()
         {
             if (_isDisposed) return;
             _isDisposed = true;
             _model.OnCapacityChanged -= UpdatePopulationCapacity;
             _model.OnReinforcementAdded -= OnReinforcementAdded;
+            _model.PlacementHazardUpdated -= ShowPlacementHazard;
             _routeNavigation.UnregisterRoute(
                 SkirmishUiRoutePosition.Reinforcement,
                 this);

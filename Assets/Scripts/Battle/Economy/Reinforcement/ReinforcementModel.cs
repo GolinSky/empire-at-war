@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Map;
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
@@ -83,6 +84,18 @@ namespace EmpireAtWar.Battle.Economy
         public void InvokePlacementEnded()
         {
             OnPlacementEnded?.Invoke();
+        }
+
+        /// <summary>Raised on every placement drag update and when placement is cancelled.</summary>
+        public event Action PlacementHazardUpdated;
+
+        /// <summary>The reinforcement-blocking hazard under the drag cursor; null when there is none.</summary>
+        public SpaceHazardData PlacementHazard { get; private set; }
+
+        public void UpdatePlacementHazard(SpaceHazardData hazard)
+        {
+            PlacementHazard = hazard;
+            PlacementHazardUpdated?.Invoke();
         }
 
         /// <summary>Ships and squadrons count against population; structures never do.</summary>
