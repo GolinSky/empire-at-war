@@ -56,9 +56,9 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Transit_OnlyACapitalOrEnoughShipsAheadBlock()
         {
-            Assert.That(AttackMoveEngagement.TransitBlocks(1, false), Is.False, "One small ship never stops a transit.");
-            Assert.That(AttackMoveEngagement.TransitBlocks(AttackMoveEngagement.TRANSIT_BLOCKING_SHIPS, false), Is.True);
-            Assert.That(AttackMoveEngagement.TransitBlocks(1, true), Is.True);
+            Assert.That(AttackMoveRules.TransitBlocks(1, false), Is.False, "One small ship never stops a transit.");
+            Assert.That(AttackMoveRules.TransitBlocks(AttackMoveRules.TRANSIT_BLOCKING_SHIPS, false), Is.True);
+            Assert.That(AttackMoveRules.TransitBlocks(1, true), Is.True);
         }
 
         [Test]
@@ -149,7 +149,7 @@ namespace EmpireAtWar.Tests.Editor
             FakeEntity threat = new FakeEntity(2);
             int member = engagement.Join();
             engagement.Report(member, new IEntity[] { inReach, preferred, threat });
-            Func<IEntity, int> rank = enemy => AttackMoveEngagement.ShipFacingRank(enemy == inReach, false,
+            Func<IEntity, int> rank = enemy => AttackMoveRules.ShipFacingRank(enemy == inReach, false,
                 enemy == preferred, enemy == threat ? 2 : 0);
 
             Assert.That(engagement.SelectTarget(member, BY_ID, enemy => false, priority: rank), Is.SameAs(inReach));
@@ -165,7 +165,7 @@ namespace EmpireAtWar.Tests.Editor
             FakeEntity behind = new FakeEntity(1);
             int member = engagement.Join();
             engagement.Report(member, new IEntity[] { ahead, behind });
-            Func<IEntity, int> rank = enemy => AttackMoveEngagement.ShipFacingRank(true, enemy == ahead,
+            Func<IEntity, int> rank = enemy => AttackMoveRules.ShipFacingRank(true, enemy == ahead,
                 enemy == behind, enemy == behind ? 2 : 0);
 
             Assert.That(engagement.SelectTarget(member, BY_ID, enemy => false, priority: rank), Is.SameAs(ahead));

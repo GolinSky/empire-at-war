@@ -36,7 +36,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         // faces. Rear rows otherwise sat behind a stopped front row for the whole fight (battle 2026-12-01: 15 s+ at
         // 420 short of the slot, facing an enemy out of reach). Longer than the facing dwell: it turns first.
         private const float CLOSE_IN_DELAY_SECONDS = 4f;
-        // The preferred class is part of the ship facing rank (AttackMoveEngagement.ShipFacingRank), not a filter.
+        // The preferred class is part of the ship facing rank (AttackMoveRules.ShipFacingRank), not a filter.
         private static readonly Func<IEntity, bool> NOT_PREFERRED = _ => false;
 
         private readonly IShipMovement _movement;
@@ -118,7 +118,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _rangeTo = enemy => _movement.GetRange(enemy.GetFacade<IEntityTransformFacade>().Transform.position);
             _isInHeldReach = enemy => ShipEngagement.CanEngage(enemy, _movement, _weapon, isHolding: true);
             _hasEnemyInHeldReach = HasEnemyInHeldReach;
-            _priority = enemy => AttackMoveEngagement.ShipFacingRank(
+            _priority = enemy => AttackMoveRules.ShipFacingRank(
                 ShipEngagement.CanEngage(enemy, _movement, _weapon), ShipEngagement.IsAhead(enemy, _movement),
                 ShipEngagement.IsPreferred(enemy, _weapon), ShipEngagement.ThreatRank(enemy, threats));
             _mayPick = enemy => ShipEngagement.MayPick(enemy, _threats);
@@ -367,7 +367,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 ahead++;
                 capitalAhead |= enemyClass.HullTier() >= ShipClass.Capital.HullTier();
             }
-            bool blocked = AttackMoveEngagement.TransitBlocks(ahead, capitalAhead);
+            bool blocked = AttackMoveRules.TransitBlocks(ahead, capitalAhead);
             if (blocked) _engagement.ReportTransitBlocked(Time.time);
             return blocked;
         }
