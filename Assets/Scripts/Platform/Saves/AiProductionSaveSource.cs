@@ -15,7 +15,7 @@ namespace EmpireAtWar.Platform.Saves
     {
         private readonly EnemyFactionModel _faction;
         private readonly FactionResearchModel _research;
-        private readonly EnemyFactionController _controller;
+        private readonly EnemyProductionService _controller;
         private readonly EnemyUnitLimitModel _limits;
         private readonly IUnitRequestFactory _requests;
         private readonly FactionRoster _roster;
@@ -25,7 +25,7 @@ namespace EmpireAtWar.Platform.Saves
         private readonly SecondStationLevelModel _secondStation;
 
         public AiProductionSaveSource(PlayerSaveRegistry registry, PlayerSlot owner, EnemyFactionModel faction,
-            FactionResearchModel research, EnemyFactionController controller, EnemyUnitLimitModel limits,
+            FactionResearchModel research, EnemyProductionService controller, EnemyUnitLimitModel limits,
             IUnitRequestFactory requests, FactionRoster roster, FactionCatalog factions, StationLevelData levels,
             IProductionAccess production, SecondStationLevelModel secondStation)
             : base(registry, owner)

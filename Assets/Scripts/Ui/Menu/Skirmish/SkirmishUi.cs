@@ -19,23 +19,6 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
         private ISkirmishModelObserver _model;
         private ISkirmishPresenter _presenter;
 
-        private const string HUMAN_OCCUPANT_LABEL = "Human";
-        private const string KICK_OPTION_LABEL = "Kick";
-        private const string FORCE_START_LABEL = "FORCE START";
-        private const string READY_LABEL = "READY";
-        private const string CANCEL_READY_LABEL = "NOT READY";
-        // Online AI rows list the open seat after the AI levels.
-        private const int VACANT_OPTION_INDEX = 5;
-
-        // Labels for the AI rows, in SkirmishSlotOccupant order (Closed .. AiUltraHard).
-        private static readonly string[] AI_OCCUPANT_OPTIONS =
-        {
-            "Closed", "AI Easy", "AI Medium", "AI Hard", "AI Ultra Hard"
-        };
-        private static readonly string[] ONLINE_AI_OCCUPANT_OPTIONS =
-        {
-            "Closed", "AI Easy", "AI Medium", "AI Hard", "AI Ultra Hard", "Open"
-        };
         [SerializeField] private Button closeButton;
         [SerializeField] private Button startGameButton;
         [SerializeField] private TMP_Text startGameLabel;
@@ -269,20 +252,10 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
             superWeaponsToggle.SetIsOnWithoutNotify(_model.SuperWeapons);
             startingMoneyText.text = $"${(int)_model.StartingMoney:N0}";
             int capacity = MatchRules.GetMaxPlayers(_model.MapSize);
-            bool overCapacity = _model.ActivePlayerCount > capacity;
-            activeSlotsText.text = $"{_model.ActivePlayerCount} / {capacity} SLOTS ACTIVE";
-            // A match needs at least two opposing teams among the open rows.
-            bool ready = _model.CanStart && (!_model.IsOnline || _model.AllHumansReady);
-            readinessText.text = overCapacity ? "LARGER MAP REQUIRED"
-                : !_model.CanStart ? "OPPOSING TEAM REQUIRED"
-                : !_model.IsOnline ? "READY TO DEPLOY"
-                : _model.AllHumansReady ? "ALL COMMANDERS READY"
-                : $"{_model.ReadyHumanCount} / {_model.HumanCount} COMMANDERS READY";
-            matchSummaryText.text = overCapacity ? $"{_model.MapSize} supports {capacity} players. Choose a larger map or close slots."
-                : _model.IsOnline && _lobbyStatus.Length > 0 ? _lobbyStatus
-                : _model.CanStart
-                    ? $"{_model.ActivePlayerCount} players   /   {_model.ActiveTeamCount} opposing teams   /   ${_model.StartingMoney:N0} per player"
-                    : "Enable at least two opposing teams to start.";
+            activeSlotsText.text = SkirmishScreenText.ActiveSlots(_model, capacity);
+            bool ready = SkirmishScreenText.IsReady(_model);
+            readinessText.text = SkirmishScreenText.Readiness(_model, capacity);
+            matchSummaryText.text = SkirmishScreenText.MatchSummary(_model, capacity, _lobbyStatus);
             readinessIndicator.color = ready ? new Color32(109, 184, 226, 255) : new Color32(210, 169, 94, 255);
             RenderStartButton();
         }
@@ -293,44 +266,22 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
             bool isClient = _model.IsOnline && !_model.IsHost;
             bool interactable = isClient ? _model.LocalMemberId != SkirmishModel.NO_MEMBER : _model.CanStart;
             startGameButton.interactable = interactable;
-            startGameLabel.text = isClient ? _model.IsLocalReady ? CANCEL_READY_LABEL : READY_LABEL
-                : _model.IsOnline && !_model.AllHumansReady ? FORCE_START_LABEL
-                : _offlineStartLabel;
+            startGameLabel.text = SkirmishScreenText.StartLabel(_model, _offlineStartLabel);
             startGameContent.alpha = interactable ? 1f : 0.38f;
         }
 
         private SkirmishSlotRowState CreateRowState(int slotIndex)
         {
             SkirmishSlotSetup slot = _model.Slots[slotIndex];
-            bool occupantEditable = _model.CanEditOccupant(slotIndex);
-            bool detailsEditable = _model.CanEditDetails(slotIndex);
-            bool teamEditable = _model.CanEditTeam(slotIndex);
-            if (slot.IsHuman)
-            {
-                string name = _model.IsOnline ? slot.PlayerName : HUMAN_OCCUPANT_LABEL;
-                string title = !_model.IsOnline ? "COMMANDER" : slot.Ready ? "READY" : "NOT READY";
-                // Online the name sits under the avatar; offline the role label keeps YOU.
-                string role = _model.IsOnline ? slot.PlayerName : "YOU";
-                string[] options = occupantEditable ? new[] { name, KICK_OPTION_LABEL } : new[] { name };
-                Texture2D avatar = null;
-                if (_model.IsOnline && slot.SteamId != 0UL) _avatars.TryGetAvatar(slot.SteamId, out avatar);
-                return new SkirmishSlotRowState(title, role, options, 0,
-                    occupantEditable, detailsEditable, teamEditable, avatar);
-            }
-
-            bool isVacant = slot.Occupant == SkirmishSlotOccupant.Vacant;
-            return new SkirmishSlotRowState(
-                isVacant ? "OPEN SEAT   /   WAITING FOR A PLAYER" : $"PLAYER {slotIndex + 1}",
-                isVacant ? "OPEN" : slot.IsOpen ? "AI" : "OFF",
-                _model.IsOnline ? ONLINE_AI_OCCUPANT_OPTIONS : AI_OCCUPANT_OPTIONS,
-                isVacant ? VACANT_OPTION_INDEX : (int)slot.Occupant,
-                occupantEditable, detailsEditable, teamEditable, null);
+            Texture2D avatar = null;
+            if (slot.IsHuman && _model.IsOnline && slot.SteamId != 0UL) _avatars.TryGetAvatar(slot.SteamId, out avatar);
+            return SkirmishScreenText.CreateRowState(_model, slotIndex, avatar);
         }
 
         // A member's row offers only Kick, which frees the seat; AI rows map option index to occupant.
         private void HandleOccupantChanged(int slotIndex, int optionIndex)
         {
-            SkirmishSlotOccupant occupant = _model.Slots[slotIndex].IsHuman || optionIndex == VACANT_OPTION_INDEX
+            SkirmishSlotOccupant occupant = _model.Slots[slotIndex].IsHuman || optionIndex == SkirmishScreenText.VACANT_OPTION_INDEX
                 ? SkirmishSlotOccupant.Vacant
                 : (SkirmishSlotOccupant)optionIndex;
             _presenter.SelectSlotOccupant(slotIndex, (int)occupant);

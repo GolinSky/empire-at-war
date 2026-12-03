@@ -257,7 +257,7 @@ namespace EmpireAtWar.Tests.Editor
             AiPlayerScope ai = _battle.GetComponentsInChildren<AiPlayerScope>(true).Single();
             PlayerSlot owner = ai.Container.Resolve<PlayerSlot>();
             var stations = _battle.Container.Resolve<IStationRegistry>();
-            var production = ai.Container.Resolve<EnemyFactionController>();
+            var production = ai.Container.Resolve<EnemyProductionService>();
             var levels = ai.Container.Resolve<StationLevelData>();
             var request = new SecondStationUnitRequest(levels.GetSecondStationFactionData(owner.Faction));
             Vector3 home = layout.GetStationPosition(owner.Id);
@@ -872,14 +872,14 @@ namespace EmpireAtWar.Tests.Editor
             faction.Advance(queued.FactionData.BuildTime * 0.25f);
             float queuedTimeLeft = faction.QueuedItems.Single().RemainingBuildTime;
             SquadronType reserveType = humanRoster.Squadrons.Keys.OrderBy(type => type).First();
-            human.Container.Resolve<ReinforcementService>()
+            human.Container.Resolve<ReinforcementDeployment>()
                 .Add(requests.ConstructUnitRequest(humanRoster.Squadrons[reserveType], reserveType));
             human.Container.Resolve<SuperWeaponModel>()
                 .Restore(SuperWeaponType.IonCannon,
                     SuperWeaponState.Ready, 30f);
 
             ai.Container.Resolve<EconomyModel>().Restore(99999f, 0f);
-            var aiController = ai.Container.Resolve<EnemyFactionController>();
+            var aiController = ai.Container.Resolve<EnemyProductionService>();
             ShipType aiShip = aiRoster.Ships.Keys.OrderBy(type => type).First();
             aiController.Purchase(ai.Container.Resolve<IUnitRequestFactory>()
                 .ConstructUnitRequest(aiRoster.Ships[aiShip], aiShip));
@@ -929,7 +929,7 @@ namespace EmpireAtWar.Tests.Editor
                 "The restored mining facility holds its structure slot again.");
 
             Assert.That(ai.Container.Resolve<EconomyModel>().Money, Is.EqualTo(aiMoney), "A paid build is not paid again.");
-            aiController = ai.Container.Resolve<EnemyFactionController>();
+            aiController = ai.Container.Resolve<EnemyProductionService>();
             Assert.That(aiController.PendingBuilds.Single().TimeLeft, Is.EqualTo(aiBuildLeft));
             aiLimits = ai.Container.Resolve<EnemyUnitLimitModel>();
             Assert.That(aiLimits.CurrentUnitCapacity, Is.EqualTo(aiCapacity), "The paid build keeps its reservation.");

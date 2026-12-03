@@ -226,10 +226,6 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(true)]
         public void Hunt_WithoutVisibleTargets_PersistsBeforeAndAfterAKill(bool hadTarget)
         {
-            const BindingFlags PRIVATE_INSTANCE = BindingFlags.Instance | BindingFlags.NonPublic;
-            GameObject root = new GameObject("HuntingSquadron");
-            _objects.Add(root);
-            Squadron squadron = root.AddComponent<Squadron>();
             SquadronData data = ScriptableObject.CreateInstance<SquadronData>();
             UnitOrderSettings settings = ScriptableObject.CreateInstance<UnitOrderSettings>();
             try
@@ -238,27 +234,20 @@ namespace EmpireAtWar.Tests.Editor
                 var pilot = new SquadronPilot(flight);
                 var weapon = new WeaponSpy();
                 var orders = new UnitOrderModel();
-                typeof(Squadron).GetField("_orders", PRIVATE_INSTANCE).SetValue(squadron, orders);
-                typeof(Squadron).GetField("_focusFire", PRIVATE_INSTANCE).SetValue(squadron, FreeFocusFireClaim.Instance);
-                typeof(Squadron).GetField("_flight", PRIVATE_INSTANCE).SetValue(squadron, flight);
-                typeof(Squadron).GetField("_pilot", PRIVATE_INSTANCE).SetValue(squadron, pilot);
-                typeof(Squadron).GetField("_weapon", PRIVATE_INSTANCE).SetValue(squadron, weapon);
-                typeof(Squadron).GetField("_orderSettings", PRIVATE_INSTANCE).SetValue(squadron, settings);
-                typeof(Squadron).GetField("_targetSelector", PRIVATE_INSTANCE).SetValue(squadron, CreateSelector());
+                SquadronOrderRunner runner = CreateRunner(orders, pilot, CreateSelector(), weapon,
+                    new RadarStub(Array.Empty<IEntity>()), flight, settings, data);
                 if (hadTarget)
                 {
                     IEntity killed = AddTarget(1f);
-                    pilot.Engage(killed);
+                    EngageForTest(runner, pilot, killed);
                     ((HealthStub)killed.Status).IsDestroyed = true;
-                    typeof(Squadron).GetField("_engaged", PRIVATE_INSTANCE).SetValue(squadron, killed);
                 }
 
-                squadron.Hunt();
-                MethodInfo update = typeof(Squadron).GetMethod("UpdateOrder", PRIVATE_INSTANCE);
-                for (int i = 0; i < 3; i++) update.Invoke(squadron, new object[] { 1f });
+                runner.Hunt();
+                for (int i = 0; i < 3; i++) runner.UpdateOrder(1f);
 
                 Assert.That(orders.Current, Is.EqualTo(UnitOrderType.Hunt));
-                Assert.That(typeof(Squadron).GetField("_engaged", PRIVATE_INSTANCE).GetValue(squadron), Is.Null);
+                Assert.That(runner.Engaged, Is.Null);
                 Assert.That(pilot.HasArrived, Is.True);
                 Assert.That(weapon.ResetCount, Is.EqualTo(hadTarget ? 1 : 0));
                 if (hadTarget) Assert.That(pilot.LoiterCenter, Is.EqualTo(flight.Centroid));
@@ -282,7 +271,7 @@ namespace EmpireAtWar.Tests.Editor
             Vector3 post = new Vector3(-50f, 0f, 0f);
             IEntity target = AddTarget(targetDistance);
             target.GetFacade<IEntityTransformFacade>().Transform.position = post + Vector3.forward * targetDistance;
-            Squadron squadron = CreateLeashSquadron(CreateSelector(), out SquadronPilot pilot, out WeaponSpy weapon,
+            SquadronOrderRunner squadron = CreateLeashSquadron(CreateSelector(), out SquadronPilot pilot, out WeaponSpy weapon,
                 out _);
             pilot.Loiter(post);
             EngageForTest(squadron, pilot, target);
@@ -301,7 +290,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             Vector3 post = new Vector3(-50f, 0f, 0f);
             IEntity killed = AddTarget(1f);
-            Squadron squadron = CreateLeashSquadron(CreateSelector(), out SquadronPilot pilot, out WeaponSpy weapon,
+            SquadronOrderRunner squadron = CreateLeashSquadron(CreateSelector(), out SquadronPilot pilot, out WeaponSpy weapon,
                 out _);
             pilot.Loiter(post);
             EngageForTest(squadron, pilot, killed);
@@ -321,7 +310,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             IEntity target = AddTarget(targetDistance);
             IEntity guarded = Guarded(null);
-            Squadron squadron = CreateLeashSquadron(CreateSelector(), out SquadronPilot pilot, out WeaponSpy weapon,
+            SquadronOrderRunner squadron = CreateLeashSquadron(CreateSelector(), out SquadronPilot pilot, out WeaponSpy weapon,
                 out UnitOrderModel orders);
             orders.Replace(UnitOrderType.Guard, target: guarded);
             EngageForTest(squadron, pilot, target);
@@ -340,7 +329,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             IEntity fought = AddTarget(500f, ShipClass.Frigate);
             IEntity guarded = Guarded(fought);
-            Squadron squadron = CreateLeashSquadron(CreateSelector(ShipClass.Bomber), out SquadronPilot pilot,
+            SquadronOrderRunner squadron = CreateLeashSquadron(CreateSelector(ShipClass.Bomber), out SquadronPilot pilot,
                 out WeaponSpy weapon, out UnitOrderModel orders);
             orders.Replace(UnitOrderType.Guard, target: guarded);
             EngageForTest(squadron, pilot, fought);
@@ -356,10 +345,8 @@ namespace EmpireAtWar.Tests.Editor
         public void ReplicaSquadron_DoesNotPickItsOwnTargets()
         {
             IEntity enemy = AddTarget(5f);
-            Squadron squadron = CreateLeashSquadron(CreateSelector(), out SquadronPilot pilot, out WeaponSpy weapon,
-                out UnitOrderModel orders);
-            typeof(Squadron).GetField("_radar", LEASH_FIELDS).SetValue(squadron, new RadarStub(new[] { enemy }));
-            typeof(Squadron).GetField("_isReplica", LEASH_FIELDS).SetValue(squadron, true);
+            SquadronOrderRunner squadron = CreateLeashSquadron(CreateSelector(), out SquadronPilot pilot, out WeaponSpy weapon,
+                out UnitOrderModel orders, new RadarStub(new[] { enemy }), isReplica: true);
             pilot.Loiter(Vector3.zero);
 
             UpdateOrderOnce(squadron);
@@ -375,7 +362,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             IEntity ship = AddTarget(50f, ShipClass.Capital);
             IEntity enemyFighter = AddTarget(60f, ShipClass.Fighter);
-            Squadron squadron = CreateLeashSquadron(CreateSelector(), out SquadronPilot pilot, out _,
+            SquadronOrderRunner squadron = CreateLeashSquadron(CreateSelector(), out SquadronPilot pilot, out _,
                 out UnitOrderModel orders);
             orders.Replace(UnitOrderType.Attack, target: ship);
             EngageForTest(squadron, pilot, ship);
@@ -398,12 +385,12 @@ namespace EmpireAtWar.Tests.Editor
         {
             IEntity ship = AddTarget(0f, ShipClass.Capital);
             IEntity enemyFighter = AddTarget(200f, ShipClass.Fighter);
-            Squadron squadron = CreateLeashSquadron(CreateSelector(), out SquadronPilot pilot, out _,
+            SquadronOrderRunner squadron = CreateLeashSquadron(CreateSelector(), out SquadronPilot pilot, out _,
                 out UnitOrderModel orders);
             orders.Replace(UnitOrderType.Attack, target: ship);
             EngageForTest(squadron, pilot, enemyFighter);
-            typeof(Squadron).GetField("_coverAnchor", LEASH_FIELDS).SetValue(squadron, Vector3.zero);
-            typeof(Squadron).GetField("_coverRadius", LEASH_FIELDS).SetValue(squadron, LEASH_ENGAGE_RADIUS);
+            typeof(SquadronOrderRunner).GetField("_coverAnchor", LEASH_FIELDS).SetValue(squadron, Vector3.zero);
+            typeof(SquadronOrderRunner).GetField("_coverRadius", LEASH_FIELDS).SetValue(squadron, LEASH_ENGAGE_RADIUS);
 
             UpdateOrderOnce(squadron);
 
@@ -415,7 +402,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             IEntity ship = AddTarget(50f, ShipClass.Capital);
             AddTarget(60f, ShipClass.Fighter);
-            Squadron squadron = CreateLeashSquadron(CreateSelector(ShipClass.Bomber), out SquadronPilot pilot, out _,
+            SquadronOrderRunner squadron = CreateLeashSquadron(CreateSelector(ShipClass.Bomber), out SquadronPilot pilot, out _,
                 out UnitOrderModel orders);
             orders.Replace(UnitOrderType.Attack, target: ship);
             EngageForTest(squadron, pilot, ship);
@@ -431,9 +418,8 @@ namespace EmpireAtWar.Tests.Editor
         {
             IEntity enemyFighter = AddTarget(5f, ShipClass.Fighter);
             IEntity ship = hasShip ? AddTarget(50f, ShipClass.Frigate) : null;
-            Squadron squadron = CreateLeashSquadron(CreateSelector(ShipClass.Bomber), out SquadronPilot pilot, out _,
-                out UnitOrderModel orders);
-            typeof(Squadron).GetField("_radar", LEASH_FIELDS).SetValue(squadron,
+            SquadronOrderRunner squadron = CreateLeashSquadron(CreateSelector(ShipClass.Bomber), out SquadronPilot pilot, out _,
+                out UnitOrderModel orders,
                 new RadarStub(hasShip ? new[] { enemyFighter, ship } : new[] { enemyFighter }));
             orders.Replace(UnitOrderType.AttackMove, FormationConversion.ToPoint(Vector3.forward * 1000f));
             pilot.FlyTo(Vector3.forward * 1000f);
@@ -448,10 +434,8 @@ namespace EmpireAtWar.Tests.Editor
         {
             IEntity ship = AddTarget(5f, ShipClass.Frigate);
             IEntity enemyBomber = AddTarget(50f, ShipClass.Bomber);
-            Squadron squadron = CreateLeashSquadron(CreateSelector(), out SquadronPilot pilot, out _,
-                out UnitOrderModel orders);
-            typeof(Squadron).GetField("_radar", LEASH_FIELDS).SetValue(squadron,
-                new RadarStub(new[] { ship, enemyBomber }));
+            SquadronOrderRunner squadron = CreateLeashSquadron(CreateSelector(), out SquadronPilot pilot, out _,
+                out UnitOrderModel orders, new RadarStub(new[] { ship, enemyBomber }));
             orders.Replace(UnitOrderType.AttackMove, FormationConversion.ToPoint(Vector3.forward * 1000f));
             EngageForTest(squadron, pilot, ship);
 
@@ -460,12 +444,9 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(Engaged(squadron), Is.SameAs(enemyBomber));
         }
 
-        private Squadron CreateLeashSquadron(SquadronTargetSelector selector, out SquadronPilot pilot,
-            out WeaponSpy weapon, out UnitOrderModel orders)
+        private SquadronOrderRunner CreateLeashSquadron(SquadronTargetSelector selector, out SquadronPilot pilot,
+            out WeaponSpy weapon, out UnitOrderModel orders, IRadarComponent radar = null, bool isReplica = false)
         {
-            GameObject root = new GameObject("LeashedSquadron");
-            _objects.Add(root);
-            Squadron squadron = root.AddComponent<Squadron>();
             SquadronData data = ScriptableObject.CreateInstance<SquadronData>();
             UnitOrderSettings settings = ScriptableObject.CreateInstance<UnitOrderSettings>();
             _assets.Add(data);
@@ -480,30 +461,26 @@ namespace EmpireAtWar.Tests.Editor
             pilot = new SquadronPilot(flight);
             weapon = new WeaponSpy();
             orders = new UnitOrderModel();
-            typeof(Squadron).GetField("_orders", LEASH_FIELDS).SetValue(squadron, orders);
-            typeof(Squadron).GetField("_focusFire", LEASH_FIELDS).SetValue(squadron, FreeFocusFireClaim.Instance);
-            typeof(Squadron).GetField("_flight", LEASH_FIELDS).SetValue(squadron, flight);
-            typeof(Squadron).GetField("_pilot", LEASH_FIELDS).SetValue(squadron, pilot);
-            typeof(Squadron).GetField("_weapon", LEASH_FIELDS).SetValue(squadron, weapon);
-            typeof(Squadron).GetField("_orderSettings", LEASH_FIELDS).SetValue(squadron, settings);
-            typeof(Squadron).GetField("_targetSelector", LEASH_FIELDS).SetValue(squadron, selector);
-            typeof(Squadron).GetField("_radar", LEASH_FIELDS).SetValue(squadron, new RadarStub(Array.Empty<IEntity>()));
-            typeof(Squadron).GetField("_attackDataFactory", LEASH_FIELDS).SetValue(squadron, new AttackDataStub());
-            typeof(Squadron).GetProperty("Data", LEASH_FIELDS).SetValue(squadron, data);
-            return squadron;
+            return CreateRunner(orders, pilot, selector, weapon, radar ?? new RadarStub(Array.Empty<IEntity>()),
+                flight, settings, data, isReplica);
         }
 
-        private static void EngageForTest(Squadron squadron, SquadronPilot pilot, IEntity target)
+        private static SquadronOrderRunner CreateRunner(UnitOrderModel orders, SquadronPilot pilot,
+            SquadronTargetSelector selector, IWeaponComponent weapon, IRadarComponent radar,
+            ISquadronFlightComponent flight, UnitOrderSettings settings, SquadronData data, bool isReplica = false) =>
+            new SquadronOrderRunner(orders, pilot, selector, FreeFocusFireClaim.Instance, null, null, weapon,
+                new AttackDataStub(), radar, flight, settings, data, new CombatModifiers(),
+                new OnlineSession(!isReplica, TestPlayers.Human));
+
+        private static void EngageForTest(SquadronOrderRunner runner, SquadronPilot pilot, IEntity target)
         {
             pilot.Engage(target);
-            typeof(Squadron).GetField("_engaged", LEASH_FIELDS).SetValue(squadron, target);
+            typeof(SquadronOrderRunner).GetField("_engaged", LEASH_FIELDS).SetValue(runner, target);
         }
 
-        private static void UpdateOrderOnce(Squadron squadron) =>
-            typeof(Squadron).GetMethod("UpdateOrder", LEASH_FIELDS).Invoke(squadron, new object[] { 1f });
+        private static void UpdateOrderOnce(SquadronOrderRunner runner) => runner.UpdateOrder(1f);
 
-        private static object Engaged(Squadron squadron) =>
-            typeof(Squadron).GetField("_engaged", LEASH_FIELDS).GetValue(squadron);
+        private static object Engaged(SquadronOrderRunner runner) => runner.Engaged;
 
         [TestCase(UnitOrderType.Attack, UnitOrderType.None)]
         [TestCase(UnitOrderType.Guard, UnitOrderType.None)]
@@ -526,14 +503,14 @@ namespace EmpireAtWar.Tests.Editor
                 IEntity target = AddTarget(1f);
                 orders.Replace(order, target: target);
                 pilot.Engage(target);
+                SquadronOrderRunner runner = CreateRunner(orders, pilot, null, weapon, null, flight, null, data);
                 typeof(Squadron).GetField("_orders", PRIVATE_INSTANCE).SetValue(squadron, orders);
-                typeof(Squadron).GetField("_focusFire", PRIVATE_INSTANCE).SetValue(squadron, FreeFocusFireClaim.Instance);
+                typeof(Squadron).GetField("_runner", PRIVATE_INSTANCE).SetValue(squadron, runner);
                 typeof(Squadron).GetField("_flight", PRIVATE_INSTANCE).SetValue(squadron, flight);
                 typeof(Squadron).GetField("_pilot", PRIVATE_INSTANCE).SetValue(squadron, pilot);
-                typeof(Squadron).GetField("_weapon", PRIVATE_INSTANCE).SetValue(squadron, weapon);
                 typeof(Squadron).GetField("_icon", PRIVATE_INSTANCE).SetValue(squadron, icon);
                 typeof(Squadron).GetProperty("Data", PRIVATE_INSTANCE).SetValue(squadron, data);
-                typeof(Squadron).GetField("_engaged", PRIVATE_INSTANCE).SetValue(squadron, target);
+                typeof(SquadronOrderRunner).GetField("_engaged", PRIVATE_INSTANCE).SetValue(runner, target);
                 ((HealthStub)target.Status).IsDestroyed = true;
                 GameObject targetView = target.GetFacade<IEntityTransformFacade>().Transform.gameObject;
                 _objects.Remove(targetView);
@@ -543,7 +520,7 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.DoesNotThrow(squadron.Tick);
 
                 Assert.That(orders.Current, Is.EqualTo(expectedOrder));
-                Assert.That(typeof(Squadron).GetField("_engaged", PRIVATE_INSTANCE).GetValue(squadron), Is.Null);
+                Assert.That(runner.Engaged, Is.Null);
                 Assert.That(pilot.HasArrived, Is.True);
                 Assert.That(weapon.ResetCount, Is.EqualTo(1));
             }
@@ -571,7 +548,10 @@ namespace EmpireAtWar.Tests.Editor
                 var marker = new BattleMarker(null, null, null, null, isSquadron: true);
                 typeof(SquadronIconComponent).GetField("_marker", PRIVATE_INSTANCE).SetValue(icon, marker);
                 typeof(SquadronIconComponent).GetField("_isReleased", PRIVATE_INSTANCE).SetValue(icon, false);
-                typeof(Squadron).GetField("_orders", PRIVATE_INSTANCE).SetValue(squadron, new UnitOrderModel());
+                var orders = new UnitOrderModel();
+                typeof(Squadron).GetField("_orders", PRIVATE_INSTANCE).SetValue(squadron, orders);
+                typeof(Squadron).GetField("_runner", PRIVATE_INSTANCE)
+                    .SetValue(squadron, CreateRunner(orders, pilot, null, null, null, flight, null, data, isReplica));
                 typeof(Squadron).GetField("_flight", PRIVATE_INSTANCE).SetValue(squadron, flight);
                 typeof(Squadron).GetField("_pilot", PRIVATE_INSTANCE).SetValue(squadron, pilot);
                 typeof(Squadron).GetField("_icon", PRIVATE_INSTANCE).SetValue(squadron, icon);

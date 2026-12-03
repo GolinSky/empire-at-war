@@ -1,0 +1,468 @@
+using EmpireAtWar.Battle.Health;
+using System;
+using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Economy;
+using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.DefendPlatforms;
+using EmpireAtWar.Battle.Entities.MiningFacilities;
+using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Entities.SpaceStations;
+using EmpireAtWar.Battle.Entities.Squadrons;
+using System.Collections.Generic;
+using System.Linq;
+using EmpireAtWar.Battle.Players;
+using UnityEngine;
+using EmpireAtWar.Core;
+using EmpireAtWar.Lifecycle;
+using DefendPlatformEntity = EmpireAtWar.Battle.Entities.DefendPlatforms.DefendPlatform;
+using MiningFacilityEntity = EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacility;
+using ShipEntity = EmpireAtWar.Battle.Entities.Ships.Ship;
+using SpaceStationEntity = EmpireAtWar.Battle.Entities.SpaceStations.SpaceStation;
+
+namespace EmpireAtWar.Battle.EnemyAi
+{
+    /// <summary>
+    /// The AI's purchases and build queue: accepts or rejects a purchase, advances the builds every tick and hands
+    /// finished builds to <see cref="EnemyDeploymentService"/>. Also the AI's station income and station cheat.
+    /// </summary>
+    public sealed class EnemyProductionService : Controller<EnemyFactionModel>, IEnemyPurchaseProcessor, IEnemyStationCheat, IInitializable, ILateDisposable, IStationIncomeProvider,
+        ITickable
+    {
+        private readonly IEconomyProvider _economyProvider;
+        private readonly IWallet _wallet;
+        private readonly IEconomyModelObserver _economyModel;
+        private readonly UnitCombatProfileCatalog _profiles;
+        private readonly IEnemyAiStateProvider _aiState;
+        private readonly IEnemyStructurePlacementService _enemyStructurePlacementService;
+        private readonly IProductionAccess _productionAccess;
+        private readonly IEnemySquadronCommander _squadronCommander;
+        private readonly IPlayerRegistry _playerRegistry;
+        private readonly EnemyUnitLimitModel _unitLimitModel;
+        private readonly ReinforcementData _reinforcementData;
+        private readonly PlayerSlot _owner;
+        private readonly EnemyBuildQueue _builds = new EnemyBuildQueue();
+        private readonly FactionResearchModel _research;
+        private readonly SecondStationLevelModel _secondStation;
+        private readonly EnemyDeploymentService _deployment;
+        private readonly Comparison<UnitRequest> _smallestShipFirst;
+        // Cached: a method group passed every tick allocates a new delegate each time.
+        private readonly Action<UnitRequest> _executeBuild;
+        private readonly Action<IReadOnlyList<UnitRequest>> _deployDefenseWave;
+        private readonly HashSet<string> _busyPipelines = new HashSet<string>();
+        private float _stationTelemetryAt;
+        private float _assaultWavePlanUntil;
+        private bool _outerWingCountSent;
+        private bool _hadStation;
+        private bool _isInitialized;
+
+        public EnemyProductionService(
+            IEconomyProvider economyProvider,
+            IWallet wallet,
+            IShipSpawnPoints shipSpawnPoints,
+            IEnemyStructurePlacementService enemyStructurePlacementService,
+            IProductionAccess productionAccess,
+            ISquadronLauncher squadronLauncher,
+            IEnemySquadronCommander squadronCommander,
+            IPlayerRegistry playerRegistry,
+            EnemyFactionModel model,
+            ShipFactory shipFactory,
+            MiningFacilityFactory miningFacilityFactory,
+            DefendPlatformFactory defendPlatformFactory,
+            FactionResearchModel research,
+            EnemyUnitLimitModel unitLimitModel,
+            ReinforcementData reinforcementData,
+            PlayerSlot owner,
+            IEnemyAiStateProvider aiState,
+            SpaceStationFactory stationFactory,
+            UnitCombatProfileCatalog profiles,
+            SecondStationLevelModel secondStation,
+            IEnemyForwardSpawnAnchors forwardAnchors,
+            IEconomyModelObserver economyModel) : base(model)
+        {
+            _economyModel = economyModel;
+            _secondStation = secondStation;
+            _deployment = new EnemyDeploymentService(model, _builds, wallet, shipSpawnPoints,
+                enemyStructurePlacementService, productionAccess, squadronLauncher, squadronCommander, shipFactory,
+                miningFacilityFactory, defendPlatformFactory, stationFactory, research, unitLimitModel,
+                reinforcementData, owner, aiState, profiles, secondStation, forwardAnchors);
+            _smallestShipFirst = _deployment.CompareHullSize;
+            _executeBuild = _deployment.Execute;
+            _deployDefenseWave = _deployment.DeployDefenseWave;
+            _owner = owner;
+            _aiState = aiState;
+            _profiles = profiles;
+            _playerRegistry = playerRegistry;
+            _research = research;
+            _economyProvider = economyProvider;
+            _wallet = wallet;
+            _unitLimitModel = unitLimitModel;
+            _reinforcementData = reinforcementData;
+            _enemyStructurePlacementService = enemyStructurePlacementService;
+            _productionAccess = productionAccess;
+            _squadronCommander = squadronCommander;
+        }
+
+        public float Income => StationIncome.Get(Model.CurrentLevel, _research.StationIncomeMultiplier, _secondStation.IsBuilt);
+        public bool HasPendingReinforcement => _builds.Count > 0;
+        public bool PriorityConstructionPending { get; set; }
+        public bool IsUpgradingStation => _builds.Builds.Any(build => build.Request is LevelUnitRequest);
+        public bool IsUpgradingSecondStation =>
+            _builds.Builds.Any(build => build.Request is SecondStationLevelUnitRequest);
+        public bool HasActiveProduction => _builds.Builds.Any(build => build.TimeLeft > 0f);
+        public IReadOnlyList<EnemyPendingBuild> PendingBuilds => _builds.Builds;
+        public bool HasPlatformInProgress =>
+            _builds.Builds.Any(build => build.Request is DefendPlatformUnitRequest) ||
+            _deployment.HasPlatformConstructing;
+        /// <summary>Living squadrons the AI paid for; hangar squadrons are free and never listed.</summary>
+        public IEnumerable<long> BuiltSquadrons => _deployment.BuiltSquadrons;
+        private PlayerId Owner => _owner.Id;
+
+        public bool CanQueue(string requestId, int maxCount) =>
+            (requestId != SecondStationUnitRequest.REQUEST_ID ||
+             Model.AdditionalStationsBuilt == 0 && Model.CurrentLevel >= 2 &&
+             _productionAccess.ProductionHost == Owner && _productionAccess.HasHostBase) &&
+            _builds.CanAdd(requestId, maxCount);
+        public float GetQueueRemainingTime(string requestId) => _builds.GetRemainingTime(requestId);
+        public bool HasWaitingBuild(string requestId) => _builds.CountUnfinished(requestId) > 1;
+
+        public void ReserveExternalPipeline(string requestId) => _builds.ReserveExternalPipeline(requestId);
+
+        public void ReleaseExternalPipeline(string requestId) => _builds.ReleaseExternalPipeline(requestId);
+
+        public void Initialize()
+        {
+            if (_isInitialized)
+            {
+                return;
+            }
+
+            _unitLimitModel.Reset();
+            _enemyStructurePlacementService.Reset();
+            _economyProvider.AddProvider(this);
+            Model.OnLevelUpgraded += RecalculateIncome;
+            _secondStation.BuiltChanged += HandleSecondStationChanged;
+            _playerRegistry.RegisterAiStationCheat(Owner, this);
+            _isInitialized = true;
+        }
+
+        public void LateDispose()
+        {
+            CancelPendingBuilds();
+
+            if (!_isInitialized)
+            {
+                return;
+            }
+
+            _economyProvider.RemoveProvider(this);
+            Model.OnLevelUpgraded -= RecalculateIncome;
+            _secondStation.BuiltChanged -= HandleSecondStationChanged;
+            _playerRegistry.UnregisterAiStationCheat(Owner);
+            _isInitialized = false;
+        }
+
+        public bool ForceUpgradeStation()
+        {
+            if (_productionAccess.ProductionHost != Owner ||
+                Model.GetCurrentLevelFactionData() == null || !_productionAccess.HasHostBase) return false;
+
+            // Refund a building upgrade so its later completion cannot exceed the level limit.
+            foreach (EnemyPendingBuild upgrade in _builds.Builds.Where(build => build.Request is LevelUnitRequest))
+                _wallet.Refund(upgrade.Request);
+            _builds.RemoveAll(request => request is LevelUnitRequest);
+            Model.CompleteLevelUpgrade();
+            return true;
+        }
+
+        public void Purchase(UnitRequest unitRequest)
+        {
+            if (unitRequest is SecondStationLevelUnitRequest secondLevel && !CanUpgradeSecondStation(secondLevel) ||
+                !CanQueue(unitRequest.Id, ProductionModel.GetQueueLimit(unitRequest)) ||
+                unitRequest is SecondStationUnitRequest && !_enemyStructurePlacementService.TryGetSecondStationPosition(out _) ||
+                !_productionAccess.CanProduce ||
+                unitRequest is LevelUnitRequest &&
+                (_productionAccess.ProductionHost != Owner || !_productionAccess.HasHostBase))
+            {
+                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "purchaseRejected",
+                    $"unit={unitRequest.Id};reason=queue or production unavailable");
+                return;
+            }
+
+            switch (unitRequest)
+            {
+                case LevelUnitRequest levelUnitRequest:
+                    if (IsUpgradingStation || !_wallet.TrySpend(levelUnitRequest))
+                    {
+                        return;
+                    }
+
+                    break;
+                case SecondStationLevelUnitRequest:
+                    if (IsUpgradingSecondStation || !_wallet.TrySpend(unitRequest)) return;
+                    break;
+                case ShipUnitRequest:
+                    if (!TryReserveAndSpend(unitRequest)) return;
+                    _unitLimitModel.RecordShipOrder();
+                    break;
+                // A research reservation blocks a second purchase of the line until the tier completes.
+                case ResearchUnitRequest:
+                case SecondStationUnitRequest:
+                case SquadronUnitRequest:
+                case MiningFacilityUnitRequest:
+                case DefendPlatformUnitRequest:
+                    if (!TryReserveAndSpend(unitRequest)) return;
+                    break;
+                default:
+                    return;
+            }
+
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "purchaseAccepted",
+                $"unit={unitRequest.Id};population={_unitLimitModel.CurrentUnitCapacity}");
+            // Platforms and miners wait their queue build time like a human's, then are placed and built on site (W69).
+            _builds.Add(unitRequest, unitRequest.FactionData.BuildTime);
+        }
+
+        public void PurchaseDefense(UnitRequest unitRequest, bool allowExtra, bool firstOnly)
+        {
+            _deployment.RecordDefenseFlags(unitRequest, allowExtra, firstOnly);
+            Purchase(unitRequest);
+            if (!_builds.Builds.Any(build => build.Request == unitRequest)) _deployment.ForgetDefenseFlags(unitRequest);
+        }
+
+        public void PurchaseAllySiegePlatform(UnitRequest unitRequest)
+        {
+            _deployment.AddAllySiegeBuild(unitRequest);
+            Purchase(unitRequest);
+            if (!_builds.Builds.Any(build => build.Request == unitRequest)) _deployment.ForgetAllySiegeBuild(unitRequest);
+        }
+
+        public void Tick()
+        {
+            if (!_outerWingCountSent)
+            {
+                _squadronCommander.SetOuterWingCount(
+                    EnemyWingPricing.HasCheapFighterWing(Model.SquadronFactionData, _profiles) ? 2 : 1);
+                _outerWingCountSent = true;
+            }
+            _squadronCommander.SetWingPatrol(Model.CurrentLevel >= 2);
+            bool hasRally = _aiState.TryGetReinforcementRally(out Vector3 rally, out bool defendHome);
+            _squadronCommander.SetStationDefense(hasRally && defendHome ? rally : (Vector3?)null);
+            _squadronCommander.SetZoneScoutTarget(_aiState.ZoneScoutTarget);
+            _aiState.ReportReinforcementBudget(GetReinforcementBudget());
+            if (!defendHome) _deployment.DropHeldReinforcement();
+            bool hasStation = _productionAccess.TryGetProductionBase(out var station);
+            if (Time.time >= _stationTelemetryAt || hasStation != _hadStation)
+            {
+                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "station",
+                    hasStation ? $"entity={station.Id};hull={station.Health().Hull};shields={station.Health().Shields};defendHome={defendHome};secondLevel={(_secondStation.IsBuilt ? _secondStation.CurrentLevel : 0)}" : "No living production station.");
+                _stationTelemetryAt = Time.time + 15f;
+                _hadStation = hasStation;
+            }
+            AdvanceBuilds(Time.deltaTime, defendHome);
+        }
+
+        public void Advance(float deltaTime)
+        {
+            _aiState.TryGetReinforcementRally(out _, out bool defendHome);
+            AdvanceBuilds(deltaTime, defendHome);
+        }
+
+        /// <summary>Puts back a saved build: its reservation is taken again and it keeps its time left.</summary>
+        public void RestorePendingBuild(UnitRequest unitRequest, float timeLeft)
+        {
+            _deployment.AdoptReservation(unitRequest);
+            // A superseded second-station upgrade is refunded when it completes.
+            _builds.Add(unitRequest, timeLeft);
+        }
+
+        /// <summary>Counts a restored unit against the limits again and frees its slot when it is gone.</summary>
+        public void AdoptShip(ShipEntity ship, ShipUnitRequest unitRequest) => _deployment.AdoptShip(ship, unitRequest);
+
+        public void AdoptSquadron(ISquadronFacade squadron, SquadronUnitRequest unitRequest) =>
+            _deployment.AdoptSquadron(squadron, unitRequest);
+
+        public void AdoptMiningFacility(MiningFacilityEntity facility, MiningFacilityUnitRequest unitRequest) =>
+            _deployment.AdoptMiningFacility(facility, unitRequest);
+
+        public void AdoptDefendPlatform(DefendPlatformEntity platform, DefendPlatformUnitRequest unitRequest) =>
+            _deployment.AdoptDefendPlatform(platform, unitRequest);
+
+        public void AdoptSecondStation(SpaceStationEntity station, SecondStationUnitRequest unitRequest) =>
+            _deployment.AdoptSecondStation(station, unitRequest);
+
+        /// <summary>
+        /// W63 addendum: what this AI can still add to a fight: its bank, the credits its free unit capacity takes at the
+        /// average price per slot of its unlocked ships, and the seconds until a ship bought now is on the map (a free
+        /// production pipeline or the shortest running build, plus the average build time).
+        /// </summary>
+        private EnemyReinforcementBudget GetReinforcementBudget()
+        {
+            float price = 0f;
+            float slots = 0f;
+            float buildTime = 0f;
+            int types = 0;
+            foreach (KeyValuePair<ShipType, FactionData> ship in Model.ShipFactionData)
+            {
+                if (ship.Value.AvailableLevel > Model.CurrentLevel) continue;
+                price += ship.Value.Price;
+                slots += ship.Value.UnitCapacity;
+                buildTime += ship.Value.BuildTime;
+                types++;
+            }
+            int free = Math.Max(0, _reinforcementData.MaxUnitCapacity - _unitLimitModel.CurrentUnitCapacity);
+            float capacityCredits = slots > 0f ? free * price / slots : 0f;
+            float readySeconds = (types > 0 ? buildTime / types : 0f) + GetPipelineWaitSeconds();
+            Model.MustSpend = EnemyMustSpendRule.MustSpend(Model.IsAtUnitCap, _economyModel.Money,
+                EnemyMustSpendRule.FleetReplacementCost(price, slots, _reinforcementData.MaxUnitCapacity));
+            return new EnemyReinforcementBudget(_economyModel.Money, capacityCredits, readySeconds);
+        }
+
+        /// <summary>Zero while a production pipeline is free; otherwise the time left on the shortest running build.</summary>
+        private float GetPipelineWaitSeconds()
+        {
+            _busyPipelines.Clear();
+            float shortest = float.PositiveInfinity;
+            IReadOnlyList<EnemyPendingBuild> builds = _builds.Builds;
+            for (int i = 0; i < builds.Count; i++)
+            {
+                EnemyPendingBuild build = builds[i];
+                if (build.TimeLeft <= 0f) continue;
+                _busyPipelines.Add(build.Request.Id);
+                shortest = Mathf.Min(shortest, build.TimeLeft);
+            }
+            return _busyPipelines.Count >= ProductionModel.MAX_ACTIVE_PIPELINES ? shortest : 0f;
+        }
+
+        /// <summary>True when an unlocked assault capital fits the free purchase capacity (fleet cap plus reserve).</summary>
+        private bool AssaultCapitalFits()
+        {
+            int free = EnemyUnitLimitModel.GetPurchaseCapacityLimit(_reinforcementData.MaxUnitCapacity) -
+                       _unitLimitModel.CurrentUnitCapacity;
+            foreach (KeyValuePair<ShipType, FactionData> ship in Model.ShipFactionData)
+                if (ship.Value.AvailableLevel <= Model.CurrentLevel && ship.Value.UnitCapacity <= free &&
+                    Model.IsAssaultCapital(ship.Key, _profiles.Get(UnitTypeId.Ship(ship.Key)).ShipClass))
+                    return true;
+            return false;
+        }
+
+        private void AdvanceBuilds(float deltaTime, bool defendHome)
+        {
+            bool assault = !defendHome && _aiState.CurrentState == EnemyStrategicState.AssaultBase;
+            if (Model.CurrentLevel >= 4)
+            {
+                bool hasHeldReserve = HasHeldShipReserve();
+                bool hasCapitalBuilding = HasAssaultCapitalBuilding();
+                if (hasHeldReserve && hasCapitalBuilding)
+                    _assaultWavePlanUntil = Time.time + EnemyDeploymentRules.ASSAULT_WAVE_INTERVAL;
+                // At the unit cap no assault capital fits, so there is nothing to wait for: the plan counts as met (W33).
+                Model.HasAssaultReinforcementPlan = !AssaultCapitalFits() || hasCapitalBuilding &&
+                    (hasHeldReserve || assault && Time.time < _assaultWavePlanUntil);
+            }
+            bool holdReserve = _productionAccess.CanProduce && (defendHome || _aiState.HoldFinishedReinforcements);
+            // Opening: each ship deploys as soon as it is built, one by one, until the first outer zone is held.
+            bool landingOpeningFleet = !defendHome &&
+                (_aiState.ActiveShipCount < EnemyDeploymentRules.MINIMUM_REINFORCEMENT_WAVE || !_aiState.HoldsOuterZone);
+            int minimumGroup = EnemyDeploymentRules.GetMinimumGroup(holdReserve, landingOpeningFleet, defendHome);
+            bool allowLoneUnit = assault || !defendHome &&
+                                 _unitLimitModel.CurrentUnitCapacity >= _reinforcementData.MaxUnitCapacity;
+            _deployment.ClearLandedShips();
+            _builds.Advance(deltaTime, _executeBuild, minimumGroup,
+                EnemyDeploymentRules.GetGroupWaitSeconds(allowLoneUnit),
+                batchDeploymentRetries: defendHome,
+                deployWave: defendHome && holdReserve ? _deployDefenseWave : null,
+                maxBlockedHoldSeconds: EnemyDeploymentRules.MAX_DEPLOYMENT_HOLD_SECONDS,
+                shipDeployOrder: _smallestShipFirst);
+            Model.HeldShips = _builds.CountHeldShips();
+            Model.ReserveReadyCapacity = _builds.CountReadyCombatCapacity();
+            Model.HeldAssaultCapitals = Model.CurrentLevel >= 4 ? CountHeldAssaultCapitals() : 0;
+        }
+
+        // Loops instead of LINQ: AdvanceBuilds runs every AI tick.
+        private bool HasHeldShipReserve()
+        {
+            IReadOnlyList<EnemyPendingBuild> builds = _builds.Builds;
+            for (int i = 0; i < builds.Count; i++)
+                if (builds[i].IsReadyForDeployment && builds[i].Request is ShipUnitRequest) return true;
+            return false;
+        }
+
+        private int CountHeldAssaultCapitals()
+        {
+            int count = 0;
+            IReadOnlyList<EnemyPendingBuild> builds = _builds.Builds;
+            for (int i = 0; i < builds.Count; i++)
+                if (builds[i].TimeLeft <= 0f && builds[i].Request is ShipUnitRequest ship &&
+                    Model.IsAssaultCapital(ship.Key, _profiles.Get(UnitTypeId.Ship(ship.Key)).ShipClass))
+                    count++;
+            return count;
+        }
+
+        private bool HasAssaultCapitalBuilding()
+        {
+            IReadOnlyList<EnemyPendingBuild> builds = _builds.Builds;
+            for (int i = 0; i < builds.Count; i++)
+                if (builds[i].TimeLeft > 0f && builds[i].Request is ShipUnitRequest ship &&
+                    Model.IsAssaultCapital(ship.Key, _profiles.Get(UnitTypeId.Ship(ship.Key)).ShipClass))
+                    return true;
+            return false;
+        }
+
+        private bool TryReserveAndSpend(UnitRequest unitRequest)
+        {
+            FactionData factionData = unitRequest.FactionData;
+            // The human purchase limits (D6): unique units (heroes, dreadnoughts) once, structures to MaxCount, other ships and squadrons by population only.
+            if (!_unitLimitModel.TryReserve(unitRequest,
+                    EnemyUnitLimitModel.GetPurchaseCapacityLimit(_reinforcementData.MaxUnitCapacity)))
+            {
+                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "purchaseRejected",
+                    $"unit={unitRequest.Id};reason=capacity or unit limit;population={_unitLimitModel.CurrentUnitCapacity};required={factionData.UnitCapacity}");
+                return false;
+            }
+
+            if (_wallet.TrySpend(unitRequest))
+            {
+                return true;
+            }
+
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "purchaseRejected",
+                $"unit={unitRequest.Id};reason=insufficient credits");
+            _deployment.ReleaseUnit(unitRequest);
+            return false;
+        }
+
+        private void RecalculateIncome(int level) => _economyProvider.RecalculateIncome(this);
+
+        private void HandleSecondStationChanged(bool built)
+        {
+            _economyProvider.RecalculateIncome(this);
+            if (built) return;
+            // A lost second station takes its queued upgrade with it.
+            foreach (EnemyPendingBuild upgrade in _builds.Builds.Where(build => build.Request is SecondStationLevelUnitRequest))
+            {
+                _deployment.ReleaseUnit(upgrade.Request);
+                _wallet.Refund(upgrade.Request);
+            }
+            _builds.RemoveAll(request => request is SecondStationLevelUnitRequest);
+        }
+
+        /// <summary>The second station stands, the upgrade is its next level, and it stays at or below the main level.</summary>
+        private bool CanUpgradeSecondStation(SecondStationLevelUnitRequest request) =>
+            _secondStation.IsBuilt && request.Level == _secondStation.CurrentLevel &&
+            _secondStation.CurrentLevel < Model.CurrentLevel;
+
+        private void CancelPendingBuilds()
+        {
+            foreach (EnemyPendingBuild pendingBuild in _builds.Builds)
+            {
+                if (pendingBuild.Request is ShipUnitRequest)
+                {
+                    _unitLimitModel.CancelShipOrder();
+                }
+                _deployment.ReleaseUnit(pendingBuild.Request);
+            }
+
+            _builds.Clear();
+            _deployment.ClearPurchaseFlags();
+        }
+    }
+}

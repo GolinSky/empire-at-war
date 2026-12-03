@@ -30,7 +30,7 @@ namespace EmpireAtWar.Platform.Audio
         private readonly ProductionService _faction;
         private readonly ProductionModel _model;
         private readonly FactionRoster _roster;
-        private readonly ReinforcementService _reinforcements;
+        private readonly ReinforcementDeployment _reinforcements;
         private readonly ReinforcementModel _capacity;
         private readonly ILocalPlayer _local;
         private readonly IProductionAccess _production;
@@ -49,7 +49,7 @@ namespace EmpireAtWar.Platform.Audio
 
         public FactionAnnouncementService(IInterfaceSfxService audio, InterfaceSfxData data, ShipSfxData ships,
             ProductionService faction, ProductionModel model, FactionRoster roster,
-            ReinforcementService reinforcements, ReinforcementModel capacity, ILocalPlayer local,
+            ReinforcementDeployment reinforcements, ReinforcementModel capacity, ILocalPlayer local,
             IProductionAccess production, IEntityLocator entities,
             INotifier<BattleResult> results, ICameraService camera)
         {

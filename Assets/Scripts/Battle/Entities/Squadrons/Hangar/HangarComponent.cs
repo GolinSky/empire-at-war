@@ -17,7 +17,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
     /// <see cref="Launch"/> launches extra squadrons outside the reserve.
     /// </summary>
     public sealed class HangarComponent : MonoComponent<HangarModel>, IHangarFacade, IInitializable, ITickable,
-        ILateDisposable, IHangarSaveFacade, IHangarAirWingFacade
+        ILateDisposable
     {
         private IHangarData _data;
         private IHealthModelObserver _health;
@@ -29,8 +29,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         [SerializeField] private HardPoint[] bayHardPoints = Array.Empty<HardPoint>();
         [SerializeField] private Transform[] bayLaunchPoints = Array.Empty<Transform>();
         [SerializeField] private bool isDestroyable = true;
-        private readonly List<(ISquadronFacade Squadron, int Bay, Action Handler)> _launched =
-            new List<(ISquadronFacade Squadron, int Bay, Action Handler)>();
+        private HangarAirWing _airWing;
         private ISquadronSpawner _squadronSpawner;
         private ISquadronLaunchSlots _launchSlots;
         private IMatchSession _session;
@@ -44,9 +43,10 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         [Inject]
         private void Construct(IHangarData data, IHealthModelObserver health, HangarModel model,
             ISquadronSpawner squadronSpawner, ISquadronLaunchSlots launchSlots,
-            PlayerId owner, long entityId, IMatchSession session, IEntityLocator entities)
+            PlayerId owner, long entityId, IMatchSession session, IEntityLocator entities, HangarAirWing airWing)
         {
             SetModel(model);
+            _airWing = airWing;
             _data = data;
             _squadronSpawner = squadronSpawner;
             _launchSlots = launchSlots;
@@ -149,46 +149,10 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
                 _hangarUnits.Clear();
             }
             Model.Shutdown();
-            foreach ((ISquadronFacade squadron, int _, Action handler) in _launched)
-            {
-                squadron.Released -= handler;
-            }
-
-            _launched.Clear();
+            _airWing.Release();
         }
 
         public ISquadronFacade Launch(SquadronType squadronType) => Launch(squadronType, launchPoint);
-
-        public HangarSave Capture()
-        {
-            int[] reserve = new int[Model.BayCount];
-            for (int i = 0; i < reserve.Length; i++) reserve[i] = Model.GetReserve(i);
-            LaunchedSquadronSave[] launched = new LaunchedSquadronSave[_launched.Count];
-            for (int i = 0; i < launched.Length; i++)
-                launched[i] = LaunchedSquadronSave.Create(_launched[i].Squadron.EntityId, _launched[i].Bay);
-            return HangarSave.Create(reserve, Model.Cooldown, launched);
-        }
-
-        /// <summary>Loads reserves and the launch timer, then takes back each launched squadron that was restored.</summary>
-        public void Restore(HangarSave save, IReadOnlyDictionary<long, Squadron> squadrons)
-        {
-            Model.Restore(save.Reserve, save.Cooldown);
-            foreach (LaunchedSquadronSave launched in save.Launched)
-            {
-                if (!squadrons.TryGetValue(launched.SquadronId, out Squadron squadron))
-                    throw new InvalidOperationException($"Launched squadron {launched.SquadronId} was not restored.");
-                Model.AdoptLaunched(launched.Bay);
-                Track(squadron, launched.Bay);
-            }
-        }
-
-        public bool CanLaunch => !_isReleased && Model.IsOperational;
-
-        public int LaunchedCount => _launched.Count;
-
-        public int PendingLaunchCount => _isReleased ? 0 : Model.PendingLaunchCount;
-
-        public ISquadronFacade GetLaunched(int index) => _launched[index].Squadron;
 
         // Reserve and active bay counts live on the authority.
         public bool CanRequestReplacement => !_isReleased &&
@@ -237,7 +201,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         {
             Transform point = bayLaunchPoints.Length == 0 ? launchPoint : bayLaunchPoints[bay];
             ISquadronFacade squadron = Launch(_data.HangarBays[bay].SquadronType, point);
-            Track(squadron, bay);
+            _airWing.Track(squadron, bay);
             SquadronTelemetry.Hangar("launch", _owner, _carrierId, bay, squadron.EntityId,
                 _data.HangarBays[bay].SquadronType.ToString(), point.position,
                 $"source={source};reserve={Model.GetReserve(bay)};active={Model.GetActive(bay)}");
@@ -254,24 +218,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             int reserve = 0;
             for (int i = 0; i < Model.BayCount; i++) reserve += Model.GetReserve(i);
             SquadronTelemetry.Hangar(kind, _owner, _carrierId, bay, 0, "", transform.position,
-                $"reserve={reserve};launched={_launched.Count}");
-        }
-
-        // Losing a bay's squadron frees the bay for a replacement.
-        private void Track(ISquadronFacade squadron, int bay)
-        {
-            Action handler = null;
-            handler = () =>
-            {
-                squadron.Released -= handler;
-                _launched.Remove((squadron, bay, handler));
-                Model.SquadronLost(bay);
-                SquadronTelemetry.Hangar("squadronLost", _owner, _carrierId, bay, squadron.EntityId,
-                    _data.HangarBays[bay].SquadronType.ToString(), squadron.WorldPosition,
-                    $"active={Model.GetActive(bay)};reserve={Model.GetReserve(bay)}");
-            };
-            squadron.Released += handler;
-            _launched.Add((squadron, bay, handler));
+                $"reserve={reserve};launched={_airWing.LaunchedCount}");
         }
     }
 }

@@ -67,7 +67,7 @@ namespace EmpireAtWar.Composition
             builder.Register(resolver => new EnemyFleetPlanModel(resolver.Resolve<FactionRoster>().Definition.FleetJobs),
                 Lifetime.Singleton);
             builder.Register<EnemyProductionStrategy>(Lifetime.Singleton);
-            builder.Register<EnemyFactionController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+            builder.Register<EnemyProductionService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<FactionResearchModel>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<AiProductionSaveSource>(Lifetime.Singleton).AsImplementedInterfaces();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD

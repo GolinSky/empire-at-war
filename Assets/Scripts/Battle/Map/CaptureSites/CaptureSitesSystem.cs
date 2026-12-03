@@ -23,8 +23,7 @@ namespace EmpireAtWar.Battle.Map
     /// </summary>
     public sealed class CaptureSitesSystem : MonoBehaviour, ICaptureSiteDirectory, ICaptureSiteEvents,
         ICaptureSitePresence, ICaptureSiteConstruction, ICaptureSiteSaveState, IInitializable, ITickable,
-        ILateDisposable, IUiCancelHandler, IObserver<BattleMap>, ICaptureSiteBuildSelection,
-        ISiteConstructionCommandHandler, ICaptureSiteStatusEvents
+        ILateDisposable, IObserver<BattleMap>, ISiteConstructionCommandHandler, ICaptureSiteStatusEvents
     {
         private const float SATELLITE_ORDER_RADIUS = 2f;
         private static readonly ProfilerMarker CaptureMarker = new ProfilerMarker("Battle.Capture.Site.Model");
@@ -35,15 +34,12 @@ namespace EmpireAtWar.Battle.Map
         private IShipService _shipService;
         private ISquadronRegistry _squadronRegistry;
         private IVisionService _visionService;
-        private ICameraService _cameraService;
-        private IPointerGestures _gestures;
-        private IUiCancelRouter _cancelRouter;
         private IPlayerRegistry _playerRegistry;
         private IPlayerRoster _playerRoster;
         private ILocalPlayer _localPlayer;
         private INotifier<BattleMap> _battleMap;
-        private IPlayerCommandSink _commands;
         private PlayerCommandHandlers _commandHandlers;
+        private CaptureSiteBuildSelection _buildSelection;
 
         private readonly List<CaptureSite> _sites = new List<CaptureSite>();
         private readonly List<Transform> _areaSources = new List<Transform>();
@@ -51,7 +47,6 @@ namespace EmpireAtWar.Battle.Map
         private CaptureStrengthSampler _strengthSampler;
         private CaptureSiteData _data;
         private MapGenerationSettings _mapSettings;
-        private CaptureSite _selectedSite;
         private bool _followsHost;
 
         public IReadOnlyList<ICaptureSite> Sites => _sites;
@@ -59,24 +54,17 @@ namespace EmpireAtWar.Battle.Map
         /// <summary>In map layout order, so a seeded rebuild matches saved sites by index.</summary>
         public IReadOnlyList<CaptureSite> SitePresenters => _sites;
         public event Action SitesChanged;
-        public event Action SelectionChanged = delegate { };
         public event Action<PlayerId, PlayerId, SiteFacilityType> SiteCaptured;
         public event Action<PlayerId, SiteFacilityType> SiteLost;
         public event Action<PlayerId, SiteFacilityType> ConstructionStarted;
         public event Action<PlayerId, SiteFacilityType> ConstructionCompleted;
         public event Action<CaptureSiteStatusChange> StatusChanged;
-        public CaptureSite SelectedSite => _selectedSite;
-        public Vector2 SelectionScreenPosition => _cameraService.WorldToScreenPoint(_selectedSite.FacilityPosition);
-        public bool CanAfford(float price) => GetBuilder(_localPlayer.Id).CanAfford(price);
 
         [Inject]
         private void Construct(
             IShipService shipService,
             ISquadronRegistry squadronRegistry,
             IVisionService visionService,
-            ICameraService cameraService,
-            IPointerGestures gestures,
-            IUiCancelRouter cancelRouter,
             IPlayerRegistry playerRegistry,
             IPlayerRoster playerRoster,
             ILocalPlayer localPlayer,
@@ -84,11 +72,11 @@ namespace EmpireAtWar.Battle.Map
             CaptureSiteData data,
             MapGenerationSettings mapSettings,
             IBattleAreaWriter areaWriter,
-            IPlayerCommandSink commands,
-            PlayerCommandHandlers commandHandlers)
+            PlayerCommandHandlers commandHandlers,
+            CaptureSiteBuildSelection buildSelection)
         {
-            _commands = commands;
             _commandHandlers = commandHandlers;
+            _buildSelection = buildSelection;
             _areaWriter = areaWriter;
             _battleMap = battleMap;
             _shipService = shipService;
@@ -96,9 +84,6 @@ namespace EmpireAtWar.Battle.Map
             _data = data;
             _mapSettings = mapSettings;
             _visionService = visionService;
-            _cameraService = cameraService;
-            _gestures = gestures;
-            _cancelRouter = cancelRouter;
             _playerRegistry = playerRegistry;
             _playerRoster = playerRoster;
             _localPlayer = localPlayer;
@@ -107,7 +92,7 @@ namespace EmpireAtWar.Battle.Map
 
         public void Initialize()
         {
-            _gestures.WorldClicked += HandleWorldClicked;
+            _buildSelection.Attach(_sites);
             _battleMap.AddObserver(this);
             _commandHandlers.RegisterSiteConstruction(this);
         }
@@ -149,14 +134,13 @@ namespace EmpireAtWar.Battle.Map
         {
             ClearSites();
             _battleMap.RemoveObserver(this);
-            _gestures.WorldClicked -= HandleWorldClicked;
-            _cancelRouter.Unfocus(this);
+            _buildSelection.Detach();
             _commandHandlers.UnregisterSiteConstruction();
         }
 
         private void ClearSites()
         {
-            ClearSelection();
+            _buildSelection.ClearSelection();
             foreach (Transform source in _areaSources)
             {
                 _areaWriter.Unregister(BattleAreaLayer.StructureExclusion, source);
@@ -247,8 +231,7 @@ namespace EmpireAtWar.Battle.Map
 #endif
                 site.SetVisibility(isVisible);
             }
-            if (_selectedSite != null && !IsSelectable(_selectedSite))
-                ClearSelection();
+            _buildSelection.ClearIfUnselectable();
         }
 
         private void HandleSiteCaptured(PlayerId previousOwner, PlayerId owner, SiteFacilityType type) =>
@@ -271,49 +254,6 @@ namespace EmpireAtWar.Battle.Map
         private void HandleConstructionCompleted(PlayerId owner, SiteFacilityType type) =>
             ConstructionCompleted?.Invoke(owner, type);
 
-        public bool TryCancel()
-        {
-            if (_selectedSite == null)
-            {
-                return false;
-            }
-
-            ClearSelection();
-            return true;
-        }
-
-        private void HandleWorldClicked(Vector2 screenPosition)
-        {
-            ClearSelection();
-            Ray ray = _cameraService.SceneCamera.ScreenPointToRay(screenPosition);
-            CaptureSite site = CaptureSitePointerQuery.Find(_sites, ray);
-            if (site == null || !IsSelectable(site)) return;
-
-            _selectedSite = site;
-            SelectionChanged.Invoke();
-            _cancelRouter.Focus(this);
-        }
-
-        public void ClearSelection()
-        {
-            if (_selectedSite == null)
-            {
-                return;
-            }
-
-            _selectedSite = null;
-            _cancelRouter.Unfocus(this);
-            SelectionChanged.Invoke();
-        }
-
-        public void BuildSelected(SiteFacilityType facilityType)
-        {
-            if (_selectedSite != null && IsSelectable(_selectedSite))
-            {
-                _commands.Submit(new BuildSiteFacilityCommand(_localPlayer.Id, _sites.IndexOf(_selectedSite), facilityType));
-            }
-        }
-
         public bool TryStartConstruction(int siteIndex, PlayerId owner, SiteFacilityType type)
         {
             CaptureSite site = _sites[siteIndex];
@@ -331,11 +271,7 @@ namespace EmpireAtWar.Battle.Map
                 return false;
             }
 
-            if (site == _selectedSite)
-            {
-                ClearSelection();
-            }
-
+            _buildSelection.ClearIfSelected(site);
             site.StartConstruction(facilityType);
             ConstructionStarted?.Invoke(payer, facilityType);
             site.SetFacility(GetBuilder(site.Owner).Build(facilityType, site.FacilityPosition,
@@ -377,9 +313,6 @@ namespace EmpireAtWar.Battle.Map
 
         private Predicate<PlayerId> CreateHostilityFilter(PlayerId owner) =>
             squadronOwner => _playerRoster.IsHostile(owner, squadronOwner);
-
-        /// <summary>The local player may open the build menu only on a revealed site it can build on.</summary>
-        private static bool IsSelectable(CaptureSite site) => site.CanPlayerBuild && site.IsRevealed;
 
         private ISiteFacilityBuilder GetBuilder(PlayerId owner)
         {

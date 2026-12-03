@@ -26,7 +26,7 @@ namespace EmpireAtWar.Platform.Analytics
         private BattleState _state;
         private bool _skipTransitionFrame;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        private readonly BattleFpsHistory _history;
+        private readonly BattleHitchMonitor _hitch;
 #endif
 
         public PerformanceAnalyticsSampler(IAnalyticsService analytics, MatchAnalyticsTracker match,
@@ -37,14 +37,14 @@ namespace EmpireAtWar.Platform.Analytics
             _entities = entities;
             _battleState = battleState;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            _history = new BattleFpsHistory(battle);
+            _hitch = new BattleHitchMonitor(battle);
 #endif
         }
 
         public void Initialize()
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            _history.Initialize();
+            _hitch.Initialize();
 #endif
             _battleState.AddObserver(this);
         }
@@ -53,7 +53,7 @@ namespace EmpireAtWar.Platform.Analytics
         {
             _battleState.RemoveObserver(this);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            BattlePerformanceCapture.StopHitchMonitoring();
+            _hitch.Stop();
 #endif
             RecordSample();
         }
@@ -62,7 +62,7 @@ namespace EmpireAtWar.Platform.Analytics
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (_state == BattleState.Running && state != BattleState.Running)
-                BattlePerformanceCapture.StopHitchMonitoring();
+                _hitch.Stop();
 #endif
             if (_state != BattleState.Running && state == BattleState.Running) _skipTransitionFrame = true;
             _state = state;
@@ -76,8 +76,7 @@ namespace EmpireAtWar.Platform.Analytics
             {
                 _skipTransitionFrame = false;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-                _history.ResetCollectionBaseline();
-                BattlePerformanceCapture.StartHitchMonitoring(_match.MatchId);
+                _hitch.Begin(_match.MatchId);
 #endif
                 return;
             }
@@ -85,8 +84,7 @@ namespace EmpireAtWar.Platform.Analytics
             float seconds = Time.unscaledDeltaTime;
             if (seconds <= 0f) return;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            if (!BattlePerformanceCapture.TryObserveHitchFrame()) return;
-            _history.ObserveFrame(seconds > _frames.WorstSeconds);
+            if (!_hitch.ObserveFrame(seconds, _frames.WorstSeconds)) return;
 #endif
             _frames.Add(seconds);
             if (_frames.TotalSeconds >= SAMPLE_WINDOW_SECONDS) RecordSample();
@@ -100,7 +98,7 @@ namespace EmpireAtWar.Platform.Analytics
                 _frames.GetLowFps(), (int)(Profiler.GetTotalAllocatedMemoryLong() / BYTES_PER_MB),
                 _entities.Entities.Count, QualitySettings.GetQualityLevel());
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            _history.WriteWindow(sample, _frames);
+            _hitch.WriteWindow(sample, _frames);
 #endif
             _analytics.RecordPerformanceSample(sample);
             _frames.Reset();

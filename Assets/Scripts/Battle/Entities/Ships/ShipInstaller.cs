@@ -66,6 +66,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             {
                 builder.Register<HangarModel>(Lifetime.Singleton);
                 EntityFeatureBindings.RegisterComponent(builder, Bindings.Hangar);
+                builder.Register<HangarAirWing>(Lifetime.Singleton).AsSelf().AsImplementedInterfaces();
             }
             builder.Register<ShipSfxHandle>(Lifetime.Singleton);
             EntityFeatureBindings.RegisterComponent(builder, Bindings.AudioShip);

@@ -332,6 +332,19 @@ namespace EmpireAtWar.Battle.Entities.Ships
             return targetPosition + PlanarGeometry.NormalizeDirection(formationOffset, fromTarget) * distance;
         }
 
+        // The point on the line to the fight where the ship would sit at engagement range; the ship's own position
+        // when it is already that close.
+        public static Vector3 FireRangePoint(Vector3 position, Vector3 fight, float range)
+        {
+            Vector3 offset = position - fight;
+            offset.y = 0f;
+            float distance = offset.magnitude;
+            if (distance <= range) return position;
+            Vector3 approach = fight + offset * (range / distance);
+            approach.y = position.y;
+            return approach;
+        }
+
         // A footprint larger than nominal weapon reach makes the normal contact slack a substantial loss
         // of mount coverage. Only ships that are already contact-limited need to close against structures.
         private static bool UsesCloseSiegeApproach(IShipMovement movement, IWeaponComponent weapon, IEntity target) =>

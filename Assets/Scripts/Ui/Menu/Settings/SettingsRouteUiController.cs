@@ -32,7 +32,7 @@ namespace EmpireAtWar.Ui.Menu.Settings
         private readonly SettingsModel _model;
         private readonly TooltipRequests _tooltips;
         private TooltipHoverSubscription _tooltipHover;
-        private readonly DisplayConfirmationCountdown _displayCountdown = new DisplayConfirmationCountdown();
+        private readonly DisplayChangeConfirmation _displayConfirmation;
 
         private bool _isOpen;
         private bool _isDisposed;
@@ -55,6 +55,8 @@ namespace EmpireAtWar.Ui.Menu.Settings
             _keyBindingEditor = keyBindingEditor;
             _model = model;
             _tooltips = new TooltipRequests(tooltipService);
+            _displayConfirmation = new DisplayChangeConfirmation(settingsService, model,
+                () => ChoosePromptAction(SettingsPromptAction.Revert));
             GraphicsUpscalerSupport.DlssDisabled += OnDlssDisabled;
         }
 
@@ -70,7 +72,7 @@ namespace EmpireAtWar.Ui.Menu.Settings
         {
             _isDisposed = true;
             GraphicsUpscalerSupport.DlssDisabled -= OnDlssDisabled;
-            if (_settingsService.IsAwaitingDisplayConfirmation || _model.IsBusy) RestoreDisplayOnDispose();
+            if (_settingsService.IsAwaitingDisplayConfirmation || _model.IsBusy) _displayConfirmation.RestoreOnDispose(_activeOperation);
             _model.Changed -= Render;
             if (_tooltipHover != null) _tooltipHover.Dispose();
             if (_ui != null)
@@ -80,16 +82,6 @@ namespace EmpireAtWar.Ui.Menu.Settings
             _tooltipHover = null;
             _ui = null;
             Unfocus();
-        }
-
-        private async void RestoreDisplayOnDispose()
-        {
-            try
-            {
-                await _activeOperation;
-                await _settingsService.RevertDisplayAsync();
-            }
-            catch (Exception exception) { Debug.LogException(exception); }
         }
 
         public async void Open()
@@ -178,7 +170,7 @@ namespace EmpireAtWar.Ui.Menu.Settings
             _draftEditor.Open();
             if (result == SettingsApplyResult.AwaitingDisplayConfirmation)
             {
-                StartDisplayCountdown();
+                _displayConfirmation.Start();
                 return;
             }
 
@@ -205,19 +197,11 @@ namespace EmpireAtWar.Ui.Menu.Settings
                 }
                 await _settingsService.PreviewMonitorAsync(index);
                 _draftEditor.Open();
-                StartDisplayCountdown();
+                _displayConfirmation.Start();
             });
         }
 
         public void SelectRefreshRate(int index) => _draftEditor.SelectRefreshRate(index);
-
-        private void StartDisplayCountdown()
-        {
-            _displayCountdown.Start(Time.unscaledTime,
-                $"{Screen.mainWindowDisplayInfo.name} · {Screen.width} x {Screen.height} · " +
-                $"{Screen.currentResolution.refreshRateRatio.value:0.##} Hz · {Screen.fullScreenMode}");
-            UpdateDisplayCountdown();
-        }
 
         private async Task RunOperationAsync(Func<Task> operation)
         {
@@ -353,7 +337,7 @@ namespace EmpireAtWar.Ui.Menu.Settings
         {
             if (_settingsService.IsAwaitingDisplayConfirmation && !_model.IsBusy)
             {
-                UpdateDisplayCountdown();
+                _displayConfirmation.Update();
             }
         }
 
@@ -361,62 +345,11 @@ namespace EmpireAtWar.Ui.Menu.Settings
             if (key is ValueTuple<int, bool> binding)
             {
                 _tooltips.Show(source, key, anchor, () => _isOpen, () =>
-                {
-                    KeyBindingRowState row = _model.Bindings[binding.Item1];
-                    return new TooltipContent(title: row.ActionLabel,
-                        description: binding.Item2 ? "Restore this binding to its default." : "Click, then press a key or button to rebind. Escape cancels.",
-                        shortcut: row.BindingLabel);
-                });
+                    SettingsTooltips.DescribeBinding(_model.Bindings[binding.Item1], binding.Item2));
                 return;
             }
             _tooltips.Show(source, key, anchor, () => _isOpen, () =>
-                new TooltipContent(title: (string)key, description: (string)key switch
-                {
-                    "Apply" => "Apply and save changes. Display changes require confirmation.",
-                    "Discard" => "Discard changes and restore the saved settings.",
-                    "Defaults" => "Restore default settings in the current draft. Apply to save them.",
-                    "Close" => "Close settings. Unsaved changes require a choice.",
-                    "Pan speed" => $"Camera pan speed: {_model.PanSpeed:0.#}.",
-                    "Zoom speed" => $"Camera zoom speed: {_model.ZoomSpeed:0.#}.",
-                    "Edge scrolling" => $"Move the camera at screen edges. Currently {(_model.EdgeScrolling ? "On" : "Off")}.",
-                    "Show tutorial hints" => $"Show short in-match hints for controls and new situations. Currently {(_model.ShowHints ? "On" : "Off")}.",
-                    "Show FPS counter" => $"Show the frames-per-second counter during battle. Currently {(_model.ShowFps ? "On" : "Off")}.",
-                    "Reset hints" => "Show every hint again from the next match. Applies immediately.",
-                    "Ships use power abilities automatically" =>"Automatically use eligible ship power abilities. Individual selection pauses new automatic starts; running abilities keep their ordinary duration and cooldown.",
-                    "Share gameplay statistics" => $"Send gameplay statistics such as match results and performance. Crash diagnostics are collected separately. Currently {(_model.ShareUsageData ? "On" : "Off")}.",
-                    "Invert zoom" => $"Reverse camera zoom input. Currently {(_model.InvertZoom ? "On" : "Off")}.",
-                    "Master volume" => "Overall game volume. Changes are heard immediately.",
-                    "Music volume" => "Volume of the soundtrack.",
-                    "Voice volume" => "Volume of unit acknowledgements and alerts.",
-                    "Effects volume" => "Volume of weapons, engines, and explosions.",
-                    "Mute when unfocused" => $"Silence the game while its window is in the background. Currently {(_model.MuteWhenUnfocused ? "On" : "Off")}.",
-                    "VSync" => $"Synchronize presentation with the display refresh rate. Currently {(_model.VSync ? "On" : "Off")}.",
-                    "Window mode" => "Choose fullscreen or windowed display mode.",
-                    "Resolution" => "Choose the output resolution. Borderless scales to fill the monitor and adds letterbox bars when aspect ratios differ.",
-                    "Monitor" => "Move the game to another monitor. Keep the change within 15 seconds or the previous display is restored.",
-                    "Refresh Rate" => "Choose refresh rate in exclusive fullscreen on Windows. Other modes use the monitor refresh rate.",
-                    "Quality" => "Choose the graphics quality preset.",
-                    "Nebula" => $"Render volumetric nebula clouds. Currently {(_model.NebulaEnabled ? "On" : "Off")}.",
-                    "Render resolution" => $"Render the 3D scene at {_model.RenderResolution:P0} of the display resolution; the interface stays sharp.",
-                    "Upscaler" => "Choose how a reduced render resolution is upscaled to the display.",
-                    "Frame rate" => "Set the frame rate limit. VSync may override it.",
-                    _ => throw new ArgumentOutOfRangeException(nameof(key))
-                }));
-        }
-
-        private void UpdateDisplayCountdown()
-        {
-            float now = Time.unscaledTime;
-            if (_displayCountdown.IsExpired(now))
-            {
-                ChoosePromptAction(SettingsPromptAction.Revert);
-                return;
-            }
-
-            if (_displayCountdown.TryUpdatePrompt(now, out SettingsPrompt prompt))
-            {
-                _model.SetPrompt(prompt);
-            }
+                new TooltipContent(title: (string)key, description: SettingsTooltips.Describe((string)key, _model)));
         }
 
         private void ShowApplyResult(SettingsApplyResult result)

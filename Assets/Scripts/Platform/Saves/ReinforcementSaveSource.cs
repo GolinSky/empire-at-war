@@ -18,7 +18,7 @@ namespace EmpireAtWar.Platform.Saves
     public sealed class ReinforcementSaveSource : PlayerSaveSource
     {
         private readonly ReinforcementModel _reinforcements;
-        private readonly ReinforcementService _reinforcementService;
+        private readonly ReinforcementDeployment _reinforcementService;
         private readonly ProductionModel _faction;
         private readonly IUnitRequestFactory _requests;
         private readonly FactionRoster _roster;
@@ -26,7 +26,7 @@ namespace EmpireAtWar.Platform.Saves
         private readonly StationLevelData _levels;
 
         public ReinforcementSaveSource(PlayerSaveRegistry registry, PlayerSlot owner, ReinforcementModel reinforcements,
-            ReinforcementService reinforcementService, ProductionModel faction, IUnitRequestFactory requests,
+            ReinforcementDeployment reinforcementService, ProductionModel faction, IUnitRequestFactory requests,
             FactionRoster roster, FactionCatalog factions, StationLevelData levels)
             : base(registry, owner)
         {

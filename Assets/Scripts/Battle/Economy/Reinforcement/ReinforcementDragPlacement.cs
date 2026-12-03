@@ -13,16 +13,12 @@ using EmpireAtWar.Ui.Base;
 
 namespace EmpireAtWar.Battle.Economy
 {
-    public interface IReinforcementService
-    {
-        void TrySpawnReinforcement(UnitRequest request);
-    }
-
     /// <summary>Runs the drag-to-place flow: input lock, preview, validation and release.
     /// What may be placed where is decided by the request's <see cref="IReinforcementPlacement"/>.
-    /// Holding deploy-all at drag start places every reserve unit of that kind that fits, in a grid around the cursor.</summary>
-    public class ReinforcementService : IReinforcementService, IReinforcementCommandHandler, ILateTickable, IInitializable,
-        ILateDisposable, IReinforcementPool, IObserver<BattleResult>, IUiCancelHandler
+    /// Holding deploy-all at drag start places every reserve unit of that kind that fits, in a grid around the cursor.
+    /// The drop goes to <see cref="ReinforcementDeployment"/> as a player command.</summary>
+    public sealed class ReinforcementDragPlacement : IReinforcementService, ILateTickable, IInitializable,
+        ILateDisposable, IObserver<BattleResult>, IUiCancelHandler
     {
         // Gap between batch slots, relative to the preview's planar radius.
         private const float SLOT_SPACING_FACTOR = 2.2f;
@@ -38,14 +34,13 @@ namespace EmpireAtWar.Battle.Economy
         private readonly IReinforcementDeployInput _deployInput;
         private readonly IStructureSpawnClearance _structureClearance;
         private readonly IPlayerCommandSink _commands;
-        private readonly PlayerCommandHandlers _commandHandlers;
+        private readonly ReinforcementDeployment _deployment;
         private IDisposable _placementLock;
         private IReinforcementPlacement _placement;
 
         private readonly ReinforcementModel _model;
         private readonly ReinforcementPlacementFactory _placementFactory;
         private readonly PlayerSlot _owner;
-        private readonly IPlayerRegistry _playerRegistry;
         private readonly List<UnitSpawnView> _previews = new List<UnitSpawnView>();
         private UnitRequest _currentRequest;
         private float _slotSpacing;
@@ -59,11 +54,7 @@ namespace EmpireAtWar.Battle.Economy
         private bool _hasBattleEnded;
         private readonly IHazardService _hazards;
 
-        public event Action<UnitRequest> ReinforcementDeployed;
-        public event Action CapacityRejected;
-        public event Action PlacementRejected;
-
-        public ReinforcementService(
+        public ReinforcementDragPlacement(
             IInputLock inputLock,
             IPointerInput pointerInput,
             ICameraService cameraService,
@@ -72,18 +63,16 @@ namespace EmpireAtWar.Battle.Economy
             ReinforcementModel model,
             ReinforcementPlacementFactory placementFactory,
             PlayerSlot owner,
-            IPlayerRegistry playerRegistry,
             IUiHitTest uiHitTest,
             IUiCancelRouter cancelRouter,
             IHazardService hazards,
             IReinforcementDeployInput deployInput,
             IStructureSpawnClearance structureClearance,
             IPlayerCommandSink commands,
-            PlayerCommandHandlers commandHandlers)
+            ReinforcementDeployment deployment)
         {
             _commands = commands;
-            _commandHandlers = commandHandlers;
-            _playerRegistry = playerRegistry;
+            _deployment = deployment;
             _owner = owner;
             _model = model;
             _placementFactory = placementFactory;
@@ -101,8 +90,6 @@ namespace EmpireAtWar.Battle.Economy
 
         public void Initialize()
         {
-            _playerRegistry.RegisterReinforcementReserve(_owner.Id, _model);
-            _commandHandlers.RegisterReinforcements(_owner.Id, this);
             _pointerInput.PrimaryReleased += Interrupt;
             _battleVictoryNotifier.AddObserver(this);
         }
@@ -110,8 +97,6 @@ namespace EmpireAtWar.Battle.Economy
         public void LateDispose()
         {
             CancelPlacement();
-            _playerRegistry.UnregisterReinforcementReserve(_owner.Id);
-            _commandHandlers.UnregisterReinforcements(_owner.Id);
             _pointerInput.PrimaryReleased -= Interrupt;
             _battleVictoryNotifier.RemoveObserver(this);
         }
@@ -152,32 +137,6 @@ namespace EmpireAtWar.Battle.Economy
                 ? hazard : null);
         }
 
-        public void Add(UnitRequest request)
-        {
-            switch (request)
-            {
-                case ShipUnitRequest shipUnitRequest:
-                    _model.UpdateShipData(shipUnitRequest);
-                    _model.AddReinforcement(shipUnitRequest);
-                    break;
-                case SquadronUnitRequest squadronUnitRequest:
-                    _model.UpdateSquadronData(squadronUnitRequest);
-                    _model.AddReinforcement(squadronUnitRequest);
-                    break;
-                case MiningFacilityUnitRequest miningFacilityUnitRequest:
-                    _model.AddReinforcement(miningFacilityUnitRequest);
-                    break;
-                case DefendPlatformUnitRequest defendPlatformUnitRequest:
-                    _model.AddReinforcement(defendPlatformUnitRequest);
-                    break;
-                case SecondStationUnitRequest secondStationUnitRequest:
-                    _model.AddReinforcement(secondStationUnitRequest);
-                    break;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(request));
-            }
-        }
-
         public void TrySpawnReinforcement(UnitRequest request)
         {
             CancelPlacement();
@@ -192,14 +151,14 @@ namespace EmpireAtWar.Battle.Economy
             if (available <= 0)
             {
                 if (_model.GetReserveCount(request) > 0)
-                    CapacityRejected?.Invoke();
+                    _deployment.ReportCapacityRejected();
                 _model.InvokePlacementEnded();
                 return;
             }
 
             if (!_placementFactory.TryCreate(request, out IReinforcementPlacement placement))
             {
-                CapacityRejected?.Invoke();
+                _deployment.ReportCapacityRejected();
                 _model.InvokePlacementEnded();
                 return;
             }
@@ -270,7 +229,7 @@ namespace EmpireAtWar.Battle.Economy
 
                 if (IsPlacementCapacityBlocked())
                 {
-                    CapacityRejected?.Invoke();
+                    _deployment.ReportCapacityRejected();
                     return;
                 }
 
@@ -289,7 +248,7 @@ namespace EmpireAtWar.Battle.Economy
 
                 if (slots.Count == 0)
                 {
-                    PlacementRejected?.Invoke();
+                    _deployment.ReportPlacementRejected();
                     return;
                 }
 
@@ -306,65 +265,6 @@ namespace EmpireAtWar.Battle.Economy
 
         private bool IsPlacementCapacityBlocked() =>
             ReinforcementModel.UsesCapacity(_currentRequest) && !_model.HasRoomFor(_currentRequest);
-
-        /// <summary>Authority side of a drop: blocked slots are skipped and their units stay in the reserve.</summary>
-        public void Deploy(DeployReinforcementCommand command)
-        {
-            if (!TryFindReserve(command.Kind, command.Key, out UnitRequest request))
-            {
-                PlacementRejected?.Invoke();
-                return;
-            }
-
-            if (!_placementFactory.TryCreate(request, out IReinforcementPlacement placement))
-            {
-                CapacityRejected?.Invoke();
-                return;
-            }
-
-            bool usesCapacity = ReinforcementModel.UsesCapacity(request);
-            bool isCapacityBlocked = false;
-            int deployedCount = 0;
-            Quaternion rotation = Quaternion.Euler(0f, command.Yaw, 0f);
-            foreach (Vector3 slot in command.Slots)
-            {
-                if (_model.GetReserveCount(request) == 0) break;
-                if (!placement.IsPositionValid(slot, rotation)) continue;
-                if (usesCapacity && !_model.HasRoomFor(request))
-                {
-                    isCapacityBlocked = true;
-                    break;
-                }
-
-                placement.Spawn(slot, rotation);
-                _model.ConsumeReinforcement(request);
-                deployedCount++;
-                ReinforcementDeployed?.Invoke(request);
-            }
-
-            if (isCapacityBlocked || deployedCount == 0 && usesCapacity && !_model.HasRoomFor(request))
-            {
-                CapacityRejected?.Invoke();
-            }
-            else if (deployedCount == 0)
-            {
-                PlacementRejected?.Invoke();
-            }
-        }
-
-        private bool TryFindReserve(UnitRequestKind kind, int key, out UnitRequest request)
-        {
-            foreach (KeyValuePair<UnitRequest, int> entry in _model.Reserve)
-            {
-                UnitRequestKey candidate = UnitRequestKey.From(entry.Key);
-                if (candidate.Kind != kind || candidate.Key != key) continue;
-                request = entry.Key;
-                return true;
-            }
-
-            request = null;
-            return false;
-        }
 
         /// <summary>Applies this frame's turn, aim and reset input; returns where the previews stand.</summary>
         private Vector3 UpdateFacing(Vector3 cursor)

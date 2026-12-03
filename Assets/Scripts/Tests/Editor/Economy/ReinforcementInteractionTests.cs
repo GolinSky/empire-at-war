@@ -19,7 +19,7 @@ namespace EmpireAtWar.Tests.Editor
     {
         private GameObject _previewObject;
         private ReinforcementModel _model;
-        private ReinforcementService _service;
+        private ReinforcementDragPlacement _service;
         private FakeCancelInput _cancelInput;
         private UiCancelRouter _router;
         private FakeInputLock _inputLock;
@@ -44,9 +44,9 @@ namespace EmpireAtWar.Tests.Editor
             _hitTest = new FakeUiHitTest();
             _overlay = new FakeOverlay();
             _placementLock = new PlacementLock();
-            _service = new ReinforcementService(_inputLock, null, null, null,
-                _overlay, _model, null, null, null, _hitTest, _router, null, null, null, null, null);
-            ((List<UnitSpawnView>)typeof(ReinforcementService)
+            _service = new ReinforcementDragPlacement(_inputLock, null, null, null,
+                _overlay, _model, null, null, _hitTest, _router, null, null, null, null, null);
+            ((List<UnitSpawnView>)typeof(ReinforcementDragPlacement)
                 .GetField("_previews", BindingFlags.Instance | BindingFlags.NonPublic)
                 .GetValue(_service)).Add(preview);
             SetField("_placementLock", _placementLock);
@@ -97,8 +97,8 @@ namespace EmpireAtWar.Tests.Editor
             var model = new ReinforcementModel(null);
             int placementEnded = 0;
             model.OnPlacementEnded += () => placementEnded++;
-            var service = new ReinforcementService(_inputLock, null, null, null,
-                _overlay, model, null, null, null, _hitTest, _router, null,
+            var service = new ReinforcementDragPlacement(_inputLock, null, null, null,
+                _overlay, model, null, null, _hitTest, _router, null,
                 new FakeDeployInput(deployAll), null, null, null);
             var request = new MiningFacilityUnitRequest(null, default);
 
@@ -179,7 +179,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(UpdateFacing(-cursor), Is.EqualTo(-cursor));
         }
 
-        private Vector3 UpdateFacing(Vector3 cursor) => (Vector3)typeof(ReinforcementService)
+        private Vector3 UpdateFacing(Vector3 cursor) => (Vector3)typeof(ReinforcementDragPlacement)
             .GetMethod("UpdateFacing", BindingFlags.Instance | BindingFlags.NonPublic)
             .Invoke(_service, new object[] { cursor });
 
@@ -194,11 +194,11 @@ namespace EmpireAtWar.Tests.Editor
         private static void ExpectPreviewDestroy() =>
             LogAssert.Expect(LogType.Error, new Regex("Destroy may not be called from edit mode"));
 
-        private void Release() => typeof(ReinforcementService)
+        private void Release() => typeof(ReinforcementDragPlacement)
             .GetMethod("Interrupt", BindingFlags.Instance | BindingFlags.NonPublic)
             .Invoke(_service, new object[] { Vector2.zero });
 
-        private void SetField(string name, object value) => typeof(ReinforcementService)
+        private void SetField(string name, object value) => typeof(ReinforcementDragPlacement)
             .GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(_service, value);
 
         private sealed class FakeCancelInput : ICancelInput

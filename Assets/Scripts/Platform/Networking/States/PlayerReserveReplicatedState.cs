@@ -17,14 +17,14 @@ namespace EmpireAtWar.Platform.Networking
     {
         private readonly PlayerSlot _owner;
         private readonly ReinforcementModel _reinforcements;
-        private readonly ReinforcementService _reinforcementService;
+        private readonly ReinforcementDeployment _reinforcementService;
         private readonly SuperWeaponModel _superWeapons;
         private readonly IUnitRequestFactory _requests;
         private readonly FactionRoster _roster;
         private readonly StationLevelData _levels;
 
         public PlayerReserveReplicatedState(ReplicatedStateRegistry registry, IMatchSession session, PlayerSlot owner,
-            ReinforcementModel reinforcements, ReinforcementService reinforcementService,
+            ReinforcementModel reinforcements, ReinforcementDeployment reinforcementService,
             SuperWeaponModel superWeapons, IUnitRequestFactory requests, FactionRoster roster,
             StationLevelData levels) : base(registry, session)
         {

@@ -47,13 +47,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private const float REPLACEMENT_RADIUS = 1500f;
 
         private UnitOrderType? _replicaOrder;
-        // Host-only and not saved: a loaded order resumes at the ship's own speed.
-        private PaceCluster _pace;
-        private int _paceMember;
-        private float _stragglerTimer;
-        private float _stuckTimer;
-        // A ship turning or accelerating at the start of its order is slow but not stuck.
-        private bool _hasPaceMoved;
+        private readonly ShipOrderPace _pace;
         // Seconds since the last Issue; the AI order dwell reads it (2026-11-30 turn-back fix N3).
         private float _orderAge;
 
@@ -129,6 +123,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             _telemetrySource = telemetrySource;
 #endif
+            _pace = new ShipOrderPace(movement, orders);
         }
 
         public void Start()
@@ -162,16 +157,16 @@ namespace EmpireAtWar.Battle.Entities.Ships
                     attacking ? _attackTargetState.AttackDiagnostics : "");
             string planEvent = (_movement as IShipMovementDiagnostics)?.TakePlanEvent();
             // Pace group of this order (one spatial cluster): lets telemetry spot a group splitting around an obstacle.
-            if (planEvent != null && _pace != null)
+            if (planEvent != null && _pace.IsJoined)
                 planEvent += string.Format(System.Globalization.CultureInfo.InvariantCulture, " group={0}.{1}",
-                    _pace.OrderId, System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(_pace));
+                    _pace.Cluster.OrderId, System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(_pace.Cluster));
             RecordMovementEvent("plan", planEvent);
             RecordMovementEvent("turn", (_movement as IShipMovementDiagnostics)?.TakeTurnEvent());
             if (_stateMachine.CurrentState == _attackMoveState)
                 RecordMovementEvent("attackMove", _attackMoveState.TakeAttackMoveEvent());
 #endif
             if (_stateMachine.CurrentState.IsComplete) CompleteOrder();
-            UpdatePace(deltaTime);
+            if (_pace.IsJoined) _pace.Update(deltaTime, IsPacingActive());
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (ShipOrderTelemetry.IsSampleDue(_telemetrySource, _orders))
             {
@@ -190,7 +185,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             RecordOrder("release", "Ship released; active order cancelled.");
             IsAbilityFacing = false;
             _pendingAbilityTarget = null;
-            LeavePace();
+            _pace.Leave();
             _orders.Clear();
             // Leaves the shared attack-move engagement so the group stops counting this ship.
             if (_stateMachine.CurrentState == _attackMoveState) _stateMachine.SetState(_idleState);
@@ -202,11 +197,11 @@ namespace EmpireAtWar.Battle.Entities.Ships
             FormationPoint destination = ToPoint(worldPosition);
             if (_pendingAbilityTarget == null && _orders.Matches(UnitOrderType.Move, destination))
             {
-                JoinPace(pace);
+                _pace.Join(pace);
                 return;
             }
             Issue(UnitOrderType.Move, destination);
-            JoinPace(pace);
+            _pace.Join(pace);
         }
 
         public void Attack(IEntity target, Vector3 formationOffset, PaceCluster pace = null)
@@ -220,7 +215,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 Issue(UnitOrderType.Attack, target: target, offset: offset);
             bool alreadyInRange = matchedOrRefreshed &&
                 _stateMachine.CurrentState == _attackTargetState && _attackTargetState.HasReachedRange;
-            JoinPace(alreadyInRange ? null : pace);
+            _pace.Join(alreadyInRange ? null : pace);
         }
 
         public void AttackHardPoint(IEntity target, int hardPointId, Vector3 formationOffset, PaceCluster pace = null)
@@ -235,83 +230,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 Issue(UnitOrderType.Attack, target: target, offset: offset, targetHardPointId: hardPointId);
             bool alreadyInRange = matchedOrRefreshed &&
                 _stateMachine.CurrentState == _attackTargetState && _attackTargetState.HasReachedRange;
-            JoinPace(alreadyInRange ? null : pace);
+            _pace.Join(alreadyInRange ? null : pace);
         }
-
-        // A repeated order joins its new cluster; the ship leaves the old one first.
-        private void JoinPace(PaceCluster pace)
-        {
-            LeavePace();
-            if (pace == null || !IsPacedOrder(_orders.Current)) return;
-            SamplePaceGeometry(out System.Numerics.Vector2 position, out float remaining,
-                out System.Numerics.Vector2 heading);
-            _pace = pace;
-            _paceMember = pace.Join(_movement.PaceSpeed, remaining, position, _movement.NavigationRadius, heading,
-                _movement.UndamagedPaceSpeed);
-        }
-
-        private void LeavePace()
-        {
-            _stragglerTimer = 0f;
-            _stuckTimer = 0f;
-            _hasPaceMoved = false;
-            if (_pace == null) return;
-            _pace.Leave(_paceMember);
-            _pace = null;
-            _movement.SetSpeedCap(float.PositiveInfinity);
-        }
-
-        // The cluster approaches at its slowest member's speed with light lag correction; each ship detaches once
-        // arriving, engaging, damaged below the speed floor, straggling, or stuck.
-        private void UpdatePace(float deltaTime)
-        {
-            if (_pace == null) return;
-            if (!IsPacingActive() || _movement.IsArriving)
-            {
-                LeavePace();
-                return;
-            }
-
-            float ownSpeed = _movement.PaceSpeed;
-            if (_pace.IsBelowStragglerSpeed(ownSpeed))
-            {
-                LeavePace();
-                return;
-            }
-
-            SamplePaceGeometry(out System.Numerics.Vector2 position, out float remaining,
-                out System.Numerics.Vector2 heading);
-
-            PaceClusterTuning tuning = _pace.Tuning;
-            bool isSlow = _movement.IsMoving && _movement.CurrentSpeed < tuning.StuckSpeed;
-            if (!isSlow) _hasPaceMoved = true;
-            bool isStuck = isSlow && _hasPaceMoved;
-            if (isStuck)
-            {
-                _stuckTimer += deltaTime;
-                if (_stuckTimer > tuning.StuckDetachTime)
-                {
-                    LeavePace();
-                    return;
-                }
-            }
-            else
-            {
-                _stuckTimer = 0f;
-            }
-
-            _pace.Report(_paceMember, isStuck ? float.PositiveInfinity : ownSpeed, remaining, position, heading);
-            if (!_pace.TryGetSpeedCap(remaining, deltaTime, ref _stragglerTimer, out float cap))
-            {
-                LeavePace();
-                return;
-            }
-
-            _movement.SetSpeedCap(isStuck ? float.PositiveInfinity : cap);
-        }
-
-        private static bool IsPacedOrder(UnitOrderType order) =>
-            order == UnitOrderType.Move || order == UnitOrderType.Attack || order == UnitOrderType.AttackMove;
 
         private bool IsPacingActive() => _orders.Current switch
         {
@@ -322,43 +242,6 @@ namespace EmpireAtWar.Battle.Entities.Ships
                                         !_attackMoveState.IsEngaging,
             _ => false
         };
-
-        private void SamplePaceGeometry(out System.Numerics.Vector2 position, out float remaining,
-            out System.Numerics.Vector2 heading)
-        {
-            Vector3 current = _movement.CurrentPosition;
-            position = new System.Numerics.Vector2(current.x, current.z);
-            Vector3 goal;
-            if (_orders.Current == UnitOrderType.Attack)
-            {
-                IEntity target = _orders.Target;
-                if (target == null || target.Status.IsDestroyed)
-                {
-                    remaining = float.NaN;
-                    heading = default;
-                    return;
-                }
-
-                goal = target.GetFacade<IEntityTransformFacade>().Transform.position + ToVector(_orders.Offset);
-            }
-            else
-            {
-                goal = ToVector(_orders.Destination);
-            }
-
-            System.Numerics.Vector2 delta = new System.Numerics.Vector2(goal.x - current.x, goal.z - current.z);
-            float distSq = delta.LengthSquared();
-            if (distSq > 1e-6f)
-            {
-                remaining = MathF.Sqrt(distSq);
-                heading = delta / remaining;
-            }
-            else
-            {
-                remaining = 0f;
-                heading = default;
-            }
-        }
 
         // The same target ordered again only picks a new side: the ship keeps its hold and its current leg.
         private bool TryRefreshAttackSlot(IEntity target, FormationPoint offset, int hardPointId)
@@ -382,11 +265,11 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 _orders.Matches(UnitOrderType.AttackMove, point))
             {
                 bool engaging = _stateMachine.CurrentState == _attackMoveState && _attackMoveState.IsEngaging;
-                JoinPace(engaging ? null : pace);
+                _pace.Join(engaging ? null : pace);
                 return;
             }
             Issue(UnitOrderType.AttackMove, point, engagement: engagement);
-            JoinPace(pace);
+            _pace.Join(pace);
         }
 
         public void Guard(IEntity friendly, Vector3 offset)
@@ -468,7 +351,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             if (_orders.Current != UnitOrderType.None || _pendingAbilityTarget != null)
                 RecordOrder("cancel", $"Replaced by {type}.");
             _pendingAbilityTarget = null;
-            LeavePace();
+            _pace.Leave();
             _orders.Replace(type, destination, target, offset, waypoints, targetHardPointId, engagement, holdAttackPosition);
             RecordOrder("issued", "Requested order before state entry.");
             // A running ability that steers the hull (Ion Pulse turn) cannot be cancelled by orders:
@@ -575,20 +458,9 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private Vector3 GetFightApproach() =>
             GetFightApproach(_attackTargetState.LastTargetPosition, _attackTargetState.LastTargetClass.Value);
 
-        // The point on the line to the fight where the ship would sit at engagement range of that class; the ship's
-        // own position when it is already that close.
-        private Vector3 GetFightApproach(Vector3 fight, ShipClass targetClass)
-        {
-            Vector3 position = _movement.CurrentPosition;
-            Vector3 offset = position - fight;
-            offset.y = 0f;
-            float range = _weapon.GetEngagementRange(targetClass);
-            float distance = offset.magnitude;
-            if (distance <= range) return position;
-            Vector3 approach = fight + offset * (range / distance);
-            approach.y = position.y;
-            return approach;
-        }
+        // At engagement range of that class on the line to the fight.
+        private Vector3 GetFightApproach(Vector3 fight, ShipClass targetClass) =>
+            ShipEngagement.FireRangePoint(_movement.CurrentPosition, fight, _weapon.GetEngagementRange(targetClass));
 
         private bool HasOpenCandidate(List<IEntity> candidates)
         {

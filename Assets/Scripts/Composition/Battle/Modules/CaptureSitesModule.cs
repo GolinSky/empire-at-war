@@ -27,6 +27,7 @@ namespace EmpireAtWar.Composition
         public void ConfigureBattle(IContainerBuilder builder)
         {
             AssetRegistrations.RegisterShared<CaptureSiteData>(builder, _assets);
+            builder.Register<CaptureSiteBuildSelection>(Lifetime.Singleton).As<ICaptureSiteBuildSelection>().AsSelf();
             builder.RegisterComponent(_sites).AsImplementedInterfaces().AsSelf();
             builder.Register<CaptureSiteTooltipSource>(Lifetime.Singleton).As<IWorldTooltipSource>();
             builder.Register<ConstructingSitesSurvival>(Lifetime.Singleton).As<IBattleSurvivalSource>();

@@ -61,6 +61,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             builder.Register<SquadronReplicaAnchor>(Lifetime.Singleton);
             builder.Register<FocusFireClaim>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<SquadronTargetSelector>(Lifetime.Singleton);
+            builder.Register<SquadronOrderRunner>(Lifetime.Singleton);
             EntityFeatureBindings.RegisterComponent(builder, Bindings.SquadronHealth);
             EntityFeatureBindings.RegisterComponent(builder, Bindings.SquadronFlight);
             EntityFeatureBindings.RegisterComponent(builder, Bindings.SquadronIcon);

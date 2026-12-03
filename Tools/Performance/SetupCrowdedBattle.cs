@@ -102,7 +102,7 @@ public static class SetupCrowdedBattle
         var ai = Object.FindAnyObjectByType<AiPlayerScope>().Container;
         var owner = new PlayerId(1);
         var roster = ai.Resolve<FactionRoster>();
-        var controller = ai.Resolve<EmpireAtWar.Battle.EnemyAi.EnemyFactionController>();
+        var controller = ai.Resolve<EmpireAtWar.Battle.EnemyAi.EnemyProductionService>();
         var factory = ai.Resolve<EmpireAtWar.Battle.Entities.Ships.ShipFactory>();
         var spawnPoints = ai.Resolve<EmpireAtWar.Battle.Entities.Ships.IShipSpawnPoints>();
         int shipsAdded = 0;

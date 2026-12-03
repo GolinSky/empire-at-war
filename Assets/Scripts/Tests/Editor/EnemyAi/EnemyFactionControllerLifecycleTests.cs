@@ -7,6 +7,8 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Entities.SpaceStations;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -218,7 +220,7 @@ namespace EmpireAtWar.Tests.Editor
                 var limits = new EnemyUnitLimitModel();
                 var spawnPoints = new RallyShipSpawnPoints { IsAvailable = defenseAvailable };
                 var factory = new TrackingShipFactory(shipObject.AddComponent<ShipEntity>());
-                var controller = new EnemyFactionController(aiState: ai, model: new EnemyFactionModel(null, null),
+                var controller = CreateProduction(aiState: ai, model: new EnemyFactionModel(null, null),
                     shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null,
                     research: null,
                     economyProvider: new TrackingEconomyProvider(), wallet: wallet, shipSpawnPoints: spawnPoints,
@@ -290,7 +292,7 @@ namespace EmpireAtWar.Tests.Editor
                 var spawnPoints = new RallyShipSpawnPoints { IsAvailable = false };
                 var factory = new TrackingShipFactory(shipObject.AddComponent<ShipEntity>());
                 var model = new EnemyFactionModel(null, null);
-                var controller = new EnemyFactionController(aiState: ai, model: model,
+                var controller = CreateProduction(aiState: ai, model: model,
                     shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null,
                     research: null, economyProvider: new TrackingEconomyProvider(), wallet: new TrackingWallet(),
                     shipSpawnPoints: spawnPoints, unitLimitModel: new EnemyUnitLimitModel(),
@@ -335,7 +337,7 @@ namespace EmpireAtWar.Tests.Editor
                 var ai = new RallyAiState { Rally = new Vector3(40f, 0f, -900f) };
                 var spawnPoints = new BlockedShipSpawnPoints { IsBlocked = true };
                 var factory = new TrackingShipFactory(shipObject.AddComponent<ShipEntity>());
-                var controller = new EnemyFactionController(aiState: ai, model: new EnemyFactionModel(null, null),
+                var controller = CreateProduction(aiState: ai, model: new EnemyFactionModel(null, null),
                     shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null,
                     research: null, economyProvider: new TrackingEconomyProvider(), wallet: new TrackingWallet(),
                     shipSpawnPoints: spawnPoints, unitLimitModel: new EnemyUnitLimitModel(),
@@ -384,7 +386,7 @@ namespace EmpireAtWar.Tests.Editor
                 EnemyUnitLimitModel unitLimitModel = new EnemyUnitLimitModel();
                 TrackingEconomyProvider economyProvider =
                     new TrackingEconomyProvider();
-                EnemyFactionController controller = new EnemyFactionController(aiState: new IdleAiState(),
+                EnemyProductionService controller = CreateProduction(aiState: new IdleAiState(),
                     model: model,
                     shipFactory: null,
                     miningFacilityFactory: null,
@@ -441,7 +443,7 @@ namespace EmpireAtWar.Tests.Editor
                 SetBackingField(data, nameof(FactionData.UnitCapacity), 1);
                 TrackingWallet wallet = new TrackingWallet();
                 EnemyUnitLimitModel limits = new EnemyUnitLimitModel();
-                EnemyFactionController controller = new EnemyFactionController(aiState: new IdleAiState(),
+                EnemyProductionService controller = CreateProduction(aiState: new IdleAiState(),
                     model: new EnemyFactionModel(null, null),
                     shipFactory: null,
                     miningFacilityFactory: null,
@@ -506,7 +508,7 @@ namespace EmpireAtWar.Tests.Editor
 
                 EnemyUnitLimitModel unitLimitModel = new EnemyUnitLimitModel();
                 TrackingWallet wallet = new TrackingWallet();
-                EnemyFactionController controller = new EnemyFactionController(aiState: new IdleAiState(),
+                EnemyProductionService controller = CreateProduction(aiState: new IdleAiState(),
                     model: model,
                     shipFactory: null,
                     miningFacilityFactory: null,
@@ -576,7 +578,7 @@ namespace EmpireAtWar.Tests.Editor
                 var spawnPoints = new ForwardShipSpawnPoints { ForwardOpen = forwardOpen };
                 var anchors = new FixedForwardAnchors(new ForwardSpawnAnchor(wing, "wing"));
                 var factory = new TrackingShipFactory(shipObject.AddComponent<ShipEntity>());
-                var controller = new EnemyFactionController(
+                var controller = CreateProduction(
                     aiState: new TaskAiState { Rally = task, DefendHome = defendHome },
                     model: new EnemyFactionModel(null, null),
                     shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
@@ -636,7 +638,7 @@ namespace EmpireAtWar.Tests.Editor
                 var limits = new EnemyUnitLimitModel();
                 var spawnPoints = new BlockedShipSpawnPoints { IsBlocked = false };
                 var factory = new TrackingShipFactory(shipObject.AddComponent<ShipEntity>());
-                var controller = new EnemyFactionController(aiState: new IdleAiState(fightingUnequal: true), model: new EnemyFactionModel(null, null),
+                var controller = CreateProduction(aiState: new IdleAiState(fightingUnequal: true), model: new EnemyFactionModel(null, null),
                     shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
                     economyProvider: new TrackingEconomyProvider(), wallet: new TrackingWallet(), shipSpawnPoints: spawnPoints,
                     unitLimitModel: limits, reinforcementData: data,
@@ -698,7 +700,7 @@ namespace EmpireAtWar.Tests.Editor
                 FactionData lastData = CreateShipData(unitCapacity: flagship ? EnemyFieldCapacityRule.FLAGSHIP_CAPACITY : 1);
                 var limits = new EnemyUnitLimitModel();
                 var factory = new TrackingShipFactory(shipObject.AddComponent<ShipEntity>());
-                var controller = new EnemyFactionController(aiState: new IdleAiState(fightingUnequal),
+                var controller = CreateProduction(aiState: new IdleAiState(fightingUnequal),
                     model: new EnemyFactionModel(null, null),
                     shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
                     economyProvider: new TrackingEconomyProvider(), wallet: new TrackingWallet(),
@@ -751,7 +753,7 @@ namespace EmpireAtWar.Tests.Editor
                 var limits = new EnemyUnitLimitModel();
                 var spawnPoints = new BlockedShipSpawnPoints();
                 var factory = new TrackingShipFactory(shipObject.AddComponent<ShipEntity>());
-                var controller = new EnemyFactionController(aiState: new IdleAiState(), model: new EnemyFactionModel(null, null),
+                var controller = CreateProduction(aiState: new IdleAiState(), model: new EnemyFactionModel(null, null),
                     shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
                     economyProvider: new TrackingEconomyProvider(), wallet: wallet, shipSpawnPoints: spawnPoints,
                     unitLimitModel: limits, reinforcementData: data,
@@ -819,7 +821,7 @@ namespace EmpireAtWar.Tests.Editor
                 {
                     ProductionHost = hosted ? TestPlayers.Human : TestPlayers.Enemy
                 };
-                var controller = new EnemyFactionController(aiState: new IdleAiState(), model: new EnemyFactionModel(null, null),
+                var controller = CreateProduction(aiState: new IdleAiState(), model: new EnemyFactionModel(null, null),
                     shipFactory: null, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
                     economyProvider: new TrackingEconomyProvider(), wallet: wallet,
                     shipSpawnPoints: new BlockedShipSpawnPoints(), unitLimitModel: limits, reinforcementData: data,
@@ -861,7 +863,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 10);
                 EnemyUnitLimitModel unitLimitModel = new EnemyUnitLimitModel();
-                EnemyFactionController controller = new EnemyFactionController(aiState: new IdleAiState(),
+                EnemyProductionService controller = CreateProduction(aiState: new IdleAiState(),
                     model: new EnemyFactionModel(null, null),
                     shipFactory: null,
                     miningFacilityFactory: null,
@@ -907,7 +909,7 @@ namespace EmpireAtWar.Tests.Editor
 
             TrackingStructurePlacement structurePlacement =
                 new TrackingStructurePlacement();
-            EnemyFactionController controller = new EnemyFactionController(aiState: new IdleAiState(),
+            EnemyProductionService controller = CreateProduction(aiState: new IdleAiState(),
                 model: model,
                 shipFactory: null,
                 miningFacilityFactory: null,
@@ -951,7 +953,7 @@ namespace EmpireAtWar.Tests.Editor
                 var wallet = new TrackingWallet();
                 var limits = new EnemyUnitLimitModel();
                 var placement = new UnavailableStructurePlacement();
-                var controller = new EnemyFactionController(aiState: new IdleAiState(), model: new EnemyFactionModel(null, null),
+                var controller = CreateProduction(aiState: new IdleAiState(), model: new EnemyFactionModel(null, null),
                     shipFactory: null, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
                     economyProvider: new TrackingEconomyProvider(), wallet: wallet, shipSpawnPoints: null,
                     unitLimitModel: limits, reinforcementData: data,
@@ -1001,7 +1003,7 @@ namespace EmpireAtWar.Tests.Editor
                 var wallet = new TrackingWallet();
                 var limits = new EnemyUnitLimitModel();
                 var access = new OperationalProductionAccess();
-                var controller = new EnemyFactionController(aiState: new IdleAiState(), model: new EnemyFactionModel(null, null),
+                var controller = CreateProduction(aiState: new IdleAiState(), model: new EnemyFactionModel(null, null),
                     shipFactory: null, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
                     economyProvider: new TrackingEconomyProvider(), wallet: wallet, shipSpawnPoints: null,
                     unitLimitModel: limits, reinforcementData: data,
@@ -1038,7 +1040,7 @@ namespace EmpireAtWar.Tests.Editor
                 SetBackingField(faction, nameof(FactionData.MaxCount), 100);
                 int humanLimit = ProductionModel.GetQueueLimit(new ShipUnitRequest(faction, ShipType.Venator));
                 Assert.That(humanLimit, Is.LessThan(faction.MaxCount));
-                var controller = new EnemyFactionController(aiState: new IdleAiState(), model: new EnemyFactionModel(null, null),
+                var controller = CreateProduction(aiState: new IdleAiState(), model: new EnemyFactionModel(null, null),
                     shipFactory: null, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
                     economyProvider: new TrackingEconomyProvider(), wallet: new TrackingWallet(), shipSpawnPoints: null,
                     unitLimitModel: new EnemyUnitLimitModel(), reinforcementData: data,
@@ -1081,7 +1083,7 @@ namespace EmpireAtWar.Tests.Editor
                 IEnemyForwardSpawnAnchors anchors = bodyAnchor
                     ? new FixedForwardAnchors(new ForwardSpawnAnchor(new Vector3(200f, 0f, 1200f), "ship"))
                     : NoForwardSpawnAnchors.Instance;
-                var controller = new EnemyFactionController(
+                var controller = CreateProduction(
                     aiState: new TaskAiState { Rally = new Vector3(0f, 0f, 1500f) },
                     model: new EnemyFactionModel(null, roster),
                     shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
@@ -1142,7 +1144,7 @@ namespace EmpireAtWar.Tests.Editor
                 var factory = new TrackingShipFactory(shipObject.AddComponent<ShipEntity>());
                 var anchors = new FixedForwardAnchors(new ForwardSpawnAnchor(new Vector3(200f, 0f, 1200f), "ship"));
                 Vector3 target = new Vector3(0f, 0f, 1500f);
-                var controller = new EnemyFactionController(
+                var controller = CreateProduction(
                     aiState: new TaskAiState { Rally = target, PlannedWave = planned ? target : (Vector3?)null },
                     model: new EnemyFactionModel(null, roster),
                     shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
@@ -1188,7 +1190,7 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(capital.Value, Is.Not.Null, "The Empire roster unlocks a ship at level 4 or later.");
                 var model = new EnemyFactionModel(null, roster) { CurrentLevel = 4 };
                 var factory = new TrackingShipFactory(shipObject.AddComponent<ShipEntity>());
-                var controller = new EnemyFactionController(
+                var controller = CreateProduction(
                     aiState: new TaskAiState { Rally = new Vector3(0f, 0f, 1500f) },
                     model: model,
                     shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
@@ -1266,7 +1268,7 @@ namespace EmpireAtWar.Tests.Editor
                 var access = new OperationalProductionAccess { ProductionHost = TestPlayers.Human };
                 var wallet = new TrackingWallet();
                 var limits = new EnemyUnitLimitModel(); var model = new EnemyFactionModel(null, null);
-                var controller = new EnemyFactionController(aiState: new IdleAiState(), model: model, shipFactory: null,
+                var controller = CreateProduction(aiState: new IdleAiState(), model: model, shipFactory: null,
                     miningFacilityFactory: null, defendPlatformFactory: null, research: null,
                     economyProvider: new TrackingEconomyProvider(), wallet: wallet, shipSpawnPoints: null,
                     unitLimitModel: limits, reinforcementData: data, enemyStructurePlacementService: new UnavailableStructurePlacement(),
@@ -1300,7 +1302,7 @@ namespace EmpireAtWar.Tests.Editor
                 SetBackingField(faction, nameof(FactionData.UnitCapacity), 1);
                 var wallet = new TrackingWallet();
                 var limits = new EnemyUnitLimitModel();
-                var controller = new EnemyFactionController(aiState: new IdleAiState(),
+                var controller = CreateProduction(aiState: new IdleAiState(),
                     model: new EnemyFactionModel(null, null), shipFactory: null,
                     miningFacilityFactory: null, defendPlatformFactory: null, research: null,
                     economyProvider: new TrackingEconomyProvider(), wallet: wallet, shipSpawnPoints: null,
@@ -1356,7 +1358,7 @@ namespace EmpireAtWar.Tests.Editor
                 var wallet = new TrackingWallet();
                 var model = new EnemyFactionModel(null, null) { CurrentLevel = 2 };
                 var secondStation = new SecondStationLevelModel { IsBuilt = true };
-                var controller = new EnemyFactionController(aiState: new IdleAiState(), model: model, shipFactory: null,
+                var controller = CreateProduction(aiState: new IdleAiState(), model: model, shipFactory: null,
                     miningFacilityFactory: null, defendPlatformFactory: null, research: null,
                     economyProvider: new TrackingEconomyProvider(), wallet: wallet, shipSpawnPoints: null,
                     unitLimitModel: new EnemyUnitLimitModel(), reinforcementData: data,
@@ -1405,7 +1407,7 @@ namespace EmpireAtWar.Tests.Editor
                 SetBackingField(upgrade, nameof(FactionData.BuildTime), 10);
                 var wallet = new TrackingWallet();
                 var model = new EnemyFactionModel(null, null);
-                var controller = new EnemyFactionController(aiState: new IdleAiState(), model: model, shipFactory: null,
+                var controller = CreateProduction(aiState: new IdleAiState(), model: model, shipFactory: null,
                     miningFacilityFactory: null, defendPlatformFactory: null, research: null,
                     economyProvider: new TrackingEconomyProvider(), wallet: wallet, shipSpawnPoints: null,
                     unitLimitModel: new EnemyUnitLimitModel(), reinforcementData: data,
@@ -1428,6 +1430,34 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally { UnityEngine.Object.DestroyImmediate(data); }
         }
+
+        private static EnemyProductionService CreateProduction(
+            IEconomyProvider economyProvider,
+            IWallet wallet,
+            IShipSpawnPoints shipSpawnPoints,
+            IEnemyStructurePlacementService enemyStructurePlacementService,
+            IProductionAccess productionAccess,
+            ISquadronLauncher squadronLauncher,
+            IEnemySquadronCommander squadronCommander,
+            IPlayerRegistry playerRegistry,
+            EnemyFactionModel model,
+            ShipFactory shipFactory,
+            MiningFacilityFactory miningFacilityFactory,
+            DefendPlatformFactory defendPlatformFactory,
+            FactionResearchModel research,
+            EnemyUnitLimitModel unitLimitModel,
+            ReinforcementData reinforcementData,
+            PlayerSlot owner,
+            IEnemyAiStateProvider aiState,
+            SpaceStationFactory stationFactory,
+            UnitCombatProfileCatalog profiles,
+            SecondStationLevelModel secondStation,
+            IEnemyForwardSpawnAnchors forwardAnchors,
+            IEconomyModelObserver economyModel) =>
+            new EnemyProductionService(economyProvider, wallet, shipSpawnPoints, enemyStructurePlacementService,
+                productionAccess, squadronLauncher, squadronCommander, playerRegistry, model, shipFactory,
+                miningFacilityFactory, defendPlatformFactory, research, unitLimitModel, reinforcementData, owner,
+                aiState, stationFactory, profiles, secondStation, forwardAnchors, economyModel);
 
         private static void SetBackingField<T>(
             object target,

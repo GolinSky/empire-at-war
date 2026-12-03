@@ -66,6 +66,7 @@ namespace EmpireAtWar.Battle.Entities.SpaceStations
             builder.Register<StationHangarData>(Lifetime.Singleton).As<IHangarData>();
             builder.Register<HangarModel>(Lifetime.Singleton);
             EntityFeatureBindings.RegisterComponent(builder, Bindings.Hangar);
+            builder.Register<HangarAirWing>(Lifetime.Singleton).AsSelf().AsImplementedInterfaces();
         }
     }
 }

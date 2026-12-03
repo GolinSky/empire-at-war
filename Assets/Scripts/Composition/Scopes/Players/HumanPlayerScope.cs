@@ -63,11 +63,12 @@ namespace EmpireAtWar.Composition
             UnitFactoryRegistrations.Register(builder);
             builder.Register<SquadronPool>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<ReinforcementModel>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            // Placement and deploy input still live inside ReinforcementService; they move out with player commands.
+            // Placement and deploy input still live inside ReinforcementDragPlacement; they move out with player commands.
             builder.Register<ReinforcementPreviewFactory>(Lifetime.Singleton);
             builder.Register<ReinforcementPlacementFactory>(Lifetime.Singleton);
             builder.Register<ReinforcementDeployInput>(Lifetime.Singleton).AsImplementedInterfaces();
-            builder.Register<ReinforcementService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+            builder.Register<ReinforcementDeployment>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+            builder.Register<ReinforcementDragPlacement>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<FactionRoster>(Lifetime.Singleton)
                 .WithParameter(faction).WithParameter(features);
             builder.Register(resolver => new ProductionModel(resolver.Resolve<StationLevelData>(), resolver.Resolve<FactionRoster>())

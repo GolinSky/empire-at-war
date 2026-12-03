@@ -265,6 +265,8 @@ namespace EmpireAtWar.Tests.Editor
             typeof(CaptureSitesSystem).GetField("_data", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(system,
                 AssetDatabase.LoadAssetAtPath<CaptureSiteData>("Assets/Settings/Data/Models/CaptureSites/CaptureSiteData.asset"));
             typeof(CaptureSitesSystem).GetField("_playerRoster", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(system, _roster);
+            typeof(CaptureSitesSystem).GetField("_buildSelection", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(system, new CaptureSiteBuildSelection(null, null, null, null, null, null));
             var sites = (List<CaptureSite>)typeof(CaptureSitesSystem)
                 .GetField("_sites", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(system);
             sites.Add(_presenter);

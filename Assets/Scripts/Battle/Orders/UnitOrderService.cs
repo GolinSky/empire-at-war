@@ -14,27 +14,14 @@ namespace EmpireAtWar.Battle.Orders
     public sealed class UnitOrderService : IUnitOrderService
     {
         private const float ATTACK_ARC_HALF_DEGREES = 60f;
-        // A repeated attack-move this close to the last one keeps each ship's slot offset: rebuilt rows
-        // gave ships near their slot a new one behind them, and they turned around for a short hop.
-        private const float ATTACK_MOVE_SLOT_REUSE_DISTANCE = 300f;
 
         private readonly IEntityLocator _entityLocator;
         private readonly IReinforcementZonesSystem _zones;
         private readonly UnitOrderSettings _settings;
-        private readonly IMapObstacleContactProvider _obstacles;
-        private readonly PaceClusterMergeService _mergeService;
-        private readonly IFocusFireSlots _focusFire;
-        private readonly List<(IEntity Receiver, float DistanceSquared)> _slotCandidates =
-            new List<(IEntity, float)>();
-        private readonly HashSet<long> _overflowIds = new HashSet<long>();
+        private readonly FocusFireSplit _focusFireSplit;
+        private readonly OrderPaceClusters _paceClusters;
+        private readonly AttackMoveLayout _attackMoveLayout = new AttackMoveLayout();
         private readonly List<FormationPoint> _compactSlots = new List<FormationPoint>();
-        private readonly List<ObstacleContact> _obstacleBuffer = new List<ObstacleContact>();
-        private readonly List<PaceMemberCandidate> _paceCandidates = new List<PaceMemberCandidate>();
-        private readonly List<PaceCluster> _createdClusters = new List<PaceCluster>();
-        private readonly Dictionary<PlayerId, AttackMoveLayout> _lastAttackMoves =
-            new Dictionary<PlayerId, AttackMoveLayout>();
-        private readonly Func<System.Numerics.Vector2, System.Numerics.Vector2, bool> _isSegmentClear;
-        private int _nextOrderId;
 
         public event Action<UnitOrder> OrderIssued;
         /// <summary>Every attack order (players and AI) with its receivers; the online host relays the target.</summary>
@@ -44,13 +31,11 @@ namespace EmpireAtWar.Battle.Orders
             IReinforcementZonesSystem zones, UnitOrderSettings settings,
             IMapObstacleContactProvider obstacles, PaceClusterMergeService mergeService, IFocusFireSlots focusFire)
         {
-            _focusFire = focusFire;
             _entityLocator = entityLocator;
             _zones = zones;
             _settings = settings;
-            _obstacles = obstacles;
-            _mergeService = mergeService;
-            _isSegmentClear = IsSegmentClear;
+            _focusFireSplit = new FocusFireSplit(focusFire);
+            _paceClusters = new OrderPaceClusters(settings, obstacles, mergeService);
         }
 
         // Accepted host orders update client presentation without invoking any unit commands.
@@ -63,7 +48,7 @@ namespace EmpireAtWar.Battle.Orders
             List<Vector3> slots = Compact(commands, point,
                 command => command.WorldPosition, command => command.NavigationRadius);
             PaceCluster[] clusters = pace == MovePace.Formation
-                ? CreateMoveClusters(entities, commands)
+                ? _paceClusters.ForMove(entities, commands)
                 : null;
             for (int i = 0; i < commands.Count; i++) commands[i].MoveTo(slots[i], clusters?[i]);
             Publish(UnitActionId.Move, receivers, commands.Count, point, isLoose: pace == MovePace.Loose);
@@ -85,7 +70,7 @@ namespace EmpireAtWar.Battle.Orders
                 commands.Add(command);
                 targets.Add(destinations[i]);
             }
-            PaceCluster[] clusters = CreateMoveClusters(entities, commands);
+            PaceCluster[] clusters = _paceClusters.ForMove(entities, commands);
             for (int i = 0; i < commands.Count; i++) commands[i].MoveTo(targets[i], clusters?[i]);
             Publish(UnitActionId.Move, receivers, commands.Count,
                 destinations.Count > 0 ? destinations[0] : default);
@@ -101,8 +86,8 @@ namespace EmpireAtWar.Battle.Orders
         {
             if (target == null || !IsAlive(target)) return;
             List<IEntity> overflow = new List<IEntity>();
-            List<IEntity> attackers = SplitFocusFire(receivers, target, overflow);
-            IssueAttack(attackers, target, AttackerOffsets(receivers, attackers, offsets),
+            List<IEntity> attackers = _focusFireSplit.Split(receivers, target, overflow);
+            IssueAttack(attackers, target, _focusFireSplit.AttackerOffsets(receivers, attackers, offsets),
                 UnitOrderModel.NO_HARD_POINT, MovePace.Formation);
             IssueOverflow(overflow, target);
         }
@@ -119,73 +104,9 @@ namespace EmpireAtWar.Battle.Orders
             if (target == null || !IsAlive(target)) return;
             receivers = ById(receivers);
             List<IEntity> overflow = new List<IEntity>();
-            List<IEntity> attackers = SplitFocusFire(receivers, target, overflow);
+            List<IEntity> attackers = _focusFireSplit.Split(receivers, target, overflow);
             IssueAttack(attackers, target, AttackOffsets(attackers, target), hardPointId, pace);
             IssueOverflow(overflow, target);
-        }
-
-        // Focus fire cap: ships and squadrons fill separate pools of the attacking team's free slots. Receivers that
-        // already hold the target keep their slot, the nearest others take what is left, the rest is overflow.
-        // Receivers that cannot move (stations) and dead receivers always stay attackers.
-        private List<IEntity> SplitFocusFire(IReadOnlyList<IEntity> receivers, IEntity target, List<IEntity> overflow)
-        {
-            List<IEntity> attackers = new List<IEntity>(receivers.Count);
-            if (receivers.Count == 0) return attackers;
-            int freeShips = _focusFire.FreeSlots(receivers[0].Owner, target, isSquadron: false);
-            int freeSquadrons = _focusFire.FreeSlots(receivers[0].Owner, target, isSquadron: true);
-            if (freeShips == int.MaxValue && freeSquadrons == int.MaxValue)
-            {
-                attackers.AddRange(receivers);
-                return attackers;
-            }
-
-            Vector3 point = target.GetFacade<IEntityTransformFacade>().Transform.position;
-            _slotCandidates.Clear();
-            foreach (IEntity receiver in receivers)
-            {
-                if (!IsAlive(receiver) || !receiver.TryGetFacade(out IAttackFacade attack) ||
-                    _focusFire.Holds(receiver, target)) continue;
-                Vector3 offset = attack.WorldPosition - point;
-                offset.y = 0f;
-                _slotCandidates.Add((receiver, offset.sqrMagnitude));
-            }
-
-            _slotCandidates.Sort((first, second) => first.DistanceSquared.CompareTo(second.DistanceSquared));
-            _overflowIds.Clear();
-            foreach ((IEntity receiver, float _) in _slotCandidates)
-            {
-                if (receiver.IsSquadron())
-                {
-                    if (freeSquadrons > 0) freeSquadrons--;
-                    else _overflowIds.Add(receiver.Id);
-                }
-                else if (freeShips > 0) freeShips--;
-                else _overflowIds.Add(receiver.Id);
-            }
-
-            foreach (IEntity receiver in receivers)
-                (_overflowIds.Contains(receiver.Id) ? overflow : attackers).Add(receiver);
-            return attackers;
-        }
-
-        // Explicit offsets are aligned to the receivers that move; overflow drops out of the alignment.
-        private static IReadOnlyList<Vector3> AttackerOffsets(IReadOnlyList<IEntity> receivers,
-            IReadOnlyList<IEntity> attackers, IReadOnlyList<Vector3> offsets)
-        {
-            if (attackers.Count == receivers.Count) return offsets;
-            List<Vector3> kept = new List<Vector3>(attackers.Count);
-            int movingIndex = 0;
-            int attackerIndex = 0;
-            foreach (IEntity receiver in receivers)
-            {
-                bool isAttacker = attackerIndex < attackers.Count && ReferenceEquals(attackers[attackerIndex], receiver);
-                if (isAttacker) attackerIndex++;
-                if (!IsAlive(receiver) || !receiver.TryGetFacade(out IAttackFacade _)) continue;
-                if (isAttacker) kept.Add(offsets[movingIndex]);
-                movingIndex++;
-            }
-
-            return kept;
         }
 
         // Overflow fights on around the target and claims no slot: each unit attack-moves to engagement range of it on
@@ -286,7 +207,7 @@ namespace EmpireAtWar.Battle.Orders
             bool targetsHardPoint = hardPointId != UnitOrderModel.NO_HARD_POINT;
             Vector3 targetPosition = target.GetFacade<IEntityTransformFacade>().Transform.position;
             PaceCluster[] clusters = pace == MovePace.Formation
-                ? CreateAttackClusters(receivers, targetPosition)
+                ? _paceClusters.ForAttack(receivers, targetPosition)
                 : null;
             int movingIndex = 0;
             int issued = 0;
@@ -319,94 +240,15 @@ namespace EmpireAtWar.Battle.Orders
             if (issued > 0) AttackIssued?.Invoke(receivers, target, hardPointId);
         }
 
-        private PaceCluster[] CreateMoveClusters(IReadOnlyList<IEntity> entities, IReadOnlyList<IMoveFacade> commands)
-        {
-            if (commands.Count < 2) return null;
-            _paceCandidates.Clear();
-            for (int i = 0; i < commands.Count; i++)
-            {
-                Vector3 pos = commands[i].WorldPosition;
-                _paceCandidates.Add(new PaceMemberCandidate(
-                    new System.Numerics.Vector2(pos.x, pos.z),
-                    commands[i].NavigationRadius,
-                    commands[i].PaceSpeed,
-                    entities[i].IsSquadron()));
-            }
-            return BuildClusters();
-        }
-
-        private PaceCluster[] CreateAttackClusters(IReadOnlyList<IEntity> receivers, Vector3 target)
-        {
-            _paceCandidates.Clear();
-            foreach (IEntity receiver in receivers)
-            {
-                if (!IsAlive(receiver) || !receiver.TryGetFacade(out IAttackFacade attack)) continue;
-                Vector3 pos = attack.WorldPosition;
-                _paceCandidates.Add(new PaceMemberCandidate(
-                    new System.Numerics.Vector2(pos.x, pos.z),
-                    attack.NavigationRadius,
-                    attack.PaceSpeed,
-                    receiver.IsSquadron()));
-            }
-            return BuildClusters(target);
-        }
-
-        private PaceCluster[] CreateAttackMoveClusters(IReadOnlyList<IEntity> entities,
-            IReadOnlyList<IAttackMoveFacade> commands, Vector3 target)
-        {
-            if (commands.Count < 2) return null;
-            _paceCandidates.Clear();
-            for (int i = 0; i < commands.Count; i++)
-            {
-                Vector3 pos = commands[i].WorldPosition;
-                _paceCandidates.Add(new PaceMemberCandidate(
-                    new System.Numerics.Vector2(pos.x, pos.z),
-                    commands[i].NavigationRadius,
-                    commands[i].PaceSpeed,
-                    entities[i].IsSquadron()));
-            }
-            return BuildClusters(target);
-        }
-
-        // A target point marks clusters already near it as unpaced (attack and attack-move orders).
-        private PaceCluster[] BuildClusters(Vector3? target = null)
-        {
-            if (_paceCandidates.Count < 2) return null;
-            _obstacleBuffer.Clear();
-            _obstacles.CopyContacts(_obstacleBuffer);
-            _createdClusters.Clear();
-            int orderId = ++_nextOrderId;
-            PaceCluster[] clusters = PaceClusterBuilder.Build(
-                _paceCandidates,
-                orderId,
-                _settings.PaceTuning,
-                _obstacleBuffer.Count > 0 ? _isSegmentClear : null,
-                _createdClusters,
-                target.HasValue
-                    ? new System.Numerics.Vector2(target.Value.x, target.Value.z)
-                    : (System.Numerics.Vector2?)null);
-            if (_createdClusters.Count > 0) _mergeService.RegisterRange(_createdClusters);
-            return clusters;
-        }
-
-        private bool IsSegmentClear(System.Numerics.Vector2 from, System.Numerics.Vector2 to) =>
-            ShipAvoidancePlanner.IsSegmentClear(
-                new Vector3(from.X, 0f, from.Y),
-                new Vector3(to.X, 0f, to.Y),
-                _obstacleBuffer, 0f, 0f, 0f);
-
         public void IssueAttackMove(IReadOnlyList<IEntity> receivers, Vector3 point,
             MovePace pace = MovePace.Formation)
         {
             List<IEntity> entities = new List<IEntity>();
             List<IAttackMoveFacade> commands = Collect<IAttackMoveFacade>(ById(receivers), entities);
-            List<Vector3> slots = TryReuseAttackMoveLayout(entities, commands, point) ??
-                AttackMoveRows(commands, point);
-            if (entities.Count > 0) RememberAttackMoveLayout(entities, point, slots);
-            HoldUnitsPastTheirSlot(commands, point, slots);
+            List<Vector3> slots = _attackMoveLayout.Slots(entities, commands, point);
             AttackMoveEngagement engagement = new AttackMoveEngagement(transit: pace == MovePace.Transit);
             PaceCluster[] clusters = pace != MovePace.Loose
-                ? CreateAttackMoveClusters(entities, commands, point)
+                ? _paceClusters.ForAttackMove(entities, commands, point)
                 : null;
             for (int i = 0; i < commands.Count; i++)
                 commands[i].AttackMoveTo(slots[i], engagement, clusters?[i]);
@@ -433,7 +275,7 @@ namespace EmpireAtWar.Battle.Orders
             Vector3 center = Vector3.zero;
             foreach (Vector3 destination in targets) center += destination;
             if (targets.Count > 0) center /= targets.Count;
-            PaceCluster[] clusters = CreateAttackMoveClusters(entities, commands, center);
+            PaceCluster[] clusters = _paceClusters.ForAttackMove(entities, commands, center);
             for (int i = 0; i < commands.Count; i++) commands[i].AttackMoveTo(targets[i], engagement, clusters?[i]);
             Publish(UnitActionId.AttackMove, receivers, commands.Count,
                 destinations.Count > 0 ? destinations[0] : default);
@@ -613,79 +455,6 @@ namespace EmpireAtWar.Battle.Orders
                 slots.Add(new Vector3(destinations[i].X, position(commands[i]).y,
                     destinations[i].Z));
             return slots;
-        }
-
-        private List<Vector3> TryReuseAttackMoveLayout(IReadOnlyList<IEntity> entities,
-            IReadOnlyList<IAttackMoveFacade> commands, Vector3 point)
-        {
-            if (entities.Count == 0 || !_lastAttackMoves.TryGetValue(entities[0].Owner, out AttackMoveLayout last) ||
-                PlanarGeometry.Distance(last.Point, point) > ATTACK_MOVE_SLOT_REUSE_DISTANCE)
-                return null;
-            foreach (IEntity entity in entities)
-                if (!last.Slots.ContainsKey(entity.Id)) return null;
-            List<Vector3> slots = new List<Vector3>(entities.Count);
-            for (int i = 0; i < entities.Count; i++)
-            {
-                Vector3 offset = last.Slots[entities[i].Id];
-                slots.Add(new Vector3(point.x + offset.x, commands[i].WorldPosition.y, point.z + offset.z));
-            }
-            return slots;
-        }
-
-        private void RememberAttackMoveLayout(IReadOnlyList<IEntity> entities, Vector3 point,
-            IReadOnlyList<Vector3> slots)
-        {
-            var layout = new AttackMoveLayout(point);
-            for (int i = 0; i < entities.Count; i++)
-                layout.Slots[entities[i].Id] = new Vector3(slots[i].x - point.x, 0f, slots[i].z - point.z);
-            _lastAttackMoves[entities[0].Owner] = layout;
-        }
-
-        private sealed class AttackMoveLayout
-        {
-            public Vector3 Point { get; }
-            public Dictionary<long, Vector3> Slots { get; } = new Dictionary<long, Vector3>();
-
-            public AttackMoveLayout(Vector3 point) => Point = point;
-        }
-
-        private static List<Vector3> AttackMoveRows(IReadOnlyList<IAttackMoveFacade> commands, Vector3 point)
-        {
-            List<FormationPoint> positions = new List<FormationPoint>(commands.Count);
-            List<float> radii = new List<float>(commands.Count);
-            List<int> tiers = new List<int>(commands.Count);
-            List<bool> backRow = new List<bool>(commands.Count);
-            foreach (IAttackMoveFacade command in commands)
-            {
-                positions.Add(ToPoint(command.WorldPosition));
-                radii.Add(command.NavigationRadius);
-                tiers.Add(command.HullTier);
-                backRow.Add(command.IsBackRow);
-            }
-            List<FormationPoint> destinations = new List<FormationPoint>(commands.Count);
-            FormationModel.CalculateRowDestinations(positions, radii, tiers, backRow, ToPoint(point),
-                destinations, new List<FormationRow>(commands.Count));
-            List<Vector3> slots = new List<Vector3>(destinations.Count);
-            for (int i = 0; i < destinations.Count; i++)
-                slots.Add(new Vector3(destinations[i].X, commands[i].WorldPosition.y, destinations[i].Z));
-            return slots;
-        }
-
-        // A row slot lies behind the point along the group heading. On a short order a unit can already stand
-        // between its slot and the point (a back-row Victory I turned 180 degrees to fly back to its row): it then
-        // holds where it stands.
-        private static void HoldUnitsPastTheirSlot(IReadOnlyList<IAttackMoveFacade> commands, Vector3 point,
-            List<Vector3> slots)
-        {
-            Vector3 center = Vector3.zero;
-            for (int i = 0; i < commands.Count; i++) center += commands[i].WorldPosition;
-            Vector3 heading = PlanarGeometry.Flatten(point - center / commands.Count);
-            for (int i = 0; i < commands.Count; i++)
-            {
-                Vector3 position = commands[i].WorldPosition;
-                if (Vector3.Dot(heading, slots[i] - position) < 0f && Vector3.Dot(heading, point - position) > 0f)
-                    slots[i] = position;
-            }
         }
 
         private void Publish(UnitActionId action, IReadOnlyList<IEntity> receivers,

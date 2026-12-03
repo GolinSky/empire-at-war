@@ -16,7 +16,7 @@ namespace EmpireAtWar.Ui.Hud.Notifications
 
         private readonly IBattleNotifications _notifications;
         private readonly ProductionService _faction;
-        private readonly ReinforcementService _reinforcements;
+        private readonly ReinforcementDeployment _reinforcements;
         private readonly ProductionModel _model;
         private readonly FactionResearchModel _research;
         private readonly FactionRoster _roster;
@@ -24,7 +24,7 @@ namespace EmpireAtWar.Ui.Hud.Notifications
         private readonly List<string> _unlocks = new List<string>();
 
         public EconomyNotifier(IBattleNotifications notifications, ProductionService faction,
-            ReinforcementService reinforcements, ProductionModel model, FactionResearchModel research,
+            ReinforcementDeployment reinforcements, ProductionModel model, FactionResearchModel research,
             FactionRoster roster, StationLevelData stationLevels)
         {
             _notifications = notifications;
