@@ -62,7 +62,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             Position += Forward * Speed * deltaTime;
         }
 
-        public static Vector3 RotateTowards(Vector3 from, Vector3 to, float maxRadians)
+        private static Vector3 RotateTowards(Vector3 from, Vector3 to, float maxRadians)
         {
             float angle = MathF.Acos(Math.Clamp(Vector3.Dot(from, to), -1f, 1f));
             if (angle <= maxRadians)
@@ -76,7 +76,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         }
 
         /// <summary>Heading in degrees, clockwise from +Z when seen from above.</summary>
-        public static float GetYaw(Vector3 direction) => MathF.Atan2(direction.X, direction.Z) * RAD_TO_DEG;
+        internal static float GetYaw(Vector3 direction) => MathF.Atan2(direction.X, direction.Z) * RAD_TO_DEG;
 
         private static float DeltaAngle(float from, float to)
         {
