@@ -56,7 +56,7 @@ namespace EmpireAtWar.Composition
                     hasCheatPanel: battleScope.Battle.HasFeature(BattleFeatures.Economy) && player.Has(BattleFeatures.Economy));
         }
 
-        public static void RegisterPlayerServices(IContainerBuilder builder, PlayerSlot owner, FactionDefinition faction,
+        internal static void RegisterPlayerServices(IContainerBuilder builder, PlayerSlot owner, FactionDefinition faction,
             BattleFeatures features = BattleFeatures.All, int initialStationLevel = 1)
         {
             builder.RegisterInstance(owner);
@@ -81,7 +81,7 @@ namespace EmpireAtWar.Composition
             builder.Register<PlayerService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
         }
 
-        public static void RegisterLocalPlayerServices(IContainerBuilder builder, BattleFeatures features)
+        private static void RegisterLocalPlayerServices(IContainerBuilder builder, BattleFeatures features)
         {
             builder.Register<ReinforcementUiController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<HeroUiController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
