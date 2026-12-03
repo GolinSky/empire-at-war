@@ -325,8 +325,8 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void BattleScope_OrderZeroTickAndPostTickOrderMatchSnapshot()
         {
-            BuildProject(() => SkirmishPreset.Create(TestPlayers.CreateDuel().Players, _project.GameData.PlanetType,
-                MapSize.Small, _project.GameData.VictoryCondition, 1000f, true, 0).Build());
+            BuildProject(() => SkirmishPreset.Create(TestPlayers.CreateDuel().Players, _project.Session.PlanetType,
+                MapSize.Small, _project.Session.VictoryCondition, 1000f, true, 0).Build());
             BuildBattle(GenerateSkirmishLayout);
             AssertSnapshot(ExpectedOrderZeroTicks, ExpectedPostTicks, ExpectedLateTicks);
         }
@@ -337,7 +337,7 @@ namespace EmpireAtWar.Tests.Editor
             BuildProject(() => SurvivalPreset.Create(new SurvivalSettings(FactionType.Republic, FactionType.Republic,
                 FactionType.Separatist, MapSize.Small, EnemyAiDifficulty.Medium, true)).Build());
             BuildBattle((settings, mapView) =>
-                new SurvivalLayoutGenerator(settings, mapView.FeatureRadii).Generate(_project.GameData.Battle));
+                new SurvivalLayoutGenerator(settings, mapView.FeatureRadii).Generate(_project.Session.Battle));
             AssertSnapshot(ExpectedSurvivalOrderZeroTicks, ExpectedSurvivalPostTicks, ExpectedSurvivalLateTicks);
         }
 
@@ -400,12 +400,12 @@ namespace EmpireAtWar.Tests.Editor
                 if (ReferenceEquals(builder.ApplicationOrigin, _project))
                     builder.RegisterInstance<ISettingsRepository>(new MemorySettings());
             })) _project.Build();
-            _project.GameData.Battle = createBattle();
+            _project.Session.Battle = createBattle();
         }
 
         private MapLayout GenerateSkirmishLayout(MapGenerationSettings settings, MapLayoutView mapView) =>
             new MapLayoutGenerator(settings, mapView.FeatureRadii).Generate(
-                _project.GameData.MapSize, _project.GameData.Players, new System.Random(MAP_SEED), MAP_SEED);
+                _project.Session.MapSize, _project.Session.Players, new System.Random(MAP_SEED), MAP_SEED);
 
         // Same setup as RealEntityCompositionTests.BuildSaveBattle; the extra registrations are Initialize-only.
         private void BuildBattle(Func<MapGenerationSettings, MapLayoutView, MapLayout> generateLayout)
@@ -448,8 +448,6 @@ namespace EmpireAtWar.Tests.Editor
                     .SetValue(project, loader);
                 typeof(AssetLifetimeScope).GetMethod("OwnAssets", BindingFlags.Instance | BindingFlags.NonPublic)
                     .Invoke(project, new object[] { assets });
-                typeof(ProjectScope).GetProperty(nameof(ProjectScope.GameData))
-                    .SetValue(project, Object.Instantiate(assets.Load<GameData>(nameof(GameData))));
                 typeof(ProjectScope).GetProperty(nameof(ProjectScope.BattlePreloader))
                     .SetValue(project, new BattleAssetPreloader(loader, new UiBattlePreload()));
             }

@@ -153,8 +153,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void RestoreStep_ConsumesSaveAfterRestoringClockSpeedAndCamera()
         {
-            var game = ScriptableObject.CreateInstance<GameData>();
-            try
+            var game = new BattleSession();
             {
                 _state.SetState(BattleState.Running);
                 _state.SetSpeed(GameSpeed.Fast);
@@ -178,14 +177,12 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(game.PendingBattleSave, Is.Null);
                 Assert.That(restore.TryRestore(), Is.False);
             }
-            finally { Object.DestroyImmediate(game); }
         }
 
         [Test]
         public void RestoreStep_WhenRestorerThrows_ClearsPendingSaveAndRecordsPendingLoadError()
         {
-            var game = ScriptableObject.CreateInstance<GameData>();
-            try
+            var game = new BattleSession();
             {
                 _state.SetState(BattleState.Running);
                 var clock = new BattleClock(_state);
@@ -201,7 +198,6 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(game.PendingBattleSave, Is.Null);
                 Assert.That(game.PendingLoadError, Does.StartWith("Load failed:").And.Contain("Simulated restore failure"));
             }
-            finally { Object.DestroyImmediate(game); }
         }
 
         [Test]

@@ -13,7 +13,7 @@ namespace EmpireAtWar.Ui.Menu
     {
         private readonly IBattleSaveRepository _saves;
         private readonly IGameFlow _game;
-        private readonly GameData _gameData;
+        private readonly BattleSession _gameData;
         private readonly TooltipRequests _tooltips;
         private TooltipHoverSubscription _tooltipHover;
         private SaveBrowserUi _ui;
@@ -22,7 +22,7 @@ namespace EmpireAtWar.Ui.Menu
         private int _selectedIndex = -1;
 
         public LoadGameRouteUiController(IUiService uiService, IUiCancelRouter cancelRouter,
-            IBattleSaveRepository saves, IGameFlow game, ITooltipService tooltipService, GameData gameData = null) : base(uiService, cancelRouter)
+            IBattleSaveRepository saves, IGameFlow game, ITooltipService tooltipService, BattleSession gameData = null) : base(uiService, cancelRouter)
         {
             _saves = saves;
             _game = game;

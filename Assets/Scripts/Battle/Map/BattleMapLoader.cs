@@ -14,7 +14,7 @@ namespace EmpireAtWar.Battle.Map
     {
         private readonly MapGenerationSettings _settings;
         private readonly MapLayoutView _mapLayoutView;
-        private readonly GameData _gameData;
+        private readonly BattleSession _gameData;
         private readonly MapModel _mapModel;
         private readonly BattleDefinition _battle;
         private readonly IShipSpawnClearance _spawnClearance;
@@ -25,7 +25,7 @@ namespace EmpireAtWar.Battle.Map
         public BattleMapLoader(
             MapGenerationSettings settings,
             MapLayoutView mapLayoutView,
-            GameData gameData,
+            BattleSession gameData,
             MapModel mapModel, BattleDefinition battle,
             IShipSpawnClearance spawnClearance)
         {

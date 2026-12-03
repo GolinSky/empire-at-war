@@ -70,13 +70,6 @@ MonoBehaviour:
         m_SubObjectType: 
         m_SubObjectGUID: 
         m_EditorAssetChanged: 0
-    - key: GameData
-      value:
-        m_AssetGUID: 2510ebd5efb7d064a9f43448fb8e55f0
-        m_SubObjectName: 
-        m_SubObjectType: 
-        m_SubObjectGUID: 
-        m_EditorAssetChanged: 0
     - key: MiniMapData
       value:
         m_AssetGUID: 38bf9d71cf198ee4c95db7c57cba6be8

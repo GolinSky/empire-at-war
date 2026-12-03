@@ -17,18 +17,12 @@ namespace EmpireAtWar.Tests.Editor
     [Category("GameFlow")]
     public sealed class GameFlowTests
     {
-        private GameData _model;
+        private BattleSession _model;
 
         [SetUp]
         public void SetUp()
         {
-            _model = ScriptableObject.CreateInstance<GameData>();
-        }
-
-        [TearDown]
-        public void TearDown()
-        {
-            UnityEngine.Object.DestroyImmediate(_model);
+            _model = new BattleSession();
         }
 
         [Test]

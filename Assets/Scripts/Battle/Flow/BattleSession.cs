@@ -1,24 +1,17 @@
+using System.Collections.Generic;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using System.Collections.Generic;
 using EmpireAtWar.Core;
 using EmpireAtWar.Platform.Saves;
-using UnityEngine;
 
 namespace EmpireAtWar.Battle.Flow
 {
-    public interface IGameModelObserver : IModelObserver
-    {
-        GameMode GameMode { get; }
-        PlanetType PlanetType { get; }
-        MapSize MapSize { get; }
-        IReadOnlyList<PlayerSlot> Players { get; }
-        BattleVictoryCondition VictoryCondition { get; }
-        float StartingMoney { get; }
-    }
-
-    [CreateAssetMenu(fileName = nameof(GameData), menuName = "Data/GameData")]
-    public class GameData : Data, IModel, IGameModelObserver
+    /// <summary>
+    /// The battle to start or resume, kept for the whole application (project scope). It is readable before the
+    /// battle scope exists: the scene preload and BattleScope read it. GameFlow sets the pending save only when loading;
+    /// starting a battle or leaving to the menu clears it; startup's restore step consumes it.
+    /// </summary>
+    public sealed class BattleSession : IModel, IGameModelObserver
     {
         public BattleDefinition Battle { get; set; } = SkirmishPreset.Default();
         public BattleSave PendingBattleSave { get; set; }

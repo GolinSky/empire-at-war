@@ -65,11 +65,6 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 2510ebd5efb7d064a9f43448fb8e55f0
-    m_Address: GameData
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 31c98b17b46b374458ba8be0c72dff8f
     m_Address: ShipAbilityCatalog
     m_ReadOnly: 0

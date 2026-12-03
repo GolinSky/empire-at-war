@@ -69,7 +69,7 @@ EmpireAtWar.Battle.Entities.DefendPlatforms.DefendPlatformTooltipFacade -> Empir
 EmpireAtWar.Battle.Flow.GameFlow -> EmpireAtWar.Platform.Saves.BattleSave  # R3; Battle/Flow -> Platform/Saves
 EmpireAtWar.Battle.Flow.GameFlow -> EmpireAtWar.Platform.Saves.BattleSaveHeader  # R3; Battle/Flow -> Platform/Saves
 EmpireAtWar.Battle.Flow.GameFlow -> EmpireAtWar.Platform.Saves.BattleSaveValidator  # R3; Battle/Flow -> Platform/Saves
-EmpireAtWar.Battle.Flow.GameData -> EmpireAtWar.Platform.Saves.BattleSave  # R3; Battle/Flow -> Platform/Saves
+EmpireAtWar.Battle.Flow.BattleSession -> EmpireAtWar.Platform.Saves.BattleSave  # R3; Battle/Flow -> Platform/Saves
 EmpireAtWar.Battle.Map.BattleMapLoader -> EmpireAtWar.Platform.Saves.BattleSave  # R3; Battle/Map -> Platform/Saves
 EmpireAtWar.Battle.Map.BattleMapLoader -> EmpireAtWar.Platform.Saves.CaptureSiteSave  # R3; Battle/Map -> Platform/Saves
 EmpireAtWar.Battle.Map.MapGenerationSettings -> EmpireAtWar.Composition.PlanetScope  # R2; Battle/Map -> Composition

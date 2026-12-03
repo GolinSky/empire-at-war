@@ -121,8 +121,8 @@ namespace EmpireAtWar.Platform.Scenes
                 // The loading screen renders its first frame before any load starts.
                 await Awaitable.NextFrameAsync(cancellationToken);
                 if (target == SceneType.Battle)
-                    await _projectScope.BattlePreloader.PrepareAsync(_projectScope.GameData.Battle,
-                        _projectScope.GameData.PendingBattleSave != null, cancellationToken);
+                    await _projectScope.BattlePreloader.PrepareAsync(_projectScope.Session.Battle,
+                        _projectScope.Session.PendingBattleSave != null, cancellationToken);
                 cancellationToken.ThrowIfCancellationRequested();
                 if (_sceneParent == null)
                     _sceneParent = LifetimeScope.EnqueueParent(_projectScope);

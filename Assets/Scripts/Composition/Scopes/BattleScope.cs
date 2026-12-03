@@ -97,13 +97,13 @@ namespace EmpireAtWar.Composition
                 : new CachedAssetService(((ProjectScope)Parent).AssetLoader);
             OwnAssets(assets);
             builder.RegisterInstance(Assets);
-            Battle = ((ProjectScope)Parent).GameData.Battle;
+            Battle = ((ProjectScope)Parent).Session.Battle;
             builder.RegisterInstance(Battle);
             Modules = new BattleModules(Battle, new SuperWeaponsModule(Assets), new EconomyModule(Assets),
                 new CaptureSitesModule(Assets, captureSitesSystem), new FogModule(fogOfWarSystem));
             Modules.ConfigureBattle(builder);
             builder.Register<SkirmishStateModel>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            PlayerRoster roster = new PlayerRoster(((ProjectScope)Parent).GameData.Players);
+            PlayerRoster roster = new PlayerRoster(((ProjectScope)Parent).Session.Players);
             builder.RegisterInstance(roster).AsImplementedInterfaces().AsSelf();
             builder.Register<PlayerRegistry>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.RegisterInstance(teamColorPalette);

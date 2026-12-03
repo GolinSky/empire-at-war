@@ -133,7 +133,7 @@ namespace EmpireAtWar.Tests.Editor
                 if (ReferenceEquals(builder.ApplicationOrigin, _project))
                     builder.RegisterInstance<ISettingsRepository>(new MemorySettings());
             })) _project.Build();
-            _project.GameData.Battle = SurvivalPreset.Create(new SurvivalSettings(FactionType.Republic,
+            _project.Session.Battle = SurvivalPreset.Create(new SurvivalSettings(FactionType.Republic,
                 FactionType.Republic, FactionType.Separatist, MapSize.Small,
                 EnemyAiDifficulty.Medium, true)).Build();
             var authored = new SerializedObject(_battle);
@@ -145,7 +145,7 @@ namespace EmpireAtWar.Tests.Editor
             typeof(MapLayoutView).GetField("_siteData", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(mapView,
                 AssetDatabase.LoadAssetAtPath<CaptureSiteData>(
                     "Assets/Settings/Data/Models/CaptureSites/CaptureSiteData.asset"));
-            var layout = new SurvivalLayoutGenerator(settings, mapView.FeatureRadii).Generate(_project.GameData.Battle);
+            var layout = new SurvivalLayoutGenerator(settings, mapView.FeatureRadii).Generate(_project.Session.Battle);
             using (LifetimeScope.Enqueue(builder =>
             {
                 if (!ReferenceEquals(builder.ApplicationOrigin, _battle)) return;
@@ -216,7 +216,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(_battle.GetComponentsInChildren<HumanPlayerScope>(true), Is.Empty);
             Assert.That(_battle.GetComponentsInChildren<AiPlayerScope>(true), Is.Empty);
             PlayerFactoryLookup lookup = _battle.Container.Resolve<PlayerFactoryLookup>();
-            foreach (BattlePlayer player in _project.GameData.Battle.Players)
+            foreach (BattlePlayer player in _project.Session.Battle.Players)
                 Assert.Throws<KeyNotFoundException>(() => lookup.Spawn(player.Slot.Id, default, Vector3.zero));
         }
 
@@ -1198,18 +1198,18 @@ namespace EmpireAtWar.Tests.Editor
                     builder.RegisterInstance<ISettingsRepository>(repository);
             }))
                 _project.Build();
-            _project.GameData.Battle = SkirmishPreset.Create(TestPlayers.CreateDuel().Players,
-                _project.GameData.PlanetType, MapSize.Small, _project.GameData.VictoryCondition, 1000f, true, 0).Build();
+            _project.Session.Battle = SkirmishPreset.Create(TestPlayers.CreateDuel().Players,
+                _project.Session.PlanetType, MapSize.Small, _project.Session.VictoryCondition, 1000f, true, 0).Build();
             bool superWeapons = (features & BattleFeatures.SuperWeapons) != 0;
             if (features != BattleFeatures.All)
             {
-                var current = _project.GameData.Battle;
-                _project.GameData.Battle = new BattleDefinition(current.Mode, current.Map, current.Players,
+                var current = _project.Session.Battle;
+                _project.Session.Battle = new BattleDefinition(current.Mode, current.Map, current.Players,
                     features, current.Outcome, current.VictoryCondition, current.StartingMoney);
                 if (opponentRole == PlayerRole.WaveAttacker)
                 {
                     var wavePlayers = new[] { current.Players[0], new BattlePlayer(current.Slots[1], opponentRole, BattleFeatures.None) };
-                    _project.GameData.Battle = new BattleDefinition(current.Mode, current.Map, wavePlayers,
+                    _project.Session.Battle = new BattleDefinition(current.Mode, current.Map, wavePlayers,
                         features, current.Outcome, current.VictoryCondition, current.StartingMoney);
                 }
             }
@@ -1226,7 +1226,7 @@ namespace EmpireAtWar.Tests.Editor
                 AssetDatabase.LoadAssetAtPath<CaptureSiteData>(
                     "Assets/Settings/Data/Models/CaptureSites/CaptureSiteData.asset"));
             MapLayout layout = new MapLayoutGenerator(settings, mapView.FeatureRadii).Generate(
-                _project.GameData.MapSize, _project.GameData.Players, new System.Random(MAP_SEED), MAP_SEED);
+                _project.Session.MapSize, _project.Session.Players, new System.Random(MAP_SEED), MAP_SEED);
             using (LifetimeScope.Enqueue(builder =>
             {
                 if (!ReferenceEquals(builder.ApplicationOrigin, _battle)) return;
@@ -1243,7 +1243,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(players.OfType<HumanPlayerScope>().Count(), Is.EqualTo(1));
             Assert.That(players.OfType<AiPlayerScope>().Count(), Is.EqualTo(1));
             PlanetComponent planet = _battle.Container.Resolve<PlanetFactory>().Create(
-                _project.GameData.PlanetType, _project.GameData.MapSize, layout.PlanetPosition);
+                _project.Session.PlanetType, _project.Session.MapSize, layout.PlanetPosition);
             PlanetScope planetScope = planet.GetComponentInParent<PlanetScope>();
             Assert.That(planetScope.Parent, Is.SameAs(_battle));
             Assert.That(planetScope.Assets, Is.SameAs(_battle.Assets));
@@ -1271,7 +1271,7 @@ namespace EmpireAtWar.Tests.Editor
                 foreach (AssetLifetimeScope player in players)
                 {
                     PlayerSlot slot = player.Container.Resolve<PlayerSlot>();
-                    if (_project.GameData.Battle.GetPlayer(slot.Id).OwnsStation)
+                    if (_project.Session.Battle.GetPlayer(slot.Id).OwnsStation)
                         Assert.That(_battle.Container.Resolve<IPlayerRegistry>().GetStationSpawner(slot.Id), Is.Not.Null);
                     if (opponentRole == PlayerRole.WaveAttacker && slot.IsAi)
                     {
@@ -1421,8 +1421,8 @@ namespace EmpireAtWar.Tests.Editor
                 if (ReferenceEquals(builder.ApplicationOrigin, _project))
                     builder.RegisterInstance<ISettingsRepository>(new MemorySettings());
             })) _project.Build();
-            _project.GameData.Battle = battle ?? SkirmishPreset.Create(TestPlayers.CreateDuel().Players,
-                _project.GameData.PlanetType, MapSize.Small, _project.GameData.VictoryCondition, 1000f, true, 0).Build();
+            _project.Session.Battle = battle ?? SkirmishPreset.Create(TestPlayers.CreateDuel().Players,
+                _project.Session.PlanetType, MapSize.Small, _project.Session.VictoryCondition, 1000f, true, 0).Build();
         }
 
         /// <summary>Builds a battle scope for the project's battle; called again, it stands in for the scene a load rebuilds.</summary>
@@ -1442,10 +1442,10 @@ namespace EmpireAtWar.Tests.Editor
             typeof(MapLayoutView).GetField("_siteData", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(mapView,
                 AssetDatabase.LoadAssetAtPath<CaptureSiteData>(
                     "Assets/Settings/Data/Models/CaptureSites/CaptureSiteData.asset"));
-            MapLayout layout = _project.GameData.Battle.Map.Type == MapType.Survival
-                ? new SurvivalLayoutGenerator(settings, mapView.FeatureRadii).Generate(_project.GameData.Battle)
+            MapLayout layout = _project.Session.Battle.Map.Type == MapType.Survival
+                ? new SurvivalLayoutGenerator(settings, mapView.FeatureRadii).Generate(_project.Session.Battle)
                 : new MapLayoutGenerator(settings, mapView.FeatureRadii).Generate(
-                    _project.GameData.MapSize, _project.GameData.Players, new System.Random(MAP_SEED), MAP_SEED);
+                    _project.Session.MapSize, _project.Session.Players, new System.Random(MAP_SEED), MAP_SEED);
             using (LifetimeScope.Enqueue(builder =>
             {
                 if (!ReferenceEquals(builder.ApplicationOrigin, _battle)) return;
@@ -1471,8 +1471,6 @@ namespace EmpireAtWar.Tests.Editor
                     .SetValue(project, loader);
                 typeof(AssetLifetimeScope).GetMethod("OwnAssets", BindingFlags.Instance | BindingFlags.NonPublic)
                     .Invoke(project, new object[] { assets });
-                typeof(ProjectScope).GetProperty(nameof(ProjectScope.GameData))
-                    .SetValue(project, Object.Instantiate(assets.Load<GameData>(nameof(GameData))));
                 typeof(ProjectScope).GetProperty(nameof(ProjectScope.BattlePreloader))
                     .SetValue(project, new BattleAssetPreloader(loader, new UiBattlePreload()));
             }

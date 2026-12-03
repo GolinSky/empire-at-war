@@ -5,12 +5,12 @@ using EmpireAtWar.Platform.Scenes;
 
 namespace EmpireAtWar.Battle.Flow
 {
-    public class GameFlow : Controller<GameData>, IGameFlow
+    public class GameFlow : Controller<BattleSession>, IGameFlow
     {
         private readonly ISceneService _sceneService;
         private readonly BattleSaveValidator _saveValidator;
 
-        public GameFlow(ISceneService sceneService, GameData model,
+        public GameFlow(ISceneService sceneService, BattleSession model,
             BattleSaveValidator saveValidator = null) : base(model)
         {
             _sceneService = sceneService;

@@ -270,7 +270,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             var mainRoot = PrefabUtility.LoadPrefabContents(PREFAB_PATH);
             var saveRoot = PrefabUtility.LoadPrefabContents("Assets/Prefabs/Ui/MainMenu/SaveBrowserUi.prefab");
-            var gameData = ScriptableObject.CreateInstance<GameData>();
+            var gameData = new BattleSession();
             MainMenuUiController mainMenu = null;
             LoadGameRouteUiController loadRoute = null;
             try
@@ -302,7 +302,6 @@ namespace EmpireAtWar.Tests.Editor
             {
                 if (loadRoute != null) loadRoute.LateDispose();
                 if (mainMenu != null) mainMenu.LateDispose();
-                UnityEngine.Object.DestroyImmediate(gameData);
                 PrefabUtility.UnloadPrefabContents(saveRoot);
                 PrefabUtility.UnloadPrefabContents(mainRoot);
             }

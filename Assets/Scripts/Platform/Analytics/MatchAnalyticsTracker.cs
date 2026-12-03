@@ -18,7 +18,7 @@ namespace EmpireAtWar.Platform.Analytics
     {
         private readonly IAnalyticsService _analytics;
         private readonly BattleDefinition _battle;
-        private readonly GameData _game;
+        private readonly BattleSession _game;
         private readonly BattleClock _clock;
         private readonly ILocalPlayer _localPlayer;
         private readonly IShipService _ships;
@@ -38,7 +38,7 @@ namespace EmpireAtWar.Platform.Analytics
 
         private bool IsStarted => MatchId != null;
 
-        public MatchAnalyticsTracker(IAnalyticsService analytics, BattleDefinition battle, GameData game,
+        public MatchAnalyticsTracker(IAnalyticsService analytics, BattleDefinition battle, BattleSession game,
             BattleClock clock, ILocalPlayer localPlayer, IShipService ships, INotifier<BattleState> battleState,
             INotifier<BattleResult> battleResult, IUserStateNotifier userState)
         {

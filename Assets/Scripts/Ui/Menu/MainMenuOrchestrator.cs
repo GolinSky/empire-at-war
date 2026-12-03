@@ -12,10 +12,10 @@ namespace EmpireAtWar.Ui.Menu
         private readonly IPlayRoute _playRoute;
         private readonly ISinglePlayerRoute _singlePlayerRoute;
         private readonly ILoadGameRoute _loadGameRoute;
-        private readonly GameData _game;
+        private readonly BattleSession _game;
 
         public MainMenuOrchestrator(MainMenuUiController mainRoute, IPlayRoute playRoute = null,
-            ISinglePlayerRoute singlePlayerRoute = null, ILoadGameRoute loadGameRoute = null, GameData game = null)
+            ISinglePlayerRoute singlePlayerRoute = null, ILoadGameRoute loadGameRoute = null, BattleSession game = null)
         {
             _mainRoute = mainRoute;
             _playRoute = playRoute;

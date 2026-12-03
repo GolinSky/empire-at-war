@@ -40,7 +40,7 @@ namespace EmpireAtWar.Tests.Editor
             root.SetActive(false);
             MapGenerationSettings settings = Object.Instantiate(AssetDatabase.LoadAssetAtPath<MapGenerationSettings>(
                 "Assets/Settings/Data/Models/Map/MapGenerationSettings.asset"));
-            GameData game = ScriptableObject.CreateInstance<GameData>();
+            BattleSession game = new BattleSession();
             using CancellationTokenSource cancellation = new CancellationTokenSource();
             try
             {
@@ -104,7 +104,6 @@ namespace EmpireAtWar.Tests.Editor
             {
                 cancellation.Cancel();
                 Object.DestroyImmediate(root);
-                Object.DestroyImmediate(game);
                 Object.DestroyImmediate(settings);
             }
         }

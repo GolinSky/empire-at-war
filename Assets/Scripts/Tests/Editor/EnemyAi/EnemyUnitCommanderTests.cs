@@ -2586,7 +2586,7 @@ namespace EmpireAtWar.Tests.Editor
             var views = new List<GameObject>();
             var hazards = new TestHazards();
             var navigation = new ShipNavigationService(new RetreatObstacleProvider(), hazards, new OfflineSession(PlayerId.None));
-            var game = ScriptableObject.CreateInstance<GameData>();
+            var game = new BattleSession();
             try
             {
                 PlayerRoster roster = TestPlayers.CreateDuel(EnemyAiDifficulty.UltraHard);
@@ -2667,7 +2667,6 @@ namespace EmpireAtWar.Tests.Editor
             finally
             {
                 navigation.Dispose();
-                UnityEngine.Object.DestroyImmediate(game);
                 foreach (GameObject view in views) UnityEngine.Object.DestroyImmediate(view);
             }
         }
@@ -4212,7 +4211,7 @@ namespace EmpireAtWar.Tests.Editor
             var clock = new BattleClock(null);
             var ownShipObject = new GameObject("Own ship");
             var enemyBaseObject = new GameObject("Enemy base");
-            var gameData = ScriptableObject.CreateInstance<GameData>();
+            var gameData = new BattleSession();
             var hazards = new TestHazards();
             var navigation = new ShipNavigationService(new RetreatObstacleProvider(), hazards,
                 new OfflineSession(PlayerId.None));
@@ -4248,7 +4247,6 @@ namespace EmpireAtWar.Tests.Editor
             {
                 clock.Restore(0f);
                 navigation.Dispose();
-                UnityEngine.Object.DestroyImmediate(gameData);
                 UnityEngine.Object.DestroyImmediate(ownShipObject);
                 UnityEngine.Object.DestroyImmediate(enemyBaseObject);
             }
@@ -4260,7 +4258,7 @@ namespace EmpireAtWar.Tests.Editor
             var clock = new BattleClock(null);
             var ownShipObject = new GameObject("Own ship");
             var enemyBaseObject = new GameObject("Enemy base");
-            var gameData = ScriptableObject.CreateInstance<GameData>();
+            var gameData = new BattleSession();
             var hazards = new TestHazards();
             var navigation = new ShipNavigationService(new RetreatObstacleProvider(), hazards,
                 new OfflineSession(PlayerId.None));
@@ -4301,7 +4299,6 @@ namespace EmpireAtWar.Tests.Editor
             {
                 clock.Restore(0f);
                 navigation.Dispose();
-                UnityEngine.Object.DestroyImmediate(gameData);
                 UnityEngine.Object.DestroyImmediate(ownShipObject);
                 UnityEngine.Object.DestroyImmediate(enemyBaseObject);
             }
@@ -4316,7 +4313,7 @@ namespace EmpireAtWar.Tests.Editor
             int ownShipsCount, int ownSquadronsCount, float hostileStrength, bool knownDefender)
         {
             var objects = new List<GameObject>();
-            var gameData = ScriptableObject.CreateInstance<GameData>();
+            var gameData = new BattleSession();
             var hazards = new TestHazards();
             var navigation = new ShipNavigationService(new RetreatObstacleProvider(), hazards,
                 new OfflineSession(PlayerId.None));
@@ -4380,7 +4377,6 @@ namespace EmpireAtWar.Tests.Editor
             finally
             {
                 navigation.Dispose();
-                UnityEngine.Object.DestroyImmediate(gameData);
                 foreach (GameObject obj in objects) UnityEngine.Object.DestroyImmediate(obj);
             }
         }

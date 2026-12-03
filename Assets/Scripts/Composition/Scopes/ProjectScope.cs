@@ -43,7 +43,7 @@ namespace EmpireAtWar.Composition
 
         private AddressableHandleLoader _assetLoader;
 
-        public GameData GameData { get; private set; }
+        public BattleSession Session { get; private set; } = new BattleSession();
         public IAssetHandleLoader AssetLoader => _assetLoader;
         public BattleAssetPreloader BattlePreloader { get; private set; }
 
@@ -60,19 +60,15 @@ namespace EmpireAtWar.Composition
             {
                 await _assetLoader.InitializeAsync(cancellationToken);
                 BattlePreloader = new BattleAssetPreloader(_assetLoader, new UiBattlePreload());
-                assets.BeginPreload<GameData>(nameof(GameData));
                 assets.BeginPreload<SceneData>(nameof(SceneData));
                 assets.BeginPreload<MusicAudioData>(nameof(MusicAudioData));
                 //todo: review "MusicSource" -magic string + BeginPreload with GameObject but not specific type - no addressables key (asset mapping)
                 assets.BeginPreload<GameObject>("MusicSource");
                 BeginMainMenuPreload(assets);
                 await assets.CompletePreloadsAsync(cancellationToken);
-                GameData = Instantiate(assets.Load<GameData>(nameof(GameData)));//todo:why GameData instantiated here
-                                                                                //- even if BattlePreloader needed it -
-                                                                                //we need find another way to do it - not mix dependency injection and monobehaviour instantiation
                 SceneType scene = assets.Load<SceneData>(nameof(SceneData)).GetCurrentScene();
                 if (scene == SceneType.Battle)
-                    await BattlePreloader.PrepareAsync(GameData.Battle, GameData.PendingBattleSave != null, cancellationToken);
+                    await BattlePreloader.PrepareAsync(Session.Battle, Session.PendingBattleSave != null, cancellationToken);
                 cancellationToken.ThrowIfCancellationRequested();
                 Build();
             }
@@ -94,7 +90,7 @@ namespace EmpireAtWar.Composition
             using var marker = CONFIGURE_MARKER.Auto();
             builder.RegisterInstance(Assets);
             builder.RegisterInstance(hardPointHealthSettings.CreateBudget());
-            builder.RegisterInstance(GameData).AsImplementedInterfaces().AsSelf();
+            builder.RegisterInstance(Session).AsImplementedInterfaces().AsSelf();
             AssetRegistrations.RegisterShared<SceneData>(builder, Assets);// todo: review - why using static helpers here . what's the point
             builder.RegisterInstance(audioMixer);
             builder.RegisterInstance(uiSfxData);
@@ -157,11 +153,6 @@ namespace EmpireAtWar.Composition
             failures.Attempt(base.OnDestroy);
             if (BattlePreloader != null) failures.Attempt(BattlePreloader.Dispose);
             if (_assetLoader != null) failures.Attempt(_assetLoader.Dispose);
-            failures.Attempt(() =>
-            {
-                if (Application.isPlaying) Destroy(GameData);
-                else DestroyImmediate(GameData);
-            });
             failures.ThrowIfAny();
         }
     }
