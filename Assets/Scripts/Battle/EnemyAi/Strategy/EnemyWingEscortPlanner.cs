@@ -147,7 +147,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool IsNearOwnShip(Vector3 position)
         {
             foreach (Vector3 ship in _ownShipPositions)
-                if (PlanarDistanceSquared(ship, position) <= ESCORT_THREAT_RADIUS * ESCORT_THREAT_RADIUS) return true;
+                if (EnemyZoneGeometry.PlanarDistanceSquared(ship, position) <= ESCORT_THREAT_RADIUS * ESCORT_THREAT_RADIUS) return true;
             return false;
         }
 
@@ -157,7 +157,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (sighting.UnitTypeId.IsSquadron && _playerRoster.IsHostile(_owner.Id, sighting.Owner) &&
                     _intel.GetConfidence(sighting, now) > 0f &&
-                    PlanarDistanceSquared(position, ToVector(sighting.Position)) <=
+                    EnemyZoneGeometry.PlanarDistanceSquared(position, ToVector(sighting.Position)) <=
                     ESCORT_THREAT_RADIUS * ESCORT_THREAT_RADIUS)
                     return true;
             }
@@ -180,11 +180,5 @@ namespace EmpireAtWar.Battle.EnemyAi
                    timeToClearStrikecraft <= CombatMatchup.TimeToDestroy(_squadronForce, HostileShips);
         }
 
-        private static float PlanarDistanceSquared(Vector3 a, Vector3 b)
-        {
-            Vector3 offset = a - b;
-            offset.y = 0f;
-            return offset.sqrMagnitude;
-        }
     }
 }

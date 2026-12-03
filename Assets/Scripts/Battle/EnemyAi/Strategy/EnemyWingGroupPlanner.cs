@@ -158,8 +158,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             List<EnemyWingGroup> outerGroups = _assignments.OuterGroups;
             foreach (ReinforcementZone zone in _zones.Zones)
                 if (zone.IsCapturable && !zone.IsMain) outerGroups.Add(new EnemyWingGroup(EnemyWingRole.Outer, zone));
-            outerGroups.Sort((left, right) => PlanarDistanceSquared(left.HomeZone.Center, home)
-                .CompareTo(PlanarDistanceSquared(right.HomeZone.Center, home)));
+            outerGroups.Sort((left, right) => EnemyZoneGeometry.PlanarDistanceSquared(left.HomeZone.Center, home)
+                .CompareTo(EnemyZoneGeometry.PlanarDistanceSquared(right.HomeZone.Center, home)));
         }
 
         /// <summary>
@@ -236,7 +236,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 ReinforcementZone zone = candidate.HomeZone;
                 if (zone == group.AbandonedZone || !HasTargetsIn(zone) || IsWorkedByOther(zone, group)) continue;
-                float distance = PlanarDistanceSquared(zone.Center, from);
+                float distance = EnemyZoneGeometry.PlanarDistanceSquared(zone.Center, from);
                 if (distance >= bestDistance) continue;
                 best = zone;
                 bestDistance = distance;
@@ -347,11 +347,5 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _assignments.CaptureAssignments.PrioritizeArea(ToVector(ToPoint(zone.Center)), 2f * zone.Radius);
         }
 
-        private static float PlanarDistanceSquared(Vector3 a, Vector3 b)
-        {
-            Vector3 offset = a - b;
-            offset.y = 0f;
-            return offset.sqrMagnitude;
-        }
     }
 }

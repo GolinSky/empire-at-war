@@ -50,6 +50,13 @@ namespace EmpireAtWar.Battle.EnemyAi
             return offset.magnitude;
         }
 
+        internal static float PlanarDistanceSquared(Vector3 a, Vector3 b)
+        {
+            Vector3 offset = a - b;
+            offset.y = 0f;
+            return offset.sqrMagnitude;
+        }
+
         private static float DistanceSquared(Vector3 first, Vector3 second)
         {
             Vector3 offset = first - second;

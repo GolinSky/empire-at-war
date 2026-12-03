@@ -72,7 +72,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             position = _beacon ?? default;
             return _assignments.PatrolWing != null && _beacon.HasValue &&
-                   PlanarDistanceSquared(_assignments.PatrolWing.WorldPosition, position) <=
+                   EnemyZoneGeometry.PlanarDistanceSquared(_assignments.PatrolWing.WorldPosition, position) <=
                    BEACON_ARRIVED_RADIUS * BEACON_ARRIVED_RADIUS;
         }
 
@@ -235,7 +235,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool SeesHostileShip(Vector3 position)
         {
             foreach (Vector3 ship in _seenShips)
-                if (PlanarDistanceSquared(ship, position) <= PATROL_SIGHT_RADIUS * PATROL_SIGHT_RADIUS) return true;
+                if (EnemyZoneGeometry.PlanarDistanceSquared(ship, position) <= PATROL_SIGHT_RADIUS * PATROL_SIGHT_RADIUS) return true;
             return false;
         }
 
@@ -261,10 +261,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (!_patrolSafety.IsOutsideHostileBlock(point)) return false;
             foreach (ReinforcementZone zone in _zones.Zones)
                 if (_playerRoster.IsHostile(_owner.Id, zone.Owner) &&
-                    PlanarDistanceSquared(zone.Center, point) < BEACON_RELAY_CLEARANCE * BEACON_RELAY_CLEARANCE)
+                    EnemyZoneGeometry.PlanarDistanceSquared(zone.Center, point) < BEACON_RELAY_CLEARANCE * BEACON_RELAY_CLEARANCE)
                     return false;
             foreach (Vector3 ship in _seenShips)
-                if (PlanarDistanceSquared(ship, point) < BEACON_SHIP_CLEARANCE * BEACON_SHIP_CLEARANCE) return false;
+                if (EnemyZoneGeometry.PlanarDistanceSquared(ship, point) < BEACON_SHIP_CLEARANCE * BEACON_SHIP_CLEARANCE) return false;
             return true;
         }
 
@@ -327,11 +327,5 @@ namespace EmpireAtWar.Battle.EnemyAi
             return closest < float.MaxValue;
         }
 
-        private static float PlanarDistanceSquared(Vector3 a, Vector3 b)
-        {
-            Vector3 offset = a - b;
-            offset.y = 0f;
-            return offset.sqrMagnitude;
-        }
     }
 }

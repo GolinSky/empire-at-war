@@ -230,12 +230,12 @@ namespace EmpireAtWar.Battle.EnemyAi
             float station = float.PositiveInfinity;
             foreach (AiWorldSnapshot.Entry entry in _worldSnapshot.Bases)
                 if (entry.Owner == _owner.Id)
-                    station = Mathf.Min(station, PlanarDistanceSquared(entry.Position, position));
+                    station = Mathf.Min(station, EnemyZoneGeometry.PlanarDistanceSquared(entry.Position, position));
             if (float.IsPositiveInfinity(station)) return false;
             IReadOnlyList<AiWorldSnapshot.Entry> owned = _worldSnapshot.GetOwnedUnits(_owner.Id);
             for (int i = 0; i < owned.Count; i++)
                 if (owned[i].UnitTypeId.IsShip && !owned[i].IsPlayerBase &&
-                    PlanarDistanceSquared(owned[i].Position, position) < station) return false;
+                    EnemyZoneGeometry.PlanarDistanceSquared(owned[i].Position, position) < station) return false;
             return true;
         }
 
@@ -351,7 +351,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     _reachedHolds.Remove(squadron);
                 if (KeepsFight(squadron, target)) return;
                 float entry = hold ? HOLD_ENTRY_SCALE * holdRadius : 0f;
-                bool insideEntry = PlanarDistanceSquared(squadron.WorldPosition, target) <= entry * entry;
+                bool insideEntry = EnemyZoneGeometry.PlanarDistanceSquared(squadron.WorldPosition, target) <= entry * entry;
                 if (hold && insideEntry) _reachedHolds[squadron] = target;
                 if (hold && EnemyWingOrderRules.ReturnsByMove(_reachedHolds.ContainsKey(squadron), insideEntry))
                     _entityLocator.GetEntity(squadron.EntityId).GetFacade<IMoveFacade>().MoveTo(target);
@@ -374,12 +374,6 @@ namespace EmpireAtWar.Battle.EnemyAi
         private static bool KeepsFight(ISquadronFacade squadron, Vector3 point) =>
             EnemyWingOrderRules.KeepsFight(squadron.IsEngaging, squadron.WorldPosition, point, squadron.IdleLeashRadius);
 
-        private static float PlanarDistanceSquared(Vector3 a, Vector3 b)
-        {
-            Vector3 offset = a - b;
-            offset.y = 0f;
-            return offset.sqrMagnitude;
-        }
 
         private void Release(ISquadronFacade squadron)
         {

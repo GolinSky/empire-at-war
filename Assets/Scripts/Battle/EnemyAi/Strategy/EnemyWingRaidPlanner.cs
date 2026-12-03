@@ -111,7 +111,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (ReinforcementZone zone in _zones.Zones)
             {
                 if (!zone.IsCapturable || !_playerRoster.IsAllied(zone.Owner, _owner.Id)) continue;
-                float distance = PlanarDistanceSquared(zone.Center, idleBombers[0].WorldPosition);
+                float distance = EnemyZoneGeometry.PlanarDistanceSquared(zone.Center, idleBombers[0].WorldPosition);
                 if (distance >= nearest) continue;
                 nearest = distance;
                 hold = ToVector(ToPoint(zone.Center));
@@ -135,7 +135,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     !_playerRoster.IsHostile(_owner.Id, attacked.Owner) ||
                     !attacked.TryGetFacade(out IUnitTypeFacade type) || !type.UnitTypeId.IsShip ||
                     !_vision.IsVisible(_owner.Id, attacked)) continue;
-                float distance = PlanarDistanceSquared(attacked.GetFacade<IEntityTransformFacade>().Transform.position, origin);
+                float distance = EnemyZoneGeometry.PlanarDistanceSquared(attacked.GetFacade<IEntityTransformFacade>().Transform.position, origin);
                 if (distance >= nearest) continue;
                 nearest = distance;
                 target = attacked;
@@ -199,7 +199,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     !_playerRoster.IsHostile(_owner.Id, target.Owner) || target.Status.IsDestroyed) continue;
                 anyMine = true;
                 Vector3 position = ToVector(mine.Position);
-                float score = damage / Mathf.Max(1f, Mathf.Sqrt(PlanarDistanceSquared(origin, position)));
+                float score = damage / Mathf.Max(1f, Mathf.Sqrt(EnemyZoneGeometry.PlanarDistanceSquared(origin, position)));
                 if (score <= bestScore || !WinsRaid(position)) continue;
                 best = mine;
                 bestScore = score;
@@ -240,7 +240,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 AiWorldSnapshot.Entry entry = structures[i];
                 if (!EnemyZoneObjectiveCollector.IsArmedHostileStructure(entry, _playerRoster, _vision, _owner.Id) ||
                     group.Zone != null && !EnemyZoneGeometry.IsInZone(group.Zone, entry.Position)) continue;
-                float distance = PlanarDistanceSquared(origin, entry.Position);
+                float distance = EnemyZoneGeometry.PlanarDistanceSquared(origin, entry.Position);
                 if (distance >= bestDistance) continue;
                 best = entry;
                 bestDistance = distance;
@@ -277,14 +277,8 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private bool IncludeTargetDefender(HostileSighting sighting) =>
             _playerRoster.IsHostile(_owner.Id, sighting.Owner) &&
-            PlanarDistanceSquared(ToVector(sighting.Position), _ratedTarget) <=
+            EnemyZoneGeometry.PlanarDistanceSquared(ToVector(sighting.Position), _ratedTarget) <=
             EnemyZoneObjectiveCollector.DEFENDER_REACH * EnemyZoneObjectiveCollector.DEFENDER_REACH;
 
-        private static float PlanarDistanceSquared(Vector3 a, Vector3 b)
-        {
-            Vector3 offset = a - b;
-            offset.y = 0f;
-            return offset.sqrMagnitude;
-        }
     }
 }
