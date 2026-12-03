@@ -1,6 +1,6 @@
 using System;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Entities.Squadrons.EntityFacades;
+using EmpireAtWar.Battle.Entities.Squadrons;
 
 namespace EmpireAtWar.Services.ShipAbilities.Abilities
 {

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Reflection;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.ViewComponents.Squadrons;
 using NUnit.Framework;
 using UnityEngine;
 

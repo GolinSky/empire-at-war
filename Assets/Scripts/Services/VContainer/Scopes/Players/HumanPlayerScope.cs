@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Entities.Heroes;
@@ -12,7 +13,6 @@ using EmpireAtWar.Services.Networking;
 using EmpireAtWar.Services.Player;
 using EmpireAtWar.Services.Reinforcement;
 using EmpireAtWar.Services.Saves;
-using EmpireAtWar.Services.Squadrons;
 using EmpireAtWar.Services.SuperWeapons;
 using EmpireAtWar.Services.Audio;
 using EmpireAtWar.Services.BattleNotifications;

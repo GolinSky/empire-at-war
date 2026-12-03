@@ -1,0 +1,14 @@
+using UnityEngine;
+using EmpireAtWar.Battle.Entities;
+
+namespace EmpireAtWar.Battle.Entities.Squadrons
+{
+    /// <summary>Read-only: where the squadron's simulated fighters are, independent of the root transform.</summary>
+    public interface ISquadronFighterSpreadFacade : IEntityFacade
+    {
+        /// <summary>Centroid of the living fighters in the local flight simulation.</summary>
+        Vector3 FighterCentroid { get; }
+
+        float LoiterRadius { get; }
+    }
+}

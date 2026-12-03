@@ -24,7 +24,7 @@ public static class BuildISDIRemakePreview
                 for(int member=0;member<count;member++)
                 {
                     var model=(GameObject)PrefabUtility.InstantiatePrefab(visual,root.transform);
-                    if(!ship){var slot=EmpireAtWar.Components.Squadrons.Flight.SquadronFormation.GetSlot(member,5);model.transform.localPosition=new Vector3(slot.X,slot.Y,slot.Z);}
+                    if(!ship){var slot=EmpireAtWar.Battle.Entities.Squadrons.SquadronFormation.GetSlot(member,5);model.transform.localPosition=new Vector3(slot.X,slot.Y,slot.Z);}
                 }
                 foreach(var renderer in root.GetComponentsInChildren<MeshRenderer>(true).Where(r=>r.enabled && r.sharedMaterials.Any(m=>m.shader.name!="EmpireAtWar/Ship Lit")))renderer.enabled=false;
                 var renderers=root.GetComponentsInChildren<MeshRenderer>(true).Where(r=>r.enabled).ToArray();

@@ -1,16 +1,12 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.Radar;
-using EmpireAtWar.Components.Squadrons.Flight;
-using EmpireAtWar.Components.Squadrons.Health;
-using EmpireAtWar.Components.Squadrons.Icon;
-using EmpireAtWar.Entities.Squadrons;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Utils;
-using EmpireAtWar.ViewComponents.Squadrons;
 using MPUIKIT;
 using UnityEditor;
 using UnityEditor.SceneManagement;

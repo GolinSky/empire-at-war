@@ -1,4 +1,5 @@
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.Capture;
 using System.Collections.Generic;
@@ -12,7 +13,6 @@ using EmpireAtWar.Models.SkirmishCamera;
 using EmpireAtWar.Services.ReinforcementZones;
 using EmpireAtWar.Services.Saves;
 using EmpireAtWar.Services.SpawnBlocking;
-using EmpireAtWar.Services.Squadrons;
 using EmpireAtWar.Utils;
 using EmpireAtWar.Views.ReinforcementZones;
 using NUnit.Framework;

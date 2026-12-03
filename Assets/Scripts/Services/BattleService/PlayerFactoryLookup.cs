@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Entities.DefendPlatform;
 using EmpireAtWar.Entities.MiningFacility;
-using EmpireAtWar.Entities.Squadrons;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
 using UnityEngine;

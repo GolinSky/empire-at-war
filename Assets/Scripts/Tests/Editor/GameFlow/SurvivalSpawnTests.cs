@@ -1,8 +1,8 @@
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Entities.Squadrons;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.SkirmishCamera;
 using NUnit.Framework;

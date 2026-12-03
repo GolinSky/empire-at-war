@@ -1,5 +1,6 @@
 using System;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.Capture;
 using EmpireAtWar.Utils;
@@ -12,7 +13,6 @@ using EmpireAtWar.Presenters.ReinforcementZones;
 using EmpireAtWar.Services.Camera;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Services.SpawnBlocking;
-using EmpireAtWar.Services.Squadrons;
 using EmpireAtWar.Views.ReinforcementZones;
 using UnityEngine;
 using UnityEngine.Serialization;

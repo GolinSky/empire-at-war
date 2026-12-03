@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Entities.Squadrons.EntityFacades;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Services.Networking.Messages;
 using EmpireAtWar.Services.Saves;
 using UnityEngine;

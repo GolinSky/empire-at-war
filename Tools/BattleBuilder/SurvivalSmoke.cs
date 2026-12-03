@@ -47,7 +47,7 @@ public static class SurvivalSmoke
             if (entity.TryGetFacade<IDestroyFacade>(out var destroy)) destroy.Destroy();
             else
             {
-                var health = (EmpireAtWar.Components.Squadrons.Health.SquadronHealthComponent)entity.HealthModel;
+                var health = (EmpireAtWar.Battle.Entities.Squadrons.SquadronHealthComponent)entity.HealthModel;
                 foreach (var member in health.HardPointModels)
                 {
                     health.ApplyDamage(1000000000, EmpireAtWar.Battle.Combat.DamageType.PointDefense, member.Id);

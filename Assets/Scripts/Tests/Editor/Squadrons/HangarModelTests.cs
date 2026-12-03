@@ -2,11 +2,10 @@ using System.Collections.Generic;
 using System.Reflection;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Components.Hangar;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Networking;
-using EmpireAtWar.Services.Squadrons;
 using NUnit.Framework;
 using UnityEngine;
 

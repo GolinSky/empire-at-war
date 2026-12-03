@@ -1,5 +1,5 @@
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Components.Hangar;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
 using UnityEngine;

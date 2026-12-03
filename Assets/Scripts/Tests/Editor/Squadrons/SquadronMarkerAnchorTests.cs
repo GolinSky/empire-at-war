@@ -1,4 +1,4 @@
-using EmpireAtWar.Components.Squadrons.Icon;
+using EmpireAtWar.Battle.Entities;
 using NUnit.Framework;
 using UnityEngine;
 

@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-using EmpireAtWar.Components.Hangar;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Models.MiniMap;
 using EmpireAtWar.Presenters.MiniMap;
 using VContainer;

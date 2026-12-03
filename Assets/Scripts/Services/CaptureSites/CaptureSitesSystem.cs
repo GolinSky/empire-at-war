@@ -1,4 +1,5 @@
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.Capture;
 using EmpireAtWar.Services.Tooltip;
@@ -10,7 +11,6 @@ using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Services.Camera;
 using EmpireAtWar.Services.Input;
-using EmpireAtWar.Services.Squadrons;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;
 using EmpireAtWar.Services.SpawnBlocking;

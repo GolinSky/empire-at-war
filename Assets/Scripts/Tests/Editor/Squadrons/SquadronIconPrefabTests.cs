@@ -1,5 +1,6 @@
+using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Components.Selection.Marquee;
-using EmpireAtWar.Components.Squadrons.Icon;
 using DG.Tweening;
 using NUnit.Framework;
 using UnityEditor;

@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.Services.ShipAbilities.Abilities;
-using EmpireAtWar.ViewComponents.Squadrons;
 using ShipEntity = EmpireAtWar.Battle.Entities.Ships.Ship;
 
 namespace EmpireAtWar.Editor.Balance

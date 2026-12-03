@@ -1,5 +1,6 @@
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.CoreGameUi;
@@ -29,7 +30,6 @@ using EmpireAtWar.Services.Saves;
 using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.Services.Stations;
 using EmpireAtWar.Services.SuperWeapons;
-using EmpireAtWar.Components.Hangar;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Ui.Base;
 using NUnit.Framework;

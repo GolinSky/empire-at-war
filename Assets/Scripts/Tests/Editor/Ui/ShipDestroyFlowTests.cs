@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Components.Hangar;
 using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Entities.Popups;
 using EmpireAtWar.Entities.ShipUi;

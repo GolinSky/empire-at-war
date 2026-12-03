@@ -1,8 +1,8 @@
 using System;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Entities.Capture;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Services.Squadrons;
 using EmpireAtWar.Utils;
 using NUnit.Framework;
 using UnityEngine;

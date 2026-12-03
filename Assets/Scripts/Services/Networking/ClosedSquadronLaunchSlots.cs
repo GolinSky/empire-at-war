@@ -1,4 +1,4 @@
-using EmpireAtWar.Services.Squadrons;
+using EmpireAtWar.Battle.Entities.Squadrons;
 
 namespace EmpireAtWar.Services.Networking
 {

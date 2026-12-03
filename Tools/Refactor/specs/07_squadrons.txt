@@ -1,0 +1,10 @@
+# W4 commit 7: Battle/Entities/Squadrons (+ marker layer -> Shared/Markers, C5)
+move Components/Squadron Battle/Entities/Squadrons EmpireAtWar.Battle.Entities.Squadrons
+move Components/Squadron/Icon Battle/Entities/Shared/Markers EmpireAtWar.Battle.Entities
+move Components/Squadron/Icon/SquadronIconComponent.cs Battle/Entities/Squadrons/Icon EmpireAtWar.Battle.Entities.Squadrons
+move Components/Hangar Battle/Entities/Squadrons/Hangar EmpireAtWar.Battle.Entities.Squadrons
+move Entities/Squadron Battle/Entities/Squadrons EmpireAtWar.Battle.Entities.Squadrons
+move Entities/Squadron/EntityFacades Battle/Entities/Squadrons/Facades EmpireAtWar.Battle.Entities.Squadrons
+move Services/Squadron Battle/Entities/Squadrons EmpireAtWar.Battle.Entities.Squadrons
+move Components/ViewComponents/Squadron Battle/Entities/Squadrons/Visuals EmpireAtWar.Battle.Entities.Squadrons
+move Components/ViewComponents/Health/FighterTorpedoHardPoint.cs Battle/Entities/Squadrons/Visuals EmpireAtWar.Battle.Entities.Squadrons

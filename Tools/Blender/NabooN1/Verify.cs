@@ -2,13 +2,9 @@ using System.Linq;
 using System.Text;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Components.Squadrons.Flight;
-using EmpireAtWar.Components.Squadrons.Health;
 using EmpireAtWar.Entities.Reinforcement;
-using EmpireAtWar.Entities.Squadrons.Data;
-using EmpireAtWar.ViewComponents.Health;
-using EmpireAtWar.ViewComponents.Squadrons;
 using UnityEditor;
 using UnityEngine;
 

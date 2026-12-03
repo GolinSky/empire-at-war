@@ -1,8 +1,8 @@
 using System.Linq;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Editor.Balance;
-using EmpireAtWar.ViewComponents.Squadrons;
 using UnityEditor;
 using UnityEngine;
 

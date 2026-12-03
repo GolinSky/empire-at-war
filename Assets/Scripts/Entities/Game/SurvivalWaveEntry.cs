@@ -1,6 +1,6 @@
 using System;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Entities.Squadrons;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using UnityEngine;
 
 namespace EmpireAtWar.Entities.Game

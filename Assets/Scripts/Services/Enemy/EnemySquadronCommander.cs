@@ -1,13 +1,13 @@
 using System;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Controllers.Game;
 using System.Collections.Generic;
 using EmpireAtWar.Entities.BaseEntity.Orders;
 using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
-using EmpireAtWar.Entities.Squadrons;
 using EmpireAtWar.Services.ReinforcementZones;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;

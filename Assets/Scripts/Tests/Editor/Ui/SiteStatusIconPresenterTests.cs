@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
-using EmpireAtWar.Components.Squadrons.Icon;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Entities.CinematicCamera.Model;
 using EmpireAtWar.Entities.MiniMap;

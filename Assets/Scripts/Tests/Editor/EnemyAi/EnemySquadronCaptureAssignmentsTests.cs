@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Entities.Squadrons;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Services.Enemy;
 using NUnit.Framework;
 using UnityEngine;

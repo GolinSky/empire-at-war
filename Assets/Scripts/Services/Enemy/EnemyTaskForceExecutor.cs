@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
@@ -11,7 +12,6 @@ using UnityEngine;
 using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 using EmpireAtWar.Entities.BaseEntity.Orders;
 using EmpireAtWar.Services.TacticalMarkers;
-using EmpireAtWar.Components.Hangar;
 
 namespace EmpireAtWar.Services.Enemy
 {

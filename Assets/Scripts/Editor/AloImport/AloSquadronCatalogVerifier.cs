@@ -1,6 +1,6 @@
 using System;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Entities.Squadrons.Data;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Repository.Data;
 using Newtonsoft.Json.Linq;
 using UnityEditor;

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Components.Hangar;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Entities.BaseEntity.Orders;
 using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Entities.Ship.Abilities;

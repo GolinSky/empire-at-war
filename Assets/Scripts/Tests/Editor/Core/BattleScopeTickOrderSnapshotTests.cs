@@ -83,11 +83,11 @@ namespace EmpireAtWar.Tests.Editor
             "EmpireAtWar.Services.Audio.InterfaceSfxService",
             "EmpireAtWar.Battle.Combat.BoltFlightBatch",
             "EmpireAtWar.Battle.Combat.ShotPoolPrewarmer",
-            "EmpireAtWar.Services.Squadrons.SquadronOrderScheduler",
+            "EmpireAtWar.Battle.Entities.Squadrons.SquadronOrderScheduler",
             "EmpireAtWar.Battle.Combat.IncomingMissileRegistry",
             "EmpireAtWar.Components.Ship.Health.Overlay.HealthOverlayPresenter",
             "EmpireAtWar.Services.Camera.CameraService",
-            "EmpireAtWar.Components.Squadrons.Icon.BattleMarkerLayer",
+            "EmpireAtWar.Battle.Entities.BattleMarkerLayer",
             "EmpireAtWar.Services.Input.PointerGestures",
             "EmpireAtWar.Services.Camera.CameraInput",
             "EmpireAtWar.Services.Battle.SelectionInput",
@@ -102,7 +102,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             "0 EmpireAtWar.Services.ShipAbilities.PlayerAutoPowerService",
             "0 EmpireAtWar.Battle.Combat.BoltFlightBatch",
-            "0 EmpireAtWar.ViewComponents.Squadrons.FighterPoseBatch",
+            "0 EmpireAtWar.Battle.Entities.Squadrons.FighterPoseBatch",
         };
 
         private GameObject _root;

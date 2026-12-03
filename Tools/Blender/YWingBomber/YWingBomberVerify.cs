@@ -5,14 +5,11 @@ using UnityEditor.AddressableAssets;
 using UnityEngine;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Entities.Squadrons.Data;
-using EmpireAtWar.ViewComponents.Squadrons;
 using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Reinforcement;
-using EmpireAtWar.Components.Squadrons.Health;
-using EmpireAtWar.Components.Squadrons.Flight;
 using EmpireAtWar.Components.TeamColor;
 public static class YWingBomberVerify
 {

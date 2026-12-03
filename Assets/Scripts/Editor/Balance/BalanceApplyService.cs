@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using EmpireAtWar.Battle.Entities.Ships;
-using EmpireAtWar.Entities.Squadrons.Data;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using UnityEditor;
 using UnityEngine;
 

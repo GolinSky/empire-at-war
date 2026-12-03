@@ -3,7 +3,7 @@
 using System.Linq;
 using System.Text;
 using EmpireAtWar.Battle.Combat;
-using EmpireAtWar.Entities.Squadrons.Data;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using UnityEditor;
 using UnityEngine;
 
@@ -41,14 +41,14 @@ var loadout = new SerializedObject(data).FindProperty("weaponLoadout");
 Check(loadout.arraySize == 1 && loadout.GetArrayElementAtIndex(0).FindPropertyRelative("weaponType").intValue == (int)WeaponType.TriFighterLaser
     && loadout.GetArrayElementAtIndex(0).FindPropertyRelative("count").intValue == guns.Length, "data: loadout count == mounts (8)");
 var root = view.GetComponents<MonoBehaviour>();
-Check(Items(view.GetComponent<EmpireAtWar.Components.Squadrons.Flight.SquadronFlightComponent>(), "fighters").SequenceEqual(fighters.OrderBy(f => f.Id)), "view: flight fighters list");
-Check(Items(view.GetComponent<EmpireAtWar.Components.Squadrons.Health.SquadronHealthComponent>(), "fighters").SequenceEqual(fighters.OrderBy(f => f.Id)), "view: health fighters list");
+Check(Items(view.GetComponent<EmpireAtWar.Battle.Entities.Squadrons.SquadronFlightComponent>(), "fighters").SequenceEqual(fighters.OrderBy(f => f.Id)), "view: flight fighters list");
+Check(Items(view.GetComponent<EmpireAtWar.Battle.Entities.Squadrons.SquadronHealthComponent>(), "fighters").SequenceEqual(fighters.OrderBy(f => f.Id)), "view: health fighters list");
 Check(Items(view.GetComponentInChildren<WeaponComponent>(true), "hardPoints").Length == 8 && Items(view.GetComponentInChildren<WeaponComponent>(true), "hardPoints").All(g => g != null), "view: weapon hardPoints 8");
 var fog = Items(view.GetComponent<EmpireAtWar.Battle.Vision.FogVisibilityComponent>(), "renderers");
 Check(fog.Length == 8 && fog.All(r => r != null && ((Renderer)r).enabled && r.name == "objObject02_LOD2"), "view: fog renderers = 8 hulls");
 Check(Items(view.GetComponent<EmpireAtWar.Battle.Entities.EntityBindings>(), "<Injectables>k__BackingField").Length == 16
     && Items(view.GetComponent<EmpireAtWar.Battle.Entities.EntityBindings>(), "<Injectables>k__BackingField").All(o => o != null), "view: 16 injectables (fighter + gun)");
-var icon = (UnityEngine.UI.Image)new SerializedObject(view.GetComponent<EmpireAtWar.Components.Squadrons.Icon.SquadronIconComponent>()).FindProperty("iconImage").objectReferenceValue;
+var icon = (UnityEngine.UI.Image)new SerializedObject(view.GetComponent<EmpireAtWar.Battle.Entities.Squadrons.SquadronIconComponent>()).FindProperty("iconImage").objectReferenceValue;
 Check(icon.sprite != null && icon.sprite.name == "TriFighterIcon", "view: world icon sprite TriFighterIcon");
 Check(NoMissing(view), "view: no missing scripts");
 foreach (var fighter in fighters)

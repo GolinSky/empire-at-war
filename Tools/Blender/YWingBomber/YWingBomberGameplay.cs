@@ -4,15 +4,11 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.TeamColor;
-using EmpireAtWar.Components.Squadrons.Health;
-using EmpireAtWar.Components.Squadrons.Flight;
-using EmpireAtWar.Components.Squadrons.Icon;
 using EmpireAtWar.Components.Ship.Selection;
-using EmpireAtWar.Entities.Squadrons.Data;
 using EmpireAtWar.Services.ShipAbilities;
-using EmpireAtWar.ViewComponents.Squadrons;
 using Object = UnityEngine.Object;
 
 public static class YWingBomberGameplay

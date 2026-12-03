@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Components.Squadrons.Flight;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

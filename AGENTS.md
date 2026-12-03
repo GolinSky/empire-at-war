@@ -320,7 +320,7 @@ Run the tests for the areas a change touches, not the whole suite. Every EditMod
 | `Battle/Combat`, `Battle/Entities/Shared` (`CombatModifiers`), `Components/ViewComponents`, `Core/Pooling` | `Combat` |
 | `Battle/Health`, `Components/Health`, `Services/UnitExplosion` | `Health` |
 | `Battle/Entities/Ships`, `Entities/Ship/Abilities`, `Entities/SpaceStation`, `Entities/DefendPlatform`, `Editor/Ship` | `Ships` |
-| `Components/Squadron`, `Components/Hangar`, `Entities/Squadron`, `Services/Squadron`, `Editor/Squadron` | `Squadrons` |
+| `Battle/Entities/Squadrons`, `Battle/Entities/Shared/Markers`, `Editor/Squadron` | `Squadrons` |
 | `Services/ShipAbilities`, `Entities/SuperWeapon`, `Services/SuperWeapons`, `Entities/Cheats`, `Services/Cheats` | `Abilities` |
 | `Entities/Capture*`, `Entities/ReinforcementZones`, `Services/CaptureSites`, `Services/ReinforcementZones`, `Editor/CaptureSites` | `Capture` |
 | `Entities/Economy`, `Entities/MiningFacility`, `Entities/Reinforcement`, `Entities/Faction`, `Services/Economy`, `Services/Reinforcement`, `Services/Faction`, `Services/Station`, `Components/Construction` | `Economy` |

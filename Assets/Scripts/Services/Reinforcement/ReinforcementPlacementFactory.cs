@@ -1,12 +1,11 @@
 using System;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Entities.Reinforcement;
 using EmpireAtWar.Entities.DefendPlatform;
 using EmpireAtWar.Entities.MiningFacility;
 using EmpireAtWar.Entities.SpaceStation;
-using EmpireAtWar.Entities.Squadrons;
-using EmpireAtWar.Services.Squadrons;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.Reinforcement;

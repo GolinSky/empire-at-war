@@ -5,10 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Components.Squadrons.Flight;
-using EmpireAtWar.ViewComponents.Squadrons;
-using EmpireAtWar.Entities.Squadrons;
-using EmpireAtWar.Entities.Squadrons.Data;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Utils;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -141,13 +138,13 @@ try
         fighters.Add(fighter); guns.Add(gun);
         hullRenderers.Add(model.GetComponentsInChildren<MeshRenderer>(true).Single(r => r.enabled));
     }
-    FieldList(root.GetComponent<EmpireAtWar.Components.Squadrons.Flight.SquadronFlightComponent>(), "fighters", fighters);
-    FieldList(root.GetComponent<EmpireAtWar.Components.Squadrons.Health.SquadronHealthComponent>(), "fighters", fighters);
+    FieldList(root.GetComponent<EmpireAtWar.Battle.Entities.Squadrons.SquadronFlightComponent>(), "fighters", fighters);
+    FieldList(root.GetComponent<EmpireAtWar.Battle.Entities.Squadrons.SquadronHealthComponent>(), "fighters", fighters);
     FieldList(root.GetComponentInChildren<WeaponComponent>(true), "hardPoints", guns);
     FieldList(root.GetComponent<EmpireAtWar.Battle.Vision.FogVisibilityComponent>(), "renderers", hullRenderers);
     var bindings = root.GetComponent<EmpireAtWar.Battle.Entities.EntityBindings>();
     FieldList(bindings, "<Injectables>k__BackingField", fighters.SelectMany(f => new Object[] { f, guns[fighters.IndexOf(f)] }).ToList());
-    var icon = new SerializedObject(root.GetComponent<EmpireAtWar.Components.Squadrons.Icon.SquadronIconComponent>());
+    var icon = new SerializedObject(root.GetComponent<EmpireAtWar.Battle.Entities.Squadrons.SquadronIconComponent>());
     ((UnityEngine.UI.Image)icon.FindProperty("iconImage").objectReferenceValue).sprite = AssetDatabase.LoadAssetAtPath<Sprite>(ICON);
     PrefabUtility.SaveAsPrefabAsset(root, VIEW);
 }

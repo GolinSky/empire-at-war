@@ -5,9 +5,9 @@ using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEngine;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
 using Newtonsoft.Json.Linq;
-using EmpireAtWar.Components.Hangar;
 
 public static class InspectLiberator
 {

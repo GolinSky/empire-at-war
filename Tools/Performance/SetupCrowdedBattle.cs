@@ -37,7 +37,7 @@ public static class SetupCrowdedBattle
             state = scope.Container.Resolve<EmpireAtWar.Controllers.Game.SkirmishStateModel>().State.ToString(),
             time = Time.time,
             ships = Object.FindObjectsByType<EmpireAtWar.Battle.Entities.Ships.Ship>().Length,
-            squadrons = Object.FindObjectsByType<EmpireAtWar.Entities.Squadrons.Squadron>().Count(s => s.gameObject.activeInHierarchy),
+            squadrons = Object.FindObjectsByType<EmpireAtWar.Battle.Entities.Squadrons.Squadron>().Count(s => s.gameObject.activeInHierarchy),
             weapons = Object.FindObjectsByType<EmpireAtWar.Battle.Combat.WeaponComponent>().Length,
             local = Object.FindAnyObjectByType<LocalPlayerScope>() != null,
             enemy = Object.FindAnyObjectByType<AiPlayerScope>() != null
@@ -120,13 +120,13 @@ public static class SetupCrowdedBattle
                 if (Object.FindObjectsByType<EmpireAtWar.Battle.Entities.Ships.Ship>().Length >= 80) break;
             }
         }
-        var spawner = ai.Resolve<EmpireAtWar.Services.Squadrons.ISquadronSpawner>();
+        var spawner = ai.Resolve<EmpireAtWar.Battle.Entities.Squadrons.ISquadronSpawner>();
         var entities = battle.Resolve<IEntityLocator>();
         Vector3 home = entities.Entities.First(e => e.Owner == owner && e.IsPlayerBase())
             .GetFacade<IEntityTransformFacade>().Transform.position;
         int squadronsAdded = 0;
         var types = roster.Squadrons.ToArray();
-        while (Object.FindObjectsByType<EmpireAtWar.Entities.Squadrons.Squadron>().Length < 320 && squadronsAdded < 320)
+        while (Object.FindObjectsByType<EmpireAtWar.Battle.Entities.Squadrons.Squadron>().Length < 320 && squadronsAdded < 320)
         {
             var pair = types[squadronsAdded % types.Length];
             Vector2 offset = Random.insideUnitCircle * 500f;

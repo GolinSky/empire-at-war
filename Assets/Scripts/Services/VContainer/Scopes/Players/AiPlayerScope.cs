@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Entities.EnemyFaction.Models;
@@ -9,7 +10,6 @@ using EmpireAtWar.Services.Factory;
 using EmpireAtWar.Services.Networking.States;
 using EmpireAtWar.Services.Player;
 using EmpireAtWar.Services.Saves;
-using EmpireAtWar.Services.Squadrons;
 using EmpireAtWar.Services.TacticalMarkers;
 using UnityEngine;
 using global::VContainer;

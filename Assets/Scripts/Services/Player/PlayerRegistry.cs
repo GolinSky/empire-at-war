@@ -1,11 +1,11 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Controllers.Economy;
 using EmpireAtWar.Entities.EnemyFaction.Controllers;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.Reinforcement;
 using EmpireAtWar.Services.CaptureSites;
-using EmpireAtWar.Services.Squadrons;
 
 namespace EmpireAtWar.Services.Player
 {

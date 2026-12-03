@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Components.Squadrons.Health;
 using EmpireAtWar.Services.Saves;
 
 namespace EmpireAtWar.Editor.BattleSimulator

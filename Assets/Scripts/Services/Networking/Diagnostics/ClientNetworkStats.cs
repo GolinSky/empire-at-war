@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Entities.Squadrons.EntityFacades;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Networking.Messages;
 using Mirror;

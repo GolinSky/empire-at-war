@@ -3,7 +3,6 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Entities.DefendPlatform;
 using EmpireAtWar.Entities.EnemyFaction.Models;
-using EmpireAtWar.Entities.Squadrons;
 using EmpireAtWar.Models.Factions;
 using NUnit.Framework;
 

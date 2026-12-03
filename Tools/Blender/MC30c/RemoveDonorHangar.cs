@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
-using EmpireAtWar.Components.Hangar;
+using EmpireAtWar.Battle.Entities.Squadrons;
 
 public static class RemoveMC30cDonorHangar
 {

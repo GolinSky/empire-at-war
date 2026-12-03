@@ -1,13 +1,9 @@
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Components.Hangar;
 using EmpireAtWar.Components.Ship.Selection;
-using EmpireAtWar.Components.Squadrons.Flight;
-using EmpireAtWar.Components.Squadrons.Health;
-using EmpireAtWar.Components.Squadrons.Icon;
-using EmpireAtWar.ViewComponents.Squadrons;
 using EmpireAtWar.ViewComponents.Weapon;
 using UnityEngine;
 

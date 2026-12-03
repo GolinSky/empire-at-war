@@ -1,5 +1,5 @@
 using System;
-using EmpireAtWar.Components.Squadrons.Icon;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.CinematicCamera.Model;
 using EmpireAtWar.Entities.MiniMap;
 using EmpireAtWar.Lifecycle;

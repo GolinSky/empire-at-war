@@ -1,7 +1,6 @@
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Entities.Reinforcement;
-using EmpireAtWar.Services.Squadrons;
-using EmpireAtWar.Entities.Squadrons;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.Reinforcement;
 using UnityEngine;

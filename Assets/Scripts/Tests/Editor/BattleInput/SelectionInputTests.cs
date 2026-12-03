@@ -1,5 +1,6 @@
 using System;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Tests.Editor;
 using EmpireAtWar.Models.Players;
@@ -16,7 +17,6 @@ using EmpireAtWar.Services.Selection;
 using EmpireAtWar.Services.Factions;
 using EmpireAtWar.Services.ControlGroups;
 using EmpireAtWar.Services.Saves;
-using EmpireAtWar.Entities.Squadrons;
 using EmpireAtWar.Views.MiniMap;
 using EmpireAtWar.Entities.MiniMap;
 using NUnit.Framework;

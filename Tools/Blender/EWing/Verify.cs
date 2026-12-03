@@ -3,9 +3,9 @@ using System.IO;
 using System.Linq;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Editor.Balance;
 using EmpireAtWar.Editor.Rendering;
-using EmpireAtWar.ViewComponents.Squadrons;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -78,7 +78,7 @@ public static class EWingVerify
         {
             for (int i = 0; i < 4; i++)
             {
-                var slot = EmpireAtWar.Components.Squadrons.Flight.SquadronFormation.GetSlot(i, 5f);
+                var slot = EmpireAtWar.Battle.Entities.Squadrons.SquadronFormation.GetSlot(i, 5f);
                 var model = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(VISUAL), scene);
                 model.transform.position = new Vector3(slot.X, slot.Y, slot.Z);
                 objects.Add(model);

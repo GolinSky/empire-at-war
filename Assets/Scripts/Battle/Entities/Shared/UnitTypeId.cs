@@ -1,5 +1,5 @@
 using System;
-using EmpireAtWar.Entities.Squadrons;
+using EmpireAtWar.Battle.Entities.Squadrons;
 
 namespace EmpireAtWar.Battle.Entities
 {

@@ -1,9 +1,8 @@
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Components.Squadrons.Icon;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Entities.Squadrons.EntityFacades;
 using EmpireAtWar.Entities.SuperWeapons;
 using EmpireAtWar.Entities.UnitActions;
 using EmpireAtWar.Entities.UnitActions.Model;

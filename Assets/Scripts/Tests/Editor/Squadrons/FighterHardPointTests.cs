@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Reflection;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.ViewComponents.Squadrons;
 using NUnit.Framework;
 using UnityEngine;
 using VContainer;

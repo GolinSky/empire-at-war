@@ -1,16 +1,13 @@
 using System.Linq;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Components.Squadrons.Flight;
-using EmpireAtWar.Components.Squadrons.Health;
-using EmpireAtWar.Entities.Squadrons.Data;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Reinforcement;
 using EmpireAtWar.Models.ShipUi;
 using EmpireAtWar.Repository.Data;
 using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.Services.ShipAbilities.Abilities;
-using EmpireAtWar.ViewComponents.Squadrons;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.AddressableAssets;

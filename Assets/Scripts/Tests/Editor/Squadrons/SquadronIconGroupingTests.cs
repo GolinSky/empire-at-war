@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Threading;
-using EmpireAtWar.Components.Squadrons.Icon;
+using EmpireAtWar.Battle.Entities;
 using NUnit.Framework;
 using UnityEngine;
 
