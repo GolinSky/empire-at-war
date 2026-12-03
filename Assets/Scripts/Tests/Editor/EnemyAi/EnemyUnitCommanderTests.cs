@@ -309,17 +309,12 @@ namespace EmpireAtWar.Tests.Editor
             EnemySquadronCommander commander = new EnemySquadronCommander(Array.Empty<IEnemyCaptureObjectiveSource>(), null, locator, roster,
                 null, catalog, null, new TeamIntelRegistry(), roster.Get(TestPlayers.Enemy), null, null,
                 battleState, new AiWorldSnapshot(locator), new EnemyAiScheduler(battleState), null, UnlimitedFocusFireSlots.Instance);
-            MethodInfo discover = typeof(EnemySquadronCommander).GetMethod("TrackOwnedSquadrons",
-                BindingFlags.Instance | BindingFlags.NonPublic);
-            MethodInfo track = typeof(EnemySquadronCommander).GetMethod("Track",
-                BindingFlags.Instance | BindingFlags.NonPublic, null, new[] { typeof(ISquadronFacade), typeof(SquadronType) }, null);
-            var tracked = (Dictionary<ISquadronFacade, CommandedSquadron>)typeof(EnemySquadronCommander)
-                .GetField("_squadrons", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(commander);
+            Dictionary<ISquadronFacade, CommandedSquadron> tracked = commander.Assignments.Squadrons;
             try
             {
-                discover.Invoke(commander, null);
-                discover.Invoke(commander, null);
-                track.Invoke(commander, new object[] { reserve, SquadronType.Vulture });
+                commander.TrackOwnedSquadrons();
+                commander.TrackOwnedSquadrons();
+                commander.Track(reserve, SquadronType.Vulture);
                 Assert.That(tracked.Keys, Is.EquivalentTo(new[] { reserve }));
                 Assert.That(tracked[reserve].Profile, Is.SameAs(profile));
                 Assert.That(reserve.ReleaseListeners, Is.EqualTo(1));
@@ -329,7 +324,7 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(tracked, Is.Empty);
                 Assert.That(reserve.ReleaseListeners, Is.Zero);
                 locator.AddEntity(reserve);
-                discover.Invoke(commander, null);
+                commander.TrackOwnedSquadrons();
                 Assert.That(tracked.Keys, Is.EquivalentTo(new[] { reserve }));
                 Assert.That(reserve.ReleaseListeners, Is.EqualTo(1));
             }
@@ -354,23 +349,17 @@ namespace EmpireAtWar.Tests.Editor
             EnemySquadronCommander commander = new EnemySquadronCommander(Array.Empty<IEnemyCaptureObjectiveSource>(), null, locator, roster,
                 null, catalog, null, new TeamIntelRegistry(), roster.Get(TestPlayers.Enemy), null, null,
                 battleState, new AiWorldSnapshot(locator), new EnemyAiScheduler(battleState), null, UnlimitedFocusFireSlots.Instance);
-            var tracked = (Dictionary<ISquadronFacade, CommandedSquadron>)typeof(EnemySquadronCommander)
-                .GetField("_squadrons", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(commander);
-            MethodInfo issueOrder = typeof(EnemySquadronCommander).GetMethod("IssueOrder",
-                BindingFlags.Instance | BindingFlags.NonPublic);
+            Dictionary<ISquadronFacade, CommandedSquadron> tracked = commander.Assignments.Squadrons;
             FakeSquadron purchased = new FakeSquadron(2, TestPlayers.Enemy);
             try
             {
-                typeof(EnemySquadronCommander).GetMethod("TrackOwnedSquadrons",
-                    BindingFlags.Instance | BindingFlags.NonPublic).Invoke(commander, null);
-                typeof(EnemySquadronCommander).GetMethod("Track", BindingFlags.Instance | BindingFlags.NonPublic,
-                        null, new[] { typeof(ISquadronFacade), typeof(SquadronType) }, null)
-                    .Invoke(commander, new object[] { purchased, SquadronType.Vulture });
+                commander.TrackOwnedSquadrons();
+                commander.Track(purchased, SquadronType.Vulture);
 
                 Assert.That(tracked[hangar].IsHangarLaunched, Is.True);
                 Assert.That(tracked[purchased].IsHangarLaunched, Is.False);
 
-                issueOrder.Invoke(commander, new object[] { hangar });
+                commander.IssueOrder(hangar);
                 Assert.That(hangar.OrdersReceived, Is.Zero, "A guarding hangar squadron must stay with its carrier.");
             }
             finally { commander.LateDispose(); }
@@ -396,8 +385,7 @@ namespace EmpireAtWar.Tests.Editor
                 new ForceCompositionBuilder(locator, null, snapshot), null, new ScoutPlacement(), new TeamIntelRegistry(),
                 roster.Get(TestPlayers.Enemy), null, null,
                 battleState, snapshot, new EnemyAiScheduler(battleState), null, UnlimitedFocusFireSlots.Instance);
-            var tracked = (Dictionary<ISquadronFacade, CommandedSquadron>)typeof(EnemySquadronCommander)
-                .GetField("_squadrons", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(commander);
+            Dictionary<ISquadronFacade, CommandedSquadron> tracked = commander.Assignments.Squadrons;
             var fighter = new UnitCombatProfile(ShipClass.Fighter, 1f, 0f, new float[ForceComposition.ClassSlots],
                     new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
             for (int i = 0; i < squadronCount; i++)
@@ -408,14 +396,12 @@ namespace EmpireAtWar.Tests.Editor
                     : new CommandedSquadron(fighter, null));
             }
 
-            foreach (string step in new[] { "CollectCaptureTargets", "UpdateGroups", "AssignCaptureTargets" })
-                typeof(EnemySquadronCommander).GetMethod(step, BindingFlags.Instance | BindingFlags.NonPublic)
-                    .Invoke(commander, null);
+            commander.GroupPlanner.CollectCaptureTargets();
+            commander.GroupPlanner.UpdateGroups();
+            commander.GroupPlanner.AssignCaptureTargets();
 
-            var scout = (ISquadronFacade)typeof(EnemySquadronCommander)
-                .GetField("_scout", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(commander);
-            var assignments = (EnemySquadronCaptureAssignments)typeof(EnemySquadronCommander)
-                .GetField("_captureAssignments", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(commander);
+            ISquadronFacade scout = commander.Assignments.Scout;
+            EnemySquadronCaptureAssignments assignments = commander.Assignments.CaptureAssignments;
             Assert.That(scout != null, Is.EqualTo(expectsScout));
             int capturers = 0;
             foreach (ISquadronFacade squadron in tracked.Keys)
@@ -467,9 +453,7 @@ namespace EmpireAtWar.Tests.Editor
                 new FormationPoint(0f, 200f), 100f, 0f, 1f, Time.time));
             intel.Get(owner.Team).ReportMine(new HostileSighting(outerMine.Id, default, outerMine.Owner,
                 new FormationPoint(0f, 300f), 100f, 0f, 1f, Time.time));
-            BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-            var tracked = (Dictionary<ISquadronFacade, CommandedSquadron>)typeof(EnemySquadronCommander)
-                .GetField("_squadrons", flags).GetValue(commander);
+            Dictionary<ISquadronFacade, CommandedSquadron> tracked = commander.Assignments.Squadrons;
             for (int i = 0; i < 3; i++)
             {
                 var wing = new FakeSquadron(i + 1, owner.Id);
@@ -478,19 +462,18 @@ namespace EmpireAtWar.Tests.Editor
             }
 
             // Same order as a decision pass: groups first, raiders before capture targets.
-            foreach (string step in new[] { "CollectCaptureTargets", "UpdateGroups", "AssignRaiders", "AssignCaptureTargets" })
-                typeof(EnemySquadronCommander).GetMethod(step, flags).Invoke(commander, null);
+            commander.GroupPlanner.CollectCaptureTargets();
+            commander.GroupPlanner.UpdateGroups();
+            commander.RaidPlanner.AssignRaiders();
+            commander.GroupPlanner.AssignCaptureTargets();
 
-            var raids = (Dictionary<ISquadronFacade, HostileSighting>)typeof(EnemySquadronCommander)
-                .GetField("_raids", flags).GetValue(commander);
+            Dictionary<ISquadronFacade, HostileSighting> raids = commander.Assignments.Raids;
             Assert.That(raids.Count, Is.EqualTo(expectedRaids));
             Assert.That(raids.Values.Select(raid => raid.EntityId).Distinct().Count(), Is.EqualTo(expectedMines),
                 "A group's raiders go to one mine together; two groups never take the same mine.");
-            var outer = (List<EnemyWingGroup>)typeof(EnemySquadronCommander).GetField("_outerGroups", flags)
-                .GetValue(commander);
+            List<EnemyWingGroup> outer = commander.Assignments.OuterGroups;
             Assert.That(raids.Keys, Is.SubsetOf(outer.SelectMany(group => group.Members)), "Only outer groups raid.");
-            var assignments = (EnemySquadronCaptureAssignments)typeof(EnemySquadronCommander)
-                .GetField("_captureAssignments", flags).GetValue(commander);
+            EnemySquadronCaptureAssignments assignments = commander.Assignments.CaptureAssignments;
             Assert.That(raids.Keys.Count(squadron => assignments.TryGetTarget(squadron, out _)), Is.Zero);
         }
 
@@ -506,9 +489,7 @@ namespace EmpireAtWar.Tests.Editor
             var commander = new EnemySquadronCommander(Array.Empty<IEnemyCaptureObjectiveSource>(), zones,
                 locator, roster, null, null, null, new TeamIntelRegistry(), roster.Get(TestPlayers.Enemy), null, null,
                 battleState, snapshot, new EnemyAiScheduler(battleState), null, UnlimitedFocusFireSlots.Instance);
-            BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-            var tracked = (Dictionary<ISquadronFacade, CommandedSquadron>)typeof(EnemySquadronCommander)
-                .GetField("_squadrons", flags).GetValue(commander);
+            Dictionary<ISquadronFacade, CommandedSquadron> tracked = commander.Assignments.Squadrons;
             var fighter = new UnitCombatProfile(ShipClass.Fighter, 1f, 0f, new float[ForceComposition.ClassSlots],
                     new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
             var bomber = new UnitCombatProfile(ShipClass.Bomber, 1f, 0f, new float[ForceComposition.ClassSlots],
@@ -522,11 +503,10 @@ namespace EmpireAtWar.Tests.Editor
             }
             commander.SetOuterWingCount(2);
 
-            typeof(EnemySquadronCommander).GetMethod("UpdateGroups", flags).Invoke(commander, null);
+            commander.GroupPlanner.UpdateGroups();
 
-            var outer = (List<EnemyWingGroup>)typeof(EnemySquadronCommander).GetField("_outerGroups", flags)
-                .GetValue(commander);
-            var centre = (EnemyWingGroup)typeof(EnemySquadronCommander).GetField("_centreGroup", flags).GetValue(commander);
+            List<EnemyWingGroup> outer = commander.Assignments.OuterGroups;
+            EnemyWingGroup centre = commander.Assignments.CentreGroup;
             Assert.That(outer.Count, Is.EqualTo(2), "One group per outer zone.");
             Assert.That(outer[0].HomeZone, Is.SameAs(zones.Zones[1]), "The nearer outer zone is listed first.");
             Assert.That(outer[0].Members, Is.EquivalentTo(new[] { wings[0], wings[2], wings[4] }));
@@ -536,7 +516,7 @@ namespace EmpireAtWar.Tests.Editor
             tracked.Remove(wings[1]);
             var replacement = new FakeSquadron(6, TestPlayers.Enemy);
             tracked.Add(replacement, new CommandedSquadron(fighter, null));
-            typeof(EnemySquadronCommander).GetMethod("UpdateGroups", flags).Invoke(commander, null);
+            commander.GroupPlanner.UpdateGroups();
             Assert.That(outer[1].Members, Does.Contain(replacement), "A rebought wing rejoins the group that lost one.");
         }
 
@@ -553,27 +533,22 @@ namespace EmpireAtWar.Tests.Editor
             var commander = new EnemySquadronCommander(Array.Empty<IEnemyCaptureObjectiveSource>(), zones,
                 locator, roster, null, null, null, new TeamIntelRegistry(), roster.Get(TestPlayers.Enemy), null, null,
                 battleState, snapshot, new EnemyAiScheduler(battleState), null, UnlimitedFocusFireSlots.Instance);
-            BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-            var tracked = (Dictionary<ISquadronFacade, CommandedSquadron>)typeof(EnemySquadronCommander)
-                .GetField("_squadrons", flags).GetValue(commander);
-            var assignments = (EnemySquadronCaptureAssignments)typeof(EnemySquadronCommander)
-                .GetField("_captureAssignments", flags).GetValue(commander);
+            Dictionary<ISquadronFacade, CommandedSquadron> tracked = commander.Assignments.Squadrons;
+            EnemySquadronCaptureAssignments assignments = commander.Assignments.CaptureAssignments;
             var fighter = new UnitCombatProfile(ShipClass.Fighter, 1f, 0f, new float[ForceComposition.ClassSlots],
                 new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
             tracked.Add(new FakeSquadron(1, TestPlayers.Enemy), new CommandedSquadron(fighter, null));
             tracked.Add(new FakeSquadron(2, TestPlayers.Enemy), new CommandedSquadron(fighter, null));
-            var outer = (List<EnemyWingGroup>)typeof(EnemySquadronCommander).GetField("_outerGroups", flags)
-                .GetValue(commander);
-            MethodInfo updateGroups = typeof(EnemySquadronCommander).GetMethod("UpdateGroups", flags);
+            List<EnemyWingGroup> outer = commander.Assignments.OuterGroups;
 
             assignments.AddTarget(far);
             assignments.AddTarget(near);
-            for (int pass = 0; pass < 3; pass++) updateGroups.Invoke(commander, null);
+            for (int pass = 0; pass < 3; pass++) commander.GroupPlanner.UpdateGroups();
             ReinforcementZone farZone = outer[1].Zone;
 
             assignments.ClearTargets();
             assignments.AddTarget(near);
-            updateGroups.Invoke(commander, null);
+            commander.GroupPlanner.UpdateGroups();
 
             Assert.That(farZone, Is.SameAs(zones.Zones[0]),
                 "The far group keeps its zone across passes although the nearer zone also has targets.");
@@ -607,12 +582,10 @@ namespace EmpireAtWar.Tests.Editor
                 var commander = new EnemySquadronCommander(Array.Empty<IEnemyCaptureObjectiveSource>(), null, locator,
                     roster, null, catalog, null, new TeamIntelRegistry(), roster.Get(TestPlayers.Enemy), null, null,
                     battleState, new AiWorldSnapshot(locator), new EnemyAiScheduler(battleState), null, UnlimitedFocusFireSlots.Instance);
-                var tracked = (Dictionary<ISquadronFacade, CommandedSquadron>)typeof(EnemySquadronCommander)
-                    .GetField("_squadrons", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(commander);
+                Dictionary<ISquadronFacade, CommandedSquadron> tracked = commander.Assignments.Squadrons;
                 try
                 {
-                    typeof(EnemySquadronCommander).GetMethod("TrackOwnedSquadrons",
-                        BindingFlags.Instance | BindingFlags.NonPublic).Invoke(commander, null);
+                    commander.TrackOwnedSquadrons();
 
                     Assert.That(tracked[wing].IsHangarLaunched, Is.EqualTo(expectsCarrierWing));
                 }
@@ -643,19 +616,15 @@ namespace EmpireAtWar.Tests.Editor
             var commander = new EnemySquadronCommander(Array.Empty<IEnemyCaptureObjectiveSource>(), null, locator, roster,
                 new ForceCompositionBuilder(locator, catalog, snapshot), catalog, null, new TeamIntelRegistry(),
                 roster.Get(TestPlayers.Enemy), null, null, battleState, snapshot, new EnemyAiScheduler(battleState), null, UnlimitedFocusFireSlots.Instance);
-            BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-            var tracked = (Dictionary<ISquadronFacade, CommandedSquadron>)typeof(EnemySquadronCommander)
-                .GetField("_squadrons", flags).GetValue(commander);
+            Dictionary<ISquadronFacade, CommandedSquadron> tracked = commander.Assignments.Squadrons;
             tracked.Add(free, new CommandedSquadron(fighter, null));
             tracked.Add(carrierWing, new CommandedSquadron(fighter, null, carrierWing));
-            ((List<IEntity>)typeof(EnemySquadronCommander).GetField("_escortTargets", flags).GetValue(commander))
-                .Add(new FakeEntity(new FakeHealthModel(null), TestPlayers.Enemy, 20));
-            ((ForceComposition)typeof(EnemySquadronCommander).GetField("_hostileStrikecraft", flags).GetValue(commander))
-                .AddNew(fighter, false);
+            commander.Assignments.EscortTargets.Add(new FakeEntity(new FakeHealthModel(null), TestPlayers.Enemy, 20));
+            commander.EscortPlanner.HostileStrikecraft.AddNew(fighter, false);
 
-            typeof(EnemySquadronCommander).GetMethod("AssignEscorts", flags).Invoke(commander, null);
+            commander.EscortPlanner.AssignEscorts();
 
-            var escorts = (HashSet<ISquadronFacade>)typeof(EnemySquadronCommander).GetField("_escorts", flags).GetValue(commander);
+            HashSet<ISquadronFacade> escorts = commander.Assignments.Escorts;
             Assert.That(escorts, Is.EquivalentTo(new ISquadronFacade[] { carrierWing }), "A free wing keeps capturing.");
         }
 
@@ -696,9 +665,7 @@ namespace EmpireAtWar.Tests.Editor
                     new ZoneSource(roster, -1, zoneCentre), locator, roster, forces, catalog, new ScoutPlacement(), intel,
                     owner, null, null, battleState, snapshot, new EnemyAiScheduler(battleState),
                     new VisionService(roster, fogEnabled: false), UnlimitedFocusFireSlots.Instance);
-                BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-                var tracked = (Dictionary<ISquadronFacade, CommandedSquadron>)typeof(EnemySquadronCommander)
-                    .GetField("_squadrons", flags).GetValue(commander);
+                Dictionary<ISquadronFacade, CommandedSquadron> tracked = commander.Assignments.Squadrons;
                 for (int i = 0; i < bombers; i++)
                 {
                     var wing = new FakeSquadron(i + 1, owner.Id);
@@ -706,11 +673,11 @@ namespace EmpireAtWar.Tests.Editor
                     tracked.Add(wing, new CommandedSquadron(bomber, null));
                 }
 
-                foreach (string step in new[] { "CollectCaptureTargets", "UpdateGroups", "AssignRaiders" })
-                    typeof(EnemySquadronCommander).GetMethod(step, flags).Invoke(commander, null);
+                commander.GroupPlanner.CollectCaptureTargets();
+                commander.GroupPlanner.UpdateGroups();
+                commander.RaidPlanner.AssignRaiders();
 
-                var raids = (Dictionary<ISquadronFacade, HostileSighting>)typeof(EnemySquadronCommander)
-                    .GetField("_raids", flags).GetValue(commander);
+                Dictionary<ISquadronFacade, HostileSighting> raids = commander.Assignments.Raids;
                 if (expectsRaid)
                 {
                     Assert.That(raids.Count, Is.EqualTo(bombers), "The bombers go in together.");
@@ -754,14 +721,10 @@ namespace EmpireAtWar.Tests.Editor
                     new ZoneSource(roster), locator, roster, new ForceCompositionBuilder(locator, catalog, snapshot),
                     catalog, new ScoutPlacement(), new TeamIntelRegistry(), owner, null, null, battleState, snapshot,
                     new EnemyAiScheduler(battleState), new VisionService(roster, fogEnabled: false), UnlimitedFocusFireSlots.Instance);
-                MethodInfo find = typeof(EnemySquadronCommander).GetMethod("TryFindShipFightTarget",
-                    BindingFlags.Instance | BindingFlags.NonPublic);
-                object[] arguments = { Vector3.zero, null };
-
-                bool found = (bool)find.Invoke(commander, arguments);
+                bool found = commander.RaidPlanner.TryFindShipFightTarget(Vector3.zero, out IEntity target);
 
                 Assert.That(found, Is.EqualTo(shipsAttacking));
-                Assert.That(arguments[1], shipsAttacking ? Is.SameAs(hostile) : Is.Null);
+                Assert.That(target, shipsAttacking ? Is.SameAs(hostile) : Is.Null);
             }
             finally
             {
@@ -797,20 +760,16 @@ namespace EmpireAtWar.Tests.Editor
                 var commander = new EnemySquadronCommander(Array.Empty<IEnemyCaptureObjectiveSource>(), zones,
                     locator, roster, forces, catalog, null, intel, owner, null, null, battleState, snapshot,
                     new EnemyAiScheduler(battleState), new VisionService(roster, fogEnabled: false), UnlimitedFocusFireSlots.Instance);
-                BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-                var tracked = (Dictionary<ISquadronFacade, CommandedSquadron>)typeof(EnemySquadronCommander)
-                    .GetField("_squadrons", flags).GetValue(commander);
-                var assignments = (EnemySquadronCaptureAssignments)typeof(EnemySquadronCommander)
-                    .GetField("_captureAssignments", flags).GetValue(commander);
+                Dictionary<ISquadronFacade, CommandedSquadron> tracked = commander.Assignments.Squadrons;
+                EnemySquadronCaptureAssignments assignments = commander.Assignments.CaptureAssignments;
                 tracked.Add(new FakeSquadron(1, owner.Id), new CommandedSquadron(Rated(ShipClass.Fighter, 1f, 1f), null));
                 tracked.Add(new FakeSquadron(2, owner.Id), new CommandedSquadron(Rated(ShipClass.Fighter, 1f, 1f), null));
 
                 // The near zone is already taken (own satellite, no target left); only the far zone has targets.
                 assignments.AddTarget(far);
-                typeof(EnemySquadronCommander).GetMethod("UpdateGroups", flags).Invoke(commander, null);
+                commander.GroupPlanner.UpdateGroups();
 
-                var outer = (List<EnemyWingGroup>)typeof(EnemySquadronCommander).GetField("_outerGroups", flags)
-                    .GetValue(commander);
+                List<EnemyWingGroup> outer = commander.Assignments.OuterGroups;
                 Assert.That(outer[0].HomeZone, Is.SameAs(zones.Zones[1]));
                 Assert.That(outer[1].Zone, Is.SameAs(zones.Zones[0]));
                 if (attacked)
@@ -910,20 +869,18 @@ namespace EmpireAtWar.Tests.Editor
             var commander = new EnemySquadronCommander(Array.Empty<IEnemyCaptureObjectiveSource>(), zones, locator,
                 roster, forces, catalog, new ScoutPlacement(), intel, owner, null, null, battleState, snapshot,
                 new EnemyAiScheduler(battleState), new VisionService(roster, fogEnabled: false), UnlimitedFocusFireSlots.Instance);
-            BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-            var tracked = (Dictionary<ISquadronFacade, CommandedSquadron>)typeof(EnemySquadronCommander)
-                .GetField("_squadrons", flags).GetValue(commander);
+            Dictionary<ISquadronFacade, CommandedSquadron> tracked = commander.Assignments.Squadrons;
             var wing = new FakeSquadron(1, owner.Id);
             locator.AddEntity(wing);
             tracked.Add(wing, new CommandedSquadron(fighter, null));
 
-            foreach (string step in new[] { "CollectCaptureTargets", "UpdateGroups", "AssignRaiders", "AssignCaptureTargets" })
-                typeof(EnemySquadronCommander).GetMethod(step, flags).Invoke(commander, null);
+            commander.GroupPlanner.CollectCaptureTargets();
+            commander.GroupPlanner.UpdateGroups();
+            commander.RaidPlanner.AssignRaiders();
+            commander.GroupPlanner.AssignCaptureTargets();
 
-            var outer = (List<EnemyWingGroup>)typeof(EnemySquadronCommander).GetField("_outerGroups", flags)
-                .GetValue(commander);
-            var assignments = (EnemySquadronCaptureAssignments)typeof(EnemySquadronCommander)
-                .GetField("_captureAssignments", flags).GetValue(commander);
+            List<EnemyWingGroup> outer = commander.Assignments.OuterGroups;
+            EnemySquadronCaptureAssignments assignments = commander.Assignments.CaptureAssignments;
             Assert.That(outer.Single().Members, Does.Contain(wing));
             Assert.That(outer.Single().Zone, Is.Null);
             Assert.That(assignments.TryGetTarget(wing, out Vector3 target), Is.True);
@@ -1019,9 +976,7 @@ namespace EmpireAtWar.Tests.Editor
                     new ZoneSource(roster, -1, zoneCentre), locator, roster, forces, catalog, new ScoutPlacement(), intel,
                     owner, null, null, battleState, snapshot, new EnemyAiScheduler(battleState),
                     new VisionService(roster, fogEnabled: false), UnlimitedFocusFireSlots.Instance);
-                BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-                var tracked = (Dictionary<ISquadronFacade, CommandedSquadron>)typeof(EnemySquadronCommander)
-                    .GetField("_squadrons", flags).GetValue(commander);
+                Dictionary<ISquadronFacade, CommandedSquadron> tracked = commander.Assignments.Squadrons;
                 var wings = new[] { new FakeSquadron(1, owner.Id), new FakeSquadron(2, owner.Id) };
                 foreach (FakeSquadron wing in wings)
                 {
@@ -1029,11 +984,11 @@ namespace EmpireAtWar.Tests.Editor
                     tracked.Add(wing, new CommandedSquadron(bomber, null));
                 }
 
-                foreach (string step in new[] { "CollectCaptureTargets", "UpdateGroups", "AssignRaiders" })
-                    typeof(EnemySquadronCommander).GetMethod(step, flags).Invoke(commander, null);
+                commander.GroupPlanner.CollectCaptureTargets();
+                commander.GroupPlanner.UpdateGroups();
+                commander.RaidPlanner.AssignRaiders();
 
-                var raids = (Dictionary<ISquadronFacade, HostileSighting>)typeof(EnemySquadronCommander)
-                    .GetField("_raids", flags).GetValue(commander);
+                Dictionary<ISquadronFacade, HostileSighting> raids = commander.Assignments.Raids;
                 if (expectsRaid)
                 {
                     Assert.That(raids.Keys, Is.EquivalentTo(wings), "The bombers go together.");

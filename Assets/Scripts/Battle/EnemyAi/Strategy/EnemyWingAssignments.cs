@@ -1,0 +1,69 @@
+using System.Collections.Generic;
+using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Squadrons;
+using EmpireAtWar.Battle.Orders;
+using EmpireAtWar.Battle.Players;
+using UnityEngine;
+
+namespace EmpireAtWar.Battle.EnemyAi
+{
+    /// <summary>
+    /// <see cref="EnemySquadronCommander"/>'s wing tables, one shared instance: what the planners write each decision
+    /// and what <c>IssueOrder</c> and <c>Release</c> read. <see cref="Squadrons"/> iteration order is behaviour: never
+    /// copy or rebuild it.
+    /// </summary>
+    internal sealed class EnemyWingAssignments
+    {
+        internal Dictionary<ISquadronFacade, CommandedSquadron> Squadrons { get; } =
+            new Dictionary<ISquadronFacade, CommandedSquadron>();
+        internal EnemySquadronCaptureAssignments CaptureAssignments { get; } = new EnemySquadronCaptureAssignments();
+        /// <summary>Wings spread over the capture targets outside their group zone; filled each capture pass.</summary>
+        internal List<ISquadronFacade> CaptureSquadrons { get; } = new List<ISquadronFacade>();
+        internal EnemyWingGroup CentreGroup { get; } = new EnemyWingGroup(EnemyWingRole.Centre);
+        // One group per outer zone, nearest home first.
+        internal List<EnemyWingGroup> OuterGroups { get; } = new List<EnemyWingGroup>();
+        internal HashSet<ISquadronFacade> Escorts { get; } = new HashSet<ISquadronFacade>();
+        internal List<IEntity> EscortTargets { get; } = new List<IEntity>();
+        internal int NextEscortTarget { get; set; }
+        internal Dictionary<ISquadronFacade, HostileSighting> Raids { get; } =
+            new Dictionary<ISquadronFacade, HostileSighting>();
+        // Bombers without a raid attack the ship their team's ships are fighting.
+        internal Dictionary<ISquadronFacade, IEntity> BomberStrikes { get; } = new Dictionary<ISquadronFacade, IEntity>();
+        // Bombers without a winnable mine hold at the centre of the nearest own held zone.
+        internal Dictionary<ISquadronFacade, Vector3> BomberHolds { get; } = new Dictionary<ISquadronFacade, Vector3>();
+
+        /// <summary>Squadron revealing fog because no build space is visible; null when none is needed.</summary>
+        internal ISquadronFacade Scout { get; set; }
+        internal Vector3 ScoutTarget { get; set; }
+        internal ISquadronFacade PatrolWing { get; set; }
+
+        internal Vector3? StationDefense { get; set; }
+        internal Vector3? ZoneScoutTarget { get; set; }
+        internal int OuterWingCount { get; set; } = 1;
+        internal bool WingPatrolEnabled { get; set; }
+
+        /// <summary>A wing takes commander orders unless it is a hangar wing still guarding its carrier.</summary>
+        internal static bool IsFree(CommandedSquadron commanded) =>
+            !commanded.IsHangarLaunched || commanded.Orders.CurrentOrder != UnitOrderType.Guard;
+
+        internal bool IsGrouped(ISquadronFacade wing)
+        {
+            if (CentreGroup.Members.Contains(wing)) return true;
+            foreach (EnemyWingGroup group in OuterGroups)
+                if (group.Members.Contains(wing)) return true;
+            return false;
+        }
+
+        internal Vector3 GetHome(AiWorldSnapshot worldSnapshot, PlayerId owner)
+        {
+            Vector3 fallback = default;
+            foreach (ISquadronFacade wing in Squadrons.Keys)
+            {
+                fallback = wing.WorldPosition;
+                break;
+            }
+            return EnemyShipTaskGroupPlanner.GetOpeningHome(worldSnapshot, owner, fallback);
+        }
+    }
+}
