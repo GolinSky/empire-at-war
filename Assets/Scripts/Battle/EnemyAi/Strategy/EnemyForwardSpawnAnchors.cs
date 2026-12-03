@@ -107,7 +107,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>The ranking and rejection rules on plain positions.</summary>
         /// <param name="plannedWave">A planned attack wave (W68): no deep or capital escort filter.</param>
-        public static bool Select(AnchorPicture picture, Vector3 task, bool capital, List<ForwardSpawnAnchor> anchors,
+        internal static bool Select(AnchorPicture picture, Vector3 task, bool capital, List<ForwardSpawnAnchor> anchors,
             bool plannedWave = false)
         {
             anchors.Clear();

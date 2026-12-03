@@ -215,12 +215,12 @@ namespace EmpireAtWar.Battle.EnemyAi
                 $"group={_groupId};phase={StrikeCycle.Phase};strikers={StrikeCycle.Strikers.Count};target={(StrikeCycle.Target == null ? 0 : StrikeCycle.Target.Id)};reason={StrikeCycle.Reason}"));
 
         /// <summary>States in which a group fights a hostile big ship: station defense, a local fight, a hunt or an assault.</summary>
-        public static bool IsStrikeState(EnemyStrategicState state) =>
+        private static bool IsStrikeState(EnemyStrategicState state) =>
             state is EnemyStrategicState.DefendBase or EnemyStrategicState.EngageLocal or
                 EnemyStrategicState.HuntFleet or EnemyStrategicState.AssaultBase;
 
         /// <summary>W48: under a last stand the fleet only defends the station, guards its gather point or fights locally.</summary>
-        public static bool IsLastStandState(EnemyStrategicState state) =>
+        internal static bool IsLastStandState(EnemyStrategicState state) =>
             state is EnemyStrategicState.DefendBase or EnemyStrategicState.GuardSite or
                 EnemyStrategicState.EngageLocal or EnemyStrategicState.RebuildFleet;
 

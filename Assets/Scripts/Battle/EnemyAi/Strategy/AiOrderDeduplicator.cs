@@ -367,7 +367,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>The point lies within 90° of the bearing from <paramref name="position"/> to the enemy.</summary>
-        public static bool IsTowardFight(Vector3 position, Vector3 enemy, Vector3 point) =>
+        internal static bool IsTowardFight(Vector3 position, Vector3 enemy, Vector3 point) =>
             (point.x - position.x) * (enemy.x - position.x) + (point.z - position.z) * (enemy.z - position.z) >= 0f;
 
         private static Vector3? PositionOf(IEntity entity) =>

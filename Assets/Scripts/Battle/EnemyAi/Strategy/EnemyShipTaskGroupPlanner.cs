@@ -505,7 +505,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>A site turned to the team since the last check: fewer open sites, or the zone newly held.</summary>
-        public static bool IsStallProgress(int previousOpenSites, bool previouslyHeld, int openSites, bool held) =>
+        internal static bool IsStallProgress(int previousOpenSites, bool previouslyHeld, int openSites, bool held) =>
             openSites < previousOpenSites || held && !previouslyHeld;
 
         private Vector3 GetPoolCentre()

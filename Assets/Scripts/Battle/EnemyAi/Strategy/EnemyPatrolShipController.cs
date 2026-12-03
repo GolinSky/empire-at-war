@@ -96,7 +96,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             return selected;
         }
 
-        public static bool CanPatrol(EnemyAiDifficulty difficulty, int shipCount, bool stationCritical) =>
+        internal static bool CanPatrol(EnemyAiDifficulty difficulty, int shipCount, bool stationCritical) =>
             difficulty != EnemyAiDifficulty.Easy && shipCount > 1 && !stationCritical;
 
         private void Log(IShipEntity ship, string action, string reason) => EnemyAiTelemetry.RecordEvent(

@@ -125,12 +125,12 @@ namespace EmpireAtWar.Battle.EnemyAi
             return found;
         }
 
-        public static bool CanTakeRepairSatellite(EnemyDefensePad pad) =>
+        private static bool CanTakeRepairSatellite(EnemyDefensePad pad) =>
             !pad.HasHostiles && pad.PointPads >= 2 && pad.HasTeamStructureInRepairRange && CountArmed(pad) >= 1 &&
             !Contains(pad.Existing, SiteFacilityType.RepairSatellite);
 
         /// <summary>Weapon satellites of the pad's point, built or constructing; a repair satellite is not one.</summary>
-        public static int CountArmed(EnemyDefensePad pad)
+        private static int CountArmed(EnemyDefensePad pad)
         {
             int armed = 0;
             foreach (SiteFacilityType existing in pad.Existing)

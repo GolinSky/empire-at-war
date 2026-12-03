@@ -123,7 +123,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>The strikers are faster than the target, or the station cover is closer than the target shoots.</summary>
-        public static bool CanBreakContact(in EnemyStrikeCycleInput input) =>
+        private static bool CanBreakContact(in EnemyStrikeCycleInput input) =>
             input.HasSafePoint && (input.SlowestStrikerSpeed > input.TargetSpeed ||
                 input.SafePointIsStationCover && input.SafePointDistance < input.TargetWeaponRange);
 

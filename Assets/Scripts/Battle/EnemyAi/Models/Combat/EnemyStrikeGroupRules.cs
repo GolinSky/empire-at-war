@@ -76,7 +76,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             shipClass is ShipClass.HeavyCruiser or ShipClass.Capital or ShipClass.BattleCruiser or ShipClass.Dreadnought;
 
         /// <summary>Hull and shield points per second <paramref name="force"/> removes from the target; 0 when it cannot destroy it.</summary>
-        public static float EffectiveDps(ForceComposition force, ShipClass targetClass, float hull, float shields)
+        private static float EffectiveDps(ForceComposition force, ShipClass targetClass, float hull, float shields)
         {
             float time = CombatMatchup.TimeToDestroyTarget(force, targetClass, hull, shields, null);
             return time >= CombatMatchup.MAX_TIME ? 0f : (hull + shields) / Math.Max(time, float.Epsilon);

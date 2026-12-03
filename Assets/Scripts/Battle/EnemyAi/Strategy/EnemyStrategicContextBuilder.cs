@@ -1555,7 +1555,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private static bool IsPrimaryStation(GameEntity entity) =>
             entity.IsPlayerBase() && !entity.TryGetFacade(out ISecondStationFacade _);
 
-        public static bool CanThreatenStation(float distance, float stationRadius, float hostileRadius, float weaponRange)
+        internal static bool CanThreatenStation(float distance, float stationRadius, float hostileRadius, float weaponRange)
         {
             return weaponRange > 0f && distance <= stationRadius + hostileRadius + weaponRange;
         }
