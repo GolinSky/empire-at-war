@@ -24,7 +24,7 @@ namespace EmpireAtWar.Services.Reinforcement
         private readonly ReinforcementPreviewFactory _previewFactory;
         private readonly ReinforcementModel _model;
         private readonly ReinforcementData _data;
-        private readonly PlayerFactionModel _playerFactionModel;
+        private readonly ProductionModel _playerFactionModel;
         private readonly ShipFactory _shipFactory;
         private readonly ISquadronSpawner _squadronSpawner;
         private readonly MiningFacilityFactory _miningFacilityFactory;
@@ -39,7 +39,7 @@ namespace EmpireAtWar.Services.Reinforcement
             ReinforcementPreviewFactory previewFactory,
             ReinforcementModel model,
             ReinforcementData data,
-            PlayerFactionModel playerFactionModel,
+            ProductionModel playerFactionModel,
             ShipFactory shipFactory,
             ISquadronSpawner squadronSpawner,
             MiningFacilityFactory miningFacilityFactory,

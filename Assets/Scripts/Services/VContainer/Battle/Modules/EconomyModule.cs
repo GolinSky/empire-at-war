@@ -47,7 +47,7 @@ namespace EmpireAtWar.Services.VContainer
         public void ConfigureLocalPlayer(IContainerBuilder builder, BattlePlayer player, Transform playerRoot)
         {
             builder.Register<EconomyUiController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<FactionUiController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+            builder.Register<ProductionUiController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<ShipBuildUiController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<CheatService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<CheatWorldService>(Lifetime.Singleton);
@@ -60,7 +60,7 @@ namespace EmpireAtWar.Services.VContainer
 
         private static void ConfigureHuman(IContainerBuilder builder)
         {
-            builder.Register<FactionService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+            builder.Register<ProductionService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<HumanProductionSaveSource>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<HumanProductionCommandHandler>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<PlayerEconomyReplicatedState>(Lifetime.Singleton).AsImplementedInterfaces();

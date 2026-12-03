@@ -21,16 +21,16 @@ namespace EmpireAtWar.Services.Networking.States
         private readonly PlayerSlot _owner;
         private readonly EconomyModel _economy;
         private readonly EconomyService _economyService;
-        private readonly PlayerFactionModel _faction;
-        private readonly FactionService _factionService;
+        private readonly ProductionModel _faction;
+        private readonly ProductionService _factionService;
         private readonly FactionResearchModel _research;
         private readonly IUnitRequestFactory _requests;
         private readonly FactionRoster _roster;
         private readonly StationLevelData _levels;
 
         public PlayerEconomyReplicatedState(ReplicatedStateRegistry registry, IMatchSession session, PlayerSlot owner,
-            EconomyModel economy, EconomyService economyService, PlayerFactionModel faction,
-            FactionService factionService, FactionResearchModel research, IUnitRequestFactory requests,
+            EconomyModel economy, EconomyService economyService, ProductionModel faction,
+            ProductionService factionService, FactionResearchModel research, IUnitRequestFactory requests,
             FactionRoster roster, StationLevelData levels) : base(registry, session)
         {
             _owner = owner;

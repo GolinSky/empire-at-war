@@ -23,7 +23,7 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models
 
         /// <summary>
         /// The human queue rule: at most <paramref name="maxCount"/> of the ID in production, on at most
-        /// <see cref="PlayerFactionModel.MAX_ACTIVE_PIPELINES"/> pipelines. A completed build held for deployment or
+        /// <see cref="ProductionModel.MAX_ACTIVE_PIPELINES"/> pipelines. A completed build held for deployment or
         /// placement is the human's reserve pool, not the queue, so it counts against neither (D6).
         /// </summary>
         public bool CanAdd(string requestId, int maxCount)
@@ -39,7 +39,7 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models
             }
 
             return queuedCount < maxCount &&
-                (_pipelineIds.Contains(requestId) || _pipelineIds.Count < PlayerFactionModel.MAX_ACTIVE_PIPELINES);
+                (_pipelineIds.Contains(requestId) || _pipelineIds.Count < ProductionModel.MAX_ACTIVE_PIPELINES);
         }
 
         public void Add(UnitRequest request, float timeLeft) => _builds.Add(new EnemyPendingBuild(request, timeLeft));
@@ -153,7 +153,7 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models
                         remaining = pipelineTime;
                     }
                     // Older saves may contain more pipelines than new purchases allow.
-                    else if (_remainingTime.Count >= PlayerFactionModel.MAX_ACTIVE_PIPELINES)
+                    else if (_remainingTime.Count >= ProductionModel.MAX_ACTIVE_PIPELINES)
                     {
                         i++;
                         continue;

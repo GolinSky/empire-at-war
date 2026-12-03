@@ -112,7 +112,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void HostedLevel_InitialSyncFailureUnsubscribesFromHost()
         {
-            var host = new PlayerFactionModel(null, null) { CurrentLevel = 5 };
+            var host = new ProductionModel(null, null) { CurrentLevel = 5 };
             var ally = new EnemyFactionModel(null, null);
             var failure = new InvalidOperationException("Initial ally level update failed");
             ally.OnLevelUpgraded += _ => throw failure;
@@ -126,7 +126,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void HostedLevel_CopiesInitialLevelAndChangesUntilDisposed()
         {
-            PlayerFactionModel host = new PlayerFactionModel(null, null) { CurrentLevel = 5 };
+            ProductionModel host = new ProductionModel(null, null) { CurrentLevel = 5 };
             EnemyFactionModel ally = new EnemyFactionModel(null, null);
             HostedFactionLevel binding = new HostedFactionLevel(host, ally);
             Assert.That(ally.CurrentLevel, Is.EqualTo(5));

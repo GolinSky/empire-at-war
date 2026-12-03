@@ -7,7 +7,7 @@ namespace EmpireAtWar.Tests.Editor
     // Collects every type one compiled type names, as outermost CLR full names: signatures, attributes (including
     // typeof and enum arguments), and method bodies (locals, catch types, and the operands of every instruction:
     // types, methods with their generic method arguments, fields). Generic instances are expanded, so List<Ship>
-    // names Ship and CreateUi<FactionUi>() names FactionUi. Nested and compiler-generated types fold into their
+    // names Ship and CreateUi<ProductionUi>() names ProductionUi. Nested and compiler-generated types fold into their
     // outermost type because the walk recurses into them.
     internal sealed class TypeReferenceCollector
     {

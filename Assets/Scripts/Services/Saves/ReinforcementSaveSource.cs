@@ -21,14 +21,14 @@ namespace EmpireAtWar.Services.Saves
     {
         private readonly ReinforcementModel _reinforcements;
         private readonly ReinforcementService _reinforcementService;
-        private readonly PlayerFactionModel _faction;
+        private readonly ProductionModel _faction;
         private readonly IUnitRequestFactory _requests;
         private readonly FactionRoster _roster;
         private readonly FactionCatalog _factions;
         private readonly StationLevelData _levels;
 
         public ReinforcementSaveSource(PlayerSaveRegistry registry, PlayerSlot owner, ReinforcementModel reinforcements,
-            ReinforcementService reinforcementService, PlayerFactionModel faction, IUnitRequestFactory requests,
+            ReinforcementService reinforcementService, ProductionModel faction, IUnitRequestFactory requests,
             FactionRoster roster, FactionCatalog factions, StationLevelData levels)
             : base(registry, owner)
         {
@@ -58,7 +58,7 @@ namespace EmpireAtWar.Services.Saves
                     request is SecondStationUnitRequest)
                     _faction.ReserveStructure(request);
                 // So does a built unique ship or squadron (hero, dreadnought): only one may be queued, in reserve or deployed.
-                if (PlayerFactionModel.IsUniqueRequest(request, out UnitTypeId unique))
+                if (ProductionModel.IsUniqueRequest(request, out UnitTypeId unique))
                     _faction.SetUniqueReserved(unique, true);
                 _reinforcementService.Add(request);
             }

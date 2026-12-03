@@ -7,14 +7,14 @@ namespace EmpireAtWar.Services.Tutorial
     public sealed class ResearchAffordableHintCondition : IPolledHintCondition
     {
         private readonly IFactionResearchModelObserver _research;
-        private readonly IPlayerFactionModelObserver _faction;
+        private readonly IProductionModelObserver _faction;
         private readonly IEconomyModelObserver _economy;
         private readonly bool? _isEconomy;
 
         public bool IsMet { get; private set; }
 
         public ResearchAffordableHintCondition(IFactionResearchModelObserver research,
-            IPlayerFactionModelObserver faction, IEconomyModelObserver economy, bool? isEconomy)
+            IProductionModelObserver faction, IEconomyModelObserver economy, bool? isEconomy)
         {
             _isEconomy = isEconomy;
             _research = research;

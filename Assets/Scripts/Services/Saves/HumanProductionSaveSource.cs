@@ -10,9 +10,9 @@ namespace EmpireAtWar.Services.Saves
     /// <summary>The human's station level, research and production queue; queued items are already paid for.</summary>
     public sealed class HumanProductionSaveSource : PlayerSaveSource
     {
-        private readonly PlayerFactionModel _faction;
+        private readonly ProductionModel _faction;
         private readonly FactionResearchModel _research;
-        private readonly FactionService _factionService;
+        private readonly ProductionService _factionService;
         private readonly IEconomyProvider _economyProvider;
         private readonly IUnitRequestFactory _requests;
         private readonly FactionRoster _roster;
@@ -20,8 +20,8 @@ namespace EmpireAtWar.Services.Saves
         private readonly StationLevelData _levels;
         private readonly SecondStationLevelModel _secondStation;
 
-        public HumanProductionSaveSource(PlayerSaveRegistry registry, PlayerSlot owner, PlayerFactionModel faction,
-            FactionResearchModel research, FactionService factionService, IEconomyProvider economyProvider,
+        public HumanProductionSaveSource(PlayerSaveRegistry registry, PlayerSlot owner, ProductionModel faction,
+            FactionResearchModel research, ProductionService factionService, IEconomyProvider economyProvider,
             IUnitRequestFactory requests, FactionRoster roster, FactionCatalog factions, StationLevelData levels,
             SecondStationLevelModel secondStation)
             : base(registry, owner)

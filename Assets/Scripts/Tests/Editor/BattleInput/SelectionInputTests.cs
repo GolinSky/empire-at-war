@@ -213,8 +213,8 @@ namespace EmpireAtWar.Tests.Selection
                 new ProductionBaseFacade());
             var ally = new FakeEntity(new FakeSelectionCommand(SelectionType.Base), allyOwner, 2,
                 new ProductionBaseFacade(), secondStation ? new SecondStationFacade() : null);
-            var model = new PlayerFactionModel(null, null);
-            var faction = new FactionService(service, null, null, null, null, model, null, null,
+            var model = new ProductionModel(null, null);
+            var faction = new ProductionService(service, null, null, null, null, model, null, null,
                 local.Slot, new EntityLocator(), new SecondStationLevelModel(), local);
             service.AddObserver(faction);
             service.Initialize();

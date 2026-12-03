@@ -12,11 +12,11 @@ namespace EmpireAtWar.Services.Networking.States
     public sealed class StationLevelReplicatedState : ReplicatedState
     {
         private readonly PlayerSlot _owner;
-        private readonly PlayerFactionModel _faction;
+        private readonly ProductionModel _faction;
         private readonly SecondStationLevelModel _secondStation;
 
         public StationLevelReplicatedState(ReplicatedStateRegistry registry, IMatchSession session, PlayerSlot owner,
-            PlayerFactionModel faction, SecondStationLevelModel secondStation) : base(registry, session)
+            ProductionModel faction, SecondStationLevelModel secondStation) : base(registry, session)
         {
             _owner = owner;
             _faction = faction;
@@ -42,7 +42,7 @@ namespace EmpireAtWar.Services.Networking.States
             while (_secondStation.CurrentLevel < secondLevel) _secondStation.CompleteLevelUpgrade();
         }
 
-        // Level upgrades come from production, which FactionService stops on a client.
+        // Level upgrades come from production, which ProductionService stops on a client.
         protected override void FollowHost()
         {
         }

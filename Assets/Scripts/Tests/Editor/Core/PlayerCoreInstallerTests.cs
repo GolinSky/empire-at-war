@@ -47,9 +47,9 @@ namespace EmpireAtWar.Tests.Editor
                 HumanPlayerScope.RegisterPlayerServices(childBuilder, owner, factions.Get(factionType));
                 Assert.That(childBuilder.Exists(typeof(IReinforcementService), includeInterfaceTypes: true, findParentScopes: false), Is.True);
             });
-            PlayerFactionModel model = container.Resolve<PlayerFactionModel>();
+            ProductionModel model = container.Resolve<ProductionModel>();
             Assert.That(model.FactionType, Is.EqualTo(factionType));
-            Assert.That(container.Resolve<IPlayerFactionModelObserver>(), Is.SameAs(model));
+            Assert.That(container.Resolve<IProductionModelObserver>(), Is.SameAs(model));
             Assert.That(parent.TryGetRegistration(typeof(IReinforcementService), out _), Is.False);
         }
 

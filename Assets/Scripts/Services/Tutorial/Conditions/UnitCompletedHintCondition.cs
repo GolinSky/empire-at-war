@@ -5,11 +5,11 @@ namespace EmpireAtWar.Services.Tutorial
 {
     public sealed class UnitCompletedHintCondition : IHintCondition
     {
-        private readonly IPlayerFactionModelObserver _faction;
+        private readonly IProductionModelObserver _faction;
 
         public bool IsMet { get; private set; }
 
-        public UnitCompletedHintCondition(IPlayerFactionModelObserver faction)
+        public UnitCompletedHintCondition(IProductionModelObserver faction)
         {
             _faction = faction;
             _faction.OnUnitCompleted += HandleUnitCompleted;

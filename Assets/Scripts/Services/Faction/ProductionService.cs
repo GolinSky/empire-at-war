@@ -16,7 +16,7 @@ using EmpireAtWar.Entities.SpaceStation;
 
 namespace EmpireAtWar.Services.Factions
 {
-    public interface IFactionService
+    public interface IProductionService
     {
         bool ForceUpgradeStation();
 
@@ -25,7 +25,7 @@ namespace EmpireAtWar.Services.Factions
         void CancelBuilding(string id);
     }
 
-    public class FactionService : IFactionService, IInitializable, ILateDisposable,
+    public class ProductionService : IProductionService, IInitializable, ILateDisposable,
         IIncomeProvider, IObserver<ISelectionSubject>, ITickable
     {
         private readonly ISelectionService _selectionService;
@@ -38,7 +38,7 @@ namespace EmpireAtWar.Services.Factions
 
         private readonly PlayerSlot _owner;
         private readonly ILocalPlayer _localPlayer;
-        private readonly PlayerFactionModel _model;
+        private readonly ProductionModel _model;
         private readonly FactionResearchModel _research;
         private readonly SuperWeaponModel _superWeapons;
         private readonly SecondStationLevelModel _secondStation;
@@ -54,13 +54,13 @@ namespace EmpireAtWar.Services.Factions
 
         public float Income => StationIncome.Get(_model.CurrentLevel, _research.StationIncomeMultiplier, _secondStation.IsBuilt);
 
-        public FactionService(
+        public ProductionService(
             ISelectionService selectionService,
             IWallet wallet,
             IReinforcementPool reinforcementPool,
             IEconomyProvider economyProvider,
             IProductionAccess productionAccess,
-            PlayerFactionModel model,
+            ProductionModel model,
             FactionResearchModel research,
             SuperWeaponModel superWeapons,
             PlayerSlot owner,
@@ -136,7 +136,7 @@ namespace EmpireAtWar.Services.Factions
                         ? !_productionAccess.HasHostBase
                         : !_productionAccess.CanProduce && _productionAccess.ProductionHost != _owner.Id)
             {
-                if (PlayerFactionModel.IsUniqueRequest(unitRequest, out UnitTypeId unique))
+                if (ProductionModel.IsUniqueRequest(unitRequest, out UnitTypeId unique))
                     _model.SetUniqueReserved(unique, false);
                 if (unitRequest is MiningFacilityUnitRequest ||
                     unitRequest is DefendPlatformUnitRequest ||

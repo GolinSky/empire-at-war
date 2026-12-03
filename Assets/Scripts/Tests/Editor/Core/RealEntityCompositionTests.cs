@@ -206,8 +206,8 @@ namespace EmpireAtWar.Tests.Editor
             var human = players.Single(scope => scope.Container.Resolve<PlayerSlot>().Id == new PlayerId(0));
             var ally = players.Single(scope => scope.Container.Resolve<PlayerSlot>().Id == new PlayerId(1));
             var wave = players.Single(scope => scope.Container.Resolve<PlayerSlot>().Id == new PlayerId(2));
-            Assert.That(human.Container.Resolve<PlayerFactionModel>().CurrentLevel, Is.EqualTo(5));
-            Assert.That(human.Container.Resolve<FactionService>().Income, Is.EqualTo(StationIncome.Get(5,
+            Assert.That(human.Container.Resolve<ProductionModel>().CurrentLevel, Is.EqualTo(5));
+            Assert.That(human.Container.Resolve<ProductionService>().Income, Is.EqualTo(StationIncome.Get(5,
                 human.Container.Resolve<FactionResearchModel>().StationIncomeMultiplier, false)));
             Assert.That(ally.Container.Resolve<EnemyFactionModel>().CurrentLevel, Is.EqualTo(5));
             Assert.That(ally.Container.Resolve<IProductionAccess>().ProductionHost, Is.EqualTo(new PlayerId(0)));
@@ -397,7 +397,7 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(slices.Current.transform.parent.GetComponent<EntityLifetimeScope>().Container.Resolve<SquadronType>(),
                     Is.Not.EqualTo(SquadronType.HanSoloMillenniumFalcon));
 
-            var model = player.Container.Resolve<PlayerFactionModel>();
+            var model = player.Container.Resolve<ProductionModel>();
             Assert.That(model.IsUniqueReserved(UnitTypeId.Squadron(SquadronType.HanSoloMillenniumFalcon)), Is.False);
         }
 
@@ -905,7 +905,7 @@ namespace EmpireAtWar.Tests.Editor
                 layout.GetStationPosition(humanSlot.Id) + Vector3.forward * 300f);
 
             human.Container.Resolve<EconomyModel>().Restore(4321f, 7f);
-            PlayerFactionModel faction = human.Container.Resolve<PlayerFactionModel>();
+            ProductionModel faction = human.Container.Resolve<ProductionModel>();
             faction.CurrentLevel = 2;
             FactionResearchModel research = human.Container.Resolve<FactionResearchModel>();
             ResearchType researchLine = research.ResearchTypes.OrderBy(type => type).First();
@@ -949,9 +949,9 @@ namespace EmpireAtWar.Tests.Editor
 
             Assert.That(human.Container.Resolve<EconomyModel>().Money, Is.EqualTo(4321f));
             Assert.That(human.Container.Resolve<EconomyModel>().IncomeTimeLeft, Is.EqualTo(7f), "Loading does not pay early.");
-            faction = human.Container.Resolve<PlayerFactionModel>();
+            faction = human.Container.Resolve<ProductionModel>();
             Assert.That(faction.CurrentLevel, Is.EqualTo(2));
-            Assert.That(human.Container.Resolve<FactionService>().Income, Is.EqualTo(StationIncome.Get(2,
+            Assert.That(human.Container.Resolve<ProductionService>().Income, Is.EqualTo(StationIncome.Get(2,
                 human.Container.Resolve<FactionResearchModel>().StationIncomeMultiplier, false)),
                 "Income follows the restored station level.");
             Assert.That(human.Container.Resolve<FactionResearchModel>().GetCompletedTiers(researchLine), Is.EqualTo(1));

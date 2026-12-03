@@ -782,7 +782,7 @@ namespace EmpireAtWar.Tests.Editor
             public SuperWeaponModel Weapons { get; } = new SuperWeaponModel();
             public SuperWeaponTargetingModel Targeting { get; } = new SuperWeaponTargetingModel();
             public SecondStationLevelModel SecondStation { get; } = new SecondStationLevelModel();
-            public PlayerFactionModel Faction { get; }
+            public ProductionModel Faction { get; }
             public EconomyModel Economy { get; }
             public OrbitalProduction Production { get; }
             public SuperWeaponUnitRequest Request { get; }
@@ -809,7 +809,7 @@ namespace EmpireAtWar.Tests.Editor
                     AssetDatabase.LoadAssetAtPath<MiningFacilityCatalog>(SHARED + "MiningFacilityCatalog.asset"),
                     AssetDatabase.LoadAssetAtPath<DefendPlatformCatalog>(SHARED + "DefendPlatformCatalog.asset"),
                     AssetDatabase.LoadAssetAtPath<SuperWeaponCatalog>(SHARED + "SuperWeaponCatalog.asset"));
-                Faction = new PlayerFactionModel(null, roster);
+                Faction = new ProductionModel(null, roster);
                 Economy = new EconomyModel(null, InitialMoney);
                 UnitRequestFactory factory = new UnitRequestFactory();
                 Request = factory.ConstructUnitRequest(roster.SuperWeapons[SuperWeaponType.IonCannon], SuperWeaponType.IonCannon);

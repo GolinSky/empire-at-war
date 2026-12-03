@@ -4,7 +4,7 @@ using EmpireAtWar.Models.Factions;
 
 namespace EmpireAtWar.Entities.Faction.Ui
 {
-    public interface IFactionPresenter
+    public interface IProductionPresenter
     {
         /// <summary>Submits the purchase; false when it was rejected (the presenter already played the refusal).</summary>
         bool TryPurchaseUnit(UnitRequest unitRequest);

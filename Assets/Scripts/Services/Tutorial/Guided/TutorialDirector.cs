@@ -31,7 +31,7 @@ namespace EmpireAtWar.Services.Tutorial.Guided
         private readonly IEconomyModelObserver _money;
         private readonly IEconomyProvider _economy;
         private readonly IFactionLevelObserver _level;
-        private readonly PlayerFactionModel _production;
+        private readonly ProductionModel _production;
         private readonly PlayerFactoryLookup _spawner;
         private readonly IMapModelObserver _map;
         private readonly IEntityLocator _entities;
@@ -47,7 +47,7 @@ namespace EmpireAtWar.Services.Tutorial.Guided
         private bool _groupsDue = true;
 
         public TutorialDirector(TutorialScript script, TutorialHintProgress progress, IEconomyModelObserver money,
-            IEconomyProvider economy, IFactionLevelObserver level, PlayerFactionModel production, PlayerFactoryLookup spawner,
+            IEconomyProvider economy, IFactionLevelObserver level, ProductionModel production, PlayerFactoryLookup spawner,
             IMapModelObserver map, IEntityLocator entities, IUnitOrderService orders,
             SkirmishStateModel state, BattleDefinition battle, PlayerSlot player)
         {

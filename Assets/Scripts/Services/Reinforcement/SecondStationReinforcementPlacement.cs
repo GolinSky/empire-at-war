@@ -12,7 +12,7 @@ namespace EmpireAtWar.Services.Reinforcement
     {
         private readonly IReinforcementSpawnRule _spawnRule;
         private readonly ReinforcementPreviewFactory _previewFactory;
-        private readonly PlayerFactionModel _playerFactionModel;
+        private readonly ProductionModel _playerFactionModel;
         private readonly SpaceStationFactory _stationFactory;
         private readonly UnitSpawnView _previewPrefab;
         private readonly PlayerId _owner;
@@ -21,7 +21,7 @@ namespace EmpireAtWar.Services.Reinforcement
         public SecondStationReinforcementPlacement(
             IReinforcementSpawnRule spawnRule,
             ReinforcementPreviewFactory previewFactory,
-            PlayerFactionModel playerFactionModel,
+            ProductionModel playerFactionModel,
             SpaceStationFactory stationFactory,
             UnitSpawnView previewPrefab,
             PlayerId owner,

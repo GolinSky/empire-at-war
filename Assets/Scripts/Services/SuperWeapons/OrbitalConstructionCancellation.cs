@@ -13,7 +13,7 @@ namespace EmpireAtWar.Services.SuperWeapons
 {
     public sealed class OrbitalConstructionCancellation : IInitializable, ILateDisposable, IObserver<BattleState>
     {
-        private readonly IPlayerFactionModelObserver _faction;
+        private readonly IProductionModelObserver _faction;
         private readonly PlayerSlot _owner;
         private readonly SkirmishStateModel _battle;
         private readonly IPlayerCommandSink _commands;
@@ -22,7 +22,7 @@ namespace EmpireAtWar.Services.SuperWeapons
         private PopupHandle _popup;
         private string _pendingId;
 
-        public OrbitalConstructionCancellation(IPlayerFactionModelObserver faction, PlayerSlot owner,
+        public OrbitalConstructionCancellation(IProductionModelObserver faction, PlayerSlot owner,
             SkirmishStateModel battle, IPlayerCommandSink commands, IConfirmPopupService popups, IInputLock inputLock)
         {
             _faction = faction;

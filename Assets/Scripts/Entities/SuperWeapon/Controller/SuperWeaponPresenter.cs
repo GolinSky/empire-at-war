@@ -48,7 +48,7 @@ namespace EmpireAtWar.Entities.SuperWeapons.Controller
         private readonly ISkirmishRouteNavigation _routeNavigation;
         private readonly IShipAbilityTargeting _abilities;
         private ISuperWeaponsView _view;
-        private readonly PlayerFactionModel _faction;
+        private readonly ProductionModel _faction;
         private readonly FactionRoster _roster;
         private readonly IUnitRequestFactory _requestFactory;
         private readonly IEconomyModelObserver _economy;
@@ -75,7 +75,7 @@ namespace EmpireAtWar.Entities.SuperWeapons.Controller
             ISkirmishRouteNavigation routeNavigation, IShipAbilityTargeting abilities,
             ILocalPlayer localPlayer,
             IUiService uiService, IUiCancelRouter cancelRouter,
-            ITooltipService tooltipService, PlayerFactionModel faction, IInputBindings bindings,
+            ITooltipService tooltipService, ProductionModel faction, IInputBindings bindings,
             INotifier<BattleState> battleState, SuperWeaponModel model,
             SuperWeaponTargetingModel targeting,
             UnitActionTargetingModel unitTargeting,

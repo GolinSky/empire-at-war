@@ -16,7 +16,7 @@ using NUnit.Framework;
 namespace EmpireAtWar.Tests.Editor
 {
     [Category("Economy")]
-    public sealed class FactionServiceStationLossTests
+    public sealed class ProductionServiceStationLossTests
     {
         [Test]
         public void QueuedShip_ReachesReinforcementPoolAfterOwnStationFalls()
@@ -41,10 +41,10 @@ namespace EmpireAtWar.Tests.Editor
         private static void Run(PlayerId host, UnitRequest request, out RecordingPool pool, out RecordingWallet wallet)
         {
             PlayerSlot owner = TestPlayers.CreateTeamGame().Get(TestPlayers.Human);
-            PlayerFactionModel model = new PlayerFactionModel(null, null);
+            ProductionModel model = new ProductionModel(null, null);
             pool = new RecordingPool();
             wallet = new RecordingWallet();
-            FactionService service = new FactionService(new NullSelection(), wallet, pool, new NullEconomy(),
+            ProductionService service = new ProductionService(new NullSelection(), wallet, pool, new NullEconomy(),
                 new LostStationAccess(host), model, null, null, owner, new EntityLocator(), new SecondStationLevelModel(),
                 TestPlayers.CreateLocalPlayer(TestPlayers.CreateTeamGame()));
             service.Initialize();

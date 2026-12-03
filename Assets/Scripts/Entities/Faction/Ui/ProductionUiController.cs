@@ -23,18 +23,18 @@ using EmpireAtWar.Services.Stations;
 
 namespace EmpireAtWar.Entities.Faction.Ui
 {
-    public class FactionUiController : UiController, IFactionPresenter, IInitializable,
+    public class ProductionUiController : UiController, IProductionPresenter, IInitializable,
         ILateDisposable, ISkirmishUiRoute, ITickable, IObserver<BattleState>
     {
         private readonly IPlayerCommandSink _commands;
         private readonly PlayerSlot _owner;
         private readonly IInterfaceSfxService _interfaceAudio;
         private readonly IBattleNotifications _notifications;
-        private readonly IPlayerFactionModelObserver _model;
+        private readonly IProductionModelObserver _model;
         private readonly IFactionResearchModelObserver _research;
         private readonly IUnitRequestFactory _unitRequestFactory;
         private readonly ISkirmishRouteNavigation _routeNavigation;
-        private FactionUi _ui;
+        private ProductionUi _ui;
         private readonly IUiPlacement _placement;
         private readonly IEconomyModelObserver _economy;
         private readonly ICoreGameHudStatus _hud;
@@ -57,13 +57,13 @@ namespace EmpireAtWar.Entities.Faction.Ui
 
         private bool _isDisposed;
 
-        public FactionUiController(
+        public ProductionUiController(
             IUiService uiService,
             IUiPlacement placement,
             IUiCancelRouter cancelRouter,
             IPlayerCommandSink commands,
             PlayerSlot owner,
-            IPlayerFactionModelObserver model,
+            IProductionModelObserver model,
             IFactionResearchModelObserver research,
             IUnitRequestFactory unitRequestFactory,
             ISkirmishRouteNavigation routeNavigation,
@@ -232,7 +232,7 @@ namespace EmpireAtWar.Entities.Faction.Ui
             if (!isActive) _tooltips.HideAll();
             if (_ui == null)
             {
-                _ui = CreateUi<FactionUi>();
+                _ui = CreateUi<ProductionUi>();
                 _ui.SetContentLayout(_placement.FactionLayout);
                 _ui.SetProductionMenus(_productionMenusProvider.ProductionMenus);
                 _ui.SetModel(_model);
@@ -327,7 +327,7 @@ namespace EmpireAtWar.Entities.Faction.Ui
                 if (queue.UnitRequest.Id == request.Id)
                 {
                     stats.Add(new TooltipStat(label: "Queued", current: queue.Count,
-                        max: PlayerFactionModel.GetQueueLimit(request)));
+                        max: ProductionModel.GetQueueLimit(request)));
                     stats.Add(new TooltipStat(label: "Next completion (s)", current: queue.RemainingBuildTime, format: "0"));
                     if (request is ResearchUnitRequest) status = "Already researching";
                 }

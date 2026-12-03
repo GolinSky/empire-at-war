@@ -19,13 +19,13 @@ namespace EmpireAtWar.Services.Tutorial
             FacilitiesDeployed
         }
 
-        private readonly IPlayerFactionModelObserver _faction;
+        private readonly IProductionModelObserver _faction;
         private readonly IReinforcementModelObserver _reinforcements;
         private readonly Kind _kind;
 
         public bool IsMet { get; private set; }
 
-        public ReserveHintCondition(IPlayerFactionModelObserver faction, IReinforcementModelObserver reinforcements,
+        public ReserveHintCondition(IProductionModelObserver faction, IReinforcementModelObserver reinforcements,
             Kind kind)
         {
             _faction = faction;

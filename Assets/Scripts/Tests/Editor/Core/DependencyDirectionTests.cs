@@ -94,7 +94,7 @@ namespace EmpireAtWar.Tests.Editor
                 HashSet<string> targets = new HashSet<string>();
                 new TypeReferenceCollector(targets).AddTypeDefinition(probe);
                 Assert.That(targets, Does.Contain(typeof(System.Text.RegularExpressions.Capture).FullName),
-                    "A type used only as a generic method argument (CreateUi<FactionUi>()) must be an edge.");
+                    "A type used only as a generic method argument (CreateUi<ProductionUi>()) must be an edge.");
             }
         }
 

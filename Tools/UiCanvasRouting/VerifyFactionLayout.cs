@@ -5,9 +5,9 @@ try
     var layout = service.transform.Find("DefaultCanvas/FactionLayout").GetComponent<EmpireAtWar.Ui.Base.UiContentLayout>();
     var so = new UnityEditor.SerializedObject(layout);
     var scroll = (UnityEngine.UI.ScrollRect)so.FindProperty("scroll").objectReferenceValue;
-    var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/Ui/Factions/FactionUi.prefab");
+    var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/Ui/Factions/ProductionUi.prefab");
     var instance = UnityEngine.Object.Instantiate(prefab, layout.Viewport);
-    var faction = instance.GetComponent<EmpireAtWar.Entities.Faction.Ui.FactionUi>();
+    var faction = instance.GetComponent<EmpireAtWar.Entities.Faction.Ui.ProductionUi>();
     faction.SetParent(layout.Viewport);
     faction.SetContentLayout(layout);
     var factionProperties = new UnityEditor.SerializedObject(faction);

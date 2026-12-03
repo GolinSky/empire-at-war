@@ -24,7 +24,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void CompleteThenQueueSameId_ReusesTheExistingPipeline()
         {
-            PlayerFactionModel model = CreateModel();
+            ProductionModel model = CreateModel();
             FactionData factionData = CreateFactionData(maxCount: 3, buildTime: 10);
             LevelUnitRequest first = new LevelUnitRequest(factionData, 1);
             LevelUnitRequest second = new LevelUnitRequest(factionData, 1);
@@ -46,7 +46,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Advance_CompletesSamePipelineInFifoOrderWithoutUi()
         {
-            PlayerFactionModel model = CreateModel();
+            ProductionModel model = CreateModel();
             FactionData factionData = CreateFactionData(maxCount: 2, buildTime: 5);
             LevelUnitRequest first = new LevelUnitRequest(factionData, 1);
             LevelUnitRequest second = new LevelUnitRequest(factionData, 1);
@@ -66,7 +66,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void IsQueued_TracksThePipelineUntilItsLastItemCompletes()
         {
-            PlayerFactionModel model = CreateModel();
+            ProductionModel model = CreateModel();
             FactionData factionData = CreateFactionData(maxCount: 2, buildTime: 5);
             LevelUnitRequest first = new LevelUnitRequest(factionData, 1);
             LevelUnitRequest second = new LevelUnitRequest(factionData, 1);
@@ -84,7 +84,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void CanQueueUnit_RejectsEighthDistinctPipelineButAcceptsExistingId()
         {
-            PlayerFactionModel model = CreateModel();
+            ProductionModel model = CreateModel();
             FactionData factionData = CreateFactionData(maxCount: 2, buildTime: 10);
 
             for (int id = 1; id <= 7; id++)
@@ -106,7 +106,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void TryCancelCurrentUnit_ReturnsTheActiveRequestAndPreservesTheNextRequest()
         {
-            PlayerFactionModel model = CreateModel();
+            ProductionModel model = CreateModel();
             FactionData factionData = CreateFactionData(maxCount: 2, buildTime: 10);
             LevelUnitRequest first = new LevelUnitRequest(factionData, 1);
             LevelUnitRequest second = new LevelUnitRequest(factionData, 1);
@@ -127,7 +127,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Advance_ZeroDurationRequest_CompletesImmediately()
         {
-            PlayerFactionModel model = CreateModel();
+            ProductionModel model = CreateModel();
             FactionData factionData = CreateFactionData(maxCount: 1, buildTime: 0);
             LevelUnitRequest request = new LevelUnitRequest(factionData, 1);
             UnitRequest completed = null;
@@ -145,7 +145,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase("isUnique")]
         public void UniqueShip_StaysReservedAfterCompletionUntilReleased(string flag)
         {
-            PlayerFactionModel model = CreateModel();
+            ProductionModel model = CreateModel();
             FactionData factionData = CreateFactionData(maxCount: 1, buildTime: 10);
             typeof(FactionData).GetField(flag, PRIVATE_INSTANCE).SetValue(factionData, true);
             ShipUnitRequest request = new ShipUnitRequest(factionData, ShipType.HomeOne);
@@ -195,7 +195,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void IsUnitLimitReached_WhileQueueHoldsMaxCount_UntilCompleted()
         {
-            PlayerFactionModel model = CreateModel();
+            ProductionModel model = CreateModel();
             FactionData factionData = CreateFactionData(maxCount: 1, buildTime: 10);
             LevelUnitRequest levelUp = new LevelUnitRequest(factionData, 1);
             ResearchUnitRequest research = new ResearchUnitRequest(factionData, default, 1);
@@ -214,7 +214,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(true)]
         public void Structure_EntersReserveOnlyAfterBuildTime(bool platform)
         {
-            PlayerFactionModel model = CreateModel();
+            ProductionModel model = CreateModel();
             FactionData data = CreateFactionData(maxCount: 1, buildTime: 30);
             UnitRequest structure = platform
                 ? new DefendPlatformUnitRequest(data, DefendPlatformType.Xq6)
@@ -242,9 +242,9 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(true)]
         public void Structure_RequiresAnAvailableProductionPipeline(bool platform)
         {
-            PlayerFactionModel model = CreateModel();
+            ProductionModel model = CreateModel();
             FactionData data = CreateFactionData(maxCount: 1, buildTime: 30);
-            for (int id = 1; id <= PlayerFactionModel.MAX_ACTIVE_PIPELINES; id++)
+            for (int id = 1; id <= ProductionModel.MAX_ACTIVE_PIPELINES; id++)
                 model.QueueUnit(new LevelUnitRequest(data, id));
             UnitRequest structure = platform
                 ? new DefendPlatformUnitRequest(data, DefendPlatformType.Xq6)
@@ -252,14 +252,14 @@ namespace EmpireAtWar.Tests.Editor
 
             Assert.That(model.CanQueueUnit(structure), Is.False);
             Assert.Throws<System.InvalidOperationException>(() => model.QueueUnit(structure));
-            Assert.That(model.GetProductionQueueSnapshots(), Has.Count.EqualTo(PlayerFactionModel.MAX_ACTIVE_PIPELINES));
+            Assert.That(model.GetProductionQueueSnapshots(), Has.Count.EqualTo(ProductionModel.MAX_ACTIVE_PIPELINES));
         }
 
         [TestCase(false)]
         [TestCase(true)]
         public void Structure_CancelReleasesLimitSlot(bool platform)
         {
-            PlayerFactionModel model = CreateModel();
+            ProductionModel model = CreateModel();
             FactionData data = CreateFactionData(maxCount: 1, buildTime: 30);
             UnitRequest structure = platform
                 ? new DefendPlatformUnitRequest(data, DefendPlatformType.Xq6)
@@ -277,7 +277,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase("Hero")]
         public void ReplicaQueueCompletion_KeepsAuthorityReservationUntilHostReleasesIt(string kind)
         {
-            PlayerFactionModel model = CreateModel();
+            ProductionModel model = CreateModel();
             FactionData data = CreateFactionData(maxCount: 1, buildTime: 10);
             typeof(FactionData).GetField("isHero", PRIVATE_INSTANCE).SetValue(data, kind == "Hero");
             UnitRequest request = kind switch
@@ -304,7 +304,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void ReplicaQueueAndReservations_DoNotCountQueuedStructuresTwice()
         {
-            PlayerFactionModel model = CreateModel();
+            ProductionModel model = CreateModel();
             UnitRequest request = new MiningFacilityUnitRequest(
                 CreateFactionData(maxCount: 2, buildTime: 10), MiningFacilityType.CommonMiner);
             var queue = new[] { new ProductionQueueItem(request) };
@@ -348,11 +348,11 @@ namespace EmpireAtWar.Tests.Editor
                 };
                 StationLevelData levels = AssetDatabase.LoadAssetAtPath<StationLevelData>(
                     "Assets/Settings/Data/Factions/Shared/StationLevelData.asset");
-                var host = new PlayerFactionModel(levels, roster);
+                var host = new ProductionModel(levels, roster);
                 foreach (UnitRequest request in requests) host.QueueUnit(request);
                 host.Advance(1f);
 
-                var client = new PlayerFactionModel(levels, roster);
+                var client = new ProductionModel(levels, roster);
                 client.ReplaceQueue(host.QueuedItems.ToArray(), host.PurchaseReservations.ToArray());
 
                 Assert.That(client.GetProductionQueueSnapshots(), Is.Empty);
@@ -365,9 +365,9 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
-        private static PlayerFactionModel CreateModel()
+        private static ProductionModel CreateModel()
         {
-            return new PlayerFactionModel(null, null);
+            return new ProductionModel(null, null);
         }
 
         private static FactionData CreateFactionData(int maxCount, int buildTime)

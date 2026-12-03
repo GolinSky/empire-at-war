@@ -18,7 +18,7 @@ namespace EmpireAtWar.Entities.Faction.Ui
         private const float QUEUE_PULSE_DURATION = 0.7f;
         private static readonly Color32 QUEUE_PULSE_ORANGE = new(255, 156, 66, 255);
 
-        private FactionUi _factionView;
+        private ProductionUi _factionView;
 
         [SerializeField] private TooltipTrigger tooltipTrigger;
         [SerializeField] private TextMeshProUGUI unitPriceText;
@@ -76,7 +76,7 @@ namespace EmpireAtWar.Entities.Faction.Ui
             else StopQueuePulse();
         }
 
-        public void SetData(FactionData factionData, FactionUi factionView, UnitRequest unitRequest)
+        public void SetData(FactionData factionData, ProductionUi factionView, UnitRequest unitRequest)
         {
             FactionData = factionData;
             HeroCardPalette.ApplyBackground(cardBackground, unitRequest);

@@ -50,8 +50,8 @@ namespace EmpireAtWar.Tests.Editor
             StationLevelData levels = AssetDatabase.LoadAssetAtPath<StationLevelData>(
                 SHARED_ASSETS + "StationLevelData.asset");
             GameObject root = PrefabUtility.LoadPrefabContents("Assets/Prefabs/Ui/UiService.prefab");
-            FactionUi view = Object.Instantiate(AssetDatabase.LoadAssetAtPath<FactionUi>(
-                "Assets/Prefabs/Ui/Factions/FactionUi.prefab"), root.transform);
+            ProductionUi view = Object.Instantiate(AssetDatabase.LoadAssetAtPath<ProductionUi>(
+                "Assets/Prefabs/Ui/Factions/ProductionUi.prefab"), root.transform);
             CoreGameUi hud = Object.Instantiate(AssetDatabase.LoadAssetAtPath<CoreGameUi>(
                 "Assets/Prefabs/Ui/SkirmishGame/CoreGameUi.prefab"), root.transform);
             try
@@ -62,7 +62,7 @@ namespace EmpireAtWar.Tests.Editor
                 var serializedMenus = new SerializedObject(menus);
                 serializedMenus.FindProperty("useLargeResearchTiles").boolValue = useLargeResearchTiles;
                 serializedMenus.ApplyModifiedPropertiesWithoutUndo();
-                var model = new PlayerFactionModel(levels, roster)
+                var model = new ProductionModel(levels, roster)
                 {
                     SelectionType = selectionType,
                     IsSecondStationSelected = secondStation
@@ -281,7 +281,7 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
-        private static void VerifyRosterFilters(FactionUi view, FactionUnitUi[] cards)
+        private static void VerifyRosterFilters(ProductionUi view, FactionUnitUi[] cards)
         {
             var serializedView = new SerializedObject(view);
             var all = (Button)serializedView.FindProperty("allUnitsFilter").objectReferenceValue;
@@ -359,22 +359,22 @@ namespace EmpireAtWar.Tests.Editor
             FactionUnitUi prefab = AssetDatabase.LoadAssetAtPath<FactionUnitUi>(
                 "Assets/Prefabs/Ui/Factions/FactionUnit.prefab");
             Assert.That(prefab, Is.Not.Null);
-            FactionUi view = Object.Instantiate(AssetDatabase.LoadAssetAtPath<FactionUi>(
-                "Assets/Prefabs/Ui/Factions/FactionUi.prefab"));
+            ProductionUi view = Object.Instantiate(AssetDatabase.LoadAssetAtPath<ProductionUi>(
+                "Assets/Prefabs/Ui/Factions/ProductionUi.prefab"));
             FactionUnitUi card = Object.Instantiate(prefab, view.transform);
 
             try
             {
                 var data = new FactionData();
                 card.SetData(data, view, new ShipUnitRequest(data, ShipType.HomeOne));
-                FieldInfo cardsField = typeof(FactionUi).GetField("_factionUnitsUi",
+                FieldInfo cardsField = typeof(ProductionUi).GetField("_factionUnitsUi",
                     BindingFlags.Instance | BindingFlags.NonPublic);
                 ((List<FactionUnitUi>)cardsField.GetValue(view)).Add(card);
-                typeof(FactionUi).GetField("_presenter", BindingFlags.Instance | BindingFlags.NonPublic)
+                typeof(ProductionUi).GetField("_presenter", BindingFlags.Instance | BindingFlags.NonPublic)
                     .SetValue(view, new UnlockedPresenter(CreatePresenter(null)));
-                typeof(FactionUi).GetField("_isRouteActive", BindingFlags.Instance | BindingFlags.NonPublic)
+                typeof(ProductionUi).GetField("_isRouteActive", BindingFlags.Instance | BindingFlags.NonPublic)
                     .SetValue(view, true);
-                MethodInfo refresh = typeof(FactionUi).GetMethod("RefreshUnitVisibility",
+                MethodInfo refresh = typeof(ProductionUi).GetMethod("RefreshUnitVisibility",
                     BindingFlags.Instance | BindingFlags.NonPublic);
                 SerializedObject serializedCard = new SerializedObject(card);
                 Button button = (Button)serializedCard.FindProperty("purchaseButton").objectReferenceValue;
@@ -409,21 +409,21 @@ namespace EmpireAtWar.Tests.Editor
             FactionUnitUi prefab = AssetDatabase.LoadAssetAtPath<FactionUnitUi>(
                 "Assets/Prefabs/Ui/Factions/FactionUnit.prefab");
             Assert.That(prefab, Is.Not.Null);
-            FactionUi view = Object.Instantiate(AssetDatabase.LoadAssetAtPath<FactionUi>(
-                "Assets/Prefabs/Ui/Factions/FactionUi.prefab"));
+            ProductionUi view = Object.Instantiate(AssetDatabase.LoadAssetAtPath<ProductionUi>(
+                "Assets/Prefabs/Ui/Factions/ProductionUi.prefab"));
             FactionUnitUi card = Object.Instantiate(prefab, view.transform);
-            var model = new PlayerFactionModel(null, null) { SelectionType = SelectionType.Base };
+            var model = new ProductionModel(null, null) { SelectionType = SelectionType.Base };
             var presenter = new AvailabilityPresenter { Unlocked = unlocked, HeroReserved = heroReserved };
             var data = new FactionData();
             card.SetData(data, view, new ShipUnitRequest(data, ShipType.HomeOne));
 
             try
             {
-                ((List<FactionUnitUi>)typeof(FactionUi).GetField("_factionUnitsUi",
+                ((List<FactionUnitUi>)typeof(ProductionUi).GetField("_factionUnitsUi",
                     BindingFlags.Instance | BindingFlags.NonPublic).GetValue(view)).Add(card);
                 view.SetModel(model);
                 view.AssignPresenter(presenter);
-                MethodInfo refresh = typeof(FactionUi).GetMethod("RefreshUnitVisibility",
+                MethodInfo refresh = typeof(ProductionUi).GetMethod("RefreshUnitVisibility",
                     BindingFlags.Instance | BindingFlags.NonPublic);
 
                 refresh.Invoke(view, new object[] { SelectionType.Base });
@@ -478,13 +478,13 @@ namespace EmpireAtWar.Tests.Editor
                 "Squadron" => new SquadronUnitRequest(data, SquadronType.TIEFighter),
                 _ => new ShipUnitRequest(data, ShipType.HomeOne)
             };
-            var model = new PlayerFactionModel(null, null) { SelectionType = SelectionType.Base };
-            FactionUiController presenter = CreatePresenter(model);
+            var model = new ProductionModel(null, null) { SelectionType = SelectionType.Base };
+            ProductionUiController presenter = CreatePresenter(model);
             FactionUnitUi prefab = AssetDatabase.LoadAssetAtPath<FactionUnitUi>(
                 "Assets/Prefabs/Ui/Factions/FactionUnit.prefab");
             Assert.That(prefab, Is.Not.Null);
             GameObject root = new GameObject("Faction purchase limit test");
-            FactionUi view = root.AddComponent<FactionUi>();
+            ProductionUi view = root.AddComponent<ProductionUi>();
             FactionUnitUi card = Object.Instantiate(prefab, root.transform);
             var serializedCard = new SerializedObject(card);
             var button = (Button)serializedCard.FindProperty("purchaseButton").objectReferenceValue;
@@ -493,7 +493,7 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 card.SetData(data, view, request);
-                ((List<FactionUnitUi>)typeof(FactionUi).GetField("_factionUnitsUi",
+                ((List<FactionUnitUi>)typeof(ProductionUi).GetField("_factionUnitsUi",
                     BindingFlags.Instance | BindingFlags.NonPublic).GetValue(view)).Add(card);
                 view.SetModel(model);
                 view.AssignPresenter(presenter);
@@ -545,11 +545,11 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void FullProductionPipelines_DoNotReportAnUnqueuedUnitsOwnLimitReached()
         {
-            var model = new PlayerFactionModel(null, null);
+            var model = new ProductionModel(null, null);
             var data = new FactionData();
             typeof(FactionData).GetField("<MaxCount>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)
                 .SetValue(data, 1);
-            for (int key = 1; key <= PlayerFactionModel.MAX_ACTIVE_PIPELINES; key++)
+            for (int key = 1; key <= ProductionModel.MAX_ACTIVE_PIPELINES; key++)
                 model.QueueUnit(new LevelUnitRequest(data, key));
             var request = new ShipUnitRequest(data, ShipType.HomeOne);
 
@@ -558,9 +558,9 @@ namespace EmpireAtWar.Tests.Editor
                 "Global pipeline capacity must not hide every remaining roster card.");
         }
 
-        private static FactionUiController CreatePresenter(PlayerFactionModel model)
+        private static ProductionUiController CreatePresenter(ProductionModel model)
         {
-            return new FactionUiController(
+            return new ProductionUiController(
                 uiService: null, placement: null, cancelRouter: null, commands: null, owner: null,
                 model: model, research: null, unitRequestFactory: null, routeNavigation: null,
                 tooltipService: null, economy: null, hud: null, battleState: null, roster: null,
@@ -569,7 +569,7 @@ namespace EmpireAtWar.Tests.Editor
                 productionMenusProvider: null, unitTooltips: null);
         }
 
-        private sealed class AvailabilityPresenter : IFactionPresenter
+        private sealed class AvailabilityPresenter : IProductionPresenter
         {
             public bool Unlocked { get; set; }
             public bool HeroReserved { get; set; }
@@ -593,11 +593,11 @@ namespace EmpireAtWar.Tests.Editor
                 throw new System.NotSupportedException();
         }
 
-        private sealed class UnlockedPresenter : IFactionPresenter
+        private sealed class UnlockedPresenter : IProductionPresenter
         {
-            private readonly FactionUiController _stationPresenter;
+            private readonly ProductionUiController _stationPresenter;
 
-            public UnlockedPresenter(FactionUiController stationPresenter) => _stationPresenter = stationPresenter;
+            public UnlockedPresenter(ProductionUiController stationPresenter) => _stationPresenter = stationPresenter;
 
             public FactionData LevelGatedData { get; set; }
 

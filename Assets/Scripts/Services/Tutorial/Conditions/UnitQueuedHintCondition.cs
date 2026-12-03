@@ -5,12 +5,12 @@ namespace EmpireAtWar.Services.Tutorial
 {
     public sealed class UnitQueuedHintCondition : IHintCondition
     {
-        private readonly IPlayerFactionModelObserver _faction;
+        private readonly IProductionModelObserver _faction;
         private readonly int _minimumCount;
 
         public bool IsMet { get; private set; }
 
-        public UnitQueuedHintCondition(IPlayerFactionModelObserver faction, int minimumCount)
+        public UnitQueuedHintCondition(IProductionModelObserver faction, int minimumCount)
         {
             _faction = faction;
             _minimumCount = minimumCount;

@@ -20,7 +20,7 @@ namespace EmpireAtWar.Presenters.Cheats
         private readonly ICheatView _view;
         private readonly ICheatService _cheatService;
         private readonly CheatWorldService _worldCheats;
-        private readonly IFactionService _factionService;
+        private readonly IProductionService _factionService;
         private readonly DefendPlatformCatalog _platformCatalog;
         private readonly IPlayerRoster _players;
         private readonly IPlayerRelations _relations;
@@ -35,7 +35,7 @@ namespace EmpireAtWar.Presenters.Cheats
             ICheatService cheatService,
             FactionCatalog factionCatalog,
             CheatWorldService worldCheats,
-            IFactionService factionService,
+            IProductionService factionService,
             DefendPlatformCatalog platformCatalog,
             IPlayerRoster players,
             IPlayerRelations relations,

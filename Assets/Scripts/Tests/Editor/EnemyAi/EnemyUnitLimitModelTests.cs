@@ -142,7 +142,7 @@ namespace EmpireAtWar.Tests.Editor
             public DerivedShipRequest() : base(null, default) { }
         }
 
-        // D6: the AI's purchase limits are the human ones (PlayerFactionModel.IsUnitLimitReached).
+        // D6: the AI's purchase limits are the human ones (ProductionModel.IsUnitLimitReached).
         [Test]
         public void HumanRules_AShipTypeHasNoPurchaseLimit_AHeroExistsOnce()
         {

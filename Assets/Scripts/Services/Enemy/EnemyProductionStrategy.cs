@@ -1935,7 +1935,7 @@ namespace EmpireAtWar.Services.Enemy
         {
             bool isCombatUnit = typeof(TRequest) == typeof(ShipUnitRequest) || typeof(TRequest) == typeof(SquadronUnitRequest);
             // The per-type queue and purchase limits are the human ones (W69, D6).
-            return _purchaseProcessor.CanQueue(requestId, PlayerFactionModel.GetQueueLimit(data, isCombatUnit)) &&
+            return _purchaseProcessor.CanQueue(requestId, ProductionModel.GetQueueLimit(data, isCombatUnit)) &&
                 (typeof(TRequest) != typeof(ShipUnitRequest) || !_purchaseProcessor.HasWaitingBuild(requestId)) &&
                 _unitLimitModel.GetReservedCount<TRequest>(requestId) <
                     EnemyUnitLimitModel.GetPurchaseLimit(data, isCombatUnit) &&

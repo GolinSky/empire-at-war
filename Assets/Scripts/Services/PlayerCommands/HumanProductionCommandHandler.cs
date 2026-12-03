@@ -6,17 +6,17 @@ using EmpireAtWar.Services.Factions;
 
 namespace EmpireAtWar.Services.PlayerCommands
 {
-    /// <summary>Applies one human's purchase and cancel commands; <see cref="IFactionService"/> checks money and limits.</summary>
+    /// <summary>Applies one human's purchase and cancel commands; <see cref="IProductionService"/> checks money and limits.</summary>
     public sealed class HumanProductionCommandHandler : IProductionCommandHandler, IInitializable, ILateDisposable
     {
         private readonly PlayerSlot _owner;
-        private readonly IFactionService _faction;
+        private readonly IProductionService _faction;
         private readonly IUnitRequestFactory _requests;
         private readonly FactionRoster _roster;
         private readonly StationLevelData _levels;
         private readonly PlayerCommandHandlers _handlers;
 
-        public HumanProductionCommandHandler(PlayerSlot owner, IFactionService faction, IUnitRequestFactory requests,
+        public HumanProductionCommandHandler(PlayerSlot owner, IProductionService faction, IUnitRequestFactory requests,
             FactionRoster roster, StationLevelData levels, PlayerCommandHandlers handlers)
         {
             _owner = owner;

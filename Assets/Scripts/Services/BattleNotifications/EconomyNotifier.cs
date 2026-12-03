@@ -18,16 +18,16 @@ namespace EmpireAtWar.Services.BattleNotifications
         private const int MAX_LISTED_UNLOCKS = 3;
 
         private readonly IBattleNotifications _notifications;
-        private readonly FactionService _faction;
+        private readonly ProductionService _faction;
         private readonly ReinforcementService _reinforcements;
-        private readonly PlayerFactionModel _model;
+        private readonly ProductionModel _model;
         private readonly FactionResearchModel _research;
         private readonly FactionRoster _roster;
         private readonly StationLevelData _stationLevels;
         private readonly List<string> _unlocks = new List<string>();
 
-        public EconomyNotifier(IBattleNotifications notifications, FactionService faction,
-            ReinforcementService reinforcements, PlayerFactionModel model, FactionResearchModel research,
+        public EconomyNotifier(IBattleNotifications notifications, ProductionService faction,
+            ReinforcementService reinforcements, ProductionModel model, FactionResearchModel research,
             FactionRoster roster, StationLevelData stationLevels)
         {
             _notifications = notifications;

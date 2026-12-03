@@ -27,14 +27,14 @@ namespace EmpireAtWar.Services.Tutorial
         private readonly IReinforcementModelObserver _reinforcements;
         private readonly IEntityLocator _entities;
         private readonly ScoutUnits _scouts;
-        private readonly IPlayerFactionModelObserver _faction;
+        private readonly IProductionModelObserver _faction;
         private readonly StationLevelData _stationLevels;
         private readonly UnitActionTargetingModel _actionTargeting;
         private readonly IShipAbilityTargeting _abilityTargeting;
         private readonly ICaptureSiteBuildSelection _siteSelection;
 
         public HintStates(ISelectionService selection, ILocalPlayer player, IReinforcementModelObserver reinforcements,
-            IEntityLocator entities, ScoutUnits scouts, IPlayerFactionModelObserver faction, StationLevelData stationLevels,
+            IEntityLocator entities, ScoutUnits scouts, IProductionModelObserver faction, StationLevelData stationLevels,
             UnitActionTargetingModel actionTargeting, IShipAbilityTargeting abilityTargeting, IObjectResolver resolver)
         {
             _actionTargeting = actionTargeting;

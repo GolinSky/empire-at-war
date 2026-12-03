@@ -357,7 +357,7 @@ MonoBehaviour:
         m_SubObjectType: 
         m_SubObjectGUID: 
         m_EditorAssetChanged: 0
-    - key: FactionUi
+    - key: ProductionUi
       value:
         m_AssetGUID: a89611b9093e21a4a8bcf6aee7005e07
         m_SubObjectName: 

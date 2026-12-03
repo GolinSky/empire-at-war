@@ -58,7 +58,7 @@ namespace EmpireAtWar.Entities.EnemyFaction.Models
         }
 
         /// <summary>
-        /// The human purchase limit (<c>PlayerFactionModel.IsUnitLimitReached</c>): a ship or squadron type has none
+        /// The human purchase limit (<c>ProductionModel.IsUnitLimitReached</c>): a ship or squadron type has none
         /// except a unique one (hero, dreadnought), which exists once while queued, held or alive; a structure is limited to its
         /// <see cref="FactionData.MaxCount"/> queued or built; research and upgrades to <see cref="FactionData.MaxCount"/>
         /// in production, as the human queue limit.

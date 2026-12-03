@@ -178,7 +178,7 @@ namespace EmpireAtWar.Services.Economy
                     _incomeBreakdown.Facilities += income;
                     _incomeBreakdown.FacilityResearchBonus += income - facility.BaseIncomeShare;
                 }
-                else if (stationMultiplier != 1f && (provider == this || provider is FactionService or EnemyFactionController))
+                else if (stationMultiplier != 1f && (provider == this || provider is ProductionService or EnemyFactionController))
                 {
                     _incomeBreakdown.StationResearchBonus += income - income / stationMultiplier;
                 }

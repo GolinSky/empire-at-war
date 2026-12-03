@@ -15,7 +15,7 @@ using UnityEngine.UI;
 
 namespace EmpireAtWar.Entities.Faction.Ui
 {
-    public class FactionUi : BaseUi
+    public class ProductionUi : BaseUi
     {
         private const float CATEGORY_BAR_HEIGHT = 28f;
         private const float FILTER_BAR_HEIGHT = 56f;
@@ -27,9 +27,9 @@ namespace EmpireAtWar.Entities.Faction.Ui
             Ships
         }
 
-        private IPlayerFactionModelObserver _model;
+        private IProductionModelObserver _model;
         private IFactionResearchModelObserver _research;
-        private IFactionPresenter _presenter;
+        private IProductionPresenter _presenter;
         private IUnitRequestFactory _unitRequestFactory;
 
         [SerializeField] private FactionUnitUi factionUnitPrefab;
@@ -193,7 +193,7 @@ namespace EmpireAtWar.Entities.Faction.Ui
             _isInitialized = false;
         }
 
-        public void SetModel(IPlayerFactionModelObserver model)
+        public void SetModel(IProductionModelObserver model)
         {
             _model = model;
         }
@@ -203,10 +203,10 @@ namespace EmpireAtWar.Entities.Faction.Ui
             _research = research;
         }
 
-        public void AssignPresenter(IFactionPresenter presenter)
+        public void AssignPresenter(IProductionPresenter presenter)
         {
             if (_presenter != null)
-                throw new InvalidOperationException("FactionUi presenter can only be assigned once.");
+                throw new InvalidOperationException("ProductionUi presenter can only be assigned once.");
             _presenter = presenter;
         }
 

@@ -256,7 +256,7 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 
 - [EconomyModelTests.cs](../../Assets/Scripts/Tests/Editor/Economy/EconomyModelTests.cs)
 - [EconomyTuningTests.cs](../../Assets/Scripts/Tests/Editor/Economy/EconomyTuningTests.cs)
-- [FactionServiceStationLossTests.cs](../../Assets/Scripts/Tests/Editor/Economy/FactionServiceStationLossTests.cs)
+- [ProductionServiceStationLossTests.cs](../../Assets/Scripts/Tests/Editor/Economy/ProductionServiceStationLossTests.cs)
 - [FactionUnitAvailabilityTests.cs](../../Assets/Scripts/Tests/Editor/Economy/FactionUnitAvailabilityTests.cs)
 - [PlayerFactionProductionTests.cs](../../Assets/Scripts/Tests/Editor/Economy/PlayerFactionProductionTests.cs)
 - [ProductionAccessTests.cs](../../Assets/Scripts/Tests/Editor/Economy/ProductionAccessTests.cs)

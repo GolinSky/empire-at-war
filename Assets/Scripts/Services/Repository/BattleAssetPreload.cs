@@ -37,7 +37,7 @@ namespace EmpireAtWar.Repository
     {
         private static readonly string[] UI_KEYS =
         {
-            "UiService", "FadeUi", "PerformanceOverlayUi", "CoreGameUi", "FactionUi", "ShipBuildUi", "ShipUi",
+            "UiService", "FadeUi", "PerformanceOverlayUi", "CoreGameUi", "ProductionUi", "ShipBuildUi", "ShipUi",
             "ShipGroupUi", "ControlGroupUi", "EconomyUi", "MiniMapUi", "ReinforcementUi", "UnitOrderFeedbackUi",
             "FocusFireCounterUi",
             "TooltipUi", "PauseMenuUi", "SettingsUi", "SaveBrowserUi", "EndGameUi", "HeroUi", "MarkerRadialUi"

@@ -6,12 +6,12 @@ namespace EmpireAtWar.Services.Tutorial
     /// <summary>Met when the next station level exists and the player has the money for it.</summary>
     public sealed class LevelUpAffordableHintCondition : IPolledHintCondition
     {
-        private readonly IPlayerFactionModelObserver _faction;
+        private readonly IProductionModelObserver _faction;
         private readonly IEconomyModelObserver _economy;
 
         public bool IsMet { get; private set; }
 
-        public LevelUpAffordableHintCondition(IPlayerFactionModelObserver faction, IEconomyModelObserver economy)
+        public LevelUpAffordableHintCondition(IProductionModelObserver faction, IEconomyModelObserver economy)
         {
             _faction = faction;
             _economy = economy;

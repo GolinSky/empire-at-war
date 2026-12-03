@@ -187,7 +187,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase("ReinforcementUi", "defaultCanvas")]
         [TestCase("HeroUi", "defaultCanvas")]
         [TestCase("EconomyUi", "economySlot")]
-        [TestCase("FactionUi", "factionLayout")]
+        [TestCase("ProductionUi", "factionLayout")]
         [TestCase("ShipUi", "shipLayout")]
         [TestCase("ShipGroupUi", "shipLayout")]
         [TestCase("MiniMapUi", "miniMapSlot")]
@@ -227,7 +227,7 @@ namespace EmpireAtWar.Tests.Editor
                 UiPlacement placement = root.GetComponent<UiPlacement>();
                 Object reference = new SerializedObject(placement).FindProperty(field).objectReferenceValue;
                 Transform expected = reference is UiContentLayout layout
-                    ? screenName == "FactionUi" ? layout.Viewport : layout.Content
+                    ? screenName == "ProductionUi" ? layout.Viewport : layout.Content
                     : ((Component)reference).transform;
                 System.Type screenType = System.Array.Find(typeof(BaseUi).Assembly.GetTypes(),
                     type => type.Name == screenName && typeof(BaseUi).IsAssignableFrom(type));

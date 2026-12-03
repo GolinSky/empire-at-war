@@ -10,13 +10,13 @@ namespace EmpireAtWar.Services.Tutorial
     /// </summary>
     public sealed class ResearchQueuedHintCondition : IHintCondition
     {
-        private readonly IPlayerFactionModelObserver _faction;
+        private readonly IProductionModelObserver _faction;
         private readonly bool? _isEconomy;
         private int _queued;
 
         public bool IsMet { get; private set; }
 
-        public ResearchQueuedHintCondition(IPlayerFactionModelObserver faction, bool? isEconomy)
+        public ResearchQueuedHintCondition(IProductionModelObserver faction, bool? isEconomy)
         {
             _faction = faction;
             _isEconomy = isEconomy;

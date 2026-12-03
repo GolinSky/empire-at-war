@@ -9,12 +9,12 @@ namespace EmpireAtWar.Services.Tutorial
     public sealed class MiningFacilityAffordableHintCondition : IPolledHintCondition
     {
         private readonly FactionRoster _roster;
-        private readonly IPlayerFactionModelObserver _faction;
+        private readonly IProductionModelObserver _faction;
         private readonly IEconomyModelObserver _economy;
 
         public bool IsMet { get; private set; }
 
-        public MiningFacilityAffordableHintCondition(FactionRoster roster, IPlayerFactionModelObserver faction,
+        public MiningFacilityAffordableHintCondition(FactionRoster roster, IProductionModelObserver faction,
             IEconomyModelObserver economy)
         {
             _roster = roster;

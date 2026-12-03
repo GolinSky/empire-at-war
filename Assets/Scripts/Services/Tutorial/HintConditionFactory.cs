@@ -35,7 +35,7 @@ namespace EmpireAtWar.Services.Tutorial
     public sealed class HintConditionFactory
     {
         private readonly ISelectionService _selection;
-        private readonly IPlayerFactionModelObserver _faction;
+        private readonly IProductionModelObserver _faction;
         private readonly IFactionResearchModelObserver _research;
         private readonly ICameraInput _camera;
         private readonly IUnitOrderService _orders;
@@ -62,7 +62,7 @@ namespace EmpireAtWar.Services.Tutorial
         private readonly IBuildQueueCancelObserver _buildQueue;
         private readonly ITacticalMarkerObserver _markers;
 
-        public HintConditionFactory(ISelectionService selection, IPlayerFactionModelObserver faction,
+        public HintConditionFactory(ISelectionService selection, IProductionModelObserver faction,
             IFactionResearchModelObserver research, ICameraInput camera, IUnitOrderService orders, ILocalPlayer player,
             IMiniMapInputObserver miniMap, ITooltipModelObserver tooltip, ShipAbilityService abilities,
             IAutoPowerToggleObserver autoPower, IEntityLocator entities, IVisionService vision, FactionCatalog factions,

@@ -19,7 +19,7 @@ namespace EmpireAtWar.Services.Cheats
         private readonly PlayerSlot _owner;
         private readonly IPlayerRelations _relations;
         private readonly IPlayerRegistry _players;
-        private readonly PlayerFactionModel _faction;
+        private readonly ProductionModel _faction;
         private readonly ReinforcementModel _reinforcement;
         private readonly DefendPlatformFactory _platformFactory;
         private readonly IReinforcementZonesSystem _zones;
@@ -30,7 +30,7 @@ namespace EmpireAtWar.Services.Cheats
             PlayerSlot owner,
             IPlayerRelations relations,
             IPlayerRegistry players,
-            PlayerFactionModel faction,
+            ProductionModel faction,
             ReinforcementModel reinforcement,
             DefendPlatformFactory platformFactory,
             IReinforcementZonesSystem zones,

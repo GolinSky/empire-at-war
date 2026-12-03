@@ -119,11 +119,11 @@ try
     var originalContent=factionLayout.Content;
     for(int cycle=0;cycle<3;cycle++)
     {
-        var prefab=UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/Ui/Factions/FactionUi.prefab");
+        var prefab=UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/Ui/Factions/ProductionUi.prefab");
         var instance=UnityEngine.Object.Instantiate(prefab,factionLayout.Viewport);
         try
         {
-            var faction=instance.GetComponent<EmpireAtWar.Views.Factions.FactionUi>();
+            var faction=instance.GetComponent<EmpireAtWar.Views.Factions.ProductionUi>();
             faction.SetParent(factionLayout.Viewport);
             faction.SetContentLayout(factionLayout);
             Check(factionLayout.Content==instance.transform,"Faction owns its scrolling cards, cycle "+cycle);

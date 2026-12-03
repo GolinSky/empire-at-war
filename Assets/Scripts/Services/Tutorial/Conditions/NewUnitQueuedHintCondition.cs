@@ -7,12 +7,12 @@ namespace EmpireAtWar.Services.Tutorial
     /// <summary>Met when a unit unlocked by the latest station level enters the build queue.</summary>
     public sealed class NewUnitQueuedHintCondition : IHintCondition
     {
-        private readonly IPlayerFactionModelObserver _faction;
+        private readonly IProductionModelObserver _faction;
         private readonly int _startLevel;
 
         public bool IsMet { get; private set; }
 
-        public NewUnitQueuedHintCondition(IPlayerFactionModelObserver faction)
+        public NewUnitQueuedHintCondition(IProductionModelObserver faction)
         {
             _faction = faction;
             _startLevel = faction.CurrentLevel;

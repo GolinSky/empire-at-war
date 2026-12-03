@@ -7,7 +7,7 @@ using EmpireAtWar.Mvc;
 
 namespace EmpireAtWar.Models.Factions
 {
-    public interface IPlayerFactionModelObserver : IModelObserver, IFactionLevelObserver
+    public interface IProductionModelObserver : IModelObserver, IFactionLevelObserver
     {
         event Action<IReadOnlyList<ProductionQueueSnapshot>> OnProductionChanged;
 
@@ -30,7 +30,7 @@ namespace EmpireAtWar.Models.Factions
         bool IsQueued(string requestId);
     }
 
-    public class PlayerFactionModel : Model, IPlayerFactionModelObserver
+    public class ProductionModel : Model, IProductionModelObserver
     {
         public const int MAX_ACTIVE_PIPELINES = 7;
         private const int STANDARD_UNIT_QUEUE_LIMIT = 10;
@@ -86,7 +86,7 @@ namespace EmpireAtWar.Models.Factions
             }
         }
 
-        public PlayerFactionModel(
+        public ProductionModel(
             StationLevelData stationLevels,
             FactionRoster roster)
         {

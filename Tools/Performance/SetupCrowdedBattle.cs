@@ -59,7 +59,7 @@ public static class SetupCrowdedBattle
         return new
         {
             ordered = ships.Count, destination,
-            localLevel = Object.FindAnyObjectByType<LocalPlayerScope>().Container.Resolve<PlayerFactionModel>().CurrentLevel,
+            localLevel = Object.FindAnyObjectByType<LocalPlayerScope>().Container.Resolve<ProductionModel>().CurrentLevel,
             enemyLevel = Object.FindAnyObjectByType<AiPlayerScope>().Container.Resolve<EmpireAtWar.Entities.EnemyFaction.Models.EnemyFactionModel>().CurrentLevel,
             status = Status()
         };
@@ -68,7 +68,7 @@ public static class SetupCrowdedBattle
     public static async System.Threading.Tasks.Task<object> Prepare()
     {
         var local = Object.FindAnyObjectByType<LocalPlayerScope>().Container;
-        var faction = local.Resolve<EmpireAtWar.Services.Factions.IFactionService>();
+        var faction = local.Resolve<EmpireAtWar.Services.Factions.IProductionService>();
         var cheats = local.Resolve<EmpireAtWar.Services.Cheats.ICheatService>();
         var world = local.Resolve<EmpireAtWar.Services.Cheats.CheatWorldService>();
         var enemy = new PlayerId(1);

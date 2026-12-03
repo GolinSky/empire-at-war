@@ -80,14 +80,14 @@ namespace EmpireAtWar.Tests.Editor
         {
             FactionRoster roster = CreateRoster("Empire");
             FactionResearchModel research = new FactionResearchModel(roster);
-            PlayerFactionModel faction = new PlayerFactionModel(
+            ProductionModel faction = new ProductionModel(
                 Load<StationLevelData>(SHARED_PATH + "StationLevelData.asset"), roster)
             { CurrentLevel = level };
             var owner = TestPlayers.CreateDuel().Get(TestPlayers.Human);
             EconomyData data = Load<EconomyData>("Assets/Settings/Data/Economy/EconomyData.asset");
             EconomyService economy = new EconomyService(new EconomyModel(data, 100f), data,
                 new BattleStateNotifier(), new PlayerRegistry(), owner, research);
-            FactionService station = new FactionService(null, null, null, economy, null,
+            ProductionService station = new ProductionService(null, null, null, economy, null,
                 faction, research, null, owner, null, new SecondStationLevelModel(),
                 TestPlayers.CreateLocalPlayer(TestPlayers.CreateDuel()));
             economy.Initialize();
@@ -148,10 +148,10 @@ namespace EmpireAtWar.Tests.Editor
         {
             FactionRoster roster = CreateRoster("Empire");
             FactionResearchModel research = new FactionResearchModel(roster);
-            PlayerFactionModel faction = new PlayerFactionModel(
+            ProductionModel faction = new ProductionModel(
                 Load<StationLevelData>(SHARED_PATH + "StationLevelData.asset"), roster) { CurrentLevel = 3 };
             var secondStation = new SecondStationLevelModel();
-            FactionService station = new FactionService(null, null, null, null, null,
+            ProductionService station = new ProductionService(null, null, null, null, null,
                 faction, research, null, TestPlayers.CreateDuel().Get(TestPlayers.Human), null, secondStation,
                 TestPlayers.CreateLocalPlayer(TestPlayers.CreateDuel()));
 
@@ -259,9 +259,9 @@ namespace EmpireAtWar.Tests.Editor
             var client = new EconomyService(clientMoney, data, new BattleStateNotifier(),
                 new PlayerRegistry(), owner, clientResearch);
             var hostState = new PlayerEconomyReplicatedState(new ReplicatedStateRegistry(), null, owner,
-                hostMoney, host, new PlayerFactionModel(levels, roster), null, hostResearch, null, roster, levels);
+                hostMoney, host, new ProductionModel(levels, roster), null, hostResearch, null, roster, levels);
             var clientState = new PlayerEconomyReplicatedState(new ReplicatedStateRegistry(), null, owner,
-                clientMoney, client, new PlayerFactionModel(levels, roster), null, clientResearch, null, roster, levels);
+                clientMoney, client, new ProductionModel(levels, roster), null, clientResearch, null, roster, levels);
             var mineObject = new GameObject("Allied mine");
             var construction = mineObject.AddComponent<ConstructionComponent>();
             // AddComponent leaves the serialized array null; resizing a null array to 0 through SerializedObject

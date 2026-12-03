@@ -78,7 +78,7 @@ namespace EmpireAtWar.Services.VContainer
             builder.Register<ReinforcementService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<FactionRoster>(Lifetime.Singleton)
                 .WithParameter(faction).WithParameter(features);
-            builder.Register(resolver => new PlayerFactionModel(resolver.Resolve<StationLevelData>(), resolver.Resolve<FactionRoster>())
+            builder.Register(resolver => new ProductionModel(resolver.Resolve<StationLevelData>(), resolver.Resolve<FactionRoster>())
                 { CurrentLevel = System.Math.Min(initialStationLevel, resolver.Resolve<StationLevelData>().MaxLevel) },
                 Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<FactionResearchModel>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();

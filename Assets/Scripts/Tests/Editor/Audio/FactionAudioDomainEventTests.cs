@@ -24,7 +24,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void HumanLevelRestoreIsSilentButCommandReachesStationFacade()
         {
-            PlayerFactionModel model = new PlayerFactionModel(null, null);
+            ProductionModel model = new ProductionModel(null, null);
             StationLevelFacade facade = new StationLevelFacade(model);
             List<int> levels = new List<int>();
             facade.LevelUpgraded += levels.Add;
@@ -55,7 +55,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void AcceptedPurchaseAndUserCancelEmitOnceButRejectedCommandsStaySilent()
         {
-            FactionService service = CreateService(out PlayerFactionModel model, out Wallet wallet);
+            ProductionService service = CreateService(out ProductionModel model, out Wallet wallet);
             LevelUnitRequest request = new LevelUnitRequest(model.GetCurrentLevelFactionData(), 1);
             List<UnitRequest> accepted = new List<UnitRequest>();
             List<UnitRequest> canceled = new List<UnitRequest>();
@@ -77,7 +77,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void ForceUpgradeRefundsQueuedUpgradeWithoutCancelAnnouncement()
         {
-            FactionService service = CreateService(out PlayerFactionModel model, out Wallet wallet);
+            ProductionService service = CreateService(out ProductionModel model, out Wallet wallet);
             LevelUnitRequest request = new LevelUnitRequest(model.GetCurrentLevelFactionData(), 1);
             service.TryPurchaseUnit(request);
             int canceled = 0;
@@ -97,7 +97,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void RestoreLevelAndQueueEmitNoCommandEvents()
         {
-            FactionService service = CreateService(out PlayerFactionModel model, out _);
+            ProductionService service = CreateService(out ProductionModel model, out _);
             LevelUnitRequest request = new LevelUnitRequest(model.GetCurrentLevelFactionData(), 1);
             int events = 0;
             service.PurchaseAccepted += _ => events++;
@@ -115,9 +115,9 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void ProductionCompletionEmitsAfterReserveAddition()
         {
-            PlayerFactionModel model = new PlayerFactionModel(null, null);
+            ProductionModel model = new ProductionModel(null, null);
             Pool pool = new Pool();
-            FactionService service = new FactionService(null, new Wallet(), pool, new Economy(),
+            ProductionService service = new ProductionService(null, new Wallet(), pool, new Economy(),
                 new ProductionAccess(), model, null, null, TestPlayers.CreateDuel().Get(TestPlayers.Human), null,
                 new SecondStationLevelModel(), TestPlayers.CreateLocalPlayer(TestPlayers.CreateDuel()));
             ShipUnitRequest request = new ShipUnitRequest(new FactionData(), ShipType.Venator);
@@ -128,7 +128,7 @@ namespace EmpireAtWar.Tests.Editor
                 produced = value;
             };
 
-            typeof(FactionService).GetMethod("BuildUnit", BindingFlags.Instance | BindingFlags.NonPublic)
+            typeof(ProductionService).GetMethod("BuildUnit", BindingFlags.Instance | BindingFlags.NonPublic)
                 .Invoke(service, new object[] { request });
 
             Assert.That(produced, Is.SameAs(request));
@@ -165,13 +165,13 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(losses, Is.EqualTo(1));
         }
 
-        private static FactionService CreateService(out PlayerFactionModel model, out Wallet wallet)
+        private static ProductionService CreateService(out ProductionModel model, out Wallet wallet)
         {
             StationLevelData levels = AssetDatabase.LoadAssetAtPath<StationLevelData>(LEVELS_PATH);
             Assert.That(levels, Is.Not.Null);
-            model = new PlayerFactionModel(levels, null);
+            model = new ProductionModel(levels, null);
             wallet = new Wallet();
-            return new FactionService(null, wallet, new Pool(), new Economy(), new ProductionAccess(),
+            return new ProductionService(null, wallet, new Pool(), new Economy(), new ProductionAccess(),
                 model, null, null, TestPlayers.CreateDuel().Get(TestPlayers.Human), null,
                 new SecondStationLevelModel(), TestPlayers.CreateLocalPlayer(TestPlayers.CreateDuel()));
         }

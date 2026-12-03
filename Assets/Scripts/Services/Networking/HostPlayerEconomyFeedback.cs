@@ -17,13 +17,13 @@ namespace EmpireAtWar.Services.Networking
         private readonly IMatchSession _session;
         private readonly PlayerSlot _owner;
         private readonly OnlineMatchService _online;
-        private readonly FactionService _faction;
-        private readonly PlayerFactionModel _model;
+        private readonly ProductionService _faction;
+        private readonly ProductionModel _model;
         private readonly ReinforcementService _reinforcements;
         private readonly ReinforcementModel _capacity;
 
         public HostPlayerEconomyFeedback(IMatchSession session, PlayerSlot owner, OnlineMatchService online,
-            FactionService faction, PlayerFactionModel model, ReinforcementService reinforcements,
+            ProductionService faction, ProductionModel model, ReinforcementService reinforcements,
             ReinforcementModel capacity)
         {
             _session = session;

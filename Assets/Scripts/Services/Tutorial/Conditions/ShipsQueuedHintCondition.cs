@@ -12,7 +12,7 @@ namespace EmpireAtWar.Services.Tutorial
     {
         private const string COUNT_TOKEN = "count";
 
-        private readonly IPlayerFactionModelObserver _faction;
+        private readonly IProductionModelObserver _faction;
         private readonly int _count;
         private readonly int _queuedAtStart;
         private int _queued;
@@ -22,7 +22,7 @@ namespace EmpireAtWar.Services.Tutorial
 
         private int Ordered => _queued + _completed - _queuedAtStart;
 
-        public ShipsQueuedHintCondition(IPlayerFactionModelObserver faction, int count)
+        public ShipsQueuedHintCondition(IProductionModelObserver faction, int count)
         {
             _faction = faction;
             _count = count;

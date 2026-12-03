@@ -20,7 +20,7 @@ namespace EmpireAtWar.Entities.Faction.Ui
         private readonly IPlayerCommandSink _commands;
         private readonly OrbitalConstructionCancellation _orbitalCancellation;
         private readonly PlayerSlot _owner;
-        private readonly IPlayerFactionModelObserver _model;
+        private readonly IProductionModelObserver _model;
         private readonly ISkirmishRouteNavigation _routeNavigation;
         private ShipBuildUi _ui;
 
@@ -39,7 +39,7 @@ namespace EmpireAtWar.Entities.Faction.Ui
             IUiCancelRouter cancelRouter,
             IPlayerCommandSink commands,
             PlayerSlot owner,
-            IPlayerFactionModelObserver model,
+            IProductionModelObserver model,
             ISkirmishRouteNavigation routeNavigation,
             ITooltipService tooltipService, OrbitalConstructionCancellation orbitalCancellation,
             UnitRosterTooltips unitTooltips) : base(uiService, cancelRouter)
