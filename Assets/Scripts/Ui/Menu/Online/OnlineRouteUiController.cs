@@ -39,12 +39,9 @@ namespace EmpireAtWar.Ui.Menu.Online
         {
             _online.Changed += Route;
             _online.Steam.InviteReceived += ShowInvitePopup;
-            // A Steam join from the launch arguments may already be connecting.
-            Route();
-            // Back from a battle the host left: say why.
-            if (_shownLobby == LobbyMode.None &&
-                (_online.LastError != OnlineError.None || _online.HasRecovery)) Open();
         }
+
+        public void FollowSession() => Route();
 
         public void LateDispose()
         {

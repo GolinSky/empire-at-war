@@ -420,6 +420,7 @@ namespace EmpireAtWar.Tests.Editor
             public int OpenCount { get; private set; }
             public void Open() => OpenCount++;
             public void Close() { }
+            public void FollowSession() { }
         }
 
         private static ISettingsService CreateSettings()
