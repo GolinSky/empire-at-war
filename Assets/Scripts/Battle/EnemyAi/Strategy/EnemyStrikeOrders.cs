@@ -1,0 +1,505 @@
+using EmpireAtWar.Battle.Combat;
+using static EmpireAtWar.Battle.Navigation.FormationConversion;
+using System;
+using System.Collections.Generic;
+using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Entities.Squadrons;
+using EmpireAtWar.Battle.Navigation;
+using EmpireAtWar.Battle.Orders;
+using UnityEngine;
+using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
+using BattleSlots = EmpireAtWar.Battle.EnemyAi.EnemyTaskForceMemory.BattleSlots;
+
+namespace EmpireAtWar.Battle.EnemyAi
+{
+    /// <summary>
+    /// <see cref="EnemyTaskForceExecutor"/>'s strike orders: attack or hunt with the assembled body, the local fight, the
+    /// hit-and-run cycle, focus fire overflow, carrier stand-off and battle-formation slots.
+    /// </summary>
+    internal sealed class EnemyStrikeOrders
+    {
+        private const int READY_START_QUARTERS = 3;
+        private const int READY_KEEP_QUARTERS = 2;
+        private const float ANCHOR_DPS_SWITCH_FACTOR = 1.25f;
+
+        private readonly EnemyTaskForceMemory _memory;
+        private readonly EnemyBodyCohesion _cohesion;
+        private readonly IUnitOrderService _unitOrderService;
+        private readonly IFocusFireSlots _focusFire;
+        /// <summary>Strike ships over the focus fire limit; they attack-move to the target instead (approach 5).</summary>
+        private readonly List<IShipEntity> _overflowShips = new List<IShipEntity>();
+        private readonly List<IShipEntity> _strikeOrder = new List<IShipEntity>();
+        private readonly Dictionary<string, (List<GameEntity> Receivers, List<Vector3> Offsets)> _retargetReceivers =
+            new Dictionary<string, (List<GameEntity>, List<Vector3>)>();
+        // Hit-and-run strike ships keep their own battle slots, so a state strike on another target does not re-slot them.
+        private readonly BattleSlots _cycleSlots = new BattleSlots();
+        private readonly HashSet<IShipEntity> _cycleShips = new HashSet<IShipEntity>();
+        private readonly Dictionary<IShipEntity, Vector3> _cycleRetreatPoints = new Dictionary<IShipEntity, Vector3>();
+        private readonly List<IShipEntity> _committedShips = new List<IShipEntity>();
+        private readonly List<IShipEntity> _pushShips = new List<IShipEntity>();
+        private readonly List<IShipEntity> _strikeShips = new List<IShipEntity>();
+        private readonly List<FormationPoint> _positions = new List<FormationPoint>();
+        private readonly List<float> _radii = new List<float>();
+        private readonly List<FormationPoint> _destinations = new List<FormationPoint>();
+        private readonly List<IShipEntity> _newSlotShips = new List<IShipEntity>();
+
+        internal EnemyStrikeOrders(EnemyTaskForceMemory memory, EnemyBodyCohesion cohesion,
+            IUnitOrderService unitOrderService, IFocusFireSlots focusFire)
+        {
+            _memory = memory;
+            _cohesion = cohesion;
+            _unitOrderService = unitOrderService;
+            _focusFire = focusFire;
+        }
+
+        /// <summary>
+        /// Orders the hit-and-run strike ships by the phase of the cycle. Strike: attack the target together. Pull
+        /// back: one retreat order per ship to the safe point. Recover: no order; the retreat ended and the ships
+        /// wait. A ship that left the strike group is forgotten, so the state places it afresh.
+        /// </summary>
+        internal void ApplyStrikeCycle(EnemyStrategicContext context)
+        {
+            _memory.LostShips.Clear();
+            foreach (IShipEntity ship in _cycleShips)
+                if (!IsStriker(context, ship)) _memory.LostShips.Add(ship);
+            foreach (IShipEntity ship in _memory.LostShips)
+            {
+                _cycleShips.Remove(ship);
+                _cycleRetreatPoints.Remove(ship);
+                _memory.ForgetShip(ship);
+            }
+            if (context.StrikePhase == EnemyStrikePhase.Idle)
+            {
+                _cycleSlots.Clear();
+                return;
+            }
+            foreach (IShipEntity ship in context.Strikers)
+                if (_cycleShips.Add(ship)) _memory.ForgetShip(ship);
+            switch (context.StrikePhase)
+            {
+                case EnemyStrikePhase.Strike:
+                    _cycleRetreatPoints.Clear();
+                    _strikeShips.Clear();
+                    _strikeShips.AddRange(context.Strikers);
+                    IssueStrikeAttack(context, context.StrikeTarget, _cycleSlots, path: "path=strike;");
+                    break;
+                case EnemyStrikePhase.PullBack:
+                    Vector3 point = context.StrikeFallbackPoint.Value;
+                    List<GameEntity> receivers = null;
+                    foreach (IShipEntity ship in context.Strikers)
+                    {
+                        if (_cycleRetreatPoints.TryGetValue(ship, out Vector3 previous) &&
+                            PlanarDistance(previous, point) <= EnemyTaskForceExecutor.ORDER_POINT_KEEP_DISTANCE) continue;
+                        _cycleRetreatPoints[ship] = point;
+                        _memory.StrikeTargets.Remove(ship);
+                        _memory.OverflowTargets.Remove(ship);
+                        (receivers ??= new List<GameEntity>()).Add(context.Receivers[ship]);
+                    }
+                    if (receivers != null)
+                        using (ShipOrderTelemetry.Detail("path=strikePullBack"))
+                            _unitOrderService.IssueRetreat(receivers, point);
+                    break;
+            }
+        }
+
+        private static bool IsStriker(EnemyStrategicContext context, IShipEntity ship)
+        {
+            for (int i = 0; i < context.Strikers.Count; i++)
+                if (context.Strikers[i] == ship) return true;
+            return false;
+        }
+
+        internal void ExecuteLocalEngagement(EnemyStrategicDecision decision, EnemyStrategicContext context)
+        {
+            GameEntity target = context.LocalThreatTarget;
+            if (target == null || context.Snapshot.LocalAdvantage >
+                EnemyAiDifficultyProfile.Get(context.Snapshot.Difficulty).RetreatAdvantage)
+            {
+                // X2: the local fight commits every ship; none is sent away to the gather point.
+                IssueAttackOrHunt(context, context.Ships.Count, target, allowHunt: false, assemble: false,
+                    keepTargets: true);
+                return;
+            }
+
+            _memory.Body.AddRange(context.Ships);
+            _strikeShips.Clear();
+            _strikeShips.AddRange(context.Ships);
+            IssueStrikeAttack(context, target, _memory.StateSlots, keepTargets: true);
+        }
+
+        internal void IssueAttackOrHunt(EnemyStrategicContext context,
+            int committed, GameEntity target, bool allowHunt = true, bool assemble = true,
+            IReadOnlyList<IShipEntity> eligibleShips = null, bool keepTargets = false, GameEntity pushTarget = null,
+            bool attackNow = false)
+        {
+            int count = Math.Min(committed, context.Ships.Count);
+            if (target == null && !allowHunt)
+            {
+                _memory.AttackForce.Clear();
+                _cohesion.StopRemaining(context, context.Ships, 0);
+                return;
+            }
+            IReadOnlyList<IShipEntity> attackers = context.Ships;
+            bool targeted = assemble && target != null;
+            if (targeted)
+            {
+                _memory.AttackForce.Assemble(context, target, count, eligibleShips);
+                attackers = _memory.AttackForce.Ships;
+                count = attackers.Count;
+                if (count == 0)
+                {
+                    _memory.ActionReason = "No available ship can damage the target or its defenders.";
+                    _cohesion.StopRemaining(context, context.Ships, 0);
+                    return;
+                }
+            }
+            else _memory.AttackForce.Clear();
+            IShipEntity anchor = _cohesion.SplitBody(attackers, count);
+            // A force that was ready for this target keeps attacking while most of the body stays together.
+            int requiredQuarters = _memory.WasReady && _memory.ReadyTarget == target
+                ? READY_KEEP_QUARTERS : READY_START_QUARTERS;
+            // L7: an attack that goes now does not stop its body to wait for counters (9 ships idled 30 s on Guard).
+            bool ready = !targeted || attackNow ||
+                _memory.Body.Count * 4 >= count * requiredQuarters && _memory.AttackForce.IsReady(context, _memory.Body);
+            _memory.WasReady = ready && targeted;
+            _memory.ReadyTarget = target;
+            if (targeted && ready)
+            {
+                float anchorDps = _memory.AttackForce.TargetDps(context, anchor);
+                foreach (IShipEntity ship in _memory.Body)
+                {
+                    float dps = _memory.AttackForce.TargetDps(context, ship);
+                    if (dps <= anchorDps * ANCHOR_DPS_SWITCH_FACTOR) continue;
+                    anchor = ship;
+                    anchorDps = dps;
+                }
+                _memory.HeldAnchor = anchor;
+            }
+            _cohesion.RallyStragglers(context, anchor, releaseBody: !targeted);
+            if (ready)
+            {
+                bool sameBattleTarget = _memory.StateSlots.Target == target;
+                _strikeShips.Clear();
+                _memory.SupportShips.Clear();
+                if (targeted) _memory.AttackForce.AssignScreens(context, _memory.Body, anchor);
+                // A carrier never screens: an attack-move would fly it onto the target, while an attack order
+                // keeps it at standoff and hands the target to its guarding bombers.
+                foreach (IShipEntity ship in _memory.Body)
+                    if (!targeted || !_memory.AttackForce.IsScreen(ship) || IsCarrier(context, ship)) _strikeShips.Add(ship);
+                    else _memory.SupportShips.Add(ship);
+                foreach (IShipEntity ship in _memory.SupportShips) _memory.StrikeTargets.Remove(ship);
+                if (target != null) IssueStrikeAttack(context, target, _memory.StateSlots, keepTargets);
+                else
+                {
+                    _memory.StrikeTargets.Clear();
+                    _unitOrderService.IssueHunt(Resolve(context, _strikeShips, _strikeShips.Count));
+                }
+                if (_memory.SupportShips.Count > 0)
+                {
+                    List<GameEntity> screens = new List<GameEntity>();
+                    foreach (IShipEntity ship in _memory.SupportShips)
+                        if (!sameBattleTarget || ship.CurrentOrder != UnitOrderType.AttackMove)
+                            screens.Add(context.Receivers[ship]);
+                    if (screens.Count > 0)
+                        using (ShipOrderTelemetry.Detail("path=screen"))
+                            _unitOrderService.IssueAttackMove(screens,
+                                target.GetFacade<IEntityTransformFacade>().Transform.position);
+                }
+            }
+            else
+            {
+                // The anchor waits while required counters assemble instead of attacking piecemeal.
+                if (anchor.CurrentOrder != UnitOrderType.None)
+                    _unitOrderService.IssueStop(new[] { context.Receivers[anchor] });
+                _memory.SupportShips.Clear();
+                foreach (IShipEntity ship in _memory.Body)
+                    if (ship != anchor) _memory.SupportShips.Add(ship);
+                _cohesion.GuardSupport(context, _memory.SupportShips, anchor);
+            }
+            if (targeted)
+            {
+                int screeningCount = ready ? _memory.SupportShips.Count : 0;
+                _memory.SupportShips.Clear();
+                _committedShips.Clear();
+                _committedShips.AddRange(_memory.AttackForce.Ships);
+                // N1: the eligible assault ships the strike does not need push on to the station, fighting on the way.
+                // Guarding the centre left the strike trading with the station's fresh spawns (2026-11-26: 450 s).
+                if (ready && pushTarget != null && pushTarget != target)
+                {
+                    _pushShips.Clear();
+                    foreach (IShipEntity ship in eligibleShips ?? context.Ships)
+                        if (!_memory.AttackForce.Ships.Contains(ship)) _pushShips.Add(ship);
+                    _cohesion.HoldAtPoint(context, _pushShips, 0,
+                        pushTarget.GetFacade<IEntityTransformFacade>().Transform.position, "path=assaultPush");
+                    _committedShips.AddRange(_pushShips);
+                }
+                if (context.Snapshot.HasSecuredCentre && context.GuardPosition.HasValue &&
+                    _memory.LastState is (EnemyStrategicState.AssaultBase or EnemyStrategicState.RaidStructures))
+                    _cohesion.ExecuteSiteGuard(context, _committedShips);
+                else
+                {
+                    // X1, X8: every ship outside the strike force gets an order: it holds at the gather point, or
+                    // guards the anchor when the group has none.
+                    foreach (IShipEntity ship in context.Ships)
+                        if (!_committedShips.Contains(ship)) _memory.SupportShips.Add(ship);
+                    if (context.GuardPosition.HasValue)
+                        _cohesion.HoldAtPoint(context, _memory.SupportShips, 0, context.GuardPosition.Value);
+                    else _cohesion.GuardSupport(context, _memory.SupportShips, anchor);
+                }
+                _memory.ActionReason = ready
+                    ? $"Target-specific force: {_strikeShips.Count} strike ships; {screeningCount} active screens; {_memory.Stragglers.Count} rallying; {_memory.SupportShips.Count} reserve."
+                    : $"Assembling target counters: {_memory.Body.Count}/{count} ships in the body; {_memory.SupportShips.Count} reserve.";
+            }
+            else _cohesion.StopRemaining(context, context.Ships, count);
+        }
+
+        /// <summary>
+        /// Attack orders go only to strike ships whose target, slot or active order changed. Re-sending an identical
+        /// attack resets the ship's approach and makes its weapons re-sort their candidates. With
+        /// <paramref name="keepTargets"/> a ship keeps attacking its own target until that one is destroyed, cloaked or
+        /// out of reach (<see cref="EnemyAttackTargetRules.KeepsTarget"/>).
+        /// </summary>
+        /// <param name="slots">Battle slots of this strike: the state's, or the hit-and-run cycle's.</param>
+        /// <param name="path">Telemetry prefix of the orders, for example <c>path=strike;</c>.</param>
+        private void IssueStrikeAttack(EnemyStrategicContext context, GameEntity target, BattleSlots slots,
+            bool keepTargets = false, string path = "")
+        {
+            SplitStrikeOverflow(context, target);
+            IssueOverflowAttackMove(context, target);
+            List<Vector3> offsets = BattleOffsets(slots, _strikeShips, _strikeShips.Count, target, out bool rebuilt);
+            ApplyCarrierStandoff(context, target, offsets);
+            _retargetReceivers.Clear();
+            for (int i = 0; i < _strikeShips.Count; i++)
+            {
+                IShipEntity ship = _strikeShips[i];
+                GameEntity previous = null;
+                bool attacking = ship.CurrentOrder == UnitOrderType.Attack &&
+                                 _memory.StrikeTargets.TryGetValue(ship, out previous) && previous != null;
+                if (attacking && !rebuilt && previous == target) continue;
+                if (attacking && keepTargets && previous != target && KeepsTarget(context, ship, previous)) continue;
+                _memory.StrikeTargets[ship] = target;
+                string reason = GetRetargetReason(attacking ? previous : null, target, keepTargets);
+                if (!_retargetReceivers.TryGetValue(reason, out var group))
+                    _retargetReceivers[reason] = group = (new List<GameEntity>(), new List<Vector3>());
+                group.Receivers.Add(context.Receivers[ship]);
+                group.Offsets.Add(offsets[i]);
+            }
+            // One order per reason, so each ai_orders row says why the ship changed target (W20).
+            foreach (KeyValuePair<string, (List<GameEntity> Receivers, List<Vector3> Offsets)> group in _retargetReceivers)
+                using (ShipOrderTelemetry.Detail(path + "retarget=" + group.Key))
+                    _unitOrderService.IssueAttack(group.Value.Receivers, target, group.Value.Offsets);
+        }
+
+        /// <inheritdoc cref="EnemyTaskForceExecutor.GetStrikeLimit"/>
+        internal int StrikeLimit(EnemyStrategicContext context, GameEntity target, IReadOnlyList<IShipEntity> ships,
+            int count) => EnemyTaskForceExecutor.GetStrikeLimit(_focusFire, context, target, ships, count);
+
+        /// <summary>
+        /// Focus fire (approach 5): strike ships past <see cref="StrikeLimit"/> leave <see cref="_strikeShips"/> for
+        /// <see cref="_overflowShips"/>. Carriers stay first (an attack-move would fly them onto the target), then ships
+        /// already holding a slot (no churn), then the most damage on the target, or the nearest when the task force is
+        /// not assembled for it.
+        /// </summary>
+        private void SplitStrikeOverflow(EnemyStrategicContext context, GameEntity target)
+        {
+            _overflowShips.Clear();
+            int limit = StrikeLimit(context, target, _strikeShips, _strikeShips.Count);
+            if (_strikeShips.Count > limit)
+            {
+                _strikeOrder.Clear();
+                _strikeOrder.AddRange(_strikeShips);
+                Vector3 targetPosition = target.GetFacade<IEntityTransformFacade>().Transform.position;
+                bool ratesTarget = _memory.AttackForce.Targets(target);
+                _strikeOrder.Sort((first, second) =>
+                {
+                    int rank = StrikeRank(context, target, first).CompareTo(StrikeRank(context, target, second));
+                    if (rank != 0) return rank;
+                    if (ratesTarget)
+                        return _memory.AttackForce.TargetDps(context, second)
+                            .CompareTo(_memory.AttackForce.TargetDps(context, first));
+                    return PlanarDistance(first.WorldPosition, targetPosition)
+                        .CompareTo(PlanarDistance(second.WorldPosition, targetPosition));
+                });
+                for (int i = limit; i < _strikeOrder.Count; i++) _overflowShips.Add(_strikeOrder[i]);
+                foreach (IShipEntity ship in _overflowShips)
+                {
+                    _strikeShips.Remove(ship);
+                    _memory.StrikeTargets.Remove(ship);
+                }
+            }
+
+            foreach (IShipEntity ship in _strikeShips) _memory.OverflowTargets.Remove(ship);
+        }
+
+        internal int StrikeRank(EnemyStrategicContext context, GameEntity target, IShipEntity ship) =>
+            IsCarrier(context, ship) ? 0 : _focusFire.Holds(context.Receivers[ship], target) ? 1 : 2;
+
+        // Same E9 rule as the screens: an overflow ship already attack-moving on this target is not sent again.
+        private void IssueOverflowAttackMove(EnemyStrategicContext context, GameEntity target)
+        {
+            if (_overflowShips.Count == 0) return;
+            List<GameEntity> receivers = new List<GameEntity>();
+            foreach (IShipEntity ship in _overflowShips)
+            {
+                if (ship.CurrentOrder == UnitOrderType.AttackMove &&
+                    _memory.OverflowTargets.TryGetValue(ship, out GameEntity previous) && previous == target) continue;
+                _memory.OverflowTargets[ship] = target;
+                receivers.Add(context.Receivers[ship]);
+            }
+
+            if (receivers.Count > 0)
+                using (ShipOrderTelemetry.Detail("path=strikeOverflow"))
+                    _unitOrderService.IssueAttackMove(receivers, target.GetFacade<IEntityTransformFacade>().Transform.position);
+        }
+
+        // A marker attack fills the focus fire limit with slot holders first, then the nearest ships; the rest
+        // attack-move to the target.
+        internal void IssueCappedMarkerAttack(EnemyStrategicContext context, List<GameEntity> receivers,
+            GameEntity target)
+        {
+            _strikeOrder.Clear();
+            foreach (IShipEntity ship in context.Ships)
+                if (receivers.Contains(context.Receivers[ship])) _strikeOrder.Add(ship);
+            int limit = StrikeLimit(context, target, _strikeOrder, _strikeOrder.Count);
+            if (_strikeOrder.Count <= limit)
+            {
+                _unitOrderService.IssueAttack(receivers, target);
+                return;
+            }
+
+            Vector3 targetPosition = target.GetFacade<IEntityTransformFacade>().Transform.position;
+            _strikeOrder.Sort((first, second) =>
+            {
+                int rank = StrikeRank(context, target, first).CompareTo(StrikeRank(context, target, second));
+                return rank != 0 ? rank : PlanarDistance(first.WorldPosition, targetPosition)
+                    .CompareTo(PlanarDistance(second.WorldPosition, targetPosition));
+            });
+            List<GameEntity> attackers = new List<GameEntity>(limit);
+            List<GameEntity> overflow = new List<GameEntity>();
+            for (int i = 0; i < _strikeOrder.Count; i++)
+                (i < limit ? attackers : overflow).Add(context.Receivers[_strikeOrder[i]]);
+            if (attackers.Count > 0) _unitOrderService.IssueAttack(attackers, target);
+            using (ShipOrderTelemetry.Detail("path=markerOverflow"))
+                _unitOrderService.IssueAttackMove(overflow, targetPosition);
+        }
+
+        /// <summary>
+        /// dead | cloaked | outOfReach (the kept target was dropped), slot (same target, new formation), new (no target
+        /// before, or the state does not keep targets).
+        /// </summary>
+        private static string GetRetargetReason(GameEntity previous, GameEntity target, bool keepTargets)
+        {
+            if (previous == null) return "new";
+            if (previous == target) return "slot";
+            if (previous.Status.IsDestroyed) return "dead";
+            if (previous.IsCloaked()) return "cloaked";
+            return keepTargets ? "outOfReach" : "new";
+        }
+
+        /// <summary>
+        /// Carriers attack from the gun line's side of the target at their own weapon range, behind the gun ships,
+        /// instead of a close battle-formation slot. The attack order keeps the target for their guarding bombers.
+        /// </summary>
+        private void ApplyCarrierStandoff(EnemyStrategicContext context, GameEntity target, List<Vector3> offsets)
+        {
+            Vector3 targetPosition = target.GetFacade<IEntityTransformFacade>().Transform.position;
+            Vector3 gunLine = Vector3.zero;
+            int gunShips = 0;
+            foreach (IShipEntity ship in _strikeShips)
+            {
+                if (IsCarrier(context, ship)) continue;
+                gunLine += ship.WorldPosition;
+                gunShips++;
+            }
+            for (int i = 0; i < _strikeShips.Count; i++)
+            {
+                IShipEntity ship = _strikeShips[i];
+                if (!IsCarrier(context, ship)) continue;
+                float weaponRange = context.Receivers[ship].GetFacade<IUnitCombatObserverFacade>().WeaponRange;
+                // Without guns the attack state cannot judge range; the carrier keeps its formation slot.
+                if (weaponRange <= 0f) continue;
+                Vector3 side = (gunShips > 0 ? gunLine / gunShips : ship.WorldPosition) - targetPosition;
+                side.y = 0f;
+                if (side.sqrMagnitude <= Mathf.Epsilon) continue;
+                float targetRadius = target.TryGetFacade(out INavigationFootprintFacade footprint)
+                    ? footprint.NavigationRadius : 0f;
+                offsets[i] = side.normalized * (targetRadius + ship.NavigationRadius + weaponRange);
+            }
+        }
+
+        private static bool KeepsTarget(EnemyStrategicContext context, IShipEntity ship, GameEntity target)
+        {
+            // A destroyed or cloaked target is dropped before its position is read.
+            if (target.Status.IsDestroyed || target.IsCloaked()) return false;
+            float weaponRange = context.Receivers[ship].GetFacade<IUnitCombatObserverFacade>().WeaponRange;
+            float targetRadius = target.TryGetFacade(out INavigationFootprintFacade footprint)
+                ? footprint.NavigationRadius : 0f;
+            return EnemyAttackTargetRules.KeepsTarget(false, false, ship.WorldPosition,
+                target.GetFacade<IEntityTransformFacade>().Transform.position, weaponRange + targetRadius);
+        }
+
+        /// <summary>A ship whose hangar can still launch or still has squadrons out.</summary>
+        private static bool IsCarrier(EnemyStrategicContext context, IShipEntity ship) =>
+            context.Receivers[ship].TryGetFacade(out IHangarAirWingFacade airWing) &&
+            (airWing.CanLaunch || airWing.LaunchedCount > 0);
+
+        internal List<Vector3> BattleOffsets(BattleSlots slots, IReadOnlyList<IShipEntity> ships,
+            int count, GameEntity target) => BattleOffsets(slots, ships, count, target, out _);
+
+        private List<Vector3> BattleOffsets(BattleSlots slots, IReadOnlyList<IShipEntity> ships,
+            int count, GameEntity target, out bool rebuilt)
+        {
+            Dictionary<IShipEntity, FormationPoint> battleOffsets = slots.Offsets;
+            bool rebuild = slots.Target != target;
+            if (rebuild) battleOffsets.Clear();
+            // A new target re-slots everyone; ships joining the same target only get slots of their own, so
+            // ships already engaged keep their orders.
+            _positions.Clear();
+            _radii.Clear();
+            _newSlotShips.Clear();
+            for (int i = 0; i < count; i++)
+            {
+                if (battleOffsets.ContainsKey(ships[i])) continue;
+                _newSlotShips.Add(ships[i]);
+                _positions.Add(ToPoint(ships[i].WorldPosition));
+                _radii.Add(ships[i].NavigationRadius);
+            }
+            if (_newSlotShips.Count > 0)
+            {
+                BattleFormationModel.CalculateDestinations(_positions, _radii,
+                    default, _destinations,
+                    target.TryGetFacade(out INavigationFootprintFacade footprint)
+                        ? footprint.NavigationRadius : 0f);
+                for (int i = 0; i < _newSlotShips.Count; i++)
+                    battleOffsets.Add(_newSlotShips[i], _destinations[i]);
+            }
+            rebuilt = rebuild;
+            slots.Target = target;
+            List<Vector3> offsets = new List<Vector3>(count);
+            for (int i = 0; i < count; i++)
+            {
+                FormationPoint offset = battleOffsets[ships[i]];
+                offsets.Add(ToVector(offset));
+            }
+            return offsets;
+        }
+
+        private static List<GameEntity> Resolve(EnemyStrategicContext context,
+            IReadOnlyList<IShipEntity> ships, int count)
+        {
+            List<GameEntity> receivers = new List<GameEntity>(count);
+            for (int i = 0; i < count; i++)
+                receivers.Add(context.Receivers[ships[i]]);
+            return receivers;
+        }
+
+        // W7: same helper in EnemyTaskForceExecutor, EnemyBodyCohesion and EnemyDefenseOrders.
+        private static float PlanarDistance(Vector3 from, Vector3 to)
+        {
+            Vector3 offset = from - to;
+            offset.y = 0f;
+            return offset.magnitude;
+        }
+    }
+}

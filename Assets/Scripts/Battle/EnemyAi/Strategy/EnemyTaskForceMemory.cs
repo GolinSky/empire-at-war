@@ -1,0 +1,90 @@
+using System.Collections.Generic;
+using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Navigation;
+using UnityEngine;
+using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
+
+namespace EmpireAtWar.Battle.EnemyAi
+{
+    /// <summary>
+    /// <see cref="EnemyTaskForceExecutor"/>'s memory shared by its order pieces: the per-ship assignments and per-state
+    /// fields that <see cref="EnemyTaskForceExecutor.Execute"/> resets on a state change or prunes for ships that left
+    /// the group, the main body of the last order and the action reason.
+    /// </summary>
+    internal sealed class EnemyTaskForceMemory
+    {
+        internal HashSet<IShipEntity> AssignedShips { get; } = new HashSet<IShipEntity>();
+        internal Dictionary<IShipEntity, IShipEntity> RallyAnchors { get; } = new Dictionary<IShipEntity, IShipEntity>();
+        /// <summary>Gather point each uncommitted main-force ship was last sent to (W31).</summary>
+        internal Dictionary<IShipEntity, Vector3> HoldPoints { get; } = new Dictionary<IShipEntity, Vector3>();
+        internal Dictionary<IShipEntity, (float Distance, float ImprovedAt)> CaptureApproaches { get; } =
+            new Dictionary<IShipEntity, (float, float)>();
+        /// <summary>Ships that have been inside the capture circle since the current capture target was set.</summary>
+        internal HashSet<IShipEntity> CaptureEntered { get; } = new HashSet<IShipEntity>();
+        internal Dictionary<IShipEntity, Vector3> CaptureEscortPoints { get; } = new Dictionary<IShipEntity, Vector3>();
+        internal Dictionary<IShipEntity, Vector3> DefensePoints { get; } = new Dictionary<IShipEntity, Vector3>();
+        internal Dictionary<IShipEntity, GameEntity> DefenseTargets { get; } = new Dictionary<IShipEntity, GameEntity>();
+        internal Dictionary<IShipEntity, GameEntity> StrikeTargets { get; } = new Dictionary<IShipEntity, GameEntity>();
+        internal Dictionary<IShipEntity, GameEntity> OverflowTargets { get; } = new Dictionary<IShipEntity, GameEntity>();
+        internal EnemyAttackTaskForce AttackForce { get; } = new EnemyAttackTaskForce();
+        internal BattleSlots StateSlots { get; } = new BattleSlots();
+        internal List<IShipEntity> Body { get; } = new List<IShipEntity>();
+        internal List<IShipEntity> Stragglers { get; } = new List<IShipEntity>();
+        internal HashSet<IShipEntity> BodyMembers { get; } = new HashSet<IShipEntity>();
+        /// <summary>Scratch list of ships to drop from a per-ship map; filled and read in one pass.</summary>
+        internal List<IShipEntity> LostShips { get; } = new List<IShipEntity>();
+        /// <summary>Scratch list of the ships that screen, guard the anchor or hold; filled and read in one pass.</summary>
+        internal List<IShipEntity> SupportShips { get; } = new List<IShipEntity>();
+
+        internal string ActionReason { get; set; } = "";
+        /// <inheritdoc cref="EnemyTaskForceExecutor.HoldsAtGatherPoint"/>
+        internal bool HoldsAtGatherPoint { get; set; }
+        /// <inheritdoc cref="EnemyTaskForceExecutor.IsAssemblingCapture"/>
+        internal bool IsAssemblingCapture { get; set; }
+        internal EnemyStrategicState LastState { get; set; }
+        internal bool HasCaptureTarget { get; set; }
+        internal GameEntity DefenseStation { get; set; }
+        internal float NoFiringSince { get; set; } = -1f;
+        internal float DefenseAdvance { get; set; }
+        // Kept across decisions so anchored guard/attack orders are not re-issued by a one-ship fluctuation.
+        internal IShipEntity HeldAnchor { get; set; }
+        internal bool WasReady { get; set; }
+        internal GameEntity ReadyTarget { get; set; }
+
+        /// <summary>
+        /// X4: drops every per-ship assignment, so the next state places the ship afresh instead of trusting an order
+        /// another path replaced. <paramref name="keepGathering"/> keeps the rally anchor and hold point that a rally
+        /// itself manages.
+        /// </summary>
+        internal void ForgetShip(IShipEntity ship, bool keepGathering = false)
+        {
+            AssignedShips.Remove(ship);
+            if (!keepGathering)
+            {
+                HoldPoints.Remove(ship);
+                RallyAnchors.Remove(ship);
+            }
+            StrikeTargets.Remove(ship);
+            OverflowTargets.Remove(ship);
+            CaptureApproaches.Remove(ship);
+            CaptureEntered.Remove(ship);
+            CaptureEscortPoints.Remove(ship);
+            DefensePoints.Remove(ship);
+            DefenseTargets.Remove(ship);
+        }
+
+        /// <summary>Battle-formation slots of the ships striking one target; a new target re-slots everyone.</summary>
+        internal sealed class BattleSlots
+        {
+            public GameEntity Target { get; set; }
+            public Dictionary<IShipEntity, FormationPoint> Offsets { get; } =
+                new Dictionary<IShipEntity, FormationPoint>();
+
+            public void Clear()
+            {
+                Target = null;
+                Offsets.Clear();
+            }
+        }
+    }
+}
