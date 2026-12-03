@@ -11,7 +11,7 @@ namespace EmpireAtWar.Battle.Players
         public static void Validate(BattleDefinition definition)
         {
             var players = definition.Players;
-            if (definition.Outcome != OutcomeRule.Simulation)
+            if (definition.Mode != GameMode.BattleSimulation)
                 Validate(definition.Slots);
             else if (players.Count != 2 || players[0].Slot.Team == players[1].Slot.Team)
                 throw new ArgumentException("Simulation requires two opposing sides.", nameof(definition));
@@ -30,7 +30,7 @@ namespace EmpireAtWar.Battle.Players
                 if (player.Slot.Id != new PlayerId(i) ||
                     (player.Role == PlayerRole.Human) == player.Slot.IsAi)
                     throw new ArgumentException("Player role must match its slot and controller.", nameof(definition));
-                if (definition.Outcome == OutcomeRule.Simulation &&
+                if (definition.Mode == GameMode.BattleSimulation &&
                     player.Role != PlayerRole.SimulationSide)
                     throw new ArgumentException("Simulation requires SimulationSide roles.", nameof(definition));
                 if (player.Role == PlayerRole.AiAlly && !IsValidProductionHost(definition, player))

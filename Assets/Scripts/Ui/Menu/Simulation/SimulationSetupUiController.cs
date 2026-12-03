@@ -20,7 +20,6 @@ namespace EmpireAtWar.Ui.Menu.Simulation
         private readonly FactionCatalog _catalog;
         private readonly IAssetService _assets;
         private readonly ISimulationLauncher _launcher;
-        private readonly IReadOnlyList<ISimulationSetupPause> _setupPauses;
         private SimulationSetupUi _ui;
         private readonly UnitTypeId[][] _choices = new UnitTypeId[2][];
         private readonly Dictionary<UnitTypeId, ShipClass> _classes = new();
@@ -28,8 +27,8 @@ namespace EmpireAtWar.Ui.Menu.Simulation
             .Where(type => type != ShipClass.Structure).OrderBy(type => type.ToString()).ToArray();
         private static readonly FactionType[] FACTIONS = (FactionType[])Enum.GetValues(typeof(FactionType));
         public SimulationSetupUiController(IUiService ui, IUiCancelRouter cancel, SimulationDraft draft,
-            FactionCatalog catalog, IAssetService assets, ISimulationLauncher launcher, IReadOnlyList<ISimulationSetupPause> setupPauses) : base(ui, cancel)
-        { _draft = draft; _catalog = catalog; _assets = assets; _launcher = launcher; _setupPauses = setupPauses; }
+            FactionCatalog catalog, IAssetService assets, ISimulationLauncher launcher) : base(ui, cancel)
+        { _draft = draft; _catalog = catalog; _assets = assets; _launcher = launcher; }
         public void Open()
         {
             if (_ui == null)
@@ -38,7 +37,7 @@ namespace EmpireAtWar.Ui.Menu.Simulation
                 _ui.Initialize(UNIT_CLASSES.Select(type => type.ToString()).Prepend("All types").ToArray());
             }
             if (_launcher.Current != null) _draft.Load(_launcher.Current);
-            foreach (var pause in _setupPauses) pause.Pause();
+            _launcher.Pause();
             for (int side = 0; side < 2; side++)
             {
                 SelectUnitType(side, 0);
@@ -49,7 +48,7 @@ namespace EmpireAtWar.Ui.Menu.Simulation
         public void Close()
         {
             _ui.Hide(); Unfocus();
-            foreach (var pause in _setupPauses) pause.Resume();
+            _launcher.Resume();
         }
         protected override bool HandleCancel() { Close(); return true; }
         public void StartBattle()

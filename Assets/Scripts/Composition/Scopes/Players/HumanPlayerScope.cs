@@ -51,7 +51,7 @@ namespace EmpireAtWar.Composition
             // Simulations are a balance tool, not matches players play; online matches show no tutorial hints.
             if (battleScope.Battle.Mode == GameMode.Tutorial)
                 GuidedTutorialRegistrations.Register(builder, Assets);
-            else if (battleScope.Battle.Mode != GameMode.BattleSimulation && !_isOnline)
+            else if (battleScope.Battle.IsPlayerMatch && !_isOnline)
                 HintRegistrations.Register(builder, Assets,
                     hasCheatPanel: battleScope.Battle.HasFeature(BattleFeatures.Economy) && player.Has(BattleFeatures.Economy));
         }

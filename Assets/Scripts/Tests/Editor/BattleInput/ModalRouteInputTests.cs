@@ -38,7 +38,7 @@ namespace EmpireAtWar.Tests.Editor
             _ui = new PrefabUiService();
             _state = new SkirmishStateModel();
             _state.SetState(BattleState.Running);
-            BattleDefinition battle = CreateBattle(GameMode.Skirmish, OutcomeRule.Skirmish);
+            BattleDefinition battle = CreateBattle(GameMode.Skirmish);
             EmptyRepository repository = new EmptyRepository();
             BattleSaveService service = new BattleSaveService(battle, _state, null, null,
                 null, repository, null, Array.Empty<IBattleSaveSource>());
@@ -49,8 +49,8 @@ namespace EmpireAtWar.Tests.Editor
             InitializePauseMenu(battle);
         }
 
-        private static BattleDefinition CreateBattle(GameMode mode, OutcomeRule outcome) =>
-            new BattleDefinition(mode, null, Array.Empty<BattlePlayer>(), BattleFeatures.None, outcome,
+        private static BattleDefinition CreateBattle(GameMode mode) =>
+            new BattleDefinition(mode, null, Array.Empty<BattlePlayer>(), BattleFeatures.None,
                 BattleVictoryCondition.DestroyEnemyFleet, 0f);
 
         private void InitializePauseMenu(BattleDefinition battle)
@@ -145,7 +145,7 @@ namespace EmpireAtWar.Tests.Editor
         public void SimulationResult_EscapeOpensAndClosesMenu()
         {
             _pause.LateDispose();
-            InitializePauseMenu(CreateBattle(GameMode.BattleSimulation, OutcomeRule.Simulation));
+            InitializePauseMenu(CreateBattle(GameMode.BattleSimulation));
             _state.SetState(BattleState.Ended);
             _cancel.Press();
             Assert.That(_pause.IsFocused, Is.True);

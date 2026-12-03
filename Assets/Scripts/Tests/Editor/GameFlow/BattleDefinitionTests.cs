@@ -22,7 +22,7 @@ namespace EmpireAtWar.Tests.Editor
             BattleDefinition battle = SkirmishPreset.Default();
             Assert.That(battle.Features, Is.EqualTo(BattleFeatures.All));
             Assert.That(battle.Map.Type, Is.EqualTo(MapType.Full));
-            Assert.That(battle.Outcome, Is.EqualTo(OutcomeRule.Skirmish));
+            Assert.That(battle.IsPlayerMatch, Is.True);
             Assert.That(battle.Players.Select(player => player.Role),
                 Is.EqualTo(new[] { PlayerRole.Human, PlayerRole.AiOpponent }));
             Assert.That(battle.Players.All(player => player.OwnsStation), Is.True);
@@ -90,7 +90,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             var preset = SkirmishPreset.Default();
             var definition = new BattleDefinition(preset.Mode, preset.Map, preset.Players, features,
-                preset.Outcome, preset.VictoryCondition, preset.StartingMoney);
+                preset.VictoryCondition, preset.StartingMoney);
             var modules = new BattleModules(definition, new SuperWeaponsModule(null), new EconomyModule(null),
                 new CaptureSitesModule(null, null), new FogModule(null));
             Assert.That(modules.Enabled.Count, Is.EqualTo(count));
@@ -101,7 +101,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             var preset = SkirmishPreset.Default();
             var definition = new BattleDefinition(preset.Mode, preset.Map, preset.Players, BattleFeatures.Fog,
-                preset.Outcome, preset.VictoryCondition, preset.StartingMoney);
+                preset.VictoryCondition, preset.StartingMoney);
             Assert.That(definition.Players.Select(player => player.Features),
                 Is.All.EqualTo(BattleFeatures.Fog));
             Assert.That(definition.Players[0].Has(BattleFeatures.SuperWeapons), Is.False);
@@ -113,7 +113,7 @@ namespace EmpireAtWar.Tests.Editor
             var preset = SkirmishPreset.Default();
             var players = new[] { new BattlePlayer(preset.Slots[0], PlayerRole.AiOpponent, BattleFeatures.All), preset.Players[1] };
             var definition = new BattleDefinition(preset.Mode, preset.Map, players, preset.Features,
-                preset.Outcome, preset.VictoryCondition, preset.StartingMoney);
+                preset.VictoryCondition, preset.StartingMoney);
             Assert.Throws<ArgumentException>(() => MatchRules.Validate(definition));
         }
     }

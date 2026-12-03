@@ -16,7 +16,6 @@ namespace EmpireAtWar.Battle.Flow
             {
                 Mode = GameMode.Survival,
                 Map = new MapSpec(MapType.Survival, PlanetType.Coruscant, settings.MapSize),
-                Outcome = OutcomeRule.Survival,
                 Survival = settings,
                 InitialStationLevel = STATION_LEVEL,
                 Features = settings.SuperWeapons ? BattleFeatures.All : BattleFeatures.All & ~BattleFeatures.SuperWeapons

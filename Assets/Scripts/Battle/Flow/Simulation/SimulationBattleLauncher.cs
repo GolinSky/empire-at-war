@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace EmpireAtWar.Battle.Flow
 {
-    public sealed class SimulationBattleLauncher : ISimulationLauncher, ISimulationSetupPause
+    public sealed class SimulationBattleLauncher : ISimulationLauncher
     {
         private readonly SimulationModel _model;
         private readonly SimulationDirector _director;

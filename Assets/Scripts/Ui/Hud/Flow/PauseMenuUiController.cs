@@ -36,7 +36,7 @@ namespace EmpireAtWar.Ui.Hud.Flow
         private IDisposable _menuInputLock;
 
         private bool CanOpen => _state == BattleState.Running || _state == BattleState.Paused ||
-            (_state == BattleState.Ended && _battle.Mode == GameMode.BattleSimulation);
+            (_state == BattleState.Ended && !_battle.IsPlayerMatch);
 
         public PauseMenuUiController(
             IUiService uiService,

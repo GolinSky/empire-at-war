@@ -264,7 +264,7 @@ namespace EmpireAtWar.Ui.Hud.CoreGame
         public void UpdateState(BattleState state)
         {
             _state = state;
-            _ui.SetBattleDurationVisible(_battle.Mode != GameMode.BattleSimulation &&
+            _ui.SetBattleDurationVisible(_battle.IsPlayerMatch &&
                 (state == BattleState.Running || state == BattleState.Paused));
             if (IsBattleEnded)
             {
@@ -328,7 +328,7 @@ namespace EmpireAtWar.Ui.Hud.CoreGame
 
         public void Tick()
         {
-            if (_battle.Mode != GameMode.BattleSimulation)
+            if (_battle.IsPlayerMatch)
                 _ui.SetBattleDuration((int)_clock.Elapsed);
             _ui.SetHudStatus(_factionName, _stationLevel,
                 _lastSelectionContext != null ? _lastSelectionContext.Count : 0, IsBattleEnded);

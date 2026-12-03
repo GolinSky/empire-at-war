@@ -79,7 +79,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(actual.Map.Size, Is.EqualTo(expected.Map.Size));
             Assert.That(actual.Map.Seed, Is.EqualTo(expected.Map.Seed));
             Assert.That(actual.Features, Is.EqualTo(expected.Features));
-            Assert.That(actual.Outcome, Is.EqualTo(expected.Outcome));
+            Assert.That(actual.IsPlayerMatch, Is.EqualTo(expected.IsPlayerMatch));
             Assert.That(actual.VictoryCondition, Is.EqualTo(expected.VictoryCondition));
             Assert.That(actual.StartingMoney, Is.EqualTo(expected.StartingMoney));
             Assert.That(actual.InitialStationLevel, Is.EqualTo(expected.InitialStationLevel));

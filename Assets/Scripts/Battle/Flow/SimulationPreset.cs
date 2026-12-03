@@ -10,7 +10,7 @@ namespace EmpireAtWar.Battle.Flow
             var builder = new BattleDefinitionBuilder
             {
                 Mode = GameMode.BattleSimulation, Map = new MapSpec(MapType.Empty, PlanetType.Coruscant, MapSize.Large),
-                Outcome = OutcomeRule.Simulation, Features = BattleFeatures.None, StartingMoney = 0, Simulation = setup
+                Features = BattleFeatures.None, StartingMoney = 0, Simulation = setup
             };
             for (int i = 0; i < 2; i++)
                 builder.Players.Add(new BattlePlayer(new PlayerSlot(new PlayerId(i), new TeamId(i),

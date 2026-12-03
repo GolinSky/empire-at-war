@@ -1205,12 +1205,12 @@ namespace EmpireAtWar.Tests.Editor
             {
                 var current = _project.Session.Battle;
                 _project.Session.Battle = new BattleDefinition(current.Mode, current.Map, current.Players,
-                    features, current.Outcome, current.VictoryCondition, current.StartingMoney);
+                    features, current.VictoryCondition, current.StartingMoney);
                 if (opponentRole == PlayerRole.WaveAttacker)
                 {
                     var wavePlayers = new[] { current.Players[0], new BattlePlayer(current.Slots[1], opponentRole, BattleFeatures.None) };
                     _project.Session.Battle = new BattleDefinition(current.Mode, current.Map, wavePlayers,
-                        features, current.Outcome, current.VictoryCondition, current.StartingMoney);
+                        features, current.VictoryCondition, current.StartingMoney);
                 }
             }
             SerializedObject authored = new SerializedObject(_battle);

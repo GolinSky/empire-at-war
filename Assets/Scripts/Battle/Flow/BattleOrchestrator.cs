@@ -141,7 +141,7 @@ namespace EmpireAtWar.Battle.Flow
 
         public void BeginSimulationRestart()
         {
-            if (_battle.Outcome != OutcomeRule.Simulation)
+            if (_battle.Mode != GameMode.BattleSimulation)
                 throw new InvalidOperationException("Only simulations can restart inside the battle scene.");
             _isMenuOpen = false;
             _stateModel.SetState(BattleState.Loading);
@@ -150,7 +150,7 @@ namespace EmpireAtWar.Battle.Flow
 
         public void CompleteSimulationRestart(bool fastSpeed)
         {
-            if (_battle.Outcome != OutcomeRule.Simulation || _stateModel.State != BattleState.Loading)
+            if (_battle.Mode != GameMode.BattleSimulation || _stateModel.State != BattleState.Loading)
                 throw new InvalidOperationException("No simulation restart is loading.");
             _stateModel.SetSpeed(fastSpeed ? GameSpeed.Fast : GameSpeed.Normal);
             SetState(BattleState.Running);

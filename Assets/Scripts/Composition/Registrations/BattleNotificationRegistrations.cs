@@ -15,7 +15,7 @@ namespace EmpireAtWar.Composition
         public static void Register(IContainerBuilder builder, BattleDefinition battle)
         {
             builder.Register<BattleNotificationFeed>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            if (battle.Mode == GameMode.BattleSimulation) return;
+            if (!battle.IsPlayerMatch) return;
             builder.Register<BattleNotificationUiController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<ThreatNotifier>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<MapNotifier>(Lifetime.Singleton).AsImplementedInterfaces();

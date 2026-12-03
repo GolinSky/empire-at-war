@@ -203,7 +203,7 @@ namespace EmpireAtWar.Composition
             builder.Register<ForceCompositionBuilder>(Lifetime.Singleton);
             builder.Register<AutoPowerCombatSnapshot>(Lifetime.Singleton);
             builder.Register<AbilityTargetCoordinator>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            if (Battle.Mode != GameMode.BattleSimulation)
+            if (Battle.IsPlayerMatch)
                 builder.Register<PlayerAutoPowerService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<SuperWeaponTargetingModel>(Lifetime.Singleton);
             builder.Register<SuperWeaponOriginRegistry>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
@@ -230,11 +230,11 @@ namespace EmpireAtWar.Composition
             builder.Register<MiniMapAlertPresenter>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<SiteStatusIconSources>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<SiteStatusIconPresenter>(Lifetime.Singleton).AsImplementedInterfaces();
-            if (Battle.Mode != GameMode.BattleSimulation)
+            if (Battle.IsPlayerMatch)
                 builder.Register<BaseMiniMapPresenter>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<CinematicCameraModel>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<CinematicCameraPresenter>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            if (Battle.Mode != GameMode.BattleSimulation)
+            if (Battle.IsPlayerMatch)
             {
                 builder.Register<MarkerRadialModel>(Lifetime.Singleton);
                 builder.Register<WorldMarkerController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
@@ -249,7 +249,7 @@ namespace EmpireAtWar.Composition
             builder.Register<BattleCrashContextTracker>(Lifetime.Singleton).AsImplementedInterfaces();
 #endif
             // Simulations are a balance tool, not matches players play.
-            if (Battle.Mode != GameMode.BattleSimulation)
+            if (Battle.IsPlayerMatch)
             {
                 builder.Register<MatchAnalyticsTracker>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
                 builder.Register<PerformanceAnalyticsSampler>(Lifetime.Singleton).AsImplementedInterfaces();
