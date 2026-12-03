@@ -4,7 +4,7 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.VContainer;
+using EmpireAtWar.Composition;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Flow

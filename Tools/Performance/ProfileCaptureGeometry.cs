@@ -8,7 +8,7 @@ using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.VContainer;
+using EmpireAtWar.Composition;
 using EmpireAtWar.Utils;
 using Newtonsoft.Json;
 using UnityEngine;

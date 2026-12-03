@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using EmpireAtWar.Composition;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Platform.Assets;
-using EmpireAtWar.Services.VContainer;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.ResourceManagement;

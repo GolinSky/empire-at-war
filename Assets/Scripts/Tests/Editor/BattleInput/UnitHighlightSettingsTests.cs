@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Orders;
-using EmpireAtWar.Services.VContainer;
+using EmpireAtWar.Composition;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

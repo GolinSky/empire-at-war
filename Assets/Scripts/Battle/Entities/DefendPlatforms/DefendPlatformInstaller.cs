@@ -6,6 +6,7 @@ using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using UnityEngine;
+using EmpireAtWar.Composition;
 using VContainer;
 
 namespace EmpireAtWar.Battle.Entities.DefendPlatforms

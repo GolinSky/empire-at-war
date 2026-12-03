@@ -6,9 +6,9 @@ using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Composition;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Platform.Saves;
-using EmpireAtWar.Services.VContainer;
 using UnityEngine;
 
 namespace EmpireAtWar.Platform.Networking

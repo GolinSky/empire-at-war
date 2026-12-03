@@ -1,7 +1,7 @@
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
-using EmpireAtWar.Services.VContainer;
+using EmpireAtWar.Composition;
 using EmpireAtWar.Ui.Hud.ShipSelection;
 using NUnit.Framework;
 using UnityEditor;

@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Flow;
+using EmpireAtWar.Composition;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.Factory;
 
 namespace EmpireAtWar.Battle.Map
 {

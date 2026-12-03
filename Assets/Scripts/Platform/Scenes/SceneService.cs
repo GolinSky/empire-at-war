@@ -1,8 +1,8 @@
 using System;
 using System.Threading;
+using EmpireAtWar.Composition;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Platform.Networking;
-using EmpireAtWar.Services.VContainer;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Unity.Profiling;

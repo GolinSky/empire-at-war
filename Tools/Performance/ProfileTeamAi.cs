@@ -5,9 +5,9 @@ using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.VContainer;
 using Unity.Profiling;
 using UnityEngine;
+using EmpireAtWar.Composition;
 using VContainer;
 
 /// <summary>

@@ -6,7 +6,7 @@ using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.VContainer;
+using EmpireAtWar.Composition;
 using EmpireAtWar.Ui.Menu.Skirmish;
 using EmpireAtWar.Ui.Menu.Survival;
 using NUnit.Framework;

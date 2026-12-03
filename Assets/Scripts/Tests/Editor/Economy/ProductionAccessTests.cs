@@ -6,7 +6,7 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.Stations;
+using EmpireAtWar.Composition;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

@@ -1,6 +1,6 @@
 using System.IO;
 using EmpireAtWar.Battle.Map;
-using EmpireAtWar.Services.VContainer;
+using EmpireAtWar.Composition;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;

@@ -2,11 +2,11 @@ using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
+using EmpireAtWar.Composition;
 using EmpireAtWar.Editor.Rendering;
 using UnityEditor;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.VContainer;
 
 namespace EmpireAtWar.Editor.CaptureSites
 {

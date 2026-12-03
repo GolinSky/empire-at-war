@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Players;
 using System.Collections.Generic;
-using EmpireAtWar.Services.VContainer;
+using EmpireAtWar.Composition;
 using EmpireAtWar.Mvc;
 using UnityEngine;
 using UnityEngine.Serialization;

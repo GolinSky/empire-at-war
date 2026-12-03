@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 using EmpireAtWar.Battle.Map;
-using EmpireAtWar.Services.VContainer;
+using EmpireAtWar.Composition;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

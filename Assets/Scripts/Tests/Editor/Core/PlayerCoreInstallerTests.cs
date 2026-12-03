@@ -4,13 +4,13 @@ using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Composition;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Platform.Assets;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using VContainer;
-using EmpireAtWar.Services.VContainer;
 using Object = UnityEngine.Object;
 
 namespace EmpireAtWar.Tests.Editor

@@ -3,10 +3,10 @@ using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.VContainer;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using EmpireAtWar.Composition;
 using EmpireAtWar.Ui.Hud.Flow;
 using VContainer;
 

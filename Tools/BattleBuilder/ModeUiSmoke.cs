@@ -1,6 +1,6 @@
 using System.IO;
-using EmpireAtWar.Services.VContainer;
 using UnityEngine;
+using EmpireAtWar.Composition;
 using EmpireAtWar.Ui.Menu.Simulation;
 using VContainer;
 

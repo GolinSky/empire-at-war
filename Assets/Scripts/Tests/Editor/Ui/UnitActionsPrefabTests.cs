@@ -1,7 +1,7 @@
 using EmpireAtWar.Battle.Orders;
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Services.VContainer;
+using EmpireAtWar.Composition;
 using EmpireAtWar.Ui.Hud.CoreGame;
 using EmpireAtWar.Ui.Hud.Orders;
 using NUnit.Framework;

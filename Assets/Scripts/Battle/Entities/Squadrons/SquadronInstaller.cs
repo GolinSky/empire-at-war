@@ -4,6 +4,7 @@ using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using UnityEngine;
+using EmpireAtWar.Composition;
 using EmpireAtWar.Platform.Audio;
 using VContainer;
 
