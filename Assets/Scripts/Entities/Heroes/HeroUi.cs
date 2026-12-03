@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;
 
-namespace EmpireAtWar.Entities.Heroes
+namespace EmpireAtWar.Ui.Hud.Economy
 {
     public sealed class HeroUi : BaseUi
     {

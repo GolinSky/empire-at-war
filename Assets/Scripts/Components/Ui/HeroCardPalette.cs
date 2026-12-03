@@ -2,7 +2,7 @@ using EmpireAtWar.Battle.Economy;
 using MPUIKIT;
 using UnityEngine;
 
-namespace EmpireAtWar.Components.Ui
+namespace EmpireAtWar.Ui.Hud.Economy
 {
     internal static class HeroCardPalette
     {

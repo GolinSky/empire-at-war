@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace EmpireAtWar.Models.MiniMap
+namespace EmpireAtWar.Ui.Hud.Map
 {
     public sealed class CameraMarkData
     {

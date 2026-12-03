@@ -7,10 +7,10 @@ using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.Player;
+using EmpireAtWar.Ui.Hud.Shared;
 using UnityEngine;
 
-namespace EmpireAtWar.Services.BattleNotifications
+namespace EmpireAtWar.Ui.Hud.Notifications
 {
     /// <summary>
     /// Entity-driven cards: own station or mine under attack, station hull critical, own losses (heroes and capital

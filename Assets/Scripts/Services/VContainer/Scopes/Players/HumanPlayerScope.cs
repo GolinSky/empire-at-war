@@ -4,16 +4,14 @@ using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.Heroes;
-using EmpireAtWar.Entities.Reinforcement;
 using EmpireAtWar.Services.Factory;
 using EmpireAtWar.Services.Networking.States;
 using EmpireAtWar.Services.Networking;
 using EmpireAtWar.Services.Saves;
-using EmpireAtWar.Services.SuperWeapons;
 using EmpireAtWar.Services.Audio;
-using EmpireAtWar.Services.BattleNotifications;
 using EmpireAtWar.Services.Tutorial.Guided;
+using EmpireAtWar.Ui.Hud.Economy;
+using EmpireAtWar.Ui.Hud.Notifications;
 using global::VContainer;
 
 namespace EmpireAtWar.Services.VContainer

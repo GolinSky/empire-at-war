@@ -1,8 +1,8 @@
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Models.MiniMap;
 using EmpireAtWar.Mvc;
 using UnityEngine;
+using EmpireAtWar.Ui.Hud.Map;
 using VContainer;
 using VContainer.Unity;
 

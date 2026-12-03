@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace EmpireAtWar.Components.Ship.Health.HardPointOverlay
+namespace EmpireAtWar.Ui.Hud.UnitOverlays
 {
     /// <summary>One screen-space hardpoint icon tinted by its remaining health; fades in on show and out on hide.</summary>
     public sealed class HardPointMarkerView : MonoBehaviour

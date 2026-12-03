@@ -5,11 +5,11 @@ using System.Reflection;
 using System.Threading;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
-using EmpireAtWar.Components.Ship.Health.Overlay;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Repository;
 using EmpireAtWar.Services.Settings;
 using EmpireAtWar.Services.VContainer;
+using EmpireAtWar.Ui.Hud.UnitOverlays;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -40,9 +40,9 @@ namespace EmpireAtWar.Tests.Editor
         {
             "EmpireAtWar.Battle.Abilities.SuperWeaponFireService",
             "EmpireAtWar.Battle.Map.CaptureSitesSystem",
-            "EmpireAtWar.Entities.CaptureSites.CaptureSiteBuildUiController",
+            "EmpireAtWar.Ui.Hud.Map.CaptureSiteBuildUiController",
             "EmpireAtWar.Battle.Vision.VisionService",
-            "EmpireAtWar.Presenters.MiniMap.MiniMapFogMask",
+            "EmpireAtWar.Ui.Hud.Map.MiniMapFogMask",
             "EmpireAtWar.Battle.Orders.UnitHighlightService",
             "EmpireAtWar.Battle.EnemyAi.TeamHostileIntelService",
             "EmpireAtWar.Battle.EnemyAi.EnemyAiScheduler",
@@ -51,15 +51,15 @@ namespace EmpireAtWar.Tests.Editor
             "EmpireAtWar.Battle.Orders.TacticalMarkerRegistry",
             "EmpireAtWar.Battle.Orders.PaceClusterMergeService",
             "EmpireAtWar.Battle.Orders.MarkerResolutionWatcher",
-            "EmpireAtWar.Components.Ship.Health.HardPointOverlay.HardPointOverlayPresenter",
+            "EmpireAtWar.Ui.Hud.UnitOverlays.HardPointOverlayPresenter",
             "EmpireAtWar.Battle.Orders.UnitHoverService",
             "EmpireAtWar.Ui.Base.Tooltip.WorldTooltipPresenter",
             "EmpireAtWar.Services.Saves.BattleAutosave",
             "EmpireAtWar.Battle.Flow.EnemyBaseFogLift",
             "EmpireAtWar.Battle.Flow.BattleClock",
             "EmpireAtWar.Battle.Flow.BattleOutcomeService",
-            "EmpireAtWar.Entities.BattleNotifications.BattleNotificationUiController",
-            "EmpireAtWar.Entities.PerformanceOverlay.PerformanceOverlayUiController",
+            "EmpireAtWar.Ui.Hud.Notifications.BattleNotificationUiController",
+            "EmpireAtWar.Ui.Hud.PerformanceOverlay.PerformanceOverlayUiController",
             "EmpireAtWar.Entities.MainMenu.Settings.SettingsRouteUiController",
             "EmpireAtWar.Battle.Abilities.HarmonicBombEffects",
             "EmpireAtWar.Battle.Abilities.HarmonicBombService",
@@ -67,11 +67,11 @@ namespace EmpireAtWar.Tests.Editor
             "EmpireAtWar.Battle.Health.FieldRepairService",
             "EmpireAtWar.Battle.Abilities.GravityWellEffects",
             "EmpireAtWar.Battle.Abilities.ShipAbilityService",
-            "EmpireAtWar.Entities.TacticalMarkers.MarkerInputController",
+            "EmpireAtWar.Ui.Hud.Orders.MarkerInputController",
             "EmpireAtWar.Services.Analytics.PerformanceAnalyticsSampler",
-            "EmpireAtWar.Entities.CoreGameUi.CoreGameUiController",
+            "EmpireAtWar.Ui.Hud.CoreGame.CoreGameUiController",
             "EmpireAtWar.Services.Input.ControlGroupInput",
-            "EmpireAtWar.Entities.ControlGroups.ControlGroupUiController",
+            "EmpireAtWar.Ui.Hud.Orders.ControlGroupUiController",
             "EmpireAtWar.Battle.Health.HardPointExplosionPool",
             "EmpireAtWar.Battle.Health.HullScorchBlastPool",
             "EmpireAtWar.Battle.Combat.MuzzleBlastPool",
@@ -81,7 +81,7 @@ namespace EmpireAtWar.Tests.Editor
             "EmpireAtWar.Battle.Combat.ShotPoolPrewarmer",
             "EmpireAtWar.Battle.Entities.Squadrons.SquadronOrderScheduler",
             "EmpireAtWar.Battle.Combat.IncomingMissileRegistry",
-            "EmpireAtWar.Components.Ship.Health.Overlay.HealthOverlayPresenter",
+            "EmpireAtWar.Ui.Hud.UnitOverlays.HealthOverlayPresenter",
             "EmpireAtWar.Services.Camera.CameraService",
             "EmpireAtWar.Battle.Entities.BattleMarkerLayer",
             "EmpireAtWar.Services.Input.PointerGestures",

@@ -7,7 +7,6 @@ using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Services.Networking;
 using EmpireAtWar.Services.Networking.States;
 using EmpireAtWar.Services.Saves;

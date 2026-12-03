@@ -7,7 +7,6 @@ using EmpireAtWar.Battle.Players;
 using System;
 using UnityEngine;
 using System.Collections.Generic;
-using EmpireAtWar.Models.ShipUi;
 using EmpireAtWar.Services.Camera;
 using EmpireAtWar.Services.Settings;
 using EmpireAtWar.Ui.Base;
@@ -16,7 +15,7 @@ using EmpireAtWar.Views;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Input;
 
-namespace EmpireAtWar.Entities.ShipUi
+namespace EmpireAtWar.Ui.Hud.ShipSelection
 {
     public class ShipUiController : UiController, IShipUiPresenter, IInitializable,
         ILateDisposable, ISkirmishUiRoute, EmpireAtWar.IObserver<ISelectionSubject>, IAutoPowerToggleObserver

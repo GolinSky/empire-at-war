@@ -1,4 +1,4 @@
-﻿namespace EmpireAtWar.Models.MiniMap
+﻿namespace EmpireAtWar.Ui.Hud.Map
 {
     public enum MarkType
     {

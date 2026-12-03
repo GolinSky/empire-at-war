@@ -1,6 +1,6 @@
 using System;
 
-namespace EmpireAtWar.Entities.PerformanceOverlay
+namespace EmpireAtWar.Ui.Hud.PerformanceOverlay
 {
     public sealed class PerformanceOverlayModel
     {

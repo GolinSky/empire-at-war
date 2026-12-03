@@ -1,7 +1,6 @@
 ﻿using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities.Squadrons;
-using EmpireAtWar.Models.MiniMap;
-using EmpireAtWar.Presenters.MiniMap;
+using EmpireAtWar.Ui.Hud.Map;
 using VContainer;
 using VContainer.Internal;
 using VContainer.Unity;

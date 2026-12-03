@@ -1,5 +1,5 @@
-using EmpireAtWar.Entities.Faction.Ui;
 using System.Reflection;
+using EmpireAtWar.Ui.Hud.Economy;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UI;

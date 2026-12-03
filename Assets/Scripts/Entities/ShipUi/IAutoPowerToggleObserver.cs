@@ -1,6 +1,6 @@
 using System;
 
-namespace EmpireAtWar.Entities.ShipUi
+namespace EmpireAtWar.Ui.Hud.ShipSelection
 {
     /// <summary>Reports that the player pressed the auto-power toggle; read-only.</summary>
     public interface IAutoPowerToggleObserver

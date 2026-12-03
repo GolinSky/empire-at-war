@@ -9,10 +9,10 @@ using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
-using EmpireAtWar.Models.ShipUi;
+using EmpireAtWar.Ui.Hud.ShipSelection;
 using UnityEngine;
 
-namespace EmpireAtWar.Entities.EndGameUi
+namespace EmpireAtWar.Ui.Hud.Flow
 {
     public sealed class EndGameLossCatalog
     {

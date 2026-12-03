@@ -7,11 +7,10 @@ using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Entities.UnitActions.Controller;
-using EmpireAtWar.Entities.UnitActions.Ui;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Base.Tooltip;
+using EmpireAtWar.Ui.Hud.Orders;
 using NUnit.Framework;
 using UnityEngine;
 

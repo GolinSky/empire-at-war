@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Map;
 
-namespace EmpireAtWar.Entities.CaptureSites
+namespace EmpireAtWar.Ui.Hud.Map
 {
     public interface ICaptureSiteBuildPresenter
     {

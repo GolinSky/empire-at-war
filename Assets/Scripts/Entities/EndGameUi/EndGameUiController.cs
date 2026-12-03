@@ -4,7 +4,7 @@ using System;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Base.Tooltip;
 
-namespace EmpireAtWar.Entities.EndGameUi
+namespace EmpireAtWar.Ui.Hud.Flow
 {
     public sealed class EndGameUiController : UiController, IEndGamePresenter, IObserver<BattleResult>, IOrderedDisposable
     {

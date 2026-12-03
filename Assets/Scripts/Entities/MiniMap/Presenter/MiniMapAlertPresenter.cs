@@ -5,11 +5,10 @@ using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Models.MiniMap;
 using EmpireAtWar.Models.SkirmishCamera;
 using UnityEngine;
 
-namespace EmpireAtWar.Presenters.MiniMap
+namespace EmpireAtWar.Ui.Hud.Map
 {
     /// <summary>
     /// Pings where local units take damage, including replicated health changes on online clients.

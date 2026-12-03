@@ -1,7 +1,7 @@
 using UnityEngine;
 using EmpireAtWar.Battle.Map;
 
-namespace EmpireAtWar.Models.MiniMap
+namespace EmpireAtWar.Ui.Hud.Map
 {
     public readonly struct MiniMapHazard
     {

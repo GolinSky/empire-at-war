@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using EmpireAtWar.Battle.Economy;
 
-namespace EmpireAtWar.Entities.Faction.Ui
+namespace EmpireAtWar.Ui.Hud.Economy
 {
     public sealed class LargeResearchTiles : MonoBehaviour
     {

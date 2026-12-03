@@ -8,7 +8,7 @@ using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Ui.Base.Popups;
 
-namespace EmpireAtWar.Services.SuperWeapons
+namespace EmpireAtWar.Ui.Hud.Economy
 {
     public sealed class OrbitalConstructionCancellation : IInitializable, ILateDisposable, IObserver<BattleState>
     {

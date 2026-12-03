@@ -1,4 +1,4 @@
-using EmpireAtWar.Entities.MiniMap;
+using EmpireAtWar.Ui.Hud.Map;
 
 namespace EmpireAtWar.Services.Tutorial
 {

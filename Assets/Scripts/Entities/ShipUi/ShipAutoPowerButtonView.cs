@@ -1,11 +1,10 @@
 using System;
-using EmpireAtWar.Models.ShipUi;
 using EmpireAtWar.Ui.Base.Tooltip;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace EmpireAtWar.Entities.ShipUi
+namespace EmpireAtWar.Ui.Hud.ShipSelection
 {
     public sealed class ShipAutoPowerButtonView : MonoBehaviour
     {

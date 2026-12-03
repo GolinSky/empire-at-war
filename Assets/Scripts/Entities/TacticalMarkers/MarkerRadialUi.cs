@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace EmpireAtWar.Entities.TacticalMarkers
+namespace EmpireAtWar.Ui.Hud.Orders
 {
     public sealed class MarkerRadialUi : BaseUi
     {

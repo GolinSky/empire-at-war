@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace EmpireAtWar.Entities.ShipUi
+namespace EmpireAtWar.Ui.Hud.ShipSelection
 {
     /// <summary>Detects a second tap on the same entity within a short window, independent of which button was hit.</summary>
     public sealed class ShipUiTapTracker

@@ -1,13 +1,12 @@
 using EmpireAtWar.Battle.Abilities;
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Models.ShipUi;
 using EmpireAtWar.Ui.Base.Anchors;
 using EmpireAtWar.Ui.Base.Tooltip;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace EmpireAtWar.Entities.ShipUi
+namespace EmpireAtWar.Ui.Hud.ShipSelection
 {
     public sealed class ShipAbilityBarView : MonoBehaviour
     {

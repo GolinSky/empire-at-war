@@ -1,10 +1,10 @@
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.CoreGameUi;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Ui.Base;
+using EmpireAtWar.Ui.Hud.CoreGame;
 
-namespace EmpireAtWar.Entities.Game
+namespace EmpireAtWar.Ui.Hud.Flow
 {
     public sealed class SurvivalHudUiController : UiController, IInitializable, ILateDisposable, ISurvivalHudPresenter
     {

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Ui.Base.Tooltip;
 
-namespace EmpireAtWar.Entities.Faction.Ui
+namespace EmpireAtWar.Ui.Hud.Economy
 {
     internal static class ResearchTooltipContent
     {

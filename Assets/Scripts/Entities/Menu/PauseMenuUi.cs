@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace EmpireAtWar.Entities.Menu
+namespace EmpireAtWar.Ui.Hud.Flow
 {
     public class PauseMenuUi : BaseUi
     {

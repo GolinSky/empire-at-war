@@ -4,7 +4,7 @@ using EmpireAtWar.Ui.Base;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
 
-namespace EmpireAtWar.Entities.PerformanceOverlay
+namespace EmpireAtWar.Ui.Hud.PerformanceOverlay
 {
     /// <summary>
     /// Shows the FPS counter, plus ping in online battles, while the player's "Show FPS counter" setting is on.

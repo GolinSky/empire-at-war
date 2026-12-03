@@ -6,12 +6,12 @@ using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Components.Ship.Health.HardPointOverlay;
 using EmpireAtWar.Services.Camera;
 using EmpireAtWar.Services.Input;
-using EmpireAtWar.Services.Player;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
+using EmpireAtWar.Ui.Hud.Shared;
+using EmpireAtWar.Ui.Hud.UnitOverlays;
 
 namespace EmpireAtWar.Ui.Base.Tooltip
 {

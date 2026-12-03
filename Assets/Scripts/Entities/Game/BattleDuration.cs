@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace EmpireAtWar.Entities.Game
+namespace EmpireAtWar.Ui.Hud.Flow
 {
     internal static class BattleDuration
     {

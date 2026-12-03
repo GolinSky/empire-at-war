@@ -3,14 +3,13 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Ui.Base.Tooltip;
 using TMPro;
-using EmpireAtWar.Models.ShipUi;
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace EmpireAtWar.Entities.ShipUi
+namespace EmpireAtWar.Ui.Hud.ShipSelection
 {
     public class ShipUi : BaseUi
     {

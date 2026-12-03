@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace EmpireAtWar.Views.MiniMap
+namespace EmpireAtWar.Ui.Hud.Map
 {
     /// <summary>Pulsing ring on the minimap that marks a point other systems point the player to (tutorial targets).</summary>
     public sealed class MiniMapTargetView : MonoBehaviour

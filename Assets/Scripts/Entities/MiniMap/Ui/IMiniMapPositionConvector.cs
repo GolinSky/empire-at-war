@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace EmpireAtWar.Views.MiniMap
+namespace EmpireAtWar.Ui.Hud.Map
 {
     public interface IMiniMapPositionConvector
     {

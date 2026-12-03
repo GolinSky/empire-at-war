@@ -11,7 +11,7 @@ using UnityEngine;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Lifecycle;
 
-namespace EmpireAtWar.Entities.Heroes
+namespace EmpireAtWar.Ui.Hud.Economy
 {
     public sealed class HeroUiController : UiController, IHeroPresenter, IInitializable, ITickable,
         IOrderedDisposable, IObserver<BattleState>

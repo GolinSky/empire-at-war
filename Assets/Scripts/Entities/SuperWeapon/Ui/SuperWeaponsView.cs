@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace EmpireAtWar.Entities.SuperWeapons.Ui
+namespace EmpireAtWar.Ui.Hud.Economy
 {
     public sealed class SuperWeaponsView : MonoBehaviour, ISuperWeaponsView
     {

@@ -2,9 +2,9 @@ using System.Collections.Generic;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Models.MiniMap;
+using EmpireAtWar.Ui.Hud.Map;
 
-namespace EmpireAtWar.Entities.TacticalMarkers
+namespace EmpireAtWar.Ui.Hud.Orders
 {
     public sealed class MiniMapTacticalMarks : IInitializable, ILateDisposable
     {

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace EmpireAtWar.Entities.MiniMap
+namespace EmpireAtWar.Ui.Hud.Map
 {
     public interface IMiniMapPresenter
     {

@@ -1,9 +1,8 @@
-using EmpireAtWar.Models.MiniMap;
 using EmpireAtWar.Models.SkirmishCamera;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace EmpireAtWar.Views.MiniMap
+namespace EmpireAtWar.Ui.Hud.Map
 {
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class CameraFootprintView : MaskableGraphic

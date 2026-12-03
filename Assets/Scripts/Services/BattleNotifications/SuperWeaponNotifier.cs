@@ -5,7 +5,7 @@ using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
 
-namespace EmpireAtWar.Services.BattleNotifications
+namespace EmpireAtWar.Ui.Hud.Notifications
 {
     /// <summary>Incoming hostile strikes on friendly units (named) and the local superweapons becoming ready.</summary>
     public sealed class SuperWeaponNotifier : IInitializable, ILateDisposable

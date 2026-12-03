@@ -6,12 +6,11 @@ using System.Collections.Generic;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Components.Ship.Health.HardPointOverlay;
-using EmpireAtWar.Entities.MiniMap;
-using EmpireAtWar.Models.MiniMap;
 using EmpireAtWar.Services.Camera;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Services.Layer;
+using EmpireAtWar.Ui.Hud.Map;
+using EmpireAtWar.Ui.Hud.UnitOverlays;
 using NUnit.Framework;
 using UnityEngine;
 

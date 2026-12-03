@@ -1,7 +1,7 @@
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Lifecycle;
 
-namespace EmpireAtWar.Services.BattleNotifications
+namespace EmpireAtWar.Ui.Hud.Notifications
 {
     /// <summary>Survival phase cards: the next wave's 10 s warning and each cleared wave.</summary>
     public sealed class SurvivalNotifier : IInitializable, ILateDisposable

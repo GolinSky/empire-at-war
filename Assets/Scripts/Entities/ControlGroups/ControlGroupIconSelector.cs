@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Models.ShipUi;
+using EmpireAtWar.Ui.Hud.ShipSelection;
 using UnityEngine;
 
-namespace EmpireAtWar.Entities.ControlGroups
+namespace EmpireAtWar.Ui.Hud.Orders
 {
     public sealed class ControlGroupIconSelector
     {

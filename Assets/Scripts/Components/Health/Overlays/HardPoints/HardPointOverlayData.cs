@@ -5,7 +5,7 @@ using EmpireAtWar.Mvc;
 using UnityEngine;
 using UnityEngine.Serialization;
 
-namespace EmpireAtWar.Components.Ship.Health.HardPointOverlay
+namespace EmpireAtWar.Ui.Hud.UnitOverlays
 {
     [CreateAssetMenu(fileName = nameof(HardPointOverlayData), menuName = "Data/Hard Point Overlay Data")]
     public sealed class HardPointOverlayData : Data

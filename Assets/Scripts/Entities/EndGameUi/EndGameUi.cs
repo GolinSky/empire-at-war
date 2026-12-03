@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Flow;
-using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Base.Popups;
 using EmpireAtWar.Ui.Base.Tooltip;
@@ -9,7 +8,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace EmpireAtWar.Entities.EndGameUi
+namespace EmpireAtWar.Ui.Hud.Flow
 {
     public sealed class EndGameUi : BaseUi
     {

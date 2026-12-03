@@ -1,15 +1,14 @@
 using EmpireAtWar.Battle.Map;
-using EmpireAtWar.Services.BattleNotifications;
-using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Services.Audio;
 using EmpireAtWar.Ui.Base.Tooltip;
+using EmpireAtWar.Ui.Hud.Notifications;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace EmpireAtWar.Entities.CaptureSites
+namespace EmpireAtWar.Ui.Hud.Map
 {
     [LifecycleOrder(LateDispose = LifecycleOrders.CAPTURE_SITE_BUILD_UI_LATE_DISPOSE)]
     public sealed class CaptureSiteBuildUiController : UiController, ICaptureSiteBuildPresenter, IInitializable, ITickable, ILateDisposable

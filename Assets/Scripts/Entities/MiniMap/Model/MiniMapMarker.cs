@@ -1,7 +1,7 @@
 using System;
 using EmpireAtWar.Battle.Players;
 
-namespace EmpireAtWar.Models.MiniMap
+namespace EmpireAtWar.Ui.Hud.Map
 {
     public sealed class MiniMapMarker
     {

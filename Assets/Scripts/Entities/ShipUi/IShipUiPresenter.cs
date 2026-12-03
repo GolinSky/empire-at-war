@@ -1,8 +1,7 @@
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Entities.ShipUi;
 
-namespace EmpireAtWar.Entities.ShipUi
+namespace EmpireAtWar.Ui.Hud.ShipSelection
 {
     public interface IShipUiPresenter
     {

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Orders;
 
-namespace EmpireAtWar.Components.Ship.Health.HardPointOverlay
+namespace EmpireAtWar.Ui.Hud.UnitOverlays
 {
     /// <summary>
     /// Presentation state of the hardpoint overlay: the inspected ship, the hardpoint under the cursor

@@ -1,10 +1,9 @@
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.BattleNotifications;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;
 
-namespace EmpireAtWar.Entities.BattleNotifications
+namespace EmpireAtWar.Ui.Hud.Notifications
 {
     public sealed class BattleNotificationUiController : UiController, IBattleNotificationPresenter, IInitializable,
         ITickable, ILateDisposable, IObserver<BattleState>

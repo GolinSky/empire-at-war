@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Entities.EndGameUi
+namespace EmpireAtWar.Ui.Hud.Flow
 {
     public interface IEndGamePresenter
     {

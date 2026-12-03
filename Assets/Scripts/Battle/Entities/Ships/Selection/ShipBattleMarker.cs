@@ -3,8 +3,8 @@ using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Models.ShipUi;
 using UnityEngine;
+using EmpireAtWar.Ui.Hud.ShipSelection;
 using VContainer;
 
 namespace EmpireAtWar.Battle.Entities.Ships

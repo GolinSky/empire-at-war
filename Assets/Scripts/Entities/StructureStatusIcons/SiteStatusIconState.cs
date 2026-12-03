@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Entities.StructureStatusIcons
+namespace EmpireAtWar.Ui.Hud.Map
 {
     public enum SiteStatusIconState
     {

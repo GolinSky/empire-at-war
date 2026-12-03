@@ -5,7 +5,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace EmpireAtWar.Entities.CaptureSites
+namespace EmpireAtWar.Ui.Hud.Map
 {
     /// <summary>One facility card in a capture site's build choice.</summary>
     public sealed class SiteFacilityOptionView : MonoBehaviour

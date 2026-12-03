@@ -1,4 +1,4 @@
-using EmpireAtWar.Entities.ShipUi;
+using EmpireAtWar.Ui.Hud.ShipSelection;
 
 namespace EmpireAtWar.Services.Tutorial
 {

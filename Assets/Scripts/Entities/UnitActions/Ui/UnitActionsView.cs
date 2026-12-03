@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace EmpireAtWar.Entities.UnitActions.Ui
+namespace EmpireAtWar.Ui.Hud.Orders
 {
     public sealed class UnitActionsView : MonoBehaviour, IUnitActionsView
     {

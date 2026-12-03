@@ -1,11 +1,10 @@
 using EmpireAtWar.Battle.Economy;
-using EmpireAtWar.Entities.Reinforcement;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace EmpireAtWar
+namespace EmpireAtWar.Ui.Hud.Economy
 {
     public interface ISpawnShipUi
     {

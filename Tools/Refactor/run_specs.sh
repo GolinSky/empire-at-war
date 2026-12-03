@@ -5,8 +5,8 @@ cd "$(dirname "$0")/../.."
 wait_ready() { for i in $(seq 1 30); do unity command editor status --json 2>/dev/null | grep -q '"status":"ready"' && return 0; sleep 3; done; return 1; }
 for spec in "$@"; do
   t0=$(date +%s)
-  python Tools/Refactor/feature_move.py "$spec" 2>&1 | grep -v "LF will\|^warning" | grep -E "moves:|WARN|failed" || exit 1
-  for d in $(find Assets/Scripts -type d -empty); do rmdir "$d"; git rm -q --cached "$d.meta" 2>/dev/null; rm -f "$d.meta"; done
+  python Tools/Refactor/feature_move.py "$spec" > /tmp/fm.log 2>&1 || { cat /tmp/fm.log; exit 1; }; grep -E "moves:|WARN" /tmp/fm.log
+  for d in $(find Assets/Scripts -type d -empty); do rmdir "$d"; rm -f "$d.meta"; done
   wait_ready; unity command script eval --code 'UnityEditor.AssetDatabase.Refresh();' >/dev/null 2>&1; wait_ready
   out=$(unity recompile --timeout 300 2>&1)
   if echo "$out" | grep -q "^error\|Error:"; then

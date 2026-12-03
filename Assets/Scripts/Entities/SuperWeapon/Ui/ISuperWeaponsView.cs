@@ -3,7 +3,7 @@ using EmpireAtWar.Ui.Base.Tooltip;
 using System;
 using UnityEngine;
 
-namespace EmpireAtWar.Entities.SuperWeapons.Ui
+namespace EmpireAtWar.Ui.Hud.Economy
 {
     public interface ISuperWeaponsView
     {

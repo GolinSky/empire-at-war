@@ -1,10 +1,10 @@
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
-using EmpireAtWar.Services.Player;
 using EmpireAtWar.Ui.Base.Tooltip;
+using EmpireAtWar.Ui.Hud.Shared;
 using UnityEngine;
 
-namespace EmpireAtWar.Services.CaptureSites
+namespace EmpireAtWar.Ui.Hud.Map
 {
     public sealed class CaptureSiteTooltipSource : IWorldTooltipSource
     {

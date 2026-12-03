@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace EmpireAtWar.Entities.BattleNotifications
+namespace EmpireAtWar.Ui.Hud.Notifications
 {
     /// <summary>
     /// One notification card. Opening grows its slot while the body slides down and fades in; closing fades the

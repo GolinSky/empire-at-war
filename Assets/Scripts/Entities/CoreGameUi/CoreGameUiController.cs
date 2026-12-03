@@ -2,19 +2,18 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.EndGameUi;
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Entities.SuperWeapons.Ui;
-using EmpireAtWar.Entities.UnitActions.Ui;
 using EmpireAtWar.Entities.CinematicCamera.Controller;
-using EmpireAtWar.Entities.Faction.Ui;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Ui.Base.Tooltip;
+using EmpireAtWar.Ui.Hud.Economy;
+using EmpireAtWar.Ui.Hud.Flow;
+using EmpireAtWar.Ui.Hud.Orders;
 
-namespace EmpireAtWar.Entities.CoreGameUi
+namespace EmpireAtWar.Ui.Hud.CoreGame
 {
     [LifecycleOrder(Initialize = LifecycleOrders.CORE_HUD_INITIALIZE)]
     public class CoreGameUiController : UiController, ICoreGamePresenter, ISkirmishRouteNavigation,

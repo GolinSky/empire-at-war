@@ -1,6 +1,6 @@
 using System;
 
-namespace EmpireAtWar.Entities.StructureStatusIcons
+namespace EmpireAtWar.Ui.Hud.Map
 {
     public sealed class SiteStatusIconModel
     {

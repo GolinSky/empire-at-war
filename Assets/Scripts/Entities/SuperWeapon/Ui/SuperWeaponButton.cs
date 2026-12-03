@@ -5,7 +5,7 @@ using UnityEngine.UI;
 using EmpireAtWar.Ui.Base;
 using TMPro;
 
-namespace EmpireAtWar.Entities.SuperWeapons.Ui
+namespace EmpireAtWar.Ui.Hud.Economy
 {
     public sealed class SuperWeaponButton : MonoBehaviour
     {

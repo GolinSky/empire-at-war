@@ -1,6 +1,5 @@
 using System;
-using EmpireAtWar.Entities.StructureStatusIcons;
-using EmpireAtWar.Models.MiniMap;
+using EmpireAtWar.Ui.Hud.Map;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

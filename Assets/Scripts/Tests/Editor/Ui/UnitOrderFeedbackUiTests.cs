@@ -1,7 +1,7 @@
 using System.Reflection;
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Orders;
-using EmpireAtWar.Entities.UnitOrderFeedback;
+using EmpireAtWar.Ui.Hud.Orders;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

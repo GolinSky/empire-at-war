@@ -1,7 +1,7 @@
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Lifecycle;
 
-namespace EmpireAtWar.Services.BattleNotifications
+namespace EmpireAtWar.Ui.Hud.Notifications
 {
     public sealed class BattleOutcomeNotifier : IInitializable, ILateDisposable, IObserver<BattleResult>
     {

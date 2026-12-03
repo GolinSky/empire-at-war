@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace EmpireAtWar.Entities.ControlGroups
+namespace EmpireAtWar.Ui.Hud.Orders
 {
     public sealed class ControlGroupSlotView : MonoBehaviour
     {

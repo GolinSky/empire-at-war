@@ -1,18 +1,17 @@
 using System;
 using EmpireAtWar.Battle.Flow;
-using EmpireAtWar.Entities.Game;
-using EmpireAtWar.Entities.Faction.Ui;
-using EmpireAtWar.Entities.SuperWeapons.Ui;
-using EmpireAtWar.Entities.UnitActions.Ui;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Base.Tooltip;
+using EmpireAtWar.Ui.Hud.Economy;
+using EmpireAtWar.Ui.Hud.Flow;
+using EmpireAtWar.Ui.Hud.Orders;
 using MPUIKIT;
 using Utilities.ScriptUtils.EditorSerialization;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-namespace EmpireAtWar.Entities.CoreGameUi
+namespace EmpireAtWar.Ui.Hud.CoreGame
 {
     public class CoreGameUi : BaseUi
     {

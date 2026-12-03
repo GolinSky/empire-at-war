@@ -6,7 +6,7 @@ using EmpireAtWar.Services.Camera;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;
 
-namespace EmpireAtWar.Entities.FocusFireCounter
+namespace EmpireAtWar.Ui.Hud.Orders
 {
     /// <summary>
     /// Shows the focus fire counter for the hovered hostile, else for the attack target of the player's selection.

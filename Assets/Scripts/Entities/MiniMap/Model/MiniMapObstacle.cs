@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Models.MiniMap
+namespace EmpireAtWar.Ui.Hud.Map
 {
     // Elliptical ground footprint of a static map obstacle, in world XZ units.
     public sealed class MiniMapObstacle

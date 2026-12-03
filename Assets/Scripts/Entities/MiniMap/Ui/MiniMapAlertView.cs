@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace EmpireAtWar.Views.MiniMap
+namespace EmpireAtWar.Ui.Hud.Map
 {
     /// <summary>
     /// One pooled minimap ping built from the tutorial target ring: pulses, then fades out and deactivates.

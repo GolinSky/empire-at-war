@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Models.ShipUi;
+using EmpireAtWar.Ui.Hud.ShipSelection;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;

@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace EmpireAtWar.Entities.StructureStatusIcons
+namespace EmpireAtWar.Ui.Hud.Map
 {
     // Passive graphics: the presenter owns every update and the source-sized pool.
     public sealed class SiteStatusIconView

@@ -6,18 +6,16 @@ using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Entities.SuperWeapons.Ui;
-using EmpireAtWar.Services.BattleNotifications;
-using EmpireAtWar.Services.SuperWeapons;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Audio;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Ui.Base.Tooltip;
+using EmpireAtWar.Ui.Hud.Notifications;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace EmpireAtWar.Entities.SuperWeapons.Controller
+namespace EmpireAtWar.Ui.Hud.Economy
 {
     /// <summary>
     /// Manages orbital charge purchases and targeting from the battle HUD.

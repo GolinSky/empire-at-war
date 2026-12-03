@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-namespace EmpireAtWar.Entities.Faction.Ui
+namespace EmpireAtWar.Ui.Hud.Economy
 {
     [Serializable]
     public class BuildPipelineView

@@ -1,4 +1,3 @@
-using EmpireAtWar.Entities.MiniMap;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Camera;
 using EmpireAtWar.Services.Input;
@@ -6,6 +5,7 @@ using EmpireAtWar.Services.Settings;
 using EmpireAtWar.Services.Tutorial;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Base.Anchors;
+using EmpireAtWar.Ui.Hud.Map;
 using UnityEngine;
 
 namespace EmpireAtWar.Entities.TutorialUi

@@ -5,13 +5,12 @@ using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Models.MiniMap;
 using EmpireAtWar.Services.Timing;
 using UnityEngine;
 using VContainer;
 using EmpireAtWar.Lifecycle;
 
-namespace EmpireAtWar.Presenters.MiniMap
+namespace EmpireAtWar.Ui.Hud.Map
 {
     public sealed class MiniMapUnitMarkerPresenter : IInitializable, ISlowTickable, ILateDisposable, IRespawnable,
         IDespawnable

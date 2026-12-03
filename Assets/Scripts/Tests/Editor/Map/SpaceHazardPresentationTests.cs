@@ -1,10 +1,8 @@
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Map;
-using EmpireAtWar.Entities.MiniMap;
-using EmpireAtWar.Entities.ShipUi;
-using EmpireAtWar.Models.MiniMap;
 using EmpireAtWar.Models.SkirmishCamera;
-using EmpireAtWar.Views.MiniMap;
+using EmpireAtWar.Ui.Hud.Map;
+using EmpireAtWar.Ui.Hud.ShipSelection;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;

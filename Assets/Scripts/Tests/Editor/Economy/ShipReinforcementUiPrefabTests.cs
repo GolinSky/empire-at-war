@@ -1,7 +1,7 @@
 using System.Linq;
-using EmpireAtWar;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Ui.Hud.Economy;
 using MPUIKIT;
 using NUnit.Framework;
 using TMPro;
@@ -9,7 +9,6 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-using EmpireAtWar.Entities.Reinforcement;
 
 namespace EmpireAtWar.Tests.Editor
 {

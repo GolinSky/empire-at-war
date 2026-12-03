@@ -1,13 +1,11 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Entities.StructureStatusIcons;
 using EmpireAtWar.Models.SkirmishCamera;
-using EmpireAtWar.Views.MiniMap;
 using UnityEngine;
 using EmpireAtWar.Mvc;
 using Utilities.ScriptUtils.EditorSerialization;
 
-namespace EmpireAtWar.Models.MiniMap
+namespace EmpireAtWar.Ui.Hud.Map
 {
     public interface IMiniMapModelObserver : IModelObserver
     {

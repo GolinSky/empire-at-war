@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Entities.BattleNotifications
+namespace EmpireAtWar.Ui.Hud.Notifications
 {
     public interface IBattleNotificationPresenter
     {

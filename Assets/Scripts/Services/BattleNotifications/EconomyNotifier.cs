@@ -4,7 +4,7 @@ using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Audio;
 
-namespace EmpireAtWar.Services.BattleNotifications
+namespace EmpireAtWar.Ui.Hud.Notifications
 {
     /// <summary>
     /// Local production cards: research complete, unit ready in reserve, unit deployed, fleet capacity full and own

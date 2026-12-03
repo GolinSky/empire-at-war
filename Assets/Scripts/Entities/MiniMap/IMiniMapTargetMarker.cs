@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace EmpireAtWar.Entities.MiniMap
+namespace EmpireAtWar.Ui.Hud.Map
 {
     /// <summary>Marks one world point on the minimap (station, capture site, ship) until cleared.</summary>
     public interface IMiniMapTargetMarker

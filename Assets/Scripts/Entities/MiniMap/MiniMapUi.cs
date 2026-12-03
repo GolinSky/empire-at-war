@@ -2,16 +2,14 @@ using EmpireAtWar.Battle.Players;
 using System;
 using System.Collections.Generic;
 using DG.Tweening;
-using EmpireAtWar.Models.MiniMap;
 using EmpireAtWar.Models.SkirmishCamera;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using EmpireAtWar.Ui.Base.Tooltip;
-using EmpireAtWar.Views.MiniMap;
 
-namespace EmpireAtWar.Entities.MiniMap
+namespace EmpireAtWar.Ui.Hud.Map
 {
     public class MiniMapUi : BaseUi, IPointerDownHandler, IDragHandler, IPointerEnterHandler, IPointerExitHandler, IMiniMapPositionConvector
     {

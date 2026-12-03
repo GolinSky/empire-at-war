@@ -1,7 +1,6 @@
 using System.Collections.Generic;
-using EmpireAtWar.Models.MiniMap;
 
-namespace EmpireAtWar.Presenters.MiniMap
+namespace EmpireAtWar.Ui.Hud.Map
 {
     public sealed class MiniMapMarkerCollection<T>
     {

@@ -12,7 +12,6 @@ using System.Linq;
 using System.Reflection;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Utils;
 using NUnit.Framework;
 using UnityEditor;

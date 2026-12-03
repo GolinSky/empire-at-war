@@ -9,7 +9,7 @@ using EmpireAtWar.Ui.Base.Popups;
 using Mirror;
 using UnityEngine;
 
-namespace EmpireAtWar.Entities.ShipUi
+namespace EmpireAtWar.Ui.Hud.ShipSelection
 {
     public sealed class ShipDestroyFlow : IUiCancelHandler, IObserver<BattleState>
     {

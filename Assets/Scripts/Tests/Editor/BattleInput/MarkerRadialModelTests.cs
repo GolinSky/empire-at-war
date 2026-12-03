@@ -1,4 +1,4 @@
-using EmpireAtWar.Entities.TacticalMarkers;
+using EmpireAtWar.Ui.Hud.Orders;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

@@ -1,9 +1,8 @@
 using System;
 using System.Reflection;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.MiniMap;
-using EmpireAtWar.Models.MiniMap;
 using EmpireAtWar.Models.SkirmishCamera;
+using EmpireAtWar.Ui.Hud.Map;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

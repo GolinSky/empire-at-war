@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace EmpireAtWar.Components.Ship.Health.HardPointOverlay
+namespace EmpireAtWar.Ui.Hud.UnitOverlays
 {
     /// <summary>A hollow selection ring with dark edges for contrast against the battle.</summary>
     [RequireComponent(typeof(CanvasRenderer))]

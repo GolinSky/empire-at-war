@@ -1,7 +1,7 @@
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Presenters.MiniMap;
+using EmpireAtWar.Ui.Hud.Map;
 using global::VContainer;
 using global::VContainer.Unity;
 using UnityEngine;

@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace EmpireAtWar.Entities.Heroes
+namespace EmpireAtWar.Ui.Hud.Economy
 {
     public sealed class HeroIconView : MonoBehaviour, IPointerClickHandler
     {

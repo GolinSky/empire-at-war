@@ -2,10 +2,9 @@ using System.Collections.Generic;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Models.MiniMap;
 using EmpireAtWar.Lifecycle;
 
-namespace EmpireAtWar.Presenters.MiniMap
+namespace EmpireAtWar.Ui.Hud.Map
 {
     /// <summary>
     /// Marks every capture site with its last seen owner; a facility seen built shows its own unit marker instead.

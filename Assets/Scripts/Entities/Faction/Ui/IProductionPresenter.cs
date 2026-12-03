@@ -1,7 +1,7 @@
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 
-namespace EmpireAtWar.Entities.Faction.Ui
+namespace EmpireAtWar.Ui.Hud.Economy
 {
     public interface IProductionPresenter
     {

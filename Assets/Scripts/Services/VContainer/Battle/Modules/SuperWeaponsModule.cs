@@ -2,11 +2,11 @@ using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Orders;
-using EmpireAtWar.Entities.SuperWeapons.Controller;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Networking;
 using EmpireAtWar.Services.Saves;
-using EmpireAtWar.Services.BattleNotifications;
+using EmpireAtWar.Ui.Hud.Economy;
+using EmpireAtWar.Ui.Hud.Notifications;
 using global::VContainer;
 using UnityEngine;
 

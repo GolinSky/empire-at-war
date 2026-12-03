@@ -11,7 +11,7 @@ using EmpireAtWar.Ui.Base;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
 
-namespace EmpireAtWar.Entities.UnitOrderFeedback
+namespace EmpireAtWar.Ui.Hud.Orders
 {
     public sealed class UnitOrderFeedbackUiController : UiController,
         IInitializable, ILateTickable, ILateDisposable

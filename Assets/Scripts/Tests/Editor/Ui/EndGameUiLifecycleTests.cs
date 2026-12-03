@@ -3,7 +3,7 @@ using System.Reflection;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.EndGameUi;
+using EmpireAtWar.Ui.Hud.Flow;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;

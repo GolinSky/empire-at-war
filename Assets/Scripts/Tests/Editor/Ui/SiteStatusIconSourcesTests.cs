@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.StructureStatusIcons;
+using EmpireAtWar.Ui.Hud.Map;
 using NUnit.Framework;
 using UnityEngine;
 

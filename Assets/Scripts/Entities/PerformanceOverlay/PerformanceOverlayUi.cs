@@ -2,7 +2,7 @@ using EmpireAtWar.Ui.Base;
 using TMPro;
 using UnityEngine;
 
-namespace EmpireAtWar.Entities.PerformanceOverlay
+namespace EmpireAtWar.Ui.Hud.PerformanceOverlay
 {
     public sealed class PerformanceOverlayUi : BaseUi
     {

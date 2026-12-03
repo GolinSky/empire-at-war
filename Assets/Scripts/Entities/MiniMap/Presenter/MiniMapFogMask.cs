@@ -1,11 +1,10 @@
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Entities.MiniMap;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
 
-namespace EmpireAtWar.Presenters.MiniMap
+namespace EmpireAtWar.Ui.Hud.Map
 {
     /// <summary>
     /// Flat fog for the minimap, built from the local team's vision sources at their true XZ positions.

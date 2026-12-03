@@ -4,7 +4,7 @@ using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Mvc;
 
-namespace EmpireAtWar.Models.ShipUi
+namespace EmpireAtWar.Ui.Hud.ShipSelection
 {
     public class ShipUiModel : Model, IShipUiModelObserver
     {

@@ -1,12 +1,11 @@
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using DG.Tweening;
-using EmpireAtWar.Models.MiniMap;
 using EmpireAtWar.Ui.Base.Tooltip;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace EmpireAtWar.Views.MiniMap
+namespace EmpireAtWar.Ui.Hud.Map
 {
     public class MarkView:MonoBehaviour
     {

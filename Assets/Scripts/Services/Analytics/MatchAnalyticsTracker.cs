@@ -4,8 +4,8 @@ using System.Linq;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.Menu;
 using EmpireAtWar.Lifecycle;
+using EmpireAtWar.Ui.Hud.Flow;
 
 namespace EmpireAtWar.Services.Analytics
 {

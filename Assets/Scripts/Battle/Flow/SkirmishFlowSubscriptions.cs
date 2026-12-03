@@ -1,5 +1,5 @@
-using EmpireAtWar.Entities.Menu;
 using EmpireAtWar.Lifecycle;
+using EmpireAtWar.Ui.Hud.Flow;
 
 namespace EmpireAtWar.Battle.Flow
 {

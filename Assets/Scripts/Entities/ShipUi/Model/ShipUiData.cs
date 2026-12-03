@@ -4,7 +4,7 @@ using EmpireAtWar.Mvc;
 using UnityEngine;
 using UnityEngine.Serialization;
 
-namespace EmpireAtWar.Models.ShipUi
+namespace EmpireAtWar.Ui.Hud.ShipSelection
 {
     [CreateAssetMenu(fileName = nameof(ShipUiData), menuName = "Data/ShipUiData")]
     public class ShipUiData : Data, IShipIconProvider

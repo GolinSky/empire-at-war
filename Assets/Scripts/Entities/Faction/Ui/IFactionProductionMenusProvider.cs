@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Entities.Faction.Ui
+namespace EmpireAtWar.Ui.Hud.Economy
 {
     public interface IFactionProductionMenusProvider
     {

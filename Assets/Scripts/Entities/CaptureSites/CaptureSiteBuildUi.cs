@@ -5,7 +5,7 @@ using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Base.Tooltip;
 using UnityEngine;
 
-namespace EmpireAtWar.Entities.CaptureSites
+namespace EmpireAtWar.Ui.Hud.Map
 {
     public sealed class CaptureSiteBuildUi : BaseUi
     {

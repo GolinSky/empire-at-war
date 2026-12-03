@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace EmpireAtWar.Components.Ship.Health.HardPointOverlay
+namespace EmpireAtWar.Ui.Hud.UnitOverlays
 {
     /// <summary>Picks projected hardpoint icons without moving their screen positions.</summary>
     public static class HardPointMarkerLayout

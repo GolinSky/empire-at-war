@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace EmpireAtWar.Components.Ship.Health.HardPointOverlay
+namespace EmpireAtWar.Ui.Hud.UnitOverlays
 {
     /// <summary>Applies a bottom-to-top black-to-white gradient to the icon's health tint.</summary>
     public sealed class HardPointIconImage : Image

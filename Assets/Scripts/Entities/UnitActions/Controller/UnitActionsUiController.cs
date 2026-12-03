@@ -4,13 +4,12 @@ using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Orders;
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Entities.UnitActions.Ui;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Ui.Base.Tooltip;
 
-namespace EmpireAtWar.Entities.UnitActions.Controller
+namespace EmpireAtWar.Ui.Hud.Orders
 {
     [LifecycleOrder(Initialize = LifecycleOrders.HUD_PRESENTERS_INITIALIZE)]
     public sealed class UnitActionsUiController : UiController, IInitializable, ILateDisposable,

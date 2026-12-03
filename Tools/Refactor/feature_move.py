@@ -197,7 +197,7 @@ def parse_spec(path):
         elif os.path.isfile(src_abs):
             moves[f"{SCRIPTS}/{src}"] = (f"{SCRIPTS}/{dst}/{os.path.basename(src)}", ns)
         else:
-            sys.exit(f"spec: not found {src}")
+            print(f"WARN spec source gone (already moved?): {src}")
     for s in skips:
         moves.pop(s, None)
     return moves
@@ -238,12 +238,8 @@ def remove_usings(text, gone):
 
 
 def git_mv(src, dst):
-    import time
-    for attempt in range(10):
-        if subprocess.call(["git", "mv", src, dst], cwd=ROOT) == 0:
-            return
-        time.sleep(1.5)
-    sys.exit(f"git mv failed: {src} -> {dst}")
+    """Plain file move; `git add -A` at commit time records it as a rename."""
+    os.replace(os.path.join(ROOT, src), os.path.join(ROOT, dst))
 
 
 def main():
@@ -405,7 +401,6 @@ def main():
                 os.rmdir(full)
                 meta = full + ".meta"
                 if os.path.exists(meta):
-                    subprocess.call(["git", "rm", "-q", "--cached", d + ".meta"], cwd=ROOT)
                     os.remove(meta)
                 d = os.path.dirname(d)
             else:

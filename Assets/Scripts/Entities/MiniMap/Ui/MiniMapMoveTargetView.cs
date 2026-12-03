@@ -2,7 +2,7 @@ using DG.Tweening;
 using MPUIKIT;
 using UnityEngine;
 
-namespace EmpireAtWar.Views.MiniMap
+namespace EmpireAtWar.Ui.Hud.Map
 {
     public sealed class MiniMapMoveTargetView : MonoBehaviour
     {

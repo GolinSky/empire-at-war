@@ -5,16 +5,16 @@ using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.CoreGameUi;
 using System;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Audio;
-using EmpireAtWar.Services.BattleNotifications;
 using EmpireAtWar.Ui.Base.Tooltip;
+using EmpireAtWar.Ui.Hud.CoreGame;
+using EmpireAtWar.Ui.Hud.Notifications;
 
-namespace EmpireAtWar.Entities.Faction.Ui
+namespace EmpireAtWar.Ui.Hud.Economy
 {
     public class ProductionUiController : UiController, IProductionPresenter, IInitializable,
         ILateDisposable, ISkirmishUiRoute, ITickable, IObserver<BattleState>

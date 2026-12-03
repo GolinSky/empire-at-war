@@ -1,7 +1,6 @@
 using EmpireAtWar.Battle.Map;
-using EmpireAtWar.Entities.MiniMap;
-using EmpireAtWar.Entities.ShipUi;
-using EmpireAtWar.Views.MiniMap;
+using EmpireAtWar.Ui.Hud.Map;
+using EmpireAtWar.Ui.Hud.ShipSelection;
 using TMPro;
 using UnityEditor;
 using UnityEngine;

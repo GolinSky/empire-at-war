@@ -4,7 +4,7 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.BattleNotifications;
+using EmpireAtWar.Ui.Hud.Notifications;
 using NUnit.Framework;
 using UnityEngine;
 

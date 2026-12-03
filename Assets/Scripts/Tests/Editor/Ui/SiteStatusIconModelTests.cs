@@ -1,4 +1,4 @@
-using EmpireAtWar.Entities.StructureStatusIcons;
+using EmpireAtWar.Ui.Hud.Map;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

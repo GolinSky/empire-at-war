@@ -4,7 +4,7 @@ using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
 using UnityEngine;
 
-namespace EmpireAtWar.Entities.StructureStatusIcons
+namespace EmpireAtWar.Ui.Hud.Map
 {
     public sealed class SiteStatusIconSources : IInitializable, ILateDisposable
     {

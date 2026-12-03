@@ -3,19 +3,17 @@ using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using System.Collections.Generic;
 using System.Linq;
-using EmpireAtWar.Models.MiniMap;
-using EmpireAtWar.Presenters.MiniMap;
 using EmpireAtWar.Services.Camera;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Mvc;
-using EmpireAtWar.Services.Player;
 using UnityEngine;
 using EmpireAtWar.Ui.Base.Tooltip;
+using EmpireAtWar.Ui.Hud.Shared;
 using Utilities.ScriptUtils.Time;
 using EmpireAtWar.Lifecycle;
 
-namespace EmpireAtWar.Entities.MiniMap
+namespace EmpireAtWar.Ui.Hud.Map
 {
     public class MiniMapUiController : UiController,
         IInitializable, ILateTickable, ILateDisposable,

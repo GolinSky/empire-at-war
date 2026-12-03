@@ -4,7 +4,7 @@ using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Ui.Base.Tooltip;
 
-namespace EmpireAtWar.Entities.Economy.Ui
+namespace EmpireAtWar.Ui.Hud.Economy
 {
     public class EconomyUiController : UiController, IInitializable, ILateDisposable,
         ISkirmishUiRoute

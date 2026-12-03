@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Entities.UnitActions.Ui
+namespace EmpireAtWar.Ui.Hud.Orders
 {
     public interface IUnitActionsViewProvider
     {

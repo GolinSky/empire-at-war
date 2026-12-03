@@ -4,8 +4,8 @@ using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Models.MiniMap;
 using UnityEngine;
+using EmpireAtWar.Ui.Hud.Map;
 using VContainer;
 using MiningFacilityEntity = EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacility;
 

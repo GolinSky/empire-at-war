@@ -2,12 +2,11 @@ using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities;
 using System.Collections.Generic;
 using System;
-using EmpireAtWar.Models.ShipUi;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Base.Tooltip;
 using UnityEngine;
 
-namespace EmpireAtWar.Entities.ShipUi
+namespace EmpireAtWar.Ui.Hud.ShipSelection
 {
     public class ShipGroupUi : BaseUi
     {

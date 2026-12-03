@@ -3,12 +3,11 @@ using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Services.SuperWeapons;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Ui.Base.Tooltip;
 
-namespace EmpireAtWar.Entities.Faction.Ui
+namespace EmpireAtWar.Ui.Hud.Economy
 {
     public class ShipBuildUiController : UiController, IShipBuildPresenter, IInitializable,
         ILateDisposable, ISkirmishUiRoute, IBuildQueueCancelObserver

@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Models.ShipUi
+namespace EmpireAtWar.Ui.Hud.ShipSelection
 {
     public readonly struct ShipAutoPowerUiState
     {

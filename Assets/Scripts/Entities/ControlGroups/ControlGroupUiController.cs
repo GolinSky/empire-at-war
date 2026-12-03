@@ -7,7 +7,7 @@ using EmpireAtWar.Services.Input;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;
 
-namespace EmpireAtWar.Entities.ControlGroups
+namespace EmpireAtWar.Ui.Hud.Orders
 {
     public sealed class ControlGroupUiController : UiController, IInitializable, ITickable, ILateDisposable
     {

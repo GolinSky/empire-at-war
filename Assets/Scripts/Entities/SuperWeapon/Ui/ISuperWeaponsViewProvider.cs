@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Entities.SuperWeapons.Ui
+namespace EmpireAtWar.Ui.Hud.Economy
 {
     public interface ISuperWeaponsViewProvider
     {

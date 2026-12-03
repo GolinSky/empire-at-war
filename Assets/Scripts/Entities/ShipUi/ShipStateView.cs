@@ -5,7 +5,7 @@ using EmpireAtWar.Battle.Orders;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace EmpireAtWar.Entities.ShipUi
+namespace EmpireAtWar.Ui.Hud.ShipSelection
 {
     public sealed class ShipStateView : MonoBehaviour
     {

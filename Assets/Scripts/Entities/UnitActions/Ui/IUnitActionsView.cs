@@ -2,7 +2,7 @@ using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Ui.Base.Tooltip;
 using System;
 
-namespace EmpireAtWar.Entities.UnitActions.Ui
+namespace EmpireAtWar.Ui.Hud.Orders
 {
     public interface IUnitActionsView
     {

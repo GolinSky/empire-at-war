@@ -3,10 +3,10 @@ using System;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Entities.CoreGameUi;
 using EmpireAtWar.Ui.Base.Tooltip;
+using EmpireAtWar.Ui.Hud.CoreGame;
 
-namespace EmpireAtWar.Entities.Reinforcement
+namespace EmpireAtWar.Ui.Hud.Economy
 {
     public class ReinforcementUiController : UiController, IReinforcementPresenter,
         IInitializable, ILateDisposable, ISkirmishUiRoute, IReinforcementPanelObserver

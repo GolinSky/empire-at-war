@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using EmpireAtWar.Battle.Health;
 
-namespace EmpireAtWar.Components.Ship.Health.HardPointOverlay
+namespace EmpireAtWar.Ui.Hud.UnitOverlays
 {
     [Serializable]
     public struct HardPointOverlayEntry

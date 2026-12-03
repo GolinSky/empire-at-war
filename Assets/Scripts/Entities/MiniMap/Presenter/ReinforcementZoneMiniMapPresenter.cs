@@ -1,10 +1,9 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
-using EmpireAtWar.Models.MiniMap;
 using EmpireAtWar.Lifecycle;
 
-namespace EmpireAtWar.Presenters.MiniMap
+namespace EmpireAtWar.Ui.Hud.Map
 {
     [LifecycleOrder(Initialize = LifecycleOrders.HUD_PRESENTERS_INITIALIZE)]
     public sealed class ReinforcementZoneMiniMapPresenter :

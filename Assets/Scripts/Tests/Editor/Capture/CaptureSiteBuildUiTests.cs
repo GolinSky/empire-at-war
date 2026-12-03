@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using EmpireAtWar.Battle.Map;
-using EmpireAtWar.Entities.CaptureSites;
+using EmpireAtWar.Ui.Hud.Map;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

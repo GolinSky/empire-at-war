@@ -2,8 +2,8 @@ using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Audio;
-using EmpireAtWar.Services.BattleNotifications;
 using EmpireAtWar.Services.Networking.Messages;
+using EmpireAtWar.Ui.Hud.Notifications;
 using Mirror;
 
 namespace EmpireAtWar.Services.Networking

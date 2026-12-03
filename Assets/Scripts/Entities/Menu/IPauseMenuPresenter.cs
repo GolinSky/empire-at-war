@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Entities.Menu
+namespace EmpireAtWar.Ui.Hud.Flow
 {
     public interface IPauseMenuPresenter
     {

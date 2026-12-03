@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using EmpireAtWar.Components.Ship.Health.HardPointOverlay;
+using EmpireAtWar.Ui.Hud.UnitOverlays;
 using NUnit.Framework;
 using UnityEngine;
 

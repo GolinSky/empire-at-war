@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Entities;
 
-namespace EmpireAtWar.Components.Ship.Health.HardPointOverlay
+namespace EmpireAtWar.Ui.Hud.UnitOverlays
 {
     public interface IHardPointOverlayLayout
     {

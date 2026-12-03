@@ -1,9 +1,9 @@
 using EmpireAtWar.Battle.Orders;
-using EmpireAtWar.Entities.CoreGameUi;
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Entities.UnitActions.Ui;
 using EmpireAtWar.Services.VContainer;
+using EmpireAtWar.Ui.Hud.CoreGame;
+using EmpireAtWar.Ui.Hud.Orders;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

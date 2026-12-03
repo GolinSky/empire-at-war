@@ -1,6 +1,6 @@
 using System;
 
-namespace EmpireAtWar.Services.BattleNotifications
+namespace EmpireAtWar.Ui.Hud.Notifications
 {
     public sealed class BattleNotification
     {

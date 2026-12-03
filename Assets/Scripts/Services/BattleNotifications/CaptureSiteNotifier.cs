@@ -2,7 +2,7 @@ using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
 
-namespace EmpireAtWar.Services.BattleNotifications
+namespace EmpireAtWar.Ui.Hud.Notifications
 {
     /// <summary>
     /// Every local ownership change of a capture site: captured, taken by the enemy, or lost back to neutral

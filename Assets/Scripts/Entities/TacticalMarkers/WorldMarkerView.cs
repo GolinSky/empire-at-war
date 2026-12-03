@@ -1,7 +1,7 @@
 using TMPro;
 using UnityEngine;
 
-namespace EmpireAtWar.Entities.TacticalMarkers
+namespace EmpireAtWar.Ui.Hud.Orders
 {
     public sealed class WorldMarkerView : MonoBehaviour
     {

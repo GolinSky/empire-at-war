@@ -8,7 +8,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace EmpireAtWar.Entities.Reinforcement
+namespace EmpireAtWar.Ui.Hud.Economy
 {
     public class ReinforcementUi : BaseUi, IReinforcementVisitor
     {

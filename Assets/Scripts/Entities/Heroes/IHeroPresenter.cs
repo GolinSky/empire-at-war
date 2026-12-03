@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Entities.Heroes
+namespace EmpireAtWar.Ui.Hud.Economy
 {
     public interface IHeroPresenter
     {

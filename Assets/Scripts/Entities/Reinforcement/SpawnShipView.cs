@@ -1,6 +1,4 @@
 using EmpireAtWar.Battle.Economy;
-using EmpireAtWar.Entities.Reinforcement;
-using EmpireAtWar.Components.Ui;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Base.Tooltip;
 using MPUIKIT;
@@ -9,7 +7,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace EmpireAtWar
+namespace EmpireAtWar.Ui.Hud.Economy
 {
     public class SpawnShipView : MonoBehaviour, IInitializePotentialDragHandler,
         IBeginDragHandler, IDragHandler, IEndDragHandler, ISpawnShipUi

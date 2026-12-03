@@ -1,5 +1,4 @@
-using EmpireAtWar.Entities.ShipUi;
-using EmpireAtWar.Models.ShipUi;
+using EmpireAtWar.Ui.Hud.ShipSelection;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;

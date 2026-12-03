@@ -5,16 +5,17 @@ using EmpireAtWar.Services.Input;
 using EmpireAtWar.Entities.Saves;
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Entities.CoreGameUi;
 using EmpireAtWar.Entities.MainMenu.Settings;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Base.Tooltip;
+using EmpireAtWar.Ui.Hud.CoreGame;
+using EmpireAtWar.Ui.Hud.Shared;
 using EmpireAtWar.Ui.Navigation;
 using EmpireAtWar.Mvc;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
 
-namespace EmpireAtWar.Entities.Menu
+namespace EmpireAtWar.Ui.Hud.Flow
 {
     public class PauseMenuUiController : UiController, IUiRoute, IPauseMenuPresenter, IUserStateNotifier, IObserver<BattleState>, IInitializable, ILateDisposable
     {

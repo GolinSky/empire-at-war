@@ -5,15 +5,15 @@ using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.CinematicCamera.Model;
-using EmpireAtWar.Entities.MiniMap;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Camera;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Ui.Base;
+using EmpireAtWar.Ui.Hud.Map;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace EmpireAtWar.Entities.TacticalMarkers
+namespace EmpireAtWar.Ui.Hud.Orders
 {
     public sealed class MarkerInputController : UiController, IInitializable, ITickable, ILateTickable, ILateDisposable
     {

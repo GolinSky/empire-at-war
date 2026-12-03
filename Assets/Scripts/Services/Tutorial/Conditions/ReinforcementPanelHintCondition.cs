@@ -1,4 +1,4 @@
-using EmpireAtWar.Entities.Reinforcement;
+using EmpireAtWar.Ui.Hud.Economy;
 
 namespace EmpireAtWar.Services.Tutorial
 {

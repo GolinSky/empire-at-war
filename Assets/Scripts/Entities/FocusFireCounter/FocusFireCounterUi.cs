@@ -2,7 +2,7 @@ using EmpireAtWar.Ui.Base;
 using TMPro;
 using UnityEngine;
 
-namespace EmpireAtWar.Entities.FocusFireCounter
+namespace EmpireAtWar.Ui.Hud.Orders
 {
     /// <summary>
     /// Focus fire slot counter below a target: the local team's ship and squadron holders over the cap. A pool

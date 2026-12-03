@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using EmpireAtWar.Services.BattleNotifications;
+using EmpireAtWar.Ui.Hud.Notifications;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

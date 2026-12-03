@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Entities.CoreGameUi
+namespace EmpireAtWar.Ui.Hud.CoreGame
 {
     public interface ICoreGamePresenter
     {

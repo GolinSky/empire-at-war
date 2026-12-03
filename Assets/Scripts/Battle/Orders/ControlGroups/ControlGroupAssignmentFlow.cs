@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.BattleNotifications;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Ui.Base.Popups;
+using EmpireAtWar.Ui.Hud.Notifications;
 
 namespace EmpireAtWar.Battle.Orders
 {

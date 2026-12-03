@@ -1,10 +1,10 @@
 using System;
 using System.Threading;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.Menu;
 using EmpireAtWar.Services.Input;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
+using EmpireAtWar.Ui.Hud.Flow;
 
 namespace EmpireAtWar.Battle.Flow
 {

@@ -2,8 +2,9 @@ using System.Linq;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Ui.Hud.CoreGame;
 
-namespace EmpireAtWar.Entities.CoreGameUi
+namespace EmpireAtWar.Ui.Hud.Shared
 {
     internal static class BattleOpponentLabels
     {

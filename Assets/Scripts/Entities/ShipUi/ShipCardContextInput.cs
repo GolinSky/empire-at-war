@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-namespace EmpireAtWar.Entities.ShipUi
+namespace EmpireAtWar.Ui.Hud.ShipSelection
 {
     public sealed class ShipCardContextInput : MonoBehaviour, IPointerDownHandler, IPointerClickHandler
     {

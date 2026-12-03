@@ -6,7 +6,7 @@ using EmpireAtWar.Ui.Base;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace EmpireAtWar.Entities.UnitOrderFeedback
+namespace EmpireAtWar.Ui.Hud.Orders
 {
     public sealed class UnitOrderFeedbackUi : BaseUi
     {

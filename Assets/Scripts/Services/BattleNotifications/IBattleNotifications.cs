@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Services.BattleNotifications
+namespace EmpireAtWar.Ui.Hud.Notifications
 {
     /// <summary>Entry point for gameplay sources that want a text card shown to the local player.</summary>
     public interface IBattleNotifications

@@ -2,14 +2,13 @@ using System;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Orders;
-using EmpireAtWar.Components.Ship.Health.HardPointOverlay;
 using EmpireAtWar.Services.Camera;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
 
-namespace EmpireAtWar.Components.Ship.Health.Overlay
+namespace EmpireAtWar.Ui.Hud.UnitOverlays
 {
     public sealed class HealthOverlayPresenter : IInitializable, ILateDisposable, ITickable
     {

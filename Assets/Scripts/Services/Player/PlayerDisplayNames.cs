@@ -2,7 +2,7 @@ using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Services.Networking.Online;
 
-namespace EmpireAtWar.Services.Player
+namespace EmpireAtWar.Ui.Hud.Shared
 {
     /// <summary>Readable player names for battle text: the online member's name, else "Faction AI" or "Player N".</summary>
     public sealed class PlayerDisplayNames

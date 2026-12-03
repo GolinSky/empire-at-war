@@ -5,7 +5,7 @@ using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.ShipUi;
+using EmpireAtWar.Ui.Hud.ShipSelection;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UI;

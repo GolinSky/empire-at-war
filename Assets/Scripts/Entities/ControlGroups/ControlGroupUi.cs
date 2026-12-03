@@ -1,7 +1,7 @@
 using EmpireAtWar.Ui.Base;
 using UnityEngine;
 
-namespace EmpireAtWar.Entities.ControlGroups
+namespace EmpireAtWar.Ui.Hud.Orders
 {
     public sealed class ControlGroupUi : BaseUi
     {

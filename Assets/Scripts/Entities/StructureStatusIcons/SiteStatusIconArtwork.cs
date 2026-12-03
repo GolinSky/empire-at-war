@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace EmpireAtWar.Entities.StructureStatusIcons
+namespace EmpireAtWar.Ui.Hud.Map
 {
     [Serializable]
     public sealed class SiteStatusIconArtwork

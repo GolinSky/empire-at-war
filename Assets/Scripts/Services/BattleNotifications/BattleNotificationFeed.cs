@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace EmpireAtWar.Services.BattleNotifications
+namespace EmpireAtWar.Ui.Hud.Notifications
 {
     /// <summary>
     /// Text cards for the local player: at most <see cref="MAX_VISIBLE"/> shown, the rest wait by priority.

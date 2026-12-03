@@ -1,10 +1,9 @@
 using System.Collections.Generic;
-using EmpireAtWar.Services.BattleNotifications;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Base.Tooltip;
 using UnityEngine;
 
-namespace EmpireAtWar.Entities.BattleNotifications
+namespace EmpireAtWar.Ui.Hud.Notifications
 {
     /// <summary>Top-left stack of dismissible notification cards. Only the cards take clicks.</summary>
     public sealed class BattleNotificationUi : BaseUi

@@ -4,13 +4,13 @@ using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Audio;
-using EmpireAtWar.Services.BattleNotifications;
 using EmpireAtWar.Services.Camera;
-using EmpireAtWar.Services.Player;
+using EmpireAtWar.Ui.Hud.Notifications;
+using EmpireAtWar.Ui.Hud.Shared;
 using UnityEngine;
 using UnityEngine.Audio;
 
-namespace EmpireAtWar.Entities.TacticalMarkers
+namespace EmpireAtWar.Ui.Hud.Orders
 {
     /// <summary>Shows allied markers in the world: pools <see cref="WorldMarkerView"/>s, plays cues and posts cards.</summary>
     public sealed class WorldMarkerController : ILateTickable

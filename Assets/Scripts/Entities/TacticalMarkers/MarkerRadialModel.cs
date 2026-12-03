@@ -1,6 +1,6 @@
 using System;
 
-namespace EmpireAtWar.Entities.TacticalMarkers
+namespace EmpireAtWar.Ui.Hud.Orders
 {
     public sealed class MarkerRadialModel
     {

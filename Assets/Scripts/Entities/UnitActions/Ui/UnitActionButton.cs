@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using EmpireAtWar.Battle.Orders;
 
-namespace EmpireAtWar.Entities.UnitActions.Ui
+namespace EmpireAtWar.Ui.Hud.Orders
 {
     public sealed class UnitActionButton : MonoBehaviour
     {

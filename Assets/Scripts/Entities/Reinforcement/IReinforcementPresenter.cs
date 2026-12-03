@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Economy;
 
-namespace EmpireAtWar.Entities.Reinforcement
+namespace EmpireAtWar.Ui.Hud.Economy
 {
     public interface IReinforcementPresenter
     {

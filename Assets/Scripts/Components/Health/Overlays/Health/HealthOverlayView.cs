@@ -3,7 +3,7 @@ using MPUIKIT;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace EmpireAtWar.Components.Ship.Health.Overlay
+namespace EmpireAtWar.Ui.Hud.UnitOverlays
 {
     public interface IHealthOverlayView
     {

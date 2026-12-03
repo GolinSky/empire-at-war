@@ -1,14 +1,12 @@
 using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
-using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Mvc;
-using EmpireAtWar.Presenters.MiniMap;
-using EmpireAtWar.Services.CaptureSites;
 using EmpireAtWar.Services.Networking.States;
 using EmpireAtWar.Services.Saves;
-using EmpireAtWar.Services.BattleNotifications;
 using EmpireAtWar.Ui.Base.Tooltip;
+using EmpireAtWar.Ui.Hud.Map;
+using EmpireAtWar.Ui.Hud.Notifications;
 using global::VContainer;
 using global::VContainer.Unity;
 using UnityEngine;

@@ -1,6 +1,6 @@
 using System;
 
-namespace EmpireAtWar.Entities.MiniMap
+namespace EmpireAtWar.Ui.Hud.Map
 {
     /// <summary>Reports minimap input the player completed; read-only.</summary>
     public interface IMiniMapInputObserver

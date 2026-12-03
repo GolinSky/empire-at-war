@@ -4,7 +4,7 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
 
-namespace EmpireAtWar.Services.BattleNotifications
+namespace EmpireAtWar.Ui.Hud.Notifications
 {
     /// <summary>Names the reason when a local unit's ability request or target is rejected.</summary>
     public sealed class AbilityTargetingNotifier : IInitializable, ILateDisposable

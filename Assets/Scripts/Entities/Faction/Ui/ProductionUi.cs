@@ -13,7 +13,7 @@ using MPUIKIT;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace EmpireAtWar.Entities.Faction.Ui
+namespace EmpireAtWar.Ui.Hud.Economy
 {
     public class ProductionUi : BaseUi
     {

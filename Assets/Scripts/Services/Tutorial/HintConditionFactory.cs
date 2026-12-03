@@ -7,12 +7,11 @@ using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Entities.Faction.Ui;
-using EmpireAtWar.Entities.MiniMap;
-using EmpireAtWar.Entities.Reinforcement;
-using EmpireAtWar.Entities.ShipUi;
 using EmpireAtWar.Services.Camera;
 using EmpireAtWar.Ui.Base.Tooltip;
+using EmpireAtWar.Ui.Hud.Economy;
+using EmpireAtWar.Ui.Hud.Map;
+using EmpireAtWar.Ui.Hud.ShipSelection;
 using VContainer;
 
 namespace EmpireAtWar.Services.Tutorial

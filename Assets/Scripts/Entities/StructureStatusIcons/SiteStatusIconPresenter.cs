@@ -1,15 +1,13 @@
 using System;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.CinematicCamera.Model;
-using EmpireAtWar.Entities.MiniMap;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Models.MiniMap;
 using EmpireAtWar.Services.Camera;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;
 
-namespace EmpireAtWar.Entities.StructureStatusIcons
+namespace EmpireAtWar.Ui.Hud.Map
 {
     public sealed class SiteStatusIconPresenter : ILateTickable, ILateDisposable
     {

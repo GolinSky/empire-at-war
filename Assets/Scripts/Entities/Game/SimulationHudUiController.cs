@@ -1,10 +1,10 @@
 using EmpireAtWar.Battle.Flow;
-using EmpireAtWar.Entities.CoreGameUi;
 using EmpireAtWar.Entities.MainMenu.Simulation;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Ui.Base;
+using EmpireAtWar.Ui.Hud.CoreGame;
 
-namespace EmpireAtWar.Entities.Game
+namespace EmpireAtWar.Ui.Hud.Flow
 {
     public sealed class SimulationHudUiController : UiController, IInitializable, ITickable, ILateDisposable, ISimulationHudPresenter
     {

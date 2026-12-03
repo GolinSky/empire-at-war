@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Services.BattleNotifications
+namespace EmpireAtWar.Ui.Hud.Notifications
 {
     /// <summary>Lower values are more important and win when the visible stack is full.</summary>
     public enum BattleNotificationPriority

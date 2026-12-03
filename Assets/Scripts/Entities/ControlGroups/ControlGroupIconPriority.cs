@@ -1,7 +1,7 @@
 using System;
 using EmpireAtWar.Battle.Entities;
 
-namespace EmpireAtWar.Entities.ControlGroups
+namespace EmpireAtWar.Ui.Hud.Orders
 {
     public static class ControlGroupIconPriority
     {

@@ -5,7 +5,7 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Services.ShipAbilities;
 
-namespace EmpireAtWar.Models.ShipUi
+namespace EmpireAtWar.Ui.Hud.ShipSelection
 {
     public sealed class ShipUiEntry
     {

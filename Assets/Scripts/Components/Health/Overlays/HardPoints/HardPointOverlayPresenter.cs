@@ -9,7 +9,7 @@ using EmpireAtWar.Services.Input;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
 
-namespace EmpireAtWar.Components.Ship.Health.HardPointOverlay
+namespace EmpireAtWar.Ui.Hud.UnitOverlays
 {
     /// <summary>
     /// Reveals the hardpoints of the ship under the cursor, resolves which marker is hovered

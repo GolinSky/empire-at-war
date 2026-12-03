@@ -3,7 +3,7 @@ using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
 
-namespace EmpireAtWar.Services.BattleNotifications
+namespace EmpireAtWar.Ui.Hud.Notifications
 {
     /// <summary>Tells the local player why a selected ship ignored a movement order: its gravity well anchors it.</summary>
     public sealed class GravityWellOrderNotifier : IInitializable, ILateDisposable

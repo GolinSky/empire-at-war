@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;
 
-namespace EmpireAtWar.Entities.Faction.Ui
+namespace EmpireAtWar.Ui.Hud.Economy
 {
     public interface IShipBuildPresenter
     {

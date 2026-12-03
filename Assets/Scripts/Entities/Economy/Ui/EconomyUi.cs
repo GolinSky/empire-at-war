@@ -6,7 +6,7 @@ using EmpireAtWar.Ui.Base.Tooltip;
 using TMPro;
 using UnityEngine;
 
-namespace EmpireAtWar.Entities.Economy.Ui
+namespace EmpireAtWar.Ui.Hud.Economy
 {
     public class EconomyUi : BaseUi
     {

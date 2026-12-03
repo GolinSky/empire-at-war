@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace EmpireAtWar.Entities.Game
+namespace EmpireAtWar.Ui.Hud.Flow
 {
     public sealed class SurvivalHudUi : BaseUi
     {
