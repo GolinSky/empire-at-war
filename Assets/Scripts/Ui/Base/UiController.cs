@@ -1,3 +1,4 @@
+using EmpireAtWar.Platform.Input;
 namespace EmpireAtWar.Ui.Base
 {
     /// <summary>

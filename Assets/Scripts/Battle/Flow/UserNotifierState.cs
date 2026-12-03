@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Ui.Hud.Flow
+namespace EmpireAtWar.Battle.Flow
 {
     public enum UserNotifierState
     {

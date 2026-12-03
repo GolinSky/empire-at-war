@@ -1,3 +1,4 @@
+using EmpireAtWar.Platform.Input;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Menu.Skirmish;

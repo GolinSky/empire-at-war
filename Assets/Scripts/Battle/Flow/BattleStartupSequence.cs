@@ -1,3 +1,4 @@
+using EmpireAtWar.Core;
 using System.Collections.Generic;
 using System.Threading;
 using EmpireAtWar.Battle.Combat;

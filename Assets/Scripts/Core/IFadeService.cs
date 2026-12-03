@@ -1,7 +1,7 @@
 using System.Threading;
 using UnityEngine;
 
-namespace EmpireAtWar.Ui.Base
+namespace EmpireAtWar.Core
 {
     public interface IFadeService
     {

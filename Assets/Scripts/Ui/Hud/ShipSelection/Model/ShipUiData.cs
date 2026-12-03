@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Core;
 using Utilities.ScriptUtils.EditorSerialization;

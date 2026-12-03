@@ -1,3 +1,4 @@
+using EmpireAtWar.Platform.Input;
 using System;
 using EmpireAtWar.Platform.Diagnostics;
 using EmpireAtWar.Platform.Settings;

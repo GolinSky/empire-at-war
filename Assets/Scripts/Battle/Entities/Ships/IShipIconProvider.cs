@@ -1,7 +1,6 @@
 using UnityEngine;
-using EmpireAtWar.Battle.Entities;
 
-namespace EmpireAtWar.Ui.Hud.ShipSelection
+namespace EmpireAtWar.Battle.Entities.Ships
 {
     public interface IShipIconProvider
     {

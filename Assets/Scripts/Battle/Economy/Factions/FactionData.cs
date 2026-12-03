@@ -1,3 +1,4 @@
+using EmpireAtWar.Core;
 using System;
 using UnityEngine;
 using EmpireAtWar.Ui.Base.Tooltip;

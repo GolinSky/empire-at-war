@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace EmpireAtWar.Ui.Base.Tooltip
+namespace EmpireAtWar.Core
 {
     [Serializable]
     public sealed class IconEntry

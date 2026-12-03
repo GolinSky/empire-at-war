@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Ui.Base
+namespace EmpireAtWar.Platform.Input
 {
     public interface IUiCancelHandler
     {

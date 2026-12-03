@@ -1,3 +1,4 @@
+using EmpireAtWar.Platform.Input;
 using System;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
