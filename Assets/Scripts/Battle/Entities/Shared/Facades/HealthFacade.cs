@@ -1,7 +1,7 @@
 ﻿using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
+using EmpireAtWar.Battle.Players;
 using System;
-using EmpireAtWar.Models.Players;
 
 namespace EmpireAtWar.Battle.Entities
 {

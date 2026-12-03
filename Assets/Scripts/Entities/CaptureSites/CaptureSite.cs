@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Utils;
 using EmpireAtWar.Components.Ui.Tooltip;
 using EmpireAtWar.Entities.Tooltip;

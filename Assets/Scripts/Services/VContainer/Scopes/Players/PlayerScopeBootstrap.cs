@@ -5,14 +5,13 @@ using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Entities.Squadrons;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Services.Stations;
-using EmpireAtWar.Services.Battle;
 using global::VContainer;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Models.Players;
 using UnityEngine;
 
 namespace EmpireAtWar.Services.VContainer

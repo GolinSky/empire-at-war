@@ -1,6 +1,6 @@
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Services.Saves;
 using EmpireAtWar.Commands.Game;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.SceneService;
 using EmpireAtWar.Mvc;
 

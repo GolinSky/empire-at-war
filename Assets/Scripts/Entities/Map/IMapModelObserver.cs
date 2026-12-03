@@ -1,4 +1,4 @@
-using EmpireAtWar.Models.Players;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Models.SkirmishCamera;
 using EmpireAtWar.Mvc;
 using UnityEngine;

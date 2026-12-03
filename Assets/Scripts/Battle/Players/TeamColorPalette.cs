@@ -1,7 +1,7 @@
 using EmpireAtWar.Mvc;
 using UnityEngine;
 
-namespace EmpireAtWar.Models.Players
+namespace EmpireAtWar.Battle.Players
 {
     /// <summary>
     /// Team colors indexed by <see cref="PlayerSlot.ColorIndex"/>. The ship shader, the minimap and the

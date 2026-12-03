@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
-using EmpireAtWar.Models.Players;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Services.ReinforcementZones;
 
 namespace EmpireAtWar.Services.Enemy

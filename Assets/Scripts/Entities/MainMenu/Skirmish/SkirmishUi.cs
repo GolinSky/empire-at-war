@@ -1,5 +1,5 @@
 using System;
-using EmpireAtWar.Models.Players;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.MainMenu.Online;
 using EmpireAtWar.Entities.Map;

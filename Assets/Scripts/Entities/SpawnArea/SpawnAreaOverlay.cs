@@ -1,10 +1,10 @@
 using System;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.Map.Hazards;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.Reinforcement;
 using EmpireAtWar.Services.Reinforcement;
 using EmpireAtWar.Services.SpawnBlocking;

@@ -1,10 +1,9 @@
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.Selection;
 using EmpireAtWar.Models.ShipUi;
-using EmpireAtWar.Services.Player;
 using UnityEngine;
 using VContainer;
 

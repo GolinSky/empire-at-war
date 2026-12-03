@@ -1,10 +1,9 @@
 using System;
-using EmpireAtWar.Models.Players;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Commands.Game;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.Planet;
-using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Services.Audio;
 using EmpireAtWar.Services.Popups;
 using EmpireAtWar.Services.Settings;

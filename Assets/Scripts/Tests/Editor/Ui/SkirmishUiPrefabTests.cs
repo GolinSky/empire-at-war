@@ -1,11 +1,10 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using EmpireAtWar.Models.Factions;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.MainMenu.Skirmish;
 using EmpireAtWar.Entities.Planet;
 using EmpireAtWar.Entities.Popups;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Entities.Game;
 using MPUIKIT;
 using NUnit.Framework;

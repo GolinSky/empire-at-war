@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Models.Players;
 using UnityEngine;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Battle.Combat

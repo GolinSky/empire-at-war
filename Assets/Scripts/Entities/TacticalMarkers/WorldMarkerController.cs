@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Audio;
 using EmpireAtWar.Services.BattleNotifications;
 using EmpireAtWar.Services.Camera;

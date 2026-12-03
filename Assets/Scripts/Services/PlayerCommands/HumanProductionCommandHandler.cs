@@ -1,7 +1,7 @@
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Factions;
 
 namespace EmpireAtWar.Services.PlayerCommands

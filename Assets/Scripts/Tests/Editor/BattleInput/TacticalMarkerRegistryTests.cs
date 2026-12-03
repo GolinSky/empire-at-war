@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.SkirmishCamera;
 using EmpireAtWar.Services.CaptureSites;
 using EmpireAtWar.Services.PlayerCommands;

@@ -1,13 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using EmpireAtWar.Entities.EnemyFaction.Models;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.MainMenu.Skirmish;
 using EmpireAtWar.Entities.MainMenu.Tutorial;
 using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Models.Players;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

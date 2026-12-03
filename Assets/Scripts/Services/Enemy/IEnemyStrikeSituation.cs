@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
-using EmpireAtWar.Models.Players;
 using UnityEngine;
 using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 

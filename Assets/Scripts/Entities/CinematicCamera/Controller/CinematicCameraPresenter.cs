@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Models.Players;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.CinematicCamera.Model;
 using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Services.Camera;

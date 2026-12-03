@@ -1,7 +1,7 @@
 using System.Linq;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.BaseEntity.Orders;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Saves;
 using UnityEngine;
 

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Models.Players;
 using UnityEngine;
 
 namespace EmpireAtWar.Services.StationFacing

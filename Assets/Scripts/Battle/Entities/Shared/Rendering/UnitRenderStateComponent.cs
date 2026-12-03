@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Components.TeamColor;
-using EmpireAtWar.Models.Players;
 using UnityEngine;
 using VContainer;
 

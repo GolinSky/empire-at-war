@@ -5,6 +5,7 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Editor.AI;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Services.Audio;

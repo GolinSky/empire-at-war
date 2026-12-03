@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Entities.Game;
-using EmpireAtWar.Models.Players;
 using UnityEngine;
 
 namespace EmpireAtWar.Entities.Map.Generation

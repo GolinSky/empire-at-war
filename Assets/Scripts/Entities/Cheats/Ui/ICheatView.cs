@@ -2,9 +2,8 @@ using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.SuperWeapons;
-using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Models.Players;
 
 namespace EmpireAtWar.Views.Cheats
 {

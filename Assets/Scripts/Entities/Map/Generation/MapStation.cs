@@ -1,6 +1,5 @@
-using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Models.Players;
 using UnityEngine;
+using EmpireAtWar.Battle.Players;
 
 namespace EmpireAtWar.Entities.Map.Generation
 {

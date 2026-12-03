@@ -5,7 +5,7 @@ using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Navigation;
-using EmpireAtWar.Models.Players;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Tests.Editor;
 using System.Reflection;
 using EmpireAtWar.Entities.Map;

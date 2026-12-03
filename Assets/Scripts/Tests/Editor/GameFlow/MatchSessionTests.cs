@@ -1,10 +1,8 @@
 using System;
-using EmpireAtWar.Entities.EnemyFaction.Models;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.Planet;
-using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Networking.Online;
 using NUnit.Framework;
 

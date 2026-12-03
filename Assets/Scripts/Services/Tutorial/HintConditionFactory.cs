@@ -1,5 +1,6 @@
 using System;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Services.Selection;
@@ -14,7 +15,6 @@ using EmpireAtWar.Entities.SuperWeapons;
 using EmpireAtWar.Entities.UnitActions;
 using EmpireAtWar.Models.Economy;
 using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.Reinforcement;
 using EmpireAtWar.Services.Battle;
 using EmpireAtWar.Services.Camera;

@@ -1,5 +1,4 @@
-using EmpireAtWar.Entities.EnemyFaction.Models;
-using EmpireAtWar.Models.Factions;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Models.Players;
 using NUnit.Framework;
 

@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Models.Players
+namespace EmpireAtWar.Battle.Players
 {
     /// <summary>How an owner relates to the local player; what views use to pick colors and labels.</summary>
     public enum OwnerRelation

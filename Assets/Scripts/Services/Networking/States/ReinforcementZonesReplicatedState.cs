@@ -1,6 +1,6 @@
 using System;
 using System.Linq;
-using EmpireAtWar.Models.Players;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Services.ReinforcementZones;
 using EmpireAtWar.Services.Saves;
 using UnityEngine;

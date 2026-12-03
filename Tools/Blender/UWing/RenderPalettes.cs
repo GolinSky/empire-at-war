@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using EmpireAtWar.Models.Players;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using EmpireAtWar.Battle.Players;
 
 // unity command script run --file Tools/Blender/UWing/RenderPalettes.cs --entry UWingPalettes.Run --json
 // Renders four owned U-Wings (palettes 0-3) beside an X-Wing for scale into Tools/Blender/UWing/Evidence/.

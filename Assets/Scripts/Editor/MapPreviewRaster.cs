@@ -1,9 +1,9 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.Map.Generation;
 using EmpireAtWar.Entities.Map.Hazards;
-using EmpireAtWar.Models.Players;
 using UnityEngine;
 
 namespace EmpireAtWar.Editor

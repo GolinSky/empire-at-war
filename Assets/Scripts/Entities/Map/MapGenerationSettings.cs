@@ -1,8 +1,8 @@
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Planet;
 using System.Collections.Generic;
 using EmpireAtWar.Entities.Map.Hazards;
 using EmpireAtWar.Services.VContainer;
-using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Mvc;
 using UnityEngine;
 using UnityEngine.Serialization;

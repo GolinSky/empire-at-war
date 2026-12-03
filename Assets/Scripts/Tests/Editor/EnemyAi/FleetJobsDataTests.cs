@@ -3,6 +3,7 @@ using System.Linq;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Services.Enemy;

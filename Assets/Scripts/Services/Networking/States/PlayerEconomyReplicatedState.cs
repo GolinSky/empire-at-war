@@ -1,10 +1,10 @@
 using System;
 using System.Linq;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Controllers.Economy;
 using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Models.Economy;
 using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Economy;
 using EmpireAtWar.Services.Factions;
 using EmpireAtWar.Services.Saves;

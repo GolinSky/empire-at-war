@@ -1,11 +1,10 @@
 using System;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Tooltip;
 using EmpireAtWar.Services.Tooltip;
 using EmpireAtWar.Commands.Game;
-using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Services.Audio;
 using EmpireAtWar.Ui.Base;
 

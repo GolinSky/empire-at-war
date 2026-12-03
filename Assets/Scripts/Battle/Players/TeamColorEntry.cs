@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace EmpireAtWar.Models.Players
+namespace EmpireAtWar.Battle.Players
 {
     [Serializable]
     public struct TeamColorEntry

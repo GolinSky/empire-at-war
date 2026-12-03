@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
-using EmpireAtWar.Models.Players;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Platform.Diagnostics.Telemetry;
 using UnityEngine;
 

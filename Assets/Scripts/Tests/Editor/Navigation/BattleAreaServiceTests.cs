@@ -1,4 +1,4 @@
-using EmpireAtWar.Models.Players;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Services.SpawnBlocking;
 using NUnit.Framework;
 using UnityEngine;

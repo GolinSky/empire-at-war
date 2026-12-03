@@ -4,7 +4,7 @@ using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Navigation;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
-using EmpireAtWar.Models.Players;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Controllers.Game;
 using System;
 using System.Collections.Generic;

@@ -1,6 +1,7 @@
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Reinforcement;
 using System.Collections.Generic;
 using System.Linq;

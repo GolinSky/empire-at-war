@@ -1,8 +1,7 @@
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Game;
-using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.Factions;
 using System.Linq;
 using UnityEditor;

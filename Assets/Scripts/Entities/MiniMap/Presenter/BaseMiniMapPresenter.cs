@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Models.MiniMap;
-using EmpireAtWar.Models.Players;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
 

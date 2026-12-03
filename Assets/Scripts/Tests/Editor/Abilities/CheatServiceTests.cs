@@ -1,8 +1,8 @@
 using System;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
-using EmpireAtWar.Models.Players;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Entities.SuperWeapons;
 using EmpireAtWar.Models.Economy;

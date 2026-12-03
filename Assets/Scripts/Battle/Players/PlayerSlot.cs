@@ -1,7 +1,5 @@
-using EmpireAtWar.Entities.EnemyFaction.Models;
-using EmpireAtWar.Models.Factions;
 
-namespace EmpireAtWar.Models.Players
+namespace EmpireAtWar.Battle.Players
 {
     /// <summary>One participant of a skirmish as chosen in the setup screen; immutable for the whole match.</summary>
     public sealed class PlayerSlot

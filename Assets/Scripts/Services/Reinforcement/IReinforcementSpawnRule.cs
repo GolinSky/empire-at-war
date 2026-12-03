@@ -1,5 +1,5 @@
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Models.Players;
+using EmpireAtWar.Battle.Players;
 using UnityEngine;
 
 namespace EmpireAtWar.Services.Reinforcement

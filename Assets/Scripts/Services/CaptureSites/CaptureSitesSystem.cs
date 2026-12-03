@@ -1,11 +1,11 @@
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.Capture;
 using EmpireAtWar.Services.Tooltip;
 using System;
 using EmpireAtWar.Services.Player;
-using EmpireAtWar.Models.Players;
 using System.Collections.Generic;
 using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Entities.Map;

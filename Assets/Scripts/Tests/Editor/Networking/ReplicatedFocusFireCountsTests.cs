@@ -34,7 +34,7 @@ namespace EmpireAtWar.Tests.Editor
 
             public long Id { get; }
             public EmpireAtWar.Battle.Health.IHealthModelObserver HealthModel => null;
-            public EmpireAtWar.Models.Players.PlayerId Owner => default;
+            public EmpireAtWar.Battle.Players.PlayerId Owner => default;
 
             public bool TryGetFacade<TFacade>(out TFacade entityFacade) where TFacade : IEntityFacade
             {

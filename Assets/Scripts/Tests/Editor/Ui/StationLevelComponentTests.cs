@@ -3,6 +3,7 @@ using System.Reflection;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Health;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Editor.Rendering;
 using EmpireAtWar.Models.Factions;
 using NUnit.Framework;

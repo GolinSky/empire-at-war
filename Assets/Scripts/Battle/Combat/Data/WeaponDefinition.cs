@@ -1,6 +1,6 @@
 using System;
-using EmpireAtWar.Models.Factions;
 using UnityEngine;
+using EmpireAtWar.Battle.Players;
 
 namespace EmpireAtWar.Battle.Combat
 {

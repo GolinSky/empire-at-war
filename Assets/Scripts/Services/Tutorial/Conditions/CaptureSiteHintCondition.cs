@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.CaptureSites;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.CaptureSites;
 using UnityEngine;
 

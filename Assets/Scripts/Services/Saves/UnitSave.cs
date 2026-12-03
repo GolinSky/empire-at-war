@@ -1,7 +1,7 @@
 using System;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Squadrons;
-using EmpireAtWar.Models.Players;
+using EmpireAtWar.Battle.Players;
 using UnityEngine;
 
 namespace EmpireAtWar.Services.Saves

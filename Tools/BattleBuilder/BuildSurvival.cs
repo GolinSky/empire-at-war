@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Models.Factions;
 using TMPro;

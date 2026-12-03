@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Players;
 
 namespace EmpireAtWar.Models.Players
 {

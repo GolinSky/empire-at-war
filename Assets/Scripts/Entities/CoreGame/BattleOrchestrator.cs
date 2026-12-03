@@ -1,9 +1,9 @@
 using System;
 using System.Threading;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Commands.Game;
 using EmpireAtWar.Entities.Menu;
 using EmpireAtWar.Entities.Game;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Input;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;

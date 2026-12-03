@@ -175,8 +175,8 @@ EmpireAtWar.Services.Networking.ClientPlayerEconomyFeedback -> EmpireAtWar.Servi
 EmpireAtWar.Services.Networking.Online.OnlineMatchService -> EmpireAtWar.Entities.MainMenu.Skirmish.SkirmishLobbySeat  # R4; Platform/Networking -> Ui/Menu
 EmpireAtWar.Services.Networking.Online.OnlineMatchService -> EmpireAtWar.Entities.MainMenu.Skirmish.SkirmishLobbySnapshot  # R4; Platform/Networking -> Ui/Menu
 EmpireAtWar.Services.Networking.Online.OnlineMatchService -> EmpireAtWar.Entities.MainMenu.Skirmish.SkirmishModel  # R4; Platform/Networking -> Ui/Menu
-EmpireAtWar.Services.Player.IPlayerRegistry -> EmpireAtWar.Entities.EnemyFaction.Controllers.IEnemyStationCheat  # R3; Battle/Players -> Battle/EnemyAi
-EmpireAtWar.Services.Player.PlayerRegistry -> EmpireAtWar.Entities.EnemyFaction.Controllers.IEnemyStationCheat  # R3; Battle/Players -> Battle/EnemyAi
+EmpireAtWar.Battle.Players.IPlayerRegistry -> EmpireAtWar.Entities.EnemyFaction.Controllers.IEnemyStationCheat  # R3; Battle/Players -> Battle/EnemyAi
+EmpireAtWar.Battle.Players.PlayerRegistry -> EmpireAtWar.Entities.EnemyFaction.Controllers.IEnemyStationCheat  # R3; Battle/Players -> Battle/EnemyAi
 EmpireAtWar.Services.Reinforcement.ReinforcementService -> EmpireAtWar.Services.Tooltip.ITooltipService  # R3; Battle/Economy -> Ui/Base
 EmpireAtWar.Services.Reinforcement.ReinforcementService -> EmpireAtWar.Services.Tooltip.TooltipAnchor  # R3; Battle/Economy -> Ui/Base
 EmpireAtWar.Services.Reinforcement.ReinforcementService -> EmpireAtWar.Services.Tooltip.TooltipAnchorKind  # R3; Battle/Economy -> Ui/Base

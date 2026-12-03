@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Tooltip;
 using EmpireAtWar.Mvc;
 using UnityEngine;

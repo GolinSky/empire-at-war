@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using EmpireAtWar.Models.Factions;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
+using EmpireAtWar.Battle.Players;
 using Utilities.ScriptUtils.EditorSerialization;
 
 namespace EmpireAtWar.Models.Audio

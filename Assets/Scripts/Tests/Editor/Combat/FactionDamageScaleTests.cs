@@ -1,5 +1,5 @@
 using EmpireAtWar.Battle.Combat;
-using EmpireAtWar.Models.Factions;
+using EmpireAtWar.Battle.Players;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

@@ -1,5 +1,6 @@
 using System;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Mvc;

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Game;
-using EmpireAtWar.Models.Factions;
 using UnityEngine;
 
 namespace EmpireAtWar.Services.Tutorial.Guided

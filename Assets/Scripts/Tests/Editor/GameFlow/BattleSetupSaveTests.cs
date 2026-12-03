@@ -1,12 +1,11 @@
 using System;
 using System.Linq;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Entities.EnemyFaction.Models;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.MainMenu.Skirmish;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.Planet;
-using EmpireAtWar.Models.Factions;
 using NUnit.Framework;
 using UnityEngine;
 

@@ -1,7 +1,7 @@
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Entities.CoreGameUi;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Ui.Base;
 
 namespace EmpireAtWar.Entities.Game

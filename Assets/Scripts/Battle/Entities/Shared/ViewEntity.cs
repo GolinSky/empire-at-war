@@ -1,5 +1,5 @@
-﻿using EmpireAtWar.Models.Players;
-using UnityEngine;
+﻿using UnityEngine;
+using EmpireAtWar.Battle.Players;
 using VContainer;
 
 namespace EmpireAtWar.Battle.Entities

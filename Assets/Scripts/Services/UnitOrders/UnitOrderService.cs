@@ -1,9 +1,9 @@
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Navigation;
-using EmpireAtWar.Models.Players;
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.BaseEntity.Orders;
 using EmpireAtWar.Entities.UnitActions;
 using EmpireAtWar.Services.ReinforcementZones;

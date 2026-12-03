@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Fade;
 using EmpireAtWar.Entities.MainMenu;
 using EmpireAtWar.Entities.MainMenu.Simulation;
@@ -10,7 +11,6 @@ using EmpireAtWar.Entities.MainMenu.Skirmish;
 using EmpireAtWar.Entities.MainMenu.Survival;
 using EmpireAtWar.Entities.Saves;
 using EmpireAtWar.Entities.MainMenu.Online;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Fade;
 using EmpireAtWar.Services.Audio;
 using EmpireAtWar.Entities.MainMenu.ServerBrowser;

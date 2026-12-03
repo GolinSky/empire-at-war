@@ -1,11 +1,10 @@
 using System;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Models.Economy;
-using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Entities.SuperWeapons;
 using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.Reinforcement;
 using EmpireAtWar.Services.Reinforcement;
 using EmpireAtWar.Mvc;

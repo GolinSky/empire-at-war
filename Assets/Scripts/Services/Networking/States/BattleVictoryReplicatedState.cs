@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Game;
-using EmpireAtWar.Models.Players;
 using UnityEngine;
 
 namespace EmpireAtWar.Services.Networking.States

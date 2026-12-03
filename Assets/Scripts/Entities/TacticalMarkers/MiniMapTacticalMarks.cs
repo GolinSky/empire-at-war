@@ -1,7 +1,7 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Models.MiniMap;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.TacticalMarkers;
 
 namespace EmpireAtWar.Entities.TacticalMarkers

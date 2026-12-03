@@ -1,5 +1,5 @@
 using System;
-using EmpireAtWar.Entities.EnemyFaction.Models;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
 using EmpireAtWar.Mvc;
 using UnityEngine;

@@ -1,8 +1,8 @@
 using EmpireAtWar.Battle.Entities.SpaceStations;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Entities.Reinforcement;
 using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Models.Players;
 using UnityEngine;
 using SpaceStationEntity = EmpireAtWar.Battle.Entities.SpaceStations.SpaceStation;
 

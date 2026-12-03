@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Components.Ui.Tooltip;
-using EmpireAtWar.Models.Players;
 using UnityEngine;
 
 namespace EmpireAtWar.Entities.CaptureSites

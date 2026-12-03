@@ -1,5 +1,6 @@
 using System.Linq;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Commands.Game;
 using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Entities.Game;

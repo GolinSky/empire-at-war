@@ -3,7 +3,7 @@ using System.Linq;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Models.Factions;
+using EmpireAtWar.Battle.Players;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.AddressableAssets;

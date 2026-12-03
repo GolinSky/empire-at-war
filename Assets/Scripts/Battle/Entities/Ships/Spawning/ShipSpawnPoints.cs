@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Models.Players;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Models.ReinforcementZones;
 using EmpireAtWar.Presenters.ReinforcementZones;
 using EmpireAtWar.Services.Enemy;

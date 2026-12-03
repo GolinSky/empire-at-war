@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Controllers.Economy;
 using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Entities.Game;
@@ -8,8 +9,6 @@ using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Models.Economy;
 using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Models.Players;
-using EmpireAtWar.Services.Battle;
 using EmpireAtWar.Services.UnitOrders;
 using UnityEngine;
 

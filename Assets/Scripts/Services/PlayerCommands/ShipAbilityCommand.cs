@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Services.ShipAbilities;
-using EmpireAtWar.Models.Players;
 
 namespace EmpireAtWar.Services.PlayerCommands
 {

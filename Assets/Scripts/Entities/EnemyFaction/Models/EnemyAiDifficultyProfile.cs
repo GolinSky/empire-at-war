@@ -1,4 +1,5 @@
 using System;
+using EmpireAtWar.Battle.Players;
 
 namespace EmpireAtWar.Entities.EnemyFaction.Models
 {

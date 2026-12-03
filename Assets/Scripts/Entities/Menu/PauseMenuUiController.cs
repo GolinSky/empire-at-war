@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Services.Saves;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Entities.Saves;
@@ -12,7 +13,6 @@ using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.MainMenu.Settings;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Navigation;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Mvc;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;

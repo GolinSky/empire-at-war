@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.UnitActions;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.PlayerCommands;
 using EmpireAtWar.Services.UnitOrders;
 using Mirror;

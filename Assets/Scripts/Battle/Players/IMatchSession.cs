@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Models.Players
+namespace EmpireAtWar.Battle.Players
 {
     /// <summary>
     /// Network role of this machine in the current battle. Offline battles use <see cref="OfflineSession"/>:

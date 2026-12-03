@@ -330,7 +330,7 @@ Run the tests for the areas a change touches, not the whole suite. Every EditMod
 | `Components/Ui`, `Components/TeamColor`, `Entities/*Ui`, `Entities/BattleNotifications`, `Entities/StructureStatusIcons`, `Services/BattleNotifications`, `Services/Tutorial` (no `Tutorial` category until a fixture exists), `Entities/Tooltip`, `Entities/MainMenu`, `Entities/Menu`, `Entities/MiniMap`, `Entities/Loading`, `Entities/Fade`, `Entities/Heroes`, `Services/Tooltip`, `Services/Settings`, `Services/Fade` | `Ui` |
 | `Services/Audio` | `Audio` |
 | `Services/Networking` | `Networking` |
-| `Entities/Game`, `Entities/CoreGame`, `Entities/Saves`, `Entities/Players`, `Services/Saves`, `Services/BattleService`, `Services/Player`, `Services/Repository` | `GameFlow` |
+| `Entities/Game`, `Entities/CoreGame`, `Entities/Saves`, `Battle/Players`, `Services/Saves`, `Services/BattleService`, `Services/Repository` | `GameFlow` |
 | `Editor/Balance`, ship/squadron balance data in `Assets/Settings` | `Balance` |
 | `Editor/BattleSimulator` | `Simulation` |
 | `Core`, `Platform/Assets`, `Battle/Entities/Shared`, `Entities/BaseEntity/Orders`, `Services/VContainer`, `Services/SceneContext`, `Services/Factory`, `Services/Timing`, other shared infrastructure | `Core` |

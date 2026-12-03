@@ -1,11 +1,10 @@
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.SuperWeapons;
 using EmpireAtWar.Entities.UnitActions;
 using EmpireAtWar.Entities.UnitActions.Model;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.Reinforcement;
 using EmpireAtWar.Services.Battle;
-using EmpireAtWar.Services.Player;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Services.ShipAbilities;
 

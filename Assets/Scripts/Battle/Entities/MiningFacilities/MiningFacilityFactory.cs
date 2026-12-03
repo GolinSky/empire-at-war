@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Models.Economy;
 using EmpireAtWar.Services.CaptureSites;
 using EmpireAtWar.Services.VContainer;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Factory;
 using UnityEngine;
 using VContainer.Unity;

@@ -1,7 +1,7 @@
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Components.Ui.Tooltip;
 using EmpireAtWar.Entities.Capture;
 using System;
-using EmpireAtWar.Models.Players;
 using System.Collections.Generic;
 using EmpireAtWar.Components.Obstacles;
 using TMPro;

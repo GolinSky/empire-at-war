@@ -1,9 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Models.Audio;
-using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.SceneService;
 using UnityEngine;

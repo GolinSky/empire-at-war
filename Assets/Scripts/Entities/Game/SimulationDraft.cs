@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using EmpireAtWar.Models.Factions;
+using EmpireAtWar.Battle.Players;
 
 namespace EmpireAtWar.Entities.Game
 {

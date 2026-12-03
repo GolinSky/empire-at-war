@@ -4,11 +4,11 @@ using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Navigation;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.Services.Enemy;
 using EmpireAtWar.Services.UnitOrders;
-using EmpireAtWar.Models.Players;
 using UnityEngine;
 using EmpireAtWar.Entities.BaseEntity.Orders;
 

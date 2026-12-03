@@ -1,6 +1,6 @@
 using System;
 
-namespace EmpireAtWar.Models.Players
+namespace EmpireAtWar.Battle.Players
 {
     /// <summary>
     /// Identifies one participant of a match. The default value is <see cref="None"/>,

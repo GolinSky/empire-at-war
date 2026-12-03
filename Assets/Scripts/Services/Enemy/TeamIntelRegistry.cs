@@ -1,6 +1,6 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
-using EmpireAtWar.Models.Players;
 
 namespace EmpireAtWar.Services.Enemy
 {

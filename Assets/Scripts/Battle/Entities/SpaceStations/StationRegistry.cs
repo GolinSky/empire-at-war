@@ -1,8 +1,8 @@
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Models.Players;
 
 namespace EmpireAtWar.Battle.Entities.SpaceStations
 {

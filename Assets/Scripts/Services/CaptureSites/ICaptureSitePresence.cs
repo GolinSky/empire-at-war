@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.CaptureSites;
-using EmpireAtWar.Models.Players;
 
 namespace EmpireAtWar.Services.CaptureSites
 {

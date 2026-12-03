@@ -1,11 +1,9 @@
 using System.Linq;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.CaptureSites;
-using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.Map.Generation;
-using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Utils;
 using EmpireAtWar.Views.ReinforcementZones;
 using NUnit.Framework;

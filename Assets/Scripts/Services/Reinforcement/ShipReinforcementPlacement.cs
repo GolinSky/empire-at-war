@@ -1,7 +1,7 @@
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Reinforcement;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.Reinforcement;
 using UnityEngine;
 using ShipEntity = EmpireAtWar.Battle.Entities.Ships.Ship;

@@ -3,7 +3,7 @@ using EmpireAtWar.Entities.Map;
 using System;
 using System.Collections.Generic;
 
-namespace EmpireAtWar.Models.Players
+namespace EmpireAtWar.Battle.Players
 {
     /// <summary>Limits of a skirmish line-up and at least one human.</summary>
     public static class MatchRules

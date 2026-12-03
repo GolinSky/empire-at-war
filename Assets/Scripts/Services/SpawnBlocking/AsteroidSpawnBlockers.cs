@@ -1,7 +1,7 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Components.Obstacles;
 using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.ReinforcementZones;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;

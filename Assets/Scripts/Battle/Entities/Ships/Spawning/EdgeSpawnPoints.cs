@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Hazards;
 using UnityEngine;
 

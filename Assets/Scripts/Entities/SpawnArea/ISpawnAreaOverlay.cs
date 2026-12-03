@@ -1,6 +1,6 @@
 using System;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Controllers.Factions;
-using EmpireAtWar.Models.Players;
 using UnityEngine;
 
 namespace EmpireAtWar.Views.SpawnArea

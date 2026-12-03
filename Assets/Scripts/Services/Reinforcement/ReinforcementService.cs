@@ -1,8 +1,8 @@
 using EmpireAtWar.Battle.Navigation;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Reinforcement;
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Models.Reinforcement;
@@ -11,7 +11,6 @@ using EmpireAtWar.Services.Input;
 using EmpireAtWar.Views.SpawnArea;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.Player;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Services.Hazards;
 using EmpireAtWar.Services.Tooltip;

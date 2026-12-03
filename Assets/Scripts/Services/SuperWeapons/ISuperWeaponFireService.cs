@@ -1,6 +1,6 @@
 using System;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Models.Players;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.SuperWeapons;
 
 namespace EmpireAtWar.Services.SuperWeapons

@@ -1,6 +1,6 @@
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Components.Ui.Tooltip;
 using EmpireAtWar.Entities.CaptureSites;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Tooltip;
 using EmpireAtWar.Services.CaptureSites;
 using EmpireAtWar.Services.Player;

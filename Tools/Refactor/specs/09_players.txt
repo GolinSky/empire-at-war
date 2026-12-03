@@ -1,0 +1,12 @@
+# W4 commit 9: Battle/Players
+move Entities/Players Battle/Players EmpireAtWar.Battle.Players
+skip Entities/Players/CaptureStrength.cs          # -> Battle/Map/Capture
+skip Entities/Players/CaptureStrengthBuilder.cs
+move Services/Player Battle/Players EmpireAtWar.Battle.Players
+skip Services/Player/PlayerDisplayNames.cs        # -> Ui/Hud/Shared
+skip Services/Player/UnitHighlightService.cs      # -> Battle/Orders/Selection
+skip Services/Player/UnitHighlightSettings.cs
+move Entities/Faction/Model/FactionType.cs Battle/Players EmpireAtWar.Battle.Players
+move Entities/EnemyFaction/Models/EnemyAiDifficulty.cs Battle/Players EmpireAtWar.Battle.Players
+move Services/BattleService/PlayerFactoryLookup.cs Battle/Players EmpireAtWar.Battle.Players
+move Services/BattleService/PlayerUnitFactories.cs Battle/Players EmpireAtWar.Battle.Players

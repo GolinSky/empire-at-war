@@ -1,6 +1,6 @@
 using System.Linq;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Models.Factions;
 using UnityEngine;
 using UnityEngine.Audio;
 

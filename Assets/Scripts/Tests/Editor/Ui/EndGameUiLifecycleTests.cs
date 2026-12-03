@@ -1,9 +1,9 @@
 using System;
 using System.Reflection;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.EndGameUi;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.Planet;
-using EmpireAtWar.Models.Factions;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;

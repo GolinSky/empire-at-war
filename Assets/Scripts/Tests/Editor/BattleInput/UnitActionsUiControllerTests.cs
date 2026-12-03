@@ -1,9 +1,9 @@
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Navigation;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Components.Ui.Tooltip;
 using System;
-using EmpireAtWar.Models.Players;
 using System.Collections.Generic;
 using EmpireAtWar.Commands.Game;
 using EmpireAtWar.Entities.Ship.Abilities;

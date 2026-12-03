@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Models.Selection;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Pooling;
 using EmpireAtWar.ViewComponents.Weapon;
 using UnityEngine;

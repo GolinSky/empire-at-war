@@ -1,8 +1,8 @@
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Reinforcement;
 using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Models.Players;
 using UnityEngine;
 using DefendPlatformEntity = EmpireAtWar.Battle.Entities.DefendPlatforms.DefendPlatform;
 

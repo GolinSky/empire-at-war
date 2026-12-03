@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Diagnostics;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Game;
-using EmpireAtWar.Models.Players;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System;
 using System.Globalization;

@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Health;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Audio;
 using EmpireAtWar.Services.Pooling;
 using EmpireAtWar.ViewComponents.Weapon;

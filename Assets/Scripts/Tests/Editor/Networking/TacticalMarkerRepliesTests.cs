@@ -1,5 +1,4 @@
-using EmpireAtWar.Entities.EnemyFaction.Models;
-using EmpireAtWar.Models.Players;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Services.TacticalMarkers;
 using NUnit.Framework;
 using UnityEngine;

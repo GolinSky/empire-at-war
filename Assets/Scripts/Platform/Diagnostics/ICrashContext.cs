@@ -1,7 +1,7 @@
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.Planet;
-using EmpireAtWar.Models.Factions;
 
 namespace EmpireAtWar.Services.Diagnostics
 {

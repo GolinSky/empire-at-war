@@ -1,7 +1,6 @@
-using EmpireAtWar.Models.Players;
 using UnityEngine;
 
-namespace EmpireAtWar.Services.Player
+namespace EmpireAtWar.Battle.Players
 {
     /// <summary>The on-screen color of an owner: its team palette color, or neutral grey for no owner.</summary>
     public interface IPlayerColors

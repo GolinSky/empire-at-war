@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using EmpireAtWar.Models.Factions;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Mvc;
 using UnityEngine;
 

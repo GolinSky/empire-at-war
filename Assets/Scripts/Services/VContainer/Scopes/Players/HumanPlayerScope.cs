@@ -1,12 +1,12 @@
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Entities.Squadrons;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Entities.Heroes;
 using EmpireAtWar.Entities.Reinforcement;
 using EmpireAtWar.Entities.SuperWeapons;
 using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.Reinforcement;
 using EmpireAtWar.Services.Factory;
 using EmpireAtWar.Services.Networking.States;

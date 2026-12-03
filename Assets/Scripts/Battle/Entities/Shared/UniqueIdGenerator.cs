@@ -1,6 +1,6 @@
 using System;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Models.Players;
 
 namespace EmpireAtWar.Battle.Entities
 {

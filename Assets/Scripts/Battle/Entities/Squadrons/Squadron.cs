@@ -6,6 +6,7 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Navigation;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Models.Selection;
 using EmpireAtWar.Entities.Ship.Abilities;
@@ -25,7 +26,6 @@ using VContainer;
 using VContainer.Internal;
 using IEntity = EmpireAtWar.Battle.Entities.IEntity;
 using EmpireAtWar.Entities.BaseEntity.Orders;
-using EmpireAtWar.Models.Players;
 
 namespace EmpireAtWar.Battle.Entities.Squadrons
 {

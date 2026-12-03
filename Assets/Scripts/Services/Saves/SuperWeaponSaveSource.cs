@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.SuperWeapons;
-using EmpireAtWar.Models.Players;
 
 namespace EmpireAtWar.Services.Saves
 {

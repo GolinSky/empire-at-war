@@ -7,7 +7,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
-using EmpireAtWar.Models.Players;
+using EmpireAtWar.Battle.Players;
 
 public static class RenderCR70
 {

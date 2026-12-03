@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Planet;
-using EmpireAtWar.Models.Factions;
 
 namespace EmpireAtWar.Entities.Game
 {

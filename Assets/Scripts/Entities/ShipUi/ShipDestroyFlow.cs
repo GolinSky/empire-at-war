@@ -1,7 +1,7 @@
 using System;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Controllers.Game;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Services.PlayerCommands;
 using EmpireAtWar.Services.Popups;

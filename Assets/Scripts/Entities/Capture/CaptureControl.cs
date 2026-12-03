@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Models.Players;
 
 namespace EmpireAtWar.Entities.Capture

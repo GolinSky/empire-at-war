@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Models.Economy;
-using EmpireAtWar.Models.Players;
 
 namespace EmpireAtWar.Services.Saves
 {

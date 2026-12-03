@@ -1,4 +1,4 @@
-using EmpireAtWar.Models.Players;
+using EmpireAtWar.Battle.Players;
 using Mirror;
 
 namespace EmpireAtWar.Services.Networking.Messages

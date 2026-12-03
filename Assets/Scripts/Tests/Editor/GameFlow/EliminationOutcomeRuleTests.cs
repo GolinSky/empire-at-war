@@ -1,7 +1,7 @@
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Game;
-using EmpireAtWar.Models.Players;
 using NUnit.Framework;
 using System.Collections.Generic;
 using System.Reflection;
@@ -12,7 +12,6 @@ using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Reinforcement;
 using EmpireAtWar.Services.Battle;
 using EmpireAtWar.Services.CaptureSites;
-using EmpireAtWar.Services.Player;
 using EmpireAtWar.Services.Networking;
 using EmpireAtWar.Services.Networking.States;
 using EmpireAtWar.Services.Saves;

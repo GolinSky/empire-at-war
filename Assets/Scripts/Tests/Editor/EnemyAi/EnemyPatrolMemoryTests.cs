@@ -1,13 +1,12 @@
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Navigation;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Services.Enemy;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.CaptureSites;
 using EmpireAtWar.Services.SpawnBlocking;
 using UnityEngine;

@@ -1,7 +1,7 @@
 using System.Reflection;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Components.TeamColor;
-using EmpireAtWar.Models.Players;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

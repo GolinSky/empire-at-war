@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.CaptureSites;
-using EmpireAtWar.Models.Players;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

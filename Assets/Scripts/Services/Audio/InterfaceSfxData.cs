@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Mvc;
-using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Entities.SuperWeapons;
 using UnityEngine;
 using Utilities.ScriptUtils.EditorSerialization;

@@ -1,7 +1,7 @@
 using System.Linq;
 using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Models.Players;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Services.Saves;
 using UnityEngine;
 using VContainer;

@@ -1,11 +1,11 @@
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Health;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using System.Collections.Generic;
 using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Models.Players;
 using UnityEngine;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 

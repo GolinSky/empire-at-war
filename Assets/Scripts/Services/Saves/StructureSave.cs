@@ -2,8 +2,7 @@ using System;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.Structures;
-using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Models.Players;
+using EmpireAtWar.Battle.Players;
 using UnityEngine;
 
 namespace EmpireAtWar.Services.Saves

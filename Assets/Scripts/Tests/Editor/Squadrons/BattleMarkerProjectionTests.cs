@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Threading;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Models.Players;
+using EmpireAtWar.Battle.Players;
 using NUnit.Framework;
 using UnityEngine;
 using UnityCamera = UnityEngine.Camera;

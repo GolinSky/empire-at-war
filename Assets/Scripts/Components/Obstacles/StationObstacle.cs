@@ -1,6 +1,6 @@
 using UnityEngine;
 using EmpireAtWar.Battle.Navigation;
-using EmpireAtWar.Models.Players;
+using EmpireAtWar.Battle.Players;
 
 namespace EmpireAtWar.Components.Obstacles
 {

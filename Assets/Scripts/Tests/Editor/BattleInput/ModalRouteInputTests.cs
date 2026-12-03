@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.Menu;
 using EmpireAtWar.Entities.Saves;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Services.Saves;
 using EmpireAtWar.Ui.Base;

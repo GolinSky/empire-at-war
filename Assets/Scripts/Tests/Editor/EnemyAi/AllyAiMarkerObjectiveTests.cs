@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using EmpireAtWar.Models.Players;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Services.Enemy;
 using EmpireAtWar.Services.TacticalMarkers;
 using NUnit.Framework;

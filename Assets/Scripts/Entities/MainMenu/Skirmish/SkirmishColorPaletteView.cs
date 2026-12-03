@@ -1,5 +1,5 @@
 using System;
-using EmpireAtWar.Models.Players;
+using EmpireAtWar.Battle.Players;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;

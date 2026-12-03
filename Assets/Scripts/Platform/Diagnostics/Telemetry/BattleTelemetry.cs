@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using EmpireAtWar.Battle.Combat;
-using EmpireAtWar.Models.Factions;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Platform.Diagnostics.Telemetry;
 using UnityEngine;
 using UnityEngine.SceneManagement;

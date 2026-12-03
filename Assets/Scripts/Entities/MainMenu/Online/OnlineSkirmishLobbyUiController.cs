@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Components.Ui.Tooltip;
 using EmpireAtWar.Entities.Tooltip;
 using EmpireAtWar.Services.Tooltip;
@@ -8,8 +9,6 @@ using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.MainMenu.Skirmish;
 using EmpireAtWar.Entities.Planet;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Audio;
 using EmpireAtWar.Services.Settings;
 using EmpireAtWar.Services.Networking.Online;

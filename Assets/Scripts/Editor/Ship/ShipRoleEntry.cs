@@ -1,5 +1,5 @@
 using EmpireAtWar.Battle.Entities.Ships;
-using EmpireAtWar.Models.Factions;
+using EmpireAtWar.Battle.Players;
 
 namespace EmpireAtWar.Editor
 {

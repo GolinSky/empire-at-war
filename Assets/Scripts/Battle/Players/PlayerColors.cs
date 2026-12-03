@@ -1,7 +1,6 @@
-using EmpireAtWar.Models.Players;
 using UnityEngine;
 
-namespace EmpireAtWar.Services.Player
+namespace EmpireAtWar.Battle.Players
 {
     /// <summary>Reads the same palette entry the ship shader uses, so UI and ships always agree.</summary>
     public sealed class PlayerColors : IPlayerColors

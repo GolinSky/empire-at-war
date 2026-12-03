@@ -1,6 +1,6 @@
 using System;
 
-namespace EmpireAtWar.Models.Players
+namespace EmpireAtWar.Battle.Players
 {
     /// <summary>Players that share a team are allies; players on different teams are enemies.</summary>
     public readonly struct TeamId : IEquatable<TeamId>

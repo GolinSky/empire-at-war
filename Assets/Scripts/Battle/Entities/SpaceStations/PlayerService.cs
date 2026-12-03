@@ -1,7 +1,6 @@
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Services.Player;
 
 namespace EmpireAtWar.Battle.Entities.SpaceStations
 {

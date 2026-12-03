@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Game;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Networking.Online;
 using EmpireAtWar.Services.Networking.States;
 using EmpireAtWar.Services.Saves;

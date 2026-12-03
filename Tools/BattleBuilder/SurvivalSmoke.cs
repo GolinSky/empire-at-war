@@ -1,10 +1,10 @@
 using System.Linq;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Commands.Game;
 using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Services.VContainer;
 using UnityEngine;
 using VContainer;
@@ -20,7 +20,7 @@ public static class SurvivalSmoke
         var project = Object.FindFirstObjectByType<ProjectScope>();
         project.Container.Resolve<IGameFlow>().StartBattle(SurvivalPreset.Create(new SurvivalSettings(
             FactionType.Republic, FactionType.Republic, FactionType.Separatist, MapSize.Small,
-            EmpireAtWar.Entities.EnemyFaction.Models.EnemyAiDifficulty.Medium, true)).Build());
+            EmpireAtWar.Battle.Players.EnemyAiDifficulty.Medium, true)).Build());
         return "Survival launch requested.";
     }
     public static object Status()
@@ -60,7 +60,7 @@ public static class SurvivalSmoke
     public static string DestroyStation()
     {
         var scope = Object.FindAnyObjectByType<BattleScope>();
-        scope.Container.Resolve<EmpireAtWar.Battle.Entities.SpaceStations.IStationRegistry>().TryGetLivingStation(new EmpireAtWar.Models.Players.PlayerId(0), out var station);
+        scope.Container.Resolve<EmpireAtWar.Battle.Entities.SpaceStations.IStationRegistry>().TryGetLivingStation(new EmpireAtWar.Battle.Players.PlayerId(0), out var station);
         ((Component)station.HealthModel).GetComponentInParent<EntityLifetimeScope>().Container.Resolve<EmpireAtWar.Battle.Health.HealthModel>().Kill();
         return "Destroyed defending station.";
     }

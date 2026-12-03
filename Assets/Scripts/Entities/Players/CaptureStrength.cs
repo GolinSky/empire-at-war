@@ -1,3 +1,5 @@
+using EmpireAtWar.Battle.Players;
+
 namespace EmpireAtWar.Models.Players
 {
     /// <summary>

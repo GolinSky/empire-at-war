@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.SpaceStations;
-using EmpireAtWar.Models.Players;
 using System.Collections.ObjectModel;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Services.Selection;
 
 namespace EmpireAtWar.Services.Battle

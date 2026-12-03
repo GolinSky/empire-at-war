@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Models.Players
+namespace EmpireAtWar.Battle.Players
 {
     public sealed class LocalPlayer : ILocalPlayer
     {

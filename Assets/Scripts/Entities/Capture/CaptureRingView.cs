@@ -1,6 +1,6 @@
 using DG.Tweening;
-using EmpireAtWar.Models.Players;
 using UnityEngine;
+using EmpireAtWar.Battle.Players;
 
 namespace EmpireAtWar.Entities.Capture
 {

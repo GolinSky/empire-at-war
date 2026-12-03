@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Models.Factions
+namespace EmpireAtWar.Battle.Players
 {
     public enum FactionType
     {

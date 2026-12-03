@@ -1,8 +1,7 @@
-using EmpireAtWar.Models.Players;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
 
-namespace EmpireAtWar.Services.Player
+namespace EmpireAtWar.Battle.Players
 {
     /// <summary>Uploads the team palette that every unit using EmpireAtWar/Ship Lit reads.</summary>
     public sealed class TeamColorService : IInitializable

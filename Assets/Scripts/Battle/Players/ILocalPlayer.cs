@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Models.Players
+namespace EmpireAtWar.Battle.Players
 {
     /// <summary>
     /// The human sitting at this machine. Answers every "is this mine / my ally / my enemy" question

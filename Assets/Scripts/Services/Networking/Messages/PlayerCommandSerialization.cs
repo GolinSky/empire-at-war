@@ -1,9 +1,9 @@
 using System;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.BaseEntity.Orders;
 using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Entities.SuperWeapons;
 using EmpireAtWar.Entities.UnitActions;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.PlayerCommands;
 using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Services.ShipAbilities;

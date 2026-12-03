@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Services.Saves;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.CaptureSites;
 using Utilities.ScriptUtils.Time;
 using EmpireAtWar.Lifecycle;

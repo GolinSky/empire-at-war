@@ -7,10 +7,10 @@ using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Navigation;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 using EmpireAtWar.Utils;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.Factions;
 using System;
 using System.Collections.Generic;
@@ -29,7 +29,6 @@ using EmpireAtWar.Presenters.ReinforcementZones;
 using EmpireAtWar.Services.TacticalMarkers;
 using EmpireAtWar.Entities.BaseEntity.Orders;
 using EmpireAtWar.Services.Saves;
-using EmpireAtWar.Services.Player;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using Unity.Profiling;
 #endif

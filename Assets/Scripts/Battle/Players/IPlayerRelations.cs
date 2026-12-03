@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Models.Players
+namespace EmpireAtWar.Battle.Players
 {
     /// <summary>
     /// The single place that decides whether two owners fight each other.

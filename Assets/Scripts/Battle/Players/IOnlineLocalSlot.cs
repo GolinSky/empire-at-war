@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Models.Players
+namespace EmpireAtWar.Battle.Players
 {
     /// <summary>
     /// Project-lifetime answer to "which slot plays at this PC" while an online battle loads or runs. Offline

@@ -1,6 +1,6 @@
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Services.Networking.Online;
 using Mirror;
-using EmpireAtWar.Models.Players;
 
 namespace EmpireAtWar.Services.Networking
 {

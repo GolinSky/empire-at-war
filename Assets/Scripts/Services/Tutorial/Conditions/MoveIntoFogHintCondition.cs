@@ -1,6 +1,6 @@
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.UnitActions;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.UnitOrders;
 
 namespace EmpireAtWar.Services.Tutorial

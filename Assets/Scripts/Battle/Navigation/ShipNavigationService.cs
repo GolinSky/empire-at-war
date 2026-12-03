@@ -1,9 +1,9 @@
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Services.Hazards;
 using EmpireAtWar.Entities.Map.Hazards;
-using EmpireAtWar.Models.Players;
 using System.Diagnostics;
 using EmpireAtWar.Models.SkirmishCamera;
 using EmpireAtWar.Services.Timing;

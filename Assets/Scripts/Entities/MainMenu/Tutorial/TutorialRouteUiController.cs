@@ -1,11 +1,10 @@
 using System;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Commands.Game;
 using EmpireAtWar.Components.Ui.Tooltip;
 using EmpireAtWar.Entities.MainMenu.Skirmish;
 using EmpireAtWar.Entities.Tooltip;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Audio;
 using EmpireAtWar.Services.Tooltip;
 using EmpireAtWar.Services.Tutorial;

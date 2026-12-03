@@ -1,5 +1,5 @@
 using System.IO;
-using EmpireAtWar.Models.Players;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Services.Saves;
 using NUnit.Framework;
 

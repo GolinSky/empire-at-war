@@ -1,6 +1,6 @@
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Components.Ui.Tooltip;
 using System;
-using EmpireAtWar.Services.Player;
 using System.Collections.Generic;
 using DG.Tweening;
 using EmpireAtWar.Models.MiniMap;

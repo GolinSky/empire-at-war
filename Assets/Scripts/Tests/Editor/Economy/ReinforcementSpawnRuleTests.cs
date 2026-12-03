@@ -1,9 +1,9 @@
 using System.Reflection;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.SkirmishCamera;
 using EmpireAtWar.Services.Reinforcement;
 using EmpireAtWar.Services.SpawnBlocking;

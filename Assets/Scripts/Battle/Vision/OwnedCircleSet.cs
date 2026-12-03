@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Core;
-using EmpireAtWar.Models.Players;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Vision

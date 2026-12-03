@@ -1,5 +1,5 @@
 using System;
-using EmpireAtWar.Models.Players;
+using EmpireAtWar.Battle.Players;
 
 namespace EmpireAtWar.Models.MiniMap
 {

@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Game;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.StationFacing;
 using EmpireAtWar.Services.VContainer;
 using global::VContainer;

@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Reinforcement;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Reinforcement;
 using EmpireAtWar.Services.StationFacing;
 using NUnit.Framework;

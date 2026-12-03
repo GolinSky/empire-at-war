@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Models.Players
+namespace EmpireAtWar.Battle.Players
 {
     /// <summary>Single-machine battle: authority with no transport. Battle Simulation has no local player (None).</summary>
     public sealed class OfflineSession : IMatchSession

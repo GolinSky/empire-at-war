@@ -4,7 +4,7 @@ using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Entities.Squadrons;
 
-namespace EmpireAtWar.Services.Battle
+namespace EmpireAtWar.Battle.Players
 {
     /// <summary>One player's unit and structure factories.</summary>
     public sealed class PlayerUnitFactories

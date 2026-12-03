@@ -1,7 +1,7 @@
 using System;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Components.Ui.Tooltip;
 using System.Collections.Generic;
-using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Entities.MainMenu.Online;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Models.Factions;

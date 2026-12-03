@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Models.Factions;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.ShipAbilities;
 using UnityEngine;

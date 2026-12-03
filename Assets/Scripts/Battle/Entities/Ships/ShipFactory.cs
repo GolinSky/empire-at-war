@@ -1,9 +1,9 @@
 using System;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.VContainer;
 using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Factory;
 using UnityEngine;
 using VContainer.Unity;

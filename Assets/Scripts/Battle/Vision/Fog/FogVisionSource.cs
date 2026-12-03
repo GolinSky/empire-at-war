@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Models.Players;
 using UnityEngine;
+using EmpireAtWar.Battle.Players;
 using VContainer;
 using EmpireAtWar.Lifecycle;
 

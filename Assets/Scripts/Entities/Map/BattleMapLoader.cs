@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Components.Obstacles;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.Map.Generation;
-using EmpireAtWar.Models.Players;
 using UnityEngine;
 using Random = System.Random;
 

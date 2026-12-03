@@ -1,7 +1,7 @@
 using System;
 using DG.Tweening;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Components.Selection.Marquee;
-using EmpireAtWar.Models.Players;
 using UnityEngine;
 using UnityEngine.UI;
 

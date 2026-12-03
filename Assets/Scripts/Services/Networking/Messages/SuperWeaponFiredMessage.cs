@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.SuperWeapons;
-using EmpireAtWar.Models.Players;
 using Mirror;
 
 namespace EmpireAtWar.Services.Networking.Messages

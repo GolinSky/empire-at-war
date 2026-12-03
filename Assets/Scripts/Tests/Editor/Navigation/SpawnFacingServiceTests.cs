@@ -1,6 +1,6 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.SkirmishCamera;
 using EmpireAtWar.Services.StationFacing;
 using NUnit.Framework;

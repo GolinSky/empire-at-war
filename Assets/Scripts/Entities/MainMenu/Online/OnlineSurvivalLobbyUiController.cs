@@ -1,13 +1,12 @@
 using System;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Tooltip;
 using EmpireAtWar.Services.Tooltip;
 using System.Collections.Generic;
 using System.Linq;
-using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.MainMenu.Survival;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Services.Networking.Online;
 using EmpireAtWar.Services.Popups;
 using EmpireAtWar.Ui.Base;

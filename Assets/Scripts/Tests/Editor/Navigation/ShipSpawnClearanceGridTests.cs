@@ -1,7 +1,7 @@
 using System;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
-using EmpireAtWar.Models.Players;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.StationFacing;
 using NUnit.Framework;

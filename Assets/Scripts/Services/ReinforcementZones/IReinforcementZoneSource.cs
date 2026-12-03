@@ -1,5 +1,5 @@
-using EmpireAtWar.Models.Players;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Presenters.ReinforcementZones;
 
 namespace EmpireAtWar.Services.ReinforcementZones

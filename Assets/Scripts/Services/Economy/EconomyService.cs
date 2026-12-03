@@ -1,13 +1,12 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Controllers.Economy;
 using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Entities.EnemyFaction.Controllers;
 using EmpireAtWar.Models.Economy;
 using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Factions;
-using EmpireAtWar.Services.Player;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
 

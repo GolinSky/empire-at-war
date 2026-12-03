@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace EmpireAtWar.Models.Players
+namespace EmpireAtWar.Battle.Players
 {
     /// <summary>All players of the running match and the team rules between them.</summary>
     public sealed class PlayerRoster : IPlayerRoster

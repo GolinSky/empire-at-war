@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace EmpireAtWar.Models.Players
+namespace EmpireAtWar.Battle.Players
 {
     public interface IPlayerRoster : IPlayerRelations
     {

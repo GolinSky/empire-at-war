@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Capture;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Mvc;

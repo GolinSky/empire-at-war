@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.Reinforcement;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.StationFacing;
 using UnityEngine;
 using Object = UnityEngine.Object;

@@ -1,8 +1,8 @@
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Services.Saves;
 using System.Collections.Generic;
 using EmpireAtWar.Entities.Planet;
 using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Mvc;
 using UnityEngine;
 

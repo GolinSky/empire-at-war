@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities.Squadrons;
-using EmpireAtWar.Models.Factions;
+using EmpireAtWar.Battle.Players;
 
 namespace EmpireAtWar.Battle.Entities.SpaceStations
 {

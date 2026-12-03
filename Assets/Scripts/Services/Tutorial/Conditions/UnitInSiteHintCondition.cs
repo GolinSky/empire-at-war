@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.CaptureSites;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.CaptureSites;
 
 namespace EmpireAtWar.Services.Tutorial

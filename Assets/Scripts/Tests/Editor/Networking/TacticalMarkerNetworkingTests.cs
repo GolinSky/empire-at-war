@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Reflection;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Controllers.Game;
-using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Networking;
 using EmpireAtWar.Services.Networking.Online;
 using EmpireAtWar.Services.Networking.Messages;

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Models.Factions;
+using EmpireAtWar.Battle.Players;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
