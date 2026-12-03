@@ -22,7 +22,19 @@ namespace EmpireAtWar.Composition
         }
 
         protected TEntity Spawn<TEntity>(TEntity prefab, Vector3 position, Quaternion rotation,
+            Action<IContainerBuilder, TEntity> install) where TEntity : EntityView =>
+            Build(prefab, position, rotation, install, out _);
+
+        /// <summary>Spawns the unit and returns its entity, resolved from the unit's own scope.</summary>
+        protected IEntity SpawnEntity<TEntity>(TEntity prefab, Vector3 position, Quaternion rotation,
             Action<IContainerBuilder, TEntity> install) where TEntity : EntityView
+        {
+            Build(prefab, position, rotation, install, out EntityLifetimeScope scope);
+            return scope.Container.Resolve<IEntity>();
+        }
+
+        private TEntity Build<TEntity>(TEntity prefab, Vector3 position, Quaternion rotation,
+            Action<IContainerBuilder, TEntity> install, out EntityLifetimeScope scope) where TEntity : EntityView
         {
             GameObject staging = new GameObject(typeof(TEntity).Name + " Spawn");
             staging.SetActive(false);
@@ -42,6 +54,7 @@ namespace EmpireAtWar.Composition
                 _ownership.Register(child);
                 child.Build();
                 entity.gameObject.SetActive(true);
+                scope = child;
                 return entity;
             }
             catch (Exception spawnException)

@@ -219,7 +219,7 @@ namespace EmpireAtWar.Tests.Editor
                 var wallet = new TrackingWallet();
                 var limits = new EnemyUnitLimitModel();
                 var spawnPoints = new RallyShipSpawnPoints { IsAvailable = defenseAvailable };
-                var factory = new TrackingShipFactory(shipObject.AddComponent<ShipEntity>());
+                var factory = new TrackingShipFactory();
                 var controller = CreateProduction(aiState: ai, model: new EnemyFactionModel(null, null),
                     shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null,
                     research: null,
@@ -290,7 +290,7 @@ namespace EmpireAtWar.Tests.Editor
                 Vector3 rally = new Vector3(100f, 0f, -500f);
                 var ai = new RallyAiState { Rally = rally };
                 var spawnPoints = new RallyShipSpawnPoints { IsAvailable = false };
-                var factory = new TrackingShipFactory(shipObject.AddComponent<ShipEntity>());
+                var factory = new TrackingShipFactory();
                 var model = new EnemyFactionModel(null, null);
                 var controller = CreateProduction(aiState: ai, model: model,
                     shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null,
@@ -336,7 +336,7 @@ namespace EmpireAtWar.Tests.Editor
                 SetBackingField(faction, nameof(FactionData.UnitCapacity), 1);
                 var ai = new RallyAiState { Rally = new Vector3(40f, 0f, -900f) };
                 var spawnPoints = new BlockedShipSpawnPoints { IsBlocked = true };
-                var factory = new TrackingShipFactory(shipObject.AddComponent<ShipEntity>());
+                var factory = new TrackingShipFactory();
                 var controller = CreateProduction(aiState: ai, model: new EnemyFactionModel(null, null),
                     shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null,
                     research: null, economyProvider: new TrackingEconomyProvider(), wallet: new TrackingWallet(),
@@ -577,7 +577,7 @@ namespace EmpireAtWar.Tests.Editor
                 Vector3 wing = new Vector3(200f, 0f, 1200f);
                 var spawnPoints = new ForwardShipSpawnPoints { ForwardOpen = forwardOpen };
                 var anchors = new FixedForwardAnchors(new ForwardSpawnAnchor(wing, "wing"));
-                var factory = new TrackingShipFactory(shipObject.AddComponent<ShipEntity>());
+                var factory = new TrackingShipFactory();
                 var controller = CreateProduction(
                     aiState: new TaskAiState { Rally = task, DefendHome = defendHome },
                     model: new EnemyFactionModel(null, null),
@@ -637,7 +637,7 @@ namespace EmpireAtWar.Tests.Editor
                 FactionData smallData = CreateShipData(unitCapacity: 2);
                 var limits = new EnemyUnitLimitModel();
                 var spawnPoints = new BlockedShipSpawnPoints { IsBlocked = false };
-                var factory = new TrackingShipFactory(shipObject.AddComponent<ShipEntity>());
+                var factory = new TrackingShipFactory();
                 var controller = CreateProduction(aiState: new IdleAiState(fightingUnequal: true), model: new EnemyFactionModel(null, null),
                     shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
                     economyProvider: new TrackingEconomyProvider(), wallet: new TrackingWallet(), shipSpawnPoints: spawnPoints,
@@ -699,7 +699,7 @@ namespace EmpireAtWar.Tests.Editor
                 FactionData fillData = CreateShipData(unitCapacity: share);
                 FactionData lastData = CreateShipData(unitCapacity: flagship ? EnemyFieldCapacityRule.FLAGSHIP_CAPACITY : 1);
                 var limits = new EnemyUnitLimitModel();
-                var factory = new TrackingShipFactory(shipObject.AddComponent<ShipEntity>());
+                var factory = new TrackingShipFactory();
                 var controller = CreateProduction(aiState: new IdleAiState(fightingUnequal),
                     model: new EnemyFactionModel(null, null),
                     shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
@@ -752,7 +752,7 @@ namespace EmpireAtWar.Tests.Editor
                 var wallet = new TrackingWallet();
                 var limits = new EnemyUnitLimitModel();
                 var spawnPoints = new BlockedShipSpawnPoints();
-                var factory = new TrackingShipFactory(shipObject.AddComponent<ShipEntity>());
+                var factory = new TrackingShipFactory();
                 var controller = CreateProduction(aiState: new IdleAiState(), model: new EnemyFactionModel(null, null),
                     shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
                     economyProvider: new TrackingEconomyProvider(), wallet: wallet, shipSpawnPoints: spawnPoints,
@@ -1077,7 +1077,7 @@ namespace EmpireAtWar.Tests.Editor
                     roster.Ships.FirstOrDefault(ship => ship.Value.AvailableLevel >= 4);
                 Assert.That(capital.Value, Is.Not.Null, "The Empire roster unlocks a ship at level 4 or later.");
                 var spawnPoints = new ForwardShipSpawnPoints { ForwardOpen = true };
-                var factory = new TrackingShipFactory(shipObject.AddComponent<ShipEntity>());
+                var factory = new TrackingShipFactory();
                 var wallet = new TrackingWallet();
                 var limits = new EnemyUnitLimitModel();
                 IEnemyForwardSpawnAnchors anchors = bodyAnchor
@@ -1141,7 +1141,7 @@ namespace EmpireAtWar.Tests.Editor
                     roster.Ships.FirstOrDefault(entry => entry.Value.AvailableLevel <= 1);
                 Assert.That(ship.Value, Is.Not.Null, "The Empire roster has a ship at level 1.");
                 var spawnPoints = new ForwardShipSpawnPoints { ForwardOpen = true };
-                var factory = new TrackingShipFactory(shipObject.AddComponent<ShipEntity>());
+                var factory = new TrackingShipFactory();
                 var anchors = new FixedForwardAnchors(new ForwardSpawnAnchor(new Vector3(200f, 0f, 1200f), "ship"));
                 Vector3 target = new Vector3(0f, 0f, 1500f);
                 var controller = CreateProduction(
@@ -1189,7 +1189,7 @@ namespace EmpireAtWar.Tests.Editor
                     roster.Ships.FirstOrDefault(ship => ship.Value.AvailableLevel >= 4);
                 Assert.That(capital.Value, Is.Not.Null, "The Empire roster unlocks a ship at level 4 or later.");
                 var model = new EnemyFactionModel(null, roster) { CurrentLevel = 4 };
-                var factory = new TrackingShipFactory(shipObject.AddComponent<ShipEntity>());
+                var factory = new TrackingShipFactory();
                 var controller = CreateProduction(
                     aiState: new TaskAiState { Rally = new Vector3(0f, 0f, 1500f) },
                     model: model,
@@ -1738,20 +1738,46 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class TrackingShipFactory : ShipFactory
         {
-            private readonly ShipEntity _ship;
             public List<ShipType> Created { get; } = new List<ShipType>();
             public List<Vector3> Positions { get; } = new List<Vector3>();
 
-            public TrackingShipFactory(ShipEntity ship) : base(null, null, null, null, null, null, null, null)
+            public TrackingShipFactory() : base(null, null, null, null, null, null, null, null)
             {
-                _ship = ship;
             }
 
-            public override ShipEntity Create(PlayerId owner, ShipType shipType, Vector3 position)
+            public override IEntity Create(PlayerId owner, ShipType shipType, Vector3 position)
             {
                 Created.Add(shipType);
                 Positions.Add(position);
-                return _ship;
+                return new TrackedShip(owner);
+            }
+        }
+
+        /// <summary>A landed ship as the deployment sees it: an entity with a death event.</summary>
+        private sealed class TrackedShip : IEntity, IUnitDestroyedFacade
+        {
+            public TrackedShip(PlayerId owner) => Owner = owner;
+
+            public event Action Destroyed;
+
+            public long Id => 0;
+            public IEntityStatus Status => null;
+            public PlayerId Owner { get; }
+
+            public void Die() => Destroyed?.Invoke();
+
+            public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade =>
+                TryGetFacade(out TFacade facade) ? facade : throw new KeyNotFoundException(typeof(TFacade).Name);
+
+            public bool TryGetFacade<TFacade>(out TFacade facade) where TFacade : IEntityFacade
+            {
+                if (this is TFacade self)
+                {
+                    facade = self;
+                    return true;
+                }
+                facade = default;
+                return false;
             }
         }
 

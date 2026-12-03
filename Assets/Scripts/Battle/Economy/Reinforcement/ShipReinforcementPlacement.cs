@@ -58,8 +58,8 @@ namespace EmpireAtWar.Battle.Economy
 
         public void Spawn(Vector3 position, Quaternion rotation)
         {
-            ShipEntity ship = _shipFactory.Create(_owner, _shipType, position, rotation);
-            ship.OnRelease += _model.RemoveUnitCapacity;
+            IEntity ship = _shipFactory.Create(_owner, _shipType, position, rotation);
+            ship.GetFacade<IUnitDestroyedFacade>().Destroyed += () => _model.RemoveUnitCapacity(_shipType);
             _model.AddUnitCapacity(_shipType);
         }
     }

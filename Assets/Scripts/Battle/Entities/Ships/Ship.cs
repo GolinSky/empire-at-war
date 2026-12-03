@@ -62,7 +62,6 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
         private bool _isReleased;
 
-        public event Action<ShipType> OnRelease;
         public event Action Destroyed;
 
         private IShipService ShipService { get; set; }
@@ -221,7 +220,6 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
             if (playDeathEffects && gameObject.activeInHierarchy)
             {
-                OnRelease?.Invoke(ShipType);
                 Destroyed?.Invoke();
                 PlayExplosion(UnitExplosionKind.Destruction);
                 // The explosion hides the swap: the wreck appears as the ship entity is destroyed.

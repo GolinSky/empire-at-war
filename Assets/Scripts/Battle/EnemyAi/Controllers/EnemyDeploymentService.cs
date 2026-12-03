@@ -235,7 +235,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>Counts a restored unit against the limits again and frees its slot when it is gone.</summary>
-        internal void AdoptShip(ShipEntity ship, ShipUnitRequest unitRequest)
+        internal void AdoptShip(IEntity ship, ShipUnitRequest unitRequest)
         {
             AdoptReservation(unitRequest);
             Track(ship, unitRequest);
@@ -678,10 +678,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             _nextCapitalRefundReport = Time.time + EnemyDeploymentRules.CAPITAL_REFUND_REPORT_SECONDS;
         }
 
-        private void Track(ShipEntity ship, ShipUnitRequest unitRequest)
+        private void Track(IEntity ship, ShipUnitRequest unitRequest)
         {
             _unitLimitModel.MarkDeployed(unitRequest);
-            ship.OnRelease += _ => ReleaseUnit(unitRequest);
+            ship.GetFacade<IUnitDestroyedFacade>().Destroyed += () => ReleaseUnit(unitRequest);
         }
 
         private void Track(ISquadronFacade squadron, SquadronUnitRequest unitRequest)

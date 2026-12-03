@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using DefendPlatformEntity = EmpireAtWar.Battle.Entities.DefendPlatforms.DefendPlatform;
 using MiningFacilityEntity = EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacility;
@@ -11,7 +12,7 @@ namespace EmpireAtWar.Platform.Saves
     public sealed class BattleRestoreContext
     {
         public BattleSave Save { get; }
-        public Dictionary<long, ShipEntity> Ships { get; } = new Dictionary<long, ShipEntity>();
+        public Dictionary<long, IEntity> Ships { get; } = new Dictionary<long, IEntity>();
         public Dictionary<long, Squadron> Squadrons { get; } = new Dictionary<long, Squadron>();
         public Dictionary<long, MiningFacilityEntity> MiningFacilities { get; } = new Dictionary<long, MiningFacilityEntity>();
         public Dictionary<long, DefendPlatformEntity> DefendPlatforms { get; } = new Dictionary<long, DefendPlatformEntity>();

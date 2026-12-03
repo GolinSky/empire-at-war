@@ -276,7 +276,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>Counts a restored unit against the limits again and frees its slot when it is gone.</summary>
-        public void AdoptShip(ShipEntity ship, ShipUnitRequest unitRequest) => _deployment.AdoptShip(ship, unitRequest);
+        public void AdoptShip(IEntity ship, ShipUnitRequest unitRequest) => _deployment.AdoptShip(ship, unitRequest);
 
         public void AdoptSquadron(ISquadronFacade squadron, SquadronUnitRequest unitRequest) =>
             _deployment.AdoptSquadron(squadron, unitRequest);

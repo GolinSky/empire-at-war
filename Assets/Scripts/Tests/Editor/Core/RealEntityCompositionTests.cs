@@ -603,9 +603,9 @@ namespace EmpireAtWar.Tests.Editor
             PlayerSlot humanSlot = human.Container.Resolve<PlayerSlot>();
             PlayerSlot enemySlot = enemy.Container.Resolve<PlayerSlot>();
             Vector3 origin = layout.GetStationPosition(humanSlot.Id);
-            ShipEntity ship = human.Container.Resolve<ShipFactory>().Create(humanSlot.Id, shipType, origin);
-            ShipEntity hostile = enemy.Container.Resolve<ShipFactory>().Create(enemySlot.Id, ShipType.Providence,
-                origin + Vector3.forward * 100f);
+            ShipEntity ship = ShipView(human.Container.Resolve<ShipFactory>().Create(humanSlot.Id, shipType, origin));
+            ShipEntity hostile = ShipView(enemy.Container.Resolve<ShipFactory>().Create(enemySlot.Id, ShipType.Providence,
+                origin + Vector3.forward * 100f));
             // Skip hyperspace transit so the real weapon mounts and candidates are within engagement range.
             ship.transform.position = origin;
             hostile.transform.position = origin + Vector3.forward * 100f;
@@ -688,8 +688,8 @@ namespace EmpireAtWar.Tests.Editor
             MapLayout layout = BuildSaveBattle();
             HumanPlayerScope human = _battle.GetComponentsInChildren<HumanPlayerScope>(true).Single();
             PlayerSlot owner = human.Container.Resolve<PlayerSlot>();
-            ShipEntity ship = human.Container.Resolve<ShipFactory>().Create(owner.Id, ShipType.Xyston,
-                layout.GetStationPosition(owner.Id));
+            ShipEntity ship = ShipView(human.Container.Resolve<ShipFactory>().Create(owner.Id, ShipType.Xyston,
+                layout.GetStationPosition(owner.Id)));
             IEntity entity = _battle.Container.Resolve<IEntityLocator>().GetEntity(ship.EntityId);
             IAbilityCasterFacade abilities = entity.GetFacade<IAbilityCasterFacade>();
             Assert.That(abilities.Slots.Select(slot => slot.Id),
@@ -708,8 +708,8 @@ namespace EmpireAtWar.Tests.Editor
             MapLayout layout = BuildSaveBattle();
             HumanPlayerScope human = _battle.GetComponentsInChildren<HumanPlayerScope>(true).Single();
             PlayerSlot owner = human.Container.Resolve<PlayerSlot>();
-            ShipEntity ship = human.Container.Resolve<ShipFactory>().Create(owner.Id, shipType,
-                layout.GetStationPosition(owner.Id));
+            ShipEntity ship = ShipView(human.Container.Resolve<ShipFactory>().Create(owner.Id, shipType,
+                layout.GetStationPosition(owner.Id)));
             IEntity entity = _battle.Container.Resolve<IEntityLocator>().GetEntity(ship.EntityId);
             foreach (ShipAbilitySlot slot in entity.GetFacade<IAbilityCasterFacade>().Slots)
             {
@@ -725,8 +725,8 @@ namespace EmpireAtWar.Tests.Editor
             MapLayout layout = BuildSaveBattle();
             HumanPlayerScope human = _battle.GetComponentsInChildren<HumanPlayerScope>(true).Single();
             PlayerSlot owner = human.Container.Resolve<PlayerSlot>();
-            ShipEntity ship = human.Container.Resolve<ShipFactory>().Create(owner.Id, ShipType.Acclamator,
-                layout.GetStationPosition(owner.Id));
+            ShipEntity ship = ShipView(human.Container.Resolve<ShipFactory>().Create(owner.Id, ShipType.Acclamator,
+                layout.GetStationPosition(owner.Id)));
             EntityLifetimeScope scope = ship.transform.parent.GetComponent<EntityLifetimeScope>();
             IEntity entity = _battle.Container.Resolve<IEntityLocator>().GetEntity(ship.EntityId);
             IShipAutoPowerFacade automation = entity.GetFacade<IShipAutoPowerFacade>();
@@ -759,7 +759,7 @@ namespace EmpireAtWar.Tests.Editor
             ShipAbilityService abilities = _battle.Container.Resolve<ShipAbilityService>();
             Vector3 origin = layout.GetStationPosition(slot.Id);
 
-            ShipEntity ship = human.Container.Resolve<ShipFactory>().Create(slot.Id, ShipType.Acclamator, origin);
+            ShipEntity ship = ShipView(human.Container.Resolve<ShipFactory>().Create(slot.Id, ShipType.Acclamator, origin));
             EntityLifetimeScope shipScope = ship.transform.parent.GetComponent<EntityLifetimeScope>();
             IEntity shipEntity = locator.GetEntity(ship.EntityId);
             IShipAutoPowerFacade autoPower = shipEntity.GetFacade<IShipAutoPowerFacade>();
@@ -856,8 +856,8 @@ namespace EmpireAtWar.Tests.Editor
                 .Create(aiSlot.Id, aiSlot.Faction, layout.GetStationPosition(aiSlot.Id));
             long stationId = locator.Entities.Single(entity => entity.Owner == humanSlot.Id).Id;
             ShipType humanShip = humanRoster.Ships.Keys.OrderBy(type => type).First();
-            ShipEntity ship = human.Container.Resolve<ShipFactory>().Create(humanSlot.Id, humanShip,
-                layout.GetStationPosition(humanSlot.Id) + Vector3.right * 300f);
+            ShipEntity ship = ShipView(human.Container.Resolve<ShipFactory>().Create(humanSlot.Id, humanShip,
+                layout.GetStationPosition(humanSlot.Id) + Vector3.right * 300f));
             MiningFacilityType mineType = humanRoster.MiningFacilities.Keys.OrderBy(type => type).First();
             human.Container.Resolve<MiningFacilityFactory>().Create(humanSlot.Id, mineType,
                 layout.GetStationPosition(humanSlot.Id) + Vector3.forward * 300f);
@@ -1280,8 +1280,8 @@ namespace EmpireAtWar.Tests.Editor
                         Assert.That(player.Container.TryGetRegistration(typeof(FactionResearchModel), out _), Is.False);
                         Assert.That(player.Container.TryGetRegistration(typeof(EconomyModel), out _), Is.False);
                     }
-                    ShipEntity ship = player.Container.Resolve<ShipFactory>().Create(slot.Id, ShipType.Arquitens,
-                        layout.GetStationPosition(slot.Id));
+                    ShipEntity ship = ShipView(player.Container.Resolve<ShipFactory>().Create(slot.Id, ShipType.Arquitens,
+                        layout.GetStationPosition(slot.Id)));
                     AssertEntity(ship, player, slot);
                 }
                 return;
@@ -1300,7 +1300,7 @@ namespace EmpireAtWar.Tests.Editor
                     "Local humans and AI must each have exactly one simulation cooldown ticker.");
                 PlayerSlot slot = player.Container.Resolve<PlayerSlot>();
                 Vector3 origin = map.GetStationPosition(slot.Id);
-                ShipEntity ship = player.Container.Resolve<ShipFactory>().Create(slot.Id, ShipType.Acclamator, origin);
+                ShipEntity ship = ShipView(player.Container.Resolve<ShipFactory>().Create(slot.Id, ShipType.Acclamator, origin));
                 EntityLifetimeScope shipScope = AssertEntity(ship, player, slot);
                 shipScopes.Add(shipScope);
                 ShipData data = shipScope.Container.Resolve<ShipData>();
@@ -1417,13 +1417,13 @@ namespace EmpireAtWar.Tests.Editor
             ShipType shipType = battle.AiRoster.Ships.Keys.OrderBy(type => type).First();
             var request = battle.Ai.Container.Resolve<IUnitRequestFactory>()
                 .ConstructUnitRequest(battle.AiRoster.Ships[shipType], shipType);
-            ShipEntity ship = battle.Ai.Container.Resolve<ShipFactory>()
+            IEntity ship = battle.Ai.Container.Resolve<ShipFactory>()
                 .Create(battle.AiSlot.Id, shipType, battle.AiHome + Vector3.right * 300f);
             production.AdoptShip(ship, request);
             int reserved = limits.CurrentUnitCapacity;
             int releases = limits.ReleaseVersion;
 
-            KillEntity(battle.Locator.GetEntity(ship.EntityId));
+            KillEntity(ship);
 
             Assert.That(limits.ReleaseVersion, Is.GreaterThan(releases), "The AI ship's reservation is released.");
             Assert.That(limits.CurrentUnitCapacity, Is.LessThanOrEqualTo(reserved));
@@ -1572,6 +1572,8 @@ namespace EmpireAtWar.Tests.Editor
             placement.Spawn(position, Quaternion.identity);
             return locator.Entities.Single(entity => !before.Contains(entity));
         }
+
+        private static ShipEntity ShipView(IEntity entity) => ScopeOf(entity).Container.Resolve<ShipEntity>();
 
         private static EntityLifetimeScope ScopeOf(IEntity entity) =>
             entity.GetFacade<IEntityTransformFacade>().Transform.parent.GetComponent<EntityLifetimeScope>();

@@ -109,13 +109,13 @@ namespace EmpireAtWar.Services.Cheats
             }
 
             _reinforcementModel.UpdateShipData(request);
-            ShipEntity ship = _shipFactory.Create(_owner.Id, request.Key, spawnPosition);
+            IEntity ship = _shipFactory.Create(_owner.Id, request.Key, spawnPosition);
             if (ship == null)
             {
                 throw new InvalidOperationException($"Failed to create ship {request.Key}.");
             }
 
-            ship.OnRelease += HandleShipDestroying;
+            ship.GetFacade<IUnitDestroyedFacade>().Destroyed += () => HandleShipDestroying(request.Key);
             _reinforcementModel.AddUnitCapacity(request.Key);
             return true;
         }

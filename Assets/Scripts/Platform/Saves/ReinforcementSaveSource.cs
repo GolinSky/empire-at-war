@@ -71,7 +71,9 @@ namespace EmpireAtWar.Platform.Saves
                     _reinforcements.UpdateShipData(ShipRequestRestore.RestoreShipRequest(
                         _requests, _roster, _factions, unit.UnitType.ShipType));
                     _reinforcements.AddUnitCapacity(unit.UnitType.ShipType);
-                    context.Ships[unit.Id].OnRelease += _reinforcements.RemoveUnitCapacity;
+                    ShipType shipType = unit.UnitType.ShipType;
+                    context.Ships[unit.Id].GetFacade<IUnitDestroyedFacade>().Destroyed +=
+                        () => _reinforcements.RemoveUnitCapacity(shipType);
                 }
                 else if (save.PaidSquadrons.Contains(unit.Id))
                 {
