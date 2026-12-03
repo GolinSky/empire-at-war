@@ -18,7 +18,7 @@ namespace EmpireAtWar.Battle.Economy
     }
 
     public class ProductionService : IProductionService, IInitializable, ILateDisposable,
-        IIncomeProvider, IObserver<ISelectionSubject>, ITickable
+        IStationIncomeProvider, IObserver<ISelectionSubject>, ITickable
     {
         private readonly ISelectionService _selectionService;
         private readonly IWallet _wallet;

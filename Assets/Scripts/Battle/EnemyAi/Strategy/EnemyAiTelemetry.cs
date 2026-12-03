@@ -6,7 +6,6 @@ using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Platform.Diagnostics;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.EnemyAi
@@ -23,46 +22,20 @@ namespace EmpireAtWar.Battle.EnemyAi
     public static class EnemyAiTelemetry
     {
         private const float SAMPLE_INTERVAL = 5f;
-        private const float COMPACT_INTERVAL = 15f;
-        private const int COMPACT_FILE_LIMIT = 20;
-        private const string FILE_SUFFIX = "_ai.csv";
-        private const string HEADER =
-            "time,kind,player,faction,state,committed,ownShips,body,rallying,enemyShips,fleetAdvantage," +
-            "localAdvantage,localThreat,baseThreat,category,counter,unit,price,money,reason";
+        private const float COMPACT_INTERVAL = AiTelemetryLog.COMPACT_INTERVAL;
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        private static readonly bool _compact = false;
-#else
-        private static readonly bool _compact = true;
-#endif
-        private static readonly HashSet<string> _compactKinds = new HashSet<string>
-        {
-            "deployment", "deploymentBlocked", "deploymentForced", "deploymentEmergency", "economy", "station",
-            "siteBuild", "placement", "placementDeferred", "recoveryMode", "surplusShip", "spawnBeacon", "patrolWing",
-            "wingZoneLeft", "raidSkip", "captureBlocked", "zoneOwner", "zoneAlloc", "production-wait", "armadaResponse",
-            // W57: counter-pick reasons, one order count per group per minute, and D3 drop requests.
-            "counter-selection", "groupOrders", "reinforcementDrop",
-            // Aggregated by the controller: one row per AI per minute at most, with the refund count.
-            "capitalRefunded"
-        };
-
-        /// <summary>Compact kinds written at most once per AI every <see cref="COMPACT_INTERVAL"/> seconds.</summary>
-        private static readonly HashSet<string> _throttledKinds = new HashSet<string> { "zoneAlloc", "production-wait" };
-
-        private static readonly TelemetryLog _log = new TelemetryLog(FILE_SUFFIX, HEADER, ClearState,
-            "AI battle log stopped", _compact ? COMPACT_FILE_LIMIT : 0);
-        private static readonly Dictionary<(PlayerId, string), float> _nextAllocation = new Dictionary<(PlayerId, string), float>();
+        // The file, compact filter and throttle live in AiTelemetryLog (Battle/Flow), shared with battle-side rows.
+        private static readonly bool _compact = AiTelemetryLog.IsCompact;
         private static readonly Dictionary<PlayerId, float> _nextSample = new Dictionary<PlayerId, float>();
         private static readonly Dictionary<PlayerId, string> _lastObjective = new Dictionary<PlayerId, string>();
         private static readonly Dictionary<(PlayerId, EmpireAtWar.Battle.Map.SiteFacilityType), int> _satelliteCounts = new();
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void Install() => _log.Install();
+        // Runs before any state exists here, so every later file reset clears it.
+        static EnemyAiTelemetry() => AiTelemetryLog.Reset += ClearState;
 
         private static void ClearState()
         {
             _nextSample.Clear();
-            _nextAllocation.Clear();
             _lastObjective.Clear();
             _satelliteCounts.Clear();
         }
@@ -141,33 +114,15 @@ namespace EmpireAtWar.Battle.EnemyAi
                 details = assignments.ToString();
             }
             details = details.Replace("\"", "\"\"");
-            _log.AppendLine(string.Format(CultureInfo.InvariantCulture,
+            AiTelemetryLog.AppendLine(string.Format(CultureInfo.InvariantCulture,
                 "{0:F1},{1},{2},{3},{4},{5},{6},{7},{8},{9},{10:F2},{11:F2},{12},{13:F2},,,,,,\"{14}\"",
                 now, changed ? "decision" : "sample", player, faction, decision.State, decision.CommittedShipCount,
                 snapshot.OwnShipCount, bodyCount, rallyingCount, snapshot.EnemyShipCount, snapshot.FleetAdvantage,
                 snapshot.LocalAdvantage, snapshot.HasLocalThreat ? 1 : 0, snapshot.BaseThreatRatio, details));
         }
 
-        public static void RecordEvent(PlayerId player, FactionType faction, string kind, string reason)
-        {
-            if (!Application.isPlaying) return;
-            if (_compact)
-            {
-                if (!_compactKinds.Contains(kind)) return;
-                if (_throttledKinds.Contains(kind))
-                {
-                    if (_nextAllocation.TryGetValue((player, kind), out float next) && Time.time < next) return;
-                    _nextAllocation[(player, kind)] = Time.time + COMPACT_INTERVAL;
-                }
-            }
-            string[] columns = new string[20];
-            columns[0] = Time.time.ToString("F1", CultureInfo.InvariantCulture);
-            columns[1] = kind;
-            columns[2] = player.ToString();
-            columns[3] = faction.ToString();
-            columns[19] = "\"" + reason.Replace("\"", "\"\"").Replace("\r", " ").Replace("\n", " ") + "\"";
-            _log.AppendLine(string.Join(",", columns));
-        }
+        public static void RecordEvent(PlayerId player, FactionType faction, string kind, string reason) =>
+            AiTelemetryLog.RecordEvent(player, faction, kind, reason);
 
         public static void RecordPurchase(PlayerId player, FactionType faction, EnemyStrategicState state,
             EnemyProductionCategory category, bool counter, string unit, int price, float money,
@@ -175,18 +130,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             string savingUnit = "", float savingFor = 0f)
         {
             if (!Application.isPlaying) return;
-            _log.AppendLine(string.Format(CultureInfo.InvariantCulture,
+            AiTelemetryLog.AppendLine(string.Format(CultureInfo.InvariantCulture,
                 "{0:F1},purchase,{1},{2},{3},,,,,,,,,,{4},{5},{6},{7},{8:F0},critical={9};etaSeconds={10:F1};timeToLoss={11:F1};saving={12};savingFor={13:F1}",
                 Time.time, player, faction, state, category, counter ? 1 : 0, unit, price, money,
                 critical, etaSeconds, timeToLoss, savingUnit, savingFor));
-        }
-
-        public static void RecordZoneOwner(PlayerId player, string id, PlayerId previousOwner, PlayerId owner,
-            string kind)
-        {
-            RecordEvent(player, default, "zoneOwner",
-                FormattableString.Invariant(
-                    $"id={id};kind={kind};from={previousOwner};owner={owner};battleTime={BattleClock.CurrentElapsed:F1}"));
         }
 
         public static void RecordSatellite(PlayerId player, FactionType faction, EnemyDefenseChoice choice,
@@ -200,7 +147,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             reason.AppendFormat(CultureInfo.InvariantCulture, "; pad={0}; built={1}; top=", choice.SiteIndex, count);
             foreach (EnemyDefenseChoice candidate in topChoices)
                 reason.AppendFormat(CultureInfo.InvariantCulture, " {0}/{1}:{2:F3}", candidate.SiteIndex, candidate.Type, candidate.Score);
-            _log.AppendLine(string.Format(CultureInfo.InvariantCulture,
+            AiTelemetryLog.AppendLine(string.Format(CultureInfo.InvariantCulture,
                 "{0:F1},satellite,{1},{2},,,,,,,,,,,Defense,,{3},{4:F0},{5:F0},\"{6}\"",
                 Time.time, player, faction, choice.Type, choice.Cost, money, reason));
         }

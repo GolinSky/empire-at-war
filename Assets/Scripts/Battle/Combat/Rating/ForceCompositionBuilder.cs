@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Health;
@@ -86,7 +85,7 @@ namespace EmpireAtWar.Battle.Combat
                 UnitCombatProfile profile = _catalog.Get(entry.UnitTypeId);
                 float x = entry.Position.x - area.x;
                 float z = entry.Position.z - area.z;
-                if (!EnemyFleetRating.CanReach(Mathf.Sqrt(x * x + z * z), areaRadius, profile.Speed, seconds)) continue;
+                if (!CombatMatchup.CanReach(Mathf.Sqrt(x * x + z * z), areaRadius, profile.Speed, seconds)) continue;
                 force.Add(profile, entry.Hull, entry.Shields, entry.OffenseScale,
                     GetShieldRegen(profile, entry.Entity.Health()));
             }
@@ -174,31 +173,6 @@ namespace EmpireAtWar.Battle.Combat
                 count += entry.HangarSquadrons;
             }
             return count;
-        }
-
-        /// <summary>
-        /// Clears <paramref name="force"/> and fills it with the hostile units the team still remembers, at the strength
-        /// they were last seen with. This is how the AI sees hostiles: through intel, not the map. Age makes a sighting's
-        /// position uncertain, not the unit weaker: discounting unseen units made the AI attack fleets it had lost sight of.
-        /// Destroyed units leave the intel at once, and forgotten sightings drop out here.
-        /// </summary>
-        public void BuildKnown(
-            ForceComposition force,
-            HostileIntelModel intel,
-            float now,
-            Predicate<HostileSighting> include)
-        {
-            force.Clear();
-            foreach (HostileSighting sighting in intel.Sightings)
-            {
-                float confidence = intel.GetConfidence(sighting, now);
-                if (confidence <= 0f || !include(sighting))
-                {
-                    continue;
-                }
-
-                force.Add(_catalog.Get(sighting.UnitTypeId), sighting.Hull, sighting.Shields, sighting.OffenseScale);
-            }
         }
 
         /// <summary>Destroyed hardpoints (ship systems, squadron fighters) stop firing.</summary>

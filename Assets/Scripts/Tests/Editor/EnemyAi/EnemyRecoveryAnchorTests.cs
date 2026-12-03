@@ -1,3 +1,5 @@
+using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities.Ships;
 using System.Collections.Generic;
 using System.Reflection;
 using EmpireAtWar.Battle.Economy;

@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Map;

@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Map;

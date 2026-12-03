@@ -24,7 +24,7 @@ using SpaceStationEntity = EmpireAtWar.Battle.Entities.SpaceStations.SpaceStatio
 namespace EmpireAtWar.Battle.EnemyAi
 {
    //todo: why we have here spawn logic
-    public class EnemyFactionController : Controller<EnemyFactionModel>, IEnemyPurchaseProcessor, IEnemyStationCheat, IInitializable, ILateDisposable, IIncomeProvider,
+    public class EnemyFactionController : Controller<EnemyFactionModel>, IEnemyPurchaseProcessor, IEnemyStationCheat, IInitializable, ILateDisposable, IStationIncomeProvider,
         ITickable
     {
         private const float DEPLOYMENT_RETRY_INTERVAL = 1f;

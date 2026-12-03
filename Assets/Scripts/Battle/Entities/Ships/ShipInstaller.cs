@@ -9,7 +9,6 @@ using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Composition;
 using EmpireAtWar.Platform.Audio;
-using EmpireAtWar.Services.Enemy;
 using UnityEngine;
 using VContainer;
 

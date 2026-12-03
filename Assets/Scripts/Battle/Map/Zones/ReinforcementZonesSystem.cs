@@ -1,5 +1,5 @@
 using System;
-using EmpireAtWar.Battle.EnemyAi;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Players;
@@ -170,7 +170,7 @@ namespace EmpireAtWar.Battle.Map
                 if (!_followsHost && zone.Tick(deltaTime, _strengthSampler[i]))
                 {
                     RegisterRelay(_zoneViews[i], zone.Owner);
-                    EnemyAiTelemetry.RecordZoneOwner(zone.Owner, $"zone:{i}", previousOwner, zone.Owner,
+                    AiTelemetryLog.RecordZoneOwner(zone.Owner, $"zone:{i}", previousOwner, zone.Owner,
                         zone.IsMain ? "Centre" : "Relay");
                     OwnershipChanged?.Invoke();
                     if (zone.IsCapturable)

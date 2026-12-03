@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Economy;
-using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Map;

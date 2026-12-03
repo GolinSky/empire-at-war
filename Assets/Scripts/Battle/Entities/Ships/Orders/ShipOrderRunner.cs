@@ -8,7 +8,6 @@ using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Services.Enemy;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Entities.Ships

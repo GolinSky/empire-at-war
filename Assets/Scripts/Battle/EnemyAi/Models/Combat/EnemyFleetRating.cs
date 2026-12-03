@@ -15,10 +15,6 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         public const float REACH_WINDOW_SECONDS = 60f;
 
-        /// <summary>A unit inside the area always counts; one outside needs a speed that covers the gap in time.</summary>
-        public static bool CanReach(float distance, float areaRadius, float speed, float seconds) =>
-            distance <= areaRadius || speed > 0f && distance - areaRadius <= speed * seconds;
-
         /// <summary>
         /// <see cref="CombatMatchup.Advantage"/> of <paramref name="own"/> plus <paramref name="ownCredits"/> over
         /// <paramref name="hostile"/> plus <paramref name="hostileCredits"/>. Credits buy more of

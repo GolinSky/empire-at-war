@@ -203,7 +203,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         private bool IncludeThreat(HostileSighting sighting) =>
-            _roster.IsHostile(_owner, sighting.Owner) && EnemyFleetRating.CanReach(
+            _roster.IsHostile(_owner, sighting.Owner) && CombatMatchup.CanReach(
                 PlanarDistance(ToVector(sighting.Position), _threatCentre), _threatRadius,
                 _forces.GetProfile(sighting.UnitTypeId).Speed, _threatSeconds);
 

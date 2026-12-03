@@ -12,6 +12,10 @@ namespace EmpireAtWar.Battle.Combat
     {
         /// <summary>Kill time used when a force cannot hurt a class at all.</summary>
         public const float MAX_TIME = 1e6f;
+
+        /// <summary>A unit inside the area always counts; one outside needs a speed that covers the gap in time.</summary>
+        public static bool CanReach(float distance, float areaRadius, float speed, float seconds) =>
+            distance <= areaRadius || speed > 0f && distance - areaRadius <= speed * seconds;
         public const float MIN_ADVANTAGE = 0.01f;
         public const float MAX_ADVANTAGE = 100f;
 

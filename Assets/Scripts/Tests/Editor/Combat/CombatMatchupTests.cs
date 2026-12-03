@@ -517,10 +517,10 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void FleetRating_ReachNeedsSpeedOutsideTheArea()
         {
-            Assert.That(EnemyFleetRating.CanReach(500f, 1000f, 0f, 60f), Is.True, "Inside the area always counts.");
-            Assert.That(EnemyFleetRating.CanReach(1500f, 1000f, 0f, 60f), Is.False, "A structure never comes.");
-            Assert.That(EnemyFleetRating.CanReach(1500f, 1000f, 10f, 60f), Is.True);
-            Assert.That(EnemyFleetRating.CanReach(1500f, 1000f, 10f, 40f), Is.False);
+            Assert.That(CombatMatchup.CanReach(500f, 1000f, 0f, 60f), Is.True, "Inside the area always counts.");
+            Assert.That(CombatMatchup.CanReach(1500f, 1000f, 0f, 60f), Is.False, "A structure never comes.");
+            Assert.That(CombatMatchup.CanReach(1500f, 1000f, 10f, 60f), Is.True);
+            Assert.That(CombatMatchup.CanReach(1500f, 1000f, 10f, 40f), Is.False);
         }
 
         [Test]

@@ -3,7 +3,6 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.Enemy;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.EnemyAi

@@ -1391,7 +1391,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             if (!_playerRoster.IsHostile(_owner.Id, sighting.Owner)) return false;
             if (_reachUnlimited) return true;
-            return EnemyFleetRating.CanReach(PlanarDistance(ToVector(sighting.Position), _reachArea),
+            return CombatMatchup.CanReach(PlanarDistance(ToVector(sighting.Position), _reachArea),
                 LOCAL_ENGAGEMENT_RADIUS, _forceBuilder.GetProfile(sighting.UnitTypeId).Speed,
                 EnemyFleetRating.REACH_WINDOW_SECONDS);
         }

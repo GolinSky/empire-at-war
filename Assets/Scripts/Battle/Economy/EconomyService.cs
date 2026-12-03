@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 using UnityEngine;
@@ -113,7 +112,7 @@ namespace EmpireAtWar.Battle.Economy
                 $"money={_model.Money:F0};income={_commonIncome:F1};sources="));
             foreach (KeyValuePair<string, (int Count, float Income)> source in sources)
                 text.Append(System.FormattableString.Invariant($"{source.Key}x{source.Value.Count}:{source.Value.Income:F1} "));
-            EmpireAtWar.Battle.EnemyAi.EnemyAiTelemetry.RecordEvent(_owner, _slot.Faction, "economy", text.ToString());
+            AiTelemetryLog.RecordEvent(_owner, _slot.Faction, "economy", text.ToString());
         }
 
         public bool TrySpend(UnitRequest unitRequest)
@@ -172,7 +171,7 @@ namespace EmpireAtWar.Battle.Economy
                     _incomeBreakdown.Facilities += income;
                     _incomeBreakdown.FacilityResearchBonus += income - facility.BaseIncomeShare;
                 }
-                else if (stationMultiplier != 1f && (provider == this || provider is ProductionService or EnemyFactionController))
+                else if (stationMultiplier != 1f && (provider == this || provider is IStationIncomeProvider))
                 {
                     _incomeBreakdown.StationResearchBonus += income - income / stationMultiplier;
                 }

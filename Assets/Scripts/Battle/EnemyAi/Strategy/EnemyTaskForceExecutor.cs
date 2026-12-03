@@ -7,7 +7,6 @@ using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Orders;
-using EmpireAtWar.Services.Enemy;
 using UnityEngine;
 using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 

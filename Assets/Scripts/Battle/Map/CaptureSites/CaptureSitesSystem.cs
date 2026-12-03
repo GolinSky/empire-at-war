@@ -1,4 +1,4 @@
-using EmpireAtWar.Battle.EnemyAi;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Orders;
@@ -262,7 +262,7 @@ namespace EmpireAtWar.Battle.Map
             {
                 // Site index matches the AI objective ids (`site:{i}`); the point groups sites of one zone.
                 int index = _sites.FindIndex(site => ReferenceEquals(site, change.Site));
-                EnemyAiTelemetry.RecordZoneOwner(change.Owner, $"site:{index};point={change.Site.PointId}",
+                AiTelemetryLog.RecordZoneOwner(change.Owner, $"site:{index};point={change.Site.PointId}",
                     change.PreviousOwner, change.Owner, change.Site.Kind.ToString());
             }
             StatusChanged?.Invoke(change);
