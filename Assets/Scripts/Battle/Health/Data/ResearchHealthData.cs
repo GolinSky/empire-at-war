@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
-using VContainer;
 
 namespace EmpireAtWar.Battle.Health
 {
@@ -40,7 +39,7 @@ namespace EmpireAtWar.Battle.Health
         public float ShieldRegenerateDelay => _healthData.ShieldRegenerateDelay;
         public IReadOnlyList<HardPointHealth> HardPointHealth => _healthData.HardPointHealth;
 
-        public ResearchHealthData([Key(EntityBindType.HealthData)] IHealthData healthData,
+        public ResearchHealthData(IHealthData healthData,
             IReadOnlyList<IFactionResearchModelObserver> research)
         {
             _healthData = healthData;

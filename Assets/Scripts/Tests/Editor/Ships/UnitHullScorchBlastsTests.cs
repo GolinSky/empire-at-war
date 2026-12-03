@@ -28,7 +28,7 @@ namespace EmpireAtWar.Tests.Editor
             _hull = new GameObject("Hull").transform;
             _spots = new Spots();
             _pool = new Pool();
-            _blasts = new UnitHullScorchBlasts(_spots, _pool, null, _hull);
+            _blasts = new UnitHullScorchBlasts(_spots, _pool, null, new EntityTransformFacade(_hull));
             _blasts.Initialize();
         }
 
@@ -57,7 +57,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 _blasts.LateDispose();
                 _pool.Played.Clear();
-                _blasts = new UnitHullScorchBlasts(_spots, _pool, null, _hull);
+                _blasts = new UnitHullScorchBlasts(_spots, _pool, null, new EntityTransformFacade(_hull));
                 _blasts.Initialize();
 
                 _spots.Hit(TOP_RIGHT, DamageType.Turbolaser);

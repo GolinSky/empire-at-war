@@ -7,7 +7,6 @@ using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using UnityEngine;
 using EmpireAtWar.Core;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Ui.Hud.Map
@@ -36,7 +35,7 @@ namespace EmpireAtWar.Ui.Hud.Map
             IVisionService visionService,
             ILocalPlayer localPlayer,
             MiniMapData miniMapData,
-            [Key(EntityBindType.ViewTransform)] Transform viewTransform,
+            IEntityTransformFacade entityTransform,
             PlayerId owner,
             SelectionType selectionType, CombatModifiers modifiers,
             ISlowTickService slowTick,
@@ -45,7 +44,7 @@ namespace EmpireAtWar.Ui.Hud.Map
             _slowTick = slowTick;
             _localPlayer = localPlayer;
             _miniMapData = miniMapData;
-            _viewTransform = viewTransform;
+            _viewTransform = entityTransform.Transform;
             _owner = owner;
             _selectionType = selectionType;
             _markTypeOverride = markTypeOverride;

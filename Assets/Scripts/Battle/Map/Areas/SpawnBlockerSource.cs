@@ -1,7 +1,6 @@
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Players;
 using UnityEngine;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Battle.Map
@@ -15,11 +14,11 @@ namespace EmpireAtWar.Battle.Map
         private readonly PlayerId _owner;
 
         public SpawnBlockerSource(IBattleAreaWriter areas, ISpawnBlockerData data,
-            [Key(EntityBindType.ViewTransform)] Transform viewTransform, PlayerId owner)
+            IEntityTransformFacade entityTransform, PlayerId owner)
         {
             _areas = areas;
             _data = data;
-            _viewTransform = viewTransform;
+            _viewTransform = entityTransform.Transform;
             _owner = owner;
         }
 

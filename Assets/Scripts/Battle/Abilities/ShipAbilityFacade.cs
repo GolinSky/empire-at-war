@@ -4,7 +4,6 @@ using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
 using UnityEngine;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Battle.Abilities
@@ -30,13 +29,13 @@ namespace EmpireAtWar.Battle.Abilities
         public ShipAbilityFacade(IHealthModelObserver health, IEntityLocator entities,
             IRadarModelObserver radar, ShipData data,
             ShipAbilityCatalog catalog,
-            CombatModifiers modifiers, [Key(EntityBindType.ViewTransform)] Transform viewTransform, long entityId)
+            CombatModifiers modifiers, IEntityTransformFacade entityTransform, long entityId)
         {
             Modifiers = modifiers;
             Health = health;
             RadarRange = radar.Range;
             PicksStrikecraft = ShipEngagement.PicksStrikecraft(data.Roles, data.ShipClass);
-            _viewTransform = viewTransform;
+            _viewTransform = entityTransform.Transform;
             _entities = entities;
             _entityId = entityId;
             foreach (ShipAbilityId id in data.Abilities)

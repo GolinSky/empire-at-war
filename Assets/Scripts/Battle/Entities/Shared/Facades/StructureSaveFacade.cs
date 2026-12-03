@@ -4,7 +4,6 @@ using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Players;
 using UnityEngine;
 using EmpireAtWar.Platform.Saves;
-using VContainer;
 
 namespace EmpireAtWar.Battle.Entities
 {
@@ -19,13 +18,13 @@ namespace EmpireAtWar.Battle.Entities
 
         /// <param name="type">The station's faction, or the facility or platform type, as its enum value.</param>
         public StructureSaveFacade(long entityId, PlayerId owner, StructureKind kind, int type,
-            [Key(EntityBindType.ViewTransform)] Transform viewTransform, HealthModel health)
+            IEntityTransformFacade entityTransform, HealthModel health)
         {
             _entityId = entityId;
             _owner = owner;
             _kind = kind;
             _type = type;
-            _viewTransform = viewTransform;
+            _viewTransform = entityTransform.Transform;
             _health = health;
         }
 

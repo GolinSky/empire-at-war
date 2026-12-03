@@ -4,7 +4,6 @@ using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using UnityEngine;
-using VContainer;
 
 namespace EmpireAtWar.Tutorial.Hints
 {
@@ -33,15 +32,14 @@ namespace EmpireAtWar.Tutorial.Hints
         private ICaptureSite _foggedSite;
 
         public HintTargets(IStationRegistry stations, IEntityLocator entities, ILocalPlayer player,
-            IPlayerRoster roster, IObjectResolver resolver)
+            IPlayerRoster roster, ICaptureSiteDirectory sites)
         {
             _roster = roster;
             _stations = stations;
             _entities = entities;
             _player = player;
-            _sites = resolver.TryResolve(typeof(ICaptureSiteDirectory), out object sites)
-                ? (ICaptureSiteDirectory)sites
-                : null;
+            // Null when the battle mode has no capture sites.
+            _sites = sites;
         }
 
         /// <param name="trigger">The lesson's trigger, for <see cref="HintTargetId.Trigger"/>.</param>

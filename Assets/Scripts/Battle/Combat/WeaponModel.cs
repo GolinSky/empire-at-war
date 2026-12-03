@@ -17,11 +17,6 @@ namespace EmpireAtWar.Battle.Combat
             _accuracy = accuracy;
         }
 
-        [VContainer.Inject]
-        public WeaponModel(DamageMatrixData damageMatrix) : this(damageMatrix.CopyAccuracy())
-        {
-        }
-
         public float GetHitChance(DamageType damageType, ShipClass targetClass, float accuracyMultiplier) =>
             _accuracy[(damageType, targetClass)] * accuracyMultiplier;
 

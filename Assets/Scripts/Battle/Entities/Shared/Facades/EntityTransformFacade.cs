@@ -1,5 +1,4 @@
 using UnityEngine;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Battle.Entities
@@ -8,7 +7,7 @@ namespace EmpireAtWar.Battle.Entities
     {
         public Transform Transform { get; }
 
-        public EntityTransformFacade([Key(EntityBindType.ViewTransform)] Transform transform)
+        public EntityTransformFacade(Transform transform)
         {
             Transform = transform;
         }

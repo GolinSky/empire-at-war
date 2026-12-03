@@ -62,8 +62,8 @@ namespace EmpireAtWar.Battle.Entities
 
         public static void RegisterHealth(IContainerBuilder builder, EntityBindings bindings, IHealthData baseData)
         {
-            builder.RegisterInstance<IHealthData>(baseData).Keyed(EntityBindType.HealthData);
-            builder.Register<ResearchHealthData>(Lifetime.Singleton).As<IHealthData>();
+            builder.Register<ResearchHealthData>(Lifetime.Singleton).As<IHealthData>()
+                .WithParameter<IHealthData>(baseData);
             builder.Register<HealthModel>(Lifetime.Singleton);
             RegisterComponents(builder, bindings.Health);
             builder.Register<HealthFacade>(Lifetime.Singleton).AsImplementedInterfaces();
@@ -89,7 +89,9 @@ namespace EmpireAtWar.Battle.Entities
         public static void RegisterWeapons(IContainerBuilder builder, EntityBindings bindings, ShipClass shipClass)
         {
             builder.RegisterInstance(shipClass);
-            builder.Register<WeaponModel>(Lifetime.Singleton);
+            // Each entity gets its own copy of the accuracy table, as before.
+            builder.Register(resolver => new WeaponModel(resolver.Resolve<DamageMatrixData>().CopyAccuracy()),
+                Lifetime.Singleton);
             RegisterComponents(builder, bindings.Weapons);
             builder.Register<WeaponTargetReplicaFacade>(Lifetime.Singleton).AsImplementedInterfaces();
         }

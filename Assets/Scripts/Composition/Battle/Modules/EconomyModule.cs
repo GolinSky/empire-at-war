@@ -29,7 +29,8 @@ namespace EmpireAtWar.Composition
 
         public void ConfigurePlayer(IContainerBuilder builder, BattlePlayer player, Transform playerRoot, bool runsAi)
         {
-            builder.Register<EconomyModel>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+            builder.Register(resolver => new EconomyModel(resolver.Resolve<EconomyData>(),
+                resolver.Resolve<IGameModelObserver>().StartingMoney), Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<EconomyService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<EconomySaveSource>(Lifetime.Singleton).AsImplementedInterfaces();
             if (runsAi) ConfigureAi(builder, playerRoot);

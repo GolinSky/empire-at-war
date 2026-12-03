@@ -6,7 +6,6 @@ using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
-using VContainer;
 
 namespace EmpireAtWar.Tutorial.Hints
 {
@@ -26,14 +25,12 @@ namespace EmpireAtWar.Tutorial.Hints
 
         public HintStates(ISelectionService selection, ILocalPlayer player, IReinforcementModelObserver reinforcements,
             IEntityLocator entities, ScoutUnits scouts, IProductionModelObserver faction, StationLevelData stationLevels,
-            UnitActionTargetingModel actionTargeting, IShipAbilityTargeting abilityTargeting, IObjectResolver resolver)
+            UnitActionTargetingModel actionTargeting, IShipAbilityTargeting abilityTargeting, ICaptureSiteBuildSelection siteSelection)
         {
             _actionTargeting = actionTargeting;
             _abilityTargeting = abilityTargeting;
-            // Capture sites exist only in some modes; without them no site can be selected.
-            _siteSelection = resolver.TryResolve(typeof(ICaptureSiteBuildSelection), out object sites)
-                ? (ICaptureSiteBuildSelection)sites
-                : null;
+            // Capture sites exist only in some modes; without them (null) no site can be selected.
+            _siteSelection = siteSelection;
             _faction = faction;
             _stationLevels = stationLevels;
             _scouts = scouts;

@@ -6,7 +6,6 @@ using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
 using UnityEngine;
 using EmpireAtWar.Ui.Hud.ShipSelection;
-using VContainer;
 
 namespace EmpireAtWar.Battle.Entities.Ships
 {
@@ -26,13 +25,13 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private BattleMarker _marker;
 
         public ShipBattleMarker(IBattleMarkerLayer layer, IShipIconProvider icons,
-            [Key(EntityBindType.ViewTransform)] Transform anchor, IHealthModelObserver health,
+            IEntityTransformFacade entityTransform, IHealthModelObserver health,
             IFogVisibilityFacade fog, ISelectionModelObserver selection, IPlayerColors colors,
             ShipType shipType, PlayerId owner, long entityId)
         {
             _layer = layer;
             _icons = icons;
-            _anchor = anchor;
+            _anchor = entityTransform.Transform;
             _health = health;
             _fog = fog;
             _selection = selection;

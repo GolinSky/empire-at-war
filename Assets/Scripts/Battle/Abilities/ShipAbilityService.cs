@@ -5,7 +5,6 @@ using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using System.Collections.Generic;
 using UnityEngine;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Battle.Abilities
@@ -50,8 +49,10 @@ namespace EmpireAtWar.Battle.Abilities
             _requestExecution = Execute;
         }
 
-        /// <summary>Battle: player requests become <see cref="ShipAbilityCommand"/>s from the local player.</summary>
-        [Inject]
+        /// <summary>
+        /// Battle: player requests become <see cref="ShipAbilityCommand"/>s from the local player. VContainer picks this
+        /// one as the constructor with the most parameters.
+        /// </summary>
         public ShipAbilityService(IShipAbilityFactory shipAbilityFactory, IPlayerRelations relations, IVisionService vision,
             IPlayerCommandSink commands, ILocalPlayer localPlayer, PlayerCommandHandlers commandHandlers)
         {

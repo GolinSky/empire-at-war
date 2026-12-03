@@ -36,7 +36,7 @@ namespace EmpireAtWar.Tests.Editor
                     new Vector2(-250f, 0f), new Vector2(50f, -50f), new Vector2(50f, 50f)
                 });
                 presenter = new MiniMapUnitMarkerPresenter(new Health(), vision,
-                    TestPlayers.CreateLocalPlayer(relations), data, target.transform, TestPlayers.Enemy,
+                    TestPlayers.CreateLocalPlayer(relations), data, new EntityTransformFacade(target.transform), TestPlayers.Enemy,
                     SelectionType.Ship, modifiers, new SlowTicks(), null,
                     hasFootprint ? new IVisionFootprintFacade[] { footprint } : Array.Empty<IVisionFootprintFacade>(), 7);
                 presenter.Initialize();

@@ -108,7 +108,7 @@ namespace EmpireAtWar.Tests.Editor
                 view.transform.SetPositionAndRotation(move.JumpPosition.ToUnity(), rotation);
                 HealthModel health = new HealthModel(new HealthDataStub(), null, new CombatModifiers(), new HardPointHealthBudget());
                 ShipSaveFacade facade = new ShipSaveFacade(42L, new PlayerId(0), ShipType.Venator,
-                    view.transform, move, health, new UnitOrderModel());
+                    new EntityTransformFacade(view.transform), move, health, new UnitOrderModel());
 
                 UnitSave arriving = facade.Capture();
                 Assert.That(move.Phase, Is.EqualTo(MovementPhase.Arriving));

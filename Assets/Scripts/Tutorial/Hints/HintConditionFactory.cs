@@ -12,7 +12,6 @@ using EmpireAtWar.Ui.Base.Tooltip;
 using EmpireAtWar.Ui.Hud.Economy;
 using EmpireAtWar.Ui.Hud.Map;
 using EmpireAtWar.Ui.Hud.ShipSelection;
-using VContainer;
 
 namespace EmpireAtWar.Tutorial.Hints
 {
@@ -56,7 +55,9 @@ namespace EmpireAtWar.Tutorial.Hints
             IAutoPowerToggleObserver autoPower, IEntityLocator entities, IVisionService vision, FactionCatalog factions,
             IReinforcementModelObserver reinforcements, ISuperWeaponModelObserver superWeapons, IHazardService hazards,
             SkirmishStateModel battle, ISelectionInput selectionInput, FactionRoster roster, ScoutUnits scouts,
-            HintTargets targets, IObjectResolver resolver, ITacticalMarkerObserver markers)
+            HintTargets targets, ITacticalMarkerObserver markers, IBuildQueueCancelObserver buildQueue,
+            IReinforcementPanelObserver reinforcementPanel, IEconomyModelObserver economy, ICaptureSiteDirectory sites,
+            SurvivalModel survival)
         {
             _selection = selection;
             _markers = markers;
@@ -80,11 +81,12 @@ namespace EmpireAtWar.Tutorial.Hints
             _roster = roster;
             _scouts = scouts;
             _targets = targets;
-            _buildQueue = ResolveOptional<IBuildQueueCancelObserver>(resolver);
-            _reinforcementPanel = ResolveOptional<IReinforcementPanelObserver>(resolver);
-            _economy = ResolveOptional<IEconomyModelObserver>(resolver);
-            _sites = ResolveOptional<ICaptureSiteDirectory>(resolver);
-            _survival = ResolveOptional<SurvivalModel>(resolver);
+            // Optional features: null when the battle mode has none (resolved in HintRegistrations).
+            _buildQueue = buildQueue;
+            _reinforcementPanel = reinforcementPanel;
+            _economy = economy;
+            _sites = sites;
+            _survival = survival;
         }
 
         public IHintCondition CreateTrigger(HintConditionId id) =>
@@ -248,8 +250,5 @@ namespace EmpireAtWar.Tutorial.Hints
         private IHintCondition Site(CaptureSiteKind kind, CaptureSiteStage stage) => _sites == null
             ? new NeverHintCondition()
             : new CaptureSiteHintCondition(_sites, _player, kind, stage);
-
-        private static T ResolveOptional<T>(IObjectResolver resolver) where T : class =>
-            resolver.TryResolve(typeof(T), out object instance) ? (T)instance : null;
     }
 }

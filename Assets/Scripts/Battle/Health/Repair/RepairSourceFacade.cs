@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
 using UnityEngine;
-using VContainer;
 
 namespace EmpireAtWar.Battle.Health
 {
@@ -16,12 +15,12 @@ namespace EmpireAtWar.Battle.Health
         public event Action TargetsChanged;
 
         public RepairSourceFacade(RepairProfile profile, HealthModel health, CombatModifiers modifiers,
-            [Key(EntityBindType.ViewTransform)] Transform transform)
+            IEntityTransformFacade entityTransform)
         {
             Profile = profile;
             _health = health;
             _modifiers = modifiers;
-            _transform = transform;
+            _transform = entityTransform.Transform;
         }
 
         public RepairProfile Profile { get; }

@@ -1,7 +1,6 @@
 using EmpireAtWar.Battle.Entities;
 using UnityEngine;
 using EmpireAtWar.Battle.Players;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Battle.Vision
@@ -15,11 +14,11 @@ namespace EmpireAtWar.Battle.Vision
         private readonly PlayerId _owner;
 
         public FogVisionSource(IVisionService visionService, IFogVisionData data,
-            [Key(EntityBindType.ViewTransform)] Transform viewTransform, PlayerId owner)
+            IEntityTransformFacade entityTransform, PlayerId owner)
         {
             _visionService = visionService;
             _data = data;
-            _viewTransform = viewTransform;
+            _viewTransform = entityTransform.Transform;
             _owner = owner;
         }
 

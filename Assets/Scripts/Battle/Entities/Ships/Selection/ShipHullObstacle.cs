@@ -3,7 +3,6 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Lifecycle;
 using UnityEngine;
-using VContainer;
 
 namespace EmpireAtWar.Battle.Entities.Ships
 {
@@ -19,12 +18,12 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private bool _registered;
 
         public ShipHullObstacle(IBattleMarkerLayer layer, ShipSpawnClearance clearance,
-            [Key(EntityBindType.ViewTransform)] Transform transform, IHealthModelObserver health,
+            IEntityTransformFacade entityTransform, IHealthModelObserver health,
             IFogVisibilityFacade fog, ShipType shipType)
         {
             _layer = layer;
             _clearance = clearance;
-            Transform = transform;
+            Transform = entityTransform.Transform;
             _health = health;
             _fog = fog;
             _shipType = shipType;

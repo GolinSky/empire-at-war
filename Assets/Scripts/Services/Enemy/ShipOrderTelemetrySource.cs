@@ -4,7 +4,6 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using UnityEngine;
-using VContainer;
 
 namespace EmpireAtWar.Services.Enemy
 {
@@ -40,13 +39,13 @@ namespace EmpireAtWar.Services.Enemy
         public bool IsIdleUnderFireReported { get; set; }
 
         public ShipOrderTelemetrySource(long entityId, PlayerId owner, ShipType shipType,
-            [Key(EntityBindType.ViewTransform)] Transform viewTransform, IRadarModelObserver radar,
+            IEntityTransformFacade entityTransform, IRadarModelObserver radar,
             IDamageObserverFacade damage, IWeaponFireEvents fireEvents)
         {
             EntityId = entityId;
             Owner = owner;
             ShipType = shipType;
-            _viewTransform = viewTransform;
+            _viewTransform = entityTransform.Transform;
             _radar = radar;
             // Same entity scope as both sources, so the handlers never outlive them.
             damage.Damaged += RecordDamage;

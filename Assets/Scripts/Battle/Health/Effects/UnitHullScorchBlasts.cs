@@ -4,7 +4,6 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Lifecycle;
 using UnityEngine;
-using VContainer;
 
 namespace EmpireAtWar.Battle.Health
 {
@@ -30,12 +29,12 @@ namespace EmpireAtWar.Battle.Health
         private float _readyAt;
 
         public UnitHullScorchBlasts(IHullBlastSpots spots, IHullScorchBlastPool pool,
-            IFogVisibilityFacade fogVisibility, [Key(EntityBindType.ViewTransform)] Transform hull)
+            IFogVisibilityFacade fogVisibility, IEntityTransformFacade entityTransform)
         {
             _spots = spots;
             _pool = pool;
             _fogVisibility = fogVisibility;
-            _hull = hull;
+            _hull = entityTransform.Transform;
         }
 
         public void Initialize() => _spots.HullDamaged += HandleHullDamaged;

@@ -1,7 +1,5 @@
 using System;
-using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Core;
-using VContainer;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Battle.Economy
@@ -25,12 +23,6 @@ namespace EmpireAtWar.Battle.Economy
         public float TotalEarned { get; private set; }
         /// <summary>Seconds until the next income payment; zero pays on the next running tick.</summary>
         public float IncomeTimeLeft { get; private set; }
-
-        [Inject]
-        public EconomyModel(IGameModelObserver gameModel, EconomyData data)
-            : this(data, gameModel.StartingMoney)
-        {
-        }
 
         public EconomyModel(EconomyData data, float startingMoney)
         {

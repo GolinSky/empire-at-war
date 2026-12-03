@@ -7,7 +7,6 @@ using EmpireAtWar.Core;
 using EmpireAtWar.Platform.Saves;
 using EmpireAtWar.Utils;
 using UnityEngine;
-using VContainer;
 
 namespace EmpireAtWar.Battle.Entities.Ships
 {
@@ -22,13 +21,13 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private readonly UnitOrderModel _orders;
 
         public ShipSaveFacade(long entityId, PlayerId owner, ShipType shipType,
-            [Key(EntityBindType.ViewTransform)] Transform viewTransform, ShipMoveModel move,
+            IEntityTransformFacade entityTransform, ShipMoveModel move,
             HealthModel health, UnitOrderModel orders)
         {
             _entityId = entityId;
             _owner = owner;
             _shipType = shipType;
-            _viewTransform = viewTransform;
+            _viewTransform = entityTransform.Transform;
             _move = move;
             _health = health;
             _orders = orders;
