@@ -12,5 +12,9 @@ namespace EmpireAtWar.Battle.Entities.MiningFacilities
             MiningFacilityType.TibannaGasStation => "TibannaGasStation",
             _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Unknown mining facility type.")
         };
+
+        public static string GetDataKey(MiningFacilityType type) => GetName(type) + "Data";
+
+        public static string GetViewKey(MiningFacilityType type) => GetName(type) + "View";
     }
 }

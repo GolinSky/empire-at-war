@@ -251,7 +251,7 @@ namespace EmpireAtWar.Platform.Saves
                          !mineRoster.MiningFacilities.ContainsKey(mineType)))
                         throw new InvalidDataException($"Mining facility {mineType} cannot be restored for {structure.Owner}.");
                     ValidateHardPoints(_assets.LoadComponent<MiningFacilityEntity>(
-                        MiningFacilityAssets.GetName(mineType) + "View"),
+                        MiningFacilityAssets.GetViewKey(mineType)),
                         structure.Health, structure.Id);
                     ValidateHangar(structure.Hangar, 0, squadrons, adoptedSquadrons, structure.Id);
                     break;

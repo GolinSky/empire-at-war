@@ -39,13 +39,12 @@ namespace EmpireAtWar.Battle.Entities.MiningFacilities
         /// <summary>Creates a facility with a known id, e.g. one restored from a save.</summary>
         public MiningFacility Create(PlayerId owner, MiningFacilityType type, Vector3 position, long entityId, float? buildDuration = null)
         {
-            string assetName = MiningFacilityAssets.GetName(type);
-            MiningFacilityData data = Assets.Load<MiningFacilityData>(assetName + "Data");
+            MiningFacilityData data = Assets.Load<MiningFacilityData>(MiningFacilityAssets.GetDataKey(type));
             float buildTime = buildDuration ?? (type == MiningFacilityType.AsteroidMiner
                 ? Assets.Load<CaptureSiteData>(nameof(CaptureSiteData)).GetCost(SiteFacilityType.Mining).BuildTime
                 : _catalog.Get(type == MiningFacilityType.BattleMiner ? MiningFacilityType.CommonMiner : type).BuildTime);
             float income = GetIncome(owner, type, data);
-            return Spawn(Assets.LoadComponent<MiningFacility>(assetName + "View"), position, Quaternion.identity,
+            return Spawn(Assets.LoadComponent<MiningFacility>(MiningFacilityAssets.GetViewKey(type)), position, Quaternion.identity,
                 (builder, view) => new MiningFacilityInstaller(view, data,
                     _localPlayer, owner, entityId, position, type, income, buildTime).Install(builder));
         }

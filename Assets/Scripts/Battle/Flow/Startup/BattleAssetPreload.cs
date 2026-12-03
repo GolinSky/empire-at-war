@@ -90,10 +90,9 @@ namespace EmpireAtWar.Battle.Flow
             }
             foreach (MiningFacilityType type in MINING_FACILITIES)
             {
-                string assetName = MiningFacilityAssets.GetName(type);
                 // The basic facility view is required while the battle scope builds.
-                if (type != MiningFacilityType.CommonMiner) views.Add(assetName + "View");
-                AddWreck(wrecks, assets.Load<MiningFacilityData>(assetName + "Data").Wreck);
+                if (type != MiningFacilityType.CommonMiner) views.Add(MiningFacilityAssets.GetViewKey(type));
+                AddWreck(wrecks, assets.Load<MiningFacilityData>(MiningFacilityAssets.GetDataKey(type)).Wreck);
             }
             foreach (DefendPlatformType type in Enum.GetValues(typeof(DefendPlatformType)))
             {
@@ -197,7 +196,7 @@ namespace EmpireAtWar.Battle.Flow
             assets.BeginPreload<GameObject>("DefendPlatformView");
             assets.BeginPreload<GameObject>("MiningFacilityView");
             foreach (MiningFacilityType type in MINING_FACILITIES)
-                assets.BeginPreload<MiningFacilityData>(MiningFacilityAssets.GetName(type) + "Data");
+                assets.BeginPreload<MiningFacilityData>(MiningFacilityAssets.GetDataKey(type));
             foreach (string key in PlatformDataKeys()) assets.BeginPreload<DefendPlatformData>(key);
         }
 
