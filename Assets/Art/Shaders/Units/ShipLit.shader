@@ -228,7 +228,9 @@ Shader "EmpireAtWar/Ship Lit"
             ZWrite On
             ZTest LEqual
             ColorMask 0
-            Cull Back
+            // Imported unit meshes are open and single-sided: culling back faces here
+            // leaves holes in the cast shadow wherever a part faces away from the sun.
+            Cull Off
 
             HLSLPROGRAM
             #pragma target 3.5
