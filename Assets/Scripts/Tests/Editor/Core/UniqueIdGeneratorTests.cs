@@ -53,7 +53,7 @@ namespace EmpireAtWar.Tests.Editor
             public FakeEntity(long id) => Id = id;
 
             public long Id { get; }
-            public IHealthModelObserver HealthModel => null;
+            public IEntityStatus Status => null;
             public PlayerId Owner => TestPlayers.Human;
 
             public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade => throw new NotSupportedException();

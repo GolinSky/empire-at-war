@@ -134,7 +134,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     // A station is a structure, never a unit sighting: it is rated where it stands (W62), so it never
                     // enters fleet strength or the hostile ship count.
                     if (entry.IsPlayerBase || !_playerRoster.IsHostile(viewer, entry.Owner) ||
-                        entry.Entity.HealthModel.IsDestroyed ||
+                        entry.Entity.Status.IsDestroyed ||
                         entry.Entity.IsCloaked())
                     {
                         continue;
@@ -157,7 +157,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
                 foreach (AiWorldSnapshot.Entry entry in structures)
                     if (entry.IsMiningFacility && _playerRoster.IsHostile(viewer, entry.Owner) &&
-                        !entry.Entity.HealthModel.IsDestroyed && _vision.IsVisible(viewer, entry.Entity))
+                        !entry.Entity.Status.IsDestroyed && _vision.IsVisible(viewer, entry.Entity))
                         team.Intel.ReportMine(new HostileSighting(entry.Id, entry.UnitTypeId, entry.Owner,
                             ToPoint(entry.Position), entry.Hull, entry.Shields, entry.OffenseScale, now,
                             entry.Entity.GetFacade<IMiningFacilityFacade>().GrossIncome));

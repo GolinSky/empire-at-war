@@ -69,7 +69,7 @@ namespace EmpireAtWar.Battle.Abilities
         {
             caster = null; automation = null;
             return _entities.TryGetEntity(entity.Id, out IEntity registered) && ReferenceEquals(entity, registered) &&
-                _player.IsLocal(entity.Owner) && !entity.HealthModel.IsDestroyed &&
+                _player.IsLocal(entity.Owner) && !entity.Status.IsDestroyed &&
                 entity.TryGetFacade(out caster) &&
                 (entity.TryGetFacade(out automation) && automation.Eligible || HasAutoUseRule(caster));
         }

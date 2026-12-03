@@ -58,7 +58,7 @@ namespace EmpireAtWar.Battle.Abilities
             foreach (List<int> cell in _cells.Values) cell.Clear();
             foreach (IEntity entity in _entities.Entities)
             {
-                if (entity.HealthModel.IsDestroyed) continue;
+                if (entity.Status.IsDestroyed) continue;
                 if (entity.IsPlayerBase())
                 {
                     _maxTargetFootprint = Mathf.Max(_maxTargetFootprint, ShipAbilityRange.FootprintRadius(entity));
@@ -114,10 +114,10 @@ namespace EmpireAtWar.Battle.Abilities
                 if (_abilities.IsVisibleHostile(owner, entity))
                 {
                     _forces.AddUnit(_hostile, entity);
-                    hostileShipNearby |= !entity.HealthModel.ShipClass.IsStrikecraft();
-                    if (!automation.CanEngage(entity.HealthModel.ShipClass, position)) continue;
+                    hostileShipNearby |= !entity.Status.ShipClass.IsStrikecraft();
+                    if (!automation.CanEngage(entity.Status.ShipClass, position)) continue;
                     _forces.AddUnit(_engagedHostile, entity);
-                    hostileWarship |= !entity.HealthModel.ShipClass.IsStrikecraft();
+                    hostileWarship |= !entity.Status.ShipClass.IsStrikecraft();
                     canAttack = true;
                 }
                 else if (_relations.IsAllied(owner, entity.Owner))
@@ -224,6 +224,6 @@ namespace EmpireAtWar.Battle.Abilities
 
         internal bool IsLive(IEntity entity) =>
             _entities.TryGetEntity(entity.Id, out IEntity registered) && ReferenceEquals(entity, registered) &&
-            !entity.HealthModel.IsDestroyed;
+            !entity.Status.IsDestroyed;
     }
 }

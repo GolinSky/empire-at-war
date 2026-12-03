@@ -68,7 +68,7 @@ namespace EmpireAtWar.Tutorial.Hints
             {
                 if (!_targets.IsSiteOf(_target, site) || _player.IsLocal(site.Owner)) continue;
                 foreach (IEntity entity in _entities.Entities)
-                    if (_player.IsLocal(entity.Owner) && !entity.HealthModel.IsDestroyed &&
+                    if (_player.IsLocal(entity.Owner) && !entity.Status.IsDestroyed &&
                         entity.TryGetFacade(out IMoveFacade _) &&
                         site.Contains(entity.GetFacade<IEntityTransformFacade>().Transform.position))
                         return true;

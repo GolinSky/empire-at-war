@@ -9,7 +9,7 @@ namespace EmpireAtWar.Battle.Entities
     public interface IEntity
     {
         long Id { get; }
-        IHealthModelObserver HealthModel { get; }
+        IEntityStatus Status { get; }
 
         PlayerId Owner { get; }
 
@@ -26,11 +26,11 @@ namespace EmpireAtWar.Battle.Entities
 
         public long Id { get; }
 
-        public IHealthModelObserver HealthModel { get; }
+        public IEntityStatus Status { get; }
         public PlayerId Owner { get; }
 
         public Entity(
-            IHealthModelObserver healthModel,
+            IEntityStatus status,
             IEntityLocator entityLocator,
             IReadOnlyList<IEntityFacade> facades,
             PlayerId owner,
@@ -42,7 +42,7 @@ namespace EmpireAtWar.Battle.Entities
             _poolEvents = poolEvents;
             Owner = owner;
             Id = id;
-            HealthModel = healthModel;
+            Status = status;
         }
 
         public void Initialize()

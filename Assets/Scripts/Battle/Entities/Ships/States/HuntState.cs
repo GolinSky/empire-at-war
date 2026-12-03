@@ -59,7 +59,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public void Tick(float deltaTime)
         {
             _retargetTimer -= deltaTime;
-            bool isLost = _target != null && (_target.HealthModel.IsDestroyed || _target.IsCloaked() ||
+            bool isLost = _target != null && (_target.Status.IsDestroyed || _target.IsCloaked() ||
                                               !_visionService.IsVisible(_side, _target));
             // A target the guns still reach is kept; a nearer enemy is no reason to break off and turn.
             if (isLost || _retargetTimer <= 0f &&
@@ -107,8 +107,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
             float nearest = float.PositiveInfinity;
             foreach (IEntity entity in _locator.Entities)
             {
-                if (!_relations.IsHostile(_side, entity.Owner) || entity.HealthModel.IsDestroyed ||
-                    !entity.HealthModel.HasUnits || entity.IsCloaked() || !ShipEngagement.MayPick(entity, _threats)) continue;
+                if (!_relations.IsHostile(_side, entity.Owner) || entity.Status.IsDestroyed ||
+                    !entity.Status.HasUnits || entity.IsCloaked() || !ShipEngagement.MayPick(entity, _threats)) continue;
                 if (!_visionService.IsVisible(_side, entity)) continue;
                 bool isOpen = _focusFire.HasSlot(entity);
                 if (hasOpen && !isOpen) continue;

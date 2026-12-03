@@ -219,7 +219,7 @@ namespace EmpireAtWar.Platform.Audio
                 subscription.Transform = entity.GetFacade<IEntityTransformFacade>().Transform;
                 subscription.Fog = entity.GetFacade<IFogVisibilityFacade>();
                 if (IsOnCamera(subscription)) subscription.LastSeenAt = Time.unscaledTime;
-                subscription.Health = entity.HealthModel;
+                subscription.Health = entity.Health();
                 subscription.Destroyed = () =>
                 {
                     if (WasRecentlyOnCamera(entity, Time.unscaledTime))
@@ -242,7 +242,7 @@ namespace EmpireAtWar.Platform.Audio
                 subscription.Damage = entity.GetFacade<IDamageObserverFacade>();
                 subscription.Damaged = () =>
                 {
-                    if (entity.HealthModel.IsDestroyed || Time.unscaledTime < subscription.DamageReadyAt) return;
+                    if (entity.Status.IsDestroyed || Time.unscaledTime < subscription.DamageReadyAt) return;
                     if (Announce(station ? _clips.StationUnderAttack : _clips.MiningUnderAttack, AnnouncementPriority.Warning))
                         subscription.DamageReadyAt = Time.unscaledTime + DAMAGE_COOLDOWN;
                 };

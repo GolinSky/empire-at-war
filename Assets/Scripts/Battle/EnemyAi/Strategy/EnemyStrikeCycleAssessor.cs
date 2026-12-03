@@ -138,7 +138,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 IShipEntity ship = _strikers[i];
                 if (context.Receivers.ContainsKey(ship)) continue;
-                if (IsActive && _strikerEntities[ship].HealthModel.IsDestroyed) _lostStrikers++;
+                if (IsActive && _strikerEntities[ship].Status.IsDestroyed) _lostStrikers++;
                 _strikerEntities.Remove(ship);
                 _strikers.RemoveAt(i);
             }
@@ -156,7 +156,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _roles.Add(_situation.GetProfile(context.Receivers[ships[i]]).Roles);
                 if (_strikers.Contains(ships[i])) _retained.Add(i);
             }
-            IHealthModelObserver health = target.HealthModel;
+            IHealthModelObserver health = target.Health();
             _rules.Select(_candidates, _roles, defenders, health.ShipClass, health.Hull, health.Shields,
                 EnemyAiDifficultyProfile.Get(context.Snapshot.Difficulty).RequiredAttackRatio, _retained,
                 EnemyTaskForceExecutor.GetStrikeLimit(_focusFire, context, target, ships, ships.Count), _selected);
@@ -172,7 +172,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void Rate(EnemyStrategicContext context, GameEntity target, ForceComposition defenders, bool frozen,
             ref EnemyStrikeCycleInput input)
         {
-            IHealthModelObserver targetHealth = target.HealthModel;
+            IHealthModelObserver targetHealth = target.Health();
             UnitCombatProfile targetProfile = _situation.GetProfile(target);
             Vector3 targetPosition = target.GetFacade<IEntityTransformFacade>().Transform.position;
             _strikerForce.Clear();
@@ -193,7 +193,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
                 _strikerForce.Add(context.ShipForces[ship]);
                 GameEntity entity = context.Receivers[ship];
-                IHealthModelObserver health = entity.HealthModel;
+                IHealthModelObserver health = entity.Health();
                 UnitCombatProfile profile = _situation.GetProfile(entity);
                 float regen = ForceCompositionBuilder.GetShieldRegen(profile, health);
                 input.StrikerMaxShields += profile.Shields;

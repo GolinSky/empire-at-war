@@ -44,8 +44,8 @@ namespace EmpireAtWar.Ui.Hud.Orders
         {
             UnitTypeId leftType = Type(left);
             UnitTypeId rightType = Type(right);
-            return ControlGroupIconPriority.Compare(leftType, left.HealthModel.ShipClass, Data(leftType).IsHero,
-                rightType, right.HealthModel.ShipClass, Data(rightType).IsHero);
+            return ControlGroupIconPriority.Compare(leftType, left.Status.ShipClass, Data(leftType).IsHero,
+                rightType, right.Status.ShipClass, Data(rightType).IsHero);
         }
 
         private FactionData Data(UnitTypeId type)

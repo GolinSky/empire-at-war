@@ -247,7 +247,7 @@ namespace EmpireAtWar.Tests.Editor
                 new HardPointModel(HardPointType.Engines, 1)
             };
             foreach (HardPointModel point in points) point.SetHealth(100f, 1f);
-            ((FakeHealth)_enemy.HealthModel).HardPointModels = points;
+            ((FakeHealth)_enemy.Status).HardPointModels = points;
             return points;
         }
 
@@ -739,7 +739,7 @@ namespace EmpireAtWar.Tests.Editor
                 return result.IsBattleMarker;
             }
 
-            public bool IsMarkerAvailable(SelectionEntry selection) => !selection.Entity.HealthModel.IsDestroyed;
+            public bool IsMarkerAvailable(SelectionEntry selection) => !selection.Entity.Status.IsDestroyed;
 
             public void CollectAt(Vector2 point, IList<SelectionEntry> result)
             {
@@ -848,19 +848,19 @@ namespace EmpireAtWar.Tests.Editor
         private sealed class FakeEntity : IEntity
         {
             public long Id { get; }
-            public IHealthModelObserver HealthModel { get; }
+            public IEntityStatus Status { get; }
             public PlayerId Owner { get; }
             public bool IsSelectable { get; set; }
 
             public FakeEntity(Transform transform, PlayerId side, long id)
-            { Id = id; Owner = side; HealthModel = new FakeHealth(transform); }
+            { Id = id; Owner = side; Status = new FakeHealth(transform); }
 
             public TCommand GetFacade<TCommand>() where TCommand : IEntityFacade
             { TryGetFacade(out TCommand facade); return facade; }
 
             public bool TryGetFacade<TCommand>(out TCommand command)
                 where TCommand : IEntityFacade
-            { if (HealthModel is TCommand transformFacade) { command = transformFacade; return true; }
+            { if (Status is TCommand transformFacade) { command = transformFacade; return true; }
                 if (IsSelectable && typeof(TCommand) == typeof(ISelectionFacade))
                 {
                     command = (TCommand)(IEntityFacade)new FakeSelectionFacade();
@@ -870,7 +870,7 @@ namespace EmpireAtWar.Tests.Editor
                     (typeof(TCommand) == typeof(IWaypointMoveFacade) || typeof(TCommand) == typeof(IMoveFacade)))
                 {
                     command = (TCommand)(IEntityFacade)new FakeWaypointCommand(
-                        ((IEntityTransformFacade)HealthModel).Transform);
+                        ((IEntityTransformFacade)Status).Transform);
                     return true;
                 }
                 command = default;

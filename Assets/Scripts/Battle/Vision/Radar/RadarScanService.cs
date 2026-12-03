@@ -374,6 +374,6 @@ namespace EmpireAtWar.Battle.Vision
         }
 
         private static bool IsDetectable(IEntity entity) =>
-            !entity.HealthModel.IsDestroyed && entity.HealthModel.HasUnits && !entity.IsCloaked();
+            !entity.Status.IsDestroyed && entity.Status.HasUnits && !entity.IsCloaked();
     }
 }

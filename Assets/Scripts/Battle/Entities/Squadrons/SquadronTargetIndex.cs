@@ -61,7 +61,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             _all.Clear();
             foreach (IEntity entity in _entities.Entities)
             {
-                if (entity.HealthModel.IsDestroyed || !entity.HealthModel.HasUnits) continue;
+                if (entity.Status.IsDestroyed || !entity.Status.HasUnits) continue;
                 Target target = new Target(entity, entity.GetFacade<IEntityTransformFacade>().Transform.position, _all.Count);
                 _all.Add(target);
                 Vector2Int key = Cell(target.Position);

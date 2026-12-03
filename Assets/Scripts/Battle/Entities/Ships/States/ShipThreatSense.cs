@@ -60,7 +60,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         {
             if (!hostile.TryGetFacade(out IUnitOrderObserverFacade orders)) return false;
             IEntity target = orders.AttackTarget;
-            return target != null && !target.HealthModel.IsDestroyed && !_relations.IsHostile(_owner, target.Owner) &&
+            return target != null && !target.Status.IsDestroyed && !_relations.IsHostile(_owner, target.Owner) &&
                    target.TryGetFacade(out IStructureKindFacade structure) &&
                    (structure.Kind == StructureKind.SpaceStation || structure.Kind == StructureKind.SecondStation);
         }

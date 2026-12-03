@@ -81,6 +81,8 @@ namespace EmpireAtWar.Battle.Combat
         private readonly List<Vector3> _facingTargetPositions = new List<Vector3>();
         private readonly List<Vector3> _approachPoints = new List<Vector3>();
         private readonly List<IHardPointModel> _facingTargetUnits = new List<IHardPointModel>();
+        private IEntity _facingHealthEntity;
+        private IHealthModelObserver _facingHealth;
         // Index = hardpoint: its firepower share when choosing the hull facing.
         private int[] _facingWeights = Array.Empty<int>();
         private readonly WeaponFacingSolver _facingSolver = new WeaponFacingSolver();
@@ -494,7 +496,8 @@ namespace EmpireAtWar.Battle.Combat
 
             IHardPointModel focusedHardPoint = _mainAttackData != null && _mainAttackData.IsFocused &&
                 _mainAttackData.TargetEntity == target ? _mainAttackData.Units[0] : null;
-            CollectFacingTargets(target, _facingTargetPositions, _facingTargetUnits, focusedHardPoint);
+            CollectFacingTargets(target, FacingHealth(target), _facingTargetPositions, _facingTargetUnits,
+                focusedHardPoint);
             if (_facingTargetPositions.Count == 0) return true;
 
             // Main batteries share a forward sector: place each one where it sits with the bow turned at the target.
@@ -504,7 +507,7 @@ namespace EmpireAtWar.Battle.Combat
             // carry at least half of the bearing main weight: one main dropping out at the range edge must not restart
             // the approach every tick.
             Quaternion bowOnTarget = Quaternion.FromToRotation(PlanarGeometry.Flatten(_viewTransform.forward), bearing);
-            ShipClass targetClass = target.HealthModel.ShipClass;
+            ShipClass targetClass = target.Status.ShipClass;
             bool hasMainBattery = false;
             bool anyBearing = false;
             bool anyReach = false;
@@ -607,11 +610,12 @@ namespace EmpireAtWar.Battle.Combat
             _facingSolver.Clear();
             IHardPointModel focusedHardPoint = _mainAttackData != null && _mainAttackData.IsFocused &&
                 _mainAttackData.TargetEntity == target ? _mainAttackData.Units[0] : null;
-            CollectFacingTargets(target, _facingTargetPositions, _facingTargetUnits, focusedHardPoint);
+            CollectFacingTargets(target, FacingHealth(target), _facingTargetPositions, _facingTargetUnits,
+                focusedHardPoint);
             for (int i = 0; i < _facingTargetPositions.Count; i++)
                 _facingSolver.AddTarget(_facingTargetPositions[i] - pivot);
 
-            ShipClass targetClass = target.HealthModel.ShipClass;
+            ShipClass targetClass = target.Status.ShipClass;
             for (int i = 0; i < hardPoints.Count; i++)
             {
                 WeaponHardPoint mount = hardPoints[i];
@@ -626,11 +630,10 @@ namespace EmpireAtWar.Battle.Combat
             return _facingSolver.FindTurn(out _, targetBearing);
         }
 
-        internal static void CollectFacingTargets(IEntity target, List<Vector3> positions,
+        internal static void CollectFacingTargets(IEntity target, IHealthModelObserver health, List<Vector3> positions,
             List<IHardPointModel> units, IHardPointModel focusedHardPoint = null)
         {
             positions.Clear();
-            IHealthModelObserver health = target.HealthModel;
             if (health.IsDestroyed) return;
             if (focusedHardPoint != null && !focusedHardPoint.IsDestroyed)
             {
@@ -654,6 +657,18 @@ namespace EmpireAtWar.Battle.Combat
             health.CopyShipUnits(units);
             for (int i = 0; i < units.Count; i++) positions.Add(units[i].Position);
             units.Clear();
+        }
+
+        // One-entry cache: facing solves ask about the same target every tick (Q7 P18, no per-read facade scan).
+        // Pooled entities keep their health observer, so the cached pair stays valid across respawns.
+        private IHealthModelObserver FacingHealth(IEntity target)
+        {
+            if (!ReferenceEquals(target, _facingHealthEntity))
+            {
+                _facingHealthEntity = target;
+                _facingHealth = target.Health();
+            }
+            return _facingHealth;
         }
 
         public void ResetTarget()

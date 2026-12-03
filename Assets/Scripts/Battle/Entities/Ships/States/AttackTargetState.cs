@@ -130,7 +130,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
                                  _focusedHardPointId != hardPointId;
             _focusedHardPointId = hardPointId;
             _mainTargetEntity = mainTarget;
-            _mainTarget = _mainTargetEntity.HealthModel;
+            _mainTarget = _mainTargetEntity.Health();
             LastTargetClass = _mainTarget.ShipClass;
             _mainTargetTransform = _mainTargetEntity.GetFacade<IEntityTransformFacade>().Transform;
             LastTargetPosition = _mainTargetTransform.position;

@@ -85,7 +85,7 @@ namespace EmpireAtWar.Tests.Editor
             public IHealthModelObserver Health { get; }
             public float RadarRange => 100f;
             public long Id => 1;
-            public IHealthModelObserver HealthModel => Health;
+            public IEntityStatus Status => Health;
             public PlayerId Owner => TestPlayers.Human;
 
             public TestCaster(ShipAbilityId id, ShipAbilityDefinition definition, HardPointModel[] hardPoints)

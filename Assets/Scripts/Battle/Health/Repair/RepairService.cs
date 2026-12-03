@@ -158,7 +158,7 @@ namespace EmpireAtWar.Battle.Health
             out IRepairableFacade repairable)
         {
             repairable = null;
-            return entity != repairer.Entity && !entity.HealthModel.IsDestroyed &&
+            return entity != repairer.Entity && !entity.Status.IsDestroyed &&
                    _relations.IsAllied(repairer.Entity.Owner, entity.Owner) &&
                    entity.TryGetFacade(out repairable) && repairable.NeedsRepair &&
                    entity.TryGetFacade(out IEntityTransformFacade transform) &&

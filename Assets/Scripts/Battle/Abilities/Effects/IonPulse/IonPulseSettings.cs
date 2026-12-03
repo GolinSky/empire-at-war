@@ -35,13 +35,13 @@ namespace EmpireAtWar.Battle.Abilities
         public bool IsReady(IAbilityCasterFacade caster) =>
             !(caster.Entity.TryGetFacade(out IShipArrivalFacade arrival) && arrival.IsArriving);
 
-        public bool CanTarget(IAbilityCasterFacade caster, IEntity target) => !target.HealthModel.ShipClass.IsStrikecraft();
+        public bool CanTarget(IAbilityCasterFacade caster, IEntity target) => !target.Status.ShipClass.IsStrikecraft();
 
         // Automatic order: station, then Dreadnought > BattleCruiser > Capital, then any other ship.
         public int GetTargetPriority(IEntity target)
         {
             if (target.IsPlayerBase()) return 4;
-            return target.HealthModel.ShipClass switch
+            return target.Status.ShipClass switch
             {
                 ShipClass.Dreadnought => 3,
                 ShipClass.BattleCruiser => 2,

@@ -76,7 +76,7 @@ namespace EmpireAtWar.Battle.Orders
         {
             foreach (IEntity entity in _selectionService.PlayerSelectionContext.Entities)
             {
-                if (entity.HealthModel.IsDestroyed || !entity.HealthModel.HasUnits) continue;
+                if (entity.Status.IsDestroyed || !entity.Status.HasUnits) continue;
                 if (entity.TryGetFacade(out IAttackFacade _) ||
                     entity.TryGetFacade(out IHardPointAttackFacade _) ||
                     entity.TryGetFacade(out IFocusFireFacade _))
@@ -86,6 +86,6 @@ namespace EmpireAtWar.Battle.Orders
         }
 
         private bool IsEnemy(IEntity entity) =>
-            _localPlayer.IsHostile(entity.Owner) && entity.HealthModel.HasUnits;
+            _localPlayer.IsHostile(entity.Owner) && entity.Status.HasUnits;
     }
 }

@@ -118,7 +118,7 @@ namespace EmpireAtWar.Ui.Hud.UnitOverlays
             }
 
             bool isTargetable = hovered != UnitOrderModel.NO_HARD_POINT &&
-                                !ship.HealthModel.IsDestroyed &&
+                                !ship.Status.IsDestroyed &&
                                 !GetHardPoints(ship)[hovered].IsDestroyed;
             _model.Inspect(ship, hovered, isTargetable);
             if (!isTargetable) return;
@@ -339,14 +339,14 @@ namespace EmpireAtWar.Ui.Hud.UnitOverlays
         private bool IsTargetStillValid()
         {
             IEntity ship = _model.TargetedShip;
-            return !ship.HealthModel.IsDestroyed &&
+            return !ship.Status.IsDestroyed &&
                    (!ship.TryGetFacade(out IConstructionFacade construction) || !construction.IsConstructing) &&
                    !GetHardPoints(ship)[_model.TargetedHardPointId].IsDestroyed;
         }
 
         private bool IsVisible(IEntity ship)
         {
-            return !ship.HealthModel.IsDestroyed &&
+            return !ship.Status.IsDestroyed &&
                    !ship.IsHiddenByFog() &&
                    _cameraService.CameraPosition.y <= _data.MaxCameraHeight &&
                    (!ship.TryGetFacade(out IConstructionFacade construction) || !construction.IsConstructing);

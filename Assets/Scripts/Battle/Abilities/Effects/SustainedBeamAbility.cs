@@ -39,7 +39,7 @@ namespace EmpireAtWar.Battle.Abilities
             _session = session;
         }
 
-        public bool IsComplete => _timeLeft <= 0f || _target.HealthModel.IsDestroyed ||
+        public bool IsComplete => _timeLeft <= 0f || _target.Status.IsDestroyed ||
             _target.IsCloaked() || _caster.Modifiers.AbilitiesSuppressed;
 
         protected abstract Transform GetMuzzle(IAbilityCasterFacade caster);
@@ -56,7 +56,7 @@ namespace EmpireAtWar.Battle.Abilities
             _damagePerSecond = _damage * GetTargetDamageMultiplier(target) / definition.Duration;
             _pendingTime = 0f;
             _view = Object.Instantiate(_profile.BeamPrefab);
-            _view.PrepareImpact(_impactPresenter, target.HealthModel, _damageType, _damage, 1.5f, true);
+            _view.PrepareImpact(_impactPresenter, target.Health(), _damageType, _damage, 1.5f, true);
             _view.PlayBeam(GetMuzzle(caster), target.GetFacade<IEntityTransformFacade>().Transform,
                 definition.Duration, _profile);
             if (_session.IsAuthority)
@@ -70,7 +70,7 @@ namespace EmpireAtWar.Battle.Abilities
             if (_pendingTime < DAMAGE_TICK_INTERVAL && _timeLeft > 0f) return;
 
             // The first live hardpoint takes the hit. Index zero routes it to the hull on a wreck.
-            IReadOnlyList<IReadOnlyHardPointModel> hardPoints = _target.HealthModel.HardPointModels;
+            IReadOnlyList<IReadOnlyHardPointModel> hardPoints = _target.Health().HardPointModels;
             int hardPointId = 0;
             for (int i = 0; i < hardPoints.Count; i++)
             {

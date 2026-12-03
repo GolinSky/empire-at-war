@@ -227,7 +227,7 @@ namespace EmpireAtWar.Tests.Editor
             tracker.Initialize();
             var beforeBattle = CreateEntity(entities, 2, TestPlayers.Human, venator);
             beforeBattle.Initialize();
-            ((Health)beforeBattle.HealthModel).Destroy();
+            ((Health)beforeBattle.Status).Destroy();
 
             state.SetState(BattleState.Running);
             var ally = CreateEntity(entities, 3, TestPlayers.Ally, venator);
@@ -241,17 +241,17 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(tracker.GetEnemyLosses(), Is.Empty);
             entities.AddEntity(squadron);
             foreach (Entity entity in new[] { local, ally, opposingFleet, squadron, neutral })
-                ((Health)entity.HealthModel).Destroy();
+                ((Health)entity.Status).Destroy();
 
             entities.RemoveEntity(squadron);
-            ((Health)squadron.HealthModel).IsDestroyed = false;
+            ((Health)squadron.Status).IsDestroyed = false;
             entities.AddEntity(squadron);
             BattleUnitLoss[] snapshot = tracker.GetEnemyLosses();
-            ((Health)squadron.HealthModel).Destroy();
+            ((Health)squadron.Status).Destroy();
             state.SetState(BattleState.Ended);
             var late = CreateEntity(entities, 7, TestPlayers.Enemy, venator);
             late.Initialize();
-            ((Health)late.HealthModel).Destroy();
+            ((Health)late.Status).Destroy();
 
             BattleUnitLoss playerLoss = tracker.GetPlayerLosses().Single();
             Assert.That(playerLoss.UnitType, Is.EqualTo(UnitTypeId.Ship(ShipType.Venator)));
@@ -277,7 +277,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 Entity ship = CreateEntity(hostEntities, id++, owner, venator);
                 ship.Initialize();
-                ((Health)ship.HealthModel).Destroy();
+                ((Health)ship.Status).Destroy();
             }
 
             var clientEntities = new EntityLocator();
@@ -291,7 +291,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 Entity ship = CreateEntity(clientEntities, id++, TestPlayers.Enemy, venator);
                 ship.Initialize();
-                ((Health)ship.HealthModel).Destroy();
+                ((Health)ship.Status).Destroy();
             }
 
             client.MergeHostLosses(host.GetLossesByOwner());
@@ -318,8 +318,8 @@ namespace EmpireAtWar.Tests.Editor
             platform.Initialize();
             state.SetState(BattleState.Running);
             level.CurrentLevel = 3;
-            ((Health)station.HealthModel).Destroy();
-            ((Health)platform.HealthModel).Destroy();
+            ((Health)station.Status).Destroy();
+            ((Health)platform.Status).Destroy();
 
             BattleSave save = BattleSave.Create(null, null, default, Array.Empty<UnitSave>(), Array.Empty<StructureSave>());
             tracker.Capture(save);
@@ -333,7 +333,7 @@ namespace EmpireAtWar.Tests.Editor
             var rebuiltPlatform = CreateEntity(entities, 3, TestPlayers.Enemy,
                 new StructureKindFacade(StructureKind.DefendPlatform, (int)DefendPlatformType.GolanIII));
             rebuiltPlatform.Initialize();
-            ((Health)rebuiltPlatform.HealthModel).Destroy();
+            ((Health)rebuiltPlatform.Status).Destroy();
             BattleUnitLoss platformLoss = tracker.GetEnemyLosses().Single();
             Assert.That(platformLoss.Kind, Is.EqualTo(BattleLossKind.DefendPlatform));
             Assert.That(platformLoss.DefendPlatformType, Is.EqualTo(DefendPlatformType.GolanIII));
@@ -367,7 +367,7 @@ namespace EmpireAtWar.Tests.Editor
             public long EntityId => Id;
             public UnitOrderType CurrentOrder => default;
             public Health Health { get; } = new Health();
-            public IHealthModelObserver HealthModel => Health;
+            public IEntityStatus Status => Health;
             public Unit(long id, PlayerId owner, bool isBase, bool isShip = true)
             {
                 Id = id;

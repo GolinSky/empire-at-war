@@ -207,7 +207,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < structures.Count; i++)
             {
                 AiWorldSnapshot.Entry entry = structures[i];
-                if (!entry.IsMiningFacility || entry.Entity.HealthModel.IsDestroyed) continue;
+                if (!entry.IsMiningFacility || entry.Entity.Status.IsDestroyed) continue;
                 float income = entry.Entity.GetFacade<IMiningFacilityFacade>().GrossIncome;
                 if (income <= 0f) continue;
                 all += income;
@@ -227,7 +227,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < structures.Count; i++)
             {
                 AiWorldSnapshot.Entry entry = structures[i];
-                if (!entry.IsMiningFacility || entry.Entity.HealthModel.IsDestroyed ||
+                if (!entry.IsMiningFacility || entry.Entity.Status.IsDestroyed ||
                     (zone != null ? !EnemyShipTaskGroupPlanner.IsInZone(zone, entry.Position)
                         : PlanarDistance(entry.Position, _centres[area]) > _radii[area])) continue;
                 income += entry.Entity.GetFacade<IMiningFacilityFacade>().GrossIncome;
@@ -316,7 +316,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < structures.Count; i++)
             {
                 AiWorldSnapshot.Entry entry = structures[i];
-                if (!roster.IsAllied(owner, entry.Owner) || entry.Entity.HealthModel.IsDestroyed ||
+                if (!roster.IsAllied(owner, entry.Owner) || entry.Entity.Status.IsDestroyed ||
                     !entry.Entity.TryGetFacade(out IStructureKindFacade structure) ||
                     structure.Kind != StructureKind.DefendPlatform ||
                     PlanarDistance(entry.Position, centre) > reach) continue;
@@ -360,7 +360,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private static bool TryGetRepairerCovering(AiWorldSnapshot.Entry entry, Vector3 centre, out RepairProfile profile)
         {
             profile = null;
-            if (entry.Entity.HealthModel.IsDestroyed || !entry.Entity.TryGetFacade(out IRepairSourceFacade source) ||
+            if (entry.Entity.Status.IsDestroyed || !entry.Entity.TryGetFacade(out IRepairSourceFacade source) ||
                 !source.CanRepair || PlanarDistance(entry.Position, centre) > source.Profile.Radius) return false;
             profile = source.Profile;
             return true;
@@ -379,7 +379,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < structures.Count; i++)
             {
                 AiWorldSnapshot.Entry entry = structures[i];
-                if (entry.Owner != _owner || entry.Entity.HealthModel.IsDestroyed ||
+                if (entry.Owner != _owner || entry.Entity.Status.IsDestroyed ||
                     !entry.Entity.TryGetFacade(out IStructureKindFacade structure) ||
                     structure.Kind != StructureKind.DefendPlatform ||
                     PlanarDistance(entry.Position, centre) > reach) continue;
@@ -408,7 +408,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             IsArmedHostileStructure(entry, roster, owner) && vision.IsVisible(owner, entry.Entity);
 
         private static bool IsArmedHostileStructure(AiWorldSnapshot.Entry entry, IPlayerRoster roster, PlayerId owner) =>
-            roster.IsHostile(owner, entry.Owner) && !entry.Entity.HealthModel.IsDestroyed &&
+            roster.IsHostile(owner, entry.Owner) && !entry.Entity.Status.IsDestroyed &&
             entry.Entity.TryGetFacade(out IStructureKindFacade structure) &&
             structure.Kind == StructureKind.DefendPlatform;
 

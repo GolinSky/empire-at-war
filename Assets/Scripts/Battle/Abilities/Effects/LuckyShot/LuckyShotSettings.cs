@@ -26,7 +26,7 @@ namespace EmpireAtWar.Battle.Abilities
 
         public bool CanTarget(IAbilityCasterFacade caster, IEntity target)
         {
-            return CanTarget(target.HealthModel.ShipClass) && target.TryGetFacade(out IDamageableFacade _) &&
+            return CanTarget(target.Status.ShipClass) && target.TryGetFacade(out IDamageableFacade _) &&
                    IsLukeAlive(caster);
         }
 

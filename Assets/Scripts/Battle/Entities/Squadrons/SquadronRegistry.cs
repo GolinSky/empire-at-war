@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
@@ -33,7 +34,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         {
             _entityLocator.EntityAdded -= HandleEntityAdded;
             _entityLocator.EntityRemoved -= HandleEntityRemoved;
-            foreach (IEntity squadron in _squadrons) squadron.HealthModel.OnDestroy -= InvalidateCounts;
+            foreach (IEntity squadron in _squadrons) squadron.Status.OnDestroy -= InvalidateCounts;
         }
 
         public int GetLivingCount(PlayerId owner)
@@ -43,7 +44,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
                 _livingCounts.Clear();
                 foreach (IEntity squadron in _squadrons)
                 {
-                    if (squadron.HealthModel.IsDestroyed) continue;
+                    if (squadron.Status.IsDestroyed) continue;
                     _livingCounts.TryGetValue(squadron.Owner, out int count);
                     _livingCounts[squadron.Owner] = count + 1;
                 }
@@ -57,8 +58,8 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             int count = 0;
             foreach (IEntity squadron in _squadrons)
             {
-                if (squadron.Owner != owner || squadron.HealthModel.IsDestroyed) continue;
-                var members = squadron.HealthModel.HardPointModels;
+                if (squadron.Owner != owner || squadron.Status.IsDestroyed) continue;
+                var members = squadron.Health().HardPointModels;
                 for (int index = 0; index < members.Count; index++)
                     if (!members[index].IsDestroyed) count++;
             }
@@ -94,7 +95,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         private static bool IsLivingInside(IEntity squadron, Func<Vector3, bool> contains)
         {
             // A squadron is positioned at the centroid of its fighters.
-            return !squadron.HealthModel.IsDestroyed &&
+            return !squadron.Status.IsDestroyed &&
                 contains(squadron.GetFacade<IEntityTransformFacade>().Transform.position);
         }
 
@@ -103,7 +104,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             if (entity.IsSquadron())
             {
                 _squadrons.Add(entity);
-                entity.HealthModel.OnDestroy += InvalidateCounts;
+                entity.Status.OnDestroy += InvalidateCounts;
                 InvalidateCounts();
             }
         }
@@ -111,7 +112,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         private void HandleEntityRemoved(IEntity entity)
         {
             if (!_squadrons.Remove(entity)) return;
-            entity.HealthModel.OnDestroy -= InvalidateCounts;
+            entity.Status.OnDestroy -= InvalidateCounts;
             InvalidateCounts();
         }
     }

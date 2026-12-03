@@ -95,7 +95,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (_intel.GetConfidence(sighting, now) <= 0f) continue;
                 bool structure = _entities.TryGetEntity(sighting.EntityId, out IEntity entity) &&
-                    entity.HealthModel.ShipClass == ShipClass.Structure;
+                    entity.Status.ShipClass == ShipClass.Structure;
                 EnemyPatrolPoint point = Memory.Register($"intel:{sighting.EntityId}", sighting.Position,
                     structure ? "hostileStructure" : "intel", structure ? 2f : 1f);
                 _liveIntel.Add(point.Id);

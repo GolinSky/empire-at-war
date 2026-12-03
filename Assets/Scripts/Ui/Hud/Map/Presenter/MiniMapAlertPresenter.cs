@@ -67,7 +67,7 @@ namespace EmpireAtWar.Ui.Hud.Map
         {
             if (!_localPlayer.IsLocal(entity.Owner) || _watches.ContainsKey(entity.Id) ||
                 !entity.TryGetFacade(out IEntityTransformFacade transform)) return;
-            _watches.Add(entity.Id, new HealthWatch(entity.HealthModel, transform.Transform, HandleDamaged));
+            _watches.Add(entity.Id, new HealthWatch(entity.Health(), transform.Transform, HandleDamaged));
         }
 
         private void HandleEntityRemoved(IEntity entity)

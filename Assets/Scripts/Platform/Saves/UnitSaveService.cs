@@ -34,7 +34,7 @@ namespace EmpireAtWar.Platform.Saves
             foreach (IEntity entity in _units.Entities)
             {
                 // Dying squadrons stay registered through their death presentation.
-                if (entity.HealthModel.IsDestroyed || !entity.TryGetFacade(out IUnitSaveFacade unit)) continue;
+                if (entity.Status.IsDestroyed || !entity.TryGetFacade(out IUnitSaveFacade unit)) continue;
                 UnitSave save = unit.Capture();
                 if (entity.TryGetFacade(out IShipAutoPowerFacade autoPower)) save.WithAutoPower(autoPower.Enabled);
                 if (entity.TryGetFacade(out IAbilityCasterFacade abilities))
@@ -51,7 +51,7 @@ namespace EmpireAtWar.Platform.Saves
             List<StructureSave> saves = new List<StructureSave>();
             foreach (IEntity entity in _units.Entities)
             {
-                if (entity.HealthModel.IsDestroyed || !entity.TryGetFacade(out IStructureSaveFacade structure)) continue;
+                if (entity.Status.IsDestroyed || !entity.TryGetFacade(out IStructureSaveFacade structure)) continue;
                 StructureSave save = structure.Capture();
                 if (entity.TryGetFacade(out IConstructionFacade construction))
                     save.WithConstruction(construction.Progress, construction.BuildTime);

@@ -113,7 +113,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
 #endif
 
         public int SpacingRevision => _spacingRevision;
-        public bool CanSettle => _combatHoldTarget != null && !_combatHoldTarget.HealthModel.IsDestroyed &&
+        public bool CanSettle => _combatHoldTarget != null && !_combatHoldTarget.Status.IsDestroyed &&
             !_isReleased && _isNavigationRegistered && !IgnoresMapObstacles &&
             !_modifiers.IsIonDisabled && !_modifiers.IsAnchored && NavigationSpeed > 0f && !IsMoving && !_motion.IsBraking;
         public Vector3 SpacingTargetPosition => _combatHoldTarget == null ? Vector3.zero : _combatHoldTransform.position;
@@ -354,7 +354,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             float contact = NavigationRadius + (_combatHoldTarget.TryGetFacade(out INavigationFootprintFacade footprint)
                 ? footprint.NavigationRadius
                 : 0f);
-            ShipClass targetClass = _combatHoldTarget.HealthModel.ShipClass;
+            ShipClass targetClass = _combatHoldTarget.Status.ShipClass;
             float goalDistance = PlanarGeometry.Distance(destination, target);
             if (_weaponFacing.IsWithinReach(goalDistance, contact, targetClass)) return true;
             float currentDistance = PlanarGeometry.Distance(transform.position, target);
@@ -533,7 +533,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             IEntity target = _pendingFacingTarget;
             _pendingFacingTarget = null;
             if (target == null || _isReleased || _facingRequestFrame != Time.frameCount ||
-                IsMoving || _modifiers.IsIonDisabled || target.HealthModel.IsDestroyed)
+                IsMoving || _modifiers.IsIonDisabled || target.Status.IsDestroyed)
                 return;
             Vector3 bearing = target.GetFacade<IEntityTransformFacade>().Transform.position - transform.position;
             bearing.y = 0f;
@@ -545,7 +545,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             float turn;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             using (BattleProfilerMarkers.ShipFacingSolve.Auto())
-            using (_facingTrigger.Auto((int)_shipType, (int)target.HealthModel.ShipClass, reason))
+            using (_facingTrigger.Auto((int)_shipType, (int)target.Status.ShipClass, reason))
 #endif
                 turn = _weaponFacing.GetFiringTurnAngle(target, transform.position,
                     bearing.sqrMagnitude > Mathf.Epsilon

@@ -107,12 +107,12 @@ namespace EmpireAtWar.Tests.Editor
             private readonly IEntityFacade[] _facades;
 
             public long Id => 1;
-            public IHealthModelObserver HealthModel { get; }
+            public IEntityStatus Status { get; }
             public PlayerId Owner => TestPlayers.Human;
 
             public FakeEntity(FakeHealth health, params IEntityFacade[] facades)
             {
-                HealthModel = health;
+                Status = health;
                 _facades = facades;
             }
 

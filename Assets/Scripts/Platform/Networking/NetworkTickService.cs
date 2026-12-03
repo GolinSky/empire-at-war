@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Health;
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
@@ -80,7 +81,7 @@ namespace EmpireAtWar.Platform.Networking
             foreach (IEntity entity in _entities.Entities)
             {
                 if (!_replicator.TryGetIndex(entity.Id, out ushort index)) continue;
-                if (entity.HealthModel.IsDestroyed)
+                if (entity.Status.IsDestroyed)
                 {
                     // Dead units stay in the locator through their death presentation; announce the death once.
                     if (_announcedDeaths.Add(entity.Id)) HostBroadcast.ToClients(_online, new EntityDiedMessage { Index = index });
@@ -88,7 +89,7 @@ namespace EmpireAtWar.Platform.Networking
                 }
 
                 _announcedDeaths.Remove(entity.Id);
-                Vector2 health = new Vector2(entity.HealthModel.HullPercentage, entity.HealthModel.ShieldPercentage);
+                Vector2 health = new Vector2(entity.Health().HullPercentage, entity.Health().ShieldPercentage);
                 if (_sentHealth.TryGetValue(entity.Id, out Vector2 sent) && sent == health) continue;
                 if (!TryCaptureHealth(entity, out UnitHealthSave save)) continue;
                 _sentHealth[entity.Id] = health;

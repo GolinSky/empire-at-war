@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Health;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Navigation;
@@ -123,13 +124,13 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < structures.Count; i++)
             {
                 AiWorldSnapshot.Entry entry = structures[i];
-                if (entry.Owner != site.Owner || entry.Entity.HealthModel.IsDestroyed ||
+                if (entry.Owner != site.Owner || entry.Entity.Status.IsDestroyed ||
                     PlanarGeometry.DistanceSquared(entry.Position, site.FacilityPosition) >
                     FACILITY_POSITION_TOLERANCE_SQUARED) continue;
                 if (_vision.IsVisible(_owner.Id, entry.Entity)) _knownSatellites.Add(entry.Id);
                 if (!_knownSatellites.Contains(entry.Id)) return false;
                 id = entry.Id;
-                durability = entry.Entity.HealthModel.Hull + entry.Entity.HealthModel.Shields;
+                durability = entry.Entity.Health().Hull + entry.Entity.Health().Shields;
                 return true;
             }
             return false;

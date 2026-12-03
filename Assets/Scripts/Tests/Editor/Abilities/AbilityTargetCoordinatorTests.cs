@@ -303,14 +303,14 @@ namespace EmpireAtWar.Tests.Editor
             private readonly IEntityFacade[] _facades;
 
             public long Id { get; }
-            public IHealthModelObserver HealthModel { get; }
+            public IEntityStatus Status { get; }
             public PlayerId Owner { get; }
 
             public FakeEntity(long id, PlayerId owner, FakeHealth health, params IEntityFacade[] facades)
             {
                 Id = id;
                 Owner = owner;
-                HealthModel = health;
+                Status = health;
                 _facades = new IEntityFacade[facades.Length + 1];
                 _facades[0] = health;
                 facades.CopyTo(_facades, 1);

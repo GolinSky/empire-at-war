@@ -33,7 +33,7 @@ namespace EmpireAtWar.Battle.Abilities
         {
             get
             {
-                if (IsComplete || _target.HealthModel.IsDestroyed) return 0f;
+                if (IsComplete || _target.Status.IsDestroyed) return 0f;
                 if (_launched) return Mathf.Max(0f, _remaining);
                 Vector3 offset = _target.GetFacade<IEntityTransformFacade>().Transform.position - _leader.Position;
                 return Mathf.Max(0f, _remaining) +
@@ -72,7 +72,7 @@ namespace EmpireAtWar.Battle.Abilities
         {
             if (IsComplete) return;
             if (!_entities.TryGetEntity(_target.Id, out IEntity current) || current != _target ||
-                _target.HealthModel.IsDestroyed || (!_launched &&
+                _target.Status.IsDestroyed || (!_launched &&
                     (_target.IsCloaked() || _leader.IsDestroyed || _caster.Modifiers.AbilitiesSuppressed ||
                         (_session.IsAuthority && _orders.CurrentOrder != UnitOrderType.Attack))))
             {
@@ -86,7 +86,7 @@ namespace EmpireAtWar.Battle.Abilities
             {
                 Transform target = _target.GetFacade<IEntityTransformFacade>().Transform;
                 _shot = Object.Instantiate(_settings.Projectile.ShotPrefab);
-                _shot.PrepareImpact(_impacts, _target.HealthModel, DamageType.PrecisionStrike,
+                _shot.PrepareImpact(_impacts, _target.Health(), DamageType.PrecisionStrike,
                     _settings.Damage, _settings.Projectile.Size.x, true);
                 _remaining = _shot.Fire(_leader.Transform, target, target, Vector3.zero, _settings.Projectile);
                 _launched = true;

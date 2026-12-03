@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Health;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -76,9 +77,9 @@ namespace EmpireAtWar.Battle.Flow
             float hullA = 0, hullB = 0;
             foreach (IEntity entity in _entities.Entities)
             {
-                if (entity.HealthModel.IsDestroyed || !entity.HealthModel.HasUnits) continue;
-                if (entity.Owner.Index == 0) { _livingA.Add(entity); hullA += entity.HealthModel.Hull; }
-                else if (entity.Owner.Index == 1) { _livingB.Add(entity); hullB += entity.HealthModel.Hull; }
+                if (entity.Status.IsDestroyed || !entity.Status.HasUnits) continue;
+                if (entity.Owner.Index == 0) { _livingA.Add(entity); hullA += entity.Health().Hull; }
+                else if (entity.Owner.Index == 1) { _livingB.Add(entity); hullB += entity.Health().Hull; }
             }
             if (_model.Setup.UseAttackMove)
             {

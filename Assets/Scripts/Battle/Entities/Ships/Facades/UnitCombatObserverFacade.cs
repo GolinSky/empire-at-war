@@ -22,7 +22,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 for (int i = 0; i < _radar.Enemies.Count; i++)
                 {
                     IEntity contact = _radar.Enemies[i];
-                    if (!contact.HealthModel.IsDestroyed && contact.HealthModel.HasUnits && IsAttacking(contact))
+                    if (!contact.Status.IsDestroyed && contact.Status.HasUnits && IsAttacking(contact))
                         return contact;
                 }
                 return null;

@@ -196,7 +196,7 @@ namespace EmpireAtWar.Battle.Orders
             Vector3 point = target.GetFacade<IEntityTransformFacade>().Transform.position;
             List<Vector3> destinations = new List<Vector3>(overflow.Count);
             foreach (IEntity unit in overflow)
-                destinations.Add(OverflowPoint(unit.GetFacade<IAttackMoveFacade>(), point, target.HealthModel.ShipClass));
+                destinations.Add(OverflowPoint(unit.GetFacade<IAttackMoveFacade>(), point, target.Status.ShipClass));
             IssueAttackMove(overflow, destinations);
         }
 
@@ -591,7 +591,7 @@ namespace EmpireAtWar.Battle.Orders
         }
 
         private static bool IsAlive(IEntity entity) =>
-            !entity.HealthModel.IsDestroyed && entity.HealthModel.HasUnits;
+            !entity.Status.IsDestroyed && entity.Status.HasUnits;
 
         private List<Vector3> Compact<TCommand>(IReadOnlyList<TCommand> commands,
             Vector3 point, Func<TCommand, Vector3> position, Func<TCommand, float> radius,

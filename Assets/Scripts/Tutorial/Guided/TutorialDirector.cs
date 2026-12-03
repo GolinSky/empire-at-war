@@ -129,7 +129,7 @@ namespace EmpireAtWar.Tutorial.Guided
         {
             List<IEntity> living = new List<IEntity>();
             foreach (long id in units)
-                if (_entities.TryGetEntity(id, out IEntity entity) && !entity.HealthModel.IsDestroyed)
+                if (_entities.TryGetEntity(id, out IEntity entity) && !entity.Status.IsDestroyed)
                     living.Add(entity);
             if (living.Count > 0) _orders.IssueAttackMove(living, _map.GetStationPosition(_player.Id));
         }

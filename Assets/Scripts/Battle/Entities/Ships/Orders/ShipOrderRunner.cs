@@ -333,7 +333,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             if (_orders.Current == UnitOrderType.Attack)
             {
                 IEntity target = _orders.Target;
-                if (target == null || target.HealthModel.IsDestroyed)
+                if (target == null || target.Status.IsDestroyed)
                 {
                     remaining = float.NaN;
                     heading = default;
@@ -367,7 +367,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             if (_orders.HoldAttackPosition || _pendingAbilityTarget != null ||
                 !_orders.Matches(UnitOrderType.Attack, target: target, offset: _orders.Offset,
                     targetHardPointId: hardPointId) ||
-                target.HealthModel.IsDestroyed) return false;
+                target.Status.IsDestroyed) return false;
             _orders.UpdateOffset(offset);
             _attackTargetState.SetData(target, ToVector(offset), hardPointId);
             RecordOrder("refresh", $"Attack on {target.Id} kept; slot updated.");
@@ -493,7 +493,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
                     _stateMachine.SetState(_navigateState);
                     break;
                 case UnitOrderType.Attack:
-                    if (_orders.Target.HealthModel.IsDestroyed)
+                    if (_orders.Target.Status.IsDestroyed)
                     {
                         Stop();
                         break;
@@ -508,7 +508,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
                     _stateMachine.SetState(_attackMoveState);
                     break;
                 case UnitOrderType.Guard:
-                    if (_orders.Target.HealthModel.IsDestroyed)
+                    if (_orders.Target.Status.IsDestroyed)
                     {
                         Stop();
                         break;
@@ -532,7 +532,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         // Only anti-strikecraft escorts chain attacks onto squadrons: a Heavy Dreadnought turned after Vultures and
         // Coyotes kill after kill (battle 2026-12-01 19:07: 103 of 266 replacements were squadrons).
         private bool MayReplaceWith(IEntity enemy) =>
-            _abilityCaster.PicksStrikecraft || !enemy.HealthModel.ShipClass.IsStrikecraft();
+            _abilityCaster.PicksStrikecraft || !enemy.Status.ShipClass.IsStrikecraft();
 
         private IEntity FindReplacement()
         {
@@ -555,9 +555,9 @@ namespace EmpireAtWar.Battle.Entities.Ships
             }
 
             IEntity own = ShipEngagement.FindNearestEnemy(_ownCandidates, _movement, _weapon, deadClass);
-            if (own != null && own.HealthModel.ShipClass == deadClass) return own;
+            if (own != null && own.Status.ShipClass == deadClass) return own;
             IEntity team = ShipEngagement.FindNearestEnemy(_teamCandidates, _movement, _weapon, deadClass);
-            return team != null && team.HealthModel.ShipClass == deadClass ? team : own ?? team;
+            return team != null && team.Status.ShipClass == deadClass ? team : own ?? team;
         }
 
         public float GetEngagementRange(ShipClass targetClass) => _weapon.GetEngagementRange(targetClass);
@@ -629,7 +629,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 return;
             }
 
-            if (_orders.Current == UnitOrderType.Attack && _orders.Target.HealthModel.IsDestroyed)
+            if (_orders.Current == UnitOrderType.Attack && _orders.Target.Status.IsDestroyed)
             {
                 RecordOrder("complete", "Attack target destroyed; checking contacts in weapons reach.");
                 IEntity nextTarget = FindReplacement();
@@ -651,12 +651,12 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 RecordOrder("complete", "Attack target left weapons reach; attack-moving to the fight.");
                 IEntity lost = _orders.Target;
                 Vector3 fight = lost.GetFacade<IEntityTransformFacade>().Transform.position;
-                Issue(UnitOrderType.AttackMove, ToPoint(GetFightApproach(fight, lost.HealthModel.ShipClass)),
+                Issue(UnitOrderType.AttackMove, ToPoint(GetFightApproach(fight, lost.Status.ShipClass)),
                     engagement: new AttackMoveEngagement());
                 return;
             }
 
-            RecordOrder("complete", _orders.Target != null && _orders.Target.HealthModel.IsDestroyed
+            RecordOrder("complete", _orders.Target != null && _orders.Target.Status.IsDestroyed
                 ? "Target destroyed; no replacement order." : "State completed; returning to Idle.");
             // Idle never gives itself an order: only the player or the AI moves it again.
             _orders.Clear();

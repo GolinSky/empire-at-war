@@ -36,7 +36,7 @@ namespace EmpireAtWar.Battle.Orders
             if (!_holders.TryGetValue(target.Id, out List<IEntity> holders)) return 0;
             int count = 0;
             foreach (IEntity holder in holders)
-                if (!holder.HealthModel.IsDestroyed && holder.HealthModel.HasUnits &&
+                if (!holder.Status.IsDestroyed && holder.Status.HasUnits &&
                     holder.IsSquadron() == isSquadron && _relations.IsAllied(team, holder.Owner)) count++;
             return count;
         }

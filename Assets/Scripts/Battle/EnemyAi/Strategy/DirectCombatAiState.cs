@@ -16,7 +16,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             return false;
         }
         public int ActiveShipCount => _entities.Entities.Count(entity =>
-            entity.Owner == _owner.Id && !entity.HealthModel.IsDestroyed);
+            entity.Owner == _owner.Id && !entity.Status.IsDestroyed);
         // Direct combat attacks without rating fights, so the reinforcement budget has no reader.
         public void ReportReinforcementBudget(EnemyReinforcementBudget budget) { }
         public DirectCombatAiState(IEntityLocator entities, PlayerSlot owner) { _entities = entities; _owner = owner; }

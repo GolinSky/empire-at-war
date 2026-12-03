@@ -592,10 +592,10 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         private void HandleEnemyAdded(ObservableList<IEntity> sender, ListChangedEventArgs<IEntity> args)
         {
             IEntity entity = args.item;
-            if (entity.HealthModel.HasUnits && entity.TryGetFacade(out IDamageableFacade healthFacade) &&
+            if (entity.Status.HasUnits && entity.TryGetFacade(out IDamageableFacade healthFacade) &&
                 !_weapon.HasTarget(healthFacade))
             {
-                _weapon.AddTarget(new TargetGroup(entity.HealthModel, healthFacade, HardPointType.Any, entity),
+                _weapon.AddTarget(new TargetGroup(entity.Health(), healthFacade, HardPointType.Any, entity),
                     AttackType.Base);
             }
 

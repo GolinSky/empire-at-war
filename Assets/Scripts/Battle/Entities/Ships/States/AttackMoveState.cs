@@ -291,7 +291,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             Vector3 position = _movement.CurrentPosition;
             Vector3 offset = PlanarGeometry.Flatten(position - target);
             float distance = offset.magnitude;
-            float range = _weapon.GetEngagementRange(_facingTarget.HealthModel.ShipClass);
+            float range = _weapon.GetEngagementRange(_facingTarget.Status.ShipClass);
             _outOfReachAge = 0f;
             if (distance <= range) return;
             // Battle 2026-12-01 18:04: a Gladiator re-sent the same refused close-in every 4 s without moving.
@@ -350,8 +350,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
             for (int i = 0; i < enemies.Count; i++)
             {
                 IEntity enemy = enemies[i];
-                ShipClass enemyClass = enemy.HealthModel.ShipClass;
-                if (enemyClass.IsStrikecraft() || enemy.HealthModel.IsDestroyed || !enemy.HealthModel.HasUnits) continue;
+                ShipClass enemyClass = enemy.Status.ShipClass;
+                if (enemyClass.IsStrikecraft() || enemy.Status.IsDestroyed || !enemy.Status.HasUnits) continue;
                 Vector3 enemyPosition = enemy.GetFacade<IEntityTransformFacade>().Transform.position;
                 bool inReach = isHolding
                     ? ShipEngagement.CanEngage(enemy, _movement, _weapon, isHolding: true)
@@ -380,8 +380,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
             {
                 IEntity enemy = enemies[i];
                 // Strikecraft swarm everywhere; they never stop a warship's approach.
-                if (enemy.HealthModel.ShipClass.IsStrikecraft() || enemy.HealthModel.IsDestroyed ||
-                    !enemy.HealthModel.HasUnits) continue;
+                if (enemy.Status.ShipClass.IsStrikecraft() || enemy.Status.IsDestroyed ||
+                    !enemy.Status.HasUnits) continue;
                 if (ShipEngagement.IsInRange(_movement, _weapon, enemy,
                         enemy.GetFacade<IEntityTransformFacade>().Transform.position) &&
                     _weapon.MainBatteryReaches(enemy, ShipEngagement.ContactDistance(_movement, enemy), 1f, false))
@@ -398,7 +398,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             for (int i = 0; i < enemies.Count; i++)
             {
                 IEntity enemy = enemies[i];
-                if (!enemy.HealthModel.ShipClass.IsStrikecraft() &&
+                if (!enemy.Status.ShipClass.IsStrikecraft() &&
                     ShipEngagement.CanEngage(enemy, _movement, _weapon, isHolding: true)) return true;
             }
 

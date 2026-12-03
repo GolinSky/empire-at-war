@@ -20,9 +20,9 @@ namespace EmpireAtWar.Platform.Saves
         public void Capture(BattleSave save)
         {
             // Destroyed targets are omitted from the entity snapshot, and cannot receive another hit.
-            save.SuperWeaponSalvos = _fire.Salvos.Where(salvo => !salvo.Target.HealthModel.IsDestroyed)
+            save.SuperWeaponSalvos = _fire.Salvos.Where(salvo => !salvo.Target.Status.IsDestroyed)
                 .Select(SuperWeaponSalvoSave.From).ToArray();
-            save.SuperWeaponStuns = _fire.Stuns.Where(stun => !stun.Target.HealthModel.IsDestroyed)
+            save.SuperWeaponStuns = _fire.Stuns.Where(stun => !stun.Target.Status.IsDestroyed)
                 .Select(SuperWeaponStunSave.From).ToArray();
         }
 

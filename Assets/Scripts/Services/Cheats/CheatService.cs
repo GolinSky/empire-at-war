@@ -161,7 +161,7 @@ namespace EmpireAtWar.Services.Cheats
             int destroyed = 0;
             foreach (IEntity entity in _ownEntities)
             {
-                if (!entity.HealthModel.IsDestroyed &&
+                if (!entity.Status.IsDestroyed &&
                     entity.TryGetFacade(out IDestroyFacade destroyFacade))
                 {
                     destroyFacade.Destroy();
@@ -183,7 +183,7 @@ namespace EmpireAtWar.Services.Cheats
             int damaged = 0;
             foreach (IEntity entity in _selectedEntities)
             {
-                IHealthModelObserver health = entity.HealthModel;
+                IHealthModelObserver health = entity.Health();
                 if (health.IsDestroyed || health.HullPercentage <= 0f ||
                     !entity.TryGetFacade(out IDamageableFacade healthFacade)) continue;
 

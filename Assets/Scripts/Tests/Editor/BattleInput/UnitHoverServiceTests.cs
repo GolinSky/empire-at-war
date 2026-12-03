@@ -162,7 +162,7 @@ namespace EmpireAtWar.Tests.Editor
             public long Id { get; }
             public PlayerId Owner => TestPlayers.Human;
             public HealthStub Health { get; } = new HealthStub();
-            public IHealthModelObserver HealthModel => Health;
+            public IEntityStatus Status => Health;
             public bool IsHiddenByFog { get; set; }
             public List<bool> Changes { get; } = new List<bool>();
             public EntityStub(long id) => Id = id;

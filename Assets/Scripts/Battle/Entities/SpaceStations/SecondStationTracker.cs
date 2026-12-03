@@ -34,15 +34,15 @@ namespace EmpireAtWar.Battle.Entities.SpaceStations
         {
             _entities.EntityAdded -= HandleEntityAdded;
             _entities.EntityRemoved -= HandleEntityRemoved;
-            if (_station != null) _station.HealthModel.OnDestroy -= HandleLost;
+            if (_station != null) _station.Status.OnDestroy -= HandleLost;
         }
 
         private void HandleEntityAdded(IEntity entity)
         {
             if (entity.Owner != _owner.Id || !entity.TryGetFacade(out ISecondStationFacade _) ||
-                entity.HealthModel.IsDestroyed) return;
+                entity.Status.IsDestroyed) return;
             _station = entity;
-            _station.HealthModel.OnDestroy += HandleLost;
+            _station.Status.OnDestroy += HandleLost;
             _model.IsBuilt = true;
         }
 
@@ -53,7 +53,7 @@ namespace EmpireAtWar.Battle.Entities.SpaceStations
 
         private void HandleLost()
         {
-            _station.HealthModel.OnDestroy -= HandleLost;
+            _station.Status.OnDestroy -= HandleLost;
             _station = null;
             _model.HandleLost();
         }

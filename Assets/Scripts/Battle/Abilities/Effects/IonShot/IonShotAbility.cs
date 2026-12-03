@@ -37,7 +37,7 @@ namespace EmpireAtWar.Battle.Abilities
         {
             _target = target;
             _targetModifiers = target.GetFacade<ICombatModifiersFacade>().Modifiers;
-            IHardPointModel targetUnit = target.HealthModel.GetShipUnits(HardPointType.Any)[0];
+            IHardPointModel targetUnit = target.Health().GetShipUnits(HardPointType.Any)[0];
             bool fired = false;
             foreach (IHardPointModel member in caster.Health.GetShipUnits(HardPointType.Any))
             {
@@ -56,7 +56,7 @@ namespace EmpireAtWar.Battle.Abilities
         public void Advance(float deltaTime)
         {
             if (_complete) return;
-            if (_target.HealthModel.IsDestroyed)
+            if (_target.Status.IsDestroyed)
             {
                 _complete = true;
                 return;

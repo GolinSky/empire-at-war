@@ -24,7 +24,7 @@ namespace EmpireAtWar.Battle.Abilities
             target.HullTier() > 0 && target.HullTier() < caster.HullTier();
 
         public bool CanTarget(IAbilityCasterFacade caster, IEntity target) =>
-            CanTarget(caster.Entity.HealthModel.ShipClass, target.HealthModel.ShipClass) &&
+            CanTarget(caster.Entity.Status.ShipClass, target.Status.ShipClass) &&
             target.TryGetFacade(out ICombatModifiersFacade _);
 
         public override IShipAbility CreateAbility(ShipAbilityDependencies dependencies) =>

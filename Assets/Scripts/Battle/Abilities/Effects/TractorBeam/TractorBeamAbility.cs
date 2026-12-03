@@ -20,7 +20,7 @@ namespace EmpireAtWar.Battle.Abilities
         private BeamShot _view;
         private float _range;
 
-        public bool IsComplete => _hardPoint.IsDestroyed || _target.HealthModel.IsDestroyed || _target.IsCloaked() || _targetTransform == null ||
+        public bool IsComplete => _hardPoint.IsDestroyed || _target.Status.IsDestroyed || _target.IsCloaked() || _targetTransform == null ||
             _caster.Modifiers.AbilitiesSuppressed ||
             !ShipAbilityRange.IsInRange(_caster, _target, _range);
 

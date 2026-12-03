@@ -76,7 +76,7 @@ namespace EmpireAtWar.Battle.Abilities
             int count = 0;
             foreach (IEntity entity in _entities.Entities)
             {
-                if (!_relations.IsHostile(owner, entity.Owner) || entity.HealthModel.IsDestroyed ||
+                if (!_relations.IsHostile(owner, entity.Owner) || entity.Status.IsDestroyed ||
                     !entity.TryGetFacade(out ISquadronMembersFacade squadron) || entity.IsCloaked()) continue;
                 IReadOnlyList<IHardPointModel> members = squadron.Members;
                 for (int i = 0; i < members.Count; i++)
@@ -137,8 +137,8 @@ namespace EmpireAtWar.Battle.Abilities
             // Snapshot before damage callbacks can remove or pool entities and their members.
             foreach (IEntity entity in _entities.Entities)
             {
-                if (!_relations.IsHostile(bomb.Owner, entity.Owner) || entity.HealthModel.IsDestroyed ||
-                    !entity.HealthModel.HasUnits || !entity.TryGetFacade(out IDamageableFacade health)) continue;
+                if (!_relations.IsHostile(bomb.Owner, entity.Owner) || entity.Status.IsDestroyed ||
+                    !entity.Status.HasUnits || !entity.TryGetFacade(out IDamageableFacade health)) continue;
                 if (entity.TryGetFacade(out ISquadronMembersFacade squadron))
                 {
                     foreach (IHardPointModel member in squadron.Members)
@@ -158,7 +158,7 @@ namespace EmpireAtWar.Battle.Abilities
                     float hullDistance = Mathf.Max(0f, centreDistance - ShipAbilityRange.FootprintRadius(entity));
                     if (!IsInBand(hullDistance, previous, front) || !bomb.Hit.Add((entity.Id, SHIP_MEMBER_ID, 0)))
                         continue;
-                    IReadOnlyList<IReadOnlyHardPointModel> hardPoints = entity.HealthModel.HardPointModels;
+                    IReadOnlyList<IReadOnlyHardPointModel> hardPoints = entity.Health().HardPointModels;
                     int id = 0;
                     for (int i = 0; i < hardPoints.Count; i++)
                     {
@@ -173,7 +173,7 @@ namespace EmpireAtWar.Battle.Abilities
             foreach (var hit in _hits)
             {
                 if (!_entities.TryGetEntity(hit.Entity.Id, out IEntity current) || current != hit.Entity ||
-                    current.HealthModel.IsDestroyed) continue;
+                    current.Status.IsDestroyed) continue;
                 if (hit.Member != null &&
                     (hit.Member.IsDestroyed || hit.Member.Generation != hit.Generation ||
                      current.GetFacade<ISquadronMembersFacade>().Members[hit.Id] != hit.Member)) continue;

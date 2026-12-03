@@ -12,6 +12,6 @@ namespace EmpireAtWar.Battle.Orders
         public FocusFireCaps(UnitOrderSettings settings) => _settings = settings;
 
         public int GetCap(IEntity target, bool isSquadron) =>
-            _settings.GetFocusFireCap(target.HealthModel.ShipClass, isSquadron);
+            _settings.GetFocusFireCap(target.Status.ShipClass, isSquadron);
     }
 }

@@ -186,7 +186,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool IsFightingElsewhere(Vector3 requestPoint)
         {
             GameEntity threat = Context.LocalThreatTarget;
-            if (!Context.Snapshot.HasLocalThreat || threat == null || threat.HealthModel.IsDestroyed ||
+            if (!Context.Snapshot.HasLocalThreat || threat == null || threat.Status.IsDestroyed ||
                 !threat.TryGetFacade(out IEntityTransformFacade transform)) return false;
             Vector3 offset = transform.Transform.position - requestPoint;
             offset.y = 0f;

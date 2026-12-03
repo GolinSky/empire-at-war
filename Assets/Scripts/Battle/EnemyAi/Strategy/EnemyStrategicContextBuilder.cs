@@ -363,7 +363,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             position = default;
             if (!_stationPressure.HasPressure ||
                 !_entityLocator.TryGetEntity(_stationPressure.StationId, out GameEntity station) ||
-                station.HealthModel.IsDestroyed) return false;
+                station.Status.IsDestroyed) return false;
             position = station.GetFacade<IEntityTransformFacade>().Transform.position;
             return true;
         }
@@ -834,7 +834,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             IReadOnlyList<AiWorldSnapshot.Entry> structures = _worldSnapshot.RaidStructures;
             for (int i = 0; i < structures.Count; i++)
                 if (structures[i].IsMiningFacility && structures[i].Owner == _owner.Id &&
-                    !structures[i].Entity.HealthModel.IsDestroyed) return true;
+                    !structures[i].Entity.Status.IsDestroyed) return true;
             return false;
         }
 
@@ -858,7 +858,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             force.Clear();
             if (!_entityLocator.TryGetEntity(ship.EntityId, out GameEntity entity) ||
-                entity.HealthModel.IsDestroyed || !entity.HealthModel.HasUnits) return false;
+                entity.Status.IsDestroyed || !entity.Status.HasUnits) return false;
             _forceBuilder.AddUnit(force, entity);
             return true;
         }
@@ -966,7 +966,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 float candidate = PlanarDistance(station, ToVector(sighting.Position));
                 if (candidate > LOCAL_ENGAGEMENT_RADIUS || candidate >= distance ||
                     !_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity entity) ||
-                    entity.HealthModel.IsDestroyed || entity.IsCloaked() || !_vision.IsVisible(_owner.Id, entity)) continue;
+                    entity.Status.IsDestroyed || entity.IsCloaked() || !_vision.IsVisible(_owner.Id, entity)) continue;
                 nearest = entity;
                 distance = candidate;
             }
@@ -1266,7 +1266,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < bases.Count; i++)
             {
                 AiWorldSnapshot.Entry station = bases[i];
-                if (!_playerRoster.IsAllied(_owner.Id, station.Owner) || station.Entity.HealthModel.IsDestroyed) continue;
+                if (!_playerRoster.IsAllied(_owner.Id, station.Owner) || station.Entity.Status.IsDestroyed) continue;
                 int platforms = CountTeamPlatforms(station.Position);
                 float distance = PlanarDistance(station.Position, origin);
                 if (platforms < bestPlatforms || platforms == bestPlatforms && distance >= bestDistance) continue;
@@ -1289,7 +1289,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < structures.Count; i++)
             {
                 AiWorldSnapshot.Entry entry = structures[i];
-                if (_playerRoster.IsAllied(_owner.Id, entry.Owner) && !entry.Entity.HealthModel.IsDestroyed &&
+                if (_playerRoster.IsAllied(_owner.Id, entry.Owner) && !entry.Entity.Status.IsDestroyed &&
                     entry.Entity.TryGetFacade(out IStructureKindFacade structure) &&
                     structure.Kind == StructureKind.DefendPlatform &&
                     PlanarDistance(entry.Position, station) <= LAST_STAND_PLATFORM_REACH) count++;
@@ -1327,14 +1327,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             _reachExcluded.Clear();
             foreach (IShipEntity ship in ships)
             {
-                if (!_entityLocator.TryGetEntity(ship.EntityId, out GameEntity entity) || entity.HealthModel.IsDestroyed ||
-                    !entity.HealthModel.HasUnits) continue;
+                if (!_entityLocator.TryGetEntity(ship.EntityId, out GameEntity entity) || entity.Status.IsDestroyed ||
+                    !entity.Status.HasUnits) continue;
                 _forceBuilder.AddUnit(_fleetForce, entity);
                 UnitTypeId unitType = entity.GetFacade<IUnitTypeFacade>().UnitTypeId;
                 fleetValue += _forceBuilder.GetProfile(unitType).Price;
                 _reachExcluded.Add(entity.Id);
                 if (_faction.CurrentLevel >= 4 && unitType.IsShip &&
-                    _faction.IsAssaultCapital(unitType.ShipType, entity.HealthModel.ShipClass)) fleetCapitals++;
+                    _faction.IsAssaultCapital(unitType.ShipType, entity.Status.ShipClass)) fleetCapitals++;
             }
             FleetAssaultCapitals = fleetCapitals;
             PlayerId focusEnemy = FindFocusEnemy(origin);
@@ -1466,7 +1466,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 {
                     IShipEntity ship = ships[i];
                     if (_entityLocator.TryGetEntity(ship.EntityId, out GameEntity entity) &&
-                        !entity.HealthModel.IsDestroyed)
+                        !entity.Status.IsDestroyed)
                     {
                         _ownShips.Add(ship);
                     }
@@ -1485,7 +1485,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (_groupScoped) _ownShipIds.Add(ship.EntityId);
                 if (!_entityLocator.TryGetEntity(ship.EntityId, out GameEntity shipEntity)) continue;
-                IHealthModelObserver health = shipEntity.HealthModel;
+                IHealthModelObserver health = shipEntity.Health();
                 if (_faction.CurrentLevel >= 4 && shipEntity.TryGetFacade(out IUnitTypeFacade unit) && unit.UnitTypeId.IsShip &&
                     _faction.ShipFactionData.TryGetValue(unit.UnitTypeId.ShipType, out FactionData data))
                 {
@@ -1761,7 +1761,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 #endif
             GameEntity blockingFacility = null;
             if (captureObjective?.BlockingFacilityId is long facilityId &&
-                _entityLocator.TryGetEntity(facilityId, out GameEntity facility) && !facility.HealthModel.IsDestroyed)
+                _entityLocator.TryGetEntity(facilityId, out GameEntity facility) && !facility.Status.IsDestroyed)
                 blockingFacility = facility;
             // X2: a zone force with a capture objective has no guard site, but ships with no task still need a point to
             // hold: the zone's staging point, else home. The decision still sees no guard site.
@@ -1818,7 +1818,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < airWing.LaunchedCount; i++)
             {
                 if (!_entityLocator.TryGetEntity(airWing.GetLaunched(i).EntityId, out GameEntity squadron) ||
-                    squadron.HealthModel.IsDestroyed || !squadron.HealthModel.HasUnits ||
+                    squadron.Status.IsDestroyed || !squadron.Status.HasUnits ||
                     squadron.GetFacade<IUnitOrderObserverFacade>().CurrentOrder != UnitOrderType.Guard) continue;
                 _forceBuilder.AddUnit(force, squadron);
             }
@@ -1847,7 +1847,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 float score = GetTargetScore(origin, ToVector(sighting.Position));
                 bool isShip = sighting.UnitTypeId.IsShip;
                 if (!_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity entity) ||
-                    entity.HealthModel.IsDestroyed || !entity.HealthModel.HasUnits || entity.IsCloaked() ||
+                    entity.Status.IsDestroyed || !entity.Status.HasUnits || entity.IsCloaked() ||
                     !_vision.IsVisible(_owner.Id, entity))
                 {
                     continue;
@@ -1886,8 +1886,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                     _intel.GetConfidence(sighting, now) <= 0f ||
                     PlanarDistance(origin, ToVector(sighting.Position)) > LOCAL_ENGAGEMENT_RADIUS ||
                     !_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity entity) ||
-                    entity.HealthModel.IsDestroyed || entity.IsCloaked() || !_vision.IsVisible(_owner.Id, entity)) continue;
-                IHealthModelObserver health = entity.HealthModel;
+                    entity.Status.IsDestroyed || entity.IsCloaked() || !_vision.IsVisible(_owner.Id, entity)) continue;
+                IHealthModelObserver health = entity.Health();
                 float remaining = health.Hull + health.Shields;
                 if (remaining >= durability ||
                     CombatMatchup.TimeToDestroyTarget(_localOwnForce, health.ShipClass, health.Hull, health.Shields,
@@ -1902,7 +1902,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (AiWorldSnapshot.Entry entry in _worldSnapshot.RaidStructures)
             {
                 if (!entry.IsMiningFacility || !_playerRoster.IsHostile(_owner.Id, entry.Owner) ||
-                    entry.Entity.HealthModel.IsDestroyed || !_vision.IsVisible(_owner.Id, entry.Entity)) continue;
+                    entry.Entity.Status.IsDestroyed || !_vision.IsVisible(_owner.Id, entry.Entity)) continue;
                 float candidate = PlanarDistance(origin, entry.Position);
                 if (candidate > distance) continue;
                 distance = candidate;
@@ -1946,7 +1946,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < raidStructures.Count; i++)
             {
                 AiWorldSnapshot.Entry entry = raidStructures[i];
-                if (!_playerRoster.IsHostile(_owner.Id, entry.Owner) || entry.Entity.HealthModel.IsDestroyed)
+                if (!_playerRoster.IsHostile(_owner.Id, entry.Owner) || entry.Entity.Status.IsDestroyed)
                 {
                     continue;
                 }
@@ -2080,7 +2080,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (!sighting.UnitTypeId.IsShip ||
                     _intel.GetConfidence(sighting, now) <= 0f ||
                     !_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity entity) ||
-                    entity.HealthModel.IsDestroyed || !entity.HealthModel.HasUnits ||
+                    entity.Status.IsDestroyed || !entity.Status.HasUnits ||
                     entity.IsCloaked() ||
                     !_vision.IsVisible(_owner.Id, entity))
                 {
@@ -2742,7 +2742,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             float alliedIncome = BASE_INCOME_ESTIMATE;
             foreach (AiWorldSnapshot.Entry structure in _worldSnapshot.RaidStructures)
                 if (structure.IsMiningFacility && _playerRoster.IsAllied(_owner.Id, structure.Owner) &&
-                    !structure.Entity.HealthModel.IsDestroyed)
+                    !structure.Entity.Status.IsDestroyed)
                     alliedIncome += structure.Entity.GetFacade<IMiningFacilityFacade>().GrossIncome;
             int livingAllies = Mathf.Max(1, CountLivingAlliedPlayers());
             _ownIncome = alliedIncome / livingAllies;
@@ -2942,7 +2942,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             _livingAllies.Clear();
             foreach (AiWorldSnapshot.Entry station in _worldSnapshot.Bases)
-                if (_playerRoster.IsAllied(_owner.Id, station.Owner) && !station.Entity.HealthModel.IsDestroyed)
+                if (_playerRoster.IsAllied(_owner.Id, station.Owner) && !station.Entity.Status.IsDestroyed)
                     _livingAllies.Add(station.Owner);
             return _livingAllies.Count;
         }
@@ -2969,7 +2969,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (!_entityLocator.TryGetEntity(ships[i].EntityId, out GameEntity ship) ||
                     !ship.TryGetFacade(out IUnitTypeFacade type)) continue;
-                IHealthModelObserver health = ship.HealthModel;
+                IHealthModelObserver health = ship.Health();
                 UnitStrengthMark mark = _forceBuilder.GetStrengthMark(type.UnitTypeId);
                 own += mark.Offense * mark.LiveShare(health.Hull, health.Shields,
                     ForceCompositionBuilder.GetOffenseScale(health));
@@ -2999,10 +2999,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < ships.Count; i++)
             {
                 if (!_entityLocator.TryGetEntity(ships[i].EntityId, out GameEntity ship) ||
-                    ship.HealthModel.IsDestroyed || !ship.TryGetFacade(out IUnitTypeFacade type) ||
+                    ship.Status.IsDestroyed || !ship.TryGetFacade(out IUnitTypeFacade type) ||
                     !type.UnitTypeId.IsShip ||
                     !_faction.ShipFactionData.TryGetValue(type.UnitTypeId.ShipType, out FactionData data)) continue;
-                IHardPointModel[] engines = ship.HealthModel.GetShipUnits(HardPointType.Engines);
+                IHardPointModel[] engines = ship.Health().GetShipUnits(HardPointType.Engines);
                 bool enginesDestroyed = engines.Length > 0;
                 for (int e = 0; e < engines.Length && enginesDestroyed; e++) enginesDestroyed = engines[e].IsDestroyed;
                 if (!enginesDestroyed) continue;
@@ -3052,7 +3052,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             context.AssaultStaging = null;
             GameEntity station = context.EnemyBaseTarget;
-            if (station == null || station.HealthModel.IsDestroyed || context.Ships.Count == 0)
+            if (station == null || station.Status.IsDestroyed || context.Ships.Count == 0)
             {
                 LeaveTeamAssault();
                 return;
@@ -3114,7 +3114,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 AiWorldSnapshot.Entry station = bases[i];
                 if (station.Owner == _owner.Id || !_playerRoster.IsAllied(_owner.Id, station.Owner) ||
                     _playerRoster.Get(station.Owner).IsAi) continue;
-                IHealthModelObserver health = station.Entity.HealthModel;
+                IHealthModelObserver health = station.Entity.Health();
                 if (health.IsDestroyed)
                 {
                     _teamPicture.Cooperation.ClearDefense(station.Owner);
@@ -3157,7 +3157,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     if (!sighting.UnitTypeId.IsShip || !_playerRoster.IsHostile(_owner.Id, sighting.Owner) ||
                         _intel.GetConfidence(sighting, now) <= 0f ||
                         !_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity hostile) ||
-                        hostile.HealthModel.IsDestroyed ||
+                        hostile.Status.IsDestroyed ||
                         !hostile.TryGetFacade(out IUnitCombatObserverFacade combat) ||
                         PlanarDistance(ship.WorldPosition, ToVector(sighting.Position)) >
                         combat.WeaponRange + ship.NavigationRadius) continue;
@@ -3197,7 +3197,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < bases.Count && _allyHumanShips.Count > 0; i++)
             {
                 AiWorldSnapshot.Entry station = bases[i];
-                if (!_playerRoster.IsHostile(_owner.Id, station.Owner) || station.Entity.HealthModel.IsDestroyed) continue;
+                if (!_playerRoster.IsHostile(_owner.Id, station.Owner) || station.Entity.Status.IsDestroyed) continue;
                 AllySiegeEvidence evidence = GetSiegeEvidence(station, out int humanShips);
                 _siegeLatch.Observe(station.Id, evidence, humanShips, PlanarDistance(origin, station.Position), now);
                 if (station.Id == _siegeLatch.StationId) latched = station.Entity;
@@ -3257,7 +3257,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             distance = 0f;
             if (target == station.Entity) return true;
-            if (target.HealthModel.IsDestroyed || !_playerRoster.IsHostile(_owner.Id, target.Owner) ||
+            if (target.Status.IsDestroyed || !_playerRoster.IsHostile(_owner.Id, target.Owner) ||
                 !_playerRoster.IsAllied(station.Owner, target.Owner) ||
                 !target.TryGetFacade(out IEntityTransformFacade transform)) return false;
             distance = PlanarDistance(transform.Transform.position, station.Position);
@@ -3294,7 +3294,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 float distance = PlanarDistance(origin, position);
                 if (distance >= bestDistance ||
                     !_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity entity) ||
-                    entity.HealthModel.IsDestroyed || entity.IsCloaked()) continue;
+                    entity.Status.IsDestroyed || entity.IsCloaked()) continue;
                 best = entity;
                 bestDistance = distance;
             }
@@ -3303,7 +3303,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < structures.Count; i++)
             {
                 AiWorldSnapshot.Entry entry = structures[i];
-                if (!_playerRoster.IsHostile(_owner.Id, entry.Owner) || entry.Entity.HealthModel.IsDestroyed ||
+                if (!_playerRoster.IsHostile(_owner.Id, entry.Owner) || entry.Entity.Status.IsDestroyed ||
                     PlanarDistance(entry.Position, stationPosition) > BASE_EXCLUSION_MARGIN ||
                     !entry.Entity.TryGetFacade(out IStructureKindFacade structure) ||
                     structure.Kind != StructureKind.DefendPlatform || !_vision.IsVisible(_owner.Id, entry.Entity)) continue;
@@ -3362,7 +3362,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 // Ships join the service before their entity is registered.
                 if (ship.Owner == owner &&
                     _entityLocator.TryGetEntity(ship.EntityId, out GameEntity entity) &&
-                    !entity.HealthModel.IsDestroyed)
+                    !entity.Status.IsDestroyed)
                 {
                     _ownShips.Add(ship);
                 }
@@ -3446,7 +3446,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (!_ownShipIds.Contains(id)) _goneShipIds.Add(id);
             foreach (long id in _goneShipIds)
             {
-                if (!_entityLocator.TryGetEntity(id, out GameEntity entity) || entity.HealthModel.IsDestroyed)
+                if (!_entityLocator.TryGetEntity(id, out GameEntity entity) || entity.Status.IsDestroyed)
                 {
                     _lastDeathPosition = _lastShipPositions[id];
                     _lastDeathTime = now;
@@ -3506,7 +3506,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         private bool IsHostileGone(long entityId) =>
-            !_entityLocator.TryGetEntity(entityId, out GameEntity entity) || entity.HealthModel.IsDestroyed;
+            !_entityLocator.TryGetEntity(entityId, out GameEntity entity) || entity.Status.IsDestroyed;
 
         // A strike ship pulling back in a hit-and-run cycle is not a retreat of the group.
         private bool IsRetreating(IReadOnlyList<IShipEntity> ships)
@@ -3534,8 +3534,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (!sighting.UnitTypeId.IsShip || !_playerRoster.IsHostile(_owner.Id, sighting.Owner) ||
                     _intel.GetConfidence(sighting, now) <= 0f ||
                     !_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity entity) ||
-                    entity.HealthModel.IsDestroyed || entity.IsCloaked() ||
-                    !EnemyStrikeGroupRules.IsStrikeTargetClass(entity.HealthModel.ShipClass)) continue;
+                    entity.Status.IsDestroyed || entity.IsCloaked() ||
+                    !EnemyStrikeGroupRules.IsStrikeTargetClass(entity.Status.ShipClass)) continue;
                 // The struck ship stays the target while it lives and is known, also out of sight and out of range.
                 if (ReferenceEquals(entity, previous))
                 {
@@ -3586,7 +3586,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < structures.Count; i++)
             {
                 AiWorldSnapshot.Entry entry = structures[i];
-                if (!_playerRoster.IsAllied(_owner.Id, entry.Owner) || entry.Entity.HealthModel.IsDestroyed ||
+                if (!_playerRoster.IsAllied(_owner.Id, entry.Owner) || entry.Entity.Status.IsDestroyed ||
                     !entry.Entity.TryGetFacade(out IRepairSourceFacade source) || !source.CanRepair) continue;
                 float distance = PlanarDistance(origin, entry.Position);
                 if (distance >= bestDistance) continue;
@@ -3607,7 +3607,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         // Behind the own station as seen from the threat, at the first clear point on that side.
         private void AddStationFallback(Vector3 origin, GameEntity target, float shipRadius)
         {
-            if (_builtOwnBase == null || _builtOwnBase.HealthModel.IsDestroyed) return;
+            if (_builtOwnBase == null || _builtOwnBase.Status.IsDestroyed) return;
             Vector3 station = _builtOwnBase.GetFacade<IEntityTransformFacade>().Transform.position;
             float stationRadius = _builtOwnBase.GetFacade<INavigationFootprintFacade>().NavigationRadius;
             Vector3 threat = _stationPressure.HasPressure && _stationPressure.HasThreatPosition
@@ -3724,7 +3724,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     if (!_playerRoster.IsHostile(_owner.Id, sighting.Owner) ||
                         _intel.GetConfidence(sighting, now) <= 0f ||
                         !_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity hostile) ||
-                        hostile.HealthModel.IsDestroyed || !hostile.HealthModel.HasUnits || hostile.IsCloaked() ||
+                        hostile.Status.IsDestroyed || !hostile.Status.HasUnits || hostile.IsCloaked() ||
                         !hostile.TryGetFacade(out IUnitCombatObserverFacade combat)) continue;
                     bool attackingBase = combat.IsAttacking(ownBase);
                     if (!_vision.IsVisible(_owner.Id, hostile) && !(recentlyDamaged && attackingBase)) continue;
@@ -3759,7 +3759,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (ownBase == null) _stationPressure.Reset();
             else
             {
-                IHealthModelObserver health = ownBase.HealthModel;
+                IHealthModelObserver health = ownBase.Health();
                 float maximum = ownBase.GetFacade<IStationDurabilityFacade>().MaximumDurability;
                 _stationPressure.Update(ownBase.Id, health.Hull + health.Shields, maximum, now,
                     stationTarget == null ? 0 : stationTarget.Id);
@@ -3785,7 +3785,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < bases.Count; i++)
             {
                 AiWorldSnapshot.Entry station = bases[i];
-                if (!_playerRoster.IsAllied(_owner.Id, station.Owner) || station.Entity.HealthModel.IsDestroyed ||
+                if (!_playerRoster.IsAllied(_owner.Id, station.Owner) || station.Entity.Status.IsDestroyed ||
                     ReferenceEquals(station.Entity, ownBase)) continue;
                 _teamAssets.Add(station);
             }
@@ -3793,7 +3793,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < structures.Count; i++)
             {
                 AiWorldSnapshot.Entry platform = structures[i];
-                if (_playerRoster.IsAllied(_owner.Id, platform.Owner) && !platform.Entity.HealthModel.IsDestroyed &&
+                if (_playerRoster.IsAllied(_owner.Id, platform.Owner) && !platform.Entity.Status.IsDestroyed &&
                     platform.Entity.TryGetFacade(out IStructureKindFacade structure) &&
                     structure.Kind == StructureKind.DefendPlatform && IsNearTeamStation(platform.Position))
                     _teamAssets.Add(platform);
@@ -3808,7 +3808,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (!_playerRoster.IsHostile(_owner.Id, sighting.Owner) || _intel.GetConfidence(sighting, now) <= 0f ||
                     !_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity hostile) ||
-                    hostile.HealthModel.IsDestroyed || !hostile.HealthModel.HasUnits || hostile.IsCloaked() ||
+                    hostile.Status.IsDestroyed || !hostile.Status.HasUnits || hostile.IsCloaked() ||
                     !_vision.IsVisible(_owner.Id, hostile) ||
                     !hostile.TryGetFacade(out IUnitCombatObserverFacade combat)) continue;
                 Vector3 position = hostile.GetFacade<IEntityTransformFacade>().Transform.position;
@@ -3866,7 +3866,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 AiWorldSnapshot.Entry entry = units[i];
                 if (!entry.HasUnitType || !_playerRoster.IsHostile(_owner.Id, entry.Owner) ||
-                    entry.Entity.HealthModel.IsDestroyed || entry.Entity.IsCloaked() ||
+                    entry.Entity.Status.IsDestroyed || entry.Entity.IsCloaked() ||
                     !entry.Entity.TryGetFacade(out IUnitCombatObserverFacade combat) ||
                     !combat.IsAttacking(ownBase)) continue;
                 _intel.Report(new HostileSighting(entry.Id, entry.UnitTypeId, entry.Owner, ToPoint(entry.Position),
@@ -3890,12 +3890,12 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < all.Count; i++)
             {
                 AiWorldSnapshot.Entry entry = all[i];
-                if (!entry.HasUnits || entry.Entity.HealthModel.IsDestroyed || entry.Owner != productionHost ||
+                if (!entry.HasUnits || entry.Entity.Status.IsDestroyed || entry.Owner != productionHost ||
                     !IsPrimaryStation(entry.Entity)) continue;
                 if (_stationPressure.HasPressure && entry.Id == _stationPressure.StationId) tracked = entry.Entity;
                 float maximum = entry.Entity.GetFacade<IStationDurabilityFacade>().MaximumDurability;
                 float fraction = maximum > 0f
-                    ? (entry.Entity.HealthModel.Hull + entry.Entity.HealthModel.Shields) / maximum : 1f;
+                    ? (entry.Entity.Health().Hull + entry.Entity.Health().Shields) / maximum : 1f;
                 if (fraction >= lowestFraction) continue;
                 lowestFraction = fraction;
                 mostDamaged = entry.Entity;
@@ -3934,7 +3934,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < bases.Count; i++)
             {
                 AiWorldSnapshot.Entry station = bases[i];
-                if (_playerRoster.IsAllied(_owner.Id, station.Owner) && !station.Entity.HealthModel.IsDestroyed &&
+                if (_playerRoster.IsAllied(_owner.Id, station.Owner) && !station.Entity.Status.IsDestroyed &&
                     PlanarDistance(station.Position, center) <= radius) _forceBuilder.AddStation(force, station.Entity);
             }
         }
@@ -3949,7 +3949,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < bases.Count; i++)
             {
                 AiWorldSnapshot.Entry station = bases[i];
-                if (!_playerRoster.IsHostile(_owner.Id, station.Owner) || station.Entity.HealthModel.IsDestroyed ||
+                if (!_playerRoster.IsHostile(_owner.Id, station.Owner) || station.Entity.Status.IsDestroyed ||
                     PlanarDistance(station.Position, center) > radius) continue;
                 if (_vision.IsVisible(_owner.Id, station.Entity)) _intel.RememberStructure(station.Id);
                 else if (!_intel.IsStructureKnown(station.Id)) continue;
@@ -3994,7 +3994,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < all.Count; i++)
             {
                 AiWorldSnapshot.Entry entry = all[i];
-                if (!entry.HasUnits || entry.Entity.HealthModel.IsDestroyed ||
+                if (!entry.HasUnits || entry.Entity.Status.IsDestroyed ||
                     !includeOwner(entry.Owner) || !hasRole(entry.Entity))
                 {
                     continue;

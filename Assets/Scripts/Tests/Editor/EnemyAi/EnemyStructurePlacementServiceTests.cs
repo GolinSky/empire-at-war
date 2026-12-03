@@ -622,7 +622,7 @@ namespace EmpireAtWar.Tests.Editor
 
             public long Id { get; }
             public Transform Transform { get; }
-            public IHealthModelObserver HealthModel => this;
+            public IEntityStatus Status => this;
             public PlayerId Owner => TestPlayers.Enemy;
             public StructureKind Kind => StructureKind.DefendPlatform;
             public int TypeId => 0;
@@ -758,7 +758,7 @@ namespace EmpireAtWar.Tests.Editor
 
             public long Id { get; }
             public Transform Transform { get; }
-            public IHealthModelObserver HealthModel => this;
+            public IEntityStatus Status => this;
             public PlayerId Owner => TestPlayers.Enemy;
             public ShipClass ShipClass => ShipClass.Structure;
             public IReadOnlyList<IReadOnlyHardPointModel> HardPointModels => Array.Empty<IReadOnlyHardPointModel>();

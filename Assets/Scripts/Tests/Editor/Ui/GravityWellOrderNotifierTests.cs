@@ -120,7 +120,7 @@ namespace EmpireAtWar.Tests.Editor
             public Ship(PlayerId owner) => Owner = owner;
 
             public long Id => 1;
-            public IHealthModelObserver HealthModel => throw new NotSupportedException();
+            public IEntityStatus Status => throw new NotSupportedException();
             public PlayerId Owner { get; }
             public CombatModifiers Modifiers { get; } = new CombatModifiers();
 

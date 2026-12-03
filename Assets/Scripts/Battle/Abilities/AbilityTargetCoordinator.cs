@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
@@ -76,9 +77,9 @@ namespace EmpireAtWar.Battle.Abilities
             {
                 if (!ShipAbilityRange.IsInRange(caster, entity, definition.Range) ||
                     IsTaken(sharing, slot, entity, now) || !_abilities.CanTarget(caster, definition, entity) ||
-                    !caster.PicksStrikecraft && entity.HealthModel.ShipClass.IsStrikecraft()) continue;
+                    !caster.PicksStrikecraft && entity.Status.ShipClass.IsStrikecraft()) continue;
                 int rank = priority != null ? priority.GetTargetPriority(entity)
-                    : entity.HealthModel.ShipClass.IsStrikecraft() ? 0 : 1;
+                    : entity.Status.ShipClass.IsStrikecraft() ? 0 : 1;
                 float distance = PlanarGeometry.Distance(caster.WorldPosition, position);
                 if (rank < best || rank == best && distance >= nearest) continue;
                 target = entity;
@@ -96,8 +97,8 @@ namespace EmpireAtWar.Battle.Abilities
                     return _claims.IsTaken(target.Id, slot, now);
                 case AbilityTargetSharing.UntilLethal:
                     // Stations and structures take every beam; a ship only what its shields and hull still need.
-                    return !target.IsPlayerBase() && target.HealthModel.ShipClass != ShipClass.Structure &&
-                        _claims.ClaimedDamage(target.Id, slot, now) >= target.HealthModel.Hull + target.HealthModel.Shields;
+                    return !target.IsPlayerBase() && target.Status.ShipClass != ShipClass.Structure &&
+                        _claims.ClaimedDamage(target.Id, slot, now) >= target.Health().Hull + target.Health().Shields;
                 default:
                     return false;
             }

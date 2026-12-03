@@ -47,7 +47,7 @@ namespace EmpireAtWar.Battle.Abilities
         public float GetDamageMultiplier(IEntity target)
         {
             if (target.IsPlayerBase()) return vsStation;
-            return target.HealthModel.ShipClass switch
+            return target.Status.ShipClass switch
             {
                 ShipClass.Structure => vsStructure,
                 ShipClass.Dreadnought => vsDreadnought,
@@ -60,7 +60,7 @@ namespace EmpireAtWar.Battle.Abilities
         }
 
         public bool CanTarget(IAbilityCasterFacade caster, IEntity target) =>
-            target.HealthModel.ShipClass is ShipClass.Frigate or ShipClass.Cruiser or ShipClass.HeavyCruiser or
+            target.Status.ShipClass is ShipClass.Frigate or ShipClass.Cruiser or ShipClass.HeavyCruiser or
                 ShipClass.Capital or ShipClass.BattleCruiser or ShipClass.Dreadnought or ShipClass.Structure ||
             target.IsPlayerBase();
 
@@ -68,8 +68,8 @@ namespace EmpireAtWar.Battle.Abilities
         // any other valid ship.
         public int GetTargetPriority(IEntity target)
         {
-            if (target.IsPlayerBase() || target.HealthModel.ShipClass == ShipClass.Structure) return 4;
-            return target.HealthModel.ShipClass switch
+            if (target.IsPlayerBase() || target.Status.ShipClass == ShipClass.Structure) return 4;
+            return target.Status.ShipClass switch
             {
                 ShipClass.Dreadnought => 3,
                 ShipClass.BattleCruiser => 2,

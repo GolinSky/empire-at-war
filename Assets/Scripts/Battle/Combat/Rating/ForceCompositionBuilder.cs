@@ -53,14 +53,14 @@ namespace EmpireAtWar.Battle.Combat
             for (int i = 0; i < units.Count; i++)
             {
                 AiWorldSnapshot.Entry entry = units[i];
-                if (entry.Entity.HealthModel.IsDestroyed || !include(entry.Entity))
+                if (entry.Entity.Status.IsDestroyed || !include(entry.Entity))
                 {
                     continue;
                 }
 
                 UnitCombatProfile profile = _catalog.Get(entry.UnitTypeId);
                 force.Add(profile, entry.Hull, entry.Shields, entry.OffenseScale,
-                    GetShieldRegen(profile, entry.Entity.HealthModel));
+                    GetShieldRegen(profile, entry.Entity.Health()));
                 value += profile.Price;
                 if (unitCounts != null)
                 {
@@ -82,13 +82,13 @@ namespace EmpireAtWar.Battle.Combat
             for (int i = 0; i < units.Count; i++)
             {
                 AiWorldSnapshot.Entry entry = units[i];
-                if (entry.Entity.HealthModel.IsDestroyed || !include(entry.Entity)) continue;
+                if (entry.Entity.Status.IsDestroyed || !include(entry.Entity)) continue;
                 UnitCombatProfile profile = _catalog.Get(entry.UnitTypeId);
                 float x = entry.Position.x - area.x;
                 float z = entry.Position.z - area.z;
                 if (!EnemyFleetRating.CanReach(Mathf.Sqrt(x * x + z * z), areaRadius, profile.Speed, seconds)) continue;
                 force.Add(profile, entry.Hull, entry.Shields, entry.OffenseScale,
-                    GetShieldRegen(profile, entry.Entity.HealthModel));
+                    GetShieldRegen(profile, entry.Entity.Health()));
             }
         }
 
@@ -103,7 +103,7 @@ namespace EmpireAtWar.Battle.Combat
         /// </summary>
         public void AddStation(ForceComposition force, GameEntity station)
         {
-            IHealthModelObserver health = station.HealthModel;
+            IHealthModelObserver health = station.Health();
             force.Add(GetStationProfile(station), health.Hull, health.Shields, 1f, 0f);
         }
 
@@ -133,7 +133,7 @@ namespace EmpireAtWar.Battle.Combat
             _stationLoadout.Clear();
             foreach (KeyValuePair<WeaponType, int> pair in _stationWeapons)
                 _stationLoadout.Add(new WeaponLoadoutEntry(pair.Key, pair.Value));
-            IHealthModelObserver health = station.HealthModel;
+            IHealthModelObserver health = station.Health();
             UnitCombatProfile profile = _catalog.CreateStructure(health.ShipClass, health.Hull, health.Shields,
                 _stationLoadout);
             _stationProfiles[station.Id] = (weapons, profile);
@@ -142,7 +142,7 @@ namespace EmpireAtWar.Battle.Combat
 
         public void AddUnit(ForceComposition force, GameEntity entity)
         {
-            IHealthModelObserver health = entity.HealthModel;
+            IHealthModelObserver health = entity.Health();
             UnitCombatProfile profile = _catalog.Get(entity.GetFacade<IUnitTypeFacade>().UnitTypeId);
             force.Add(profile, health.Hull, health.Shields, GetOffenseScale(health), GetShieldRegen(profile, health));
         }
@@ -150,7 +150,7 @@ namespace EmpireAtWar.Battle.Combat
         /// <summary>Adds a satellite or defend platform at its current health, rated by its platform type.</summary>
         public void AddStructure(ForceComposition force, GameEntity structure)
         {
-            IHealthModelObserver health = structure.HealthModel;
+            IHealthModelObserver health = structure.Health();
             UnitCombatProfile profile = _catalog.GetPlatform(structure.GetFacade<IDefendPlatformTypeFacade>().Type);
             force.Add(profile, health.Hull, health.Shields, GetOffenseScale(health), GetShieldRegen(profile, health));
         }
@@ -168,7 +168,7 @@ namespace EmpireAtWar.Battle.Combat
             for (int i = 0; i < owned.Count; i++)
             {
                 AiWorldSnapshot.Entry entry = owned[i];
-                if (!entry.UnitTypeId.IsShip || entry.Entity.HealthModel.IsDestroyed) continue;
+                if (!entry.UnitTypeId.IsShip || entry.Entity.Status.IsDestroyed) continue;
                 liveShips.TryGetValue(entry.UnitTypeId, out int ships);
                 liveShips[entry.UnitTypeId] = ships + 1;
                 count += entry.HangarSquadrons;

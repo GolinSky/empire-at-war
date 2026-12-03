@@ -235,7 +235,7 @@ namespace EmpireAtWar.Tests.Editor
             public long Id { get; }
             public PlayerId Owner { get; }
             public Health Health { get; } = new Health();
-            public IHealthModelObserver HealthModel => Health;
+            public IEntityStatus Status => Health;
             public Transform Transform => Root.transform;
             public Unit(long id, float x, int side = 0) { Id = id; Owner = new PlayerId(side); Root.transform.position = new Vector3(x, 0, 0); }
             public T GetFacade<T>() where T : IEntityFacade => (T)(object)this;

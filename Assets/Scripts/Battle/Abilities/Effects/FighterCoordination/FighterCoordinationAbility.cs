@@ -35,7 +35,7 @@ namespace EmpireAtWar.Battle.Abilities
             _casterModifiers = caster.Modifiers;
             foreach (IEntity entity in _entities.Entities)
             {
-                if (!_relations.IsAllied(caster.Entity.Owner, entity.Owner) || entity.HealthModel.IsDestroyed ||
+                if (!_relations.IsAllied(caster.Entity.Owner, entity.Owner) || entity.Status.IsDestroyed ||
                     !entity.TryGetFacade(out IUnitTypeFacade unit) || !unit.UnitTypeId.IsSquadron)
                     continue;
 

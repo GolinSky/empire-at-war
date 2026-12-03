@@ -146,7 +146,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < bases.Count; i++)
             {
                 AiWorldSnapshot.Entry entry = bases[i];
-                if (!_roster.IsHostile(_owner.Id, entry.Owner) || entry.Entity.HealthModel.IsDestroyed) continue;
+                if (!_roster.IsHostile(_owner.Id, entry.Owner) || entry.Entity.Status.IsDestroyed) continue;
                 float range = entry.Entity.TryGetFacade(out IUnitCombatObserverFacade combat)
                     ? combat.WeaponRange
                     : UNKNOWN_WEAPON_RANGE;
@@ -184,7 +184,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < bases.Count; i++)
             {
                 AiWorldSnapshot.Entry entry = bases[i];
-                if (_roster.IsHostile(_owner.Id, entry.Owner) && !entry.Entity.HealthModel.IsDestroyed)
+                if (_roster.IsHostile(_owner.Id, entry.Owner) && !entry.Entity.Status.IsDestroyed)
                     nearest = Mathf.Min(nearest, Distance(position, entry.Position));
             }
             foreach (EnemyPatrolPoint point in _registry.GetPatrol(_owner.Team).Entries)
@@ -230,14 +230,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < bases.Count; i++)
             {
                 AiWorldSnapshot.Entry entry = bases[i];
-                if (_roster.IsAllied(_owner.Id, entry.Owner) && !entry.Entity.HealthModel.IsDestroyed &&
+                if (_roster.IsAllied(_owner.Id, entry.Owner) && !entry.Entity.Status.IsDestroyed &&
                     !entry.Entity.TryGetFacade(out ISecondStationFacade _))
                     Add($"station:{entry.Id}", "allyStation", entry.Position, 0f, routeSafe, ref rejectedUnsafe);
             }
             // Placement still checks safety on each candidate built around a pressured station.
             if (_pressure.HasPressure && _pressure.StationId != 0 &&
                 _entities.TryGetEntity(_pressure.StationId, out IEntity pressured) &&
-                !pressured.HealthModel.IsDestroyed && _roster.IsAllied(_owner.Id, pressured.Owner) &&
+                !pressured.Status.IsDestroyed && _roster.IsAllied(_owner.Id, pressured.Owner) &&
                 !pressured.TryGetFacade(out ISecondStationFacade _))
             {
                 Vector3 station = pressured.GetFacade<IEntityTransformFacade>().Transform.position;
@@ -302,7 +302,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             if (_anchor.Id.StartsWith("station:", StringComparison.Ordinal))
                 return _entities.TryGetEntity(long.Parse(_anchor.Id.Substring(8)), out IEntity station) &&
-                    !station.HealthModel.IsDestroyed && _roster.IsAllied(_owner.Id, station.Owner);
+                    !station.Status.IsDestroyed && _roster.IsAllied(_owner.Id, station.Owner);
             return !_stationLost && !_pressure.HasPressure;
         }
         private void RecordMode() => EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "recoveryMode",

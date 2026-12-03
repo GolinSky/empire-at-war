@@ -175,7 +175,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             target = null;
             return marker.Type == TacticalMarkerType.Attack && marker.TargetId >= 0 &&
-                   _entities.TryGetEntity(marker.TargetId, out target) && !target.HealthModel.IsDestroyed &&
+                   _entities.TryGetEntity(marker.TargetId, out target) && !target.Status.IsDestroyed &&
                    _players.IsHostile(_owner.Id, target.Owner);
         }
 

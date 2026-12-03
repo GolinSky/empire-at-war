@@ -250,7 +250,7 @@ namespace EmpireAtWar.Battle.Abilities
         public void PruneTargeting(IReadOnlyList<IEntity> selection)
         {
             if (!IsWaitingForTarget) return;
-            _pendingCasters.RemoveAll(caster => caster.HealthModel.IsDestroyed ||
+            _pendingCasters.RemoveAll(caster => caster.Status.IsDestroyed ||
                 !Contains(selection, caster) ||
                 !caster.TryGetFacade(out IAbilityCasterFacade abilities) ||
                 !TryFindSlot(abilities, PendingAbilityId, out ShipAbilitySlot slot) || !slot.CanActivate);
@@ -474,7 +474,7 @@ namespace EmpireAtWar.Battle.Abilities
             (!(definition.Settings is IShipAbilityTargetRule rule) || rule.CanTarget(caster, target));
 
         public bool IsVisibleHostile(PlayerId viewer, IEntity target) =>
-            target != null && !target.HealthModel.IsDestroyed && !target.IsCloaked() &&
+            target != null && !target.Status.IsDestroyed && !target.IsCloaked() &&
             _relations.IsHostile(viewer, target.Owner) &&
             (!_vision.FogEnabled || _vision.IsVisible(viewer, target));
 

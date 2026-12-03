@@ -205,6 +205,6 @@ namespace EmpireAtWar.Battle.Orders
         }
 
         private static bool IsAlive(IEntity enemy) =>
-            !enemy.HealthModel.IsDestroyed && enemy.HealthModel.HasUnits && !enemy.IsCloaked();
+            !enemy.Status.IsDestroyed && enemy.Status.HasUnits && !enemy.IsCloaked();
     }
 }

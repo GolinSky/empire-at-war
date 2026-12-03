@@ -350,7 +350,7 @@ namespace EmpireAtWar.Tests.Editor
         private sealed class OwnedEntity : IEntity
         {
             public long Id => 1;
-            public IHealthModelObserver HealthModel => throw new NotSupportedException();
+            public IEntityStatus Status => throw new NotSupportedException();
             public PlayerId Owner { get; }
             public OwnedEntity(PlayerId owner) => Owner = owner;
             public bool TryGetFacade<TFacade>(out TFacade entityFacade) where TFacade : IEntityFacade =>

@@ -8,10 +8,10 @@ namespace EmpireAtWar.Platform.Networking
     public sealed class ClientAttackDataFactory : ITargetGroupFactory
     {
         public TargetGroup ConstructData(IEntity entity, HardPointType hardPointType = HardPointType.Any) =>
-            new TargetGroup(entity.HealthModel, ReplicaHealthFacade.Instance, hardPointType, entity);
+            new TargetGroup(entity.Health(), ReplicaHealthFacade.Instance, hardPointType, entity);
 
         public TargetGroup ConstructHardPointData(IEntity entity, int hardPointId) =>
-            new TargetGroup(entity.HealthModel, ReplicaHealthFacade.Instance,
+            new TargetGroup(entity.Health(), ReplicaHealthFacade.Instance,
                 entity.GetFacade<IHardPointsFacade>().HardPoints[hardPointId], entity);
     }
 }

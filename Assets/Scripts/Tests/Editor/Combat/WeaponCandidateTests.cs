@@ -702,11 +702,11 @@ namespace EmpireAtWar.Tests.Weapon
             private readonly IEntityTransformFacade _transform;
             public EntityStub(IHealthModelObserver health, Transform transform)
             {
-                HealthModel = health;
+                Status = health;
                 _transform = new EntityTransformFacade(transform);
             }
             public long Id => 1;
-            public IHealthModelObserver HealthModel { get; }
+            public IEntityStatus Status { get; }
             public PlayerId Owner => default;
 
             public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade =>

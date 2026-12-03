@@ -30,7 +30,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public static bool CanEngage(IEntity enemy, IShipMovement movement,
             IWeaponComponent weapon)
         {
-            return !enemy.HealthModel.IsDestroyed && enemy.HealthModel.HasUnits &&
+            return !enemy.Status.IsDestroyed && enemy.Status.HasUnits &&
                    IsInReach(movement, weapon, enemy, enemy.GetFacade<IEntityTransformFacade>().Transform.position);
         }
 
@@ -40,7 +40,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         /// </summary>
         public static bool CanEngage(IEntity enemy, IShipMovement movement, IWeaponComponent weapon, bool isHolding)
         {
-            return !enemy.HealthModel.IsDestroyed && enemy.HealthModel.HasUnits &&
+            return !enemy.Status.IsDestroyed && enemy.Status.HasUnits &&
                    IsInReach(movement, weapon, enemy, enemy.GetFacade<IEntityTransformFacade>().Transform.position,
                        isHolding ? HELD_REACH_FACTOR : 1f);
         }
@@ -68,11 +68,11 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
         /// <summary>A target the ship may pick itself: no strikecraft unless it <see cref="PicksStrikecraft"/>.</summary>
         public static bool MayPick(IEntity enemy, IShipThreatSense threats) =>
-            threats.PicksStrikecraft || !enemy.HealthModel.ShipClass.IsStrikecraft();
+            threats.PicksStrikecraft || !enemy.Status.ShipClass.IsStrikecraft();
 
         /// <summary>A mobile ship of corvette size or bigger: no strikecraft, platform, satellite or mine.</summary>
         public static bool IsWarship(IEntity enemy) =>
-            enemy.HealthModel.ShipClass.HullTier() > 0 && enemy.TryGetFacade(out IUnitOrderObserverFacade _);
+            enemy.Status.ShipClass.HullTier() > 0 && enemy.TryGetFacade(out IUnitOrderObserverFacade _);
 
         /// <summary>The nearest non-strikecraft enemy on radar inside held weapon reach; false when none.</summary>
         public static bool TryGetNearestInHeldReach(IRadarComponent radar, IShipMovement movement,
@@ -84,7 +84,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             for (int i = 0; i < enemies.Count; i++)
             {
                 IEntity enemy = enemies[i];
-                if (enemy.HealthModel.ShipClass.IsStrikecraft() ||
+                if (enemy.Status.ShipClass.IsStrikecraft() ||
                     !CanEngage(enemy, movement, weapon, isHolding: true)) continue;
                 Vector3 position = enemy.GetFacade<IEntityTransformFacade>().Transform.position;
                 float range = movement.GetRange(position);
@@ -106,7 +106,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         /// guns skip strikecraft while a ship is near, so lasers and point defense handle squadrons.
         /// </summary>
         public static bool DefersStrikecraft(IEntity enemy, IWeaponComponent weapon) =>
-            weapon.PreferredTarget == TargetPreference.Ships && enemy.HealthModel.ShipClass.IsStrikecraft();
+            weapon.PreferredTarget == TargetPreference.Ships && enemy.Status.ShipClass.IsStrikecraft();
 
         /// <summary>
         /// Main-target choice for ships without an attack order: strikecraft only for ships that
@@ -130,7 +130,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             for (int i = 0; i < candidates.Count; i++)
             {
                 IEntity enemy = candidates[i];
-                if (enemy.IsCloaked() || enemy.HealthModel.IsDestroyed || !enemy.HealthModel.HasUnits ||
+                if (enemy.IsCloaked() || enemy.Status.IsDestroyed || !enemy.Status.HasUnits ||
                     !MayPick(enemy, threats)) continue;
                 bool open = focusFire.HasSlot(enemy);
                 if (best != null && bestOpen && !open) continue;
@@ -146,7 +146,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 int rank = ThreatRank(enemy, threats);
                 if (!replacesDeferred && rank < bestRank) continue;
                 bool preferred = IsPreferred(enemy, weapon);
-                int tier = enemy.HealthModel.ShipClass.HullTier();
+                int tier = enemy.Status.ShipClass.HullTier();
                 float distance = movement.GetRange(enemy.GetFacade<IEntityTransformFacade>().Transform.position);
                 if (!replacesDeferred && rank == bestRank)
                 {
@@ -195,7 +195,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             if (UsesCloseSiegeApproach(movement, weapon, target))
                 return distance <= SiegeStandoffDistance(movement, target, targetPosition) + SIEGE_CLEARANCE_MARGIN;
 
-            return weapon.HasEnoughRange(distance, ContactDistance(movement, target), target.HealthModel.ShipClass);
+            return weapon.HasEnoughRange(distance, ContactDistance(movement, target), target.Status.ShipClass);
         }
 
         /// <summary>
@@ -211,11 +211,11 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
             if (weapon is IArtilleryCapability artillery)
             {
-                float artilleryRange = artillery.GetArtilleryRange(target.HealthModel.ShipClass);
+                float artilleryRange = artillery.GetArtilleryRange(target.Status.ShipClass);
                 if (artilleryRange > 0f && distance <= artilleryRange) return true;
             }
 
-            return weapon.IsWithinReach(distance, ContactDistance(movement, target), target.HealthModel.ShipClass);
+            return weapon.IsWithinReach(distance, ContactDistance(movement, target), target.Status.ShipClass);
         }
 
         /// <summary>
@@ -237,16 +237,16 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 target.GetFacade<IEntityTransformFacade>().Transform.position);
             if (weapon is IArtilleryCapability artillery)
             {
-                float artilleryRange = artillery.GetArtilleryRange(target.HealthModel.ShipClass);
+                float artilleryRange = artillery.GetArtilleryRange(target.Status.ShipClass);
                 if (artilleryRange > 0f && distance <= artilleryRange) return true;
             }
 
-            return weapon.IsWithinReach(distance, ContactDistance(movement, target), target.HealthModel.ShipClass);
+            return weapon.IsWithinReach(distance, ContactDistance(movement, target), target.Status.ShipClass);
         }
 
         /// <summary>An enemy the ship's loadout is built for; AI target searches take these before the others.</summary>
         public static bool IsPreferred(IEntity enemy, IWeaponComponent weapon) =>
-            weapon.PreferredTarget.Prefers(enemy.HealthModel.ShipClass);
+            weapon.PreferredTarget.Prefers(enemy.Status.ShipClass);
 
         /// <summary>
         /// The nearest live radar contact, best tier first: the previous target's class, then what the loadout
@@ -285,8 +285,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private static void Offer(IEntity enemy, IShipMovement movement, IWeaponComponent weapon,
             ShipClass? previousClass, ref IEntity best, ref int bestTier, ref float bestDistance)
         {
-            if (enemy.IsCloaked() || enemy.HealthModel.IsDestroyed || !enemy.HealthModel.HasUnits) return;
-            int tier = previousClass.HasValue && enemy.HealthModel.ShipClass == previousClass.Value ? 2 :
+            if (enemy.IsCloaked() || enemy.Status.IsDestroyed || !enemy.Status.HasUnits) return;
+            int tier = previousClass.HasValue && enemy.Status.ShipClass == previousClass.Value ? 2 :
                 IsPreferred(enemy, weapon) ? 1 : 0;
             if (tier < bestTier) return;
             float distance = movement.GetRange(enemy.GetFacade<IEntityTransformFacade>().Transform.position);
@@ -325,7 +325,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             Vector3 targetPosition = target.GetFacade<IEntityTransformFacade>().Transform.position;
             float distance = UsesCloseSiegeApproach(movement, weapon, target)
                 ? SiegeStandoffDistance(movement, target, targetPosition)
-                : Mathf.Max(weapon.GetEngagementRange(target.HealthModel.ShipClass) * standoffFactor,
+                : Mathf.Max(weapon.GetEngagementRange(target.Status.ShipClass) * standoffFactor,
                     ContactDistance(movement, target));
             Vector3 fromTarget = movement.CurrentPosition - targetPosition;
             fromTarget.y = 0f;
@@ -336,7 +336,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         // of mount coverage. Only ships that are already contact-limited need to close against structures.
         private static bool UsesCloseSiegeApproach(IShipMovement movement, IWeaponComponent weapon, IEntity target) =>
             weapon.CanUseSiegeApproach(target) &&
-            !weapon.HasEnoughRange(movement.NavigationRadius, 0f, target.HealthModel.ShipClass);
+            !weapon.HasEnoughRange(movement.NavigationRadius, 0f, target.Status.ShipClass);
 
         private static float SiegeStandoffDistance(IShipMovement movement, IEntity target, Vector3 center)
         {

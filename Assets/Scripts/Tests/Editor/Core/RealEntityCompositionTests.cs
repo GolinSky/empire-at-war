@@ -777,7 +777,7 @@ namespace EmpireAtWar.Tests.Editor
                 "Squadrons must not gain player ship automation.");
             Vector3 destination = origin + new Vector3(400f, 0f, 250f);
             shipEntity.GetFacade<IMoveFacade>().MoveTo(destination);
-            float[] memberHull = squadronEntity.HealthModel.HardPointModels.Select((_, i) => i == 0 ? 0f : 0.75f).ToArray();
+            float[] memberHull = squadronEntity.Health().HardPointModels.Select((_, i) => i == 0 ? 0f : 0.75f).ToArray();
             EntityLifetimeScope squadronScope = squadronEntity.GetFacade<IEntityTransformFacade>().Transform.parent
                 .GetComponent<EntityLifetimeScope>();
             UnitOrderModel launchedOrder = squadronScope.Container.Resolve<UnitOrderModel>();
@@ -823,7 +823,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(order.Current, Is.EqualTo(UnitOrderType.Move));
             Assert.That(order.Destination.X, Is.EqualTo(destination.x).Within(0.01f));
             Assert.That(order.Destination.Z, Is.EqualTo(destination.z).Within(0.01f));
-            Assert.That(restoredSquadron.HealthModel.HardPointModels.Select(member => member.HealthPercentage), Is.EqualTo(memberHull));
+            Assert.That(restoredSquadron.Health().HardPointModels.Select(member => member.HealthPercentage), Is.EqualTo(memberHull));
             UnitOrderModel squadronOrder = restoredSquadron.GetFacade<IEntityTransformFacade>().Transform.parent
                 .GetComponent<EntityLifetimeScope>().Container.Resolve<UnitOrderModel>();
             Assert.That(squadronOrder.Current, Is.EqualTo(UnitOrderType.Guard));
@@ -1491,9 +1491,9 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(_battle.Container.Resolve<IEntityLocator>().GetEntity(entity.Id), Is.SameAs(entity));
             Assert.That(scope.Container.Resolve<Transform>(EntityBindType.ViewTransform), Is.SameAs(view.transform));
             Assert.That(entity.GetFacade<IEntityTransformFacade>().Transform, Is.SameAs(view.transform));
-            Assert.That(entity.HealthModel, Is.SameAs(scope.Container.Resolve<IHealthModelObserver>()));
-            Assert.That(entity.HealthModel.HasUnits, Is.True);
-            Assert.That(_health.Add(entity.HealthModel), Is.True, "Health belongs to the newly created entity.");
+            Assert.That(entity.Status, Is.SameAs(scope.Container.Resolve<IHealthModelObserver>()));
+            Assert.That(entity.Status.HasUnits, Is.True);
+            Assert.That(_health.Add(entity.Health()), Is.True, "Health belongs to the newly created entity.");
             Assert.That(_modifiers.Add(scope.Container.Resolve<CombatModifiers>()), Is.True);
             Assert.That(scope.Container.Resolve<ContainerLocal<IReadOnlyList<IMonoComponent>>>().Value.Count,
                 Is.GreaterThan(0));
@@ -1539,8 +1539,8 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(scope.gameObject.activeSelf, Is.True);
             Assert.That(gate.IsTicking, Is.True);
             Assert.That(_battle.Container.Resolve<IEntityLocator>().GetEntity(entity.Id), Is.SameAs(entity));
-            Assert.That(entity.HealthModel.HasUnits, Is.True);
-            Assert.That(entity.HealthModel.HardPointModels.All(unit => !unit.IsDestroyed), Is.True);
+            Assert.That(entity.Status.HasUnits, Is.True);
+            Assert.That(entity.Health().HardPointModels.All(unit => !unit.IsDestroyed), Is.True);
             Assert.That(callbacks.Count, Is.EqualTo(callbackCount));
             Assert.That(entity.GetFacade<IAbilityCasterFacade>().Entity, Is.SameAs(entity));
         }

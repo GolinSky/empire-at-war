@@ -276,7 +276,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 _receivers.Clear();
                 foreach (IEntity receiver in _issued.Keys)
-                    if (receiver.HealthModel.IsDestroyed) _receivers.Add(receiver);
+                    if (receiver.Status.IsDestroyed) _receivers.Add(receiver);
                 foreach (IEntity receiver in _receivers) _issued.Remove(receiver);
             }
             if (_dwell.Count < PRUNE_SIZE) return;
@@ -304,7 +304,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (!sentHere && !startedRecently) return false;
             if (type == current && (type != UnitOrderType.Attack || target == orders.AttackTarget)) return false;
             if (current == UnitOrderType.Attack && (orders.AttackTarget == null ||
-                                                    orders.AttackTarget.HealthModel.IsDestroyed ||
+                                                    orders.AttackTarget.Status.IsDestroyed ||
                                                     orders.AttackTarget.IsCloaked()))
                 return false;
             if (type == UnitOrderType.Attack && target != null && hasFight && fight.IsInHeldReach(target)) return false;

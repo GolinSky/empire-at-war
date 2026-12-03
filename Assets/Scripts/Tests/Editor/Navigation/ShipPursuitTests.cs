@@ -1966,7 +1966,7 @@ namespace EmpireAtWar.Tests.Movement
             public CombatModifiers Modifiers { get; } = new CombatModifiers();
             public Vector3 WorldPosition => _movement.CurrentPosition;
             public IEntity Entity { get; }
-            public IHealthModelObserver Health => Entity.HealthModel;
+            public IHealthModelObserver Health => Entity.Health();
             public float RadarRange => 100f;
             public bool PicksStrikecraft { get; set; } = true;
             public AbilityCaster(IEntity entity, Movement movement, ShipAbilityId id)
@@ -2242,7 +2242,7 @@ namespace EmpireAtWar.Tests.Movement
         {
             public long Id { get; set; } = 1;
             public Health Health { get; } = new Health();
-            public IHealthModelObserver HealthModel => Health;
+            public IEntityStatus Status => Health;
             public PlayerId Owner { get; set; } = TestPlayers.Enemy;
             public Transform Transform { get; }
             public float NavigationRadius { get; set; } = 5f;

@@ -29,7 +29,7 @@ public static class SurvivalSmoke
         return new { State = battle.Container.Resolve<SkirmishStateModel>().State.ToString(),
             Phase = model.Phase.ToString(), model.WaveIndex, model.PreparationTimeLeft,
             Units = battle.Container.Resolve<IEntityLocator>().Entities.GroupBy(entity => entity.Owner.Index)
-                .Select(group => new { Player = group.Key, Count = group.Count(entity => !entity.HealthModel.IsDestroyed) }).ToArray() };
+                .Select(group => new { Player = group.Key, Count = group.Count(entity => !entity.Status.IsDestroyed) }).ToArray() };
     }
     public static string StartWave()
     {
@@ -46,7 +46,7 @@ public static class SurvivalSmoke
             if (entity.TryGetFacade<IDestroyFacade>(out var destroy)) destroy.Destroy();
             else
             {
-                var health = (EmpireAtWar.Battle.Entities.Squadrons.SquadronHealthComponent)entity.HealthModel;
+                var health = (EmpireAtWar.Battle.Entities.Squadrons.SquadronHealthComponent)entity.Status;
                 foreach (var member in health.HardPointModels)
                 {
                     health.ApplyDamage(1000000000, EmpireAtWar.Battle.Combat.DamageType.PointDefense, member.Id);
@@ -60,7 +60,7 @@ public static class SurvivalSmoke
     {
         var scope = Object.FindAnyObjectByType<BattleScope>();
         scope.Container.Resolve<EmpireAtWar.Battle.Entities.SpaceStations.IStationRegistry>().TryGetLivingStation(new EmpireAtWar.Battle.Players.PlayerId(0), out var station);
-        ((Component)station.HealthModel).GetComponentInParent<EntityLifetimeScope>().Container.Resolve<EmpireAtWar.Battle.Health.HealthModel>().Kill();
+        ((Component)station.Status).GetComponentInParent<EntityLifetimeScope>().Container.Resolve<EmpireAtWar.Battle.Health.HealthModel>().Kill();
         return "Destroyed defending station.";
     }
     public static string VerifyAllWaves() { _ = VerifyAsync(); return "Five-wave runtime check started."; }

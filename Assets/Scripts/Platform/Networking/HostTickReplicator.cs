@@ -178,7 +178,7 @@ namespace EmpireAtWar.Platform.Networking
                 {
                     Index = index,
                     Tick = _clock.Tick,
-                    Destroyed = entity.HealthModel.IsDestroyed
+                    Destroyed = entity.Status.IsDestroyed
                 });
             _sender.Forget(index);
             _previousPoses.Remove(entity.Id);

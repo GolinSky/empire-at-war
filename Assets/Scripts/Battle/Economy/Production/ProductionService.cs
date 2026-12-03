@@ -212,7 +212,7 @@ namespace EmpireAtWar.Battle.Economy
 
         private void HandleEntityRemoved(IEntity entity)
         {
-            if (IsOwnedUniqueUnit(entity, out UnitTypeId unique) && entity.HealthModel.IsDestroyed)
+            if (IsOwnedUniqueUnit(entity, out UnitTypeId unique) && entity.Status.IsDestroyed)
                 _model.SetUniqueReserved(unique, false);
         }
 

@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Economy;
@@ -163,7 +164,7 @@ namespace EmpireAtWar.Ui.Hud.ShipSelection
         {
             if (_playerSelectionContext == null || _playerSelectionContext.Count != 1) return;
             IEntity entity = _playerSelectionContext.Entity;
-            if (entity.HealthModel.IsDestroyed)
+            if (entity.Status.IsDestroyed)
             {
                 _tapTracker.Clear();
                 return;
@@ -185,7 +186,7 @@ namespace EmpireAtWar.Ui.Hud.ShipSelection
 
         private void FocusEntityIfOffScreen(IEntity entity)
         {
-            if (entity.HealthModel.IsDestroyed || !entity.TryGetFacade(out IMoveFacade move)) return;
+            if (entity.Status.IsDestroyed || !entity.TryGetFacade(out IMoveFacade move)) return;
             Vector3 position = move.WorldPosition;
             if (_cameraService.IsOnScreen(position)) return;
             _cameraService.MoveTo(position);
@@ -281,7 +282,7 @@ namespace EmpireAtWar.Ui.Hud.ShipSelection
             {
                 foreach (IEntity entity in _playerSelectionContext.Entities)
                 {
-                    if (entity.HealthModel.IsDestroyed)
+                    if (entity.Status.IsDestroyed)
                         continue;
                     if (entity.TryGetFacade(out IAbilityCasterFacade abilityCommand))
                         _abilitySlots.AddRange(abilityCommand.Slots);
@@ -304,7 +305,7 @@ namespace EmpireAtWar.Ui.Hud.ShipSelection
             _shipUi.SetAutoPower(GetAutoPowerState(selected),
                 () => ToggleAutoPower(selected));
             _shipUi.SetHealth(_model.HasShips && !hasGroup
-                ? _playerSelectionContext.Entity.HealthModel : null);
+                ? _playerSelectionContext.Entity.Health() : null);
             _shipUi.SetModifiers(_model.HasShips && !hasGroup &&
                 _playerSelectionContext.Entity.TryGetFacade(out ICombatModifiersFacade combat) ? combat.Modifiers : null);
 
@@ -351,7 +352,7 @@ namespace EmpireAtWar.Ui.Hud.ShipSelection
                 {
                     IReadOnlyList<ShipAbilitySlot> slots = entity.TryGetFacade(out IAbilityCasterFacade command)
                         ? command.Slots : Array.Empty<ShipAbilitySlot>();
-                    entries.Add(new ShipUiEntry(abilitySlots: slots, health: entity.HealthModel, entity: entity));
+                    entries.Add(new ShipUiEntry(abilitySlots: slots, health: entity.Health(), entity: entity));
                 }
                 List<IEntity> casters = group.Value;
                 addGroup(group.Key, getDisplayName(group.Key), entries, id => _shipAbilityService.Press(casters, id, allowCancel: false),
@@ -375,7 +376,7 @@ namespace EmpireAtWar.Ui.Hud.ShipSelection
         private bool IsAutoPowerEligible(IEntity entity, out IShipAutoPowerFacade autoPower)
         {
             autoPower = null;
-            return !entity.HealthModel.IsDestroyed && _localPlayer.IsLocal(entity.Owner) &&
+            return !entity.Status.IsDestroyed && _localPlayer.IsLocal(entity.Owner) &&
                    entity.TryGetFacade(out autoPower) && autoPower.Eligible;
         }
 
@@ -399,7 +400,7 @@ namespace EmpireAtWar.Ui.Hud.ShipSelection
 
             for (int i = 0; i < _playerSelectionContext.Entities.Count; i++)
             {
-                if (!_playerSelectionContext.Entities[i].HealthModel.IsDestroyed &&
+                if (!_playerSelectionContext.Entities[i].Status.IsDestroyed &&
                     _playerSelectionContext.Entities[i].TryGetFacade(out IMoveFacade _))
                 {
                     return true;
@@ -435,9 +436,9 @@ namespace EmpireAtWar.Ui.Hud.ShipSelection
                 int damaged = 0;
                 foreach (IEntity entity in _playerSelectionContext.Entities)
                 {
-                    if (!entity.IsUnitType(unitTypeId) || entity.HealthModel.IsDestroyed) continue;
+                    if (!entity.IsUnitType(unitTypeId) || entity.Status.IsDestroyed) continue;
                     count++;
-                    if (entity.HealthModel.HullPercentage < 1f) damaged++;
+                    if (entity.Health().HullPercentage < 1f) damaged++;
                 }
                 return _unitTooltips.Build(unitTypeId, new[]
                 {

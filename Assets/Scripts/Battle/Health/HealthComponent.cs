@@ -53,7 +53,7 @@ namespace EmpireAtWar.Battle.Health
             remove => Model.OnValueChanged -= value;
         }
 
-        event Action IHealthModelObserver.OnDestroy
+        event Action IEntityStatus.OnDestroy
         {
             add => Model.OnDestroy += value;
             remove => Model.OnDestroy -= value;

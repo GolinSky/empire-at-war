@@ -309,7 +309,7 @@ namespace EmpireAtWar.Ui.Hud.CoreGame
 
             for (int i = 0; i < context.Entities.Count; i++)
             {
-                if (!context.Entities[i].HealthModel.IsDestroyed &&
+                if (!context.Entities[i].Status.IsDestroyed &&
                     context.Entities[i].TryGetFacade(out IMoveFacade _))
                 {
                     return true;

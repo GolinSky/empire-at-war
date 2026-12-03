@@ -33,7 +33,7 @@ namespace EmpireAtWar.Battle.Abilities
                 if (!issueOrders) return;
                 foreach (IEntity entity in _entities.Entities)
                 {
-                    if (entity.Owner != caster.Entity.Owner || entity.HealthModel.IsDestroyed ||
+                    if (entity.Owner != caster.Entity.Owner || entity.Status.IsDestroyed ||
                         !entity.TryGetFacade(out IAttackFacade attack) ||
                         !entity.TryGetFacade(out IEntityTransformFacade transform) ||
                         PlanarGeometry.Distance(caster.WorldPosition, transform.Transform.position) > _settings.CommandRadius)
@@ -45,7 +45,7 @@ namespace EmpireAtWar.Battle.Abilities
 
             foreach (IEntity entity in _entities.Entities)
             {
-                if (entity.Owner != caster.Entity.Owner || entity.HealthModel.IsDestroyed ||
+                if (entity.Owner != caster.Entity.Owner || entity.Status.IsDestroyed ||
                     !entity.TryGetFacade(out IAbilityCasterFacade ally) ||
                     !entity.TryGetFacade(out IAttackFacade attack) ||
                     PlanarGeometry.Distance(caster.WorldPosition, ally.WorldPosition) > _settings.CommandRadius)

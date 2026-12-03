@@ -87,7 +87,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (IShipEntity ship in ships)
             {
                 IEntity entity = _entities.GetEntity(ship.EntityId);
-                if (entity.HealthModel.ShipClass != ShipClass.Corvette ||
+                if (entity.Status.ShipClass != ShipClass.Corvette ||
                     !_faction.ShipFactionData.TryGetValue(entity.GetFacade<IUnitTypeFacade>().UnitTypeId.ShipType, out var data) ||
                     data.Price > cheapest) continue;
                 if (data.Price == cheapest && selected != null && ship != _ship) continue;

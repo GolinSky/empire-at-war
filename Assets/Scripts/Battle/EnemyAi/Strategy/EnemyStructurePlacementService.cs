@@ -349,7 +349,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (AiWorldSnapshot.Entry station in _world.Bases)
             {
                 if (station.Owner == _owner.Id || _relations.IsHostile(_owner.Id, station.Owner) ||
-                    station.Entity.HealthModel.IsDestroyed ||
+                    station.Entity.Status.IsDestroyed ||
                     !_threats.HasThreatWithin(station.Position.x, station.Position.z, ALLY_SIEGE_RANGE)) continue;
                 if (repair ? IsCoveredByOwnRepairer(station.Position)
                         : CountPlatforms(station.Position, reach) >= ALLY_SIEGE_PLATFORMS) continue;
@@ -654,7 +654,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool hasBase = _productionAccess.TryGetProductionBase(out IEntity productionBase) &&
                            productionBase.Owner == _productionAccess.ProductionHost;
             if (_trackedBase != null && (!hasBase || productionBase != _trackedBase) &&
-                _trackedBase.HealthModel.IsDestroyed)
+                _trackedBase.Status.IsDestroyed)
             {
                 _lostBases.Add(_trackedBaseCenter);
                 _baseLostAt = Time.time;

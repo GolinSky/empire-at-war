@@ -49,7 +49,7 @@ namespace EmpireAtWar.Tutorial.Hints
         public bool TryGetWorldTarget(out Vector3 position)
         {
             position = default;
-            if (_unit == null || _unit.HealthModel.IsDestroyed) return false;
+            if (_unit == null || _unit.Status.IsDestroyed) return false;
             position = _unit.GetFacade<IEntityTransformFacade>().Transform.position;
             return true;
         }

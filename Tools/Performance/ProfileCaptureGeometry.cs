@@ -30,7 +30,7 @@ public static class ProfileCaptureGeometry
         IPlayerRoster roster = scope.Container.Resolve<IPlayerRoster>();
         CaptureSiteData data = scope.Container.Resolve<CaptureSiteData>();
         int squadronCount = scope.Container.Resolve<IEntityLocator>().Entities.Count(entity =>
-            entity.IsSquadron() && !entity.HealthModel.IsDestroyed);
+            entity.IsSquadron() && !entity.Status.IsDestroyed);
         var builder = new CaptureStrengthBuilder(roster);
         var areas = sites.Sites.Cast<CaptureSite>().Select(site => new Area(site)).ToArray();
         var results = new List<object>();

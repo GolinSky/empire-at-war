@@ -195,7 +195,7 @@ namespace EmpireAtWar.Tests.Editor
             public long Id => 1;
             public PlayerId Owner => TestPlayers.Human;
             public TestHealth Health { get; } = new TestHealth();
-            public IHealthModelObserver HealthModel => Health;
+            public IEntityStatus Status => Health;
             public CombatModifiers Modifiers { get; } = new CombatModifiers();
             public UnitTypeId UnitTypeId { get; set; } = UnitTypeId.Ship(ShipType.Arquitens);
             public Transform Transform { get; }

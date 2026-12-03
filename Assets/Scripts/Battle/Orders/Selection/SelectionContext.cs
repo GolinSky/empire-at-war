@@ -42,7 +42,7 @@ namespace EmpireAtWar.Battle.Orders
         {
             ISelectionContext other = subject.OtherSelectionContext;
             IEntity entity = other.Entity;
-            return entity != null && !entity.HealthModel.IsDestroyed &&
+            return entity != null && !entity.Status.IsDestroyed &&
                    localPlayer.IsFriendly(entity.Owner) && entity.TryGetFacade(out IProductionBaseFacade _)
                 ? other
                 : subject.PlayerSelectionContext;

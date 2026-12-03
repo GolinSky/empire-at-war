@@ -118,7 +118,7 @@ namespace EmpireAtWar.Tests.Editor
             public IReadOnlyList<ShipAbilitySlot> Slots => Array.Empty<ShipAbilitySlot>();
             public IEntity Entity => this;
             public IHealthModelObserver Health => this;
-            public IHealthModelObserver HealthModel => this;
+            public IEntityStatus Status => this;
             public Vector3 WorldPosition => Transform.position;
             public float RadarRange => 1000f;
             public HardPointType HardPointType => HardPointType.CommandArray;

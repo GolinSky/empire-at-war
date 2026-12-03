@@ -66,7 +66,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
             for (int i = _heroes.Count - 1; i >= 0; i--)
             {
                 IEntity hero = _heroes[i];
-                if (hero.HealthModel.IsDestroyed)
+                if (hero.Status.IsDestroyed)
                     RemoveHero(hero);
                 else
                     _ui.SetFocusable(hero.Id, CanFocus(hero));
@@ -76,7 +76,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
         public void SelectHero(long entityId)
         {
             if (_isDisposed || !_isBattleActive || !_entities.TryGetEntity(entityId, out IEntity hero) ||
-                !_heroes.Contains(hero) || hero.HealthModel.IsDestroyed || !CanFocus(hero))
+                !_heroes.Contains(hero) || hero.Status.IsDestroyed || !CanFocus(hero))
                 return;
 
             _selection.SelectEntity(hero);
@@ -85,7 +85,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
         public void FocusHero(long entityId)
         {
             if (_isDisposed || !_isBattleActive || !_entities.TryGetEntity(entityId, out IEntity hero) ||
-                !_heroes.Contains(hero) || hero.HealthModel.IsDestroyed || !CanFocus(hero))
+                !_heroes.Contains(hero) || hero.Status.IsDestroyed || !CanFocus(hero))
                 return;
 
             Vector3 position = hero.GetFacade<IEntityTransformFacade>().Transform.position;
@@ -96,7 +96,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
         private void AddHero(IEntity entity)
         {
             if (_isDisposed || _ui == null) return;
-            if (!entity.TryGetFacade(out IUnitTypeFacade unit) || entity.HealthModel.IsDestroyed ||
+            if (!entity.TryGetFacade(out IUnitTypeFacade unit) || entity.Status.IsDestroyed ||
                 (!_localPlayer.IsFriendly(entity.Owner) && !_localPlayer.IsHostile(entity.Owner)))
                 return;
 

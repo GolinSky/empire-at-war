@@ -136,7 +136,7 @@ namespace EmpireAtWar.Tutorial.Hints
         private bool HasPlacedMiningFacility()
         {
             foreach (IEntity entity in _entities.Entities)
-                if (_player.IsLocal(entity.Owner) && !entity.HealthModel.IsDestroyed &&
+                if (_player.IsLocal(entity.Owner) && !entity.Status.IsDestroyed &&
                     entity.TryGetFacade(out IMiningFacilityFacade _))
                     return true;
             return false;

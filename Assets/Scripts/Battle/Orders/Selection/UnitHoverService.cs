@@ -86,7 +86,7 @@ namespace EmpireAtWar.Battle.Orders
             SetHovered(null);
         }
 
-        private bool IsVisible(IEntity entity) => !entity.HealthModel.IsDestroyed && !entity.IsHiddenByFog() &&
+        private bool IsVisible(IEntity entity) => !entity.Status.IsDestroyed && !entity.IsHiddenByFog() &&
             _entities.TryGetEntity(entity.Id, out IEntity current) && ReferenceEquals(current, entity);
 
         private void SetHovered(IEntity entity)

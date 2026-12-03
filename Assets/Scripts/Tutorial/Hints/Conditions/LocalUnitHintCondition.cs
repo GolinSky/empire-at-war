@@ -36,7 +36,7 @@ namespace EmpireAtWar.Tutorial.Hints
 
         private void HandleAdded(IEntity entity)
         {
-            if (_unit != null || !_player.IsLocal(entity.Owner) || entity.HealthModel.IsDestroyed ||
+            if (_unit != null || !_player.IsLocal(entity.Owner) || entity.Status.IsDestroyed ||
                 !entity.TryGetFacade(out IUnitTypeFacade unit)) return;
             FactionData data = unit.UnitTypeId.IsShip
                 ? _factions.GetShipFactionData(unit.UnitTypeId.ShipType)
@@ -61,7 +61,7 @@ namespace EmpireAtWar.Tutorial.Hints
         public bool TryGetWorldTarget(out Vector3 position)
         {
             position = default;
-            if (_unit == null || _unit.HealthModel.IsDestroyed) return false;
+            if (_unit == null || _unit.Status.IsDestroyed) return false;
             position = _unit.GetFacade<IEntityTransformFacade>().Transform.position;
             return true;
         }

@@ -29,7 +29,7 @@ namespace EmpireAtWar.Tutorial.Hints
             _sinceCheck = 0f;
             int ships = 0;
             foreach (IEntity entity in _entities.Entities)
-                if (_player.IsLocal(entity.Owner) && !entity.HealthModel.IsDestroyed && entity.IsShip())
+                if (_player.IsLocal(entity.Owner) && !entity.Status.IsDestroyed && entity.IsShip())
                     ships++;
             IsMet = ships >= FLEET_SIZE;
         }

@@ -28,7 +28,7 @@ namespace EmpireAtWar.Tutorial.Hints
         private void HandleAdded(IEntity entity)
         {
             if (!_player.IsLocal(entity.Owner) || _watches.ContainsKey(entity.Id)) return;
-            _watches.Add(entity.Id, new HealthWatch(entity.HealthModel, NotifyDamaged));
+            _watches.Add(entity.Id, new HealthWatch(entity.Health(), NotifyDamaged));
         }
 
         private void HandleRemoved(IEntity entity)

@@ -105,7 +105,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             if (PrefersShips && guarded.TryGetFacade(out IUnitCombatObserverFacade combat))
             {
                 IEntity fought = combat.Target;
-                if (fought != null && IsValidEnemy(fought) && !fought.HealthModel.ShipClass.IsStrikecraft() &&
+                if (fought != null && IsValidEnemy(fought) && !fought.Status.ShipClass.IsStrikecraft() &&
                     !fought.IsCloaked() && _focusFire.HasSlot(fought) &&
                     _visionService.IsVisible(_side, fought))
                     return fought;
@@ -115,7 +115,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         }
 
         public static bool IsAlive(IEntity entity) =>
-            entity != null && !entity.HealthModel.IsDestroyed && entity.HealthModel.HasUnits;
+            entity != null && !entity.Status.IsDestroyed && entity.Status.HasUnits;
 
         private bool IsValidEnemy(IEntity entity) => _relations.IsHostile(_side, entity.Owner) && IsAlive(entity);
 
@@ -123,7 +123,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         /// True when <paramref name="target"/> is not this squadron's kind of target: a strikecraft for a bomber,
         /// a ship for a fighter, interceptor or hero.
         /// </summary>
-        public bool IsOffRole(IEntity target) => target.HealthModel.ShipClass.IsStrikecraft() == PrefersShips;
+        public bool IsOffRole(IEntity target) => target.Status.ShipClass.IsStrikecraft() == PrefersShips;
 
         /// <summary><paramref name="candidate"/> if it is this squadron's kind of target, otherwise null.</summary>
         public IEntity OnRoleOrNull(IEntity candidate) =>

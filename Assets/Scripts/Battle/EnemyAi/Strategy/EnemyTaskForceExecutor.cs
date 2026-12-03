@@ -727,7 +727,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 ActionReason = $"Assembling capture force: {_body.Count}/{count} ships in the body.";
                 return;
             }
-            if (context.CaptureBlockingFacility is GameEntity routed && !routed.HealthModel.IsDestroyed &&
+            if (context.CaptureBlockingFacility is GameEntity routed && !routed.Status.IsDestroyed &&
                 objective != null &&
                 (context.CaptureTarget - objective.Position).sqrMagnitude > CAPTURE_TARGET_EPSILON_SQUARED)
             {
@@ -741,7 +741,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 FinishCaptureAssignments(context, anchor, count);
                 return;
             }
-            if (context.CaptureBlockingFacility is GameEntity facility && !facility.HealthModel.IsDestroyed)
+            if (context.CaptureBlockingFacility is GameEntity facility && !facility.Status.IsDestroyed)
             {
                 var attackers = new List<GameEntity>();
                 foreach (IShipEntity ship in _body)
@@ -1320,7 +1320,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             if (previous == null) return "new";
             if (previous == target) return "slot";
-            if (previous.HealthModel.IsDestroyed) return "dead";
+            if (previous.Status.IsDestroyed) return "dead";
             if (previous.IsCloaked()) return "cloaked";
             return keepTargets ? "outOfReach" : "new";
         }
@@ -1359,7 +1359,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private static bool KeepsTarget(EnemyStrategicContext context, IShipEntity ship, GameEntity target)
         {
             // A destroyed or cloaked target is dropped before its position is read.
-            if (target.HealthModel.IsDestroyed || target.IsCloaked()) return false;
+            if (target.Status.IsDestroyed || target.IsCloaked()) return false;
             float weaponRange = context.Receivers[ship].GetFacade<IUnitCombatObserverFacade>().WeaponRange;
             float targetRadius = target.TryGetFacade(out INavigationFootprintFacade footprint)
                 ? footprint.NavigationRadius : 0f;

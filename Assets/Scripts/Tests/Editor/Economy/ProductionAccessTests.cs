@@ -142,7 +142,7 @@ namespace EmpireAtWar.Tests.Editor
             public long Id { get; }
             public PlayerId Owner { get; }
             public Health Health { get; } = new Health();
-            public IHealthModelObserver HealthModel => Health;
+            public IEntityStatus Status => Health;
             public Base(long id, PlayerId owner, bool isStation = false)
             {
                 Id = id;

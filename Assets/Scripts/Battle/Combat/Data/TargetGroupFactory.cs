@@ -14,7 +14,7 @@ namespace EmpireAtWar.Battle.Combat
         public TargetGroup ConstructData(IEntity entity, HardPointType hardPointType = HardPointType.Any)
         {
             return new TargetGroup(
-                entity.HealthModel,
+                entity.Health(),
                 entity.GetFacade<IDamageableFacade>(),
                 hardPointType, entity);
         }
@@ -22,7 +22,7 @@ namespace EmpireAtWar.Battle.Combat
         public TargetGroup ConstructHardPointData(IEntity entity, int hardPointId)
         {
             return new TargetGroup(
-                entity.HealthModel,
+                entity.Health(),
                 entity.GetFacade<IDamageableFacade>(),
                 entity.GetFacade<IHardPointsFacade>().HardPoints[hardPointId], entity);
         }

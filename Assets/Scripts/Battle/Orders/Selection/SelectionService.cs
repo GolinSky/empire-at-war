@@ -87,7 +87,7 @@ namespace EmpireAtWar.Battle.Orders
             _marqueeSelectionPresenter.Completed -= HandleMarqueeCompleted;
             _entityLocator.EntityRemoved -= HandleEntityRemoved;
             foreach (IEntity entity in _deathSubscriptions)
-                entity.HealthModel.OnDestroy -= _selectedEntityDestroyed;
+                entity.Status.OnDestroy -= _selectedEntityDestroyed;
             _deathSubscriptions.Clear();
             _playerSelectionContext.ResetCurrentSelectable();
             _otherSelectionContext.ResetCurrentSelectable();
@@ -105,7 +105,7 @@ namespace EmpireAtWar.Battle.Orders
 
         public void SelectEntity(IEntity entity)
         {
-            if (entity.HealthModel.IsDestroyed || !entity.TryGetFacade(out ISelectionFacade command))
+            if (entity.Status.IsDestroyed || !entity.TryGetFacade(out ISelectionFacade command))
                 return;
 
             _lastTappedEntityId = null;
@@ -121,7 +121,7 @@ namespace EmpireAtWar.Battle.Orders
             for (int i = 0; i < entities.Count; i++)
             {
                 IEntity entity = entities[i];
-                if (_localPlayer.IsLocal(entity.Owner) && !entity.HealthModel.IsDestroyed &&
+                if (_localPlayer.IsLocal(entity.Owner) && !entity.Status.IsDestroyed &&
                     entity.TryGetFacade(out ISelectionFacade command))
                     _selectionBuffer.Add(new SelectionEntry(entity, command));
             }
@@ -137,7 +137,7 @@ namespace EmpireAtWar.Battle.Orders
             foreach (IEntity entity in _playerSelectionContext.Entities)
             {
                 if (entity.IsUnitType(unitTypeId) &&
-                    !entity.HealthModel.IsDestroyed &&
+                    !entity.Status.IsDestroyed &&
                     entity.TryGetFacade(out ISelectionFacade command))
                 {
                     _selectionBuffer.Add(new SelectionEntry(entity, command));
@@ -247,7 +247,7 @@ namespace EmpireAtWar.Battle.Orders
                 ClearSelection(SelectionScope.Other);
             _playerSelectionContext.Add(selection);
             _deathSubscriptions.Add(selection.Entity);
-            selection.Entity.HealthModel.OnDestroy += _selectedEntityDestroyed;
+            selection.Entity.Status.OnDestroy += _selectedEntityDestroyed;
             NotifyObservers(SelectionScope.Local);
         }
 
@@ -379,7 +379,7 @@ namespace EmpireAtWar.Battle.Orders
             foreach (IEntity entity in GetContext(scope).Entities)
             {
                 _deathSubscriptions.Add(entity);
-                entity.HealthModel.OnDestroy += _selectedEntityDestroyed;
+                entity.Status.OnDestroy += _selectedEntityDestroyed;
             }
             NotifyObservers(scope);
         }
@@ -423,7 +423,7 @@ namespace EmpireAtWar.Battle.Orders
         private void UnsubscribeDeath(IEntity entity)
         {
             if (!_deathSubscriptions.Remove(entity)) return;
-            entity.HealthModel.OnDestroy -= _selectedEntityDestroyed;
+            entity.Status.OnDestroy -= _selectedEntityDestroyed;
         }
 
         private void HandleSelectedEntityDestroyed()
@@ -437,7 +437,7 @@ namespace EmpireAtWar.Battle.Orders
             for (int i = context.Count - 1; i >= 0; i--)
             {
                 IEntity entity = context.Entities[i];
-                if (entity.HealthModel.IsDestroyed)
+                if (entity.Status.IsDestroyed)
                     HandleEntityRemoved(entity);
             }
         }

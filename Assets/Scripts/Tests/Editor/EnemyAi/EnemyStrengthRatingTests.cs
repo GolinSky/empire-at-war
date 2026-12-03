@@ -464,7 +464,7 @@ namespace EmpireAtWar.Tests.Editor
         private sealed class StubEntity : GameEntity, IEntityTransformFacade, IUnitTypeFacade, IPlayerBaseFacade
         {
             public long Id { get; }
-            public IHealthModelObserver HealthModel { get; }
+            public IEntityStatus Status { get; }
             public PlayerId Owner { get; }
             public Transform Transform { get; }
             public UnitTypeId UnitTypeId { get; set; }
@@ -475,7 +475,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 Id = id;
                 Owner = owner;
-                HealthModel = health;
+                Status = health;
                 Transform = transform;
             }
 

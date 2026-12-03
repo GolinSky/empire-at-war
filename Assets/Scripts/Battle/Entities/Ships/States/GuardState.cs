@@ -45,7 +45,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private float _nextSearchTime;
         private float _nextTeamSearchTime;
 
-        public bool IsComplete => _friendly.HealthModel.IsDestroyed;
+        public bool IsComplete => _friendly.Status.IsDestroyed;
 
         // How far from its post the ship may stray while fighting.
         private float ChaseLimit => _settings.GuardChaseDistance + _movement.NavigationRadius + _weapon.AttackDistance;
@@ -90,7 +90,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             if (PlanarGeometry.Distance(_movement.CurrentPosition, home) > ChaseLimit)
                 _isReturning = true;
             if (_engagementTarget != null &&
-                (_isReturning || _engagementTarget.HealthModel.IsDestroyed || _engagementTarget.IsCloaked() ||
+                (_isReturning || _engagementTarget.Status.IsDestroyed || _engagementTarget.IsCloaked() ||
                  !IsStillContact(_engagementTarget)))
             {
                 _movement.CancelCombatHold();
@@ -168,10 +168,10 @@ namespace EmpireAtWar.Battle.Entities.Ships
             for (int i = 0; i < _radar.Enemies.Count; i++)
             {
                 IEntity enemy = _radar.Enemies[i];
-                if (enemy.HealthModel.IsDestroyed || !enemy.HealthModel.HasUnits || enemy.IsCloaked() ||
+                if (enemy.Status.IsDestroyed || !enemy.Status.HasUnits || enemy.IsCloaked() ||
                     PlanarGeometry.Distance(enemy.GetFacade<IEntityTransformFacade>().Transform.position, home) >
                     _settings.GuardChaseDistance + ShipEngagement.ContactDistance(_movement, enemy) +
-                    _weapon.GetEngagementRange(enemy.HealthModel.ShipClass)) continue;
+                    _weapon.GetEngagementRange(enemy.Status.ShipClass)) continue;
                 _candidates.Add(enemy);
             }
 

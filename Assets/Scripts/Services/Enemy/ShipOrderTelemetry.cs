@@ -115,7 +115,7 @@ namespace EmpireAtWar.Services.Enemy
             for (int i = 0; i < radar.Enemies.Count; i++)
             {
                 IEntity contact = radar.Enemies[i];
-                if (!contact.HealthModel.IsDestroyed && contact.HealthModel.HasUnits &&
+                if (!contact.Status.IsDestroyed && contact.Status.HasUnits &&
                     weapon.HasTarget(contact.GetFacade<IDamageableFacade>()))
                 {
                     tracked = contact;
@@ -128,7 +128,7 @@ namespace EmpireAtWar.Services.Enemy
             bool attackTargetInReach = attackTarget != null &&
                 (heldInReach ?? ShipEngagement.CanEngage(attackTarget, movement, weapon));
             // A destroyed target's view is gone ("complete" rows record the kill), so it has no facing.
-            IEntity liveAttackTarget = attackTarget != null && !attackTarget.HealthModel.IsDestroyed ? attackTarget : null;
+            IEntity liveAttackTarget = attackTarget != null && !attackTarget.Status.IsDestroyed ? attackTarget : null;
             IEntity facingTarget = liveAttackTarget ?? tracked ?? preferred;
             float facingDot = 0f;
             if (facingTarget != null)

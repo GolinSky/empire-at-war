@@ -65,7 +65,7 @@ namespace EmpireAtWar.Ui.Hud.Map
             _entityLocator.EntityRemoved -= HandleEntityRemoved;
             foreach (KeyValuePair<IEntity, Action> handler in _destroyHandlers)
             {
-                handler.Key.HealthModel.OnDestroy -= handler.Value;
+                handler.Key.Status.OnDestroy -= handler.Value;
             }
             _destroyHandlers.Clear();
             _undiscovered.Clear();
@@ -87,7 +87,7 @@ namespace EmpireAtWar.Ui.Hud.Map
             }
             foreach (IEntity station in _destroyHandlers.Keys)
             {
-                if (station.HealthModel.IsDestroyed) RemoveStationMarker(station.Owner);
+                if (station.Status.IsDestroyed) RemoveStationMarker(station.Owner);
             }
         }
 
@@ -96,14 +96,14 @@ namespace EmpireAtWar.Ui.Hud.Map
             if (!entity.IsPlayerBase()) return;
             Action handler = () => RemoveStationMarker(entity.Owner);
             _destroyHandlers.Add(entity, handler);
-            entity.HealthModel.OnDestroy += handler;
-            if (entity.HealthModel.IsDestroyed) RemoveStationMarker(entity.Owner);
+            entity.Status.OnDestroy += handler;
+            if (entity.Status.IsDestroyed) RemoveStationMarker(entity.Owner);
         }
 
         private void HandleEntityRemoved(IEntity entity)
         {
             if (!_destroyHandlers.TryGetValue(entity, out Action handler)) return;
-            entity.HealthModel.OnDestroy -= handler;
+            entity.Status.OnDestroy -= handler;
             _destroyHandlers.Remove(entity);
             RemoveStationMarker(entity.Owner);
         }

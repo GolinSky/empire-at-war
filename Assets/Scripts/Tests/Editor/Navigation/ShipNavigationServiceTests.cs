@@ -1679,7 +1679,7 @@ namespace EmpireAtWar.Tests.Movement
         {
             public long Id => 1;
             public PlayerId Owner => TestPlayers.Enemy;
-            public IHealthModelObserver HealthModel => this;
+            public IEntityStatus Status => this;
             public Transform Transform { get; }
             public bool IsDestroyed { get; set; }
             public bool HasUnits => true;

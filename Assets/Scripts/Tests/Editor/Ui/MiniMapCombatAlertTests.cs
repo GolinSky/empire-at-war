@@ -86,7 +86,7 @@ namespace EmpireAtWar.Tests.Editor
             public PlayerId Owner { get; }
             public Transform Transform { get; }
             public Health Health { get; } = new Health();
-            public IHealthModelObserver HealthModel => Health;
+            public IEntityStatus Status => Health;
             public Unit(long id, PlayerId owner, Transform transform)
             { Id = id; Owner = owner; Transform = transform; }
             public bool TryGetFacade<T>(out T facade) where T : IEntityFacade

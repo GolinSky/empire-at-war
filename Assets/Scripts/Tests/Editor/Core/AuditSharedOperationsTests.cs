@@ -199,7 +199,7 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(registry.GetLivingCount(TestPlayers.Human), Is.EqualTo(2));
                 Assert.That(registry.GetLivingCount(TestPlayers.Enemy), Is.Zero);
 
-                ((FakeHealth)first.HealthModel).Destroy();
+                ((FakeHealth)first.Status).Destroy();
                 Assert.That(registry.GetLivingCount(TestPlayers.Human), Is.EqualTo(1));
                 locator.RemoveEntity(first);
                 Assert.That(registry.GetLivingCount(TestPlayers.Human), Is.EqualTo(1));
@@ -225,7 +225,7 @@ namespace EmpireAtWar.Tests.Editor
                 living.SetHealth(10f, 1f);
                 lost.SetHealth(10f, 1f);
                 lost.ApplyDamage(10f);
-                ((FakeHealth)squadron.HealthModel).HardPointModels = new[] { living, lost };
+                ((FakeHealth)squadron.Status).HardPointModels = new[] { living, lost };
                 locator.AddEntity(squadron);
                 Assert.That(registry.GetLivingCraftCount(TestPlayers.Human), Is.EqualTo(1));
                 locator.RemoveEntity(squadron);
@@ -270,7 +270,7 @@ namespace EmpireAtWar.Tests.Editor
             private readonly IEntityFacade _role;
 
             public long Id { get; }
-            public IHealthModelObserver HealthModel { get; }
+            public IEntityStatus Status { get; }
             public PlayerId Owner { get; }
 
             public FakeEntity(IEntityFacade role, FakeHealth health, PlayerId owner, long id)
@@ -278,7 +278,7 @@ namespace EmpireAtWar.Tests.Editor
                 Id = id;
                 Owner = owner;
                 _role = role;
-                HealthModel = health;
+                Status = health;
             }
 
             public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade
@@ -289,7 +289,7 @@ namespace EmpireAtWar.Tests.Editor
 
             public bool TryGetFacade<TFacade>(out TFacade facade) where TFacade : IEntityFacade
             {
-                if (HealthModel is TFacade transformFacade)
+                if (Status is TFacade transformFacade)
                 {
                     facade = transformFacade;
                     return true;

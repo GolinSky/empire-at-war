@@ -139,7 +139,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             Vector3 offset = entry.Position - pad;
             offset.y = 0f;
             return offset.sqrMagnitude <= radiusSquared && _players.IsAllied(_owner.Id, entry.Owner) &&
-                   !entry.Entity.HealthModel.IsDestroyed;
+                   !entry.Entity.Status.IsDestroyed;
         }
 
         // A relay has no mines; the centre has more mine sites than an ordinary mining point. Both are held by satellites.

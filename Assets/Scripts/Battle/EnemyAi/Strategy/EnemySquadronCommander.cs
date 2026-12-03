@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Health;
 using System;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
@@ -490,7 +491,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return;
             }
 
-            if (_bomberStrikes.TryGetValue(squadron, out IEntity strike) && !strike.HealthModel.IsDestroyed)
+            if (_bomberStrikes.TryGetValue(squadron, out IEntity strike) && !strike.Status.IsDestroyed)
             {
                 AttackWithinCap(squadron, strike);
                 return;
@@ -606,8 +607,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 int byThreat = StrikecraftThreat(second).CompareTo(StrikecraftThreat(first));
                 return byThreat != 0
                     ? byThreat
-                    : (second.HealthModel.Hull + second.HealthModel.Shields)
-                    .CompareTo(first.HealthModel.Hull + first.HealthModel.Shields);
+                    : (second.Health().Hull + second.Health().Shields)
+                    .CompareTo(first.Health().Hull + first.Health().Shields);
             });
         }
 
@@ -640,7 +641,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private float StrikecraftThreat(IEntity ship)
         {
-            ShipClass shipClass = ship.HealthModel.ShipClass;
+            ShipClass shipClass = ship.Status.ShipClass;
             return _hostileStrikecraft.HullDps(shipClass) + _hostileStrikecraft.PiercingDps(shipClass);
         }
 
@@ -1014,10 +1015,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < owned.Count; i++)
             {
                 AiWorldSnapshot.Entry entry = owned[i];
-                if (!entry.UnitTypeId.IsShip || entry.Entity.HealthModel.IsDestroyed) continue;
+                if (!entry.UnitTypeId.IsShip || entry.Entity.Status.IsDestroyed) continue;
                 IUnitOrderObserverFacade orders = entry.Entity.GetFacade<IUnitOrderObserverFacade>();
                 IEntity attacked = orders.AttackTarget;
-                if (orders.CurrentOrder != UnitOrderType.Attack || attacked == null || attacked.HealthModel.IsDestroyed ||
+                if (orders.CurrentOrder != UnitOrderType.Attack || attacked == null || attacked.Status.IsDestroyed ||
                     !_playerRoster.IsHostile(_owner.Id, attacked.Owner) ||
                     !attacked.TryGetFacade(out IUnitTypeFacade type) || !type.UnitTypeId.IsShip ||
                     !_vision.IsVisible(_owner.Id, attacked)) continue;
@@ -1219,7 +1220,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (_reservedRaidTargets.Contains(mine.EntityId) ||
                     !_entityLocator.TryGetEntity(mine.EntityId, out IEntity target) ||
-                    !_playerRoster.IsHostile(_owner.Id, target.Owner) || target.HealthModel.IsDestroyed) continue;
+                    !_playerRoster.IsHostile(_owner.Id, target.Owner) || target.Status.IsDestroyed) continue;
                 anyMine = true;
                 Vector3 position = ToVector(mine.Position);
                 float score = damage / Mathf.Max(1f, Mathf.Sqrt(PlanarDistanceSquared(origin, position)));
@@ -1276,7 +1277,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             FillTargetDefenders(best.Position, _raidDefenders);
             if (CombatMatchup.Advantage(_raidForce, _raidDefenders) < EVEN_FIGHT) return;
             var sighting = new HostileSighting(best.Id, default, best.Owner, ToPoint(best.Position),
-                best.Entity.HealthModel.Hull, best.Entity.HealthModel.Shields, 1f, Time.time);
+                best.Entity.Health().Hull, best.Entity.Health().Shields, 1f, Time.time);
             foreach (ISquadronFacade wing in _raidWings) _raids.Add(wing, sighting);
         }
 

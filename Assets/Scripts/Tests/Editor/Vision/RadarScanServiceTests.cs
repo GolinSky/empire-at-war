@@ -370,7 +370,7 @@ namespace EmpireAtWar.Tests.Editor
 
             public long Id { get; }
             public FakeHealth Health { get; } = new FakeHealth();
-            public IHealthModelObserver HealthModel => Health;
+            public IEntityStatus Status => Health;
             public PlayerId Owner { get; }
 
             public FakeEntity(long id, PlayerId owner, IEntityTransformFacade transformFacade)

@@ -193,8 +193,8 @@ namespace EmpireAtWar.Battle.Orders
 
             if (hasHardPoint)
             {
-                if (hardPointOwner.HealthModel.IsDestroyed) return;
-                IReadOnlyList<IReadOnlyHardPointModel> hardPoints = hardPointOwner.HealthModel.HardPointModels;
+                if (hardPointOwner.Status.IsDestroyed) return;
+                IReadOnlyList<IReadOnlyHardPointModel> hardPoints = hardPointOwner.Health().HardPointModels;
                 if (hardPointId >= hardPoints.Count || !hardPoints[hardPointId].IsInstalled ||
                     hardPoints[hardPointId].IsDestroyed) return;
             }
@@ -322,7 +322,7 @@ namespace EmpireAtWar.Battle.Orders
         {
             List<IEntity> receivers = new List<IEntity>();
             foreach (IEntity entity in _selectionService.PlayerSelectionContext.Entities)
-                if (!entity.HealthModel.IsDestroyed && entity.HealthModel.HasUnits)
+                if (!entity.Status.IsDestroyed && entity.Status.HasUnits)
                     receivers.Add(entity);
             return receivers;
         }
@@ -338,7 +338,7 @@ namespace EmpireAtWar.Battle.Orders
 
         private bool IsEnemy(IEntity entity) =>
             entity != null && _localPlayer.IsHostile(entity.Owner) &&
-            !entity.HealthModel.IsDestroyed && entity.HealthModel.HasUnits;
+            !entity.Status.IsDestroyed && entity.Status.HasUnits;
 
         // Friendly hardpoint markers only show status; a command over them goes to the hull or space beneath.
         private bool TryGetEnemyHardPoint(out IEntity owner, out int hardPointId) =>

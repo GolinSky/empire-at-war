@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Health;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities;
@@ -245,7 +246,7 @@ namespace EmpireAtWar.Entities.CinematicCamera.Controller
                 return;
             }
 
-            if (!_entityLocator.TryGetEntity(_targetId, out IEntity entity) || entity.HealthModel.IsDestroyed)
+            if (!_entityLocator.TryGetEntity(_targetId, out IEntity entity) || entity.Status.IsDestroyed)
             {
                 // Linger briefly on the wreck before moving on.
                 _isTargetLost = true;
@@ -259,7 +260,7 @@ namespace EmpireAtWar.Entities.CinematicCamera.Controller
             if (entity.TryGetFacade<IMoveFacade>(out IMoveFacade movement))
             {
                 _framingDistance = CinematicShotSolver.CalculateFramingDistance(
-                    _settings.GetClassProfile(entity.HealthModel.ShipClass).FramingDistance,
+                    _settings.GetClassProfile(entity.Status.ShipClass).FramingDistance,
                     movement.NavigationRadius, _cameraService.FieldOfView);
             }
         }
@@ -270,7 +271,7 @@ namespace EmpireAtWar.Entities.CinematicCamera.Controller
             float time = Time.unscaledTime;
             foreach (IEntity entity in _entityLocator.Entities)
             {
-                if (entity.HealthModel.IsDestroyed)
+                if (entity.Status.IsDestroyed)
                 {
                     continue;
                 }
@@ -284,7 +285,7 @@ namespace EmpireAtWar.Entities.CinematicCamera.Controller
                 _candidates.Add(new CinematicCandidate(
                     id: entity.Id,
                     position: position.ToNumerics(),
-                    shipClass: entity.HealthModel.ShipClass,
+                    shipClass: entity.Status.ShipClass,
                     owner: entity.Owner,
                     secondsSinceDamaged: _activityTracker.GetSecondsSinceDamaged(entity.Id, time)));
             }
@@ -296,11 +297,11 @@ namespace EmpireAtWar.Entities.CinematicCamera.Controller
             float time = Time.unscaledTime;
             foreach (IEntity entity in _entityLocator.Entities)
             {
-                if (!entity.HealthModel.IsDestroyed)
+                if (!entity.Status.IsDestroyed)
                 {
                     _activityTracker.Sample(
                         entity.Id,
-                        entity.HealthModel.Hull + entity.HealthModel.Shields,
+                        entity.Health().Hull + entity.Health().Shields,
                         time);
                 }
             }

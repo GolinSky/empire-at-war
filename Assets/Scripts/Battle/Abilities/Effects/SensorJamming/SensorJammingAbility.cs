@@ -37,7 +37,7 @@ namespace EmpireAtWar.Battle.Abilities
             _nearby.Clear();
             foreach (IEntity entity in _entities.Entities)
             {
-                if (entity.HealthModel.IsDestroyed || !_relations.IsHostile(_caster.Entity.Owner, entity.Owner) ||
+                if (entity.Status.IsDestroyed || !_relations.IsHostile(_caster.Entity.Owner, entity.Owner) ||
                     !entity.TryGetFacade(out ICombatModifiersFacade enemy) ||
                     !entity.TryGetFacade(out IEntityTransformFacade transform) ||
                     PlanarGeometry.Distance(_caster.WorldPosition, transform.Transform.position) > _range)

@@ -25,7 +25,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private Vector3 TargetPosition => _targetTransform.position;
         public bool IsInRange =>
             ShipAbilityRange.IsInRange(_movement.CurrentPosition, _movement.NavigationRadius, _target, _range);
-        public bool IsComplete => _target.HealthModel.IsDestroyed || _target.IsCloaked() || IsInRange ||
+        public bool IsComplete => _target.Status.IsDestroyed || _target.IsCloaked() || IsInRange ||
                                   _stalledAttempts >= MAX_STALLED_ATTEMPTS;
 
         public AbilityApproachState(IShipMovement movement)

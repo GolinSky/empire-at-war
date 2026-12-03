@@ -83,7 +83,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             // Station locations are public map knowledge, including under fog.
             foreach (IEntity entity in _entities.Entities)
             {
-                if (!entity.IsPlayerBase() || entity.HealthModel.IsDestroyed ||
+                if (!entity.IsPlayerBase() || entity.Status.IsDestroyed ||
                     !_players.IsHostile(_owner.Id, entity.Owner)) continue;
                 float reach = entity.TryGetFacade(out IUnitCombatObserverFacade combat) ? combat.WeaponRange : UNKNOWN_REACH;
                 if (DistanceToSegment(entity.GetFacade<IEntityTransformFacade>().Transform.position,

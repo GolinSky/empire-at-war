@@ -42,7 +42,7 @@ namespace EmpireAtWar.Battle.Flow
             _entities.EntityAdded -= Track;
             _entities.EntityRemoved -= Untrack;
             foreach (var subscription in _subscriptions)// todo review   iterate dictionary  is slow - not a bug if invoked only on a start or end of lifetime
-                subscription.Key.HealthModel.OnDestroy -= subscription.Value;
+                subscription.Key.Status.OnDestroy -= subscription.Value;
             _subscriptions.Clear();
         }
 
@@ -107,7 +107,7 @@ namespace EmpireAtWar.Battle.Flow
 
         private void Track(IEntity entity)
         {
-            if (entity.Owner.IsNone || entity.HealthModel.IsDestroyed) return;
+            if (entity.Owner.IsNone || entity.Status.IsDestroyed) return;
             Action onDestroy;
             if (entity.TryGetFacade(out IUnitTypeFacade unit))
             {
@@ -134,13 +134,13 @@ namespace EmpireAtWar.Battle.Flow
             else return;
 
             _subscriptions.Add(entity, onDestroy);
-            entity.HealthModel.OnDestroy += onDestroy;
+            entity.Status.OnDestroy += onDestroy;
         }
 
         private void Untrack(IEntity entity)
         {
             if (_subscriptions.Remove(entity, out Action onDestroy))
-                entity.HealthModel.OnDestroy -= onDestroy;
+                entity.Status.OnDestroy -= onDestroy;
         }
 
         private void Record(PlayerId owner, BattleLossKind kind, int typeId, int stationLevel = 0)

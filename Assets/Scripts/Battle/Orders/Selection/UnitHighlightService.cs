@@ -44,8 +44,8 @@ namespace EmpireAtWar.Battle.Orders
             for (int i = _targets.Count - 1; i >= 0; i--)
             {
                 var target = _targets[i];
-                if (now >= target.ExpiresAt || target.Entity.HealthModel.IsDestroyed ||
-                    !target.Entity.HealthModel.HasUnits || target.Entity.IsHiddenByFog())
+                if (now >= target.ExpiresAt || target.Entity.Status.IsDestroyed ||
+                    !target.Entity.Status.HasUnits || target.Entity.IsHiddenByFog())
                     ClearAt(i);
             }
         }
@@ -62,7 +62,7 @@ namespace EmpireAtWar.Battle.Orders
         {
             if (order.Action != UnitActionId.Attack || !_localPlayer.IsLocal(order.Issuer) ||
                 order.Target == null || !_localPlayer.IsHostile(order.Target.Owner) ||
-                order.Target.HealthModel.IsDestroyed || !order.Target.HealthModel.HasUnits ||
+                order.Target.Status.IsDestroyed || !order.Target.Status.HasUnits ||
                 order.Target.IsHiddenByFog() ||
                 !_entities.TryGetEntity(order.Target.Id, out IEntity current) ||
                 !ReferenceEquals(current, order.Target) ||

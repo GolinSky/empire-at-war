@@ -117,7 +117,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < owned.Count; i++)
             {
                 AiWorldSnapshot.Entry entry = owned[i];
-                if (!entry.UnitTypeId.IsShip || entry.Entity.HealthModel.IsDestroyed) continue;
+                if (!entry.UnitTypeId.IsShip || entry.Entity.Status.IsDestroyed) continue;
                 _alive.Add(entry.Id);
                 float price = _forces.GetProfile(entry.UnitTypeId).Price;
                 if (price > 0f) _cheapestShip = Mathf.Min(_cheapestShip, price);
@@ -162,7 +162,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 AiWorldSnapshot.Entry entry = units[i];
                 if (!entry.UnitTypeId.IsShip || !_roster.IsAllied(_owner, entry.Owner) ||
-                    entry.Entity.HealthModel.IsDestroyed) continue;
+                    entry.Entity.Status.IsDestroyed) continue;
                 float distance = PlanarDistance(entry.Position, centre);
                 float shipSpeed = _forces.GetProfile(entry.UnitTypeId).Speed;
                 if (distance <= outside || shipSpeed <= 0f) continue;
@@ -237,7 +237,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     nearest = Mathf.Min(nearest, PlanarDistance(zone.Center, centre));
             IReadOnlyList<AiWorldSnapshot.Entry> bases = _world.Bases;
             for (int i = 0; i < bases.Count; i++)
-                if (IsSide(bases[i].Owner, hostile) && !bases[i].Entity.HealthModel.IsDestroyed)
+                if (IsSide(bases[i].Owner, hostile) && !bases[i].Entity.Status.IsDestroyed)
                     nearest = Mathf.Min(nearest, PlanarDistance(bases[i].Position, centre));
             return nearest;
         }

@@ -41,8 +41,8 @@ namespace EmpireAtWar.Battle.Entities.SpaceStations
             {
                 if (candidate.Owner == owner &&
                     (!stationsOnly || candidate.IsPlayerBase()) &&
-                    !candidate.HealthModel.IsDestroyed &&
-                    candidate.HealthModel.HasUnits)
+                    !candidate.Status.IsDestroyed &&
+                    candidate.Status.HasUnits)
                 {
                     productionBase = candidate;
                     return true;
@@ -57,7 +57,7 @@ namespace EmpireAtWar.Battle.Entities.SpaceStations
         {
             foreach (IEntity candidate in _stations)
             {
-                if (candidate.Owner == owner && !candidate.HealthModel.IsDestroyed)
+                if (candidate.Owner == owner && !candidate.Status.IsDestroyed)
                 {
                     station = candidate;
                     return true;

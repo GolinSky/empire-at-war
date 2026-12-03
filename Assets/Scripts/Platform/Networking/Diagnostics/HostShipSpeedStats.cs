@@ -25,7 +25,7 @@ namespace EmpireAtWar.Platform.Networking
             int pace = 0, ability = 0, engine = 0, enemy = 0, turn = 0, other = 0;
             foreach (IEntity entity in _entities.Entities)
             {
-                if (entity.HealthModel.IsDestroyed || !entity.TryGetFacade(out IShipSpeedFacade speed)) continue;
+                if (entity.Status.IsDestroyed || !entity.TryGetFacade(out IShipSpeedFacade speed)) continue;
                 ShipSpeedSample sample = speed.SpeedSample;
                 if (!sample.IsMoving) continue;
                 moving++;
@@ -41,7 +41,7 @@ namespace EmpireAtWar.Platform.Networking
                 if ((causes & SlowShipCause.Other) != 0) other++;
                 string order = entity.TryGetFacade(out IUnitOrderObserverFacade orders) ? orders.CurrentOrder.ToString() : "";
                 slowShips.Add(new SlowShipSample(entity.Id, entity.Owner.ToString(),
-                    entity.HealthModel.ShipClass.ToString(), sample, order, activeAbilities, causes));
+                    entity.Status.ShipClass.ToString(), sample, order, activeAbilities, causes));
             }
             row.Set("ships_moving", moving);
             row.Set("ships_slow", slow);

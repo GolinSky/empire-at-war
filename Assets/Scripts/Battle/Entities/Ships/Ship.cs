@@ -271,7 +271,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private void HandleEnemyAdded(ObservableList<IEntity> sender, ListChangedEventArgs<IEntity> args)
         {
             IEntity enemy = args.item;
-            IHealthModelObserver healthModel = enemy.HealthModel;
+            IHealthModelObserver healthModel = enemy.Health();
             if (healthModel.HasUnits && enemy.TryGetFacade(out IDamageableFacade healthFacade) &&
                 !_weaponComponent.HasTarget(healthFacade))
             {

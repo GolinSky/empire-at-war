@@ -54,7 +54,7 @@ namespace EmpireAtWar.Battle.Orders
                 return _vision.IsVisible(sender, point);
             }
             if (targetId >= 0 && _entities.TryGetEntity(targetId, out IEntity entity) &&
-                     !entity.HealthModel.IsDestroyed &&
+                     !entity.Status.IsDestroyed &&
                      entity.TryGetFacade(out IEntityTransformFacade transform))
             {
                 point = transform.Transform.position;

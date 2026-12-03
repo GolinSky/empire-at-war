@@ -19,7 +19,7 @@ namespace EmpireAtWar.Battle.Abilities
         public float Damage => damage;
 
         public bool CanTarget(IAbilityCasterFacade caster, IEntity target) =>
-            target.HealthModel.ShipClass is ShipClass.Frigate or ShipClass.Cruiser or ShipClass.HeavyCruiser or
+            target.Status.ShipClass is ShipClass.Frigate or ShipClass.Cruiser or ShipClass.HeavyCruiser or
                 ShipClass.Capital or ShipClass.BattleCruiser or ShipClass.Dreadnought ||
             target.IsPlayerBase();
 

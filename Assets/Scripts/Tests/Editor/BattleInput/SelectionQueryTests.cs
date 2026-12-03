@@ -473,7 +473,7 @@ namespace EmpireAtWar.Tests.Editor
             private readonly IEntityFacade _extraFacade;
 
             public long Id { get; }
-            public IHealthModelObserver HealthModel { get; } = new FakeHealth();
+            public IEntityStatus Status { get; } = new FakeHealth();
             public PlayerId Owner => TestPlayers.Human;
 
             public FakeEntity(long id, SelectionType selectionType, bool isUnit, Vector3 worldPosition = default,

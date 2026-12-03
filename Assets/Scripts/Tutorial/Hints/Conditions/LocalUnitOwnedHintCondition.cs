@@ -28,7 +28,7 @@ namespace EmpireAtWar.Tutorial.Hints
             _sinceCheck = 0f;
             IsMet = false;
             foreach (IEntity entity in _entities.Entities)
-                if (_player.IsLocal(entity.Owner) && !entity.HealthModel.IsDestroyed &&
+                if (_player.IsLocal(entity.Owner) && !entity.Status.IsDestroyed &&
                     entity.TryGetFacade(out IMoveFacade _))
                 {
                     IsMet = true;

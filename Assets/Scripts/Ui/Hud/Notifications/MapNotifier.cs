@@ -65,7 +65,7 @@ namespace EmpireAtWar.Ui.Hud.Notifications
             string effect = Effect(hazard);
             if (effect == null) return;
             FactionData data = _factions.GetShipFactionData(unit.UnitTypeId.ShipType);
-            ShipClass shipClass = entity.HealthModel.ShipClass;
+            ShipClass shipClass = entity.Status.ShipClass;
             bool isHighValue = data.IsHero || shipClass is ShipClass.Capital or ShipClass.BattleCruiser or ShipClass.Dreadnought;
             if (!isHighValue && !_selection.PlayerSelectionContext.Contains(entity)) return;
             _notifications.Post(BattleNotificationPriority.Tactical, $"{data.Name} entered {hazard.DisplayName} — {effect}",

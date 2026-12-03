@@ -1137,7 +1137,7 @@ namespace EmpireAtWar.Tests.Editor
             public long Id { get; }
             public long EntityId => Id;
             public PlayerId Owner { get; }
-            public IHealthModelObserver HealthModel { get; } = new FakeHealthModel(null);
+            public IEntityStatus Status { get; } = new FakeHealthModel(null);
             public UnitTypeId UnitTypeId => UnitTypeId.Squadron(SquadronType.Vulture);
             public Vector3 WorldPosition => Vector3.zero;
             public bool IsEngaging => false;
@@ -1282,7 +1282,7 @@ namespace EmpireAtWar.Tests.Editor
                 typeof(EnemyStrategicContextBuilder).GetField("_fleetTarget",
                     BindingFlags.Instance | BindingFlags.NonPublic).SetValue(builder, first);
                 if (change == "destroyed")
-                    ((FakeHealthModel)first.HealthModel).IsDestroyed = true;
+                    ((FakeHealthModel)first.Status).IsDestroyed = true;
                 else locator.RemoveEntity(first);
                 if (change == "replaced")
                 {
@@ -2612,16 +2612,16 @@ namespace EmpireAtWar.Tests.Editor
                 front.IsBase = true;
                 front.IsSecondStation = true;
                 // W62: the station fights in the local rating; a nearly dead one keeps the group outmatched.
-                ((FakeHealthModel)front.HealthModel).Hull = 100f;
+                ((FakeHealthModel)front.Status).Hull = 100f;
                 FakeEntity receiver = AddEntity("Survivor", 3, Vector3.right * 2900f, owner.Id);
-                ((FakeHealthModel)receiver.HealthModel).Hull = 100f;
+                ((FakeHealthModel)receiver.Status).Hull = 100f;
                 var ships = new IShipEntity[] { new FakeShip(Vector3.right * 2900f, receiver.Id) };
                 FakeEntity attacker = AddEntity("Closest attacker", 4, Vector3.right * 2950f, TestPlayers.Human);
                 attacker.Target = front;
                 attacker.WeaponRange = 200f;
                 Report(attacker);
                 FakeEntity weak = AddEntity("Weakest attacker", 5, Vector3.right * 3100f, TestPlayers.Human);
-                ((FakeHealthModel)weak.HealthModel).Hull = 500f;
+                ((FakeHealthModel)weak.Status).Hull = 500f;
                 Report(weak);
 
                 var snapshot = new AiWorldSnapshot(locator);
@@ -2661,7 +2661,7 @@ namespace EmpireAtWar.Tests.Editor
                 {
                     Vector3 position = entity.GetFacade<IEntityTransformFacade>().Transform.position;
                     intel.Get(owner.Team).Report(new HostileSighting(entity.Id, entity.UnitTypeId, entity.Owner,
-                        new FormationPoint(position.x, position.z), entity.HealthModel.Hull, 0f, 1f, Time.time));
+                        new FormationPoint(position.x, position.z), entity.Health().Hull, 0f, 1f, Time.time));
                 }
             }
             finally
@@ -3008,7 +3008,7 @@ namespace EmpireAtWar.Tests.Editor
             assessor.Update(first, true, 0f);
             Assert.That(assessor.TryTakeLostStriker(out _), Is.False, "No striker lost yet.");
             var lost = (FakeShip)assessor.Strikers[0];
-            ((FakeHealthModel)first.Receivers[lost].HealthModel).IsDestroyed = true;
+            ((FakeHealthModel)first.Receivers[lost].Status).IsDestroyed = true;
 
             EnemyStrategicContext second = scene.Context(EnemyStrategicState.EngageLocal, EnemyStrikePhase.Idle,
                 without: lost);
@@ -3131,7 +3131,7 @@ namespace EmpireAtWar.Tests.Editor
                 var registry = new TeamIntelRegistry();
                 void Report(FakeEntity hostile) => registry.Get(owner.Team).Report(new HostileSighting(hostile.Id,
                     hostile.UnitTypeId, hostile.Owner, new FormationPoint(
-                        hostile.HealthModel is IEntityTransformFacade body ? body.Transform.position.x : 0f, 0f),
+                        hostile.Status is IEntityTransformFacade body ? body.Transform.position.x : 0f, 0f),
                     1f, 1f, 1f, Time.time));
                 foreach (FakeEntity hostile in new[] { wing, ship })
                 {
@@ -4591,7 +4591,7 @@ namespace EmpireAtWar.Tests.Editor
                 foreach (FakeEntity receiver in context.Receivers.Values)
                 {
                     receiver.WeaponRange = 500f;
-                    ((FakeHealthModel)receiver.HealthModel).ShieldPercentage = ShieldFraction;
+                    ((FakeHealthModel)receiver.Status).ShieldPercentage = ShieldFraction;
                 }
                 if (phase == EnemyStrikePhase.Idle) return context;
                 var rest = new List<IShipEntity>();
@@ -4986,7 +4986,7 @@ namespace EmpireAtWar.Tests.Editor
             public CombatModifiers Modifiers { get; } = new CombatModifiers();
             public UnitTypeId UnitTypeId { get; set; } = UnitTypeId.Ship(ShipType.Venator);
             public long Id { get; }
-            public IHealthModelObserver HealthModel { get; }
+            public IEntityStatus Status { get; }
             public PlayerId Owner { get; }
             public float NavigationRadius { get; set; } = 5f;
             public float MaximumDurability { get; set; }
@@ -4998,7 +4998,7 @@ namespace EmpireAtWar.Tests.Editor
             public bool IsAttacking(IEntity target) => Target == target || TrackedWeaponTarget == target;
 
             public FakeEntity(IHealthModelObserver health, PlayerId side, long id)
-            { Id = id; Owner = side; HealthModel = health; MaximumDurability = health.Hull + health.Shields; }
+            { Id = id; Owner = side; Status = health; MaximumDurability = health.Hull + health.Shields; }
 
             public TCommand GetFacade<TCommand>() where TCommand : IEntityFacade
             { TryGetFacade(out TCommand facade); return facade; }
@@ -5015,7 +5015,7 @@ namespace EmpireAtWar.Tests.Editor
                 { command = default; return false; }
                 if (this is TCommand self) { command = self; return true; }
                 if (RetreatCommand is TCommand retreat) { command = retreat; return true; }
-                if (HealthModel is IEntityTransformFacade { Transform: not null } transformFacade &&
+                if (Status is IEntityTransformFacade { Transform: not null } transformFacade &&
                     transformFacade is TCommand typedTransform)
                 { command = typedTransform; return true; }
                 command = default;

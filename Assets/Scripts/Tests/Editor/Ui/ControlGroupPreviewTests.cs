@@ -147,11 +147,11 @@ namespace EmpireAtWar.Tests.Editor
             public PreviewEntity(UnitTypeId type, ShipClass shipClass)
             {
                 _type = new UnitTypeFacade(type);
-                HealthModel = new PreviewHealth(shipClass);
+                Status = new PreviewHealth(shipClass);
             }
             public long Id => 1;
             public PlayerId Owner => new PlayerId(0);
-            public IHealthModelObserver HealthModel { get; }
+            public IEntityStatus Status { get; }
             public bool TryGetFacade<TFacade>(out TFacade facade) where TFacade : IEntityFacade
             {
                 facade = _type is TFacade match ? match : default;

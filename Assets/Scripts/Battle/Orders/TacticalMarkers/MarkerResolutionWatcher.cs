@@ -67,7 +67,7 @@ namespace EmpireAtWar.Battle.Orders
         private bool HasHostiles(TacticalMarker marker)
         {
             foreach (IEntity entity in _entities.Entities)
-                if (_relations.IsHostile(marker.Sender, entity.Owner) && !entity.HealthModel.IsDestroyed &&
+                if (_relations.IsHostile(marker.Sender, entity.Owner) && !entity.Status.IsDestroyed &&
                     entity.TryGetFacade(out IEntityTransformFacade transform) &&
                     (transform.Transform.position - marker.Point).sqrMagnitude <= _settings.ObjectiveRadius * _settings.ObjectiveRadius &&
                     _vision.IsVisible(marker.Sender, entity)) return true;

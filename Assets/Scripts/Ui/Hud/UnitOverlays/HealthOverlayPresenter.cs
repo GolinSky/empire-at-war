@@ -65,7 +65,7 @@ namespace EmpireAtWar.Ui.Hud.UnitOverlays
                 SetTarget(desiredTarget);
             }
 
-            if (_target == null || _target.HealthModel.IsDestroyed)
+            if (_target == null || _target.Status.IsDestroyed)
             {
                 _view.Hide();
                 return;
@@ -124,8 +124,8 @@ namespace EmpireAtWar.Ui.Hud.UnitOverlays
 
             if (_target != null)
             {
-                _target.HealthModel.OnValueChanged -= HandleHealthChanged;
-                _target.HealthModel.OnDestroy -= HandleTargetDestroyed;
+                _target.Health().OnValueChanged -= HandleHealthChanged;
+                _target.Status.OnDestroy -= HandleTargetDestroyed;
             }
 
             _target = target;
@@ -139,9 +139,9 @@ namespace EmpireAtWar.Ui.Hud.UnitOverlays
                 return;
             }
 
-            _target.HealthModel.OnValueChanged += HandleHealthChanged;
-            _target.HealthModel.OnDestroy += HandleTargetDestroyed;
-            UpdateValues(_target.HealthModel);
+            _target.Health().OnValueChanged += HandleHealthChanged;
+            _target.Status.OnDestroy += HandleTargetDestroyed;
+            UpdateValues(_target.Health());
         }
 
         private void HandleHealthChanged()
@@ -156,7 +156,7 @@ namespace EmpireAtWar.Ui.Hud.UnitOverlays
                 return;
             }
 
-            UpdateValues(_target.HealthModel);
+            UpdateValues(_target.Health());
         }
 
         private void HandleTargetDestroyed()
@@ -171,7 +171,7 @@ namespace EmpireAtWar.Ui.Hud.UnitOverlays
 
         private static bool IsValid(IEntity entity)
         {
-            return entity != null && !entity.HealthModel.IsDestroyed;
+            return entity != null && !entity.Status.IsDestroyed;
         }
     }
 }

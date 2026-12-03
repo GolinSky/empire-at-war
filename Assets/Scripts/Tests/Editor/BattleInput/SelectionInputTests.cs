@@ -849,7 +849,7 @@ namespace EmpireAtWar.Tests.Selection
             public bool TryFindMarkerAt(Vector2 position, out SelectionEntry selection) =>
                 TryFindAt(position, out selection) && selection.IsBattleMarker;
 
-            public bool IsMarkerAvailable(SelectionEntry selection) => !selection.Entity.HealthModel.IsDestroyed;
+            public bool IsMarkerAvailable(SelectionEntry selection) => !selection.Entity.Status.IsDestroyed;
 
             public void CollectAt(Vector2 screenPosition, IList<SelectionEntry> results)
             {
@@ -944,7 +944,7 @@ namespace EmpireAtWar.Tests.Selection
 
             public long Id { get; }
             public FakeHealth Health { get; } = new FakeHealth();
-            public IHealthModelObserver HealthModel => Health;
+            public IEntityStatus Status => Health;
             public PlayerId Owner { get; }
 
             public FakeEntity(

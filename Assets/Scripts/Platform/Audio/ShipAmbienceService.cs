@@ -150,7 +150,7 @@ namespace EmpireAtWar.Platform.Audio
             {
                 IEntity unit = _units[i];
                 Transform transform = _transforms[i];
-                bool audible = transform != null && !unit.HealthModel.IsDestroyed &&
+                bool audible = transform != null && !unit.Status.IsDestroyed &&
                     (_player.IsFriendly(unit.Owner) ||
                      (!unit.GetFacade<ICombatModifiersFacade>().Modifiers.IsCloaked &&
                       _vision.IsVisible(_player.Id, unit)));

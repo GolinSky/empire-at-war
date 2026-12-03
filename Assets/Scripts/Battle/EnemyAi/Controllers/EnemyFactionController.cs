@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Health;
 using System;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Economy;
@@ -300,7 +301,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (Time.time >= _stationTelemetryAt || hasStation != _hadStation)
             {
                 EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "station",
-                    hasStation ? $"entity={station.Id};hull={station.HealthModel.Hull};shields={station.HealthModel.Shields};defendHome={defendHome};secondLevel={(_secondStation.IsBuilt ? _secondStation.CurrentLevel : 0)}" : "No living production station.");
+                    hasStation ? $"entity={station.Id};hull={station.Health().Hull};shields={station.Health().Shields};defendHome={defendHome};secondLevel={(_secondStation.IsBuilt ? _secondStation.CurrentLevel : 0)}" : "No living production station.");
                 _stationTelemetryAt = Time.time + 15f;
                 _hadStation = hasStation;
             }

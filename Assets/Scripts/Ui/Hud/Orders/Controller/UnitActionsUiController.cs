@@ -182,7 +182,7 @@ namespace EmpireAtWar.Ui.Hud.Orders
         {
             foreach (IEntity entity in _selectionService.PlayerSelectionContext.Entities)
             {
-                if (entity.HealthModel.IsDestroyed || !entity.HealthModel.HasUnits) continue;
+                if (entity.Status.IsDestroyed || !entity.Status.HasUnits) continue;
                 // Move has no panel button: moving is the default right-click order.
                 switch (action)
                 {
@@ -217,7 +217,7 @@ namespace EmpireAtWar.Ui.Hud.Orders
         {
             List<IEntity> receivers = new List<IEntity>();
             foreach (IEntity entity in _selectionService.PlayerSelectionContext.Entities)
-                if (!entity.HealthModel.IsDestroyed && entity.HealthModel.HasUnits)
+                if (!entity.Status.IsDestroyed && entity.Status.HasUnits)
                     receivers.Add(entity);
             return receivers;
         }

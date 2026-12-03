@@ -497,7 +497,7 @@ namespace EmpireAtWar.Tests.Editor
             }
 
             public long Id { get; }
-            public IHealthModelObserver HealthModel => new DestroyedHealth();
+            public IEntityStatus Status => new DestroyedHealth();
             public PlayerId Owner => TestPlayers.Human;
             public Transform Transform { get; }
 

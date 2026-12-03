@@ -326,14 +326,14 @@ namespace EmpireAtWar.Tests.Editor
             private readonly HashSet<Type> _allowed;
 
             public long Id { get; }
-            public IHealthModelObserver HealthModel { get; }
+            public IEntityStatus Status { get; }
             public PlayerId Owner => TestPlayers.Human;
             public FakeCommand Command { get; }
 
             public FakeEntity(Transform transform, Type[] commands, long id)
             {
                 Id = id;
-                HealthModel = new FakeHealth(transform);
+                Status = new FakeHealth(transform);
                 Command = new FakeCommand();
                 _allowed = commands == null ? null : new HashSet<Type>(commands);
             }
@@ -343,7 +343,7 @@ namespace EmpireAtWar.Tests.Editor
 
             public bool TryGetFacade<TCommand>(out TCommand command)
                 where TCommand : IEntityFacade
-            { if (HealthModel is TCommand transformFacade) { command = transformFacade; return true; }
+            { if (Status is TCommand transformFacade) { command = transformFacade; return true; }
                 if ((_allowed == null || _allowed.Contains(typeof(TCommand))) && Command is TCommand allowed)
                 { command = allowed; return true; }
                 command = default;

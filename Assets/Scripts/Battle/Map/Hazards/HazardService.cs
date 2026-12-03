@@ -58,7 +58,7 @@ namespace EmpireAtWar.Battle.Map
 
             foreach (IEntity entity in _entities.Entities)
             {
-                if (entity.HealthModel.IsDestroyed ||
+                if (entity.Status.IsDestroyed ||
                     !entity.TryGetFacade(out ICombatModifiersFacade combat) ||
                     !entity.TryGetFacade(out IUnitTypeFacade type) ||
                     !(type.UnitTypeId.IsShip || type.UnitTypeId.IsSquadron)) continue;
@@ -99,7 +99,7 @@ namespace EmpireAtWar.Battle.Map
         {
             Action destroyed = () => Release(entity);
             _destroyHandlers.Add(entity, destroyed);
-            entity.HealthModel.OnDestroy += destroyed;
+            entity.Status.OnDestroy += destroyed;
         }
 
         public bool BlocksReinforcement(Vector3 position)
@@ -131,7 +131,7 @@ namespace EmpireAtWar.Battle.Map
         private void Release(IEntity entity)
         {
             if (!_destroyHandlers.TryGetValue(entity, out Action destroyed)) return;
-            entity.HealthModel.OnDestroy -= destroyed;
+            entity.Status.OnDestroy -= destroyed;
             _destroyHandlers.Remove(entity);
             CombatModifiers modifiers = entity.GetFacade<ICombatModifiersFacade>().Modifiers;
             foreach (IHazardSource source in _memberships[modifiers]) RemoveEffects(modifiers, source);

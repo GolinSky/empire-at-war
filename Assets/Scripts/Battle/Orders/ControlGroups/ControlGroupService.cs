@@ -104,12 +104,12 @@ namespace EmpireAtWar.Battle.Orders
         public void Clear() => _model.Clear();
 
         private bool IsEligible(IEntity entity) => _localPlayer.IsLocal(entity.Owner) && entity.IsUnit() &&
-            !entity.HealthModel.IsDestroyed && entity.TryGetFacade(out ISelectionFacade _);
+            !entity.Status.IsDestroyed && entity.TryGetFacade(out ISelectionFacade _);
 
         private void Prune(int slot) => _model.Prune(slot, _isPermanentlyInvalid);
 
         private bool IsPermanentlyInvalid(long id) => !_entities.TryGetEntity(id, out IEntity entity) ||
-            entity.HealthModel.IsDestroyed || !_localPlayer.IsLocal(entity.Owner);
+            entity.Status.IsDestroyed || !_localPlayer.IsLocal(entity.Owner);
 
         private void HandleEntityRemoved(IEntity entity)
         {

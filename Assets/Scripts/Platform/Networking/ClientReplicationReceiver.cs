@@ -86,7 +86,7 @@ namespace EmpireAtWar.Platform.Networking
         // back under the same id is reused by the squadron pool.
         private void Die(long entityId)
         {
-            if (_entities.TryGetEntity(entityId, out IEntity entity) && !entity.HealthModel.IsDestroyed)
+            if (_entities.TryGetEntity(entityId, out IEntity entity) && !entity.Status.IsDestroyed)
                 entity.GetFacade<IDeathReplicaFacade>().Die();
         }
 

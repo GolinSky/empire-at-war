@@ -715,7 +715,7 @@ namespace EmpireAtWar.Tests.Editor
             public long Id { get; }
             public PlayerId Owner { get; }
             public FakeHealth Health { get; }
-            public IHealthModelObserver HealthModel => Health;
+            public IEntityStatus Status => Health;
             public FakeCommand Command { get; }
 
             public FakeEntity(IEntityFacade role, FakeHealth health, Type[] commands,
@@ -734,7 +734,7 @@ namespace EmpireAtWar.Tests.Editor
 
             public bool TryGetFacade<TCommand>(out TCommand command)
                 where TCommand : IEntityFacade
-            { if (HealthModel is TCommand transformFacade) { command = transformFacade; return true; }
+            { if (Status is TCommand transformFacade) { command = transformFacade; return true; }
                 if (_role is TCommand roleFacade)
                 {
                     command = roleFacade;

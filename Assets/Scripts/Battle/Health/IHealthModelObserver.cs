@@ -6,21 +6,16 @@ using EmpireAtWar.Core;
 
 namespace EmpireAtWar.Battle.Health
 {
-    public interface IHealthModelObserver : IModelObserver
+    public interface IHealthModelObserver : IModelObserver, IEntityStatus
     {
-        event Action OnDestroy;
-
         event Action OnValueChanged;
 
-        ShipClass ShipClass { get; }
         IReadOnlyList<IReadOnlyHardPointModel> HardPointModels { get; }
         float Hull { get; }
         float HullPercentage { get; }
         float Shields { get; }
         float ShieldPercentage { get; }
-        bool IsDestroyed { get; }
         bool IsLostShieldGenerator { get; }
-        bool HasUnits { get; }
         bool HasLiveHardPoints { get; }
         bool HasShields { get; }
         PlayerId Owner { get; }

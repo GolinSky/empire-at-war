@@ -172,7 +172,7 @@ namespace EmpireAtWar.Tests.Editor
             public long Id { get; }
             public PlayerId Owner { get; }
             public HealthStub Health { get; }
-            public IHealthModelObserver HealthModel => Health;
+            public IEntityStatus Status => Health;
             public UnitTypeId UnitTypeId { get; }
 
             public UnitStub(long id, PlayerId owner, bool isSquadron)

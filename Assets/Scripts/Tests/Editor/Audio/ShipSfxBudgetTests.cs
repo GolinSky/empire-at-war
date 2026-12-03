@@ -148,7 +148,7 @@ namespace EmpireAtWar.Tests.Editor
                 SetField(_service, "_visionService", vision);
                 SetField(_service, "_localPlayer", player);
                 SetField(_service, "_entities", entities);
-                var handle = new ShipSfxHandle(entity.Id, entity.Owner, entity.HealthModel, entity.Modifiers);
+                var handle = new ShipSfxHandle(entity.Id, entity.Owner, entity.Health(), entity.Modifiers);
                 object[] gainArgs = { entity.Owner, handle, unitObject.transform.position, false, 0f };
                 MethodInfo getGain = typeof(ShipSfxService).GetMethod("GetGain", PRIVATE_INSTANCE);
                 Assert.That((float)getGain.Invoke(_service, gainArgs), Is.GreaterThan(0f));
@@ -189,7 +189,7 @@ namespace EmpireAtWar.Tests.Editor
             private readonly ShipVisionFootprintFacade _footprint;
             public long Id => 42;
             public PlayerId Owner => TestPlayers.Enemy;
-            public IHealthModelObserver HealthModel { get; } = new HealthStub();
+            public IEntityStatus Status { get; } = new HealthStub();
             public CombatModifiers Modifiers { get; } = new CombatModifiers();
 
             public AudibleEntity(Transform transform) => _footprint = new ShipVisionFootprintFacade(transform, Id,

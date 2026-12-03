@@ -156,7 +156,7 @@ namespace EmpireAtWar.Tests.Editor
 
             public long Id { get; }
             public PlayerId Owner => TestPlayers.Enemy;
-            public IHealthModelObserver HealthModel { get; } = new FakeHealth();
+            public IEntityStatus Status { get; } = new FakeHealth();
             public IReadOnlyList<IHardPointStatus> HardPoints => _hardPoints;
             public Transform Transform { get; }
 

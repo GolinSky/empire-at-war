@@ -123,7 +123,7 @@ namespace EmpireAtWar.Ui.Hud.Orders
             float nearest = 12f * 12f;
             foreach (IEntity entity in _entities.Entities)
             {
-                if (entity.HealthModel.IsDestroyed || !entity.TryGetFacade(out IEntityTransformFacade view)) continue;
+                if (entity.Status.IsDestroyed || !entity.TryGetFacade(out IEntityTransformFacade view)) continue;
                 Vector3 point = view.Transform.position;
                 if (!_vision.IsVisible(_local.Id, entity)) continue;
                 float distance = (_miniMap.WorldToScreenPoint(point) - screen).sqrMagnitude;

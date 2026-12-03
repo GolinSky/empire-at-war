@@ -15,7 +15,7 @@ namespace EmpireAtWar.Battle.Abilities
         public float EstimateDamage(IEntity target) => damage;
 
         /// <summary>Beams are ship weapons: they never fire at squadrons.</summary>
-        public bool CanTarget(IAbilityCasterFacade caster, IEntity target) => !target.HealthModel.ShipClass.IsStrikecraft();
+        public bool CanTarget(IAbilityCasterFacade caster, IEntity target) => !target.Status.ShipClass.IsStrikecraft();
 
         [SerializeField] private DamageType damageType = DamageType.Beam;
 

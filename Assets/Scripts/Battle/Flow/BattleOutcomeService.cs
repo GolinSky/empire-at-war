@@ -138,10 +138,10 @@ namespace EmpireAtWar.Battle.Flow
             {
                 if (entity.IsPlayerBase())
                 {
-                    _aliveBases[entity.Owner.Index] |= !entity.HealthModel.IsDestroyed && entity.HealthModel.HasUnits;
+                    _aliveBases[entity.Owner.Index] |= !entity.Status.IsDestroyed && entity.Status.HasUnits;
                 }
                 // The fleet is ships only: squadrons and defense platforms alone do not keep a player alive.
-                else if (!entity.HealthModel.IsDestroyed && entity.IsShip())
+                else if (!entity.Status.IsDestroyed && entity.IsShip())
                 {
                     _unitCounts[entity.Owner.Index]++;
                 }

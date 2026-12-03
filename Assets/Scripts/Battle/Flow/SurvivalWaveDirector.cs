@@ -75,7 +75,7 @@ namespace EmpireAtWar.Battle.Flow
         public void AdoptLivingAttackers()
         {
             foreach (IEntity entity in _entities.Entities)
-                if (entity.Owner == _enemy && !entity.HealthModel.IsDestroyed) _commanded.Add(entity.Id);
+                if (entity.Owner == _enemy && !entity.Status.IsDestroyed) _commanded.Add(entity.Id);
         }
 
         public void Tick()
@@ -109,7 +109,7 @@ namespace EmpireAtWar.Battle.Flow
             int alive = 0;
             foreach (IEntity entity in _entities.Entities)
             {
-                if (entity.Owner != _enemy || entity.HealthModel.IsDestroyed) continue;
+                if (entity.Owner != _enemy || entity.Status.IsDestroyed) continue;
                 alive++;
                 if (_commanded.Add(entity.Id) || retryIdle && IsIdleShip(entity)) _newUnits.Add(entity);
             }

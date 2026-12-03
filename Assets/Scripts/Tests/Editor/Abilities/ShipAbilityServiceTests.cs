@@ -1603,7 +1603,7 @@ namespace EmpireAtWar.Tests.Editor
             public IVisionFootprintFacade Footprint { get; set; }
 
             public long Id { get; }
-            public IHealthModelObserver HealthModel { get; }
+            public IEntityStatus Status { get; }
             public PlayerId Owner { get; }
 
             public FakeEntity(IAbilityCasterFacade command, IHealthModelObserver health,
@@ -1612,7 +1612,7 @@ namespace EmpireAtWar.Tests.Editor
                 Id = id;
                 _command = command;
                 Owner = owner;
-                HealthModel = health;
+                Status = health;
             }
 
             public TCommand GetFacade<TCommand>() where TCommand : IEntityFacade
@@ -1620,7 +1620,7 @@ namespace EmpireAtWar.Tests.Editor
 
             public bool TryGetFacade<TCommand>(out TCommand entityCommand)
                 where TCommand : IEntityFacade
-            { if (HealthModel is TCommand transformFacade) { entityCommand = transformFacade; return true; }
+            { if (Status is TCommand transformFacade) { entityCommand = transformFacade; return true; }
                 if (Footprint is TCommand footprint) { entityCommand = footprint; return true; }
                 if (_command is TCommand matching)
                 {

@@ -82,7 +82,7 @@ namespace EmpireAtWar.Tutorial.Hints
         private bool TryGetUnit(out Vector3 position)
         {
             position = default;
-            if (_unit == null || _unit.HealthModel.IsDestroyed) _unit = FindUnitNearStation();
+            if (_unit == null || _unit.Status.IsDestroyed) _unit = FindUnitNearStation();
             if (_unit == null) return false;
             position = PositionOf(_unit);
             return true;
@@ -95,7 +95,7 @@ namespace EmpireAtWar.Tutorial.Hints
             float bestDistance = float.MaxValue;
             foreach (IEntity entity in _entities.Entities)
             {
-                if (!_player.IsLocal(entity.Owner) || entity.HealthModel.IsDestroyed ||
+                if (!_player.IsLocal(entity.Owner) || entity.Status.IsDestroyed ||
                     !entity.TryGetFacade(out IMoveFacade _)) continue;
                 float distance = hasStation ? (PositionOf(entity) - station).sqrMagnitude : 0f;
                 if (distance >= bestDistance) continue;
@@ -258,7 +258,7 @@ namespace EmpireAtWar.Tutorial.Hints
         {
             newest = null;
             foreach (IEntity entity in _entities.Entities)
-                if (_player.IsLocal(entity.Owner) && !entity.HealthModel.IsDestroyed &&
+                if (_player.IsLocal(entity.Owner) && !entity.Status.IsDestroyed &&
                     entity.TryGetFacade(out IMoveFacade _) && (newest == null || entity.Id > newest.Id))
                     newest = entity;
             return newest != null;

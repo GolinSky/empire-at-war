@@ -122,8 +122,8 @@ namespace EmpireAtWar.Battle.Abilities
         public bool CanTarget(PlayerId owner, IEntity target)
         {
             return target != null && _relations.IsHostile(owner, target.Owner) &&
-                   !target.HealthModel.IsDestroyed && target.HealthModel.HasUnits &&
-                   !target.HealthModel.ShipClass.IsStrikecraft() &&
+                   !target.Status.IsDestroyed && target.Status.HasUnits &&
+                   !target.Status.ShipClass.IsStrikecraft() &&
                    target.TryGetFacade(out IDamageableFacade _);
         }
 
@@ -177,7 +177,7 @@ namespace EmpireAtWar.Battle.Abilities
 
             int shotCount = salvo.Profile.Weapon.ShotsPerSalvo;
             if (salvo.ShotsFired >= shotCount) return;
-            if (salvo.Target.HealthModel.IsDestroyed)
+            if (salvo.Target.Status.IsDestroyed)
             {
                 salvo.ShotsFired = shotCount;
                 return;
@@ -203,12 +203,12 @@ namespace EmpireAtWar.Battle.Abilities
             if (profile.Weapon.ShotPrefab is BoltShot bolt)
             {
                 travelTime = _boltFlights.Launch(bolt, profile.Weapon, salvo.Origin, target, target, Vector3.zero,
-                    salvo.Target.HealthModel, _impactPresenter, damage, profile.ImpactSize, true, null, 0f);
+                    salvo.Target.Health(), _impactPresenter, damage, profile.ImpactSize, true, null, 0f);
             }
             else
             {
                 ShotEffect shot = Object.Instantiate(profile.Weapon.ShotPrefab);
-                shot.PrepareImpact(_impactPresenter, salvo.Target.HealthModel, profile.Weapon.DamageType, damage,
+                shot.PrepareImpact(_impactPresenter, salvo.Target.Health(), profile.Weapon.DamageType, damage,
                     profile.ImpactSize, true);
                 travelTime = shot.Fire(salvo.Origin, target, target, Vector3.zero, profile.Weapon);
                 shot.RetireAfterCompletion();
@@ -221,18 +221,18 @@ namespace EmpireAtWar.Battle.Abilities
         {
             SuperWeaponProfile profile = salvo.Profile;
             IEntity target = salvo.Target;
-            if (target.HealthModel.IsDestroyed) return;
+            if (target.Status.IsDestroyed) return;
 
             Vector3 impactPosition = target.GetFacade<IEntityTransformFacade>().Transform.position;
             ApplyDamage(target, profile.GetDamage(salvo.ResearchTier), profile);
             // One orbital-hit explosion sized to the target's hull, on the salvo's last impact only; a killing hit plays
             // the destruction explosion instead.
-            if (salvo.Type != SuperWeaponType.IonCannon && salvo.IsComplete && !target.HealthModel.IsDestroyed)
+            if (salvo.Type != SuperWeaponType.IonCannon && salvo.IsComplete && !target.Status.IsDestroyed)
             {
                 target.GetFacade<IUnitExplosionFacade>().PlayExplosion(UnitExplosionKind.OrbitalHit);
             }
 
-            if (!target.HealthModel.IsDestroyed && profile.StunDuration > 0f &&
+            if (!target.Status.IsDestroyed && profile.StunDuration > 0f &&
                 target.TryGetFacade(out ICombatModifiersFacade combat))
             {
                 ApplyStun(target, combat.Modifiers, profile);
@@ -252,7 +252,7 @@ namespace EmpireAtWar.Battle.Abilities
             {
                 // The blast hits the target's whole team, never the shooter's side.
                 if (entity == target || !_relations.IsAllied(entity.Owner, target.Owner) ||
-                    entity.HealthModel.IsDestroyed || !entity.HealthModel.HasUnits ||
+                    entity.Status.IsDestroyed || !entity.Status.HasUnits ||
                     PlanarGeometry.Distance(center, entity.GetFacade<IEntityTransformFacade>().Transform.position) > profile.AreaRadius)
                     continue;
                 _areaTargets.Add(entity);
@@ -260,7 +260,7 @@ namespace EmpireAtWar.Battle.Abilities
 
             foreach (IEntity entity in _areaTargets)
             {
-                if (!entity.HealthModel.IsDestroyed) ApplyDamage(entity, areaDamage, profile);
+                if (!entity.Status.IsDestroyed) ApplyDamage(entity, areaDamage, profile);
             }
         }
 
@@ -269,10 +269,10 @@ namespace EmpireAtWar.Battle.Abilities
             if (!entity.TryGetFacade(out IDamageableFacade health)) return;
             if (IsStunned(entity)) damage *= profile.StunnedTargetDamageMultiplier;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            IHealthModelObserver target = entity.HealthModel;
+            IHealthModelObserver target = entity.Health();
             float shields = target.Shields, hull = target.Hull;
 #endif
-            health.ApplyDamage(damage, profile.Weapon.DamageType, PickHardPoint(entity.HealthModel));
+            health.ApplyDamage(damage, profile.Weapon.DamageType, PickHardPoint(entity.Health()));
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (target.ShipClass == ShipClass.Dreadnought && entity.TryGetFacade(out IUnitTypeFacade type))
                 BattleTelemetry.RecordDreadnoughtHit(entity.Id, type.UnitTypeId.ToString(),

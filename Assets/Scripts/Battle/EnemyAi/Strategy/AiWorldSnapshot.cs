@@ -187,7 +187,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             foreach (GameEntity entity in _entityLocator.Entities)
             {
-                IHealthModelObserver health = entity.HealthModel;
+                IHealthModelObserver health = entity.Health();
                 if (health.IsDestroyed || !health.HasUnits)
                 {
                     continue;

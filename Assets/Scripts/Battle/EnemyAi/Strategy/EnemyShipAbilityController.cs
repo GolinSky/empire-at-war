@@ -70,7 +70,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _casters.Clear();
             _nextCaster = 0;
             foreach (IEntity entity in _entities.Entities)
-                if (!entity.HealthModel.IsDestroyed && entity.Owner == _owner.Id &&
+                if (!entity.Status.IsDestroyed && entity.Owner == _owner.Id &&
                     entity.TryGetFacade(out IAbilityCasterFacade caster))
                     _casters.Add((entity, caster));
             _decider.Capture();
@@ -83,7 +83,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 (IEntity entity, IAbilityCasterFacade caster) = _casters[_nextCaster];
                 if (!_entities.TryGetEntity(entity.Id, out IEntity current) ||
-                    !ReferenceEquals(current, entity) || entity.HealthModel.IsDestroyed)
+                    !ReferenceEquals(current, entity) || entity.Status.IsDestroyed)
                 {
                     _decider.Remove(entity.Id);
                     continue;

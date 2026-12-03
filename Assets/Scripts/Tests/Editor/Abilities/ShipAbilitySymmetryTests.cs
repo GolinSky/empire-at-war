@@ -479,7 +479,7 @@ namespace EmpireAtWar.Tests.Editor
             private readonly TestCommand _command;
 
             public long Id { get; }
-            public IHealthModelObserver HealthModel { get; }
+            public IEntityStatus Status { get; }
             public PlayerId Owner { get; }
 
             public TestEntity(IHealthModelObserver health, TestCommand command, PlayerId owner,
@@ -487,7 +487,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 Id = id;
                 Owner = owner;
-                HealthModel = health;
+                Status = health;
                 _command = command;
             }
 
@@ -496,7 +496,7 @@ namespace EmpireAtWar.Tests.Editor
 
             public bool TryGetFacade<TCommand>(out TCommand entityCommand)
                 where TCommand : IEntityFacade
-            { if (HealthModel is TCommand transformFacade) { entityCommand = transformFacade; return true; }
+            { if (Status is TCommand transformFacade) { entityCommand = transformFacade; return true; }
                 if (_command is TCommand matching)
                 {
                     entityCommand = matching;

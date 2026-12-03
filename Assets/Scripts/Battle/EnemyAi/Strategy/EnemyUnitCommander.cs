@@ -248,7 +248,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 GameEntity station = group.Context?.OwnBase;
                 if (station == null || !group.Context.Snapshot.HasStationPressure ||
                     !_entityLocator.TryGetEntity(station.Id, out GameEntity liveStation) ||
-                    liveStation.HealthModel.IsDestroyed) continue;
+                    liveStation.Status.IsDestroyed) continue;
                 defendHome = true;
                 rally = liveStation.GetFacade<IEntityTransformFacade>().Transform.position;
                 return true;
@@ -309,7 +309,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _ => null
             };
             if (target == null || !_entityLocator.TryGetEntity(target.Id, out GameEntity liveTarget) ||
-                liveTarget.HealthModel.IsDestroyed) return false;
+                liveTarget.Status.IsDestroyed) return false;
             rally = liveTarget.GetFacade<IEntityTransformFacade>().Transform.position;
             return true;
         }
@@ -465,7 +465,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (IShipEntity ship in _shipService.Ships)
                 if (ship.Owner == _owner.Id &&
                     _entityLocator.TryGetEntity(ship.EntityId, out GameEntity entity) &&
-                    !entity.HealthModel.IsDestroyed)
+                    !entity.Status.IsDestroyed)
                     _ships.Add(ship);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             using (ASSESS_STATION_MARKER.Auto())
@@ -611,7 +611,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (_contextBuilder.TryFindScuttleShip(_ships, out GameEntity scuttled)) Scuttle(scuttled);
             _contextBuilder.TeamCooperation.PublishReservations(_owner.Id, _reservedCaptureObjectives);
             if (_cyclePatrolShip != null && _entityLocator.TryGetEntity(_cyclePatrolShip.EntityId, out GameEntity patrolEntity) &&
-                !patrolEntity.HealthModel.IsDestroyed)
+                !patrolEntity.Status.IsDestroyed)
             {
                 _ships.Add(_cyclePatrolShip);
             }
@@ -620,7 +620,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>G3: a crippled, lonely ship is destroyed so its population lands a working one.</summary>
         private void Scuttle(GameEntity ship)
         {
-            IHealthModelObserver health = ship.HealthModel;
+            IHealthModelObserver health = ship.Health();
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "scuttle",
                 FormattableString.Invariant($"entity={ship.Id};hull={health.Hull:F0}"));
             // Precision strike goes straight to the hull; twice the remaining hull and shields ends the ship.
@@ -633,7 +633,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = ships.Count - 1; i >= 0; i--)
             {
                 if (!_entityLocator.TryGetEntity(ships[i].EntityId, out GameEntity entity) ||
-                    entity.HealthModel.IsDestroyed)
+                    entity.Status.IsDestroyed)
                 {
                     ships.RemoveAt(i);
                 }
@@ -650,7 +650,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (IShipEntity ship in ships)
             {
                 if (!_entityLocator.TryGetEntity(ship.EntityId, out GameEntity shipEntity) ||
-                    shipEntity.HealthModel.IsDestroyed)
+                    shipEntity.Status.IsDestroyed)
                 {
                     _zoneExitTargets.Remove(ship);
                     continue;

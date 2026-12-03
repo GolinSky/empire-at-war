@@ -37,7 +37,7 @@ namespace EmpireAtWar.Battle.Vision
             float radiusSquared = radius * radius;
             foreach (IEntity entity in snapshot.Hostiles)
             {
-                if (entity.HealthModel.IsDestroyed) continue;
+                if (entity.Status.IsDestroyed) continue;
                 Vector3 offset = entity.GetFacade<IEntityTransformFacade>().Transform.position - center;
                 offset.y = 0f;
                 if (offset.sqrMagnitude <= radiusSquared) results.Add(entity);
@@ -50,8 +50,8 @@ namespace EmpireAtWar.Battle.Vision
             snapshot.Hostiles.Clear();
             foreach (IEntity entity in _entities.Entities)
             {
-                if (!_relations.IsHostile(viewer, entity.Owner) || entity.HealthModel.IsDestroyed ||
-                    !entity.HealthModel.HasUnits || entity.IsCloaked() ||
+                if (!_relations.IsHostile(viewer, entity.Owner) || entity.Status.IsDestroyed ||
+                    !entity.Status.HasUnits || entity.IsCloaked() ||
                     !entity.TryGetFacade(out IVisionFootprintFacade footprint) ||
                     !_vision.IsVisible(viewer, footprint)) continue;
                 snapshot.Hostiles.Add(entity);

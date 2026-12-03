@@ -94,7 +94,7 @@ namespace EmpireAtWar.Platform.Networking
             _drift.Reset();
             foreach (long entityId in _replica.EntityIds)
             {
-                if (!_entities.TryGetEntity(entityId, out IEntity entity) || entity.HealthModel.IsDestroyed ||
+                if (!_entities.TryGetEntity(entityId, out IEntity entity) || entity.Status.IsDestroyed ||
                     !entity.TryGetFacade(out ISquadronFighterSpreadFacade squadron) ||
                     !_replica.TrySample(entityId, out EntityMotion host)) continue;
                 Vector3 offset = squadron.FighterCentroid - host.Position;
@@ -117,7 +117,7 @@ namespace EmpireAtWar.Platform.Networking
             _speedRatio.Begin();
             foreach (long entityId in _replica.EntityIds)
             {
-                if (!_entities.TryGetEntity(entityId, out IEntity entity) || entity.HealthModel.IsDestroyed ||
+                if (!_entities.TryGetEntity(entityId, out IEntity entity) || entity.Status.IsDestroyed ||
                     !entity.TryGetFacade(out IShipSpeedFacade _) ||
                     !entity.TryGetFacade(out IEntityTransformFacade view) ||
                     !_replica.TrySample(entityId, out EntityMotion host)) continue;

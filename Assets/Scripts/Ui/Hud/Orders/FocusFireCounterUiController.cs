@@ -84,7 +84,7 @@ namespace EmpireAtWar.Ui.Hud.Orders
         }
 
         private bool IsShownTarget(IEntity entity) =>
-            !entity.HealthModel.IsDestroyed && entity.HealthModel.HasUnits && !entity.IsCloaked() &&
+            !entity.Status.IsDestroyed && entity.Status.HasUnits && !entity.IsCloaked() &&
             _relations.IsHostile(_localPlayer.Id, entity.Owner);
     }
 }

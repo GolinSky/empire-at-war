@@ -119,7 +119,7 @@ namespace EmpireAtWar.Battle.Entities.SpaceStations
         private void HandleEnemyAdded(ObservableList<IEntity> sender, ListChangedEventArgs<IEntity> args)
         {
             IEntity enemy = args.item;
-            if (enemy.HealthModel.IsDestroyed || !enemy.HealthModel.HasUnits) return;
+            if (enemy.Status.IsDestroyed || !enemy.Status.HasUnits) return;
             _weaponComponent.AddTarget(_attackDataFactory.ConstructData(enemy), AttackType.Base);
         }
 

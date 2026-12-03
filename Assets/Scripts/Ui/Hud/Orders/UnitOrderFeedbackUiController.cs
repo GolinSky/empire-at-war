@@ -95,7 +95,7 @@ namespace EmpireAtWar.Ui.Hud.Orders
                 _ui.SetTargetOrderPosition(_cameraService.WorldToScreenPoint(_feedbackPoint.Value));
 
             if (_feedbackTarget == null) return;
-            if (_feedbackTarget.HealthModel.IsDestroyed)
+            if (_feedbackTarget.Status.IsDestroyed)
             {
                 _ui.StopTargetOrder();
                 _feedbackTarget = null;

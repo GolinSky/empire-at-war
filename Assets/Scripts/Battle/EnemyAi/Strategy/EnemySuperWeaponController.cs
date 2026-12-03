@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Health;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Abilities;
@@ -176,7 +177,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             _model.Consume(type);
             _superWeaponFireService.Fire(_owner.Id, type, target);
-            Debug.Log($"[EnemyAI:SuperWeapon] BattleTime={BattleClock.CurrentElapsed:F1}, Player={_owner.Id}:{_owner.Faction}, Fired {type} at {target.HealthModel.ShipClass} ({target.Id})");
+            Debug.Log($"[EnemyAI:SuperWeapon] BattleTime={BattleClock.CurrentElapsed:F1}, Player={_owner.Id}:{_owner.Faction}, Fired {type} at {target.Status.ShipClass} ({target.Id})");
             return true;
         }
 
@@ -193,8 +194,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 Vector3 position = entity.GetFacade<IEntityTransformFacade>().Transform.position;
                 if (!_vision.IsVisible(_owner.Id, entity)) continue;
                 float score = type == SuperWeaponType.IonCannon
-                    ? entity.HealthModel.Shields
-                    : entity.HealthModel.Hull;
+                    ? entity.Health().Shields
+                    : entity.Health().Hull;
                 _targets.Add((entity, position, score));
             }
 
@@ -216,7 +217,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 {
                     if (other == entity || !_relations.IsAllied(other.Owner, entity.Owner) ||
                         PlanarGeometry.Distance(position, otherPosition) > profile.AreaRadius) continue;
-                    score += Mathf.Min(profile.AreaDamage, other.HealthModel.Hull);
+                    score += Mathf.Min(profile.AreaDamage, other.Health().Hull);
                 }
 
                 _targets[i] = (entity, position, score);

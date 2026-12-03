@@ -126,7 +126,7 @@ namespace EmpireAtWar.Battle.Orders
         private bool TryResolveMarker(IBattleMarker marker, out SelectionEntry entry)
         {
             if (_entityLocator.TryGetEntity(marker.EntityId, out IEntity entity) &&
-                !entity.HealthModel.IsDestroyed && !entity.IsHiddenByFog() &&
+                !entity.Status.IsDestroyed && !entity.IsHiddenByFog() &&
                 entity.TryGetFacade(out ISelectionFacade selection))
             {
                 entry = new SelectionEntry(entity, selection, marker.DrawOrder);
@@ -165,7 +165,7 @@ namespace EmpireAtWar.Battle.Orders
                 // entity root's IViewEntity maps it back to an entity id.
                 IViewEntity viewEntity = hit.collider.GetComponentInParent<IViewEntity>();
                 if (viewEntity == null || !_entityLocator.TryGetEntity(viewEntity.Id, out IEntity entity) ||
-                    entity.HealthModel.IsDestroyed ||
+                    entity.Status.IsDestroyed ||
                     entity.IsHiddenByFog() ||
                     !entity.TryGetFacade(out ISelectionFacade command) ||
                     // The hull box encloses empty space and nearby platforms; the level meshes take the pick.
@@ -265,7 +265,7 @@ namespace EmpireAtWar.Battle.Orders
             foreach (IEntity entity in _entityLocator.Entities)
             {
                 if (entity.Id == selected.Entity.Id ||
-                    entity.HealthModel.IsDestroyed ||
+                    entity.Status.IsDestroyed ||
                     entity.Owner != selected.Entity.Owner ||
                     !selected.Entity.IsSameUnitType(entity) ||
                     !entity.TryGetFacade(out ISelectionFacade command) ||
@@ -283,7 +283,7 @@ namespace EmpireAtWar.Battle.Orders
             foreach (IEntity entity in _entityLocator.Entities)
             {
                 if (!_localPlayer.IsLocal(entity.Owner) ||
-                    entity.HealthModel.IsDestroyed ||
+                    entity.Status.IsDestroyed ||
                     !entity.IsUnit() ||
                     !entity.TryGetFacade(out ISelectionFacade command))
                 {
@@ -299,7 +299,7 @@ namespace EmpireAtWar.Battle.Orders
             foreach (IEntity entity in _entityLocator.Entities)
             {
                 if (!_localPlayer.IsLocal(entity.Owner) ||
-                    entity.HealthModel.IsDestroyed ||
+                    entity.Status.IsDestroyed ||
                     !entity.IsUnit() ||
                     !entity.TryGetFacade(out ISelectionFacade command) ||
                     !IsOnScreen(command))
@@ -339,7 +339,7 @@ namespace EmpireAtWar.Battle.Orders
             bool hasUnits = false;
             foreach (IEntity entity in _entityLocator.Entities)
             {
-                if (!_localPlayer.IsLocal(entity.Owner) || entity.HealthModel.IsDestroyed || entity.IsHiddenByFog() ||
+                if (!_localPlayer.IsLocal(entity.Owner) || entity.Status.IsDestroyed || entity.IsHiddenByFog() ||
                     !entity.TryGetFacade(out ISelectionFacade command) ||
                     (!_marqueeMarkerIds.Contains(entity.Id) && !IsInsideMarquee(entity, command, rectangle)))
                 {

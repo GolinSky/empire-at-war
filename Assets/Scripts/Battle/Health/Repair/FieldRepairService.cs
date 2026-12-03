@@ -37,7 +37,7 @@ namespace EmpireAtWar.Battle.Health
                 _lastHealth = Health;
             }
 
-            private float Health => _entity.HealthModel.Hull + _entity.HealthModel.Shields;
+            private float Health => _entity.Health().Hull + _entity.Health().Shields;
 
             // Any loss of hull or shields counts as a hit; repairs and shield regeneration only raise them.
             public void HandleHealthChanged()
@@ -73,7 +73,7 @@ namespace EmpireAtWar.Battle.Health
             _entities.EntityAdded -= HandleEntityAdded;
             _entities.EntityRemoved -= HandleEntityRemoved;
             foreach (KeyValuePair<IEntity, Tracked> pair in _tracked)
-                pair.Key.HealthModel.OnValueChanged -= pair.Value.HandleHealthChanged;
+                pair.Key.Health().OnValueChanged -= pair.Value.HandleHealthChanged;
             _tracked.Clear();
         }
 
@@ -98,7 +98,7 @@ namespace EmpireAtWar.Battle.Health
             }
 
             tracked.CalmTime += TICK_INTERVAL;
-            if (tracked.CalmTime < COMBAT_COOLDOWN_SECONDS || entity.HealthModel.IsDestroyed ||
+            if (tracked.CalmTime < COMBAT_COOLDOWN_SECONDS || entity.Status.IsDestroyed ||
                 !tracked.Repairable.NeedsRepair || !HasResearch(entity.Owner)) return;
             tracked.Repairable.Repair(FRACTION_PER_TICK);
         }
@@ -114,14 +114,14 @@ namespace EmpireAtWar.Battle.Health
                 !entity.TryGetFacade(out IUnitCombatObserverFacade combat) ||
                 !entity.TryGetFacade(out IRepairableFacade repairable)) return;
             Tracked tracked = new Tracked(entity, repairable, combat);
-            entity.HealthModel.OnValueChanged += tracked.HandleHealthChanged;
+            entity.Health().OnValueChanged += tracked.HandleHealthChanged;
             _tracked.Add(entity, tracked);
         }
 
         private void HandleEntityRemoved(IEntity entity)
         {
             if (!_tracked.Remove(entity, out Tracked tracked)) return;
-            entity.HealthModel.OnValueChanged -= tracked.HandleHealthChanged;
+            entity.Health().OnValueChanged -= tracked.HandleHealthChanged;
         }
     }
 }

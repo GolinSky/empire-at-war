@@ -90,7 +90,7 @@ namespace EmpireAtWar.Battle.Abilities
             if (!_model.HasFired && _session.IsAuthority)
             {
                 // A target lost mid-turn (destroyed or cloaked) keeps its last seen position as the aim point.
-                if (!_target.HealthModel.IsDestroyed && !_target.IsCloaked())
+                if (!_target.Status.IsDestroyed && !_target.IsCloaked())
                     _aimPoint = _target.GetFacade<IEntityTransformFacade>().Transform.position;
                 if (_cannon == null || _cannon.IsDestroyed) _cannon = FindBestCannon();
                 if (_cannon == null || !_facing.IsAbilityFacing || _caster.Modifiers.AbilitiesSuppressed)
@@ -123,9 +123,9 @@ namespace EmpireAtWar.Battle.Abilities
             _view.Show(_origin + path * _model.Distance, path.normalized, _settings.WaveRadius);
             foreach (IEntity entity in _entities.Entities)
             {
-                if (_hits.Contains(entity) || entity.HealthModel.IsDestroyed ||
+                if (_hits.Contains(entity) || entity.Status.IsDestroyed ||
                     !_relations.IsHostile(_owner, entity.Owner) ||
-                    entity.HealthModel.ShipClass.IsStrikecraft() ||
+                    entity.Status.ShipClass.IsStrikecraft() ||
                     !entity.TryGetFacade(out ICombatModifiersFacade combat)) continue;
                 Vector3 offset = entity.GetFacade<IEntityTransformFacade>().Transform.position - _origin;
                 offset.y = 0f;

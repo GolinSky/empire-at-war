@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-using EmpireAtWar.Battle.Entities.Squadrons;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Ui.Hud.Map;
 using VContainer;
 using VContainer.Internal;
@@ -20,6 +20,8 @@ namespace EmpireAtWar.Battle.Entities
             builder.RegisterComponent(view.gameObject.AddComponent<ViewEntity>()).AsImplementedInterfaces().AsSelf();
             builder.Register<MiniMapUnitMarkerPresenter>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf()
                 .WithParameter(miniMapMarkOverride);
+            // Registered last so the existing facade scan order stays the same.
+            builder.Register<HealthObserverFacade>(Lifetime.Singleton).AsImplementedInterfaces();
         }
     }
 }

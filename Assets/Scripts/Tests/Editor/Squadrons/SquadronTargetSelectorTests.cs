@@ -137,7 +137,7 @@ namespace EmpireAtWar.Tests.Editor
             IEntity worse = AddTarget(20f);
             IEntity distant = AddTarget(200f);
             IEntity dead = AddTarget(1f);
-            ((HealthStub)dead.HealthModel).IsDestroyed = true;
+            ((HealthStub)dead.Status).IsDestroyed = true;
             IEntity ally = AddTarget(1f, owner: TestPlayers.Human);
 
             Assert.That(Select(CreateSelector(), seen), Is.SameAs(expected));
@@ -188,7 +188,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(Select(selector, false), Is.SameAs(first));
             Combat(first).Value.SetCloaked(true);
             Assert.That(Select(selector, false), Is.SameAs(second));
-            ((HealthStub)second.HealthModel).IsDestroyed = true;
+            ((HealthStub)second.Status).IsDestroyed = true;
             Assert.That(Select(selector, false), Is.Null);
             Combat(first).Value.SetCloaked(false);
             Assert.That(Select(selector, false), Is.SameAs(first));
@@ -249,7 +249,7 @@ namespace EmpireAtWar.Tests.Editor
                 {
                     IEntity killed = AddTarget(1f);
                     pilot.Engage(killed);
-                    ((HealthStub)killed.HealthModel).IsDestroyed = true;
+                    ((HealthStub)killed.Status).IsDestroyed = true;
                     typeof(Squadron).GetField("_engaged", PRIVATE_INSTANCE).SetValue(squadron, killed);
                 }
 
@@ -305,7 +305,7 @@ namespace EmpireAtWar.Tests.Editor
                 out _);
             pilot.Loiter(post);
             EngageForTest(squadron, pilot, killed);
-            ((HealthStub)killed.HealthModel).IsDestroyed = true;
+            ((HealthStub)killed.Status).IsDestroyed = true;
 
             UpdateOrderOnce(squadron);
 
@@ -386,7 +386,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(orders.Current, Is.EqualTo(UnitOrderType.Attack));
             Assert.That(orders.Target, Is.SameAs(ship), "The ordered target stays the order's target.");
 
-            ((HealthStub)enemyFighter.HealthModel).IsDestroyed = true;
+            ((HealthStub)enemyFighter.Status).IsDestroyed = true;
             UpdateOrderOnce(squadron);
 
             Assert.That(Engaged(squadron), Is.SameAs(ship));
@@ -534,7 +534,7 @@ namespace EmpireAtWar.Tests.Editor
                 typeof(Squadron).GetField("_icon", PRIVATE_INSTANCE).SetValue(squadron, icon);
                 typeof(Squadron).GetProperty("Data", PRIVATE_INSTANCE).SetValue(squadron, data);
                 typeof(Squadron).GetField("_engaged", PRIVATE_INSTANCE).SetValue(squadron, target);
-                ((HealthStub)target.HealthModel).IsDestroyed = true;
+                ((HealthStub)target.Status).IsDestroyed = true;
                 GameObject targetView = target.GetFacade<IEntityTransformFacade>().Transform.gameObject;
                 _objects.Remove(targetView);
                 UnityEngine.Object.DestroyImmediate(targetView);

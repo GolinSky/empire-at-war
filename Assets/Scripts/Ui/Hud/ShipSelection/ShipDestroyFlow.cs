@@ -68,7 +68,7 @@ namespace EmpireAtWar.Ui.Hud.ShipSelection
 
             _target = target;
             _displayName = displayName;
-            _target.HealthModel.OnDestroy += Invalidate;
+            _target.Status.OnDestroy += Invalidate;
             _entities.EntityRemoved += HandleEntityRemoved;
             _gameplayLock = _inputLock.Acquire();
             _cancelRouter.Focus(this);
@@ -90,7 +90,7 @@ namespace EmpireAtWar.Ui.Hud.ShipSelection
                 return;
 
             _version++;
-            _target.HealthModel.OnDestroy -= Invalidate;
+            _target.Status.OnDestroy -= Invalidate;
             _entities.EntityRemoved -= HandleEntityRemoved;
             _target = null;
             _displayName = null;
@@ -191,7 +191,7 @@ namespace EmpireAtWar.Ui.Hud.ShipSelection
             entity = null;
             return IsBattleActive && (!IsRemoteClient || NetworkClient.isConnected) &&
                    !_localPlayer.Id.IsNone && _entities.TryGetEntity(id, out entity) &&
-                   entity.Owner == _localPlayer.Id && !entity.HealthModel.IsDestroyed && entity.IsShip();
+                   entity.Owner == _localPlayer.Id && !entity.Status.IsDestroyed && entity.IsShip();
         }
     }
 }

@@ -126,7 +126,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < raidStructures.Count; i++)
             {
                 AiWorldSnapshot.Entry entry = raidStructures[i];
-                if (!_roster.IsHostile(RepresentativePlayer, entry.Owner) || entry.Entity.HealthModel.IsDestroyed)
+                if (!_roster.IsHostile(RepresentativePlayer, entry.Owner) || entry.Entity.Status.IsDestroyed)
                 {
                     continue;
                 }

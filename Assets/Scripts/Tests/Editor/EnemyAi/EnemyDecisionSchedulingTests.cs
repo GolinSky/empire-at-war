@@ -469,7 +469,7 @@ namespace EmpireAtWar.Tests.Editor
 
                 entities.RemoveEntity(entity2);
                 shipService.Remove(ship2);
-                ((TestHealthModel)entity4.HealthModel).IsDestroyed = true;
+                ((TestHealthModel)entity4.Status).IsDestroyed = true;
                 entities.RemoveEntity(entity4);
                 int attackMovesBefore = orders.AttackMoveCalls;
 
@@ -559,7 +559,7 @@ namespace EmpireAtWar.Tests.Editor
             public UnitTypeId UnitTypeId { get; set; }
             public CombatModifiers Modifiers { get; } = new CombatModifiers();
             public long Id { get; }
-            public IHealthModelObserver HealthModel { get; }
+            public IEntityStatus Status { get; }
             public PlayerId Owner { get; }
             public Transform Transform { get; }
 
@@ -567,7 +567,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 Id = id;
                 Owner = owner;
-                HealthModel = healthModel;
+                Status = healthModel;
                 Transform = transform;
             }
 

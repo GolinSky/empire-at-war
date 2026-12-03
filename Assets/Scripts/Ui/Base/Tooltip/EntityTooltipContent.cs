@@ -10,7 +10,7 @@ namespace EmpireAtWar.Ui.Base.Tooltip
     {
         public static TooltipContent Build(IEntity entity, string ownerName, string hint = null)
         {
-            IHealthModelObserver health = entity.HealthModel;
+            IHealthModelObserver health = entity.Health();
             var stats = new List<TooltipStat>();
             string order = entity.TryGetFacade(out IUnitOrderObserverFacade orders)
                 ? $" · Order: {orders.CurrentOrder}" : "";

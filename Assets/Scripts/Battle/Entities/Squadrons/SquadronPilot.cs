@@ -31,6 +31,8 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
 
         private readonly ISquadronFlightComponent _flight;
         private IEntity _target;
+        // Cached once per engage: the aim refresh reads it on the tick path (Q7 P18).
+        private IHealthModelObserver _targetHealth;
 
         private readonly FighterManeuver[] _maneuvers;
         private readonly int[] _attackRuns;
@@ -110,6 +112,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             _mode = mode;
             _escortAnchor = null;
             _target = null;
+            _targetHealth = null;
             _aimUnits.Clear();
         }
 
@@ -148,7 +151,8 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             _target = target;
             _escortAnchor = null;
             _targetRadius = GetRadius(target);
-            target.HealthModel.CopyShipUnits(_aimUnits);
+            _targetHealth = target.Health();
+            _targetHealth.CopyShipUnits(_aimUnits);
             _aimRefreshTimer = AIM_REFRESH_INTERVAL;
             for (int i = 0; i < _maneuvers.Length; i++)
             {
@@ -182,7 +186,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         {
             Vector3 center = entity.GetFacade<IEntityTransformFacade>().Transform.position;
             float radius = MIN_TARGET_RADIUS;
-            foreach (IHardPointModel unit in entity.HealthModel.GetShipUnits(HardPointType.Any))
+            foreach (IHardPointModel unit in entity.Health().GetShipUnits(HardPointType.Any))
             {
                 radius = Mathf.Max(radius, Vector3.Distance(center, unit.Position));
             }
@@ -194,6 +198,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         {
             _mode = Mode.Loiter;
             _target = null;
+            _targetHealth = null;
             _aimUnits.Clear();
             _loiterCenter = center;
             _loiterRadius = radius;
@@ -298,7 +303,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             if (_aimRefreshTimer <= 0f)
             {
                 _aimRefreshTimer = AIM_REFRESH_INTERVAL;
-                _target.HealthModel.CopyShipUnits(_aimUnits);
+                _targetHealth.CopyShipUnits(_aimUnits);
             }
 
             int rank = 0;

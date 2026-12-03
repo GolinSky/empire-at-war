@@ -33,7 +33,7 @@ namespace EmpireAtWar.Tutorial.Hints
             _untilScan = SCAN_INTERVAL;
             foreach (IEntity entity in _entities.Entities)
             {
-                if (!_player.IsHostile(entity.Owner) || entity.HealthModel.IsDestroyed ||
+                if (!_player.IsHostile(entity.Owner) || entity.Status.IsDestroyed ||
                     !entity.TryGetFacade(out IEntityTransformFacade transform)) continue;
                 Vector3 position = transform.Transform.position;
                 if (!_vision.IsVisible(_player.Id, entity)) continue;

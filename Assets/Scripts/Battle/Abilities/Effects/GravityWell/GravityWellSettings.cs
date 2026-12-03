@@ -43,7 +43,7 @@ namespace EmpireAtWar.Battle.Abilities
                         return true;
             foreach (IEntity entity in dependencies.Entities.Entities)
             {
-                if (entity.HealthModel.IsDestroyed || !dependencies.Relations.IsHostile(owner, entity.Owner)) continue;
+                if (entity.Status.IsDestroyed || !dependencies.Relations.IsHostile(owner, entity.Owner)) continue;
                 bool station = entity.IsPlayerBase();
                 bool retreating = !station && entity.TryGetFacade(out IUnitOrderObserverFacade orders) &&
                                   orders.CurrentOrder == UnitOrderType.Retreat;

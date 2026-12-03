@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Health;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
@@ -50,7 +51,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _candidates.Add(context.ShipForces[ship]);
                 if (Ships.Contains(ship)) _retained.Add(i);
             }
-            var health = target.HealthModel;
+            IHealthModelObserver health = target.Health();
             bool ready = _selection.Select(_candidates, context.TargetForces[target], health.ShipClass,
                 health.Hull, health.Shields, EnemyAiDifficultyProfile.Get(context.Snapshot.Difficulty).RequiredAttackRatio,
                 _retained, maximumCount, _selected, _targetKind);
@@ -63,7 +64,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             _bodyForce.Clear();
             foreach (IShipEntity ship in body) _bodyForce.Add(context.ShipForces[ship]);
-            var health = _target.HealthModel;
+            IHealthModelObserver health = _target.Health();
             return EnemyTaskForceSelectionModel.IsReady(_bodyForce, context.TargetForces[_target],
                 health.ShipClass, health.Hull, health.Shields,
                 EnemyAiDifficultyProfile.Get(context.Snapshot.Difficulty).RequiredAttackRatio, _targetKind);
@@ -71,7 +72,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         public float TargetDps(EnemyStrategicContext context, IShipEntity ship)
         {
-            var health = _target.HealthModel;
+            IHealthModelObserver health = _target.Health();
             return EffectiveDps(context.ShipForces[ship], health.ShipClass, health.Hull, health.Shields, _targetKind);
         }
 

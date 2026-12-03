@@ -97,15 +97,15 @@ namespace EmpireAtWar.Ui.Hud.Notifications
             // Held, not posted: the card stays while hits keep coming and leaves a lifetime after the last one.
             subscription.Damaged = () =>
             {
-                if (entity.HealthModel.IsDestroyed) return;
+                if (entity.Status.IsDestroyed) return;
                 if (isStation) _notifications.Hold(BattleNotificationPriority.Urgent, "Station under attack", "attack.station");
                 else _notifications.Hold(BattleNotificationPriority.Urgent, "Mining facility under attack", "attack.mine");
             };
             subscription.Damage.Damaged += subscription.Damaged;
             if (!isStation) return;
-            subscription.Health = entity.HealthModel;
-            subscription.IsCriticalArmed = entity.HealthModel.HullPercentage > CRITICAL_HULL;
-            subscription.HealthChanged = () => HandleStationHealthChanged(entity.HealthModel, subscription);
+            subscription.Health = entity.Health();
+            subscription.IsCriticalArmed = entity.Health().HullPercentage > CRITICAL_HULL;
+            subscription.HealthChanged = () => HandleStationHealthChanged(entity.Health(), subscription);
             subscription.Health.OnValueChanged += subscription.HealthChanged;
         }
 
@@ -124,8 +124,8 @@ namespace EmpireAtWar.Ui.Hud.Notifications
 
         private void WatchLoss(IEntity entity, Subscription subscription, UnitTypeId unitType)
         {
-            subscription.Health ??= entity.HealthModel;
-            subscription.Destroyed = () => PostLoss(entity.HealthModel.ShipClass, unitType);
+            subscription.Health ??= entity.Health();
+            subscription.Destroyed = () => PostLoss(entity.Status.ShipClass, unitType);
             subscription.Health.OnDestroy += subscription.Destroyed;
         }
 

@@ -431,7 +431,7 @@ namespace EmpireAtWar.Tests.Editor
             private static long _nextId = 2000;
 
             public long Id { get; } = ++_nextId;
-            public IHealthModelObserver HealthModel => null;
+            public IEntityStatus Status => null;
             public PlayerId Owner => TestPlayers.Enemy;
             public UnitOrderType CurrentOrder { get; set; } = UnitOrderType.None;
             public IEntity AttackTarget { get; set; }
@@ -478,7 +478,7 @@ namespace EmpireAtWar.Tests.Editor
             private static long _nextId = 1000;
 
             public long Id { get; } = ++_nextId;
-            public IHealthModelObserver HealthModel => null;
+            public IEntityStatus Status => null;
             public PlayerId Owner => TestPlayers.Enemy;
             public UnitOrderType CurrentOrder { get; }
             public IEntity AttackTarget => null;
@@ -552,7 +552,7 @@ namespace EmpireAtWar.Tests.Editor
 
             public long Id { get; } = ++_nextId;
             public TargetHealth Health { get; } = new TargetHealth();
-            public IHealthModelObserver HealthModel => Health;
+            public IEntityStatus Status => Health;
             public PlayerId Owner => TestPlayers.Enemy;
             public UnitOrderType CurrentOrder { get; set; }
             public IEntity AttackTarget { get; set; }

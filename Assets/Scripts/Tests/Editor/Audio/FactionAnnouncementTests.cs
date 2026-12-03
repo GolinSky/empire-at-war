@@ -642,7 +642,7 @@ namespace EmpireAtWar.Tests.Editor
             private readonly IEntityFacade[] _facades;
             public HealthStub Health { get; } = new();
             public long Id => 1;
-            public IHealthModelObserver HealthModel => Health;
+            public IEntityStatus Status => Health;
             public PlayerId Owner { get; }
             public EntityStub(PlayerId owner, params IEntityFacade[] facades) { Owner = owner; _facades = facades; }
             public bool TryGetFacade<T>(out T facade) where T : IEntityFacade

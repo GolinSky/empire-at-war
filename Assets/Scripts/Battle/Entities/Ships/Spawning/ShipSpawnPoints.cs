@@ -123,7 +123,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             foreach (IEntity entity in _entities.Entities)
             {
                 if (!entity.TryGetFacade(out IUnitTypeFacade unit) || !unit.UnitTypeId.IsShip ||
-                    entity.HealthModel.IsDestroyed) continue;
+                    entity.Status.IsDestroyed) continue;
                 Vector3 ship = entity.GetFacade<IEntityTransformFacade>().Transform.position;
                 if (IsWithin(point, ship, _forwardRadius + _clearance.GetPlanarRadius(unit.UnitTypeId.ShipType)))
                     return false;
@@ -275,7 +275,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         {
             _stationPositions.Clear();
             foreach (IEntity entity in _entities.Entities)
-                if (entity.Owner == owner && entity.IsPlayerBase() && !entity.HealthModel.IsDestroyed)
+                if (entity.Owner == owner && entity.IsPlayerBase() && !entity.Status.IsDestroyed)
                     _stationPositions.Add(entity.GetFacade<IEntityTransformFacade>().Transform.position);
         }
 
