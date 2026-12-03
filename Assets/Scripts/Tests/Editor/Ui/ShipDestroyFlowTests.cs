@@ -1,3 +1,4 @@
+using EmpireAtWar.Platform.Networking;
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
@@ -71,7 +72,7 @@ namespace EmpireAtWar.Tests.Editor
             var roster = TestPlayers.CreateDuel();
             var session = OfflineSession.ForHuman(roster);
             _flow = new ShipDestroyFlow(_entities, new LocalPlayer(roster, session), _commands,
-                _battle, session, _inputLock, _router, _confirmation, ui);
+                _battle, session, _inputLock, _router, _confirmation, ui, new MirrorMatchConnection());
             _flow.Initialize(_menu);
         }
 

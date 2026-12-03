@@ -3,7 +3,6 @@ using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Platform.Audio;
 using EmpireAtWar.Services.Networking.Messages;
-using EmpireAtWar.Ui.Hud.Notifications;
 using Mirror;
 
 namespace EmpireAtWar.Platform.Networking
@@ -16,10 +15,10 @@ namespace EmpireAtWar.Platform.Networking
         private readonly IUnitRequestFactory _requests;
         private readonly FactionRoster _roster;
         private readonly StationLevelData _levels;
-        private readonly EconomyNotifier _notifications;
+        private readonly IReplicatedEconomyFeedback _notifications;
 
         public ClientPlayerEconomyFeedback(IMatchSession session, FactionAnnouncementService announcements,
-            IUnitRequestFactory requests, FactionRoster roster, StationLevelData levels, EconomyNotifier notifications)
+            IUnitRequestFactory requests, FactionRoster roster, StationLevelData levels, IReplicatedEconomyFeedback notifications)
         {
             _session = session;
             _announcements = announcements;

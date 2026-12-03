@@ -2,6 +2,7 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Orders;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Platform.Networking;
 using global::VContainer;
 using global::VContainer.Unity;
@@ -21,6 +22,7 @@ namespace EmpireAtWar.Composition
             builder.Register<ReplicatedStateRegistry>(Lifetime.Singleton);
             builder.RegisterInstance(new NetworkStatusModel(role != OnlineRole.None));
             builder.RegisterInstance<IPingSource>(new NetworkPingSource(role));
+            builder.Register<MirrorMatchConnection>(Lifetime.Singleton).As<IMatchConnection>();
             if (role == OnlineRole.Client)
             {
                 builder.Register<ReplicatedFocusFireCounts>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();

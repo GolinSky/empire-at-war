@@ -6,7 +6,6 @@ using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Platform.Input;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Base.Popups;
-using Mirror;
 using UnityEngine;
 
 namespace EmpireAtWar.Ui.Hud.ShipSelection
@@ -22,6 +21,7 @@ namespace EmpireAtWar.Ui.Hud.ShipSelection
         private readonly IUiCancelRouter _cancelRouter;
         private readonly IConfirmPopupService _confirmPopups;
         private readonly IUiPlacement _placement;
+        private readonly IMatchConnection _connection;
         private ShipDestroyMenuView _menu;
         private IEntity _target;
         private string _displayName;
@@ -31,8 +31,9 @@ namespace EmpireAtWar.Ui.Hud.ShipSelection
 
         public ShipDestroyFlow(IEntityLocator entities, ILocalPlayer localPlayer, IPlayerCommandSink commands,
             SkirmishStateModel battle, IMatchSession session, IInputLock inputLock, IUiCancelRouter cancelRouter,
-            IConfirmPopupService confirmPopups, IUiPlacement placement)
+            IConfirmPopupService confirmPopups, IUiPlacement placement, IMatchConnection connection)
         {
+            _connection = connection;
             _entities = entities;
             _localPlayer = localPlayer;
             _commands = commands;
@@ -57,7 +58,7 @@ namespace EmpireAtWar.Ui.Hud.ShipSelection
             _menu.Dismissed += Invalidate;
             _battle.AddObserver(this);
             if (IsRemoteClient)
-                NetworkClient.OnDisconnectedEvent += Invalidate;
+                _connection.Disconnected += Invalidate;
         }
 
         public void Open(long targetId, string displayName, Vector2 screenPosition)
@@ -115,7 +116,7 @@ namespace EmpireAtWar.Ui.Hud.ShipSelection
         {
             Invalidate();
             if (IsRemoteClient)
-                NetworkClient.OnDisconnectedEvent -= Invalidate;
+                _connection.Disconnected -= Invalidate;
             _battle.RemoveObserver(this);
             _menu.DestroyPressed -= Confirm;
             _menu.Dismissed -= Invalidate;
@@ -189,7 +190,7 @@ namespace EmpireAtWar.Ui.Hud.ShipSelection
         private bool TryFindEligibleTarget(long id, out IEntity entity)
         {
             entity = null;
-            return IsBattleActive && (!IsRemoteClient || NetworkClient.isConnected) &&
+            return IsBattleActive && (!IsRemoteClient || _connection.IsConnected) &&
                    !_localPlayer.Id.IsNone && _entities.TryGetEntity(id, out entity) &&
                    entity.Owner == _localPlayer.Id && !entity.Status.IsDestroyed && entity.IsShip();
         }

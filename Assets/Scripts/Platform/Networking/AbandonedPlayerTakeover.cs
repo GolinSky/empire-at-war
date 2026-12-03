@@ -7,7 +7,6 @@ using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Composition;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Platform.Saves;
 using UnityEngine;
@@ -27,7 +26,7 @@ namespace EmpireAtWar.Platform.Networking
         private readonly BattleSaveService _saves;
         private readonly UnitSaveService _units;
         private readonly PlayerSaveRegistry _players;
-        private readonly PlayerScopeBootstrap _scopes;
+        private readonly IPlayerScopes _scopes;
         private readonly NetworkTickService _ticks;
         private readonly IEntityLocator _entities;
         private readonly IReadOnlyList<ICaptureSiteSaveState> _captureSites;
@@ -36,7 +35,7 @@ namespace EmpireAtWar.Platform.Networking
         private readonly IReadOnlyList<SuperWeaponFireService> _superWeapons;
 
         public AbandonedPlayerTakeover(OnlineMatchService online, BattleDefinition battle, BattleSaveService saves,
-            UnitSaveService units, PlayerSaveRegistry players, PlayerScopeBootstrap scopes, NetworkTickService ticks,
+            UnitSaveService units, PlayerSaveRegistry players, IPlayerScopes scopes, NetworkTickService ticks,
             IEntityLocator entities, IReadOnlyList<ICaptureSiteSaveState> captureSites, ShipAbilityService abilities,
             IReadOnlyList<SuperWeaponFireService> superWeapons)
         {

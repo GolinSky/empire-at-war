@@ -7,7 +7,6 @@ using EmpireAtWar.Battle.Players;
 using UnityEngine;
 using EmpireAtWar.Platform.Assets;
 using EmpireAtWar.Platform.Camera;
-using EmpireAtWar.Platform.Networking;
 using EmpireAtWar.Platform.Saves;
 using EmpireAtWar.Ui.Base;
 

@@ -10,7 +10,7 @@ namespace EmpireAtWar.Ui.Hud.Notifications
     /// Local production cards: research complete, unit ready in reserve, unit deployed, fleet capacity full and own
     /// station level with what it unlocked. Online clients receive the same feedback through <see cref="ShowReplicated"/>.
     /// </summary>
-    public sealed class EconomyNotifier : IInitializable, ILateDisposable
+    public sealed class EconomyNotifier : IInitializable, ILateDisposable, IReplicatedEconomyFeedback
     {
         private const int MAX_LISTED_UNLOCKS = 3;
 

@@ -1,7 +1,7 @@
 using System.Threading;
 using UnityEngine;
 
-namespace EmpireAtWar.Platform.Networking
+namespace EmpireAtWar.Battle.Flow
 {
     /// <summary>Offline: nothing to wait for.</summary>
     public sealed class ImmediateBattleStartGate : IBattleStartGate
