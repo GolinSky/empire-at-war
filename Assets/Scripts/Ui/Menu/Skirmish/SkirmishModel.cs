@@ -226,7 +226,7 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
                     new TeamId(slot.Team),
                     slot.Faction,
                     slot.IsHuman ? PlayerController.Human : PlayerController.Ai,
-                    ToDifficulty(slot.Occupant),
+                    SkirmishOccupantDifficulty.ToDifficulty(slot.Occupant),
                     slot.ColorIndex));
             }
 
@@ -249,16 +249,5 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
             return teams.Count;
         }
 
-        private static EnemyAiDifficulty ToDifficulty(SkirmishSlotOccupant occupant)
-        {
-            return occupant switch
-            {
-                SkirmishSlotOccupant.AiEasy => EnemyAiDifficulty.Easy,
-                SkirmishSlotOccupant.AiHard => EnemyAiDifficulty.Hard,
-                SkirmishSlotOccupant.AiUltraHard => EnemyAiDifficulty.UltraHard,
-                // The human has no AI level; Medium keeps shared map tuning neutral.
-                _ => EnemyAiDifficulty.Medium
-            };
-        }
     }
 }

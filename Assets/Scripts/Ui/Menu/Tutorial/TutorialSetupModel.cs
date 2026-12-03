@@ -22,7 +22,7 @@ namespace EmpireAtWar.Ui.Menu.Tutorial
         private readonly SkirmishSlotSetup[] _slots =
         {
             new SkirmishSlotSetup(SkirmishSlotOccupant.Human, DEFAULT_FACTION, 0, 0),
-            new SkirmishSlotSetup(ToOccupant(TutorialPreset.OPPONENT_DIFFICULTY),
+            new SkirmishSlotSetup(SkirmishOccupantDifficulty.ToOccupant(TutorialPreset.OPPONENT_DIFFICULTY),
                 TutorialPreset.Opponent(DEFAULT_FACTION), 1, 1),
             new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, DEFAULT_FACTION, 0, 2),
             new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, TutorialPreset.Opponent(DEFAULT_FACTION), 1, 3),
@@ -80,13 +80,5 @@ namespace EmpireAtWar.Ui.Menu.Tutorial
         public BattleDefinition CreateBattle() => TutorialPreset.Create(PlayerFaction,
             _slots[PLAYER_SLOT].ColorIndex, _slots[OPPONENT_SLOT].ColorIndex);
 
-        private static SkirmishSlotOccupant ToOccupant(EnemyAiDifficulty difficulty) => difficulty switch
-        {
-            EnemyAiDifficulty.Easy => SkirmishSlotOccupant.AiEasy,
-            EnemyAiDifficulty.Medium => SkirmishSlotOccupant.AiMedium,
-            EnemyAiDifficulty.Hard => SkirmishSlotOccupant.AiHard,
-            EnemyAiDifficulty.UltraHard => SkirmishSlotOccupant.AiUltraHard,
-            _ => throw new ArgumentOutOfRangeException(nameof(difficulty), difficulty, null)
-        };
     }
 }
