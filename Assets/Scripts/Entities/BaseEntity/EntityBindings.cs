@@ -1,6 +1,5 @@
-using EmpireAtWar.Components.FogOfWar;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.Hangar;
-using EmpireAtWar.Components.Radar;
 using EmpireAtWar.Components.Repair;
 using EmpireAtWar.Components.Ship.Audio;
 using EmpireAtWar.Components.Ship.Cloak;

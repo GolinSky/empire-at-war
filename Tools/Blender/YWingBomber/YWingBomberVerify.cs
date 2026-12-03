@@ -3,6 +3,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEngine;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.Squadrons;
 using EmpireAtWar.Entities.Squadrons.Data;
 using EmpireAtWar.ViewComponents.Squadrons;
@@ -14,7 +15,6 @@ using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Components.Squadrons.Health;
 using EmpireAtWar.Components.Squadrons.Flight;
 using EmpireAtWar.Components.Weapon;
-using EmpireAtWar.Components.FogOfWar;
 using EmpireAtWar.Components.TeamColor;
 public static class YWingBomberVerify
 {

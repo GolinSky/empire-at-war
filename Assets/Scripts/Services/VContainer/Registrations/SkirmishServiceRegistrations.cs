@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Services.Hazards;
 using EmpireAtWar.Components.Selection.Marquee;
 using EmpireAtWar.Components.Ship.Health.Overlay;
@@ -11,7 +12,6 @@ using EmpireAtWar.Services.Battle;
 using EmpireAtWar.Services.Camera;
 using EmpireAtWar.Services.Cheats;
 using EmpireAtWar.Services.Input;
-using EmpireAtWar.Services.Radar;
 using EmpireAtWar.Services.ShipNavigation;
 using EmpireAtWar.Services.Ships;
 using EmpireAtWar.Services.Squadrons;

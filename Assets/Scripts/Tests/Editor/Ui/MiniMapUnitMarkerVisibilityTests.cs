@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.Combat;
 using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
@@ -11,7 +12,6 @@ using EmpireAtWar.Models.Players;
 using EmpireAtWar.Presenters.MiniMap;
 using EmpireAtWar.Services.Selection;
 using EmpireAtWar.Services.Timing;
-using EmpireAtWar.Services.Vision;
 using NUnit.Framework;
 using UnityEngine;
 

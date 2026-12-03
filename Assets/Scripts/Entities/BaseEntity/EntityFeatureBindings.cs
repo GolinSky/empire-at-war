@@ -1,12 +1,12 @@
 using System;
 using System.Linq;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Components.Combat;
 using EmpireAtWar.Extensions;
 using EmpireAtWar.Components.FogOfWar;
-using EmpireAtWar.Components.Radar;
 using EmpireAtWar.Components.Ship.EngineGlow;
 using EmpireAtWar.Components.Ship.Selection;
 using EmpireAtWar.Components.Weapon;

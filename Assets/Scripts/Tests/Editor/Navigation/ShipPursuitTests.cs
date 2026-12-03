@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.Combat;
 using EmpireAtWar.Components.AttackComponent;
-using EmpireAtWar.Components.Radar;
 using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.Components.Ship.Movement;
 using EmpireAtWar.Components.Weapon;
@@ -22,7 +22,6 @@ using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.Services.ShipAbilities.Abilities;
 using EmpireAtWar.Ship;
 using EmpireAtWar.Components.Movement.Formation;
-using EmpireAtWar.Services.Vision;
 using EmpireAtWar.Patterns.StateMachine;
 using EmpireAtWar.Tests.Editor;
 using NUnit.Framework;

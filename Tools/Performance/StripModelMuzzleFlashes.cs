@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using EmpireAtWar.Components.FogOfWar;
 using UnityEditor;
 using UnityEngine;
+using EmpireAtWar.Battle.Vision;
 
 public static class StripModelMuzzleFlashes
 {

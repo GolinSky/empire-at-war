@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.MiningFacility;
 using System.Collections.Generic;
 using EmpireAtWar.Entities.BaseEntity;
@@ -7,7 +8,6 @@ using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Models.Health;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Services.Vision;
 using UnityEngine;
 using static EmpireAtWar.Utils.FormationConversion;
 

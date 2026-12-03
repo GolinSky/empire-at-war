@@ -1,4 +1,5 @@
 using System;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Players;
 using System.Collections.Generic;
@@ -14,7 +15,6 @@ using EmpireAtWar.Models.Health;
 using EmpireAtWar.Services.Enemy;
 using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.Services.ShipAbilities.Abilities;
-using EmpireAtWar.Services.Vision;
 using NUnit.Framework;
 using UnityEngine;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;

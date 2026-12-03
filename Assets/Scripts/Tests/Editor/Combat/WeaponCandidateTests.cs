@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Components.Combat;
 using EmpireAtWar.Components.Squadrons.Flight;
@@ -13,7 +14,6 @@ using EmpireAtWar.Models.Health;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.Selection;
 using EmpireAtWar.Services.Cheats;
-using EmpireAtWar.Services.Vision;
 using EmpireAtWar.Tests.Editor;
 using EmpireAtWar.Utils;
 using EmpireAtWar.ViewComponents.Health;

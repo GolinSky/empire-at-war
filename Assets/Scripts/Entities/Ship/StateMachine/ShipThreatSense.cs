@@ -1,10 +1,10 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.Ship.Data;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Saves;
-using EmpireAtWar.Services.TeamContacts;
 using EmpireAtWar.Utils;
 using UnityEngine;
 

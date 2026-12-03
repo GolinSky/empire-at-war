@@ -1,6 +1,6 @@
 using System.Linq;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.Hangar;
-using EmpireAtWar.Components.Radar;
 using EmpireAtWar.Components.Ship.Movement;
 using EmpireAtWar.Components.Ship.Selection;
 using EmpireAtWar.Components.Weapon;

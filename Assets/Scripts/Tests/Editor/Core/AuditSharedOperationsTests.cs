@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Entities.BaseEntity;
@@ -20,7 +21,6 @@ using EmpireAtWar.Components.Obstacles;
 using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.SpaceStation;
-using EmpireAtWar.Services.Vision;
 using EmpireAtWar.Utils;
 using EmpireAtWar.Views.ReinforcementZones;
 using UnityEditor;

@@ -1,8 +1,7 @@
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Presenters.MiniMap;
-using EmpireAtWar.Services.FogOfWar;
-using EmpireAtWar.Services.Vision;
 using global::VContainer;
 using global::VContainer.Unity;
 using UnityEngine;

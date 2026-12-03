@@ -1,5 +1,4 @@
-﻿using EmpireAtWar.Components.Radar;
-using EmpireAtWar.Components.FogOfWar;
+﻿using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.DefendPlatform;
 using EmpireAtWar.Entities.SpaceStation;

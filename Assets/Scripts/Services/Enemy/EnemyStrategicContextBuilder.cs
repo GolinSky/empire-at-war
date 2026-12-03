@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.Ship.Health;
 using static EmpireAtWar.Utils.FormationConversion;
 using EmpireAtWar.Utils;
@@ -21,7 +22,6 @@ using GameEntity = EmpireAtWar.Entities.BaseEntity.IEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Services.Ships;
-using EmpireAtWar.Services.Vision;
 using EmpireAtWar.Services.Stations;
 using EmpireAtWar.Services.Hazards;
 using EmpireAtWar.Entities.Map.Hazards;

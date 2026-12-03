@@ -1,9 +1,7 @@
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.MiniMap;
-using EmpireAtWar.Models.FogOfWar;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Services.OwnedAreas;
-using EmpireAtWar.Services.Vision;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
 

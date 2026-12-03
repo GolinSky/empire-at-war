@@ -1,8 +1,8 @@
 using static EmpireAtWar.Utils.FormationConversion;
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.Movement.Formation;
-using EmpireAtWar.Components.Radar;
 using EmpireAtWar.Components.Ship.Movement;
 using EmpireAtWar.Components.Weapon;
 using EmpireAtWar.Entities.BaseEntity;
@@ -11,7 +11,6 @@ using EmpireAtWar.Entities.Ship.StateMachine;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.Services.Enemy;
-using EmpireAtWar.Services.TeamContacts;
 using EmpireAtWar.Services.UnitOrders;
 using EmpireAtWar.Models.Players;
 using UnityEngine;

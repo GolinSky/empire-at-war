@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Components.Ship.Health.HardPointOverlay;
 using EmpireAtWar.Entities.BaseEntity;
@@ -13,7 +14,6 @@ using EmpireAtWar.Services.Input;
 using EmpireAtWar.Services.Player;
 using EmpireAtWar.Services.Tooltip;
 using UnityEngine;
-using EmpireAtWar.Services.Vision;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Entities.Tooltip

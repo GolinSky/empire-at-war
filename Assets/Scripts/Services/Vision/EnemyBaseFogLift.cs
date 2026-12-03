@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Models.Players;

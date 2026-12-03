@@ -1,4 +1,5 @@
 using System;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.Selection;
@@ -15,7 +16,6 @@ using EmpireAtWar.Models.Health;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.Services.SpawnBlocking;
-using EmpireAtWar.Services.Vision;
 using EmpireAtWar.Services.ShipAbilities.Abilities;
 using NUnit.Framework;
 using UnityEngine;

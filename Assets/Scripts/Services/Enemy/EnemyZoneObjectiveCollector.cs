@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
 using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
@@ -10,7 +11,6 @@ using EmpireAtWar.Presenters.ReinforcementZones;
 using EmpireAtWar.Services.ReinforcementZones;
 using EmpireAtWar.Services.Repair;
 using EmpireAtWar.Services.Saves;
-using EmpireAtWar.Services.Vision;
 using UnityEngine;
 using static EmpireAtWar.Utils.FormationConversion;
 

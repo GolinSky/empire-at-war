@@ -1,4 +1,4 @@
-using EmpireAtWar.Models.FogOfWar;
+using EmpireAtWar.Battle.Vision;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

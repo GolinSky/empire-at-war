@@ -1,7 +1,7 @@
 using System.Linq;
 using System.Text;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.AttackComponent;
-using EmpireAtWar.Components.FogOfWar;
 using EmpireAtWar.Components.Squadrons.Flight;
 using EmpireAtWar.Components.Squadrons.Health;
 using EmpireAtWar.Components.Weapon;

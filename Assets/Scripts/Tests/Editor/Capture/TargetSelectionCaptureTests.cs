@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.Components.Weapon;
@@ -10,7 +11,6 @@ using EmpireAtWar.Entities.Ship.EntityFacades;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Health;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Services.Vision;
 using EmpireAtWar.Tests.Editor;
 using EmpireAtWar.Components.Hangar;
 using NUnit.Framework;

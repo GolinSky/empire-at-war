@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
-using EmpireAtWar.Components.FogOfWar;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.Ship.EngineGlow;
 using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.Components.TeamColor;

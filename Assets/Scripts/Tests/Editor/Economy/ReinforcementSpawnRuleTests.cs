@@ -1,4 +1,5 @@
 using System.Reflection;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
@@ -6,7 +7,6 @@ using EmpireAtWar.Models.SkirmishCamera;
 using EmpireAtWar.Services.Reinforcement;
 using EmpireAtWar.Services.ShipSpawning;
 using EmpireAtWar.Services.SpawnBlocking;
-using EmpireAtWar.Services.Vision;
 using NUnit.Framework;
 using UnityEngine;
 using Object = UnityEngine.Object;

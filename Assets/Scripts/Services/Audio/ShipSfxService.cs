@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Camera;
-using EmpireAtWar.Services.Vision;
 using EmpireAtWar.Services.Timing;
 using UnityEngine;
 using UnityEngine.Audio;

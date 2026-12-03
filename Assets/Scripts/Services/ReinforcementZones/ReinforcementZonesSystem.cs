@@ -1,4 +1,5 @@
 using System;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.Capture;
 using EmpireAtWar.Utils;
 using EmpireAtWar.Models.Players;
@@ -14,7 +15,6 @@ using EmpireAtWar.Services.Squadrons;
 using EmpireAtWar.Views.ReinforcementZones;
 using UnityEngine;
 using UnityEngine.Serialization;
-using EmpireAtWar.Services.Vision;
 using VContainer;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Enemy;

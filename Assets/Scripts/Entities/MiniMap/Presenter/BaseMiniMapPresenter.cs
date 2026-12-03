@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Models.MiniMap;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Services.Vision;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
 

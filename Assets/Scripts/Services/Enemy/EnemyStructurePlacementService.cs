@@ -1,4 +1,5 @@
 using System;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Models.Players;
 using System.Collections.Generic;
 using EmpireAtWar.Entities.Map;
@@ -6,7 +7,6 @@ using EmpireAtWar.Models.SkirmishCamera;
 using EmpireAtWar.Services.Reinforcement;
 using EmpireAtWar.Services.ReinforcementZones;
 using EmpireAtWar.Services.SpawnBlocking;
-using EmpireAtWar.Services.Vision;
 using EmpireAtWar.Services.Stations;
 using Unity.Profiling;
 using UnityEngine;

@@ -1,0 +1,13 @@
+# W4 commit 1: Battle/Vision
+move Components/FogOfWar Battle/Vision/Fog EmpireAtWar.Battle.Vision
+skip Components/FogOfWar/SpawnBlockerSource.cs   # -> Battle/Map (Map commit)
+move Entities/FogOfWar Battle/Vision/Fog EmpireAtWar.Battle.Vision
+move Services/FogOfWar Battle/Vision/Fog EmpireAtWar.Battle.Vision
+move Components/Radar Battle/Vision/Radar EmpireAtWar.Battle.Vision
+skip Components/Radar/ObstacleContact.cs          # -> Battle/Navigation (Navigation commit)
+move Services/Radar Battle/Vision/Radar EmpireAtWar.Battle.Vision
+move Services/OwnedAreas Battle/Vision EmpireAtWar.Battle.Vision
+move Services/TeamContacts Battle/Vision EmpireAtWar.Battle.Vision
+move Services/Vision Battle/Vision EmpireAtWar.Battle.Vision
+skip Services/Vision/EnemyBaseFogLift.cs          # -> Battle/Flow (Flow commit)
+move Services/Vision/VisionHullGeometry.cs Core/Math EmpireAtWar.Core

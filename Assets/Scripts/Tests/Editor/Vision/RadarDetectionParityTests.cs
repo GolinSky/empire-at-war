@@ -1,4 +1,4 @@
-using EmpireAtWar.Services.Radar;
+using EmpireAtWar.Battle.Vision;
 using NUnit.Framework;
 using Unity.Burst;
 using Unity.Collections;

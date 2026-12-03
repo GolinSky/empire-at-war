@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Reflection;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.Hangar;
 using EmpireAtWar.Components.Obstacles;
 using EmpireAtWar.Components.Ship.Health;
@@ -20,7 +21,6 @@ using EmpireAtWar.Services.Reinforcement;
 using EmpireAtWar.Services.ReinforcementZones;
 using EmpireAtWar.Services.ShipSpawning;
 using EmpireAtWar.Services.SpawnBlocking;
-using EmpireAtWar.Services.Vision;
 using EmpireAtWar.Views.ReinforcementZones;
 using NUnit.Framework;
 using UnityEngine;

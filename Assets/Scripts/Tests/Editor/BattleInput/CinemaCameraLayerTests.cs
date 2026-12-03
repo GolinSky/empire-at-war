@@ -1,10 +1,10 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.Radar;
 using EmpireAtWar.Services.Layer;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
-using EmpireAtWar.Services.FogOfWar;
 
 namespace EmpireAtWar.Tests.Editor
 {

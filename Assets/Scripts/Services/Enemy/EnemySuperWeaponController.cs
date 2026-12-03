@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Entities.BaseEntity;
@@ -11,7 +12,6 @@ using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Services.Saves;
 using EmpireAtWar.Services.Stations;
 using EmpireAtWar.Services.SuperWeapons;
-using EmpireAtWar.Services.Vision;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
 

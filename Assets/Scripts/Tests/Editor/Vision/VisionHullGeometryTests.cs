@@ -1,9 +1,9 @@
 using System.Collections.Generic;
+using EmpireAtWar.Core;
 using EmpireAtWar.Editor;
 using EmpireAtWar.Editor.AI;
 using EmpireAtWar.Entities.Ship.Data;
 using EmpireAtWar.Entities.Ship.EntityFacades;
-using EmpireAtWar.Services.Vision;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

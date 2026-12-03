@@ -1,8 +1,7 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Components.FogOfWar;
 using EmpireAtWar.Mvc;
-using EmpireAtWar.Services.Vision;
 using EmpireAtWar.Services.Timing;
 using EmpireAtWar.Utils;
 using EmpireAtWar.ViewComponents.Squadrons;

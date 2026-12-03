@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.Capture;
 using System.Collections.Generic;
 using EmpireAtWar.Models.Players;
@@ -11,7 +12,6 @@ using EmpireAtWar.Services.ReinforcementZones;
 using EmpireAtWar.Services.Saves;
 using EmpireAtWar.Services.SpawnBlocking;
 using EmpireAtWar.Services.Squadrons;
-using EmpireAtWar.Services.Vision;
 using EmpireAtWar.Utils;
 using EmpireAtWar.Views.ReinforcementZones;
 using NUnit.Framework;

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.CaptureSites;
@@ -12,7 +13,6 @@ using EmpireAtWar.Services.CaptureSites;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Services.PlayerCommands;
 using EmpireAtWar.Services.TacticalMarkers;
-using EmpireAtWar.Services.Vision;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;
 using UnityEngine.InputSystem;

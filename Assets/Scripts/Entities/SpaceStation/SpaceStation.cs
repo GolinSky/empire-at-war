@@ -1,6 +1,6 @@
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Components.AttackComponent;
-using EmpireAtWar.Components.Radar;
 using EmpireAtWar.Components.Weapon;
 using UnityEngine.Rendering;
 using System.Collections.Generic;
@@ -13,7 +13,6 @@ using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.UnitWreck;
 using EmpireAtWar.Services.SpawnBlocking;
 using EmpireAtWar.Services.UnitExplosion;
-using EmpireAtWar.Services.Vision;
 using EmpireAtWar.ViewComponents.Station;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;

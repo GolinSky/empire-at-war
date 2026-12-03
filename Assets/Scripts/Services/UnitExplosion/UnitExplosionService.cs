@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Pooling;
-using EmpireAtWar.Services.Vision;
 using EmpireAtWar.ViewComponents.Health;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;

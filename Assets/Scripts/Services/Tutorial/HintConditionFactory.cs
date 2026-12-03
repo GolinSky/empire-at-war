@@ -1,4 +1,5 @@
 using System;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Services.Selection;
@@ -22,7 +23,6 @@ using EmpireAtWar.Services.Hazards;
 using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.Services.Tooltip;
 using EmpireAtWar.Services.UnitOrders;
-using EmpireAtWar.Services.Vision;
 using EmpireAtWar.Services.TacticalMarkers;
 using VContainer;
 

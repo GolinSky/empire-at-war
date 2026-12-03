@@ -1,5 +1,5 @@
 using System;
-using EmpireAtWar.Services.OwnedAreas;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Utils;
 using NUnit.Framework;
 using UnityEngine;

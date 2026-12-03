@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Components.Squadrons.Flight;
 using EmpireAtWar.Components.Squadrons.Icon;
@@ -20,10 +21,7 @@ using EmpireAtWar.Entities.Squadrons;
 using EmpireAtWar.Models.Health;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.Selection;
-using EmpireAtWar.Services.OwnedAreas;
-using EmpireAtWar.Services.Vision;
 using EmpireAtWar.Services.Squadrons;
-using EmpireAtWar.Components.Radar;
 using EmpireAtWar.Components.Hangar;
 using NUnit.Framework;
 using UnityEngine;

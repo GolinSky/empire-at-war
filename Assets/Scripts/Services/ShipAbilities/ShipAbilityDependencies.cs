@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Components.Weapon;
 using EmpireAtWar.Entities.BaseEntity;
@@ -5,7 +6,6 @@ using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.ReinforcementZones;
 using EmpireAtWar.Services.ShipAbilities.Abilities;
 using EmpireAtWar.Services.SpawnBlocking;
-using EmpireAtWar.Services.Vision;
 using EmpireAtWar.ViewComponents.Weapon;
 
 namespace EmpireAtWar.Services.ShipAbilities

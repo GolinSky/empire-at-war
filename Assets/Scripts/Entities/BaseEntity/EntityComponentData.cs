@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Components.FogOfWar;
-using EmpireAtWar.Components.Radar;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.Components.Weapon;
 using EmpireAtWar.Entities.Units;

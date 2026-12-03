@@ -1,12 +1,11 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using UnityEngine;
-using EmpireAtWar.Services.Vision;
 using EmpireAtWar.Components.Squadrons.Health;
-using EmpireAtWar.Components.Radar;
 using EmpireAtWar.Services.Squadrons;
 using EmpireAtWar.Services.UnitOrders;
 

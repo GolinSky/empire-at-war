@@ -1,4 +1,5 @@
 using System;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Controllers.Game;
 using System.Collections.Generic;
@@ -15,7 +16,6 @@ using UnityEngine;
 using EmpireAtWar.Lifecycle;
 using static EmpireAtWar.Utils.FormationConversion;
 using EmpireAtWar.Services.TacticalMarkers;
-using EmpireAtWar.Services.Vision;
 using EmpireAtWar.Services.UnitOrders;
 using EmpireAtWar.Presenters.ReinforcementZones;
 

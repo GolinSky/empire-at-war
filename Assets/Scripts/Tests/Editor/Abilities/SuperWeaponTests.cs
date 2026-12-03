@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.CoreGameUi;
 using System;
 using System.Collections.Generic;
@@ -34,7 +35,6 @@ using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.Services.Stations;
 using EmpireAtWar.Services.SuperWeapons;
 using EmpireAtWar.Services.UnitExplosion;
-using EmpireAtWar.Services.Vision;
 using EmpireAtWar.Components.Hangar;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Ui.Base;

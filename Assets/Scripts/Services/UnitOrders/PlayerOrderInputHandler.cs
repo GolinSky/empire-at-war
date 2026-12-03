@@ -1,4 +1,5 @@
 using static EmpireAtWar.Utils.FormationConversion;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.Health;
 using System.Collections.Generic;
@@ -7,7 +8,6 @@ using EmpireAtWar.Components.Movement.Formation;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.BaseEntity.Orders;
-using EmpireAtWar.Services.OwnedAreas;
 using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Services.CaptureSites;
 using EmpireAtWar.Entities.SuperWeapons;

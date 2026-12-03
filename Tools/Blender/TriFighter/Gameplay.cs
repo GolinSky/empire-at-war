@@ -146,7 +146,7 @@ try
     FieldList(root.GetComponent<EmpireAtWar.Components.Squadrons.Flight.SquadronFlightComponent>(), "fighters", fighters);
     FieldList(root.GetComponent<EmpireAtWar.Components.Squadrons.Health.SquadronHealthComponent>(), "fighters", fighters);
     FieldList(root.GetComponentInChildren<WeaponComponent>(true), "hardPoints", guns);
-    FieldList(root.GetComponent<EmpireAtWar.Components.FogOfWar.FogVisibilityComponent>(), "renderers", hullRenderers);
+    FieldList(root.GetComponent<EmpireAtWar.Battle.Vision.FogVisibilityComponent>(), "renderers", hullRenderers);
     var bindings = root.GetComponent<EmpireAtWar.Entities.BaseEntity.EntityBindings>();
     FieldList(bindings, "<Injectables>k__BackingField", fighters.SelectMany(f => new Object[] { f, guns[fighters.IndexOf(f)] }).ToList());
     var icon = new SerializedObject(root.GetComponent<EmpireAtWar.Components.Squadrons.Icon.SquadronIconComponent>());

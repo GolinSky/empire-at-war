@@ -45,7 +45,7 @@ var root = view.GetComponents<MonoBehaviour>();
 Check(Items(view.GetComponent<EmpireAtWar.Components.Squadrons.Flight.SquadronFlightComponent>(), "fighters").SequenceEqual(fighters.OrderBy(f => f.Id)), "view: flight fighters list");
 Check(Items(view.GetComponent<EmpireAtWar.Components.Squadrons.Health.SquadronHealthComponent>(), "fighters").SequenceEqual(fighters.OrderBy(f => f.Id)), "view: health fighters list");
 Check(Items(view.GetComponentInChildren<WeaponComponent>(true), "hardPoints").Length == 8 && Items(view.GetComponentInChildren<WeaponComponent>(true), "hardPoints").All(g => g != null), "view: weapon hardPoints 8");
-var fog = Items(view.GetComponent<EmpireAtWar.Components.FogOfWar.FogVisibilityComponent>(), "renderers");
+var fog = Items(view.GetComponent<EmpireAtWar.Battle.Vision.FogVisibilityComponent>(), "renderers");
 Check(fog.Length == 8 && fog.All(r => r != null && ((Renderer)r).enabled && r.name == "objObject02_LOD2"), "view: fog renderers = 8 hulls");
 Check(Items(view.GetComponent<EmpireAtWar.Entities.BaseEntity.EntityBindings>(), "<Injectables>k__BackingField").Length == 16
     && Items(view.GetComponent<EmpireAtWar.Entities.BaseEntity.EntityBindings>(), "<Injectables>k__BackingField").All(o => o != null), "view: 16 injectables (fighter + gun)");

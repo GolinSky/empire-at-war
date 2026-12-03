@@ -1,6 +1,6 @@
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Components.AttackComponent;
-using EmpireAtWar.Components.Radar;
 using EmpireAtWar.Components.Weapon;
 using UnityEngine.Rendering;
 using System;

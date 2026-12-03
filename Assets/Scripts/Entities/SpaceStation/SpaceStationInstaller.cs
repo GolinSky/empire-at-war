@@ -1,6 +1,5 @@
-﻿using EmpireAtWar.Components.Hangar;
-using EmpireAtWar.Components.Radar;
-using EmpireAtWar.Components.FogOfWar;
+﻿using EmpireAtWar.Battle.Vision;
+using EmpireAtWar.Components.Hangar;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.SpaceStation;
 using EmpireAtWar.Entities.Units;

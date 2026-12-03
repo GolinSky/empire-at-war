@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Components.Combat;
 using EmpireAtWar.Entities.BaseEntity;
@@ -14,7 +15,6 @@ using EmpireAtWar.Mvc;
 using EmpireAtWar.ViewComponents.Health;
 using EmpireAtWar.ViewComponents.Weapon;
 using EmpireAtWar.Services.Timing;
-using EmpireAtWar.Services.Vision;
 using EmpireAtWar.Models.Selection;
 using EmpireAtWar.Utils;
 using UnityEngine;

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Services.OwnedAreas;
 using UnityEngine;
 
 namespace EmpireAtWar.Services.SpawnBlocking

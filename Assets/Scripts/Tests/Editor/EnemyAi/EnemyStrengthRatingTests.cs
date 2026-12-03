@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
@@ -19,7 +20,6 @@ using EmpireAtWar.Presenters.ReinforcementZones;
 using EmpireAtWar.Services.Enemy;
 using EmpireAtWar.Services.Player;
 using EmpireAtWar.Services.ReinforcementZones;
-using EmpireAtWar.Services.Vision;
 using EmpireAtWar.Ship;
 using NUnit.Framework;
 using UnityEngine;

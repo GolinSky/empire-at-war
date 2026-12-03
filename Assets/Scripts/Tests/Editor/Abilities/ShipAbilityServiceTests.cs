@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.Squadrons;
 using EmpireAtWar.Components.Hangar;
 using System;
@@ -32,7 +33,6 @@ using EmpireAtWar.Services.UiRouting;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Services.Settings;
 using EmpireAtWar.Services.PlayerCommands;
-using EmpireAtWar.Services.Vision;
 
 namespace EmpireAtWar.Tests.Editor
 {

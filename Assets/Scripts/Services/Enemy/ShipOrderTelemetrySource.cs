@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.AttackComponent;
-using EmpireAtWar.Components.Radar;
 using EmpireAtWar.Components.Weapon;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Models.Players;

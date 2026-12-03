@@ -1,4 +1,5 @@
 using System;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Players;
 using DG.Tweening;
@@ -15,7 +16,6 @@ using EmpireAtWar.Services.ShipSpawning;
 using EmpireAtWar.Services.Ships;
 using EmpireAtWar.Services.StationFacing;
 using EmpireAtWar.Services.Timing;
-using EmpireAtWar.Services.Vision;
 using EmpireAtWar.Utils;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using Unity.Profiling;

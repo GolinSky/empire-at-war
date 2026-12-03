@@ -1,7 +1,7 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Services.TeamContacts;
 using UnityEngine;
 
 namespace EmpireAtWar.Tests.Editor

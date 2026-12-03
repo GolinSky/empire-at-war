@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Controllers.Economy;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Factions;
@@ -9,7 +10,6 @@ using System.Reflection;
 using EmpireAtWar.Components.AttackComponent;
 using EmpireAtWar.Components.Combat;
 using EmpireAtWar.Components.Construction;
-using EmpireAtWar.Components.Radar;
 using EmpireAtWar.Components.Repair;
 using EmpireAtWar.Components.Ship.Health;
 using EmpireAtWar.Entities.BaseEntity;

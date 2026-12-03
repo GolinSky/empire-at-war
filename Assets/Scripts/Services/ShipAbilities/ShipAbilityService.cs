@@ -1,4 +1,5 @@
 using System;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Models.Players;
 using System.Collections.Generic;
 using EmpireAtWar.Entities.BaseEntity;
@@ -10,7 +11,6 @@ using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.BaseEntity.Orders;
 using EmpireAtWar.Services.PlayerCommands;
 using EmpireAtWar.Services.ShipAbilities.Abilities;
-using EmpireAtWar.Services.Vision;
 
 namespace EmpireAtWar.Services.ShipAbilities
 {

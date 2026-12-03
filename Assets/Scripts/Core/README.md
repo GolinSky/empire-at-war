@@ -56,7 +56,7 @@
 | `Core/Profiling/`, `Platform/Diagnostics/Performance/` | `BattleProfilerMarkers`, `BattlePerformanceCaptureReport` | Battle profiling and reporting |
 | `Entities/BaseEntity/`, `Entities/Units/` | `EntityDetection`, `EntityRoles` | Entity facade queries |
 | `Entities/Players/` | `MatchRules` | Match roster validation |
-| `Entities/FogOfWar/` | `FogVisibilityModel` | Fog reveal rules |
+| `Battle/Vision/Fog/` | `FogVisibilityModel` | Fog reveal rules |
 | `Entities/Ship/StateMachine/` | `ShipEngagement` | Ship engagement and pursuit rules |
 | `Entities/EnemyFaction/Models/` | `ResponseCurve`, `IntelConfidence`, `CombatMatchup` | AI scoring, intelligence aging, combat forecasts |
 | `Entities/Tooltip/` | `UnitTooltipContent`, `ShipAbilityTooltipContent`, `EntityTooltipContent` | Domain-specific tooltip content |

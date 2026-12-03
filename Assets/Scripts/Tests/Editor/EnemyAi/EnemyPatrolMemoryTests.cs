@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.Movement.Formation;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.EnemyFaction.Models;
@@ -8,9 +9,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.CaptureSites;
-using EmpireAtWar.Services.OwnedAreas;
 using EmpireAtWar.Services.SpawnBlocking;
-using EmpireAtWar.Services.Vision;
 using UnityEngine;
 
 namespace EmpireAtWar.Tests.Editor

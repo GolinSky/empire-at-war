@@ -1,15 +1,14 @@
 using System;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.Map.Hazards;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.SpawnArea;
 using EmpireAtWar.Models.Reinforcement;
-using EmpireAtWar.Services.OwnedAreas;
 using EmpireAtWar.Services.Reinforcement;
 using EmpireAtWar.Services.ShipSpawning;
 using EmpireAtWar.Services.SpawnBlocking;
-using EmpireAtWar.Services.Vision;
 using Unity.Collections;
 using Unity.Profiling;
 using UnityEngine;

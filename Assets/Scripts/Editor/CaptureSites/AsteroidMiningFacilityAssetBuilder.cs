@@ -1,4 +1,4 @@
-using EmpireAtWar.Components.FogOfWar;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Editor.Rendering;
 using EmpireAtWar.MiningFacility;
 using EmpireAtWar.Components.Ship.Health;

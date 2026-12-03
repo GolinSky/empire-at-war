@@ -1,11 +1,11 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Camera;
-using EmpireAtWar.Services.Vision;
 using Unity.Collections;
 using Unity.Jobs;
 using Unity.Mathematics;

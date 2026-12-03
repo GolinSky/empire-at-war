@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.BaseEntity.EntityFacades;
@@ -8,11 +9,9 @@ using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.SkirmishCamera;
 using EmpireAtWar.Services.CaptureSites;
-using EmpireAtWar.Services.OwnedAreas;
 using EmpireAtWar.Services.PlayerCommands;
 using EmpireAtWar.Services.Saves;
 using EmpireAtWar.Services.TacticalMarkers;
-using EmpireAtWar.Services.Vision;
 using NUnit.Framework;
 using UnityEngine;
 

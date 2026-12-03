@@ -1,4 +1,4 @@
-using EmpireAtWar.Services.Vision;
+using EmpireAtWar.Battle.Vision;
 
 namespace EmpireAtWar.Services.Tutorial
 {

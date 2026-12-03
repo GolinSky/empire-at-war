@@ -1,4 +1,5 @@
 using System;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Entities.Map;
@@ -32,7 +33,6 @@ using EmpireAtWar.Entities.EnemyFaction.Models.Objectives;
 using EmpireAtWar.Services.TacticalMarkers;
 using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Services.Vision;
 using EmpireAtWar.Entities.Squadrons;
 using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
 using EmpireAtWar.Entities.Map.Hazards;

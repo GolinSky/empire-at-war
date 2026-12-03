@@ -1,10 +1,10 @@
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Services.Hazards;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.ShipSpawning;
 using EmpireAtWar.Services.SpawnBlocking;
-using EmpireAtWar.Services.Vision;
 using UnityEngine;
 
 namespace EmpireAtWar.Services.Reinforcement
