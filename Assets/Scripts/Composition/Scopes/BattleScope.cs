@@ -46,10 +46,6 @@ namespace EmpireAtWar.Composition
     public sealed class BattleScope : AssetLifetimeScope
     {
         private static readonly ProfilerMarker CONFIGURE_MARKER = new ProfilerMarker("BattleScope.Configure");
-        // Prewarmed effects; resize from the "[VfxPools]" peak/grown log line written when a battle closes.
-        private const int HARD_POINT_EXPLOSION_PREWARM = 16;
-        // One blast per main-battery salvo, ~2 s each.
-        private const int MUZZLE_BLAST_PREWARM = 32;
         [SerializeField] private FogOfWarSystem fogOfWarSystem;
         [SerializeField] private SpawnAreaOverlay spawnAreaOverlay;
         [SerializeField] private ReinforcementZoneData reinforcementZoneData;
@@ -90,6 +86,8 @@ namespace EmpireAtWar.Composition
 
         protected override void Configure(IContainerBuilder builder)
         {
+            // Registration order is lifecycle order for ties (OrderedLifecycleCoordinator); every call below keeps
+            // its pre-W5-j position. BattleScopeTickOrderSnapshotTests pins Tick, PostTick and LateTick.
             using var configureSample = CONFIGURE_MARKER.Auto();
             base.Configure(builder);
             CachedAssetService assets = Application.isPlaying
@@ -102,24 +100,11 @@ namespace EmpireAtWar.Composition
             Modules = new BattleModules(Battle, new SuperWeaponsModule(Assets), new EconomyModule(Assets),
                 new CaptureSitesModule(Assets, captureSitesSystem), new FogModule(fogOfWarSystem));
             Modules.ConfigureBattle(builder);
-            builder.Register<SkirmishStateModel>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            PlayerRoster roster = new PlayerRoster(((ProjectScope)Parent).Session.Players);
-            builder.RegisterInstance(roster).AsImplementedInterfaces().AsSelf();
-            builder.Register<PlayerRegistry>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.RegisterInstance(teamColorPalette);
-            builder.Register<TeamColorService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.RegisterInstance(unitHighlightSettings);
-            builder.Register<UnitHighlightService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.RegisterInstance(hullDamageSettings);
-            builder.Register<HullDamageService>(Lifetime.Singleton).AsImplementedInterfaces();
+            PlayerRegistrations.RegisterRoster(builder, ((ProjectScope)Parent).Session.Players, teamColorPalette);
+            OrdersRegistrations.RegisterHighlight(builder, unitHighlightSettings);
+            HealthRegistrations.RegisterHullDamage(builder, hullDamageSettings);
             builder.Register<PlayerColors>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<TeamIntelRegistry>(Lifetime.Singleton).AsSelf().As<IBattleResettable>();
-            builder.Register<AiWorldSnapshot>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<TeamHostileIntelService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<TeamAiPictureRegistry>(Lifetime.Singleton);
-            builder.Register<EnemyAiScheduler>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.RegisterInstance<IEnemyHitAndRunSettings>(
-                Assets.Load<EnemyHitAndRunSettings>(nameof(EnemyHitAndRunSettings)));
+            EnemyAiRegistrations.Register(builder, Assets);
             Factions = Assets.Load<FactionCatalog>(nameof(FactionCatalog));
             builder.RegisterInstance(Factions).AsImplementedInterfaces().AsSelf();
             builder.Register<PlayerScopeBootstrap>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
@@ -127,122 +112,23 @@ namespace EmpireAtWar.Composition
             TooltipRegistrations.Register(builder, Assets);
             builder.Register<TooltipLifecyclePresenter>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.RegisterInstance(reinforcementZoneData);
-            builder.RegisterInstance(unitOrderSettings);
-            builder.RegisterInstance(tacticalMarkerSettings);
-            builder.Register<TacticalMarkerTargets>(Lifetime.Singleton);
-            builder.Register<TacticalMarkerRegistry>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<TacticalMarkerReplies>(Lifetime.Singleton);
-            builder.Register<PaceClusterMergeService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<FocusFireCaps>(Lifetime.Singleton).AsImplementedInterfaces();
-            builder.Register<FocusFireSlots>(Lifetime.Singleton).AsImplementedInterfaces();
-            builder.Register<UnitOrderService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<PlayerCommandHandlers>(Lifetime.Singleton);
+            OrdersRegistrations.RegisterMarkersAndOrders(builder, unitOrderSettings, tacticalMarkerSettings);
             OnlineMatchService online = Parent.Container.Resolve<OnlineMatchService>();
             NetworkBattleRegistrations.Register(builder, online, transform);
-            builder.Register<PlayerUnitOrders>(Lifetime.Singleton).As<IPlayerUnitOrders>();
-            builder.Register<UnitActionTargetingModel>(Lifetime.Singleton);
-            builder.Register<PlayerOrderInputHandler>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<OrderCursorService>(Lifetime.Singleton).As<IOrderCursorService>();
-            AssetRegistrations.RegisterShared<HardPointOverlayData>(builder, Assets);
-            builder.Register<HardPointOverlayModel>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            GameObject overlayRoot = new GameObject(nameof(HardPointOverlayView));
-            overlayRoot.transform.SetParent(transform, false);
-            builder.RegisterComponent(overlayRoot.AddComponent<HardPointOverlayView>())
-                .AsImplementedInterfaces().AsSelf();
-            builder.Register<HardPointOverlayPresenter>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<UnitHoverService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<PlayerDisplayNames>(Lifetime.Singleton);
-            builder.Register<EntityTooltipContent>(Lifetime.Singleton);
-            builder.Register<WorldTooltipPresenter>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+            OrdersRegistrations.RegisterPlayerInput(builder);
+            HudRegistrations.RegisterUnitOverlays(builder, Assets, transform);
             // Mode services keep their entry-point order: after the player scopes, before the battle UI.
             BattleModes.Create(Battle, Assets, online).ConfigureBattle(builder);
-            builder.Register<BattleClock>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<BattleLossTracker>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            // Same slot in the save-source order the tracker held (registration order = capture/restore order).
-            builder.Register<BattleLossesSaveSource>(Lifetime.Singleton).As<IBattleSaveSource>();
-            builder.Register<BattleOutcomeService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<UnitSaveService>(Lifetime.Singleton);
-            builder.Register<PlayerSaveRegistry>(Lifetime.Singleton).AsSelf().As<IBattleSaveSource>();
-            builder.Register<BattleSaveService>(Lifetime.Singleton);
-            builder.Register<BattleSaveActions>(Lifetime.Singleton);
-            builder.Register<BattleRestorer>(Lifetime.Singleton);
-            builder.Register<BattleRestoreStep>(Lifetime.Singleton).AsSelf().As<IBattleRestoreStep>();
+            FlowRegistrations.RegisterOutcomeAndSaves(builder);
             UiRegistrations.Register(builder, Assets, transform);
             BattleNotificationRegistrations.Register(builder, Battle);
-            builder.Register<FadeService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<FadeUiController>(Lifetime.Singleton)
-                .AsImplementedInterfaces().AsSelf();
-            builder.Register<PerformanceOverlayModel>(Lifetime.Singleton);
-            builder.Register<PerformanceOverlayUiController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<EntityLocator>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<UniqueIdGenerator>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<StationRegistry>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<SquadronRegistry>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<SquadronLauncher>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<SettingsModel>(Lifetime.Singleton);
-            builder.Register<SettingsDraftEditor>(Lifetime.Singleton);
-            builder.Register<KeyBindingEditor>(Lifetime.Singleton);
-            builder.Register<SettingsRouteUiController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<PauseMenuUiController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<SaveGameRouteUiController>(Lifetime.Singleton)
-                .AsImplementedInterfaces().AsSelf();
-            AssetRegistrations.RegisterShared<ShipUiData>(builder, Assets);
-            AssetRegistrations.RegisterShared<ShipAbilityCatalog>(builder, Assets);
-            builder.Register<HarmonicBombEffects>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf()
-                .WithParameter(cameraService.SceneCamera);
-            builder.Register<HarmonicBombService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<RepairService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<FieldRepairService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<GravityWellEffects>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf()
-                .WithParameter(cameraService.SceneCamera);
-            builder.Register<ShipAbilityDependencies>(Lifetime.Singleton);
-            builder.Register<ShipAbilityAutoUse>(Lifetime.Singleton);
-            builder.Register<ShipAbilityFactory>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<ShipAbilityService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<UnitCombatProfileCatalog>(Lifetime.Singleton);
-            builder.Register<UnitSheetCatalog>(Lifetime.Singleton).AsImplementedInterfaces();
-            builder.Register<UnitRosterTooltips>(Lifetime.Singleton);
-            builder.Register<ForceCompositionBuilder>(Lifetime.Singleton);
-            builder.Register<AutoPowerCombatSnapshot>(Lifetime.Singleton);
-            builder.Register<AbilityTargetCoordinator>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            if (Battle.IsPlayerMatch)
-                builder.Register<PlayerAutoPowerService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<SuperWeaponTargetingModel>(Lifetime.Singleton);
-            builder.Register<SuperWeaponOriginRegistry>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<ShipUiModel>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<ShipDestroyFlow>(Lifetime.Singleton);
-            builder.Register<ShipUiController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<UnitOrderFeedbackUiController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<FocusFireCounterUiController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<ShipSpawnClearance>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<ShipSpawnReachability>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<ShipSpawnPoints>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<TeamContactService>(Lifetime.Singleton).AsImplementedInterfaces();
-            builder.Register<ReinforcementSpawnRule>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<StructureSpawnClearance>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf()
-                .WithParameter(new[]
-                {
-                    Assets.LoadComponent<BoxCollider>("DefendPlatformView"),
-                    Assets.LoadComponent<BoxCollider>("MiningFacilityView")
-                });
-            _miniMapData = Object.Instantiate(Assets.Load<MiniMapData>(nameof(MiniMapData)));
-            builder.RegisterInstance(_miniMapData).AsImplementedInterfaces().AsSelf();
-            builder.Register<MiniMapUiController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<ReinforcementZoneMiniMapPresenter>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<MiniMapAlertPresenter>(Lifetime.Singleton).AsImplementedInterfaces();
-            builder.Register<SiteStatusIconSources>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<SiteStatusIconPresenter>(Lifetime.Singleton).AsImplementedInterfaces();
-            if (Battle.IsPlayerMatch)
-                builder.Register<BaseMiniMapPresenter>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<CinematicCameraModel>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<CinematicCameraPresenter>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            if (Battle.IsPlayerMatch)
-            {
-                builder.Register<MarkerRadialModel>(Lifetime.Singleton);
-                builder.Register<WorldMarkerController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-                builder.Register<MarkerInputController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-                builder.Register<MiniMapTacticalMarks>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            }
+            HudRegistrations.RegisterFadeAndPerformance(builder);
+            EntityRegistrations.RegisterRegistries(builder);
+            HudRegistrations.RegisterSettingsAndPauseMenu(builder);
+            AbilityRegistrations.Register(builder, Assets, cameraService.SceneCamera, Battle.IsPlayerMatch);
+            HudRegistrations.RegisterShipUi(builder);
+            EntityRegistrations.RegisterSpawning(builder, Assets);
+            _miniMapData = HudRegistrations.RegisterMiniMapAndMarkers(builder, Assets, Battle.IsPlayerMatch);
             builder.Register<BattleStartupSequence>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<BattleAssetWarmup>(Lifetime.Singleton).AsImplementedInterfaces().WithParameter(assets);
             builder.Register<BattleOrchestrator>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
@@ -256,29 +142,11 @@ namespace EmpireAtWar.Composition
                 builder.Register<MatchAnalyticsTracker>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
                 builder.Register<PerformanceAnalyticsSampler>(Lifetime.Singleton).AsImplementedInterfaces();
             }
-            builder.Register<EndGameLossCatalog>(Lifetime.Singleton);
-            builder.Register<CoreGameUiController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<ControlGroupModel>(Lifetime.Singleton);
-            builder.Register<ControlGroupService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<ControlGroupSaveSource>(Lifetime.Singleton).As<IBattleSaveSource>();
-            builder.Register<ControlGroupInput>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<ControlGroupAssignmentFlow>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<ControlGroupIconSelector>(Lifetime.Singleton);
-            builder.Register<ControlGroupUiController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<UnitActionsUiController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+            HudRegistrations.RegisterCoreGameAndControlGroups(builder);
             BattleDataRegistrations.Register(builder, Assets);
             builder.Register<LayerService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<FighterExplosionPool>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf()
-                .WithParameter(fighterExplosion);
-            builder.Register<HardPointExplosionPool>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf()
-                .WithParameter(hardPointExplosion).WithParameter(cameraService.SceneCamera)
-                .WithParameter("prewarmCount", HARD_POINT_EXPLOSION_PREWARM);
-            builder.Register<HullScorchBlastPool>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf()
-                .WithParameter(hullScorchBlast).WithParameter(cameraService.SceneCamera)
-                .WithParameter(hullBlastLimits);
-            builder.Register<MuzzleBlastPool>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf()
-                .WithParameter(muzzleBlast).WithParameter(cameraService.SceneCamera)
-                .WithParameter("prewarmCount", MUZZLE_BLAST_PREWARM);
+            HealthRegistrations.RegisterEffectPools(builder, fighterExplosion, hardPointExplosion, hullScorchBlast,
+                hullBlastLimits, muzzleBlast, cameraService.SceneCamera);
             builder.Register<SlowTickService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<BattleAreaService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.RegisterComponent(spawnAreaOverlay).AsImplementedInterfaces().AsSelf();
