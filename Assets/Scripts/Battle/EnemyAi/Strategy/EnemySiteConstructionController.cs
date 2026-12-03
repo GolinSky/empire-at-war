@@ -80,7 +80,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _decisionTimer.StartTimer();
             if (!_snapshotBuilder.IsReady) return;
             EnemyDefenseSnapshot snapshot = _snapshotBuilder.Build();
-            ReinforcementZone centre = EnemyShipTaskGroupPlanner.GetCentre(_zones.Zones);
+            ReinforcementZone centre = EnemyZoneGeometry.GetCentre(_zones.Zones);
             TrackZoneLosses();
             TrackPadLosses(BattleClock.CurrentElapsed);
             int mineSite = FindMineSite(centre);
@@ -187,7 +187,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (site.Kind == CaptureSiteKind.Mining && site.Owner == _owner.Id &&
                     site.FacilityType == SiteFacilityType.BattleAsteroid &&
                     site.State is CaptureSiteState.Constructing or CaptureSiteState.Operational &&
-                    EnemyShipTaskGroupPlanner.IsInZone(zone, site.Center))
+                    EnemyZoneGeometry.IsInZone(zone, site.Center))
                     return true;
             return false;
         }
@@ -201,7 +201,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (HostileSighting sighting in intel.Sightings)
             {
                 if (!_relations.IsHostile(_owner.Id, sighting.Owner) || intel.GetConfidence(sighting, now) <= 0f ||
-                    !EnemyShipTaskGroupPlanner.IsInZone(zone, ToVector(sighting.Position))) continue;
+                    !EnemyZoneGeometry.IsInZone(zone, ToVector(sighting.Position))) continue;
                 if (sighting.UnitTypeId.IsShip) return true;
                 if (sighting.UnitTypeId.IsSquadron && ++wings >= HELD_ATTACK_WINGS) return true;
             }
@@ -259,14 +259,14 @@ namespace EmpireAtWar.Battle.EnemyAi
         private ReinforcementZone FindZone(ICaptureSite site)
         {
             foreach (ReinforcementZone zone in _zones.Zones)
-                if (zone.IsCapturable && EnemyShipTaskGroupPlanner.IsInZone(zone, site.Center)) return zone;
+                if (zone.IsCapturable && EnemyZoneGeometry.IsInZone(zone, site.Center)) return zone;
             return null;
         }
 
         private bool HasHostilesIn(ReinforcementZone zone)
         {
             foreach (ICaptureSite site in _sites.Sites)
-                if (EnemyShipTaskGroupPlanner.IsInZone(zone, site.Center) && _presence.HasHostileUnits(site, _owner.Id))
+                if (EnemyZoneGeometry.IsInZone(zone, site.Center) && _presence.HasHostileUnits(site, _owner.Id))
                     return true;
             return false;
         }
@@ -279,7 +279,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 ICaptureSite site = _sites.Sites[i];
                 if (site.Kind != CaptureSiteKind.Mining || site.Owner != _owner.Id ||
                     site.State != CaptureSiteState.Owned || _presence.HasHostileUnits(site, _owner.Id)) continue;
-                if (centreReady || !EnemyShipTaskGroupPlanner.IsInZone(centre, site.Center))
+                if (centreReady || !EnemyZoneGeometry.IsInZone(centre, site.Center))
                     return i;
             }
             return -1;
@@ -297,7 +297,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool buildablePad = false;
             foreach (ICaptureSite site in _sites.Sites)
             {
-                if (site.Kind != CaptureSiteKind.Satellite || !EnemyShipTaskGroupPlanner.IsInZone(centre, site.Center))
+                if (site.Kind != CaptureSiteKind.Satellite || !EnemyZoneGeometry.IsInZone(centre, site.Center))
                     continue;
                 if (site.IsOperational && _relations.IsAllied(_owner.Id, site.Owner)) teamSatellites++;
                 else if (site.Owner == _owner.Id && site.State == CaptureSiteState.Owned &&

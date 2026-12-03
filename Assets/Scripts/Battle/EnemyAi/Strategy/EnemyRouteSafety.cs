@@ -95,9 +95,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         internal Vector3 RouteAroundHostileCentre(Vector3 origin, Vector3 target)
         {
-            ReinforcementZone centre = EnemyShipTaskGroupPlanner.GetCentre(_zones.Zones);
+            ReinforcementZone centre = EnemyZoneGeometry.GetCentre(_zones.Zones);
             if (centre == null || centre.Owner.IsNone || !_playerRoster.IsHostile(_owner.Id, centre.Owner) ||
-                EnemyShipTaskGroupPlanner.IsInZone(centre, target)) return target;
+                EnemyZoneGeometry.IsInZone(centre, target)) return target;
             Vector3 middle = ToVector(ToPoint(centre.Center));
             float keepOut = 2f * centre.Radius + CENTRE_ROUTE_MARGIN;
             if (PlanarGeometry.Distance(origin, middle) <= keepOut) return target;
@@ -279,7 +279,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (ReinforcementZone zone in _zones.Zones)
             {
                 if (zone.IsContested || zone.Owner.IsNone || !_playerRoster.IsAllied(_owner.Id, zone.Owner)) continue;
-                if (EnemyShipTaskGroupPlanner.IsInZone(zone, origin)) return null;
+                if (EnemyZoneGeometry.IsInZone(zone, origin)) return null;
                 if (_zoneObjectives.HasHostileNear(zone.Center, zone.Radius)) continue;
                 float distance = PlanarDistance(origin, zone.Center);
                 if (distance >= bestDistance) continue;

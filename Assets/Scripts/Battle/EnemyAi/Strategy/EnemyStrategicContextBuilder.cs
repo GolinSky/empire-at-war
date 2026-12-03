@@ -30,7 +30,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyStationPressureTracker _stationPressure;
         private readonly EnemyRecoveryAnchor _recovery;
 
-        public Vector3? CentrePosition => EnemyShipTaskGroupPlanner.GetCentre(_zones.Zones)?.Center;
+        public Vector3? CentrePosition => EnemyZoneGeometry.GetCentre(_zones.Zones)?.Center;
         /// <summary>Zone the allocator sent this group to; null for the reserve and for a group that picks freely.</summary>
         public string AssignedZoneId { get => _group.AssignedZoneId; set => _group.AssignedZoneId = value; }
         /// <summary>The reserve takes no zone itself: the allocator sends forces from it.</summary>
@@ -824,7 +824,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool reachedRetreatPoint = !retreating || !_retreatPoint.HasValue ||
                 PlanarDistance(origin, _retreatPoint.Value) <= FleetCohesion.RADIUS;
             Vector3? retreatAnchor = withdrawPoint ?? _routeSafety.FindRetreatAnchor(origin, ownBase);
-            ReinforcementZone centre = EnemyShipTaskGroupPlanner.GetCentre(_zones.Zones);
+            ReinforcementZone centre = EnemyZoneGeometry.GetCentre(_zones.Zones);
             bool securedCentre = centre != null && !centre.IsContested && _playerRoster.IsAllied(self, centre.Owner);
             // Never guard a zone the team does not hold; a group too weak for every zone gathers at its staging point.
             Vector3? stagingPoint = _capture.AssembleArea >= 0 ? _capture.GetStagingPoint(_capture.AssembleArea, home) : (Vector3?)null;
@@ -1052,7 +1052,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 AiWorldSnapshot.Entry entry = structures[i];
                 if (entry.Owner != _owner.Id || entry.IsMiningFacility ||
-                    !EnemyShipTaskGroupPlanner.IsInZone(zone, entry.Position)) continue;
+                    !EnemyZoneGeometry.IsInZone(zone, entry.Position)) continue;
                 float distance = PlanarDistance(entry.Position, origin);
                 if (distance >= bestDistance) continue;
                 best = entry.Position;

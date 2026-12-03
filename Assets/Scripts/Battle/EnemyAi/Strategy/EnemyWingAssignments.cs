@@ -63,7 +63,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 fallback = wing.WorldPosition;
                 break;
             }
-            return EnemyShipTaskGroupPlanner.GetOpeningHome(worldSnapshot, owner, fallback);
+            return EnemyZoneGeometry.GetOpeningHome(worldSnapshot, owner, fallback);
         }
     }
 }

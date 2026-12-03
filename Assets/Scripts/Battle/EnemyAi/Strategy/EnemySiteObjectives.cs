@@ -52,7 +52,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             foreach (ICaptureSite site in _sites.Sites)
                 if (site.Kind == CaptureSiteKind.Mining &&
-                    EnemyShipTaskGroupPlanner.IsInZone(zone, site.Center)) return true;
+                    EnemyZoneGeometry.IsInZone(zone, site.Center)) return true;
             return false;
         }
 

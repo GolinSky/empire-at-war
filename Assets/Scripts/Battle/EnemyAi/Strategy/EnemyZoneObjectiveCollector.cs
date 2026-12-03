@@ -228,7 +228,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 AiWorldSnapshot.Entry entry = structures[i];
                 if (!entry.IsMiningFacility || entry.Entity.Status.IsDestroyed ||
-                    (zone != null ? !EnemyShipTaskGroupPlanner.IsInZone(zone, entry.Position)
+                    (zone != null ? !EnemyZoneGeometry.IsInZone(zone, entry.Position)
                         : PlanarDistance(entry.Position, _centres[area]) > _radii[area])) continue;
                 income += entry.Entity.GetFacade<IMiningFacilityFacade>().GrossIncome;
             }
@@ -448,7 +448,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private ReinforcementZone FindZone(Vector3 position)
         {
             foreach (ReinforcementZone zone in _zones.Zones)
-                if (EnemyShipTaskGroupPlanner.IsInZone(zone, position)) return zone;
+                if (EnemyZoneGeometry.IsInZone(zone, position)) return zone;
             return null;
         }
 

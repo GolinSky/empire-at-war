@@ -360,7 +360,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             else if (captureAssignments.HasTargets)
             {
-                Vector3 home = EnemyShipTaskGroupPlanner.GetOpeningHome(_worldSnapshot, _owner.Id, squadron.WorldPosition);
+                Vector3 home = EnemyZoneGeometry.GetOpeningHome(_worldSnapshot, _owner.Id, squadron.WorldPosition);
                 if (KeepsFight(squadron, home)) return;
                 squadron.AttackMoveTo(home);
             }
@@ -386,7 +386,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             List<EnemyWingGroup> outerGroups = _assignments.OuterGroups;
             foreach (EnemyWingGroup group in outerGroups)
                 if (group.Zone != null && group.Members.Contains(squadron) &&
-                    EnemyShipTaskGroupPlanner.IsInZone(group.Zone, squadron.WorldPosition))
+                    EnemyZoneGeometry.IsInZone(group.Zone, squadron.WorldPosition))
                     group.ZoneDeaths.Add(Time.time);
             if (squadron == _assignments.PatrolWing) _wingPatrol.ReleasePatrolWing("lost");
             _assignments.BomberHolds.Remove(squadron);

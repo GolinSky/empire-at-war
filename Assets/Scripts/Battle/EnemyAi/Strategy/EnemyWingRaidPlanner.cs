@@ -239,7 +239,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 AiWorldSnapshot.Entry entry = structures[i];
                 if (!EnemyZoneObjectiveCollector.IsArmedHostileStructure(entry, _playerRoster, _vision, _owner.Id) ||
-                    group.Zone != null && !EnemyShipTaskGroupPlanner.IsInZone(group.Zone, entry.Position)) continue;
+                    group.Zone != null && !EnemyZoneGeometry.IsInZone(group.Zone, entry.Position)) continue;
                 float distance = PlanarDistanceSquared(origin, entry.Position);
                 if (distance >= bestDistance) continue;
                 best = entry;

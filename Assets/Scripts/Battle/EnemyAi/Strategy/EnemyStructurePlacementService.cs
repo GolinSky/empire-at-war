@@ -258,7 +258,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>Centre first, then captured relays, then home zones, among held zones with exactly <paramref name="platforms"/> platforms.</summary>
         private bool TryGetZonePosition(int platforms, bool allowExtra, out Vector3 position)
         {
-            ReinforcementZone centre = EnemyShipTaskGroupPlanner.GetCentre(_zoneSource.Zones);
+            ReinforcementZone centre = EnemyZoneGeometry.GetCentre(_zoneSource.Zones);
             if (centre != null &&
                 TryGetHeldZonePosition(centre, platforms, GetZoneLimit(centre, centre, allowExtra), out position))
                 return true;
@@ -379,7 +379,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (!Application.isPlaying || Time.time < _nextDefenseBlockedReport) return;
-            ReinforcementZone centre = EnemyShipTaskGroupPlanner.GetCentre(_zoneSource.Zones);
+            ReinforcementZone centre = EnemyZoneGeometry.GetCentre(_zoneSource.Zones);
             foreach (ReinforcementZone zone in _zoneSource.Zones)
             {
                 if (zone.Owner != _owner.Id) continue;
@@ -455,7 +455,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return true;
             }
 
-            ReinforcementZone centre = EnemyShipTaskGroupPlanner.GetCentre(_zoneSource.Zones);
+            ReinforcementZone centre = EnemyZoneGeometry.GetCentre(_zoneSource.Zones);
             ReinforcementZone nearest = null;
             foreach (ReinforcementZone zone in _zoneSource.Zones)
                 if (zone != centre && zone.IsCapturable && zone.Owner == _owner.Id &&

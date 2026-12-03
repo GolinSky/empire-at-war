@@ -431,7 +431,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool IsInOwnDeploymentZone(Vector3 point)
         {
             foreach (ReinforcementZone zone in _zones.Zones)
-                if (!zone.IsCapturable && zone.Owner == _owner.Id && EnemyShipTaskGroupPlanner.IsInZone(zone, point))
+                if (!zone.IsCapturable && zone.Owner == _owner.Id && EnemyZoneGeometry.IsInZone(zone, point))
                     return true;
             return false;
         }
@@ -536,8 +536,8 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private bool IsCentreObjective(Vector3 position)
         {
-            ReinforcementZone centre = EnemyShipTaskGroupPlanner.GetCentre(_zones.Zones);
-            return centre != null && EnemyShipTaskGroupPlanner.IsInZone(centre, position);
+            ReinforcementZone centre = EnemyZoneGeometry.GetCentre(_zones.Zones);
+            return centre != null && EnemyZoneGeometry.IsInZone(centre, position);
         }
 
         private float GetTravelCost(Vector3 origin, Vector3 position)

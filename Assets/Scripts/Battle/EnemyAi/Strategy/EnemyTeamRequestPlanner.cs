@@ -103,7 +103,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 $"siege={_siegeLatch.Evidence.ToString().Replace(", ", "|").ToLowerInvariant()};humanShips={_siegeLatch.HumanShips};siegeStation={_siegeLatch.StationId}");
 
         // W7: copy of EnemyStrategicContextBuilder.CentrePosition.
-        private Vector3? CentrePosition => EnemyShipTaskGroupPlanner.GetCentre(_zones.Zones)?.Center;
+        private Vector3? CentrePosition => EnemyZoneGeometry.GetCentre(_zones.Zones)?.Center;
 
         /// <summary>See <see cref="EnemyStrategicContextBuilder.SelectAllyDefenseRequest"/>.</summary>
         internal TacticalMarker SelectAllyDefenseRequest(out GameEntity attacker)

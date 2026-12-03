@@ -167,7 +167,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool HasZoneCandidate(ReinforcementZone zone)
         {
             foreach (EnemyCaptureObjective candidate in _zoneCandidates)
-                if (EnemyShipTaskGroupPlanner.IsInZone(zone, candidate.Position)) return true;
+                if (EnemyZoneGeometry.IsInZone(zone, candidate.Position)) return true;
             return false;
         }
 
@@ -212,7 +212,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool IsInZoneReservedByAlly(Vector3 position)
         {
             foreach (ReinforcementZone zone in _zones.Zones)
-                if (EnemyShipTaskGroupPlanner.IsInZone(zone, position) && IsExpansionZoneReservedByAlly(zone))
+                if (EnemyZoneGeometry.IsInZone(zone, position) && IsExpansionZoneReservedByAlly(zone))
                     return true;
             return false;
         }

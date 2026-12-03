@@ -88,7 +88,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             IReadOnlyList<ICaptureSite> sites = _sites.Sites;
             CapturePadPoints(sites);
             CaptureBases();
-            ReinforcementZone centre = EnemyShipTaskGroupPlanner.GetCentre(_zones.Zones);
+            ReinforcementZone centre = EnemyZoneGeometry.GetCentre(_zones.Zones);
             foreach (int index in _padIndices)
             {
                 ICaptureSite site = sites[index];
@@ -113,7 +113,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _pads.Add(new EnemyDefensePad(index, (float)point.ProtectedMines / PointOfInterestPlacer.SITES_PER_MINING_POINT,
                     exposure, lastSeen, _presence.HasHostileUnits(site, _owner.Id), point.Threatened || lastSeen <= 5f,
                     point.Existing, IsZonePoint(point.MineSites, point.SatellitePads),
-                    centre != null && EnemyShipTaskGroupPlanner.IsInZone(centre, site.Center),
+                    centre != null && EnemyZoneGeometry.IsInZone(centre, site.Center),
                     point.SatellitePads, HasTeamStructureNear(site.Center, _repairRadius),
                     point.MineSites == 0 && point.SatellitePads == 1, ownDistance <= HOME_PAD_DISTANCE));
             }

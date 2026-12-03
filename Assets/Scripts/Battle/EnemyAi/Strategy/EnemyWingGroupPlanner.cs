@@ -111,7 +111,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 group.Members.Add(pair.Key);
             }
             foreach (EnemyWingGroup group in outerGroups) group.Peak = Mathf.Max(group.Peak, CountCapturers(group));
-            centreGroup.Zone = EnemyShipTaskGroupPlanner.GetCentre(_zones.Zones);
+            centreGroup.Zone = EnemyZoneGeometry.GetCentre(_zones.Zones);
         }
 
         internal void AssignCaptureTargets()
@@ -125,10 +125,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             Vector3 home = _assignments.GetHome(_worldSnapshot, _owner.Id);
             AssignGroup(_assignments.CentreGroup, home);
             foreach (EnemyWingGroup group in _assignments.OuterGroups) AssignGroup(group, home);
-            ReinforcementZone centre = EnemyShipTaskGroupPlanner.GetCentre(_zones.Zones);
+            ReinforcementZone centre = EnemyZoneGeometry.GetCentre(_zones.Zones);
             if (captureSquadrons.Count > 0)
             {
-                ReinforcementZone neighbour = EnemyShipTaskGroupPlanner.GetNeighbour(_zones.Zones, home);
+                ReinforcementZone neighbour = EnemyZoneGeometry.GetNeighbour(_zones.Zones, home);
                 PrioritizeZone(centre);
                 PrioritizeZone(neighbour);
                 foreach (ReinforcementZone zone in _zones.Zones)
@@ -218,7 +218,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             IReadOnlyList<AiWorldSnapshot.Entry> structures = _worldSnapshot.RaidStructures;
             for (int i = 0; i < structures.Count; i++)
-                if (structures[i].Owner == _owner.Id && EnemyShipTaskGroupPlanner.IsInZone(zone, structures[i].Position))
+                if (structures[i].Owner == _owner.Id && EnemyZoneGeometry.IsInZone(zone, structures[i].Position))
                     return true;
             return false;
         }
