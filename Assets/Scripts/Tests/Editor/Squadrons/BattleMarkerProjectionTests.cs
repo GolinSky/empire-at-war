@@ -58,7 +58,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(first.IsShown && second.IsShown, Is.True);
             Assert.That(second.ScreenRect.center.y, Is.EqualTo(first.ScreenRect.center.y).Within(0.001f));
             Assert.That(Mathf.Abs(second.ScreenRect.center.x - first.ScreenRect.center.x),
-                Is.EqualTo(BattleMarkerProjection.Pitch(ZOOM)).Within(0.001f));
+                Is.EqualTo(BattleMarkerSpacing.Pitch(ZOOM)).Within(0.001f));
         }
 
         [Test]
@@ -106,8 +106,8 @@ namespace EmpireAtWar.Tests.Editor
             Cluster(10);
             Draw();
             Vector2 before = first.ScreenRect.center;
-            Vector2 cellJump = SquadronClusterLayout.CellOffset(0, 3, BattleMarkerProjection.Pitch(ZOOM)) -
-                               SquadronClusterLayout.CellOffset(0, 2, BattleMarkerProjection.Pitch(ZOOM));
+            Vector2 cellJump = SquadronClusterLayout.CellOffset(0, 3, BattleMarkerSpacing.Pitch(ZOOM)) -
+                               SquadronClusterLayout.CellOffset(0, 2, BattleMarkerSpacing.Pitch(ZOOM));
 
             leaving.SetVisible(false);
             Cluster(1);
@@ -156,8 +156,8 @@ namespace EmpireAtWar.Tests.Editor
                         _grouping.Add(marker.EntityId, 0, screen);
                 }
 
-                _grouping.Schedule(TICK, BattleMarkerProjection.JoinPixels(ZOOM), BattleMarkerProjection.LeavePixels(ZOOM),
-                    BattleMarkerProjection.Pitch(ZOOM));
+                _grouping.Schedule(TICK, BattleMarkerSpacing.JoinPixels(ZOOM), BattleMarkerSpacing.LeavePixels(ZOOM),
+                    BattleMarkerSpacing.Pitch(ZOOM));
                 Assert.That(SpinWait.SpinUntil(_grouping.TryComplete, 5000), Is.True);
             }
         }

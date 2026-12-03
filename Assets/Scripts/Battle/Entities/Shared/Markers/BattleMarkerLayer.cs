@@ -189,8 +189,8 @@ namespace EmpireAtWar.Battle.Entities
                     _grouping.Add(marker.EntityId, marker.Owner.GetHashCode(), screen);
                 }
 
-                _grouping.Schedule(_elapsed, BattleMarkerProjection.JoinPixels(zoom),
-                    BattleMarkerProjection.LeavePixels(zoom), BattleMarkerProjection.Pitch(zoom));
+                _grouping.Schedule(_elapsed, BattleMarkerSpacing.JoinPixels(zoom),
+                    BattleMarkerSpacing.LeavePixels(zoom), BattleMarkerSpacing.Pitch(zoom));
             }
             _elapsed = 0f;
             _dirty = false;

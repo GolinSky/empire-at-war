@@ -9,9 +9,6 @@ namespace EmpireAtWar.Battle.Entities
     /// </summary>
     internal sealed class BattleMarkerProjection
     {
-        private const float CELL_PITCH = 72f;
-        private const float JOIN_PITCHES = 1.25f;
-        private const float LEAVE_PITCHES = 3f;
         private const float PLACEMENT_SMOOTH_TIME = 0.3f;
         private const float HULL_PADDING = 4f;
 
@@ -26,10 +23,6 @@ namespace EmpireAtWar.Battle.Entities
         private Matrix4x4 _worldToCamera;
         private Rect _viewport;
         private int _frame;
-
-        public static float Pitch(float zoom) => CELL_PITCH * zoom;
-        public static float JoinPixels(float zoom) => JOIN_PITCHES * Pitch(zoom);
-        public static float LeavePixels(float zoom) => LEAVE_PITCHES * Pitch(zoom);
 
         public void Prepare(UnityEngine.Camera camera)
         {
@@ -57,7 +50,7 @@ namespace EmpireAtWar.Battle.Entities
         {
             Prepare(camera);
             _frame++;
-            float pitch = Pitch(zoom);
+            float pitch = BattleMarkerSpacing.Pitch(zoom);
             _placement.Begin(_viewport);
             AddHullObstacles(hulls);
             DrawShips(markers, zoom, deltaTime);
