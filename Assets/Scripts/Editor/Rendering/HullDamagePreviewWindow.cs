@@ -48,8 +48,8 @@ namespace EmpireAtWar.Editor.Rendering
             bool apply = GUILayout.Button("Apply (also after editing settings)");
             if (EditorGUI.EndChangeCheck() || apply)
             {
-                HullDamageService.Upload(_settings);
-                HullDamageService.UploadQuality(QualitySettings.GetQualityLevel());
+                HullDamageShaderGlobals.Upload(_settings);
+                HullDamageShaderGlobals.UploadQuality(QualitySettings.GetQualityLevel());
                 unit.SetHullDamage(_hull);
                 SceneView.RepaintAll();
             }
