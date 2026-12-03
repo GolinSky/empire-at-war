@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Map;
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Flow;
@@ -74,7 +75,7 @@ namespace EmpireAtWar.Ui.Hud.Flow
                 _ => fleetObjective ? "Both fleets have been destroyed." : "Both bases have been destroyed."
             };
 
-            battlefieldText.text = PlanetSelectionPopupUi.GetPlanetName(result.Planet).ToUpperInvariant();
+            battlefieldText.text = PlanetDisplayNames.Get(result.Planet).ToUpperInvariant();
             battleDurationText.text = $"Battle time  <color=#6DB8E2>{BattleDuration.Format(result.DurationSeconds)}</color>";
             objectiveText.text = fleetObjective ? "Destroy enemy fleet" : "Destroy opponent base";
             if (result.Mode == GameMode.Survival)

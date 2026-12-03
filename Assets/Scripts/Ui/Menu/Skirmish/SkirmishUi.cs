@@ -258,7 +258,7 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
             victoryConditionDropdown.interactable = canEditSettings;
             startingMoneySlider.interactable = canEditSettings;
             superWeaponsToggle.interactable = canEditSettings;
-            planetLabel.text = PlanetSelectionPopupUi.GetPlanetName(_model.Planet);
+            planetLabel.text = PlanetDisplayNames.Get(_model.Planet);
             planetPreviewImage.texture = GetPlanetPreview(_model.Planet);
             PlanetMapProfileEntry profile = mapSettings.Profiles.Get(_model.Planet);
             generationPatternImage.texture = profile.Preview;

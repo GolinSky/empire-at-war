@@ -19,6 +19,8 @@ namespace EmpireAtWar.Battle.Abilities
         /// picking another target meanwhile.
         /// </summary>
         public virtual bool WaitsForOrderedTarget => false;
+        /// <summary>The caster's owner may end the ability early even though it is not a toggle (Interdict).</summary>
+        public virtual bool OwnerMayEnd => false;
 
         internal bool HasRequiredSubsystem(IHealthModelObserver health)
         {

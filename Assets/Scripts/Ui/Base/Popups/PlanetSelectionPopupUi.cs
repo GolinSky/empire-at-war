@@ -78,19 +78,9 @@ namespace EmpireAtWar.Ui.Base.Popups
             _isInitialized = false;
         }
 
-        public static string GetPlanetName(PlanetType planet) => planet switch
-        {
-            PlanetType.AbregadoRae => "Abregado-Rae",
-            PlanetType.AetenII => "Aeten II",
-            PlanetType.AlzocIII => "Alzoc III",
-            PlanetType.MonCalamari => "Mon Calamari",
-            PlanetType.NalHutta => "Nal Hutta",
-            _ => planet.ToString()
-        };
-
         private void Render()
         {
-            currentPlanetText.text = GetPlanetName(_selectedPlanet);
+            currentPlanetText.text = PlanetDisplayNames.Get(_selectedPlanet);
             planetPreviewImage.texture = _getPlanetPreview(_selectedPlanet);
             PlanetMapProfileEntry profile = mapSettings.Profiles.Get(_selectedPlanet);
             generationPatternImage.texture = profile.Preview;
@@ -105,7 +95,7 @@ namespace EmpireAtWar.Ui.Base.Popups
             int visible = 0;
             foreach (PlanetSelectionCardView card in cards)
             {
-                bool matches = GetPlanetName(card.Planet).IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0;
+                bool matches = PlanetDisplayNames.Get(card.Planet).IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0;
                 card.gameObject.SetActive(matches);
                 if (matches) visible++;
             }

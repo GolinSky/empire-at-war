@@ -27,6 +27,8 @@ namespace EmpireAtWar.Battle.Abilities
         public bool ShouldAutoStop(ShipAbilityDependencies dependencies, IAbilityCasterFacade caster) =>
             !HasInterdictionTarget(dependencies, caster);
 
+        public override bool OwnerMayEnd => true;
+
         public override IShipAbility CreateAbility(ShipAbilityDependencies dependencies) =>
             new GravityWellAbility(dependencies.BattleAreas, dependencies.GravityWells, this);
 

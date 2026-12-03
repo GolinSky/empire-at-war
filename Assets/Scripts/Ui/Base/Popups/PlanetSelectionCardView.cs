@@ -21,7 +21,7 @@ namespace EmpireAtWar.Ui.Base.Popups
         public void Initialize(Texture2D preview, Action<int> selected, string archetypeName)
         {
             previewImage.texture = preview;
-            nameText.text = $"{PlanetSelectionPopupUi.GetPlanetName(planet)}\n<size=70%>{archetypeName}</size>";
+            nameText.text = $"{PlanetDisplayNames.Get(planet)}\n<size=70%>{archetypeName}</size>";
             _selected = selected;
             button.onClick.AddListener(Select);
         }

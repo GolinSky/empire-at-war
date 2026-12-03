@@ -37,7 +37,7 @@ namespace EmpireAtWar.Battle.Abilities
         /// For now owners (click again, auto power, AI) may end only toggles and the Interdict gravity well;
         /// other abilities run their full time.
         /// </summary>
-        public bool CanPlayerCancel => canCancel && (isToggle || settings is GravityWellSettings);
+        public bool CanPlayerCancel => canCancel && (isToggle || settings is { OwnerMayEnd: true });
         public bool IsToggle => isToggle;
         public bool RequiresEnemyTarget => requiresEnemyTarget;
         public float Range => range;
