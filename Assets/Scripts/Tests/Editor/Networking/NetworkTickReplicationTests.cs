@@ -211,29 +211,24 @@ namespace EmpireAtWar.Tests.Editor
 
         [TestCase(0f)]
         [TestCase(4f)]
-        public void MatchBaseline_SurvivesStartupScaleResetAndDoesNotOverrideLoadingOrEnd(float hostScale)
+        public void MatchBaseline_HandsTheLatestHostScaleToTheBattleEveryFrame(float hostScale)
         {
-            float original = Time.timeScale;
-            try
-            {
-                var state = new SkirmishStateModel();
-                var receiver = new ClientReplicationReceiver(new ClientReplicaBuffer(), null, new EntityLocator(), state);
-                state.SetState(BattleState.Loading);
-                Time.timeScale = 0f;
-                receiver.OnMatchState(new MatchStateMessage { TimeScale = hostScale });
-                receiver.LateTick();
-                Assert.That(Time.timeScale, Is.Zero);
+            var follower = new RecordingTimeScaleFollower();
+            var receiver = new ClientReplicationReceiver(new ClientReplicaBuffer(), null, new EntityLocator(), follower);
 
-                state.SetState(BattleState.Running);
-                Time.timeScale = 1f;
-                receiver.LateTick();
-                Assert.That(Time.timeScale, Is.EqualTo(hostScale));
-                state.SetState(BattleState.Ended);
-                Time.timeScale = 0f;
-                receiver.LateTick();
-                Assert.That(Time.timeScale, Is.Zero);
-            }
-            finally { Time.timeScale = original; }
+            receiver.LateTick();
+            receiver.OnMatchState(new MatchStateMessage { TimeScale = hostScale });
+            receiver.LateTick();
+            receiver.LateTick();
+
+            Assert.That(follower.Scales, Is.EqualTo(new[] { 1f, hostScale, hostScale }));
+        }
+
+        private sealed class RecordingTimeScaleFollower : IHostTimeScaleFollower
+        {
+            public List<float> Scales { get; } = new List<float>();
+
+            public void FollowHost(float hostTimeScale) => Scales.Add(hostTimeScale);
         }
 
         [Test]
@@ -386,7 +381,8 @@ namespace EmpireAtWar.Tests.Editor
                 battle.SetState(BattleState.Running);
                 HostCommandReceiver receiver = new HostCommandReceiver(
                     new AuthorityCommandSink(hostEntities, null, new PlayerCommandHandlers(), battle), new ShipCommandPlayerDirectory());
-                ClientReplicationReceiver client = new ClientReplicationReceiver(buffer, null, clientEntities, battle);
+                ClientReplicationReceiver client = new ClientReplicationReceiver(buffer, null, clientEntities,
+                    new RecordingTimeScaleFollower());
                 MethodInfo receive = typeof(HostCommandReceiver).GetMethod("Receive", BindingFlags.Instance | BindingFlags.NonPublic);
                 PlayerCommandMessage destroy = new PlayerCommandMessage
                 {

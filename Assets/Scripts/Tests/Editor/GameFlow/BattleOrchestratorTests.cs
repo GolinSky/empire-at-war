@@ -267,6 +267,44 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(Time.timeScale, Is.EqualTo(scale));
         }
 
+[TestCase(0f)]
+        [TestCase(4f)]
+        public void FollowHost_AppliesTheHostScaleOnlyWhileTheBattleIsPlayed(float hostScale)
+        {
+            _stateModel.SetState(BattleState.Loading);
+            Time.timeScale = 0f;
+            _orchestrator.FollowHost(hostScale);
+            Assert.That(Time.timeScale, Is.Zero, "Startup keeps its own scale.");
+
+            _stateModel.SetState(BattleState.Running);
+            Time.timeScale = 1f;
+            _orchestrator.FollowHost(hostScale);
+            Assert.That(Time.timeScale, Is.EqualTo(hostScale));
+
+            _stateModel.SetState(BattleState.Ended);
+            Time.timeScale = 0f;
+            _orchestrator.FollowHost(hostScale);
+            Assert.That(Time.timeScale, Is.Zero, "An ended battle stays stopped.");
+        }
+
+        [Test]
+        public void LeavingTheBattle_RestoresNormalTime()
+        {
+            var orchestrator = new BattleOrchestrator(
+                gameCommand: new GameCommandStub(),
+                startupSequence: new CompletedStartupStub(),
+                inputLock: new InputLockStub(),
+                stateModel: new SkirmishStateModel(), battle: SkirmishPreset.Default(),
+                session: new OfflineSession(PlayerId.None));
+            orchestrator.Initialize();
+            orchestrator.TogglePause();
+            Assert.That(Time.timeScale, Is.Zero);
+
+            orchestrator.LateDispose();
+
+            Assert.That(Time.timeScale, Is.EqualTo(1f), "Exit, host-left and load leave the battle at normal speed.");
+        }
+
         [Test]
         public void ExitSkirmish_RestoresNormalTimeAndExitsGame()
         {

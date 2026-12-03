@@ -38,7 +38,6 @@ namespace EmpireAtWar.Battle.Flow
             Model.Battle = definition;
             Model.PendingBattleSave = save;
             Model.PendingLoadError = null;
-            UnityEngine.Time.timeScale = 1f;
             _sceneService.LoadScene(SceneType.Battle);
         }
 

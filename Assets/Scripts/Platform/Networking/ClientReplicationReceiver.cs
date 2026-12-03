@@ -18,16 +18,16 @@ namespace EmpireAtWar.Platform.Networking
         private readonly ClientReplicaBuffer _replica;
         private readonly ReplicaEntitySpawner _spawner;
         private readonly IEntityLocator _entities;
-        private readonly SkirmishStateModel _state;
+        private readonly IHostTimeScaleFollower _timeScale;
         private float _hostTimeScale = 1f;
 
         public ClientReplicationReceiver(ClientReplicaBuffer replica, ReplicaEntitySpawner spawner,
-            IEntityLocator entities, SkirmishStateModel state)
+            IEntityLocator entities, IHostTimeScaleFollower timeScale)
         {
             _replica = replica;
             _spawner = spawner;
             _entities = entities;
-            _state = state;
+            _timeScale = timeScale;
         }
 
         public void Initialize()
@@ -52,9 +52,7 @@ namespace EmpireAtWar.Platform.Networking
 
         public void LateTick()
         {
-            // Startup sets its own scale after the baseline arrives; reapply the host once gameplay starts.
-            if (_state.State == BattleState.Running || _state.State == BattleState.Paused)
-                Time.timeScale = _hostTimeScale;
+            _timeScale.FollowHost(_hostTimeScale);
             _replica.Update(Time.unscaledDeltaTime);
             foreach (long entityId in _replica.EntityIds)
             {

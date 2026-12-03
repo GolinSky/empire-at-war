@@ -1,6 +1,5 @@
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Lifecycle;
-using UnityEngine;
 
 namespace EmpireAtWar.Platform.Networking
 {
@@ -20,10 +19,7 @@ namespace EmpireAtWar.Platform.Networking
 
         public void LateDispose() => _online.HostLeft -= Exit;
 
-        private void Exit()
-        {
-            Time.timeScale = 1f;
-            _gameCommand.ExitGame();
-        }
+        // Leaving the battle scene restores the time scale (BattleOrchestrator.LateDispose).
+        private void Exit() => _gameCommand.ExitGame();
     }
 }

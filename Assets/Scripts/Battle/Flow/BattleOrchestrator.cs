@@ -11,7 +11,8 @@ namespace EmpireAtWar.Battle.Flow
     /// <summary>
     /// Runs the battle startup and owns <see cref="BattleState"/>, <see cref="GameSpeed"/> and the time scale.
     /// </summary>
-    public class BattleOrchestrator : ISkirmishFlow, IInitializable, ILateDisposable, IObserver<BattleResult>
+    public class BattleOrchestrator : ISkirmishFlow, IHostTimeScaleFollower, IInitializable, ILateDisposable,
+        IObserver<BattleResult>
     {
         private const float FAST_TIME_SCALE = 4f;
         private const float NORMAL_TIME_SCALE = 1f;
@@ -60,6 +61,16 @@ namespace EmpireAtWar.Battle.Flow
             {
                 _loadingInputLock.Dispose();
             }
+
+            // Leaving the battle (exit, host left, loading a save) never carries a paused or fast scale out of it.
+            Time.timeScale = NORMAL_TIME_SCALE;
+        }
+
+        public void FollowHost(float hostTimeScale)
+        {
+            // Startup sets its own scale after the baseline arrives; the host's scale applies once gameplay starts.
+            if (_stateModel.State == BattleState.Running || _stateModel.State == BattleState.Paused)
+                Time.timeScale = hostTimeScale;
         }
 
         public void TogglePause()
