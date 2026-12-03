@@ -74,6 +74,7 @@ namespace EmpireAtWar.Composition
         {
             MiniMapData miniMapData = Object.Instantiate(assets.Load<MiniMapData>(nameof(MiniMapData)));
             builder.RegisterInstance(miniMapData).AsImplementedInterfaces().AsSelf();
+            builder.Register<UnitMiniMapMarks>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<MiniMapUiController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<ReinforcementZoneMiniMapPresenter>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<MiniMapAlertPresenter>(Lifetime.Singleton).AsImplementedInterfaces();

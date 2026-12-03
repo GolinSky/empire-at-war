@@ -1,9 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Core;
@@ -23,7 +24,7 @@ namespace EmpireAtWar.Tests.Editor
             GameObject target = new GameObject("Target");
             GameObject source = new GameObject("Source");
             MiniMapData data = ScriptableObject.CreateInstance<MiniMapData>();
-            MiniMapUnitMarkerPresenter presenter = null;
+            UnitMiniMapMarks marks = null;
             try
             {
                 target.transform.position = Vector3.right * 300f;
@@ -35,19 +36,27 @@ namespace EmpireAtWar.Tests.Editor
                 {
                     new Vector2(-250f, 0f), new Vector2(50f, -50f), new Vector2(50f, 50f)
                 });
-                presenter = new MiniMapUnitMarkerPresenter(new Health(), vision,
-                    TestPlayers.CreateLocalPlayer(relations), data, new EntityTransformFacade(target.transform), TestPlayers.Enemy,
-                    SelectionType.Ship, modifiers, new SlowTicks(), null,
-                    hasFootprint ? new IVisionFootprintFacade[] { footprint } : Array.Empty<IVisionFootprintFacade>(), 7);
-                presenter.Initialize();
+                var facades = new List<IEntityFacade>
+                {
+                    new MiniMapKindFacade(MiniMapKind.Ship), new EntityTransformFacade(target.transform),
+                    new CombatModifiersFacade(modifiers)
+                };
+                if (hasFootprint) facades.Add(footprint);
+                var locator = new EntityLocator();
+                var slowTicks = new SlowTicks();
+                marks = new UnitMiniMapMarks(locator, vision, TestPlayers.CreateLocalPlayer(relations), data, slowTicks);
+                marks.Initialize();
+                var entity = new Entity(new Health(), locator, facades, TestPlayers.Enemy, 7,
+                    Array.Empty<IPooledEntityEvents>());
+                entity.Initialize();
                 MiniMapMarker marker = data.Markers[0];
                 vision.Register(TestPlayers.Human, source.transform, 100f);
 
                 Assert.That(vision.IsVisible(TestPlayers.Human, target.transform.position), Is.False);
-                presenter.SlowTick();
+                slowTicks.TickAll();
                 Assert.That(marker.Visible, Is.EqualTo(hasFootprint));
                 vision.Unregister(source.transform);
-                presenter.SlowTick();
+                slowTicks.TickAll();
                 Assert.That(marker.Visible, Is.False);
 
                 vision.Reveal(TestPlayers.Enemy, 7, 5f);
@@ -61,17 +70,18 @@ namespace EmpireAtWar.Tests.Editor
                 vision.Reveal(TestPlayers.Ally, 7, 5f);
                 Assert.That(marker.Visible, Is.True);
                 modifiers.SetCloaked(true);
-                presenter.SlowTick();
+                slowTicks.TickAll();
                 Assert.That(marker.Visible, Is.False);
 
-                presenter.Despawn();
-                Assert.That(data.Markers, Is.Empty);
+                entity.LateDispose();
+                Assert.That(data.Markers, Is.Empty, "Leaving the locator (despawn, teardown) removes the mark.");
+                Assert.That(slowTicks.Count, Is.Zero);
                 now = 10f;
                 Assert.DoesNotThrow(vision.Tick);
             }
             finally
             {
-                if (presenter != null) presenter.LateDispose();
+                if (marks != null) marks.LateDispose();
                 UnityEngine.Object.DestroyImmediate(data);
                 UnityEngine.Object.DestroyImmediate(source);
                 UnityEngine.Object.DestroyImmediate(target);
@@ -80,8 +90,14 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class SlowTicks : ISlowTickService
         {
-            public void Add(ISlowTickable tickable) { }
-            public void Remove(ISlowTickable tickable) { }
+            private readonly List<ISlowTickable> _tickables = new List<ISlowTickable>();
+            public int Count => _tickables.Count;
+            public void Add(ISlowTickable tickable) => _tickables.Add(tickable);
+            public void Remove(ISlowTickable tickable) => _tickables.Remove(tickable);
+            public void TickAll()
+            {
+                foreach (ISlowTickable tickable in _tickables.ToList()) tickable.SlowTick();
+            }
         }
 
         private sealed class Health : IHealthModelObserver

@@ -2,7 +2,6 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Players;
 using UnityEngine;
 using EmpireAtWar.Core;
-using EmpireAtWar.Ui.Hud.Map;
 using VContainer;
 using VContainer.Unity;
 
@@ -17,7 +16,7 @@ namespace EmpireAtWar.Composition
         protected EntityBindings Bindings => View.Bindings;
         protected ILocalPlayer LocalPlayer { get; }
         protected PlayerId Owner { get; }
-        protected virtual MarkType? MiniMapMarkOverride => null;
+        protected virtual MiniMapKind? MiniMapKindOverride => null;
         private readonly long _entityId;
         private readonly Vector3 _startPosition;
 
@@ -40,7 +39,7 @@ namespace EmpireAtWar.Composition
             builder.RegisterInstance(View.transform).Keyed(EntityBindType.ViewTransform);
             builder.RegisterComponent(View).AsSelf().AsImplementedInterfaces();
             InstallFeatures(builder);
-            EntityInstaller.Register(builder, View, MiniMapMarkOverride);
+            EntityInstaller.Register(builder, View, MiniMapKindOverride);
             foreach (MonoBehaviour injectable in Bindings.Injectables)
                 builder.RegisterComponent(injectable).Keyed(injectable);
         }

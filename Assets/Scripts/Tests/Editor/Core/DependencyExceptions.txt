@@ -16,8 +16,6 @@ EmpireAtWar.Battle.Entities.EntityFeatureBindings -> VContainer.IObjectResolverE
 EmpireAtWar.Battle.Entities.EntityFeatureBindings -> VContainer.Lifetime  # R6; Battle/Entities -> VContainer
 EmpireAtWar.Battle.Entities.EntityFeatureBindings -> VContainer.RegistrationBuilder  # R6; Battle/Entities -> VContainer
 EmpireAtWar.Battle.Entities.EntityFeatureBindings -> VContainer.Unity.ContainerBuilderUnityExtensions  # R6; Battle/Entities -> VContainer
-EmpireAtWar.Battle.Entities.EntityInstaller -> EmpireAtWar.Ui.Hud.Map.MarkType  # R3; Battle/Entities -> Ui/Hud
-EmpireAtWar.Battle.Entities.EntityInstaller -> EmpireAtWar.Ui.Hud.Map.MiniMapUnitMarkerPresenter  # R3; Battle/Entities -> Ui/Hud
 EmpireAtWar.Battle.Entities.EntityInstaller -> VContainer.ContainerBuilderExtensions  # R6; Battle/Entities -> VContainer
 EmpireAtWar.Battle.Entities.EntityInstaller -> VContainer.IContainerBuilder  # R6; Battle/Entities -> VContainer
 EmpireAtWar.Battle.Entities.EntityInstaller -> VContainer.IObjectResolver  # R6; Battle/Entities -> VContainer
@@ -32,7 +30,6 @@ EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacilityFactory -> EmpireAtWa
 EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacilityFactory -> VContainer.IContainerBuilder  # R6; Battle/Entities -> VContainer
 EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacilityFactory -> VContainer.Unity.LifetimeScope  # R6; Battle/Entities -> VContainer
 EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacilityInstaller -> EmpireAtWar.Composition.DynamicEntityInstaller`2  # R2; Battle/Entities -> Composition
-EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacilityInstaller -> EmpireAtWar.Ui.Hud.Map.MarkType  # R3; Battle/Entities -> Ui/Hud
 EmpireAtWar.Battle.Entities.Ships.ShipFactory -> EmpireAtWar.Composition.BaseFactory  # R2; Battle/Entities -> Composition
 EmpireAtWar.Battle.Entities.Ships.ShipFactory -> EmpireAtWar.Composition.DynamicEntityInstaller`2  # R2; Battle/Entities -> Composition
 EmpireAtWar.Battle.Entities.Ships.ShipFactory -> EmpireAtWar.Composition.EntityScopeOwnership  # R2; Battle/Entities -> Composition

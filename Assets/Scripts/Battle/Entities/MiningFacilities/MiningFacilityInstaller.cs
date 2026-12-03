@@ -7,7 +7,6 @@ using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using UnityEngine;
 using EmpireAtWar.Composition;
-using EmpireAtWar.Ui.Hud.Map;
 using VContainer;
 using MiningFacilityEntity = EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacility;
 
@@ -19,8 +18,8 @@ namespace EmpireAtWar.Battle.Entities.MiningFacilities
         private readonly float _buildTime;
         private readonly float _income;
 
-        protected override MarkType? MiniMapMarkOverride =>
-            _type == MiningFacilityType.TibannaGasStation ? MarkType.TibannaGasStation : null;
+        protected override MiniMapKind? MiniMapKindOverride =>
+            _type == MiningFacilityType.TibannaGasStation ? MiniMapKind.TibannaGasStation : null;
 
         public MiningFacilityInstaller(MiningFacilityEntity view, MiningFacilityData data, ILocalPlayer localPlayer,
             PlayerId owner, long entityId, Vector3 position, MiningFacilityType type, float income,
