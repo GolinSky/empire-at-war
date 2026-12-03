@@ -1,0 +1,550 @@
+using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.SpaceStations;
+using EmpireAtWar.Battle.Entities.Structures;
+using EmpireAtWar.Battle.Health;
+using EmpireAtWar.Battle.Map;
+using EmpireAtWar.Battle.Navigation;
+using EmpireAtWar.Battle.Orders;
+using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Battle.Vision;
+using static EmpireAtWar.Battle.Navigation.FormationConversion;
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
+
+namespace EmpireAtWar.Battle.EnemyAi
+{
+    /// <summary>
+    /// Team requests and answers of one context builder: ally defense, armada response, combined zone strike, last
+    /// stand, team assault and the human-ally station pressure and siege. Writes the team cooperation for these.
+    /// </summary>
+    internal sealed class EnemyTeamRequestPlanner
+    {
+        private const float LOCAL_ENGAGEMENT_RADIUS = EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS;
+        private const long ARMADA_MARKER_ID = -200L;
+        /// <summary>Shortest time an intercept or gather answer stands before it may flip (W37).</summary>
+        private const float ARMADA_RESPONSE_HOLD_SECONDS = 15f;
+        /// <summary>The intercept point follows the armada only once it moved this far: one common weapon range.</summary>
+        private const float ARMADA_REPOINT_DISTANCE = 500f;
+        /// <summary>The armada an answer follows is the one within this distance of its point (N3).</summary>
+        private const float ARMADA_TRACK_DISTANCE = 1000f;
+        /// <summary>An answered armada missing for less than this keeps its answer (N4).</summary>
+        private const float ARMADA_LOSS_GRACE_SECONDS = 6f;
+        private const long ZONE_STRIKE_MARKER_ID = -300L;
+        /// <summary>Team platforms this close to a station make it a last-stand station (W48).</summary>
+        private const float LAST_STAND_PLATFORM_REACH = 2000f;
+        /// <summary>The last-stand gather point keeps this gap from the station hull, toward the map centre.</summary>
+        private const float LAST_STAND_HULL_GAP = 300f;
+        /// <summary>G5: staging stand-off beyond the station's own reach.</summary>
+        private const float ASSAULT_STAGE_MARGIN = 400f;
+
+        private readonly PlayerSlot _owner;
+        private readonly IPlayerRoster _playerRoster;
+        private readonly AiWorldSnapshot _worldSnapshot;
+        private readonly IReinforcementZoneSource _zones;
+        private readonly TeamAiPicture _teamPicture;
+        private readonly ForceCompositionBuilder _forceBuilder;
+        private readonly HostileIntelModel _intel;
+        private readonly EnemyStationPressureTracker _stationPressure;
+        private readonly EnemyGroupForces _group;
+        private readonly EnemyNearbyForces _nearby;
+        private readonly EnemyTargetFinder _targets;
+        private readonly EnemyCapturePlanner _capture;
+        private readonly EnemyFleetSituation _fleet;
+        private readonly ForceComposition _alliedReach = new ForceComposition();
+        private readonly Dictionary<PlayerId, EnemyStationPressureTracker> _humanStationPressure =
+            new Dictionary<PlayerId, EnemyStationPressureTracker>();
+        private readonly ForceComposition _humanStationAttackers = new ForceComposition();
+        private readonly ForceComposition _humanStationDefenders = new ForceComposition();
+        private readonly EnemyAllySiegeLatch _siegeLatch = new EnemyAllySiegeLatch();
+        private readonly List<GameEntity> _allyHumanShips = new List<GameEntity>();
+        private TacticalMarker _allyDefenseMarker;
+        private float _allyDefenseIdleSince = float.NaN;
+        private float _allyDefenseReleasedUntil = float.NegativeInfinity;
+        // The allied station this main force answers; None while it answers none (F3 latch).
+        private PlayerId _answeringRequester;
+        private string _lastAllyDefense;
+        private TacticalMarker _armadaMarker;
+        private string _lastArmadaResponse;
+        private float _armadaResponseSince = float.NegativeInfinity;
+        private float _armadaPointSince = float.NegativeInfinity;
+        private float _armadaLastSeen = float.NegativeInfinity;
+        private string _armadaReason;
+        private TacticalMarker _zoneStrikeMarker;
+        private Predicate<GameEntity> _includeAlliedUnit;
+        private Vector3 _humanStationCenter;
+        private Predicate<HostileSighting> _includeHumanStationThreat;
+
+        public EnemyTeamRequestPlanner(PlayerSlot owner, IPlayerRoster playerRoster, AiWorldSnapshot worldSnapshot,
+            IReinforcementZoneSource zones, TeamAiPicture teamPicture, ForceCompositionBuilder forceBuilder,
+            HostileIntelModel intel, EnemyStationPressureTracker stationPressure, EnemyGroupForces group,
+            EnemyNearbyForces nearby, EnemyTargetFinder targets, EnemyCapturePlanner capture, EnemyFleetSituation fleet)
+        {
+            _owner = owner;
+            _playerRoster = playerRoster;
+            _worldSnapshot = worldSnapshot;
+            _zones = zones;
+            _teamPicture = teamPicture;
+            _forceBuilder = forceBuilder;
+            _intel = intel;
+            _stationPressure = stationPressure;
+            _group = group;
+            _nearby = nearby;
+            _targets = targets;
+            _capture = capture;
+            _fleet = fleet;
+        }
+
+        /// <summary>G2 telemetry: <c>siege=orders|damage|fight;humanShips=n;siegeStation=id</c>.</summary>
+        internal string SiegeTelemetry => _siegeLatch.StationId == 0 ? "siege=none" :
+            FormattableString.Invariant(
+                $"siege={_siegeLatch.Evidence.ToString().Replace(", ", "|").ToLowerInvariant()};humanShips={_siegeLatch.HumanShips};siegeStation={_siegeLatch.StationId}");
+
+        // W7: copy of EnemyStrategicContextBuilder.CentrePosition.
+        private Vector3? CentrePosition => EnemyShipTaskGroupPlanner.GetCentre(_zones.Zones)?.Center;
+
+        /// <summary>See <see cref="EnemyStrategicContextBuilder.SelectAllyDefenseRequest"/>.</summary>
+        internal TacticalMarker SelectAllyDefenseRequest(out GameEntity attacker)
+        {
+            attacker = null;
+            float now = Time.time;
+            if (_stationPressure.HasPressure || now < _allyDefenseReleasedUntil ||
+                !_teamPicture.Cooperation.TryGetDefenseAssignment(_owner.Id, now,
+                    EnemyAiDifficultyProfile.Get(_owner.Difficulty).RetreatAdvantage, out PlayerId requester,
+                    out Vector3 station, _answeringRequester))
+            {
+                _allyDefenseIdleSince = float.NaN;
+                _answeringRequester = PlayerId.None;
+                return null;
+            }
+            _answeringRequester = requester;
+            long id = -100L - requester.Index;
+            if (_allyDefenseMarker == null || _allyDefenseMarker.Id != id ||
+                (_allyDefenseMarker.Point - station).sqrMagnitude > 1f)
+                _allyDefenseMarker = new TacticalMarker(id, TacticalMarkerType.Defend, requester, _owner.Team, station,
+                    -1, now, now + TeamAiCooperation.STALE_SECONDS);
+            attacker = _targets.FindStationAttacker(station, now, out float attackerDistance);
+            bool idle = attacker == null && _group.LocalThreatForce.IsEmpty;
+            if (!idle) _allyDefenseIdleSince = float.NaN;
+            else if (float.IsNaN(_allyDefenseIdleSince)) _allyDefenseIdleSince = now;
+            float idleSeconds = float.IsNaN(_allyDefenseIdleSince) ? 0f : now - _allyDefenseIdleSince;
+            bool release = idleSeconds >= EnemyStrategicContextBuilder.ALLY_DEFENSE_IDLE_SECONDS;
+            RecordAllyDefense(requester, attacker, attackerDistance, idleSeconds, release);
+            if (!release) return _allyDefenseMarker;
+            _allyDefenseReleasedUntil = now + EnemyStrategicContextBuilder.ALLY_DEFENSE_RELEASE_SECONDS;
+            _allyDefenseIdleSince = float.NaN;
+            _answeringRequester = PlayerId.None;
+            attacker = null;
+            return null;
+        }
+
+        /// <summary>See <see cref="EnemyStrategicContextBuilder.SelectArmadaResponse"/>.</summary>
+        internal TacticalMarker SelectArmadaResponse(EnemyStrategicState planned, out string reason)
+        {
+            reason = null;
+            float now = Time.time;
+            HostileArmada armada = null;
+            float advantage = float.PositiveInfinity;
+            // N3: while the answer is young it stays on the armada it chose; picking the weakest-rated one every
+            // cycle hopped between armadas and re-ordered every ship (2026-11-26: 295 jumps over 300 within 5 s).
+            bool tracking = _armadaMarker != null && now - _armadaPointSince < ARMADA_RESPONSE_HOLD_SECONDS;
+            HostileArmada tracked = null;
+            float trackedAdvantage = float.PositiveInfinity;
+            float trackedDistance = ARMADA_TRACK_DISTANCE;
+            bool canRespond = !_stationPressure.HasPressure && _group.OwnShips.Count > 0 && planned is not (
+                EnemyStrategicState.HuntFleet or EnemyStrategicState.AssaultBase or EnemyStrategicState.DefendBase or
+                EnemyStrategicState.RetreatValue);
+            if (canRespond)
+                foreach (HostileArmada candidate in _teamPicture.Armadas)
+                {
+                    if (!candidate.ThreatensAsset ||
+                        !HostileArmadaTracker.IsArmada(candidate, CombatMatchup.Advantage(_group.OwnForce, candidate.Strength)))
+                        continue;
+                    float value = RateAgainstArmada(_group.OwnForce, _group.OwnForceValue, candidate, true);
+                    if (tracking)
+                    {
+                        float distance = PlanarDistance(_armadaMarker.Point, _armadaMarker.Type == TacticalMarkerType.Attack
+                            ? candidate.Centre : candidate.AssetPosition);
+                        if (distance < trackedDistance)
+                        {
+                            tracked = candidate;
+                            trackedAdvantage = value;
+                            trackedDistance = distance;
+                        }
+                    }
+                    if (value >= advantage) continue;
+                    armada = candidate;
+                    advantage = value;
+                }
+            if (tracked != null)
+            {
+                armada = tracked;
+                advantage = trackedAdvantage;
+            }
+            // N4: an armada that drops below the armada test for a moment keeps its answer for a short grace;
+            // the answer switched on and off every few seconds and flipped ships between orders (2026-11-26).
+            if (armada == null && canRespond && _armadaMarker != null &&
+                now - _armadaLastSeen < ARMADA_LOSS_GRACE_SECONDS)
+            {
+                reason = _armadaReason;
+                return _armadaMarker;
+            }
+            if (armada == null)
+            {
+                _armadaMarker = null;
+                _armadaResponseSince = float.NegativeInfinity;
+                RecordArmadaResponse("response=none");
+                return null;
+            }
+            EnemyAiDifficultyProfile profile = EnemyAiDifficultyProfile.Get(_owner.Difficulty);
+            // The platforms at the asset fight only where they stand: away from them the ships must win alone.
+            float mobile = RateAgainstArmada(_group.OwnForce, _group.OwnForceValue, armada, false);
+            bool intercept = mobile >= profile.RequiredAttackRatio;
+            // A response is kept for ARMADA_RESPONSE_HOLD_SECONDS: gather and intercept flipped every 3–40 s (W37).
+            if (_armadaMarker != null && now - _armadaResponseSince < ARMADA_RESPONSE_HOLD_SECONDS)
+                intercept = _armadaMarker.Type == TacticalMarkerType.Attack;
+            // A lost zone is only retaken by an intercept the ships win alone: no own platform is left to hold under.
+            if (!intercept && armada.AssetKind == ArmadaAssetKind.LostZone)
+            {
+                _armadaMarker = null;
+                _armadaResponseSince = float.NegativeInfinity;
+                RecordArmadaResponse("response=none;lostZoneOutmatched");
+                return null;
+            }
+            TacticalMarkerType type = intercept ? TacticalMarkerType.Attack : TacticalMarkerType.Defend;
+            if (_armadaMarker == null || _armadaMarker.Type != type) _armadaResponseSince = now;
+            Vector3 point = intercept ? armada.Centre : armada.AssetPosition;
+            // Each new point re-orders every ship: keep it while the armada moves less than one weapon range.
+            if (_armadaMarker == null || _armadaMarker.Type != type ||
+                PlanarDistance(_armadaMarker.Point, point) > ARMADA_REPOINT_DISTANCE)
+            {
+                _armadaMarker = new TacticalMarker(ARMADA_MARKER_ID, type, _owner.Id, _owner.Team, point, -1, now,
+                    now + TeamAiCooperation.STALE_SECONDS);
+                _armadaPointSince = now;
+            }
+            _armadaLastSeen = now;
+            bool holds = !intercept && advantage >= profile.RetreatAdvantage;
+            reason = intercept
+                ? "Intercept: the team's ships beat the armada that threatens its " + armada.AssetKind + "."
+                : holds
+                    ? "Hold: the team beats the armada that threatens its " + armada.AssetKind + " only under its platforms."
+                    : "Gather: an armada stronger than the team threatens its " + armada.AssetKind + "; hold under its platforms.";
+            _armadaReason = reason;
+            RecordArmadaResponse(FormattableString.Invariant(
+                $"response={(intercept ? "intercept" : holds ? "hold" : "gather")};asset={armada.AssetKind};assetAt=({armada.AssetPosition.x:F0} {armada.AssetPosition.z:F0});armadaShips={armada.Ships};advantage={advantage:F2};mobile={mobile:F2}"));
+            return _armadaMarker;
+        }
+
+        /// <summary>W47 AllyCombined: asks the team for a combined strike on a pool zone (see <see cref="TeamAiCooperation.RequestZoneStrike"/>).</summary>
+        internal void RequestAllyZoneStrike(string zoneId, Vector3 centre, Vector3 staging, ForceComposition needed,
+            bool committed) =>
+            _teamPicture.Cooperation.RequestZoneStrike(_owner.Id, zoneId, centre, staging, needed, committed, Time.time);
+
+        /// <summary>W47 AllyCombined: no zone of this player waits for an ally any more.</summary>
+        internal void ClearAllyZoneStrike() => _teamPicture.Cooperation.ClearZoneStrike(_owner.Id);
+
+        /// <summary>See <see cref="EnemyStrategicContextBuilder.SelectAllyZoneStrike"/>.</summary>
+        internal TacticalMarker SelectAllyZoneStrike(EnemyStrategicState planned, out string reason)
+        {
+            reason = null;
+            float now = Time.time;
+            if (_stationPressure.HasPressure || _fleet.TeamStationPressure)
+            {
+                _teamPicture.Cooperation.ReleaseZoneStrike(_owner.Id);
+                return null;
+            }
+            if (!_capture.HoldsOuterZone() || planned is EnemyStrategicState.DefendBase or EnemyStrategicState.RetreatValue ||
+                !_teamPicture.Cooperation.TryGetZoneStrikeAssignment(_owner.Id, now, out PlayerId requester,
+                    out Vector3 point)) return null;
+            long id = ZONE_STRIKE_MARKER_ID - requester.Index;
+            if (_zoneStrikeMarker == null || _zoneStrikeMarker.Id != id || (_zoneStrikeMarker.Point - point).sqrMagnitude > 1f)
+                _zoneStrikeMarker = new TacticalMarker(id, TacticalMarkerType.Defend, requester, _owner.Team, point, -1, now,
+                    now + TeamAiCooperation.STALE_SECONDS);
+            reason = "Joining an allied combined zone strike.";
+            return _zoneStrikeMarker;
+        }
+
+        /// <summary>W47 AllyCombined: ships of an allied player (not this one) can reach the area in the reach window.</summary>
+        internal bool CanAlliesReach(Vector3 area)
+        {
+            _alliedReach.Clear();
+            _forceBuilder.AddReachable(_alliedReach, _includeAlliedUnit ??= IncludeAlliedUnit, area, LOCAL_ENGAGEMENT_RADIUS,
+                EnemyFleetRating.REACH_WINDOW_SECONDS);
+            return !_alliedReach.IsEmpty;
+        }
+
+        /// <summary>W48: a known hostile armada threatens a team station.</summary>
+        internal bool IsArmadaThreateningTeamStation()
+        {
+            foreach (HostileArmada armada in _teamPicture.Armadas)
+                if (armada.AssetKind == ArmadaAssetKind.Station) return true;
+            return false;
+        }
+
+        /// <summary>See <see cref="EnemyStrategicContextBuilder.TryGetLastStandPoint"/>.</summary>
+        internal bool TryGetLastStandPoint(Vector3 origin, out Vector3 point)
+        {
+            point = default;
+            AiWorldSnapshot.Entry best = default;
+            int bestPlatforms = -1;
+            float bestDistance = float.PositiveInfinity;
+            IReadOnlyList<AiWorldSnapshot.Entry> bases = _worldSnapshot.Bases;
+            for (int i = 0; i < bases.Count; i++)
+            {
+                AiWorldSnapshot.Entry station = bases[i];
+                if (!_playerRoster.IsAllied(_owner.Id, station.Owner) || station.Entity.Status.IsDestroyed) continue;
+                int platforms = CountTeamPlatforms(station.Position);
+                float distance = PlanarDistance(station.Position, origin);
+                if (platforms < bestPlatforms || platforms == bestPlatforms && distance >= bestDistance) continue;
+                best = station;
+                bestPlatforms = platforms;
+                bestDistance = distance;
+            }
+            if (bestPlatforms < 0) return false;
+            Vector3 toCentre = (CentrePosition ?? origin) - best.Position;
+            toCentre.y = 0f;
+            float clearance = best.Entity.GetFacade<INavigationFootprintFacade>().NavigationRadius + LAST_STAND_HULL_GAP;
+            point = toCentre.sqrMagnitude < 1f ? best.Position : best.Position + toCentre.normalized * clearance;
+            return true;
+        }
+
+        /// <summary>
+        /// G5: joins the team assault on the context's hostile station. The lead stages on its own bearing, a flank on the
+        /// opposite side (of the lead AI or of a sieging human); both hold there until the joint final leg starts.
+        /// </summary>
+        internal void UpdateTeamAssault(EnemyStrategicContext context, float now)
+        {
+            context.AssaultStaging = null;
+            GameEntity station = context.EnemyBaseTarget;
+            if (station == null || station.Status.IsDestroyed || context.Ships.Count == 0)
+            {
+                LeaveTeamAssault();
+                return;
+            }
+            Vector3 stationPosition = station.GetFacade<IEntityTransformFacade>().Transform.position;
+            Vector3 approach = ToVector(EnemyStrategicContextBuilder.CalculateFleetCenter(context.Ships));
+            Vector3? humanSiegeFrom = context.Snapshot.JoinsAllyAssault && _siegeLatch.StationId == station.Id
+                ? GetAlliedHumanCentre(stationPosition) : null;
+            TeamAiCooperation cooperation = _teamPicture.Cooperation;
+            TeamAssaultRole role = cooperation.JoinAssault(_owner.Id, station.Id, stationPosition, approach,
+                humanSiegeFrom, now, out Vector3 bearing);
+            context.AssaultGate += $";teamAssault={role}";
+            if (role == TeamAssaultRole.None) return;
+            float standOff = (station.TryGetFacade(out IStationHullFacade hull) ? hull.GetHullRadius(stationPosition) : 0f) +
+                GetWeaponRange(station) + ASSAULT_STAGE_MARGIN;
+            Vector3 staging = stationPosition + (role == TeamAssaultRole.Lead ? bearing : -bearing) * standOff;
+            // L6: a force already inside the stand-off is in the fight; it is never pulled back out to stage.
+            bool staged = PlanarDistance(approach, staging) <= FleetCohesion.RADIUS ||
+                PlanarDistance(approach, stationPosition) <= standOff;
+            cooperation.ReportStaged(_owner.Id, station.Id, staged);
+            if (!cooperation.CanStartFinalLeg(station.Id, now)) context.AssaultStaging = staging;
+            context.AssaultGate += $";staged={staged};finalLeg={context.AssaultStaging == null}";
+        }
+
+        internal void LeaveTeamAssault() => _teamPicture.Cooperation.LeaveAssault(_owner.Id);
+
+        /// <summary>
+        /// L4 (2026-11-30 battle): human allies never ask for help, so each AI asks the team on their behalf. A human
+        /// ally's station under pressure (losing durability or a visible attacker at it) gets a team defense request
+        /// keyed by its owner; the free AI main forces answer it like an AI ally's request.
+        /// </summary>
+        internal void AssessHumanAllyStations(float now)
+        {
+            IReadOnlyList<AiWorldSnapshot.Entry> bases = _worldSnapshot.Bases;
+            for (int i = 0; i < bases.Count; i++)
+            {
+                AiWorldSnapshot.Entry station = bases[i];
+                if (station.Owner == _owner.Id || !_playerRoster.IsAllied(_owner.Id, station.Owner) ||
+                    _playerRoster.Get(station.Owner).IsAi) continue;
+                IHealthModelObserver health = station.Entity.Health();
+                if (health.IsDestroyed)
+                {
+                    _teamPicture.Cooperation.ClearDefense(station.Owner);
+                    continue;
+                }
+                if (!_humanStationPressure.TryGetValue(station.Owner, out EnemyStationPressureTracker pressure))
+                    _humanStationPressure.Add(station.Owner, pressure = new EnemyStationPressureTracker());
+                float maximum = (health.HullPercentage > 0f ? health.Hull / health.HullPercentage : 0f) +
+                    (health.ShieldPercentage > 0f ? health.Shields / health.ShieldPercentage : 0f);
+                GameEntity attacker = _targets.FindStationAttacker(station.Position, now, out _);
+                pressure.Update(station.Id, health.Hull + health.Shields, Mathf.Max(maximum, 1f), now,
+                    attacker == null ? 0L : attacker.Id);
+                if (!pressure.HasPressure)
+                {
+                    _teamPicture.Cooperation.ClearDefense(station.Owner);
+                    continue;
+                }
+                _humanStationCenter = station.Position;
+                _includeHumanStationThreat ??= sighting => _playerRoster.IsHostile(_owner.Id, sighting.Owner) &&
+                    PlanarDistance(ToVector(sighting.Position), _humanStationCenter) <= LOCAL_ENGAGEMENT_RADIUS;
+                _forceBuilder.BuildKnown(_humanStationAttackers, _intel, now, _includeHumanStationThreat);
+                _nearby.BuildOwnNear(_humanStationDefenders, station.Position, LOCAL_ENGAGEMENT_RADIUS);
+                _teamPicture.Cooperation.RequestDefense(station.Owner, station.Position, now, _humanStationAttackers,
+                    _humanStationDefenders);
+            }
+        }
+
+        /// <summary>
+        /// G2 (2026-11-30): the hostile station allied human ships siege, nearest <paramref name="origin"/> first; null
+        /// when none. Evidence: attack orders on the station, its platforms or its defenders; fire on the station or a
+        /// platform; a sustained fight with defenders in front of it. Reach comes from weapon ranges, not a constant.
+        /// </summary>
+        internal GameEntity FindAllyAssaultStation(Vector3 origin, float now)
+        {
+            _allyHumanShips.Clear();
+            IReadOnlyList<AiWorldSnapshot.Entry> units = _worldSnapshot.LivingUnits;
+            for (int i = 0; i < units.Count; i++)
+            {
+                AiWorldSnapshot.Entry unit = units[i];
+                if (unit.Owner != _owner.Id && unit.UnitTypeId.IsShip && _playerRoster.IsAllied(_owner.Id, unit.Owner) &&
+                    !_playerRoster.Get(unit.Owner).IsAi)
+                    _allyHumanShips.Add(unit.Entity);
+            }
+            GameEntity latched = null;
+            IReadOnlyList<AiWorldSnapshot.Entry> bases = _worldSnapshot.Bases;
+            for (int i = 0; i < bases.Count && _allyHumanShips.Count > 0; i++)
+            {
+                AiWorldSnapshot.Entry station = bases[i];
+                if (!_playerRoster.IsHostile(_owner.Id, station.Owner) || station.Entity.Status.IsDestroyed) continue;
+                AllySiegeEvidence evidence = GetSiegeEvidence(station, out int humanShips);
+                _siegeLatch.Observe(station.Id, evidence, humanShips, PlanarDistance(origin, station.Position), now);
+                if (station.Id == _siegeLatch.StationId) latched = station.Entity;
+            }
+            long siegeId = _siegeLatch.Resolve(now);
+            if (siegeId == 0) return null;
+            if (latched != null && latched.Id == siegeId) return latched;
+            for (int i = 0; i < bases.Count; i++)
+                if (bases[i].Id == siegeId) return bases[i].Entity;
+            return null;
+        }
+
+        // S7: one allyDefense row per change of requester, target or release; idle seconds drift without a new row.
+        private void RecordAllyDefense(PlayerId requester, GameEntity attacker, float distance, float idleSeconds,
+            bool release)
+        {
+            string key = FormattableString.Invariant(
+                $"requester={requester};attacker={(attacker == null ? 0 : attacker.Id)};released={release}");
+            if (key == _lastAllyDefense) return;
+            _lastAllyDefense = key;
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "allyDefense", FormattableString.Invariant(
+                $"responder={_owner.Id};{key};attackersKnown={attacker != null};nearestAttacker={(attacker == null ? -1f : distance):F0};idleSeconds={idleSeconds:F0}"));
+        }
+
+        // W7: copy of EnemyStrategicContextBuilder.RateAgainstArmada.
+        private float RateAgainstArmada(ForceComposition own, float ownValue, HostileArmada armada, bool atAsset) =>
+            _group.RateReachAt(own, ownValue, armada.AssetPosition, atAsset);
+
+        // One armadaResponse row per change of response or asset; ship count and advantage drift without a new row.
+        private void RecordArmadaResponse(string details)
+        {
+            int cut = details.IndexOf(";armadaShips=", StringComparison.Ordinal);
+            string key = cut < 0 ? details : details.Substring(0, cut);
+            if (key == _lastArmadaResponse) return;
+            bool first = _lastArmadaResponse == null;
+            _lastArmadaResponse = key;
+            if (first && cut < 0) return;
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "armadaResponse", details);
+        }
+
+        private bool IncludeAlliedUnit(GameEntity entity) =>
+            entity.Owner != _owner.Id && _playerRoster.IsAllied(_owner.Id, entity.Owner);
+
+        private int CountTeamPlatforms(Vector3 station)
+        {
+            int count = 0;
+            IReadOnlyList<AiWorldSnapshot.Entry> structures = _worldSnapshot.RaidStructures;
+            for (int i = 0; i < structures.Count; i++)
+            {
+                AiWorldSnapshot.Entry entry = structures[i];
+                if (_playerRoster.IsAllied(_owner.Id, entry.Owner) && !entry.Entity.Status.IsDestroyed &&
+                    entry.Entity.TryGetFacade(out IStructureKindFacade structure) &&
+                    structure.Kind == StructureKind.DefendPlatform &&
+                    PlanarDistance(entry.Position, station) <= LAST_STAND_PLATFORM_REACH) count++;
+            }
+            return count;
+        }
+
+        /// <summary>Centre of the allied human ships within two engagement radii of the station; null when none.</summary>
+        private Vector3? GetAlliedHumanCentre(Vector3 station)
+        {
+            Vector3 sum = Vector3.zero;
+            int count = 0;
+            for (int i = 0; i < _allyHumanShips.Count; i++)
+            {
+                Vector3 position = _allyHumanShips[i].GetFacade<IEntityTransformFacade>().Transform.position;
+                if (PlanarDistance(position, station) > 2f * LOCAL_ENGAGEMENT_RADIUS) continue;
+                sum += position;
+                count++;
+            }
+            return count == 0 ? null : sum / count;
+        }
+
+        private AllySiegeEvidence GetSiegeEvidence(AiWorldSnapshot.Entry station, out int humanShips)
+        {
+            AllySiegeEvidence evidence = AllySiegeEvidence.None;
+            humanShips = 0;
+            float hullRadius = station.Entity.TryGetFacade(out IStationHullFacade hull)
+                ? hull.GetHullRadius(station.Position) : 0f;
+            float stationReach = GetWeaponRange(station.Entity);
+            for (int i = 0; i < _allyHumanShips.Count; i++)
+            {
+                GameEntity human = _allyHumanShips[i];
+                AllySiegeEvidence shipEvidence = AllySiegeEvidence.None;
+                bool hasCombat = human.TryGetFacade(out IUnitCombatObserverFacade combat);
+                // L8 (2026-11-30 battle): an attack order counts only from a ship that sees the station's defense area
+                // (its radar reaches it); an order given across the map flagged a siege 250 s before any damage.
+                if (hasCombat && human.TryGetFacade(out IUnitOrderObserverFacade orders) &&
+                    orders.CurrentOrder == UnitOrderType.Attack && orders.AttackTarget != null &&
+                    PlanarDistance(human.GetFacade<IEntityTransformFacade>().Transform.position, station.Position) <=
+                    hullRadius + stationReach + combat.RadarRange &&
+                    IsStationSide(orders.AttackTarget, station, hullRadius, stationReach, out _))
+                    shipEvidence |= AllySiegeEvidence.Orders;
+                if (hasCombat && combat.Target != null &&
+                    IsStationSide(combat.Target, station, hullRadius, stationReach, out float targetDistance))
+                {
+                    GameEntity target = combat.Target;
+                    bool structure = target == station.Entity || target.TryGetFacade(out IStructureKindFacade kind) &&
+                        kind.Kind == StructureKind.DefendPlatform;
+                    if (structure) shipEvidence |= AllySiegeEvidence.Damage;
+                    else if (PlanarDistance(human.GetFacade<IEntityTransformFacade>().Transform.position,
+                                 station.Position) >= targetDistance)
+                        shipEvidence |= AllySiegeEvidence.Fight;
+                }
+                if (shipEvidence == AllySiegeEvidence.None) continue;
+                evidence |= shipEvidence;
+                humanShips++;
+            }
+            return evidence;
+        }
+
+        /// <summary>
+        /// The station itself, or a hostile unit of its owner's team inside its own or the station's weapon reach of the
+        /// station hull (a platform or a defender).
+        /// </summary>
+        private bool IsStationSide(GameEntity target, AiWorldSnapshot.Entry station, float hullRadius, float stationReach,
+            out float distance)
+        {
+            distance = 0f;
+            if (target == station.Entity) return true;
+            if (target.Status.IsDestroyed || !_playerRoster.IsHostile(_owner.Id, target.Owner) ||
+                !_playerRoster.IsAllied(station.Owner, target.Owner) ||
+                !target.TryGetFacade(out IEntityTransformFacade transform)) return false;
+            distance = PlanarDistance(transform.Transform.position, station.Position);
+            return distance <= hullRadius + Mathf.Max(stationReach, GetWeaponRange(target));
+        }
+
+        private static float GetWeaponRange(GameEntity entity) =>
+            entity.TryGetFacade(out IUnitCombatObserverFacade combat) ? combat.WeaponRange :
+            entity.TryGetFacade(out IWeaponReachFacade reach) ? reach.WeaponRange : 0f;
+
+        // W7: copy of EnemyStrategicContextBuilder.PlanarDistance.
+        private static float PlanarDistance(Vector3 a, Vector3 b)
+        {
+            Vector3 offset = a - b;
+            offset.y = 0f;
+            return offset.magnitude;
+        }
+    }
+}

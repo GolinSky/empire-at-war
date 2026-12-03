@@ -318,8 +318,7 @@ namespace EmpireAtWar.Tests.Editor
 
             HostileIntelModel intel = scene.Intel.Get(scene.Roster.Get(TestPlayers.Enemy).Team);
             Assert.That(intel.Sightings.Count, Is.EqualTo(1), "Only the ship is a sighting.");
-            Assert.That((int)typeof(EnemyStrategicContextBuilder).GetMethod("CountKnownShips", PRIVATE)
-                .Invoke(scene.Builder, new object[] { TestPlayers.Human, 1f }), Is.EqualTo(1));
+            Assert.That(scene.Builder.Targets.CountKnownShips(TestPlayers.Human, 1f), Is.EqualTo(1));
         }
 
         // W63
@@ -413,8 +412,7 @@ namespace EmpireAtWar.Tests.Editor
             public float RateFight(Vector3 origin)
             {
                 RefreshPicture(0f);
-                typeof(EnemyStrategicContextBuilder).GetMethod("BuildLocalForces", PRIVATE)
-                    .Invoke(Builder, new object[] { Array.Empty<IShipEntity>(), origin, 0f });
+                Builder.LocalFight.BuildLocalForces(Array.Empty<IShipEntity>(), origin, 0f);
                 return LocalRating();
             }
 
@@ -426,13 +424,10 @@ namespace EmpireAtWar.Tests.Editor
                 HashSet<long> ids = Builder.Group.OwnShipIds;
                 ids.Clear();
                 ids.Add(shipId);
-                typeof(EnemyStrategicContextBuilder).GetField("_lastDeathPosition", PRIVATE)
-                    .SetValue(Builder, death ?? Vector3.zero);
-                typeof(EnemyStrategicContextBuilder).GetField("_lastDeathTime", PRIVATE)
-                    .SetValue(Builder, death.HasValue ? 0f : float.NegativeInfinity);
+                Builder.LocalFight.LastDeathPosition = death ?? Vector3.zero;
+                Builder.LocalFight.LastDeathTime = death.HasValue ? 0f : float.NegativeInfinity;
                 Vector3 position = ((StubEntity)Locator.GetEntity(shipId)).Transform.position;
-                typeof(EnemyStrategicContextBuilder).GetMethod("BuildLocalForces", PRIVATE).Invoke(Builder,
-                    new object[] { new IShipEntity[] { new StubShip(shipId, position) }, position, 0f });
+                Builder.LocalFight.BuildLocalForces(new IShipEntity[] { new StubShip(shipId, position) }, position, 0f);
                 return LocalRating();
             }
 

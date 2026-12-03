@@ -230,11 +230,11 @@ namespace EmpireAtWar.Tests.Editor
                     null, null, Array.Empty<IEnemyCaptureObjectiveSource>(), locator, null, roster, null, registry,
                     new VisionService(roster, fogEnabled: false), owner, null, hazards, null, null, new EnemyStationPressureTracker(), CreateRecovery(roster));
                 BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-                typeof(EnemyStrategicContextBuilder).GetField("_localThreat", flags).SetValue(builder, hazardous);
-                MethodInfo find = typeof(EnemyStrategicContextBuilder).GetMethod(selector, flags);
-                Assert.That(find.Invoke(builder, new object[] { Vector3.zero, 0f }), Is.SameAs(safe));
+                builder.Targets.LocalThreat = hazardous;
+                MethodInfo find = typeof(EnemyTargetFinder).GetMethod(selector, flags);
+                Assert.That(find.Invoke(builder.Targets, new object[] { Vector3.zero, 0f }), Is.SameAs(safe));
                 hazards.Sources = Array.Empty<IHazardSource>();
-                Assert.That(find.Invoke(builder, new object[] { Vector3.zero, 0f }), Is.SameAs(hazardous));
+                Assert.That(find.Invoke(builder.Targets, new object[] { Vector3.zero, 0f }), Is.SameAs(hazardous));
             }
             finally
             {
@@ -1182,20 +1182,19 @@ namespace EmpireAtWar.Tests.Editor
                 EnemyStrategicContextBuilder builder = CreateContextBuilder(
                     null, null, Array.Empty<IEnemyCaptureObjectiveSource>(), locator, null, roster, null, registry,
                     new VisionService(roster, fogEnabled: false), owner, null, new TestHazards(), null, null, new EnemyStationPressureTracker(), CreateRecovery(roster));
-                MethodInfo find = typeof(EnemyStrategicContextBuilder).GetMethod(selector,
+                MethodInfo find = typeof(EnemyTargetFinder).GetMethod(selector,
                     BindingFlags.Instance | BindingFlags.NonPublic);
                 object[] args = { Vector3.zero, 0f };
-                Assert.That(find.Invoke(builder, args), Is.SameAs(first));
+                Assert.That(find.Invoke(builder.Targets, args), Is.SameAs(first));
                 // Build stores this result between decisions. Exercise the same cached-target path.
-                typeof(EnemyStrategicContextBuilder).GetField("_localThreat",
-                    BindingFlags.Instance | BindingFlags.NonPublic).SetValue(builder, first);
+                builder.Targets.LocalThreat = first;
 
                 first.Modifiers.SetCloaked(true);
-                Assert.That(find.Invoke(builder, args), Is.SameAs(second));
+                Assert.That(find.Invoke(builder.Targets, args), Is.SameAs(second));
                 second.Modifiers.SetCloaked(true);
-                Assert.That(find.Invoke(builder, args), Is.Null);
+                Assert.That(find.Invoke(builder.Targets, args), Is.Null);
                 first.Modifiers.SetCloaked(false);
-                Assert.That(find.Invoke(builder, args), Is.SameAs(first));
+                Assert.That(find.Invoke(builder.Targets, args), Is.SameAs(first));
             }
             finally { UnityEngine.Object.DestroyImmediate(view); }
         }
@@ -1227,16 +1226,14 @@ namespace EmpireAtWar.Tests.Editor
                 EnemyStrategicContextBuilder builder = CreateContextBuilder(
                     null, null, Array.Empty<IEnemyCaptureObjectiveSource>(), locator, null, roster, null, registry,
                     new VisionService(roster, fogEnabled: false), owner, null, new TestHazards(), null, null, new EnemyStationPressureTracker(), CreateRecovery(roster));
-                MethodInfo find = typeof(EnemyStrategicContextBuilder).GetMethod(selector,
+                MethodInfo find = typeof(EnemyTargetFinder).GetMethod(selector,
                     BindingFlags.Instance | BindingFlags.NonPublic);
                 object[] args = { Vector3.zero, 0f };
-                Assert.That(find.Invoke(builder, args), Is.SameAs(first));
+                Assert.That(find.Invoke(builder.Targets, args), Is.SameAs(first));
                 // Build stores this result between decisions. Exercise the same cached-target path.
-                typeof(EnemyStrategicContextBuilder).GetField("_localThreat",
-                    BindingFlags.Instance | BindingFlags.NonPublic).SetValue(builder, first);
+                builder.Targets.LocalThreat = first;
 
-                typeof(EnemyStrategicContextBuilder).GetField("_fleetTarget",
-                    BindingFlags.Instance | BindingFlags.NonPublic).SetValue(builder, first);
+                builder.Targets.FleetTarget = first;
                 if (change == "destroyed")
                     ((FakeHealthModel)first.Status).IsDestroyed = true;
                 else locator.RemoveEntity(first);
@@ -1244,10 +1241,10 @@ namespace EmpireAtWar.Tests.Editor
                 {
                     FakeEntity replacement = new FakeEntity(new FakeHealthModel(view.transform), TestPlayers.Human, 1);
                     locator.AddEntity(replacement);
-                    Assert.That(find.Invoke(builder, args), Is.SameAs(replacement));
+                    Assert.That(find.Invoke(builder.Targets, args), Is.SameAs(replacement));
                 }
                 else
-                    Assert.That(find.Invoke(builder, args), Is.SameAs(second));
+                    Assert.That(find.Invoke(builder.Targets, args), Is.SameAs(second));
             }
             finally { UnityEngine.Object.DestroyImmediate(view); }
         }
@@ -1327,9 +1324,9 @@ namespace EmpireAtWar.Tests.Editor
                     owner, null, new TestHazards(), null, null, new EnemyStationPressureTracker(), CreateRecovery(roster));
                 BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
                 builder.Group.LocalOwnForce.AddNew(profile, false);
-                MethodInfo find = typeof(EnemyStrategicContextBuilder).GetMethod("FindRaidTarget", flags);
+                MethodInfo find = typeof(EnemyTargetFinder).GetMethod("FindRaidTarget", flags);
 
-                object raid = find.Invoke(builder, new object[] { Vector3.zero, 0f });
+                object raid = find.Invoke(builder.Targets, new object[] { Vector3.zero, 0f });
 
                 Assert.That(raid, expectedRaid ? Is.SameAs(mine) : Is.Null);
             }
@@ -1361,15 +1358,15 @@ namespace EmpireAtWar.Tests.Editor
                     null, new TeamIntelRegistry(), new VisionService(roster, fogEnabled: false),
                     roster.Get(TestPlayers.Enemy), null, new TestHazards(), null, null, new EnemyStationPressureTracker(), CreateRecovery(roster));
                 BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-                MethodInfo find = typeof(EnemyStrategicContextBuilder).GetMethod("FindRaidTarget", flags);
+                MethodInfo find = typeof(EnemyTargetFinder).GetMethod("FindRaidTarget", flags);
                 object[] args = { Vector3.zero, 0f };
-                Assert.That(find.Invoke(builder, args), Is.SameAs(structure));
+                Assert.That(find.Invoke(builder.Targets, args), Is.SameAs(structure));
                 if (cacheStructure)
-                    typeof(EnemyStrategicContextBuilder).GetField("_raidTarget", flags).SetValue(builder, structure);
+                    builder.Targets.RaidTarget = structure;
 
                 locator.AddEntity(mine);
 
-                Assert.That(find.Invoke(builder, args), Is.SameAs(mine));
+                Assert.That(find.Invoke(builder.Targets, args), Is.SameAs(mine));
             }
             finally
             {
@@ -1409,10 +1406,10 @@ namespace EmpireAtWar.Tests.Editor
                     null, intel, vision, roster.Get(TestPlayers.Enemy),
                     null, new TestHazards(), null, null, new EnemyStationPressureTracker(), CreateRecovery(roster));
                 BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-                typeof(EnemyStrategicContextBuilder).GetField("_raidTarget", flags).SetValue(builder, mine);
-                MethodInfo find = typeof(EnemyStrategicContextBuilder).GetMethod("FindRaidTarget", flags);
+                builder.Targets.RaidTarget = mine;
+                MethodInfo find = typeof(EnemyTargetFinder).GetMethod("FindRaidTarget", flags);
 
-                Assert.That(find.Invoke(builder, new object[] { Vector3.zero, 0f }),
+                Assert.That(find.Invoke(builder.Targets, new object[] { Vector3.zero, 0f }),
                     Is.SameAs(!allied && remembered ? mine : structure));
             }
             finally
@@ -1449,21 +1446,21 @@ namespace EmpireAtWar.Tests.Editor
                     null, null, Array.Empty<IEnemyCaptureObjectiveSource>(), locator, null, roster, null, registry, vision, owner, null, new TestHazards(),
                     null, null, new EnemyStationPressureTracker(), CreateRecovery(roster));
                 BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-                MethodInfo find = typeof(EnemyStrategicContextBuilder).GetMethod(selector, flags);
+                MethodInfo find = typeof(EnemyTargetFinder).GetMethod(selector, flags);
                 object[] args = { Vector3.zero, 0f };
-                Assert.That(find.Invoke(builder, args), Is.SameAs(target));
-                typeof(EnemyStrategicContextBuilder).GetField("_localThreat", flags).SetValue(builder, target);
-                typeof(EnemyStrategicContextBuilder).GetField("_raidTarget", flags).SetValue(builder, target);
+                Assert.That(find.Invoke(builder.Targets, args), Is.SameAs(target));
+                builder.Targets.LocalThreat = target;
+                builder.Targets.RaidTarget = target;
 
                 // Last-seen position remains visible, but the target has moved outside team vision.
                 targetView.transform.position = Vector3.right * 100f;
-                Assert.That(find.Invoke(builder, args), Is.Null);
+                Assert.That(find.Invoke(builder.Targets, args), Is.Null);
                 scoutView.transform.position = targetView.transform.position;
                 // EditMode assertions share a frame; registration refreshes the per-frame vision snapshot.
                 vision.Register(owner.Id, scoutView.transform, 20f);
-                Assert.That(find.Invoke(builder, args), Is.SameAs(target));
+                Assert.That(find.Invoke(builder.Targets, args), Is.SameAs(target));
                 vision.Unregister(scoutView.transform);
-                Assert.That(find.Invoke(builder, args), Is.Null);
+                Assert.That(find.Invoke(builder.Targets, args), Is.Null);
             }
             finally
             {
@@ -3299,14 +3296,11 @@ namespace EmpireAtWar.Tests.Editor
             defense.Objective = new EnemyCaptureObjective("owned-mine", EnemyCaptureObjectiveType.Facility,
                 TestPlayers.Enemy, Vector3.right * 1000f, 10f, 0f, true);
             if (reserved)
-                typeof(EnemyStrategicContextBuilder).GetField("_reservedCaptureObjectives",
-                    BindingFlags.Instance | BindingFlags.NonPublic).SetValue(builder, new HashSet<string> { "owned-mine" });
+                builder.Capture.ReservedCaptureObjectives = new HashSet<string> { "owned-mine" };
             else
             {
-                typeof(EnemyStrategicContextBuilder).GetField("_rejectedCaptureId",
-                    BindingFlags.Instance | BindingFlags.NonPublic).SetValue(builder, "owned-mine");
-                typeof(EnemyStrategicContextBuilder).GetField("_captureRetryAt",
-                    BindingFlags.Instance | BindingFlags.NonPublic).SetValue(builder, 20f);
+                builder.Capture.RejectedCaptureId = "owned-mine";
+                builder.Capture.CaptureRetryAt = 20f;
             }
 
             Assert.That(SelectCapture(builder, 1f).Id, Is.EqualTo(initial.Id));
@@ -3419,7 +3413,7 @@ namespace EmpireAtWar.Tests.Editor
             else
             {
                 Assert.That(selected, Is.Null);
-                Assert.That(typeof(EnemyStrategicContextBuilder).GetField("_assembleArea", flags).GetValue(builder),
+                Assert.That(builder.Capture.AssembleArea,
                     Is.EqualTo(0), "A zone the group cannot take yet is an assembly target, not a bare rejection.");
             }
         }
@@ -4025,8 +4019,7 @@ namespace EmpireAtWar.Tests.Editor
             ZoneSource zones = new ZoneSource(roster, Vector3.right * 10f, Vector3.right * 100f);
             EnemyStrategicContextBuilder builder = CaptureBuilder(roster, zones, new SiteSource(), new TestHazards());
             EnemyCaptureObjective first = SelectCapture(builder);
-            typeof(EnemyStrategicContextBuilder).GetField("_reservedCaptureObjectives",
-                BindingFlags.Instance | BindingFlags.NonPublic).SetValue(builder, new HashSet<string> { first.Id });
+            builder.Capture.ReservedCaptureObjectives = new HashSet<string> { first.Id };
 
             Assert.That(SelectCapture(builder).Position, Is.EqualTo(Vector3.right * 100f));
         }
@@ -4038,8 +4031,7 @@ namespace EmpireAtWar.Tests.Editor
             ZoneSource zones = new ZoneSource(roster, Vector3.right * 10f);
             EnemyStrategicContextBuilder builder = CaptureBuilder(roster, zones, new SiteSource(), new TestHazards());
             string objectiveId = SelectCapture(builder).Id;
-            typeof(EnemyStrategicContextBuilder).GetField("_reservedCaptureObjectives",
-                BindingFlags.Instance | BindingFlags.NonPublic).SetValue(builder, new HashSet<string> { objectiveId });
+            builder.Capture.ReservedCaptureObjectives = new HashSet<string> { objectiveId };
 
             for (int i = 0; i < 10; i++)
             {
@@ -4317,8 +4309,7 @@ namespace EmpireAtWar.Tests.Editor
 
                 Assert.That(selected == null, Is.EqualTo(knownDefender),
                     "Presence alone never blocks the centre; an outmatching defender makes the group gather.");
-                Assert.That(typeof(EnemyStrategicContextBuilder)
-                    .GetField("_assembleArea", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(builder),
+                Assert.That(builder.Capture.AssembleArea,
                     Is.EqualTo(knownDefender ? 0 : -1), "A centre the group cannot beat is its assembly target.");
             }
             finally
@@ -4388,9 +4379,7 @@ namespace EmpireAtWar.Tests.Editor
         private static EnemyCaptureObjective SelectCapture(EnemyStrategicContextBuilder builder, float now = 0f)
         {
             RefreshTeamPicture(builder, now);
-            return (EnemyCaptureObjective)typeof(EnemyStrategicContextBuilder)
-                .GetMethod("SelectCaptureObjective", BindingFlags.Instance | BindingFlags.NonPublic)
-                .Invoke(builder, new object[] { Vector3.zero, now, false });
+            return builder.Capture.SelectCaptureObjective(Vector3.zero, now, false);
         }
 
         private static void RefreshTeamPicture(EnemyStrategicContextBuilder builder, float now)

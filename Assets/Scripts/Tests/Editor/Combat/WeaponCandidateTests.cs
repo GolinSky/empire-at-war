@@ -262,7 +262,7 @@ namespace EmpireAtWar.Tests.Weapon
             SetYawArc(main, -10f, 10f);
             SetYawArc(secondary, 69f, 99f);
             typeof(WeaponComponent).GetField("_attackerClass", PRIVATE_INSTANCE).SetValue(_weapon, ShipClass.Frigate);
-            typeof(WeaponComponent).GetField("_facingWeights", PRIVATE_INSTANCE).SetValue(_weapon, new[] { 1, 100 });
+            typeof(WeaponReach).GetField("_facingWeights", PRIVATE_INSTANCE).SetValue(_weapon.Reach, new[] { 1, 100 });
             typeof(WeaponHardPoint).GetField("mainBattery", PRIVATE_INSTANCE).SetValue(main, true);
             typeof(HardPoint).GetField("spawnDestroyedExplosion", PRIVATE_INSTANCE).SetValue(main, false);
             CombatModifiers modifiers = (CombatModifiers)Field("_modifiers");
@@ -361,15 +361,15 @@ namespace EmpireAtWar.Tests.Weapon
             TargetGroup group = Group(1);
             // The forward main reaches; both aft mains are short but would reach hull to hull.
             group.Units[0].Transform.position = Vector3.forward * 90f;
-            FieldInfo weights = typeof(WeaponComponent).GetField("_facingWeights", PRIVATE_INSTANCE);
+            FieldInfo weights = typeof(WeaponReach).GetField("_facingWeights", PRIVATE_INSTANCE);
 
-            weights.SetValue(_weapon, new[] { 2, 1, 1 });
+            weights.SetValue(_weapon.Reach, new[] { 2, 1, 1 });
             Assert.That(_weapon.MainBatteryReaches(group.TargetEntity, CONTACT_DISTANCE, 1f, false), Is.False,
                 "A ship not yet holding still needs every bearing main in range.");
             Assert.That(_weapon.MainBatteryReaches(group.TargetEntity, CONTACT_DISTANCE, 1f, true), Is.True,
                 "Half of the bearing main weight in reach keeps a holding ship holding.");
 
-            weights.SetValue(_weapon, new[] { 1, 1, 1 });
+            weights.SetValue(_weapon.Reach, new[] { 1, 1, 1 });
             Assert.That(_weapon.MainBatteryReaches(group.TargetEntity, CONTACT_DISTANCE, 1f, true), Is.False,
                 "Below half of the bearing main weight, a holding ship closes in again.");
         }
@@ -402,7 +402,7 @@ namespace EmpireAtWar.Tests.Weapon
                 .SetValue(_weapon, new TargetGroup[count]);
             int[] facingWeights = new int[count];
             for (int i = 0; i < count; i++) facingWeights[i] = 1;
-            typeof(WeaponComponent).GetField("_facingWeights", PRIVATE_INSTANCE).SetValue(_weapon, facingWeights);
+            typeof(WeaponReach).GetField("_facingWeights", PRIVATE_INSTANCE).SetValue(_weapon.Reach, facingWeights);
             _coordinator.Register(_weapon);
             return mounts;
         }
@@ -511,7 +511,7 @@ namespace EmpireAtWar.Tests.Weapon
             group.Units[0].Transform.position = Vector3.forward * 10f;
             _weapon.AddTarget(group, AttackType.Base);
             // Corrupt state on purpose: an order flag with no main target makes the selection read throw.
-            typeof(WeaponComponent).GetField("_mainIsOrdered", PRIVATE_INSTANCE).SetValue(_weapon, true);
+            typeof(WeaponTargets).GetField("_mainIsOrdered", PRIVATE_INSTANCE).SetValue(_weapon.Targets, true);
             SkipOpeningSpread();
             _weapon.Tick();
             TargetSelectionBatch batch = (TargetSelectionBatch)typeof(CombatAttackCoordinator)
@@ -610,7 +610,7 @@ namespace EmpireAtWar.Tests.Weapon
 
             Invoke("SortListedGroupsByDistance");
 
-            Assert.That((List<TargetGroup>)Field("_candidateGroups"), Is.EqualTo(new[] { main, near, far, main }));
+            Assert.That(_weapon.Candidates.Groups, Is.EqualTo(new[] { main, near, far, main }));
             AssertMatchesRebuild();
         }
 
@@ -630,7 +630,7 @@ namespace EmpireAtWar.Tests.Weapon
             Object.DestroyImmediate(dead.Units[0].Transform.gameObject);
 
             Assert.DoesNotThrow(() => Invoke("SortListedGroupsByDistance"));
-            Assert.That((List<TargetGroup>)Field("_candidateGroups"), Is.EqualTo(new[] { near, far, dead }));
+            Assert.That(_weapon.Candidates.Groups, Is.EqualTo(new[] { near, far, dead }));
         }
 
         private void AssertMatchesRebuild()
@@ -673,7 +673,7 @@ namespace EmpireAtWar.Tests.Weapon
             Assert.That(_weapon.HasTarget(facade), Is.False);
             TargetGroup respawned = new TargetGroup(health, facade, HardPointType.Any, null);
             _weapon.AddTarget(respawned, AttackType.Base);
-            Assert.That(((List<TargetGroup>)Field("_attackDataList")).Contains(respawned), Is.True);
+            Assert.That(_weapon.Targets.Listed.Contains(respawned), Is.True);
         }
 
         // Online clients build every target with one shared no-damage facade; each target must still be listed.
@@ -686,7 +686,7 @@ namespace EmpireAtWar.Tests.Weapon
             _weapon.AddTarget(first, AttackType.Base);
             _weapon.AddTarget(second, AttackType.Base);
 
-            List<TargetGroup> listed = (List<TargetGroup>)Field("_attackDataList");
+            List<TargetGroup> listed = _weapon.Targets.Listed;
             Assert.That(listed, Has.Member(first).And.Member(second));
         }
 
@@ -731,17 +731,17 @@ namespace EmpireAtWar.Tests.Weapon
 
         private List<(TargetGroup, IHardPointModel)> Candidates()
         {
-            int count = (int)Field("_candidateCount");
-            int[] slots = (int[])Field("_candidateSlots");
-            int[] groupIndices = (int[])Field("_candidateGroupIndices");
-            List<TargetGroup> groups = (List<TargetGroup>)Field("_candidateGroups");
+            int count = _weapon.CandidateCount;
+            int[] slots = _weapon.CandidateSlots;
+            int[] groupIndices = _weapon.CandidateGroupIndices;
+            List<TargetGroup> groups = _weapon.Candidates.Groups;
             List<(TargetGroup, IHardPointModel)> candidates = new List<(TargetGroup, IHardPointModel)>();
             for (int i = 0; i < count; i++)
                 candidates.Add((groups[groupIndices[i]], _coordinator.TargetUnits.GetUnit(slots[i])));
             return candidates;
         }
 
-        private bool IsDirty() => (bool)Field("_candidatesDirty");
+        private bool IsDirty() => _weapon.Candidates.IsDirty;
 
         private object Field(string name) => typeof(WeaponComponent).GetField(name, PRIVATE_INSTANCE).GetValue(_weapon);
 

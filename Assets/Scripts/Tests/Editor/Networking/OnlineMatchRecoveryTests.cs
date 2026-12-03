@@ -30,7 +30,7 @@ namespace EmpireAtWar.Tests.Editor
             _directory = Path.Combine(Path.GetTempPath(), "OnlineMatchRecoveryTests-" + Guid.NewGuid().ToString("N"));
             _store = new ReconnectSessionStore(_directory);
             _online = new OnlineMatchService(null, new OnlineRecoveryProgress(), new SteamPlatform(apiEnabled: false), new SkirmishLobbySetup());
-            Set("_recoveryStore", _store);
+            OnlineMatchServiceProbe.SetField(_online, OnlineMatchServiceProbe.RECONNECT_CLIENT, "_recoveryStore", _store);
             _previousTransport = Transport.active;
             _prepared = true;
             _transportObject = new GameObject("Recovery test transport");
@@ -112,9 +112,9 @@ namespace EmpireAtWar.Tests.Editor
             manager.autoCreatePlayer = false;
             manager.dontDestroyOnLoad = false;
             manager.runInBackground = false;
-            Set("_root", _transportObject);
-            Set("_manager", manager);
-            Set("_kcp", transport);
+            OnlineMatchServiceProbe.SetField(_online, OnlineMatchServiceProbe.TRANSPORT, "_root", _transportObject);
+            OnlineMatchServiceProbe.SetField(_online, OnlineMatchServiceProbe.TRANSPORT, "_manager", manager);
+            OnlineMatchServiceProbe.SetField(_online, OnlineMatchServiceProbe.TRANSPORT, "_kcp", transport);
             LobbyHelloMessage? hello = null;
             void Capture(NetworkDiagnostics.MessageInfo info)
             {
@@ -151,8 +151,9 @@ namespace EmpireAtWar.Tests.Editor
             SetProperty("Role", OnlineRole.Client);
             SetProperty("IsInBattle", true);
             Set("_clientLobby", 10UL);
-            Set("_root", _transportObject);
-            Set("_manager", _transportObject.AddComponent<OnlineNetworkManager>());
+            OnlineMatchServiceProbe.SetField(_online, OnlineMatchServiceProbe.TRANSPORT, "_root", _transportObject);
+            OnlineMatchServiceProbe.SetField(_online, OnlineMatchServiceProbe.TRANSPORT, "_manager",
+                _transportObject.AddComponent<OnlineNetworkManager>());
             int exits = 0;
             _online.HostLeft += () => exits++;
 
@@ -170,7 +171,8 @@ namespace EmpireAtWar.Tests.Editor
         {
             RememberSession();
             SetProperty("Role", OnlineRole.Client);
-            Set("_manager", _transportObject.AddComponent<OnlineNetworkManager>());
+            OnlineMatchServiceProbe.SetField(_online, OnlineMatchServiceProbe.TRANSPORT, "_manager",
+                _transportObject.AddComponent<OnlineNetworkManager>());
 
             _online.LeaveLobby();
 
@@ -189,7 +191,8 @@ namespace EmpireAtWar.Tests.Editor
             SetProperty("Role", OnlineRole.Client);
             SetProperty("IsInBattle", inBattle);
             Set("_recovering", recovering);
-            Set("_manager", _transportObject.AddComponent<OnlineNetworkManager>());
+            OnlineMatchServiceProbe.SetField(_online, OnlineMatchServiceProbe.TRANSPORT, "_manager",
+                _transportObject.AddComponent<OnlineNetworkManager>());
 
             _online.LeaveLobby();
 
@@ -205,11 +208,12 @@ namespace EmpireAtWar.Tests.Editor
             var record = new ReconnectSessionRecord { Transport = ReconnectTransport.Steam, Host = HOST,
                 SteamId = 99UL, MatchId = "match", Credential = "private-credential", SlotIndex = 1 };
             _store.Save(record);
-            Set("_recovery", record);
+            OnlineMatchServiceProbe.SetField(_online, OnlineMatchServiceProbe.RECONNECT_CLIENT, "_recovery", record);
             SetProperty("Role", OnlineRole.Client);
             Set("_awaitingSteamHost", true);
-            Set("_root", _transportObject);
-            Set("_manager", _transportObject.AddComponent<OnlineNetworkManager>());
+            OnlineMatchServiceProbe.SetField(_online, OnlineMatchServiceProbe.TRANSPORT, "_root", _transportObject);
+            OnlineMatchServiceProbe.SetField(_online, OnlineMatchServiceProbe.TRANSPORT, "_manager",
+                _transportObject.AddComponent<OnlineNetworkManager>());
 
             Invoke("JoinSteamHost", HOST);
 
@@ -232,11 +236,13 @@ namespace EmpireAtWar.Tests.Editor
         public void MatchCompletion_ClearsRecoveryAndReservation()
         {
             RememberSession();
-            Get<ReconnectReservations>("_reservations").MarkDisconnected(1, 0f);
+            OnlineMatchServiceProbe.GetField<ReconnectReservations>(_online, OnlineMatchServiceProbe.RECONNECT_HOST,
+                "_reservations").MarkDisconnected(1, 0f);
             _online.MarkMatchEnded();
             Assert.That(_online.HasRecovery, Is.False);
             Assert.That(_store.TryLoad(out _, out _), Is.False);
-            Assert.That(Get<ReconnectReservations>("_reservations").Expired(float.MaxValue), Is.Empty);
+            Assert.That(OnlineMatchServiceProbe.GetField<ReconnectReservations>(_online,
+                OnlineMatchServiceProbe.RECONNECT_HOST, "_reservations").Expired(float.MaxValue), Is.Empty);
         }
 
         // _recovering promises a saved record: SendHello reads _recovery.MatchId while it is set.
@@ -287,14 +293,16 @@ namespace EmpireAtWar.Tests.Editor
             string credential = lobby.GetReconnectCredential(7);
             NetworkServer.connections.Add(7, new NetworkConnectionToClient(7, "127.0.0.1"));
             _addedConnection = true;
-            Get<ReconnectReservations>("_reservations").MarkDisconnected(1, Time.unscaledTime - 301f);
+            OnlineMatchServiceProbe.GetField<ReconnectReservations>(_online, OnlineMatchServiceProbe.RECONNECT_HOST,
+                "_reservations").MarkDisconnected(1, Time.unscaledTime - 301f);
             int abandoned = 0;
             _online.PlayerAbandoned += _ => abandoned++;
 
-            Invoke("ExpireReservations");
+            OnlineMatchServiceProbe.Invoke(_online, OnlineMatchServiceProbe.RECONNECT_HOST, "ExpireReservations");
 
             Assert.That(lobby.TryGetMember(7, out _), Is.False);
-            Assert.That(Get<Dictionary<string, OnlineError>>("_revokedCredentials")[credential],
+            Assert.That(OnlineMatchServiceProbe.GetField<Dictionary<string, OnlineError>>(_online,
+                OnlineMatchServiceProbe.RECONNECT_HOST, "_revokedCredentials")[credential],
                 Is.EqualTo(OnlineError.ReconnectExpired));
             Assert.That(Get<List<(NetworkConnectionToClient Connection, float At)>>("_pendingKicks").Count,
                 Is.EqualTo(1));
@@ -307,7 +315,8 @@ namespace EmpireAtWar.Tests.Editor
             OnlineLobby lobby = HostBattle(7);
             string credential = lobby.GetReconnectCredential(7);
             var connection = new LeavingConnection(7);
-            var reservations = Get<ReconnectReservations>("_reservations");
+            var reservations = OnlineMatchServiceProbe.GetField<ReconnectReservations>(_online,
+                OnlineMatchServiceProbe.RECONNECT_HOST, "_reservations");
             reservations.MarkDisconnected(1, Time.unscaledTime);
             Get<HashSet<int>>("_loaded").Add(7);
             int abandoned = 0;
@@ -318,7 +327,8 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(connection.Disconnected, Is.True);
             Assert.That(lobby.TryGetMember(7, out _), Is.False);
             Assert.That(Get<HashSet<int>>("_loaded"), Has.No.Member(7));
-            Assert.That(Get<Dictionary<string, OnlineError>>("_revokedCredentials")[credential],
+            Assert.That(OnlineMatchServiceProbe.GetField<Dictionary<string, OnlineError>>(_online,
+                OnlineMatchServiceProbe.RECONNECT_HOST, "_revokedCredentials")[credential],
                 Is.EqualTo(OnlineError.ReconnectRejected));
             Assert.That(reservations.Expired(float.MaxValue), Is.Empty);
             Assert.That(abandoned, Is.EqualTo(1));
@@ -332,7 +342,8 @@ namespace EmpireAtWar.Tests.Editor
         {
             HostBattle();
             SetProperty("HasBegun", begun);
-            var reservations = Get<ReconnectReservations>("_reservations");
+            var reservations = OnlineMatchServiceProbe.GetField<ReconnectReservations>(_online,
+                OnlineMatchServiceProbe.RECONNECT_HOST, "_reservations");
             reservations.MarkDisconnected(1, Time.unscaledTime);
             if (loaded) Get<HashSet<int>>("_loaded").Add(1);
 
@@ -346,7 +357,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             SetProperty("Role", OnlineRole.Host);
             SetProperty("IsInBattle", true);
-            Set("_matchId", "match");
+            OnlineMatchServiceProbe.SetField(_online, OnlineMatchServiceProbe.RECONNECT_HOST, "_matchId", "match");
             OnlineLobby lobby = Get<OnlineLobby>("_lobby");
             lobby.Reset("Host", 0UL, 8);
             lobby.Add(connection, "Client", 0UL);
@@ -359,7 +370,7 @@ namespace EmpireAtWar.Tests.Editor
             var record = new ReconnectSessionRecord { Transport = ReconnectTransport.Kcp, Host = "127.0.0.1",
                 Port = 7777, MatchId = "match", Credential = "private-credential", SlotIndex = 1 };
             _store.Save(record);
-            Set("_recovery", record);
+            OnlineMatchServiceProbe.SetField(_online, OnlineMatchServiceProbe.RECONNECT_CLIENT, "_recovery", record);
         }
 
         private object Invoke(string method, params object[] arguments) => typeof(OnlineMatchService)

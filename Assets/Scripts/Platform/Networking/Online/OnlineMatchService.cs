@@ -1,18 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.IO;
 using System.Net;
 using System.Net.Sockets;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Networking.Online.Messages;
-using kcp2k;
 using Mirror;
-using Mirror.FizzySteam;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace EmpireAtWar.Platform.Networking
 {
@@ -35,41 +31,29 @@ namespace EmpireAtWar.Platform.Networking
         private readonly ISkirmishLobbySetup _lobbySetup;
         private readonly OnlineLobby _lobby = new OnlineLobby();
         private readonly HashSet<int> _loaded = new HashSet<int>();
-        private readonly ReconnectReservations _reservations = new ReconnectReservations();
-        private readonly Dictionary<string, OnlineError> _revokedCredentials = new Dictionary<string, OnlineError>();
         private readonly List<(NetworkConnectionToClient Connection, float At)> _pendingKicks =
             new List<(NetworkConnectionToClient, float)>();
-        private GameObject _root;
-        private OnlineNetworkManager _manager;
-        private KcpTransport _kcp;
-        private FizzySteamworks _fizzy;
-        private MultiplexTransport _multiplex;
+        private readonly OnlineTransport _transport;
+        private readonly ReconnectHost _reconnectHost;
+        private readonly ReconnectClient _reconnectClient;
         private string _battleJson;
         private bool _leaving;
         private bool _inLobby;
-        private ReconnectSessionStore _recoveryStore;
-        private ReconnectSessionRecord _recovery;
-        private string _matchId;
         private bool _matchEnded;
         private bool _recovering;
         private bool _localLoaded;
         private bool _awaitingSteamHost;
         private float _connectDeadline;
-        private float _recoveryDeadline;
-        private int _shownRecoverySeconds = -1;
-        private float _stopHostAt;
-        private float _stopClientAt;
         private int _attempt;
         private ReconnectTransport _clientTransport;
         private string _clientHost;
         private ulong _clientLobby;
 
-        public bool HasRecovery => _recovery != null;
-        public bool CanRejoinFromServerBrowser => HasRecovery && _recovery.Transport == ReconnectTransport.Steam &&
-            _recovery.LobbyId != 0 && _steam.IsInitialized && _recovery.SteamId == _steam.LocalSteamId;
-        public bool RecoveryFromStartup { get; private set; }
+        public bool HasRecovery => _reconnectClient.HasRecovery;
+        public bool CanRejoinFromServerBrowser => _reconnectClient.CanRejoinFromServerBrowser;
+        public bool RecoveryFromStartup => _reconnectClient.RecoveryFromStartup;
         public bool IsReconnecting => _recovering && Role == OnlineRole.Client && !HasBegun;
-        public string RecoveryStatus { get; private set; } = string.Empty;
+        public string RecoveryStatus => _reconnectClient.RecoveryStatus;
 
         public OnlineMatchService(IGameFlow gameCommand, OnlineRecoveryProgress recoveryProgress, SteamPlatform steam,
             ISkirmishLobbySetup lobbySetup)
@@ -78,7 +62,11 @@ namespace EmpireAtWar.Platform.Networking
             _gameCommand = gameCommand;
             _recoveryProgress = recoveryProgress;
             _steam = steam;
-            _recoveryStore = new ReconnectSessionStore(Application.persistentDataPath);
+            _transport = new OnlineTransport(steam, RegisterServerHandlers, OnServerDisconnect, RegisterClientHandlers,
+                OnClientDisconnect);
+            _reconnectHost = new ReconnectHost(_lobby, _loaded, Reject, BroadcastLobby,
+                player => PlayerAbandoned?.Invoke(player), BattleStartFor);
+            _reconnectClient = new ReconnectClient(steam);
         }
 
         public event Action Changed;
@@ -107,7 +95,7 @@ namespace EmpireAtWar.Platform.Networking
         public bool AllReady => _lobby.AllReady;
         public bool IsSteamLobby => _steam.InLobby;
         /// <summary>Host: the KCP port friends use with Join by IP.</summary>
-        public ushort Port => _kcp.Port;
+        public ushort Port => _transport.Port;
         public bool IsInBattle { get; private set; }
         public bool HasBegun { get; private set; }
         public int BattleGeneration { get; private set; }
@@ -129,17 +117,8 @@ namespace EmpireAtWar.Platform.Networking
 
         public void Initialize()
         {
-            try
-            {
-                if (_recoveryStore.TryLoad(out _recovery, out string error))
-                {
-                    RecoveryFromStartup = true;
-                    RecoveryStatus = "Rejoin previous match";
-                }
-                else if (!string.IsNullOrEmpty(error)) LastError = OnlineError.RecoveryRecordInvalid;
-            }
-            catch (IOException) { LastError = OnlineError.RecoveryStorageFailed; }
-            catch (UnauthorizedAccessException) { LastError = OnlineError.RecoveryStorageFailed; }
+            OnlineError recoveryError = _reconnectClient.LoadAtStartup();
+            if (recoveryError != OnlineError.None) LastError = recoveryError;
             if (StartSteam()) _steam.TryJoinFromLaunchArgs();
         }
 
@@ -162,7 +141,7 @@ namespace EmpireAtWar.Platform.Networking
             _steam.HostLobbyReady += OnSteamLobbyReady;
             _steam.InviteReceived += NotifyChanged;
             _steam.AvatarLoaded += NotifyChanged;
-            if (_root != null) ApplySteamTransport();
+            if (_transport.IsCreated) _transport.ApplySteamTransport();
             return true;
         }
 
@@ -176,51 +155,15 @@ namespace EmpireAtWar.Platform.Networking
                 _pendingKicks.RemoveAt(i);
             }
 
-            if (_stopHostAt > 0f && Time.unscaledTime >= _stopHostAt)
-            {
-                _stopHostAt = 0f;
-                _manager.StopHost();
-            }
-            if (_stopClientAt > 0f && Time.unscaledTime >= _stopClientAt)
-            {
-                _stopClientAt = 0f;
-                _manager.StopClient();
-            }
+            _transport.TickDelayedStops();
             if (Role == OnlineRole.Client && !IsInBattle && _connectDeadline > 0f &&
                 Time.unscaledTime >= _connectDeadline)
             {
                 Fail(OnlineError.ConnectionFailed);
                 DisconnectClient();
             }
-            if (IsReconnecting && _recoveryDeadline > 0f)
-            {
-                int seconds = Mathf.CeilToInt(Mathf.Max(0f, _recoveryDeadline - Time.unscaledTime));
-                // The countdown text changes once per second; rebuilding and notifying every frame only allocates.
-                if (seconds != _shownRecoverySeconds)
-                {
-                    _shownRecoverySeconds = seconds;
-                    RecoveryStatus = $"{(_localLoaded ? "Synchronizing" : "Loading battle")} - host allowed {seconds} s";
-                    NotifyChanged();
-                }
-            }
-            if (Role == OnlineRole.Host) ExpireReservations();
-        }
-
-        private void ExpireReservations()
-        {
-            if (_reservations.Count == 0) return;
-            foreach (int slot in _reservations.Expired(Time.unscaledTime))
-            {
-                LobbyMember member = _lobby.Members.First(candidate => candidate.SlotIndex == slot);
-                _revokedCredentials[_lobby.GetReconnectCredential(member.ConnectionId)] = OnlineError.ReconnectExpired;
-                _reservations.Remove(slot);
-                _lobby.RemoveAbandoned(slot);
-                _loaded.Remove(member.ConnectionId);
-                if (NetworkServer.connections.TryGetValue(member.ConnectionId, out NetworkConnectionToClient connection))
-                    Reject(connection, OnlineError.ReconnectExpired);
-                BroadcastLobby();
-                PlayerAbandoned?.Invoke(new PlayerId(slot));
-            }
+            if (IsReconnecting && _reconnectClient.TickCountdown(_localLoaded)) NotifyChanged();
+            if (Role == OnlineRole.Host) _reconnectHost.ExpireReservations();
         }
 
         public void LateDispose()
@@ -230,48 +173,11 @@ namespace EmpireAtWar.Platform.Networking
             if (Role == OnlineRole.Host) Leave();
             else if (Role == OnlineRole.Client) StopClientWithoutLeave();
             _steam.Shutdown();
-            if (_root != null) Object.Destroy(_root);
+            _transport.Destroy();
         }
 
         /// <summary>Creates the persistent network object; called when the player picks Online.</summary>
-        public void EnterOnline()
-        {
-            if (_stopHostAt > 0f)
-            {
-                _stopHostAt = 0f;
-                _manager.StopHost();
-            }
-            if (_stopClientAt > 0f)
-            {
-                _stopClientAt = 0f;
-                _manager.StopClient();
-            }
-            if (_root != null) return;
-            _root = new GameObject("OnlineNetwork");
-            _root.SetActive(false);
-            Object.DontDestroyOnLoad(_root);
-            _kcp = _root.AddComponent<KcpTransport>();
-            _fizzy = _root.AddComponent<FizzySteamworks>();
-            _multiplex = _root.AddComponent<MultiplexTransport>();
-            ApplySteamTransport();
-            _manager = _root.AddComponent<OnlineNetworkManager>();
-            _manager.autoCreatePlayer = false;
-            // Leave transport capacity for an authenticated rejoin before the old connection times out.
-            _manager.maxConnections = OnlineLobby.MAX_MEMBERS * 2;
-            _manager.transport = _kcp;
-            _manager.ServerStarted += RegisterServerHandlers;
-            _manager.ServerClientDisconnected += OnServerDisconnect;
-            _manager.ClientStarted += RegisterClientHandlers;
-            _manager.ClientDisconnected += OnClientDisconnect;
-            _root.SetActive(true);
-        }
-
-        // A Steam lobby host listens on direct IP and the Steam relay at once; Steam may start after this object exists.
-        private void ApplySteamTransport()
-        {
-            _fizzy.enabled = _steam.IsInitialized;
-            _multiplex.transports = _steam.IsInitialized ? new Transport[] { _kcp, _fizzy } : new Transport[] { _kcp };
-        }
+        public void EnterOnline() => _transport.EnterOnline();
 
         /// <summary>
         /// Hosts a Skirmish lobby reachable by IP; a <paramref name="steamLobby"/> (Steam required) is also listed in
@@ -284,12 +190,11 @@ namespace EmpireAtWar.Platform.Networking
             Leave();
             EnterOnline();
             ResetMatch(OnlineRole.Host);
-            _matchId = Guid.NewGuid().ToString("N");
+            _reconnectHost.BeginMatch();
             Mode = LobbyMode.Skirmish;
             int capacity = CapacityOf(Mode);
             _lobby.Reset(_steam.PersonaName, _steam.LocalSteamId, capacity);
-            _manager.UseTransport(steamLobby ? _multiplex : _kcp);
-            _manager.StartHost();
+            _transport.StartHost(steamLobby);
             if (steamLobby) _steam.CreateLobby(capacity, Mode.ToString());
             BroadcastLobby();
         }
@@ -320,11 +225,11 @@ namespace EmpireAtWar.Platform.Networking
 
         public void JoinByIp(string address)
         {
-            if (HasRecovery && _recovery.Transport == ReconnectTransport.Kcp &&
-                string.Equals(_recovery.Host, address, StringComparison.OrdinalIgnoreCase))
+            if (HasRecovery && _reconnectClient.Record.Transport == ReconnectTransport.Kcp &&
+                string.Equals(_reconnectClient.Record.Host, address, StringComparison.OrdinalIgnoreCase))
             {
                 EnterOnline();
-                if (_recovery.Port == _kcp.Port)
+                if (_reconnectClient.Record.Port == _transport.Port)
                 {
                     Reconnect();
                     return;
@@ -342,32 +247,31 @@ namespace EmpireAtWar.Platform.Networking
             _clientHost = host;
             _clientLobby = lobby;
             _connectDeadline = Time.unscaledTime + CONNECT_TIMEOUT_SECONDS;
-            _manager.UseTransport(transport == ReconnectTransport.Steam ? _fizzy : _kcp);
-            _manager.networkAddress = host;
-            _manager.StartClient();
+            _transport.StartClient(transport, host);
             NotifyChanged();
         }
 
         public void Reconnect()
         {
             if (!HasRecovery || IsReconnecting || Role != OnlineRole.None) return;
-            if (_recovery.Transport == ReconnectTransport.Steam && !_steam.IsInitialized)
+            if (_reconnectClient.Record.Transport == ReconnectTransport.Steam && !_steam.IsInitialized)
             {
                 Fail(OnlineError.SteamNotRunning);
                 return;
             }
-            if (_recovery.Transport == ReconnectTransport.Steam && _recovery.SteamId != _steam.LocalSteamId)
+            if (_reconnectClient.Record.Transport == ReconnectTransport.Steam &&
+                _reconnectClient.Record.SteamId != _steam.LocalSteamId)
             {
                 ClearRecovery();
                 Fail(OnlineError.ReconnectRejected);
                 return;
             }
             _recovering = true;
-            RecoveryStatus = "Connecting - checking session";
-            _recoveryDeadline = 0f;
+            _reconnectClient.RecoveryStatus = "Connecting - checking session";
+            _reconnectClient.SetDeadline(0f);
             EnterOnline();
-            _kcp.Port = _recovery.Port;
-            StartClient(_recovery.Transport, _recovery.Host, _recovery.LobbyId);
+            _transport.Port = _reconnectClient.Record.Port;
+            StartClient(_reconnectClient.Record.Transport, _reconnectClient.Record.Host, _reconnectClient.Record.LobbyId);
         }
 
         public void DismissRecovery()
@@ -382,7 +286,7 @@ namespace EmpireAtWar.Platform.Networking
         public void SuspendBattle()
         {
             if (Role != OnlineRole.Client || !IsInBattle || !HasRecovery || _matchEnded) return;
-            RecoveryFromStartup = false;
+            _reconnectClient.RecoveryFromStartup = false;
             ReturnToRecovery("You left the battle. Rejoin before the host's 5-minute window ends.");
         }
 
@@ -399,7 +303,7 @@ namespace EmpireAtWar.Platform.Networking
             _steam.ClearPresence();
             ResetMatch(OnlineRole.None);
             LastError = OnlineError.None;
-            RecoveryStatus = status;
+            _reconnectClient.RecoveryStatus = status;
             NotifyChanged();
         }
 
@@ -410,7 +314,7 @@ namespace EmpireAtWar.Platform.Networking
             _recovering = false;
             NetworkClient.OnConnectedEvent -= SendHello;
             _leaving = true;
-            _manager.StopClient();
+            _transport.StopClient();
             _leaving = false;
         }
 
@@ -431,7 +335,7 @@ namespace EmpireAtWar.Platform.Networking
                 Leave();
                 return;
             }
-            RecoveryStatus = "Reconnect to check the host's session, or Leave to dismiss it.";
+            _reconnectClient.RecoveryStatus = "Reconnect to check the host's session, or Leave to dismiss it.";
             CloseSession();
         }
 
@@ -448,16 +352,16 @@ namespace EmpireAtWar.Platform.Networking
                     if (connection != NetworkServer.localConnection)
                         connection.Send(new LobbyRejectedMessage { Reason = OnlineError.HostLeft });
                 // Allow the reliable announcement to flush before closing the transport.
-                _stopHostAt = Time.unscaledTime + KICK_DISCONNECT_DELAY;
+                _transport.StopHostAt(Time.unscaledTime + KICK_DISCONNECT_DELAY);
             }
             else if (Role == OnlineRole.Client)
             {
                 if (NetworkClient.isConnected)
                 {
                     NetworkClient.Send(new LobbyLeaveMessage());
-                    _stopClientAt = Time.unscaledTime + KICK_DISCONNECT_DELAY;
+                    _transport.StopClientAt(Time.unscaledTime + KICK_DISCONNECT_DELAY);
                 }
-                else _manager.StopClient();
+                else _transport.StopClient();
             }
             _steam.Leave();
             _steam.ClearPresence();
@@ -468,20 +372,16 @@ namespace EmpireAtWar.Platform.Networking
 
         private void ClearRecovery()
         {
-            // _recovering promises _recovery is set (SendHello reads _recovery.MatchId): clear both together.
-            _recovery = null;
+            // _recovering promises the record is set (SendHello reads its MatchId): clear both together.
             _recovering = false;
-            RecoveryFromStartup = false;
-            RecoveryStatus = string.Empty;
-            try { _recoveryStore.Clear(); }
-            catch (IOException) { LastError = OnlineError.RecoveryStorageFailed; }
-            catch (UnauthorizedAccessException) { LastError = OnlineError.RecoveryStorageFailed; }
+            OnlineError storageError = _reconnectClient.Clear();
+            if (storageError != OnlineError.None) LastError = storageError;
         }
 
         public void MarkMatchEnded()
         {
             _matchEnded = true;
-            _reservations.Clear();
+            _reconnectHost.ClearReservations();
             ClearRecovery();
         }
 
@@ -505,8 +405,8 @@ namespace EmpireAtWar.Platform.Networking
             if (!NetworkServer.connections.TryGetValue(connectionId, out NetworkConnectionToClient connection)) return;
             if (_lobby.TryGetMember(connectionId, out LobbyMember member))
             {
-                _revokedCredentials[_lobby.GetReconnectCredential(connectionId)] = OnlineError.Kicked;
-                _reservations.Remove(member.SlotIndex);
+                _reconnectHost.Revoke(_lobby.GetReconnectCredential(connectionId), OnlineError.Kicked);
+                _reconnectHost.RemoveReservation(member.SlotIndex);
                 if (IsInBattle) PlayerAbandoned?.Invoke(new PlayerId(member.SlotIndex));
             }
             _lobby.Remove(connectionId);
@@ -610,8 +510,8 @@ namespace EmpireAtWar.Platform.Networking
             if (Role == OnlineRole.Client)
             {
                 _localLoaded = true;
-                _shownRecoverySeconds = -1;
-                RecoveryStatus = "Synchronizing";
+                _reconnectClient.ResetCountdownText();
+                _reconnectClient.RecoveryStatus = "Synchronizing";
                 NetworkClient.Send(new BattleLoadedMessage());
                 NotifyChanged();
             }
@@ -627,8 +527,8 @@ namespace EmpireAtWar.Platform.Networking
             {
                 NetworkClient.Send(new BattleSynchronizedMessage());
                 _recovering = false;
-                RecoveryFromStartup = false;
-                RecoveryStatus = "Playing";
+                _reconnectClient.RecoveryFromStartup = false;
+                _reconnectClient.RecoveryStatus = "Playing";
             }
             BattleBegun?.Invoke();
             NotifyChanged();
@@ -659,10 +559,10 @@ namespace EmpireAtWar.Platform.Networking
         private void OnClientLeave(NetworkConnectionToClient connection, LobbyLeaveMessage message)
         {
             if (Role != OnlineRole.Host || !_lobby.TryGetMember(connection.connectionId, out LobbyMember member)) return;
-            _revokedCredentials[_lobby.GetReconnectCredential(connection.connectionId)] = OnlineError.ReconnectRejected;
+            _reconnectHost.Revoke(_lobby.GetReconnectCredential(connection.connectionId), OnlineError.ReconnectRejected);
             _lobby.Remove(connection.connectionId);
             _loaded.Remove(connection.connectionId);
-            _reservations.Remove(member.SlotIndex);
+            _reconnectHost.RemoveReservation(member.SlotIndex);
             if (IsInBattle) PlayerAbandoned?.Invoke(new PlayerId(member.SlotIndex));
             connection.Disconnect();
             BroadcastLobby();
@@ -671,10 +571,10 @@ namespace EmpireAtWar.Platform.Networking
         private void OnClientSynchronized(NetworkConnectionToClient connection, BattleSynchronizedMessage message)
         {
             if (Role != OnlineRole.Host) return;
-            ExpireReservations();
+            _reconnectHost.ExpireReservations();
             if (HasBegun && _loaded.Contains(connection.connectionId) &&
                 TryGetPlayer(connection.connectionId, out PlayerId player))
-                _reservations.Complete(player.Index);
+                _reconnectHost.CompleteReservation(player.Index);
         }
 
         private void RegisterClientHandlers()
@@ -707,8 +607,8 @@ namespace EmpireAtWar.Platform.Networking
             NetworkClient.OnConnectedEvent -= SendHello;
             NetworkClient.Send(new LobbyHelloMessage
                 { Name = _steam.PersonaName, Version = Application.version, SteamId = _steam.LocalSteamId,
-                    Protocol = LOBBY_PROTOCOL_VERSION, MatchId = _recovering ? _recovery.MatchId : string.Empty,
-                    Credential = _recovering ? _recovery.Credential : string.Empty });
+                    Protocol = LOBBY_PROTOCOL_VERSION, MatchId = _recovering ? _reconnectClient.Record.MatchId : string.Empty,
+                    Credential = _recovering ? _reconnectClient.Record.Credential : string.Empty });
         }
 
         private void OnHello(NetworkConnectionToClient connection, LobbyHelloMessage hello)
@@ -722,33 +622,13 @@ namespace EmpireAtWar.Platform.Networking
 
             if (!string.IsNullOrEmpty(hello.Credential))
             {
-                ExpireReservations();
-                if (hello.MatchId != _matchId || _matchEnded || !IsInBattle)
+                _reconnectHost.ExpireReservations();
+                if (hello.MatchId != _reconnectHost.MatchId || _matchEnded || !IsInBattle)
                 {
                     Reject(connection, OnlineError.MatchEnded);
                     return;
                 }
-                if (_revokedCredentials.TryGetValue(hello.Credential, out OnlineError revoked))
-                {
-                    Reject(connection, revoked);
-                    return;
-                }
-                if (!_lobby.TryRebind(hello.Credential, VerifiedSteamId(connection), hello.Name,
-                    connection.connectionId, out int slot, out int previousConnection))
-                {
-                    Reject(connection, OnlineError.ReconnectRejected);
-                    return;
-                }
-                if (!_reservations.TryAccept(slot, Time.unscaledTime))
-                    throw new InvalidOperationException("Expired reservations must be removed before rebind.");
-                _loaded.Remove(previousConnection);
-                if (previousConnection != connection.connectionId &&
-                    NetworkServer.connections.TryGetValue(previousConnection, out NetworkConnectionToClient stale))
-                    stale.Disconnect();
-                Debug.Log($"[Online] Rejoin accepted for slot {slot}; remaining {_reservations.Remaining(slot, Time.unscaledTime):F0}s.");
-                connection.Send(BattleStartFor(connection.connectionId, slot,
-                    _reservations.Remaining(slot, Time.unscaledTime)));
-                BroadcastLobby();
+                _reconnectHost.Rejoin(connection, hello);
                 return;
             }
             if (IsInBattle)
@@ -784,7 +664,7 @@ namespace EmpireAtWar.Platform.Networking
         private void OnClientLoaded(NetworkConnectionToClient connection, BattleLoadedMessage message)
         {
             if (Role != OnlineRole.Host) return;
-            ExpireReservations();
+            _reconnectHost.ExpireReservations();
             if (!IsInBattle || !_lobby.TryGetMember(connection.connectionId, out _)) return;
             if (!_loaded.Add(connection.connectionId)) return;
             ClientLoaded?.Invoke(connection);
@@ -798,7 +678,7 @@ namespace EmpireAtWar.Platform.Networking
             if (IsInBattle && _lobby.TryGetMember(connection.connectionId, out LobbyMember member))
             {
                 _lobby.MarkDisconnected(connection.connectionId);
-                if (member.SlotIndex >= 0 && !_matchEnded) _reservations.MarkDisconnected(member.SlotIndex, Time.unscaledTime);
+                if (member.SlotIndex >= 0 && !_matchEnded) _reconnectHost.MarkDisconnected(member.SlotIndex);
             }
             else
             {
@@ -823,18 +703,16 @@ namespace EmpireAtWar.Platform.Networking
         private void OnBattleStart(BattleStartMessage message)
         {
             _connectDeadline = 0f;
-            _recoveryDeadline = _recovering ? Time.unscaledTime + message.RecoverySeconds : 0f;
-            _shownRecoverySeconds = -1;
-            _recovery = new ReconnectSessionRecord
+            _reconnectClient.SetDeadline(_recovering ? Time.unscaledTime + message.RecoverySeconds : 0f);
+            _reconnectClient.ResetCountdownText();
+            OnlineError saveError = _reconnectClient.Save(new ReconnectSessionRecord
             {
-                Transport = _clientTransport, Host = _clientHost, Port = _kcp.Port, LobbyId = _clientLobby,
+                Transport = _clientTransport, Host = _clientHost, Port = _transport.Port, LobbyId = _clientLobby,
                 SteamId = _clientTransport == ReconnectTransport.Steam ? _steam.LocalSteamId : 0UL,
                 MatchId = message.MatchId, Credential = message.Credential, SlotIndex = message.LocalSlotIndex
-            };
-            try { _recoveryStore.Save(_recovery); }
-            catch (IOException) { Fail(OnlineError.RecoveryStorageFailed); }
-            catch (UnauthorizedAccessException) { Fail(OnlineError.RecoveryStorageFailed); }
-            RecoveryStatus = "Loading battle";
+            });
+            if (saveError != OnlineError.None) Fail(saveError);
+            _reconnectClient.RecoveryStatus = "Loading battle";
             BattleDefinition battle = JsonUtility.FromJson<BattleSetupSave>(message.SetupJson).Rebuild();
             // A start that arrives during a battle is the host's restart.
             IsReloading = IsInBattle;
@@ -854,7 +732,7 @@ namespace EmpireAtWar.Platform.Networking
             _attempt++;
             _awaitingSteamHost = false;
             _recovering = false;
-            if (HasRecovery) RecoveryStatus = "Reconnect to check the host's session, or Leave to dismiss it.";
+            if (HasRecovery) _reconnectClient.RecoveryStatus = "Reconnect to check the host's session, or Leave to dismiss it.";
             _steam.Leave();
             _steam.ClearPresence();
             ResetMatch(OnlineRole.None);
@@ -865,7 +743,7 @@ namespace EmpireAtWar.Platform.Networking
         private void DisconnectClient()
         {
             // Mirror's manager completes transport cleanup before this service resets its state.
-            _manager.StopClient();
+            _transport.StopClient();
             if (Role == OnlineRole.Client) OnClientDisconnect();
         }
 
@@ -874,19 +752,19 @@ namespace EmpireAtWar.Platform.Networking
             if (!_awaitingSteamHost) return;
             _awaitingSteamHost = false;
             // Keep the previous battle recoverable while joining an unrelated Steam lobby.
-            _recovering = HasRecovery && _recovery.Transport == ReconnectTransport.Steam &&
-                _recovery.LobbyId == _steam.LobbyId && _recovery.Host == hostSteamId;
+            _recovering = HasRecovery && _reconnectClient.Record.Transport == ReconnectTransport.Steam &&
+                _reconnectClient.Record.LobbyId == _steam.LobbyId && _reconnectClient.Record.Host == hostSteamId;
             if (_recovering)
             {
-                if (_recovery.SteamId != _steam.LocalSteamId)
+                if (_reconnectClient.Record.SteamId != _steam.LocalSteamId)
                 {
                     ClearRecovery();
                     Fail(OnlineError.ReconnectRejected);
                     DisconnectClient();
                     return;
                 }
-                _recoveryDeadline = 0f;
-                RecoveryStatus = "Connecting - checking session";
+                _reconnectClient.SetDeadline(0f);
+                _reconnectClient.RecoveryStatus = "Connecting - checking session";
             }
             StartClient(ReconnectTransport.Steam, hostSteamId, _steam.LobbyId);
         }
@@ -926,7 +804,7 @@ namespace EmpireAtWar.Platform.Networking
         private BattleStartMessage BattleStartFor(int connectionId, int slot, float recoverySeconds = 0f) =>
             new BattleStartMessage
             {
-                SetupJson = _battleJson, LocalSlotIndex = slot, MatchId = _matchId,
+                SetupJson = _battleJson, LocalSlotIndex = slot, MatchId = _reconnectHost.MatchId,
                 Credential = _lobby.GetReconnectCredential(connectionId), RecoverySeconds = recoverySeconds
             };
 
@@ -994,8 +872,7 @@ namespace EmpireAtWar.Platform.Networking
             LocalSlotIndex = -1;
             _loaded.Clear();
             _pendingKicks.Clear();
-            _reservations.Clear();
-            _revokedCredentials.Clear();
+            _reconnectHost.Reset();
             _matchEnded = false;
             _connectDeadline = 0f;
             if (role != OnlineRole.None) LastError = OnlineError.None;

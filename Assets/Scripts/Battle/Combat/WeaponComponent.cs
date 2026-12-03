@@ -19,11 +19,6 @@ namespace EmpireAtWar.Battle.Combat
     public class WeaponComponent: MonoComponent<WeaponModel>, IWeaponComponent, IInitializable, ITickable, IWeaponHitResolver,
         IWeaponFireEvents, IWeaponFacing, IRespawnable, IAutoPowerWeaponObserver, IWeaponTargetReplica, IArtilleryCapability
     {
-        // The ship stops a bit inside its range so hardpoints on the far side of the hull still reach.
-        private const float ENGAGE_RANGE_FACTOR = 0.8f;
-        // A hull too large for its range stops near hull contact, give or take navigation slack.
-        private const float CONTACT_ENGAGE_FACTOR = 1.15f;
-        private const float HARD_POINT_APPROACH_RANGE_FACTOR = 0.95f;
         // Continuous weapons such as beams land their damage in ticks this far apart.
         public const float DAMAGE_TICK_INTERVAL = 0.1f;
         // A hardpoint that found nothing to fire at waits a random time in this range before selecting again,
@@ -34,8 +29,6 @@ namespace EmpireAtWar.Battle.Combat
         internal const float OPENING_SPREAD = 0.75f;
         // How often listed enemies are re-sorted nearest first; ships stagger it so sorts spread across frames.
         private const float GROUP_SORT_INTERVAL = 1f;
-        // Facing weights are DPS in tenths, so the solver keeps integer scores.
-        private const float FACING_WEIGHT_SCALE = 10f;
         // A visible hostile ship within this multiple of the weapon range keeps heavy guns off strikecraft.
         private const float SHIP_CONTACT_RANGE_FACTOR = 1.25f;
 
@@ -65,51 +58,18 @@ namespace EmpireAtWar.Battle.Combat
         private ImpactEffects _impactPresenter;
         private ShotPoolPrewarmer _poolPrewarmer;
         private ArtilleryCapability _artillery;
-        private List<TargetGroup> _attackDataList = new List<TargetGroup>();
-        // Candidates in priority order: a hardpoint slot in the coordinator's target table and an index into
-        // _candidateGroups. A group's candidates are contiguous; groups without candidates are not listed.
-        private readonly List<TargetGroup> _candidateGroups = new List<TargetGroup>();
-        private int[] _candidateSlots = new int[16];
-        private int[] _candidateGroupIndices = new int[16];
-        private int _candidateCount;
-        private byte[] _groupEligibility = new byte[8];
-        private readonly HashSet<TargetGroup> _subscribedGroups = new HashSet<TargetGroup>();
-        // Groups whose target still had live hardpoints at the last rebuild. Destroyed hardpoints drop out
-        // lazily, so a group turning into a wreck needs one more rebuild to aim at its dead hardpoints.
-        private readonly HashSet<TargetGroup> _liveGroupsAtRebuild = new HashSet<TargetGroup>();
+        private readonly WeaponTargets _targets = new WeaponTargets();
+        private readonly WeaponCandidateTable _candidates = new WeaponCandidateTable();
+        private readonly WeaponReach _reach = new WeaponReach();
+        // One delegate for every group subscription, created on first use (tests build the component without Initialize).
+        private Action _groupDestroyedHandler;
         private readonly Dictionary<IHardPointModel, Vector3> _targetPositions = new Dictionary<IHardPointModel, Vector3>();
-        private readonly List<Vector3> _facingTargetPositions = new List<Vector3>();
-        private readonly List<Vector3> _approachPoints = new List<Vector3>();
-        private readonly List<IHardPointModel> _facingTargetUnits = new List<IHardPointModel>();
-        private IEntity _facingHealthEntity;
-        private IHealthModelObserver _facingHealth;
-        // Index = hardpoint: its firepower share when choosing the hull facing.
-        private int[] _facingWeights = Array.Empty<int>();
-        private readonly WeaponFacingSolver _facingSolver = new WeaponFacingSolver();
-        private TargetGroup _mainAttackData = null;
-        // The main target came from a direct attack order (AttackType.OrderedTarget). Written only by SetMainTarget
-        // together with _mainAttackData: a flag left set after its target cleared froze all target selection (2026-11-27).
-        private bool _mainIsOrdered;
-        // A visible hostile ship is near, refreshed with the group sort (see IgnoresStrikecraft).
-        private bool _shipsNear;
         private Transform _viewTransform;
         private float _groupSortAt;
-        // Scratch for re-sorting listed groups by distance.
-        private readonly List<TargetGroup> _sortedGroups = new List<TargetGroup>();
-        private readonly List<float> _groupDistances = new List<float>();
-        private int[] _groupStarts = new int[8];
-        private int[] _groupCounts = new int[8];
-        private int[] _sortSlots = new int[16];
-        private int[] _sortGroupIndices = new int[16];
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         private DebugRangeCircle _attackRangeCircle;
 #endif
 
-        private int _targetVersion;
-        // Target changes only mark candidates stale; the next reader rebuilds once for all of them.
-        private bool _candidatesDirty;
-        // The first candidate group is the main target's own block, added ahead of the listed groups.
-        private bool _hasMainBlock;
         // Index = hardpoint: when it may select a target again.
         private float[] _retryAt = Array.Empty<float>();
         // Destroyed targets fail every candidate check already, so their candidates are dropped in bulk.
@@ -121,8 +81,6 @@ namespace EmpireAtWar.Battle.Combat
         private bool _isInitialized;
         // Online client: targets come from the host (IWeaponTargetReplica); local AI, radar and order picks are ignored.
         private bool _followsHost;
-        // Attack-move: guns share out over the enemies they reach instead of all firing at one (see IsCrowded).
-        private bool _spreadsFire;
         // Index = hardpoint: the group its last salvo started on.
         private TargetGroup[] _engagedGroups = Array.Empty<TargetGroup>();
 
@@ -139,6 +97,14 @@ namespace EmpireAtWar.Battle.Combat
             _artillery == null ? 0f : _artillery.GetArtilleryRange(targetClass);
 
         public TargetPreference PreferredTarget { get; private set; }
+
+        internal WeaponTargets Targets => _targets;
+
+        internal WeaponCandidateTable Candidates => _candidates;
+
+        internal WeaponReach Reach => _reach;
+
+        private Action GroupDestroyedHandler => _groupDestroyedHandler ??= OnGroupDestroyed;
 
         [Inject]
         private void Construct(WeaponModel model, ISelectionModelObserver selection,
@@ -183,7 +149,7 @@ namespace EmpireAtWar.Battle.Combat
         {
             _isInitialized = true;
             _retryAt = new float[hardPoints.Count];
-            _facingWeights = new int[hardPoints.Count];
+            _reach.AllocateFacingWeights(hardPoints.Count);
             _engagedGroups = new TargetGroup[hardPoints.Count];
             _groupSortAt = Time.time + UnityEngine.Random.Range(0f, GROUP_SORT_INTERVAL);
             _attackCoordinator.Register(this);
@@ -202,7 +168,7 @@ namespace EmpireAtWar.Battle.Combat
                     .WithRangeMultiplier(rangeMultiplier)
                     .WithWarheadMultipliers(_warheadDamageMultiplier, _warheadReloadMultiplier);
                 profiles.Add(profile);
-                _facingWeights[i] = Mathf.Max(1, Mathf.RoundToInt(profile.DamagePerSecond * FACING_WEIGHT_SCALE));
+                _reach.SetFacingWeight(i, profile.DamagePerSecond);
                 hardPoint.SetData(profile, profile.Range, _damageMatrix.MissSpread,
                     this, _attackCoordinator, _modifiers, _impactPresenter, _missiles, _poolPrewarmer,
                     _attackerClass.IsStrikecraft());
@@ -258,7 +224,7 @@ namespace EmpireAtWar.Battle.Combat
             }
 
             _isReleased = true;
-            _spreadsFire = false;
+            _targets.SpreadsFire = false;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (_attackRangeCircle != null) { _attackRangeCircle.Destroy(); _attackRangeCircle = null; }
 #endif
@@ -274,21 +240,16 @@ namespace EmpireAtWar.Battle.Combat
                 hardPoint.ReleaseAttackSequence();
             }
 
-            foreach (TargetGroup group in _subscribedGroups)
-            {
-                group.Destroyed -= OnGroupDestroyed;
-            }
-            _subscribedGroups.Clear();
-            _liveGroupsAtRebuild.Clear();
-            _candidatesDirty = false;
+            _targets.UnsubscribeAll(GroupDestroyedHandler);
+            _candidates.ClearLiveGroups();
+            _candidates.ClearDirty();
             ReleaseCandidates();
-            // Native sweep buffers; a reused view reallocates them on its next Burst solve.
-            _facingSolver.Dispose();
+            _reach.Dispose();
             _targetPositions.Clear();
             _turningSalvos.Clear();
-            _attackDataList.Clear();
-            SetMainTarget(null, false);
-            _shipsNear = false;
+            _targets.Listed.Clear();
+            _targets.SetMainTarget(null, false);
+            _targets.ShipsNear = false;
         }
 
         private void OnModifiersChanged()
@@ -333,19 +294,20 @@ namespace EmpireAtWar.Battle.Combat
 
         public bool RemoveTargetsOf(long entityId, out AttackType? mainType)
         {
-            TargetGroup main = _mainAttackData;
+            TargetGroup main = _targets.Main;
             bool wasMain = main != null && main.TargetEntity.Id == entityId;
-            mainType = wasMain ? _mainIsOrdered ? AttackType.OrderedTarget : AttackType.MainTarget : (AttackType?)null;
+            mainType = wasMain ? _targets.IsMainOrdered ? AttackType.OrderedTarget : AttackType.MainTarget : (AttackType?)null;
             if (wasMain)
             {
-                SetMainTarget(null, false);
+                _targets.SetMainTarget(null, false);
             }
             bool removed = wasMain;
-            for (int i = _attackDataList.Count - 1; i >= 0; i--)
+            List<TargetGroup> listed = _targets.Listed;
+            for (int i = listed.Count - 1; i >= 0; i--)
             {
-                TargetGroup group = _attackDataList[i];
+                TargetGroup group = listed[i];
                 if (group.TargetEntity.Id != entityId) continue;
-                _attackDataList.RemoveAt(i);
+                listed.RemoveAt(i);
                 UnsubscribeIfUnused(group);
                 removed = true;
             }
@@ -363,12 +325,12 @@ namespace EmpireAtWar.Battle.Combat
             {
                 case AttackType.Base:
                 {
-                    if (HasSameSource(attackData))
+                    if (_targets.HasSameSource(attackData))
                     {
                         return;
                     }
 
-                    _attackDataList.Add(attackData);
+                    _targets.Listed.Add(attackData);
                     Subscribe(attackData);
                     AddGroupCandidates(attackData);
                     break;
@@ -376,14 +338,14 @@ namespace EmpireAtWar.Battle.Combat
                 case AttackType.MainTarget:
                 case AttackType.OrderedTarget:
                 {
-                    TargetGroup previousMain = _mainAttackData;
-                    SetMainTarget(attackData, attackType == AttackType.OrderedTarget);
+                    TargetGroup previousMain = _targets.Main;
+                    _targets.SetMainTarget(attackData, attackType == AttackType.OrderedTarget);
                     Subscribe(attackData);
 
-                    bool isListed = !HasSameSource(attackData);
+                    bool isListed = !_targets.HasSameSource(attackData);
                     if (isListed)
                     {
-                        _attackDataList.Add(attackData);
+                        _targets.Listed.Add(attackData);
                     }
 
                     UnsubscribeIfUnused(previousMain);
@@ -396,34 +358,14 @@ namespace EmpireAtWar.Battle.Combat
         private bool CanAcquire(TargetGroup group) =>
             !group.IsDestroyed && group.CanAcquireTarget && _visionService.IsVisible(_owner, group.TargetEntity);
 
-        private void SetMainTarget(TargetGroup attackData, bool isOrdered)
-        {
-            _mainAttackData = attackData;
-            _mainIsOrdered = isOrdered;
-        }
+        /// <inheritdoc cref="WeaponTargets.IgnoresStrikecraft"/>
+        internal bool IgnoresStrikecraft(WeaponHardPoint weapon) => _targets.IgnoresStrikecraft(weapon);
 
-        private bool IsStrikecraftOrdered => _mainIsOrdered && _mainAttackData.TargetClass.IsStrikecraft();
-
-        // The main target is a ship, or a visible hostile ship is near.
-        private bool IsEngagedWithShips =>
-            _shipsNear || _mainAttackData != null && !_mainAttackData.TargetClass.IsStrikecraft();
-
-        /// <summary>
-        /// Heavy guns (weapons built for ships) leave strikecraft to lasers and point defense while the ship fights a
-        /// ship or one is near. A direct attack order on strikecraft opens them to every gun.
-        /// </summary>
-        internal bool IgnoresStrikecraft(WeaponHardPoint weapon) =>
-            weapon.ShipsOnly ||
-            weapon.PreferredTarget == TargetPreference.Ships && IsEngagedWithShips && !IsStrikecraftOrdered;
-
-        /// <summary>An ordered strikecraft target comes first for heavy guns too; the main block leads the candidates.</summary>
+        /// <inheritdoc cref="WeaponTargets.GetSelectionPreference"/>
         internal TargetPreference GetSelectionPreference(WeaponHardPoint weapon) =>
-            IsStrikecraftOrdered && weapon.PreferredTarget == TargetPreference.Ships
-                ? TargetPreference.Any
-                : weapon.PreferredTarget;
+            _targets.GetSelectionPreference(weapon);
 
-        private bool CanEngage(WeaponHardPoint weapon, ShipClass targetClass) =>
-            weapon.CanEngage(targetClass) && (!targetClass.IsStrikecraft() || !IgnoresStrikecraft(weapon));
+        private bool CanEngage(WeaponHardPoint weapon, ShipClass targetClass) => _targets.CanEngage(weapon, targetClass);
 
         /// <summary>
         /// Updates whether a visible hostile ship is within <see cref="SHIP_CONTACT_RANGE_FACTOR"/> of the weapon
@@ -432,10 +374,10 @@ namespace EmpireAtWar.Battle.Combat
         private void RefreshShipsNear()
         {
             bool near = HasShipNear();
-            if (near == _shipsNear) return;
-            _shipsNear = near;
+            if (near == _targets.ShipsNear) return;
+            _targets.ShipsNear = near;
             // Picks captured under the old rule fall back at commit; waiting mounts select again now.
-            _targetVersion++;
+            _candidates.Bump();
             CancelWaits();
         }
 
@@ -444,9 +386,10 @@ namespace EmpireAtWar.Battle.Combat
             float range = AttackDistance * SHIP_CONTACT_RANGE_FACTOR;
             float rangeSquared = range * range;
             Vector3 origin = _viewTransform.position;
-            for (int i = 0; i < _attackDataList.Count; i++)
+            List<TargetGroup> listed = _targets.Listed;
+            for (int i = 0; i < listed.Count; i++)
             {
-                TargetGroup group = _attackDataList[i];
+                TargetGroup group = listed[i];
                 if (group.TargetClass.IsStrikecraft() || !CanAcquire(group)) continue;
                 Vector3 offset = group.TargetEntity.GetFacade<IEntityTransformFacade>().Transform.position - origin;
                 // Planar, like weapon range.
@@ -472,204 +415,28 @@ namespace EmpireAtWar.Battle.Combat
         }
 
         public float GetEngagementRange(ShipClass targetClass) =>
-            Model.GetEngagementRange(targetClass) * _modifiers.VisionMultiplier;
+            _reach.GetEngagementRange(Model, _modifiers, targetClass);
 
-        public bool HasEnoughRange(float distance, float contactDistance, ShipClass targetClass)
-        {
-            return distance <= Mathf.Max(GetEngagementRange(targetClass) * ENGAGE_RANGE_FACTOR,
-                contactDistance * CONTACT_ENGAGE_FACTOR);
-        }
+        public bool HasEnoughRange(float distance, float contactDistance, ShipClass targetClass) =>
+            _reach.HasEnoughRange(Model, _modifiers, distance, contactDistance, targetClass);
 
-        public bool IsWithinReach(float distance, float contactDistance, ShipClass targetClass)
-        {
-            return distance <= Mathf.Max(GetEngagementRange(targetClass), contactDistance * CONTACT_ENGAGE_FACTOR);
-        }
+        public bool IsWithinReach(float distance, float contactDistance, ShipClass targetClass) =>
+            _reach.IsWithinReach(Model, _modifiers, distance, contactDistance, targetClass);
 
-        public bool MainBatteryReaches(IEntity target, float contactDistance, float reachFactor, bool isHolding)
-        {
-            Vector3 pivot = _viewTransform.position;
-            Vector3 bearing = PlanarGeometry.Flatten(target.GetFacade<IEntityTransformFacade>().Transform.position - pivot);
-            if (bearing.sqrMagnitude <= Mathf.Epsilon) return true;
-            // How far the target would move toward the ship if the hulls closed to contact.
-            float bearingDistance = bearing.magnitude;
-            Vector3 toContact = bearing / bearingDistance * Mathf.Max(0f, bearingDistance - contactDistance);
+        public bool MainBatteryReaches(IEntity target, float contactDistance, float reachFactor, bool isHolding) =>
+            _reach.MainBatteryReaches(target, contactDistance, reachFactor, isHolding, _viewTransform, hardPoints,
+                _modifiers, _targets);
 
-            IHardPointModel focusedHardPoint = _mainAttackData != null && _mainAttackData.IsFocused &&
-                _mainAttackData.TargetEntity == target ? _mainAttackData.Units[0] : null;
-            CollectFacingTargets(target, FacingHealth(target), _facingTargetPositions, _facingTargetUnits,
-                focusedHardPoint);
-            if (_facingTargetPositions.Count == 0) return true;
+        public bool TryGetHardPointApproach(TargetGroup target, out Vector3 offset) =>
+            _reach.TryGetHardPointApproach(target, hardPoints, out offset);
 
-            // Main batteries share a forward sector: place each one where it sits with the bow turned at the target.
-            // Every main battery whose arc covers the target bow-on must reach it, so the ship closes until the whole
-            // forward battery fires. Mains that cannot bear bow-on, or would stay short even hull to hull, gain
-            // nothing from closing in and are skipped. A ship already holding keeps holding while the mains that reach
-            // carry at least half of the bearing main weight: one main dropping out at the range edge must not restart
-            // the approach every tick.
-            Quaternion bowOnTarget = Quaternion.FromToRotation(PlanarGeometry.Flatten(_viewTransform.forward), bearing);
-            ShipClass targetClass = target.Status.ShipClass;
-            bool hasMainBattery = false;
-            bool anyBearing = false;
-            bool anyReach = false;
-            int bearingWeight = 0;
-            int reachingWeight = 0;
-            for (int i = 0; i < hardPoints.Count; i++)
-            {
-                WeaponHardPoint mount = hardPoints[i];
-                if (!mount.IsMainBattery || !mount.CanContributeToFacing(targetClass, _modifiers) ||
-                    targetClass.IsStrikecraft() && IgnoresStrikecraft(mount)) continue;
+        public bool CanUseSiegeApproach(IEntity target) => _reach.CanUseSiegeApproach(_attackerClass, target);
 
-                hasMainBattery = true;
-                Transform mountTransform = mount.transform;
-                Vector3 origin = pivot + bowOnTarget * (mountTransform.position - pivot);
-                Quaternion parentRotation = bowOnTarget * mountTransform.parent.rotation;
-                float range = mount.MaxAttackDistance * reachFactor;
-                bool bears = false;
-                bool reaches = false;
-                bool reachesAtContact = false;
-                for (int j = 0; j < _facingTargetPositions.Count; j++)
-                {
-                    Vector3 point = _facingTargetPositions[j];
-                    bool inRange = PlanarGeometry.DistanceSquared(origin, point) <= range * range;
-                    anyReach |= inRange;
-                    if (!WeaponTargetSelector.TryCalculateAim(point, origin, parentRotation, float.PositiveInfinity,
-                            mount.MinYaw, mount.MaxYaw, out _, out _)) continue;
-                    bears = true;
-                    reaches |= inRange;
-                    reachesAtContact |= PlanarGeometry.DistanceSquared(origin, point - toContact) <= range * range;
-                    if (reaches) break;
-                }
+        public bool CanEngageMainWeapon(ShipClass targetClass, Vector3 position) =>
+            _reach.CanEngageMainWeapon(hardPoints, targetClass, position);
 
-                if (!bears || !reachesAtContact && !reaches) continue;
-                anyBearing = true;
-                if (!reaches && !isHolding) return false;
-                bearingWeight += _facingWeights[i];
-                if (reaches) reachingWeight += _facingWeights[i];
-            }
-
-            if (anyBearing) return reachingWeight * 2 >= bearingWeight;
-            // No main battery bears bow-on: fall back to any main reaching the target.
-            return !hasMainBattery || anyReach;
-        }
-
-        public bool TryGetHardPointApproach(TargetGroup target, out Vector3 offset)
-        {
-            offset = Vector3.zero;
-            target.RefreshStaleUnits();
-            ShipClass targetClass = target.TargetClass;
-            float closestGap = float.PositiveInfinity;
-            // Target points are read once: a capital pair is over a hundred mounts against as many points.
-            _approachPoints.Clear();
-            foreach (IHardPointModel point in target.Units)
-                if (target.CanTarget(point)) _approachPoints.Add(point.Position);
-            foreach (WeaponHardPoint weapon in hardPoints)
-            {
-                if (weapon.IsDestroyed || weapon.StrikecraftOnly || !weapon.CanEngage(targetClass)) continue;
-                float range = weapon.MaxAttackDistance;
-                Vector3 origin = weapon.transform.position;
-                for (int i = 0; i < _approachPoints.Count; i++)
-                {
-                    Vector3 direction = _approachPoints[i] - origin;
-                    direction.y = 0f;
-                    float distanceSquared = direction.sqrMagnitude;
-                    if (distanceSquared <= range * range)
-                    {
-                        offset = Vector3.zero;
-                        return true;
-                    }
-
-                    float closestDistance = range + closestGap;
-                    if (distanceSquared >= closestDistance * closestDistance) continue;
-                    float distance = Mathf.Sqrt(distanceSquared);
-                    closestGap = distance - range;
-                    offset = direction * ((distance - range * HARD_POINT_APPROACH_RANGE_FACTOR) / distance);
-                }
-            }
-
-            return closestGap < float.PositiveInfinity;
-        }
-
-        public bool CanUseSiegeApproach(IEntity target) =>
-            (_attackerClass == ShipClass.BattleCruiser || _attackerClass == ShipClass.Dreadnought) &&
-            target.TryGetFacade(out IStructureKindFacade structure) &&
-            SiegeDamage.IsEligibleTarget(structure.Kind);
-
-        public bool CanEngageMainWeapon(ShipClass targetClass, Vector3 position)
-        {
-            foreach (WeaponHardPoint weapon in hardPoints)
-                if (!weapon.IsDestroyed && !weapon.StrikecraftOnly && weapon.CanEngage(targetClass) &&
-                    PlanarGeometry.Distance(position, weapon.transform.position) <= weapon.MaxAttackDistance)
-                    return true;
-            return false;
-        }
-
-        public float GetFiringTurnAngle(IEntity target, Vector3 pivot, float? targetBearing = null)
-        {
-            if (_modifiers.IsIonDisabled || _modifiers.IsCloaked || target.IsCloaked()) return 0f;
-
-            _facingSolver.Clear();
-            IHardPointModel focusedHardPoint = _mainAttackData != null && _mainAttackData.IsFocused &&
-                _mainAttackData.TargetEntity == target ? _mainAttackData.Units[0] : null;
-            CollectFacingTargets(target, FacingHealth(target), _facingTargetPositions, _facingTargetUnits,
-                focusedHardPoint);
-            for (int i = 0; i < _facingTargetPositions.Count; i++)
-                _facingSolver.AddTarget(_facingTargetPositions[i] - pivot);
-
-            ShipClass targetClass = target.Status.ShipClass;
-            for (int i = 0; i < hardPoints.Count; i++)
-            {
-                WeaponHardPoint mount = hardPoints[i];
-                if (!mount.CanContributeToFacing(targetClass, _modifiers) ||
-                    targetClass.IsStrikecraft() && IgnoresStrikecraft(mount)) continue;
-
-                Transform mountTransform = mount.transform;
-                _facingSolver.AddMount(mountTransform.position - pivot, mountTransform.parent.rotation,
-                    mount.MaxAttackDistance, mount.MinYaw, mount.MaxYaw, _facingWeights[i], mount.IsMainBattery);
-            }
-
-            return _facingSolver.FindTurn(out _, targetBearing);
-        }
-
-        internal static void CollectFacingTargets(IEntity target, IHealthModelObserver health, List<Vector3> positions,
-            List<IHardPointModel> units, IHardPointModel focusedHardPoint = null)
-        {
-            positions.Clear();
-            if (health.IsDestroyed) return;
-            if (focusedHardPoint != null && !focusedHardPoint.IsDestroyed)
-            {
-                positions.Add(focusedHardPoint.Position);
-                return;
-            }
-
-            if (target.TryGetFacade(out IHardPointsFacade facade) && facade.HardPoints.Count > 0)
-            {
-                IReadOnlyList<IHardPointStatus> hardPoints = facade.HardPoints;
-                bool hasLiveHardPoints = health.HasLiveHardPoints;
-                for (int i = 0; i < hardPoints.Count; i++)
-                {
-                    IHardPointStatus point = hardPoints[i];
-                    if (point.IsInstalled && (!point.IsDestroyed || !hasLiveHardPoints))
-                        positions.Add(point.Position);
-                }
-                return;
-            }
-
-            health.CopyShipUnits(units);
-            for (int i = 0; i < units.Count; i++) positions.Add(units[i].Position);
-            units.Clear();
-        }
-
-        // One-entry cache: facing solves ask about the same target every tick (Q7 P18, no per-read facade scan).
-        // Pooled entities keep their health observer, so the cached pair stays valid across respawns.
-        private IHealthModelObserver FacingHealth(IEntity target)
-        {
-            if (!ReferenceEquals(target, _facingHealthEntity))
-            {
-                _facingHealthEntity = target;
-                _facingHealth = target.Health();
-            }
-            return _facingHealth;
-        }
+        public float GetFiringTurnAngle(IEntity target, Vector3 pivot, float? targetBearing = null) =>
+            _reach.GetFiringTurnAngle(target, pivot, targetBearing, hardPoints, _modifiers, _targets);
 
         public void ResetTarget()
         {
@@ -680,8 +447,8 @@ namespace EmpireAtWar.Battle.Combat
 
         private void ApplyReset()
         {
-            TargetGroup previousMain = _mainAttackData;
-            SetMainTarget(null, false);
+            TargetGroup previousMain = _targets.Main;
+            _targets.SetMainTarget(null, false);
             UnsubscribeIfUnused(previousMain);
             SwitchMainCandidates(null, false);
         }
@@ -693,50 +460,16 @@ namespace EmpireAtWar.Battle.Combat
         /// </summary>
         private void SwitchMainCandidates(TargetGroup newMain, bool isNewlyListed)
         {
-            _targetVersion++;
+            _candidates.Bump();
             CancelWaits();
-            if (_candidatesDirty) return;
+            if (_candidates.IsDirty) return;
 
-            if (_hasMainBlock) RemoveFirstGroup();
-            _hasMainBlock = false;
+            if (_candidates.HasMainBlock) _candidates.RemoveFirst(_attackCoordinator.TargetUnits);
+            _candidates.HasMainBlock = false;
             if (newMain == null) return;
             // A newly listed main is the newest listed group, so a rebuild lists it first after the main block.
-            if (isNewlyListed) PrependGroup(newMain);
-            _hasMainBlock = PrependGroup(newMain);
-        }
-
-        private bool PrependGroup(TargetGroup group)
-        {
-            int first = _candidateCount;
-            int groupCount = _candidateGroups.Count;
-            AddCandidates(group);
-            if (_candidateGroups.Count == groupCount) return false;
-
-            for (int i = 0; i < first; i++) _candidateGroupIndices[i]++;
-            for (int i = first; i < _candidateCount; i++) _candidateGroupIndices[i] = 0;
-            _candidateGroups.RemoveAt(groupCount);
-            _candidateGroups.Insert(0, group);
-            MoveBlockToStart(_candidateSlots, 0, first, _candidateCount);
-            MoveBlockToStart(_candidateGroupIndices, 0, first, _candidateCount);
-            return true;
-        }
-
-        private void RemoveFirstGroup()
-        {
-            TargetSelectionCapture targets = _attackCoordinator.TargetUnits;
-            int blockEnd = 0;
-            while (blockEnd < _candidateCount && _candidateGroupIndices[blockEnd] == 0)
-            {
-                targets.Release(_candidateSlots[blockEnd]);
-                blockEnd++;
-            }
-
-            int remaining = _candidateCount - blockEnd;
-            Array.Copy(_candidateSlots, blockEnd, _candidateSlots, 0, remaining);
-            Array.Copy(_candidateGroupIndices, blockEnd, _candidateGroupIndices, 0, remaining);
-            for (int i = 0; i < remaining; i++) _candidateGroupIndices[i]--;
-            _candidateCount = remaining;
-            _candidateGroups.RemoveAt(0);
+            if (isNewlyListed) _candidates.Prepend(newMain, _attackCoordinator.TargetUnits);
+            _candidates.HasMainBlock = _candidates.Prepend(newMain, _attackCoordinator.TargetUnits);
         }
 
         public void Tick()
@@ -774,29 +507,31 @@ namespace EmpireAtWar.Battle.Combat
 #endif
         }
 
-        internal int TargetVersion => _targetVersion;
-        internal int CandidateCount => _candidateCount;
-        internal int CandidateGroupCount => _candidateGroups.Count;
-        internal int[] CandidateSlots => _candidateSlots;
-        internal int[] CandidateGroupIndices => _candidateGroupIndices;
-        internal byte[] GroupEligibility => _groupEligibility;
+        internal int TargetVersion => _candidates.Version;
+        internal int CandidateCount => _candidates.Count;
+        internal int CandidateGroupCount => _candidates.Groups.Count;
+        // Read through on every call: a distance sort swaps the table's arrays.
+        internal int[] CandidateSlots => _candidates.Slots;
+        internal int[] CandidateGroupIndices => _candidates.GroupIndices;
+        internal byte[] GroupEligibility => _candidates.Eligibility;
 
         /// <summary>Whether the last prepared eligibility marked any group doomed.</summary>
         internal bool HasDoomedCandidates { get; private set; }
 
-        internal TargetGroup GetCandidateGroup(int index) => _candidateGroups[index];
+        internal TargetGroup GetCandidateGroup(int index) => _candidates.Groups[index];
 
         /// <summary>Readies this frame's candidates: rebuilds stale ones and decides each group's eligibility once.</summary>
         internal void PrepareTargetSelection(TargetSelectionCapture capture)
         {
             EnsureCandidates();
             HasDoomedCandidates = false;
-            for (int i = 0; i < _candidateGroups.Count; i++)
+            List<TargetGroup> groups = _candidates.Groups;
+            for (int i = 0; i < groups.Count; i++)
             {
-                TargetGroup group = _candidateGroups[i];
+                TargetGroup group = groups[i];
                 bool canAcquire = capture.CanAcquire(group, _owner, _visionService, out bool isWreck);
                 // A new wreck makes its destroyed hardpoints valid aim points again.
-                if (isWreck && _liveGroupsAtRebuild.Contains(group))
+                if (isWreck && _candidates.WasLiveAtRebuild(group))
                 {
                     AttackSequenceDiagnostics.RecordTargetInvalidation();
                     InvalidateCandidates();
@@ -805,7 +540,7 @@ namespace EmpireAtWar.Battle.Combat
                     : IsDoomed(group) ? WeaponTargetSelectionJob.GROUP_DOOMED
                     : WeaponTargetSelectionJob.GROUP_ELIGIBLE;
                 if (eligibility == WeaponTargetSelectionJob.GROUP_DOOMED) HasDoomedCandidates = true;
-                _groupEligibility[i] = eligibility;
+                _candidates.Eligibility[i] = eligibility;
             }
         }
 
@@ -813,10 +548,10 @@ namespace EmpireAtWar.Battle.Combat
         // Doomed groups are picked only when nothing else of the same preference is in reach; spread fire puts
         // crowded groups in that tier too.
         private bool IsDoomed(TargetGroup group) =>
-            !ReferenceEquals(group, _mainAttackData) &&
-            (_attackCoordinator.IsDoomed(group.TargetHealth) || _spreadsFire && IsCrowded(group));
+            !ReferenceEquals(group, _targets.Main) &&
+            (_attackCoordinator.IsDoomed(group.TargetHealth) || _targets.SpreadsFire && IsCrowded(group));
 
-        public void SetSpreadFire(bool spreads) => _spreadsFire = spreads;
+        public void SetSpreadFire(bool spreads) => _targets.SpreadsFire = spreads;
 
         // More of this ship's live guns on the group than an even share over every enemy it tracks.
         private bool IsCrowded(TargetGroup group)
@@ -830,7 +565,8 @@ namespace EmpireAtWar.Battle.Combat
                 if (ReferenceEquals(_engagedGroups[i], group)) onGroup++;
             }
 
-            int share = (liveGuns + _attackDataList.Count - 1) / Math.Max(1, _attackDataList.Count);
+            int listedCount = _targets.Listed.Count;
+            int share = (liveGuns + listedCount - 1) / Math.Max(1, listedCount);
             return onGroup > Math.Max(1, share);
         }
 
@@ -858,14 +594,14 @@ namespace EmpireAtWar.Battle.Combat
             IHardPointModel bestUnit = null;
             float bestDistanceSquared = float.PositiveInfinity;
             for (int pass = 0; pass < passes && bestUnit == null; pass++)
-            for (int i = 0; i < _candidateCount; i++)
+            for (int i = 0; i < _candidates.Count; i++)
             {
-                TargetGroup group = _candidateGroups[_candidateGroupIndices[i]];
+                TargetGroup group = _candidates.Groups[_candidates.GroupIndices[i]];
                 // A group's candidates are contiguous, so leaving the chosen group ends the search.
                 if (bestUnit != null && !ReferenceEquals(group, bestGroup)) break;
                 if (!WeaponTargetSelectionJob.MatchesPreference(pass, true, preference.Prefers(group.TargetClass)))
                     continue;
-                IHardPointModel unit = targets.GetUnit(_candidateSlots[i]);
+                IHardPointModel unit = targets.GetUnit(_candidates.Slots[i]);
                 if (!CanAcquire(group)) continue;
                 byte eligibility = IsDoomed(group)
                     ? WeaponTargetSelectionJob.GROUP_DOOMED
@@ -908,11 +644,11 @@ namespace EmpireAtWar.Battle.Combat
             if (_isReleased || weapon.IsDestroyed || weapon.IsBusy || _modifiers.IsCloaked) return;
 
             // Ship positions in the selection batch may be a few batches old, so the pick is re-aimed live.
-            if (_targetVersion != targetVersion || result.CandidateIndex >= 0 &&
+            if (_candidates.Version != targetVersion || result.CandidateIndex >= 0 &&
                 (!CanAcquire(group) || !CanEngage(weapon, group.TargetClass) || !IsTargetValid(group, unit) || unit.Generation != generation ||
                  !HasFiringSolution(weapon, unit.Position)))
             {
-                AttackSequenceDiagnostics.RecordTargetSelectionFallback(_targetVersion != targetVersion
+                AttackSequenceDiagnostics.RecordTargetSelectionFallback(_candidates.Version != targetVersion
                     ? WeaponTargetSelectionJob.FALLBACK_TARGET_VERSION
                     : WeaponTargetSelectionJob.FALLBACK_INVALID_CANDIDATE);
                 CommitTargetSelectionSerial(weapon);
@@ -1001,24 +737,15 @@ namespace EmpireAtWar.Battle.Combat
                 Time.time + UnityEngine.Random.Range(MIN_RETRY_INTERVAL, MAX_RETRY_INTERVAL);
         }
 
-        private void Subscribe(TargetGroup group)
-        {
-            if (!_subscribedGroups.Add(group)) return;
-            group.Destroyed += OnGroupDestroyed;
-        }
+        private void Subscribe(TargetGroup group) => _targets.Subscribe(group, GroupDestroyedHandler);
 
-        private void UnsubscribeIfUnused(TargetGroup group)
-        {
-            if (group == null || ReferenceEquals(group, _mainAttackData) || _attackDataList.Contains(group)) return;
-            if (!_subscribedGroups.Remove(group)) return;
-            group.Destroyed -= OnGroupDestroyed;
-        }
+        private void UnsubscribeIfUnused(TargetGroup group) => _targets.UnsubscribeIfUnused(group, GroupDestroyedHandler);
 
         // The version changes immediately so selections captured before the change fall back at commit.
         private void InvalidateCandidates()
         {
-            _targetVersion++;
-            _candidatesDirty = true;
+            _candidates.Bump();
+            _candidates.MarkDirty();
             CancelWaits();
         }
 
@@ -1033,17 +760,18 @@ namespace EmpireAtWar.Battle.Combat
         // list now; a stale group would otherwise match the new life by source and block its detection.
         private void OnGroupDestroyed()
         {
-            for (int i = _attackDataList.Count - 1; i >= 0; i--)
+            List<TargetGroup> listed = _targets.Listed;
+            for (int i = listed.Count - 1; i >= 0; i--)
             {
-                TargetGroup group = _attackDataList[i];
+                TargetGroup group = listed[i];
                 if (!group.IsDestroyed) continue;
-                _attackDataList.RemoveAt(i);
+                listed.RemoveAt(i);
                 UnsubscribeIfUnused(group);
                 AttackSequenceDiagnostics.RecordTargetInvalidation();
             }
 
             _destroyedGroups++;
-            if (_destroyedGroups * 2 >= _candidateGroups.Count) InvalidateCandidates();
+            if (_destroyedGroups * 2 >= _candidates.Groups.Count) InvalidateCandidates();
         }
 
         /// <summary>
@@ -1052,111 +780,20 @@ namespace EmpireAtWar.Battle.Combat
         /// </summary>
         private void AddGroupCandidates(TargetGroup group)
         {
-            _targetVersion++;
+            _candidates.Bump();
             CancelWaits();
-            if (_candidatesDirty) return;
+            if (_candidates.IsDirty) return;
 
-            int insertGroup = _hasMainBlock ? 1 : 0;
-            int insertAt = 0;
-            while (insertAt < _candidateCount && _candidateGroupIndices[insertAt] < insertGroup) insertAt++;
-            int first = _candidateCount;
-            AddCandidates(group);
-            if (_candidateCount == first) return;
-
-            for (int i = 0; i < first; i++)
-                if (_candidateGroupIndices[i] >= insertGroup) _candidateGroupIndices[i]++;
-            for (int i = first; i < _candidateCount; i++) _candidateGroupIndices[i] = insertGroup;
-            _candidateGroups.RemoveAt(_candidateGroups.Count - 1);
-            _candidateGroups.Insert(insertGroup, group);
-            MoveBlockToStart(_candidateSlots, insertAt, first, _candidateCount);
-            MoveBlockToStart(_candidateGroupIndices, insertAt, first, _candidateCount);
+            _candidates.InsertAfterMain(group, _attackCoordinator.TargetUnits);
         }
 
-        /// <summary>
-        /// Orders the listed groups nearest first behind the main target's block, so a ship without orders fires at
-        /// its closest enemy. Candidates keep their slots; only their order changes, so no target is re-acquired.
-        /// </summary>
-        private void SortListedGroupsByDistance()
-        {
-            if (_candidatesDirty) return;
-            int firstListed = _hasMainBlock ? 1 : 0;
-            int groupCount = _candidateGroups.Count;
-            if (groupCount - firstListed < 2) return;
-
-            Vector3 origin = _viewTransform.position;
-            _sortedGroups.Clear();
-            _groupDistances.Clear();
-            bool sorted = true;
-            for (int g = firstListed; g < groupCount; g++)
-            {
-                TargetGroup group = _candidateGroups[g];
-                // Destroyed groups wait for a lazy rebuild and their transforms may already be gone: sort them last.
-                float distance = float.PositiveInfinity;
-                if (!group.IsDestroyed)
-                {
-                    Vector3 offset = group.TargetEntity.GetFacade<IEntityTransformFacade>().Transform.position - origin;
-                    // Planar, like weapon range: ships on different height tiers sort by map distance.
-                    distance = offset.x * offset.x + offset.z * offset.z;
-                }
-                // Insertion sort: groups are few and usually still in order from the last sort.
-                int at = _groupDistances.Count;
-                while (at > 0 && _groupDistances[at - 1] > distance) at--;
-                if (at != _groupDistances.Count) sorted = false;
-                _groupDistances.Insert(at, distance);
-                _sortedGroups.Insert(at, group);
-            }
-
-            if (sorted) return;
-
-            if (_groupStarts.Length < groupCount)
-            {
-                Array.Resize(ref _groupStarts, groupCount * 2);
-                Array.Resize(ref _groupCounts, groupCount * 2);
-            }
-            Array.Clear(_groupCounts, 0, groupCount);
-            for (int i = _candidateCount - 1; i >= 0; i--)
-            {
-                _groupStarts[_candidateGroupIndices[i]] = i;
-                _groupCounts[_candidateGroupIndices[i]]++;
-            }
-
-            if (_sortSlots.Length < _candidateCount)
-            {
-                Array.Resize(ref _sortSlots, _candidateSlots.Length);
-                Array.Resize(ref _sortGroupIndices, _candidateSlots.Length);
-            }
-
-            int write = firstListed == 1 ? _groupCounts[0] : 0;
-            Array.Copy(_candidateSlots, _sortSlots, write);
-            Array.Copy(_candidateGroupIndices, _sortGroupIndices, write);
-            for (int s = 0; s < _sortedGroups.Count; s++)
-            {
-                int oldIndex = _candidateGroups.IndexOf(_sortedGroups[s], firstListed);
-                int newIndex = firstListed + s;
-                Array.Copy(_candidateSlots, _groupStarts[oldIndex], _sortSlots, write, _groupCounts[oldIndex]);
-                for (int i = 0; i < _groupCounts[oldIndex]; i++) _sortGroupIndices[write + i] = newIndex;
-                write += _groupCounts[oldIndex];
-            }
-
-            (_candidateSlots, _sortSlots) = (_sortSlots, _candidateSlots);
-            (_candidateGroupIndices, _sortGroupIndices) = (_sortGroupIndices, _candidateGroupIndices);
-            for (int s = 0; s < _sortedGroups.Count; s++) _candidateGroups[firstListed + s] = _sortedGroups[s];
-            // Selections captured against the old order fall back at commit.
-            _targetVersion++;
-        }
-
-        // Moves values[middle..end) in front of values[start..middle).
-        private static void MoveBlockToStart(int[] values, int start, int middle, int end)
-        {
-            Array.Reverse(values, start, middle - start);
-            Array.Reverse(values, middle, end - middle);
-            Array.Reverse(values, start, end - start);
-        }
+        /// <inheritdoc cref="WeaponCandidateTable.SortByDistance"/>
+        private void SortListedGroupsByDistance() => _candidates.SortByDistance(_viewTransform);
 
         private void EnsureCandidates()
         {
-            if (!_candidatesDirty) return;
-            _candidatesDirty = false;
+            if (!_candidates.IsDirty) return;
+            _candidates.ClearDirty();
             RebuildCandidates();
         }
 
@@ -1167,32 +804,33 @@ namespace EmpireAtWar.Battle.Combat
             {
             long rebuildStart = Stopwatch.GetTimestamp();
 #endif
-            _targetVersion++;
+            _candidates.Bump();
             _destroyedGroups = 0;
-            _liveGroupsAtRebuild.Clear();
+            _candidates.ClearLiveGroups();
             ReleaseCandidates();
-            if (_mainAttackData != null)
+            if (_targets.Main != null)
             {
-                if (_mainAttackData.IsDestroyed)
+                if (_targets.Main.IsDestroyed)
                 {
-                    TargetGroup destroyedMain = _mainAttackData;
-                    SetMainTarget(null, false);
+                    TargetGroup destroyedMain = _targets.Main;
+                    _targets.SetMainTarget(null, false);
                     UnsubscribeIfUnused(destroyedMain);
                     AttackSequenceDiagnostics.RecordTargetInvalidation();
                 }
                 else
                 {
-                    AddCandidates(_mainAttackData);
-                    _hasMainBlock = _candidateGroups.Count > 0;
+                    AddCandidates(_targets.Main);
+                    _candidates.HasMainBlock = _candidates.Groups.Count > 0;
                 }
             }
 
-            for (int i = _attackDataList.Count - 1; i >= 0; i--)
+            List<TargetGroup> listed = _targets.Listed;
+            for (int i = listed.Count - 1; i >= 0; i--)
             {
-                TargetGroup group = _attackDataList[i];
+                TargetGroup group = listed[i];
                 if (group.IsDestroyed)
                 {
-                    _attackDataList.RemoveAt(i);
+                    listed.RemoveAt(i);
                     UnsubscribeIfUnused(group);
                     AttackSequenceDiagnostics.RecordTargetInvalidation();
                     continue;
@@ -1208,57 +846,12 @@ namespace EmpireAtWar.Battle.Combat
 #endif
         }
 
-        private void AddCandidates(TargetGroup group)
-        {
-            group.RefreshStaleUnits();
-            if (group.TargetHealth.HasLiveHardPoints) _liveGroupsAtRebuild.Add(group);
-            TargetSelectionCapture targets = _attackCoordinator.TargetUnits;
-            int groupIndex = _candidateGroups.Count;
-            int firstCandidate = _candidateCount;
-            List<IHardPointModel> units = group.Units;
-            for (int i = 0; i < units.Count; i++)
-            {
-                IHardPointModel unit = units[i];
-                if (!group.CanTarget(unit)) continue;
-                if (_candidateCount == _candidateSlots.Length)
-                {
-                    Array.Resize(ref _candidateSlots, _candidateCount * 2);
-                    Array.Resize(ref _candidateGroupIndices, _candidateCount * 2);
-                }
-                _candidateSlots[_candidateCount] = targets.Acquire(unit, group.TargetHealth);
-                _candidateGroupIndices[_candidateCount] = groupIndex;
-                _candidateCount++;
-            }
+        private void AddCandidates(TargetGroup group) => _candidates.Add(group, _attackCoordinator.TargetUnits);
 
-            if (_candidateCount == firstCandidate) return;
-            _candidateGroups.Add(group);
-            if (_groupEligibility.Length < _candidateGroups.Count)
-                Array.Resize(ref _groupEligibility, _groupEligibility.Length * 2);
-        }
+        private void ReleaseCandidates() => _candidates.ReleaseAll(_attackCoordinator.TargetUnits);
 
-        private void ReleaseCandidates()
-        {
-            TargetSelectionCapture targets = _attackCoordinator.TargetUnits;
-            for (int i = 0; i < _candidateCount; i++) targets.Release(_candidateSlots[i]);
-            _candidateCount = 0;
-            _candidateGroups.Clear();
-            _hasMainBlock = false;
-        }
-
-        // Destroyed groups stay listed until the next rebuild; they no longer count as targets.
-        public bool HasTarget(IDamageableFacade healthFacade)
-        {
-            for (int i = 0; i < _attackDataList.Count; i++)
-                if (!_attackDataList[i].IsDestroyed && _attackDataList[i].IsFrom(healthFacade)) return true;
-            return false;
-        }
-
-        private bool HasSameSource(TargetGroup attackData)
-        {
-            for (int i = 0; i < _attackDataList.Count; i++)
-                if (!_attackDataList[i].IsDestroyed && attackData.SameSource(_attackDataList[i])) return true;
-            return false;
-        }
+        /// <inheritdoc cref="WeaponTargets.HasTarget"/>
+        public bool HasTarget(IDamageableFacade healthFacade) => _targets.HasTarget(healthFacade);
 
         private static Vector3 GetTargetPosition(Dictionary<IHardPointModel, Vector3> positions, IHardPointModel unit)
         {

@@ -33,10 +33,11 @@ namespace EmpireAtWar.Tests.Editor
             _directory = Path.Combine(Path.GetTempPath(), "ServerBrowserRecoveryTests-" + Guid.NewGuid().ToString("N"));
             _store = new ReconnectSessionStore(_directory);
             _online = new OnlineMatchService(null, new OnlineRecoveryProgress(), new SteamPlatform(apiEnabled: false), new SkirmishLobbySetup());
-            Set("_recoveryStore", _store);
+            OnlineMatchServiceProbe.SetField(_online, OnlineMatchServiceProbe.RECONNECT_CLIENT, "_recoveryStore", _store);
             _network = new GameObject("Server browser test manager");
             _network.SetActive(false);
-            Set("_manager", _network.AddComponent<OnlineNetworkManager>());
+            OnlineMatchServiceProbe.SetField(_online, OnlineMatchServiceProbe.TRANSPORT, "_manager",
+                _network.AddComponent<OnlineNetworkManager>());
             _cancelRouter = new UiCancelRouter(new CancelInput());
             _cancelRouter.Initialize();
             _ui = new PrefabUiService();
@@ -78,7 +79,7 @@ namespace EmpireAtWar.Tests.Editor
             var record = new ReconnectSessionRecord { Transport = ReconnectTransport.Kcp, Host = "127.0.0.1",
                 Port = 7777, MatchId = "match", Credential = "private-credential", SlotIndex = 1 };
             _store.Save(record);
-            Set("_recovery", record);
+            OnlineMatchServiceProbe.SetField(_online, OnlineMatchServiceProbe.RECONNECT_CLIENT, "_recovery", record);
         }
 
         private void Set<T>(string field, T value) => typeof(OnlineMatchService)

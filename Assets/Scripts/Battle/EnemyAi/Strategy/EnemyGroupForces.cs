@@ -1,5 +1,6 @@
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Players;
@@ -25,6 +26,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly TeamAiPicture _teamPicture;
         private readonly HostileIntelModel _intel;
         private readonly EnemyNearbyForces _nearby;
+        private readonly IReadOnlyList<IEnemyCaptureObjectiveSource> _captureSources;
+        private readonly IVisionService _vision;
+        private readonly HashSet<PlayerId> _livingAllies = new HashSet<PlayerId>();
         // ForceCompositionBuilder consumes these predicates synchronously.
         private readonly Predicate<GameEntity> _includeReachableOwn;
         private readonly Predicate<HostileSighting> _includeReachableHostile;
@@ -34,8 +38,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool _reachUnlimited;
 
         public EnemyGroupForces(PlayerSlot owner, IPlayerRoster playerRoster, ForceCompositionBuilder forceBuilder,
-            AiWorldSnapshot worldSnapshot, TeamAiPicture teamPicture, HostileIntelModel intel, EnemyNearbyForces nearby)
+            AiWorldSnapshot worldSnapshot, TeamAiPicture teamPicture, HostileIntelModel intel, EnemyNearbyForces nearby,
+            IReadOnlyList<IEnemyCaptureObjectiveSource> captureSources, IVisionService vision)
         {
+            _captureSources = captureSources;
+            _vision = vision;
             _owner = owner;
             _playerRoster = playerRoster;
             _forceBuilder = forceBuilder;
@@ -84,6 +91,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal HashSet<long> ReachExcluded { get; } = new HashSet<long>();
         internal float OwnCredits { get; set; }
         internal float HostileIncomeCredits { get; set; }
+        /// <summary>This player's share of the team income, from the last <see cref="GetHostileEconomyPressure"/>.</summary>
+        internal float OwnIncome { get; private set; }
+        /// <summary>This player's share of the focus enemy team's estimated income; 0 with no focus enemy.</summary>
+        internal float HostileIncome { get; private set; }
 
         /// <summary>Why the capture objective was chosen or dropped; capture selection and route safety append to it.</summary>
         internal string CaptureReason { get; set; }
@@ -162,6 +173,62 @@ namespace EmpireAtWar.Battle.EnemyAi
                 unlimited ? float.PositiveInfinity : EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS,
                 EnemyFleetRating.REACH_WINDOW_SECONDS);
             _teamPicture.BuildKnownFromConfident(ReachHostileForce, _includeReachableHostile);
+        }
+
+        /// <summary>
+        /// Credits each side turns into ships within the reach window (W63 addendum): own bank and income limited by the
+        /// free unit capacity; hostile income only (bank and capacity unknown), after the same build delay.
+        /// </summary>
+        internal void UpdateReinforcementCredits(EnemyReinforcementBudget budget)
+        {
+            OwnCredits = budget.CreditsWithin(OwnIncome, EnemyFleetRating.REACH_WINDOW_SECONDS);
+            HostileIncomeCredits = new EnemyReinforcementBudget(0f, float.PositiveInfinity, budget.ReadySeconds)
+                .CreditsWithin(HostileIncome, EnemyFleetRating.REACH_WINDOW_SECONDS);
+        }
+
+        /// <summary>
+        /// Hostile over team income (clamped 1–2; telemetry only since W63). Sets the per-player income shares of both
+        /// sides that the reach rating turns into reinforcements.
+        /// </summary>
+        internal float GetHostileEconomyPressure(PlayerId enemy)
+        {
+            // Base income provides a floor before the first mines are scouted.
+            const float BASE_INCOME_ESTIMATE = 15f;
+            const float UNDEVELOPED_MINE_VALUE = 2f;
+            float alliedIncome = BASE_INCOME_ESTIMATE;
+            foreach (AiWorldSnapshot.Entry structure in _worldSnapshot.RaidStructures)
+                if (structure.IsMiningFacility && _playerRoster.IsAllied(_owner.Id, structure.Owner) &&
+                    !structure.Entity.Status.IsDestroyed)
+                    alliedIncome += structure.Entity.GetFacade<IMiningFacilityFacade>().GrossIncome;
+            int livingAllies = Mathf.Max(1, CountLivingAlliedPlayers());
+            OwnIncome = alliedIncome / livingAllies;
+            HostileIncome = 0f;
+            if (enemy.IsNone) return 1f;
+
+            float hostileIncome = BASE_INCOME_ESTIMATE;
+            foreach (HostileSighting mine in _intel.Mines)
+                if (_playerRoster.IsAllied(enemy, mine.Owner)) hostileIncome += mine.Income;
+            foreach (IEnemyCaptureObjectiveSource source in _captureSources)
+            {
+                if (source is not EnemySiteObjectives sites) continue;
+                var claims = sites.CountKnownMineClaims(enemy, _vision);
+                alliedIncome += claims.Allied * UNDEVELOPED_MINE_VALUE;
+                hostileIncome += claims.Hostile * UNDEVELOPED_MINE_VALUE;
+            }
+
+            // Each allied AI faces its share of the enemy team's unseen fleet; the pressure ratio stays team-wide.
+            OwnIncome = alliedIncome / livingAllies;
+            HostileIncome = hostileIncome / livingAllies;
+            return Mathf.Clamp(hostileIncome / alliedIncome, 1f, 2f);
+        }
+
+        private int CountLivingAlliedPlayers()
+        {
+            _livingAllies.Clear();
+            foreach (AiWorldSnapshot.Entry station in _worldSnapshot.Bases)
+                if (_playerRoster.IsAllied(_owner.Id, station.Owner) && !station.Entity.Status.IsDestroyed)
+                    _livingAllies.Add(station.Owner);
+            return _livingAllies.Count;
         }
 
         private bool IncludeReachableOwn(GameEntity entity) =>

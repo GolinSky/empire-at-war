@@ -30,7 +30,7 @@ namespace EmpireAtWar.Tests.Editor
             _directory = Path.Combine(Path.GetTempPath(), "OnlineBattleLifetimeTests-" + Guid.NewGuid().ToString("N"));
             _store = new ReconnectSessionStore(_directory);
             _online = new OnlineMatchService(null, new OnlineRecoveryProgress(), new SteamPlatform(apiEnabled: false), new SkirmishLobbySetup());
-            Set("_recoveryStore", _store);
+            OnlineMatchServiceProbe.SetField(_online, OnlineMatchServiceProbe.RECONNECT_CLIENT, "_recoveryStore", _store);
             RememberSession();
             _state = new ReplayNotifier<BattleState>(BattleState.Running);
             _lifetime = new OnlineBattleLifetime(_online, _state);
@@ -74,11 +74,13 @@ namespace EmpireAtWar.Tests.Editor
         {
             _network = new GameObject("Lifetime test manager");
             _network.SetActive(false);
-            Set("_manager", _network.AddComponent<OnlineNetworkManager>());
+            OnlineMatchServiceProbe.SetField(_online, OnlineMatchServiceProbe.TRANSPORT, "_manager",
+                _network.AddComponent<OnlineNetworkManager>());
             Set("<Role>k__BackingField", OnlineRole.Client);
             Set("<IsInBattle>k__BackingField", true);
             Set("<HasBegun>k__BackingField", battleBegun);
-            Set("<RecoveryFromStartup>k__BackingField", !battleBegun);
+            OnlineMatchServiceProbe.SetField(_online, OnlineMatchServiceProbe.RECONNECT_CLIENT,
+                "<RecoveryFromStartup>k__BackingField", !battleBegun);
             int exits = 0;
             _online.HostLeft += () => exits++;
             var stateField = typeof(NetworkClient).GetField("connectState", BindingFlags.Static | BindingFlags.NonPublic);
@@ -182,7 +184,7 @@ namespace EmpireAtWar.Tests.Editor
             var record = new ReconnectSessionRecord { Transport = ReconnectTransport.Kcp, Host = "127.0.0.1",
                 Port = 7777, MatchId = "match", Credential = "private-credential", SlotIndex = 1 };
             _store.Save(record);
-            Set("_recovery", record);
+            OnlineMatchServiceProbe.SetField(_online, OnlineMatchServiceProbe.RECONNECT_CLIENT, "_recovery", record);
         }
 
         private void Set<T>(string field, T value) => typeof(OnlineMatchService)
