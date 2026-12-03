@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using UnityEngine.UIElements;
-using EmpireAtWar.Entities.Units;
+using EmpireAtWar.Battle.Entities;
 
 namespace EmpireAtWar.Editor.Balance
 {

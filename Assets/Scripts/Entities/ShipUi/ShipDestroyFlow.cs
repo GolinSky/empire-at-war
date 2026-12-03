@@ -1,7 +1,6 @@
 using System;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Controllers.Game;
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Services.PlayerCommands;

@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.ReinforcementZones;
 using EmpireAtWar.Services.ShipAbilities.Abilities;

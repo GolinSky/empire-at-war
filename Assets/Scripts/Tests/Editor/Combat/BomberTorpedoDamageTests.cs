@@ -1,5 +1,5 @@
 using EmpireAtWar.Battle.Combat;
-using EmpireAtWar.Entities.Units;
+using EmpireAtWar.Battle.Entities;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
+using EmpireAtWar.Battle.Entities;
 using NUnit.Framework;
 using UnityEngine;
 using Object = UnityEngine.Object;

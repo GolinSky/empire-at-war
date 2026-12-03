@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.Squadrons;
-using EmpireAtWar.Models.Factions;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.Mvc;
 

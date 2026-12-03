@@ -1,10 +1,8 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Controllers.Game;
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.BaseEntity.Orders;
 using EmpireAtWar.Entities.UnitActions;
-using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.UnitOrders;
 

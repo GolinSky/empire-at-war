@@ -2,7 +2,7 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
 using EmpireAtWar.Models.Players;
 using UnityEngine;
-using GameEntity = EmpireAtWar.Entities.BaseEntity.IEntity;
+using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 
 namespace EmpireAtWar.Services.Enemy
 {

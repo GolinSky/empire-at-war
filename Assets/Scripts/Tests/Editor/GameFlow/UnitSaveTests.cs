@@ -6,8 +6,6 @@ using EmpireAtWar.Components.Ship.Movement;
 using EmpireAtWar.Entities.BaseEntity.Orders;
 using EmpireAtWar.Entities.Ship.EntityFacades;
 using EmpireAtWar.Entities.Squadrons;
-using EmpireAtWar.Entities.Units;
-using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Saves;
 using EmpireAtWar.Utils;

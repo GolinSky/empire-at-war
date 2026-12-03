@@ -1,4 +1,5 @@
 using System;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Components.Ship.Movement;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.VContainer;
@@ -6,7 +7,6 @@ using EmpireAtWar.Entities.Ship.Data;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Factory;
-using EmpireAtWar.Services.IdGeneration;
 using UnityEngine;
 using VContainer.Unity;
 

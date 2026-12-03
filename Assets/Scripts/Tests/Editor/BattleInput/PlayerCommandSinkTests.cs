@@ -1,16 +1,13 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Components.Hangar;
 using EmpireAtWar.Controllers.Game;
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.BaseEntity.Orders;
 using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Entities.Squadrons;
 using EmpireAtWar.Entities.UnitActions;
-using EmpireAtWar.Entities.Units;
-using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Networking.Messages;
 using EmpireAtWar.Services.PlayerCommands;

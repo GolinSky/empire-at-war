@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Networking.Messages;
 using Mirror;

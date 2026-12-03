@@ -354,7 +354,7 @@ public static class BuildRepairSatellite
             var serializedRing = new SerializedObject(ringView);
             serializedRing.FindProperty("ring").objectReferenceValue = line;
             serializedRing.ApplyModifiedPropertiesWithoutUndo();
-            var bindings = new SerializedObject(view.GetComponent<EmpireAtWar.Entities.BaseEntity.EntityBindings>());
+            var bindings = new SerializedObject(view.GetComponent<EmpireAtWar.Battle.Entities.EntityBindings>());
             bindings.FindProperty("<RepairRange>k__BackingField").objectReferenceValue = ringView;
             bindings.ApplyModifiedPropertiesWithoutUndo();
             PrefabUtility.SaveAsPrefabAsset(view, viewPath);

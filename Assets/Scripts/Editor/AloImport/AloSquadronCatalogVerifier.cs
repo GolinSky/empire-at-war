@@ -1,5 +1,5 @@
 using System;
-using EmpireAtWar.Entities.Squadrons;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.Squadrons.Data;
 using EmpireAtWar.Repository.Data;
 using Newtonsoft.Json.Linq;

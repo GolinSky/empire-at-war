@@ -1,4 +1,4 @@
-using EmpireAtWar.Entities.BaseEntity;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.MiningFacility;
 using EmpireAtWar.Models.Players;
 

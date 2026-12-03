@@ -1,5 +1,5 @@
 using System.Linq;
-using EmpireAtWar.Entities.BaseEntity;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
 using EmpireAtWar.Models.Players;

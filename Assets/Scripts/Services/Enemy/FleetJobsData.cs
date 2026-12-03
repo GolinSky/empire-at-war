@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan;
 using EmpireAtWar.Entities.Squadrons;
-using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Mvc;
 using UnityEngine;

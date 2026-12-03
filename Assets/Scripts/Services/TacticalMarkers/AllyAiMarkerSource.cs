@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Models.Players;

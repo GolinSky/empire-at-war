@@ -1,4 +1,4 @@
-using EmpireAtWar.Entities.Squadrons;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Models.Factions;
 
 namespace EmpireAtWar.Controllers.Factions

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Models.Players;
 using System.Threading;
 using EmpireAtWar.Commands.Game;
@@ -10,7 +11,6 @@ using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.Planet;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Services.Input;
-using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Services.Battle;
 using EmpireAtWar.Services.Saves;
 using NUnit.Framework;

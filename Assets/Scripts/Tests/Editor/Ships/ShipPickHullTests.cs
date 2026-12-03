@@ -1,10 +1,10 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Editor;
 using EmpireAtWar.Editor.AI;
 using EmpireAtWar.Entities.Ship.Data;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
-using EmpireAtWar.Entities.Units;
 
 namespace EmpireAtWar.Tests.Editor
 {

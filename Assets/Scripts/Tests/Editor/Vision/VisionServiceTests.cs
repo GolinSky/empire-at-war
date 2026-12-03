@@ -1,9 +1,8 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Models.Players;
 using System.Collections.Generic;
 using EmpireAtWar.Entities.Ship.EntityFacades;
-using EmpireAtWar.Entities.BaseEntity;
 using NUnit.Framework;
 using UnityEngine;
 

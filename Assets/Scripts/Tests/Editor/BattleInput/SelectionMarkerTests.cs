@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Components.Ship.Selection;
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
-using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Selection;
 using EmpireAtWar.Services.Battle;
 using EmpireAtWar.Services.Selection;

@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using EmpireAtWar.Entities.Squadrons;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Mvc;
 using UnityEngine;
 

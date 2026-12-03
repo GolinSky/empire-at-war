@@ -1,6 +1,5 @@
 using System;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.BaseEntity.Orders;
 using UnityEngine;
 

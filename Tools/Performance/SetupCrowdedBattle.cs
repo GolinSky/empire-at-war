@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Commands.Game;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Entities.Game;
@@ -9,9 +10,6 @@ using EmpireAtWar.Services.VContainer;
 using UnityEngine;
 using VContainer;
 using System.Linq;
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
-using EmpireAtWar.Entities.Units;
 
 public static class SetupCrowdedBattle
 {

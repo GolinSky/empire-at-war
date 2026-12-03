@@ -1,14 +1,12 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Components.Selection.Marquee;
 using EmpireAtWar.Components.Ship.Health.HardPointOverlay;
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.BaseEntity.Orders;
 using EmpireAtWar.Entities.CinematicCamera.Model;
-using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Battle;
 using EmpireAtWar.Services.Camera;

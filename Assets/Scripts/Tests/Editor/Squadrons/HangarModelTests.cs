@@ -4,8 +4,6 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Components.Hangar;
-using EmpireAtWar.Entities.Squadrons;
-using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Networking;
 using EmpireAtWar.Services.Squadrons;

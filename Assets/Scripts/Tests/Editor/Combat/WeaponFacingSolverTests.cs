@@ -1,6 +1,5 @@
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Entities.Units;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

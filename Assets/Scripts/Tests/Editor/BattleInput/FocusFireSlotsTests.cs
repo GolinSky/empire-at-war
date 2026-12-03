@@ -1,9 +1,8 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.Squadrons;
-using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.UnitOrders;
 using NUnit.Framework;

@@ -1,4 +1,5 @@
 using System;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Player;
 using EmpireAtWar.Models.Players;
@@ -6,7 +7,6 @@ using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Entities.DefendPlatform;
 using EmpireAtWar.Entities.MiningFacility;
 using EmpireAtWar.Models.Economy;
-using EmpireAtWar.Services.IdGeneration;
 using UnityEngine;
 using DefendPlatformEntity = EmpireAtWar.Entities.DefendPlatform.DefendPlatform;
 using MiningFacilityEntity = EmpireAtWar.Entities.MiningFacility.MiningFacility;

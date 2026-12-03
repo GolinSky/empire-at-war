@@ -1,6 +1,6 @@
 using System.Collections.Generic;
-using EmpireAtWar.Entities.Units;
 using UnityEngine;
+using EmpireAtWar.Battle.Entities;
 
 namespace EmpireAtWar.Battle.Combat
 {

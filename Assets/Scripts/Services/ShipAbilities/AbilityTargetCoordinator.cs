@@ -1,10 +1,7 @@
 using System.Collections.Generic;
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.BaseEntity.Orders;
 using EmpireAtWar.Entities.Ship.Abilities;
-using EmpireAtWar.Entities.Units;
-using EmpireAtWar.Extensions;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Utils;
 using UnityEngine;

@@ -6,7 +6,6 @@ using EmpireAtWar.Models.ShipUi;
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Entities.Ship.Abilities;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;
 using UnityEngine.UI;

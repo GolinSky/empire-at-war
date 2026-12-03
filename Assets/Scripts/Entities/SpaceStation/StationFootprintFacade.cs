@@ -1,4 +1,4 @@
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Models.Factions;
 using UnityEngine;

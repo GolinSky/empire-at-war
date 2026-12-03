@@ -1,6 +1,5 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Controllers.Game;
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Networking.Messages;
 using EmpireAtWar.Services.Saves;

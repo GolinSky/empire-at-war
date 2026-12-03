@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Entities.Units;
+using EmpireAtWar.Battle.Entities;
 
 namespace EmpireAtWar.Battle.Health
 {

@@ -1,7 +1,7 @@
 using System.Reflection;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.SkirmishCamera;
 using EmpireAtWar.Services.Reinforcement;

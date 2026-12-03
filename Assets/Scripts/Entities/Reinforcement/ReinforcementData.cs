@@ -1,9 +1,9 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.Reinforcement;
 using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Entities.DefendPlatform;
 using EmpireAtWar.Entities.MiningFacility;
-using EmpireAtWar.Entities.Squadrons;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Models.Factions;
 using UnityEngine;

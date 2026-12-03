@@ -105,9 +105,9 @@ public static class ViscountBuilder
         RegisterVariant(PROTOTYPE);
         RegisterVariant(DREADNOUGHT);
         AssetDatabase.SaveAssets();
-        string synced = ShipReinforcementPreviewSync.Sync((EmpireAtWar.Models.Factions.ShipType)PROTOTYPE.ShipType,
+        string synced = ShipReinforcementPreviewSync.Sync((EmpireAtWar.Battle.Entities.ShipType)PROTOTYPE.ShipType,
                             AssetDatabase.LoadAssetAtPath<GameObject>(PROTOTYPE.View)) + " | " +
-                        ShipReinforcementPreviewSync.Sync((EmpireAtWar.Models.Factions.ShipType)DREADNOUGHT.ShipType,
+                        ShipReinforcementPreviewSync.Sync((EmpireAtWar.Battle.Entities.ShipType)DREADNOUGHT.ShipType,
                             AssetDatabase.LoadAssetAtPath<GameObject>(DREADNOUGHT.View));
         AssetDatabase.SaveAssets();
         return "Registered 331 and 332. Preview sync: " + synced;

@@ -1,6 +1,6 @@
 using System;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Components.Hangar;
-using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.Squadrons;
 using NUnit.Framework;
 using UnityEngine;

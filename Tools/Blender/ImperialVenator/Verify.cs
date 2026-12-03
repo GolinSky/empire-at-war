@@ -21,7 +21,7 @@ public static class VerifyImperialVenator
     {
         Check(!EditorApplication.isCompiling && !EditorApplication.isUpdating, "Editor finished importing and compiling");
         Check(!EditorUtility.scriptCompilationFailed, "Unity compilation succeeded");
-        Check(Enum.GetName(typeof(EmpireAtWar.Models.Factions.ShipType), 211) == "ImperialVenator" && Enum.GetName(typeof(ShipAbilityId), 35) == "ImperialVenatorIntensifyFirepower", "Compiled identifiers");
+        Check(Enum.GetName(typeof(EmpireAtWar.Battle.Entities.ShipType), 211) == "ImperialVenator" && Enum.GetName(typeof(ShipAbilityId), 35) == "ImperialVenatorIntensifyFirepower", "Compiled identifiers");
         var root = AssetDatabase.LoadAssetAtPath<GameObject>(VIEW);
         var donor = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Models/Ships/Republic/VenatorShipView.prefab");
         var targets = Objects(Config(root, "HealthComponent").FindProperty("<ShipUnits>k__BackingField")).Cast<HardPoint>().ToArray();

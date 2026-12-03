@@ -1,5 +1,5 @@
 using System;
-using EmpireAtWar.Entities.BaseEntity;
+using EmpireAtWar.Battle.Entities;
 
 namespace EmpireAtWar.Entities.SpaceStation
 {

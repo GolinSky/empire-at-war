@@ -1,4 +1,4 @@
-using EmpireAtWar.Entities.BaseEntity;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Services.Player;
 using EmpireAtWar.Services.UnitOrders;
 using EmpireAtWar.Services.VContainer;

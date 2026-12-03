@@ -26,7 +26,7 @@ public static class MankvimInspect
         var placement=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Ui/Reinforcement/MankvimReinforcementView.prefab");
         var components=BalancePrefabBindings.Components(view).OfType<Component>().ToArray();
         var fighters=components.OfType<FighterHardPoint>().OrderBy(f=>f.Id).ToArray();
-        var bindings=components.OfType<EmpireAtWar.Entities.BaseEntity.EntityBindings>().Single();
+        var bindings=components.OfType<EmpireAtWar.Battle.Entities.EntityBindings>().Single();
         Render(view,"Formation_Blue",0);
         Render(model,"Model_Unowned");Render(model,"Model_Blue",0);Render(model,"Model_Green",1);
         Render(placement,"Placement");

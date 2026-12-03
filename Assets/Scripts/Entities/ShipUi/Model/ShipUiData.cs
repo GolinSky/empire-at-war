@@ -1,5 +1,4 @@
-using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Entities.Squadrons;
+using EmpireAtWar.Battle.Entities;
 using Utilities.ScriptUtils.EditorSerialization;
 using EmpireAtWar.Mvc;
 using UnityEngine;

@@ -1,8 +1,7 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Models.Players;
 using System.Collections.ObjectModel;
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.SpaceStation;
 using EmpireAtWar.Services.Selection;
 

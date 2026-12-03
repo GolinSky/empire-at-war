@@ -1,6 +1,6 @@
 using System;
 using EmpireAtWar.Battle.Combat;
-using EmpireAtWar.Entities.Units;
+using EmpireAtWar.Battle.Entities;
 
 namespace EmpireAtWar.Entities.EnemyFaction.Models.Combat
 {

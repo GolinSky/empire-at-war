@@ -6,8 +6,6 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Components.Ship.EngineGlow;
 using EmpireAtWar.Components.Ship.Movement;
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Players;
 using NUnit.Framework;
 using UnityEngine;

@@ -26,8 +26,8 @@ public static class VerifyBulwark
     // Saved-asset audit only: never instantiates gameplay or changes an open scene.
     public static string Main()
     {
-        Require((int)EmpireAtWar.Models.Factions.ShipType.Bulwark == SHIP_ID, "Bulwark enum registration.");
-        Require(Enum.GetValues(typeof(EmpireAtWar.Models.Factions.ShipType)).Cast<int>().Count(value => value == SHIP_ID) == 1, "Unique Bulwark ship ID.");
+        Require((int)EmpireAtWar.Battle.Entities.ShipType.Bulwark == SHIP_ID, "Bulwark enum registration.");
+        Require(Enum.GetValues(typeof(EmpireAtWar.Battle.Entities.ShipType)).Cast<int>().Count(value => value == SHIP_ID) == 1, "Unique Bulwark ship ID.");
         var assets = new[] {VISUAL, VIEW, WRECK, PREVIEW}.Select(path => AssetDatabase.LoadAssetAtPath<GameObject>(path)).ToArray();
         foreach (var asset in assets)
         {

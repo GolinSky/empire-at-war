@@ -1,7 +1,7 @@
 using System.Linq;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Components.Ui.Tooltip;
 using EmpireAtWar.Entities.Tooltip;
-using EmpireAtWar.Entities.Units.Matchups;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Services.Tooltip;
 using EmpireAtWar.Ui.Base;

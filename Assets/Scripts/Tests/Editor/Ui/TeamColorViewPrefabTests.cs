@@ -1,6 +1,5 @@
-using EmpireAtWar.Components.TeamColor;
 using System.Linq;
-using EmpireAtWar.Entities.BaseEntity;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.DefendPlatform;
 using EmpireAtWar.Editor.Rendering;
 using NUnit.Framework;

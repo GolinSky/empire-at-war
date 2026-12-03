@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Models.Factions;
 using NUnit.Framework;
 using UnityEditor;

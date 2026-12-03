@@ -23,7 +23,7 @@ public static class InspectAssaultFrigateMkII
     {
         var report = new JObject();
         report["editorCompileFailed"] = EditorUtility.scriptCompilationFailed;
-        Check(Enum.IsDefined(typeof(EmpireAtWar.Models.Factions.ShipType),SHIP_ID),"Compiled ShipType");
+        Check(Enum.IsDefined(typeof(EmpireAtWar.Battle.Entities.ShipType),SHIP_ID),"Compiled ShipType");
         Check(Enum.IsDefined(typeof(EmpireAtWar.Services.ShipAbilities.ShipAbilityId),45),"Compiled ability ID");
         var conversion = JObject.Parse(File.ReadAllText(TASK+"ConversionReport.json"));
         float boneError = 0; int triangles = 0, meshCount = 0, bones = 0;

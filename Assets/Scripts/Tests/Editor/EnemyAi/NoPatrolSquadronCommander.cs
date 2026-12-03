@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.Squadrons;
 using EmpireAtWar.Services.Enemy;
 using UnityEngine;

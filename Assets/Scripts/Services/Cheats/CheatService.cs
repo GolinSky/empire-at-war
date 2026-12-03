@@ -1,19 +1,16 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Controllers.Factions;
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.SuperWeapons;
 using EmpireAtWar.Models.Economy;
 using EmpireAtWar.Services.Battle;
-using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Reinforcement;
 using EmpireAtWar.Services.ShipSpawning;
 using EmpireAtWar.Ship;
-using EmpireAtWar.Entities.Units;
 using UnityEngine;
 using ShipEntity = EmpireAtWar.Ship.Ship;
 

@@ -1,12 +1,12 @@
 using System.Collections;
 using System.Reflection;
 using System.Threading;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Components.Environment;
 using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.Planet;
-using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Camera;
 using EmpireAtWar.Services.ShipSpawning;

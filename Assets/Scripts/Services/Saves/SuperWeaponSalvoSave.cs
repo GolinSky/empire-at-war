@@ -1,5 +1,5 @@
 using System;
-using EmpireAtWar.Entities.BaseEntity;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.SuperWeapons;
 using EmpireAtWar.Services.SuperWeapons;
 using UnityEngine;

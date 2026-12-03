@@ -1,16 +1,15 @@
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
 using EmpireAtWar.Services.UnitOrders;
 using EmpireAtWar.Ship;
 using UnityEngine;
-using EmpireAtWar.Entities.BaseEntity;
-using GameEntity = EmpireAtWar.Entities.BaseEntity.IEntity;
+using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 using EmpireAtWar.Entities.BaseEntity.Orders;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Services.TacticalMarkers;
 using EmpireAtWar.Components.Hangar;
 

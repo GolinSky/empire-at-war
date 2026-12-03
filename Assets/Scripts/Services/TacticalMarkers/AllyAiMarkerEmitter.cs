@@ -1,11 +1,10 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
-using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.CaptureSites;
@@ -15,7 +14,6 @@ using EmpireAtWar.Services.ReinforcementZones;
 using EmpireAtWar.Services.Saves;
 using UnityEngine;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
-using EmpireAtWar.Entities.BaseEntity;
 
 namespace EmpireAtWar.Services.TacticalMarkers
 {

@@ -1,16 +1,14 @@
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Models.Players;
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.BaseEntity.Orders;
 using EmpireAtWar.Entities.UnitActions;
 using EmpireAtWar.Services.ReinforcementZones;
 using EmpireAtWar.Utils;
 using UnityEngine;
-using EmpireAtWar.Entities.Units;
 
 namespace EmpireAtWar.Services.UnitOrders
 {

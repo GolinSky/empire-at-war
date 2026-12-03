@@ -1,4 +1,4 @@
-using EmpireAtWar.Entities.Units;
+using EmpireAtWar.Battle.Entities;
 
 namespace EmpireAtWar.Components.Squadrons.Health
 {

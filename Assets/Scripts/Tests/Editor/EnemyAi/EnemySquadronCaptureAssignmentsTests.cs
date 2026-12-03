@@ -1,9 +1,8 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
-using EmpireAtWar.Entities.BaseEntity;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.Squadrons;
-using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Services.Enemy;
 using NUnit.Framework;
 using UnityEngine;

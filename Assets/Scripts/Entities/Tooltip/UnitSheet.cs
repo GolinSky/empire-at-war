@@ -1,4 +1,4 @@
-using EmpireAtWar.Entities.Units;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Models.Factions;
 
 namespace EmpireAtWar.Entities.Tooltip

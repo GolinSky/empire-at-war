@@ -1,11 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Controllers.Economy;
 using EmpireAtWar.Controllers.Game;
-using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Models.Economy;
 using EmpireAtWar.Models.Factions;

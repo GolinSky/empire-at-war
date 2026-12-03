@@ -1,5 +1,4 @@
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Components.TeamColor;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

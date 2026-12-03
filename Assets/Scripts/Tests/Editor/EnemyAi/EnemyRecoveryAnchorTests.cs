@@ -1,12 +1,10 @@
 using System.Collections.Generic;
 using System.Reflection;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Navigation;
-using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
 using EmpireAtWar.Entities.Map;
-using EmpireAtWar.Entities.Units;
-using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.ReinforcementZones;
 using EmpireAtWar.Models.SkirmishCamera;

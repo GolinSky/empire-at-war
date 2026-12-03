@@ -1,7 +1,5 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Components.Hangar;
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
-using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
 using UnityEngine;

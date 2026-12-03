@@ -1,6 +1,6 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Components.Squadrons.Icon;
 using EmpireAtWar.Entities.Ship.Data;
-using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.ShipUi;
 using EmpireAtWar.Services.VContainer;
 using NUnit.Framework;

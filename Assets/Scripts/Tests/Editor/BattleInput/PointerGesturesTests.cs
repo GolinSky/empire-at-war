@@ -1,6 +1,6 @@
 using System;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Components.Selection.Marquee;
-using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.SuperWeapons;
 using EmpireAtWar.Entities.UnitActions;
 using EmpireAtWar.Entities.UnitActions.Model;

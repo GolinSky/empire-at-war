@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Entities.BaseEntity;
 
 namespace EmpireAtWar.Battle.Entities
 {

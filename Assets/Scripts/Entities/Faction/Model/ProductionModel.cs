@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Controllers.Factions;
-using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Services.Selection;
 using EmpireAtWar.Mvc;
 

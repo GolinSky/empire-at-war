@@ -1,7 +1,6 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Components.Ui.Tooltip;
 using System.Collections.Generic;
-using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Entities.Squadrons;
 using System;
 using EmpireAtWar.Models.ShipUi;
 using EmpireAtWar.Services.ShipAbilities;

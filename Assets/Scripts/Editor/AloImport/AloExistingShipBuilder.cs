@@ -1,11 +1,10 @@
 using System;
 using System.Linq;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.Ship.Data;
 using EmpireAtWar.Editor.Balance;
-using EmpireAtWar.Entities.Units;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEngine;

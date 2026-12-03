@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.Squadrons.Flight;
 using EmpireAtWar.Components.Squadrons.Health;
 using EmpireAtWar.Components.Weapon;
-using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.ShipAbilities;
 using UnityEngine;

@@ -1,17 +1,15 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Components.Selection.Marquee;
 using EmpireAtWar.Components.Ship.Selection;
 using EmpireAtWar.Components.Squadrons.Icon;
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.SpaceStation;
 using EmpireAtWar.Services.Camera;
 using EmpireAtWar.Services.Selection;
 using Unity.Profiling;
 using UnityEngine;
-using EmpireAtWar.Entities.Units;
 
 namespace EmpireAtWar.Services.Battle
 {

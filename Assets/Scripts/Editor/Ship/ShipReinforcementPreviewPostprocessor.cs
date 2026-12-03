@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using EmpireAtWar.Models.Factions;
 using UnityEditor;
+using EmpireAtWar.Battle.Entities;
 
 namespace EmpireAtWar.Editor
 {

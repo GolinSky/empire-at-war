@@ -1,5 +1,5 @@
 using System;
-using EmpireAtWar.Entities.Units;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Models.Players;
 using System.Collections.Generic;
 using System.Numerics;

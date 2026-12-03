@@ -1,5 +1,4 @@
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Entities.BaseEntity;
 
 namespace EmpireAtWar.Services.SuperWeapons
 {

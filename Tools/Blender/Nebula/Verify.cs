@@ -21,7 +21,7 @@ public static class VerifyNebula
 
     public static string Main()
     {
-        Check((int)EmpireAtWar.Models.Factions.ShipType.Nebula==SHIP_ID,"Compiled enum uses unique Nebula identifier");
+        Check((int)EmpireAtWar.Battle.Entities.ShipType.Nebula==SHIP_ID,"Compiled enum uses unique Nebula identifier");
         var root=AssetDatabase.LoadAssetAtPath<GameObject>(VIEW);
         var visual=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Models/Ships/Rebellion/Nebula.prefab");
         var data=Load(DATA);

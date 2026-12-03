@@ -1,0 +1,22 @@
+# W4 commit 5: Battle/Entities/Shared
+move Entities/BaseEntity Battle/Entities/Shared EmpireAtWar.Battle.Entities
+move Entities/BaseEntity/EntityFacades Battle/Entities/Shared/Facades EmpireAtWar.Battle.Entities
+move Entities/Units Battle/Entities/Shared EmpireAtWar.Battle.Entities
+move Components/TeamColor Battle/Entities/Shared/Rendering EmpireAtWar.Battle.Entities
+skip Components/TeamColor/UnitIonStunRenderPass.cs        # -> Platform/Graphics
+skip Components/TeamColor/UnitIonStunRendererFeature.cs
+skip Components/TeamColor/UnitOutlineRenderPass.cs
+skip Components/TeamColor/UnitOutlineRendererFeature.cs
+move Entities/Faction/Model/ShipType.cs Battle/Entities/Shared EmpireAtWar.Battle.Entities
+move Entities/Squadron/SquadronType.cs Battle/Entities/Shared EmpireAtWar.Battle.Entities
+move Battle/Entities/Shared/EntityBindType.cs Battle/Entities/Shared EmpireAtWar.Battle.Entities
+move Battle/Entities/Shared/UniqueIdGenerator.cs Battle/Entities/Shared EmpireAtWar.Battle.Entities
+skip Entities/BaseEntity/Orders/AttackMoveEngagement.cs   # -> Battle/Orders
+skip Entities/BaseEntity/Orders/MovePace.cs   # -> Battle/Orders
+skip Entities/BaseEntity/Orders/PaceCluster.cs   # -> Battle/Orders
+skip Entities/BaseEntity/Orders/PaceClusterBuilder.cs   # -> Battle/Orders
+skip Entities/BaseEntity/Orders/PaceClusterTuning.cs   # -> Battle/Orders
+skip Entities/BaseEntity/Orders/PaceMemberCandidate.cs   # -> Battle/Orders
+skip Entities/BaseEntity/Orders/UnitOrderModel.cs   # -> Battle/Orders
+skip Entities/BaseEntity/Orders/UnitOrderType.cs   # -> Battle/Orders
+skip Entities/BaseEntity/Orders/UnitOrderTypeExtensions.cs   # -> Battle/Orders

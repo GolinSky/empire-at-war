@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Components.Squadrons.Flight;
-using EmpireAtWar.Entities.BaseEntity;
 
 namespace EmpireAtWar.Entities.Squadrons.EntityFacades
 {

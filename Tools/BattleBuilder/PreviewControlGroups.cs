@@ -1,7 +1,7 @@
 using System.IO;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.ControlGroups;
 using EmpireAtWar.Entities.MainMenu.Settings;
-using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.ShipUi;
 using UnityEditor;
 using UnityEditor.SceneManagement;

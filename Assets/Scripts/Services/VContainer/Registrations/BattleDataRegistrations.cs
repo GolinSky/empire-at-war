@@ -1,7 +1,7 @@
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Components.Radar;
 using EmpireAtWar.Entities.DefendPlatform;
-using EmpireAtWar.Entities.Units.Matchups;
 using EmpireAtWar.Entities.MiningFacility;
 using EmpireAtWar.Entities.Ship.Data;
 using EmpireAtWar.Entities.SuperWeapons;

@@ -1,5 +1,4 @@
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
+using EmpireAtWar.Battle.Entities;
 
 namespace EmpireAtWar.Services.ShipAbilities.Abilities
 {

@@ -1,9 +1,8 @@
 using System.Linq;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Commands.Game;
 using EmpireAtWar.Controllers.Game;
-using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.Game;
-using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Services.Battle;
 using EmpireAtWar.Services.VContainer;

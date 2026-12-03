@@ -1,9 +1,7 @@
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Extensions;
 using UnityEngine;
 using VContainer;
 

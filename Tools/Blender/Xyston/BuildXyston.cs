@@ -104,7 +104,7 @@ public static class XystonBuilder
         RegisterAbility();
         RegisterShip();
         AssetDatabase.SaveAssets();
-        string synced = ShipReinforcementPreviewSync.Sync((EmpireAtWar.Models.Factions.ShipType)SHIP_TYPE,
+        string synced = ShipReinforcementPreviewSync.Sync((EmpireAtWar.Battle.Entities.ShipType)SHIP_TYPE,
             AssetDatabase.LoadAssetAtPath<GameObject>(VIEW));
         AssetDatabase.SaveAssets();
         return "Registered Xyston 220 and ability 58. Preview sync: " + synced;

@@ -1,7 +1,6 @@
 using System.Linq;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan;
-using EmpireAtWar.Entities.Units;
-using EmpireAtWar.Models.Factions;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor
@@ -20,7 +19,7 @@ namespace EmpireAtWar.Tests.Editor
         private static readonly UnitTypeId Victory = UnitTypeId.Ship(ShipType.Victory);
         private static readonly UnitTypeId Carrack = UnitTypeId.Ship(ShipType.Carrack);
         private static readonly UnitTypeId Mandator = UnitTypeId.Ship(ShipType.Mandator);
-        private static readonly UnitTypeId YWing = UnitTypeId.Squadron(EmpireAtWar.Entities.Squadrons.SquadronType.YWing);
+        private static readonly UnitTypeId YWing = UnitTypeId.Squadron(EmpireAtWar.Battle.Entities.SquadronType.YWing);
 
         private static float[] NeutralWeights() =>
             Enumerable.Repeat(1f, EnemyFleetPlanModel.JobCount).ToArray();

@@ -1,8 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.Squadrons.EntityFacades;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Networking.Messages;

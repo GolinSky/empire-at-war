@@ -1,12 +1,9 @@
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using System;
 using EmpireAtWar.Components.Construction;
 using System.Collections.Generic;
-using EmpireAtWar.Components.TeamColor;
 using EmpireAtWar.Controllers.Economy;
-using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Mvc;

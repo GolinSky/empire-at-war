@@ -1,6 +1,6 @@
 using System;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.BaseEntity.Orders;
-using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Mvc;
 using UnityEngine;
 

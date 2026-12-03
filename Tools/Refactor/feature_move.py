@@ -377,6 +377,8 @@ def main():
         with open(os.path.join(ROOT, p), "wb") as fh:
             fh.write((b"\xef\xbb\xbf" if bom else b"") + text.encode("utf-8"))
     for src, (dst, _) in sorted(moves.items()):
+        if src == dst:
+            continue
         os.makedirs(os.path.join(ROOT, os.path.dirname(dst)), exist_ok=True)
         git_mv(src, dst)
         if os.path.exists(os.path.join(ROOT, src + ".meta")):

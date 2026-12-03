@@ -1,6 +1,5 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Components.Ship.Health.HardPointOverlay;
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Ui.Base;

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using UnityEngine;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Battle.Health

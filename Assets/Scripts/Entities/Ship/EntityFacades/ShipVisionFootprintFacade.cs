@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using UnityEngine;
+using EmpireAtWar.Battle.Entities;
 
 namespace EmpireAtWar.Entities.Ship.EntityFacades
 {

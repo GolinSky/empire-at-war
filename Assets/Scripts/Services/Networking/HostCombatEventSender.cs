@@ -1,6 +1,5 @@
 using System.Collections.Generic;
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.Ship.Abilities;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Models.Players;

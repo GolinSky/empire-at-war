@@ -10,7 +10,6 @@ using EmpireAtWar.Entities.Ship.Data;
 using EmpireAtWar.Editor.Balance;
 using EmpireAtWar.Editor.BattleSimulator;
 using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Components.TeamColor;
 using EmpireAtWar.Mvc;
 using NUnit.Framework;
 using UnityEditor;

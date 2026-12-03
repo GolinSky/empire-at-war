@@ -1,5 +1,4 @@
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Services.SpawnBlocking;
 using EmpireAtWar.ViewComponents.Weapon;
 using UnityEngine;

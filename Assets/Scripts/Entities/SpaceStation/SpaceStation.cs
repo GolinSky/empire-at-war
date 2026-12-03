@@ -1,12 +1,10 @@
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using UnityEngine.Rendering;
 using System.Collections.Generic;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Components.TeamColor;
-using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.SpawnBlocking;

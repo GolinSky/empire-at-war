@@ -1,4 +1,5 @@
 using System;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Tests.Editor;
 using EmpireAtWar.Models.Players;
@@ -6,8 +7,6 @@ using System.Collections.Generic;
 using System.Reflection;
 using DG.Tweening;
 using EmpireAtWar.Components.Selection.Marquee;
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.SpaceStation;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Mvc;
@@ -17,7 +16,6 @@ using EmpireAtWar.Services.Selection;
 using EmpireAtWar.Services.Factions;
 using EmpireAtWar.Services.ControlGroups;
 using EmpireAtWar.Services.Saves;
-using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Entities.Squadrons;
 using EmpireAtWar.Views.MiniMap;
 using EmpireAtWar.Entities.MiniMap;
@@ -26,7 +24,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.UI;
-using GameEntity = EmpireAtWar.Entities.BaseEntity.IEntity;
+using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 
 namespace EmpireAtWar.Tests.Selection
 {

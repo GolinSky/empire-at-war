@@ -1,7 +1,7 @@
 using System.Linq;
 using EmpireAtWar;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Controllers.Factions;
-using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Reinforcement;
 using MPUIKIT;
@@ -12,7 +12,6 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using EmpireAtWar.Entities.Reinforcement;
-using EmpireAtWar.Entities.Squadrons;
 
 namespace EmpireAtWar.Tests.Editor
 {

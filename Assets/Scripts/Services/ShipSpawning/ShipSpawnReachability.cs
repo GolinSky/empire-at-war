@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Components.Ship.Movement;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.Ship.Data;
-using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Timing;

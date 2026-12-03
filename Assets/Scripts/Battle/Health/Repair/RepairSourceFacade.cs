@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Extensions;
 using UnityEngine;
 using VContainer;
 

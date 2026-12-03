@@ -1,10 +1,10 @@
 using System.Linq;
 using System.Text;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.Squadrons.Flight;
 using EmpireAtWar.Components.Squadrons.Health;
-using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.Reinforcement;
 using EmpireAtWar.Entities.Squadrons.Data;
 using EmpireAtWar.ViewComponents.Health;

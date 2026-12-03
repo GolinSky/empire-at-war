@@ -1,7 +1,7 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.CoreGameUi;
 using EmpireAtWar.Components.Ui.Tooltip;
 using EmpireAtWar.Entities.Tooltip;
-using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Services.Tooltip;
 using System;
 using EmpireAtWar.Controllers.Factions;

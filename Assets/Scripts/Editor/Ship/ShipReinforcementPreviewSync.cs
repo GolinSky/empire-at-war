@@ -1,6 +1,6 @@
 using System;
 using System.Text;
-using EmpireAtWar.Models.Factions;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Models.Reinforcement;
 using EmpireAtWar.Repository.Data;
 using UnityEditor;

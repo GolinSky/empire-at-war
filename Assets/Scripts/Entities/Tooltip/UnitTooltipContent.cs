@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Entities.Units.Matchups;
-using EmpireAtWar.Entities.Units;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Services.Tooltip;
 

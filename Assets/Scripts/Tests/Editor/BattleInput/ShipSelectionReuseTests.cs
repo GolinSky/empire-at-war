@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Entities.ShipUi;
 using System;
@@ -6,10 +7,7 @@ using System.Linq;
 using System.Reflection;
 using EmpireAtWar.Components.Hangar;
 using EmpireAtWar.Components.Ui.Tooltip;
-using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.Ship.Abilities;
-using EmpireAtWar.Entities.Units;
-using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.ShipUi;
 using EmpireAtWar.Views;

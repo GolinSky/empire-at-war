@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.Reinforcement;
 using EmpireAtWar.Services.Squadrons;
 using EmpireAtWar.Entities.Squadrons;

@@ -1,9 +1,6 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
-using EmpireAtWar.Entities.Units;
-using EmpireAtWar.Models.Factions;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.ReinforcementZones;
 using EmpireAtWar.Presenters.ReinforcementZones;

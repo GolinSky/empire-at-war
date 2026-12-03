@@ -1,4 +1,5 @@
 ﻿using System;
+using EmpireAtWar.Battle.Entities;
 using Utilities.ScriptUtils.EditorSerialization;
 
 namespace EmpireAtWar.Models.Factions

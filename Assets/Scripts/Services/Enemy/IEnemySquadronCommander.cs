@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.Squadrons;
 
 namespace EmpireAtWar.Services.Enemy

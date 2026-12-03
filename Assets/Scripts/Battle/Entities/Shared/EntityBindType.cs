@@ -1,4 +1,4 @@
-﻿namespace EmpireAtWar.Extensions
+﻿namespace EmpireAtWar.Battle.Entities
 {
     public enum EntityBindType
     {

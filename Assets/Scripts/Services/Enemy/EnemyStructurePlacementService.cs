@@ -1,4 +1,5 @@
 using System;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Models.Players;
@@ -11,8 +12,6 @@ using EmpireAtWar.Services.SpawnBlocking;
 using EmpireAtWar.Services.Stations;
 using Unity.Profiling;
 using UnityEngine;
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.DefendPlatform;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Presenters.ReinforcementZones;

@@ -2,12 +2,12 @@ using System;
 using System.IO;
 using System.Linq;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEngine;
-using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Services.ShipAbilities;
 
 public static class InspectQuasarFire

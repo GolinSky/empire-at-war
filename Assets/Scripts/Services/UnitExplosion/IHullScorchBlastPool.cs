@@ -1,5 +1,5 @@
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using UnityEngine;
+using EmpireAtWar.Battle.Entities;
 
 namespace EmpireAtWar.Battle.Health
 {

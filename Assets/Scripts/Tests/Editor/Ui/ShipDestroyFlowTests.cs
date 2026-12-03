@@ -1,12 +1,11 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Components.Hangar;
 using EmpireAtWar.Controllers.Game;
-using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.Popups;
 using EmpireAtWar.Entities.ShipUi;
-using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Services.PlayerCommands;

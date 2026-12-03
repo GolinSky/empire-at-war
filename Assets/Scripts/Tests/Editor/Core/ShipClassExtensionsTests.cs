@@ -1,6 +1,6 @@
 using System;
+using EmpireAtWar.Battle.Entities;
 using NUnit.Framework;
-using EmpireAtWar.Entities.Units;
 
 namespace EmpireAtWar.Tests.Editor
 {

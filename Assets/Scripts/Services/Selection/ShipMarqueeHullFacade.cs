@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Components.Selection.Marquee;
-using EmpireAtWar.Entities.BaseEntity;
 using UnityEngine;
 
 namespace EmpireAtWar.Services.Selection

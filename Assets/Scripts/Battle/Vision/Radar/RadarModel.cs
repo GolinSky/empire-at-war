@@ -1,5 +1,4 @@
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Mvc;
 using UnityEngine.Rendering;

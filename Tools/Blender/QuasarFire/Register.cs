@@ -6,7 +6,7 @@ using EmpireAtWar.Services.ShipAbilities.Abilities;
 
 public static class RegisterQuasarFire
 {
-    const int SHIP_ID=(int)EmpireAtWar.Models.Factions.ShipType.QuasarFire;
+    const int SHIP_ID=(int)EmpireAtWar.Battle.Entities.ShipType.QuasarFire;
     const int ABILITY_ID=(int)EmpireAtWar.Services.ShipAbilities.ShipAbilityId.FighterReinforcements;
     const string DATA="Assets/Settings/Data/Ship/Rebellion/QuasarFireShipData.asset";
     const string VIEW="Assets/Prefabs/Models/Ships/Rebellion/QuasarFireShipView.prefab";

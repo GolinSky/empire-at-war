@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Threading;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Components.Hangar;
 using EmpireAtWar.Entities.Ship.Data;
 using EmpireAtWar.Entities.SpaceStation;

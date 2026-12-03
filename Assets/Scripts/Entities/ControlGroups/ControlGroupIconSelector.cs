@@ -1,6 +1,5 @@
 using System.Collections.Generic;
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.Units;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.ShipUi;
 using UnityEngine;

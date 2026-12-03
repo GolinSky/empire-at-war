@@ -1,6 +1,6 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Navigation;
-using EmpireAtWar.Entities.BaseEntity;
 
 namespace EmpireAtWar.Entities.BaseEntity.Orders
 {

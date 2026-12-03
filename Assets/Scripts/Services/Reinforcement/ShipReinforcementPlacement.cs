@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.Reinforcement;
-using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.Reinforcement;
 using EmpireAtWar.Ship;

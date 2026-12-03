@@ -1,6 +1,6 @@
 using System;
 using EmpireAtWar.Battle.Combat;
-using EmpireAtWar.Entities.Units;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Enemy;
 using NUnit.Framework;

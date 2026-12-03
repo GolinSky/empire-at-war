@@ -1,8 +1,8 @@
 using System;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
-using EmpireAtWar.Entities.Units;
 using NUnit.Framework;
 using UnityEditor;
 

@@ -1,5 +1,5 @@
 using System.Numerics;
-using EmpireAtWar.Entities.Units;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Models.Players;
 
 namespace EmpireAtWar.Entities.CinematicCamera.Model

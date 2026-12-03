@@ -1,5 +1,5 @@
 using System;
-using EmpireAtWar.Entities.Squadrons;
+using EmpireAtWar.Battle.Entities;
 using Utilities.ScriptUtils.EditorSerialization;
 
 namespace EmpireAtWar.Models.Factions

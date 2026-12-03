@@ -1,6 +1,5 @@
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using UnityEngine;
+using EmpireAtWar.Battle.Entities;
 
 namespace EmpireAtWar.ViewComponents.Weapon
 {

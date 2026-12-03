@@ -1,7 +1,7 @@
 ﻿using System;
-using EmpireAtWar.Models.Factions;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
+using EmpireAtWar.Battle.Entities;
 using Utilities.ScriptUtils.EditorSerialization;
 
 namespace EmpireAtWar.Entities.Ship.Data

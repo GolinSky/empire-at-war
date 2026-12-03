@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.Squadrons.Flight;
 using EmpireAtWar.Components.Squadrons.Health;
@@ -9,7 +10,6 @@ using EmpireAtWar.Entities.Squadrons.Data;
 using EmpireAtWar.Utils;
 using EmpireAtWar.ViewComponents.Health;
 using EmpireAtWar.ViewComponents.Squadrons;
-using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.Reinforcement;
 using UnityEditor;
 using UnityEngine;

@@ -1,0 +1,14 @@
+﻿using EmpireAtWar.Entities.BaseEntity.Orders;
+using UnityEngine;
+
+namespace EmpireAtWar.Battle.Entities
+{
+    public interface IMoveFacade: IEntityFacade
+    {
+        Vector3 WorldPosition { get; }
+        float NavigationRadius { get; }
+        float PaceSpeed { get; }
+
+        void MoveTo(Vector3 worldPosition, PaceCluster pace = null);
+    }
+}

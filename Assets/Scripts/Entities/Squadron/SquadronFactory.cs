@@ -1,10 +1,10 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.VContainer;
 using EmpireAtWar.Entities.Squadrons.Data;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Factory;
-using EmpireAtWar.Services.IdGeneration;
 using EmpireAtWar.ViewComponents.Squadrons;
 using UnityEngine;
 using VContainer.Unity;

@@ -46,8 +46,8 @@ Check(Items(view.GetComponent<EmpireAtWar.Components.Squadrons.Health.SquadronHe
 Check(Items(view.GetComponentInChildren<WeaponComponent>(true), "hardPoints").Length == 8 && Items(view.GetComponentInChildren<WeaponComponent>(true), "hardPoints").All(g => g != null), "view: weapon hardPoints 8");
 var fog = Items(view.GetComponent<EmpireAtWar.Battle.Vision.FogVisibilityComponent>(), "renderers");
 Check(fog.Length == 8 && fog.All(r => r != null && ((Renderer)r).enabled && r.name == "objObject02_LOD2"), "view: fog renderers = 8 hulls");
-Check(Items(view.GetComponent<EmpireAtWar.Entities.BaseEntity.EntityBindings>(), "<Injectables>k__BackingField").Length == 16
-    && Items(view.GetComponent<EmpireAtWar.Entities.BaseEntity.EntityBindings>(), "<Injectables>k__BackingField").All(o => o != null), "view: 16 injectables (fighter + gun)");
+Check(Items(view.GetComponent<EmpireAtWar.Battle.Entities.EntityBindings>(), "<Injectables>k__BackingField").Length == 16
+    && Items(view.GetComponent<EmpireAtWar.Battle.Entities.EntityBindings>(), "<Injectables>k__BackingField").All(o => o != null), "view: 16 injectables (fighter + gun)");
 var icon = (UnityEngine.UI.Image)new SerializedObject(view.GetComponent<EmpireAtWar.Components.Squadrons.Icon.SquadronIconComponent>()).FindProperty("iconImage").objectReferenceValue;
 Check(icon.sprite != null && icon.sprite.name == "TriFighterIcon", "view: world icon sprite TriFighterIcon");
 Check(NoMissing(view), "view: no missing scripts");

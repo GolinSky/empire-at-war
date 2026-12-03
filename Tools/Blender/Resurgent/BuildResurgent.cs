@@ -119,7 +119,7 @@ public static class ResurgentBuilder
             Save(mate);
         }
         AssetDatabase.SaveAssets();
-        string synced = ShipReinforcementPreviewSync.Sync((EmpireAtWar.Models.Factions.ShipType)SHIP_TYPE,
+        string synced = ShipReinforcementPreviewSync.Sync((EmpireAtWar.Battle.Entities.ShipType)SHIP_TYPE,
             AssetDatabase.LoadAssetAtPath<GameObject>(VIEW));
         AssetDatabase.SaveAssets();
         return "Registered Resurgent 221; cleared Slow on Allegiance and Titan. Preview sync: " + synced;

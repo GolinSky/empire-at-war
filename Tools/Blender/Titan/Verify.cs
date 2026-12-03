@@ -21,7 +21,7 @@ public static class VerifyTitan
 
     public static string Main()
     {
-        Check((int)EmpireAtWar.Models.Factions.ShipType.Titan==SHIP_ID,"Compiled enum uses unique Titan identifier");
+        Check((int)EmpireAtWar.Battle.Entities.ShipType.Titan==SHIP_ID,"Compiled enum uses unique Titan identifier");
         var root=AssetDatabase.LoadAssetAtPath<GameObject>(VIEW);
         var visual=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Models/Ships/Empire/Titan.prefab");
         var data=Load(DATA);

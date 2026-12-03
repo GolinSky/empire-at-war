@@ -1,4 +1,4 @@
-using EmpireAtWar.Extensions;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Models.Players;
 using UnityEngine;
 using VContainer;

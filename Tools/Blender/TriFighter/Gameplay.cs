@@ -4,11 +4,11 @@
 using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Components.Squadrons.Flight;
 using EmpireAtWar.ViewComponents.Squadrons;
 using EmpireAtWar.Entities.Squadrons;
 using EmpireAtWar.Entities.Squadrons.Data;
-using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Utils;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -145,7 +145,7 @@ try
     FieldList(root.GetComponent<EmpireAtWar.Components.Squadrons.Health.SquadronHealthComponent>(), "fighters", fighters);
     FieldList(root.GetComponentInChildren<WeaponComponent>(true), "hardPoints", guns);
     FieldList(root.GetComponent<EmpireAtWar.Battle.Vision.FogVisibilityComponent>(), "renderers", hullRenderers);
-    var bindings = root.GetComponent<EmpireAtWar.Entities.BaseEntity.EntityBindings>();
+    var bindings = root.GetComponent<EmpireAtWar.Battle.Entities.EntityBindings>();
     FieldList(bindings, "<Injectables>k__BackingField", fighters.SelectMany(f => new Object[] { f, guns[fighters.IndexOf(f)] }).ToList());
     var icon = new SerializedObject(root.GetComponent<EmpireAtWar.Components.Squadrons.Icon.SquadronIconComponent>());
     ((UnityEngine.UI.Image)icon.FindProperty("iconImage").objectReferenceValue).sprite = AssetDatabase.LoadAssetAtPath<Sprite>(ICON);

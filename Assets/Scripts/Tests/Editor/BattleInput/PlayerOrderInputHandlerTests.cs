@@ -1,11 +1,10 @@
 using System;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Models.Players;
 using System.Collections.Generic;
 using EmpireAtWar.Components.Selection.Marquee;
 using EmpireAtWar.Components.Ship.Health.HardPointOverlay;
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.BaseEntity.Orders;
 using EmpireAtWar.Entities.MiniMap;
 using EmpireAtWar.Entities.SuperWeapons;
@@ -21,7 +20,6 @@ using EmpireAtWar.Services.Layer;
 using EmpireAtWar.Services.Selection;
 using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.Services.UnitOrders;
-using EmpireAtWar.Entities.Units;
 using NUnit.Framework;
 using UnityEngine;
 

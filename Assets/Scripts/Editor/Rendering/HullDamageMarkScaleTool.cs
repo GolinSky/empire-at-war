@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
-using EmpireAtWar.Components.TeamColor;
 using UnityEditor;
 using UnityEngine;
+using EmpireAtWar.Battle.Entities;
 
 namespace EmpireAtWar.Editor.Rendering
 {

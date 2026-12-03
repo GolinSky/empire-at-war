@@ -1,12 +1,10 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Components.Ui.Tooltip;
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Entities.Ship.Abilities;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Models.ShipUi;
 using EmpireAtWar.Services.ShipAbilities;
-using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Entities.Squadrons;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;

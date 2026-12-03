@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.CaptureSites;
-using EmpireAtWar.Entities.Units;
 
 namespace EmpireAtWar.Entities.EnemyFaction.Models
 {

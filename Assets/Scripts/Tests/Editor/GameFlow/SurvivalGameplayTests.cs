@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Entities.Map;
@@ -7,7 +8,6 @@ using System.Linq;
 using UnityEditor;
 using NUnit.Framework;
 using EmpireAtWar.Components.Ship.Movement;
-using EmpireAtWar.Services.IdGeneration;
 using EmpireAtWar.Services.Battle;
 using UnityEngine;
 

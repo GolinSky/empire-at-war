@@ -1,10 +1,8 @@
 using System;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Players;
 using System.Collections.Generic;
-using EmpireAtWar.Extensions;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.ViewComponents;
 using UnityEngine;

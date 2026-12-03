@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Components.Hangar;
 using EmpireAtWar.Entities.Ship.Data;
-using EmpireAtWar.Entities.Squadrons;
 using EmpireAtWar.Models.Factions;
 using NUnit.Framework;
 using UnityEditor;

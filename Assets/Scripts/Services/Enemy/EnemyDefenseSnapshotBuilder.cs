@@ -1,14 +1,12 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Entities.DefendPlatform;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
 using EmpireAtWar.Entities.Map.Generation;
-using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Economy;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Mvc;

@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Components.Ui.Tooltip;
 using EmpireAtWar.Entities.Tooltip;
 using EmpireAtWar.Services.Tooltip;
@@ -5,7 +6,6 @@ using System;
 using System.Collections.Generic;
 using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.SuperWeapons.Ui;
 using EmpireAtWar.Entities.UnitActions.Model;
 using EmpireAtWar.Services.BattleNotifications;

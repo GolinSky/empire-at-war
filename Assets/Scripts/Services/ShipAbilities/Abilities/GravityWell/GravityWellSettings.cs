@@ -1,9 +1,7 @@
 using System;
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.BaseEntity.Orders;
 using EmpireAtWar.Entities.Ship.Abilities;
-using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Presenters.ReinforcementZones;
 using EmpireAtWar.ViewComponents.Weapon;
 using UnityEngine;

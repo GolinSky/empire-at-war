@@ -1,8 +1,7 @@
 using System;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Services.IdGeneration;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

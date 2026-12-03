@@ -1,5 +1,5 @@
-using EmpireAtWar.Entities.BaseEntity;
 using UnityEngine;
+using EmpireAtWar.Battle.Entities;
 
 namespace EmpireAtWar.Entities.Squadrons.EntityFacades
 {

@@ -1,14 +1,12 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Components.Selection.Marquee;
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Services.Selection;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
-using IEntity = EmpireAtWar.Entities.BaseEntity.IEntity;
-using EmpireAtWar.Entities.Units;
+using IEntity = EmpireAtWar.Battle.Entities.IEntity;
 
 namespace EmpireAtWar.Services.Battle
 {

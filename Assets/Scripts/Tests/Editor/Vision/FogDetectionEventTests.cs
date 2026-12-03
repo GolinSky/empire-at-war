@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Reflection;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.Ship.EntityFacades;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Timing;

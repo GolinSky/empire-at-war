@@ -1,7 +1,7 @@
 using System;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Controllers.Factions;
-using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Services.Selection;
 using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Entities.Game;

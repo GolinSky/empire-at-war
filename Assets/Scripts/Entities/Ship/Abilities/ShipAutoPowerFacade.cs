@@ -1,7 +1,6 @@
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
-using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.Lifecycle;
 using UnityEngine;

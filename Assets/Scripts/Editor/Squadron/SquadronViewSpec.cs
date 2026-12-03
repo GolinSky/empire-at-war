@@ -1,5 +1,5 @@
-using EmpireAtWar.Entities.Squadrons;
 using UnityEngine;
+using EmpireAtWar.Battle.Entities;
 
 namespace EmpireAtWar.Editor.Squadrons
 {

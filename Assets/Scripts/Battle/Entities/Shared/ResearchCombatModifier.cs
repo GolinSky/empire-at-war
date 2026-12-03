@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Lifecycle;
 

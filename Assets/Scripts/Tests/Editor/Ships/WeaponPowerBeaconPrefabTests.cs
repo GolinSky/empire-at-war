@@ -1,11 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.Ship.WeaponPowerBeacons;
-using EmpireAtWar.Components.TeamColor;
 using EmpireAtWar.Editor.Ship;
-using EmpireAtWar.Entities.BaseEntity;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

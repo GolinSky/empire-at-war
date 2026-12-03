@@ -1,5 +1,4 @@
-using EmpireAtWar.Components.TeamColor;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Models.Selection;
 using NUnit.Framework;
 

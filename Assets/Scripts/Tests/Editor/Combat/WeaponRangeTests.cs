@@ -3,7 +3,6 @@ using System.Reflection;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Selection;
 using EmpireAtWar.Services.Cheats;
 using EmpireAtWar.Utils;

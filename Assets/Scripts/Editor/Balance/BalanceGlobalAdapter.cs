@@ -1,8 +1,7 @@
 using System;
 using System.Linq;
 using EmpireAtWar.Battle.Combat;
-using EmpireAtWar.Entities.Units.Matchups;
-using EmpireAtWar.Entities.Units;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Models.Economy;
 using EmpireAtWar.Models.Factions;
 using UnityEditor;

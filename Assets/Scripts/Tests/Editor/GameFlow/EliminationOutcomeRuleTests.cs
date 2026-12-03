@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Models.Players;
 using NUnit.Framework;
@@ -5,7 +6,6 @@ using System.Collections.Generic;
 using System.Reflection;
 using EmpireAtWar.Controllers.Factions;
 using EmpireAtWar.Controllers.Game;
-using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Reinforcement;

@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Text;
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.Ship.Abilities;
 
 namespace EmpireAtWar.Services.Networking.Diagnostics

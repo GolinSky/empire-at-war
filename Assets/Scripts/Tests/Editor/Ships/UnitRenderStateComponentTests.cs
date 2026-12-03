@@ -1,4 +1,5 @@
 using System.Reflection;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Components.TeamColor;
 using EmpireAtWar.Models.Players;
 using NUnit.Framework;

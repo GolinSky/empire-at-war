@@ -1,4 +1,4 @@
-using EmpireAtWar.Entities.BaseEntity;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Services.Battle;
 
 namespace EmpireAtWar.Services.Tutorial

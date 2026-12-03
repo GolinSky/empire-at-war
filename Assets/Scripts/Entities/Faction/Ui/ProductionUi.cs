@@ -1,9 +1,9 @@
 using System;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Components.Ui.Tooltip;
 using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Controllers.Factions;
-using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Entities.TutorialUi;
 using EmpireAtWar.Services.Selection;

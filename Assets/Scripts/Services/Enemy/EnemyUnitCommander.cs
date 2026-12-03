@@ -1,4 +1,5 @@
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Navigation;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
@@ -6,7 +7,6 @@ using EmpireAtWar.Models.Players;
 using EmpireAtWar.Controllers.Game;
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
 using EmpireAtWar.Entities.Game;
@@ -15,11 +15,10 @@ using EmpireAtWar.Services.UnitOrders;
 using EmpireAtWar.Ship;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
-using GameEntity = EmpireAtWar.Entities.BaseEntity.IEntity;
+using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 using EmpireAtWar.Entities.BaseEntity.Orders;
 using EmpireAtWar.Services.Saves;
 using EmpireAtWar.Services.Ships;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using Unity.Profiling;
 #endif

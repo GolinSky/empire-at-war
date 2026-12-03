@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Controllers.Economy;
 using EmpireAtWar.Models.Economy;
 using EmpireAtWar.Models.Players;
@@ -8,8 +9,6 @@ using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Services.Battle;
 using EmpireAtWar.Services.Reinforcement;
 using EmpireAtWar.Services.Selection;
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.Units;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Entities.SpaceStation;

@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Entities.Ship.Abilities;
 using EmpireAtWar.Services.ShipAbilities;
-using EmpireAtWar.Entities.BaseEntity;
 
 namespace EmpireAtWar.Models.ShipUi
 {

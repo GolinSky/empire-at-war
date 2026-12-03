@@ -23,10 +23,10 @@ public static class LukeInspect
         var view=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Models/Squadrons/LukeRedSquadronSquadronView.prefab");
         var components=BalancePrefabBindings.Components(view).OfType<Component>().ToArray();
         var fighters=components.OfType<FighterHardPoint>().OrderBy(f=>f.Id).ToArray();
-        var bindings=components.OfType<EmpireAtWar.Entities.BaseEntity.EntityBindings>().Single();
+        var bindings=components.OfType<EmpireAtWar.Battle.Entities.EntityBindings>().Single();
         var ability=AssetDatabase.LoadAssetAtPath<EmpireAtWar.Services.ShipAbilities.ShipAbilityCatalog>("Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(EmpireAtWar.Services.ShipAbilities.ShipAbilityId.LuckyShot);
         var settings=(EmpireAtWar.Services.ShipAbilities.Abilities.LuckyShotSettings)ability.Settings;
-        var faction=AssetDatabase.LoadAssetAtPath<EmpireAtWar.Models.Factions.FactionCatalog>("Assets/Settings/Data/Factions/Shared/FactionCatalog.asset").GetSquadronFactionData(EmpireAtWar.Entities.Squadrons.SquadronType.LukeRedSquadron);
+        var faction=AssetDatabase.LoadAssetAtPath<EmpireAtWar.Models.Factions.FactionCatalog>("Assets/Settings/Data/Factions/Shared/FactionCatalog.asset").GetSquadronFactionData(EmpireAtWar.Battle.Entities.SquadronType.LukeRedSquadron);
         var others=AssetDatabase.FindAssets("t:SquadronData",new[]{"Assets/Settings/Data/Squadron"}).Select(g=>AssetDatabase.LoadAssetAtPath<SquadronData>(AssetDatabase.GUIDToAssetPath(g))).Where(d=>d!=data).ToArray();
         Render(view,"Formation");
         Render(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Models/Squadrons/LukeRedSquadron.prefab"),"Leader");

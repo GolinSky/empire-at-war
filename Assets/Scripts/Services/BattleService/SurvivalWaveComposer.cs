@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.Squadrons;
-using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Factions;
 
 namespace EmpireAtWar.Services.Battle

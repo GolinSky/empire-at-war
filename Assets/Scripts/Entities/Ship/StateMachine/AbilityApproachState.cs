@@ -1,6 +1,5 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Components.Ship.Movement;
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Patterns.StateMachine;
 using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.Utils;

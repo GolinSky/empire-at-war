@@ -333,7 +333,7 @@ Run the tests for the areas a change touches, not the whole suite. Every EditMod
 | `Entities/Game`, `Entities/CoreGame`, `Entities/Saves`, `Entities/Players`, `Services/Saves`, `Services/BattleService`, `Services/Player`, `Services/Repository` | `GameFlow` |
 | `Editor/Balance`, ship/squadron balance data in `Assets/Settings` | `Balance` |
 | `Editor/BattleSimulator` | `Simulation` |
-| `Core`, `Platform/Assets`, `Battle/Entities/Shared`, `Entities/BaseEntity`, `Entities/Units`, `Services/VContainer`, `Services/SceneContext`, `Services/Factory`, `Services/Timing`, other shared infrastructure | `Core` |
+| `Core`, `Platform/Assets`, `Battle/Entities/Shared`, `Entities/BaseEntity/Orders`, `Services/VContainer`, `Services/SceneContext`, `Services/Factory`, `Services/Timing`, other shared infrastructure | `Core` |
 | Entity installers, lifetime scopes, unit factories, pooling of real unit prefabs, battle save/restore composition | `Composition` (`RealEntityCompositionTests`, ~60 s) |
 
 1. Before a feature, name the categories it touches from the table; add a fixture's own category when a test file changes.

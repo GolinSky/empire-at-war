@@ -1,9 +1,8 @@
 using System;
-using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Models.Players;
 
-namespace EmpireAtWar.Services.IdGeneration
+namespace EmpireAtWar.Battle.Entities
 {
     public interface IUniqueIdGenerator
     {

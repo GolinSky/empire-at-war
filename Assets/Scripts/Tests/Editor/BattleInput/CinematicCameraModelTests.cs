@@ -1,5 +1,5 @@
 using System;
-using EmpireAtWar.Entities.Units;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Tests.Editor;
 using EmpireAtWar.Entities.CinematicCamera.Model;
 using EmpireAtWar.Services.Camera;

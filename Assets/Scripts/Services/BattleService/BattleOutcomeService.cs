@@ -1,6 +1,6 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Controllers.Game;
-using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
@@ -8,8 +8,7 @@ using EmpireAtWar.Services.Player;
 using EmpireAtWar.Ship;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
-using GameEntity = EmpireAtWar.Entities.BaseEntity.IEntity;
-using EmpireAtWar.Entities.Units;
+using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 using EmpireAtWar.Services.Ships;
 using EmpireAtWar.Services.Saves;
 

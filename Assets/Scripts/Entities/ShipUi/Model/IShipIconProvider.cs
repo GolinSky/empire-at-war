@@ -1,6 +1,5 @@
-using EmpireAtWar.Entities.Squadrons;
-using EmpireAtWar.Models.Factions;
 using UnityEngine;
+using EmpireAtWar.Battle.Entities;
 
 namespace EmpireAtWar.Models.ShipUi
 {

@@ -58,7 +58,6 @@ type IonStunFieldVfx = Battle/Abilities
 type FighterTorpedoHardPoint = Battle/Entities
 
 # --- Entities ---
-folder Entities/BaseEntity = Battle/Entities
 folder Entities/BaseEntity/Orders = Battle/Orders        # pace + order model (C1)
 folder Entities/BattleNotifications = Ui/Hud
 folder Entities/Capture = Battle/Map
@@ -81,7 +80,6 @@ folder Entities/EnemyFaction = Battle/EnemyAi
 type EnemyAiDifficulty = Battle/Players
 folder Entities/Faction = Battle/Economy
 folder Entities/Faction/Ui = Ui/Hud
-type ShipType = Battle/Entities
 type FactionType = Battle/Players
 folder Entities/Fade = Ui/Base
 folder Entities/FocusFireCounter = Ui/Hud
@@ -142,7 +140,6 @@ folder Entities/UnitActions = Ui/Hud
 type UnitActionId = Battle/Orders
 type UnitActionTargetingModel = Battle/Orders
 folder Entities/UnitOrderFeedback = Ui/Hud
-folder Entities/Units = Battle/Entities
 
 # --- Services ---
 folder Services/Analytics = Platform/Analytics

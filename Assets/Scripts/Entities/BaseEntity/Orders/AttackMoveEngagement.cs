@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Entities;
 
 namespace EmpireAtWar.Entities.BaseEntity.Orders
 {

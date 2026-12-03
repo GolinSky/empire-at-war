@@ -1,11 +1,9 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Lifecycle;
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Entities.BaseEntity;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Models.Players;
 using UnityEngine;
-using EmpireAtWar.Entities.Units;
 
 namespace EmpireAtWar.Services.Squadrons
 {

@@ -1,8 +1,7 @@
 using System.Linq;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
-using EmpireAtWar.Entities.Units;
-using EmpireAtWar.Models.Factions;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

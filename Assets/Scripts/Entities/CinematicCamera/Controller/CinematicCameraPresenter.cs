@@ -1,7 +1,6 @@
 using System.Collections.Generic;
-using EmpireAtWar.Entities.Units;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Entities.BaseEntity;
 using EmpireAtWar.Entities.CinematicCamera.Model;
 using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Services.Camera;
@@ -12,7 +11,6 @@ using EmpireAtWar.Utils;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
 using Random = System.Random;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.UnitActions.Model;
 using EmpireAtWar.Entities.SuperWeapons;

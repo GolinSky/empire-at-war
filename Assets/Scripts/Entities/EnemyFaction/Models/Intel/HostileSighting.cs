@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Navigation;
-using EmpireAtWar.Entities.Units;
 using EmpireAtWar.Models.Players;
 
 namespace EmpireAtWar.Entities.EnemyFaction.Models.Intel

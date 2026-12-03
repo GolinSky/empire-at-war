@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Components.Hangar;
-using EmpireAtWar.Models.Factions;
 
 namespace EmpireAtWar.Services.Saves
 {

@@ -1,8 +1,8 @@
 using System;
 using System.IO;
 using System.Linq;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Entities.Reinforcement;
-using EmpireAtWar.Models.Factions;
 using Newtonsoft.Json;
 using UnityEditor;
 using UnityEditor.AddressableAssets;

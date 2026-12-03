@@ -1,5 +1,5 @@
-﻿using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Entities.BaseEntity;
+﻿using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.MiningFacility;
 using EmpireAtWar.Models.MiniMap;
 using EmpireAtWar.Models.Players;
@@ -7,7 +7,6 @@ using EmpireAtWar.Services.Selection;
 using EmpireAtWar.Services.SpawnBlocking;
 using UnityEngine;
 using VContainer;
-using EmpireAtWar.Entities.BaseEntity.EntityFacades;
 using EmpireAtWar.Services.Saves;
 using MiningFacilityEntity = EmpireAtWar.Entities.MiningFacility.MiningFacility;
 

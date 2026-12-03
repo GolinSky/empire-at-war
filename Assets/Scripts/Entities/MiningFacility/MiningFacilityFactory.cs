@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Entities.CaptureSites;
 using EmpireAtWar.Entities.Game;
@@ -7,7 +8,6 @@ using EmpireAtWar.Services.CaptureSites;
 using EmpireAtWar.Services.VContainer;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Factory;
-using EmpireAtWar.Services.IdGeneration;
 using EmpireAtWar.MiningFacility;
 using UnityEngine;
 using VContainer.Unity;
