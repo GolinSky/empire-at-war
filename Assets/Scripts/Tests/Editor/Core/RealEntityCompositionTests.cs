@@ -42,6 +42,7 @@ using global::VContainer.Internal;
 using global::VContainer.Unity;
 using Object = UnityEngine.Object;
 using ShipEntity = EmpireAtWar.Battle.Entities.Ships.Ship;
+using SpaceStationEntity = EmpireAtWar.Battle.Entities.SpaceStations.SpaceStation;
 using ILifecycleInitializable = EmpireAtWar.Lifecycle.IInitializable;
 using ILifecycleTickable = EmpireAtWar.Lifecycle.ITickable;
 
@@ -1379,6 +1380,207 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(second.IsCloaked, Is.False, "A different owner must not share mutable entity state.");
             first.SetCloaked(false);
             AssertPlayerOwnershipTeardown(players);
+        }
+
+// W8-d lock-in: unit and structure death handlers fire on death only, never on teardown, and the second
+        // station frees its slot before the station-lost bookkeeping runs.
+        [Test, Category("Economy")]
+        public void DeathEvents_PlacedHumanShipFreesCapacityOnDeathButNotOnTeardown()
+        {
+            DeathEventBattle battle = BuildDeathEventBattle();
+            var placements = battle.Human.Container.Resolve<ReinforcementPlacementFactory>();
+            var reinforcements = battle.Human.Container.Resolve<ReinforcementModel>();
+            ShipType shipType = battle.HumanRoster.Ships.Keys.OrderBy(type => type).First();
+            ShipUnitRequest request = battle.Requests.ConstructUnitRequest(battle.HumanRoster.Ships[shipType], shipType);
+
+            // A produced ship reaches the reserve before it is placed.
+            battle.Human.Container.Resolve<ReinforcementDeployment>().Add(request);
+            int empty = reinforcements.CurrentUnitCapacity;
+            IEntity first = SpawnThroughPlacement(placements, request, battle.Home + Vector3.right * 300f);
+            int deployed = reinforcements.CurrentUnitCapacity;
+            Assert.That(deployed, Is.GreaterThan(empty), "A placed ship counts against unit capacity.");
+            KillEntity(first);
+            Assert.That(reinforcements.CurrentUnitCapacity, Is.EqualTo(empty), "A dead ship frees its capacity.");
+
+            SpawnThroughPlacement(placements, request, battle.Home + Vector3.left * 300f);
+            Assert.That(reinforcements.CurrentUnitCapacity, Is.EqualTo(deployed));
+            DisposeRoot(_battle);
+            Assert.That(reinforcements.CurrentUnitCapacity, Is.EqualTo(deployed), "Battle teardown is not a death.");
+        }
+
+        [Test, Category("EnemyAi")]
+        public void DeathEvents_AdoptedAiShipReleasesItsReservationOnDeath()
+        {
+            DeathEventBattle battle = BuildDeathEventBattle();
+            var production = battle.Ai.Container.Resolve<EnemyProductionService>();
+            var limits = battle.Ai.Container.Resolve<EnemyUnitLimitModel>();
+            ShipType shipType = battle.AiRoster.Ships.Keys.OrderBy(type => type).First();
+            var request = battle.Ai.Container.Resolve<IUnitRequestFactory>()
+                .ConstructUnitRequest(battle.AiRoster.Ships[shipType], shipType);
+            ShipEntity ship = battle.Ai.Container.Resolve<ShipFactory>()
+                .Create(battle.AiSlot.Id, shipType, battle.AiHome + Vector3.right * 300f);
+            production.AdoptShip(ship, request);
+            int reserved = limits.CurrentUnitCapacity;
+            int releases = limits.ReleaseVersion;
+
+            KillEntity(battle.Locator.GetEntity(ship.EntityId));
+
+            Assert.That(limits.ReleaseVersion, Is.GreaterThan(releases), "The AI ship's reservation is released.");
+            Assert.That(limits.CurrentUnitCapacity, Is.LessThanOrEqualTo(reserved));
+        }
+
+        [Test, Category("Capture")]
+        public void DeathEvents_SiteFacilityFreesItsSiteOnDeathOnly()
+        {
+            DeathEventBattle battle = BuildDeathEventBattle();
+            var builder = battle.Human.Container.Resolve<SiteFacilityBuilder>();
+            int minesFreed = 0;
+            int asteroidsFreed = 0;
+            long mineId = builder.Build(SiteFacilityType.Mining, battle.Home + Vector3.forward * 300f,
+                () => minesFreed++, _ => { });
+            long asteroidId = builder.Build(SiteFacilityType.BattleAsteroid, battle.Home + Vector3.back * 300f,
+                () => asteroidsFreed++, _ => { });
+
+            KillEntity(battle.Locator.GetEntity(mineId));
+            Assert.That(minesFreed, Is.EqualTo(1), "A destroyed site mine frees its site once.");
+
+            // Takeover shape: the old facility's scope is torn down, then its model takes a late hit.
+            IEntity asteroid = battle.Locator.GetEntity(asteroidId);
+            HealthModel health = ScopeOf(asteroid).Container.Resolve<HealthModel>();
+            ScopeOf(asteroid).DisposeCore();
+            LogAssert.ignoreFailingMessages = true;
+            health.Kill();
+            Assert.That(asteroidsFreed, Is.Zero, "A torn-down facility never frees the site again.");
+        }
+
+        [Test, Category("Economy")]
+        public void DeathEvents_PlacedHumanPlatformFreesItsStructureSlotOnDeath()
+        {
+            DeathEventBattle battle = BuildDeathEventBattle();
+            var placements = battle.Human.Container.Resolve<ReinforcementPlacementFactory>();
+            ProductionModel faction = battle.Human.Container.Resolve<ProductionModel>();
+            DefendPlatformType platformType = battle.HumanRoster.DefendPlatforms
+                .Where(entry => entry.Value.MaxCount > 0).Select(entry => entry.Key).OrderBy(type => type).First();
+            DefendPlatformUnitRequest request = (DefendPlatformUnitRequest)battle.Requests.ConstructUnitRequest(
+                battle.HumanRoster.DefendPlatforms[platformType], platformType);
+            for (int i = 0; i < request.FactionData.MaxCount; i++) faction.ReserveStructure(request);
+            Assert.That(faction.IsUnitLimitReached(request), Is.True);
+
+            IEntity platform = SpawnThroughPlacement(placements, request, battle.Home + Vector3.right * 300f);
+            KillEntity(platform);
+
+            Assert.That(faction.IsUnitLimitReached(request), Is.False, "A dead platform frees its slot.");
+        }
+
+        [Test, Category("Economy")]
+        public void DeathEvents_HumanSecondStationFreesItsSlotBeforeTheStationLossIsRecorded()
+        {
+            DeathEventBattle battle = BuildDeathEventBattle();
+            var placements = battle.Human.Container.Resolve<ReinforcementPlacementFactory>();
+            ProductionModel faction = battle.Human.Container.Resolve<ProductionModel>();
+            var secondStation = battle.Human.Container.Resolve<SecondStationLevelModel>();
+            var levels = battle.Human.Container.Resolve<StationLevelData>();
+            var request = new SecondStationUnitRequest(levels.GetSecondStationFactionData(battle.HumanSlot.Faction));
+            faction.ReserveStructure(request);
+            IEntity station = SpawnThroughPlacement(placements, request, battle.Home + Vector3.right * 600f);
+            Assert.That(secondStation.IsBuilt, Is.True);
+            bool? slotFreeWhenLost = null;
+            secondStation.BuiltChanged += built =>
+            {
+                if (!built) slotFreeWhenLost = !faction.IsUnitLimitReached(request);
+            };
+
+            KillEntity(station);
+
+            Assert.That(slotFreeWhenLost, Is.True, "The slot is released before the station loss is handled.");
+        }
+
+        [Test, Category("EnemyAi")]
+        public void DeathEvents_AiSecondStationReleasesItsReservationBeforeTheStationLossIsRecorded()
+        {
+            DeathEventBattle battle = BuildDeathEventBattle();
+            var production = battle.Ai.Container.Resolve<EnemyProductionService>();
+            var limits = battle.Ai.Container.Resolve<EnemyUnitLimitModel>();
+            var secondStation = battle.Ai.Container.Resolve<SecondStationLevelModel>();
+            var levels = battle.Ai.Container.Resolve<StationLevelData>();
+            var request = new SecondStationUnitRequest(levels.GetSecondStationFactionData(battle.AiSlot.Faction));
+            SpaceStationEntity station = battle.Ai.Container.Resolve<SpaceStationFactory>()
+                .CreateSecond(battle.AiSlot.Id, battle.AiSlot.Faction, battle.AiHome + Vector3.right * 600f);
+            production.AdoptSecondStation(station, request);
+            Assert.That(secondStation.IsBuilt, Is.True);
+            int releases = limits.ReleaseVersion;
+            bool? releasedWhenLost = null;
+            secondStation.BuiltChanged += built =>
+            {
+                if (!built) releasedWhenLost = limits.ReleaseVersion > releases;
+            };
+
+            KillEntity(battle.Locator.Entities.Single(entity =>
+                entity.Owner == battle.AiSlot.Id && entity.TryGetFacade(out ISecondStationFacade _)));
+
+            Assert.That(releasedWhenLost, Is.True, "The reservation is released before the station loss is handled.");
+        }
+
+        private sealed class DeathEventBattle
+        {
+            public HumanPlayerScope Human;
+            public AiPlayerScope Ai;
+            public PlayerSlot HumanSlot;
+            public PlayerSlot AiSlot;
+            public FactionRoster HumanRoster;
+            public FactionRoster AiRoster;
+            public IUnitRequestFactory Requests;
+            public IEntityLocator Locator;
+            public Vector3 Home;
+            public Vector3 AiHome;
+        }
+
+        private DeathEventBattle BuildDeathEventBattle()
+        {
+            BuildSaveProject();
+            MapLayout layout;
+            using (LifetimeScope.Enqueue(builder =>
+            {
+                if (!ReferenceEquals(builder.ApplicationOrigin, _battle)) return;
+                var effects = new StationDeathEffectsStub();
+                builder.RegisterInstance<IUnitExplosionService>(effects);
+                builder.RegisterInstance<IUnitWreckService>(effects);
+            })) layout = BuildSaveBattle();
+            var battle = new DeathEventBattle
+            {
+                Human = _battle.GetComponentsInChildren<HumanPlayerScope>(true).Single(),
+                Ai = _battle.GetComponentsInChildren<AiPlayerScope>(true).Single(),
+                Locator = _battle.Container.Resolve<IEntityLocator>()
+            };
+            battle.HumanSlot = battle.Human.Container.Resolve<PlayerSlot>();
+            battle.AiSlot = battle.Ai.Container.Resolve<PlayerSlot>();
+            battle.HumanRoster = battle.Human.Container.Resolve<FactionRoster>();
+            battle.AiRoster = battle.Ai.Container.Resolve<FactionRoster>();
+            battle.Requests = battle.Human.Container.Resolve<IUnitRequestFactory>();
+            battle.Home = layout.GetStationPosition(battle.HumanSlot.Id);
+            battle.AiHome = layout.GetStationPosition(battle.AiSlot.Id);
+            battle.Human.Container.Resolve<SpaceStationFactory>().Create(battle.HumanSlot.Id, battle.HumanSlot.Faction, battle.Home);
+            battle.Ai.Container.Resolve<SpaceStationFactory>().Create(battle.AiSlot.Id, battle.AiSlot.Faction, battle.AiHome);
+            return battle;
+        }
+
+        private IEntity SpawnThroughPlacement(ReinforcementPlacementFactory placements, UnitRequest request, Vector3 position)
+        {
+            IEntityLocator locator = _battle.Container.Resolve<IEntityLocator>();
+            var before = new HashSet<IEntity>(locator.Entities);
+            Assert.That(placements.TryCreate(request, out IReinforcementPlacement placement), Is.True);
+            placement.Spawn(position, Quaternion.identity);
+            return locator.Entities.Single(entity => !before.Contains(entity));
+        }
+
+        private static EntityLifetimeScope ScopeOf(IEntity entity) =>
+            entity.GetFacade<IEntityTransformFacade>().Transform.parent.GetComponent<EntityLifetimeScope>();
+
+        private static void KillEntity(IEntity entity)
+        {
+            // Unit release schedules Unity's runtime-only Destroy call.
+            LogAssert.ignoreFailingMessages = true;
+            ScopeOf(entity).Container.Resolve<HealthModel>().Kill();
         }
 
         private static void DisposeRoot(LifetimeScope scope)
