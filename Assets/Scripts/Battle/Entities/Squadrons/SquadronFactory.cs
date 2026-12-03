@@ -35,9 +35,9 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             long entityId)
         {
             _poses.CompletePlacement();
-            SquadronData data = Assets.Load<SquadronData>(squadronType + "SquadronData");
+            SquadronData data = Assets.Load<SquadronData>(SquadronAssets.GetDataKey(squadronType));
             FactionType squadronFaction = _factions.GetSquadronFaction(squadronType, _players.Get(owner).Faction);
-            return Spawn(Assets.LoadComponent<Squadron>(squadronType + "SquadronView"), position, rotation,
+            return Spawn(Assets.LoadComponent<Squadron>(SquadronAssets.GetViewKey(squadronType)), position, rotation,
                 (builder, view) => new SquadronInstaller(view, data, _localPlayer, owner, entityId, position,
                     squadronType, rotation, squadronFaction).Install(builder));
         }

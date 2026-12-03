@@ -59,8 +59,8 @@ namespace EmpireAtWar.Battle.Flow
 
             foreach (SquadronType squadron in Squadrons(assets, battle))
             {
-                assets.BeginPreload<SquadronData>(squadron + "SquadronData");
-                assets.BeginPreload<GameObject>(squadron + "SquadronView");
+                assets.BeginPreload<SquadronData>(SquadronAssets.GetDataKey(squadron));
+                assets.BeginPreload<GameObject>(SquadronAssets.GetViewKey(squadron));
             }
             if (restoresSave || battle.Mode == GameMode.BattleSimulation)
             {

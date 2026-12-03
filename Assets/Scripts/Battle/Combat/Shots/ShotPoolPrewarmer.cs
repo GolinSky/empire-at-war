@@ -204,7 +204,7 @@ namespace EmpireAtWar.Battle.Combat
             {
                 var demand = new Dictionary<ShotEffect, int>();
                 HangarBay bay = stations.GetHangarBay(faction);
-                SquadronData data = assets.Load<SquadronData>(bay.SquadronType + "SquadronData");
+                SquadronData data = assets.Load<SquadronData>(SquadronAssets.GetDataKey(bay.SquadronType));
                 var squadron = new Dictionary<ShotEffect, int>();
                 AddLoadout(data.WeaponLoadout, weapons, faction, squadron,
                     data.WarheadDamageMultiplier, data.WarheadReloadMultiplier);
