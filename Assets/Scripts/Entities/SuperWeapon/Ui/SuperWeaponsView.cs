@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Abilities;
-using EmpireAtWar.Components.Ui;
-using EmpireAtWar.Components.Ui.Tooltip;
+using EmpireAtWar.Ui.Base;
+using EmpireAtWar.Ui.Base.Tooltip;
 using System;
 using System.Collections.Generic;
 using UnityEngine;

@@ -1,6 +1,6 @@
 using EmpireAtWar.Battle.Map;
-using EmpireAtWar.Components.Ui.Tooltip;
 using EmpireAtWar.Models.MiniMap;
+using EmpireAtWar.Ui.Base.Tooltip;
 using MPUIKIT;
 using TMPro;
 using UnityEditor;

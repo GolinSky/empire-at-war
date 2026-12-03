@@ -6,7 +6,7 @@ using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Input;
-using EmpireAtWar.Services.Popups;
+using EmpireAtWar.Ui.Base.Popups;
 
 namespace EmpireAtWar.Services.SuperWeapons
 {

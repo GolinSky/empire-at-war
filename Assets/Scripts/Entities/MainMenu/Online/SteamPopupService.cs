@@ -1,9 +1,8 @@
 using System;
-using EmpireAtWar.Entities.Popups;
 using EmpireAtWar.Services.Networking.Online;
-using EmpireAtWar.Services.Popups;
-using EmpireAtWar.Services.Tooltip;
 using EmpireAtWar.Ui.Base;
+using EmpireAtWar.Ui.Base.Popups;
+using EmpireAtWar.Ui.Base.Tooltip;
 
 namespace EmpireAtWar.Entities.MainMenu.Online
 {

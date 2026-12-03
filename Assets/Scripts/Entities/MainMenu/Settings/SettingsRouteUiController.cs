@@ -1,6 +1,3 @@
-using EmpireAtWar.Components.Ui.Tooltip;
-using EmpireAtWar.Entities.Tooltip;
-using EmpireAtWar.Services.Tooltip;
 using System;
 using System.Threading.Tasks;
 using EmpireAtWar.Services.Input;
@@ -10,6 +7,7 @@ using EmpireAtWar.Ui.Base;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Tutorial;
+using EmpireAtWar.Ui.Base.Tooltip;
 
 namespace EmpireAtWar.Entities.MainMenu.Settings
 {

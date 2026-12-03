@@ -1,6 +1,6 @@
-using EmpireAtWar.Entities.Tooltip;
 using System;
 using UnityEngine;
+using EmpireAtWar.Ui.Base.Tooltip;
 
 namespace EmpireAtWar.Battle.Economy
 {

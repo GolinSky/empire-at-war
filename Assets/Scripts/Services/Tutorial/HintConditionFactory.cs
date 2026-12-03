@@ -12,7 +12,7 @@ using EmpireAtWar.Entities.MiniMap;
 using EmpireAtWar.Entities.Reinforcement;
 using EmpireAtWar.Entities.ShipUi;
 using EmpireAtWar.Services.Camera;
-using EmpireAtWar.Services.Tooltip;
+using EmpireAtWar.Ui.Base.Tooltip;
 using VContainer;
 
 namespace EmpireAtWar.Services.Tutorial

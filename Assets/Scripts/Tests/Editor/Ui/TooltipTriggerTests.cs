@@ -1,5 +1,5 @@
-using EmpireAtWar.Components.Ui.Tooltip;
 using System.Reflection;
+using EmpireAtWar.Ui.Base.Tooltip;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

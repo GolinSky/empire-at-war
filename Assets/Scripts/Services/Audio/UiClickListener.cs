@@ -1,6 +1,6 @@
 using System.Collections.Generic;
-using EmpireAtWar.Components.Ui;
 using EmpireAtWar.Lifecycle;
+using EmpireAtWar.Ui.Base;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;

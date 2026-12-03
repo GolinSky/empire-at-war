@@ -1,8 +1,8 @@
 using EmpireAtWar.Battle.Economy;
-using EmpireAtWar.Components.Ui.Tooltip;
 using System.Globalization;
 using System;
 using EmpireAtWar.Ui.Base;
+using EmpireAtWar.Ui.Base.Tooltip;
 using TMPro;
 using UnityEngine;
 

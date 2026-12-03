@@ -208,7 +208,7 @@ public static class BuildSaveUi
             Place((RectTransform)panel.Find("ResumeButton"),0,126,400,62);
             var save=UnityEngine.Object.Instantiate(panel.Find("ResumeButton").GetComponent<Button>(),panel);
             save.name="SaveGameButton"; save.onClick=new Button.ButtonClickedEvent();
-            foreach(var trigger in save.GetComponentsInChildren<EmpireAtWar.Components.Ui.Tooltip.TooltipTrigger>(true)) UnityEngine.Object.DestroyImmediate(trigger);
+            foreach(var trigger in save.GetComponentsInChildren<EmpireAtWar.Ui.Base.Tooltip.TooltipTrigger>(true)) UnityEngine.Object.DestroyImmediate(trigger);
             save.GetComponentInChildren<TMP_Text>(true).text="SAVE GAME";
             Place((RectTransform)save.transform,0,208,400,62);
             Place((RectTransform)panel.Find("OptionsButton"),0,290,400,62); Place((RectTransform)panel.Find("ExitButton"),0,372,400,62);

@@ -3,17 +3,15 @@ using System.Linq;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Components.Ui.Tooltip;
-using EmpireAtWar.Entities.Tooltip;
-using EmpireAtWar.Services.Tooltip;
 using EmpireAtWar.Entities.MainMenu.Skirmish;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Audio;
 using EmpireAtWar.Services.Settings;
 using EmpireAtWar.Services.Networking.Online;
 using EmpireAtWar.Services.Networking.Online.Messages;
-using EmpireAtWar.Services.Popups;
 using EmpireAtWar.Ui.Base;
+using EmpireAtWar.Ui.Base.Popups;
+using EmpireAtWar.Ui.Base.Tooltip;
 using UnityEngine;
 
 namespace EmpireAtWar.Entities.MainMenu.Online

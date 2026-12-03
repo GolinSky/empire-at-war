@@ -1,5 +1,5 @@
 using System;
-using EmpireAtWar.Services.Popups;
+using EmpireAtWar.Ui.Base.Popups;
 
 namespace EmpireAtWar.Entities.MainMenu.Online
 {

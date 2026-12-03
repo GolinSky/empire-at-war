@@ -1,8 +1,7 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.Tooltip;
-using EmpireAtWar.Services.Tooltip;
+using EmpireAtWar.Ui.Base.Tooltip;
 
 namespace EmpireAtWar.Battle.Entities.SpaceStations
 {

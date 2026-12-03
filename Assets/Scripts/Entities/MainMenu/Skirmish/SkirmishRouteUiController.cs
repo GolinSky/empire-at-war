@@ -3,13 +3,11 @@ using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Services.Audio;
-using EmpireAtWar.Services.Popups;
 using EmpireAtWar.Services.Settings;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Components.Ui.Tooltip;
-using EmpireAtWar.Entities.Tooltip;
-using EmpireAtWar.Services.Tooltip;
+using EmpireAtWar.Ui.Base.Popups;
+using EmpireAtWar.Ui.Base.Tooltip;
 
 namespace EmpireAtWar.Entities.MainMenu.Skirmish
 {

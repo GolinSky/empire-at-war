@@ -1,14 +1,12 @@
 using System;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Components.Ui.Tooltip;
 using EmpireAtWar.Entities.MainMenu.Skirmish;
-using EmpireAtWar.Entities.Tooltip;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Audio;
-using EmpireAtWar.Services.Tooltip;
-using EmpireAtWar.Services.Tutorial;
 using EmpireAtWar.Ui.Base;
+using EmpireAtWar.Ui.Base.Anchors;
+using EmpireAtWar.Ui.Base.Tooltip;
 
 namespace EmpireAtWar.Entities.MainMenu.Tutorial
 {

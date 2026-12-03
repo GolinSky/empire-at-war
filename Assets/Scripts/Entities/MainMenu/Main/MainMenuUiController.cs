@@ -4,12 +4,10 @@ using EmpireAtWar.Entities.MainMenu.Play;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Components.Ui.Tooltip;
-using EmpireAtWar.Entities.Tooltip;
-using EmpireAtWar.Services.Tooltip;
-using EmpireAtWar.Services.Popups;
 using EmpireAtWar.Services.Settings;
 using EmpireAtWar.Services.Versioning;
+using EmpireAtWar.Ui.Base.Popups;
+using EmpireAtWar.Ui.Base.Tooltip;
 
 namespace EmpireAtWar.Entities.MainMenu.Main
 {

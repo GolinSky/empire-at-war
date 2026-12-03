@@ -1,6 +1,5 @@
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Entities.Reinforcement;
-using EmpireAtWar.Components.Ui.Tooltip;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;

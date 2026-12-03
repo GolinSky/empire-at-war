@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Services.Tooltip
+namespace EmpireAtWar.Ui.Base.Tooltip
 {
     public readonly struct TooltipRequirement
     {

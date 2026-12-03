@@ -1,12 +1,11 @@
 using System;
 using EmpireAtWar.Battle.Flow;
-using EmpireAtWar.Entities.Tooltip;
-using EmpireAtWar.Services.Tooltip;
 using System.Collections.Generic;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Saves;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Ui.Base;
+using EmpireAtWar.Ui.Base.Tooltip;
 
 namespace EmpireAtWar.Entities.Saves
 {

@@ -5,7 +5,7 @@ using EmpireAtWar.Entities.MainMenu.Skirmish;
 using EmpireAtWar.Entities.MainMenu.Survival;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Audio;
-using EmpireAtWar.Services.Popups;
+using EmpireAtWar.Ui.Base.Popups;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

@@ -1,8 +1,8 @@
-using EmpireAtWar.Components.Ui;
 using EmpireAtWar.Entities.Reinforcement;
 using EmpireAtWar.Services.Camera;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Services.Settings;
+using EmpireAtWar.Ui.Base;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

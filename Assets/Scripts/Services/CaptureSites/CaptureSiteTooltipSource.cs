@@ -1,7 +1,7 @@
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Services.Player;
-using EmpireAtWar.Services.Tooltip;
+using EmpireAtWar.Ui.Base.Tooltip;
 using UnityEngine;
 
 namespace EmpireAtWar.Services.CaptureSites

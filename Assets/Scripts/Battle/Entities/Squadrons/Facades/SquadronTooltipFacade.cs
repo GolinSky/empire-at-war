@@ -2,8 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Entities.Tooltip;
-using EmpireAtWar.Services.Tooltip;
+using EmpireAtWar.Ui.Base.Tooltip;
 
 namespace EmpireAtWar.Battle.Entities.Squadrons
 {

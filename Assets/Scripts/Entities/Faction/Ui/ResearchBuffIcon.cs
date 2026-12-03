@@ -1,5 +1,5 @@
 using EmpireAtWar.Battle.Economy;
-using EmpireAtWar.Components.Ui.Tooltip;
+using EmpireAtWar.Ui.Base.Tooltip;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;

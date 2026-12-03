@@ -2,8 +2,6 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using DG.Tweening;
-using EmpireAtWar.Entities.Fade;
-using EmpireAtWar.Services.Fade;
 using EmpireAtWar.Ui.Base;
 using NUnit.Framework;
 using UnityEditor;

@@ -1,10 +1,9 @@
 using EmpireAtWar.Battle.Economy;
-using EmpireAtWar.Components.Ui.Tooltip;
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Entities.TutorialUi;
-using EmpireAtWar.Services.Tutorial;
 using EmpireAtWar.Ui.Base;
+using EmpireAtWar.Ui.Base.Anchors;
+using EmpireAtWar.Ui.Base.Tooltip;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;

@@ -4,8 +4,7 @@ using System.Linq;
 using System.Reflection;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.Tooltip;
-using EmpireAtWar.Services.Tooltip;
+using EmpireAtWar.Ui.Base.Tooltip;
 using NUnit.Framework;
 using UnityEngine;
 

@@ -10,7 +10,7 @@ using EmpireAtWar.Services.Input;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Ui.Base;
-using EmpireAtWar.Services.Tooltip;
+using EmpireAtWar.Ui.Base.Tooltip;
 
 namespace EmpireAtWar.Battle.Economy
 {

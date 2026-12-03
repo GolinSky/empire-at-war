@@ -1,7 +1,7 @@
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.Tooltip;
 using EmpireAtWar.Mvc;
 using UnityEngine;
+using EmpireAtWar.Ui.Base.Tooltip;
 using Utilities.ScriptUtils.EditorSerialization;
 
 namespace EmpireAtWar.Battle.Economy

@@ -1,6 +1,5 @@
-using EmpireAtWar.Entities.Tooltip;
 using EmpireAtWar.Mvc;
-using EmpireAtWar.Services.Tooltip;
+using EmpireAtWar.Ui.Base.Tooltip;
 using global::VContainer;
 
 namespace EmpireAtWar.Services.VContainer

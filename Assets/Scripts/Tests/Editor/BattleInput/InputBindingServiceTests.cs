@@ -1,7 +1,7 @@
 using System.Linq;
 using System.Threading;
-using EmpireAtWar.Entities.Tooltip;
 using EmpireAtWar.Services.Input;
+using EmpireAtWar.Ui.Base.Tooltip;
 using NUnit.Framework;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;

@@ -1,7 +1,5 @@
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Components.Ui.Tooltip;
-using EmpireAtWar.Services.Tooltip;
 using EmpireAtWar.Services.CaptureSites;
 using EmpireAtWar.Services.Player;
 using EmpireAtWar.Services.Networking.Online;
@@ -9,6 +7,7 @@ using EmpireAtWar.Services.Networking.States;
 using EmpireAtWar.Services.Saves;
 using System.Collections.Generic;
 using System.Reflection;
+using EmpireAtWar.Ui.Base.Tooltip;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

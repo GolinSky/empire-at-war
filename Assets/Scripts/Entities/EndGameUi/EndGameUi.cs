@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Entities.Game;
-using EmpireAtWar.Entities.Popups;
 using EmpireAtWar.Ui.Base;
+using EmpireAtWar.Ui.Base.Popups;
+using EmpireAtWar.Ui.Base.Tooltip;
 using TMPro;
 using UnityEngine;
-using EmpireAtWar.Components.Ui.Tooltip;
 using UnityEngine.UI;
 
 namespace EmpireAtWar.Entities.EndGameUi

@@ -1,5 +1,5 @@
 using EmpireAtWar.Battle.Economy;
-using EmpireAtWar.Components.Ui.Tooltip;
+using EmpireAtWar.Ui.Base.Tooltip;
 using System;
 using System.Collections.Generic;
 using System.Linq;

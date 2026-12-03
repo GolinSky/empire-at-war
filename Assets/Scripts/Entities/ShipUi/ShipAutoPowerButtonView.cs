@@ -1,6 +1,6 @@
 using System;
-using EmpireAtWar.Components.Ui.Tooltip;
 using EmpireAtWar.Models.ShipUi;
+using EmpireAtWar.Ui.Base.Tooltip;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;

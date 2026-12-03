@@ -1,5 +1,4 @@
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Components.Ui.Tooltip;
 using System;
 using System.Collections.Generic;
 using DG.Tweening;
@@ -9,6 +8,7 @@ using EmpireAtWar.Ui.Base;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using EmpireAtWar.Ui.Base.Tooltip;
 using EmpireAtWar.Views.MiniMap;
 
 namespace EmpireAtWar.Entities.MiniMap

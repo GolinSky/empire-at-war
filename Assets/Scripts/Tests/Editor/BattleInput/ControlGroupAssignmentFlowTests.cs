@@ -6,8 +6,8 @@ using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Services.BattleNotifications;
 using EmpireAtWar.Services.Input;
-using EmpireAtWar.Services.Popups;
 using EmpireAtWar.Tests.Selection;
+using EmpireAtWar.Ui.Base.Popups;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

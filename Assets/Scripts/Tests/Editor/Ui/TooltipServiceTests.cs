@@ -1,4 +1,4 @@
-using EmpireAtWar.Services.Tooltip;
+using EmpireAtWar.Ui.Base.Tooltip;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

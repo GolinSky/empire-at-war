@@ -16,12 +16,12 @@ using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Components.Radar;
 using EmpireAtWar.Components.Ship.Health.HardPointOverlay;
-using EmpireAtWar.Entities.Tooltip;
 using EmpireAtWar.Models.MiniMap;
 using EmpireAtWar.Models.ShipUi;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Repository;
 using EmpireAtWar.Services.Camera;
+using EmpireAtWar.Ui.Base.Tooltip;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Flow

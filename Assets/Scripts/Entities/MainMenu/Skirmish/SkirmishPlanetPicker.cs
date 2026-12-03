@@ -1,6 +1,5 @@
-using EmpireAtWar.Entities.Popups;
-using EmpireAtWar.Services.Popups;
 using EmpireAtWar.Ui.Base;
+using EmpireAtWar.Ui.Base.Popups;
 
 namespace EmpireAtWar.Entities.MainMenu.Skirmish
 {

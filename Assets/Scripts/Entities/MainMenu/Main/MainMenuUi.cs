@@ -2,7 +2,7 @@ using EmpireAtWar.Ui.Base;
 using UnityEngine;
 using UnityEngine.UI;
 using System;
-using EmpireAtWar.Components.Ui.Tooltip;
+using EmpireAtWar.Ui.Base.Tooltip;
 using TMPro;
 
 namespace EmpireAtWar.Entities.MainMenu.Main

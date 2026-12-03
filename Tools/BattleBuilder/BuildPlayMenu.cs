@@ -3,8 +3,8 @@ using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEngine;
 using UnityEngine.UI;
+using EmpireAtWar.Ui.Base.Tooltip;
 using TMPro;
-using EmpireAtWar.Components.Ui.Tooltip;
 using EmpireAtWar.Entities.MainMenu.Main;
 using EmpireAtWar.Entities.MainMenu.Play;
 

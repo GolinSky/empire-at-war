@@ -1,7 +1,7 @@
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Components.Ui.Tooltip;
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Ui.Base.Tooltip;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;

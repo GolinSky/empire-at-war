@@ -4,12 +4,12 @@ using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.MainMenu.Online;
-using EmpireAtWar.Entities.Popups;
 using EmpireAtWar.Ui.Base;
+using EmpireAtWar.Ui.Base.Popups;
+using EmpireAtWar.Ui.Base.Tooltip;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using EmpireAtWar.Components.Ui.Tooltip;
 using Utilities.ScriptUtils.EditorSerialization;
 
 namespace EmpireAtWar.Entities.MainMenu.Skirmish

@@ -1,8 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
 using EmpireAtWar.Entities.MainMenu.Online;
-using EmpireAtWar.Entities.Popups;
 using EmpireAtWar.Ui.Base;
+using EmpireAtWar.Ui.Base.Popups;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;

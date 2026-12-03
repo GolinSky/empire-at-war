@@ -1,8 +1,8 @@
 using System;
 using EmpireAtWar.Battle.Abilities;
-using EmpireAtWar.Components.Ui;
 using UnityEngine;
 using UnityEngine.UI;
+using EmpireAtWar.Ui.Base;
 using TMPro;
 
 namespace EmpireAtWar.Entities.SuperWeapons.Ui

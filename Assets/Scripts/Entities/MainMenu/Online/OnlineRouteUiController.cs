@@ -1,8 +1,8 @@
 using EmpireAtWar.Entities.MainMenu.ServerBrowser;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Networking.Online;
-using EmpireAtWar.Services.Popups;
 using EmpireAtWar.Ui.Base;
+using EmpireAtWar.Ui.Base.Popups;
 
 namespace EmpireAtWar.Entities.MainMenu.Online
 {

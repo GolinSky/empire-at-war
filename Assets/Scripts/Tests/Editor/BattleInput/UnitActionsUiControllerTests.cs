@@ -5,13 +5,13 @@ using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Components.Ui.Tooltip;
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Entities.UnitActions.Controller;
 using EmpireAtWar.Entities.UnitActions.Ui;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Ui.Base;
+using EmpireAtWar.Ui.Base.Tooltip;
 using NUnit.Framework;
 using UnityEngine;
 

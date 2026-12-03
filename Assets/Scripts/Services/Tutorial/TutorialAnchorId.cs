@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Services.Tutorial
+namespace EmpireAtWar.Ui.Base.Anchors
 {
     /// <summary>HUD element a hint highlights. Placed on prefabs through <c>TutorialAnchor</c>.</summary>
     public enum TutorialAnchorId

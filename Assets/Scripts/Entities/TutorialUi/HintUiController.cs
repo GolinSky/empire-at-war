@@ -5,6 +5,7 @@ using EmpireAtWar.Services.Input;
 using EmpireAtWar.Services.Settings;
 using EmpireAtWar.Services.Tutorial;
 using EmpireAtWar.Ui.Base;
+using EmpireAtWar.Ui.Base.Anchors;
 using UnityEngine;
 
 namespace EmpireAtWar.Entities.TutorialUi

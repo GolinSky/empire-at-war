@@ -1,5 +1,5 @@
 using EmpireAtWar.Battle.Abilities;
-using EmpireAtWar.Components.Ui.Tooltip;
+using EmpireAtWar.Ui.Base.Tooltip;
 using System;
 using UnityEngine;
 

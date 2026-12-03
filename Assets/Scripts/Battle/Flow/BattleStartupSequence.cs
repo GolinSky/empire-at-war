@@ -4,11 +4,11 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Services.Camera;
-using EmpireAtWar.Services.Fade;
 using EmpireAtWar.Services.Networking;
 using UnityEngine;
 using EmpireAtWar.Services.Saves;
 using EmpireAtWar.Mvc;
+using EmpireAtWar.Ui.Base;
 
 namespace EmpireAtWar.Battle.Flow
 {

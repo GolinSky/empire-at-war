@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Services.UiRouting
+namespace EmpireAtWar.Ui.Base
 {
     public enum SkirmishUiRoutePosition
     {

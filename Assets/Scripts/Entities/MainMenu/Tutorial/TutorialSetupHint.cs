@@ -1,4 +1,4 @@
-using EmpireAtWar.Services.Tutorial;
+using EmpireAtWar.Ui.Base.Anchors;
 
 namespace EmpireAtWar.Entities.MainMenu.Tutorial
 {

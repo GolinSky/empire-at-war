@@ -1,10 +1,8 @@
 using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Ui.Base.Tooltip;
 using EmpireAtWar.Utils;
-using EmpireAtWar.Components.Ui.Tooltip;
-using EmpireAtWar.Entities.Tooltip;
 using EmpireAtWar.Services.CaptureSites;
 using EmpireAtWar.Services.Player;
-using EmpireAtWar.Services.Tooltip;
 using System;
 using UnityEngine;
 

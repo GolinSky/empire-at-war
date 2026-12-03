@@ -4,7 +4,7 @@ using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.BattleNotifications;
 using EmpireAtWar.Services.Input;
-using EmpireAtWar.Services.Popups;
+using EmpireAtWar.Ui.Base.Popups;
 
 namespace EmpireAtWar.Battle.Orders
 {

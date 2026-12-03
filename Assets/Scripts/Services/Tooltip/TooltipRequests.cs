@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace EmpireAtWar.Services.Tooltip
+namespace EmpireAtWar.Ui.Base.Tooltip
 {
     public sealed class TooltipRequests
     {

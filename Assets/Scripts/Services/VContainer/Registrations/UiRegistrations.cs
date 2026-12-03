@@ -1,6 +1,6 @@
 using EmpireAtWar.Mvc;
-using EmpireAtWar.Services.Popups;
 using EmpireAtWar.Ui.Base;
+using EmpireAtWar.Ui.Base.Popups;
 using UnityEngine;
 using global::VContainer;
 using global::VContainer.Unity;

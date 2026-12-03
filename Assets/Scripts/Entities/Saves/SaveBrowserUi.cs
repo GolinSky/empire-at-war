@@ -1,9 +1,9 @@
 using System;
-using EmpireAtWar.Components.Ui.Tooltip;
 using System.Collections.Generic;
 using System.Globalization;
 using EmpireAtWar.Services.Saves;
 using EmpireAtWar.Ui.Base;
+using EmpireAtWar.Ui.Base.Tooltip;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;

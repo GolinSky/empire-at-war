@@ -1,5 +1,5 @@
 using EmpireAtWar.Battle.Orders;
-using EmpireAtWar.Components.Ui.Tooltip;
+using EmpireAtWar.Ui.Base.Tooltip;
 using System;
 using System.Collections.Generic;
 using UnityEngine;

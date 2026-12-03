@@ -1,15 +1,14 @@
 using System;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.Tooltip;
-using EmpireAtWar.Services.Tooltip;
 using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Entities.MainMenu.Survival;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Networking.Online;
-using EmpireAtWar.Services.Popups;
 using EmpireAtWar.Ui.Base;
+using EmpireAtWar.Ui.Base.Popups;
+using EmpireAtWar.Ui.Base.Tooltip;
 using UnityEngine;
 
 namespace EmpireAtWar.Entities.MainMenu.Online

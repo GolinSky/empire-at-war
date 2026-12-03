@@ -1,5 +1,5 @@
-using EmpireAtWar.Components.Ui;
 using EmpireAtWar.Entities.Menu;
+using EmpireAtWar.Ui.Base;
 using MPUIKIT;
 using NUnit.Framework;
 using UnityEditor;

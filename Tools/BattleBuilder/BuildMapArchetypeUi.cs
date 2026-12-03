@@ -2,7 +2,7 @@ using System;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Entities.MainMenu.Skirmish;
-using EmpireAtWar.Entities.Popups;
+using EmpireAtWar.Ui.Base.Popups;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
