@@ -1,10 +1,9 @@
 using System.Linq;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Components.Ship.Cloak;
 using EmpireAtWar.Entities.DefendPlatform;
 using EmpireAtWar.Entities.SpaceStation;
-using EmpireAtWar.Entities.Ship.Data;
 using EmpireAtWar.Editor.Balance;
 using EmpireAtWar.Services.ShipAbilities;
 using NUnit.Framework;

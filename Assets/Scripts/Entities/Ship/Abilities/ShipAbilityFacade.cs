@@ -1,9 +1,8 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Entities.Ship.Data;
-using EmpireAtWar.Entities.Ship.StateMachine;
 using EmpireAtWar.Services.ShipAbilities;
 using UnityEngine;
 using VContainer;

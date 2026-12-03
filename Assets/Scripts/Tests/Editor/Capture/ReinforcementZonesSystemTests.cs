@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.Capture;
 using System.Collections.Generic;
@@ -16,7 +17,6 @@ using EmpireAtWar.Utils;
 using EmpireAtWar.Views.ReinforcementZones;
 using NUnit.Framework;
 using UnityEngine;
-using EmpireAtWar.Services.Ships;
 using EmpireAtWar.Services.Camera;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Services.Networking.States;

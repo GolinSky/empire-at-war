@@ -5,7 +5,7 @@ using EmpireAtWar.Editor.Rendering;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
-using ShipEntity = EmpireAtWar.Ship.Ship;
+using ShipEntity = EmpireAtWar.Battle.Entities.Ships.Ship;
 using SpaceStationEntity = EmpireAtWar.Entities.SpaceStation.SpaceStation;
 using MiningFacilityEntity = EmpireAtWar.Entities.MiningFacility.MiningFacility;
 

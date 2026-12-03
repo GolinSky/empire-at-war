@@ -59,7 +59,7 @@ public static class ProfileTeamAi
             state = scope.Container.Resolve<EmpireAtWar.Controllers.Game.SkirmishStateModel>().State.ToString(),
             time = Time.time,
             aiScopes = Object.FindObjectsByType<AiPlayerScope>().Length,
-            ships = Object.FindObjectsByType<EmpireAtWar.Ship.Ship>().Length
+            ships = Object.FindObjectsByType<EmpireAtWar.Battle.Entities.Ships.Ship>().Length
         };
     }
 
@@ -115,7 +115,7 @@ public static class ProfileTeamAi
         }
         string json = "{\"status\":\"completed\"," +
             $"\"aiCount\":{aiCount},\"frames\":{frames.Count},\"seconds\":{seconds}," +
-            $"\"ships\":{Object.FindObjectsByType<EmpireAtWar.Ship.Ship>().Length}," +
+            $"\"ships\":{Object.FindObjectsByType<EmpireAtWar.Battle.Entities.Ships.Ship>().Length}," +
             $"\"starvationRuns\":{scheduler.StarvationRunCount - starvedStart}," +
             $"\"executedUnits\":{scheduler.ExecutedUnitCount - unitsStart}," +
             $"\"budgetMs\":{scheduler.FrameBudgetMs}," +

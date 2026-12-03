@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Threading;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Components.Hangar;
-using EmpireAtWar.Entities.Ship.Data;
 using EmpireAtWar.Entities.SpaceStation;
 using EmpireAtWar.Entities.Squadrons;
 using EmpireAtWar.Models.Factions;

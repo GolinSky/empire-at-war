@@ -1,9 +1,9 @@
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Entities.DefendPlatform;
 using EmpireAtWar.Entities.MiningFacility;
 using EmpireAtWar.Entities.SpaceStation;
 using EmpireAtWar.Entities.Squadrons;
 using EmpireAtWar.Models.Factions;
-using EmpireAtWar.Ship;
 using EmpireAtWar.Services.VContainer;
 using VContainer;
 

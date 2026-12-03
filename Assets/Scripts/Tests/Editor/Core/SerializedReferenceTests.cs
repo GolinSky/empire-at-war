@@ -31,7 +31,7 @@ namespace EmpireAtWar.Tests.Editor
         private const string PREFAB_FOLDER = "Assets/Prefabs";
         private const string LAYER_DATA_PATH = "Assets/Settings/Data/Models/Layer/LayerData.asset";
         private const string SHIP_MOVE_COMPONENT_FULL_NAME =
-            "EmpireAtWar.Components.Ship.Movement.ShipMoveComponent";
+            "EmpireAtWar.Battle.Entities.Ships.ShipMoveComponent";
 
         private static readonly SerializedReference[] REQUIRED_REFERENCES =
         {

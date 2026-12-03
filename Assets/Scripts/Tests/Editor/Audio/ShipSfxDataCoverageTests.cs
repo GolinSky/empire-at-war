@@ -1,6 +1,6 @@
 using System;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Entities.Ship.Data;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Services.Audio;
 using EmpireAtWar.Services.ShipAbilities;
 using NUnit.Framework;

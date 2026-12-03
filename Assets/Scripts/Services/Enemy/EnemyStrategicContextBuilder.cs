@@ -1,5 +1,6 @@
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Vision;
@@ -16,10 +17,8 @@ using EmpireAtWar.Entities.EnemyFaction.Models.Objectives;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.SpaceStation;
 using EmpireAtWar.Services.ReinforcementZones;
-using EmpireAtWar.Ship;
 using UnityEngine;
 using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
-using EmpireAtWar.Services.Ships;
 using EmpireAtWar.Services.Stations;
 using EmpireAtWar.Services.Hazards;
 using EmpireAtWar.Entities.Map.Hazards;

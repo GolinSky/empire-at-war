@@ -1,15 +1,15 @@
 using System.Linq;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Entities.Ship.Data;
 using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.Services.ShipAbilities.Abilities;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEngine;
-using ShipEntity = EmpireAtWar.Ship.Ship;
+using ShipEntity = EmpireAtWar.Battle.Entities.Ships.Ship;
 
 namespace EmpireAtWar.Tests.Editor
 {

@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Entities.EnemyFaction.Models.Combat;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Ship;
 using EmpireAtWar.Services.TacticalMarkers;
 using UnityEngine;
 using GameEntity = EmpireAtWar.Battle.Entities.IEntity;

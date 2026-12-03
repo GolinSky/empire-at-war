@@ -52,7 +52,7 @@ namespace EmpireAtWar.Tests.Editor
 
                 int tables = registry.Fields.Values.Where(BalanceShieldRegenTiersView.Contains).Select(field => field.Target).Distinct().Count();
                 var rows = panel.Q("shield-regen-tiers").Query<VisualElement>(className: "balance-regen-row").ToList();
-                Assert.That(rows.Count, Is.EqualTo(1 + System.Enum.GetValues(typeof(EmpireAtWar.Entities.Ship.Data.ShieldRegenTier)).Length));
+                Assert.That(rows.Count, Is.EqualTo(1 + System.Enum.GetValues(typeof(EmpireAtWar.Battle.Entities.Ships.ShieldRegenTier)).Length));
                 Assert.That(rows[1].Query<VisualElement>(className: "balance-regen-cell").ToList().Count, Is.EqualTo(tables));
 
                 FloatField cell = rows[1].Q<FloatField>();

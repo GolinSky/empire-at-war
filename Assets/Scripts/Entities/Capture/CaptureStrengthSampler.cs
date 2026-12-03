@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Services.Ships;
 using EmpireAtWar.Services.Squadrons;
 using UnityEngine;
 using Unity.Profiling;

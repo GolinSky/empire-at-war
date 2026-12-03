@@ -1,0 +1,15 @@
+# W4 commit 6: Battle/Entities/Ships
+move Components/Ship Battle/Entities/Ships EmpireAtWar.Battle.Entities.Ships
+move Entities/Ship Battle/Entities/Ships EmpireAtWar.Battle.Entities.Ships
+move Entities/Ship/EntityFacades Battle/Entities/Ships/Facades EmpireAtWar.Battle.Entities.Ships
+move Entities/Ship/StateMachine Battle/Entities/Ships/States EmpireAtWar.Battle.Entities.Ships
+skip Entities/Ship/Abilities/CompositeBeamFacade.cs    # -> Battle/Abilities
+skip Entities/Ship/Abilities/ICompositeBeamFacade.cs
+skip Entities/Ship/Abilities/ShipAbilityFacade.cs
+skip Entities/Ship/Abilities/ShipAbilitySlot.cs
+skip Entities/Ship/Abilities/ShipAbilityState.cs
+skip Entities/Ship/Abilities/ShipAutoPowerFacade.cs
+move Services/Ship/ShipService.cs Battle/Entities/Ships EmpireAtWar.Battle.Entities.Ships
+move Services/Ship/ShipFacingSolveScheduler.cs Battle/Entities/Ships/Movement EmpireAtWar.Battle.Entities.Ships
+move Services/ShipSpawning Battle/Entities/Ships/Spawning EmpireAtWar.Battle.Entities.Ships
+move Entities/SpawnArea/SpawnAreaGridModel.cs Battle/Entities/Ships/Spawning EmpireAtWar.Battle.Entities.Ships

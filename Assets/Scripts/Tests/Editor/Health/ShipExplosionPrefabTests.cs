@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using NUnit.Framework;
-using ShipEntity = EmpireAtWar.Ship.Ship;
+using ShipEntity = EmpireAtWar.Battle.Entities.Ships.Ship;
 
 namespace EmpireAtWar.Tests.Editor
 {

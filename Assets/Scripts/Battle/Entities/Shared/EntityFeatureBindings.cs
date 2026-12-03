@@ -2,16 +2,15 @@ using System;
 using System.Linq;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Components.FogOfWar;
-using EmpireAtWar.Components.Ship.EngineGlow;
 using EmpireAtWar.Components.Ship.Selection;
 using EmpireAtWar.Models.Selection;
 using EmpireAtWar.Services.Selection;
-using EmpireAtWar.Ship;
 using UnityEngine;
 using VContainer;
 using VContainer.Unity;
@@ -28,7 +27,7 @@ namespace EmpireAtWar.Battle.Entities
 
         /// <summary>
         /// Engine glow fades with movement and ion stun and goes out with its engine hardpoint (EngineGlow.shader).
-        /// Ships only: needs the ship's <see cref="EmpireAtWar.Components.Ship.Movement.IShipMoveComponent"/>,
+        /// Ships only: needs the ship's <see cref="EmpireAtWar.Battle.Entities.Ships.IShipMoveComponent"/>,
         /// <see cref="RegisterCombatModifiers"/> and <see cref="RegisterHealth"/>.
         /// </summary>
         public static void RegisterEngineGlow(IContainerBuilder builder, EntityBindings bindings)

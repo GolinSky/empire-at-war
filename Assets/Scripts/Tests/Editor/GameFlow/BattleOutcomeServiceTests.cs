@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Components.Hangar;
 using EmpireAtWar.Controllers.Factions;
@@ -19,8 +20,6 @@ using EmpireAtWar.Models.Reinforcement;
 using EmpireAtWar.Services.Battle;
 using EmpireAtWar.Services.Player;
 using EmpireAtWar.Services.Saves;
-using EmpireAtWar.Services.Ships;
-using EmpireAtWar.Ship;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

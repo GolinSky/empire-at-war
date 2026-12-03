@@ -1,6 +1,7 @@
 using System;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Services.Player;
 using EmpireAtWar.Entities.SpaceStation;
 using EmpireAtWar.Models.Players;
@@ -18,9 +19,7 @@ using EmpireAtWar.Models.Economy;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Reinforcement;
 using EmpireAtWar.Services.Enemy;
-using EmpireAtWar.Services.ShipSpawning;
 using EmpireAtWar.Services.Squadrons;
-using EmpireAtWar.Ship;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Saves;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -30,7 +29,7 @@ using UnityEngine;
 using EmpireAtWar.Lifecycle;
 using DefendPlatformEntity = EmpireAtWar.Entities.DefendPlatform.DefendPlatform;
 using MiningFacilityEntity = EmpireAtWar.Entities.MiningFacility.MiningFacility;
-using ShipEntity = EmpireAtWar.Ship.Ship;
+using ShipEntity = EmpireAtWar.Battle.Entities.Ships.Ship;
 using SpaceStationEntity = EmpireAtWar.Entities.SpaceStation.SpaceStation;
 
 namespace EmpireAtWar.Entities.EnemyFaction.Controllers

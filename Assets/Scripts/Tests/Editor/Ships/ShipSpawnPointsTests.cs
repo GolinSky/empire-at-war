@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Reflection;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.Hangar;
@@ -15,7 +16,6 @@ using EmpireAtWar.Models.SkirmishCamera;
 using EmpireAtWar.Services.Enemy;
 using EmpireAtWar.Services.Reinforcement;
 using EmpireAtWar.Services.ReinforcementZones;
-using EmpireAtWar.Services.ShipSpawning;
 using EmpireAtWar.Services.SpawnBlocking;
 using EmpireAtWar.Views.ReinforcementZones;
 using NUnit.Framework;

@@ -1,10 +1,10 @@
 using System;
 using System.IO;
 using System.Linq;
+using EmpireAtWar.Battle.Entities.Ships;
 using Newtonsoft.Json;
 using UnityEditor;
 using UnityEngine;
-using EmpireAtWar.Entities.Ship.Data;
 using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.Services.ShipAbilities.Abilities;
 

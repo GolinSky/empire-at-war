@@ -1,4 +1,5 @@
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Vision;
@@ -14,7 +15,6 @@ using EmpireAtWar.Services.Battle;
 using EmpireAtWar.Services.Camera;
 using EmpireAtWar.Services.Cheats;
 using EmpireAtWar.Services.Input;
-using EmpireAtWar.Services.Ships;
 using EmpireAtWar.Services.Squadrons;
 using EmpireAtWar.Services.UnitOrders;
 using EmpireAtWar.Utils;

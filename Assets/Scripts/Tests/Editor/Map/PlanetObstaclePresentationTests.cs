@@ -1,7 +1,7 @@
 using System;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.Planet;
-using EmpireAtWar.Entities.Ship.Data;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Factory;
 using EmpireAtWar.Services.SuperWeapons;

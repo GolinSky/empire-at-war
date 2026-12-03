@@ -319,7 +319,7 @@ Run the tests for the areas a change touches, not the whole suite. Every EditMod
 | `Battle/Navigation`, `Services/SpawnBlocking`, `Services/StationFacing`, `Services/FleetCommand`, `Entities/SpawnArea` | `Navigation`; `NavigationExhaustive` only on explicit user request |
 | `Battle/Combat`, `Battle/Entities/Shared` (`CombatModifiers`), `Components/ViewComponents`, `Core/Pooling` | `Combat` |
 | `Battle/Health`, `Components/Health`, `Services/UnitExplosion` | `Health` |
-| `Components/Ship`, `Entities/Ship`, `Entities/SpaceStation`, `Entities/DefendPlatform`, `Services/Ship`, `Services/ShipSpawning`, `Editor/Ship` | `Ships` |
+| `Battle/Entities/Ships`, `Entities/Ship/Abilities`, `Entities/SpaceStation`, `Entities/DefendPlatform`, `Editor/Ship` | `Ships` |
 | `Components/Squadron`, `Components/Hangar`, `Entities/Squadron`, `Services/Squadron`, `Editor/Squadron` | `Squadrons` |
 | `Services/ShipAbilities`, `Entities/SuperWeapon`, `Services/SuperWeapons`, `Entities/Cheats`, `Services/Cheats` | `Abilities` |
 | `Entities/Capture*`, `Entities/ReinforcementZones`, `Services/CaptureSites`, `Services/ReinforcementZones`, `Editor/CaptureSites` | `Capture` |

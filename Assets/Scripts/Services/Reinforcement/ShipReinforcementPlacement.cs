@@ -1,10 +1,10 @@
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Entities.Reinforcement;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Models.Reinforcement;
-using EmpireAtWar.Ship;
 using UnityEngine;
-using ShipEntity = EmpireAtWar.Ship.Ship;
+using ShipEntity = EmpireAtWar.Battle.Entities.Ships.Ship;
 
 namespace EmpireAtWar.Services.Reinforcement
 {

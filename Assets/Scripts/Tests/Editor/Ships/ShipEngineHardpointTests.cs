@@ -2,14 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Components.Ship.Movement;
-using EmpireAtWar.Entities.Ship.Data;
 using EmpireAtWar.Mvc;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
-using ShipEntity = EmpireAtWar.Ship.Ship;
+using ShipEntity = EmpireAtWar.Battle.Entities.Ships.Ship;
 
 namespace EmpireAtWar.Tests.Editor
 {

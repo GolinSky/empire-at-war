@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Reinforcement;
-using EmpireAtWar.Services.ShipSpawning;
 using NUnit.Framework;
 using UnityEngine;
 

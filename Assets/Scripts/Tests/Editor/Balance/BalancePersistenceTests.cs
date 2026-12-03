@@ -1,8 +1,8 @@
 using System;
 using System.IO;
 using System.Linq;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Editor.Balance;
-using EmpireAtWar.Entities.Ship.Data;
 using EmpireAtWar.Services.ShipAbilities;
 using NUnit.Framework;
 using UnityEditor;

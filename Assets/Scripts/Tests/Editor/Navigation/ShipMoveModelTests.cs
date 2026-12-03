@@ -1,6 +1,6 @@
 using System;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Components.Ship.Movement;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Mvc;
 using NUnit.Framework;
 using NumericsQuaternion = System.Numerics.Quaternion;

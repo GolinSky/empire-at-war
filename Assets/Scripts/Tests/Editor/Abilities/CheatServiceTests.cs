@@ -1,5 +1,6 @@
 using System;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Models.Players;
 using System.Collections.Generic;
 using EmpireAtWar.Controllers.Factions;
@@ -9,8 +10,6 @@ using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Reinforcement;
 using EmpireAtWar.Services.Cheats;
 using EmpireAtWar.Services.Enemy;
-using EmpireAtWar.Services.ShipSpawning;
-using EmpireAtWar.Ship;
 using NUnit.Framework;
 using UnityEngine;
 

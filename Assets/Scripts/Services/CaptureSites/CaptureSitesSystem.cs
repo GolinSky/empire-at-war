@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.Capture;
 using EmpireAtWar.Services.Tooltip;
@@ -10,7 +11,6 @@ using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Services.Camera;
 using EmpireAtWar.Services.Input;
 using EmpireAtWar.Services.Squadrons;
-using EmpireAtWar.Ship;
 using EmpireAtWar.Ui.Base;
 using UnityEngine;
 using EmpireAtWar.Services.SpawnBlocking;
@@ -18,7 +18,6 @@ using VContainer;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.PlayerCommands;
 using EmpireAtWar.Services.Enemy;
-using EmpireAtWar.Services.Ships;
 using Unity.Profiling;
 using EmpireAtWar.Utils;
 

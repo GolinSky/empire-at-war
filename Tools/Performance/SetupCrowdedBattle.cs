@@ -36,7 +36,7 @@ public static class SetupCrowdedBattle
             scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name,
             state = scope.Container.Resolve<EmpireAtWar.Controllers.Game.SkirmishStateModel>().State.ToString(),
             time = Time.time,
-            ships = Object.FindObjectsByType<EmpireAtWar.Ship.Ship>().Length,
+            ships = Object.FindObjectsByType<EmpireAtWar.Battle.Entities.Ships.Ship>().Length,
             squadrons = Object.FindObjectsByType<EmpireAtWar.Entities.Squadrons.Squadron>().Count(s => s.gameObject.activeInHierarchy),
             weapons = Object.FindObjectsByType<EmpireAtWar.Battle.Combat.WeaponComponent>().Length,
             local = Object.FindAnyObjectByType<LocalPlayerScope>() != null,
@@ -104,10 +104,10 @@ public static class SetupCrowdedBattle
         var owner = new PlayerId(1);
         var roster = ai.Resolve<FactionRoster>();
         var controller = ai.Resolve<EmpireAtWar.Entities.EnemyFaction.Controllers.EnemyFactionController>();
-        var factory = ai.Resolve<EmpireAtWar.Ship.ShipFactory>();
-        var spawnPoints = ai.Resolve<EmpireAtWar.Services.ShipSpawning.IShipSpawnPoints>();
+        var factory = ai.Resolve<EmpireAtWar.Battle.Entities.Ships.ShipFactory>();
+        var spawnPoints = ai.Resolve<EmpireAtWar.Battle.Entities.Ships.IShipSpawnPoints>();
         int shipsAdded = 0;
-        for (int pass = 0; pass < 8 && Object.FindObjectsByType<EmpireAtWar.Ship.Ship>().Length < 80; pass++)
+        for (int pass = 0; pass < 8 && Object.FindObjectsByType<EmpireAtWar.Battle.Entities.Ships.Ship>().Length < 80; pass++)
         {
             foreach (var pair in roster.Ships)
             {
@@ -117,7 +117,7 @@ public static class SetupCrowdedBattle
                 controller.AdoptShip(ship, new EmpireAtWar.Controllers.Factions.ShipUnitRequest(pair.Value, pair.Key));
                 shipsAdded++;
                 await Awaitable.NextFrameAsync();
-                if (Object.FindObjectsByType<EmpireAtWar.Ship.Ship>().Length >= 80) break;
+                if (Object.FindObjectsByType<EmpireAtWar.Battle.Entities.Ships.Ship>().Length >= 80) break;
             }
         }
         var spawner = ai.Resolve<EmpireAtWar.Services.Squadrons.ISquadronSpawner>();

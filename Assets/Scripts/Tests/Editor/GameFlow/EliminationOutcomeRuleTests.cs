@@ -1,4 +1,5 @@
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Models.Players;
 using NUnit.Framework;
@@ -15,7 +16,6 @@ using EmpireAtWar.Services.Player;
 using EmpireAtWar.Services.Networking;
 using EmpireAtWar.Services.Networking.States;
 using EmpireAtWar.Services.Saves;
-using EmpireAtWar.Services.Ships;
 using UnityEngine;
 
 namespace EmpireAtWar.Tests.Editor

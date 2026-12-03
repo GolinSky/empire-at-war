@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Entities.DefendPlatform;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.MiningFacility;
@@ -9,7 +10,6 @@ using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Services.Stations;
 using EmpireAtWar.Services.Battle;
 using EmpireAtWar.Services.Squadrons;
-using EmpireAtWar.Ship;
 using global::VContainer;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Models.Players;

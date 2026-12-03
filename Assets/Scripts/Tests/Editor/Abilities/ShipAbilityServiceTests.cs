@@ -1,5 +1,6 @@
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.Squadrons;
@@ -12,7 +13,6 @@ using EmpireAtWar.Entities.BaseEntity.Orders;
 using EmpireAtWar.ViewComponents.Weapon;
 using EmpireAtWar.ViewComponents.Health;
 using EmpireAtWar.Entities.Ship.Abilities;
-using EmpireAtWar.Entities.Ship.EntityFacades;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Saves;
 using EmpireAtWar.Services.Networking.Messages;

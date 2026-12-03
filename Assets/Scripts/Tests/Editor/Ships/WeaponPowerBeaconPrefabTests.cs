@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
-using EmpireAtWar.Components.Ship.WeaponPowerBeacons;
 using EmpireAtWar.Editor.Ship;
 using NUnit.Framework;
 using UnityEditor;

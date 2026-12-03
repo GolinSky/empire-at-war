@@ -1,4 +1,5 @@
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Entities.CoreGameUi;
 using EmpireAtWar.Components.Ui.Tooltip;
 using EmpireAtWar.Entities.Tooltip;
@@ -12,7 +13,6 @@ using EmpireAtWar.Services.PlayerCommands;
 using EmpireAtWar.Services.UiRouting;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Lifecycle;
-using EmpireAtWar.Entities.Ship.Data;
 using EmpireAtWar.Entities.Squadrons.Data;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Models.Economy;

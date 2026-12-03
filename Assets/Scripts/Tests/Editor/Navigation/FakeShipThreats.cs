@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Entities.Ship.StateMachine;
+using EmpireAtWar.Battle.Entities.Ships;
 using UnityEngine;
 
 namespace EmpireAtWar.Tests.Editor

@@ -1,5 +1,5 @@
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Components.Hangar;
-using EmpireAtWar.Entities.Ship.Data;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

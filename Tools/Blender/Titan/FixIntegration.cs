@@ -3,8 +3,8 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Entities.Ship.Data;
 
 public static class FixTitanIntegration
 {

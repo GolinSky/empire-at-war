@@ -1,4 +1,4 @@
-using EmpireAtWar.Components.Ship.EngineGlow;
+using EmpireAtWar.Battle.Entities.Ships;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

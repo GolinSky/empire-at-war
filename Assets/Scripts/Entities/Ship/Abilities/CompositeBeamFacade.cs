@@ -1,5 +1,5 @@
 using UnityEngine;
-using ShipEntity = EmpireAtWar.Ship.Ship;
+using ShipEntity = EmpireAtWar.Battle.Entities.Ships.Ship;
 
 namespace EmpireAtWar.Entities.Ship.Abilities
 {

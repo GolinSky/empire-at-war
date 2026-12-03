@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Mvc;
@@ -7,7 +8,6 @@ using EmpireAtWar.Services.BattleNotifications;
 using EmpireAtWar.Services.Networking.Online;
 using EmpireAtWar.Services.Networking.States;
 using EmpireAtWar.Services.Saves;
-using EmpireAtWar.Services.ShipSpawning;
 using EmpireAtWar.Services.StationFacing;
 using global::VContainer;
 

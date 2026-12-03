@@ -1,4 +1,4 @@
-using EmpireAtWar.Services.ShipSpawning;
+using EmpireAtWar.Battle.Entities.Ships;
 using NUnit.Framework;
 using UnityEngine;
 

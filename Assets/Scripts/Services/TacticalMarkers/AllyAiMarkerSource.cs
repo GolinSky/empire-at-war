@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Entities.EnemyFaction.Models.Intel;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Enemy;
-using EmpireAtWar.Services.Ships;
 using EmpireAtWar.Services.Saves;
 using UnityEngine;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;

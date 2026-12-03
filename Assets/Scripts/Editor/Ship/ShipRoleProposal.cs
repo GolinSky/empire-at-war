@@ -3,7 +3,6 @@ using System.Linq;
 using System.Text;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Entities.Ship.Data;
 using EmpireAtWar.Models.Factions;
 using UnityEditor;
 using UnityEngine;

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Services.Ships;
 
 namespace EmpireAtWar.Battle.Navigation
 {

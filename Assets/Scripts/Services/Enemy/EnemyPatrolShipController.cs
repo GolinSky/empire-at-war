@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Entities.BaseEntity.Orders;
 using EmpireAtWar.Entities.EnemyFaction.Models;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.UnitOrders;
-using EmpireAtWar.Ship;
 using UnityEngine;
 
 namespace EmpireAtWar.Services.Enemy

@@ -1,5 +1,5 @@
 using System;
-using EmpireAtWar.Entities.Ship.Data;
+using EmpireAtWar.Battle.Entities.Ships;
 using NUnit.Framework;
 using UnityEditor;
 

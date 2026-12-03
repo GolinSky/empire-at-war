@@ -1,5 +1,5 @@
 using System.Reflection;
-using EmpireAtWar.Components.Ship.EngineGlow;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Editor.Ship;
 using NUnit.Framework;
 using UnityEditor;

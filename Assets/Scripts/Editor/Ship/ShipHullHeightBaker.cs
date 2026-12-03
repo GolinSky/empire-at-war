@@ -1,7 +1,6 @@
 using System.Text;
-using EmpireAtWar.Components.Ship.Movement;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Editor.AI;
-using EmpireAtWar.Entities.Ship.Data;
 using UnityEditor;
 using UnityEngine;
 

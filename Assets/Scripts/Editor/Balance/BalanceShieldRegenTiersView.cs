@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Linq;
-using EmpireAtWar.Entities.Ship.Data;
 using UnityEngine.UIElements;
+using EmpireAtWar.Battle.Entities.Ships;
 
 namespace EmpireAtWar.Editor.Balance
 {

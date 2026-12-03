@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Entities.Menu;
@@ -8,8 +9,6 @@ using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Saves;
-using EmpireAtWar.Services.Ships;
-using EmpireAtWar.Ship;
 
 namespace EmpireAtWar.Services.Analytics
 {

@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Editor.AI;
-using EmpireAtWar.Entities.Ship.Data;
 using UnityEditor;
 using UnityEngine;
-using ShipView = EmpireAtWar.Ship.Ship;
+using ShipView = EmpireAtWar.Battle.Entities.Ships.Ship;
 
 namespace EmpireAtWar.Editor
 {

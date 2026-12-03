@@ -1,15 +1,14 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Controllers.Game;
 using EmpireAtWar.Entities.Game;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Services.Player;
-using EmpireAtWar.Ship;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
 using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
-using EmpireAtWar.Services.Ships;
 using EmpireAtWar.Services.Saves;
 
 namespace EmpireAtWar.Services.Battle

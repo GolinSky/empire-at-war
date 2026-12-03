@@ -1,13 +1,12 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Core;
 using EmpireAtWar.Editor;
 using EmpireAtWar.Editor.AI;
-using EmpireAtWar.Entities.Ship.Data;
-using EmpireAtWar.Entities.Ship.EntityFacades;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
-using ShipView = EmpireAtWar.Ship.Ship;
+using ShipView = EmpireAtWar.Battle.Entities.Ships.Ship;
 
 namespace EmpireAtWar.Tests.Editor
 {

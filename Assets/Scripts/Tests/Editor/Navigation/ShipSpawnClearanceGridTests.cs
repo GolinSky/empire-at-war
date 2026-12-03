@@ -1,10 +1,8 @@
 using System;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Entities.Ship.Data;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Models.Players;
-using EmpireAtWar.Models.SpawnArea;
 using EmpireAtWar.Mvc;
-using EmpireAtWar.Services.ShipSpawning;
 using EmpireAtWar.Services.StationFacing;
 using NUnit.Framework;
 using UnityEditor;

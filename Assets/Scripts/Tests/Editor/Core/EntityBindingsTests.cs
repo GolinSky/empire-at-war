@@ -5,7 +5,7 @@ using EmpireAtWar.Entities.Squadrons;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
-using ShipEntity = EmpireAtWar.Ship.Ship;
+using ShipEntity = EmpireAtWar.Battle.Entities.Ships.Ship;
 
 namespace EmpireAtWar.Tests.Entities
 {

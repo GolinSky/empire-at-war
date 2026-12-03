@@ -1,7 +1,6 @@
 using System;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Components.Ship.Movement;
-using EmpireAtWar.Entities.Ship.StateMachine;
+using EmpireAtWar.Battle.Entities.Ships;
 using NUnit.Framework;
 using UnityEngine;
 

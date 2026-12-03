@@ -1,18 +1,16 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Models.Players;
 using EmpireAtWar.Tests.Editor;
 using System.Reflection;
-using EmpireAtWar.Components.Ship.Movement;
 using EmpireAtWar.Entities.Map;
 using EmpireAtWar.Entities.Map.Hazards;
 using EmpireAtWar.Models.SkirmishCamera;
-using EmpireAtWar.Services.ShipSpawning;
 using EmpireAtWar.Components.Obstacles;
-using EmpireAtWar.Ship;
 using EmpireAtWar.Entities.SpaceStation;
 using EmpireAtWar.Mvc;
 using EmpireAtWar.Services.Stations;
@@ -27,7 +25,7 @@ namespace EmpireAtWar.Tests.Movement
         [Test]
         public void FacingRefreshQueueCarriesExcessRequestsToNextFrame()
         {
-            var scheduler = new EmpireAtWar.Services.Ships.ShipFacingSolveScheduler();
+            var scheduler = new EmpireAtWar.Battle.Entities.Ships.ShipFacingSolveScheduler();
             var executed = new List<int>();
             var expected = new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 };
             foreach (int requestId in expected)
@@ -1579,9 +1577,9 @@ namespace EmpireAtWar.Tests.Movement
                 recordingShipNavigationService, new IgnoredSpawnClearance(), null, null,
                 gunReach ?? new GunReach(float.PositiveInfinity), model, modifiers,
                 ShipType.Arquitens, Vector3.zero, TestPlayers.Human, ShipSpawnPose.Hyperspace, 1L,
-                new EmpireAtWar.Services.Ships.ShipFacingSolveScheduler() });
+                new EmpireAtWar.Battle.Entities.Ships.ShipFacingSolveScheduler() });
             System.Type motionType = typeof(ShipMoveComponent).Assembly.GetType(
-                "EmpireAtWar.Components.Ship.Movement.ShipMovementTweenPlayer");
+                "EmpireAtWar.Battle.Entities.Ships.ShipMovementTweenPlayer");
             Assert.That(motionType, Is.Not.Null);
             object motion = System.Activator.CreateInstance(motionType,
                 BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public,

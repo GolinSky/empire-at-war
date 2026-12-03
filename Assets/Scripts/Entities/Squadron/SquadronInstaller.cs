@@ -1,4 +1,5 @@
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Components.Squadrons.Health;
 using EmpireAtWar.Components.Squadrons.Flight;
 using EmpireAtWar.Entities.BaseEntity.Orders;
@@ -11,7 +12,6 @@ using EmpireAtWar.Services.Audio;
 using EmpireAtWar.Services.Selection;
 using EmpireAtWar.Services.ShipAbilities;
 using EmpireAtWar.Services.UnitOrders;
-using EmpireAtWar.Entities.Ship.EntityFacades;
 using UnityEngine;
 using VContainer;
 

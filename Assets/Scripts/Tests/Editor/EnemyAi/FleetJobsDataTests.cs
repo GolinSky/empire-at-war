@@ -1,9 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Entities.EnemyFaction.Models.FleetPlan;
-using EmpireAtWar.Entities.Ship.Data;
-using EmpireAtWar.Entities.Ship.StateMachine;
 using EmpireAtWar.Entities.Squadrons.Data;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Services.Enemy;

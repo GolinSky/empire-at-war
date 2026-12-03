@@ -1,4 +1,4 @@
-using EmpireAtWar.Entities.Ship.Data;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Models.Factions;
 
 namespace EmpireAtWar.Editor

@@ -1,10 +1,7 @@
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Navigation;
-using EmpireAtWar.Components.Ship.Movement;
-using EmpireAtWar.Entities.Ship.Orders;
-using EmpireAtWar.Entities.Ship.StateMachine;
-using EmpireAtWar.Patterns.StateMachine;
 using NUnit.Framework;
 using UnityEngine;
 using EmpireAtWar.Entities.BaseEntity.Orders;

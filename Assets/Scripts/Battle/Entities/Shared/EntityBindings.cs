@@ -1,12 +1,9 @@
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Components.Hangar;
-using EmpireAtWar.Components.Ship.Audio;
-using EmpireAtWar.Components.Ship.Cloak;
-using EmpireAtWar.Components.Ship.Movement;
 using EmpireAtWar.Components.Ship.Selection;
-using EmpireAtWar.Components.Ship.WeaponPowerBeacons;
 using EmpireAtWar.Components.Squadrons.Flight;
 using EmpireAtWar.Components.Squadrons.Health;
 using EmpireAtWar.Components.Squadrons.Icon;

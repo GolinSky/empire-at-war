@@ -1,4 +1,5 @@
 using System;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Entities.Capture;
 using EmpireAtWar.Utils;
@@ -18,7 +19,6 @@ using UnityEngine.Serialization;
 using VContainer;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Services.Enemy;
-using EmpireAtWar.Services.Ships;
 
 namespace EmpireAtWar.Services.ReinforcementZones
 {

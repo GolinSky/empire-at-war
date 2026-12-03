@@ -1,6 +1,6 @@
 using System.Reflection;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Navigation;
-using EmpireAtWar.Components.Ship.Movement;
 using DG.Tweening;
 using NUnit.Framework;
 using UnityEngine;

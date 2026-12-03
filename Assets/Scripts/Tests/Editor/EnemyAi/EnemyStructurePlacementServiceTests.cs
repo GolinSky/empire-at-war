@@ -1,5 +1,6 @@
 using System;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Models.Players;
@@ -17,7 +18,6 @@ using EmpireAtWar.Services.Layer;
 using EmpireAtWar.Services.ReinforcementZones;
 using EmpireAtWar.Models.Factions;
 using EmpireAtWar.Services.Reinforcement;
-using EmpireAtWar.Services.ShipSpawning;
 using EmpireAtWar.Services.SpawnBlocking;
 using EmpireAtWar.Services.Stations;
 using EmpireAtWar.Models.ReinforcementZones;
