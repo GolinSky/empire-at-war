@@ -200,7 +200,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             foreach (SiteFacilityType type in _siteData.GetAllowedFacilities(CaptureSiteKind.Satellite))
             {
-                DefendPlatformData data = _assets.Load<DefendPlatformData>(type.ToSatelliteType() + "Data");
+                DefendPlatformData data = _assets.Load<DefendPlatformData>(DefendPlatformAssets.GetDataName(type.ToSatelliteType()));
                 EntityComponentData components = data.ComponentData;
                 if (type == SiteFacilityType.RepairSatellite) _repairRadius = data.RepairProfile.Radius;
                 UnitCombatProfile profile = UnitCombatProfileFactory.Create(components.ShipClass, components.Hull,
