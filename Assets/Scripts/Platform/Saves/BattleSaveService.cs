@@ -9,7 +9,7 @@ namespace EmpireAtWar.Platform.Saves
 {
     /// <summary>
     /// Takes a snapshot of the running battle on the main thread and writes it on a worker thread.
-    /// Refuses unsaveable modes (<see cref="BattleSetupSave.Supports"/>), a battle that is loading or ended, and a second save while one is being written.
+    /// Refuses unsaveable modes (<see cref="BattleSaveModes.Supports"/>), a battle that is loading or ended, and a second save while one is being written.
     /// </summary>
     public sealed class BattleSaveService
     {
@@ -24,7 +24,7 @@ namespace EmpireAtWar.Platform.Saves
 
         public bool IsSaving { get; private set; }
         public bool CanSave => GetRefusal() == null;
-        public bool CanLoad => BattleSetupSave.Supports(_battle.Mode) && !IsSaving &&
+        public bool CanLoad => BattleSaveModes.Supports(_battle.Mode) && !IsSaving &&
             (_state.State == BattleState.Running || _state.State == BattleState.Paused ||
              _state.State == BattleState.Ended);
 
@@ -81,7 +81,7 @@ namespace EmpireAtWar.Platform.Saves
 
         private string GetRefusal()
         {
-            if (!BattleSetupSave.Supports(_battle.Mode)) return $"{_battle.Mode} battles are not saved.";
+            if (!BattleSaveModes.Supports(_battle.Mode)) return $"{_battle.Mode} battles are not saved.";
             if (_state.State != BattleState.Running && _state.State != BattleState.Paused)
                 return $"A battle cannot be saved while it is {_state.State}.";
             return IsSaving ? "A save is already being written." : null;

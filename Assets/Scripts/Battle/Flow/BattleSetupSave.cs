@@ -16,8 +16,6 @@ namespace EmpireAtWar.Battle.Flow
 
         public GameMode Mode => mode;
 
-        public static bool Supports(GameMode mode) => mode is GameMode.Skirmish or GameMode.Survival;
-
         public static BattleSetupSave From(BattleDefinition battle) => battle.Mode switch
         {
             GameMode.Skirmish => new BattleSetupSave { mode = battle.Mode, skirmish = SkirmishSetupSave.From(battle) },

@@ -7,7 +7,7 @@ namespace EmpireAtWar.Composition
 {
     /// <summary>
     /// Guided tutorial battle: offline only, never saved, won by destroying the enemy station.
-    /// Registers no save services; <see cref="BattleSetupSave.Supports"/> already refuses this mode.
+    /// Registers no save services; <see cref="BattleSaveModes.Supports"/> already refuses this mode.
     /// </summary>
     public sealed class TutorialMode : IBattleMode
     {

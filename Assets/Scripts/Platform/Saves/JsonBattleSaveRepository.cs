@@ -83,7 +83,7 @@ namespace EmpireAtWar.Platform.Saves
 
         private string GetFolder(GameMode mode)
         {
-            if (!BattleSetupSave.Supports(mode))
+            if (!BattleSaveModes.Supports(mode))
                 throw new ArgumentException($"{mode} battles are not saved.", nameof(mode));
             return Path.Combine(_root, mode.ToString());
         }

@@ -14,7 +14,7 @@ namespace EmpireAtWar.Platform.Saves
 
         public event Action<string> StatusChanged;
         public string Status { get; private set; } = "";
-        public bool IsSupported => BattleSetupSave.Supports(_battle.Mode);
+        public bool IsSupported => BattleSaveModes.Supports(_battle.Mode);
         public bool CanSave => !_disposed && _saves.CanSave;
 
         public BattleSaveActions(BattleSaveService saves, IBattleSaveRepository repository,
