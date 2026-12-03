@@ -125,14 +125,12 @@ namespace EmpireAtWar.Tests.Editor
             public CombatModifiers Modifiers { get; } = new CombatModifiers();
 
             public bool TryGetFacade<TFacade>(out TFacade entityFacade) where TFacade : IEntityFacade
-            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out entityFacade)) return true;
-
+            {
                 entityFacade = this is TFacade facade ? facade : default;
                 return entityFacade != null;
             }
 
-            public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade => EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TFacade healthFacade) ? healthFacade :
-                (TFacade)(IEntityFacade)this;
+            public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade => (TFacade)(IEntityFacade)this;
         }
     }
 }

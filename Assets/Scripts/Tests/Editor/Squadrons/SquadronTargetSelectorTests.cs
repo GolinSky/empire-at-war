@@ -699,13 +699,17 @@ namespace EmpireAtWar.Tests.Editor
             GameObject item = new GameObject("Target");
             _objects.Add(item);
             item.transform.position = Vector3.forward * distance;
-            var facades = new List<IEntityFacade> { new EntityTransformFacade(item.transform), new CombatSpy() };
+            var health = new HealthStub { ShipClass = shipClass };
+            var facades = new List<IEntityFacade>
+            {
+                new EntityTransformFacade(item.transform), new CombatSpy(), new HealthObserverFacade(health)
+            };
             if (hasFootprint)
                 facades.Add(new ShipVisionFootprintFacade(item.transform, _candidates.Count + 1, new[]
                 {
                     new Vector2(-5f, -10f), new Vector2(5f, -10f), new Vector2(0f, 10f)
                 }));
-            Entity entity = new Entity(new HealthStub { ShipClass = shipClass }, _locator,
+            Entity entity = new Entity(health, _locator,
                 facades.ToArray(),
                 owner ?? TestPlayers.Enemy, _candidates.Count + 1, System.Array.Empty<IPooledEntityEvents>());
             _locator.AddEntity(entity);
@@ -717,8 +721,13 @@ namespace EmpireAtWar.Tests.Editor
         {
             GameObject item = new GameObject("Guarded");
             _objects.Add(item);
-            return new Entity(new HealthStub { ShipClass = ShipClass.Frigate }, _locator,
-                new IEntityFacade[] { new EntityTransformFacade(item.transform), new CombatObserverStub(fought) },
+            var health = new HealthStub { ShipClass = ShipClass.Frigate };
+            return new Entity(health, _locator,
+                new IEntityFacade[]
+                {
+                    new EntityTransformFacade(item.transform), new CombatObserverStub(fought),
+                    new HealthObserverFacade(health)
+                },
                 TestPlayers.Human, 1000 + _objects.Count, System.Array.Empty<IPooledEntityEvents>());
         }
 
