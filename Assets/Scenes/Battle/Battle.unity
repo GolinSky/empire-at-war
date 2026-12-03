@@ -20,9 +20,9 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.78, g: 0.81, b: 0.88, a: 1}
-  m_AmbientEquatorColor: {r: 0.54, g: 0.58, b: 0.65, a: 1}
-  m_AmbientGroundColor: {r: 0.32, g: 0.35, b: 0.42, a: 1}
+  m_AmbientSkyColor: {r: 0.26533335, g: 0.27466667, b: 0.2986667, a: 1}
+  m_AmbientEquatorColor: {r: 0.24352942, g: 0.26117647, b: 0.29294118, a: 1}
+  m_AmbientGroundColor: {r: 0.29905882, g: 0.3282353, b: 0.3902353, a: 1}
   m_AmbientIntensity: 0.75
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
@@ -35,7 +35,7 @@ RenderSettings:
   m_DefaultReflectionMode: 0
   m_DefaultReflectionResolution: 128
   m_ReflectionBounces: 1
-  m_ReflectionIntensity: 1
+  m_ReflectionIntensity: 0.35
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 1013198810}
   m_UseRadianceAmbientProbe: 0
@@ -134,6 +134,56 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 945159334965399985, guid: 78c9a2efe6e06854c820c86f9d0360a7,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.7490842
+      objectReference: {fileID: 0}
+    - target: {fileID: 945159334965399985, guid: 78c9a2efe6e06854c820c86f9d0360a7,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.09197597
+      objectReference: {fileID: 0}
+    - target: {fileID: 945159334965399985, guid: 78c9a2efe6e06854c820c86f9d0360a7,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.6511688
+      objectReference: {fileID: 0}
+    - target: {fileID: 945159334965399985, guid: 78c9a2efe6e06854c820c86f9d0360a7,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.07995348
+      objectReference: {fileID: 0}
+    - target: {fileID: 945159334965399985, guid: 78c9a2efe6e06854c820c86f9d0360a7,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 14
+      objectReference: {fileID: 0}
+    - target: {fileID: 945159334965399985, guid: 78c9a2efe6e06854c820c86f9d0360a7,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: -82
+      objectReference: {fileID: 0}
+    - target: {fileID: 5148086223573607964, guid: 78c9a2efe6e06854c820c86f9d0360a7,
+        type: 3}
+      propertyPath: m_Color.b
+      value: 0.9196079
+      objectReference: {fileID: 0}
+    - target: {fileID: 5148086223573607964, guid: 78c9a2efe6e06854c820c86f9d0360a7,
+        type: 3}
+      propertyPath: m_Color.g
+      value: 0.97843134
+      objectReference: {fileID: 0}
+    - target: {fileID: 5148086223573607964, guid: 78c9a2efe6e06854c820c86f9d0360a7,
+        type: 3}
+      propertyPath: m_Intensity
+      value: 2.5440001
+      objectReference: {fileID: 0}
+    - target: {fileID: 5148086223573607964, guid: 78c9a2efe6e06854c820c86f9d0360a7,
+        type: 3}
+      propertyPath: m_Shadows.m_Strength
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5922927045858997487, guid: 78c9a2efe6e06854c820c86f9d0360a7,
         type: 3}
       propertyPath: m_LocalPosition.x
