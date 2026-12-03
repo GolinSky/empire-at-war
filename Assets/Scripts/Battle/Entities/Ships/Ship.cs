@@ -30,7 +30,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
     /// <summary>
     /// Ship lifecycle and component wiring. Orders and states live in <see cref="ShipOrderRunner"/>.
     /// </summary>
-    public class Ship : EntityView, IShipEntity, IUnitExplosionFacade, IInitializable, ILateDisposable, ITickable
+    public class Ship : EntityView, IShipEntity, IUnitExplosionFacade, IUnitDestroyedFacade, IInitializable,
+        ILateDisposable, ITickable
     {
         private IHealthComponent _healthComponent;
         private IHealthAudioEvents _healthAudioEvents;
@@ -62,6 +63,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private bool _isReleased;
 
         public event Action<ShipType> OnRelease;
+        public event Action Destroyed;
 
         private IShipService ShipService { get; set; }
         private IShipData Data { get; set; }
@@ -220,6 +222,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             if (playDeathEffects && gameObject.activeInHierarchy)
             {
                 OnRelease?.Invoke(ShipType);
+                Destroyed?.Invoke();
                 PlayExplosion(UnitExplosionKind.Destruction);
                 // The explosion hides the swap: the wreck appears as the ship entity is destroyed.
                 if (Data.Wreck != null)

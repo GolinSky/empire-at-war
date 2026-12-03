@@ -15,7 +15,7 @@ using VContainer.Internal;
 namespace EmpireAtWar.Battle.Entities.MiningFacilities
 {
     public class MiningFacility : EntityView, IIncomeProvider,
-        IUnitExplosionFacade, IInitializable, ILateDisposable
+        IUnitExplosionFacade, IUnitDestroyedFacade, IInitializable, ILateDisposable
     {
         private TeamIncomeSource _teamIncome;
         private IHealthComponent _healthComponent;
@@ -45,6 +45,7 @@ namespace EmpireAtWar.Battle.Entities.MiningFacilities
         private Vector3 _startPosition;
 
         public event Action OnRelease;
+        public event Action Destroyed;
 
         private MiningFacilityData Data { get; set; }
 
@@ -122,6 +123,7 @@ namespace EmpireAtWar.Battle.Entities.MiningFacilities
             if (playDeathEffects)
             {
                 OnRelease?.Invoke();
+                Destroyed?.Invoke();
                 EntityComponentData componentData = Data.ComponentData;
                 PlayExplosion(UnitExplosionKind.Destruction);
                 // The explosion hides the swap: the wreck appears as the facility entity is destroyed.

@@ -17,7 +17,8 @@ using VContainer.Internal;
 
 namespace EmpireAtWar.Battle.Entities.DefendPlatforms
 {
-    public class DefendPlatform : EntityView, IIncomeProvider, IUnitExplosionFacade, IInitializable, ILateDisposable
+    public class DefendPlatform : EntityView, IIncomeProvider, IUnitExplosionFacade, IUnitDestroyedFacade, IInitializable,
+        ILateDisposable
     {
         private TeamIncomeSource _teamIncome;
         private IHealthComponent _healthComponent;
@@ -49,6 +50,7 @@ namespace EmpireAtWar.Battle.Entities.DefendPlatforms
         private Vector3 _startPosition;
 
         public event Action OnRelease;
+        public event Action Destroyed;
 
         private DefendPlatformData Data { get; set; }
 
@@ -126,6 +128,7 @@ namespace EmpireAtWar.Battle.Entities.DefendPlatforms
             {
                 _layerService.Apply(gameObject, LayerKey.Dead, true);
                 OnRelease?.Invoke();
+                Destroyed?.Invoke();
                 EntityComponentData componentData = Data.ComponentData;
                 PlayExplosion(UnitExplosionKind.Destruction);
                 // The explosion hides the swap: the wreck appears as the platform entity is destroyed.

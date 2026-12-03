@@ -16,7 +16,7 @@ using VContainer.Internal;
 
 namespace EmpireAtWar.Battle.Entities.SpaceStations
 {
-    public class SpaceStation : EntityView, IUnitExplosionFacade, IInitializable, ILateDisposable
+    public class SpaceStation : EntityView, IUnitExplosionFacade, IUnitDestroyedFacade, IInitializable, ILateDisposable
     {
         private const float DESTRUCTION_BURST_SCALE = 0.75f;
 
