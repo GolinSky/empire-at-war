@@ -10,7 +10,7 @@ tags:
 ---
 # Clean Architecture Refactor — Waves (draft for approval)
 
-> [!warning] Draft v2 (2026-12-02, night). No wave may start before the user approves this note.
+> [!info] Approved and in progress (W0–W3 done, W4 running). Agents do not stop to ask before a wave; they stop only for the items marked "ask" below.
 > Source of decisions: [[TODOs/Refactoring/Clean_Architecture_Review]] (sections `Decisions after the follow-up pass`, `Fixed rules and verified corrections`). Module notes `01`–`22` are evidence only; where they disagree with those sections, the sections win. The exact old → new list per type: [[TODOs/Refactoring/Clean_Architecture_Review/S1_Consolidated_Map]] (being compiled; W1, W3, W4 may not start before it exists and is checked).
 
 ## Goal
@@ -22,7 +22,7 @@ tags:
 ## Rules for every wave
 
 - A wave is **move/rename/delete only** or **one behaviour change**. Never both in one commit.
-- One wave = one or more small commits on `main`; each commit compiles and its related EditMode categories pass (`Tools/Tests/Run-EditModeTests.ps1 -Category …`). No full suite unless the user asks; W5-b asks for one.
+- One wave = one or more small commits on `main`; each commit compiles. Test timing: W0–W4 as written in their sections; **from W5 on, see `Speed rules (W5 onward)`**. No full suite unless the user asks.
 - Moves go through Unity-aware operations so `.meta` GUIDs stay. Serialized field names never change.
 - Before touching a unit listed in [[TODOs/Refactoring/Clean_Architecture_Review/Q7_CPU_Hot_Path_Protection]]: apply its guard rails; struct layout, schedule site and call frequency stay identical.
 - Type renames check the 10 rename hazards (plan 22): UI and data-asset addresses by class name, `[SerializeReference]` catalogs (`[MovedFrom]`), Mirror ids, tool scripts, player-only `#else` branches.
@@ -31,6 +31,21 @@ tags:
 - The dependency-test exception list only shrinks. A wave that needs a new exception stops and asks.
 - In-game, two-PC and Burst-inspector checks are the user's; each wave lists them. Agents do not enter Play Mode.
 - After each wave: update this note (checkbox + evidence) and the backlog entry.
+
+## Speed rules (W5 onward; user 2026-12-03)
+
+Why: W4 took ~2 h, mostly fixed test cost (~15 s per category pass + ~60 s `Composition`) paid after every step. Avoid: per-step test runs, per-step evidence writing, mid-wave user checks.
+
+1. **Per step:** edit → `unity` recompile → fix compile errors → commit. No EditMode runs, no dependency test, no evidence in this note.
+2. **End of wave, once:** one runner call with the union of the wave's categories + `Composition` + `DependencyDirectionTests` (`Run-EditModeTests.ps1 -Category A,B,…` then `-TestName DependencyDirectionTests`). Fix every failure in a follow-up commit; rerun only the failing categories.
+3. A step whose compile breaks unrelated code → fix in the same step; never leave `main` uncompilable (Jenkins builds `main`).
+4. **Dependency exceptions:** regenerate once at wave end from `Logs/DependencyCheck/DependencyExceptions.proposed.txt`; a *new* violation still stops and asks.
+5. **Evidence:** one block per wave at the end: commit range, categories + pass counts, open user checks. No per-step evidence paragraphs.
+6. **User checks:** collected per wave into one list at wave end (one skirmish, one online session if networking or saves were touched). No mid-wave stops.
+7. **Test edits ride with the code:** reflection/fake/fixture updates go in the same commit as the code they follow; no separate test-only commits.
+8. **Bulk mechanical edits** (renames, usings, namespaces): one scripted pass + one recompile, not file-by-file recompiles.
+9. **New `.cs` files:** run `AssetDatabase.Refresh()` before the recompile. If a new fixture is not found by the runner ("filter matched no tests"), the file was imported mid-compile: rename it with `AssetDatabase.MoveAsset` and back, then recompile (seen 2026-12-03 in W2).
+10. `Tools/Jenkins/TEST_INVENTORY.md` rows for new fixtures: once, in W9.
 
 ## Code conventions decided (apply when a file is touched, except braces)
 
@@ -170,7 +185,7 @@ tags:
 ### W5 — Contracts (signature changes, no behaviour change)
 
 - [ ] W5-a Facades move from `BaseEntity` to their features; raycast lookup → Selection (one documented `GetComponentInParent`); `IEntityLocator` loses `Collider` / `RaycastHit` overloads.
-- [ ] W5-b `IEntity.HealthModel → IEntity.Status` (hot readers keep concrete types). **Ask the user for one full EditMode run.**
+- [ ] W5-b `IEntity.HealthModel → IEntity.Status` (hot readers keep concrete types). The one full EditMode run for W5 happens at W5's end (replaces its category run); **ask** the user then, not mid-wave.
 - [ ] W5-c `GameData → BattleSession` (8 handoff rules, Q1); `IsPlayerMatch` flag; `OutcomeRule` removed.
 - [ ] W5-d Loss identity via `IStructureKindFacade.TypeId`; `IsPlayerBase()` in SpaceStation. (Factory return types moved to W8-d: they cannot change while callers subscribe to `OnRelease` on the concrete types.)
 - [ ] W5-e Marker layer → `Battle/Entities/Shared/Markers` + Selection-owned read interface; tooltips built by UI; remaining `Battle → Ui` references removed.
@@ -181,22 +196,26 @@ tags:
 - [ ] W5-j `BattleScope` split into per-feature registration classes (tick-order snapshot must not change).
   - Before starting: `BattleScopeTickOrderSnapshotTests` (commit `691b7baf4`) covers a Skirmish duel only. Add Survival and Battle Simulation snapshots first; those modes register different services and are unprotected today.
 - [ ] W5-k Small approved contract items the first draft missed: Interdict "owner may end it" as a virtual property on the settings class; `ISimulationSetupPause` folded into `ISimulationLauncher`; guard-carrier rule into `HangarComponent` (removes `IHangarLaunchEvents` from base `Entity`); `IUiCancelRouter` / `IUiCancelHandler` → `Platform/Input`; planet display names into planet data. (The `IWeaponReachFacade` merge is NOT here: it changes behaviour → W8-n.)
-- Verify: exception list shrinks to the approved exceptions (Combat ↔ Health, `ControlGroupAssignmentFlow`). User: one online session after W5-g and W5-h (save/load, reconnect).
+- Verify (wave end, once): full EditMode run if the user agrees, else union of touched categories + `Composition`; exception list shrinks to the approved exceptions (Combat ↔ Health, `ControlGroupAssignmentFlow`). User (wave end): one online session covering W5-g and W5-h together (save/load, reconnect).
+- Order for speed: W5-j's two new tick-order snapshots (Survival, Simulation) are written at wave start with the other steps' test edits, run in the wave-end pass.
 
 ### W6 — Class splits (one class per step; structure only)
 
-- Each step: (1) test-only commit converting that class's reflection tests, (2) the split, same behaviour.
+- Each step: one commit per class — the split plus the reflection-test updates it needs (was two commits per class; ~14 commits saved). Same behaviour.
+- Before the first AI split: one `Tools/BattleAudit` baseline run (user); after the last AI split: one comparison run. Not per class.
 - [ ] `WeaponComponent` (Q7 conditions) · [ ] `Squadron` → order runner + pace · [ ] `ShipOrderRunner` extractions (no formula merge) · [ ] `EnemyFactionController` → production / deployment / rules · [ ] `EnemyStrategicContextBuilder` (10 classes) and the 3 other AI files > 1,300 lines · [ ] `UnitOrderService` · [ ] `CaptureSitesSystem` (build selection split out, stays in Battle; the `*System → *Service` rename and plain-class change are NOT approved — skip until the user decides) · [ ] `ThreatNotifier`, `SkirmishScreenText` (static text helper out of `SkirmishUi`), battle-wide `UnitMiniMapMarks` · [ ] `OnlineMatchService` (7 classes) · [ ] `ReinforcementService` (authority vs drag, both in Battle) · [ ] `SettingsRouteUiController`, `SimulationResetService`, `PerformanceAnalyticsSampler`, `HangarComponent`.
-- Verify: class's categories; `Composition`. User: skirmish vs AI after each AI and combat split; `Tools/BattleAudit` comparison before/after for AI splits.
+- Verify (wave end, once): union of the split classes' categories + `Composition`. User (wave end): one skirmish vs AI + the BattleAudit comparison.
 
 ### W7 — Rules and helpers that exist twice and already agree (move only)
 
 - [ ] One `AddBaseTarget` for the radar → weapon rule (4 entities); `HangarCapacity.MaxLaunched` (6 places; cap 0 as decided); shared purchase limits for the checks human and AI really share (the intended human/AI differences stay separate); `DefendPlatform` + `MiningFacility` shared pieces; `EstimateLoss` moved unchanged; the 3 live ability constants into settings assets; starting-credits range into `EconomyData`.
 - [ ] Enum mappings: one per enum; explicit maps for parallel enums. `UnitRequest.Id` strings and persisted enum values unchanged.
 - [ ] Static helpers: move the ~127 non-private ones; merge private static helpers with identical bodies into one shared helper (list from Q8 Lists; compare bodies before merging).
-- Verify: `Economy`, `Squadrons`, `Combat`, `Balance`. Any case where the two copies differ is NOT merged here.
+- Verify (wave end, once): `Economy`, `Squadrons`, `Combat`, `Balance` + categories of touched helper callers. Any case where the two copies differ is NOT merged here (compare bodies while editing, not by test runs).
 
 ### W8 — Behaviour changes (one per step; each needs user acceptance)
+
+- Speed: implement all steps one after another (one commit each, compile only); write each step's acceptance line into `TODOs/User_Acceptance_Queue.md` as it lands; tests once at wave end. The user accepts in one pass: one skirmish, one survival, and one two-PC session covering W8-c, W8-f and W8-j together. A failed gate → fix commit, re-check only that gate.
 
 - ~~W8-a Host rejects locked-unit purchases~~ — **dropped by the user (2026-12-02): do not change current business logic.** No unlock check is added on the purchase path.
 - [ ] W8-b Second station needs main level 2 for human and AI, from data.
@@ -225,6 +244,7 @@ tags:
 - [ ] [[Architecture/PROJECT_ORGANIZATION]] rewritten; stale notes fixed (`Multiplayer_Reconnect`, `Enemy_AI_Objectives`, `Map_*`, `UNITY_JOBS_AND_THREADING_RULES`, `Faction_Scalability`, hardpoint-health plan).
 - [ ] Fold or close [[TODOs/Refactoring/Type_File_Split_And_Placement]], [[TODOs/Refactoring/Injection_And_Guard_Conventions]], [[TODOs/Refactoring/Project_Organization_Followup]].
 - [ ] Optional CPU wins from Q7 listed as separate backlog items.
+- [ ] `Tools/Jenkins/TEST_INVENTORY.md`: all fixtures added since W0 (W0 fixtures, `TelemetryLogTests`, W5 snapshots) and the category counts, in one pass.
 
 ## Blocked by other plans
 
@@ -254,7 +274,7 @@ tags:
 
 - [x] `S1_Consolidated_Map` exists; 0 `NOT FOUND`, 0 collisions. Unresolved rows have defaults; held items above are excluded from the waves.
 - [x] User approved naming, folder refactor and dead code (2026-12-02). The behaviour changes in W8 were approved one by one earlier; W8-a is dropped.
-- [ ] The user says "start" for W0. Nothing is implemented until then.
+- [x] The user said start (2026-12-02); W0–W3 done, W4 running.
 
 ## Size
 
