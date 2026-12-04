@@ -46,8 +46,9 @@ namespace EmpireAtWar.Battle.Entities
 
         [Inject]
         private void Construct(ICameraService cameraService, ILayerService layerService, CameraData cameraData,
-            ICinematicCameraModelObserver cinematic)
+            ICinematicCameraModelObserver cinematic, Material iconMaterial, Material frameMaterial)
         {
+            SetMaterials(iconMaterial, frameMaterial);
             _cameraService = cameraService;
             _cameraData = cameraData;
             _cinematic = cinematic;

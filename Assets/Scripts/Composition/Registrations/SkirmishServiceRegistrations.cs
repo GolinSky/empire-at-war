@@ -55,22 +55,18 @@ namespace EmpireAtWar.Composition
             AssetRegistrations.RegisterShared<CinematicCameraData>(builder, assets);
             AssetRegistrations.RegisterShared<SharedSelectionData>(builder, assets);
             builder.Register<MarqueeSelectionModel>(Lifetime.Singleton);
-            GameObject marqueeRoot = new GameObject(nameof(MarqueeSelectionView));
-            marqueeRoot.transform.SetParent(owner, false);
-            builder.RegisterComponent(marqueeRoot.AddComponent<MarqueeSelectionView>())
-                .AsImplementedInterfaces().AsSelf();
+            builder.RegisterComponentOnNewGameObject<MarqueeSelectionView>(Lifetime.Scoped, nameof(MarqueeSelectionView))
+                .UnderTransform(owner).AsImplementedInterfaces().AsSelf();
             builder.Register<MarqueeDragInput>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            GameObject healthRoot = new GameObject(nameof(HealthOverlayView));
-            healthRoot.transform.SetParent(owner, false);
-            builder.RegisterComponent(healthRoot.AddComponent<HealthOverlayView>())
-                .AsImplementedInterfaces().AsSelf();
+            builder.RegisterComponentOnNewGameObject<HealthOverlayView>(Lifetime.Scoped, nameof(HealthOverlayView))
+                .UnderTransform(owner).AsImplementedInterfaces().AsSelf();
             builder.Register<HealthOverlayPresenter>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.RegisterComponent(cameraService).AsImplementedInterfaces().AsSelf();
-            GameObject iconRoot = new GameObject(nameof(BattleMarkerLayer));
-            iconRoot.transform.SetParent(owner, false);
-            var battleMarkers = iconRoot.AddComponent<BattleMarkerLayer>();
-            battleMarkers.SetMaterials(battleMarkerIconMaterial, battleMarkerFrameMaterial);
-            builder.RegisterComponent(battleMarkers)
+            // Same registration position as before: tick order (BattleScopeTickOrderSnapshotTests) is unchanged.
+            builder.RegisterComponentOnNewGameObject<BattleMarkerLayer>(Lifetime.Scoped, nameof(BattleMarkerLayer))
+                .UnderTransform(owner)
+                .WithParameter("iconMaterial", battleMarkerIconMaterial)
+                .WithParameter("frameMaterial", battleMarkerFrameMaterial)
                 .AsImplementedInterfaces().AsSelf();
             builder.Register<UiHitTest>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<InputLockService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
