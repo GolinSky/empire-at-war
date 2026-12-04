@@ -92,14 +92,14 @@ namespace EmpireAtWar.Platform.Saves
             var siteFacilities = ValidateSitesAndZones(save, players, facilityIds);
             var adoptedSquadrons = new HashSet<long>();
             List<(UnitSave Unit, HangarSave Hangar)> migratedHangars =
-                save.Header.Version == BattleSaveHeader.PRE_HANGAR_REBALANCE_VERSION ? new() : null;
+                save.Header.Version < BattleSaveHeader.CURRENT_VERSION ? new() : null;
             var migratedHealth = new List<(UnitSave Unit, UnitHealthSave Health)>();
             var migratedAbilities = new List<(UnitSave Unit, AbilitySlotSave[] Slots)>();
             foreach (StructureSave structure in save.Structures)
                 ValidateStructure(structure, players, rosters, siteFacilities, squadrons, adoptedSquadrons);
             foreach (UnitSave unit in save.Units)
-                ValidateUnit(unit, players, rosters, factions, shipsData, squadrons, adoptedSquadrons, migratedHangars,
-                    migratedHealth, migratedAbilities);
+                ValidateUnit(unit, players, rosters, factions, shipsData, squadrons, adoptedSquadrons, save.Header.Version,
+                    migratedHangars, migratedHealth, migratedAbilities);
             ValidatePlayers(save.Players, players, rosters, levels, squadrons);
             ValidateCombatAndVictory(save, players, entityIds);
 
@@ -273,7 +273,7 @@ namespace EmpireAtWar.Platform.Saves
 
         private void ValidateUnit(UnitSave unit, IReadOnlyDictionary<PlayerId, BattlePlayer> players,
             IReadOnlyDictionary<PlayerId, FactionRoster> rosters, FactionCatalog factions, ShipsData shipsData,
-            IReadOnlyDictionary<long, UnitSave> squadrons, HashSet<long> adoptedSquadrons,
+            IReadOnlyDictionary<long, UnitSave> squadrons, HashSet<long> adoptedSquadrons, int saveVersion,
             List<(UnitSave Unit, HangarSave Hangar)> migratedHangars,
             List<(UnitSave Unit, UnitHealthSave Health)> migratedHealth,
             List<(UnitSave Unit, AbilitySlotSave[] Slots)> migratedAbilities)
@@ -314,7 +314,8 @@ namespace EmpireAtWar.Platform.Saves
                 if (slots != unit.Abilities)
                     migratedAbilities.Add((unit, slots));
                 HangarSave hangar = unit.Hangar;
-                if (migratedHangars != null && HangarStockMigration.TryMigrate(unit, data.HangarBays, out HangarSave migrated))
+                if (migratedHangars != null &&
+                    HangarStockMigration.TryMigrate(unit, data.HangarBays, saveVersion, out HangarSave migrated))
                 {
                     hangar = migrated;
                     migratedHangars.Add((unit, migrated));

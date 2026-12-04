@@ -8,7 +8,8 @@ namespace EmpireAtWar.Platform.Saves
     [Serializable]
     public sealed class BattleSaveHeader
     {
-        public const int CURRENT_VERSION = 5;
+        public const int CURRENT_VERSION = 6;
+        internal const int PRE_CARRIER_LINEUP_VERSION = 5;
         internal const int PRE_HANGAR_REBALANCE_VERSION = 4;
 
         [SerializeField] private int version;
@@ -26,7 +27,7 @@ namespace EmpireAtWar.Platform.Saves
         /// <summary>Battle seconds elapsed while the battle was running.</summary>
         public float BattleTime => battleTime;
         public GameSpeed GameSpeed => gameSpeed;
-        public bool IsCompatible => version is CURRENT_VERSION or PRE_HANGAR_REBALANCE_VERSION;
+        public bool IsCompatible => version is >= PRE_HANGAR_REBALANCE_VERSION and <= CURRENT_VERSION;
 
         internal void FinishHangarMigration() => version = CURRENT_VERSION;
 

@@ -259,6 +259,31 @@ namespace EmpireAtWar.Tests.Editor
                 Does.Contain("Saved research"));
         }
 
+        [TestCase(ShipType.Gladiator, new[] { 2, 1, 2, 2, 2, 1 }, 5, 2, 1)]
+        [TestCase(ShipType.ViscountPrototype, new[] { 10, 8 }, 1, 3, 1)]
+        public void HangarMigration_Version5ResizesBaysAndKeepsActiveWings(
+            ShipType type, int[] oldReserve, int oldBay, int newBayCount, int expectedBay)
+        {
+            const int NEW_STOCK = 5;
+            const long SQUADRON_ID = 2;
+            UnitSave ship = UnitSave.Create(1, TestPlayers.Human, UnitTypeId.Ship(type), Vector3.zero,
+                Quaternion.identity, UnitHealthSave.ForShip(1f, 1f, Array.Empty<float>()), null)
+                .WithHangar(HangarSave.Create(oldReserve, 6f, new[] { LaunchedSquadronSave.Create(SQUADRON_ID, oldBay) }));
+            HangarBay[] bays = Enumerable.Repeat(new HangarBay(SquadronType.AWing, NEW_STOCK, 1), newBayCount).ToArray();
+
+            Assert.That(HangarStockMigration.TryMigrate(ship, bays, BattleSaveHeader.PRE_CARRIER_LINEUP_VERSION,
+                out HangarSave migrated), Is.True);
+
+            Assert.That(migrated.Reserve.Length, Is.EqualTo(newBayCount));
+            Assert.That(migrated.Reserve.Take(2), Is.EqualTo(new[] { NEW_STOCK - 1, NEW_STOCK - 1 }));
+            Assert.That(migrated.Reserve.Skip(2), Is.All.EqualTo(NEW_STOCK));
+            Assert.That(migrated.Cooldown, Is.EqualTo(6f));
+            Assert.That(migrated.Launched.Single().SquadronId, Is.EqualTo(SQUADRON_ID));
+            Assert.That(migrated.Launched.Single().Bay, Is.EqualTo(expectedBay));
+            Assert.That(ship.Hangar.Reserve, Is.EqualTo(oldReserve));
+            Assert.That(ship.Hangar.Launched.Single().Bay, Is.EqualTo(oldBay));
+        }
+
         [Test]
         public void Validator_MigratesVersion4CarrierStockOnceAndKeepsLaunchedSquadrons()
         {

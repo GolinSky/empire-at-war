@@ -8645,6 +8645,7 @@ MonoBehaviour:
   bayLaunchPoints:
   - {fileID: 7953805955592046261}
   - {fileID: 597552946686023279}
+  - {fileID: 7953805955592046261}
   isDestroyable: 1
 --- !u!1 &9140939360664884279
 GameObject:

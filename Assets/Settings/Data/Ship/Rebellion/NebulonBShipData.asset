@@ -61,7 +61,7 @@ MonoBehaviour:
   - squadronType: 301
     reserve: 2
     maxActive: 1
-  - squadronType: 1
+  - squadronType: 304
     reserve: 1
     maxActive: 1
   <HangarMaxActive>k__BackingField: 1

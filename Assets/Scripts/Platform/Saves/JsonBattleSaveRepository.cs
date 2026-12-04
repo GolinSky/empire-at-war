@@ -52,7 +52,7 @@ namespace EmpireAtWar.Platform.Saves
             if (!save.Header.IsCompatible)
                 throw new InvalidDataException(
                     $"Save '{path}' is version {save.Header.Version}; this build loads versions " +
-                    $"{BattleSaveHeader.PRE_HANGAR_REBALANCE_VERSION} and {BattleSaveHeader.CURRENT_VERSION}.");
+                    $"{BattleSaveHeader.PRE_HANGAR_REBALANCE_VERSION} through {BattleSaveHeader.CURRENT_VERSION}.");
             return save;
         }
 
