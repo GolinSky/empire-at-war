@@ -1,32 +1,7 @@
 namespace EmpireAtWar.Ui.Base
 {
-    public enum SkirmishUiRoutePosition
-    {
-        MiniMap,
-        Content,
-        BuildPipeline,
-        Economy,
-        Reinforcement,
-        SuperWeapon
-    }
-
     public interface ISkirmishUiRoute
     {
         void Activate(bool isActive);
-    }
-
-    public interface ISkirmishRouteNavigation
-    {
-        void RegisterRoute(
-            SkirmishUiRoutePosition position,
-            ISkirmishUiRoute route);
-
-        void UnregisterRoute(
-            SkirmishUiRoutePosition position,
-            ISkirmishUiRoute route);
-
-        void SetRouteActive(
-            SkirmishUiRoutePosition position,
-            bool isActive);
     }
 }

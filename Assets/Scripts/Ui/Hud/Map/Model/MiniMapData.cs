@@ -6,25 +6,6 @@ using Utilities.ScriptUtils.EditorSerialization;
 
 namespace EmpireAtWar.Ui.Hud.Map
 {
-    public interface IMiniMapModelObserver : IModelObserver
-    {
-        event Action<MiniMapMarker> OnMarkerAdded;
-
-        event Action<MiniMapMarker> OnMarkerRemoved;
-
-        event Action<MiniMapAlertType, Vector3> OnAlertAdded;
-
-        MarkView MarkViewPrefab { get;}
-        Vector2Range MapRange { get; }
-        CameraMarkData CameraMark { get;}
-        IReadOnlyList<MiniMapMarker> Markers { get; }
-        IReadOnlyList<MiniMapObstacle> Obstacles { get; }
-        IReadOnlyList<MiniMapHazard> Hazards { get; }
-        bool IsInputBlocked { get; }
-
-        Sprite GetIcon(MarkType markType);
-    }
-
     [CreateAssetMenu(fileName = nameof(MiniMapData), menuName = "Data/MiniMapData")]
     public class MiniMapData : Data, IModel, IMiniMapModelObserver
     {

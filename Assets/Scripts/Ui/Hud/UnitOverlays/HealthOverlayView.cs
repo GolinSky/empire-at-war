@@ -5,17 +5,6 @@ using UnityEngine.UI;
 
 namespace EmpireAtWar.Ui.Hud.UnitOverlays
 {
-    public interface IHealthOverlayView
-    {
-        bool IsAvailable { get; }
-
-        void SetValues(float armorPercentage, float shieldPercentage);
-
-        void Show(Vector2 screenPosition);
-
-        void Hide();
-    }
-
     public sealed class HealthOverlayView : MonoBehaviour, IHealthOverlayView
     {
         private const float PANEL_WIDTH = 166.4f;
