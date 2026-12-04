@@ -77,16 +77,16 @@ namespace EmpireAtWar.Tests.Editor
                             foreach (var stationWreck in stationWrecks.Levels)
                                 assets.LoadComponent<UnitWreckVfx>(stationWreck.PrefabKey);
                     }
-                    assets.LoadPrefab("CoreGameUi");
-                    assets.LoadPrefab("ControlGroupUi");
+                    assets.Load<GameObject>("CoreGameUi");
+                    assets.Load<GameObject>("ControlGroupUi");
                     foreach (DefendPlatformType platform in Enum.GetValues(typeof(DefendPlatformType)))
                     {
                         DefendPlatformData data = assets.Load<DefendPlatformData>(DefendPlatformAssets.GetDataName(platform));
                         assets.LoadComponent<DefendPlatform>(DefendPlatformAssets.GetViewName(platform));
                         if (data.Wreck != null) assets.LoadComponent<UnitWreckVfx>(data.Wreck.PrefabKey);
                     }
-                    if (mode == GameMode.Survival) assets.LoadPrefab("SurvivalHudUi");
-                    if (mode == GameMode.BattleSimulation) assets.LoadPrefab("SimulationHudUi");
+                    if (mode == GameMode.Survival) assets.Load<GameObject>("SurvivalHudUi");
+                    if (mode == GameMode.BattleSimulation) assets.Load<GameObject>("SimulationHudUi");
                     Assert.That(loader.Handles.Count, Is.EqualTo(loadedCount), "Factory keys and types must hit the preload cache.");
                     Assert.That(loader.Handles.All(handle => handle.IsValid()), Is.True);
                     Assert.Throws<InvalidOperationException>(() => preloader.TakeAssets());

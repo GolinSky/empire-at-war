@@ -1,0 +1,81 @@
+using System;
+using System.Threading;
+using EmpireAtWar.Battle.Economy;
+using EmpireAtWar.Battle.Flow;
+using EmpireAtWar.Lifecycle;
+using EmpireAtWar.Platform.Assets;
+using EmpireAtWar.Platform.Audio;
+using EmpireAtWar.Platform.Scenes;
+using EmpireAtWar.Ui.Base;
+using EmpireAtWar.Ui.Base.Tooltip;
+using EmpireAtWar.Ui.Hud;
+using EmpireAtWar.Ui.Menu.Main;
+using UnityEngine;
+
+namespace EmpireAtWar.Composition
+{
+    /// <summary>
+    /// Loads what the project container needs before it builds: Addressables, the main-menu assets and, when the
+    /// game starts in the battle scene, the battle preload. Owns the loader, the project assets and the battle
+    /// preloader until <see cref="Dispose"/>.
+    /// </summary>
+    public sealed class ProjectAssetBootstrap : IDisposable
+    {
+        private readonly BattleSession _session;
+
+        public ProjectAssetBootstrap(BattleSession session)
+        {
+            _session = session;
+            Loader = new AddressableHandleLoader();
+            Assets = new CachedAssetService(Loader);
+            BattlePreloader = new BattleAssetPreloader(Loader, new UiBattlePreload());
+        }
+
+        public AddressableHandleLoader Loader { get; }
+        public CachedAssetService Assets { get; }
+        public BattleAssetPreloader BattlePreloader { get; }
+
+        // A failed startup releases everything it loaded and rethrows; cancellation leaves cleanup to Dispose.
+        public async Awaitable RunAsync(CancellationToken cancellationToken)
+        {
+            try
+            {
+                await Loader.InitializeAsync(cancellationToken);
+                BeginProjectPreloads();
+                await Assets.CompletePreloadsAsync(cancellationToken);
+                SceneType scene = Assets.Load<SceneData>(nameof(SceneData)).GetCurrentScene();
+                if (scene == SceneType.Battle)
+                    await BattlePreloader.PrepareAsync(_session.Battle, _session.PendingBattleSave != null, cancellationToken);
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+            catch (Exception exception) when (!(exception is OperationCanceledException && cancellationToken.IsCancellationRequested))
+            {
+                Dispose();
+                throw;
+            }
+        }
+
+        public void Dispose()
+        {
+            var failures = new CleanupFailures();
+            failures.Attempt(Assets.Dispose);
+            failures.Attempt(BattlePreloader.Dispose);
+            failures.Attempt(Loader.Dispose);
+            failures.ThrowIfAny();
+        }
+
+        private void BeginProjectPreloads()
+        {
+            Assets.BeginPreload<SceneData>(nameof(SceneData));
+            Assets.BeginPreload<MusicAudioData>(nameof(MusicAudioData));
+            Assets.BeginPreloadComponent<AudioSource>(MusicService.SOURCE_KEY);
+            Assets.BeginPreload<FactionCatalog>(nameof(FactionCatalog));
+            Assets.BeginPreload<TooltipSettings>(nameof(TooltipSettings));
+            Assets.BeginPreload<TooltipIconData>(nameof(TooltipIconData));
+            Assets.BeginPreloadComponent<UiService>(nameof(UiService));
+            Assets.BeginPreloadComponent<MainMenuUi>(nameof(MainMenuUi));
+            Assets.BeginPreloadComponent<FadeUi>(nameof(FadeUi));
+            Assets.BeginPreloadComponent<TooltipUi>(nameof(TooltipUi));
+        }
+    }
+}

@@ -348,7 +348,6 @@ namespace EmpireAtWar.Tests.Editor
         {
             public TSource Load<TSource>(string key) where TSource : Object => throw new NotSupportedException();
             public TComponent LoadComponent<TComponent>(string key) where TComponent : Component => throw new NotSupportedException();
-            public GameObject LoadPrefab(string key) => throw new NotSupportedException();
         }
     }
 }

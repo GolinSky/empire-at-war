@@ -17,7 +17,7 @@ namespace EmpireAtWar.Platform.Audio
         private const float MUSIC_FADE_DURATION = 1f;
         private const float VOICE_DUCK_GAIN = 0.2f;
 
-        private const string SOURCE_PATH = "MusicSource";
+        public const string SOURCE_KEY = "MusicSource";
 
         private readonly ISceneService _sceneService;
         private readonly IGameModelObserver _gameModelObserver;
@@ -48,7 +48,7 @@ namespace EmpireAtWar.Platform.Audio
             _gameModelObserver = gameModelObserver;
             _audioService = audioService;
             _musicAudioData = assetService.Load<MusicAudioData>(nameof(MusicAudioData));
-            _audioSource = Object.Instantiate(assetService.LoadComponent<AudioSource>(SOURCE_PATH));
+            _audioSource = Object.Instantiate(assetService.LoadComponent<AudioSource>(SOURCE_KEY));
             _audioSource.outputAudioMixerGroup = mixer.FindMatchingGroups("Music").Single();
             _audioSource.ignoreListenerPause = true;
             _audioSource.priority = 224;

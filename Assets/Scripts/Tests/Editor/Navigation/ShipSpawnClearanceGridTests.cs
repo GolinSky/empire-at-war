@@ -129,7 +129,6 @@ namespace EmpireAtWar.Tests.Editor
                 AssetDatabase.LoadAssetAtPath<TSource>(AssetDatabase.GUIDToAssetPath(key));
             public TComponent LoadComponent<TComponent>(string key) where TComponent : Component =>
                 (TComponent)(Component)_hull;
-            public GameObject LoadPrefab(string key) => throw new NotSupportedException();
         }
 
         private sealed class FixedFacing : ISpawnFacing

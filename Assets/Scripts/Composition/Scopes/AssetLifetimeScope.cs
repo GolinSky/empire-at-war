@@ -7,7 +7,7 @@ namespace EmpireAtWar.Composition
 {
     public class AssetLifetimeScope : LifetimeScope
     {
-        //todo: review - check if _ownedAssets used in all inheritors
+        // Set by the scopes that load their own assets (ProjectScope, BattleScope); child scopes only borrow them.
         private CachedAssetService _ownedAssets;
 
         public IAssetService Assets { get; protected set; }
@@ -30,7 +30,6 @@ namespace EmpireAtWar.Composition
         }
 
         // Child scopes inherit these assets; they are released when this scope is destroyed.
-        //todo: review - we have template method pattern here but no one inherit it - just in case . it doesn't mean we don't need it
         protected void OwnAssets(CachedAssetService assets)
         {
             _ownedAssets = assets;

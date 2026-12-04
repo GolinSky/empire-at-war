@@ -199,7 +199,6 @@ namespace EmpireAtWar.Tests.Editor
             public TSource Load<TSource>(string key) where TSource : Object =>
                 AssetDatabase.LoadAssetAtPath<TSource>("Assets/Settings/Data/Models/Audio/MusicAudioData.asset");
             public TComponent LoadComponent<TComponent>(string key) where TComponent : Component => (TComponent)(Component)_source;
-            public GameObject LoadPrefab(string key) => throw new NotSupportedException();
         }
 
         private sealed class LoadedTrack : AssetReferenceT<AudioClip>

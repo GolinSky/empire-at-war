@@ -440,17 +440,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(source, Is.Not.Null, path);
             TScope scope = Object.Instantiate(source, _root.transform, false);
             scope.autoRun = false;
-            if (scope is ProjectScope project)
-            {
-                var loader = new AddressableHandleLoader();
-                var assets = new CachedAssetService(loader);
-                typeof(ProjectScope).GetField("_assetLoader", BindingFlags.Instance | BindingFlags.NonPublic)
-                    .SetValue(project, loader);
-                typeof(AssetLifetimeScope).GetMethod("OwnAssets", BindingFlags.Instance | BindingFlags.NonPublic)
-                    .Invoke(project, new object[] { assets });
-                typeof(ProjectScope).GetProperty(nameof(ProjectScope.BattlePreloader))
-                    .SetValue(project, new BattleAssetPreloader(loader, new UiBattlePreload()));
-            }
+            if (scope is ProjectScope project) project.Install(new ProjectAssetBootstrap(project.Session));
             return scope;
         }
 

@@ -194,8 +194,6 @@ namespace EmpireAtWar.Tests.Editor
 
             public TComponent LoadComponent<TComponent>(string key) where TComponent : Component =>
                 throw new NotSupportedException();
-
-            public GameObject LoadPrefab(string key) => throw new NotSupportedException();
         }
     }
 }

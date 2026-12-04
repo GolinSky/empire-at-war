@@ -74,11 +74,6 @@ namespace EmpireAtWar.Tests.Editor
             {
                 throw new NotSupportedException();
             }
-
-            public GameObject LoadPrefab(string key)
-            {
-                throw new NotSupportedException();
-            }
         }
     }
 }

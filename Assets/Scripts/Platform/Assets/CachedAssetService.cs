@@ -53,6 +53,11 @@ namespace EmpireAtWar.Platform.Assets
             _pending.Add(new KeyValuePair<(Type, string), AsyncOperationHandle>(cacheKey, GetOrLoad<TSource>(cacheKey)));
         }
 
+        // Addressables load a prefab only as its GameObject; callers name the component they will take from it,
+        // so no caller handles a bare GameObject. Shares the cache entry LoadComponent reads.
+        public void BeginPreloadComponent<TComponent>(string key) where TComponent : Component =>
+            BeginPreload<GameObject>(key);
+
         // A failed or cancelled batch releases every handle it started, so a later Load retries them.
         public async Awaitable CompletePreloadsAsync(CancellationToken cancellationToken)
         {
@@ -95,7 +100,7 @@ namespace EmpireAtWar.Platform.Assets
             return component;
         }
 
-        public GameObject LoadPrefab(string key) => Load<GameObject>(key);
+        private GameObject LoadPrefab(string key) => Load<GameObject>(key);
 
         public void Dispose()
         {

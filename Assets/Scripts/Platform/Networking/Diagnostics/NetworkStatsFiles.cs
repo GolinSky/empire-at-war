@@ -177,7 +177,11 @@ namespace EmpireAtWar.Platform.Networking
         {
             Debug.LogError($"[NetworkStats] Battle network CSV stopped, write to '{StatsPath}' failed: {exception.Message}");
             try { Dispose(); }
-            catch (IOException) { }
+            catch (IOException)
+            {
+                // The write already failed and was logged above; a second IO error while closing the same file adds
+                // nothing, and the diagnostics CSV must not break the battle.
+            }
             _stats = null;
         }
 

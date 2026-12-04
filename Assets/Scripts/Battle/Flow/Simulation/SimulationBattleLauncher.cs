@@ -24,7 +24,10 @@ namespace EmpireAtWar.Battle.Flow
         private async Awaitable LaunchAsync(SimulationSetup setup)
         {
             try { await _director.RestartAsync(setup); }
-            catch (OperationCanceledException) { }
+            catch (OperationCanceledException)
+            {
+                // The battle scene is closing during the restart; no step may run after teardown.
+            }
             catch (Exception exception) { Debug.LogException(exception); }
         }
     }

@@ -1,4 +1,3 @@
-using EmpireAtWar.Ui.Hud;
 using System;
 using System.Threading;
 using EmpireAtWar.Battle.Economy;
@@ -17,9 +16,6 @@ using EmpireAtWar.Platform.Networking;
 using EmpireAtWar.Platform.Saves;
 using EmpireAtWar.Platform.Scenes;
 using EmpireAtWar.Platform.Settings;
-using EmpireAtWar.Ui.Base;
-using EmpireAtWar.Ui.Base.Tooltip;
-using EmpireAtWar.Ui.Menu.Main;
 using EmpireAtWar.Ui.Menu.Skirmish;
 using Utilities.ScriptUtils.Time;
 using Unity.Profiling;
@@ -41,47 +37,42 @@ namespace EmpireAtWar.Composition
         [SerializeField] private MapGenerationSettings mapGenerationSettings;
         [SerializeField] private HardPointHealthSettings hardPointHealthSettings;
 
-        private AddressableHandleLoader _assetLoader;
+        private ProjectAssetBootstrap _bootstrap;
 
         public BattleSession Session { get; private set; } = new BattleSession();
-        public IAssetHandleLoader AssetLoader => _assetLoader;
-        public BattleAssetPreloader BattlePreloader { get; private set; }
+        public IAssetHandleLoader AssetLoader => _bootstrap.Loader;
+        public BattleAssetPreloader BattlePreloader => _bootstrap.BattlePreloader;
 
-        //todo: review async for awake is bad practive as awake is event function
-        protected override async void Awake()
+        // Unity event function: only creates the bootstrap and starts it; the loading work lives in ProjectAssetBootstrap.
+        protected override void Awake()
         {
             autoRun = false;
             base.Awake();
-            CancellationToken cancellationToken = destroyCancellationToken;
-            _assetLoader = new AddressableHandleLoader();
-            CachedAssetService assets = new CachedAssetService(_assetLoader);
-            OwnAssets(assets);
+            Install(new ProjectAssetBootstrap(Session));
+            BuildAfterBootstrapAsync(destroyCancellationToken);
+        }
+
+        // Test hook: EditMode does not run Awake, so composition tests install the bootstrap and call Build themselves.
+        internal void Install(ProjectAssetBootstrap bootstrap)
+        {
+            _bootstrap = bootstrap;
+            OwnAssets(bootstrap.Assets);
+        }
+
+        // The root container cannot build until Addressables are ready, and no awaited Unity entry point exists
+        // before it, so this is the one fire-and-forget step. Failures surface as Unity errors after the bootstrap
+        // released what it loaded.
+        private async void BuildAfterBootstrapAsync(CancellationToken cancellationToken)
+        {
             try
             {
-                await _assetLoader.InitializeAsync(cancellationToken);
-                BattlePreloader = new BattleAssetPreloader(_assetLoader, new UiBattlePreload());
-                assets.BeginPreload<SceneData>(nameof(SceneData));
-                assets.BeginPreload<MusicAudioData>(nameof(MusicAudioData));
-                //todo: review "MusicSource" -magic string + BeginPreload with GameObject but not specific type - no addressables key (asset mapping)
-                assets.BeginPreload<GameObject>("MusicSource");
-                BeginMainMenuPreload(assets);
-                await assets.CompletePreloadsAsync(cancellationToken);
-                SceneType scene = assets.Load<SceneData>(nameof(SceneData)).GetCurrentScene();
-                if (scene == SceneType.Battle)
-                    await BattlePreloader.PrepareAsync(Session.Battle, Session.PendingBattleSave != null, cancellationToken);
-                cancellationToken.ThrowIfCancellationRequested();
+                await _bootstrap.RunAsync(cancellationToken);
                 Build();
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
-                //todo: review - investigate do we need handle this specific exception - and why we have it empty
-            }
-            catch
-            {
-                if (BattlePreloader != null) BattlePreloader.Dispose();
-                assets.Dispose();
-                _assetLoader.Dispose();
-                throw;
+                // The scope was destroyed during startup (Play Mode exit, quit): nothing left to build; OnDestroy
+                // releases the assets.
             }
         }
 
@@ -137,25 +128,11 @@ namespace EmpireAtWar.Composition
             builder.RegisterLifecycle();
         }
 
-        private static void BeginMainMenuPreload(CachedAssetService assets)
-        {
-            //todo:review we AssetMappingData but still use nameof for type
-            assets.BeginPreload<FactionCatalog>(nameof(FactionCatalog));
-            assets.BeginPreload<TooltipSettings>(nameof(TooltipSettings));
-            assets.BeginPreload<TooltipIconData>(nameof(TooltipIconData));
-            //todo:review - why BeginPreload use GameObject type - why not specific impl
-            assets.BeginPreload<GameObject>(nameof(UiService));
-            assets.BeginPreload<GameObject>(nameof(MainMenuUi));
-            assets.BeginPreload<GameObject>(nameof(FadeUi));
-            assets.BeginPreload<GameObject>(nameof(TooltipUi));
-        }
-
         protected override void OnDestroy()
         {
             var failures = new CleanupFailures();
             failures.Attempt(base.OnDestroy);
-            if (BattlePreloader != null) failures.Attempt(BattlePreloader.Dispose);
-            if (_assetLoader != null) failures.Attempt(_assetLoader.Dispose);
+            failures.Attempt(_bootstrap.Dispose);
             failures.ThrowIfAny();
         }
     }

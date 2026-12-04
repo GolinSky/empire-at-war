@@ -54,7 +54,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             CachedAssetService assets = new CachedAssetService(_loader);
 
-            GameObject first = assets.LoadPrefab(SHIP_KEY);
+            GameObject first = assets.Load<GameObject>(SHIP_KEY);
             GameObject second = assets.Load<GameObject>(SHIP_KEY);
             BoxCollider collider = assets.LoadComponent<BoxCollider>(SHIP_KEY);
 
@@ -68,7 +68,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             CachedAssetService assets = new CachedAssetService(_loader);
 
-            assets.LoadPrefab(SHIP_KEY);
+            assets.Load<GameObject>(SHIP_KEY);
             Material material = assets.Load<Material>(SHIP_KEY);
 
             Assert.That(_loader.Handles.Count, Is.EqualTo(2));
@@ -86,7 +86,7 @@ namespace EmpireAtWar.Tests.Editor
             foreach (AsyncOperationHandle handle in _loader.Handles)
                 handle.Destroyed += releasedHandle => releaseCount++;
 
-            Assert.That(assets.LoadPrefab(SHIP_KEY), Is.SameAs(_loader.Prefab));
+            Assert.That(assets.Load<GameObject>(SHIP_KEY), Is.SameAs(_loader.Prefab));
             Assert.That(assets.Load<Material>(SHIP_KEY), Is.SameAs(_loader.Material));
             Assert.That(_loader.Handles.Count, Is.EqualTo(2));
 
@@ -121,7 +121,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(_loader.Handles.Count, Is.EqualTo(1));
             Assert.That(_loader.Handles[0].IsValid(), Is.False);
             _loader.OnLoad = null;
-            Assert.That(assets.LoadPrefab(SHIP_KEY), Is.SameAs(_loader.Prefab));
+            Assert.That(assets.Load<GameObject>(SHIP_KEY), Is.SameAs(_loader.Prefab));
             Assert.That(_loader.Handles.Count, Is.EqualTo(2));
         }
 
@@ -136,7 +136,7 @@ namespace EmpireAtWar.Tests.Editor
 
             Assert.That(_loader.Handles[0].IsValid(), Is.False);
             _loader.ReturnNull = false;
-            Assert.That(assets.LoadPrefab(SHIP_KEY), Is.SameAs(_loader.Prefab));
+            Assert.That(assets.Load<GameObject>(SHIP_KEY), Is.SameAs(_loader.Prefab));
             Assert.That(_loader.Handles.Count, Is.EqualTo(2));
         }
 
@@ -149,7 +149,7 @@ namespace EmpireAtWar.Tests.Editor
 
             assets.CompletePreloadsAsync(CancellationToken.None).GetAwaiter().GetResult();
 
-            Assert.That(assets.LoadPrefab(SHIP_KEY), Is.SameAs(_loader.Prefab));
+            Assert.That(assets.Load<GameObject>(SHIP_KEY), Is.SameAs(_loader.Prefab));
             Assert.That(assets.Load<Material>(SHIP_KEY), Is.SameAs(_loader.Material));
             Assert.That(_loader.Handles.Count, Is.EqualTo(2));
         }
@@ -167,7 +167,7 @@ namespace EmpireAtWar.Tests.Editor
                 assets.CompletePreloadsAsync(CancellationToken.None).GetAwaiter().GetResult());
 
             Assert.That(_loader.Handles.TrueForAll(handle => !handle.IsValid()), Is.True);
-            Assert.That(assets.LoadPrefab(SHIP_KEY), Is.SameAs(_loader.Prefab));
+            Assert.That(assets.Load<GameObject>(SHIP_KEY), Is.SameAs(_loader.Prefab));
         }
 
         [Test]
@@ -185,7 +185,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Dispose_ReleasesEveryHandle()
         {
             CachedAssetService assets = new CachedAssetService(_loader);
-            assets.LoadPrefab(SHIP_KEY);
+            assets.Load<GameObject>(SHIP_KEY);
             assets.Load<Material>(SHIP_KEY);
 
             assets.Dispose();
@@ -199,7 +199,7 @@ namespace EmpireAtWar.Tests.Editor
             CachedAssetService assets = new CachedAssetService(_loader);
             assets.Dispose();
 
-            Assert.Throws<ObjectDisposedException>(() => assets.LoadPrefab(SHIP_KEY));
+            Assert.Throws<ObjectDisposedException>(() => assets.Load<GameObject>(SHIP_KEY));
             Assert.That(_loader.Handles, Is.Empty);
         }
 
@@ -208,14 +208,14 @@ namespace EmpireAtWar.Tests.Editor
         {
             CachedAssetService project = new CachedAssetService(_loader);
             CachedAssetService battle = new CachedAssetService(_loader);
-            project.LoadPrefab(SHIP_KEY);
-            battle.LoadPrefab(SHIP_KEY);
+            project.Load<GameObject>(SHIP_KEY);
+            battle.Load<GameObject>(SHIP_KEY);
 
             battle.Dispose();
 
             Assert.That(_loader.Handles[0].IsValid(), Is.True, "The project handle must survive the battle release.");
             Assert.That(_loader.Handles[1].IsValid(), Is.False);
-            Assert.That(project.LoadPrefab(SHIP_KEY), Is.SameAs(_loader.Prefab));
+            Assert.That(project.Load<GameObject>(SHIP_KEY), Is.SameAs(_loader.Prefab));
             project.Dispose();
         }
 
@@ -292,7 +292,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 OwnAssets(new CachedAssetService(Loader));
                 builder.RegisterInstance(Assets);
-                Assets.LoadPrefab(SHIP_KEY);
+                Assets.Load<GameObject>(SHIP_KEY);
                 builder.RegisterInstance(new HandleProbe(Loader.Handles[0])).AsImplementedInterfaces().AsSelf();
                 builder.RegisterLifecycle();
             }
