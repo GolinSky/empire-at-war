@@ -1,6 +1,7 @@
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Composition;
+using EmpireAtWar.Platform.Camera.Cinematic;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -38,7 +39,7 @@ namespace EmpireAtWar.Tests.Editor
             var entities = new EntityLocator();
             var service = new UnitHighlightService(settings,
                 new UnitOrderService(entities, null, null, null, null, UnlimitedFocusFireSlots.Instance),
-                TestPlayers.CreateLocalPlayer(TestPlayers.CreateDuel()), entities);
+                TestPlayers.CreateLocalPlayer(TestPlayers.CreateDuel()), entities, new CinematicCameraModel());
             try
             {
                 service.Initialize();
@@ -57,6 +58,36 @@ namespace EmpireAtWar.Tests.Editor
                 Shader.SetGlobalVector("_UnitOutlineHoverColor", previousHover);
                 Shader.SetGlobalVector("_UnitOutlineSelectedColor", previousSelected);
                 Shader.SetGlobalVector("_UnitOutlineAttackColor", previousAttack);
+                Shader.SetGlobalFloat("_UnitOutlineWidth", previousWidth);
+                Object.DestroyImmediate(settings);
+            }
+        }
+
+        [Test]
+        public void Tick_CinemaMode_HidesOutlinesUntilExit()
+        {
+            var settings = ScriptableObject.CreateInstance<UnitHighlightSettings>();
+            float previousWidth = Shader.GetGlobalFloat("_UnitOutlineWidth");
+            var entities = new EntityLocator();
+            var cinematic = new CinematicCameraModel();
+            var service = new UnitHighlightService(settings,
+                new UnitOrderService(entities, null, null, null, null, UnlimitedFocusFireSlots.Instance),
+                TestPlayers.CreateLocalPlayer(TestPlayers.CreateDuel()), entities, cinematic);
+            try
+            {
+                service.Initialize();
+
+                cinematic.SetActive(true);
+                service.Tick();
+                Assert.That(Shader.GetGlobalFloat("_UnitOutlineWidth"), Is.EqualTo(0f));
+
+                cinematic.SetActive(false);
+                service.Tick();
+                Assert.That(Shader.GetGlobalFloat("_UnitOutlineWidth"), Is.EqualTo(settings.OutlineWidth));
+            }
+            finally
+            {
+                service.LateDispose();
                 Shader.SetGlobalFloat("_UnitOutlineWidth", previousWidth);
                 Object.DestroyImmediate(settings);
             }

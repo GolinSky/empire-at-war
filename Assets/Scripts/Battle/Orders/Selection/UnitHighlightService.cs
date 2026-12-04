@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
+using EmpireAtWar.Platform.Camera.Cinematic;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Orders
@@ -17,15 +18,18 @@ namespace EmpireAtWar.Battle.Orders
         private readonly IUnitOrderService _orders;
         private readonly ILocalPlayer _localPlayer;
         private readonly IEntityLocator _entities;
+        private readonly ICinematicCameraModelObserver _cinematic;
         private readonly List<(IEntity Entity, IHighlightFacade Facade, float ExpiresAt)> _targets = new();
+        private bool _outlinesHidden;
 
         public UnitHighlightService(UnitHighlightSettings settings, IUnitOrderService orders,
-            ILocalPlayer localPlayer, IEntityLocator entities)
+            ILocalPlayer localPlayer, IEntityLocator entities, ICinematicCameraModelObserver cinematic)
         {
             _settings = settings;
             _orders = orders;
             _localPlayer = localPlayer;
             _entities = entities;
+            _cinematic = cinematic;
         }
 
         public void Initialize()
@@ -40,6 +44,13 @@ namespace EmpireAtWar.Battle.Orders
 
         public void Tick()
         {
+            // Outlines are a render pass, not a layer, so the cinema culling mask cannot hide them.
+            if (_cinematic.IsActive != _outlinesHidden)
+            {
+                _outlinesHidden = _cinematic.IsActive;
+                Shader.SetGlobalFloat(OUTLINE_WIDTH_ID, _outlinesHidden ? 0f : _settings.OutlineWidth);
+            }
+
             float now = Time.time;
             for (int i = _targets.Count - 1; i >= 0; i--)
             {
