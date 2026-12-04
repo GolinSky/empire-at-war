@@ -15,7 +15,18 @@ LOG = ROOT / "graphify-out" / "watch.log"
 LOG_LIMIT_BYTES = 5_000_000
 
 
+def hide_child_consoles() -> None:
+    """pythonw has no console, so each child (graphify's `git` calls) would open a visible one."""
+    popen_init = subprocess.Popen.__init__
+
+    def init(self, *args, creationflags=0, **kwargs):
+        popen_init(self, *args, creationflags=creationflags | subprocess.CREATE_NO_WINDOW, **kwargs)
+
+    subprocess.Popen.__init__ = init
+
+
 def main() -> None:
+    hide_child_consoles()
     os.chdir(ROOT)
     os.environ["GRAPHIFY_NO_BACKUP"] = "1"
     LOG.parent.mkdir(exist_ok=True)
