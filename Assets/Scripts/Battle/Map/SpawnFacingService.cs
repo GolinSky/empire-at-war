@@ -5,14 +5,6 @@ using UnityEngine;
 
 namespace EmpireAtWar.Battle.Map
 {
-    public interface ISpawnFacing
-    {
-        Quaternion GetRotation(PlayerId owner);
-
-        /// <summary>Heading from <paramref name="position"/> toward the owner's designated enemy spawn.</summary>
-        Quaternion GetEnemyFacing(PlayerId owner, Vector3 position);
-    }
-
     /// <summary>Every station, and the units it launches, faces the map center where the players meet.
     /// Reinforcements face one designated enemy spawn: the hostile station nearest to the owner's own.</summary>
     public sealed class SpawnFacingService : ISpawnFacing
