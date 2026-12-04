@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 using System;
@@ -304,6 +305,22 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void SplitStrikeOverflow(EnemyStrategicContext context, GameEntity target)
         {
             _overflowShips.Clear();
+            // Only anti-strikecraft escorts attack a squadron; the others attack-move to it and leave it to their guns
+            // (battle 2026-12-04: Nebulon-Bs turned their hulls 93 times on strike orders against squadrons).
+            if (target.Status.ShipClass.IsStrikecraft())
+            {
+                for (int i = _strikeShips.Count - 1; i >= 0; i--)
+                {
+                    IShipEntity ship = _strikeShips[i];
+                    if (context.Receivers[ship].GetFacade<IAbilityCasterFacade>().PicksStrikecraft)
+                    {
+                        continue;
+                    }
+                    _overflowShips.Add(ship);
+                    _strikeShips.RemoveAt(i);
+                    _memory.StrikeTargets.Remove(ship);
+                }
+            }
             int limit = StrikeLimit(context, target, _strikeShips, _strikeShips.Count);
             if (_strikeShips.Count > limit)
             {

@@ -2179,6 +2179,38 @@ namespace EmpireAtWar.Tests.Editor
             finally { UnityEngine.Object.DestroyImmediate(view); }
         }
 
+        // Battle 2026-12-04: AI strike retargets sent Nebulon-Bs after squadrons (93 hull turns). Only anti-strikecraft
+        // escorts attack a squadron; the others attack-move to it and leave it to their guns.
+        [Test]
+        public void LocalFight_AgainstASquadronOnlyEscortsAttackItAndTheRestAttackMoveToIt()
+        {
+            var escort = new FakeShip(Vector3.zero, 1);
+            var frigate = new FakeShip(Vector3.right * 20f, 2);
+            GameObject view = new GameObject("Bombers");
+            try
+            {
+                var bombers = new FakeEntity(new FakeHealthModel(view.transform)
+                    { Hull = 300f, Shields = 0f, ShipClass = ShipClass.Bomber }, TestPlayers.Human, 3);
+                var defenders = new Dictionary<IEntity, ForceComposition> { [bombers] = CombatForce(300f, 30f) };
+                var orders = new FakeOrderService();
+                var executor = new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance);
+                EnemyStrategicContext context = Context(new IShipEntity[] { escort, frigate }, fleetTarget: bombers,
+                    defenseTarget: bombers, localThreatTarget: bombers, targetForces: defenders);
+                ((FakeEntity)context.Receivers[frigate]).PicksStrikecraft = false;
+
+                executor.Execute(new EnemyStrategicDecision(state: EnemyStrategicState.EngageLocal,
+                    committedShipCount: 2, reason: "test"), context);
+
+                OrderCall attack = orders.Calls.Single(call => call.Action == UnitActionId.Attack);
+                Assert.That(attack.Target, Is.SameAs(bombers));
+                Assert.That(attack.Receivers.Select(receiver => receiver.Id), Is.EquivalentTo(new[] { escort.EntityId }));
+                OrderCall attackMove = orders.Calls.Single(call => call.Action == UnitActionId.AttackMove);
+                Assert.That(attackMove.Receivers.Select(receiver => receiver.Id),
+                    Is.EquivalentTo(new[] { frigate.EntityId }));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(view); }
+        }
+
         [TestCase(EnemyStrategicState.DefendBase)]
         [TestCase(EnemyStrategicState.EngageLocal)]
         public void EmergencyCombat_DoesNotWaitForOffensiveStrikeReadiness(EnemyStrategicState state)
@@ -4904,7 +4936,7 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class FakeEntity : IEntity, ICombatModifiersFacade, IUnitTypeFacade, IMiningFacilityFacade,
             INavigationFootprintFacade, IUnitCombatObserverFacade, IStationDurabilityFacade, IPlayerBaseFacade, ISecondStationFacade,
-            IStructureKindFacade, IDefendPlatformTypeFacade, IUnitOrderObserverFacade
+            IStructureKindFacade, IDefendPlatformTypeFacade, IUnitOrderObserverFacade, IAbilityCasterFacade
         {
             public DefendPlatformType Type { get; set; } = DefendPlatformType.TurbolaserSatellite;
             public UnitOrderType CurrentOrder { get; set; } = UnitOrderType.None;
@@ -4928,6 +4960,11 @@ namespace EmpireAtWar.Tests.Editor
             public float MaximumDurability { get; set; }
             public float WeaponRange { get; set; }
             public float RadarRange => WeaponRange;
+            public bool PicksStrikecraft { get; set; } = true;
+            public IReadOnlyList<ShipAbilitySlot> Slots => Array.Empty<ShipAbilitySlot>();
+            public Vector3 WorldPosition => Vector3.zero;
+            public IEntity Entity => this;
+            public IHealthModelObserver Health => (IHealthModelObserver)Status;
             public IEntity Target { get; set; }
             public IEntity TrackedWeaponTarget { get; set; }
 
