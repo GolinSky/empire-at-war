@@ -18,7 +18,6 @@ namespace EmpireAtWar.Battle.Health
         private const float OFFSET_RADIUS_PER_SCALE = 5f;
         // Largest lift off the surface, as a share of the offset radius.
         private const float MAX_LIFT_SHARE = 0.25f;
-        private const int SPOT_ATTEMPTS = 8;
 
         private readonly IHullBlastSpots _spots;
         private readonly IHullScorchBlastPool _pool;
@@ -54,9 +53,11 @@ namespace EmpireAtWar.Battle.Health
         {
             int count = _spots.SpotCount;
             if (index >= 0 && index < count && IsUsable(index, out anchor, out scale)) return true;
-            for (int attempt = 0; count > 0 && attempt < SPOT_ATTEMPTS; attempt++)
+            // Every spot once from a random start: the pick stays random and a usable spot is always found.
+            int start = count > 0 ? _random.Next(count) : 0;
+            for (int offset = 0; offset < count; offset++)
             {
-                if (IsUsable(_random.Next(count), out anchor, out scale)) return true;
+                if (IsUsable((start + offset) % count, out anchor, out scale)) return true;
             }
 
             anchor = null;
