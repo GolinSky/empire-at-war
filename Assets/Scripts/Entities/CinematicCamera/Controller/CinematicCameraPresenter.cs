@@ -10,7 +10,6 @@ using EmpireAtWar.Core;
 using EmpireAtWar.Entities.CinematicCamera.Model;
 using EmpireAtWar.Platform.Camera;
 using EmpireAtWar.Platform.Input;
-using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Utils;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
@@ -18,7 +17,7 @@ using Random = System.Random;
 
 namespace EmpireAtWar.Entities.CinematicCamera.Controller
 {
-    public class CinematicCameraPresenter : UiController, ICinematicCameraController, ICinematicReturnPose, IInitializable,
+    public class CinematicCameraPresenter : IUiCancelHandler, ICinematicCameraController, ICinematicReturnPose, IInitializable,
         ILateTickable, ILateDisposable, IObserver<BattleState>
     {
         private const long NO_TARGET = -1;
@@ -26,6 +25,8 @@ namespace EmpireAtWar.Entities.CinematicCamera.Controller
         private readonly ICameraService _cameraService;
         private readonly IInputLock _inputLock;
         private readonly IPointerInput _pointerInput;
+        private readonly IHudVisibility _hud;
+        private readonly IUiCancelRouter _cancelRouter;
         private readonly IEntityLocator _entityLocator;
         private readonly INotifier<BattleState> _battleState;
         private readonly ILayerService _layerService;
@@ -63,12 +64,13 @@ namespace EmpireAtWar.Entities.CinematicCamera.Controller
         private bool _isCutPending;
         private bool _isExitRequested;
         private bool _isBattleEnded;
+        private bool _isFocused;
 
         public CinematicCameraPresenter(
             ICameraService cameraService,
             IInputLock inputLock,
             IPointerInput pointerInput,
-            IUiService uiService,
+            IHudVisibility hud,
             IUiCancelRouter cancelRouter,
             IEntityLocator entityLocator,
             INotifier<BattleState> battleState,
@@ -80,7 +82,7 @@ namespace EmpireAtWar.Entities.CinematicCamera.Controller
             ILayerService layerService,
             UnitActionTargetingModel unitTargeting,
             SuperWeaponTargetingModel superWeaponTargeting,
-            IShipAbilityTargeting abilityTargeting) : base(uiService, cancelRouter)
+            IShipAbilityTargeting abilityTargeting)
         {
             _model = model;
             _settings = cinematicCameraData;
@@ -89,6 +91,8 @@ namespace EmpireAtWar.Entities.CinematicCamera.Controller
             _cameraService = cameraService;
             _inputLock = inputLock;
             _pointerInput = pointerInput;
+            _hud = hud;
+            _cancelRouter = cancelRouter;
             _entityLocator = entityLocator;
             _battleState = battleState;
             _layerService = layerService;
@@ -129,7 +133,7 @@ namespace EmpireAtWar.Entities.CinematicCamera.Controller
             _unitTargeting.Cancel();
             _superWeaponTargeting.Cancel();
             _abilityTargeting.CancelTargeting();
-            UiService.SetHudVisible(false);
+            _hud.SetHudVisible(false);
             _cameraService.SetCullingMask(_layerService.CinemaCameraMask);
             Focus();
             _pointerInput.PrimaryReleased += OnPointerReleased;
@@ -316,10 +320,24 @@ namespace EmpireAtWar.Entities.CinematicCamera.Controller
             }
         }
 
-        protected override bool HandleCancel()
+        public bool TryCancel()
         {
+            if (!_isFocused) return false;
             RequestExit();
             return true;
+        }
+
+        private void Focus()
+        {
+            _isFocused = true;
+            _cancelRouter.Focus(this);
+        }
+
+        private void Unfocus()
+        {
+            if (!_isFocused) return;
+            _isFocused = false;
+            _cancelRouter.Unfocus(this);
         }
 
         private void RequestExit()
@@ -333,7 +351,7 @@ namespace EmpireAtWar.Entities.CinematicCamera.Controller
             _isExitRequested = false;
             _targetId = NO_TARGET;
             _cameraService.SetPose(_savedPosition, _savedRotation);
-            UiService.SetHudVisible(true);
+            _hud.SetHudVisible(true);
             _cameraService.SetCullingMask(_layerService.CoreGameCameraMask);
             _inputLockHandle.Dispose();
             _model.SetActive(false);

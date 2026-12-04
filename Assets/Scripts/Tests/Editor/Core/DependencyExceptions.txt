@@ -64,8 +64,6 @@ EmpireAtWar.Battle.Orders.ControlGroupAssignmentFlow -> EmpireAtWar.Ui.Hud.Notif
 EmpireAtWar.Battle.Orders.ControlGroupAssignmentFlow -> EmpireAtWar.Ui.Hud.Notifications.IBattleNotifications  # R3; Battle/Orders -> Ui/Hud; standing; Q5 control-group popup
 EmpireAtWar.Battle.Orders.SelectionModel -> UnityEngine.Profiling.Profiler  # R7; Battle/Orders -> UnityEngine
 EmpireAtWar.Battle.Vision.RadarModel -> UnityEngine.Rendering.ObservableList`1  # R7; Battle/Vision -> UnityEngine
-EmpireAtWar.Entities.CinematicCamera.Controller.CinematicCameraPresenter -> EmpireAtWar.Ui.Base.IUiService  # R4; Platform/Camera -> Ui/Base
-EmpireAtWar.Entities.CinematicCamera.Controller.CinematicCameraPresenter -> EmpireAtWar.Ui.Base.UiController  # R4; Platform/Camera -> Ui/Base
 EmpireAtWar.Entities.TutorialUi.HintCheatPresenter -> EmpireAtWar.Tutorial.Hints.IHintService  # R3; Battle/Abilities -> Tutorial
 EmpireAtWar.Lifecycle.CleanupFailures -> VContainer.IObjectResolver  # R6; Core -> VContainer
 EmpireAtWar.Lifecycle.CleanupFailures -> VContainer.Unity.LifetimeScope  # R6; Core -> VContainer

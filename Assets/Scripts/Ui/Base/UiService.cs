@@ -1,5 +1,6 @@
 using UnityEngine;
 using EmpireAtWar.Core;
+using EmpireAtWar.Entities.CinematicCamera.Controller;
 using EmpireAtWar.Platform.Assets;
 using VContainer;
 using EmpireAtWar.Lifecycle;
@@ -7,7 +8,7 @@ using EmpireAtWar.Lifecycle;
 namespace EmpireAtWar.Ui.Base
 {
     
-    public class UiService : MonoBehaviour, IUiService, IHudVisibilityObserver
+    public class UiService : MonoBehaviour, IUiService, IHudVisibility, IHudVisibilityObserver
     {
         [SerializeField] private UiPlacement placement;
         private IAssetService _assetService;
