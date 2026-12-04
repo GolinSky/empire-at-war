@@ -37,7 +37,10 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
                 for (int bay = 0; bay < BayCount; bay++)
                     if (!_disabled[bay])
                         count += Math.Min(_reserve[bay], Math.Max(0, _data.HangarBays[bay].MaxActive - _active[bay]));
-                count = Math.Min(count, Math.Max(0, HangarCapacity.MaxLaunched(_data) - TotalActive()));
+                // Only the ship cap: the bay limits are applied per bay above, so a restored over-cap wing in one
+                // bay does not take free slots from the others.
+                if (_data.HangarMaxActive >= 0)
+                    count = Math.Min(count, Math.Max(0, _data.HangarMaxActive - TotalActive()));
                 return count;
             }
         }
