@@ -83,7 +83,7 @@ created: 2026-10-13
 - Different GUIDs or equal hashes do not establish that assets can be consolidated.
 - Do not move scene-generated lightmaps/LightingData merely because they sit under Scenes.
 - Do not change serialized field names, namespaces or source importer identifiers for folder consistency.
-- Type splitting remains owned by [[TODOs/Refactoring/Type_File_Split_And_Placement]]; UI behavior changes remain in the UI plan.
+- Type splitting remains owned by [[Done/Refactoring/Type_File_Split_And_Placement]]; UI behavior changes remain in the UI plan.
 - Before any Unity test, apply AGENTS.md scene-safety checks; no tests needed for this planning audit.
 
 ## Files
@@ -92,6 +92,6 @@ created: 2026-10-13
 - [[Done/Refactoring/Project_Organization_Remediation_Plan]]
 - [[Done/Refactoring/Project_Organization_Remediation_Plan - Research]]
 - [[Done/Refactoring/UI_Service_Refactoring]]
-- [[TODOs/Refactoring/Type_File_Split_And_Placement]]
+- [[Done/Refactoring/Type_File_Split_And_Placement]]
 - `Assets/Scripts/Utils/README.md`
 - `Assets/Scripts/Editor/AssetMappingContextMenu.cs`

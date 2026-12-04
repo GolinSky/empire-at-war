@@ -105,7 +105,7 @@ completed: 2026-10-13
 - Ownership/reuse: `HeroUiControllerLifecycleTests.cs`, `PipelineViewLifecycleTests.cs`, `ShipSelectionReuseTests.cs`, `ShipReinforcementUiPrefabTests.cs`, `SerializedReferenceTests.cs`, tooltip tests.
 - Read in full for planning: [[Rules/UI_UX_GUIDELINES]], [[Rules/UI_CODE_BUILD_GUIDE]], [[Architecture/PROJECT_ORGANIZATION]].
 - Existing [[Done/Refactoring/Explicit_Component_Binding]] already removed UiInstaller's old post-instantiation GetComponent; do not repeat that outdated finding.
-- [[TODOs/Refactoring/Injection_And_Guard_Conventions]] is broader than this UI plan; only take ownership of the dependencies touched here.
+- [[Done/Refactoring/Injection_And_Guard_Conventions]] is broader than this UI plan; only take ownership of the dependencies touched here.
 
 ## TODO
 

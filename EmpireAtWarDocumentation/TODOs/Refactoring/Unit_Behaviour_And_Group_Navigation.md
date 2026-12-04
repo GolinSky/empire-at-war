@@ -77,6 +77,9 @@ Pose ArrivalPose(slot)
   - [~] 4c. Remove `PaceCluster`, attack-move pull-back, `ShipSpacingCoordinator` corrections — pull-back removed 2026-12-01; `PaceCluster` and spacing corrections stay (working).
 - [x] 5. Pure pursuit follower replacing the flag-based route player — built 2026-12-01 behind `ShipMoveComponent.usePursuitFollower` (default on); user accepted the trial 2026-12-04; switch and arc tracking removed in W8-k (`a0ff08eab`, follower fixes `d9039f144`).
 
+## Handed over (2026-12-04, from closed refactor plans)
+- When this plan restructures `ShipNavigationService` / `FormationModel`: split their extra top-level types (`IShipNavigationAgent`, `ShipNavigationPlan`, `IShipNavigationService`; `FormationPoint`) into their own files, and drop their 9 method-level `ArgumentNullException` guards (`ShipNavigationService` 4, `FormationModel` 5). Rules: [[Rules/CODE_RULES]]. Sources: [[Done/Refactoring/Type_File_Split_And_Placement]], [[Done/Refactoring/Injection_And_Guard_Conventions]].
+
 ## References
 - Pottinger, Coordinated Unit Movement / Implementing Coordinated Movement (gamedeveloper.com).
 - Bjore, Formation Movement using Steering Circles — Game AI Pro 1 ch 21 (gameaipro.com).

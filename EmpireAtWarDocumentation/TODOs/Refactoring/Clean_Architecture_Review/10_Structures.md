@@ -22,11 +22,11 @@ Parent: [[TODOs/Refactoring/Clean_Architecture_Review]]. Analysis only (2026-12-
 |---|---|---|
 | Three entities with the same shape → check duplication | **Changed** | `DefendPlatform` ↔ `MiningFacility` = true duplication (25 of 29/30 commits shared; same construction, team income, death code). `SpaceStation` = look-alike for a different actor (17 of 37 commits station-only: levels, second station, hangar). See `Entity comparison` |
 | Namespaces `EmpireAtWar.SpaceStation`, `EmpireAtWar.MiningFacility` | **Confirmed, wider** | Installers only. Also `DefendPlatformInstaller` in root `EmpireAtWar`; `Services/Station` uses `EmpireAtWar.Services.Stations` (folder `Station`) |
-| Observer interface inside `*Data.cs` | **Refuted** | `SpaceStationData.cs`, `DefendPlatformData.cs`, `MiningFacilityData.cs` hold one type each. `IMiningFacilityModelObserver` has its own file. [[TODOs/Refactoring/Type_File_Split_And_Placement]] list is stale for these 3 |
+| Observer interface inside `*Data.cs` | **Refuted** | `SpaceStationData.cs`, `DefendPlatformData.cs`, `MiningFacilityData.cs` hold one type each. `IMiningFacilityModelObserver` has its own file. [[Done/Refactoring/Type_File_Split_And_Placement]] list is stale for these 3 |
 | `Services/Station` = production rules, Economy or here? | **Confirmed, split** | `IProductionAccess` + impls = Economy rule ("who may buy where"). `StationRegistry` = structure index (4 of 6 consumers only ask for a living station; the other 2 are production access). `HostedFactionLevel` = AI-ally rule naming `EnemyFactionModel` |
 | `StructureKind` in `Services/Saves`, `Kind` in `Services/Tutorial` | **Confirmed / Refuted** | `StructureKind` is a gameplay enum read by Weapon, Ship, EnemyAi, BattleService, Saves, Networking (23 runtime + 2 Editor files). The Tutorial "`Kind`" = nested `GameTimeHintCondition.Kind`, `ReserveHintCondition.Kind`: unrelated name-scan noise |
 | `SecondStationTracker`, `SecondStationLevelModel` cross into Enemy AI | **Confirmed, allowed direction** | `EnemyFactionController`, `EnemyProductionStrategy`, `AiStationLevelReplicatedState`, `AiProductionSaveSource` read the model. EnemyAi → Battle is allowed; no Battle → EnemyAi edge |
-| `[Inject]` property `RootModel` on the 3 entities | **Refuted (stale)** | Removed in `e553b4642` (2026-11-06). Today: `MiningFacility.Construct(..., MiningFacilityModel rootModel)` parameter only; no `[Inject]` property in scope. [[TODOs/Refactoring/Injection_And_Guard_Conventions]] line is stale |
+| `[Inject]` property `RootModel` on the 3 entities | **Refuted (stale)** | Removed in `e553b4642` (2026-11-06). Today: `MiningFacility.Construct(..., MiningFacilityModel rootModel)` parameter only; no `[Inject]` property in scope. [[Done/Refactoring/Injection_And_Guard_Conventions]] line is stale |
 | Factories injected as concrete into `EnemyService`, `EnemyFactionController` | **Confirmed, wider** | 10 prod consumer files (see `Contracts`) |
 | Consumers "Enemy AI 55, Economy 49, Composition 38, Persistence 34" | **Not reproduced** | Name-scan figures. Real file counts per contract below |
 
@@ -338,7 +338,7 @@ Consumers = production files naming the type (whole-word grep, declaration and o
 - Plan 02 F11 keeps `HostedFactionLevel` logic in composition → this review: class belongs to EnemyAi (it mutates `EnemyFactionModel`); composition only creates it.
 - Plan 08 F16 "co-change not measured" → measured here: 18 commits touch all three structure mediators; 5 death/VFX commits touched all units.
 - Plan 03 audit: `IStructureKindFacade` "Station, Platform; not Mining" — confirmed; this review proposes adding Mining (F15).
-- [[TODOs/Refactoring/Type_File_Split_And_Placement]] and [[TODOs/Refactoring/Injection_And_Guard_Conventions]] list structure leads that no longer exist (observer-in-data, `RootModel`). Not edited here.
+- [[Done/Refactoring/Type_File_Split_And_Placement]] and [[Done/Refactoring/Injection_And_Guard_Conventions]] list structure leads that no longer exist (observer-in-data, `RootModel`). Not edited here.
 
 ## Not verified
 

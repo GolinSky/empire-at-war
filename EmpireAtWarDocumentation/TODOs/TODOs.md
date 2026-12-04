@@ -251,11 +251,12 @@
   - Next: rerun the W5 categories when the user allows, then the W5-h remainder, W0-e braces commit, W7 and W9 Open decisions.
 
 - [ ] **Apply the new code rules to existing sites** → [[Rules/CODE_RULES]] (decided 2026-12-04)
-  - Hint card preview → Option B: `HintDefinition` references a typed `HintPreviewView` prefab, spawned with `Instantiate<T>`; shared `ShipAutoPowerButtonFace` prefab for HUD + card; delete `HintElementPreviewView` (removes the 4th component lookup).
-  - Runtime-built objects in composition roots → prefabs loaded by type: `CheatView`, `EnemyEconomyDebugView` (`EconomyModule`), `NetworkStatusOverlayView`, `HardPointOverlayView`.
-  - `BattleAssetPreload` / `BattleAssetWarmup`: `BeginPreload<GameObject>` + literal keys (`"SurvivalHudUi"`, `"SimulationHudUi"`, `"DefendPlatformView"`, `"MiningFacilityView"`) → `BeginPreloadComponent<T>` + named keys.
-  - Magic strings: ~95 literal calls (mixer `"SfxDuckVolume"` ×2, shader `"_Opacity"`, …) → one `const` / `static readonly` each.
-  - `VisionService` `Time.time` constructor overload exists only for tests → tests pass a clock; delete the overload.
+  - [x] Hint card preview → Option B done 2026-12-04: `HintDefinition.preview` references a typed `HintPreviewView` prefab (`AutoPowerButtonPreview.prefab`, visuals only), spawned once with `Instantiate<T>`; `HintElementPreviewView` deleted (4th component lookup gone). Not done: a face prefab shared with the HUD button (needs the HUD button's image moved off its root) → preview can drift if the HUD button art changes.
+  - [x] Runtime-built IMGUI views in composition roots → `RegisterComponentOnNewGameObject` (2026-12-04): `CheatView`, `EnemyEconomyDebugView`, `NetworkStatusOverlayView`, `HardPointOverlayView`.
+  - [ ] Same pattern still in `SkirmishServiceRegistrations`: `MarqueeSelectionView`, `HealthOverlayView` (convertible); `BattleMarkerLayer` (hot path, tick order pinned → own step).
+  - [x] `BattleAssetPreload` / `BattleAssetWarmup` typed (2026-12-04): Ui screens preloaded by `UiBattlePreload` with `nameof`; structure keys from `DefendPlatformAssets` / `MiningFacilityAssets`.
+  - [x] Magic strings (2026-12-04): 12 real sites fixed; the other ~95 lines were already `static readonly` shader ids (earlier count was wrong).
+  - [x] `VisionService` `Time.time` overload deleted; 136 test calls pass `() => 0f` (2026-12-04).
 
 - [ ] **Unit behaviour and group navigation: stance, one intent writer, deterministic group plan** → [[TODOs/Refactoring/Unit_Behaviour_And_Group_Navigation|Unit Behaviour And Group Navigation]] — 2026-12-01: idle self-orders removed; facing dwell, rear-row close-in and heading-aware escape fixed; stances built then removed at user request; ping-pong facing fixed (sticky bow-on, guns-vs-bow hysteresis); siege stacking fixed (settle substitutes, spacing deadlock); 4a-1 deterministic non-crossing slots done. 4a-2 shared route open; split logging added (`group_splits.py`), awaiting a battle; 4b–5 (group plan, pure pursuit follower) open.
 
@@ -275,11 +276,6 @@
   - Status: Phases 0–4 done 2026-10-25; class win rates still uneven (Separatist cruisers 12 %); WIP uncommitted.
   - Next: user playtest; decide Empire/Rebellion DPS tuning (hardpoint simplification).
 
-- [ ] **Split multi-type files and fix placement** (Wave 2) → [[TODOs/Refactoring/Type_File_Split_And_Placement|Type File Split and Placement]]
-  - **Blocked**: Wave 1 merge; user decision on interface+impl pairs.
-
-- [ ] **Apply injection and guard conventions** (Wave 2) → [[TODOs/Refactoring/Injection_And_Guard_Conventions|Injection and Guard Conventions]]
-  - **Blocked**: Wave 1 merge; user decision on MonoBehaviour `[Inject]` style.
 
 - [ ] **Faction scalability (per-faction data, unit/faction definitions)** → [[TODOs/Refactoring/Faction_Scalability|Faction Scalability]]
   - **Remaining**: Phase 1 playtest; Phases 2–5.
@@ -907,6 +903,11 @@ Code complete; only user acceptance left. Gates → [[TODOs/User_Acceptance_Queu
 - [x] **Implement unit actions (ship orders)** → [[Done/Features/SHIP_ACTIONS_PLAN|Unit Actions (Ship Orders) implementation plan]]
 
 ### Refactoring
+
+- [x] **Split multi-type files and fix placement** → [[Done/Refactoring/Type_File_Split_And_Placement|Type File Split and Placement]]
+  - Completed 2026-12-04 (Clean Architecture W9 follow-up): 34 files → 43 new files, one commit per feature (`778ab8112` … `acd0b595d`), move only, GUIDs unchanged. Left: `ShipNavigationService`, `FormationModel` → [[TODOs/Refactoring/Unit_Behaviour_And_Group_Navigation]]; generic pairs `Controllers.cs`, `UnitRequest.cs` (open user question). 18 categories green except unrelated `HangarModelTests` (W7 `cef9d3bb8`) and 2 beacon tests (user tuning).
+- [x] **Apply injection and guard conventions** → [[Done/Refactoring/Injection_And_Guard_Conventions|Injection and Guard Conventions]]
+  - Completed 2026-12-04: injection part done earlier (VContainer migration, W5-i); 26 method-level `ArgumentNullException` guards removed in 16 files (`b513c770b`). Left: 9 guards in `ShipNavigationService`, `FormationModel` → [[TODOs/Refactoring/Unit_Behaviour_And_Group_Navigation]].
 
 - [x] **Remove ISD III and Thranta from the project; move content to `D:\EmpireAtWarUnusedContent`** → [[Done/Refactoring/ISDIII_Thranta_Removal|ISD III and Thranta Removal]]
   - Completed 2026-11-17, `acceptance: pending-user`. Removed enum values, guards, data/Addressables entries, tests and 107 files (+`.meta`); kept one window texture used by VictoryII. Unity compiles, Console 0 errors; tests not run (local override). User gate → [[TODOs/User_Acceptance_Queue]].

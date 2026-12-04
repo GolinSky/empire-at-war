@@ -329,7 +329,7 @@ Why: W4 took ~2 h, mostly fixed test cost (~15 s per category pass + ~60 s `Comp
 - [x] `RenderAuditOrchestrator` → `RenderAuditCaptureTool` (rename only).
 - [x] `AGENTS.md`: project rules from the decisions (feature tree, one-way rules, `[Inject]` only on MonoBehaviours, interface rule, facade naming, `Orchestrator` meaning, raycast exception, wave rule, hot-path rule, the code conventions above, test category table).
 - [x] [[Architecture/PROJECT_ORGANIZATION]] rewritten; stale notes fixed (`Multiplayer_Reconnect`, `Enemy_AI_Objectives`, `Map_*`, `UNITY_JOBS_AND_THREADING_RULES`, `Faction_Scalability`, hardpoint-health plan).
-- [ ] Fold or close [[TODOs/Refactoring/Type_File_Split_And_Placement]], [[TODOs/Refactoring/Injection_And_Guard_Conventions]], [[TODOs/Refactoring/Project_Organization_Followup]]. Follow-up narrowed (step 1 done, steps 2–7 kept); the other two wait for the user (brief Open).
+- [x] Fold or close [[Done/Refactoring/Type_File_Split_And_Placement]], [[Done/Refactoring/Injection_And_Guard_Conventions]], [[TODOs/Refactoring/Project_Organization_Followup]]. Follow-up narrowed (step 1 done, steps 2–7 kept). 2026-12-04 (user: do it now): 34 files split (13 per-feature commits `778ab8112` … `acd0b595d`), 26 method guards removed (`b513c770b`); both plans closed in `Done/Refactoring`; `ShipNavigationService` + `FormationModel` handed to [[TODOs/Refactoring/Unit_Behaviour_And_Group_Navigation]].
 - [x] Optional CPU wins from Q7 listed as separate backlog items.
 - [x] `Tools/Jenkins/TEST_INVENTORY.md`: all fixtures added since W0 (W0 fixtures, `TelemetryLogTests`, W5 snapshots) and the category counts, in one pass.
 - 2026-12-04 evidence (W9):

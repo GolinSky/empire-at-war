@@ -1,10 +1,11 @@
 ---
 category: Refactoring
-status: in-progress
+status: done
 created: 2026-09-30
 tags:
   - code-audit
   - structure
+completed: 2026-12-04
 ---
 # Type File Split and Placement
 
@@ -42,10 +43,15 @@ tags:
 - Read [[Architecture/PROJECT_ORGANIZATION]] before 2e.
 
 ## Steps
-1. [ ] Recount; confirm the decision gate with the user.
-2. [ ] Lanes 2a–2d in parallel; each compiles alone.
+1. [x] Recount; confirm the decision gate with the user. 2026-12-04: 39 production files had >1 top-level type; user: split now, interface + implementation pairs included.
+2. [x] Lanes 2a–2d → done as one pass (Clean Architecture W9 follow-up, 2026-12-04): 34 files split into 43 new files; the type a file is named after stayed (serialized GUIDs unchanged); moved text byte-for-byte, same namespaces.
 3. [x] 2e (2026-10-09): empty folders `Components/Commands/Ship`, `Utils/Scenes` deleted; fog models → `Entities/FogOfWar/`; `BaseComponent.cs` deleted (unused); `IGameCommand` → `BaseSystem/` (`Components/Commands` removed). Also: `Components/BaseSystem` → `Scripts/BaseSystem`; `Services/Extensions` → `BaseSystem/DependencyInjection` (ns `EmpireAtWar.Extentions` → `EmpireAtWar.Extensions`); `Components/{Patterns,Ui/Base}` → `BaseSystem/{Patterns,Ui}`; `ObservableProperty`, `View` → `BaseSystem/`; `Components/Utils` → `Scripts/Utils`; `FpsCounter` → `Entities/Fps/`; `IShipService` ns → `EmpireAtWar.Services.Ships`. All via `AssetDatabase.MoveAsset`; compile clean.
-4. [ ] Single Unity refresh, compile, check the Console; verify moved GUIDs are unchanged.
+4. [x] Single Unity refresh, compile, check the Console; verify moved GUIDs are unchanged. 2026-12-04: compile clean; new files got Unity `.meta`; originals keep their GUID.
+
+## Outcome (2026-12-04)
+- Rule lives in root `AGENTS.md` (`Code Rules`) and [[Rules/CODE_RULES]] → `Conventions`.
+- Left, by decision: `Battle/Navigation/ShipNavigationService.cs` (4 types) and `Battle/Navigation/Formation/FormationModel.cs` (`FormationPoint`) → handed to [[TODOs/Refactoring/Unit_Behaviour_And_Group_Navigation]] (blocked structure). Generic pairs `Core/Controllers.cs`, `Battle/Economy/Production/Requests/UnitRequest.cs` stay together (open user question: may a generic + non-generic pair share a file).
+- Reusable guidance: no new rule beyond `CODE_RULES`; split recipe = keep the file-named type, move the others to sibling files.
 
 ## Verification
 - Compile clean; the recount shows 0 non-exempt multi-type files; `git diff -M` shows renames keep their GUID `.meta`.

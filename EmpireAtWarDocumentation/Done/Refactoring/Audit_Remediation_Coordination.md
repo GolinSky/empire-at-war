@@ -10,7 +10,7 @@ disposition: closed-by-user
 ---
 # Audit Remediation — Coordination
 
-> Closed 2026-10-29 by user decision. Wave tracker only; owns no code. Wave 1: 5/6 plans closed; open plans keep their own entries: [[Review/Bugs/Fail_Fast_Null_Returns]] (Wave 1), [[TODOs/Refactoring/Type_File_Split_And_Placement]] and [[TODOs/Refactoring/Injection_And_Guard_Conventions]] (Wave 2; ordering rule copied into each).
+> Closed 2026-10-29 by user decision. Wave tracker only; owns no code. Wave 1: 5/6 plans closed; open plans keep their own entries: [[Review/Bugs/Fail_Fast_Null_Returns]] (Wave 1), [[Done/Refactoring/Type_File_Split_And_Placement]] and [[Done/Refactoring/Injection_And_Guard_Conventions]] (Wave 2; ordering rule copied into each).
 
 ## Goal
 - Fix the open findings of the 2026-09-30 re-audit through parallel, file-disjoint agent plans.
@@ -26,8 +26,8 @@ disposition: closed-by-user
 | 1 | [[Done/Refactoring/Unit_Request_Identity_Keys]] | CO3 | yes (1 script move) | Refactoring |
 | 1 | [[Done/Refactoring/Explicit_Component_Binding]] | CO4 (rest) | yes (prefabs) | Refactoring |
 | 1 | [[Done/Features/Settings_Audit_Followups]] | ST1–ST7 | no | Features |
-| 2 | [[TODOs/Refactoring/Type_File_Split_And_Placement]] | CO6, CO7 | yes (new scripts, moves) | Refactoring |
-| 2 | [[TODOs/Refactoring/Injection_And_Guard_Conventions]] | CO5, CO8 | no | Refactoring |
+| 2 | [[Done/Refactoring/Type_File_Split_And_Placement]] | CO6, CO7 | yes (new scripts, moves) | Refactoring |
+| 2 | [[Done/Refactoring/Injection_And_Guard_Conventions]] | CO5, CO8 | no | Refactoring |
 
 ## Rules
 - One agent per plan. An agent edits only files in its plan's `Files` section. If a change needs another file → stop and report it as a blocker; do not edit it.

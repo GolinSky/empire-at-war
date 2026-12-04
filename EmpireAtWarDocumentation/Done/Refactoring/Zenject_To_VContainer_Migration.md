@@ -151,7 +151,7 @@ acceptance: pending-user
 
 - Audit locations, scope/factory mapping, source references, regression targets: [[Done/Refactoring/Zenject_To_VContainer_Migration - Research]].
 - Reference root: `F:/Private/SoulsLikeTemplate/Assets/Scripts/`; `Services/VContainer/`, `Utilities/Extensions/VContainerExt.cs`, `Services/Factory/BaseFactory.cs`, `Services/Ui/UiFactory.cs`, `Entities/Enemy/EnemyFactory.cs`.
-- Coordinate with [[TODOs/Refactoring/Injection_And_Guard_Conventions]] and [[Done/Refactoring/Explicit_Component_Binding]]; Phase 2 hierarchy work overlaps the latter.
+- Coordinate with [[Done/Refactoring/Injection_And_Guard_Conventions]] and [[Done/Refactoring/Explicit_Component_Binding]]; Phase 2 hierarchy work overlaps the latter.
 
 ## TODO
 

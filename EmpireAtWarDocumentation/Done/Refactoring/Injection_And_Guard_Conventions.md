@@ -1,10 +1,11 @@
 ---
 category: Refactoring
-status: todo
+status: done
 created: 2026-09-30
 tags:
   - code-audit
   - conventions
+completed: 2026-12-04
 ---
 # Injection and Guard Conventions
 
@@ -33,11 +34,15 @@ tags:
 - Coordinate with Type File Split: run after its lanes touching `Ship.cs`, `SelectionComponent.cs`, `ShipNavigationService.cs`, `FormationModel.cs`.
 
 ## Steps
-1. [ ] Confirm the decision gate.
-2. [ ] CO5 (option A only): one `Construct` method per class; keep the same injection IDs.
-3. [ ] CO5 `ShipData`/`SquadronData`: check how the type is bound in the installers; prefer an explicit setter/installer assignment, or keep it documented if Zenject needs it.
-4. [ ] CO8: remove guards where the next line dereferences the argument anyway. Keep guards on public API boundaries only where the user asks. List the removed guards in the plan.
-5. [ ] Tests that assert `ArgumentNullException` (check `FormationModel`, `MarqueeSelectionUtility`, navigation tests) → update or delete them with the guard. Run only on request.
+1. [x] Confirm the decision gate. CO5 option A (VContainer migration); CO8 → remove now (user, 2026-12-04).
+2. [x] CO5 (option A only): one `Construct` method per class — done by the Zenject → VContainer migration; 0 `[Inject]` properties/fields left; no pure C# class carries `[Inject]` (W5-i).
+3. [x] CO5 `ShipData`/`SquadronData`: `[Inject]` gone; type set by data, not injection.
+4. [x] CO8 (2026-12-04): 26 method-level `ArgumentNullException` guards removed in 16 files: `CombatAttackCoordinator` 1, `ProductionModel` 2, `EnemyAiScheduler` 4, `EnemyUnitCommander` 3, `AttackTargetState` 1, `MapObstacleContactProvider` 1, `ShipAvoidancePlanner` 2, `ShipDestinationRegistry` 1, `LayerService` 2, `CheatView` 1, `CheatService` 2, `BaseUi` 1, `CoreGameUiController` 1, `BuildPipelineView` 1, `PipelineView` 2, `ShipBuildUi` 1. A null argument now fails with `NullReferenceException` where it is used.
+5. [x] Tests that assert `ArgumentNullException`: none existed (grep 2026-12-04).
+
+## Outcome (2026-12-04)
+- Rule lives in root `AGENTS.md` (`No Constructor Null Guards`, `Code Simplicity`) and [[Rules/CODE_RULES]] → `Errors`.
+- Left, by decision: 9 guards in `ShipNavigationService` (4) and `FormationModel` (5) → handed to [[TODOs/Refactoring/Unit_Behaviour_And_Group_Navigation]] (blocked structure).
 
 ## Verification
 - Compile clean; the grep count of guards drops to the agreed set; no behavior change in skirmish smoke.

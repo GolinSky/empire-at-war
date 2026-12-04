@@ -367,7 +367,7 @@ Replace `## Existing project Jobs usage` (lines 95–98):
 
 ## 4 Plans to fold or close
 
-### 4.1 [[TODOs/Refactoring/Type_File_Split_And_Placement]]
+### 4.1 [[Done/Refactoring/Type_File_Split_And_Placement]]
 
 - Done:
   - Step 3 (lane 2e, 2026-10-09): empty folders, loose files, `Components/Commands` removal.
@@ -381,7 +381,7 @@ Replace `## Existing project Jobs usage` (lines 95–98):
   - The rest → new W7 step "split remaining multi-type files (move only, one commit per feature)". Rule from the plan kept: the serialized class keeps the original file/GUID.
 - Disposition: **close as superseded** (status `done` is wrong: not all scope done). Record "superseded by Clean_Architecture_Refactor_Waves W5–W7; CO7 done 2026-10-09"; move to `Done/Refactoring/` with `status: superseded`? The lifecycle allows only the listed statuses → use `status: done` + an explicit "Superseded, not completed" line, or keep `todo` until W7 ends. **user** (item 8).
 
-### 4.2 [[TODOs/Refactoring/Injection_And_Guard_Conventions]]
+### 4.2 [[Done/Refactoring/Injection_And_Guard_Conventions]]
 
 - Done:
   - CO5 (property/field injection): 0 `[Inject]` properties or fields left; every MonoBehaviour injects through `[Inject] private void Construct(...)` (Zenject → VContainer migration did option A). `ShipData.ShipType` / `SquadronData.SquadronType` `[Inject]` gone.

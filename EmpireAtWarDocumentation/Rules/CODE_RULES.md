@@ -25,11 +25,15 @@ Project C# rules with reasons and examples. Root `AGENTS.md` → `Code Rules` ho
 ## Strings and loading
 
 - **No magic strings.** Addressables keys, mixer parameters, shader properties, animator parameters, save keys: one `const` or `static readonly`, declared once, next to its owner. Shader/animator ids via `Shader.PropertyToID` / `Animator.StringToHash` in a `static readonly` field.
-  - Example: `MusicService.SOURCE_KEY` (was `"MusicSource"` written twice). Open: `ShipSfxService` `"SfxDuckVolume"` ×2, `IonStunFieldVfx` `"_Opacity"`, ~95 more literal calls.
+  - Example: `MusicService.SOURCE_KEY` (was `"MusicSource"` written twice); `ShipSfxService.SFX_DUCK_VOLUME_PARAMETER`; `MAIN_TEX_ID`, `OPACITY_ID`, `COLOR_ID` shader ids (2026-12-04). The other ~95 shader-property sites already used `static readonly int … = Shader.PropertyToID(...)`.
+  - Not in scope: on-screen display text (`"-- FPS"`); that is UI copy, not a key.
 - **Load by type; no loose `GameObject` contracts.** Addressables load prefabs only as `GameObject`; that stays inside `CachedAssetService`. Callers use `LoadComponent<T>(key)` and `BeginPreloadComponent<T>(key)`; spawn with `Object.Instantiate<T>(prefab, parent)`.
-  - Avoid: `new GameObject(...)` + `AddComponent` for a screen or widget; cloning a live object and stripping its scripts (`HintElementPreviewView`).
+  - Avoid: `new GameObject(...)` + `AddComponent` for a screen or widget; cloning a live object and stripping its scripts (the deleted `HintElementPreviewView` did this).
+  - Example: hint card previews are authored prefabs with a typed `HintPreviewView` root, referenced by `HintDefinition.preview`, spawned once with `Instantiate<T>` (`Prefabs/Ui/Tutorial/Previews/AutoPowerButtonPreview.prefab`).
   - Allowed: a factory's staging parent that keeps a spawned unit inactive until built (`BaseFactory`, `PlanetFactory`).
-  - Open sites: `EconomyModule` (`CheatView`, `EnemyEconomyDebugView`), `NetworkBattleRegistrations` (`NetworkStatusOverlayView`), `HudRegistrations` (`HardPointOverlayView`); `BattleAssetPreload` / `BattleAssetWarmup` still call `BeginPreload<GameObject>` with string keys.
+  - A script-only MonoBehaviour (IMGUI views, no serialized state) needs no prefab: `builder.RegisterComponentOnNewGameObject<T>(Lifetime.Scoped, nameof(T)).UnderTransform(root)`. VContainer creates it on first resolve; if nothing consumes it, add `builder.RegisterBuildCallback(r => r.Resolve<T>())`. Done 2026-12-04: `CheatView`, `EnemyEconomyDebugView`, `NetworkStatusOverlayView`, `HardPointOverlayView`.
+  - Preloads are typed: `BeginPreloadComponent<T>`; a mixed batch of prefab types (deferred views + wrecks) uses `BeginPreloadPrefab(key)`. Ui screen prefabs are preloaded by `UiBattlePreload` (Battle may not name Ui types) (2026-12-04).
+  - Open sites: `SkirmishServiceRegistrations` builds `MarqueeSelectionView`, `HealthOverlayView` (convertible as above) and `BattleMarkerLayer` (hot path, ticks; order pinned by `BattleScopeTickOrderSnapshotTests` → own step).
 
 ## Composition and Unity entry points
 
@@ -46,7 +50,7 @@ Project C# rules with reasons and examples. Root `AGENTS.md` → `Code Rules` ho
 - Gameplay timers (cooldowns, retry and search intervals, "recently damaged", decision intervals) read `BattleClock.Elapsed`: starts at 0 per battle, frozen while paused or loading, restored from saves.
 - Unity `Time.time` only for: visuals and shader-synced effects (`_Time.y`), audio cue spacing, telemetry stamps read by BattleAudit, frame budgets (`realtimeSinceStartup`). `Time.deltaTime` for per-frame motion. `Time.frameCount` for per-frame caches.
 - `Battle/Combat` keeps `Time.time` + `Time.frameCount` (CPU hot path; change only as its own behaviour wave).
-- Converted 2026-12-04 (37 reads, 12 classes): ship states (`Idle`, `Guard`, `AttackMove`), `ShipThreatSense`, `ShipMoveComponent` repath/facing, `ShipSpawnPoints`, `SquadronLaunchSlots`, `AbilityTargetCoordinator`, `AutoPowerCombatSnapshot`, `SurvivalWaveDirector`, `ShipNavigationService` spacing time, `TeamContactService`, `VisionService` firing reveal (via `FogModule`). `VisionService` keeps a `Time.time` constructor overload for tests only.
+- Converted 2026-12-04 (37 reads, 12 classes): ship states (`Idle`, `Guard`, `AttackMove`), `ShipThreatSense`, `ShipMoveComponent` repath/facing, `ShipSpawnPoints`, `SquadronLaunchSlots`, `AbilityTargetCoordinator`, `AutoPowerCombatSnapshot`, `SurvivalWaveDirector`, `ShipNavigationService` spacing time, `TeamContactService`, `VisionService` firing reveal (via `FogModule`). `VisionService` has one constructor and always receives its clock (tests pass `() => 0f`).
 - Why: `Time.time` counts from app launch, runs during loading and cannot be restored → mixing it with saved or AI timestamps breaks after load (W8-l moved the whole EnemyAi).
 
 ## Errors

@@ -430,7 +430,7 @@ The blanket move to `Ui/Hud/<Feature>` and the 26-folder proposal need another p
 - **C10 decided: no new ban.** `Transform` and other Unity types stay allowed in services (passing `Vector3` instead cost more code and capability). Existing rule only: `XModel : Model` stays pure C#.
 - **C11 decided + audit.** Facades stay. Plan 03 audits every facade: name, owner, callers, what it returns, whether it should exist.
 - All 12 conflicts are decided. Module reviews apply these decisions, not the hybrid column where they differ.
-- Still open from older plans: interface + implementation in one file ([[TODOs/Refactoring/Type_File_Split_And_Placement]]); MonoBehaviour `[Inject]` style ([[TODOs/Refactoring/Injection_And_Guard_Conventions]]).
+- Still open from older plans: interface + implementation in one file ([[Done/Refactoring/Type_File_Split_And_Placement]]); MonoBehaviour `[Inject]` style ([[Done/Refactoring/Injection_And_Guard_Conventions]]).
 
 ### Decisions after batch 1 (2026-12-02)
 
@@ -557,4 +557,4 @@ Folder: `TODOs/Refactoring/Clean_Architecture_Review/`. Size = production files 
 ## Files
 
 - Scan scripts (temporary, session scratchpad): `arch_scan.py`, `groups.py`. Re-create from this note's method if needed.
-- Related: [[TODOs/Refactoring/Project_Organization_Followup]], [[TODOs/Refactoring/Type_File_Split_And_Placement]], [[TODOs/Refactoring/Injection_And_Guard_Conventions]], [[TODOs/Refactoring/Faction_Scalability]], [[Architecture/VCONTAINER_LIFECYCLE]].
+- Related: [[TODOs/Refactoring/Project_Organization_Followup]], [[Done/Refactoring/Type_File_Split_And_Placement]], [[Done/Refactoring/Injection_And_Guard_Conventions]], [[TODOs/Refactoring/Faction_Scalability]], [[Architecture/VCONTAINER_LIFECYCLE]].
