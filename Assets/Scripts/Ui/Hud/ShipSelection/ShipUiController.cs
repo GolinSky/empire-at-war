@@ -287,7 +287,7 @@ namespace EmpireAtWar.Ui.Hud.ShipSelection
                 {
                     if (entity.Status.IsDestroyed)
                         continue;
-                    if (entity.TryGetFacade(out IAbilityCasterFacade abilityCommand))
+                    if (entity.TryGetFacade(out IAbilitySlotsFacade abilityCommand))
                         _abilitySlots.AddRange(abilityCommand.Slots);
                     if (!hasGroup || !entity.TryGetFacade(out IUnitTypeFacade unit)) continue;
                     if (unit.UnitTypeId.IsShip)
@@ -353,7 +353,7 @@ namespace EmpireAtWar.Ui.Hud.ShipSelection
                 List<ShipUiEntry> entries = new List<ShipUiEntry>();
                 foreach (IEntity entity in group.Value)
                 {
-                    IReadOnlyList<ShipAbilitySlot> slots = entity.TryGetFacade(out IAbilityCasterFacade command)
+                    IReadOnlyList<ShipAbilitySlot> slots = entity.TryGetFacade(out IAbilitySlotsFacade command)
                         ? command.Slots : Array.Empty<ShipAbilitySlot>();
                     entries.Add(new ShipUiEntry(abilitySlots: slots, health: entity.Health(), entity: entity));
                 }

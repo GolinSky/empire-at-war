@@ -45,7 +45,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         private ISelectionModelObserver _selectionModel;
         private IReadOnlyList<IAudioDialogShipComponent> _audioDialogs;
         private ILayerService _layerService;
-        private IAbilityCasterFacade _abilityCaster;
+        private IAbilitySlotsFacade _abilityCaster;
         private CombatModifiers _modifiers;
 
         private UnitOrderModel _orders;
@@ -113,7 +113,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             IEntityPoolActivation poolActivation, ShipSfxHandle audioHandle, ContainerLocal<IReadOnlyList<IMonoComponent>> monoComponents,
             IWeaponFireEvents weaponFireEvents, IShipSfxService shipSfxService, ShipSfxData sfxData, SquadronType squadronType,
             SFoilsModel sFoils, ContainerLocal<IReadOnlyList<ISFoilsComponent>> sFoilsViews,
-            IAbilityCasterFacade abilityCaster, ISelectionModelObserver selectionModel,
+            IAbilitySlotsFacade abilityCaster, ISelectionModelObserver selectionModel,
             CombatModifiers modifiers, ContainerLocal<IReadOnlyList<IRespawnable>> respawnables,
             ContainerLocal<IReadOnlyList<IDespawnable>> despawnables,
             ContainerLocal<IReadOnlyList<IAudioDialogShipComponent>> audioDialogs, SquadronData data, LifecycleTickGate tickGate,

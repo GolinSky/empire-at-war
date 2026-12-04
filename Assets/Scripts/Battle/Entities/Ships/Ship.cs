@@ -87,7 +87,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             IUnitExplosionService unitExplosionService,
             ShipOrderRunner orders,
             long entityId,
-            IAbilityCasterFacade abilityFacade,
+            IAbilitySlotsFacade abilityFacade,
             ContainerLocal<IReadOnlyList<IMonoComponent>> monoComponents,
             IEntityScopeRelease scopeRelease,
             PlayerId owner, IShipService shipService, IShipData data, ShipType shipType)

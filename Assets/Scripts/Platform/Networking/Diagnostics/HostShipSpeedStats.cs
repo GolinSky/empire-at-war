@@ -55,7 +55,7 @@ namespace EmpireAtWar.Platform.Networking
 
         private string ActiveAbilities(IEntity entity)
         {
-            if (!entity.TryGetFacade(out IAbilityCasterFacade caster)) return "";
+            if (!entity.TryGetFacade(out IAbilitySlotsFacade caster)) return "";
             _abilities.Clear();
             foreach (ShipAbilitySlot slot in caster.Slots)
             {

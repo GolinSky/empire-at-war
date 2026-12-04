@@ -69,7 +69,7 @@ namespace EmpireAtWar.Platform.Networking
             _events.MarkBaseline(connection.connectionId);
             foreach (IEntity entity in _entities.Entities)
             {
-                if (!entity.TryGetFacade(out IAbilityCasterFacade caster)) continue;
+                if (!entity.TryGetFacade(out IAbilitySlotsFacade caster)) continue;
                 foreach (ShipAbilitySlot slot in caster.Slots)
                     connection.Send(ShipAbilityEventMessage.Capture(slot));
             }

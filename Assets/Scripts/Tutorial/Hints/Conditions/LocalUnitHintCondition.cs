@@ -54,7 +54,7 @@ namespace EmpireAtWar.Tutorial.Hints
                 case LocalUnitKind.Carrier:
                     return type.IsShip && entity.TryGetFacade(out IHangarFacade _) && entity.TryGetFacade(out IMoveFacade _);
                 default:
-                    return type.IsShip && entity.TryGetFacade(out IAbilityCasterFacade abilities) && abilities.Slots.Count > 0;
+                    return type.IsShip && entity.TryGetFacade(out IAbilitySlotsFacade abilities) && abilities.Slots.Count > 0;
             }
         }
 

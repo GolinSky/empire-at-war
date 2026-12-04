@@ -26,7 +26,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
         [Inject]
         private void Construct(IShipSfxService shipSfxService, IPlayerRoster playerRoster, ShipSfxData data, PlayerId owner,
-            IUnitTypeFacade unitType, IAbilityCasterFacade abilities)
+            IUnitTypeFacade unitType, IAbilitySlotsFacade abilities)
         {
             _voices = data.GetVoiceSet(playerRoster.Get(owner).Faction, unitType.UnitTypeId);
             _shipSfxService = shipSfxService;

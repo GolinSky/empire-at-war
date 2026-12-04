@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
@@ -6,14 +5,12 @@ using UnityEngine;
 
 namespace EmpireAtWar.Battle.Abilities
 {
-    public interface IAbilityCasterFacade : IEntityFacade
+    public interface IAbilityCasterFacade : IAbilitySlotsFacade
     {
-        IReadOnlyList<ShipAbilitySlot> Slots { get; }
         CombatModifiers Modifiers { get; }
         Vector3 WorldPosition { get; }
         IEntity Entity { get; }
-        /// <summary>Stable id that stays readable after the entity has left the locator (despawn, teardown).</summary>
-        long EntityId => Entity.Id;
+        long IAbilitySlotsFacade.EntityId => Entity.Id;
         IHealthModelObserver Health { get; }
         float RadarRange { get; }
         /// <summary>
