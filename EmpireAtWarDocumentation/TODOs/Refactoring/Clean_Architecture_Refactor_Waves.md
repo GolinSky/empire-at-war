@@ -276,6 +276,15 @@ Why: W4 took ~2 h, mostly fixed test cost (~15 s per category pass + ~60 s `Comp
     - Abilities had 14 pre-existing W5-b fake failures (`HarmonicBombTests`, `SuperWeaponTests` missing `HealthObserverFacade`); fixed in `6c6405a92`, rerun 309/309.
     - `DependencyDirectionTests` 4/4. The proposed exception list equals the current one: no new violation, nothing regenerated.
   - User checks: see `TODOs/User_Acceptance_Queue.md` → W7.
+- 2026-12-04 brief Open answered (user) and applied:
+  - Keep apart: `Ship`/`Squadron.HandleEnemyAdded`; human-vs-AI purchase rules; `DefendPlatform`/`MiningFacility` pieces. No Tutorial/Survival credits in `EconomyData`.
+  - Hangar cap unified → `cef9d3bb8` `HangarCapacity` (`Launches`, `MaxLaunched`, `LaunchedPerBay`): combat rating, `SquadronPool.CountPrewarm` (**behaviour: prewarm now respects the ship cap**), `HangarModel.PendingLaunchCount`, `ProductionUiController`, `ShipRoleRules`. Not done: `BattleAssetPreload` (cap 0 skip; file open in a parallel session); `HangarModel.IsShipCapReached` kept (runtime state). New fixture `HangarCapacityTests` (`Squadrons`), not run.
+  - `fdc41bdf8`: 3 `PlanarDistanceSquared` copies + `EnemyZoneGeometry.DistanceSquared` → `EnemyZoneGeometry.PlanarDistanceSquared` (bit-identical: `sqrMagnitude` with y = 0 adds an exact 0); `AttackMoveEngagement.IsAlive` + `RadarScanService.IsDetectable` → `EntityDetection.IsDetectable`; 6 Editor tools read `ShipAssets.VIEW_SUFFIX`.
+  - `1794be4cf` `TacticalMarkTypes` (Ui/Hud/Map/Model): explicit `MarkType` ↔ `TacticalMarkerType` map; 5 offset-arithmetic sites removed.
+  - `EnemyForwardSpawnAnchors.Select` NOT deleted: live (`Collect`/`CollectPlannedWave` → `EnemyDeploymentService.TryForwardSpawn`). Brief claim was wrong.
+  - Ship class labels: done `33d12b25e` `UnitLabels` (Ui/Base, sentence case; 5 readers). Investigation had found 2 label tables (`UnitTooltipContent`, `ProductionUi`) + 3 raw `ToString()` sites; no hint cache, AI role copy or "proxy tags" found in code. Waiting on the user.
+  - Multi-type files + null guards (user: do now, only silent-null and mandatory guards, no logic change): being done in a parallel session (W9 chat); 30 production files, ~22 removable guards listed.
+  - Compile clean after each commit; tests not run (user runs later): `Squadrons`, `Combat`, `Economy`, `Ui`, `EnemyAi`, `Vision`, `BattleInput`, `Composition`.
 
 ### W8 — Behaviour changes (one per step; each needs user acceptance)
 
@@ -346,6 +355,31 @@ Why: W4 took ~2 h, mostly fixed test cost (~15 s per category pass + ~60 s `Comp
   - Tests: Core 163, Composition 49, Abilities 309, Squadrons 270, Navigation 473, Vision 82, GameFlow 242, EnemyAi 947, BattleInput 503, Audio 139, Map 139, Networking 139 — all green. Ships 644/645: `AllegianceShipTests.SavedShip_HasNoSquadronsAndTargetableGuns` fails on an uncommitted `AllegianceShipData.asset` ability change (24 → 3) made outside this work.
   - Open sites: backlog item "Apply the new code rules to existing sites" (hint preview Option B, 4 runtime-built composition objects, `BattleAssetPreload` GameObject preloads, ~95 magic strings, `VisionService` test-only `Time.time` overload).
 
+### W10 — H19 module proposals (approved by the user 2026-12-04, "agree on all")
+
+- Same rules as W5+: move/rename commits apart from behaviour commits; compile per step; tests once at wave end; commit through a separate index (parallel sessions share this checkout).
+- Verify each item against live source first (S1 list is from 2026-12-02; W3–W9 renamed or split some targets).
+- [x] `IBaseState → IShipState`
+- [x] `IHardPointModel → IHardPointTarget`, `HardPointAdapter → HardPointTarget`, `ShieldComponent → ShieldVisuals`
+- [x] `UnitActionId → UnitOrderAction`, `UnitActionTargetingModel → PendingOrder`
+- [x] `EntityLifetimeScope → EntityScope`, `SceneService → SceneLoader`, `BaseFactory → EntityScopeSpawner`
+- [x] `PlayerService → StationSpawner`
+- [ ] `MatchRules` split → `BattleDefinitionRules` (Flow: `Validate(BattleDefinition)`, `IsValidProductionHost`), `LineupRules` (Players: player limits, `FindHuman`, `Validate(slots)`); `GetMaxPlayers(MapSize)` → Map (`MapSizeSettings`), since Map/Ui must not name Flow.
+- [x] 4 vision renames: `FogMaskGrid`, `FogFalloff`, `StructureVisionSource`, `IVisionData`. `FogOfWarSystem` kept (H17).
+- [x] `MapLayoutView → BattleMapBuilder`; `CaptureRing`, `BattleAtmosphere`, `HazardCloud`, `HazardEntryCueSpawner` (`IHazardEffectsView` name kept).
+- [ ] `MapDecorationView` (static) fold into `BattleMapBuilder`.
+- [x] `FormationModel → FormationLayout`, `BattleFormationModel → SurroundFormation`
+- [x] MiniMap/HUD: `StationMiniMapMarks`, `CaptureSiteMiniMapMarks`, `ReinforcementZoneMiniMapMarks`, `MiniMapAlerts`, `WorldTooltips` (tick snapshot strings updated).
+- [ ] `TooltipLifecyclePresenter` fold into `TooltipService` (changes the tick-order snapshot: needs a check that order holds). Optional `MarkView → MiniMapMarkView`.
+- [x] `ITooltipClock → IUiClock`; `WeaponHardPoint.WeaponPresenter → HitResolver`; `IonPulseModel → IonPulseWave`
+- [ ] `FactionAnnouncementService` split → `FactionAnnouncer` (gate) / `EconomyAnnouncer` / `BattlefieldAnnouncer`; consumers `ClientPlayerEconomyFeedback`, `HumanPlayerScope`, `FactionAnnouncementTests` (reflection).
+- [x] Deleted `FadeService` (`FadeUiController : IFadeService`), `HostedProductionAccess` (`SelfProductionAccess`, stations-only false when hosted). `MiningFacilityModel` → plain `MiningFacilityIncome` carrier (a `float` is already registered for build time, so a bare float cannot be injected); unused `IMiningFacilityModelObserver` deleted.
+- [x] Removed 8 interfaces: `IObstacleBoundsSource`, `IMapObstacleContactSource`, `IHardPointOverlayLayout`, `IHardPointsSource`, `IRadarScanService`, `IMiniMapPositionConvector`, `IUnitSheetCatalog`, `ISpawnShipUi`. Kept `IMiniMapOverlaySource` (fog-off plugin seam: 0 or 1 registrations).
+- [ ] `IReinforcementPool` removal: rewrite `FactionAudioDomainEventTests.Pool` and `ProductionServiceStationLossTests.RecordingPool` against the real `ReinforcementDeployment`.
+- [ ] `StationIncomeSource`: one owned income source for station level + research + second station, used by `ProductionService` and `EnemyProductionService`; drops `IStationIncomeProvider` and `IIncomeProvider` on `MiningFacility`/`DefendPlatform`. `RealEntityCompositionTests:164,913` assert today's formula.
+- [ ] `IAbilityCasterFacade` slots split → `IAbilitySlotsFacade { Slots; EntityId }`; 11 Slots/EntityId-only consumers switch.
+- Evidence 2026-12-04: `33d12b25e` (`UnitLabels`), W10 `b563aac05` (renames, 205 files), `eb2aafc5e` (renames, 62 files), `46a64acfb` (deletes), `171590ae5` (8 interfaces). Compile clean after each; tests not run (user runs later): `Core`, `Composition`, `Combat`, `Health`, `Vision`, `Map`, `Capture`, `Navigation`, `BattleInput`, `Ui`, `Economy`, `Abilities`, `Ships`, `Squadrons`, `EnemyAi`, `GameFlow`, `Networking`, `Audio`, `Simulation` + `DependencyDirectionTests`. Profiler marker names follow the new class names.
+
 ## Blocked by other plans
 
 - `ShipNavigationService`, spacing, `FormationModel` structure → after [[TODOs/Refactoring/Unit_Behaviour_And_Group_Navigation]] steps 4a-2, 4b, 4c.
@@ -359,6 +393,9 @@ Why: W4 took ~2 h, mostly fixed test cost (~15 s per category pass + ~60 s `Comp
 - **Still needs the user:**
   1. Overlay names: `*UiController` fits only if the class derives `UiController`; the approved overlays do not and have no prefab.
   2. Held items in `Consolidated map` (H2–H6, H11, H17, H19).
+- 2026-12-04 (user): H3–H6 approved as proposed. H3 done `TutorialSetupHintsUiController` (rename only). H4 `IMarqueeDragInput`, H5 `OnlineHostGameFlow`, H6 (with `TargetGroup` family) wait: their files are open in a parallel session. H2: user leans `CinematicCameraUiController`; `Entities/CinematicCamera` must move (blocked by the same session). H11 cheats home: agent's call. H17: investigate. H19: list shown to the user.
+- 2026-12-04 (user, second pass): H2 → `CinematicCamera` with no `UiController` base: `7a0eb1b28` (own cancel focus, HUD via camera-owned `IHudVisibility`, −2 R4 exception lines), `e39aee44b` (`Platform/Camera/Cinematic`, `ICinematicCamera`; tick snapshot strings updated; profiler names change). H17 → keep `*System`, rule in `AGENTS.md` + [[Rules/CODE_RULES]] (`692db573a`). H19 → all approved → W10. Ship class labels: one source wanted; proposal pending. Tests not run (`BattleInput`, `Core`, `Composition`, `Ui`, `GameFlow`, `Health`, `DependencyDirectionTests`).
+- Defaults explained 2026-12-04: Cecil pin is redundant (`com.unity.pipeline` pulls 1.11.6); W6 folded reflection-test edits into the split commits (no test-only commits); plural `Squadrons` namespace consistent with all 6 entity namespaces.
 - All 16 facade renames are approved as listed in the S1 Facades note; no facade name is open.
 
 ## Consolidated map (2026-12-02, night)
