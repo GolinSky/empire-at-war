@@ -21,6 +21,7 @@ namespace EmpireAtWar.Tests.Editor
         private const int MAX_LAMPS = 7;
         // Half the placement clearance, measured against the selection collider instead of the hull mesh.
         private const float CLEARANCE_TOLERANCE = 0.5f;
+        private const float SIZE_TOLERANCE = 0.01f;
 
         private static IEnumerable<string> WeaponPowerShipViews() => WeaponPowerBeaconSetup.FindRequiredViewPaths();
 
@@ -63,6 +64,17 @@ namespace EmpireAtWar.Tests.Editor
             foreach (UnitRenderStateComponent renderState in view.GetComponentsInChildren<UnitRenderStateComponent>(true))
                 Assert.That(References(renderState, "meshRenderers").Intersect(lamps), Is.Empty,
                     $"{path}: the render state would overwrite the blink.");
+        }
+
+        /// <summary>Fix with Tools/Empire At War/Units/Ships/Set Up Weapon Power Beacons.</summary>
+        [TestCaseSource(nameof(BeaconShipViews))]
+        public void Beacons_StayWithinMaxWorldSize(string path)
+        {
+            GameObject view = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            foreach (MeshRenderer lamp in view.GetComponentsInChildren<WeaponPowerBeaconComponent>(true).Single()
+                         .GetComponentsInChildren<MeshRenderer>(true))
+                Assert.That(lamp.transform.lossyScale.x, Is.LessThanOrEqualTo(WeaponPowerBeaconSetup.MAX_LAMP_WORLD_SIZE + SIZE_TOLERANCE),
+                    $"{path}: {lamp.name} is too large.");
         }
 
         [TestCaseSource(nameof(BeaconShipViews))]

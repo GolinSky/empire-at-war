@@ -30,6 +30,8 @@ namespace EmpireAtWar.Editor.Ship
         public const string BEACONS_PROPERTY = "beacons";
         /// <summary>Lamps keep this share of the hull length away from engine and shield generator hardpoints.</summary>
         public const float AVOID_RADIUS_PER_LENGTH = 0.1f;
+        /// <summary>Largest lamp in world units, so dreadnought lamps stay near ISD size instead of growing with the hull.</summary>
+        public const float MAX_LAMP_WORLD_SIZE = 3f;
 
         private const string MENU_PATH = "Tools/Empire At War/Units/Ships/Set Up Weapon Power Beacons";
         private const string BANKING_BODY = "BankingBody";
@@ -96,6 +98,7 @@ namespace EmpireAtWar.Editor.Ship
                 string action = component != null ? "kept" : "placed";
                 if (component == null) component = Place(root);
                 MeshRenderer[] lamps = Lamps(component);
+                foreach (MeshRenderer lamp in lamps) CapSize(lamp.transform);
                 Bind(root, component);
                 foreach (FogVisibilityComponent fog in root.GetComponentsInChildren<FogVisibilityComponent>(true))
                     AddFogRenderers(fog, lamps);
@@ -338,6 +341,14 @@ namespace EmpireAtWar.Editor.Ship
             renderer.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
             renderer.allowOcclusionWhenDynamic = false;
             return renderer;
+        }
+
+        /// <summary>The shader sizes the lamp by the renderer's world scale; shrink only lamps above the cap.</summary>
+        private static void CapSize(Transform lamp)
+        {
+            float worldSize = lamp.lossyScale.x;
+            if (worldSize <= MAX_LAMP_WORLD_SIZE) return;
+            lamp.localScale *= MAX_LAMP_WORLD_SIZE / worldSize;
         }
 
         private static MeshRenderer[] Lamps(WeaponPowerBeaconComponent component)
