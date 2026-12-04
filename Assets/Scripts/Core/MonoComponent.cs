@@ -2,11 +2,6 @@
 
 namespace EmpireAtWar.Core
 {
-    public interface IMonoComponent
-    {
-        void Release();
-    }
-
     public abstract class MonoComponent<TModel>: MonoBehaviour, IMonoComponent
         where TModel : Model
     {
