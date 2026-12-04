@@ -69,7 +69,6 @@ type IReinforcementPresenter = Ui/Hud
 type IReinforcementPanelObserver = Ui/Hud
 type SpawnShipView = Ui/Hud
 type IReinforcementVisitor = Ui/Hud
-type ISpawnShipUi = Ui/Hud
 type SuperWeaponUiController = Ui/Hud
 type SuperWeaponsView = Ui/Hud
 type ISuperWeaponsView = Ui/Hud

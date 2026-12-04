@@ -31,7 +31,7 @@ namespace EmpireAtWar.Composition
             builder.Register<ShipAbilityFactory>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<ShipAbilityService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<UnitCombatProfileCatalog>(Lifetime.Singleton);
-            builder.Register<UnitSheetCatalog>(Lifetime.Singleton).AsImplementedInterfaces();
+            builder.Register<UnitSheetCatalog>(Lifetime.Singleton).AsSelf();
             builder.Register<UnitRosterTooltips>(Lifetime.Singleton);
             builder.Register<ForceCompositionBuilder>(Lifetime.Singleton);
             builder.Register<AutoPowerCombatSnapshot>(Lifetime.Singleton);

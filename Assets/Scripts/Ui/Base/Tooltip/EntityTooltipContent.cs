@@ -15,12 +15,12 @@ namespace EmpireAtWar.Ui.Base.Tooltip
 {
     public sealed class EntityTooltipContent
     {
-        private readonly IUnitSheetCatalog _sheets;
+        private readonly UnitSheetCatalog _sheets;
         private readonly MatchupRules _matchups;
         private readonly DefendPlatformCatalog _platforms;
         private readonly StationLevelData _stationLevels;
 
-        public EntityTooltipContent(IUnitSheetCatalog sheets, MatchupRules matchups, DefendPlatformCatalog platforms,
+        public EntityTooltipContent(UnitSheetCatalog sheets, MatchupRules matchups, DefendPlatformCatalog platforms,
             StationLevelData stationLevels)
         {
             _sheets = sheets;

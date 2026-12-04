@@ -113,7 +113,7 @@ namespace EmpireAtWar.Ui.Hud.Map
                 _model.AddHazard(new MiniMapHazard(hazard));
             // Obstacles are spawned and scaled this frame; auto sync is off, so collider bounds are stale until synced.
             Physics.SyncTransforms();
-            foreach (IObstacleBoundsSource obstacleSource in battleMap.Obstacles)
+            foreach (MapObstacle obstacleSource in battleMap.Obstacles)
             {
                 Bounds bounds = obstacleSource.WorldBounds;
                 _model.AddObstacle(new MiniMapObstacle(

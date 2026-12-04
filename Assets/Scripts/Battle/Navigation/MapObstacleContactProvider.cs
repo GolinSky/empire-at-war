@@ -10,7 +10,7 @@ namespace EmpireAtWar.Battle.Navigation
     {
         private readonly INotifier<BattleMap> _battleMap;
         private readonly IStationRegistry _stations;
-        private readonly List<IMapObstacleContactSource> _sources = new List<IMapObstacleContactSource>();
+        private readonly List<MapObstacle> _sources = new List<MapObstacle>();
         private IReadOnlyList<StationObstacle> _stationObstacles = Array.Empty<StationObstacle>();
 
         public MapObstacleContactProvider(INotifier<BattleMap> battleMap, IStationRegistry stations)
@@ -42,7 +42,7 @@ namespace EmpireAtWar.Battle.Navigation
             destination.Clear();
             for (int i = 0; i < _sources.Count; i++)
             {
-                IMapObstacleContactSource source = _sources[i];
+                MapObstacle source = _sources[i];
                 if (source == null)
                 {
                     throw new InvalidOperationException(

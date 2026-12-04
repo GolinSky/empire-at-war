@@ -11,7 +11,7 @@ using EmpireAtWar.Ui.Base.Tooltip;
 
 namespace EmpireAtWar.Ui.Hud.Map
 {
-    public class MiniMapUi : BaseUi, IPointerDownHandler, IDragHandler, IPointerEnterHandler, IPointerExitHandler, IMiniMapPositionConvector
+    public class MiniMapUi : BaseUi, IPointerDownHandler, IDragHandler, IPointerEnterHandler, IPointerExitHandler
     {
         private const float HIGHLIGHT_DURATION = 0.3f;
         private const float HIGHLIGHT_MAP_ALPHA = 1f;

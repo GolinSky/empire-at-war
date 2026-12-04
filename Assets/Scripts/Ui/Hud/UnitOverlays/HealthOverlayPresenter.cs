@@ -17,7 +17,7 @@ namespace EmpireAtWar.Ui.Hud.UnitOverlays
         private readonly IPointerInput _pointerInput;
         private readonly ICameraService _cameraService;
         private readonly IHudVisibilityObserver _hud;
-        private readonly IHardPointOverlayLayout _hardPointOverlay;
+        private readonly HardPointOverlayPresenter _hardPointOverlay;
         private IEntity _target;
         private ISelectionPositionProvider _targetPositionProvider;
 
@@ -27,7 +27,7 @@ namespace EmpireAtWar.Ui.Hud.UnitOverlays
             IPointerInput pointerInput,
             ICameraService cameraService,
             IHudVisibilityObserver hud,
-            IHardPointOverlayLayout hardPointOverlay)
+            HardPointOverlayPresenter hardPointOverlay)
         {
             _hardPointOverlay = hardPointOverlay;
             _hud = hud;

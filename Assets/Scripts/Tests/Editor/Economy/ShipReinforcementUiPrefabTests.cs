@@ -109,7 +109,7 @@ namespace EmpireAtWar.Tests.Editor
                 SpawnShipView view = root.GetComponent<SpawnShipView>();
                 var visitor = new ReinforcementVisitor();
                 var request = new ShipUnitRequest(new FactionData(), ShipType.ISDII);
-                ((ISpawnShipUi)view).Init(visitor, request, scrollObject.GetComponent<ScrollRect>());
+                view.Init(visitor, request, scrollObject.GetComponent<ScrollRect>());
                 var pointer = new PointerEventData(eventSystemObject.GetComponent<EventSystem>())
                 {
                     button = button,
@@ -148,7 +148,7 @@ namespace EmpireAtWar.Tests.Editor
             var scrollObject = new GameObject("Scroll", typeof(RectTransform), typeof(ScrollRect));
             try
             {
-                var view = (ISpawnShipUi)root.GetComponent<SpawnShipView>();
+                var view = root.GetComponent<SpawnShipView>();
                 MPImage background = root.GetComponent<MPImage>();
                 view.Init(new ReinforcementVisitor(), request, scrollObject.GetComponent<ScrollRect>());
 
@@ -218,8 +218,8 @@ namespace EmpireAtWar.Tests.Editor
         private sealed class ReinforcementVisitor : IReinforcementVisitor
         {
             public int Placements { get; private set; }
-            public void Handle(ISpawnShipUi view) => Placements++;
-            public void OnRelease(ISpawnShipUi view) { }
+            public void Handle(SpawnShipView view) => Placements++;
+            public void OnRelease(SpawnShipView view) { }
         }
 
         private sealed class ReinforcementPresenter : IReinforcementPresenter

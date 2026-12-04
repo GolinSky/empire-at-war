@@ -6,11 +6,11 @@ namespace EmpireAtWar.Battle.Health
 {
     public sealed class HardPointsFacade : IHardPointsFacade
     {
-        private readonly IHardPointsSource _source;
+        private readonly HealthComponent _source;
 
         public IReadOnlyList<IHardPointStatus> HardPoints => _source.HardPoints;
 
-        public HardPointsFacade(IHardPointsSource source)
+        public HardPointsFacade(HealthComponent source)
         {
             _source = source;
         }

@@ -10,7 +10,7 @@ using UnityEngine.UI;
 namespace EmpireAtWar.Ui.Hud.Economy
 {
     public class SpawnShipView : MonoBehaviour, IInitializePotentialDragHandler,
-        IBeginDragHandler, IDragHandler, IEndDragHandler, ISpawnShipUi
+        IBeginDragHandler, IDragHandler, IEndDragHandler
     {
         private const int DEFAULT_COUNT_VALUE = 1;
 
@@ -37,7 +37,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
 
         public UnitRequest Request { get; private set; }
 
-        void ISpawnShipUi.Init(IReinforcementVisitor reinforcementVisitor, UnitRequest request,
+        public void Init(IReinforcementVisitor reinforcementVisitor, UnitRequest request,
             ScrollRect scrollRect)
         {
             Request = request;
@@ -53,7 +53,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
             UpdateUnitCountText();
         }
 
-        void ISpawnShipUi.SetUnitCount(int count)
+        public void SetUnitCount(int count)
         {
             _count = count;
             UpdateUnitCountText();
@@ -63,7 +63,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
             }
         }
 
-        void ISpawnShipUi.Activate(bool isActive)
+        public void Activate(bool isActive)
         {
             backgroundImage.color = isActive ? _originColor : _blockedColor;
         }

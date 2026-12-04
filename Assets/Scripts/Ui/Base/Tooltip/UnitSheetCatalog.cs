@@ -12,7 +12,7 @@ namespace EmpireAtWar.Ui.Base.Tooltip
     /// Builds one <see cref="UnitSheet"/> per ship or squadron type from its live data assets, so tooltip numbers
     /// always match the unit that spawns.
     /// </summary>
-    public sealed class UnitSheetCatalog : IUnitSheetCatalog
+    public sealed class UnitSheetCatalog
     {
         private const string SQUADRON_DATA_POSTFIX = nameof(SquadronData);
 

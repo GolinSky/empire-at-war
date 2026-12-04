@@ -29,7 +29,7 @@ namespace EmpireAtWar.Ui.Base.Tooltip
 
         private readonly HardPointOverlayData _hardPointData;
         private readonly INotifier<BattleMap> _battleMap;
-        private readonly List<IObstacleBoundsSource> _obstacles = new List<IObstacleBoundsSource>();
+        private readonly List<MapObstacle> _obstacles = new List<MapObstacle>();
 
         private TooltipHandle _handle;
 
@@ -89,7 +89,7 @@ namespace EmpireAtWar.Ui.Base.Tooltip
                 }
                 RaycastHit hit = _cameraService.ScreenPointToRay(point);
                 if (hit.collider != null && _visionService.IsVisible(_local.Id, hit.point))
-                    foreach (IObstacleBoundsSource obstacle in _obstacles)
+                    foreach (MapObstacle obstacle in _obstacles)
                     {
                         if (!obstacle.WorldBounds.Contains(hit.point)) continue;
                         _handle = _tooltipService.Show(new TooltipContentProvider(this, obstacle,

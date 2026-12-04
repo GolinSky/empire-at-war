@@ -18,7 +18,7 @@ namespace EmpireAtWar.Battle.Vision
     /// <see cref="Tick"/>, so a low frame rate does not rebuild the snapshot once per fixed step.
     /// Detected = hostile, not destroyed, has units, not cloaked, planar centre within range.
     /// </summary>
-    public sealed class RadarScanService : IRadarScanService, IInitializable, IFixedTickable, ITickable, IOrderedDisposable
+    public sealed class RadarScanService : IInitializable, IFixedTickable, ITickable, IOrderedDisposable
     {
         private const int INITIAL_CAPACITY = 256;
         private const int BITS_PER_WORD = 64;

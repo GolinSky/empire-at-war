@@ -17,7 +17,7 @@ namespace EmpireAtWar.Ui.Hud.UnitOverlays
     /// Reveals the hardpoints of the ship under the cursor, resolves which marker is hovered
     /// and keeps the player's explicitly targeted hardpoint highlighted.
     /// </summary>
-    public sealed class HardPointOverlayPresenter : IInitializable, ILateDisposable, ITickable, IHardPointOverlayLayout
+    public sealed class HardPointOverlayPresenter : IInitializable, ILateDisposable, ITickable
     {
         private const float HIT_HALF_SIZE = 28f;
         /// <summary>Reference pixels per unit of marker scale when hardpoints are crowded.</summary>

@@ -11,12 +11,12 @@ namespace EmpireAtWar.Ui.Base.Tooltip
     /// </summary>
     public sealed class UnitRosterTooltips
     {
-        private readonly IUnitSheetCatalog _sheets;
+        private readonly UnitSheetCatalog _sheets;
         private readonly MatchupRules _matchups;
         private readonly IPlayerRegistry _players;
         private readonly ILocalPlayer _localPlayer;
 
-        public UnitRosterTooltips(IUnitSheetCatalog sheets, MatchupRules matchups, IPlayerRegistry players,
+        public UnitRosterTooltips(UnitSheetCatalog sheets, MatchupRules matchups, IPlayerRegistry players,
             ILocalPlayer localPlayer)
         {
             _sheets = sheets;

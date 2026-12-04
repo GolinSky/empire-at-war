@@ -31,7 +31,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
         [SerializeField] private UnityEngine.UI.Image capacityFill;
         [Tooltip("Marks the first unit card and the card that got a unit last, for the tutorial's drag steps.")]
         [SerializeField] private TutorialAnchor tutorialAnchor;
-        private readonly Dictionary<UnitLimitKey, ISpawnShipUi> _spawnUnitUiDictionary = new();
+        private readonly Dictionary<UnitLimitKey, SpawnShipView> _spawnUnitUiDictionary = new();
         private readonly Dictionary<UnitLimitKey, int> _counts = new();
         private UnitLimitKey _newestKey;
         private bool _hasNewest;
@@ -108,13 +108,13 @@ namespace EmpireAtWar.Ui.Hud.Economy
                 _newestKey = key;
                 _hasNewest = true;
             }
-            if (_spawnUnitUiDictionary.TryGetValue(key, out ISpawnShipUi shipUi))
+            if (_spawnUnitUiDictionary.TryGetValue(key, out SpawnShipView shipUi))
             {
                 shipUi.SetUnitCount(count);
             }
             else if (count > 0)
             {
-                ISpawnShipUi spawnShipUi = Instantiate(reinforcementButton, spawnTransform);
+                SpawnShipView spawnShipUi = Instantiate(reinforcementButton, spawnTransform);
                 spawnShipUi.Init(this, request, unitScroll);
                 tooltipHover.Register(((SpawnShipView)spawnShipUi).TooltipTrigger);
                 _spawnUnitUiDictionary.Add(key, spawnShipUi);
@@ -130,7 +130,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
             SpawnShipView first = null;
             SpawnShipView facility = null;
             SpawnShipView stack = null;
-            foreach (KeyValuePair<UnitLimitKey, ISpawnShipUi> entry in _spawnUnitUiDictionary)
+            foreach (KeyValuePair<UnitLimitKey, SpawnShipView> entry in _spawnUnitUiDictionary)
             {
                 SpawnShipView card = (SpawnShipView)entry.Value;
                 if (first == null || card.transform.GetSiblingIndex() < first.transform.GetSiblingIndex()) first = card;
@@ -143,7 +143,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
             Mark(TutorialAnchorId.ReinforcementFacility, facility);
             Mark(TutorialAnchorId.ReinforcementStack, stack);
             Mark(TutorialAnchorId.ReinforcementNewUnit,
-                _hasNewest && _spawnUnitUiDictionary.TryGetValue(_newestKey, out ISpawnShipUi newest)
+                _hasNewest && _spawnUnitUiDictionary.TryGetValue(_newestKey, out SpawnShipView newest)
                     ? (SpawnShipView)newest
                     : null);
         }
@@ -160,7 +160,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
             capacityFill.fillAmount = _model.MaxUnitCapacity > 0
                 ? Mathf.Clamp01((float)capacity / _model.MaxUnitCapacity) : 0f;
 
-            foreach (ISpawnShipUi spawnShipUi in _spawnUnitUiDictionary.Values)
+            foreach (SpawnShipView spawnShipUi in _spawnUnitUiDictionary.Values)
             {
                 ActivateUnitUi(spawnShipUi);
             }
@@ -190,7 +190,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
             panelCanvasGroup.blocksRaycasts = isVisible;
         }
 
-        public void Handle(ISpawnShipUi spawnShipUi)
+        public void Handle(SpawnShipView spawnShipUi)
         {
             if (_model.IsTrySpawning)
             {
@@ -205,7 +205,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
             }
         }
 
-        public void OnRelease(ISpawnShipUi spawnShipUi)
+        public void OnRelease(SpawnShipView spawnShipUi)
         {
             _spawnUnitUiDictionary.Remove(UnitLimitKey.From(spawnShipUi.Request));
             RefreshPanelSize();
@@ -239,7 +239,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
         }
 
         // Structures have no unit capacity cost, so only ships and squadrons are gated.
-        private void ActivateUnitUi(ISpawnShipUi spawnShipUi)
+        private void ActivateUnitUi(SpawnShipView spawnShipUi)
         {
             switch (spawnShipUi.Request)
             {

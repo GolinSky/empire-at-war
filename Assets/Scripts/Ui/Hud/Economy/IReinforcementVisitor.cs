@@ -9,8 +9,8 @@ namespace EmpireAtWar.Ui.Hud.Economy
 {
     public interface IReinforcementVisitor
     {
-        void Handle(ISpawnShipUi spawnShipUi);
+        void Handle(SpawnShipView spawnShipUi);
 
-        void OnRelease(ISpawnShipUi spawnShipUi);
+        void OnRelease(SpawnShipView spawnShipUi);
     }
 }

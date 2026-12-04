@@ -16,7 +16,7 @@ namespace EmpireAtWar.Ui.Hud.Map
         private const float ZONE_SIZE_SCALE = 0.65f;
         private const float ZONE_ALPHA = 0.35f;
 
-        private IMiniMapPositionConvector _miniMapPositionConvector;
+        private MiniMapUi _miniMapPositionConvector;
         private IPlayerColors _playerColors;
 
         [SerializeField] private Image iconImage;
@@ -31,7 +31,7 @@ namespace EmpireAtWar.Ui.Hud.Map
         public Image IconImage => iconImage;
 
         public void SetData(
-            IMiniMapPositionConvector miniMapPositionConvector,
+            MiniMapUi miniMapPositionConvector,
             IPlayerColors playerColors,
             Transform parent,
             MiniMapMarker marker,

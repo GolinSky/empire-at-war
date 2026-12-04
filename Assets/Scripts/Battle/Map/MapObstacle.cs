@@ -5,8 +5,7 @@ namespace EmpireAtWar.Battle.Map
 {
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Collider))]
-    public sealed class MapObstacle : MonoBehaviour, IMapObstacleContactSource,
-        IObstacleBoundsSource
+    public sealed class MapObstacle : MonoBehaviour
     {
         [SerializeField] private Collider obstacleCollider;
 

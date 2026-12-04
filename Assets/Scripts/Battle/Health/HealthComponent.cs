@@ -13,7 +13,7 @@ namespace EmpireAtWar.Battle.Health
 {
     [LifecycleOrder(Initialize = LifecycleOrders.HEALTH_INITIALIZE)]
     public class HealthComponent : MonoComponent<HealthModel>, IInitializable, ILateDisposable,
-        IHealthComponent, IHealthAudioEvents, IHealthModelObserver, IHealthTooltipObserver, IShieldTarget, ITickable, IHardPointsSource,
+        IHealthComponent, IHealthAudioEvents, IHealthModelObserver, IHealthTooltipObserver, IShieldTarget, ITickable,
         IHealthUpgrade, IHullBlastSpots
     {
         private ITimer _refreshShieldsTimer;

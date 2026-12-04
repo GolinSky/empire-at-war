@@ -16,7 +16,7 @@ namespace EmpireAtWar.Battle.Vision
     public class RadarComponent : MonoComponent<RadarModel>, IInitializable, ITickable, IOrderedDisposable, IRadarComponent, IRadarScanner,
         IRespawnable
     {
-        private IRadarScanService _scanService;
+        private RadarScanService _scanService;
         private ILayerService _layerService;
         private ISelectionModelObserver _selection;
 
@@ -40,7 +40,7 @@ namespace EmpireAtWar.Battle.Vision
         Vector3 IRadarScanner.ScanCenter => _viewTransform.position;
 
         [Inject]
-        private void Construct(IRadarScanService scanService, ILayerService layerService, ISelectionModelObserver selection,
+        private void Construct(RadarScanService scanService, ILayerService layerService, ISelectionModelObserver selection,
             RadarModel model, DebugRangeCircleFactory rangeCircleFactory,
             [Key(EntityBindType.ViewTransform)] Transform viewTransform)
         {
