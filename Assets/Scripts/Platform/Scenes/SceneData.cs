@@ -6,11 +6,6 @@ using Utilities.ScriptUtils.EditorSerialization;
 
 namespace EmpireAtWar.Platform.Scenes
 {
-    public interface ISceneModelObserver : IModelObserver
-    {
-
-    }
-
     [CreateAssetMenu(fileName = nameof(SceneData), menuName = "Data/SceneData")]
     public class SceneData : Data, ISceneModelObserver
     {
