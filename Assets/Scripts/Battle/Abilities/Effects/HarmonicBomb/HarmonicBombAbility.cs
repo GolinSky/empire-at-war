@@ -1,4 +1,6 @@
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Players;
+using UnityEngine;
 
 namespace EmpireAtWar.Battle.Abilities
 {
@@ -13,7 +15,11 @@ namespace EmpireAtWar.Battle.Abilities
             _settings = settings;
         }
 
-        public void Start(IAbilityCasterFacade caster, ShipAbilityDefinition definition, IEntity target) =>
-            _bombs.Drop(caster.Entity.Owner, caster.WorldPosition, definition.Duration, _settings);
+        public void Start(IAbilityCasterFacade caster, ShipAbilityDefinition definition, IEntity target)
+        {
+            PlayerId owner = caster.Entity.Owner;
+            _bombs.FindDropPoint(owner, caster.WorldPosition, _settings, out Vector3 point);
+            _bombs.Drop(owner, point, definition.Duration, _settings);
+        }
     }
 }

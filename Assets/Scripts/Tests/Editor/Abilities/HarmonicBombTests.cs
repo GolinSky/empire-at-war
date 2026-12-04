@@ -130,7 +130,8 @@ namespace EmpireAtWar.Tests.Editor
             PlayerRoster roster = TestPlayers.CreateTeamGame();
             VisionService vision = new VisionService(roster);
             _bombs = CreateService(roster, vision, new DetonationAudio());
-            Wing enemy = AddWing(TestPlayers.Enemy, 1f, 15f, 35f, 36f);
+            // The last fighter sits outside the 40 m radar, so it is never visible.
+            Wing enemy = AddWing(TestPlayers.Enemy, 1f, 15f, 35f, 45f);
             AddWing(TestPlayers.Ally, 0f, 0f, 0f);
             GameObject radar = new GameObject("Vision source");
             try
@@ -313,7 +314,69 @@ namespace EmpireAtWar.Tests.Editor
             return age;
         }
 
-        private bool Enough() => _bombs.HasEnoughTargets(TestPlayers.Human, Vector3.zero, 35f, 3);
+        private bool Enough()
+        {
+            var settings = (HarmonicBombSettings)AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>(
+                "Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(ShipAbilityId.HarmonicBomb).Settings;
+            Assume.That(settings.Radius, Is.GreaterThan(45f));
+            return _bombs.FindDropPoint(TestPlayers.Human, Vector3.zero, settings, out _) >= settings.MinimumTargets;
+        }
+
+        [Test]
+        public void DropPointLandsOnTheDensestGroupNotTheCaster()
+        {
+            (_, HarmonicBombSettings settings) = CreateBombService();
+            float offset = settings.DropRange * 0.5f;
+            Wing cluster = AddWing(TestPlayers.Enemy, offset - 10f, offset, offset + 10f, offset + 20f);
+            // In reach, but too far from the group for one blast to cover both.
+            AddWing(TestPlayers.Enemy, -(settings.DropRange + settings.Radius * 0.9f));
+
+            int count = _bombs.FindDropPoint(TestPlayers.Human, Vector3.zero, settings, out Vector3 point);
+
+            Assert.That(count, Is.EqualTo(cluster.Units.Length));
+            Assert.That(Vector3.Distance(point, new Vector3(offset + 5f, 0f, 0f)), Is.LessThan(1f),
+                "The charge lands in the middle of the group.");
+        }
+
+        [Test]
+        public void DropPointNeverLeavesTheDropRange()
+        {
+            (_, HarmonicBombSettings settings) = CreateBombService();
+            Assert.That(settings.DropRange, Is.GreaterThan(0f));
+            float distance = settings.DropRange + settings.Radius * 0.5f;
+            AddWing(TestPlayers.Enemy, distance, distance, distance);
+            AddWing(TestPlayers.Enemy, settings.DropRange + settings.Radius * 1.5f);
+
+            int count = _bombs.FindDropPoint(TestPlayers.Human, Vector3.zero, settings, out Vector3 point);
+
+            Assert.That(count, Is.EqualTo(3), "Fighters beyond drop range + radius are out of reach.");
+            Assert.That(point.magnitude, Is.EqualTo(settings.DropRange).Within(0.01f));
+        }
+
+        [Test]
+        public void DropPointPrefersBombersOverAnEqualFighterGroup()
+        {
+            (_, HarmonicBombSettings settings) = CreateBombService();
+            Assert.That(settings.BomberWeight, Is.GreaterThan(1f));
+            float offset = settings.Radius * 1.2f;
+            Assume.That(offset, Is.LessThan(settings.DropRange + settings.Radius));
+            AddWing(TestPlayers.Enemy, -offset, -offset, -offset);
+            AddWing(TestPlayers.Enemy, ShipClass.Bomber, offset, offset, offset);
+
+            _bombs.FindDropPoint(TestPlayers.Human, Vector3.zero, settings, out Vector3 point);
+
+            Assert.That(point.x, Is.GreaterThan(0f));
+        }
+
+        [Test]
+        public void NoTargetsDropsAtTheCaster()
+        {
+            (_, HarmonicBombSettings settings) = CreateBombService();
+            Vector3 caster = new Vector3(10f, 0f, 20f);
+
+            Assert.That(_bombs.FindDropPoint(TestPlayers.Human, caster, settings, out Vector3 point), Is.Zero);
+            Assert.That(point, Is.EqualTo(caster));
+        }
 
         private HarmonicBombService CreateService(PlayerRoster roster, VisionService vision, DetonationAudio audio)
         {
@@ -378,6 +441,13 @@ namespace EmpireAtWar.Tests.Editor
         private Wing AddWing(PlayerId owner, params float[] distances) =>
             AddWing(owner, SquadronType.TIEFighter, distances);
 
+        private Wing AddWing(PlayerId owner, ShipClass shipClass, params float[] distances)
+        {
+            Wing wing = AddWing(owner, SquadronType.TIEFighter, distances);
+            wing.ShipClass = shipClass;
+            return wing;
+        }
+
         private Wing AddWing(PlayerId owner, SquadronType type, params float[] distances)
         {
             Wing wing = new Wing(owner, distances);
@@ -430,7 +500,7 @@ namespace EmpireAtWar.Tests.Editor
                 Hits.Add((damage, damageType, id));
             }
 
-            public ShipClass ShipClass => ShipClass.Fighter;
+            public ShipClass ShipClass { get; set; } = ShipClass.Fighter;
             public bool IsDestroyed => false;
             public bool HasUnits => true;
             public bool HasLiveHardPoints => true;

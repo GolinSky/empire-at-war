@@ -43,6 +43,8 @@ namespace EmpireAtWar.Battle.Abilities
         private readonly List<Bomb> _bombs = new();
         private readonly Stack<Bomb> _idleBombs = new();
         private readonly List<(IEntity Entity, IDamageableFacade Health, IHardPointModel Member, int Generation, int Id, float Damage)> _hits = new();
+        // Drop-point search scratch: visible hostile fighters in reach and their weight.
+        private readonly List<(Vector3 Position, float Weight)> _targets = new();
 
         public HarmonicBombService(IEntityLocator entities, IPlayerRelations relations, IVisionService vision,
             HarmonicBombEffects effects)
@@ -71,27 +73,76 @@ namespace EmpireAtWar.Battle.Abilities
             _bombs.Add(bomb);
         }
 
-        public bool HasEnoughTargets(PlayerId owner, Vector3 position, float radius, int minimum)
+        /// <summary>
+        /// The drop point, at most <see cref="HarmonicBombSettings.DropRange"/> from the caster, whose blast covers the
+        /// most visible hostile fighters, bombers weighted by <see cref="HarmonicBombSettings.BomberWeight"/>.
+        /// Returns how many fighters it covers; with none, the point is the caster's position.
+        /// </summary>
+        public int FindDropPoint(PlayerId owner, Vector3 casterPosition, HarmonicBombSettings settings,
+            out Vector3 point)
         {
-            int count = 0;
+            point = casterPosition;
+            float radius = settings.Radius;
+            float dropRange = settings.DropRange;
+            float reach = dropRange + radius;
+            _targets.Clear();
             foreach (IEntity entity in _entities.Entities)
             {
                 if (!_relations.IsHostile(owner, entity.Owner) || entity.Status.IsDestroyed ||
                     !entity.TryGetFacade(out ISquadronMembersFacade squadron) || entity.IsCloaked()) continue;
+                float weight = entity.Status.ShipClass == ShipClass.Bomber ? settings.BomberWeight : 1f;
                 IReadOnlyList<IHardPointModel> members = squadron.Members;
                 for (int i = 0; i < members.Count; i++)
                 {
                     IHardPointModel member = members[i];
                     if (member.IsDestroyed) continue;
                     Vector3 memberPosition = member.Position;
-                    if ((memberPosition - position).sqrMagnitude > radius * radius ||
+                    if ((memberPosition - casterPosition).sqrMagnitude > reach * reach ||
                         !_vision.IsVisible(owner, memberPosition)) continue;
-                    count++;
-                    if (count >= minimum) return true;
+                    _targets.Add((memberPosition, weight));
                 }
             }
-            return false;
+
+            int bestCount = 0;
+            float bestScore = 0f;
+            float bestDistance = float.MaxValue;
+            for (int i = 0; i < _targets.Count; i++)
+            {
+                // Centre on a fighter, then on the weighted middle of what that blast covers.
+                Vector3 candidate = ClampToRange(casterPosition, _targets[i].Position, dropRange);
+                Cover(candidate, radius, out Vector3 centroid, out _, out _);
+                candidate = ClampToRange(casterPosition, centroid, dropRange);
+                Cover(candidate, radius, out _, out float score, out int count);
+                float distance = (candidate - casterPosition).sqrMagnitude;
+                if (score < bestScore || Mathf.Approximately(score, bestScore) &&
+                    (count < bestCount || count == bestCount && distance >= bestDistance)) continue;
+                bestScore = score;
+                bestCount = count;
+                bestDistance = distance;
+                point = candidate;
+            }
+            _targets.Clear();
+            return bestCount;
         }
+
+        private void Cover(Vector3 center, float radius, out Vector3 centroid, out float score, out int count)
+        {
+            Vector3 sum = Vector3.zero;
+            score = 0f;
+            count = 0;
+            for (int i = 0; i < _targets.Count; i++)
+            {
+                (Vector3 position, float weight) = _targets[i];
+                if ((position - center).sqrMagnitude > radius * radius) continue;
+                sum += position * weight;
+                score += weight;
+                count++;
+            }
+            centroid = score > 0f ? sum / score : center;
+        }
+
+        private static Vector3 ClampToRange(Vector3 origin, Vector3 position, float range) =>
+            origin + Vector3.ClampMagnitude(position - origin, range);
 
         public void Tick() => Advance(Time.deltaTime);
 

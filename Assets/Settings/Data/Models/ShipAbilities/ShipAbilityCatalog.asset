@@ -748,5 +748,7 @@ MonoBehaviour:
         shipDamage: 1200
         damageType: 18
         minimumTargets: 3
+        dropRange: 250
+        bomberWeight: 2
         viewPrefab: {fileID: 2672410178665344242, guid: bc5edc30e2c06774dbe9b04d9ffdecbf,
           type: 3}
