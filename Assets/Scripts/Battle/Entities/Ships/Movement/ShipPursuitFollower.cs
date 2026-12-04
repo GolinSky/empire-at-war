@@ -125,8 +125,10 @@ namespace EmpireAtWar.Battle.Entities.Ships
             // Past the end with the end behind the bow: stop here rather than loop back to it. Only once progress reached
             // the end: a route that starts with its end behind the ship has not been passed (battle 2026-12-01 20:00:
             // an Acclamator flickered between stopping and turning on a goal 47 behind it).
+            // Only near the end: a hull that overshot wide (slow yaw) turns back to it instead of stopping 70 short.
             bool isPastEnd = isLastStretch && Vector3.Dot(aim, Forward) < 0f &&
-                _routeDistance >= _route.Length - SNAP_DISTANCE;
+                _routeDistance >= _route.Length - SNAP_DISTANCE &&
+                endDistance <= 2f * turnRadius + SNAP_DISTANCE;
             if (isPastEnd) aim = Forward;
             LastAim = aim;
             float bearing = aim.sqrMagnitude > Mathf.Epsilon
@@ -163,8 +165,11 @@ namespace EmpireAtWar.Battle.Entities.Ships
             Advance(deltaTime);
 
             Vector3 left = PlanarGeometry.Flatten(end - Position);
-            if (Speed > 0f || _isBrakingToTurnBack ||
-                (!isPastEnd && left.magnitude > SNAP_DISTANCE && targetSpeed > 0f)) return;
+            // Done only at the end or once past it: a speed cap of 0 pauses the order mid-route, it does not finish it.
+            if (Speed > 0f || _isBrakingToTurnBack || (!isPastEnd && left.magnitude > SNAP_DISTANCE))
+            {
+                return;
+            }
             if (left.magnitude <= SNAP_DISTANCE) Position = end;
             YawRate = 0f;
             IsComplete = true;

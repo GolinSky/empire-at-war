@@ -9,6 +9,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
     internal sealed class ShipMovementTweenPlayer
     {
         private const float BANK_SMOOTH_TIME = 0.6f;
+        // Longest single route step, in seconds: a long frame is followed in steps of at most this length.
+        private const float MAX_FOLLOW_STEP = 0.05f;
         private const float ROUTE_HEADING_TOLERANCE = 1f;
 
         private readonly Transform _rootTransform;
@@ -33,6 +35,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private int _profilePhaseIndex;
         private int _nextTurnPiece;
         private float _routeSpeed;
+        private float _pauseRampSpeed;
         private float _currentSpeed;
         private float _rotationSpeed;
         private float _turnAcceleration;
@@ -99,6 +102,10 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public void SetRouteSpeed(float speed)
         {
             if (_routeSpeed == speed) return;
+            if (speed <= 0f && _routeSpeed > 0f)
+            {
+                _pauseRampSpeed = _currentSpeed;
+            }
             _routeSpeed = speed;
             if (_route != null && !_usePursuit) RebuildSpeedProfile();
         }
@@ -262,8 +269,16 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
         private void TickPursuit(float deltaTime)
         {
-            _follower.Step(deltaTime, _routeSpeed, Mathf.Max(_routeSpeed, Mathf.Epsilon) /
-                ShipRouteSpeedProfile.SPEED_RAMP_TIME, _rotationSpeed, _turnAcceleration);
+            // Speed changes ramp over SPEED_RAMP_TIME of the route speed; a speed cap of 0 (paused order) brakes at the
+            // rate of the speed the ship had when the cap dropped.
+            float rampSpeed = _routeSpeed > 0f ? _routeSpeed : _pauseRampSpeed;
+            float acceleration = Mathf.Max(rampSpeed, Mathf.Epsilon) / ShipRouteSpeedProfile.SPEED_RAMP_TIME;
+            // Long frames are split so the follower never jumps past a turn or the route's end in one step.
+            for (float left = deltaTime; left > 0f && !_follower.IsComplete; left -= MAX_FOLLOW_STEP)
+            {
+                _follower.Step(Mathf.Min(left, MAX_FOLLOW_STEP), _routeSpeed, acceleration, _rotationSpeed,
+                    _turnAcceleration);
+            }
             NoteTurn(_follower.LastAim);
             _rootTransform.SetPositionAndRotation(_follower.Position, _follower.Rotation);
             _currentSpeed = _follower.Speed;
