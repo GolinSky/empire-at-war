@@ -1,3 +1,4 @@
+using EmpireAtWar.Core;
 using EmpireAtWar.Ui.Base.Tooltip;
 using NUnit.Framework;
 
@@ -9,6 +10,7 @@ namespace EmpireAtWar.Tests.Editor
         private TooltipModel _model;
         private TooltipService _tooltipService;
         private ManualClock _clock;
+        private HudStub _hud;
         private readonly object _source = new object();
 
         private float _health;
@@ -20,7 +22,8 @@ namespace EmpireAtWar.Tests.Editor
         {
             _model = new TooltipModel();
             _clock = new ManualClock();
-            _tooltipService = new TooltipService(model: _model, timing: new TooltipTiming(0.35f, 0.1f), clock: _clock);
+            _hud = new HudStub();
+            _tooltipService = new TooltipService(model: _model, timing: new TooltipTiming(0.35f, 0.1f), clock: _clock, hud: _hud);
             _valid = true;
             _health = 100f;
         }
@@ -127,6 +130,18 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(_model.IsVisible, Is.False);
         }
 
+        [Test]
+        public void HiddenHudHidesTooltipShownThisFrameAndPendingRequests()
+        {
+            _tooltipService.Show(Provider("visible"), default);
+            _hud.IsHudVisible = false;
+            Advance(0.36f);
+            Assert.That(_model.IsVisible, Is.False);
+            _hud.IsHudVisible = true;
+            Advance(1f);
+            Assert.That(_model.IsVisible, Is.False, "The hidden HUD dropped the request.");
+        }
+
         private TooltipContentProvider Provider(string key) => new TooltipContentProvider(_source, key,
             () => _valid, () => new TooltipContent(title: key, stats: new[] { new TooltipStat(label: "Hull", current: _health, max: 100f) }));
 
@@ -139,6 +154,11 @@ namespace EmpireAtWar.Tests.Editor
         private sealed class ManualClock : IUiClock
         {
             public float DeltaTime { get; set; }
+        }
+
+        private sealed class HudStub : IHudVisibilityObserver
+        {
+            public bool IsHudVisible { get; set; } = true;
         }
     }
 }

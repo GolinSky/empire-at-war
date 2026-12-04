@@ -1,3 +1,4 @@
+using EmpireAtWar.Core;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Ui.Base.Tooltip
@@ -5,6 +6,7 @@ namespace EmpireAtWar.Ui.Base.Tooltip
     public sealed class TooltipService : ITooltipService, ITickable, ILateDisposable
     {
         private readonly IUiClock _clock;
+        private readonly IHudVisibilityObserver _hud;
         private ITooltipContentProvider _provider;
 
         private readonly TooltipModel _model;
@@ -16,8 +18,8 @@ namespace EmpireAtWar.Ui.Base.Tooltip
 
         private long _nextId;
 
-        public TooltipService(IUiClock clock, TooltipModel model, TooltipTiming timing)
-        { _model = model; _timing = timing; _clock = clock; }
+        public TooltipService(IUiClock clock, TooltipModel model, TooltipTiming timing, IHudVisibilityObserver hud)
+        { _model = model; _timing = timing; _clock = clock; _hud = hud; }
 
         public void LateDispose() => HideAll();
 
@@ -51,6 +53,13 @@ namespace EmpireAtWar.Ui.Base.Tooltip
         }
 
         public void Tick()
+        {
+            TickProvider();
+            // Last, so a hidden HUD (cinematic camera) also clears a tooltip shown this frame.
+            if (!_hud.IsHudVisible) HideAll();
+        }
+
+        private void TickProvider()
         {
             if (_provider == null) return;
             if (!_provider.IsValid) { HideAll(); return; }

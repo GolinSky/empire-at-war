@@ -23,7 +23,6 @@ using EmpireAtWar.Platform.Input;
 using EmpireAtWar.Platform.Networking;
 using EmpireAtWar.Platform.Saves;
 using EmpireAtWar.Ui.Base;
-using EmpireAtWar.Ui.Base.Tooltip;
 using EmpireAtWar.Ui.Hud.CoreGame;
 using EmpireAtWar.Ui.Hud.Flow;
 using EmpireAtWar.Ui.Hud.Map;
@@ -108,7 +107,6 @@ namespace EmpireAtWar.Composition
             builder.Register<PlayerScopeBootstrap>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<PlayerFactoryLookup>(Lifetime.Singleton);
             TooltipRegistrations.Register(builder, Assets);
-            builder.Register<TooltipLifecyclePresenter>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.RegisterInstance(reinforcementZoneData);
             OrdersRegistrations.RegisterMarkersAndOrders(builder, unitOrderSettings, tacticalMarkerSettings);
             OnlineMatchService online = Parent.Container.Resolve<OnlineMatchService>();
