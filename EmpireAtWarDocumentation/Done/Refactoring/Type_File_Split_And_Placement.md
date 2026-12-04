@@ -50,7 +50,7 @@ completed: 2026-12-04
 
 ## Outcome (2026-12-04)
 - Rule lives in root `AGENTS.md` (`Code Rules`) and [[Rules/CODE_RULES]] → `Conventions`.
-- Left, by decision: `Battle/Navigation/ShipNavigationService.cs` (4 types) and `Battle/Navigation/Formation/FormationModel.cs` (`FormationPoint`) → handed to [[TODOs/Refactoring/Unit_Behaviour_And_Group_Navigation]] (blocked structure). Generic pairs `Core/Controllers.cs`, `Battle/Economy/Production/Requests/UnitRequest.cs` stay together (open user question: may a generic + non-generic pair share a file).
+- Left, by decision: `Battle/Navigation/ShipNavigationService.cs` (4 types) and `Battle/Navigation/Formation/FormationModel.cs` (`FormationPoint`) → handed to [[TODOs/Refactoring/Unit_Behaviour_And_Group_Navigation]] (blocked structure). Generic pairs `Core/Controllers.cs`, `Battle/Economy/Production/Requests/UnitRequest.cs` stay together — decided by the user 2026-12-04: a generic + non-generic pair with the same name shares the file named after the non-generic type (`AGENTS.md` Code Rules, [[Rules/CODE_RULES]] → Conventions).
 - Reusable guidance: no new rule beyond `CODE_RULES`; split recipe = keep the file-named type, move the others to sibling files.
 
 ## Verification

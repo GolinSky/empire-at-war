@@ -83,6 +83,7 @@ Project C# rules with reasons and examples. Root `AGENTS.md` → `Code Rules` ho
 ## Conventions
 
 - One top-level type per file, file named after the type. No `*Contracts.cs` groups.
+  - Exception (user, 2026-12-04): a generic and a non-generic type with the same name share the file named after the non-generic type: `Core/Controllers.cs` (`Controller`, `Controller<TModel>`), `Battle/Economy/Production/Requests/UnitRequest.cs` (`UnitRequest`, `UnitRequest<TKey>`). Why: a filename cannot carry `<T>`; the pair changes together.
 - Static methods: `private static` pure helpers are fine in instance classes. `public static` only for named constructors (`Create`, `From`, `Parse`, `ShipRoutePiece.Line`) and `internal` test hooks. The same helper body in 2+ classes → one shared static helper or extension method.
 - Enums: one mapping per enum (the data catalog if one exists, else one `XLabels` / `XAssets` class: `BattleOpponentLabels`, `ShipAssets`). Parallel enums use one explicit map, never offset arithmetic.
 - Member order: consts → static readonly → `[SerializeField]` (Header groups kept) → injected readonly → mutable state → events → properties → constructor / `Construct` → lifecycle → public → private. A private helper may sit below its first caller. Apply to files you touch.

@@ -905,7 +905,7 @@ Code complete; only user acceptance left. Gates → [[TODOs/User_Acceptance_Queu
 ### Refactoring
 
 - [x] **Split multi-type files and fix placement** → [[Done/Refactoring/Type_File_Split_And_Placement|Type File Split and Placement]]
-  - Completed 2026-12-04 (Clean Architecture W9 follow-up): 34 files → 43 new files, one commit per feature (`778ab8112` … `acd0b595d`), move only, GUIDs unchanged. Left: `ShipNavigationService`, `FormationModel` → [[TODOs/Refactoring/Unit_Behaviour_And_Group_Navigation]]; generic pairs `Controllers.cs`, `UnitRequest.cs` (open user question). 18 categories green except unrelated `HangarModelTests` (W7 `cef9d3bb8`) and 2 beacon tests (user tuning).
+  - Completed 2026-12-04 (Clean Architecture W9 follow-up): 34 files → 43 new files, one commit per feature (`778ab8112` … `acd0b595d`), move only, GUIDs unchanged. Left: `ShipNavigationService`, `FormationModel` → [[TODOs/Refactoring/Unit_Behaviour_And_Group_Navigation]]; generic pairs `Controllers.cs`, `UnitRequest.cs` stay together (user 2026-12-04: allowed by rule). 18 categories green except unrelated `HangarModelTests` (W7 `cef9d3bb8`) and 2 beacon tests (user tuning).
 - [x] **Apply injection and guard conventions** → [[Done/Refactoring/Injection_And_Guard_Conventions|Injection and Guard Conventions]]
   - Completed 2026-12-04: injection part done earlier (VContainer migration, W5-i); 26 method-level `ArgumentNullException` guards removed in 16 files (`b513c770b`). Left: 9 guards in `ShipNavigationService`, `FormationModel` → [[TODOs/Refactoring/Unit_Behaviour_And_Group_Navigation]].
 
