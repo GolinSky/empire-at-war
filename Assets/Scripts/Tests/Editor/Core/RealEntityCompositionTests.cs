@@ -240,6 +240,21 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(ai.Container.Resolve<EnemyStrategicContextBuilder>(), Is.Not.Null);
         }
 
+        // Ship and squadron markers register from child scopes; a per-scope layer hides them from selection.
+        [Test]
+        public void ChildScope_ResolvesBattleWideMarkerLayerAndOverlayViews()
+        {
+            BuildSaveProject();
+            BuildSaveBattle();
+            AiPlayerScope ai = _battle.GetComponentsInChildren<AiPlayerScope>(true).Single();
+            Assert.That(ai.Container.Resolve<IBattleMarkerLayer>(),
+                Is.SameAs(_battle.Container.Resolve<IBattleMarkerLayer>()));
+            Assert.That(ai.Container.Resolve<IHealthOverlayView>(),
+                Is.SameAs(_battle.Container.Resolve<IHealthOverlayView>()));
+            Assert.That(ai.Container.Resolve<IMarqueeSelectionView>(),
+                Is.SameAs(_battle.Container.Resolve<IMarqueeSelectionView>()));
+        }
+
         [TestCase(true)]
         [TestCase(false)]
         [Category("EnemyAi")]

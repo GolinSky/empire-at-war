@@ -55,15 +55,17 @@ namespace EmpireAtWar.Composition
             AssetRegistrations.RegisterShared<CinematicCameraData>(builder, assets);
             AssetRegistrations.RegisterShared<SharedSelectionData>(builder, assets);
             builder.Register<MarqueeSelectionModel>(Lifetime.Singleton);
-            builder.RegisterComponentOnNewGameObject<MarqueeSelectionView>(Lifetime.Scoped, nameof(MarqueeSelectionView))
+            // Singleton, not Scoped: entity child scopes would each build their own copy of a battle-wide view.
+            builder.RegisterComponentOnNewGameObject<MarqueeSelectionView>(Lifetime.Singleton, nameof(MarqueeSelectionView))
                 .UnderTransform(owner).AsImplementedInterfaces().AsSelf();
             builder.Register<MarqueeDragInput>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.RegisterComponentOnNewGameObject<HealthOverlayView>(Lifetime.Scoped, nameof(HealthOverlayView))
+            builder.RegisterComponentOnNewGameObject<HealthOverlayView>(Lifetime.Singleton, nameof(HealthOverlayView))
                 .UnderTransform(owner).AsImplementedInterfaces().AsSelf();
             builder.Register<HealthOverlayPresenter>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.RegisterComponent(cameraService).AsImplementedInterfaces().AsSelf();
             // Same registration position as before: tick order (BattleScopeTickOrderSnapshotTests) is unchanged.
-            builder.RegisterComponentOnNewGameObject<BattleMarkerLayer>(Lifetime.Scoped, nameof(BattleMarkerLayer))
+            // Ship and squadron markers register from their entity scopes; one shared layer keeps them selectable.
+            builder.RegisterComponentOnNewGameObject<BattleMarkerLayer>(Lifetime.Singleton, nameof(BattleMarkerLayer))
                 .UnderTransform(owner)
                 .WithParameter("iconMaterial", battleMarkerIconMaterial)
                 .WithParameter("frameMaterial", battleMarkerFrameMaterial)
