@@ -28,10 +28,8 @@ namespace EmpireAtWar.Composition
         {
             AssetRegistrations.RegisterShared<HardPointOverlayData>(builder, assets);
             builder.Register<HardPointOverlayModel>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            GameObject overlayRoot = new GameObject(nameof(HardPointOverlayView));
-            overlayRoot.transform.SetParent(root, false);
-            builder.RegisterComponent(overlayRoot.AddComponent<HardPointOverlayView>())
-                .AsImplementedInterfaces().AsSelf();
+            builder.RegisterComponentOnNewGameObject<HardPointOverlayView>(Lifetime.Scoped, nameof(HardPointOverlayView))
+                .UnderTransform(root).AsImplementedInterfaces().AsSelf();
             builder.Register<HardPointOverlayPresenter>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<UnitHoverService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<PlayerDisplayNames>(Lifetime.Singleton);

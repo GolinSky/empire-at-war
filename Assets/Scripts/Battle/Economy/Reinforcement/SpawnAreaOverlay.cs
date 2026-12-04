@@ -24,6 +24,7 @@ namespace EmpireAtWar.Battle.Economy
 
         private static readonly ProfilerMarker REDRAW_MARKER = new ProfilerMarker("Battle.SpawnArea.Redraw");
 
+        private static readonly int MAIN_TEX_ID = Shader.PropertyToID("_MainTex");
         private static readonly int GRID_SIZE_ID = Shader.PropertyToID("_GridSize");
         private static readonly int GRID_THICKNESS_ID = Shader.PropertyToID("_GridThickness");
 
@@ -112,7 +113,7 @@ namespace EmpireAtWar.Battle.Economy
             _texture.wrapMode = TextureWrapMode.Clamp;
             _texture.filterMode = FilterMode.Point;
             _material = overlayRenderer.material;
-            _material.SetTexture("_MainTex", _texture);
+            _material.SetTexture(MAIN_TEX_ID, _texture);
             Material fogMaterial = fogRenderer.sharedMaterial;
             _material.SetFloat(GRID_SIZE_ID, fogMaterial.GetFloat(GRID_SIZE_ID));
             _material.SetFloat(GRID_THICKNESS_ID, fogMaterial.GetFloat(GRID_THICKNESS_ID));

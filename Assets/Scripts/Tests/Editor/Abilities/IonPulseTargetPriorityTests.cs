@@ -180,7 +180,7 @@ namespace EmpireAtWar.Tests.Editor
         private IEntity FindTarget(ShipAbilityDefinition definition = null)
         {
             PlayerRoster roster = TestPlayers.CreateDuel();
-            var service = new ShipAbilityService(new NoAbilityFactory(), roster, new VisionService(roster, fogEnabled: false));
+            var service = new ShipAbilityService(new NoAbilityFactory(), roster, new VisionService(roster, false, () => 0f));
             var clock = new BattleClock(new SkirmishStateModel());
             var combat = new AutoPowerCombatSnapshot(_entities, roster, service, null, null, _catalog, clock);
             combat.Capture();

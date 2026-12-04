@@ -228,7 +228,7 @@ namespace EmpireAtWar.Tests.Editor
                 };
                 EnemyStrategicContextBuilder builder = CreateContextBuilder(
                     null, null, Array.Empty<IEnemyCaptureObjectiveSource>(), locator, null, roster, null, registry,
-                    new VisionService(roster, fogEnabled: false), owner, null, hazards, null, null, new EnemyStationPressureTracker(), CreateRecovery(roster));
+                    new VisionService(roster, false, () => 0f), owner, null, hazards, null, null, new EnemyStationPressureTracker(), CreateRecovery(roster));
                 BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
                 builder.Targets.LocalThreat = hazardous;
                 MethodInfo find = typeof(EnemyTargetFinder).GetMethod(selector, flags);
@@ -664,7 +664,7 @@ namespace EmpireAtWar.Tests.Editor
                 var commander = new EnemySquadronCommander(Array.Empty<IEnemyCaptureObjectiveSource>(),
                     new ZoneSource(roster, -1, zoneCentre), locator, roster, forces, catalog, new ScoutPlacement(), intel,
                     owner, null, null, battleState, snapshot, new EnemyAiScheduler(battleState),
-                    new VisionService(roster, fogEnabled: false), UnlimitedFocusFireSlots.Instance);
+                    new VisionService(roster, false, () => 0f), UnlimitedFocusFireSlots.Instance);
                 Dictionary<ISquadronFacade, CommandedSquadron> tracked = commander.Assignments.Squadrons;
                 for (int i = 0; i < bombers; i++)
                 {
@@ -720,7 +720,7 @@ namespace EmpireAtWar.Tests.Editor
                 var commander = new EnemySquadronCommander(Array.Empty<IEnemyCaptureObjectiveSource>(),
                     new ZoneSource(roster), locator, roster, new ForceCompositionBuilder(locator, catalog, snapshot),
                     catalog, new ScoutPlacement(), new TeamIntelRegistry(), owner, null, null, battleState, snapshot,
-                    new EnemyAiScheduler(battleState), new VisionService(roster, fogEnabled: false), UnlimitedFocusFireSlots.Instance);
+                    new EnemyAiScheduler(battleState), new VisionService(roster, false, () => 0f), UnlimitedFocusFireSlots.Instance);
                 bool found = commander.RaidPlanner.TryFindShipFightTarget(Vector3.zero, out IEntity target);
 
                 Assert.That(found, Is.EqualTo(shipsAttacking));
@@ -759,7 +759,7 @@ namespace EmpireAtWar.Tests.Editor
                 var battleState = new ReplayNotifier<BattleState>(BattleState.Running);
                 var commander = new EnemySquadronCommander(Array.Empty<IEnemyCaptureObjectiveSource>(), zones,
                     locator, roster, forces, catalog, null, intel, owner, null, null, battleState, snapshot,
-                    new EnemyAiScheduler(battleState), new VisionService(roster, fogEnabled: false), UnlimitedFocusFireSlots.Instance);
+                    new EnemyAiScheduler(battleState), new VisionService(roster, false, () => 0f), UnlimitedFocusFireSlots.Instance);
                 Dictionary<ISquadronFacade, CommandedSquadron> tracked = commander.Assignments.Squadrons;
                 EnemySquadronCaptureAssignments assignments = commander.Assignments.CaptureAssignments;
                 tracked.Add(new FakeSquadron(1, owner.Id), new CommandedSquadron(Rated(ShipClass.Fighter, 1f, 1f), null));
@@ -822,7 +822,7 @@ namespace EmpireAtWar.Tests.Editor
                 UnitCombatProfileCatalog catalog = PlatformCatalog();
                 var snapshot = new AiWorldSnapshot(locator);
                 var forces = new ForceCompositionBuilder(locator, catalog, snapshot);
-                var vision = new VisionService(roster);
+                var vision = new VisionService(roster, true, () => 0f);
                 var intel = new HostileIntelModel();
                 var unseen = new ForceComposition();
                 EnemyStructureScan.AddArmedStructures(unseen, snapshot, roster, vision, forces, intel,
@@ -868,7 +868,7 @@ namespace EmpireAtWar.Tests.Editor
             PlayerSlot owner = roster.Get(TestPlayers.Enemy);
             var commander = new EnemySquadronCommander(Array.Empty<IEnemyCaptureObjectiveSource>(), zones, locator,
                 roster, forces, catalog, new ScoutPlacement(), intel, owner, null, null, battleState, snapshot,
-                new EnemyAiScheduler(battleState), new VisionService(roster, fogEnabled: false), UnlimitedFocusFireSlots.Instance);
+                new EnemyAiScheduler(battleState), new VisionService(roster, false, () => 0f), UnlimitedFocusFireSlots.Instance);
             Dictionary<ISquadronFacade, CommandedSquadron> tracked = commander.Assignments.Squadrons;
             var wing = new FakeSquadron(1, owner.Id);
             locator.AddEntity(wing);
@@ -927,7 +927,7 @@ namespace EmpireAtWar.Tests.Editor
                 UnitCombatProfileCatalog catalog = PlatformCatalog();
                 var snapshot = new AiWorldSnapshot(locator);
                 var forces = new ForceCompositionBuilder(locator, catalog, snapshot);
-                var vision = new VisionService(roster, fogEnabled: false);
+                var vision = new VisionService(roster, false, () => 0f);
                 var wing = new ForceComposition();
                 wing.AddNew(Rated(ShipClass.Fighter, 100f, 10f), false);
 
@@ -974,7 +974,7 @@ namespace EmpireAtWar.Tests.Editor
                 var commander = new EnemySquadronCommander(Array.Empty<IEnemyCaptureObjectiveSource>(),
                     new ZoneSource(roster, -1, zoneCentre), locator, roster, forces, catalog, new ScoutPlacement(), intel,
                     owner, null, null, battleState, snapshot, new EnemyAiScheduler(battleState),
-                    new VisionService(roster, fogEnabled: false), UnlimitedFocusFireSlots.Instance);
+                    new VisionService(roster, false, () => 0f), UnlimitedFocusFireSlots.Instance);
                 Dictionary<ISquadronFacade, CommandedSquadron> tracked = commander.Assignments.Squadrons;
                 var wings = new[] { new FakeSquadron(1, owner.Id), new FakeSquadron(2, owner.Id) };
                 foreach (FakeSquadron wing in wings)
@@ -1017,7 +1017,7 @@ namespace EmpireAtWar.Tests.Editor
                 var sites = new SiteSource(site, partner);
                 CaptureSiteData data = AssetDatabase.LoadAssetAtPath<CaptureSiteData>(
                     "Assets/Settings/Data/Models/CaptureSites/CaptureSiteData.asset");
-                var vision = new VisionService(roster, fogEnabled: false);
+                var vision = new VisionService(roster, false, () => 0f);
                 var source = new EnemySiteObjectives(sites, sites, data, roster, roster.Get(TestPlayers.Enemy),
                     new AiWorldSnapshot(locator), vision);
                 var objectives = new List<EnemyCaptureObjective>();
@@ -1040,7 +1040,7 @@ namespace EmpireAtWar.Tests.Editor
             CaptureSiteData data = AssetDatabase.LoadAssetAtPath<CaptureSiteData>(
                 "Assets/Settings/Data/Models/CaptureSites/CaptureSiteData.asset");
             var source = new EnemySiteObjectives(sites, sites, data, roster, roster.Get(TestPlayers.Enemy),
-                new AiWorldSnapshot(new EntityLocator()), new VisionService(roster, fogEnabled: false));
+                new AiWorldSnapshot(new EntityLocator()), new VisionService(roster, false, () => 0f));
             var objectives = new List<EnemyCaptureObjective>();
             var assignments = new EnemySquadronCaptureAssignments();
 
@@ -1125,7 +1125,7 @@ namespace EmpireAtWar.Tests.Editor
                 target.Modifiers.SetCloaked(true);
                 locator.AddEntity(target);
                 TeamIntelRegistry registry = new TeamIntelRegistry();
-                VisionService vision = new VisionService(roster, fogEnabled: false);
+                VisionService vision = new VisionService(roster, false, () => 0f);
                 AiWorldSnapshot snapshot = new AiWorldSnapshot(locator);
                 TeamHostileIntelService gatherer = new TeamHostileIntelService(
                     locator, vision, roster, registry, snapshot);
@@ -1181,7 +1181,7 @@ namespace EmpireAtWar.Tests.Editor
                     new FormationPoint(20f, 0f), 1f, 0f, 1f, 0f));
                 EnemyStrategicContextBuilder builder = CreateContextBuilder(
                     null, null, Array.Empty<IEnemyCaptureObjectiveSource>(), locator, null, roster, null, registry,
-                    new VisionService(roster, fogEnabled: false), owner, null, new TestHazards(), null, null, new EnemyStationPressureTracker(), CreateRecovery(roster));
+                    new VisionService(roster, false, () => 0f), owner, null, new TestHazards(), null, null, new EnemyStationPressureTracker(), CreateRecovery(roster));
                 MethodInfo find = typeof(EnemyTargetFinder).GetMethod(selector,
                     BindingFlags.Instance | BindingFlags.NonPublic);
                 object[] args = { Vector3.zero, 0f };
@@ -1225,7 +1225,7 @@ namespace EmpireAtWar.Tests.Editor
                     new FormationPoint(20f, 0f), 1f, 0f, 1f, 0f));
                 EnemyStrategicContextBuilder builder = CreateContextBuilder(
                     null, null, Array.Empty<IEnemyCaptureObjectiveSource>(), locator, null, roster, null, registry,
-                    new VisionService(roster, fogEnabled: false), owner, null, new TestHazards(), null, null, new EnemyStationPressureTracker(), CreateRecovery(roster));
+                    new VisionService(roster, false, () => 0f), owner, null, new TestHazards(), null, null, new EnemyStationPressureTracker(), CreateRecovery(roster));
                 MethodInfo find = typeof(EnemyTargetFinder).GetMethod(selector,
                     BindingFlags.Instance | BindingFlags.NonPublic);
                 object[] args = { Vector3.zero, 0f };
@@ -1269,7 +1269,7 @@ namespace EmpireAtWar.Tests.Editor
             registry.Get(owner.Team).Report(new HostileSighting(1, UnitTypeId.Ship(ShipType.Venator),
                 TestPlayers.Human, new FormationPoint(defenderDistance, 0f), 100f, 0f, 1f, 0f));
             var builder = CreateContextBuilder(null, null, Array.Empty<IEnemyCaptureObjectiveSource>(), locator, null, roster,
-                catalog, registry, new VisionService(roster, fogEnabled: false),
+                catalog, registry, new VisionService(roster, false, () => 0f),
                 owner, null, new TestHazards(), null, null, new EnemyStationPressureTracker(), CreateRecovery(roster));
             BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
             ForceComposition ownForce = builder.Group.OwnForce;
@@ -1320,7 +1320,7 @@ namespace EmpireAtWar.Tests.Editor
                     registry.Get(owner.Team).Report(new HostileSighting(10 + i, UnitTypeId.Ship(ShipType.Venator),
                         TestPlayers.Human, new FormationPoint(1500f, hostileZ), 100f, 0f, 1f, 0f));
                 var builder = CreateContextBuilder(null, null, Array.Empty<IEnemyCaptureObjectiveSource>(), locator, null, roster,
-                    catalog, registry, new VisionService(roster, fogEnabled: false),
+                    catalog, registry, new VisionService(roster, false, () => 0f),
                     owner, null, new TestHazards(), null, null, new EnemyStationPressureTracker(), CreateRecovery(roster));
                 BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
                 builder.Group.LocalOwnForce.AddNew(profile, false);
@@ -1355,7 +1355,7 @@ namespace EmpireAtWar.Tests.Editor
                     { IsUnit = false, IsMine = true };
                 locator.AddEntity(structure);
                 var builder = CreateContextBuilder(null, null, Array.Empty<IEnemyCaptureObjectiveSource>(), locator, null, roster,
-                    null, new TeamIntelRegistry(), new VisionService(roster, fogEnabled: false),
+                    null, new TeamIntelRegistry(), new VisionService(roster, false, () => 0f),
                     roster.Get(TestPlayers.Enemy), null, new TestHazards(), null, null, new EnemyStationPressureTracker(), CreateRecovery(roster));
                 BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
                 MethodInfo find = typeof(EnemyTargetFinder).GetMethod("FindRaidTarget", flags);
@@ -1396,7 +1396,7 @@ namespace EmpireAtWar.Tests.Editor
                     allied ? TestPlayers.Enemy : TestPlayers.Human, 2) { IsUnit = false, IsMine = true };
                 locator.AddEntity(mine);
                 locator.AddEntity(structure);
-                var vision = new VisionService(roster);
+                var vision = new VisionService(roster, true, () => 0f);
                 vision.Register(TestPlayers.Enemy, scoutView.transform, visible ? 200f : 20f);
                 var intel = new TeamIntelRegistry();
                 if (remembered)
@@ -1440,7 +1440,7 @@ namespace EmpireAtWar.Tests.Editor
                 if (target.IsUnit)
                     registry.Get(owner.Team).Report(new HostileSighting(1, UnitTypeId.Ship(ShipType.Venator),
                         TestPlayers.Human, new FormationPoint(10f, 0f), 1f, 0f, 1f, 0f));
-                VisionService vision = new VisionService(roster);
+                VisionService vision = new VisionService(roster, true, () => 0f);
                 vision.Register(owner.Id, scoutView.transform, 20f);
                 EnemyStrategicContextBuilder builder = CreateContextBuilder(
                     null, null, Array.Empty<IEnemyCaptureObjectiveSource>(), locator, null, roster, null, registry, vision, owner, null, new TestHazards(),
@@ -2613,7 +2613,7 @@ namespace EmpireAtWar.Tests.Editor
                     null, null, intel, owner, production, pressure, snapshot);
                 var builder = CreateContextBuilder(null, zones, Array.Empty<IEnemyCaptureObjectiveSource>(),
                     locator, game, roster, catalog, intel,
-                    new VisionService(roster, fogEnabled: false), owner, production, hazards,
+                    new VisionService(roster, false, () => 0f), owner, production, hazards,
                     heldZones, navigation, pressure, recovery, snapshot);
                 Assert.That(builder.AssessStation(ships), Is.False);
                 EnemyStrategicContext context = builder.CreateGroupBuilder().Build(ships);
@@ -3074,7 +3074,7 @@ namespace EmpireAtWar.Tests.Editor
                 var tracker = new EnemyStationPressureTracker();
                 var builder = CreateContextBuilder(null, null, Array.Empty<IEnemyCaptureObjectiveSource>(), locator, null, roster,
                     null,
-                    new TeamIntelRegistry(), new VisionService(roster, fogEnabled: false), owner,
+                    new TeamIntelRegistry(), new VisionService(roster, false, () => 0f), owner,
                     null, new TestHazards(), null, null, tracker, CreateRecovery(roster));
 
                 typeof(EnemyStrategicContextBuilder).GetMethod("BuildBaseThreat",
@@ -3122,7 +3122,7 @@ namespace EmpireAtWar.Tests.Editor
                 }
                 EnemyStrategicContextBuilder builder = CreateContextBuilder(
                     null, null, Array.Empty<IEnemyCaptureObjectiveSource>(), locator, null, roster, null,
-                    registry, new VisionService(roster, fogEnabled: false), owner,
+                    registry, new VisionService(roster, false, () => 0f), owner,
                     null, new TestHazards(), null, null, new EnemyStationPressureTracker(), CreateRecovery(roster));
                 MethodInfo buildThreat = typeof(EnemyStrategicContextBuilder)
                     .GetMethod("BuildBaseThreat", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -3199,7 +3199,7 @@ namespace EmpireAtWar.Tests.Editor
                 }
                 EnemyStrategicContextBuilder builder = CreateContextBuilder(
                     null, null, Array.Empty<IEnemyCaptureObjectiveSource>(), locator, null, roster, catalog,
-                    registry, new VisionService(roster, fogEnabled: condition == "hidden" || damagedRecently), owner,
+                    registry, new VisionService(roster, condition == "hidden" || damagedRecently, () => 0f), owner,
                     null, new TestHazards(), null, null, pressure, CreateRecovery(roster));
 
                 object target = typeof(EnemyStrategicContextBuilder)
@@ -3433,7 +3433,7 @@ namespace EmpireAtWar.Tests.Editor
                 intel.Report(new HostileSighting(3, fighter, TestPlayers.Human, new FormationPoint(3000f, 0f), 1f, 0f, 1f, 0f));
 
             var builder = CreateContextBuilder(null, null, Array.Empty<IEnemyCaptureObjectiveSource>(),
-                new EntityLocator(), null, roster, catalog, registry, new VisionService(roster, fogEnabled: false),
+                new EntityLocator(), null, roster, catalog, registry, new VisionService(roster, false, () => 0f),
                 owner, null, new TestHazards(), zones, null, new EnemyStationPressureTracker(), CreateRecovery(roster, zones));
             var ships = builder.Group.OwnShips;
             ships.Add(new FakeShip(destination, 4));
@@ -3941,7 +3941,7 @@ namespace EmpireAtWar.Tests.Editor
             var builder = CreateContextBuilder(new ShipService(), forPlanner ? new WithdrawalZones() : null, withMine
                     ? SiteObjectives(new SiteSource(new CaptureSiteStub(Vector3.zero)), roster)
                     : Array.Empty<IEnemyCaptureObjectiveSource>(),
-                locator, null, roster, catalog, intel, forPlanner ? new VisionService(roster, fogEnabled: false) : null,
+                locator, null, roster, catalog, intel, forPlanner ? new VisionService(roster, false, () => 0f) : null,
                 roster.Get(TestPlayers.Enemy), forPlanner ? new WithdrawalProduction() : null, new TestHazards(),
                 new ZoneSource(roster, isCentre ? 0 : -1, Vector3.zero) { HostileStrength = hostileStrength },
                 null, new EnemyStationPressureTracker(), null);
@@ -4210,7 +4210,7 @@ namespace EmpireAtWar.Tests.Editor
                 var builder = CreateContextBuilder(
                     new ShipService(), new WithdrawalZones(), Array.Empty<IEnemyCaptureObjectiveSource>(),
                     entities, gameData, roster, VenatorCatalog(),
-                    new TeamIntelRegistry(), new VisionService(roster, fogEnabled: false),
+                    new TeamIntelRegistry(), new VisionService(roster, false, () => 0f),
                     roster.Get(TestPlayers.Enemy), new WithdrawalProduction(), hazards, zones,
                     navigation, new EnemyStationPressureTracker(), CreateRecovery(roster, zones));
 
@@ -4262,7 +4262,7 @@ namespace EmpireAtWar.Tests.Editor
                 var builder = CreateContextBuilder(
                     new ShipService(), new WithdrawalZones(), Array.Empty<IEnemyCaptureObjectiveSource>(),
                     entities, gameData, roster, VenatorCatalog(),
-                    intelRegistry, new VisionService(roster, fogEnabled: false),
+                    intelRegistry, new VisionService(roster, false, () => 0f),
                     roster.Get(TestPlayers.Enemy), new WithdrawalProduction(), hazards, zones,
                     navigation, new EnemyStationPressureTracker(), CreateRecovery(roster, zones));
 
@@ -4335,7 +4335,7 @@ namespace EmpireAtWar.Tests.Editor
                 var builder = CreateContextBuilder(
                     new ShipService(), new WithdrawalZones(), Array.Empty<IEnemyCaptureObjectiveSource>(),
                     entities, gameData, roster, catalog,
-                    intel, new VisionService(roster, fogEnabled: false),
+                    intel, new VisionService(roster, false, () => 0f),
                     roster.Get(TestPlayers.Enemy), new WithdrawalProduction(), hazards, zones,
                     navigation, new EnemyStationPressureTracker(), CreateRecovery(roster, zones));
                 var ownShipsField = builder.Group.OwnShips;
@@ -4362,7 +4362,7 @@ namespace EmpireAtWar.Tests.Editor
             EntityLocator locator = new EntityLocator();
             EnemyStrategicContextBuilder builder = CreateContextBuilder(
                 null, null, sources ?? SiteObjectives(sites, roster), locator, null, roster, null,
-                new TeamIntelRegistry(), new VisionService(roster, fogEnabled: false),
+                new TeamIntelRegistry(), new VisionService(roster, false, () => 0f),
                 roster.Get(TestPlayers.Enemy), null, hazards, zones,
                 navigation, new EnemyStationPressureTracker(), CreateRecovery(roster, zones));
             List<IShipEntity> ships = builder.Group.OwnShips;

@@ -58,6 +58,10 @@ namespace EmpireAtWar.Platform.Assets
         public void BeginPreloadComponent<TComponent>(string key) where TComponent : Component =>
             BeginPreload<GameObject>(key);
 
+        // For a batch of prefabs of mixed component types (deferred unit views and wrecks); the caller still never
+        // handles a GameObject. Shares the cache entry LoadComponent reads.
+        public void BeginPreloadPrefab(string key) => BeginPreload<GameObject>(key);
+
         // A failed or cancelled batch releases every handle it started, so a later Load retries them.
         public async Awaitable CompletePreloadsAsync(CancellationToken cancellationToken)
         {

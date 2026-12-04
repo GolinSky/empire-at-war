@@ -61,7 +61,7 @@ namespace EmpireAtWar.Tests.Editor
             RecordingFactory factory = new RecordingFactory();
             PlayerRoster roster = TestPlayers.CreateDuel(difficulty);
             ShipAbilityService service = new ShipAbilityService(factory, roster,
-                new VisionService(roster, fogEnabled: false));
+                new VisionService(roster, false, () => 0f));
             EnemyShipAbilityController controller = CreateController(entities, roster, service);
 
             controller.Tick();
@@ -80,7 +80,7 @@ namespace EmpireAtWar.Tests.Editor
             RecordingFactory factory = new RecordingFactory();
             PlayerRoster roster = TestPlayers.CreateDuel(EnemyAiDifficulty.UltraHard);
             ShipAbilityService service = new ShipAbilityService(factory, roster,
-                new VisionService(roster, fogEnabled: false));
+                new VisionService(roster, false, () => 0f));
             EnemyShipAbilityController controller = CreateController(entities, roster, service);
 
             controller.Tick();
@@ -101,7 +101,7 @@ namespace EmpireAtWar.Tests.Editor
             RecordingFactory factory = new RecordingFactory(() => entities.AddEntity(reinforcement));
             PlayerRoster roster = TestPlayers.CreateDuel(EnemyAiDifficulty.UltraHard);
             ShipAbilityService service = new ShipAbilityService(factory, roster,
-                new VisionService(roster, fogEnabled: false));
+                new VisionService(roster, false, () => 0f));
             EnemyShipAbilityController controller = CreateController(entities, roster, service);
 
             Assert.DoesNotThrow(controller.Tick);
@@ -125,7 +125,7 @@ namespace EmpireAtWar.Tests.Editor
             }
             PlayerRoster roster = TestPlayers.CreateDuel(EnemyAiDifficulty.UltraHard);
             ShipAbilityService service = new ShipAbilityService(new RecordingFactory(), roster,
-                new VisionService(roster, fogEnabled: false));
+                new VisionService(roster, false, () => 0f));
             EnemyShipAbilityController controller = CreateController(entities, roster, service);
 
             controller.Tick();
@@ -157,7 +157,7 @@ namespace EmpireAtWar.Tests.Editor
                 TargetedFactory factory = new TargetedFactory();
                 PlayerRoster roster = TestPlayers.CreateDuel(EnemyAiDifficulty.UltraHard);
                 ShipAbilityService service = new ShipAbilityService(factory, roster,
-                    new VisionService(roster, fogEnabled: false));
+                    new VisionService(roster, false, () => 0f));
                 EnemyShipAbilityController controller = CreateController(entities, roster, service);
 
                 controller.Tick();
@@ -187,7 +187,7 @@ namespace EmpireAtWar.Tests.Editor
             entities.AddEntity(caster.Entity);
             PlayerRoster roster = TestPlayers.CreateDuel(EnemyAiDifficulty.UltraHard);
             ShipAbilityService service = new ShipAbilityService(new RecordingFactory(), roster,
-                new VisionService(roster, fogEnabled: false));
+                new VisionService(roster, false, () => 0f));
             EnemyShipAbilityController controller = CreateController(entities, roster, service);
             Assert.That(service.TryActivate(caster, caster.Slots[0].Id, null), Is.True);
 
@@ -213,7 +213,7 @@ namespace EmpireAtWar.Tests.Editor
             RecordingFactory factory = new RecordingFactory();
             PlayerRoster roster = TestPlayers.CreateDuel(EnemyAiDifficulty.UltraHard);
             ShipAbilityService service = new ShipAbilityService(factory, roster,
-                new VisionService(roster, fogEnabled: false));
+                new VisionService(roster, false, () => 0f));
             EnemyShipAbilityController controller = CreateController(entities, roster, service);
 
             controller.Tick();

@@ -67,9 +67,10 @@ namespace EmpireAtWar.Composition
         private static void RegisterDiagnostics(IContainerBuilder builder, Transform root)
         {
             builder.Register<NetworkStatsCollector>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            GameObject overlayRoot = new GameObject(nameof(NetworkStatusOverlayView));
-            overlayRoot.transform.SetParent(root, false);
-            builder.RegisterComponent(overlayRoot.AddComponent<NetworkStatusOverlayView>());
+            // The overlay only draws (OnGUI); nothing consumes it, so resolving it once creates it.
+            builder.RegisterComponentOnNewGameObject<NetworkStatusOverlayView>(Lifetime.Scoped,
+                nameof(NetworkStatusOverlayView)).UnderTransform(root);
+            builder.RegisterBuildCallback(resolver => resolver.Resolve<NetworkStatusOverlayView>());
         }
 
         private static void RegisterClient(IContainerBuilder builder)

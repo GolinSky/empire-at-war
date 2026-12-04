@@ -347,7 +347,7 @@ namespace EmpireAtWar.Tests.Editor
             var intelRegistry = new TeamIntelRegistry();
             var entities = new EntityLocator();
             var snapshot = new AiWorldSnapshot(entities);
-            var vision = new VisionService(roster, fogEnabled: false);
+            var vision = new VisionService(roster, false, () => 0f);
             var service = new TeamHostileIntelService(entities, vision, roster, intelRegistry, snapshot);
             snapshot.Initialize();
             service.Initialize();
@@ -410,7 +410,7 @@ namespace EmpireAtWar.Tests.Editor
             var navigation = new ShipNavigationService(new TestObstacles(), new TestHazards(), new OfflineSession(PlayerId.None),
                 new BattleClock(null));
             var patrol = new EnemyPatrolService(intelRegistry, owner, new MapModel(), zones,
-                Array.Empty<ICaptureSiteDirectory>(), new VisionService(roster, fogEnabled: false),
+                Array.Empty<ICaptureSiteDirectory>(), new VisionService(roster, false, () => 0f),
                 new BattleAreaService(roster), entities, roster, snapshot);
             patrol.Memory.NextSampleTime = float.PositiveInfinity;
             var orders = new TestOrderService();
@@ -423,7 +423,7 @@ namespace EmpireAtWar.Tests.Editor
             var builder = new EnemyStrategicContextBuilder(shipService, zoneSystem,
                 Array.Empty<IEnemyCaptureObjectiveSource>(), entities, game, roster,
                 new ForceCompositionBuilder(entities, catalog, snapshot), intelRegistry,
-                new VisionService(roster, fogEnabled: false), owner, production, new TestHazards(), zones,
+                new VisionService(roster, false, () => 0f), owner, production, new TestHazards(), zones,
                 navigation, pressure, recovery, snapshot, new TeamAiPictureRegistry(intelRegistry, roster, zones, catalog, snapshot), new EnemyFactionModel(null, null),
                 new PlayerRegistry());
             var commander = new EnemyUnitCommander(shipService, zoneSystem, entities, game, orders,

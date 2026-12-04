@@ -31,7 +31,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             _root = new GameObject(nameof(ReinforcementSpawnRuleTests));
             PlayerRoster roster = TestPlayers.CreateTeamGame();
-            _vision = new VisionService(roster);
+            _vision = new VisionService(roster, true, () => 0f);
             _blockers = new BattleAreaService(roster);
             _clearance = new FixedClearance();
             _structureClearance = new FixedStructureClearance();

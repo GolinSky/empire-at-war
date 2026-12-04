@@ -26,13 +26,6 @@ namespace EmpireAtWar.Battle.Flow
     // for the packed first-use waits measured above a frame. Restores and simulations need every prefab up front.
     public static class BattleAssetPreload
     {
-        private static readonly string[] UI_KEYS =
-        {
-            "UiService", "FadeUi", "PerformanceOverlayUi", "CoreGameUi", "ProductionUi", "ShipBuildUi", "ShipUi",
-            "ShipGroupUi", "ControlGroupUi", "EconomyUi", "MiniMapUi", "ReinforcementUi", "UnitOrderFeedbackUi",
-            "FocusFireCounterUi",
-            "TooltipUi", "PauseMenuUi", "SettingsUi", "SaveBrowserUi", "EndGameUi", "HeroUi", "MarkerRadialUi"
-        };
         private static readonly MiningFacilityType[] MINING_FACILITIES =
             { MiningFacilityType.CommonMiner, MiningFacilityType.AsteroidMiner, MiningFacilityType.TibannaGasStation };
 
@@ -47,24 +40,24 @@ namespace EmpireAtWar.Battle.Flow
             BeginStructureData(assets);
             foreach (FactionType faction in Factions(battle))
             {
-                assets.BeginPreload<GameObject>(SpaceStationAssets.GetViewKey(faction));
+                assets.BeginPreloadComponent<SpaceStation>(SpaceStationAssets.GetViewKey(faction));
                 foreach (ShipType ship in factions.Get(faction).Ships.Keys)
                 {
                     assets.BeginPreload<ShipData>(ships.GetShipDataPath(ship));
-                    if (PreloadShipViewBeforeRunning(ship)) assets.BeginPreload<GameObject>(ShipAssets.GetViewKey(ship));
+                    if (PreloadShipViewBeforeRunning(ship)) assets.BeginPreloadComponent<Ship>(ShipAssets.GetViewKey(ship));
                 }
             }
-            foreach (string key in PreviewKeys(assets, battle, factions)) assets.BeginPreload<GameObject>(key);
+            foreach (string key in PreviewKeys(assets, battle, factions)) assets.BeginPreloadComponent<UnitSpawnView>(key);
             await assets.CompletePreloadsAsync(cancellationToken);
 
             foreach (SquadronType squadron in Squadrons(assets, battle))
             {
                 assets.BeginPreload<SquadronData>(SquadronAssets.GetDataKey(squadron));
-                assets.BeginPreload<GameObject>(SquadronAssets.GetViewKey(squadron));
+                assets.BeginPreloadComponent<Squadron>(SquadronAssets.GetViewKey(squadron));
             }
             if (restoresSave || battle.Mode == GameMode.BattleSimulation)
             {
-                foreach (string key in DeferredPrefabKeys(assets, battle)) assets.BeginPreload<GameObject>(key);
+                foreach (string key in DeferredPrefabKeys(assets, battle)) assets.BeginPreloadPrefab(key);
             }
             await assets.CompletePreloadsAsync(cancellationToken);
         }
@@ -166,7 +159,7 @@ namespace EmpireAtWar.Battle.Flow
             assets.BeginPreload<ReinforcementData>(nameof(ReinforcementData));
             assets.BeginPreload<MatchupRules>(nameof(MatchupRules));
             // Same batch as before; MiniMapData now starts one slot earlier (loads in a batch run concurrently).
-            ui.BeginShared(assets);
+            ui.BeginShared(assets, battle.Mode);
             assets.BeginPreload<ShipAbilityCatalog>(nameof(ShipAbilityCatalog));
             assets.BeginPreload<CameraData>(nameof(CameraData));
             assets.BeginPreload<CinematicCameraData>(nameof(CinematicCameraData));
@@ -174,14 +167,7 @@ namespace EmpireAtWar.Battle.Flow
             assets.BeginPreload<SuperWeaponData>(nameof(SuperWeaponData));
             assets.BeginPreload<EconomyData>(nameof(EconomyData));
             assets.BeginPreload<CaptureSiteData>(nameof(CaptureSiteData));
-            foreach (string key in UI_KEYS) assets.BeginPreload<GameObject>(key);
-            if (battle.Mode == GameMode.Survival)
-            {
-                assets.BeginPreload<SurvivalWaveData>(nameof(SurvivalWaveData));
-                assets.BeginPreload<GameObject>("SurvivalHudUi");
-            }
-            if (battle.Mode == GameMode.BattleSimulation)
-                assets.BeginPreload<GameObject>("SimulationHudUi");
+            if (battle.Mode == GameMode.Survival) assets.BeginPreload<SurvivalWaveData>(nameof(SurvivalWaveData));
         }
 
         internal static IEnumerable<string> PlatformDataKeys()
@@ -193,8 +179,8 @@ namespace EmpireAtWar.Battle.Flow
         // BattleScope reads the basic platform and facility colliders while it builds.
         private static void BeginStructureData(CachedAssetService assets)
         {
-            assets.BeginPreload<GameObject>("DefendPlatformView");
-            assets.BeginPreload<GameObject>("MiningFacilityView");
+            assets.BeginPreloadComponent<DefendPlatform>(DefendPlatformAssets.GetViewName(DefendPlatformType.Xq6));
+            assets.BeginPreloadComponent<MiningFacility>(MiningFacilityAssets.GetViewKey(MiningFacilityType.CommonMiner));
             foreach (MiningFacilityType type in MINING_FACILITIES)
                 assets.BeginPreload<MiningFacilityData>(MiningFacilityAssets.GetDataKey(type));
             foreach (string key in PlatformDataKeys()) assets.BeginPreload<DefendPlatformData>(key);

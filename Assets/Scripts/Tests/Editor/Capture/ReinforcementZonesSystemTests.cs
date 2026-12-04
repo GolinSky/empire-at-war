@@ -27,7 +27,7 @@ namespace EmpireAtWar.Tests.Editor
             GameObject root = new GameObject(nameof(ReinforcementZonesSystemTests));
             ReinforcementZoneData data = ScriptableObject.CreateInstance<ReinforcementZoneData>();
             PlayerRoster roster = TestPlayers.CreateTeamGame();
-            VisionService vision = new VisionService(roster);
+            VisionService vision = new VisionService(roster, true, () => 0f);
             BattleAreaService blockers = new BattleAreaService(roster);
             try
             {
@@ -140,7 +140,7 @@ namespace EmpireAtWar.Tests.Editor
             GameObject root = new GameObject(nameof(ReinforcementZonesSystemTests));
             ReinforcementZoneData data = ScriptableObject.CreateInstance<ReinforcementZoneData>();
             PlayerRoster roster = TestPlayers.CreateTeamGame();
-            VisionService vision = new VisionService(roster);
+            VisionService vision = new VisionService(roster, true, () => 0f);
             BattleAreaService blockers = new BattleAreaService(roster);
             try
             {
@@ -294,7 +294,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             GameObject root = new GameObject(nameof(ReinforcementZonesSystemTests));
             ReinforcementZoneData data = ScriptableObject.CreateInstance<ReinforcementZoneData>();
-            VisionService vision = new VisionService(TestPlayers.CreateTeamGame());
+            VisionService vision = new VisionService(TestPlayers.CreateTeamGame(), true, () => 0f);
             try
             {
                 SetField(data, "<RelaySpawnBlockRadius>k__BackingField", 1234f);
@@ -323,7 +323,7 @@ namespace EmpireAtWar.Tests.Editor
             GameObject root = new GameObject(nameof(ReinforcementZonesSystemTests));
             ReinforcementZoneData data = ScriptableObject.CreateInstance<ReinforcementZoneData>();
             PlayerRoster roster = TestPlayers.CreateTeamGame();
-            VisionService vision = new VisionService(roster);
+            VisionService vision = new VisionService(roster, true, () => 0f);
             BattleAreaService blockers = new BattleAreaService(roster);
             try
             {
@@ -387,7 +387,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             GameObject root = new GameObject(nameof(ReinforcementZonesSystemTests));
             ReinforcementZoneData data = ScriptableObject.CreateInstance<ReinforcementZoneData>();
-            VisionService vision = new VisionService(TestPlayers.CreateTeamGame());
+            VisionService vision = new VisionService(TestPlayers.CreateTeamGame(), true, () => 0f);
             try
             {
                 ReinforcementZonesSystem system = CreateSystem(root, data,
@@ -420,7 +420,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             GameObject root = new GameObject(nameof(ReinforcementZonesSystemTests));
             ReinforcementZoneData data = ScriptableObject.CreateInstance<ReinforcementZoneData>();
-            VisionService vision = new VisionService(TestPlayers.CreateTeamGame());
+            VisionService vision = new VisionService(TestPlayers.CreateTeamGame(), true, () => 0f);
             try
             {
                 ReinforcementZoneComponent zone = CreateZone(root.transform, TestPlayers.Human, true, Vector3.zero);
@@ -481,7 +481,7 @@ namespace EmpireAtWar.Tests.Editor
 
         private static ReinforcementZonesSystem CreateSystem(GameObject root,
             ReinforcementZoneData data, BattleAreaService blockers, params ReinforcementZoneComponent[] zones)
-            => CreateSystem(root, data, blockers, new VisionService(TestPlayers.CreateTeamGame()), zones);
+            => CreateSystem(root, data, blockers, new VisionService(TestPlayers.CreateTeamGame(), true, () => 0f), zones);
 
         private static ReinforcementZonesSystem CreateSystem(GameObject root,
             ReinforcementZoneData data, BattleAreaService blockers, VisionService vision,

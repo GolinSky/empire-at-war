@@ -38,7 +38,7 @@ namespace EmpireAtWar.Tests.Weapon
             _shot = weaponObject.AddComponent<BoltShot>();
             typeof(WeaponComponent).GetField("_attackCoordinator", PRIVATE_INSTANCE).SetValue(_weapon, _coordinator);
             typeof(WeaponComponent).GetField("_visionService", PRIVATE_INSTANCE)
-                .SetValue(_weapon, new VisionService(TestPlayers.CreateDuel(), false));
+                .SetValue(_weapon, new VisionService(TestPlayers.CreateDuel(), false, () => 0f));
             typeof(WeaponComponent).GetField("_viewTransform", PRIVATE_INSTANCE).SetValue(_weapon, weaponObject.transform);
         }
 

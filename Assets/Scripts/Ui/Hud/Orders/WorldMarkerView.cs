@@ -5,6 +5,8 @@ namespace EmpireAtWar.Ui.Hud.Orders
 {
     public sealed class WorldMarkerView : MonoBehaviour
     {
+        private static readonly int COLOR_ID = Shader.PropertyToID("_Color");
+
         [SerializeField] private Transform billboard;
         [SerializeField] private SpriteRenderer frame;
         [SerializeField] private SpriteRenderer glyph;
@@ -38,7 +40,7 @@ namespace EmpireAtWar.Ui.Hud.Orders
             Color color = _color; color.a *= alpha;
             frame.color = color; glyph.color = color;
             Color senderColor = _senderColor; senderColor.a *= alpha; sender.color = senderColor;
-            _properties.SetColor("_Color", color);
+            _properties.SetColor(COLOR_ID, color);
             ringRenderer.SetPropertyBlock(_properties);
             ring.localRotation = Quaternion.Euler(0f, age * 15f, 0f);
             beam.startColor = color * new Color(1f, 1f, 1f, 0.2f); beam.endColor = color;

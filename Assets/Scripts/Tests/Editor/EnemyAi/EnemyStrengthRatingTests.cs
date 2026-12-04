@@ -381,7 +381,7 @@ namespace EmpireAtWar.Tests.Editor
                 Roster = roster;
                 _views = views;
                 World = new AiWorldSnapshot(Locator);
-                Vision = new VisionService(roster, fogEnabled: false);
+                Vision = new VisionService(roster, false, () => 0f);
                 var zones = new EmptyZones();
                 Builder = new EnemyStrategicContextBuilder(null, null, Array.Empty<IEnemyCaptureObjectiveSource>(),
                     Locator, null, roster, new ForceCompositionBuilder(Locator, catalog, World), Intel, Vision,

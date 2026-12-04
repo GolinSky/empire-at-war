@@ -29,7 +29,7 @@ namespace EmpireAtWar.Tests.Editor
                 entities.AddEntity(squadron);
                 IStoppableShipAbility ability = (IStoppableShipAbility)new FighterCoordinationSettings().CreateAbility(
                     new ShipAbilityDependencies(entities, TestPlayers.CreateTeamGame(), null, null, null,
-                        new VisionService(TestPlayers.CreateTeamGame(), fogEnabled: false),
+                        new VisionService(TestPlayers.CreateTeamGame(), false, () => 0f),
                         new OfflineSession(TestPlayers.Human), null, null, null));
 
                 ability.Start(caster, new ShipAbilityDefinition(), null);
@@ -55,7 +55,7 @@ namespace EmpireAtWar.Tests.Editor
                 var entities = new EntityLocator();
                 entities.AddEntity(ally);
                 var dependencies = new ShipAbilityDependencies(entities, TestPlayers.CreateTeamGame(), null, null, null,
-                    new VisionService(TestPlayers.CreateTeamGame(), fogEnabled: false),
+                    new VisionService(TestPlayers.CreateTeamGame(), false, () => 0f),
                     new OfflineSession(TestPlayers.Human), null, null, null);
                 var settings = new FighterCoordinationSettings();
                 IStoppableShipAbility first = (IStoppableShipAbility)settings.CreateAbility(dependencies);

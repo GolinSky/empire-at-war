@@ -36,7 +36,7 @@ namespace EmpireAtWar.Tests.Editor
             _root = new GameObject(nameof(ShipSpawnPointsTests));
             _data = ScriptableObject.CreateInstance<ReinforcementZoneData>();
             _roster = TestPlayers.CreateTeamGame();
-            _vision = new VisionService(_roster);
+            _vision = new VisionService(_roster, true, () => 0f);
         }
 
         [TearDown]

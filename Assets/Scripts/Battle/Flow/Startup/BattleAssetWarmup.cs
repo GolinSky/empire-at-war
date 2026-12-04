@@ -49,7 +49,7 @@ namespace EmpireAtWar.Battle.Flow
                 for (int start = 0; start < keys.Count; start += MAX_IN_FLIGHT)
                 {
                     int end = Math.Min(start + MAX_IN_FLIGHT, keys.Count);
-                    for (int index = start; index < end; index++) _assets.BeginPreload<GameObject>(keys[index]);
+                    for (int index = start; index < end; index++) _assets.BeginPreloadPrefab(keys[index]);
                     await _assets.CompletePreloadsAsync(cancellationToken);
                 }
             }

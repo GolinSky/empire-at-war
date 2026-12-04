@@ -72,7 +72,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             PlayerRoster roster = TestPlayers.CreateDuel();
             // The enemy sees the whole test map, so only clearance, relays and bounds decide placement.
-            VisionService vision = new VisionService(roster);
+            VisionService vision = new VisionService(roster, true, () => 0f);
             vision.Register(TestPlayers.Enemy, _root.transform, 100000f);
             StructureSpawnClearance structureClearance =
                 new StructureSpawnClearance(new LayersStub(), new[] { _structurePrefab });

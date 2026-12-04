@@ -42,7 +42,7 @@ namespace EmpireAtWar.Tests.Editor
             _catalog = ScriptableObject.CreateInstance<ShipAbilityCatalog>();
             _entities = new EntityLocator();
             PlayerRoster roster = TestPlayers.CreateDuel();
-            _service = new ShipAbilityService(new BeamFactory(), roster, new VisionService(roster, fogEnabled: false));
+            _service = new ShipAbilityService(new BeamFactory(), roster, new VisionService(roster, false, () => 0f));
             var clock = new BattleClock(new SkirmishStateModel());
             _combat = new AutoPowerCombatSnapshot(_entities, roster, _service, null, null, _catalog, clock);
             _targets = new AbilityTargetCoordinator(_entities, _service, _combat, _catalog, clock);

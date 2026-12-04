@@ -1,5 +1,7 @@
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.DefendPlatforms;
+using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Entities.Squadrons;
@@ -33,8 +35,8 @@ namespace EmpireAtWar.Composition
             builder.Register<StructureSpawnClearance>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf()
                 .WithParameter(new[]
                 {
-                    assets.LoadComponent<BoxCollider>("DefendPlatformView"),
-                    assets.LoadComponent<BoxCollider>("MiningFacilityView")
+                    assets.LoadComponent<BoxCollider>(DefendPlatformAssets.GetViewName(DefendPlatformType.Xq6)),
+                    assets.LoadComponent<BoxCollider>(MiningFacilityAssets.GetViewKey(MiningFacilityType.CommonMiner))
                 });
         }
     }

@@ -294,7 +294,7 @@ namespace EmpireAtWar.Tests.Weapon
             using TargetSelectionCapture capture = new TargetSelectionCapture();
             HealthStub health = new HealthStub();
             HardPointStub unit = Unit(Vector3.zero);
-            VisionService vision = new VisionService(TestPlayers.CreateTeamGame());
+            VisionService vision = new VisionService(TestPlayers.CreateTeamGame(), true, () => 0f);
             Transform source = Unit(Vector3.zero).Transform;
             vision.Register(TestPlayers.Human, source, 10f);
             Entity entity = new Entity(health, null,
@@ -325,7 +325,7 @@ namespace EmpireAtWar.Tests.Weapon
             CombatModifiers modifiers = new CombatModifiers();
             FogStub fog = new FogStub { Hidden = false };
             HardPointStub unit = Unit(Vector3.zero);
-            VisionService vision = new VisionService(TestPlayers.CreateTeamGame());
+            VisionService vision = new VisionService(TestPlayers.CreateTeamGame(), true, () => 0f);
             Transform source = Unit(Vector3.zero).Transform;
             vision.Register(TestPlayers.Enemy, source, 10f);
             Entity entity = new Entity(health, null,
@@ -386,7 +386,7 @@ namespace EmpireAtWar.Tests.Weapon
                 new IEntityFacade[] { new CombatModifiersFacade(modifiers), new EntityTransformFacade(unit.Transform), footprint },
                 TestPlayers.Enemy, 7, Array.Empty<IPooledEntityEvents>());
             TargetGroup group = new TargetGroup(health, null, unit, entity);
-            VisionService vision = new VisionService(TestPlayers.CreateTeamGame());
+            VisionService vision = new VisionService(TestPlayers.CreateTeamGame(), true, () => 0f);
             Transform source = Unit(Vector3.zero).Transform;
             vision.Register(TestPlayers.Human, source, 100f);
 

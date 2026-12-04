@@ -103,7 +103,7 @@ namespace EmpireAtWar.Tests.Editor
                 FakeHealth health = new FakeHealth(source.transform, false);
                 FakeEntity station = new FakeEntity(new PlayerBaseFacade(), health, owner, 100);
                 if (registerBeforeInitialize) locator.AddEntity(station);
-                VisionService vision = new VisionService(roster);
+                VisionService vision = new VisionService(roster, true, () => 0f);
                 MapLayout layout = new MapLayout(
                     new Dictionary<PlayerId, Vector3>
                     {

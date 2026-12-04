@@ -22,9 +22,7 @@ namespace EmpireAtWar.Battle.Vision
         public float FiringRevealSeconds { get; }
         public IReadOnlyList<OwnedCircle> Sources => _sources.Circles;
 
-        public VisionService(IPlayerRelations relations, bool fogEnabled = true, float firingRevealSeconds = 5f)
-            : this(relations, fogEnabled, () => Time.time, firingRevealSeconds) { }
-
+        // time = battle seconds (FogModule passes BattleClock.Elapsed); reveals expire on that clock.
         public VisionService(IPlayerRelations relations, bool fogEnabled, Func<float> time, float firingRevealSeconds = 5f)
         {
             _relations = relations;

@@ -28,7 +28,7 @@ namespace EmpireAtWar.Tests.Editor
             ShipAbilityDependencies dependencies = new ShipAbilityDependencies(
                 new EntityLocator(), TestPlayers.CreateDuel(), new ImpactEffects(null, null),
                 AssetDatabase.LoadAssetAtPath<WeaponsData>("Assets/Settings/Data/Models/Weapon/WeaponsData.asset"),
-                null, new VisionService(TestPlayers.CreateDuel(), fogEnabled: false),
+                null, new VisionService(TestPlayers.CreateDuel(), false, () => 0f),
                 new OfflineSession(TestPlayers.Human), new BattleAreaService(TestPlayers.CreateDuel()),
                 new GravityWellEffects(TestPlayers.CreateDuel(), new OfflineSession(TestPlayers.Human), null), null);
             IShipAbilityFactory factory = new ShipAbilityFactory(dependencies);

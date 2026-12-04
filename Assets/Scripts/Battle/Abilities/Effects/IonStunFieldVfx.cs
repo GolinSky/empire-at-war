@@ -10,6 +10,8 @@ namespace EmpireAtWar.Battle.Abilities
 
         private const float ARC_REFRESH_INTERVAL = 0.065f;
 
+        private static readonly int OPACITY_ID = Shader.PropertyToID("_Opacity");
+
         private readonly ITimer _arcRefreshTimer = TimerFactory.ConstructTimer(ARC_REFRESH_INTERVAL);
 
         [SerializeField] private MeshRenderer shimmer;
@@ -59,7 +61,7 @@ namespace EmpireAtWar.Battle.Abilities
             }
 
             SetVisible(true);
-            _properties.SetFloat("_Opacity", _intensity);
+            _properties.SetFloat(OPACITY_ID, _intensity);
             shimmer.SetPropertyBlock(_properties);
             bool refresh = _arcRefreshTimer.IsComplete;
             if (refresh) _arcRefreshTimer.StartTimer();

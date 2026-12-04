@@ -43,7 +43,7 @@ namespace EmpireAtWar.Tests.Editor
 
             ShipAbilityDefinition definition = Catalog().Get(save.Id);
             var slot = new ShipAbilitySlot(null, definition, save.Id);
-            new ShipAbilityService(null, null, new VisionService(null, fogEnabled: false)).Restore(slot, save.State, save.TimeLeft);
+            new ShipAbilityService(null, null, new VisionService(null, false, () => 0f)).Restore(slot, save.State, save.TimeLeft);
 
             Assert.That(slot.State, Is.EqualTo(ShipAbilityState.Recovering));
             Assert.That(slot.TimeLeft, Is.EqualTo(83.5f));

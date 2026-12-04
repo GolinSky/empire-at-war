@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using System.Text.RegularExpressions;
-using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Ui.Base;
 using NUnit.Framework;
 using UnityEditor;
@@ -20,8 +18,10 @@ namespace EmpireAtWar.Tests.Editor
         // UiController and UiService forward their own generic parameter; it names no prefab.
         private const string FORWARDED_GENERIC = "TUi";
         private static readonly Regex CREATE_UI_CALL = new Regex(@"CreateUi<(\w+)>\(\)");
-        private static readonly Regex UI_PRELOAD_CALL =
-            new Regex(@"BeginPreload<GameObject>\((?:nameof\((\w+)\)|""(\w+Ui)"")\)");
+        // Prefab preloads by component type: BeginPreloadComponent<T>(nameof(X)); the key must name T.
+        private static readonly Regex UI_PRELOAD_CALL = new Regex(@"BeginPreloadComponent<(\w+)>\(nameof\((\w+)\)\)");
+        // UiBattlePreload preloads every battle screen; at least this many keys prove the scan still matches.
+        private const int MIN_PRELOAD_KEYS = 20;
 
         [Test]
         public void EveryCreateUiCallSite_ResolvesToAPrefabCarryingThatUi()
@@ -41,27 +41,21 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void EveryUiPreloadKey_ResolvesToAPrefabCarryingTheNamedComponent()
         {
-            Dictionary<string, string> keys = BattleUiKeys().ToDictionary(key => key, _ => "BattleAssetPreload.UI_KEYS");
+            Dictionary<string, string> keys = new Dictionary<string, string>();
             foreach (RenameSafetyLookup.SourceMatch site in RenameSafetyLookup.ScanProductionSources(UI_PRELOAD_CALL))
             {
-                string key = site.Match.Groups[1].Success ? site.Match.Groups[1].Value : site.Match.Groups[2].Value;
-                keys[key] = site.Location;
+                Assert.That(site.Match.Groups[2].Value, Is.EqualTo(site.Match.Groups[1].Value),
+                    $"{site.Location}: the preload key must name the preloaded component.");
+                keys[site.Match.Groups[2].Value] = site.Location;
             }
-            Assert.That(keys.Count, Is.GreaterThan(BattleUiKeys().Length), "Preload call sites were not found.");
+            Assert.That(keys.Count, Is.GreaterThanOrEqualTo(MIN_PRELOAD_KEYS), "Preload call sites were not found.");
 
             foreach (KeyValuePair<string, string> pair in keys)
             {
-                // A string key must still name a class: renaming the class without the key leaves a stale preload.
+                // The key names a class: renaming the class without its Addressables entry leaves a stale preload.
                 Type componentType = RenameSafetyLookup.FindProductionType(pair.Key, typeof(MonoBehaviour), pair.Value);
                 AssertPrefabCarries(pair.Key, componentType, pair.Value);
             }
-        }
-
-        private static string[] BattleUiKeys()
-        {
-            FieldInfo field = typeof(BattleAssetPreload).GetField("UI_KEYS", BindingFlags.Static | BindingFlags.NonPublic);
-            Assert.That(field, Is.Not.Null, "BattleAssetPreload.UI_KEYS moved; update this test.");
-            return (string[])field.GetValue(null);
         }
 
         private static void AssertPrefabCarries(string key, Type componentType, string location)

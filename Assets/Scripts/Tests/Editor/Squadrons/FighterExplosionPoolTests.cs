@@ -21,7 +21,7 @@ namespace EmpireAtWar.Tests.Editor
         public void SetUp()
         {
             PlayerRoster roster = TestPlayers.CreateDuel();
-            VisionService vision = new VisionService(roster);
+            VisionService vision = new VisionService(roster, true, () => 0f);
             GameObject visionSource = Track(new GameObject("VisionSource"));
             vision.Register(TestPlayers.Human, visionSource.transform, VISION_RADIUS);
 

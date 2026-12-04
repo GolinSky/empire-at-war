@@ -17,6 +17,7 @@ namespace EmpireAtWar.Platform.Audio
         LateTick = LifecycleOrders.SHIP_SFX_LATE_TICK, Dispose = LifecycleOrders.SHIP_SFX_DISPOSE)]
     public sealed class ShipSfxService : IShipSfxService, IWorldSfxService, ITickable, ILateTickable, IOrderedDisposable
     {
+        private const string SFX_DUCK_VOLUME_PARAMETER = "SfxDuckVolume";
         private const float MIN_AUDIBLE_GAIN = 0.01f;
         private const float FADE_TIME = 0.04f;
         private const float LOOP_LEASE = 0.12f;
@@ -91,7 +92,7 @@ namespace EmpireAtWar.Platform.Audio
             _disposed = true;
             for (int i = 0; i < _slots.Length; i++) Stop(i);
             _audioService.Stop(_sources.Voice);
-            _mixer.SetFloat("SfxDuckVolume", 0f);
+            _mixer.SetFloat(SFX_DUCK_VOLUME_PARAMETER,0f);
             _music.SetVoiceDucking(false);
             _audioService.SetGamePaused(false);
         }
@@ -323,7 +324,7 @@ namespace EmpireAtWar.Platform.Audio
             bool voiceDucking = _sources.Voice.isPlaying || _interfaceSfx.IsAnnouncing;
             if (!_hasDuckState || voiceDucking != _voiceDucking)
             {
-                _mixer.SetFloat("SfxDuckVolume", voiceDucking ? 20f * Mathf.Log10(_data.VoiceDuckGain) : 0f);
+                _mixer.SetFloat(SFX_DUCK_VOLUME_PARAMETER,voiceDucking ? 20f * Mathf.Log10(_data.VoiceDuckGain) : 0f);
                 _music.SetVoiceDucking(voiceDucking);
                 _voiceDucking = voiceDucking;
                 _hasDuckState = true;

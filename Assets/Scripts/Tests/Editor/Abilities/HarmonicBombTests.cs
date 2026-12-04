@@ -79,7 +79,7 @@ namespace EmpireAtWar.Tests.Editor
         public void DetonationDamagesEachHostileMemberInsideTheSphereOncePerBomb()
         {
             PlayerRoster roster = TestPlayers.CreateTeamGame();
-            VisionService vision = new VisionService(roster, false);
+            VisionService vision = new VisionService(roster, false, () => 0f);
             DetonationAudio audio = new DetonationAudio();
             _bombs = CreateService(roster, vision, audio);
             ShipAbilityDefinition definition = AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>(
@@ -128,7 +128,7 @@ namespace EmpireAtWar.Tests.Editor
         public void AutomaticDropCountsOnlyVisibleLiveHostileMembersInsideTheRadius()
         {
             PlayerRoster roster = TestPlayers.CreateTeamGame();
-            VisionService vision = new VisionService(roster);
+            VisionService vision = new VisionService(roster, true, () => 0f);
             _bombs = CreateService(roster, vision, new DetonationAudio());
             // The last fighter sits outside the 40 m radar, so it is never visible.
             Wing enemy = AddWing(TestPlayers.Enemy, 1f, 15f, 35f, 45f);
@@ -153,7 +153,7 @@ namespace EmpireAtWar.Tests.Editor
         public void ThrowingDamageCallback_NextBombDoesNotReplayTheOldHits()
         {
             PlayerRoster roster = TestPlayers.CreateTeamGame();
-            VisionService vision = new VisionService(roster, false);
+            VisionService vision = new VisionService(roster, false, () => 0f);
             _bombs = CreateService(roster, vision, new DetonationAudio());
             ShipAbilityDefinition definition = AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>(
                 "Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(ShipAbilityId.HarmonicBomb);
@@ -182,7 +182,7 @@ namespace EmpireAtWar.Tests.Editor
         public void DetonationHitsEveryHostileShipWhoseHullReachesTheBlast()
         {
             PlayerRoster roster = TestPlayers.CreateTeamGame();
-            VisionService vision = new VisionService(roster, false);
+            VisionService vision = new VisionService(roster, false, () => 0f);
             _bombs = CreateService(roster, vision, new DetonationAudio());
             ShipAbilityDefinition definition = AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>(
                 "Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(ShipAbilityId.HarmonicBomb);
@@ -299,7 +299,7 @@ namespace EmpireAtWar.Tests.Editor
         private (ShipAbilityDefinition, HarmonicBombSettings) CreateBombService()
         {
             PlayerRoster roster = TestPlayers.CreateTeamGame();
-            VisionService vision = new VisionService(roster, false);
+            VisionService vision = new VisionService(roster, false, () => 0f);
             _bombs = CreateService(roster, vision, new DetonationAudio());
             ShipAbilityDefinition definition = AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>(
                 "Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(ShipAbilityId.HarmonicBomb);

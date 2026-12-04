@@ -47,7 +47,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(caster.Slots[0].IsAvailable, Is.True);
             Assert.That(caster.Slots[0].CanActivate, Is.True);
             Assert.That(caster.Slots[0].CanPress, Is.True);
-            ShipAbilityService service = new ShipAbilityService(null, null, new VisionService(null, fogEnabled: false));
+            ShipAbilityService service = new ShipAbilityService(null, null, new VisionService(null, false, () => 0f));
             service.Press(new IEntity[] { caster }, caster.Slots[0].Id);
             Assert.That(service.IsWaitingForTarget, Is.True);
         }
@@ -58,7 +58,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(caster.Slots[0].IsAvailable, Is.False);
             Assert.That(caster.Slots[0].CanActivate, Is.False);
             Assert.That(caster.Slots[0].CanPress, Is.False);
-            ShipAbilityService service = new ShipAbilityService(null, null, new VisionService(null, fogEnabled: false));
+            ShipAbilityService service = new ShipAbilityService(null, null, new VisionService(null, false, () => 0f));
             ShipAbilityId id = caster.Slots[0].Id;
             service.Press(new IEntity[] { caster }, id);
             Assert.That(service.IsWaitingForTarget, Is.False);

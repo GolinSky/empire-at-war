@@ -110,7 +110,7 @@ namespace EmpireAtWar.Tests.Movement
             AbilityCaster caster = new AbilityCaster(_target, _movement, ShipAbilityId.BoostEnginePower);
             var abilityRelations = TestPlayers.CreateDuel();
             ShipAbilityService abilities = new ShipAbilityService(new AbilityFactory(new RecordingAbility()),
-                abilityRelations, new VisionService(abilityRelations, fogEnabled: false));
+                abilityRelations, new VisionService(abilityRelations, false, () => 0f));
             try
             {
                 _target.Transform.position = Vector3.right * 95f;
@@ -146,7 +146,7 @@ namespace EmpireAtWar.Tests.Movement
             AbilityCaster caster = new AbilityCaster(_target, _movement, ShipAbilityId.BoostEnginePower);
             var abilityRelations = TestPlayers.CreateDuel();
             ShipAbilityService abilities = new ShipAbilityService(new AbilityFactory(new RecordingAbility()),
-                abilityRelations, new VisionService(abilityRelations, fogEnabled: false));
+                abilityRelations, new VisionService(abilityRelations, false, () => 0f));
             try
             {
                 Radar radar = new Radar();
@@ -189,7 +189,7 @@ namespace EmpireAtWar.Tests.Movement
             AbilityCaster caster = new AbilityCaster(_target, _movement, ShipAbilityId.BoostEnginePower);
             var abilityRelations = TestPlayers.CreateDuel();
             ShipAbilityService abilities = new ShipAbilityService(new AbilityFactory(new RecordingAbility()),
-                abilityRelations, new VisionService(abilityRelations, fogEnabled: false));
+                abilityRelations, new VisionService(abilityRelations, false, () => 0f));
             try
             {
                 Radar radar = new Radar();
@@ -257,7 +257,7 @@ namespace EmpireAtWar.Tests.Movement
             AbilityCaster caster = new AbilityCaster(_target, _movement, ShipAbilityId.BoostEnginePower);
             var abilityRelations = TestPlayers.CreateDuel();
             ShipAbilityService abilities = new ShipAbilityService(new AbilityFactory(new RecordingAbility()),
-                abilityRelations, new VisionService(abilityRelations, fogEnabled: false));
+                abilityRelations, new VisionService(abilityRelations, false, () => 0f));
             try
             {
                 deadObject.transform.position = new Vector3(0f, 0f, 150f);
@@ -317,7 +317,7 @@ namespace EmpireAtWar.Tests.Movement
                 { PicksStrikecraft = false };
             var abilityRelations = TestPlayers.CreateDuel();
             ShipAbilityService abilities = new ShipAbilityService(new AbilityFactory(new RecordingAbility()),
-                abilityRelations, new VisionService(abilityRelations, fogEnabled: false));
+                abilityRelations, new VisionService(abilityRelations, false, () => 0f));
             try
             {
                 fighterObject.transform.position = new Vector3(0f, 0f, 80f);
@@ -558,7 +558,7 @@ namespace EmpireAtWar.Tests.Movement
             AbilityCaster caster = new AbilityCaster(_target, _movement, ShipAbilityId.BoostEnginePower);
             var abilityRelations = TestPlayers.CreateDuel();
             ShipAbilityService abilities = new ShipAbilityService(new AbilityFactory(new RecordingAbility()),
-                abilityRelations, new VisionService(abilityRelations, fogEnabled: false));
+                abilityRelations, new VisionService(abilityRelations, false, () => 0f));
             Radar radar = new Radar();
             UnitOrderModel orders = new UnitOrderModel();
             ShipStateMachine machine = new ShipStateMachine();
@@ -634,7 +634,7 @@ namespace EmpireAtWar.Tests.Movement
             AbilityCaster caster = new AbilityCaster(_target, _movement, ShipAbilityId.BoostEnginePower);
             var abilityRelations = TestPlayers.CreateDuel();
             abilities = new ShipAbilityService(new AbilityFactory(new RecordingAbility()),
-                abilityRelations, new VisionService(abilityRelations, fogEnabled: false));
+                abilityRelations, new VisionService(abilityRelations, false, () => 0f));
             radar = new Radar();
             orders = new UnitOrderModel();
             ShipStateMachine machine = new ShipStateMachine();
@@ -1723,7 +1723,7 @@ namespace EmpireAtWar.Tests.Movement
             {
                 var players = TestPlayers.CreateDuel();
                 HuntState state = new HuntState(_movement, _weapon, null, new EntityLocator(), null,
-                    new VisionService(players), settings,
+                    new VisionService(players, true, () => 0f), settings,
                     TestPlayers.Human, FreeFocusFireClaim.Instance, new FakeShipThreats());
                 _movement.MoveToPosition(Vector3.forward * 100f);
                 state.Enter();
@@ -1743,7 +1743,7 @@ namespace EmpireAtWar.Tests.Movement
             try
             {
                 var players = TestPlayers.CreateTeamGame();
-                var vision = new VisionService(players);
+                var vision = new VisionService(players, true, () => 0f);
                 PlayerId side = new PlayerId(owner);
                 if (owner == 3) _target.Owner = TestPlayers.Human;
                 var locator = new EntityLocator();
@@ -1770,7 +1770,7 @@ namespace EmpireAtWar.Tests.Movement
             RecordingAbility ability = new RecordingAbility();
             var abilityRelations = TestPlayers.CreateDuel();
             ShipAbilityService abilities = new ShipAbilityService(new AbilityFactory(ability),
-                abilityRelations, new VisionService(abilityRelations, fogEnabled: false));
+                abilityRelations, new VisionService(abilityRelations, false, () => 0f));
             UnitOrderModel orders = new UnitOrderModel();
             ShipStateMachine machine = new ShipStateMachine();
             _orderSettings = ScriptableObject.CreateInstance<UnitOrderSettings>();
@@ -1798,7 +1798,7 @@ namespace EmpireAtWar.Tests.Movement
             AbilityCaster caster = new AbilityCaster(_target, _movement, ShipAbilityId.Cloak);
             var abilityRelations = TestPlayers.CreateDuel();
             ShipAbilityService abilities = new ShipAbilityService(new AbilityFactory(new CloakAbility()),
-                abilityRelations, new VisionService(abilityRelations, fogEnabled: false));
+                abilityRelations, new VisionService(abilityRelations, false, () => 0f));
             UnitOrderModel orders = new UnitOrderModel();
             ShipStateMachine machine = new ShipStateMachine();
             _orderSettings = ScriptableObject.CreateInstance<UnitOrderSettings>();
@@ -1825,7 +1825,7 @@ namespace EmpireAtWar.Tests.Movement
             AbilityCaster caster = new AbilityCaster(_target, _movement, ShipAbilityId.BoostEnginePower);
             var abilityRelations = TestPlayers.CreateDuel();
             ShipAbilityService abilities = new ShipAbilityService(new AbilityFactory(new RecordingAbility()),
-                abilityRelations, new VisionService(abilityRelations, fogEnabled: false));
+                abilityRelations, new VisionService(abilityRelations, false, () => 0f));
             Radar radar = new Radar();
             AttackMoveState attackMove = new AttackMoveState(_movement, _weapon, radar, new FakeShipThreats(), _clock);
             ShipOrderRunner runner = new ShipOrderRunner(_movement, _weapon, new UnitOrderModel(),
@@ -1852,7 +1852,7 @@ namespace EmpireAtWar.Tests.Movement
             AbilityCaster caster = new AbilityCaster(_target, _movement, ShipAbilityId.BoostEnginePower);
             var relations = TestPlayers.CreateDuel();
             ShipAbilityService abilities = new ShipAbilityService(new AbilityFactory(new RecordingAbility()),
-                relations, new VisionService(relations, fogEnabled: false));
+                relations, new VisionService(relations, false, () => 0f));
             Radar radar = new Radar();
             UnitOrderModel orders = new UnitOrderModel();
             ShipStateMachine machine = new ShipStateMachine();
@@ -1909,7 +1909,7 @@ namespace EmpireAtWar.Tests.Movement
             AbilityCaster caster = new AbilityCaster(_target, _movement, ShipAbilityId.BoostEnginePower);
             var relations = TestPlayers.CreateDuel();
             ShipAbilityService abilities = new ShipAbilityService(new AbilityFactory(new RecordingAbility()),
-                relations, new VisionService(relations, fogEnabled: false));
+                relations, new VisionService(relations, false, () => 0f));
             Radar radar = new Radar();
             UnitOrderModel orders = new UnitOrderModel();
             ShipStateMachine machine = new ShipStateMachine();
@@ -1941,7 +1941,7 @@ namespace EmpireAtWar.Tests.Movement
             AbilityCaster caster = new AbilityCaster(_target, _movement, ShipAbilityId.Interdict);
             var relations = TestPlayers.CreateDuel();
             ShipAbilityService abilities = new ShipAbilityService(new AbilityFactory(new AnchorAbility()),
-                relations, new VisionService(relations, fogEnabled: false));
+                relations, new VisionService(relations, false, () => 0f));
             Radar radar = new Radar();
             UnitOrderModel orders = new UnitOrderModel();
             ShipStateMachine machine = new ShipStateMachine();
@@ -2024,7 +2024,7 @@ namespace EmpireAtWar.Tests.Movement
             else if (branch == "hunt")
             {
                 var players = TestPlayers.CreateDuel();
-                var vision = new VisionService(players);
+                var vision = new VisionService(players, true, () => 0f);
                 vision.Register(TestPlayers.Human, _target.Transform, 100f);
                 var hunt = new HuntState(_movement, _weapon, null, new EntityLocator(), players,
                     vision, _orderSettings, TestPlayers.Human, FreeFocusFireClaim.Instance, new FakeShipThreats());

@@ -11,6 +11,7 @@ namespace EmpireAtWar.Battle.Vision
     public class FogOfWarSystem : MonoBehaviour, IBattleRevealStep, IMapBoundsListener
     {
         private const int MAX_TEXTURE_RESOLUTION = 512;
+        private static readonly int MAIN_TEX_ID = Shader.PropertyToID("_MainTex");
 
         [SerializeField] private MeshFilter meshFilter;
         [SerializeField] private Renderer fogRenderer;
@@ -100,7 +101,7 @@ namespace EmpireAtWar.Battle.Vision
 
             _grid = new FogVisibilityGridModel(resolution);
             WritePixels();
-            _fogMaterial.SetTexture("_MainTex", _fogTexture);
+            _fogMaterial.SetTexture(MAIN_TEX_ID, _fogTexture);
             enabled = true;
         }
 

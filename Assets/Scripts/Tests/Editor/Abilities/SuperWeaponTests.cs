@@ -46,7 +46,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 stationView.transform.position = Vector3.right * 100f;
                 PlayerRoster roster = TestPlayers.CreateTeamGame();
-                VisionService vision = new VisionService(roster);
+                VisionService vision = new VisionService(roster, true, () => 0f);
                 EntityLocator entities = new EntityLocator();
                 StationTarget health = new StationTarget(stationView.transform);
                 Entity station = new Entity(health, entities, new IEntityFacade[] { health, new HealthObserverFacade(health) },
@@ -116,7 +116,7 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 PlayerRoster roster = TestPlayers.CreateTeamGame();
-                VisionService vision = new VisionService(roster);
+                VisionService vision = new VisionService(roster, true, () => 0f);
                 EntityLocator entities = new EntityLocator();
                 StationTarget health = new StationTarget(stationView.transform);
                 entities.AddEntity(new Entity(health, entities, new IEntityFacade[] { health, new HealthObserverFacade(health) },

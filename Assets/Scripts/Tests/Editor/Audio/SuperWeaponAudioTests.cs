@@ -36,7 +36,7 @@ namespace EmpireAtWar.Tests.Editor
                 SetField(sources, "voice", voice);
                 var relations = TestPlayers.CreateDuel();
                 ShipAbilityService abilities = new ShipAbilityService(null, relations,
-                    new VisionService(relations, fogEnabled: false));
+                    new VisionService(relations, false, () => 0f));
                 InterfaceSfxService service = new InterfaceSfxService(data, shipData, sources);
                 AbilityTargetingSfx targeting = new AbilityTargetingSfx(abilities, service,
                     TestPlayers.CreateLocalPlayer(TestPlayers.CreateDuel()));

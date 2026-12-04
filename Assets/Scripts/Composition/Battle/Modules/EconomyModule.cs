@@ -46,9 +46,8 @@ namespace EmpireAtWar.Composition
             builder.Register<CheatWorldService>(Lifetime.Singleton);
             builder.Register<CheatPresenter>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<NetworkStatusCheatPresenter>(Lifetime.Singleton).AsImplementedInterfaces();
-            GameObject cheatRoot = new GameObject(nameof(CheatView));
-            cheatRoot.transform.SetParent(playerRoot, false);
-            builder.RegisterComponent(cheatRoot.AddComponent<CheatView>()).AsImplementedInterfaces().AsSelf();
+            builder.RegisterComponentOnNewGameObject<CheatView>(Lifetime.Scoped, nameof(CheatView))
+                .UnderTransform(playerRoot).AsImplementedInterfaces().AsSelf();
         }
 
         private static void ConfigureHuman(IContainerBuilder builder)
@@ -71,11 +70,10 @@ namespace EmpireAtWar.Composition
             builder.Register<FactionResearchModel>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<AiProductionSaveSource>(Lifetime.Singleton).AsImplementedInterfaces();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            GameObject debugRoot = new GameObject(nameof(EnemyEconomyDebugView));
-            debugRoot.transform.SetParent(playerRoot, false);
-            EnemyEconomyDebugView debugView = debugRoot.AddComponent<EnemyEconomyDebugView>();
-            debugView.enabled = false;
-            builder.RegisterComponent(debugView).AsImplementedInterfaces().AsSelf();
+            // Nothing consumes the debug view; resolving it once creates it, disabled until enabled in the Inspector.
+            builder.RegisterComponentOnNewGameObject<EnemyEconomyDebugView>(Lifetime.Scoped, nameof(EnemyEconomyDebugView))
+                .UnderTransform(playerRoot).AsSelf();
+            builder.RegisterBuildCallback(resolver => resolver.Resolve<EnemyEconomyDebugView>().enabled = false);
 #endif
         }
     }
