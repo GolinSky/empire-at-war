@@ -13,11 +13,6 @@ using EmpireAtWar.Utils;
 
 namespace EmpireAtWar.Battle.Vision
 {
-    public interface IRadarComponent
-    {
-        ObservableList<IEntity> Enemies { get; }
-        bool HasEnemy(IEntity entity);
-    }
     public class RadarComponent : MonoComponent<RadarModel>, IInitializable, ITickable, IOrderedDisposable, IRadarComponent, IRadarScanner,
         IRespawnable
     {
