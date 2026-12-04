@@ -6,16 +6,6 @@ using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Battle.Navigation
 {
-    public interface IMapObstacleContactSource
-    {
-        ObstacleContact Contact { get; }
-    }
-
-    public interface IMapObstacleContactProvider
-    {
-        void CopyContacts(List<ObstacleContact> destination);
-    }
-
     public sealed class MapObstacleContactProvider : IMapObstacleContactProvider, IInitializable, ILateDisposable, IObserver<BattleMap>
     {
         private readonly INotifier<BattleMap> _battleMap;
