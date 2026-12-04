@@ -8,15 +8,6 @@ using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Battle.Health
 {
-    public interface IHardPointProvider
-    {
-        HardPointType HardPointType { get; }
-        int Id { get; }
-
-        GameObject GameObject { get; }
-
-        void SetId(int id);
-    }
     public class HardPoint : MonoBehaviour, IHardPoint, INotifier<float>, IHardPointProvider
     {
         private const float MAX_HEALTH = 1f;

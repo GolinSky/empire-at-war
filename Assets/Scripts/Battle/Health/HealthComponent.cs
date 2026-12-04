@@ -11,14 +11,6 @@ using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Battle.Health
 {
-    public interface IHealthComponent
-    {
-        bool Destroyed { get; }
-        IHealthModelObserver HealthModelObserver { get; }
-
-        void ApplyDamage(float damage, DamageType damageType, int shipUnitId);
-    }
-
     [LifecycleOrder(Initialize = LifecycleOrders.HEALTH_INITIALIZE)]
     public class HealthComponent : MonoComponent<HealthModel>, IInitializable, ILateDisposable,
         IHealthComponent, IHealthAudioEvents, IHealthModelObserver, IHealthTooltipObserver, IShieldTarget, ITickable, IHardPointsSource,
