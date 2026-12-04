@@ -33,7 +33,10 @@ namespace EmpireAtWar.Tests.Editor
         private FactionAnnouncerSet _clips;
         private ReinforcementModel _capacity;
         private BattleClock _clock;
-        private FactionAnnouncementService _service;
+        private ShipSfxData _ships;
+        private FactionAnnouncer _announcer;
+        private EconomyAnnouncer _economy;
+        private BattlefieldAnnouncer _battlefield;
         private CaptureSiteAnnouncer _siteAnnouncer;
 
         [SetUp]
@@ -55,14 +58,14 @@ namespace EmpireAtWar.Tests.Editor
             _created.Add(data);
             SetField(data, "<MaxUnitCapacity>k__BackingField", 20);
             _capacity = new ReinforcementModel(data);
-            ShipSfxData ships = AssetDatabase.LoadAssetAtPath<ShipSfxData>("Assets/Settings/Data/Models/Audio/ShipSfxData.asset");
+            _ships = AssetDatabase.LoadAssetAtPath<ShipSfxData>("Assets/Settings/Data/Models/Audio/ShipSfxData.asset");
             var local = TestPlayers.CreateLocalPlayer(TestPlayers.CreateDuel());
             _clock = new BattleClock(new SkirmishStateModel());
-            _service = new FactionAnnouncementService(_audio, null, ships, null, null, null,
-                null, _capacity, local, null, null, null,
-                new CameraStub(), _clock);
-            SetField(_service, "_clips", _clips);
-            _siteAnnouncer = new CaptureSiteAnnouncer(null, local, _service);
+            _announcer = new FactionAnnouncer(_audio, null, null, null);
+            SetField(_announcer, "_clips", _clips);
+            _economy = new EconomyAnnouncer(_announcer, _ships, null, null, null, null, _capacity);
+            _battlefield = new BattlefieldAnnouncer(_announcer, _economy, local, null, null, new CameraStub(), _clock);
+            _siteAnnouncer = new CaptureSiteAnnouncer(null, local, _announcer);
         }
 
         [TearDown]
@@ -147,9 +150,9 @@ namespace EmpireAtWar.Tests.Editor
         public void AcceptedResearchAndCancelUseDistinctProgressCuesAndThrottleRepeats()
         {
             var request = new ResearchUnitRequest(new FactionData(), default, 1);
-            Invoke("HandlePurchaseAccepted", request);
-            Invoke("HandlePurchaseAccepted", request);
-            Invoke("HandlePurchaseCanceled", request);
+            InvokeEconomy("HandlePurchaseAccepted", request);
+            InvokeEconomy("HandlePurchaseAccepted", request);
+            InvokeEconomy("HandlePurchaseCanceled", request);
             Assert.That(_audio.Clips, Is.EqualTo(new[] { _clips.UpgradeProgress, _clips.UpgradeCanceled }));
             Assert.That(_audio.Priorities, Is.All.EqualTo(AnnouncementPriority.Progress));
         }
@@ -163,13 +166,13 @@ namespace EmpireAtWar.Tests.Editor
                 Kind = FactionFeedbackKind.ResearchCompleted
             };
             var receiver = new ClientPlayerEconomyFeedback(new OnlineSession(false, TestPlayers.Human),
-                _service, null, null, null, new EconomyNotifier(new BattleNotificationFeed(), null, null, null, null, null, null));
+                _economy, null, null, null, new EconomyNotifier(new BattleNotificationFeed(), null, null, null, null, null, null));
 
             receiver.Receive(message);
             Assert.That(_audio.Clips, Is.Empty);
             message.Owner = TestPlayers.Human;
             var hostReceiver = new ClientPlayerEconomyFeedback(new OnlineSession(true, TestPlayers.Human),
-                _service, null, null, null, new EconomyNotifier(new BattleNotificationFeed(), null, null, null, null, null, null));
+                _economy, null, null, null, new EconomyNotifier(new BattleNotificationFeed(), null, null, null, null, null, null));
             hostReceiver.Receive(message);
             Assert.That(_audio.Clips, Is.Empty, "The host already announces its local service events.");
 
@@ -182,7 +185,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             var request = new ShipUnitRequest(new FactionData(), default);
 
-            _service.AnnounceReplicated(FactionFeedbackKind.ReinforcementDeployed, request, 20, 1);
+            _economy.AnnounceReplicated(FactionFeedbackKind.ReinforcementDeployed, request, 20, 1);
 
             Assert.That(_audio.Clips, Is.EqualTo(new[] { _clips.UnitCapReached }));
             Assert.That(_capacity.CurrentUnitCapacity, Is.Zero, "Audio must not simulate or restore gameplay state.");
@@ -195,8 +198,8 @@ namespace EmpireAtWar.Tests.Editor
             UnitRequest request = squadron
                 ? new SquadronUnitRequest(new FactionData(), default)
                 : new ShipUnitRequest(new FactionData(), default);
-            Invoke("HandlePurchaseAccepted", request);
-            Invoke("HandlePurchaseCanceled", request);
+            InvokeEconomy("HandlePurchaseAccepted", request);
+            InvokeEconomy("HandlePurchaseCanceled", request);
             Assert.That(_audio.Clips, Is.EqualTo(new[] { _clips.UnitProduction }));
             Assert.That(_audio.Priorities, Is.EqualTo(new[] { AnnouncementPriority.Progress }));
         }
@@ -204,11 +207,11 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void ShipAndSquadronOrdersShareProductionCooldown()
         {
-            Invoke("HandlePurchaseAccepted", new ShipUnitRequest(new FactionData(), default));
-            Invoke("HandlePurchaseAccepted", new SquadronUnitRequest(new FactionData(), default));
+            InvokeEconomy("HandlePurchaseAccepted", new ShipUnitRequest(new FactionData(), default));
+            InvokeEconomy("HandlePurchaseAccepted", new SquadronUnitRequest(new FactionData(), default));
             Assert.That(_audio.Clips, Is.EqualTo(new[] { _clips.UnitProduction }));
-            ((Dictionary<AudioClip, float>)GetField(_service, "_readyAt"))[_clips.UnitProduction] = Time.unscaledTime;
-            Invoke("HandlePurchaseAccepted", new SquadronUnitRequest(new FactionData(), default));
+            ReadyAt[_clips.UnitProduction] = Time.unscaledTime;
+            InvokeEconomy("HandlePurchaseAccepted", new SquadronUnitRequest(new FactionData(), default));
             Assert.That(_audio.Clips, Is.EqualTo(new[] { _clips.UnitProduction, _clips.UnitProduction }));
         }
 
@@ -216,28 +219,28 @@ namespace EmpireAtWar.Tests.Editor
         public void SquadronConstructionCompletionSharesEightSecondCooldownWithStructures()
         {
             var request = new SquadronUnitRequest(new FactionData(), default);
-            Invoke("HandleUnitProduced", request);
-            var readyAt = (Dictionary<AudioClip, float>)GetField(_service, "_readyAt");
+            InvokeEconomy("HandleUnitProduced", request);
+            var readyAt = ReadyAt;
             Assert.That(readyAt[_clips.ConstructionComplete], Is.EqualTo(Time.unscaledTime + 8f));
-            Invoke("HandleUnitProduced", request);
+            InvokeEconomy("HandleUnitProduced", request);
             InvokeSite("HandleConstructionCompleted", TestPlayers.Human, SiteFacilityType.QuadLaserSatellite);
             Assert.That(_audio.Clips, Is.EqualTo(new[] { _clips.ConstructionComplete }));
 
             readyAt[_clips.ConstructionComplete] = Time.unscaledTime;
             InvokeSite("HandleConstructionCompleted", TestPlayers.Human, SiteFacilityType.QuadLaserSatellite);
             Assert.That(readyAt[_clips.ConstructionComplete], Is.EqualTo(Time.unscaledTime + 8f));
-            Invoke("HandleUnitProduced", request);
+            InvokeEconomy("HandleUnitProduced", request);
             Assert.That(_audio.Clips, Is.EqualTo(new[] { _clips.ConstructionComplete, _clips.ConstructionComplete }));
 
             readyAt[_clips.ConstructionComplete] = Time.unscaledTime;
-            Invoke("HandleUnitProduced", request);
+            InvokeEconomy("HandleUnitProduced", request);
             Assert.That(_audio.Clips.Count, Is.EqualTo(3));
         }
 
         [Test]
         public void StructurePurchaseDoesNotAnnounceUnitProduction()
         {
-            Invoke("HandlePurchaseAccepted", new MiningFacilityUnitRequest(new FactionData(), default));
+            InvokeEconomy("HandlePurchaseAccepted", new MiningFacilityUnitRequest(new FactionData(), default));
             Assert.That(_audio.Clips, Is.Empty);
         }
 
@@ -245,15 +248,15 @@ namespace EmpireAtWar.Tests.Editor
         public void CapacityRestoreIsSilentAndLivePlacementRearmsAfterCapacityDrops()
         {
             SetField(_capacity, "_currentUnitCapacity", 20);
-            Invoke("HandleCapacityChanged", 20);
+            InvokeEconomy("HandleCapacityChanged", 20);
             Assert.That(_audio.Clips, Is.Empty, "Restoring capacity must never announce.");
-            Invoke("HandleDeployed", new ShipUnitRequest(new FactionData(), default));
+            InvokeEconomy("HandleDeployed", new ShipUnitRequest(new FactionData(), default));
             Assert.That(_audio.Clips, Is.EqualTo(new[] { _clips.UnitCapReached }));
-            Invoke("HandleCapacityRejected");
+            InvokeEconomy("HandleCapacityRejected");
             Assert.That(_audio.Clips.Count, Is.EqualTo(1), "Rejections share the cap cooldown.");
-            Invoke("HandleCapacityChanged", 19);
-            ((Dictionary<AudioClip, float>)GetField(_service, "_readyAt")).Clear();
-            Invoke("HandleDeployed", new ShipUnitRequest(new FactionData(), default));
+            InvokeEconomy("HandleCapacityChanged", 19);
+            ReadyAt.Clear();
+            InvokeEconomy("HandleDeployed", new ShipUnitRequest(new FactionData(), default));
             Assert.That(_audio.Clips, Is.EqualTo(new[] { _clips.UnitCapReached, _clips.UnitCapReached }));
         }
 
@@ -261,7 +264,7 @@ namespace EmpireAtWar.Tests.Editor
         public void StructurePlacementAtFullCapacityDoesNotAnnounceReinforcementsOrCap()
         {
             SetField(_capacity, "_currentUnitCapacity", 20);
-            Invoke("HandleDeployed", new MiningFacilityUnitRequest(new FactionData(), default));
+            InvokeEconomy("HandleDeployed", new MiningFacilityUnitRequest(new FactionData(), default));
             Assert.That(_audio.Clips, Is.Empty);
         }
 
@@ -283,19 +286,19 @@ namespace EmpireAtWar.Tests.Editor
             var local = new EntityStub(TestPlayers.Human, new MineFacade(), localDamage);
             var enemyDamage = new DamageEvents();
             var enemy = new EntityStub(TestPlayers.Enemy, new MineFacade(), enemyDamage);
-            Invoke("HandleEntityAdded", local);
-            Invoke("HandleEntityAdded", enemy);
+            InvokeBattlefield("HandleEntityAdded", local);
+            InvokeBattlefield("HandleEntityAdded", enemy);
             enemyDamage.Raise();
             Assert.That(_audio.Clips, Is.Empty);
             localDamage.Raise();
             localDamage.Raise();
             Assert.That(_audio.Clips, Is.EqualTo(new[] { _clips.MiningUnderAttack }));
-            var subscriptions = (System.Collections.IDictionary)GetField(_service, "_subscriptions");
+            var subscriptions = (System.Collections.IDictionary)GetField(_battlefield, "_subscriptions");
             SetField(subscriptions[local], "DamageReadyAt", -1f);
-            ((Dictionary<AudioClip, float>)GetField(_service, "_readyAt")).Clear();
+            ReadyAt.Clear();
             localDamage.Raise();
             Assert.That(_audio.Clips.Count, Is.EqualTo(2));
-            Invoke("HandleEntityRemoved", local);
+            InvokeBattlefield("HandleEntityRemoved", local);
             localDamage.Raise();
             Assert.That(_audio.Clips.Count, Is.EqualTo(2), "Removed entities must be unsubscribed.");
         }
@@ -306,15 +309,15 @@ namespace EmpireAtWar.Tests.Editor
             var first = LocalShip(new Vector3(0.5f, 0.5f, 1f));
             var second = LocalShip(new Vector3(0.5f, 0.5f, 1f));
             var enemy = new EntityStub(TestPlayers.Enemy, new UnitFacade());
-            Invoke("HandleEntityRemoved", first);
+            InvokeBattlefield("HandleEntityRemoved", first);
             Assert.That(_audio.Clips, Is.Empty, "Alive despawn must be silent.");
-            Invoke("HandleEntityAdded", first);
+            InvokeBattlefield("HandleEntityAdded", first);
             enemy.Health.Destroy();
             first.Health.Destroy();
             second.Health.Destroy();
-            Invoke("HandleEntityRemoved", enemy);
-            Invoke("HandleEntityRemoved", first);
-            Invoke("HandleEntityRemoved", second);
+            InvokeBattlefield("HandleEntityRemoved", enemy);
+            InvokeBattlefield("HandleEntityRemoved", first);
+            InvokeBattlefield("HandleEntityRemoved", second);
             Assert.That(_audio.Clips, Is.EqualTo(new[] { _clips.UnitDestroyed }));
         }
 
@@ -324,11 +327,11 @@ namespace EmpireAtWar.Tests.Editor
         public void UnitLossUsesFiveSecondCameraMemory(float secondsSinceSeen, bool expected)
         {
             var ship = LocalShip(new Vector3(0.5f, 0.5f, 1f));
-            var subscriptions = (System.Collections.IDictionary)GetField(_service, "_subscriptions");
+            var subscriptions = (System.Collections.IDictionary)GetField(_battlefield, "_subscriptions");
             SetField(subscriptions[ship], "LastSeenAt", Time.unscaledTime - secondsSinceSeen);
             ship.GetFacade<IEntityTransformFacade>().Transform.position = new Vector3(2f, 0.5f, 1f);
             ship.Health.Destroy();
-            Invoke("HandleEntityRemoved", ship);
+            InvokeBattlefield("HandleEntityRemoved", ship);
             Assert.That(_audio.Clips.Count, Is.EqualTo(expected ? 1 : 0));
         }
 
@@ -339,12 +342,12 @@ namespace EmpireAtWar.Tests.Editor
         {
             const float NOW = 10f;
             var ship = LocalShip(new Vector3(0.5f, 0.5f, 1f));
-            var subscriptions = (System.Collections.IDictionary)GetField(_service, "_subscriptions");
+            var subscriptions = (System.Collections.IDictionary)GetField(_battlefield, "_subscriptions");
             SetField(subscriptions[ship], "LastSeenAt", NOW - secondsSinceSeen);
             ship.GetFacade<IEntityTransformFacade>().Transform.position = new Vector3(2f, 0.5f, 1f);
-            object actual = typeof(FactionAnnouncementService)
+            object actual = typeof(BattlefieldAnnouncer)
                 .GetMethod("WasRecentlyOnCamera", BindingFlags.NonPublic | BindingFlags.Instance)
-                .Invoke(_service, new object[] { ship, NOW });
+                .Invoke(_battlefield, new object[] { ship, NOW });
             Assert.That(actual, Is.EqualTo(expected));
         }
 
@@ -353,9 +356,9 @@ namespace EmpireAtWar.Tests.Editor
         public void UnitNeverSeenOnCameraIsSilent(float x, float y, float z)
         {
             var ship = LocalShip(new Vector3(x, y, z));
-            _service.Tick();
+            _battlefield.Tick();
             ship.Health.Destroy();
-            Invoke("HandleEntityRemoved", ship);
+            InvokeBattlefield("HandleEntityRemoved", ship);
             Assert.That(_audio.Clips, Is.Empty);
         }
 
@@ -365,10 +368,10 @@ namespace EmpireAtWar.Tests.Editor
             var ship = LocalShip(new Vector3(2f, 0.5f, 1f));
             Transform transform = ship.GetFacade<IEntityTransformFacade>().Transform;
             transform.position = new Vector3(0.5f, 0.5f, 1f);
-            _service.Tick();
+            _battlefield.Tick();
             transform.position = new Vector3(2f, 0.5f, 1f);
             ship.Health.Destroy();
-            Invoke("HandleEntityRemoved", ship);
+            InvokeBattlefield("HandleEntityRemoved", ship);
             Assert.That(_audio.Clips, Is.EqualTo(new[] { _clips.UnitDestroyed }));
         }
 
@@ -388,9 +391,9 @@ namespace EmpireAtWar.Tests.Editor
             ship.Health.Destroy();
             Assert.That(_audio.Clips, Is.EqualTo(new[] { _clips.UnitDestroyed }));
             UnityEngine.Object.DestroyImmediate(ship.GetFacade<IEntityTransformFacade>().Transform.gameObject);
-            ((Dictionary<AudioClip, float>)GetField(_service, "_readyAt")).Clear();
-            Assert.DoesNotThrow(() => _service.Tick());
-            Assert.DoesNotThrow(() => Invoke("HandleEntityRemoved", ship));
+            ReadyAt.Clear();
+            Assert.DoesNotThrow(() => _battlefield.Tick());
+            Assert.DoesNotThrow(() => InvokeBattlefield("HandleEntityRemoved", ship));
             Assert.That(_audio.Clips.Count, Is.EqualTo(1));
         }
 
@@ -400,8 +403,8 @@ namespace EmpireAtWar.Tests.Editor
             var ship = LocalShip(new Vector3(2f, 0.5f, 1f));
             ship.Health.Destroy();
             ship.GetFacade<IEntityTransformFacade>().Transform.position = new Vector3(0.5f, 0.5f, 1f);
-            _service.Tick();
-            Invoke("HandleEntityRemoved", ship);
+            _battlefield.Tick();
+            InvokeBattlefield("HandleEntityRemoved", ship);
             Assert.That(_audio.Clips, Is.Empty);
         }
 
@@ -409,7 +412,7 @@ namespace EmpireAtWar.Tests.Editor
         public void DespawnUnsubscribesFromHealthDestruction()
         {
             var ship = LocalShip(new Vector3(0.5f, 0.5f, 1f));
-            Invoke("HandleEntityRemoved", ship);
+            InvokeBattlefield("HandleEntityRemoved", ship);
             ship.Health.Destroy();
             Assert.That(_audio.Clips, Is.Empty);
         }
@@ -419,9 +422,9 @@ namespace EmpireAtWar.Tests.Editor
         {
             var fog = new FogEvents();
             var ship = LocalShip(new Vector3(0.5f, 0.5f, 1f), fog);
-            _service.Tick();
+            _battlefield.Tick();
             ship.Health.Destroy();
-            Invoke("HandleEntityRemoved", ship);
+            InvokeBattlefield("HandleEntityRemoved", ship);
             Assert.That(_audio.Clips, Is.Empty);
         }
 
@@ -430,7 +433,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             var fog = new FogEvents();
             var enemy = new EntityStub(TestPlayers.Enemy, new UnitFacade(), fog);
-            Invoke("HandleEntityAdded", enemy);
+            InvokeBattlefield("HandleEntityAdded", enemy);
             Assert.That(_audio.Clips, Is.Empty, "Initial binding and restore must be silent.");
             fog.SetVisible(true);
             Assert.That(_audio.Clips, Is.EqualTo(new[] { _clips.EnemyFleetApproaching }));
@@ -438,8 +441,8 @@ namespace EmpireAtWar.Tests.Editor
             fog.SetVisible(true);
             Assert.That(_audio.Clips.Count, Is.EqualTo(1));
             fog.SetVisible(false);
-            SetField(_service, "_fleetQuietSince", _clock.Elapsed - 21f);
-            ((Dictionary<AudioClip, float>)GetField(_service, "_readyAt")).Clear();
+            SetField(_battlefield, "_fleetQuietSince", _clock.Elapsed - 21f);
+            ReadyAt.Clear();
             fog.SetVisible(true);
             Assert.That(_audio.Clips.Count, Is.EqualTo(2));
         }
@@ -449,9 +452,9 @@ namespace EmpireAtWar.Tests.Editor
         {
             var result = new BattleResult(Array.Empty<FactionType>(), BattleOutcome.EnemyVictory,
                 default, default, FactionType.Republic, 0, 1, false, true);
-            _service.UpdateState(result);
-            _service.UpdateState(result);
-            Invoke("HandleCapacityRejected");
+            _announcer.UpdateState(result);
+            _announcer.UpdateState(result);
+            InvokeEconomy("HandleCapacityRejected");
             Assert.That(_audio.Clips, Is.EqualTo(new[] { _clips.Defeated }));
             Assert.That(_audio.Priorities, Is.EqualTo(new[] { AnnouncementPriority.Defeat }));
         }
@@ -459,7 +462,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SimulationResultNeverAnnouncesDefeat()
         {
-            _service.UpdateState(new BattleResult(Array.Empty<FactionType>(), BattleOutcome.EnemyVictory,
+            _announcer.UpdateState(new BattleResult(Array.Empty<FactionType>(), BattleOutcome.EnemyVictory,
                 default, default, FactionType.Republic, 0, 1, false, true, GameMode.BattleSimulation));
             Assert.That(_audio.Clips, Is.Empty);
         }
@@ -468,13 +471,13 @@ namespace EmpireAtWar.Tests.Editor
         public void MineDeathAnnouncesDestroyedAtSiteLossAndNotAgainAtRemoval()
         {
             var mine = new EntityStub(TestPlayers.Human, new MineFacade(), new DamageEvents());
-            Invoke("HandleEntityAdded", mine);
+            InvokeBattlefield("HandleEntityAdded", mine);
             mine.Health.Destroy();
             InvokeSite("HandleLost", TestPlayers.Human, SiteFacilityType.Mining);
             Assert.That(_audio.Clips, Is.EqualTo(new[] { _clips.MiningDestroyed }));
             Assert.That(_audio.Priorities, Is.EqualTo(new[] { AnnouncementPriority.Warning }));
-            ((Dictionary<AudioClip, float>)GetField(_service, "_readyAt")).Clear();
-            Invoke("HandleEntityRemoved", mine);
+            ReadyAt.Clear();
+            InvokeBattlefield("HandleEntityRemoved", mine);
             Assert.That(_audio.Clips, Is.EqualTo(new[] { _clips.MiningDestroyed }));
         }
 
@@ -492,11 +495,11 @@ namespace EmpireAtWar.Tests.Editor
         {
             object[] arguments = handler == "HandleResearchCompleted" ? new object[] { default(ResearchType) } : Array.Empty<object>();
             _audio.Accept = false;
-            Invoke(handler, arguments);
+            InvokeEconomy(handler, arguments);
             Assert.That(_audio.Clips, Is.Empty);
             _audio.Accept = true;
-            Invoke(handler, arguments);
-            Invoke(handler, arguments);
+            InvokeEconomy(handler, arguments);
+            InvokeEconomy(handler, arguments);
             Assert.That(_audio.Clips, Is.EqualTo(new[]
             {
                 handler == "HandleResearchCompleted" ? _clips.UpgradeComplete : _clips.UnitCapReached
@@ -523,7 +526,7 @@ namespace EmpireAtWar.Tests.Editor
             var damage = new DamageEvents();
             IEntityFacade facility = station ? new StationEvents() : new MineFacade();
             var entity = new EntityStub(TestPlayers.Human, facility, damage);
-            Invoke("HandleEntityAdded", entity);
+            InvokeBattlefield("HandleEntityAdded", entity);
             _audio.Accept = false;
             damage.Raise();
             Assert.That(_audio.Clips, Is.Empty);
@@ -560,13 +563,13 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(true)]
         public void StationUpgradeRetriesRefusalAndOnlyFollowsWithNewUnlocks(bool unlocks)
         {
-            SetField(_service, "_roster", CreateRoster(unlocks));
+            _economy = new EconomyAnnouncer(_announcer, _ships, null, null, CreateRoster(unlocks), null, _capacity);
             _audio.Accept = false;
-            Invoke("AnnounceStationUpgrade", 2);
+            _economy.AnnounceStationUpgrade(2);
             Assert.That(_audio.Clips, Is.Empty);
             _audio.Accept = true;
-            Invoke("AnnounceStationUpgrade", 2);
-            Invoke("AnnounceStationUpgrade", 2);
+            _economy.AnnounceStationUpgrade(2);
+            _economy.AnnounceStationUpgrade(2);
             Assert.That(_audio.Clips, Is.EqualTo(new[] { _clips.StationUpgraded }));
             Assert.That(_audio.FollowUps, Is.EqualTo(new[] { unlocks ? _clips.NewConstruction : null }));
         }
@@ -575,19 +578,20 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(true)]
         public void StationUpgradeRoutesEnemyAndHostedProductionHost(bool hosted)
         {
-            SetField(_service, "_local", TestPlayers.CreateLocalPlayer(TestPlayers.CreateTeamGame()));
-            SetField(_service, "_production", new ProductionAccessStub(hosted ? TestPlayers.Ally : TestPlayers.Human));
-            SetField(_service, "_roster", CreateRoster(true));
+            _economy = new EconomyAnnouncer(_announcer, _ships, null, null, CreateRoster(true), null, _capacity);
+            _battlefield = new BattlefieldAnnouncer(_announcer, _economy,
+                TestPlayers.CreateLocalPlayer(TestPlayers.CreateTeamGame()),
+                new ProductionAccessStub(hosted ? TestPlayers.Ally : TestPlayers.Human), null, new CameraStub(), _clock);
             var level = new StationEvents();
             var station = new EntityStub(hosted ? TestPlayers.Ally : TestPlayers.Enemy, level);
-            Invoke("HandleEntityAdded", station);
+            InvokeBattlefield("HandleEntityAdded", station);
             Assert.That(_audio.Clips, Is.Empty, "Binding a restored station must stay silent.");
             level.Upgrade(2);
             Assert.That(_audio.Clips, Is.EqualTo(new[] { hosted ? _clips.StationUpgraded : _clips.EnemyStationUpgraded }));
             Assert.That(_audio.Priorities, Is.EqualTo(new[] { AnnouncementPriority.Notification }));
             Assert.That(_audio.FollowUps.Count, Is.EqualTo(hosted ? 1 : 0));
-            Invoke("HandleEntityRemoved", station);
-            ((Dictionary<AudioClip, float>)GetField(_service, "_readyAt")).Clear();
+            InvokeBattlefield("HandleEntityRemoved", station);
+            ReadyAt.Clear();
             level.Upgrade(3);
             Assert.That(_audio.Clips.Count, Is.EqualTo(1), "Removed stations must be unsubscribed.");
         }
@@ -625,15 +629,19 @@ namespace EmpireAtWar.Tests.Editor
             root.transform.position = viewportPosition;
             var ship = new EntityStub(TestPlayers.Human, new UnitFacade(),
                 new TransformFacade(root.transform), fog ?? new VisibleFogFacade());
-            Invoke("HandleEntityAdded", ship);
+            InvokeBattlefield("HandleEntityAdded", ship);
             return ship;
         }
 
         private void InvokeSite(string method, params object[] arguments) => typeof(CaptureSiteAnnouncer)
             .GetMethod(method, BindingFlags.NonPublic | BindingFlags.Instance).Invoke(_siteAnnouncer, arguments);
 
-        private void Invoke(string method, params object[] arguments) => typeof(FactionAnnouncementService)
-            .GetMethod(method, BindingFlags.NonPublic | BindingFlags.Instance).Invoke(_service, arguments);
+        private Dictionary<AudioClip, float> ReadyAt => (Dictionary<AudioClip, float>)GetField(_announcer, "_readyAt");
+
+        private void InvokeEconomy(string method, params object[] arguments) => typeof(EconomyAnnouncer)
+            .GetMethod(method, BindingFlags.NonPublic | BindingFlags.Instance).Invoke(_economy, arguments);
+        private void InvokeBattlefield(string method, params object[] arguments) => typeof(BattlefieldAnnouncer)
+            .GetMethod(method, BindingFlags.NonPublic | BindingFlags.Instance).Invoke(_battlefield, arguments);
         private static object GetField(object target, string field) => target.GetType()
             .GetField(field, BindingFlags.Instance | BindingFlags.NonPublic).GetValue(target);
         private static void SetField(object target, string field, object value) => target.GetType()

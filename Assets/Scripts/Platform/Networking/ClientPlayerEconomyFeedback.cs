@@ -11,13 +11,13 @@ namespace EmpireAtWar.Platform.Networking
     public sealed class ClientPlayerEconomyFeedback : IInitializable, ILateDisposable
     {
         private readonly IMatchSession _session;
-        private readonly FactionAnnouncementService _announcements;
+        private readonly EconomyAnnouncer _announcements;
         private readonly IUnitRequestFactory _requests;
         private readonly FactionRoster _roster;
         private readonly StationLevelData _levels;
         private readonly IReplicatedEconomyFeedback _notifications;
 
-        public ClientPlayerEconomyFeedback(IMatchSession session, FactionAnnouncementService announcements,
+        public ClientPlayerEconomyFeedback(IMatchSession session, EconomyAnnouncer announcements,
             IUnitRequestFactory requests, FactionRoster roster, StationLevelData levels, IReplicatedEconomyFeedback notifications)
         {
             _session = session;

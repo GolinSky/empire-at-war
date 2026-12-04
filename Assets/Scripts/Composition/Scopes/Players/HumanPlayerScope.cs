@@ -88,7 +88,9 @@ namespace EmpireAtWar.Composition
             builder.Register<OrbitalConstructionCancellation>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             if ((features & BattleFeatures.Economy) != 0)
             {
-                builder.Register<FactionAnnouncementService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+                builder.Register<FactionAnnouncer>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+                builder.Register<EconomyAnnouncer>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+                builder.Register<BattlefieldAnnouncer>(Lifetime.Singleton).AsImplementedInterfaces();
                 builder.Register<EconomyNotifier>(Lifetime.Singleton)
                     .AsImplementedInterfaces().AsSelf();
                 builder.Register<ClientPlayerEconomyFeedback>(Lifetime.Singleton).AsImplementedInterfaces();
