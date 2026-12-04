@@ -83,21 +83,22 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void Devastator_ReplacesOctuplesWithMirroredHeavyDualTurbolasersAndIonCannons()
+        public void Devastator_ReplacesOctuplesWithMirroredHeavyQuadTurbolasersAndQuadIonCannons()
         {
             WeaponHardPoint[] isd = Weapons(ISDII_VIEW);
             WeaponHardPoint[] devastator = Weapons(View("Devastator"));
             WeaponHardPoint[] mains = MainBatteries(devastator);
             Assert.That(mains.Length, Is.EqualTo(MainBatteries(isd).Length));
             Assert.That(Count(mains, WeaponType.ISDIIOctupleTurbolaser), Is.Zero);
-            // ISD I main gun: normal bolt speed (the Imperial variant's slow bolts read as a slow gun).
-            WeaponHardPoint[] ions = mains.Where(w => w.WeaponType == WeaponType.HeavyDualIonCannon).ToArray();
+            WeaponHardPoint[] ions = mains.Where(w => w.WeaponType == WeaponType.ISDIIQuadIonCannon).ToArray();
             Assert.That(ions, Is.Not.Empty);
-            Assert.That(Count(mains, WeaponType.DualHeavyTurboLaser), Is.EqualTo(mains.Length - ions.Length));
+            Assert.That(Count(mains, WeaponType.HeavyQuadTurbolaser), Is.EqualTo(mains.Length - ions.Length));
             foreach (WeaponHardPoint ion in ions)
                 Assert.That(ions.Any(other => Mathf.Abs(other.transform.localPosition.x + ion.transform.localPosition.x) < 0.01f), Is.True,
                     ion.name + " must have a mirrored partner.");
-            Assert.That(Count(devastator, WeaponType.MediumIonCannon), Is.GreaterThan(Count(isd, WeaponType.MediumIonCannon)));
+            // Shield stripper: every medium ion mount is the dual variant, and it has more of them than the ISD II.
+            Assert.That(Count(devastator, WeaponType.MediumIonCannon), Is.Zero);
+            Assert.That(Count(devastator, WeaponType.MediumDualIonCannon), Is.GreaterThan(Count(isd, WeaponType.MediumIonCannon)));
         }
 
         [Test]
