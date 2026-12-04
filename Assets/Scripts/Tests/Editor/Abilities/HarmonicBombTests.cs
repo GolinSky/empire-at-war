@@ -457,7 +457,7 @@ namespace EmpireAtWar.Tests.Editor
             return wing;
         }
 
-        private sealed class Member : IHardPointModel
+        private sealed class Member : IHardPointTarget
         {
             public int Id { get; set; }
             public Vector3 Position { get; set; }
@@ -475,7 +475,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             public List<(float, DamageType, int)> Hits { get; } = new();
             public Member[] Units { get; }
-            public IReadOnlyList<IHardPointModel> Members => Units;
+            public IReadOnlyList<IHardPointTarget> Members => Units;
             public PlayerId Owner { get; }
 
             public Wing(PlayerId owner, float[] distances)
@@ -511,7 +511,7 @@ namespace EmpireAtWar.Tests.Editor
             public float Hull => 1f;
             public float HullPercentage => 1f;
             public IReadOnlyList<IReadOnlyHardPointModel> HardPointModels => Array.Empty<HardPointModel>();
-            public IHardPointModel[] GetShipUnits(HardPointType type) => Units;
+            public IHardPointTarget[] GetShipUnits(HardPointType type) => Units;
             public event Action OnDestroy { add { } remove { } }
             public event Action OnValueChanged { add { } remove { } }
         }

@@ -70,7 +70,7 @@ namespace EmpireAtWar.Composition
         [SerializeField] private ShipSfxSources shipSfxSourcesPrefab;
         [SerializeField] private CameraService cameraService;
         [SerializeField] private MapGenerationSettings settings;
-        [SerializeField] private MapLayoutView mapLayoutView;
+        [SerializeField] private BattleMapBuilder mapLayoutView;
         [SerializeField] private HazardEffectsView hazardEffectsView;
         [SerializeField] private ReinforcementZonesSystem reinforcementZonesSystem;
         [SerializeField] private CaptureSitesSystem captureSitesSystem;

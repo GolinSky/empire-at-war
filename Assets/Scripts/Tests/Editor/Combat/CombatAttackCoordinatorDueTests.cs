@@ -260,10 +260,10 @@ namespace EmpireAtWar.Tests.Weapon
 
             public float GetHitChance(TargetGroup attackData, WeaponProfile profile) => throw new InvalidOperationException();
 
-            public void ApplyDamage(TargetGroup attackData, IHardPointModel unitView,
+            public void ApplyDamage(TargetGroup attackData, IHardPointTarget unitView,
                 WeaponProfile profile, float attackDelay, float damageDuration, IncomingMissile missile) => throw new InvalidOperationException();
 
-            public bool CommitImpact(TargetGroup attackData, IHardPointModel hardPointModel,
+            public bool CommitImpact(TargetGroup attackData, IHardPointTarget hardPointModel,
                 float damage, DamageType damageType, int targetId)
             {
                 Commits++;
@@ -272,7 +272,7 @@ namespace EmpireAtWar.Tests.Weapon
             }
         }
 
-        private sealed class FakeTarget : IHardPointModel
+        private sealed class FakeTarget : IHardPointTarget
         {
             public event Action OnHardPointHealthChanged { add { } remove { } }
 

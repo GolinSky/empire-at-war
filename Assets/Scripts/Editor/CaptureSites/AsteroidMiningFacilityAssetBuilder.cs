@@ -157,7 +157,7 @@ namespace EmpireAtWar.Editor.CaptureSites
         private static void BuildInstaller()
         {
             GameObject root = new GameObject("AsteroidMiningFacilityInstaller");
-            root.AddComponent<EntityLifetimeScope>().autoRun = false;
+            root.AddComponent<EntityScope>().autoRun = false;
             PrefabUtility.SaveAsPrefabAsset(root, INSTALLER_PATH);
             Object.DestroyImmediate(root);
         }

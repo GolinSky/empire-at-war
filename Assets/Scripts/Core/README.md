@@ -41,7 +41,7 @@
 
 | Location under `Assets/Scripts` | Types | Why they remain local |
 | --- | --- | --- |
-| `Components/Movement/Formation/` | `FormationConversion`, `FormationModel`, `BattleFormationModel` | Formation coordinates and placement rules |
+| `Components/Movement/Formation/` | `FormationConversion`, `FormationLayout`, `SurroundFormation` | Formation coordinates and placement rules |
 | `Components/Squadron/Flight/` | `SquadronFormation`; static methods in `FighterKinematics`, `FighterManeuver` | Fighter pose and maneuver rules using System.Numerics |
 | `Components/Ship/Movement/` | `ShipRotationKinematics`, `ShipAvoidancePlanner`, `ShipRoute`, `ShipRouteSpeedProfile` | Ship movement, exact line/arc evaluation, speed profiles and obstacle rules |
 | `Services/ShipNavigation/` | `ShipRoutePlanner`, `ShipTangentRouteBuilder`, `ShipRouteGeometry` | Navigation planning and tangent-circle geometry |

@@ -42,7 +42,7 @@ namespace EmpireAtWar.Battle.Orders
         // The last command tap issued an attack-move: a repeat tap re-issues it without pacing.
         private bool _lastTapAttackMoved;
 
-        private readonly UnitActionTargetingModel _targeting;
+        private readonly PendingOrder _targeting;
         private readonly SuperWeaponTargetingModel _superWeapons;
 
         public PlayerOrderInputHandler(IPointerGestures gestures, IUnitOrderInput orderInput,
@@ -50,7 +50,7 @@ namespace EmpireAtWar.Battle.Orders
             ISelectionQuery query, ICameraService cameraService, ILayerService layerService,
             IShipAbilityTargeting abilities, IPlayerUnitOrders playerOrders,
             IHardPointHoverObserver hardPointHover, ILocalPlayer localPlayer,
-            UnitActionTargetingModel targeting,
+            PendingOrder targeting,
             SuperWeaponTargetingModel superWeapons, IBattleAreaService battleAreas,
             IReadOnlyList<ICaptureSiteDirectory> siteDirectories)
         {
@@ -89,7 +89,7 @@ namespace EmpireAtWar.Battle.Orders
 
         public void FinishWaypoints()
         {
-            if (_targeting.Pending != UnitActionId.WaypointMove) return;
+            if (_targeting.Pending != UnitOrderAction.WaypointMove) return;
             if (_targeting.Waypoints.Count > 0)
             {
                 List<Vector3> points = new List<Vector3>(_targeting.Waypoints.Count);
@@ -105,7 +105,7 @@ namespace EmpireAtWar.Battle.Orders
         private bool TryIssueMove(Vector3 worldPoint, MovePace pace, bool attackMove = false)
         {
             if (_abilities.IsWaitingForTarget || _superWeapons.Pending != null ||
-                _targeting.Pending == UnitActionId.Attack || _targeting.Pending == UnitActionId.Guard)
+                _targeting.Pending == UnitOrderAction.Attack || _targeting.Pending == UnitOrderAction.Guard)
                 return false;
             List<IEntity> receivers = Snapshot();
             foreach (IEntity receiver in receivers)
@@ -114,13 +114,13 @@ namespace EmpireAtWar.Battle.Orders
                 if (_battleAreas.TryGetOrderSnap(worldPoint, out Vector3 center))
                     worldPoint = center;
                 worldPoint.y = move.WorldPosition.y;
-                if (attackMove || _targeting.Pending == UnitActionId.AttackMove)
+                if (attackMove || _targeting.Pending == UnitOrderAction.AttackMove)
                 {
                     _playerOrders.IssueAttackMove(receivers, worldPoint, pace);
-                    if (_targeting.Pending == UnitActionId.AttackMove) _targeting.Cancel();
+                    if (_targeting.Pending == UnitOrderAction.AttackMove) _targeting.Cancel();
                     _lastTapAttackMoved = true;
                 }
-                else if (_targeting.Pending == UnitActionId.WaypointMove)
+                else if (_targeting.Pending == UnitOrderAction.WaypointMove)
                     _targeting.AddWaypoint(ToPoint(worldPoint));
                 else
                     _playerOrders.IssueMove(receivers, worldPoint, pace);
@@ -206,20 +206,20 @@ namespace EmpireAtWar.Battle.Orders
                 foreach (IEntity receiver in receivers)
                     if (receiver.TryGetFacade(out IWaypointMoveFacade _))
                     {
-                        _targeting.Start(UnitActionId.WaypointMove, altPlacement: true);
+                        _targeting.Start(UnitOrderAction.WaypointMove, altPlacement: true);
                         break;
                     }
             }
-            UnitActionId? pending = _targeting.Pending;
+            UnitOrderAction? pending = _targeting.Pending;
             if (!capturedMarker && !hasHardPoint && !IsEnemy(target) &&
-                (pending == null || pending == UnitActionId.Attack) &&
+                (pending == null || pending == UnitOrderAction.Attack) &&
                 TryFindEnemyAt(screen, out SelectionEntry enemyBelow))
             {
                 hit = enemyBelow;
                 target = enemyBelow.Entity;
                 hasUnit = true;
             }
-            if (pending == UnitActionId.Attack)
+            if (pending == UnitOrderAction.Attack)
             {
                 // A wrong target leaves the mode instead of keeping it armed without feedback.
                 if (IsEnemy(target))
@@ -227,7 +227,7 @@ namespace EmpireAtWar.Battle.Orders
                 _targeting.Cancel();
                 return;
             }
-            if (pending == UnitActionId.Guard)
+            if (pending == UnitOrderAction.Guard)
             {
                 // Allied units can be escorted too.
                 if (target != null && _localPlayer.IsFriendly(target.Owner) &&
@@ -251,7 +251,7 @@ namespace EmpireAtWar.Battle.Orders
             {
                 if (hasUnit && !isFriendlyShip || IsObstacle(screen)) return;
                 Vector3 point = _cameraService.GetWorldPoint(screen, ReferencePosition(receivers));
-                if (pending == UnitActionId.WaypointMove) _targeting.AddWaypoint(ToPoint(point));
+                if (pending == UnitOrderAction.WaypointMove) _targeting.AddWaypoint(ToPoint(point));
                 return;
             }
 
@@ -268,7 +268,7 @@ namespace EmpireAtWar.Battle.Orders
         public bool CanIssueAttackMove(Vector2 screen) => TryGetOrderSnap(screen, out _) || !IsObstacle(screen);
 
         private bool IsAttackMoveArmed() =>
-            _targeting.Pending == UnitActionId.AttackMove && !_abilities.IsWaitingForTarget &&
+            _targeting.Pending == UnitOrderAction.AttackMove && !_abilities.IsWaitingForTarget &&
             _superWeapons.Pending == null;
 
         private void IssueAttackMoveAt(Vector2 screen, MovePace pace)

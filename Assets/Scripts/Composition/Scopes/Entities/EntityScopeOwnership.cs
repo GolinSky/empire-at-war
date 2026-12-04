@@ -6,17 +6,17 @@ namespace EmpireAtWar.Composition
     [LifecycleOrder(Dispose = LifecycleOrders.ENTITY_SCOPES_DISPOSE)]
     public sealed class EntityScopeOwnership : IOrderedDisposable
     {
-        private readonly List<EntityLifetimeScope> _scopes = new List<EntityLifetimeScope>();
+        private readonly List<EntityScope> _scopes = new List<EntityScope>();
 
         public int Count => _scopes.Count;
 
-        public void Register(EntityLifetimeScope scope) => _scopes.Add(scope);
+        public void Register(EntityScope scope) => _scopes.Add(scope);
 
-        public void Unregister(EntityLifetimeScope scope) => _scopes.Remove(scope);
+        public void Unregister(EntityScope scope) => _scopes.Remove(scope);
 
         public void Dispose()
         {
-            EntityLifetimeScope[] scopes = _scopes.ToArray();
+            EntityScope[] scopes = _scopes.ToArray();
             _scopes.Clear();
             var failures = new CleanupFailures();
             for (int index = scopes.Length - 1; index >= 0; index--)

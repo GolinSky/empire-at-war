@@ -23,7 +23,6 @@ using UnityEngine;
 using UnityEngine.Audio;
 using VContainer;
 using global::VContainer.Unity;
-using SceneLoader = EmpireAtWar.Platform.Scenes.SceneService;
 using Object = UnityEngine.Object;
 
 namespace EmpireAtWar.Composition

@@ -264,7 +264,7 @@ namespace EmpireAtWar.Tests.Editor
             public bool HasLiveHardPoints => false;
             public bool HasShields => false;
             public PlayerId Owner => default;
-            public IHardPointModel[] GetShipUnits(HardPointType type) => Array.Empty<IHardPointModel>();
+            public IHardPointTarget[] GetShipUnits(HardPointType type) => Array.Empty<IHardPointTarget>();
         }
 
         private sealed class AttackRecorder : IUnitOrderService

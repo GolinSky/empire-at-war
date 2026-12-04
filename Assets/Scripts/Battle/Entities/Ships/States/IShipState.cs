@@ -1,6 +1,6 @@
 namespace EmpireAtWar.Battle.Entities.Ships
 {
-    public interface IBaseState
+    public interface IShipState
     {
         bool IsComplete { get; }
 

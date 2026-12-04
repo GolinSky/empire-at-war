@@ -78,7 +78,7 @@ namespace EmpireAtWar.Composition
             builder.Register<SuperWeaponModel>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<SuperWeaponSaveSource>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<ReinforcementSaveSource>(Lifetime.Singleton).AsImplementedInterfaces();
-            builder.Register<PlayerService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+            builder.Register<StationSpawner>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
         }
 
         private static void RegisterLocalPlayerServices(IContainerBuilder builder, BattleFeatures features)

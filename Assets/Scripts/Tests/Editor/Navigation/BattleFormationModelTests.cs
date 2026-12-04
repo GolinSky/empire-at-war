@@ -22,15 +22,15 @@ namespace EmpireAtWar.Tests.Editor
                 radii.Add(i % 2 == 0 ? 28f : 5f);
             }
 
-            BattleFormationModel.CalculateDestinations(positions, radii, objective, destinations);
+            SurroundFormation.CalculateDestinations(positions, radii, objective, destinations);
 
             Assert.That(destinations.Count, Is.EqualTo(count));
             for (int i = 0; i < count; i++)
             {
-                Assert.That(FormationModel.HasClearance(destinations[i], radii[i], objective, 28f), Is.True);
+                Assert.That(FormationLayout.HasClearance(destinations[i], radii[i], objective, 28f), Is.True);
                 for (int j = i + 1; j < count; j++)
                 {
-                    Assert.That(FormationModel.HasClearance(
+                    Assert.That(FormationLayout.HasClearance(
                         destinations[i], radii[i], destinations[j], radii[j]), Is.True);
                 }
             }
@@ -44,8 +44,8 @@ namespace EmpireAtWar.Tests.Editor
             List<FormationPoint> first = new List<FormationPoint>();
             List<FormationPoint> second = new List<FormationPoint>();
 
-            BattleFormationModel.CalculateDestinations(positions, radii, default, first);
-            BattleFormationModel.CalculateDestinations(first, radii, default, second);
+            SurroundFormation.CalculateDestinations(positions, radii, default, first);
+            SurroundFormation.CalculateDestinations(first, radii, default, second);
 
             Assert.That(second, Is.EqualTo(first));
         }

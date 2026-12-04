@@ -47,9 +47,9 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void UnitOrder_DropsReceiversNotOwnedByIssuer()
         {
-            _sink.Submit(new UnitOrderCommand(TestPlayers.Human, UnitActionId.Move, new long[] { 1, 2 }, Vector3.one));
+            _sink.Submit(new UnitOrderCommand(TestPlayers.Human, UnitOrderAction.Move, new long[] { 1, 2 }, Vector3.one));
 
-            Assert.That(_orders.LastAction, Is.EqualTo(UnitActionId.Move));
+            Assert.That(_orders.LastAction, Is.EqualTo(UnitOrderAction.Move));
             Assert.That(_orders.LastReceivers, Is.EqualTo(new IEntity[] { _own }));
             Assert.That(_orders.LastPoint, Is.EqualTo(Vector3.one));
         }
@@ -57,7 +57,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void UnitOrder_OnlyForeignOrUnknownReceivers_IssuesNothing()
         {
-            _sink.Submit(new UnitOrderCommand(TestPlayers.Enemy, UnitActionId.Stop, new long[] { 1, 99 }, Vector3.zero));
+            _sink.Submit(new UnitOrderCommand(TestPlayers.Enemy, UnitOrderAction.Stop, new long[] { 1, 99 }, Vector3.zero));
 
             Assert.That(_orders.LastAction, Is.Null);
         }
@@ -65,33 +65,33 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void UnitOrder_ResolvesTargetById_AndDropsOrderForMissingTarget()
         {
-            _sink.Submit(new UnitOrderCommand(TestPlayers.Human, UnitActionId.Attack, new long[] { 1 }, Vector3.zero, targetId: 2));
-            Assert.That(_orders.LastAction, Is.EqualTo(UnitActionId.Attack));
+            _sink.Submit(new UnitOrderCommand(TestPlayers.Human, UnitOrderAction.Attack, new long[] { 1 }, Vector3.zero, targetId: 2));
+            Assert.That(_orders.LastAction, Is.EqualTo(UnitOrderAction.Attack));
             Assert.That(_orders.LastTarget, Is.SameAs(_enemy));
 
             _orders.LastAction = null;
-            _sink.Submit(new UnitOrderCommand(TestPlayers.Human, UnitActionId.Attack, new long[] { 1 }, Vector3.zero, targetId: 77));
+            _sink.Submit(new UnitOrderCommand(TestPlayers.Human, UnitOrderAction.Attack, new long[] { 1 }, Vector3.zero, targetId: 77));
             Assert.That(_orders.LastAction, Is.Null);
         }
 
         [Test]
         public void UnitOrder_RelaysLoosePaceForAttackAndAttackMove()
         {
-            _sink.Submit(new UnitOrderCommand(TestPlayers.Human, UnitActionId.Attack, new long[] { 1 }, Vector3.zero,
+            _sink.Submit(new UnitOrderCommand(TestPlayers.Human, UnitOrderAction.Attack, new long[] { 1 }, Vector3.zero,
                 targetId: 2, pace: MovePace.Loose));
-            Assert.That(_orders.LastAction, Is.EqualTo(UnitActionId.Attack));
+            Assert.That(_orders.LastAction, Is.EqualTo(UnitOrderAction.Attack));
             Assert.That(_orders.LastPace, Is.EqualTo(MovePace.Loose));
 
-            _sink.Submit(new UnitOrderCommand(TestPlayers.Human, UnitActionId.AttackMove, new long[] { 1 },
+            _sink.Submit(new UnitOrderCommand(TestPlayers.Human, UnitOrderAction.AttackMove, new long[] { 1 },
                 Vector3.one, pace: MovePace.Loose));
-            Assert.That(_orders.LastAction, Is.EqualTo(UnitActionId.AttackMove));
+            Assert.That(_orders.LastAction, Is.EqualTo(UnitOrderAction.AttackMove));
             Assert.That(_orders.LastPace, Is.EqualTo(MovePace.Loose));
         }
 
         [Test]
         public void UnitOrderCommand_Create_StoresIdsNotReferences()
         {
-            UnitOrderCommand command = UnitOrderCommand.Create(TestPlayers.Human, UnitActionId.WaypointMove,
+            UnitOrderCommand command = UnitOrderCommand.Create(TestPlayers.Human, UnitOrderAction.WaypointMove,
                 new IEntity[] { _own }, waypoints: new[] { Vector3.left, Vector3.right });
 
             Assert.That(command.ReceiverIds, Is.EqualTo(new long[] { 1 }));
@@ -282,7 +282,7 @@ namespace EmpireAtWar.Tests.Editor
             public bool HasUnits => false;
             public bool HasLiveHardPoints => false;
             public bool HasShields => false;
-            public IHardPointModel[] GetShipUnits(HardPointType type) => Array.Empty<IHardPointModel>();
+            public IHardPointTarget[] GetShipUnits(HardPointType type) => Array.Empty<IHardPointTarget>();
 
             public void Destroy()
             {
@@ -295,13 +295,13 @@ namespace EmpireAtWar.Tests.Editor
         {
             public event Action<UnitOrder> OrderIssued { add { } remove { } }
 
-            public UnitActionId? LastAction { get; set; }
+            public UnitOrderAction? LastAction { get; set; }
             public List<IEntity> LastReceivers { get; private set; }
             public Vector3 LastPoint { get; private set; }
             public IEntity LastTarget { get; private set; }
             public MovePace LastPace { get; private set; }
 
-            private void Record(UnitActionId action, IReadOnlyList<IEntity> receivers, Vector3 point = default,
+            private void Record(UnitOrderAction action, IReadOnlyList<IEntity> receivers, Vector3 point = default,
                 IEntity target = null, MovePace pace = MovePace.Formation)
             {
                 LastAction = action;
@@ -312,20 +312,20 @@ namespace EmpireAtWar.Tests.Editor
             }
 
             public void IssueMove(IReadOnlyList<IEntity> receivers, Vector3 point, MovePace pace = MovePace.Formation) =>
-                Record(UnitActionId.Move, receivers, point, pace: pace);
-            public void IssueMove(IReadOnlyList<IEntity> receivers, IReadOnlyList<Vector3> destinations) => Record(UnitActionId.Move, receivers);
-            public void IssueAttack(IReadOnlyList<IEntity> receivers, IEntity target, MovePace pace = MovePace.Formation) => Record(UnitActionId.Attack, receivers, target: target, pace: pace);
-            public void IssueAttack(IReadOnlyList<IEntity> receivers, IEntity target, IReadOnlyList<Vector3> offsets) => Record(UnitActionId.Attack, receivers, target: target);
-            public void IssueHardPointAttack(IReadOnlyList<IEntity> receivers, IEntity target, int hardPointId, MovePace pace = MovePace.Formation) => Record(UnitActionId.Attack, receivers, target: target, pace: pace);
-            public void IssueAttackMove(IReadOnlyList<IEntity> receivers, Vector3 point, MovePace pace = MovePace.Formation) => Record(UnitActionId.AttackMove, receivers, point, pace: pace);
-            public void IssueAttackMove(IReadOnlyList<IEntity> receivers, IReadOnlyList<Vector3> destinations) => Record(UnitActionId.AttackMove, receivers);
-            public void IssueStop(IReadOnlyList<IEntity> receivers) => Record(UnitActionId.Stop, receivers);
-            public void IssueGuard(IReadOnlyList<IEntity> receivers, IEntity friendly) => Record(UnitActionId.Guard, receivers, target: friendly);
-            public void IssueGuard(IReadOnlyList<IEntity> receivers, IEntity friendly, IReadOnlyList<Vector3> offsets) => Record(UnitActionId.Guard, receivers, target: friendly);
-            public void IssueWaypointMove(IReadOnlyList<IEntity> receivers, IReadOnlyList<Vector3> waypoints) => Record(UnitActionId.WaypointMove, receivers);
-            public void IssueHunt(IReadOnlyList<IEntity> receivers) => Record(UnitActionId.Hunt, receivers);
-            public void IssueRetreat(IReadOnlyList<IEntity> receivers) => Record(UnitActionId.Retreat, receivers);
-            public void IssueRetreat(IReadOnlyList<IEntity> receivers, Vector3 point) => Record(UnitActionId.Retreat, receivers, point);
+                Record(UnitOrderAction.Move, receivers, point, pace: pace);
+            public void IssueMove(IReadOnlyList<IEntity> receivers, IReadOnlyList<Vector3> destinations) => Record(UnitOrderAction.Move, receivers);
+            public void IssueAttack(IReadOnlyList<IEntity> receivers, IEntity target, MovePace pace = MovePace.Formation) => Record(UnitOrderAction.Attack, receivers, target: target, pace: pace);
+            public void IssueAttack(IReadOnlyList<IEntity> receivers, IEntity target, IReadOnlyList<Vector3> offsets) => Record(UnitOrderAction.Attack, receivers, target: target);
+            public void IssueHardPointAttack(IReadOnlyList<IEntity> receivers, IEntity target, int hardPointId, MovePace pace = MovePace.Formation) => Record(UnitOrderAction.Attack, receivers, target: target, pace: pace);
+            public void IssueAttackMove(IReadOnlyList<IEntity> receivers, Vector3 point, MovePace pace = MovePace.Formation) => Record(UnitOrderAction.AttackMove, receivers, point, pace: pace);
+            public void IssueAttackMove(IReadOnlyList<IEntity> receivers, IReadOnlyList<Vector3> destinations) => Record(UnitOrderAction.AttackMove, receivers);
+            public void IssueStop(IReadOnlyList<IEntity> receivers) => Record(UnitOrderAction.Stop, receivers);
+            public void IssueGuard(IReadOnlyList<IEntity> receivers, IEntity friendly) => Record(UnitOrderAction.Guard, receivers, target: friendly);
+            public void IssueGuard(IReadOnlyList<IEntity> receivers, IEntity friendly, IReadOnlyList<Vector3> offsets) => Record(UnitOrderAction.Guard, receivers, target: friendly);
+            public void IssueWaypointMove(IReadOnlyList<IEntity> receivers, IReadOnlyList<Vector3> waypoints) => Record(UnitOrderAction.WaypointMove, receivers);
+            public void IssueHunt(IReadOnlyList<IEntity> receivers) => Record(UnitOrderAction.Hunt, receivers);
+            public void IssueRetreat(IReadOnlyList<IEntity> receivers) => Record(UnitOrderAction.Retreat, receivers);
+            public void IssueRetreat(IReadOnlyList<IEntity> receivers, Vector3 point) => Record(UnitOrderAction.Retreat, receivers, point);
         }
 
         private sealed class RecordingProduction : IProductionCommandHandler

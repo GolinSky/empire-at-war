@@ -175,7 +175,7 @@ namespace EmpireAtWar.Tests.Editor
 
             public TestHealth(HardPointModel[] hardPoints) { HardPointModels = hardPoints; }
 
-            public IHardPointModel[] GetShipUnits(HardPointType hardPointType) =>
+            public IHardPointTarget[] GetShipUnits(HardPointType hardPointType) =>
                 throw new InvalidOperationException("Ability availability must not allocate targeting snapshots.");
         }
 

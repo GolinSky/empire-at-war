@@ -8,13 +8,13 @@ using VContainer.Unity;
 
 namespace EmpireAtWar.Composition
 {
-    public abstract class BaseFactory
+    public abstract class EntityScopeSpawner
     {
         private readonly LifetimeScope _scope;
         private readonly EntityScopeOwnership _ownership;
         protected IAssetService Assets { get; }
 
-        protected BaseFactory(IAssetService assets, LifetimeScope scope, EntityScopeOwnership ownership)
+        protected EntityScopeSpawner(IAssetService assets, LifetimeScope scope, EntityScopeOwnership ownership)
         {
             Assets = assets;
             _scope = scope;
@@ -29,22 +29,22 @@ namespace EmpireAtWar.Composition
         protected IEntity SpawnEntity<TEntity>(TEntity prefab, Vector3 position, Quaternion rotation,
             Action<IContainerBuilder, TEntity> install) where TEntity : EntityView
         {
-            Build(prefab, position, rotation, install, out EntityLifetimeScope scope);
+            Build(prefab, position, rotation, install, out EntityScope scope);
             return scope.Container.Resolve<IEntity>();
         }
 
         private TEntity Build<TEntity>(TEntity prefab, Vector3 position, Quaternion rotation,
-            Action<IContainerBuilder, TEntity> install, out EntityLifetimeScope scope) where TEntity : EntityView
+            Action<IContainerBuilder, TEntity> install, out EntityScope scope) where TEntity : EntityView
         {
             GameObject staging = new GameObject(typeof(TEntity).Name + " Spawn");
             staging.SetActive(false);
-            EntityLifetimeScope child = null;
+            EntityScope child = null;
             try
             {
                 TEntity entity = UnityEngine.Object.Instantiate(prefab, staging.transform, false);
                 entity.gameObject.SetActive(false);
                 entity.transform.SetPositionAndRotation(position, rotation);
-                child = _scope.CreateChild<EntityLifetimeScope>(builder =>
+                child = _scope.CreateChild<EntityScope>(builder =>
                 {
                     entity.transform.SetParent(child.transform, true);
                     install(builder, entity);

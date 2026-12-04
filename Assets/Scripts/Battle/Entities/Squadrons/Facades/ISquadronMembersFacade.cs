@@ -6,7 +6,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
 {
     public interface ISquadronMembersFacade : IEntityFacade
     {
-        IReadOnlyList<IHardPointModel> Members { get; }
+        IReadOnlyList<IHardPointTarget> Members { get; }
 
         /// <summary>Destroys every fighter at once.</summary>
         void Kill();

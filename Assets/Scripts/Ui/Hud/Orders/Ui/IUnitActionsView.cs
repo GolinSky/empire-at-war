@@ -7,7 +7,7 @@ namespace EmpireAtWar.Ui.Hud.Orders
     public interface IUnitActionsView
     {
         TooltipHoverView TooltipHover { get; }
-        event Action<UnitActionId> ActionPressed;
+        event Action<UnitOrderAction> ActionPressed;
 
         void Initialize();
 
@@ -15,8 +15,8 @@ namespace EmpireAtWar.Ui.Hud.Orders
 
         void SetVisible(bool visible);
 
-        void SetAvailable(UnitActionId action, bool available);
+        void SetAvailable(UnitOrderAction action, bool available);
 
-        void SetPending(UnitActionId? action);
+        void SetPending(UnitOrderAction? action);
     }
 }

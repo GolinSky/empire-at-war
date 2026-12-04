@@ -179,11 +179,11 @@ namespace EmpireAtWar.Tests.Editor
             public float GetHitChance(TargetGroup attackData, WeaponProfile profile) =>
                 throw new InvalidOperationException();
 
-            public void ApplyDamage(TargetGroup attackData, IHardPointModel unitView, WeaponProfile profile,
+            public void ApplyDamage(TargetGroup attackData, IHardPointTarget unitView, WeaponProfile profile,
                 float attackDelay, float damageDuration, IncomingMissile missile) =>
                 throw new InvalidOperationException();
 
-            public bool CommitImpact(TargetGroup attackData, IHardPointModel hardPointModel, float damage,
+            public bool CommitImpact(TargetGroup attackData, IHardPointTarget hardPointModel, float damage,
                 DamageType damageType, int targetId) => true;
         }
 
@@ -203,10 +203,10 @@ namespace EmpireAtWar.Tests.Editor
             public bool HasLiveHardPoints => true;
             public bool HasShields => false;
             public PlayerId Owner => default;
-            public IHardPointModel[] GetShipUnits(HardPointType type) => Array.Empty<IHardPointModel>();
+            public IHardPointTarget[] GetShipUnits(HardPointType type) => Array.Empty<IHardPointTarget>();
         }
 
-        private sealed class HardPointStub : IHardPointModel
+        private sealed class HardPointStub : IHardPointTarget
         {
             public event Action OnHardPointHealthChanged { add { } remove { } }
             public event Action OnDestroyed { add { } remove { } }

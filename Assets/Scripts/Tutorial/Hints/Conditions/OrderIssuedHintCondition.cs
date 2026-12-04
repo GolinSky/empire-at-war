@@ -7,11 +7,11 @@ namespace EmpireAtWar.Tutorial.Hints
     {
         private readonly IUnitOrderService _orders;
         private readonly ILocalPlayer _player;
-        private readonly UnitActionId[] _actions;
+        private readonly UnitOrderAction[] _actions;
 
         public bool IsMet { get; private set; }
 
-        public OrderIssuedHintCondition(IUnitOrderService orders, ILocalPlayer player, params UnitActionId[] actions)
+        public OrderIssuedHintCondition(IUnitOrderService orders, ILocalPlayer player, params UnitOrderAction[] actions)
         {
             _orders = orders;
             _player = player;

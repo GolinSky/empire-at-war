@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace EmpireAtWar.Battle.Navigation
 {
-    public static class BattleFormationModel
+    public static class SurroundFormation
     {
         public static void CalculateDestinations(
             IReadOnlyList<FormationPoint> positions,

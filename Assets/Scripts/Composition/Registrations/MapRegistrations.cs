@@ -9,7 +9,7 @@ namespace EmpireAtWar.Composition
     public static class MapRegistrations
     {
         public static void Register(IContainerBuilder builder, MapGenerationSettings settings,
-            MapLayoutView mapLayoutView, ReinforcementZonesSystem reinforcementZonesSystem,
+            BattleMapBuilder mapLayoutView, ReinforcementZonesSystem reinforcementZonesSystem,
             BattleAtmosphereView atmosphereView)
         {
             builder.RegisterInstance(settings);

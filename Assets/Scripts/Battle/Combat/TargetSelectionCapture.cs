@@ -26,8 +26,8 @@ namespace EmpireAtWar.Battle.Combat
         private const int POSITION_JOB_BATCH_SIZE = 64;
         private const int INITIAL_TRANSFORM_CAPACITY = 256;
 
-        private readonly Dictionary<IHardPointModel, int> _slotsByUnit = new Dictionary<IHardPointModel, int>();
-        private readonly List<IHardPointModel> _units = new List<IHardPointModel>();
+        private readonly Dictionary<IHardPointTarget, int> _slotsByUnit = new Dictionary<IHardPointTarget, int>();
+        private readonly List<IHardPointTarget> _units = new List<IHardPointTarget>();
         private readonly List<IHealthModelObserver> _healths = new List<IHealthModelObserver>();
         private readonly List<int> _references = new List<int>();
         private readonly Stack<int> _freeSlots = new Stack<int>();
@@ -55,7 +55,7 @@ namespace EmpireAtWar.Battle.Combat
         private NativeArray<byte> _flags;
         private NativeArray<byte> _transformSlotMask;
         // Index = slot. A freed slot keeps its old transform until reused; nothing reads it meanwhile.
-        // Every IHardPointModel's Position is its Transform's position.
+        // Every IHardPointTarget's Position is its Transform's position.
         private TransformAccessArray _transforms;
         private JobHandle _positionRead;
         private bool _isReadingPositions;
@@ -65,7 +65,7 @@ namespace EmpireAtWar.Battle.Combat
         public int SlotCount => _units.Count;
         public int PositionCapacity => _positions.IsCreated ? _positions.Length : 0;
 
-        public int Acquire(IHardPointModel unit, IHealthModelObserver health)
+        public int Acquire(IHardPointTarget unit, IHealthModelObserver health)
         {
             if (_slotsByUnit.TryGetValue(unit, out int slot))
             {
@@ -109,7 +109,7 @@ namespace EmpireAtWar.Battle.Combat
             _freeSlots.Push(slot);
         }
 
-        public IHardPointModel GetUnit(int slot) => _units[slot];
+        public IHardPointTarget GetUnit(int slot) => _units[slot];
 
         /// <summary>Generation captured by the last <see cref="Refresh"/>.</summary>
         public int GetGeneration(int slot) => _generations[slot];
@@ -172,7 +172,7 @@ namespace EmpireAtWar.Battle.Combat
             for (int i = 0; i < _usedSlots.Count; i++)
             {
                 int slot = _usedSlots[i];
-                IHardPointModel unit = _units[slot];
+                IHardPointTarget unit = _units[slot];
 
                 TargetState state = GetTarget(_healths[slot]);
                 // Matches TargetGroup.CanTarget: destroyed hardpoints count only once the whole ship is a wreck.

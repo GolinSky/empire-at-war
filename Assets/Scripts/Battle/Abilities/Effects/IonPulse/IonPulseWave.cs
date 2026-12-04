@@ -2,7 +2,7 @@ using System;
 
 namespace EmpireAtWar.Battle.Abilities
 {
-    public sealed class IonPulseModel
+    public sealed class IonPulseWave
     {
         private readonly float _speed;
         private float _range;
@@ -12,7 +12,7 @@ namespace EmpireAtWar.Battle.Abilities
         public float Distance { get; private set; }
         public bool WaveComplete => HasFired && Distance >= _range;
 
-        public IonPulseModel(float speed)
+        public IonPulseWave(float speed)
         {
             _speed = speed;
         }

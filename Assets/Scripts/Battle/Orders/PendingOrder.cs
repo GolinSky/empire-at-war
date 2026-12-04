@@ -4,17 +4,17 @@ using EmpireAtWar.Battle.Navigation;
 
 namespace EmpireAtWar.Battle.Orders
 {
-    public sealed class UnitActionTargetingModel
+    public sealed class PendingOrder
     {
         private readonly List<FormationPoint> _waypoints = new List<FormationPoint>();
 
         public event Action Changed;
 
-        public UnitActionId? Pending { get; private set; }
+        public UnitOrderAction? Pending { get; private set; }
         public bool IsAltPlacement { get; private set; }
         public IReadOnlyList<FormationPoint> Waypoints => _waypoints;
 
-        public void Start(UnitActionId action, bool altPlacement = false)
+        public void Start(UnitOrderAction action, bool altPlacement = false)
         {
             Pending = action;
             IsAltPlacement = altPlacement;

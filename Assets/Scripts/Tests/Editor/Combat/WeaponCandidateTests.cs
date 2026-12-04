@@ -568,7 +568,7 @@ namespace EmpireAtWar.Tests.Weapon
             Invoke("EnsureCandidates");
 
             _weapon.AddTarget(newest, AttackType.Base);
-            List<(TargetGroup, IHardPointModel)> spliced = Candidates();
+            List<(TargetGroup, IHardPointTarget)> spliced = Candidates();
             Invoke("RebuildCandidates");
 
             Assert.That(spliced, Is.EqualTo(Candidates()));
@@ -636,7 +636,7 @@ namespace EmpireAtWar.Tests.Weapon
         private void AssertMatchesRebuild()
         {
             Assert.That(IsDirty(), Is.False);
-            List<(TargetGroup, IHardPointModel)> switched = Candidates();
+            List<(TargetGroup, IHardPointTarget)> switched = Candidates();
             Invoke("RebuildCandidates");
             Assert.That(switched, Is.EqualTo(Candidates()));
         }
@@ -721,21 +721,21 @@ namespace EmpireAtWar.Tests.Weapon
             }
         }
 
-        private IHardPointModel[] Units(int count)
+        private IHardPointTarget[] Units(int count)
         {
-            IHardPointModel[] units = new IHardPointModel[count];
+            IHardPointTarget[] units = new IHardPointTarget[count];
             for (int i = 0; i < count; i++)
                 units[i] = new HardPointStub(Track(new GameObject("Unit")).transform);
             return units;
         }
 
-        private List<(TargetGroup, IHardPointModel)> Candidates()
+        private List<(TargetGroup, IHardPointTarget)> Candidates()
         {
             int count = _weapon.CandidateCount;
             int[] slots = _weapon.CandidateSlots;
             int[] groupIndices = _weapon.CandidateGroupIndices;
             List<TargetGroup> groups = _weapon.Candidates.Groups;
-            List<(TargetGroup, IHardPointModel)> candidates = new List<(TargetGroup, IHardPointModel)>();
+            List<(TargetGroup, IHardPointTarget)> candidates = new List<(TargetGroup, IHardPointTarget)>();
             for (int i = 0; i < count; i++)
                 candidates.Add((groups[groupIndices[i]], _coordinator.TargetUnits.GetUnit(slots[i])));
             return candidates;
@@ -756,9 +756,9 @@ namespace EmpireAtWar.Tests.Weapon
 
         private sealed class HealthStub : IHealthModelObserver
         {
-            private readonly IHardPointModel[] _units;
+            private readonly IHardPointTarget[] _units;
 
-            public HealthStub(IHardPointModel[] units, ShipClass shipClass = ShipClass.Capital)
+            public HealthStub(IHardPointTarget[] units, ShipClass shipClass = ShipClass.Capital)
             {
                 _units = units;
                 ShipClass = shipClass;
@@ -778,7 +778,7 @@ namespace EmpireAtWar.Tests.Weapon
             public bool HasLiveHardPoints => true;
             public bool HasShields => false;
             public PlayerId Owner => default;
-            public IHardPointModel[] GetShipUnits(HardPointType type) => _units;
+            public IHardPointTarget[] GetShipUnits(HardPointType type) => _units;
 
             public void Destroy()
             {
@@ -794,7 +794,7 @@ namespace EmpireAtWar.Tests.Weapon
             public void ApplyDamage(float damage, DamageType damageType, int id) { }
         }
 
-        private sealed class HardPointStub : IHardPointModel
+        private sealed class HardPointStub : IHardPointTarget
         {
             public HardPointStub(Transform transform) => Transform = transform;
 

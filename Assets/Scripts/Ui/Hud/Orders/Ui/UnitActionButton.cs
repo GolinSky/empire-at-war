@@ -12,11 +12,11 @@ namespace EmpireAtWar.Ui.Hud.Orders
         [SerializeField] private GameObject pendingHighlight;
         [SerializeField] private CanvasGroup contentGroup;
 
-        [SerializeField] private UnitActionId actionId;
+        [SerializeField] private UnitOrderAction actionId;
 
-        public event Action<UnitActionId> Pressed;
+        public event Action<UnitOrderAction> Pressed;
 
-        public UnitActionId ActionId => actionId;
+        public UnitOrderAction ActionId => actionId;
 
         public void Initialize() => button.onClick.AddListener(HandleClick);
 

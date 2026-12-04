@@ -423,7 +423,7 @@ namespace EmpireAtWar.Tests.Weapon
             return new HardPointStub(unitObject.transform);
         }
 
-        private sealed class HardPointStub : IHardPointModel
+        private sealed class HardPointStub : IHardPointTarget
         {
             private int _generation;
 
@@ -466,7 +466,7 @@ namespace EmpireAtWar.Tests.Weapon
             public bool HasLiveHardPoints { get { LiveReads++; return Live; } }
             public bool HasShields => false;
             public PlayerId Owner => default;
-            public IHardPointModel[] GetShipUnits(HardPointType type) => Array.Empty<IHardPointModel>();
+            public IHardPointTarget[] GetShipUnits(HardPointType type) => Array.Empty<IHardPointTarget>();
         }
     }
 }

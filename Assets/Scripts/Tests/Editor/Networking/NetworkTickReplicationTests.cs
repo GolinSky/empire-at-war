@@ -144,7 +144,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 Kind = PlayerCommandKind.UnitOrder,
                 LastReceivedTick = 42,
-                UnitOrder = new UnitOrderCommand(TestPlayers.Enemy, UnitActionId.WaypointMove, new long[] { 5, 9 },
+                UnitOrder = new UnitOrderCommand(TestPlayers.Enemy, UnitOrderAction.WaypointMove, new long[] { 5, 9 },
                     Vector3.up, 77, 3, new[] { Vector3.left, Vector3.forward }, MovePace.Loose)
             };
             PlayerCommandMessage deploy = new PlayerCommandMessage
@@ -191,7 +191,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             var target = new FakeEntity(77, null);
             var waypoints = new[] { Vector3.left, Vector3.forward };
-            var accepted = new UnitOrder(UnitActionId.Attack, TestPlayers.Enemy, new Vector3(15f, 2f, 90f),
+            var accepted = new UnitOrder(UnitOrderAction.Attack, TestPlayers.Enemy, new Vector3(15f, 2f, 90f),
                 target, waypoints, 3, isLoose: true);
             var message = new OrderFeedbackMessage(accepted);
             waypoints[0] = Vector3.zero;
@@ -481,7 +481,7 @@ namespace EmpireAtWar.Tests.Editor
             public bool HasLiveHardPoints => false;
             public bool HasShields => false;
             public PlayerId Owner => TestPlayers.Human;
-            public IHardPointModel[] GetShipUnits(HardPointType hardPointType) => Array.Empty<IHardPointModel>();
+            public IHardPointTarget[] GetShipUnits(HardPointType hardPointType) => Array.Empty<IHardPointTarget>();
         }
 
         private class FakeEntity : IEntity, IEntityTransformFacade

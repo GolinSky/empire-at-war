@@ -25,7 +25,7 @@ namespace EmpireAtWar.Battle.Flow
         private readonly SimulationTargeting _targeting;
         private readonly SimulationResetService _reset;
         private readonly IMapModelObserver _map;
-        private readonly MapLayoutView _mapView;
+        private readonly BattleMapBuilder _mapView;
         private readonly ICameraService _camera;
         private readonly SquadronLaunchSlots _launchSlots;
         private readonly CancellationTokenSource _cancellation = new();
@@ -39,7 +39,7 @@ namespace EmpireAtWar.Battle.Flow
         public SimulationDirector(SimulationModel model, SkirmishStateModel state, BattleOrchestrator flow,
             PlayerFactoryLookup spawner, IShipSpawnClearance clearance, IEntityLocator entities,
             SimulationTargeting targeting, SimulationResetService reset,
-            IMapModelObserver map, MapLayoutView mapView, ICameraService camera, SquadronLaunchSlots launchSlots)
+            IMapModelObserver map, BattleMapBuilder mapView, ICameraService camera, SquadronLaunchSlots launchSlots)
         {
             _model = model; _state = state; _flow = flow; _spawner = spawner; _clearance = clearance;
             _entities = entities; _targeting = targeting; _reset = reset;

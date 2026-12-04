@@ -52,8 +52,8 @@ namespace EmpireAtWar.Tests.Editor
                 serializedSettings.ApplyModifiedPropertiesWithoutUndo();
                 GameObject scene = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
                     "Assets/Prefabs/View/LifetimeScopes/SceneContext.prefab"), root.transform);
-                MapLayoutView view = scene.GetComponentInChildren<MapLayoutView>(true);
-                typeof(MapLayoutView).GetMethod("Construct", BindingFlags.Instance | BindingFlags.NonPublic)
+                BattleMapBuilder view = scene.GetComponentInChildren<BattleMapBuilder>(true);
+                typeof(BattleMapBuilder).GetMethod("Construct", BindingFlags.Instance | BindingFlags.NonPublic)
                     .Invoke(view, new object[] { System.Array.Empty<IMapBoundsListener>(), settings, scene.GetComponentInChildren<CameraService>(true),
                         AssetDatabase.LoadAssetAtPath<CaptureSiteData>("Assets/Settings/Data/Models/CaptureSites/CaptureSiteData.asset") });
                 BattleDefinitionBuilder builder = SkirmishPreset.Create(TestPlayers.CreateTeamGame().Players,

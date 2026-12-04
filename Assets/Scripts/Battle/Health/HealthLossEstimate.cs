@@ -9,7 +9,7 @@ namespace EmpireAtWar.Battle.Health
         // Expected shield plus hull loss of one hit on a ship, so targets already receiving a killing volley can be
         // skipped. Mirrors HealthModel.ApplyDamage: damage taken modifier, shield overflow, hardpoint hull multiplier.
         // Strikecraft are never tracked: their damage spreads over many small members.
-        public static float EstimateLoss(TargetGroup attackData, IHardPointModel hardPointModel, float damage,
+        public static float EstimateLoss(TargetGroup attackData, IHardPointTarget hardPointModel, float damage,
             DamageType damageType, DamageMatrixData damageMatrix)
         {
             if (attackData.TargetClass.IsStrikecraft()) return 0f;
@@ -30,7 +30,7 @@ namespace EmpireAtWar.Battle.Health
         }
 
         // A live installed hardpoint scales hull damage; hits spread from a dead one take the hull share; a locked one counts at 1.
-        private static float GetHullDamageMultiplier(IHealthModelObserver target, IHardPointModel hardPointModel)
+        private static float GetHullDamageMultiplier(IHealthModelObserver target, IHardPointTarget hardPointModel)
         {
             IReadOnlyList<IReadOnlyHardPointModel> hardPoints = target.HardPointModels;
             if (hardPoints.Count == 0) return 1f;

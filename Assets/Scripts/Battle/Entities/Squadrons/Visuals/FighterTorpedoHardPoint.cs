@@ -28,7 +28,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             _attackRuns = attackRuns;
         }
 
-        public override void Attack(TargetGroup attackData, IHardPointModel hardPointModel)
+        public override void Attack(TargetGroup attackData, IHardPointTarget hardPointModel)
         {
             if (!CanStartSalvo) return;
             if (TryAttack(attackData, hardPointModel)) _firedRun = _attackRuns.GetAttackRun(fighterIndex);

@@ -1696,7 +1696,7 @@ namespace EmpireAtWar.Tests.Movement
             public float ShieldPercentage => 1f;
             public bool IsLostShieldGenerator => false;
             public bool HasShields => true;
-            public IHardPointModel[] GetShipUnits(HardPointType type) => System.Array.Empty<IHardPointModel>();
+            public IHardPointTarget[] GetShipUnits(HardPointType type) => System.Array.Empty<IHardPointTarget>();
         }
 
         private static ShipMoveModel GetModel(ShipMoveComponent component)

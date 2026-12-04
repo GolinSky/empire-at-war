@@ -4,7 +4,7 @@ using EmpireAtWar.Battle.Combat;
 
 namespace EmpireAtWar.Battle.Health
 {
-    public sealed class HardPointAdapter : IHardPointStatus, IDisposable
+    public sealed class HardPointTarget : IHardPointStatus, IDisposable
     {
         private readonly IHardPoint _view;
         private readonly Transform _pivot;
@@ -33,7 +33,7 @@ namespace EmpireAtWar.Battle.Health
 
         public bool TryGetWeaponProfile(out WeaponProfile profile) => _view.TryGetWeaponProfile(out profile);
 
-        public HardPointAdapter(IHardPoint view, HardPointModel model, Transform pivot)
+        public HardPointTarget(IHardPoint view, HardPointModel model, Transform pivot)
         {
             _model = model;
             _view = view;

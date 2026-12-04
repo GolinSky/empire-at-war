@@ -600,7 +600,7 @@ namespace EmpireAtWar.Tests.Editor
             public bool HasShields => true;
             public PlayerId Owner => TestPlayers.Human;
 
-            public IHardPointModel[] GetShipUnits(HardPointType hardPointType) => Array.Empty<IHardPointModel>();
+            public IHardPointTarget[] GetShipUnits(HardPointType hardPointType) => Array.Empty<IHardPointTarget>();
         }
     }
 }

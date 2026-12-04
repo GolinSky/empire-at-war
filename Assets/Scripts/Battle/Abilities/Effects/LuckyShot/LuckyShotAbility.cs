@@ -18,7 +18,7 @@ namespace EmpireAtWar.Battle.Abilities
         private readonly IMatchSession _session;
         private IAbilityCasterFacade _caster;
         private IEntity _target;
-        private IHardPointModel _leader;
+        private IHardPointTarget _leader;
         private IUnitOrderObserverFacade _orders;
         private ShotEffect _shot;
         private float _remaining;

@@ -255,7 +255,7 @@ namespace EmpireAtWar.Tests.Editor
             public bool HasShields => false;
             public PlayerId Owner => TestPlayers.Human;
 
-            public IHardPointModel[] GetShipUnits(HardPointType hardPointType) => System.Array.Empty<IHardPointModel>();
+            public IHardPointTarget[] GetShipUnits(HardPointType hardPointType) => System.Array.Empty<IHardPointTarget>();
         }
 
         private sealed class OpenEverywhere : IReinforcementSpawnRule

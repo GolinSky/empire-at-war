@@ -75,7 +75,7 @@ namespace EmpireAtWar.Tests.Editor
             model.SetHealth(100f, 1f);
 
             using (builder.Build())
-            using (new HardPointAdapter(view, model, view.transform))
+            using (new HardPointTarget(view, model, view.transform))
             {
                 model.Restore(0f);
 

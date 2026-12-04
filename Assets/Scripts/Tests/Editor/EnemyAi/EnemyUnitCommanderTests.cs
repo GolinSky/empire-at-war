@@ -1481,12 +1481,12 @@ namespace EmpireAtWar.Tests.Editor
             new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance).Execute(new EnemyStrategicDecision(
                 state: EnemyStrategicState.CaptureZone, committedShipCount: 1, reason: "test"), context);
 
-            Assert.That(orders.Calls[0].Action, Is.EqualTo(UnitActionId.AttackMove));
+            Assert.That(orders.Calls[0].Action, Is.EqualTo(UnitOrderAction.AttackMove));
             Assert.That(orders.Calls[0].Receivers[0].Id, Is.EqualTo(fast.EntityId));
             // W31: an uncommitted ship is never left on order None; without a gather point it guards the body.
-            Assert.That(orders.Calls.Any(call => call.Action == UnitActionId.Stop), Is.False);
+            Assert.That(orders.Calls.Any(call => call.Action == UnitOrderAction.Stop), Is.False);
             Assert.That(orders.Calls.Single(call => call.Receivers.Any(r => r.Id == slow.EntityId)).Action,
-                Is.EqualTo(UnitActionId.Guard));
+                Is.EqualTo(UnitOrderAction.Guard));
         }
 
         [Test]
@@ -1502,7 +1502,7 @@ namespace EmpireAtWar.Tests.Editor
                 state: EnemyStrategicState.CaptureZone, committedShipCount: 1, reason: "test"), context);
 
             var hold = orders.Calls.Single(call => call.Receivers.Any(r => r.Id == slow.EntityId));
-            Assert.That(hold.Action, Is.EqualTo(UnitActionId.AttackMove));
+            Assert.That(hold.Action, Is.EqualTo(UnitOrderAction.AttackMove));
             Assert.That(hold.Point, Is.EqualTo(gather));
         }
 
@@ -1519,7 +1519,7 @@ namespace EmpireAtWar.Tests.Editor
                 state: EnemyStrategicState.CaptureZone, committedShipCount: 1, reason: "test"), context);
 
             // The allocator sized the zone force; the commit ratio does not trim it again (W31).
-            Assert.That(orders.Calls.Where(call => call.Action == UnitActionId.AttackMove)
+            Assert.That(orders.Calls.Where(call => call.Action == UnitOrderAction.AttackMove)
                 .SelectMany(call => call.Receivers).Select(r => r.Id),
                 Is.EquivalentTo(new[] { slow.EntityId, fast.EntityId }));
         }
@@ -1537,13 +1537,13 @@ namespace EmpireAtWar.Tests.Editor
 
             executor.Execute(decision, Context(ships));
 
-            Assert.That(orders.Calls.Any(call => call.Action == UnitActionId.AttackMove), Is.False);
+            Assert.That(orders.Calls.Any(call => call.Action == UnitOrderAction.AttackMove), Is.False);
             Assert.That(executor.BodyCount, Is.EqualTo(4));
             Assert.That(executor.RallyingCount, Is.EqualTo(2));
             foreach (FakeShip ship in ships) ship.WorldPosition = Vector3.zero;
             orders.Calls.Clear();
             executor.Execute(decision, Context(ships));
-            Assert.That(orders.Calls.Where(call => call.Action == UnitActionId.AttackMove)
+            Assert.That(orders.Calls.Where(call => call.Action == UnitOrderAction.AttackMove)
                 .Sum(call => call.Receivers.Count),
                 Is.EqualTo(6));
         }
@@ -1568,10 +1568,10 @@ namespace EmpireAtWar.Tests.Editor
                 executor.Execute(new EnemyStrategicDecision(state: EnemyStrategicState.HuntFleet, committedShipCount: 2, reason: "test"),
                     Context(new IShipEntity[] { screen, strike }, target, shipForces: forces));
 
-                OrderCall attack = orders.Calls.Single(call => call.Action == UnitActionId.Attack);
+                OrderCall attack = orders.Calls.Single(call => call.Action == UnitOrderAction.Attack);
                 Assert.That(attack.Receivers.Select(entity => entity.Id),
                     Is.EquivalentTo(new long[] { strike.EntityId, screen.EntityId }));
-                Assert.That(orders.Calls.Any(call => call.Action == UnitActionId.Guard), Is.False);
+                Assert.That(orders.Calls.Any(call => call.Action == UnitOrderAction.Guard), Is.False);
             }
             finally { UnityEngine.Object.DestroyImmediate(view); }
         }
@@ -1600,9 +1600,9 @@ namespace EmpireAtWar.Tests.Editor
                     Context(new IShipEntity[] { capital, corvette }, shipForces: forces, baseTarget: station,
                         assaultCapitals: new IShipEntity[] { capital }, guardPosition: gather));
 
-                OrderCall attack = orders.Calls.Single(call => call.Action == UnitActionId.Attack);
+                OrderCall attack = orders.Calls.Single(call => call.Action == UnitOrderAction.Attack);
                 Assert.That(attack.Receivers.Select(entity => entity.Id), Is.EqualTo(new long[] { capital.EntityId }));
-                OrderCall hold = orders.Calls.Single(call => call.Action == UnitActionId.AttackMove);
+                OrderCall hold = orders.Calls.Single(call => call.Action == UnitOrderAction.AttackMove);
                 Assert.That(hold.Receivers.Select(entity => entity.Id), Is.EqualTo(new long[] { corvette.EntityId }));
             }
             finally { UnityEngine.Object.DestroyImmediate(view); }
@@ -1648,9 +1648,9 @@ namespace EmpireAtWar.Tests.Editor
                     new EnemyStrategicDecision(state: EnemyStrategicState.AssaultBase, committedShipCount: 3,
                         reason: "test"), context);
 
-                OrderCall attack = orders.Calls.Single(call => call.Action == UnitActionId.Attack);
+                OrderCall attack = orders.Calls.Single(call => call.Action == UnitOrderAction.Attack);
                 Assert.That(attack.Receivers.Select(entity => entity.Id), Is.EqualTo(new long[] { striker.EntityId }));
-                Assert.That(orders.Calls.Where(call => call.Action == UnitActionId.AttackMove &&
+                Assert.That(orders.Calls.Where(call => call.Action == UnitOrderAction.AttackMove &&
                         call.Point == stationView.transform.position).SelectMany(call => call.Receivers)
                     .Select(entity => entity.Id), Is.EqualTo(new long[] { heavy.EntityId }),
                     "The capital the defender strike cannot use pushes on to the station.");
@@ -1721,9 +1721,9 @@ namespace EmpireAtWar.Tests.Editor
                 int limit = Math.Max(1, Mathf.CeilToInt(
                     CAP * EnemyAiDifficultyProfile.Get(context.Snapshot.Difficulty).FocusFireScale));
                 long[] byDistance = ships.OrderBy(ship => ship.WorldPosition.x).Select(ship => ship.EntityId).ToArray();
-                OrderCall attack = orders.Calls.Single(call => call.Action == UnitActionId.Attack);
+                OrderCall attack = orders.Calls.Single(call => call.Action == UnitOrderAction.Attack);
                 Assert.That(attack.Receivers.Select(entity => entity.Id), Is.EquivalentTo(byDistance.Take(limit)));
-                OrderCall move = orders.Calls.Single(call => call.Action == UnitActionId.AttackMove);
+                OrderCall move = orders.Calls.Single(call => call.Action == UnitOrderAction.AttackMove);
                 Assert.That(move.Receivers.Select(entity => entity.Id), Is.EquivalentTo(byDistance.Skip(limit)));
                 Assert.That(move.Point, Is.EqualTo(view.transform.position));
             }
@@ -1755,12 +1755,12 @@ namespace EmpireAtWar.Tests.Editor
 
                 executor.Execute(decision, context);
 
-                long[] attackers = orders.Calls.Where(call => call.Action == UnitActionId.Attack)
+                long[] attackers = orders.Calls.Where(call => call.Action == UnitOrderAction.Attack)
                     .SelectMany(call => call.Receivers).Select(entity => entity.Id).ToArray();
                 Assert.That(attackers, Has.Length.EqualTo(1), "A cap of 1 leaves one ship on the attack order.");
                 FakeShip overflow = attackers[0] == capital.EntityId ? corvette : capital;
                 FakeShip striker = overflow == capital ? corvette : capital;
-                Assert.That(orders.Calls.Where(call => call.Action == UnitActionId.AttackMove)
+                Assert.That(orders.Calls.Where(call => call.Action == UnitOrderAction.AttackMove)
                     .SelectMany(call => call.Receivers).Select(entity => entity.Id), Has.Member(overflow.EntityId));
 
                 striker.CurrentOrder = UnitOrderType.Attack;
@@ -1791,7 +1791,7 @@ namespace EmpireAtWar.Tests.Editor
                     Context(new IShipEntity[] { ship }), "test");
 
                 OrderCall call = orders.Calls.Single();
-                Assert.That(call.Action, Is.EqualTo(UnitActionId.Attack));
+                Assert.That(call.Action, Is.EqualTo(UnitOrderAction.Attack));
                 Assert.That(call.Target, Is.SameAs(attacker));
             }
             finally { UnityEngine.Object.DestroyImmediate(view); }
@@ -1851,11 +1851,11 @@ namespace EmpireAtWar.Tests.Editor
                 executor.Execute(decision, context);
 
                 Assert.That(executor.BodyCount, Is.EqualTo(2), "Both strike and counter are required for readiness.");
-                OrderCall attack = orders.Calls.Single(call => call.Action == UnitActionId.Attack);
+                OrderCall attack = orders.Calls.Single(call => call.Action == UnitOrderAction.Attack);
                 Assert.That(attack.Receivers.Select(entity => entity.Id), Is.EqualTo(new long[] { strike.EntityId }));
-                OrderCall screenOrder = orders.Calls.Single(call => call.Action == UnitActionId.AttackMove);
+                OrderCall screenOrder = orders.Calls.Single(call => call.Action == UnitOrderAction.AttackMove);
                 Assert.That(screenOrder.Receivers.Select(entity => entity.Id), Is.EqualTo(new long[] { screen.EntityId }));
-                Assert.That(orders.Calls.Any(call => call.Action == UnitActionId.Guard), Is.False);
+                Assert.That(orders.Calls.Any(call => call.Action == UnitOrderAction.Guard), Is.False);
             }
             finally { UnityEngine.Object.DestroyImmediate(view); }
         }
@@ -1881,8 +1881,8 @@ namespace EmpireAtWar.Tests.Editor
                 executor.Execute(decision, Context(new IShipEntity[] { first, second }, target,
                     targetForces: defenders));
 
-                Assert.That(orders.Calls.Any(call => call.Action == UnitActionId.Attack), Is.False);
-                OrderCall rally = orders.Calls.Single(call => call.Action == UnitActionId.Guard);
+                Assert.That(orders.Calls.Any(call => call.Action == UnitOrderAction.Attack), Is.False);
+                OrderCall rally = orders.Calls.Single(call => call.Action == UnitOrderAction.Guard);
                 Assert.That(rally.Receivers.Select(entity => entity.Id), Is.EqualTo(new long[] { second.EntityId }));
                 Assert.That(rally.Target.Id, Is.EqualTo(first.EntityId));
 
@@ -1891,7 +1891,7 @@ namespace EmpireAtWar.Tests.Editor
                 executor.Execute(decision, Context(new IShipEntity[] { first, second }, target,
                     targetForces: defenders));
 
-                OrderCall attack = orders.Calls.Single(call => call.Action == UnitActionId.Attack);
+                OrderCall attack = orders.Calls.Single(call => call.Action == UnitOrderAction.Attack);
                 Assert.That(attack.Receivers.Select(entity => entity.Id),
                     Is.EquivalentTo(new long[] { first.EntityId, second.EntityId }));
             }
@@ -1927,11 +1927,11 @@ namespace EmpireAtWar.Tests.Editor
                     Context(new IShipEntity[] { strike, first, second, third }, target,
                         shipForces: forces, targetForces: defenders));
 
-                Assert.That(orders.Calls.Single(call => call.Action == UnitActionId.Attack).Receivers.Count,
+                Assert.That(orders.Calls.Single(call => call.Action == UnitOrderAction.Attack).Receivers.Count,
                     Is.EqualTo(3));
-                Assert.That(orders.Calls.Single(call => call.Action == UnitActionId.AttackMove).Receivers.Count,
+                Assert.That(orders.Calls.Single(call => call.Action == UnitOrderAction.AttackMove).Receivers.Count,
                     Is.EqualTo(1));
-                Assert.That(orders.Calls.Any(call => call.Action == UnitActionId.Guard), Is.False);
+                Assert.That(orders.Calls.Any(call => call.Action == UnitOrderAction.Guard), Is.False);
             }
             finally { UnityEngine.Object.DestroyImmediate(view); }
         }
@@ -1952,13 +1952,13 @@ namespace EmpireAtWar.Tests.Editor
                 var executor = new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance);
                 var decision = new EnemyStrategicDecision("test", EnemyStrategicState.DefendBase, 1);
                 executor.Execute(decision, Context(new[] { ship }, ownBase: station, defenseTarget: attacker));
-                Assert.That(orders.Calls.Single().Action, Is.EqualTo(UnitActionId.Attack));
+                Assert.That(orders.Calls.Single().Action, Is.EqualTo(UnitOrderAction.Attack));
                 Assert.That(orders.Calls.Single().Target, Is.SameAs(attacker));
 
                 orders.Calls.Clear();
                 attackerView.transform.position = Vector3.right * 5000f;
                 executor.Execute(decision, Context(new[] { ship }, ownBase: station, defenseTarget: attacker));
-                Assert.That(orders.Calls.Any(call => call.Action == UnitActionId.Attack), Is.False);
+                Assert.That(orders.Calls.Any(call => call.Action == UnitOrderAction.Attack), Is.False);
                 Assert.That(orders.Calls.Single().Point.magnitude,
                     Is.LessThanOrEqualTo(station.NavigationRadius + 1755f + 300f));
             }
@@ -1990,7 +1990,7 @@ namespace EmpireAtWar.Tests.Editor
                 executor.Execute(new EnemyStrategicDecision("test", EnemyStrategicState.DefendBase, 2),
                     Context(new IShipEntity[] { near, holder }, ownBase: station, defenseTarget: attacker));
 
-                long[] attackers = orders.Calls.Where(call => call.Action == UnitActionId.Attack)
+                long[] attackers = orders.Calls.Where(call => call.Action == UnitOrderAction.Attack)
                     .SelectMany(call => call.Receivers).Select(entity => entity.Id).ToArray();
                 Assert.That(attackers, Is.EqualTo(new[] { holder.EntityId }));
             }
@@ -2128,7 +2128,7 @@ namespace EmpireAtWar.Tests.Editor
 
                 executor.Execute(decision, context);
 
-                Assert.That(orders.Calls.Single().Action, Is.EqualTo(UnitActionId.AttackMove));
+                Assert.That(orders.Calls.Single().Action, Is.EqualTo(UnitOrderAction.AttackMove));
                 Vector3 offset = orders.Calls.Single().Point - stationView.transform.position;
                 Assert.That(offset.magnitude, Is.GreaterThan(station.NavigationRadius));
                 Assert.That(offset.magnitude, Is.LessThanOrEqualTo(station.NavigationRadius + 1500f));
@@ -2164,8 +2164,8 @@ namespace EmpireAtWar.Tests.Editor
                 EnemyStrategicContext context = Context(new IShipEntity[] { anchor, escort, distant }, target,
                     targetForces: defenders);
                 executor.Execute(decision, context);
-                Assert.That(orders.Calls.Any(call => call.Action == UnitActionId.Attack), Is.False);
-                Assert.That(orders.Calls.Where(call => call.Action == UnitActionId.Guard)
+                Assert.That(orders.Calls.Any(call => call.Action == UnitOrderAction.Attack), Is.False);
+                Assert.That(orders.Calls.Where(call => call.Action == UnitOrderAction.Guard)
                     .SelectMany(call => call.Receivers).Select(entity => entity.Id),
                     Is.EquivalentTo(new long[] { escort.EntityId, distant.EntityId }));
                 escort.CurrentOrder = UnitOrderType.Guard;
@@ -2201,10 +2201,10 @@ namespace EmpireAtWar.Tests.Editor
                 executor.Execute(new EnemyStrategicDecision(state: EnemyStrategicState.EngageLocal,
                     committedShipCount: 2, reason: "test"), context);
 
-                OrderCall attack = orders.Calls.Single(call => call.Action == UnitActionId.Attack);
+                OrderCall attack = orders.Calls.Single(call => call.Action == UnitOrderAction.Attack);
                 Assert.That(attack.Target, Is.SameAs(bombers));
                 Assert.That(attack.Receivers.Select(receiver => receiver.Id), Is.EquivalentTo(new[] { escort.EntityId }));
-                OrderCall attackMove = orders.Calls.Single(call => call.Action == UnitActionId.AttackMove);
+                OrderCall attackMove = orders.Calls.Single(call => call.Action == UnitOrderAction.AttackMove);
                 Assert.That(attackMove.Receivers.Select(receiver => receiver.Id),
                     Is.EquivalentTo(new[] { frigate.EntityId }));
             }
@@ -2228,13 +2228,13 @@ namespace EmpireAtWar.Tests.Editor
                     defenseTarget: target, localThreatTarget: target, targetForces: defenders);
                 executor.Execute(new EnemyStrategicDecision(state: EnemyStrategicState.HuntFleet,
                     committedShipCount: 1, reason: "test"), context);
-                Assert.That(orders.Calls.Any(call => call.Action == UnitActionId.Attack), Is.False);
+                Assert.That(orders.Calls.Any(call => call.Action == UnitOrderAction.Attack), Is.False);
                 orders.Calls.Clear();
 
                 executor.Execute(new EnemyStrategicDecision(state: state, committedShipCount: 1, reason: "test"),
                     context);
 
-                OrderCall attack = orders.Calls.Single(call => call.Action == UnitActionId.Attack);
+                OrderCall attack = orders.Calls.Single(call => call.Action == UnitOrderAction.Attack);
                 Assert.That(attack.Target, Is.SameAs(target));
                 Assert.That(attack.Receivers.Single().Id, Is.EqualTo(ship.EntityId));
             }
@@ -2257,7 +2257,7 @@ namespace EmpireAtWar.Tests.Editor
                 executor.Execute(new EnemyStrategicDecision(
                     state: EnemyStrategicState.HuntFleet, committedShipCount: 3, reason: "test"),
                     Context(new IShipEntity[] { first, second, third }, target));
-                OrderCall firstAttack = orders.Calls.Single(call => call.Action == UnitActionId.Attack);
+                OrderCall firstAttack = orders.Calls.Single(call => call.Action == UnitOrderAction.Attack);
                 Vector3 secondOffset = firstAttack.Offsets[1];
                 Vector3 thirdOffset = firstAttack.Offsets[2];
                 orders.Calls.Clear();
@@ -2266,16 +2266,16 @@ namespace EmpireAtWar.Tests.Editor
                     state: EnemyStrategicState.HuntFleet, committedShipCount: 2, reason: "test"),
                     Context(new IShipEntity[] { second, third }, target));
 
-                OrderCall secondAttack = orders.Calls.Single(call => call.Action == UnitActionId.Attack);
+                OrderCall secondAttack = orders.Calls.Single(call => call.Action == UnitOrderAction.Attack);
                 Assert.That(secondAttack.Offsets[0], Is.EqualTo(secondOffset));
                 Assert.That(secondAttack.Offsets[1], Is.EqualTo(thirdOffset));
             }
             finally { UnityEngine.Object.DestroyImmediate(view); }
         }
 
-        [TestCase(1400f, UnitActionId.Attack)]
-        [TestCase(2000f, UnitActionId.AttackMove)]
-        public void DefendBase_InterceptsArrivedRetreaterOnlyWithinStationLeash(float distance, UnitActionId action)
+        [TestCase(1400f, UnitOrderAction.Attack)]
+        [TestCase(2000f, UnitOrderAction.AttackMove)]
+        public void DefendBase_InterceptsArrivedRetreaterOnlyWithinStationLeash(float distance, UnitOrderAction action)
         {
             FakeShip defender = new FakeShip(id: 1, position: Vector3.zero);
             FakeShip idle = new FakeShip(id: 2, position: Vector3.right);
@@ -2301,7 +2301,7 @@ namespace EmpireAtWar.Tests.Editor
 
                 Assert.That(orders.Calls.Count, Is.EqualTo(1));
                 Assert.That(orders.Calls[0].Action, Is.EqualTo(action));
-                if (action == UnitActionId.Attack)
+                if (action == UnitOrderAction.Attack)
                     Assert.That(orders.Calls[0].Target, Is.SameAs(attacker));
                 else
                     Assert.That(orders.Calls[0].Point.magnitude, Is.LessThanOrEqualTo(station.NavigationRadius + 1500f));
@@ -2323,7 +2323,7 @@ namespace EmpireAtWar.Tests.Editor
                 Context(new IShipEntity[] { new FakeShip(id: 1, position: Vector3.zero),
                     new FakeShip(id: 2, position: Vector3.right) }));
             Assert.That(orders.Calls.Count, Is.EqualTo(1));
-            Assert.That(orders.Calls[0].Action, Is.EqualTo(UnitActionId.Retreat));
+            Assert.That(orders.Calls[0].Action, Is.EqualTo(UnitOrderAction.Retreat));
             Assert.That(orders.Calls[0].Receivers.Count, Is.EqualTo(2));
         }
 
@@ -2419,7 +2419,7 @@ namespace EmpireAtWar.Tests.Editor
             executor.Execute(decision, context);
 
             Assert.That(orders.Calls.Count, Is.EqualTo(1));
-            Assert.That(orders.Calls[0].Action, Is.EqualTo(UnitActionId.AttackMove));
+            Assert.That(orders.Calls[0].Action, Is.EqualTo(UnitOrderAction.AttackMove));
             Assert.That(orders.Calls[0].Receivers.Select(receiver => receiver.Id),
                 Is.EquivalentTo(new[] { stopped.EntityId, engaging.EntityId }));
         }
@@ -2444,7 +2444,7 @@ namespace EmpireAtWar.Tests.Editor
             executor.Execute(decision, Context(new IShipEntity[] { ship }, captureObjective: replacement));
 
             Assert.That(orders.Calls.Count, Is.EqualTo(1));
-            Assert.That(orders.Calls[0].Action, Is.EqualTo(UnitActionId.AttackMove));
+            Assert.That(orders.Calls[0].Action, Is.EqualTo(UnitOrderAction.AttackMove));
         }
 
         [Test]
@@ -2464,7 +2464,7 @@ namespace EmpireAtWar.Tests.Editor
 
             // A diverted ship returns in combat posture, to the circle edge on its side, never by a blind Move.
             Assert.That(orders.Calls.Count, Is.EqualTo(1));
-            Assert.That(orders.Calls[0].Action, Is.EqualTo(UnitActionId.AttackMove));
+            Assert.That(orders.Calls[0].Action, Is.EqualTo(UnitOrderAction.AttackMove));
             Assert.That(Vector3.Distance(orders.Calls[0].Point, new Vector3(55f, 0f, -55f)), Is.EqualTo(10f * 0.9f).Within(0.01f));
         }
 
@@ -2483,13 +2483,13 @@ namespace EmpireAtWar.Tests.Editor
             executor.Execute(decision, context, now: 4f);
             Assert.That(orders.Calls, Is.Empty);
             executor.Execute(decision, context, now: 5f);
-            Assert.That(orders.Calls.Single().Action, Is.EqualTo(UnitActionId.AttackMove));
+            Assert.That(orders.Calls.Single().Action, Is.EqualTo(UnitOrderAction.AttackMove));
 
             // A ship left in a plain Move outside the circle is put back into combat posture.
             ship.CurrentOrder = UnitOrderType.Move;
             orders.Calls.Clear();
             executor.Execute(decision, context, now: 6f);
-            Assert.That(orders.Calls.Single().Action, Is.EqualTo(UnitActionId.AttackMove));
+            Assert.That(orders.Calls.Single().Action, Is.EqualTo(UnitOrderAction.AttackMove));
         }
 
         [Test]
@@ -2504,14 +2504,14 @@ namespace EmpireAtWar.Tests.Editor
                 Vector3.right * 50f, 10f, 100f, isMine: true, blockingFacilityId: facility.Id);
 
             executor.Execute(decision, Context(ships, captureObjective: blocked, captureBlockingFacility: facility));
-            Assert.That(orders.Calls.Single().Action, Is.EqualTo(UnitActionId.Attack));
+            Assert.That(orders.Calls.Single().Action, Is.EqualTo(UnitOrderAction.Attack));
             Assert.That(orders.Calls.Single().Target, Is.SameAs(facility));
 
             orders.Calls.Clear();
             var clear = new EnemyCaptureObjective(blocked.Id, blocked.Kind, PlayerId.None,
                 blocked.Position, blocked.Radius, 0f, isMine: true);
             executor.Execute(decision, Context(ships, captureObjective: clear));
-            Assert.That(orders.Calls.Single().Action, Is.EqualTo(UnitActionId.AttackMove));
+            Assert.That(orders.Calls.Single().Action, Is.EqualTo(UnitOrderAction.AttackMove));
             Assert.That(orders.Calls.Single().Point, Is.EqualTo(clear.Position));
         }
 
@@ -2531,7 +2531,7 @@ namespace EmpireAtWar.Tests.Editor
             executor.Execute(decision, Context(new IShipEntity[] { ship }, retreatAnchor: newAnchor));
 
             Assert.That(orders.Calls.Count, Is.EqualTo(1));
-            Assert.That(orders.Calls[0].Action, Is.EqualTo(UnitActionId.Retreat));
+            Assert.That(orders.Calls[0].Action, Is.EqualTo(UnitOrderAction.Retreat));
             Assert.That(orders.Calls[0].Point, Is.EqualTo(newAnchor));
         }
 
@@ -2548,7 +2548,7 @@ namespace EmpireAtWar.Tests.Editor
                 Context(new IShipEntity[] { ship }, hasSafeRetreat: false));
 
             Assert.That(orders.Calls.Count, Is.EqualTo(1));
-            Assert.That(orders.Calls[0].Action, Is.EqualTo(UnitActionId.Stop));
+            Assert.That(orders.Calls[0].Action, Is.EqualTo(UnitOrderAction.Stop));
         }
 
 [TestCase(1196f, 800f, 100f, 600f, true)]
@@ -2626,7 +2626,7 @@ namespace EmpireAtWar.Tests.Editor
                 var orders = new FakeOrderService();
                 new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance).Execute(decision, context);
                 OrderCall attack = orders.Calls.Single();
-                Assert.That(attack.Action, Is.EqualTo(UnitActionId.Attack));
+                Assert.That(attack.Action, Is.EqualTo(UnitOrderAction.Attack));
                 Assert.That(attack.Target, Is.SameAs(weak));
                 Assert.That(attack.Receivers, Is.EqualTo(new IEntity[] { receiver }));
 
@@ -2720,7 +2720,7 @@ namespace EmpireAtWar.Tests.Editor
             ship.CurrentOrder = UnitOrderType.None;
             executor.Execute(decision, context);
             Assert.That(orders.Calls.Count, Is.EqualTo(2));
-            Assert.That(orders.Calls[1].Action, Is.EqualTo(UnitActionId.AttackMove));
+            Assert.That(orders.Calls[1].Action, Is.EqualTo(UnitOrderAction.AttackMove));
             Assert.That(orders.Calls[1].Point, Is.EqualTo(guard));
 
             ship.WorldPosition = guard;
@@ -2742,9 +2742,9 @@ namespace EmpireAtWar.Tests.Editor
 
             executor.Execute(hold, context);
 
-            Assert.That(orders.Calls.Any(call => call.Action == UnitActionId.Stop), Is.False);
+            Assert.That(orders.Calls.Any(call => call.Action == UnitOrderAction.Stop), Is.False);
             OrderCall move = orders.Calls.Single();
-            Assert.That(move.Action, Is.EqualTo(UnitActionId.AttackMove));
+            Assert.That(move.Action, Is.EqualTo(UnitOrderAction.AttackMove));
             Assert.That(move.Point, Is.EqualTo(gather));
             Assert.That(move.Receivers.Select(receiver => receiver.Id),
                 Is.EquivalentTo(new[] { away.EntityId, idle.EntityId }));
@@ -2771,11 +2771,11 @@ namespace EmpireAtWar.Tests.Editor
             new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance).Rally(Context(new IShipEntity[] { anchor, mate, straggler },
                 guardPosition: gather));
 
-            Assert.That(orders.Calls.Any(call => call.Action == UnitActionId.Stop), Is.False);
-            OrderCall lead = orders.Calls.Single(call => call.Action == UnitActionId.AttackMove);
+            Assert.That(orders.Calls.Any(call => call.Action == UnitOrderAction.Stop), Is.False);
+            OrderCall lead = orders.Calls.Single(call => call.Action == UnitOrderAction.AttackMove);
             Assert.That(lead.Point, Is.EqualTo(gather));
             Assert.That(lead.Receivers.Single().Id, Is.EqualTo(anchor.EntityId));
-            Assert.That(orders.Calls.Where(call => call.Action == UnitActionId.Guard)
+            Assert.That(orders.Calls.Where(call => call.Action == UnitOrderAction.Guard)
                     .SelectMany(call => call.Receivers).Select(receiver => receiver.Id),
                 Is.EquivalentTo(new[] { mate.EntityId, straggler.EntityId }), "The rest gathers on the anchor.");
         }
@@ -2804,7 +2804,7 @@ namespace EmpireAtWar.Tests.Editor
             orders.Calls.Clear();
             executor.Execute(new EnemyStrategicDecision("test", EnemyStrategicState.GuardSite, 1),
                 Context(new IShipEntity[] { ship }, guardPosition: gather));
-            Assert.That(orders.Calls.Single().Action, Is.EqualTo(UnitActionId.AttackMove),
+            Assert.That(orders.Calls.Single().Action, Is.EqualTo(UnitOrderAction.AttackMove),
                 "After an order elsewhere the ship is placed afresh.");
         }
 
@@ -2818,10 +2818,10 @@ namespace EmpireAtWar.Tests.Editor
             executor.Execute(scene.Decision(EnemyStrategicState.EngageLocal),
                 scene.Context(EnemyStrategicState.EngageLocal, EnemyStrikePhase.Strike));
 
-            OrderCall strike = scene.Orders.Calls.Single(call => call.Action == UnitActionId.Attack &&
+            OrderCall strike = scene.Orders.Calls.Single(call => call.Action == UnitOrderAction.Attack &&
                 call.Target == scene.Capital);
             Assert.That(strike.Receivers.Select(entity => entity.Id), Is.EquivalentTo(scene.StrikerIds));
-            OrderCall state = scene.Orders.Calls.Single(call => call.Action == UnitActionId.Attack &&
+            OrderCall state = scene.Orders.Calls.Single(call => call.Action == UnitOrderAction.Attack &&
                 call.Target == scene.Escort);
             Assert.That(state.Receivers.Select(entity => entity.Id), Is.EqualTo(new[] { scene.Rest.EntityId }));
         }
@@ -2838,7 +2838,7 @@ namespace EmpireAtWar.Tests.Editor
             executor.Execute(scene.Decision(EnemyStrategicState.EngageLocal),
                 scene.Context(EnemyStrategicState.EngageLocal, EnemyStrikePhase.PullBack));
 
-            OrderCall retreat = scene.Orders.Calls.Single(call => call.Action == UnitActionId.Retreat);
+            OrderCall retreat = scene.Orders.Calls.Single(call => call.Action == UnitOrderAction.Retreat);
             Assert.That(retreat.Receivers.Select(entity => entity.Id), Is.EquivalentTo(scene.StrikerIds));
             Assert.That(retreat.Point, Is.EqualTo(scene.SafePoint));
 
@@ -2846,7 +2846,7 @@ namespace EmpireAtWar.Tests.Editor
             scene.Orders.Calls.Clear();
             executor.Execute(scene.Decision(EnemyStrategicState.EngageLocal),
                 scene.Context(EnemyStrategicState.EngageLocal, EnemyStrikePhase.PullBack));
-            Assert.That(scene.Orders.Calls.Any(call => call.Action == UnitActionId.Retreat), Is.False,
+            Assert.That(scene.Orders.Calls.Any(call => call.Action == UnitOrderAction.Retreat), Is.False,
                 "The retreat order is not sent again every decision.");
         }
 
@@ -2895,7 +2895,7 @@ namespace EmpireAtWar.Tests.Editor
             executor.Execute(scene.Decision(EnemyStrategicState.EngageLocal),
                 scene.Context(EnemyStrategicState.EngageLocal, EnemyStrikePhase.Strike));
 
-            OrderCall strike = scene.Orders.Calls.Single(call => call.Action == UnitActionId.Attack &&
+            OrderCall strike = scene.Orders.Calls.Single(call => call.Action == UnitOrderAction.Attack &&
                 call.Target == scene.Capital);
             Assert.That(strike.Receivers.Select(entity => entity.Id), Is.EquivalentTo(scene.StrikerIds));
         }
@@ -2912,8 +2912,8 @@ namespace EmpireAtWar.Tests.Editor
             executor.Execute(scene.Decision(EnemyStrategicState.EngageLocal),
                 scene.Context(EnemyStrategicState.EngageLocal, EnemyStrikePhase.Idle));
 
-            Assert.That(scene.Orders.Calls.Any(call => call.Action == UnitActionId.Retreat), Is.False);
-            Assert.That(scene.Orders.Calls.Where(call => call.Action == UnitActionId.Attack && call.Target == scene.Escort)
+            Assert.That(scene.Orders.Calls.Any(call => call.Action == UnitOrderAction.Retreat), Is.False);
+            Assert.That(scene.Orders.Calls.Where(call => call.Action == UnitOrderAction.Attack && call.Target == scene.Escort)
                     .SelectMany(call => call.Receivers).Select(entity => entity.Id),
                 Is.SupersetOf(scene.StrikerIds));
         }
@@ -3021,8 +3021,8 @@ namespace EmpireAtWar.Tests.Editor
             var guard = new EnemyStrategicDecision("Garrison", EnemyStrategicState.GuardSite, 2);
 
             executor.Execute(guard, context);
-            Assert.That(orders.Calls.Any(call => call.Action == UnitActionId.Stop), Is.False);
-            Assert.That(orders.Calls.Single().Action, Is.EqualTo(UnitActionId.AttackMove));
+            Assert.That(orders.Calls.Any(call => call.Action == UnitOrderAction.Stop), Is.False);
+            Assert.That(orders.Calls.Single().Action, Is.EqualTo(UnitOrderAction.AttackMove));
             Assert.That(orders.Calls.Single().Point, Is.EqualTo(centre));
 
             kept.CurrentOrder = UnitOrderType.AttackMove;
@@ -3056,7 +3056,7 @@ namespace EmpireAtWar.Tests.Editor
             zone.SetHold(0f, true, 0f, 1f);
             Vector3 retake = EnemyZoneTaskRules.GetGuardPoint(EnemyZonePlan.HoldBackAndCounter, zone, centre, holdBack);
             executor.Execute(guard, Context(new IShipEntity[] { ship }, guardPosition: retake));
-            Assert.That(orders.Calls.Single().Action, Is.EqualTo(UnitActionId.AttackMove));
+            Assert.That(orders.Calls.Single().Action, Is.EqualTo(UnitOrderAction.AttackMove));
             Assert.That(orders.Calls.Single().Point, Is.EqualTo(centre), "Hostiles near: the force hits the retake.");
         }
 
@@ -4798,54 +4798,54 @@ namespace EmpireAtWar.Tests.Editor
             public List<OrderCall> Calls { get; } = new List<OrderCall>();
 
             public void IssueMove(IReadOnlyList<IEntity> receivers, Vector3 point, MovePace pace = MovePace.Formation) =>
-                Record(UnitActionId.Move, receivers, point);
+                Record(UnitOrderAction.Move, receivers, point);
 
             public void IssueMove(IReadOnlyList<IEntity> receivers,
                 IReadOnlyList<Vector3> destinations) =>
-                Record(UnitActionId.Move, receivers,
+                Record(UnitOrderAction.Move, receivers,
                     destinations.Count > 0 ? destinations[0] : default);
 
             public void IssueAttack(IReadOnlyList<IEntity> receivers, IEntity target, MovePace pace = MovePace.Formation) =>
-                Record(UnitActionId.Attack, receivers, target: target);
+                Record(UnitOrderAction.Attack, receivers, target: target);
 
             public void IssueAttack(IReadOnlyList<IEntity> receivers, IEntity target,
                 IReadOnlyList<Vector3> offsets) =>
-                Record(UnitActionId.Attack, receivers, target: target, offsets: offsets);
+                Record(UnitOrderAction.Attack, receivers, target: target, offsets: offsets);
 
             public void IssueHardPointAttack(IReadOnlyList<IEntity> receivers, IEntity target,
                 int hardPointId, MovePace pace = MovePace.Formation) =>
-                Record(UnitActionId.Attack, receivers, target: target);
+                Record(UnitOrderAction.Attack, receivers, target: target);
 
             public void IssueAttackMove(IReadOnlyList<IEntity> receivers, Vector3 point, MovePace pace = MovePace.Formation) =>
-                Record(UnitActionId.AttackMove, receivers, point);
+                Record(UnitOrderAction.AttackMove, receivers, point);
 
             public void IssueAttackMove(IReadOnlyList<IEntity> receivers, IReadOnlyList<Vector3> destinations) =>
-                Record(UnitActionId.AttackMove, receivers, destinations[0], destinations: destinations);
+                Record(UnitOrderAction.AttackMove, receivers, destinations[0], destinations: destinations);
 
             public void IssueStop(IReadOnlyList<IEntity> receivers) =>
-                Record(UnitActionId.Stop, receivers);
+                Record(UnitOrderAction.Stop, receivers);
 
             public void IssueGuard(IReadOnlyList<IEntity> receivers, IEntity friendly) =>
-                Record(UnitActionId.Guard, receivers, target: friendly);
+                Record(UnitOrderAction.Guard, receivers, target: friendly);
 
             public void IssueGuard(IReadOnlyList<IEntity> receivers, IEntity friendly,
                 IReadOnlyList<Vector3> offsets) =>
-                Record(UnitActionId.Guard, receivers, target: friendly, offsets: offsets);
+                Record(UnitOrderAction.Guard, receivers, target: friendly, offsets: offsets);
 
             public void IssueWaypointMove(IReadOnlyList<IEntity> receivers,
                 IReadOnlyList<Vector3> waypoints) =>
-                Record(UnitActionId.WaypointMove, receivers);
+                Record(UnitOrderAction.WaypointMove, receivers);
 
             public void IssueHunt(IReadOnlyList<IEntity> receivers) =>
-                Record(UnitActionId.Hunt, receivers);
+                Record(UnitOrderAction.Hunt, receivers);
 
             public void IssueRetreat(IReadOnlyList<IEntity> receivers) =>
-                Record(UnitActionId.Retreat, receivers);
+                Record(UnitOrderAction.Retreat, receivers);
 
             public void IssueRetreat(IReadOnlyList<IEntity> receivers, Vector3 point) =>
-                Record(UnitActionId.Retreat, receivers, point);
+                Record(UnitOrderAction.Retreat, receivers, point);
 
-            private void Record(UnitActionId action, IReadOnlyList<IEntity> receivers,
+            private void Record(UnitOrderAction action, IReadOnlyList<IEntity> receivers,
                 Vector3 point = default, IEntity target = null,
                 IReadOnlyList<Vector3> offsets = null, IReadOnlyList<Vector3> destinations = null) =>
                 Calls.Add(new OrderCall(action: action, receivers: receivers, point: point, target: target,
@@ -4854,7 +4854,7 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class OrderCall
         {
-            public UnitActionId Action { get; }
+            public UnitOrderAction Action { get; }
             public IReadOnlyList<IEntity> Receivers { get; }
             public Vector3 Point { get; }
             public IEntity Target { get; }
@@ -4862,7 +4862,7 @@ namespace EmpireAtWar.Tests.Editor
             public IReadOnlyList<Vector3> Destinations { get; }
 
             public OrderCall(IReadOnlyList<IEntity> receivers, IEntity target,
-                IReadOnlyList<Vector3> offsets, UnitActionId action, Vector3 point,
+                IReadOnlyList<Vector3> offsets, UnitOrderAction action, Vector3 point,
                 IReadOnlyList<Vector3> destinations = null)
             {
                 Action = action;
@@ -5020,8 +5020,8 @@ namespace EmpireAtWar.Tests.Editor
 
             public FakeHealthModel(Transform transform) { Transform = transform; }
 
-            public IHardPointModel[] GetShipUnits(HardPointType type) =>
-                Array.Empty<IHardPointModel>();
+            public IHardPointTarget[] GetShipUnits(HardPointType type) =>
+                Array.Empty<IHardPointTarget>();
         }
     }
 }

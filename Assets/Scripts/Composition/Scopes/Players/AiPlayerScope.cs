@@ -75,7 +75,7 @@ namespace EmpireAtWar.Composition
             builder.Register<AiStationLevelReplicatedState>(Lifetime.Singleton).AsImplementedInterfaces();
             // With an economy, EnemyService spawns the station; without one only the station spawner remains.
             if (player.OwnsStation && !player.Has(BattleFeatures.Economy))
-                builder.Register<PlayerService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+                builder.Register<StationSpawner>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
         }
     }
 }

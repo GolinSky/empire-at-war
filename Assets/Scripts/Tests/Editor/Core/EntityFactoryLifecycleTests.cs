@@ -86,7 +86,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(first.DisposeCount, Is.EqualTo(1));
             Assert.That(first.Owned.ReleaseCount, Is.EqualTo(1));
             // EditMode does not dispatch OnDestroy for the runtime scope component.
-            typeof(EntityLifetimeScope).GetMethod("OnDestroy",
+            typeof(EntityScope).GetMethod("OnDestroy",
                 System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
                 .Invoke(first.Scope, null);
             Object.DestroyImmediate(first.Scope.gameObject);
@@ -229,7 +229,7 @@ namespace EmpireAtWar.Tests.Editor
             return view;
         }
 
-        private sealed class ProbeFactory : BaseFactory
+        private sealed class ProbeFactory : EntityScopeSpawner
         {
             public ProbeFactory(IAssetService assets, LifetimeScope scope, EntityScopeOwnership ownership)
                 : base(assets, scope, ownership) { }

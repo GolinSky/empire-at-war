@@ -2,7 +2,7 @@ using EmpireAtWar.Battle.Combat;
 
 namespace EmpireAtWar.Battle.Health
 {
-    public interface IHardPointStatus : IHardPointModel
+    public interface IHardPointStatus : IHardPointTarget
     {
         float Health { get; }
         float MaxHealth { get; }

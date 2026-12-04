@@ -24,7 +24,7 @@ namespace EmpireAtWar.Battle.Combat
 
         private readonly List<Vector3> _facingTargetPositions = new List<Vector3>();
         private readonly List<Vector3> _approachPoints = new List<Vector3>();
-        private readonly List<IHardPointModel> _facingTargetUnits = new List<IHardPointModel>();
+        private readonly List<IHardPointTarget> _facingTargetUnits = new List<IHardPointTarget>();
         private IEntity _facingHealthEntity;
         private IHealthModelObserver _facingHealth;
         // Index = hardpoint: its firepower share when choosing the hull facing.
@@ -64,7 +64,7 @@ namespace EmpireAtWar.Battle.Combat
             Vector3 toContact = bearing / bearingDistance * Mathf.Max(0f, bearingDistance - contactDistance);
 
             TargetGroup main = targets.Main;
-            IHardPointModel focusedHardPoint = main != null && main.IsFocused &&
+            IHardPointTarget focusedHardPoint = main != null && main.IsFocused &&
                 main.TargetEntity == target ? main.Units[0] : null;
             CollectFacingTargets(target, FacingHealth(target), _facingTargetPositions, _facingTargetUnits,
                 focusedHardPoint);
@@ -130,7 +130,7 @@ namespace EmpireAtWar.Battle.Combat
             float closestGap = float.PositiveInfinity;
             // Target points are read once: a capital pair is over a hundred mounts against as many points.
             _approachPoints.Clear();
-            foreach (IHardPointModel point in target.Units)
+            foreach (IHardPointTarget point in target.Units)
                 if (target.CanTarget(point)) _approachPoints.Add(point.Position);
             foreach (WeaponHardPoint weapon in hardPoints)
             {
@@ -180,7 +180,7 @@ namespace EmpireAtWar.Battle.Combat
 
             _facingSolver.Clear();
             TargetGroup main = targets.Main;
-            IHardPointModel focusedHardPoint = main != null && main.IsFocused &&
+            IHardPointTarget focusedHardPoint = main != null && main.IsFocused &&
                 main.TargetEntity == target ? main.Units[0] : null;
             CollectFacingTargets(target, FacingHealth(target), _facingTargetPositions, _facingTargetUnits,
                 focusedHardPoint);
@@ -203,7 +203,7 @@ namespace EmpireAtWar.Battle.Combat
         }
 
         private static void CollectFacingTargets(IEntity target, IHealthModelObserver health, List<Vector3> positions,
-            List<IHardPointModel> units, IHardPointModel focusedHardPoint = null)
+            List<IHardPointTarget> units, IHardPointTarget focusedHardPoint = null)
         {
             positions.Clear();
             if (health.IsDestroyed) return;

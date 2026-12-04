@@ -22,11 +22,11 @@ namespace EmpireAtWar.Battle.Abilities
         private readonly CombatStatModifier _disable = new CombatStatModifier(1f, 1f, 0f, 1f, 1f);
         private IAbilityCasterFacade _caster;
         private IAbilityFacingFacade _facing;
-        private IHardPointModel _cannon;
+        private IHardPointTarget _cannon;
         private IEntity _target;
         public IEntity Target => _target;
         private PlayerId _owner;
-        private IonPulseModel _model;
+        private IonPulseWave _model;
         private IIonPulseVfx _view;
         private Vector3 _origin;
         private Vector3 _aimPoint;
@@ -59,7 +59,7 @@ namespace EmpireAtWar.Battle.Abilities
             _target = target;
             _aimPoint = target.GetFacade<IEntityTransformFacade>().Transform.position;
             _range = definition.Range;
-            _model = new IonPulseModel(_settings.WaveSpeed);
+            _model = new IonPulseWave(_settings.WaveSpeed);
             _facing = caster.Entity.GetFacade<IAbilityFacingFacade>();
             // A client replica follows the host's hull and waits for the host's fire; it never turns or aims.
             if (_session.IsAuthority) _facing.BeginAbilityFacing();
@@ -177,15 +177,15 @@ namespace EmpireAtWar.Battle.Abilities
         }
 
         // The live cannon whose broadside needs the smallest turn toward the target.
-        private IHardPointModel FindBestCannon()
+        private IHardPointTarget FindBestCannon()
         {
             Transform ship = _caster.Entity.GetFacade<IEntityTransformFacade>().Transform;
             Vector3 bearing = _aimPoint - ship.position;
             bearing.y = 0f;
-            IHardPointModel best = null;
+            IHardPointTarget best = null;
             float bestAngle = float.MaxValue;
             HardPointType subsystem = _settings.RequiredSubsystem;
-            foreach (IHardPointModel cannon in _caster.Health.GetShipUnits(subsystem))
+            foreach (IHardPointTarget cannon in _caster.Health.GetShipUnits(subsystem))
             {
                 // GetShipUnits falls back to every live hardpoint once no cannon is left, so the type is checked again.
                 if (cannon.IsDestroyed || cannon.HardPointType != subsystem) continue;
@@ -197,7 +197,7 @@ namespace EmpireAtWar.Battle.Abilities
             return best;
         }
 
-        private static float CannonSide(Transform ship, IHardPointModel cannon) =>
+        private static float CannonSide(Transform ship, IHardPointTarget cannon) =>
             Mathf.Sign(ship.InverseTransformPoint(cannon.Position).x);
     }
 }

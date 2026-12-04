@@ -167,7 +167,7 @@ namespace EmpireAtWar.Tests.Editor
             public bool HasLiveHardPoints => true;
             public bool HasShields => false;
             public PlayerId Owner => default;
-            public IHardPointModel[] GetShipUnits(HardPointType hardPointType) => Array.Empty<IHardPointModel>();
+            public IHardPointTarget[] GetShipUnits(HardPointType hardPointType) => Array.Empty<IHardPointTarget>();
             public void ApplyDamage(float damage, DamageType damageType, int shipUnitId) { }
             public bool Equal(IHealthModelObserver modelObserver) => modelObserver == this;
         }

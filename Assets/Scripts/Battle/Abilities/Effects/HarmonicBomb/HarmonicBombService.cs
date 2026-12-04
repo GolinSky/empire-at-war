@@ -42,7 +42,7 @@ namespace EmpireAtWar.Battle.Abilities
         private readonly HarmonicBombEffects _effects;
         private readonly List<Bomb> _bombs = new();
         private readonly Stack<Bomb> _idleBombs = new();
-        private readonly List<(IEntity Entity, IDamageableFacade Health, IHardPointModel Member, int Generation, int Id, float Damage)> _hits = new();
+        private readonly List<(IEntity Entity, IDamageableFacade Health, IHardPointTarget Member, int Generation, int Id, float Damage)> _hits = new();
         // Drop-point search scratch: visible hostile fighters in reach and their weight.
         private readonly List<(Vector3 Position, float Weight)> _targets = new();
 
@@ -91,10 +91,10 @@ namespace EmpireAtWar.Battle.Abilities
                 if (!_relations.IsHostile(owner, entity.Owner) || entity.Status.IsDestroyed ||
                     !entity.TryGetFacade(out ISquadronMembersFacade squadron) || entity.IsCloaked()) continue;
                 float weight = entity.Status.ShipClass == ShipClass.Bomber ? settings.BomberWeight : 1f;
-                IReadOnlyList<IHardPointModel> members = squadron.Members;
+                IReadOnlyList<IHardPointTarget> members = squadron.Members;
                 for (int i = 0; i < members.Count; i++)
                 {
-                    IHardPointModel member = members[i];
+                    IHardPointTarget member = members[i];
                     if (member.IsDestroyed) continue;
                     Vector3 memberPosition = member.Position;
                     if ((memberPosition - casterPosition).sqrMagnitude > reach * reach ||
@@ -192,7 +192,7 @@ namespace EmpireAtWar.Battle.Abilities
                     !entity.Status.HasUnits || !entity.TryGetFacade(out IDamageableFacade health)) continue;
                 if (entity.TryGetFacade(out ISquadronMembersFacade squadron))
                 {
-                    foreach (IHardPointModel member in squadron.Members)
+                    foreach (IHardPointTarget member in squadron.Members)
                     {
                         if (member.IsDestroyed ||
                             !IsInBand((member.Position - bomb.Position).magnitude, previous, front) ||

@@ -15,7 +15,7 @@ namespace EmpireAtWar.Editor
             GameObject root = PrefabUtility.LoadPrefabContents(SCENE_CONTEXT_PATH);
             try
             {
-                MapLayoutView view = root.GetComponentInChildren<MapLayoutView>(true);
+                BattleMapBuilder view = root.GetComponentInChildren<BattleMapBuilder>(true);
                 SerializedObject map = new SerializedObject(view);
                 List<DecorAsteroidMesh> meshes = new List<DecorAsteroidMesh>();
                 SerializedProperty large = map.FindProperty("largeRockPrefabs");

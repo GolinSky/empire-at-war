@@ -36,7 +36,7 @@ public static class IntegrateSatelliteSites
         ConfigureUi();
         EditPrefab(SCENE, root =>
         {
-            SerializedObject map = new SerializedObject(Components<MapLayoutView>(root).Single());
+            SerializedObject map = new SerializedObject(Components<BattleMapBuilder>(root).Single());
             map.FindProperty("satelliteSitePrefab").objectReferenceValue =
                 AssetDatabase.LoadAssetAtPath<CaptureSiteComponent>(SITES + "SatelliteCaptureSite.prefab");
             map.ApplyModifiedPropertiesWithoutUndo();

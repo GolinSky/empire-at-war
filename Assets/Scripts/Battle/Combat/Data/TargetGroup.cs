@@ -29,29 +29,29 @@ namespace EmpireAtWar.Battle.Combat
         /// <summary>Fire focused on one hardpoint (<see cref="Units"/>[0]) rather than <see cref="HardPointType"/>.</summary>
         public bool IsFocused => _isFocused;
         public HardPointType HardPointType => _hardPointType;
-        public List<IHardPointModel> Units { get; }
+        public List<IHardPointTarget> Units { get; }
 
         public TargetGroup(IHealthModelObserver shipUnitsProvider, IDamageableFacade healthFacade, HardPointType hardPointType, IEntity targetEntity)
         {
             _targetEntity = targetEntity;
             _shipUnitsProvider = shipUnitsProvider;
             _hardPointType = hardPointType;
-            Units = new List<IHardPointModel>(shipUnitsProvider.GetShipUnits(hardPointType));
+            Units = new List<IHardPointTarget>(shipUnitsProvider.GetShipUnits(hardPointType));
             HealthFacade = healthFacade;
         }
 
         /// <summary>Focuses fire on one hardpoint the player picked explicitly.</summary>
-        public TargetGroup(IHealthModelObserver shipUnitsProvider, IDamageableFacade healthFacade, IHardPointModel hardPoint, IEntity targetEntity)
+        public TargetGroup(IHealthModelObserver shipUnitsProvider, IDamageableFacade healthFacade, IHardPointTarget hardPoint, IEntity targetEntity)
         {
             _targetEntity = targetEntity;
             _shipUnitsProvider = shipUnitsProvider;
             _isFocused = true;
-            Units = new List<IHardPointModel> { hardPoint };
+            Units = new List<IHardPointTarget> { hardPoint };
             HealthFacade = healthFacade;
         }
 
         // Runs per shot: reference compares skip List.Contains' EqualityComparer dispatch.
-        public bool Contains(IHardPointModel hardPointModel)
+        public bool Contains(IHardPointTarget hardPointModel)
         {
             for (int i = 0; i < Units.Count; i++)
                 if (ReferenceEquals(Units[i], hardPointModel)) return true;
@@ -59,7 +59,7 @@ namespace EmpireAtWar.Battle.Combat
         }
 
         /// <summary>Destroyed hardpoints are only valid aim points once the whole ship is a wreck.</summary>
-        public bool CanTarget(IHardPointModel hardPointModel)
+        public bool CanTarget(IHardPointTarget hardPointModel)
         {
             return !IsDestroyed && (!hardPointModel.IsDestroyed || !_shipUnitsProvider.HasLiveHardPoints);
         }
@@ -68,7 +68,7 @@ namespace EmpireAtWar.Battle.Combat
         /// A ship spreads hits on a dead hardpoint over its live ones, so shots at it still count.
         /// A fighter has its own hull: once it dies, shots at it hit nothing.
         /// </summary>
-        public bool CanStillHit(IHardPointModel hardPointModel) =>
+        public bool CanStillHit(IHardPointTarget hardPointModel) =>
             !hardPointModel.IsDestroyed || !TargetClass.IsStrikecraft();
 
         /// <summary>

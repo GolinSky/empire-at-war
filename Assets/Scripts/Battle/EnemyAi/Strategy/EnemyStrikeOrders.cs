@@ -484,7 +484,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             if (_newSlotShips.Count > 0)
             {
-                BattleFormationModel.CalculateDestinations(_positions, _radii,
+                SurroundFormation.CalculateDestinations(_positions, _radii,
                     default, _destinations,
                     target.TryGetFacade(out INavigationFootprintFacade footprint)
                         ? footprint.NavigationRadius : 0f);

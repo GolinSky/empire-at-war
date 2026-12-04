@@ -12,7 +12,7 @@ using VContainer.Unity;
 
 namespace EmpireAtWar.Battle.Entities.MiningFacilities
 {
-    public class MiningFacilityFactory : BaseFactory
+    public class MiningFacilityFactory : EntityScopeSpawner
     {
         private readonly ILocalPlayer _localPlayer;
         private readonly IUniqueIdGenerator _ids;

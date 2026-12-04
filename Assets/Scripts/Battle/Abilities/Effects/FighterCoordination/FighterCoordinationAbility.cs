@@ -14,7 +14,7 @@ namespace EmpireAtWar.Battle.Abilities
         private readonly FighterCoordinationSettings _settings;
         private readonly IPlayerRelations _relations;
         private readonly List<CombatModifiers> _affected = new List<CombatModifiers>();
-        private IHardPointModel _commandArray;
+        private IHardPointTarget _commandArray;
         private CombatModifiers _casterModifiers;
 
         public bool IsComplete => _commandArray.IsDestroyed || _casterModifiers.AbilitiesSuppressed;

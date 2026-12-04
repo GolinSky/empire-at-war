@@ -9,10 +9,10 @@ namespace EmpireAtWar.Battle.Combat
 
         /// <param name="damageDuration">Seconds after arrival to spread the damage over in ticks; 0 lands it at once.</param>
         /// <param name="missile">In-flight record when the shot can be intercepted; null otherwise.</param>
-        void ApplyDamage(TargetGroup attackData, IHardPointModel hardPointModel, WeaponProfile profile, float attackDelay,
+        void ApplyDamage(TargetGroup attackData, IHardPointTarget hardPointModel, WeaponProfile profile, float attackDelay,
             float damageDuration, IncomingMissile missile);
 
-        bool CommitImpact(TargetGroup attackData, IHardPointModel hardPointModel, float damage, DamageType damageType,
+        bool CommitImpact(TargetGroup attackData, IHardPointTarget hardPointModel, float damage, DamageType damageType,
             int targetId);
     }
 }

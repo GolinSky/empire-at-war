@@ -26,23 +26,23 @@ namespace EmpireAtWar.Tests.Editor
             notifier.Initialize();
             try
             {
-                orders.Raise(UnitActionId.Move, TestPlayers.Human);
+                orders.Raise(UnitOrderAction.Move, TestPlayers.Human);
                 Assert.That(notifications.Keys, Is.Empty, "No card while nothing is anchored.");
 
                 interdictor.Modifiers.AddMovementAnchor();
-                orders.Raise(UnitActionId.Move, TestPlayers.Human);
-                orders.Raise(UnitActionId.WaypointMove, TestPlayers.Human);
-                orders.Raise(UnitActionId.AttackMove, TestPlayers.Human);
-                orders.Raise(UnitActionId.Guard, TestPlayers.Human);
-                orders.Raise(UnitActionId.Hunt, TestPlayers.Human);
+                orders.Raise(UnitOrderAction.Move, TestPlayers.Human);
+                orders.Raise(UnitOrderAction.WaypointMove, TestPlayers.Human);
+                orders.Raise(UnitOrderAction.AttackMove, TestPlayers.Human);
+                orders.Raise(UnitOrderAction.Guard, TestPlayers.Human);
+                orders.Raise(UnitOrderAction.Hunt, TestPlayers.Human);
                 Assert.That(notifications.Keys.Count, Is.EqualTo(5));
                 Assert.That(notifications.Keys, Is.All.EqualTo("gravity-well-anchored"));
 
                 notifications.Keys.Clear();
-                orders.Raise(UnitActionId.Attack, TestPlayers.Human);
-                orders.Raise(UnitActionId.Retreat, TestPlayers.Human);
-                orders.Raise(UnitActionId.Stop, TestPlayers.Human);
-                orders.Raise(UnitActionId.Move, TestPlayers.Enemy);
+                orders.Raise(UnitOrderAction.Attack, TestPlayers.Human);
+                orders.Raise(UnitOrderAction.Retreat, TestPlayers.Human);
+                orders.Raise(UnitOrderAction.Stop, TestPlayers.Human);
+                orders.Raise(UnitOrderAction.Move, TestPlayers.Enemy);
                 Assert.That(notifications.Keys, Is.Empty, "Accepted orders and other players' orders stay silent.");
             }
             finally
@@ -68,7 +68,7 @@ namespace EmpireAtWar.Tests.Editor
             public event Action<UnitOrder> OrderIssued;
             public bool HasListeners => OrderIssued != null;
 
-            public void Raise(UnitActionId action, PlayerId issuer) =>
+            public void Raise(UnitOrderAction action, PlayerId issuer) =>
                 OrderIssued?.Invoke(new UnitOrder(action, issuer, Vector3.zero));
 
             public void IssueMove(IReadOnlyList<IEntity> receivers, Vector3 point, MovePace pace = MovePace.Formation) => throw new NotSupportedException();

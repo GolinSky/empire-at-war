@@ -64,7 +64,7 @@ namespace EmpireAtWar.Battle.Combat
         private readonly WeaponReach _reach = new WeaponReach();
         // One delegate for every group subscription, created on first use (tests build the component without Initialize).
         private Action _groupDestroyedHandler;
-        private readonly Dictionary<IHardPointModel, Vector3> _targetPositions = new Dictionary<IHardPointModel, Vector3>();
+        private readonly Dictionary<IHardPointTarget, Vector3> _targetPositions = new Dictionary<IHardPointTarget, Vector3>();
         private Transform _viewTransform;
         private float _groupSortAt;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -599,7 +599,7 @@ namespace EmpireAtWar.Battle.Combat
             // Rare serial path: doomed groups are checked live, so the fallback passes are always available.
             int passes = WeaponTargetSelectionJob.GetPassCount((int)preference, true);
             TargetGroup bestGroup = null;
-            IHardPointModel bestUnit = null;
+            IHardPointTarget bestUnit = null;
             float bestDistanceSquared = float.PositiveInfinity;
             for (int pass = 0; pass < passes && bestUnit == null; pass++)
             for (int i = 0; i < _candidates.Count; i++)
@@ -609,7 +609,7 @@ namespace EmpireAtWar.Battle.Combat
                 if (bestUnit != null && !ReferenceEquals(group, bestGroup)) break;
                 if (!WeaponTargetSelectionJob.MatchesPreference(pass, true, preference.Prefers(group.TargetClass)))
                     continue;
-                IHardPointModel unit = targets.GetUnit(_candidates.Slots[i]);
+                IHardPointTarget unit = targets.GetUnit(_candidates.Slots[i]);
                 if (!CanAcquire(group)) continue;
                 byte eligibility = IsDoomed(group)
                     ? WeaponTargetSelectionJob.GROUP_DOOMED
@@ -647,7 +647,7 @@ namespace EmpireAtWar.Battle.Combat
         }
 
         internal void CommitTargetSelection(WeaponHardPoint weapon, int targetVersion,
-            WeaponTargetSelectionJob.Result result, TargetGroup group, IHardPointModel unit, int generation)
+            WeaponTargetSelectionJob.Result result, TargetGroup group, IHardPointTarget unit, int generation)
         {
             if (_isReleased || weapon.IsDestroyed || weapon.IsBusy || _modifiers.IsCloaked) return;
 
@@ -673,7 +673,7 @@ namespace EmpireAtWar.Battle.Combat
         }
 
         // A turret turns to the target first; the salvo starts once the mount points at it.
-        private void Engage(WeaponHardPoint weapon, TargetGroup group, IHardPointModel unit)
+        private void Engage(WeaponHardPoint weapon, TargetGroup group, IHardPointTarget unit)
         {
             float turnSeconds = weapon.TurnTowards(unit.Position);
             if (turnSeconds <= 0f)
@@ -711,7 +711,7 @@ namespace EmpireAtWar.Battle.Combat
 
         // A mount that could not start waits before selecting a target again, instead of re-running target selection
         // every frame.
-        private void AttackOrDelay(WeaponHardPoint weapon, TargetGroup group, IHardPointModel unit)
+        private void AttackOrDelay(WeaponHardPoint weapon, TargetGroup group, IHardPointTarget unit)
         {
             weapon.Attack(group, unit);
             int index = hardPoints.IndexOf(weapon);
@@ -861,7 +861,7 @@ namespace EmpireAtWar.Battle.Combat
         /// <inheritdoc cref="WeaponTargets.HasTarget"/>
         public bool HasTarget(IDamageableFacade healthFacade) => _targets.HasTarget(healthFacade);
 
-        private static Vector3 GetTargetPosition(Dictionary<IHardPointModel, Vector3> positions, IHardPointModel unit)
+        private static Vector3 GetTargetPosition(Dictionary<IHardPointTarget, Vector3> positions, IHardPointTarget unit)
         {
             if (positions.TryGetValue(unit, out Vector3 position)) return position;
             position = unit.Position;
@@ -874,7 +874,7 @@ namespace EmpireAtWar.Battle.Combat
             Model.GetHitChance(profile.DamageType, attackData.TargetClass,
                 profile.GetAccuracyBias(attackData.TargetClass) * _modifiers.AccuracyMultiplier);
 
-        public void ApplyDamage(TargetGroup attackData, IHardPointModel hardPointModel, WeaponProfile profile, float attackDelay,
+        public void ApplyDamage(TargetGroup attackData, IHardPointTarget hardPointModel, WeaponProfile profile, float attackDelay,
             float damageDuration, IncomingMissile missile)
         {
             // Shots of a salvo whose hardpoint died after the salvo began still deal damage.
@@ -897,7 +897,7 @@ namespace EmpireAtWar.Battle.Combat
             }
         }
 
-        public bool CommitImpact(TargetGroup attackData, IHardPointModel hardPointModel, float damage,
+        public bool CommitImpact(TargetGroup attackData, IHardPointTarget hardPointModel, float damage,
             DamageType damageType, int targetId)
         {
             // A hardpoint destroyed mid-flight still takes the hit; the health model spreads it over the live ones.
@@ -934,14 +934,14 @@ namespace EmpireAtWar.Battle.Combat
             attackData.TargetEntity.TryGetFacade(out IUnitTypeFacade type) ? type.UnitTypeId.ToString() : "Structure";
 #endif
 
-        private static bool IsTargetValid(TargetGroup attackData, IHardPointModel hardPointModel) =>
+        private static bool IsTargetValid(TargetGroup attackData, IHardPointTarget hardPointModel) =>
             attackData.CanTarget(hardPointModel) && attackData.Contains(hardPointModel);
 
         private struct PendingSalvo
         {
             public WeaponHardPoint HardPoint;
             public TargetGroup Group;
-            public IHardPointModel Unit;
+            public IHardPointTarget Unit;
             public int TargetGeneration;
             public float FireTime;
         }

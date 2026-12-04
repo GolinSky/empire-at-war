@@ -25,7 +25,7 @@ namespace EmpireAtWar.Tests.Editor
         private FakeCancelInput _input;
         private UiCancelRouter _cancelRouter;
         private FakeAbilities _abilities;
-        private UnitActionTargetingModel _targeting;
+        private PendingOrder _targeting;
         private FakeHandler _handler;
         private FakeOrders _orders;
         private FakeBattleState _battleState;
@@ -42,7 +42,7 @@ namespace EmpireAtWar.Tests.Editor
             _cancelRouter = new UiCancelRouter(_input);
             _cancelRouter.Initialize();
             _abilities = new FakeAbilities();
-            _targeting = new UnitActionTargetingModel();
+            _targeting = new PendingOrder();
             _handler = new FakeHandler(_targeting);
             _orders = new FakeOrders();
             _battleState = new FakeBattleState();
@@ -65,24 +65,24 @@ namespace EmpireAtWar.Tests.Editor
         {
             FakeEntity ship = Entity(1, null);
             _selection.Select(ship);
-            foreach (UnitActionId action in Enum.GetValues(typeof(UnitActionId)))
-                Assert.That(_view.Available[action], Is.EqualTo(action != UnitActionId.Move),
+            foreach (UnitOrderAction action in Enum.GetValues(typeof(UnitOrderAction)))
+                Assert.That(_view.Available[action], Is.EqualTo(action != UnitOrderAction.Move),
                     action.ToString());
             Assert.That(_view.Visible, Is.True);
 
             FakeEntity station = Entity(2,
                 new[] { typeof(IFocusFireFacade), typeof(IStopFacade) });
             _selection.Select(station);
-            Assert.That(_view.Available[UnitActionId.Attack], Is.True);
-            Assert.That(_view.Available[UnitActionId.Stop], Is.True);
-            Assert.That(_view.Available[UnitActionId.Move], Is.False);
-            Assert.That(_view.Available[UnitActionId.Retreat], Is.False);
+            Assert.That(_view.Available[UnitOrderAction.Attack], Is.True);
+            Assert.That(_view.Available[UnitOrderAction.Stop], Is.True);
+            Assert.That(_view.Available[UnitOrderAction.Move], Is.False);
+            Assert.That(_view.Available[UnitOrderAction.Retreat], Is.False);
 
             // The HUD keeps the panel visible; a selection without commands only disables every button.
             FakeEntity facility = Entity(3, Array.Empty<Type>());
             _selection.Select(facility);
             Assert.That(_view.Visible, Is.True);
-            foreach (UnitActionId action in Enum.GetValues(typeof(UnitActionId)))
+            foreach (UnitOrderAction action in Enum.GetValues(typeof(UnitOrderAction)))
                 Assert.That(_view.Available[action], Is.False, action.ToString());
         }
 
@@ -91,22 +91,22 @@ namespace EmpireAtWar.Tests.Editor
         {
             FakeEntity ship = Entity(1, null);
             _selection.Select(ship);
-            _view.Press(UnitActionId.Move);
+            _view.Press(UnitOrderAction.Move);
             Assert.That(_targeting.Pending, Is.Null);
-            _view.Press(UnitActionId.AttackMove);
-            Assert.That(_targeting.Pending, Is.EqualTo(UnitActionId.AttackMove));
+            _view.Press(UnitOrderAction.AttackMove);
+            Assert.That(_targeting.Pending, Is.EqualTo(UnitOrderAction.AttackMove));
             Assert.That(_abilities.CancelCount, Is.EqualTo(1));
-            _view.Press(UnitActionId.AttackMove);
+            _view.Press(UnitOrderAction.AttackMove);
             Assert.That(_targeting.Pending, Is.Null);
 
-            _view.Press(UnitActionId.Guard);
+            _view.Press(UnitOrderAction.Guard);
             _input.Escape();
             Assert.That(_targeting.Pending, Is.Null);
-            _view.Press(UnitActionId.Attack);
+            _view.Press(UnitOrderAction.Attack);
             _abilities.StartTargeting();
             Assert.That(_targeting.Pending, Is.Null);
             _abilities.CancelTargeting();
-            _view.Press(UnitActionId.AttackMove);
+            _view.Press(UnitOrderAction.AttackMove);
             _selection.Select(Entity(2, null));
             Assert.That(_targeting.Pending, Is.Null);
         }
@@ -115,18 +115,18 @@ namespace EmpireAtWar.Tests.Editor
         public void WaypointToggleFinishesAndStopDiscardsPendingPath()
         {
             _selection.Select(Entity(1, null));
-            _view.Press(UnitActionId.WaypointMove);
+            _view.Press(UnitOrderAction.WaypointMove);
             _targeting.AddWaypoint(new FormationPoint(1f, 2f));
-            _view.Press(UnitActionId.WaypointMove);
+            _view.Press(UnitOrderAction.WaypointMove);
             Assert.That(_handler.FinishCount, Is.EqualTo(1));
             Assert.That(_targeting.Pending, Is.Null);
 
-            _view.Press(UnitActionId.WaypointMove);
+            _view.Press(UnitOrderAction.WaypointMove);
             _targeting.AddWaypoint(new FormationPoint(3f, 4f));
-            _view.Press(UnitActionId.Stop);
+            _view.Press(UnitOrderAction.Stop);
             Assert.That(_targeting.Pending, Is.Null);
             Assert.That(_targeting.Waypoints, Is.Empty);
-            Assert.That(_orders.LastAction, Is.EqualTo(UnitActionId.Stop));
+            Assert.That(_orders.LastAction, Is.EqualTo(UnitOrderAction.Stop));
         }
 
         [Test]
@@ -134,24 +134,24 @@ namespace EmpireAtWar.Tests.Editor
         {
             FakeEntity ship = Entity(1, null);
             _selection.Select(ship);
-            _view.Press(UnitActionId.Retreat);
-            Assert.That(_orders.LastAction, Is.EqualTo(UnitActionId.Retreat));
+            _view.Press(UnitOrderAction.Retreat);
+            Assert.That(_orders.LastAction, Is.EqualTo(UnitOrderAction.Retreat));
         }
 
-        [TestCase(UnitActionId.Attack)]
-        [TestCase(UnitActionId.Guard)]
-        [TestCase(UnitActionId.AttackMove)]
-        [TestCase(UnitActionId.WaypointMove)]
-        public void SelectionPruning_PreservesPendingCommandForSurvivors(UnitActionId action)
+        [TestCase(UnitOrderAction.Attack)]
+        [TestCase(UnitOrderAction.Guard)]
+        [TestCase(UnitOrderAction.AttackMove)]
+        [TestCase(UnitOrderAction.WaypointMove)]
+        public void SelectionPruning_PreservesPendingCommandForSurvivors(UnitOrderAction action)
         {
             _selection.Select(Entity(1, null));
             _view.Press(action);
-            if (action == UnitActionId.WaypointMove)
+            if (action == UnitOrderAction.WaypointMove)
                 _targeting.AddWaypoint(new FormationPoint(3f, 4f));
             _selection.IsPruningSelection = true;
             _presenter.UpdateState(_selection);
             Assert.That(_targeting.Pending, Is.EqualTo(action));
-            if (action == UnitActionId.WaypointMove)
+            if (action == UnitOrderAction.WaypointMove)
                 Assert.That(_targeting.Waypoints.Count, Is.EqualTo(1));
 
             _selection.Select(Entity(2, Array.Empty<Type>()));
@@ -175,24 +175,24 @@ namespace EmpireAtWar.Tests.Editor
         private sealed class FakeView : IUnitActionsView
         {
             public TooltipHoverView TooltipHover { get; set; }
-            public event Action<UnitActionId> ActionPressed;
+            public event Action<UnitOrderAction> ActionPressed;
 
-            public Dictionary<UnitActionId, bool> Available { get; } =
-                new Dictionary<UnitActionId, bool>();
+            public Dictionary<UnitOrderAction, bool> Available { get; } =
+                new Dictionary<UnitOrderAction, bool>();
             public bool Visible { get; private set; }
-            public UnitActionId? Pending { get; private set; }
+            public UnitOrderAction? Pending { get; private set; }
 
             public void Initialize() { }
 
             public void Dispose() { }
 
-            public void Press(UnitActionId id) => ActionPressed?.Invoke(id);
+            public void Press(UnitOrderAction id) => ActionPressed?.Invoke(id);
 
             public void SetVisible(bool visible) => Visible = visible;
 
-            public void SetAvailable(UnitActionId id, bool available) => Available[id] = available;
+            public void SetAvailable(UnitOrderAction id, bool available) => Available[id] = available;
 
-            public void SetPending(UnitActionId? id) => Pending = id;
+            public void SetPending(UnitOrderAction? id) => Pending = id;
         }
 
         private sealed class FakeSelection : ISelectionService, ISelectionContext, ISelectionSubject
@@ -274,11 +274,11 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class FakeHandler : IPlayerOrderInputHandler
         {
-            private readonly UnitActionTargetingModel _targeting;
+            private readonly PendingOrder _targeting;
 
             public int FinishCount { get; private set; }
 
-            public FakeHandler(UnitActionTargetingModel targeting) { _targeting = targeting; }
+            public FakeHandler(PendingOrder targeting) { _targeting = targeting; }
 
             public void FinishWaypoints() { FinishCount++; _targeting.Cancel(); }
 
@@ -290,28 +290,28 @@ namespace EmpireAtWar.Tests.Editor
         private sealed class FakeOrders : IPlayerUnitOrders
         {
 
-            public UnitActionId? LastAction { get; private set; }
+            public UnitOrderAction? LastAction { get; private set; }
 
             public void IssueMove(IReadOnlyList<IEntity> units, Vector3 point, MovePace pace = MovePace.Formation) =>
-                LastAction = UnitActionId.Move;
+                LastAction = UnitOrderAction.Move;
 
-            public void IssueAttack(IReadOnlyList<IEntity> units, IEntity target, MovePace pace = MovePace.Formation) => LastAction = UnitActionId.Attack;
+            public void IssueAttack(IReadOnlyList<IEntity> units, IEntity target, MovePace pace = MovePace.Formation) => LastAction = UnitOrderAction.Attack;
 
             public void IssueHardPointAttack(IReadOnlyList<IEntity> units, IEntity target,
-                int hardPointId, MovePace pace = MovePace.Formation) => LastAction = UnitActionId.Attack;
+                int hardPointId, MovePace pace = MovePace.Formation) => LastAction = UnitOrderAction.Attack;
 
-            public void IssueAttackMove(IReadOnlyList<IEntity> units, Vector3 point, MovePace pace = MovePace.Formation) => LastAction = UnitActionId.AttackMove;
+            public void IssueAttackMove(IReadOnlyList<IEntity> units, Vector3 point, MovePace pace = MovePace.Formation) => LastAction = UnitOrderAction.AttackMove;
 
-            public void IssueStop(IReadOnlyList<IEntity> units) => LastAction = UnitActionId.Stop;
+            public void IssueStop(IReadOnlyList<IEntity> units) => LastAction = UnitOrderAction.Stop;
 
-            public void IssueGuard(IReadOnlyList<IEntity> units, IEntity target) => LastAction = UnitActionId.Guard;
+            public void IssueGuard(IReadOnlyList<IEntity> units, IEntity target) => LastAction = UnitOrderAction.Guard;
 
             public void IssueWaypointMove(IReadOnlyList<IEntity> units,
-                IReadOnlyList<Vector3> points) => LastAction = UnitActionId.WaypointMove;
+                IReadOnlyList<Vector3> points) => LastAction = UnitOrderAction.WaypointMove;
 
-            public void IssueHunt(IReadOnlyList<IEntity> units) => LastAction = UnitActionId.Hunt;
+            public void IssueHunt(IReadOnlyList<IEntity> units) => LastAction = UnitOrderAction.Hunt;
 
-            public void IssueRetreat(IReadOnlyList<IEntity> units) => LastAction = UnitActionId.Retreat;
+            public void IssueRetreat(IReadOnlyList<IEntity> units) => LastAction = UnitOrderAction.Retreat;
         }
 
         private sealed class FakeBattleState : INotifier<BattleState>
@@ -405,8 +405,8 @@ namespace EmpireAtWar.Tests.Editor
 
             public FakeHealth(Transform transform) { Transform = transform; }
 
-            public IHardPointModel[] GetShipUnits(HardPointType type) =>
-                Array.Empty<IHardPointModel>();
+            public IHardPointTarget[] GetShipUnits(HardPointType type) =>
+                Array.Empty<IHardPointTarget>();
         }
     }
 }

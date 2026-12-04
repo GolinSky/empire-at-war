@@ -22,7 +22,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
     /// back to its slot when nothing is left to face. The order ends once the group reports no enemy. G6 transit (<see cref="AttackMoveEngagement.IsTransit"/>): away from the destination the
     /// ship flies on past contacts and fires in passing; only a force in reach ahead that blocks the route stops it.
     /// </summary>
-    public sealed class AttackMoveState : IBaseState
+    public sealed class AttackMoveState : IShipState
     {
         // Seconds between facing-target searches, with a random first delay. A whole attack-move group otherwise
         // searches and claims on the order's frame (~28 ms for 178 ships) and again when their shared targets die.

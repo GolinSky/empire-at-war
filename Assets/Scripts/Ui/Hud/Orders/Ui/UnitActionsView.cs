@@ -14,7 +14,7 @@ namespace EmpireAtWar.Ui.Hud.Orders
         private bool _isAvailable = true;
         private bool _isVisible;
 
-        public event Action<UnitActionId> ActionPressed;
+        public event Action<UnitOrderAction> ActionPressed;
 
         public TooltipHoverView TooltipHover => tooltipHover;
 
@@ -49,18 +49,18 @@ namespace EmpireAtWar.Ui.Hud.Orders
             gameObject.SetActive(_isVisible && available);
         }
 
-        public void SetAvailable(UnitActionId action, bool available)
+        public void SetAvailable(UnitOrderAction action, bool available)
         {
             foreach (UnitActionButton button in buttons)
                 if (button.ActionId == action) button.SetAvailable(available);
         }
 
-        public void SetPending(UnitActionId? action)
+        public void SetPending(UnitOrderAction? action)
         {
             foreach (UnitActionButton button in buttons)
                 button.SetPending(action == button.ActionId);
         }
 
-        private void HandlePressed(UnitActionId action) => ActionPressed?.Invoke(action);
+        private void HandlePressed(UnitOrderAction action) => ActionPressed?.Invoke(action);
     }
 }

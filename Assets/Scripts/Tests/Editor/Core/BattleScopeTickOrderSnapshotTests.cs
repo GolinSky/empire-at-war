@@ -403,12 +403,12 @@ namespace EmpireAtWar.Tests.Editor
             _project.Session.Battle = createBattle();
         }
 
-        private MapLayout GenerateSkirmishLayout(MapGenerationSettings settings, MapLayoutView mapView) =>
+        private MapLayout GenerateSkirmishLayout(MapGenerationSettings settings, BattleMapBuilder mapView) =>
             new MapLayoutGenerator(settings, mapView.FeatureRadii).Generate(
                 _project.Session.MapSize, _project.Session.Players, new System.Random(MAP_SEED), MAP_SEED);
 
         // Same setup as RealEntityCompositionTests.BuildSaveBattle; the extra registrations are Initialize-only.
-        private void BuildBattle(Func<MapGenerationSettings, MapLayoutView, MapLayout> generateLayout)
+        private void BuildBattle(Func<MapGenerationSettings, BattleMapBuilder, MapLayout> generateLayout)
         {
             _root.SetActive(false);
             _battle = InstantiateScope<BattleScope>(SKIRMISH_PREFAB_PATH);
@@ -420,8 +420,8 @@ namespace EmpireAtWar.Tests.Editor
                 .Select(AssetDatabase.LoadAssetAtPath<ReinforcementZoneData>).Single(data => data != null);
             authored.ApplyModifiedPropertiesWithoutUndo();
             var settings = (MapGenerationSettings)authored.FindProperty("settings").objectReferenceValue;
-            var mapView = (MapLayoutView)authored.FindProperty("mapLayoutView").objectReferenceValue;
-            typeof(MapLayoutView).GetField("_siteData", BindingFlags.Instance | BindingFlags.NonPublic)
+            var mapView = (BattleMapBuilder)authored.FindProperty("mapLayoutView").objectReferenceValue;
+            typeof(BattleMapBuilder).GetField("_siteData", BindingFlags.Instance | BindingFlags.NonPublic)
                 .SetValue(mapView, AssetDatabase.LoadAssetAtPath<CaptureSiteData>(CAPTURE_SITE_DATA_PATH));
             MapLayout layout = generateLayout(settings, mapView);
             using (LifetimeScope.Enqueue(builder =>

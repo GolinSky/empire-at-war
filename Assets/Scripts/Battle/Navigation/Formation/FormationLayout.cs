@@ -16,7 +16,7 @@ namespace EmpireAtWar.Battle.Navigation
         }
     }
 
-    public static class FormationModel
+    public static class FormationLayout
     {
         private const int HEXAGONAL_RING_SIDE_COUNT = 6;
         // A row wider than this many ships continues in a second line behind it.

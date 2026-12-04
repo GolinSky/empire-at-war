@@ -511,7 +511,7 @@ namespace EmpireAtWar.Tests.Editor
                 Owner = owner;
             }
 
-            public IHardPointModel[] GetShipUnits(HardPointType hardPointType) => Array.Empty<IHardPointModel>();
+            public IHardPointTarget[] GetShipUnits(HardPointType hardPointType) => Array.Empty<IHardPointTarget>();
         }
 
         private sealed class StubShip : IShipEntity

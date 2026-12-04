@@ -231,7 +231,7 @@ namespace EmpireAtWar.Tests.Editor
             public PlayerId Owner => TestPlayers.Enemy;
             public bool HasShields => false;
 
-            public IHardPointModel[] GetShipUnits(HardPointType type) => Array.Empty<IHardPointModel>();
+            public IHardPointTarget[] GetShipUnits(HardPointType type) => Array.Empty<IHardPointTarget>();
         }
 
         private sealed class FakeQuery : ISelectionQuery

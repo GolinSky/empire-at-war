@@ -67,7 +67,7 @@ namespace EmpireAtWar.Battle.Orders
                 backRow.Add(command.IsBackRow);
             }
             List<FormationPoint> destinations = new List<FormationPoint>(commands.Count);
-            FormationModel.CalculateRowDestinations(positions, radii, tiers, backRow, ToPoint(point),
+            FormationLayout.CalculateRowDestinations(positions, radii, tiers, backRow, ToPoint(point),
                 destinations, new List<FormationRow>(commands.Count));
             List<Vector3> slots = new List<Vector3>(destinations.Count);
             for (int i = 0; i < destinations.Count; i++)

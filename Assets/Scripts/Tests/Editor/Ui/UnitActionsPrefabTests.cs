@@ -26,14 +26,14 @@ namespace EmpireAtWar.Tests.Editor
             SerializedProperty buttons = data.FindProperty("buttons");
             // Move is the default right-click order and has no panel button.
             Assert.That(buttons.arraySize,
-                Is.EqualTo(Enum.GetValues(typeof(UnitActionId)).Length - 1));
-            HashSet<UnitActionId> seen = new HashSet<UnitActionId>();
+                Is.EqualTo(Enum.GetValues(typeof(UnitOrderAction)).Length - 1));
+            HashSet<UnitOrderAction> seen = new HashSet<UnitOrderAction>();
             for (int i = 0; i < buttons.arraySize; i++)
             {
                 UnitActionButton action =
                     (UnitActionButton)buttons.GetArrayElementAtIndex(i).objectReferenceValue;
                 Assert.That(action, Is.Not.Null);
-                Assert.That(action.ActionId, Is.Not.EqualTo(UnitActionId.Move));
+                Assert.That(action.ActionId, Is.Not.EqualTo(UnitOrderAction.Move));
                 Assert.That(seen.Add(action.ActionId), Is.True,
                     $"Duplicate action: {action.ActionId}");
                 SerializedObject buttonData = new SerializedObject(action);

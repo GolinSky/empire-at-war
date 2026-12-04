@@ -8,7 +8,7 @@ using VContainer.Unity;
 
 namespace EmpireAtWar.Battle.Entities.DefendPlatforms
 {
-    public class DefendPlatformFactory : BaseFactory
+    public class DefendPlatformFactory : EntityScopeSpawner
     {
         private readonly ILocalPlayer _localPlayer;
         private readonly IUniqueIdGenerator _ids;

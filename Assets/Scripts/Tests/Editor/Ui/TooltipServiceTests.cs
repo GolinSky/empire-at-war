@@ -136,7 +136,7 @@ namespace EmpireAtWar.Tests.Editor
             _tooltipService.Tick();
         }
 
-        private sealed class ManualClock : ITooltipClock
+        private sealed class ManualClock : IUiClock
         {
             public float DeltaTime { get; set; }
         }

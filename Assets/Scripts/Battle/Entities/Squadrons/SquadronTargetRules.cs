@@ -16,7 +16,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         {
             Vector3 center = entity.GetFacade<IEntityTransformFacade>().Transform.position;
             float radius = MIN_TARGET_RADIUS;
-            foreach (IHardPointModel unit in entity.Health().GetShipUnits(HardPointType.Any))
+            foreach (IHardPointTarget unit in entity.Health().GetShipUnits(HardPointType.Any))
             {
                 radius = Mathf.Max(radius, Vector3.Distance(center, unit.Position));
             }

@@ -31,7 +31,7 @@ namespace EmpireAtWar.Ui.Hud.Orders
         // Attack-move marks a point, not an entity.
         private Vector3? _feedbackPoint;
 
-        private readonly UnitActionTargetingModel _targeting;
+        private readonly PendingOrder _targeting;
 
         private Vector3? _movementPoint;
 
@@ -41,7 +41,7 @@ namespace EmpireAtWar.Ui.Hud.Orders
             IUiCancelRouter cancelRouter,
             ICameraService cameraService, IEntityLocator entityLocator,
             IUnitOrderService unitOrderService, ILocalPlayer localPlayer,
-            UnitActionTargetingModel targeting, IOrderCursorService orderCursor,
+            PendingOrder targeting, IOrderCursorService orderCursor,
             IPointerInput pointerInput, IShipAbilityTargeting abilities,
             SuperWeaponTargetingModel superWeapons, ShipAbilityCatalog abilityCatalog,
             IBattleMarkerLayer markerLayer) : base(uiService, cancelRouter)
@@ -170,21 +170,21 @@ namespace EmpireAtWar.Ui.Hud.Orders
         private void HandleOrder(UnitOrder order)
         {
             if (!_localPlayer.IsLocal(order.Issuer)) return;
-            bool isGuard = order.Action == UnitActionId.Guard;
-            if ((order.Action == UnitActionId.Attack || isGuard) && order.Target != null)
+            bool isGuard = order.Action == UnitOrderAction.Guard;
+            if ((order.Action == UnitOrderAction.Attack || isGuard) && order.Target != null)
                 PlayTarget(order.Target, isGuard ? OrderCursor.Guard : OrderCursor.Attack);
-            else if (order.Action == UnitActionId.WaypointMove &&
+            else if (order.Action == UnitOrderAction.WaypointMove &&
                      order.Waypoints != null)
             {
                 foreach (Vector3 point in order.Waypoints)
                     PlayMovement(point);
             }
-            else if (order.Action == UnitActionId.Move ||
-                     order.Action == UnitActionId.AttackMove ||
-                     order.Action == UnitActionId.Retreat)
+            else if (order.Action == UnitOrderAction.Move ||
+                     order.Action == UnitOrderAction.AttackMove ||
+                     order.Action == UnitOrderAction.Retreat)
             {
-                PlayMovement(order.Point, order.Action == UnitActionId.Move && order.IsLoose);
-                if (order.Action == UnitActionId.AttackMove) PlayAttackMovePoint(order.Point);
+                PlayMovement(order.Point, order.Action == UnitOrderAction.Move && order.IsLoose);
+                if (order.Action == UnitOrderAction.AttackMove) PlayAttackMovePoint(order.Point);
             }
         }
 
@@ -211,7 +211,7 @@ namespace EmpireAtWar.Ui.Hud.Orders
 
         private void HandleTargetingChanged()
         {
-            if (_targeting.Pending != UnitActionId.WaypointMove)
+            if (_targeting.Pending != UnitOrderAction.WaypointMove)
             {
                 _placedWaypointCount = 0;
                 return;

@@ -23,7 +23,7 @@ namespace EmpireAtWar.Tests.Editor
         private PointerInput _pointer;
         private UiHitTestStub _uiHitTest;
         private AbilityStub _abilities;
-        private UnitActionTargetingModel _targeting;
+        private PendingOrder _targeting;
         private SuperWeaponTargetingModel _superWeapons;
         private PointerGestures _gestures;
         private MarqueeDragInput _marquee;
@@ -50,7 +50,7 @@ namespace EmpireAtWar.Tests.Editor
             _pointer = new PointerInput(_provider);
             _pointer.Initialize();
             _abilities = new AbilityStub();
-            _targeting = new UnitActionTargetingModel();
+            _targeting = new PendingOrder();
             _superWeapons = new SuperWeaponTargetingModel();
             _uiHitTest = new UiHitTestStub();
             _gestures = new PointerGestures(_pointer, _uiHitTest, _provider,
@@ -294,7 +294,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             if (mode == "ability") _abilities.IsWaitingForTarget = true;
             else if (mode == "superweapon") _superWeapons.Start(SuperWeaponType.IonCannon);
-            else _targeting.Start((UnitActionId)Enum.Parse(typeof(UnitActionId), mode));
+            else _targeting.Start((UnitOrderAction)Enum.Parse(typeof(UnitOrderAction), mode));
         }
 
         [Test]

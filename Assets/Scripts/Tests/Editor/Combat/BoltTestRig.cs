@@ -75,7 +75,7 @@ namespace EmpireAtWar.Tests.Weapon
             public bool HasLiveHardPoints => true;
             public bool HasShields { get; set; }
             public PlayerId Owner => default;
-            public IHardPointModel[] GetShipUnits(HardPointType type) => Array.Empty<IHardPointModel>();
+            public IHardPointTarget[] GetShipUnits(HardPointType type) => Array.Empty<IHardPointTarget>();
             public Vector3 GetImpactPosition(Vector3 origin, Vector3 target, DamageType type) =>
                 HasShields ? new Vector3(0f, 0f, Mathf.Max(origin.z, 40f)) : target;
             public int ShieldImpactCount { get; private set; }

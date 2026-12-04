@@ -107,10 +107,10 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         private sealed class TestUnit : IEntity, IAbilityCasterFacade, ICombatModifiersFacade,
-            IUnitTypeFacade, IEntityTransformFacade, IHealthModelObserver, IHardPointModel
+            IUnitTypeFacade, IEntityTransformFacade, IHealthModelObserver, IHardPointTarget
         {
             public long Id { get; }
-            int IHardPointModel.Id => 0;
+            int IHardPointTarget.Id => 0;
             public PlayerId Owner { get; }
             public Transform Transform { get; }
             public CombatModifiers Modifiers { get; } = new CombatModifiers();
@@ -150,7 +150,7 @@ namespace EmpireAtWar.Tests.Editor
                 Transform.position = position;
             }
 
-            public IHardPointModel[] GetShipUnits(HardPointType type) => new IHardPointModel[] { this };
+            public IHardPointTarget[] GetShipUnits(HardPointType type) => new IHardPointTarget[] { this };
             public T GetFacade<T>() where T : IEntityFacade => EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out T healthFacade) ? healthFacade :
                 (T)(object)this;
             public bool TryGetFacade<T>(out T facade) where T : IEntityFacade

@@ -7,7 +7,7 @@ namespace EmpireAtWar.Battle.Orders
 {
     public readonly struct UnitOrder
     {
-        public UnitActionId Action { get; }
+        public UnitOrderAction Action { get; }
         public PlayerId Issuer { get; }
         public Vector3 Point { get; }
         public IEntity Target { get; }
@@ -15,7 +15,7 @@ namespace EmpireAtWar.Battle.Orders
         public int TargetHardPointId { get; }
         public bool IsLoose { get; }
 
-        public UnitOrder(UnitActionId action, PlayerId issuer, Vector3 point,
+        public UnitOrder(UnitOrderAction action, PlayerId issuer, Vector3 point,
             IEntity target = null, IReadOnlyList<Vector3> waypoints = null,
             int targetHardPointId = UnitOrderModel.NO_HARD_POINT, bool isLoose = false)
         {

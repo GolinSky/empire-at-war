@@ -17,7 +17,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             var view = new RecordingShieldView();
             var modifiers = new CombatModifiers();
-            var shield = new ShieldComponent(new BoltTestRig.VisualHealth { HasShields = true }, modifiers, view);
+            var shield = new ShieldVisuals(new BoltTestRig.VisualHealth { HasShields = true }, modifiers, view);
             shield.Initialize();
             Assert.That(view.Boosted, Is.False);
 
@@ -33,7 +33,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             var view = new RecordingShieldView();
             var modifiers = new CombatModifiers();
-            var shield = new ShieldComponent(new BoltTestRig.VisualHealth { HasShields = true }, modifiers, view);
+            var shield = new ShieldVisuals(new BoltTestRig.VisualHealth { HasShields = true }, modifiers, view);
             shield.Initialize();
 
             modifiers.Add(SHIELD_DRAIN);
@@ -47,7 +47,7 @@ namespace EmpireAtWar.Tests.Editor
             var view = new RecordingShieldView();
             var modifiers = new CombatModifiers();
             modifiers.Add(SHIELD_BOOST);
-            var shield = new ShieldComponent(new BoltTestRig.VisualHealth { HasShields = true }, modifiers, view);
+            var shield = new ShieldVisuals(new BoltTestRig.VisualHealth { HasShields = true }, modifiers, view);
 
             shield.Initialize();
             Assert.That(view.Boosted, Is.True);

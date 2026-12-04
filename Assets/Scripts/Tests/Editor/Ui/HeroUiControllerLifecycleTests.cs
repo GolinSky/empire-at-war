@@ -136,7 +136,7 @@ namespace EmpireAtWar.Tests.Editor
             public bool HasShields => throw new NotSupportedException();
             public PlayerId Owner => TestPlayers.Human;
 
-            public IHardPointModel[] GetShipUnits(HardPointType hardPointType) =>
+            public IHardPointTarget[] GetShipUnits(HardPointType hardPointType) =>
                 throw new NotSupportedException();
         }
     }

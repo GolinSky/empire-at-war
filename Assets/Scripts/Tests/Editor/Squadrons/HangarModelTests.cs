@@ -27,7 +27,7 @@ namespace EmpireAtWar.Tests.Editor
             var health = new HealthModel(data, null, new CombatModifiers(), new HardPointHealthBudget());
             var hardPointModel = new HardPointModel(HardPointType.Hangar, 0);
             health.InitializeHardPoints(new[] { hardPointModel });
-            var adapter = new HardPointAdapter(new HardPointViewStub(root.transform), hardPointModel, root.transform);
+            var adapter = new HardPointTarget(new HardPointViewStub(root.transform), hardPointModel, root.transform);
             var component = root.AddComponent<HangarComponent>();
             try
             {

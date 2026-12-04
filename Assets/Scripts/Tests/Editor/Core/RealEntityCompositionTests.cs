@@ -142,8 +142,8 @@ namespace EmpireAtWar.Tests.Editor
                 .Select(AssetDatabase.LoadAssetAtPath<ReinforcementZoneData>).Single(data => data != null);
             authored.ApplyModifiedPropertiesWithoutUndo();
             var settings = (MapGenerationSettings)authored.FindProperty("settings").objectReferenceValue;
-            var mapView = (MapLayoutView)authored.FindProperty("mapLayoutView").objectReferenceValue;
-            typeof(MapLayoutView).GetField("_siteData", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(mapView,
+            var mapView = (BattleMapBuilder)authored.FindProperty("mapLayoutView").objectReferenceValue;
+            typeof(BattleMapBuilder).GetField("_siteData", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(mapView,
                 AssetDatabase.LoadAssetAtPath<CaptureSiteData>(
                     "Assets/Settings/Data/Models/CaptureSites/CaptureSiteData.asset"));
             var layout = new SurvivalLayoutGenerator(settings, mapView.FeatureRadii).Generate(_project.Session.Battle);
@@ -301,7 +301,7 @@ namespace EmpireAtWar.Tests.Editor
             // Station release schedules Unity's runtime-only Destroy call.
             LogAssert.Expect(LogType.Error, new Regex("Destroy may not be called from edit mode"));
             Transform view = station.GetFacade<IEntityTransformFacade>().Transform;
-            view.parent.GetComponent<EntityLifetimeScope>().Container.Resolve<HealthModel>().Kill();
+            view.parent.GetComponent<EntityScope>().Container.Resolve<HealthModel>().Kill();
         }
 
         private sealed class StationDeathEffectsStub : IUnitExplosionService, IUnitWreckService
@@ -328,7 +328,7 @@ namespace EmpireAtWar.Tests.Editor
                 {
                     Assert.That(slices.MoveNext(), Is.True);
                     Squadron squadron = slices.Current;
-                    EntityLifetimeScope scope = squadron.transform.parent.GetComponent<EntityLifetimeScope>();
+                    EntityScope scope = squadron.transform.parent.GetComponent<EntityScope>();
                     Assert.That(player.GetComponentsInChildren<Squadron>(true).Length, Is.EqualTo(count));
                     Assert.That(scope.gameObject.activeSelf, Is.False);
                     Assert.That(scope.Container.Resolve<LifecycleTickGate>().IsTicking, Is.False);
@@ -348,7 +348,7 @@ namespace EmpireAtWar.Tests.Editor
             var pool = player.Container.Resolve<SquadronPool>();
             using var slices = GetPrewarmSlices(pool, CancellationToken.None);
             while (slices.MoveNext())
-                Assert.That(slices.Current.transform.parent.GetComponent<EntityLifetimeScope>().Container.Resolve<SquadronType>(),
+                Assert.That(slices.Current.transform.parent.GetComponent<EntityScope>().Container.Resolve<SquadronType>(),
                     Is.Not.EqualTo(SquadronType.HanSoloMillenniumFalcon));
 
             var model = player.Container.Resolve<ProductionModel>();
@@ -368,7 +368,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 Assert.That(slices.MoveNext(), Is.True);
                 Squadron built = slices.Current;
-                SquadronType type = built.transform.parent.GetComponent<EntityLifetimeScope>()
+                SquadronType type = built.transform.parent.GetComponent<EntityScope>()
                     .Container.Resolve<SquadronType>();
                 cancellation.Cancel();
                 Assert.Throws<OperationCanceledException>(() => slices.MoveNext());
@@ -425,7 +425,7 @@ namespace EmpireAtWar.Tests.Editor
                 {
                     Squadron squadron = slices.Current;
                     Assert.That(squadron.EntityId, Is.GreaterThan(restoredId));
-                    SquadronType type = squadron.transform.parent.GetComponent<EntityLifetimeScope>()
+                    SquadronType type = squadron.transform.parent.GetComponent<EntityScope>()
                         .Container.Resolve<SquadronType>();
                     prewarmed.Add((squadron, type));
                 }
@@ -631,7 +631,7 @@ namespace EmpireAtWar.Tests.Editor
             var service = new PlayerAutoPowerService(entities, local, settings, battle, abilities, combat,
                 new AbilityTargetCoordinator(entities, abilities, combat, catalog, _battle.Container.Resolve<BattleClock>()),
                 catalog, autoUse);
-            HealthModel health = ship.transform.parent.GetComponent<EntityLifetimeScope>().Container.Resolve<HealthModel>();
+            HealthModel health = ship.transform.parent.GetComponent<EntityScope>().Container.Resolve<HealthModel>();
             return new AutoPowerRuntime(service, abilities, entities, caster, entities.GetEntity(hostile.EntityId), settings,
                 (SelectionContext)selection.PlayerSelectionContext, health, catalog);
         }
@@ -728,7 +728,7 @@ namespace EmpireAtWar.Tests.Editor
             PlayerSlot owner = human.Container.Resolve<PlayerSlot>();
             ShipEntity ship = ShipView(human.Container.Resolve<ShipFactory>().Create(owner.Id, ShipType.Acclamator,
                 layout.GetStationPosition(owner.Id)));
-            EntityLifetimeScope scope = ship.transform.parent.GetComponent<EntityLifetimeScope>();
+            EntityScope scope = ship.transform.parent.GetComponent<EntityScope>();
             IEntity entity = _battle.Container.Resolve<IEntityLocator>().GetEntity(ship.EntityId);
             IShipAutoPowerFacade automation = entity.GetFacade<IShipAutoPowerFacade>();
             HealthModel health = scope.Container.Resolve<HealthModel>();
@@ -761,7 +761,7 @@ namespace EmpireAtWar.Tests.Editor
             Vector3 origin = layout.GetStationPosition(slot.Id);
 
             ShipEntity ship = ShipView(human.Container.Resolve<ShipFactory>().Create(slot.Id, ShipType.Acclamator, origin));
-            EntityLifetimeScope shipScope = ship.transform.parent.GetComponent<EntityLifetimeScope>();
+            EntityScope shipScope = ship.transform.parent.GetComponent<EntityScope>();
             IEntity shipEntity = locator.GetEntity(ship.EntityId);
             IShipAutoPowerFacade autoPower = shipEntity.GetFacade<IShipAutoPowerFacade>();
             Assert.That(shipEntity.TryGetFacade(out IUnitExplosionFacade _), Is.True,
@@ -782,8 +782,8 @@ namespace EmpireAtWar.Tests.Editor
             Vector3 destination = origin + new Vector3(400f, 0f, 250f);
             shipEntity.GetFacade<IMoveFacade>().MoveTo(destination);
             float[] memberHull = squadronEntity.Health().HardPointModels.Select((_, i) => i == 0 ? 0f : 0.75f).ToArray();
-            EntityLifetimeScope squadronScope = squadronEntity.GetFacade<IEntityTransformFacade>().Transform.parent
-                .GetComponent<EntityLifetimeScope>();
+            EntityScope squadronScope = squadronEntity.GetFacade<IEntityTransformFacade>().Transform.parent
+                .GetComponent<EntityScope>();
             UnitOrderModel launchedOrder = squadronScope.Container.Resolve<UnitOrderModel>();
             Assert.That(launchedOrder.Current, Is.EqualTo(UnitOrderType.Guard));
             Assert.That(launchedOrder.Target, Is.SameAs(shipEntity), "A launched squadron guards its carrier.");
@@ -811,7 +811,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(restoredShip.GetFacade<IShipAutoPowerFacade>().Enabled, Is.False);
             IEntity restoredSquadron = locator.GetEntity(squadronId);
             Transform shipTransform = restoredShip.GetFacade<IEntityTransformFacade>().Transform;
-            EntityLifetimeScope restoredScope = shipTransform.parent.GetComponent<EntityLifetimeScope>();
+            EntityScope restoredScope = shipTransform.parent.GetComponent<EntityScope>();
             Assert.That(shipTransform.position, Is.EqualTo(shipPose.position));
             Assert.That(Quaternion.Angle(shipTransform.rotation, shipPose.rotation), Is.LessThan(0.01f));
             Assert.That(restoredScope.Container.Resolve<ShipMoveModel>().Phase, Is.Not.EqualTo(MovementPhase.Arriving),
@@ -829,7 +829,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(order.Destination.Z, Is.EqualTo(destination.z).Within(0.01f));
             Assert.That(restoredSquadron.Health().HardPointModels.Select(member => member.HealthPercentage), Is.EqualTo(memberHull));
             UnitOrderModel squadronOrder = restoredSquadron.GetFacade<IEntityTransformFacade>().Transform.parent
-                .GetComponent<EntityLifetimeScope>().Container.Resolve<UnitOrderModel>();
+                .GetComponent<EntityScope>().Container.Resolve<UnitOrderModel>();
             Assert.That(squadronOrder.Current, Is.EqualTo(UnitOrderType.Guard));
             Assert.That(squadronOrder.Target, Is.SameAs(restoredShip), "The squadron guards its restored carrier again.");
             HangarModel hangar = restoredScope.Container.Resolve<HangarModel>();
@@ -971,8 +971,8 @@ namespace EmpireAtWar.Tests.Editor
                 director.Restore(wave, Array.Empty<UnitTypeId>(), 1, 0);
                 director.Tick();
                 Assert.That(model.Phase, Is.EqualTo(SurvivalPhase.WaveActive), "A living attacker blocks completion.");
-                EntityLifetimeScope scope = attacker.GetFacade<IEntityTransformFacade>().Transform.parent
-                    .GetComponent<EntityLifetimeScope>();
+                EntityScope scope = attacker.GetFacade<IEntityTransformFacade>().Transform.parent
+                    .GetComponent<EntityScope>();
                 scope.Parent.Container.Resolve<EntityScopeOwnership>().Unregister(scope);
                 DisposeRoot(scope);
                 Assert.That(miniMap.Markers.Count, Is.EqualTo(initialMarkers), "Despawn removes the unit marker.");
@@ -1036,8 +1036,8 @@ namespace EmpireAtWar.Tests.Editor
             director.Tick();
             IEntity attacker = _battle.Container.Resolve<IEntityLocator>().Entities.Single(entity => entity.Owner != slot.Id);
             director.Restore(1, Array.Empty<UnitTypeId>(), 1, 0);
-            EntityLifetimeScope scope = attacker.GetFacade<IEntityTransformFacade>().Transform.parent
-                .GetComponent<EntityLifetimeScope>();
+            EntityScope scope = attacker.GetFacade<IEntityTransformFacade>().Transform.parent
+                .GetComponent<EntityScope>();
             var runner = scope.Container.Resolve<ShipOrderRunner>();
             var attackMove = scope.Container.Resolve<AttackMoveState>();
             var movement = scope.Container.Resolve<IShipMovement>();
@@ -1058,7 +1058,7 @@ namespace EmpireAtWar.Tests.Editor
             int issued = 0;
             orders.OrderIssued += order =>
             {
-                if (order.Action == UnitActionId.AttackMove) issued++;
+                if (order.Action == UnitOrderAction.AttackMove) issued++;
             };
 
             var allocationRecorder = UnityEngine.Profiling.Recorder.Get("GC.Alloc");
@@ -1224,8 +1224,8 @@ namespace EmpireAtWar.Tests.Editor
             authored.FindProperty("reinforcementZoneData").objectReferenceValue = reinforcementZoneData;
             authored.ApplyModifiedPropertiesWithoutUndo();
             MapGenerationSettings settings = (MapGenerationSettings)authored.FindProperty("settings").objectReferenceValue;
-            MapLayoutView mapView = (MapLayoutView)authored.FindProperty("mapLayoutView").objectReferenceValue;
-            typeof(MapLayoutView).GetField("_siteData", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(mapView,
+            BattleMapBuilder mapView = (BattleMapBuilder)authored.FindProperty("mapLayoutView").objectReferenceValue;
+            typeof(BattleMapBuilder).GetField("_siteData", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(mapView,
                 AssetDatabase.LoadAssetAtPath<CaptureSiteData>(
                     "Assets/Settings/Data/Models/CaptureSites/CaptureSiteData.asset"));
             MapLayout layout = new MapLayoutGenerator(settings, mapView.FeatureRadii).Generate(
@@ -1287,7 +1287,7 @@ namespace EmpireAtWar.Tests.Editor
                 }
                 return;
             }
-            List<EntityLifetimeScope> shipScopes = new List<EntityLifetimeScope>();
+            List<EntityScope> shipScopes = new List<EntityScope>();
             ShipData sharedShipData = null;
             foreach (AssetLifetimeScope player in players)
             {
@@ -1302,7 +1302,7 @@ namespace EmpireAtWar.Tests.Editor
                 PlayerSlot slot = player.Container.Resolve<PlayerSlot>();
                 Vector3 origin = map.GetStationPosition(slot.Id);
                 ShipEntity ship = ShipView(player.Container.Resolve<ShipFactory>().Create(slot.Id, ShipType.Acclamator, origin));
-                EntityLifetimeScope shipScope = AssertEntity(ship, player, slot);
+                EntityScope shipScope = AssertEntity(ship, player, slot);
                 shipScopes.Add(shipScope);
                 ShipData data = shipScope.Container.Resolve<ShipData>();
                 if (sharedShipData == null) sharedShipData = data;
@@ -1315,7 +1315,7 @@ namespace EmpireAtWar.Tests.Editor
                 _battle.Container.Resolve<FighterPoseBatch>().PostTick();
                 Squadron squadron = player.Container.Resolve<SquadronFactory>().Create(
                     slot.Id, squadronType, origin + Vector3.right * 100f, Quaternion.identity);
-                EntityLifetimeScope squadronScope = AssertEntity(squadron, player, slot);
+                EntityScope squadronScope = AssertEntity(squadron, player, slot);
                 Assert.That(squadronScope.Container.Resolve<IEntity>().GetFacade<ISquadronFacade>(), Is.SameAs(squadron));
                 AssertRepairable(squadronScope, false);
                 AssertVoiceCapability(squadronScope, slot);
@@ -1323,24 +1323,24 @@ namespace EmpireAtWar.Tests.Editor
                 AssertPoolRoundTrip(squadron, squadronScope, origin + Vector3.right * 150f);
                 Assert.That(AssertFightersBank(squadron), Is.EquivalentTo(poseSlots),
                     "Respawn reuses the released pose slots instead of registering fighters twice.");
-                EntityLifetimeScope station = AssertEntity(player.Container.Resolve<SpaceStationFactory>()
+                EntityScope station = AssertEntity(player.Container.Resolve<SpaceStationFactory>()
                     .Create(slot.Id, slot.Faction, origin + Vector3.forward * 150f), player, slot);
                 AssertDecoratedHealth(station, station.Container.Resolve<SpaceStationData>().ComponentData);
                 AssertRepairable(station, true);
-                EntityLifetimeScope mining = AssertEntity(player.Container.Resolve<MiningFacilityFactory>()
+                EntityScope mining = AssertEntity(player.Container.Resolve<MiningFacilityFactory>()
                     .Create(slot.Id, MiningFacilityType.CommonMiner, origin + Vector3.forward * 200f), player, slot);
                 AssertDecoratedHealth(mining, mining.Container.Resolve<MiningFacilityData>().ComponentData);
                 AssertRepairable(mining, true);
-                EntityLifetimeScope asteroidMining = AssertEntity(player.Container.Resolve<MiningFacilityFactory>()
+                EntityScope asteroidMining = AssertEntity(player.Container.Resolve<MiningFacilityFactory>()
                     .Create(slot.Id, MiningFacilityType.AsteroidMiner, origin + Vector3.forward * 250f), player, slot);
                 AssertDecoratedHealth(asteroidMining, asteroidMining.Container.Resolve<MiningFacilityData>().ComponentData);
-                EntityLifetimeScope platform = AssertEntity(player.Container.Resolve<DefendPlatformFactory>()
+                EntityScope platform = AssertEntity(player.Container.Resolve<DefendPlatformFactory>()
                     .Create(slot.Id, DefendPlatformType.Xq6, origin + Vector3.forward * 300f), player, slot);
                 AssertDecoratedHealth(platform, platform.Container.Resolve<DefendPlatformData>().ComponentData);
                 AssertRepairable(platform, true);
                 Assert.That(platform.Container.Resolve<IEntity>().TryGetFacade(out IRepairSourceFacade _), Is.False,
                     "The armed XQ6 leaves repairs to the XQ6 repair platform.");
-                EntityLifetimeScope repairPlatform = AssertEntity(player.Container.Resolve<DefendPlatformFactory>()
+                EntityScope repairPlatform = AssertEntity(player.Container.Resolve<DefendPlatformFactory>()
                     .Create(slot.Id, DefendPlatformType.Xq6Repair, origin + Vector3.forward * 325f), player, slot);
                 DefendPlatformData repairPlatformData = repairPlatform.Container.Resolve<DefendPlatformData>();
                 AssertDecoratedHealth(repairPlatform, repairPlatformData.ComponentData);
@@ -1348,14 +1348,14 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(repairPlatform.Container.Resolve<IEntity>().TryGetFacade(out IRepairSourceFacade platformRepair), Is.True,
                     "The XQ6 repair platform repairs allies like the repair satellite.");
                 Assert.That(platformRepair.Profile, Is.SameAs(repairPlatformData.RepairProfile));
-                EntityLifetimeScope asteroidPlatform = AssertEntity(player.Container.Resolve<DefendPlatformFactory>()
+                EntityScope asteroidPlatform = AssertEntity(player.Container.Resolve<DefendPlatformFactory>()
                     .Create(slot.Id, DefendPlatformType.BattleAsteroid, origin + Vector3.forward * 350f), player, slot);
                 AssertDecoratedHealth(asteroidPlatform, asteroidPlatform.Container.Resolve<DefendPlatformData>().ComponentData);
                 foreach (DefendPlatformType type in new[] { DefendPlatformType.QuadLaserSatellite,
                     DefendPlatformType.TurbolaserSatellite, DefendPlatformType.IonSatellite,
                     DefendPlatformType.MassDriverSatellite, DefendPlatformType.MissileSatellite })
                 {
-                    EntityLifetimeScope satellite = AssertEntity(player.Container.Resolve<DefendPlatformFactory>()
+                    EntityScope satellite = AssertEntity(player.Container.Resolve<DefendPlatformFactory>()
                         .Create(slot.Id, type, origin + Vector3.forward * (400f + (int)type * 30f)), player, slot);
                     AssertDecoratedHealth(satellite, satellite.Container.Resolve<DefendPlatformData>().ComponentData);
                     Assert.That(satellite.Container.Resolve<HealthModel>().HardPointModels.Length, Is.EqualTo(6));
@@ -1364,7 +1364,7 @@ namespace EmpireAtWar.Tests.Editor
                     Assert.That(satellite.Container.Resolve<IEntity>().TryGetFacade(out IRepairSourceFacade _), Is.False,
                         "Only data with a repair profile repairs.");
                 }
-                EntityLifetimeScope repairSatellite = AssertEntity(player.Container.Resolve<DefendPlatformFactory>()
+                EntityScope repairSatellite = AssertEntity(player.Container.Resolve<DefendPlatformFactory>()
                     .Create(slot.Id, DefendPlatformType.RepairSatellite,
                         origin + Vector3.forward * (400f + (int)DefendPlatformType.RepairSatellite * 30f)), player, slot);
                 DefendPlatformData repairData = repairSatellite.Container.Resolve<DefendPlatformData>();
@@ -1576,8 +1576,8 @@ namespace EmpireAtWar.Tests.Editor
 
         private static ShipEntity ShipView(IEntity entity) => ScopeOf(entity).Container.Resolve<ShipEntity>();
 
-        private static EntityLifetimeScope ScopeOf(IEntity entity) =>
-            entity.GetFacade<IEntityTransformFacade>().Transform.parent.GetComponent<EntityLifetimeScope>();
+        private static EntityScope ScopeOf(IEntity entity) =>
+            entity.GetFacade<IEntityTransformFacade>().Transform.parent.GetComponent<EntityScope>();
 
         private static void KillEntity(IEntity entity)
         {
@@ -1597,7 +1597,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             IEntityLocator entities = _battle.Container.Resolve<IEntityLocator>();
             EntityScopeOwnership[] owners = players.Select(player => player.Container.Resolve<EntityScopeOwnership>()).ToArray();
-            EntityLifetimeScope[][] children = players.Select(player => player.GetComponentsInChildren<EntityLifetimeScope>(true)).ToArray();
+            EntityScope[][] children = players.Select(player => player.GetComponentsInChildren<EntityScope>(true)).ToArray();
             PlayerSlot[] slots = players.Select(player => player.Container.Resolve<PlayerSlot>()).ToArray();
             for (int index = 0; index < players.Length; index++)
             {
@@ -1605,7 +1605,7 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(children[index].Length, Is.GreaterThanOrEqualTo(7), "Active and pooled scopes belong to the player.");
                 players[index].DisposeCore();
                 Assert.That(owners[index].Count, Is.Zero);
-                foreach (EntityLifetimeScope child in children[index])
+                foreach (EntityScope child in children[index])
                     Assert.That(child.Container, Is.Null, "Entity scopes close before player services leave the battle.");
                 Assert.That(entities.Entities.Any(entity => entity.Owner == slots[index].Id), Is.False);
                 Assert.That(_battle.Container.Resolve<IEntityLocator>(), Is.SameAs(entities));
@@ -1644,8 +1644,8 @@ namespace EmpireAtWar.Tests.Editor
                 .Select(AssetDatabase.LoadAssetAtPath<ReinforcementZoneData>).Single(data => data != null);
             authored.ApplyModifiedPropertiesWithoutUndo();
             var settings = (MapGenerationSettings)authored.FindProperty("settings").objectReferenceValue;
-            var mapView = (MapLayoutView)authored.FindProperty("mapLayoutView").objectReferenceValue;
-            typeof(MapLayoutView).GetField("_siteData", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(mapView,
+            var mapView = (BattleMapBuilder)authored.FindProperty("mapLayoutView").objectReferenceValue;
+            typeof(BattleMapBuilder).GetField("_siteData", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(mapView,
                 AssetDatabase.LoadAssetAtPath<CaptureSiteData>(
                     "Assets/Settings/Data/Models/CaptureSites/CaptureSiteData.asset"));
             MapLayout layout = _project.Session.Battle.Map.Type == MapType.Survival
@@ -1673,9 +1673,9 @@ namespace EmpireAtWar.Tests.Editor
             return scope;
         }
 
-        private EntityLifetimeScope AssertEntity(EntityView view, AssetLifetimeScope player, PlayerSlot slot)
+        private EntityScope AssertEntity(EntityView view, AssetLifetimeScope player, PlayerSlot slot)
         {
-            EntityLifetimeScope scope = view.transform.parent.GetComponent<EntityLifetimeScope>();
+            EntityScope scope = view.transform.parent.GetComponent<EntityScope>();
             Assert.That(scope, Is.Not.Null, view.name);
             Assert.That(scope.Parent, Is.SameAs(player));
             Assert.That(scope.Assets, Is.SameAs(_battle.Assets));
@@ -1696,20 +1696,20 @@ namespace EmpireAtWar.Tests.Editor
             return scope;
         }
 
-        private EntityLifetimeScope AssertEntity(IEntity entity, AssetLifetimeScope player, PlayerSlot slot) =>
+        private EntityScope AssertEntity(IEntity entity, AssetLifetimeScope player, PlayerSlot slot) =>
             AssertEntity(entity.GetFacade<IEntityTransformFacade>().Transform.GetComponent<EntityView>(), player, slot);
 
-        private static void AssertVoiceCapability(EntityLifetimeScope scope, PlayerSlot owner) =>
+        private static void AssertVoiceCapability(EntityScope scope, PlayerSlot owner) =>
             Assert.That(scope.Container.Resolve<ContainerLocal<IReadOnlyList<IAudioDialogShipComponent>>>().Value.Count,
                 Is.EqualTo(owner.IsAi ? 0 : 1));
 
-        private static void AssertRepairable(EntityLifetimeScope scope, bool repairable)
+        private static void AssertRepairable(EntityScope scope, bool repairable)
         {
             Assert.That(scope.Container.Resolve<IEntity>().TryGetFacade(out IRepairableFacade _), Is.EqualTo(repairable),
                 "Ships and structures are repair targets; squadrons are not.");
         }
 
-        private static void AssertDecoratedHealth(EntityLifetimeScope scope, IHealthData baseData)
+        private static void AssertDecoratedHealth(EntityScope scope, IHealthData baseData)
         {
             IHealthData decorated = scope.Container.Resolve<IHealthData>();
             Assert.That(decorated, Is.TypeOf<ResearchHealthData>());
@@ -1718,7 +1718,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(scope.Container.Resolve<HealthModel>(), Is.Not.Null);
         }
 
-        private void AssertPoolRoundTrip(Squadron squadron, EntityLifetimeScope scope, Vector3 position)
+        private void AssertPoolRoundTrip(Squadron squadron, EntityScope scope, Vector3 position)
         {
             IEntity entity = scope.Container.Resolve<IEntity>();
             IObjectResolver container = scope.Container;

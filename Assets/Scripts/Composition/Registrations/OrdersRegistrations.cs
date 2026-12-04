@@ -30,7 +30,7 @@ namespace EmpireAtWar.Composition
         public static void RegisterPlayerInput(IContainerBuilder builder)
         {
             builder.Register<PlayerUnitOrders>(Lifetime.Singleton).As<IPlayerUnitOrders>();
-            builder.Register<UnitActionTargetingModel>(Lifetime.Singleton);
+            builder.Register<PendingOrder>(Lifetime.Singleton);
             builder.Register<PlayerOrderInputHandler>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<OrderCursorService>(Lifetime.Singleton).As<IOrderCursorService>();
         }

@@ -618,7 +618,7 @@ namespace EmpireAtWar.Tests.Editor
             public bool HasUnits { get; set; } = true;
             public PlayerId Owner => PlayerId.None;
             public bool HasShields => false;
-            public IHardPointModel[] GetShipUnits(HardPointType type) => Array.Empty<IHardPointModel>();
+            public IHardPointTarget[] GetShipUnits(HardPointType type) => Array.Empty<IHardPointTarget>();
         }
 
         private sealed class TestShip : IShipEntity

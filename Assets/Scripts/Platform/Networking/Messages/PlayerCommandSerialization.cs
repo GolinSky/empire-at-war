@@ -92,7 +92,7 @@ namespace EmpireAtWar.Platform.Networking.Messages
         }
 
         public static UnitOrderCommand ReadUnitOrderCommand(this NetworkReader reader) => new UnitOrderCommand(
-            reader.ReadPlayerId(), (UnitActionId)reader.ReadByte(), reader.ReadArray<long>(), reader.ReadVector3(),
+            reader.ReadPlayerId(), (UnitOrderAction)reader.ReadByte(), reader.ReadArray<long>(), reader.ReadVector3(),
             reader.ReadLong(), reader.ReadInt(), reader.ReadArray<Vector3>(), (MovePace)reader.ReadByte());
 
         public static void WritePurchaseUnitCommand(this NetworkWriter writer, PurchaseUnitCommand command)

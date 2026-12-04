@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace EmpireAtWar.Battle.Entities.Ships
 {
-    public sealed class NavigateState : IBaseState
+    public sealed class NavigateState : IShipState
     {
         private readonly IShipMovement _shipMoveComponent;
 

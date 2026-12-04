@@ -8,7 +8,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
     /// <summary>
     /// Flies toward an ability target until it is within the ability's range.
     /// </summary>
-    public sealed class AbilityApproachState : IBaseState
+    public sealed class AbilityApproachState : IShipState
     {
         private const float RETRY_INTERVAL = 0.5f;
         private const int MAX_STALLED_ATTEMPTS = 3;

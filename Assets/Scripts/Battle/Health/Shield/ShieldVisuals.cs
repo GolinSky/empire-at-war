@@ -5,7 +5,7 @@ using EmpireAtWar.Battle.Entities;
 namespace EmpireAtWar.Battle.Health
 {
     /// <summary>Optional health subsystem coordinating the shield surface and its presentation.</summary>
-    public sealed class ShieldComponent : IDisposable
+    public sealed class ShieldVisuals : IDisposable
     {
         // Abilities that raise shield regeneration (Boost Shield Power, Lock S-Foils) power up the shell.
         private const float BOOSTED_REGEN_MULTIPLIER = 1f;
@@ -16,7 +16,7 @@ namespace EmpireAtWar.Battle.Health
 
         private bool _active;
 
-        public ShieldComponent(IHealthModelObserver health, CombatModifiers modifiers, IShieldView view)
+        public ShieldVisuals(IHealthModelObserver health, CombatModifiers modifiers, IShieldView view)
         {
             _health = health;
             _modifiers = modifiers;

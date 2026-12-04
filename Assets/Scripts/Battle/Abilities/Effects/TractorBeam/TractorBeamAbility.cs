@@ -13,7 +13,7 @@ namespace EmpireAtWar.Battle.Abilities
         private IAbilityCasterFacade _caster;
         private IEntity _target;
         public IEntity Target => _target;
-        private IHardPointModel _hardPoint;
+        private IHardPointTarget _hardPoint;
         private CombatModifiers _targetModifiers;
         private CombatModifierHandle _applied;
         private Transform _targetTransform;

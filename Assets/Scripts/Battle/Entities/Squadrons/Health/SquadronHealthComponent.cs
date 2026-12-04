@@ -25,9 +25,9 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         private bool _shieldRecovering;
 
         [SerializeField] private List<FighterHardPoint> fighters;
-        private readonly List<IHardPointModel> _liveUnits = new List<IHardPointModel>();
+        private readonly List<IHardPointTarget> _liveUnits = new List<IHardPointTarget>();
         private CombatModifiers _modifiers;
-        private HardPointAdapter[] _adapters = Array.Empty<HardPointAdapter>();
+        private HardPointTarget[] _adapters = Array.Empty<HardPointTarget>();
 
         private PlayerId _owner;
 
@@ -50,7 +50,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         public int FighterCount => fighters.Count;
         public bool CanReplenishWingmen => Model.CanReplenishWingmen;
         public void ReplenishWingmen() => Model.ReplenishWingmen();
-        public IReadOnlyList<IHardPointModel> Members => _adapters;
+        public IReadOnlyList<IHardPointTarget> Members => _adapters;
         public bool Destroyed => Model.IsDestroyed;
         public IHealthModelObserver HealthModelObserver => this;
         public ShipClass ShipClass => Model.ShipClass;
@@ -85,7 +85,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         public void Initialize()
         {
             HardPointModel[] members = new HardPointModel[fighters.Count];
-            _adapters = new HardPointAdapter[fighters.Count];
+            _adapters = new HardPointTarget[fighters.Count];
             for (int i = 0; i < fighters.Count; i++)
             {
                 members[i] = new HardPointModel(id: fighters[i].Id, hardPointType: fighters[i].HardPointType);
@@ -95,7 +95,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             _modifiers.Changed += Model.RefreshStatModifiers;
             for (int i = 0; i < fighters.Count; i++)
             {
-                _adapters[i] = new HardPointAdapter(model: members[i], view: fighters[i],
+                _adapters[i] = new HardPointTarget(model: members[i], view: fighters[i],
                     pivot: fighters[i].Transform);
             }
 
@@ -142,7 +142,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             _isReleased = true;
             _modifiers.Changed -= Model.RefreshStatModifiers;
             _modifiers.Changed -= HandleShieldSuppressionChanged;
-            foreach (HardPointAdapter adapter in _adapters)
+            foreach (HardPointTarget adapter in _adapters)
             {
                 adapter.Dispose();
             }
@@ -154,13 +154,13 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         public void Kill() => Model.Kill();
 
         /// <summary>Live fighters; once all are dead the wrecks are returned so callers never get an empty set.</summary>
-        public IHardPointModel[] GetShipUnits(HardPointType hardPointType)
+        public IHardPointTarget[] GetShipUnits(HardPointType hardPointType)
         {
             CopyLiveUnits(_liveUnits);
             return _liveUnits.Count > 0 ? _liveUnits.ToArray() : _adapters;
         }
 
-        public void CopyShipUnits(List<IHardPointModel> destination)
+        public void CopyShipUnits(List<IHardPointTarget> destination)
         {
             CopyLiveUnits(destination);
             if (destination.Count > 0) return;
@@ -168,10 +168,10 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             for (int i = 0; i < _adapters.Length; i++) destination.Add(_adapters[i]);
         }
 
-        private void CopyLiveUnits(List<IHardPointModel> destination)
+        private void CopyLiveUnits(List<IHardPointTarget> destination)
         {
             destination.Clear();
-            foreach (HardPointAdapter adapter in _adapters)
+            foreach (HardPointTarget adapter in _adapters)
             {
                 if (!adapter.IsDestroyed) destination.Add(adapter);
             }

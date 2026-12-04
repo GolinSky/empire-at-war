@@ -38,7 +38,7 @@ namespace EmpireAtWar.Battle.Combat
             _onDestroyed = OnEffectDestroyed;
         }
 
-        public void Play(TargetGroup attackData, IHardPointModel target, Vector3 aimOffset, bool isHit,
+        public void Play(TargetGroup attackData, IHardPointTarget target, Vector3 aimOffset, bool isHit,
             IncomingMissile missile, float lateSeconds)
         {
             if (_released)

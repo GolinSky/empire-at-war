@@ -52,7 +52,7 @@ namespace EmpireAtWar.Tests.Weapon
             _shield.SetBoosted(true);
             SetBoostLevel(1f);
 
-            // ShieldComponent.Dispose clears the boost before deactivating.
+            // ShieldVisuals.Dispose clears the boost before deactivating.
             _shield.SetBoosted(false);
             _shield.SetActive(false);
 

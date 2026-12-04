@@ -51,7 +51,7 @@ namespace EmpireAtWar.Battle.Orders
                 ? _paceClusters.ForMove(entities, commands)
                 : null;
             for (int i = 0; i < commands.Count; i++) commands[i].MoveTo(slots[i], clusters?[i]);
-            Publish(UnitActionId.Move, receivers, commands.Count, point, isLoose: pace == MovePace.Loose);
+            Publish(UnitOrderAction.Move, receivers, commands.Count, point, isLoose: pace == MovePace.Loose);
         }
 
         public void IssueMove(IReadOnlyList<IEntity> receivers,
@@ -72,7 +72,7 @@ namespace EmpireAtWar.Battle.Orders
             }
             PaceCluster[] clusters = _paceClusters.ForMove(entities, commands);
             for (int i = 0; i < commands.Count; i++) commands[i].MoveTo(targets[i], clusters?[i]);
-            Publish(UnitActionId.Move, receivers, commands.Count,
+            Publish(UnitOrderAction.Move, receivers, commands.Count,
                 destinations.Count > 0 ? destinations[0] : default);
         }
 
@@ -235,7 +235,7 @@ namespace EmpireAtWar.Battle.Orders
                     issued++;
                 }
             }
-            Publish(UnitActionId.Attack, receivers, issued, targetPosition, target,
+            Publish(UnitOrderAction.Attack, receivers, issued, targetPosition, target,
                 targetHardPointId: hardPointId);
             if (issued > 0) AttackIssued?.Invoke(receivers, target, hardPointId);
         }
@@ -252,7 +252,7 @@ namespace EmpireAtWar.Battle.Orders
                 : null;
             for (int i = 0; i < commands.Count; i++)
                 commands[i].AttackMoveTo(slots[i], engagement, clusters?[i]);
-            Publish(UnitActionId.AttackMove, receivers, commands.Count, point);
+            Publish(UnitOrderAction.AttackMove, receivers, commands.Count, point);
         }
 
         public void IssueAttackMove(IReadOnlyList<IEntity> receivers,
@@ -277,7 +277,7 @@ namespace EmpireAtWar.Battle.Orders
             if (targets.Count > 0) center /= targets.Count;
             PaceCluster[] clusters = _paceClusters.ForAttackMove(entities, commands, center);
             for (int i = 0; i < commands.Count; i++) commands[i].AttackMoveTo(targets[i], engagement, clusters?[i]);
-            Publish(UnitActionId.AttackMove, receivers, commands.Count,
+            Publish(UnitOrderAction.AttackMove, receivers, commands.Count,
                 destinations.Count > 0 ? destinations[0] : default);
         }
 
@@ -285,7 +285,7 @@ namespace EmpireAtWar.Battle.Orders
         {
             List<IStopFacade> commands = Collect<IStopFacade>(receivers);
             foreach (IStopFacade command in commands) command.Stop();
-            Publish(UnitActionId.Stop, receivers, commands.Count, default);
+            Publish(UnitOrderAction.Stop, receivers, commands.Count, default);
         }
 
         public void IssueGuard(IReadOnlyList<IEntity> receivers, IEntity friendly)
@@ -329,7 +329,7 @@ namespace EmpireAtWar.Battle.Orders
                 if (OrderEntityStatus.IsAlive(receiver) && receiver.Id != friendly.Id &&
                     receiver.TryGetFacade(out IGuardFacade command))
                     command.Guard(friendly, offsets[index++]);
-            Publish(UnitActionId.Guard, receivers, index,
+            Publish(UnitOrderAction.Guard, receivers, index,
                 friendly.GetFacade<IEntityTransformFacade>().Transform.position, friendly);
         }
 
@@ -347,7 +347,7 @@ namespace EmpireAtWar.Battle.Orders
                 foreach (Vector3 waypoint in waypoints) route.Add(waypoint + offset);
                 commands[i].MoveAlong(route);
             }
-            Publish(UnitActionId.WaypointMove, receivers, commands.Count,
+            Publish(UnitOrderAction.WaypointMove, receivers, commands.Count,
                 waypoints[0], waypoints: new List<Vector3>(waypoints));
         }
 
@@ -355,7 +355,7 @@ namespace EmpireAtWar.Battle.Orders
         {
             List<IHuntFacade> commands = Collect<IHuntFacade>(receivers);
             foreach (IHuntFacade command in commands) command.Hunt();
-            Publish(UnitActionId.Hunt, receivers, commands.Count, default);
+            Publish(UnitOrderAction.Hunt, receivers, commands.Count, default);
         }
 
         public void IssueRetreat(IReadOnlyList<IEntity> receivers)
@@ -368,7 +368,7 @@ namespace EmpireAtWar.Battle.Orders
             List<Vector3> slots = Compact(commands, point,
                 command => command.WorldPosition, command => command.NavigationRadius);
             for (int i = 0; i < commands.Count; i++) commands[i].Retreat(slots[i]);
-            Publish(UnitActionId.Retreat, receivers, commands.Count, point);
+            Publish(UnitOrderAction.Retreat, receivers, commands.Count, point);
         }
 
         public void IssueRetreat(IReadOnlyList<IEntity> receivers, Vector3 point)
@@ -378,7 +378,7 @@ namespace EmpireAtWar.Battle.Orders
             List<Vector3> slots = Compact(commands, point,
                 command => command.WorldPosition, command => command.NavigationRadius);
             for (int i = 0; i < commands.Count; i++) commands[i].Retreat(slots[i]);
-            Publish(UnitActionId.Retreat, receivers, commands.Count, point);
+            Publish(UnitOrderAction.Retreat, receivers, commands.Count, point);
         }
 
         private bool TryGetRetreatPoint(PlayerId side,
@@ -446,7 +446,7 @@ namespace EmpireAtWar.Battle.Orders
                 radii.Add(radius(command));
             }
             List<FormationPoint> destinations = new List<FormationPoint>();
-            FormationModel.CalculateCompactDestinations(positions, radii,
+            FormationLayout.CalculateCompactDestinations(positions, radii,
                 ToPoint(point), destinations, occupiedRadius, _compactSlots);
             List<Vector3> slots = new List<Vector3>(destinations.Count);
             for (int i = 0; i < destinations.Count; i++)
@@ -455,7 +455,7 @@ namespace EmpireAtWar.Battle.Orders
             return slots;
         }
 
-        private void Publish(UnitActionId action, IReadOnlyList<IEntity> receivers,
+        private void Publish(UnitOrderAction action, IReadOnlyList<IEntity> receivers,
             int count, Vector3 point, IEntity target = null,
             IReadOnlyList<Vector3> waypoints = null, int targetHardPointId = UnitOrderModel.NO_HARD_POINT,
             bool isLoose = false)

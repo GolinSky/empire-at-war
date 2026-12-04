@@ -928,7 +928,7 @@ namespace EmpireAtWar.Tests.Selection
             public bool HasLiveHardPoints => !IsDestroyed;
             public bool HasShields => false;
             public PlayerId Owner => default;
-            public IHardPointModel[] GetShipUnits(HardPointType type) => Array.Empty<IHardPointModel>();
+            public IHardPointTarget[] GetShipUnits(HardPointType type) => Array.Empty<IHardPointTarget>();
 
             public void Destroy()
             {

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace EmpireAtWar.Battle.Health
 {
-    public interface IHardPointModel
+    public interface IHardPointTarget
     {
         event Action OnHardPointHealthChanged;
 

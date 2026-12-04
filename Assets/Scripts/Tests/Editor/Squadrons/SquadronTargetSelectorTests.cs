@@ -809,7 +809,7 @@ namespace EmpireAtWar.Tests.Editor
             public bool HasLiveHardPoints => !IsDestroyed;
             public bool HasShields => false;
             public PlayerId Owner => TestPlayers.Enemy;
-            public IHardPointModel[] GetShipUnits(HardPointType type) => Array.Empty<IHardPointModel>();
+            public IHardPointTarget[] GetShipUnits(HardPointType type) => Array.Empty<IHardPointTarget>();
         }
     }
 }

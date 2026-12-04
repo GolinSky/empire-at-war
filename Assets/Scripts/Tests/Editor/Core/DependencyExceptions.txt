@@ -3,7 +3,7 @@
 # The test fails on a violation not listed here and on a line that matches no violation (stale).
 # This list only shrinks: a wave deletes its lines in the commit that fixes the code. `standing` = approved, never shrinks.
 EmpireAtWar.Battle.Economy.FactionDefinition -> EmpireAtWar.Battle.EnemyAi.FleetJobsData  # R3; Battle/Economy -> Battle/EnemyAi; standing; Q4 fleetJobs stays
-EmpireAtWar.Battle.Entities.DefendPlatforms.DefendPlatformFactory -> EmpireAtWar.Composition.BaseFactory  # R2; Battle/Entities -> Composition
+EmpireAtWar.Battle.Entities.DefendPlatforms.DefendPlatformFactory -> EmpireAtWar.Composition.EntityScopeSpawner  # R2; Battle/Entities -> Composition
 EmpireAtWar.Battle.Entities.DefendPlatforms.DefendPlatformFactory -> EmpireAtWar.Composition.DynamicEntityInstaller`2  # R2; Battle/Entities -> Composition
 EmpireAtWar.Battle.Entities.DefendPlatforms.DefendPlatformFactory -> EmpireAtWar.Composition.EntityScopeOwnership  # R2; Battle/Entities -> Composition
 EmpireAtWar.Battle.Entities.DefendPlatforms.DefendPlatformFactory -> VContainer.IContainerBuilder  # R6; Battle/Entities -> VContainer
@@ -24,25 +24,25 @@ EmpireAtWar.Battle.Entities.EntityInstaller -> VContainer.Internal.ContainerLoca
 EmpireAtWar.Battle.Entities.EntityInstaller -> VContainer.Lifetime  # R6; Battle/Entities -> VContainer
 EmpireAtWar.Battle.Entities.EntityInstaller -> VContainer.RegistrationBuilder  # R6; Battle/Entities -> VContainer
 EmpireAtWar.Battle.Entities.EntityInstaller -> VContainer.Unity.ContainerBuilderUnityExtensions  # R6; Battle/Entities -> VContainer
-EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacilityFactory -> EmpireAtWar.Composition.BaseFactory  # R2; Battle/Entities -> Composition
+EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacilityFactory -> EmpireAtWar.Composition.EntityScopeSpawner  # R2; Battle/Entities -> Composition
 EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacilityFactory -> EmpireAtWar.Composition.DynamicEntityInstaller`2  # R2; Battle/Entities -> Composition
 EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacilityFactory -> EmpireAtWar.Composition.EntityScopeOwnership  # R2; Battle/Entities -> Composition
 EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacilityFactory -> VContainer.IContainerBuilder  # R6; Battle/Entities -> VContainer
 EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacilityFactory -> VContainer.Unity.LifetimeScope  # R6; Battle/Entities -> VContainer
 EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacilityInstaller -> EmpireAtWar.Composition.DynamicEntityInstaller`2  # R2; Battle/Entities -> Composition
-EmpireAtWar.Battle.Entities.Ships.ShipFactory -> EmpireAtWar.Composition.BaseFactory  # R2; Battle/Entities -> Composition
+EmpireAtWar.Battle.Entities.Ships.ShipFactory -> EmpireAtWar.Composition.EntityScopeSpawner  # R2; Battle/Entities -> Composition
 EmpireAtWar.Battle.Entities.Ships.ShipFactory -> EmpireAtWar.Composition.DynamicEntityInstaller`2  # R2; Battle/Entities -> Composition
 EmpireAtWar.Battle.Entities.Ships.ShipFactory -> EmpireAtWar.Composition.EntityScopeOwnership  # R2; Battle/Entities -> Composition
 EmpireAtWar.Battle.Entities.Ships.ShipFactory -> VContainer.IContainerBuilder  # R6; Battle/Entities -> VContainer
 EmpireAtWar.Battle.Entities.Ships.ShipFactory -> VContainer.Unity.LifetimeScope  # R6; Battle/Entities -> VContainer
 EmpireAtWar.Battle.Entities.Ships.ShipInstaller -> EmpireAtWar.Composition.DynamicEntityInstaller`2  # R2; Battle/Entities -> Composition
-EmpireAtWar.Battle.Entities.SpaceStations.SpaceStationFactory -> EmpireAtWar.Composition.BaseFactory  # R2; Battle/Entities -> Composition
+EmpireAtWar.Battle.Entities.SpaceStations.SpaceStationFactory -> EmpireAtWar.Composition.EntityScopeSpawner  # R2; Battle/Entities -> Composition
 EmpireAtWar.Battle.Entities.SpaceStations.SpaceStationFactory -> EmpireAtWar.Composition.DynamicEntityInstaller`2  # R2; Battle/Entities -> Composition
 EmpireAtWar.Battle.Entities.SpaceStations.SpaceStationFactory -> EmpireAtWar.Composition.EntityScopeOwnership  # R2; Battle/Entities -> Composition
 EmpireAtWar.Battle.Entities.SpaceStations.SpaceStationFactory -> VContainer.IContainerBuilder  # R6; Battle/Entities -> VContainer
 EmpireAtWar.Battle.Entities.SpaceStations.SpaceStationFactory -> VContainer.Unity.LifetimeScope  # R6; Battle/Entities -> VContainer
 EmpireAtWar.Battle.Entities.SpaceStations.SpaceStationInstaller -> EmpireAtWar.Composition.DynamicEntityInstaller`2  # R2; Battle/Entities -> Composition
-EmpireAtWar.Battle.Entities.Squadrons.SquadronFactory -> EmpireAtWar.Composition.BaseFactory  # R2; Battle/Entities -> Composition
+EmpireAtWar.Battle.Entities.Squadrons.SquadronFactory -> EmpireAtWar.Composition.EntityScopeSpawner  # R2; Battle/Entities -> Composition
 EmpireAtWar.Battle.Entities.Squadrons.SquadronFactory -> EmpireAtWar.Composition.DynamicEntityInstaller`2  # R2; Battle/Entities -> Composition
 EmpireAtWar.Battle.Entities.Squadrons.SquadronFactory -> EmpireAtWar.Composition.EntityScopeOwnership  # R2; Battle/Entities -> Composition
 EmpireAtWar.Battle.Entities.Squadrons.SquadronFactory -> VContainer.IContainerBuilder  # R6; Battle/Entities -> VContainer
@@ -68,6 +68,6 @@ EmpireAtWar.Entities.TutorialUi.HintCheatPresenter -> EmpireAtWar.Tutorial.Hints
 EmpireAtWar.Lifecycle.CleanupFailures -> VContainer.IObjectResolver  # R6; Core -> VContainer
 EmpireAtWar.Lifecycle.CleanupFailures -> VContainer.Unity.LifetimeScope  # R6; Core -> VContainer
 EmpireAtWar.Platform.Audio.UiClickListener -> EmpireAtWar.Ui.Base.UiSfxMute  # R4; Platform/Audio -> Ui/Base
-EmpireAtWar.Platform.Scenes.SceneService -> EmpireAtWar.Composition.ProjectScope  # R2; Platform/Scenes -> Composition
-EmpireAtWar.Platform.Scenes.SceneService -> VContainer.Unity.LifetimeScope  # R6; Platform/Scenes -> VContainer
+EmpireAtWar.Platform.Scenes.SceneLoader -> EmpireAtWar.Composition.ProjectScope  # R2; Platform/Scenes -> Composition
+EmpireAtWar.Platform.Scenes.SceneLoader -> VContainer.Unity.LifetimeScope  # R6; Platform/Scenes -> VContainer
 EmpireAtWar.Presenters.Cheats.NetworkStatusCheatPresenter -> EmpireAtWar.Platform.Networking.NetworkStatusModel  # R3; Battle/Abilities -> Platform/Networking

@@ -8,7 +8,7 @@ using VContainer.Unity;
 
 namespace EmpireAtWar.Battle.Entities.Squadrons
 {
-    public class SquadronFactory : BaseFactory
+    public class SquadronFactory : EntityScopeSpawner
     {
         private readonly ILocalPlayer _localPlayer;
         private readonly IUniqueIdGenerator _ids;

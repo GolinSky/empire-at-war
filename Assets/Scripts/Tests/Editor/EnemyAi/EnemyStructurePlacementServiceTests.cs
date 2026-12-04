@@ -648,7 +648,7 @@ namespace EmpireAtWar.Tests.Editor
                 Type = type;
             }
 
-            public IHardPointModel[] GetShipUnits(HardPointType hardPointType) => Array.Empty<IHardPointModel>();
+            public IHardPointTarget[] GetShipUnits(HardPointType hardPointType) => Array.Empty<IHardPointTarget>();
 
             public bool TryGetFacade<TFacade>(out TFacade entityFacade) where TFacade : IEntityFacade
             { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out entityFacade)) return true;
@@ -781,7 +781,7 @@ namespace EmpireAtWar.Tests.Editor
                 Transform = transform;
             }
 
-            public IHardPointModel[] GetShipUnits(HardPointType hardPointType) => Array.Empty<IHardPointModel>();
+            public IHardPointTarget[] GetShipUnits(HardPointType hardPointType) => Array.Empty<IHardPointTarget>();
 
             public bool TryGetFacade<TFacade>(out TFacade entityFacade) where TFacade : IEntityFacade
             { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out entityFacade)) return true;

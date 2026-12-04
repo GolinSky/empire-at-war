@@ -603,7 +603,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             List<FormationPoint> destinations = new List<FormationPoint>();
-            FormationModel.CalculateCompactDestinations(positions, radii,
+            FormationLayout.CalculateCompactDestinations(positions, radii,
                 ToPoint(exitPosition), destinations);
             for (int i = 0; i < unassignedShips.Count; i++)
             {

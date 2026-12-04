@@ -54,7 +54,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
         private readonly IPlayerCommandSink _commands;
         private readonly OrbitalConstructionCancellation _constructionCancellation;
         private readonly SuperWeaponTargetingModel _targeting;
-        private readonly UnitActionTargetingModel _unitTargeting;
+        private readonly PendingOrder _unitTargeting;
         private readonly TooltipRequests _tooltips;
         private readonly SuperWeaponData _data;
         private TooltipHoverSubscription _tooltipHover;
@@ -69,7 +69,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
             ITooltipService tooltipService, ProductionModel faction, IInputBindings bindings,
             INotifier<BattleState> battleState, SuperWeaponModel model,
             SuperWeaponTargetingModel targeting,
-            UnitActionTargetingModel unitTargeting,
+            PendingOrder unitTargeting,
             SuperWeaponData data, IInterfaceSfxService interfaceAudio,
             InterfaceSfxData interfaceData, IPlayerCommandSink commands,
             IBattleNotifications notifications, IPointerInput pointer, InputActionsProvider inputActions,

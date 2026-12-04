@@ -8,7 +8,7 @@ namespace EmpireAtWar.Platform.Networking.Messages
     /// <summary>Host → issuing client: accepted order feedback, without executing the order again.</summary>
     public struct OrderFeedbackMessage : NetworkMessage
     {
-        public UnitActionId Action;
+        public UnitOrderAction Action;
         public PlayerId Issuer;
         public Vector3 Point;
         public long TargetId;

@@ -14,7 +14,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
     /// from the guard post. The leash is the post plus the chase distance, the own hull radius and the weapon
     /// range, so a big hull or a long-range battery is not pulled home before it can fire.
     /// </summary>
-    public sealed class GuardState : IBaseState
+    public sealed class GuardState : IShipState
     {
         // Seconds between target searches; each one ranks every contact near the post.
         private const float SEARCH_INTERVAL = 0.25f;

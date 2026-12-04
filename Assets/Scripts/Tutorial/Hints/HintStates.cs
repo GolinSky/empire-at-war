@@ -19,13 +19,13 @@ namespace EmpireAtWar.Tutorial.Hints
         private readonly ScoutUnits _scouts;
         private readonly IProductionModelObserver _faction;
         private readonly StationLevelData _stationLevels;
-        private readonly UnitActionTargetingModel _actionTargeting;
+        private readonly PendingOrder _actionTargeting;
         private readonly IShipAbilityTargeting _abilityTargeting;
         private readonly ICaptureSiteBuildSelection _siteSelection;
 
         public HintStates(ISelectionService selection, ILocalPlayer player, IReinforcementModelObserver reinforcements,
             IEntityLocator entities, ScoutUnits scouts, IProductionModelObserver faction, StationLevelData stationLevels,
-            UnitActionTargetingModel actionTargeting, IShipAbilityTargeting abilityTargeting, ICaptureSiteBuildSelection siteSelection)
+            PendingOrder actionTargeting, IShipAbilityTargeting abilityTargeting, ICaptureSiteBuildSelection siteSelection)
         {
             _actionTargeting = actionTargeting;
             _abilityTargeting = abilityTargeting;
@@ -61,8 +61,8 @@ namespace EmpireAtWar.Tutorial.Hints
                 case HintStateId.LevelUpReady: return _faction.CurrentLevel < _stationLevels.MaxLevel && !IsLevelUpQueued();
                 case HintStateId.LevelUpIdle: return !IsLevelUpQueued();
                 case HintStateId.ShipStackInReserve: return HasShipStackInReserve();
-                case HintStateId.GuardTargeting: return _actionTargeting.Pending == UnitActionId.Guard;
-                case HintStateId.AttackMoveTargeting: return _actionTargeting.Pending == UnitActionId.AttackMove;
+                case HintStateId.GuardTargeting: return _actionTargeting.Pending == UnitOrderAction.Guard;
+                case HintStateId.AttackMoveTargeting: return _actionTargeting.Pending == UnitOrderAction.AttackMove;
                 case HintStateId.AbilityTargeting: return _abilityTargeting.IsWaitingForTarget;
                 case HintStateId.MiningSiteSelected: return IsSiteSelected(CaptureSiteKind.Mining);
                 case HintStateId.SatelliteSiteSelected: return IsSiteSelected(CaptureSiteKind.Satellite);

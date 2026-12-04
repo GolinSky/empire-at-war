@@ -45,7 +45,7 @@ namespace EmpireAtWar.Tests.Editor
             // Range = one second of travel, so a single one-second frame finishes the wave.
             float range = settings.WaveSpeed;
             float midway = range * 0.5f;
-            IonPulseModel wave = new IonPulseModel(settings.WaveSpeed);
+            IonPulseWave wave = new IonPulseWave(settings.WaveSpeed);
             wave.Fire(range);
 
             wave.Advance(1f);

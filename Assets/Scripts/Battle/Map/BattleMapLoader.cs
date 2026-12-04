@@ -13,7 +13,7 @@ namespace EmpireAtWar.Battle.Map
     public sealed class BattleMapLoader : IBattleMapLoader, INotifier<BattleMap>
     {
         private readonly MapGenerationSettings _settings;
-        private readonly MapLayoutView _mapLayoutView;
+        private readonly BattleMapBuilder _mapLayoutView;
         private readonly BattleSession _gameData;
         private readonly MapModel _mapModel;
         private readonly BattleDefinition _battle;
@@ -24,7 +24,7 @@ namespace EmpireAtWar.Battle.Map
 
         public BattleMapLoader(
             MapGenerationSettings settings,
-            MapLayoutView mapLayoutView,
+            BattleMapBuilder mapLayoutView,
             BattleSession gameData,
             MapModel mapModel, BattleDefinition battle,
             IShipSpawnClearance spawnClearance)

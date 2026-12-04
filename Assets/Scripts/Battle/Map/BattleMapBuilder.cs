@@ -9,7 +9,7 @@ namespace EmpireAtWar.Battle.Map
 {
     /// <summary>Spawns a generated <see cref="MapLayout"/>: relays, capture sites, asteroid fields and border.
     /// Home (non-capturable) zones stay layout data only; nothing is spawned for them.</summary>
-    public sealed class MapLayoutView : MonoBehaviour
+    public sealed class BattleMapBuilder : MonoBehaviour
     {
         private const float FRAME_SLICE_SECONDS = 0.008f;
         private const float FIELD_VOLUME_MESH_HEIGHT = 2f;

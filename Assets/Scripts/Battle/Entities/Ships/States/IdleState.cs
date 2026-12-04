@@ -13,7 +13,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
     /// already reach, own radar or team vision (<see cref="ShipEngagement.SelectThreat"/>), and turns to it once it
     /// stayed the target for <see cref="ShipEngagement.FACING_DWELL_SECONDS"/>.
     /// </summary>
-    public class IdleState : IBaseState
+    public class IdleState : IShipState
     {
         // Seconds between searches for a new target. Each search checks every radar contact; hundreds of idle
         // ships searching every frame cost up to ~20 ms. A held target is still followed every frame.

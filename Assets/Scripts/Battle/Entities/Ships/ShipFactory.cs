@@ -9,7 +9,7 @@ using VContainer.Unity;
 
 namespace EmpireAtWar.Battle.Entities.Ships
 {
-    public class ShipFactory : BaseFactory
+    public class ShipFactory : EntityScopeSpawner
     {
         private readonly ShipsData _shipsData;
         private readonly ILocalPlayer _localPlayer;

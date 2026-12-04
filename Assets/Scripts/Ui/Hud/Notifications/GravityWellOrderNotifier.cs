@@ -43,8 +43,8 @@ namespace EmpireAtWar.Ui.Hud.Notifications
         }
 
         // Matches ShipOrderRunner's refused orders; Attack is accepted and Retreat ends the well.
-        private static bool IsMovement(UnitActionId action) =>
-            action == UnitActionId.Move || action == UnitActionId.WaypointMove || action == UnitActionId.AttackMove ||
-            action == UnitActionId.Guard || action == UnitActionId.Hunt;
+        private static bool IsMovement(UnitOrderAction action) =>
+            action == UnitOrderAction.Move || action == UnitOrderAction.WaypointMove || action == UnitOrderAction.AttackMove ||
+            action == UnitOrderAction.Guard || action == UnitOrderAction.Hunt;
     }
 }

@@ -202,7 +202,7 @@ namespace EmpireAtWar.Tests.Editor
                 typeof(HardPoint).GetField("unlockLevel", PRIVATE_INSTANCE).SetValue(health.ShipUnits[2], 2);
                 health.Initialize();
                 IHealthModelObserver observer = health;
-                List<IHardPointModel> units = new List<IHardPointModel> { health.HardPoints[2] };
+                List<IHardPointTarget> units = new List<IHardPointTarget> { health.HardPoints[2] };
                 model.HardPointModels[0].ApplyDamage(100f);
 
                 observer.CopyShipUnits(units);

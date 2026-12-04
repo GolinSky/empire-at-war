@@ -189,10 +189,10 @@ namespace EmpireAtWar.Battle.Combat
             if (group.TargetHealth.HasLiveHardPoints) _liveGroupsAtRebuild.Add(group);
             int groupIndex = _candidateGroups.Count;
             int firstCandidate = _candidateCount;
-            List<IHardPointModel> units = group.Units;
+            List<IHardPointTarget> units = group.Units;
             for (int i = 0; i < units.Count; i++)
             {
-                IHardPointModel unit = units[i];
+                IHardPointTarget unit = units[i];
                 if (!group.CanTarget(unit)) continue;
                 if (_candidateCount == _candidateSlots.Length)
                 {

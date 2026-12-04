@@ -157,7 +157,7 @@ namespace EmpireAtWar.Tests.Editor
 
             public FakeHealth(ShipClass shipClass) => ShipClass = shipClass;
 
-            public IHardPointModel[] GetShipUnits(HardPointType hardPointType) => Array.Empty<IHardPointModel>();
+            public IHardPointTarget[] GetShipUnits(HardPointType hardPointType) => Array.Empty<IHardPointTarget>();
         }
     }
 }

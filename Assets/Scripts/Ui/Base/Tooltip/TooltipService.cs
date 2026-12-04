@@ -4,7 +4,7 @@ namespace EmpireAtWar.Ui.Base.Tooltip
 {
     public sealed class TooltipService : ITooltipService, ITickable, ILateDisposable
     {
-        private readonly ITooltipClock _clock;
+        private readonly IUiClock _clock;
         private ITooltipContentProvider _provider;
 
         private readonly TooltipModel _model;
@@ -16,7 +16,7 @@ namespace EmpireAtWar.Ui.Base.Tooltip
 
         private long _nextId;
 
-        public TooltipService(ITooltipClock clock, TooltipModel model, TooltipTiming timing)
+        public TooltipService(IUiClock clock, TooltipModel model, TooltipTiming timing)
         { _model = model; _timing = timing; _clock = clock; }
 
         public void LateDispose() => HideAll();

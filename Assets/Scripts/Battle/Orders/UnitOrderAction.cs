@@ -1,6 +1,6 @@
 namespace EmpireAtWar.Battle.Orders
 {
-    public enum UnitActionId
+    public enum UnitOrderAction
     {
         Move,
         Attack,

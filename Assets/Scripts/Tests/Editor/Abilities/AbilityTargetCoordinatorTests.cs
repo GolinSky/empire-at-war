@@ -368,7 +368,7 @@ namespace EmpireAtWar.Tests.Editor
                 Hull = hull;
             }
 
-            public IHardPointModel[] GetShipUnits(HardPointType hardPointType) => Array.Empty<IHardPointModel>();
+            public IHardPointTarget[] GetShipUnits(HardPointType hardPointType) => Array.Empty<IHardPointTarget>();
         }
     }
 }

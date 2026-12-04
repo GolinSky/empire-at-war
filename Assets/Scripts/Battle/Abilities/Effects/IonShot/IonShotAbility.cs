@@ -37,9 +37,9 @@ namespace EmpireAtWar.Battle.Abilities
         {
             _target = target;
             _targetModifiers = target.GetFacade<ICombatModifiersFacade>().Modifiers;
-            IHardPointModel targetUnit = target.Health().GetShipUnits(HardPointType.Any)[0];
+            IHardPointTarget targetUnit = target.Health().GetShipUnits(HardPointType.Any)[0];
             bool fired = false;
-            foreach (IHardPointModel member in caster.Health.GetShipUnits(HardPointType.Any))
+            foreach (IHardPointTarget member in caster.Health.GetShipUnits(HardPointType.Any))
             {
                 if (member.IsDestroyed) continue;
                 ShotEffect shot = Object.Instantiate(_settings.Projectile.ShotPrefab);

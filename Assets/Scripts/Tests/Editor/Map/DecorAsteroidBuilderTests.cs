@@ -119,7 +119,7 @@ namespace EmpireAtWar.Tests.Editor
         public void BattlePrefab_BindsEveryDecorRockSize()
         {
             GameObject root = AssetDatabase.LoadAssetAtPath<GameObject>(SCENE_CONTEXT_PATH);
-            MapLayoutView view = root.GetComponentInChildren<MapLayoutView>(true);
+            BattleMapBuilder view = root.GetComponentInChildren<BattleMapBuilder>(true);
             SerializedObject map = new SerializedObject(view);
             var renderer = (DecorAsteroidRenderer)map.FindProperty("decorRenderer").objectReferenceValue;
             Assert.That(renderer, Is.Not.Null);

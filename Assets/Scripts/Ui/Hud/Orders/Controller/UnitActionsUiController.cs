@@ -24,9 +24,9 @@ namespace EmpireAtWar.Ui.Hud.Orders
         private IUnitActionsView _view;
         private readonly IInputBindings _bindings;
 
-        private readonly UnitActionTargetingModel _targeting;
-        private readonly Dictionary<UnitActionId, bool> _availability =
-            new Dictionary<UnitActionId, bool>();
+        private readonly PendingOrder _targeting;
+        private readonly Dictionary<UnitOrderAction, bool> _availability =
+            new Dictionary<UnitOrderAction, bool>();
         private readonly TooltipRequests _tooltips;
         private TooltipHoverSubscription _tooltipHover;
 
@@ -39,7 +39,7 @@ namespace EmpireAtWar.Ui.Hud.Orders
             IUiService uiService,
             IUiCancelRouter cancelRouter, ITooltipService tooltipService,
             IInputBindings bindings,
-            UnitActionTargetingModel targeting) : base(uiService, cancelRouter)
+            PendingOrder targeting) : base(uiService, cancelRouter)
         {
             _coreUi = coreUi;
             _selectionService = selectionService;
@@ -82,28 +82,28 @@ namespace EmpireAtWar.Ui.Hud.Orders
 
         private void HandleTooltipHover(object key, TooltipAnchor anchor, object source)
         {
-            UnitActionId action = Enum.Parse<UnitActionId>((string)key);
+            UnitOrderAction action = Enum.Parse<UnitOrderAction>((string)key);
             _tooltips.Show(source, action, anchor, () => !_battleEnded,
                 () => BuildTooltip(action));
         }
 
-        private TooltipContent BuildTooltip(UnitActionId action)
+        private TooltipContent BuildTooltip(UnitOrderAction action)
         {
             string command = TooltipBindings.Get(_bindings, "Battle", "Command");
             string cancel = TooltipBindings.Get(_bindings, "Ui", "Cancel");
             string description = action switch
             {
-                UnitActionId.Attack => $"Attack an enemy unit or hardpoint. Choose a target with {command}. Cancel with {cancel}.",
-                UnitActionId.AttackMove => $"Fly to a point without stopping for fights on the way, then engage enemies there. Choose a destination with {command}. Cancel with {cancel}.",
-                UnitActionId.Stop => "Stop movement and clear the current order.",
-                UnitActionId.Guard => $"Follow and protect a friendly or allied unit. Engage threats, then return. Choose with {command}; cancel with {cancel}.",
-                UnitActionId.WaypointMove => $"Choose successive points with {command}. Click this command again to finish. Cancel with {cancel}.",
-                UnitActionId.Hunt => "Seek and engage enemy units automatically.",
-                UnitActionId.Retreat => "Withdraw from the battlefield.",
-                UnitActionId.Move => $"Choose a valid destination with {command} to move the selected units.",
+                UnitOrderAction.Attack => $"Attack an enemy unit or hardpoint. Choose a target with {command}. Cancel with {cancel}.",
+                UnitOrderAction.AttackMove => $"Fly to a point without stopping for fights on the way, then engage enemies there. Choose a destination with {command}. Cancel with {cancel}.",
+                UnitOrderAction.Stop => "Stop movement and clear the current order.",
+                UnitOrderAction.Guard => $"Follow and protect a friendly or allied unit. Engage threats, then return. Choose with {command}; cancel with {cancel}.",
+                UnitOrderAction.WaypointMove => $"Choose successive points with {command}. Click this command again to finish. Cancel with {cancel}.",
+                UnitOrderAction.Hunt => "Seek and engage enemy units automatically.",
+                UnitOrderAction.Retreat => "Withdraw from the battlefield.",
+                UnitOrderAction.Move => $"Choose a valid destination with {command} to move the selected units.",
                 _ => throw new ArgumentOutOfRangeException(nameof(action))
             };
-            string shortcut = action == UnitActionId.WaypointMove
+            string shortcut = action == UnitOrderAction.WaypointMove
                 ? TooltipBindings.Get(_bindings, "Battle", "QueueWaypoint") : "";
             return new TooltipContent(title: action.ToString(), description: description,
                 shortcut: shortcut,
@@ -131,24 +131,24 @@ namespace EmpireAtWar.Ui.Hud.Orders
             RefreshAvailability();
         }
 
-        private void HandleAction(UnitActionId action)
+        private void HandleAction(UnitOrderAction action)
         {
             if (!_availability.TryGetValue(action, out bool available) || !available) return;
-            if (action == UnitActionId.Stop)
+            if (action == UnitOrderAction.Stop)
             {
                 _targeting.Cancel();
                 _playerOrders.IssueStop(Snapshot());
                 return;
             }
 
-            if (action == UnitActionId.Hunt)
+            if (action == UnitOrderAction.Hunt)
             {
                 _targeting.Cancel();
                 _playerOrders.IssueHunt(Snapshot());
                 return;
             }
 
-            if (action == UnitActionId.Retreat)
+            if (action == UnitOrderAction.Retreat)
             {
                 _targeting.Cancel();
                 _playerOrders.IssueRetreat(Snapshot());
@@ -157,7 +157,7 @@ namespace EmpireAtWar.Ui.Hud.Orders
 
             if (_targeting.Pending == action)
             {
-                if (action == UnitActionId.WaypointMove)
+                if (action == UnitOrderAction.WaypointMove)
                     _inputHandler.FinishWaypoints();
                 else _targeting.Cancel();
                 return;
@@ -169,7 +169,7 @@ namespace EmpireAtWar.Ui.Hud.Orders
 
         private void RefreshAvailability()
         {
-            foreach (UnitActionId action in Enum.GetValues(typeof(UnitActionId)))
+            foreach (UnitOrderAction action in Enum.GetValues(typeof(UnitOrderAction)))
             {
                 bool available = !_battleEnded && HasReceiver(action);
                 _availability[action] = available;
@@ -178,7 +178,7 @@ namespace EmpireAtWar.Ui.Hud.Orders
             _view.SetVisible(true);
         }
 
-        private bool HasReceiver(UnitActionId action)
+        private bool HasReceiver(UnitOrderAction action)
         {
             foreach (IEntity entity in _selectionService.PlayerSelectionContext.Entities)
             {
@@ -186,26 +186,26 @@ namespace EmpireAtWar.Ui.Hud.Orders
                 // Move has no panel button: moving is the default right-click order.
                 switch (action)
                 {
-                    case UnitActionId.Attack:
+                    case UnitOrderAction.Attack:
                         if (entity.TryGetFacade(out IAttackFacade _) ||
                             entity.TryGetFacade(out IFocusFireFacade _)) return true;
                         break;
-                    case UnitActionId.AttackMove:
+                    case UnitOrderAction.AttackMove:
                         if (entity.TryGetFacade(out IAttackMoveFacade _)) return true;
                         break;
-                    case UnitActionId.Stop:
+                    case UnitOrderAction.Stop:
                         if (entity.TryGetFacade(out IStopFacade _)) return true;
                         break;
-                    case UnitActionId.Guard:
+                    case UnitOrderAction.Guard:
                         if (entity.TryGetFacade(out IGuardFacade _)) return true;
                         break;
-                    case UnitActionId.WaypointMove:
+                    case UnitOrderAction.WaypointMove:
                         if (entity.TryGetFacade(out IWaypointMoveFacade _)) return true;
                         break;
-                    case UnitActionId.Hunt:
+                    case UnitOrderAction.Hunt:
                         if (entity.TryGetFacade(out IHuntFacade _)) return true;
                         break;
-                    case UnitActionId.Retreat:
+                    case UnitOrderAction.Retreat:
                         if (entity.TryGetFacade(out IRetreatFacade _)) return true;
                         break;
                 }

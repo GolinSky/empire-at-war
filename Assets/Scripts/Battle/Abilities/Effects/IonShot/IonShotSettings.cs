@@ -22,7 +22,7 @@ namespace EmpireAtWar.Battle.Abilities
         public bool CanTarget(IAbilityCasterFacade caster, IEntity target)
         {
             if (!target.TryGetFacade(out ICombatModifiersFacade _)) return false;
-            foreach (IHardPointModel member in caster.Health.GetShipUnits(HardPointType.Any))
+            foreach (IHardPointTarget member in caster.Health.GetShipUnits(HardPointType.Any))
                 if (!member.IsDestroyed) return true;
             return false;
         }

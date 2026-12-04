@@ -11,7 +11,7 @@ namespace EmpireAtWar.Battle.Orders
         public const long NO_TARGET = 0;
 
         public PlayerId Issuer { get; }
-        public UnitActionId Action { get; }
+        public UnitOrderAction Action { get; }
         public long[] ReceiverIds { get; }
         public Vector3 Point { get; }
         public long TargetId { get; }
@@ -19,7 +19,7 @@ namespace EmpireAtWar.Battle.Orders
         public Vector3[] Waypoints { get; }
         public MovePace Pace { get; }
 
-        public UnitOrderCommand(PlayerId issuer, UnitActionId action, long[] receiverIds, Vector3 point,
+        public UnitOrderCommand(PlayerId issuer, UnitOrderAction action, long[] receiverIds, Vector3 point,
             long targetId = NO_TARGET, int targetHardPointId = UnitOrderModel.NO_HARD_POINT, Vector3[] waypoints = null,
             MovePace pace = MovePace.Formation)
         {
@@ -33,7 +33,7 @@ namespace EmpireAtWar.Battle.Orders
             Pace = pace;
         }
 
-        public static UnitOrderCommand Create(PlayerId issuer, UnitActionId action, IReadOnlyList<IEntity> receivers,
+        public static UnitOrderCommand Create(PlayerId issuer, UnitOrderAction action, IReadOnlyList<IEntity> receivers,
             Vector3 point = default, IEntity target = null, int targetHardPointId = UnitOrderModel.NO_HARD_POINT,
             IReadOnlyList<Vector3> waypoints = null, MovePace pace = MovePace.Formation)
         {

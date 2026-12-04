@@ -20,13 +20,13 @@ namespace EmpireAtWar.Battle.Health
         bool HasShields { get; }
         PlayerId Owner { get; }
 
-        IHardPointModel[] GetShipUnits(HardPointType hardPointType);
+        IHardPointTarget[] GetShipUnits(HardPointType hardPointType);
 
         /// <summary>Replaces the buffer with the units targeted by <see cref="HardPointType.Any"/>.</summary>
-        void CopyShipUnits(List<IHardPointModel> destination)
+        void CopyShipUnits(List<IHardPointTarget> destination)
         {
             destination.Clear();
-            IHardPointModel[] units = GetShipUnits(HardPointType.Any);
+            IHardPointTarget[] units = GetShipUnits(HardPointType.Any);
             for (int i = 0; i < units.Length; i++) destination.Add(units[i]);
         }
     }

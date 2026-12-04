@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace EmpireAtWar.Battle.Entities.Ships
 {
-    public sealed class HuntState : IBaseState
+    public sealed class HuntState : IShipState
     {
         private readonly IShipMovement _movement;
         private readonly IWeaponComponent _weapon;

@@ -324,7 +324,7 @@ namespace EmpireAtWar.Battle.Economy
 
         private Vector3 GetSlotPosition(Vector3 dropPoint, int index)
         {
-            FormationPoint slot = FormationModel.CalculateGridDestination(index, _previews.Count,
+            FormationPoint slot = FormationLayout.CalculateGridDestination(index, _previews.Count,
                 new FormationPoint(dropPoint.x, dropPoint.z), _slotSpacing);
             return _spawnAreaOverlay.GetPlacementPosition(new Vector3(slot.X, dropPoint.y, slot.Z));
         }

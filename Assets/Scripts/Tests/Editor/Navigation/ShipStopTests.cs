@@ -46,7 +46,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(model.AdvanceWaypoint(out _), Is.False);
         }
 
-        private sealed class PassiveState : IBaseState
+        private sealed class PassiveState : IShipState
         {
             public bool IsComplete => false;
 

@@ -13,7 +13,7 @@ using Unity.Profiling;
 
 namespace EmpireAtWar.Battle.Entities.Ships
 {
-    public class AttackTargetState: IBaseState
+    public class AttackTargetState: IShipState
     {
         private const float STALL_RETRY_INTERVAL = 0.5f;
         private const float HARD_POINT_SCAN_INTERVAL = 0.1f;
@@ -34,7 +34,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private readonly IFocusFireClaim _focusFire;
         private IHealthModelObserver _mainTarget;
         private IEntity _mainTargetEntity;
-        private IHardPointModel _focusedHardPoint;
+        private IHardPointTarget _focusedHardPoint;
         private TargetGroup _attackData;
 
         private Transform _mainTargetTransform;

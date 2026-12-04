@@ -732,7 +732,7 @@ namespace EmpireAtWar.Tests.Editor
             public bool HasLiveHardPoints => false;
             public bool HasShields => false;
             public PlayerId Owner => TestPlayers.Human;
-            public IHardPointModel[] GetShipUnits(HardPointType hardPointType) => Array.Empty<IHardPointModel>();
+            public IHardPointTarget[] GetShipUnits(HardPointType hardPointType) => Array.Empty<IHardPointTarget>();
         }
 
         private sealed class RecordingAudio : IInterfaceSfxService

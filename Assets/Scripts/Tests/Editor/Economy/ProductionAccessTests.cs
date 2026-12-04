@@ -191,7 +191,7 @@ namespace EmpireAtWar.Tests.Editor
             public bool HasLiveHardPoints => !Destroyed;
             public bool HasShields => false;
             public PlayerId Owner => TestPlayers.Human;
-            public IHardPointModel[] GetShipUnits(HardPointType type) => Array.Empty<IHardPointModel>();
+            public IHardPointTarget[] GetShipUnits(HardPointType type) => Array.Empty<IHardPointTarget>();
         }
     }
 }

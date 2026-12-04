@@ -138,14 +138,14 @@ namespace EmpireAtWar.Tutorial.Hints
                 case HintConditionId.ResearchCompleted: return new ResearchCompletedHintCondition(_research);
                 case HintConditionId.CameraPanned: return new CameraPannedHintCondition(_camera);
                 case HintConditionId.CameraZoomed: return new CameraZoomedHintCondition(_camera);
-                case HintConditionId.MoveOrdered: return Order(UnitActionId.Move);
-                case HintConditionId.AttackOrdered: return Order(UnitActionId.Attack);
-                case HintConditionId.AttackMoveOrdered: return Order(UnitActionId.AttackMove);
+                case HintConditionId.MoveOrdered: return Order(UnitOrderAction.Move);
+                case HintConditionId.AttackOrdered: return Order(UnitOrderAction.Attack);
+                case HintConditionId.AttackMoveOrdered: return Order(UnitOrderAction.AttackMove);
                 case HintConditionId.AnyAttackOrdered:
-                    return new OrderIssuedHintCondition(_orders, _player, UnitActionId.Attack, UnitActionId.AttackMove);
-                case HintConditionId.WaypointMoveOrdered: return Order(UnitActionId.WaypointMove);
-                case HintConditionId.StopOrdered: return Order(UnitActionId.Stop);
-                case HintConditionId.GuardOrdered: return Order(UnitActionId.Guard);
+                    return new OrderIssuedHintCondition(_orders, _player, UnitOrderAction.Attack, UnitOrderAction.AttackMove);
+                case HintConditionId.WaypointMoveOrdered: return Order(UnitOrderAction.WaypointMove);
+                case HintConditionId.StopOrdered: return Order(UnitOrderAction.Stop);
+                case HintConditionId.GuardOrdered: return Order(UnitOrderAction.Guard);
                 case HintConditionId.MiniMapCameraMoved: return new MiniMapInputHintCondition(_miniMap, false);
                 case HintConditionId.MiniMapMoveOrdered: return new MiniMapInputHintCondition(_miniMap, true);
                 case HintConditionId.MatchupTooltipViewed: return new MatchupTooltipHintCondition(_tooltip);
@@ -245,7 +245,7 @@ namespace EmpireAtWar.Tutorial.Hints
 
         private IHintCondition LocalUnit(LocalUnitKind kind) => new LocalUnitHintCondition(_entities, _player, _factions, kind);
 
-        private IHintCondition Order(UnitActionId action) => new OrderIssuedHintCondition(_orders, _player, action);
+        private IHintCondition Order(UnitOrderAction action) => new OrderIssuedHintCondition(_orders, _player, action);
 
         private IHintCondition Site(CaptureSiteKind kind, CaptureSiteStage stage) => _sites == null
             ? new NeverHintCondition()

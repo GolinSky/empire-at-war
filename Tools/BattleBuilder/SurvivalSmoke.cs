@@ -60,7 +60,7 @@ public static class SurvivalSmoke
     {
         var scope = Object.FindAnyObjectByType<BattleScope>();
         scope.Container.Resolve<EmpireAtWar.Battle.Entities.SpaceStations.IStationRegistry>().TryGetLivingStation(new EmpireAtWar.Battle.Players.PlayerId(0), out var station);
-        ((Component)station.Status).GetComponentInParent<EntityLifetimeScope>().Container.Resolve<EmpireAtWar.Battle.Health.HealthModel>().Kill();
+        ((Component)station.Status).GetComponentInParent<EntityScope>().Container.Resolve<EmpireAtWar.Battle.Health.HealthModel>().Kill();
         return "Destroyed defending station.";
     }
     public static string VerifyAllWaves() { _ = VerifyAsync(); return "Five-wave runtime check started."; }

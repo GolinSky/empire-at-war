@@ -29,7 +29,7 @@ namespace EmpireAtWar.Platform.Camera.Cinematic
         private readonly IEntityLocator _entityLocator;
         private readonly INotifier<BattleState> _battleState;
         private readonly ILayerService _layerService;
-        private readonly UnitActionTargetingModel _unitTargeting;
+        private readonly PendingOrder _unitTargeting;
         private readonly SuperWeaponTargetingModel _superWeaponTargeting;
         private readonly IShipAbilityTargeting _abilityTargeting;
         private System.IDisposable _inputLockHandle;
@@ -79,7 +79,7 @@ namespace EmpireAtWar.Platform.Camera.Cinematic
             IMapModelObserver mapModel,
             CameraData cameraData,
             ILayerService layerService,
-            UnitActionTargetingModel unitTargeting,
+            PendingOrder unitTargeting,
             SuperWeaponTargetingModel superWeaponTargeting,
             IShipAbilityTargeting abilityTargeting)
         {

@@ -22,7 +22,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private float _idleIntensity;
         private float _fadeSeconds;
 
-        // Entities are built inactive (BaseFactory), so ShipEngineGlowSync.Initialize runs before Awake would;
+        // Entities are built inactive (EntityScopeSpawner), so ShipEngineGlowSync.Initialize runs before Awake would;
         // injection happens while the scope is built, ahead of every Initialize.
         [Inject]
         private void Construct()

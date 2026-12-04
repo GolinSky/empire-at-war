@@ -43,11 +43,11 @@ namespace EmpireAtWar.Tutorial.Hints
         {
             switch (order.Action)
             {
-                case UnitActionId.Move:
-                case UnitActionId.AttackMove:
+                case UnitOrderAction.Move:
+                case UnitOrderAction.AttackMove:
                     destination = order.Point;
                     return true;
-                case UnitActionId.WaypointMove:
+                case UnitOrderAction.WaypointMove:
                     IReadOnlyList<Vector3> waypoints = order.Waypoints;
                     destination = waypoints != null && waypoints.Count > 0 ? waypoints[waypoints.Count - 1] : order.Point;
                     return true;

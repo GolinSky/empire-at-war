@@ -251,8 +251,8 @@ namespace EmpireAtWar.Tests.Editor
             public bool HasShields => true;
             public PlayerId Owner => TestPlayers.Human;
             public StationTarget(Transform transform) => Transform = transform;
-            public IHardPointModel[] GetShipUnits(HardPointType hardPointType) =>
-                Array.Empty<IHardPointModel>();
+            public IHardPointTarget[] GetShipUnits(HardPointType hardPointType) =>
+                Array.Empty<IHardPointTarget>();
         }
 
         [TestCase(SuperWeaponType.IonCannon)]
@@ -806,7 +806,7 @@ namespace EmpireAtWar.Tests.Editor
                     abilities: new ShipAbilityService(null, null, null), localPlayer: local, uiService: null,
                     cancelRouter: new UiCancelRouter(null), tooltipService: null, faction: Faction, bindings: null,
                     battleState: null, model: Weapons, targeting: Targeting,
-                    unitTargeting: new UnitActionTargetingModel(), data: null, interfaceAudio: Audio, interfaceData: null,
+                    unitTargeting: new PendingOrder(), data: null, interfaceAudio: Audio, interfaceData: null,
                     commands: commands, notifications: null, pointer: Pointer,
                     inputActions: _inputActions, roster: roster, requestFactory: factory, economy: Economy,
                     secondStation: SecondStation, productionAccess: new OrbitalProductionAccess(),

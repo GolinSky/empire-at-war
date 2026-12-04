@@ -37,31 +37,31 @@ namespace EmpireAtWar.Battle.Orders
 
             switch (command.Action)
             {
-                case UnitActionId.Move:
+                case UnitOrderAction.Move:
                     _orders.IssueMove(receivers, command.Point, command.Pace);
                     break;
-                case UnitActionId.AttackMove:
+                case UnitOrderAction.AttackMove:
                     _orders.IssueAttackMove(receivers, command.Point, command.Pace);
                     break;
-                case UnitActionId.Attack when command.TargetHardPointId != UnitOrderModel.NO_HARD_POINT:
+                case UnitOrderAction.Attack when command.TargetHardPointId != UnitOrderModel.NO_HARD_POINT:
                     _orders.IssueHardPointAttack(receivers, target, command.TargetHardPointId, command.Pace);
                     break;
-                case UnitActionId.Attack:
+                case UnitOrderAction.Attack:
                     _orders.IssueAttack(receivers, target, command.Pace);
                     break;
-                case UnitActionId.Guard:
+                case UnitOrderAction.Guard:
                     _orders.IssueGuard(receivers, target);
                     break;
-                case UnitActionId.WaypointMove:
+                case UnitOrderAction.WaypointMove:
                     _orders.IssueWaypointMove(receivers, command.Waypoints);
                     break;
-                case UnitActionId.Stop:
+                case UnitOrderAction.Stop:
                     _orders.IssueStop(receivers);
                     break;
-                case UnitActionId.Hunt:
+                case UnitOrderAction.Hunt:
                     _orders.IssueHunt(receivers);
                     break;
-                case UnitActionId.Retreat:
+                case UnitOrderAction.Retreat:
                     _orders.IssueRetreat(receivers);
                     break;
                 default:

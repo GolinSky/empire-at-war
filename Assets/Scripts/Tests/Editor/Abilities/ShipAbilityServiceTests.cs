@@ -258,7 +258,7 @@ namespace EmpireAtWar.Tests.Editor
                 new OfflineSession(TestPlayers.Human));
             FakeCommand caster = CreateCaster();
             FakeCommand target = CreateCaster();
-            target.FakeHealth.Units = new IHardPointModel[] { new IonCannonStub() };
+            target.FakeHealth.Units = new IHardPointTarget[] { new IonCannonStub() };
 
             ability.Start(caster, new ShipAbilityDefinition(), target.Entity);
 
@@ -281,13 +281,13 @@ namespace EmpireAtWar.Tests.Editor
         {
             var settings = new LuckyShotSettings();
             var caster = CreateCaster();
-            caster.FakeHealth.Units = new IHardPointModel[] { new IonCannonStub() };
+            caster.FakeHealth.Units = new IHardPointTarget[] { new IonCannonStub() };
             var target = CreateCaster();
             target.FakeHealth.ShipClass = targetClass;
             Assert.That(settings.CanTarget(caster, target.Entity), Is.EqualTo(allowed));
-            caster.FakeHealth.Units = new IHardPointModel[] { new IonCannonStub { Id = 1 } };
+            caster.FakeHealth.Units = new IHardPointTarget[] { new IonCannonStub { Id = 1 } };
             Assert.That(settings.CanTarget(caster, target.Entity), Is.False, "Wingmen cannot fire Luke's ability.");
-            caster.FakeHealth.Units = Array.Empty<IHardPointModel>();
+            caster.FakeHealth.Units = Array.Empty<IHardPointTarget>();
             Assert.That(settings.CanTarget(caster, target.Entity), Is.False);
         }
 
@@ -346,7 +346,7 @@ namespace EmpireAtWar.Tests.Editor
             var target = new FakeEntity(null, targetHealth, TestPlayers.Enemy, 2);
             entities.AddEntity(target);
             var caster = new FakeCommand(definition, muzzle.transform, ShipAbilityId.LuckyShot);
-            caster.FakeHealth.Units = new IHardPointModel[] { new IonCannonStub { Transform = muzzle.transform } };
+            caster.FakeHealth.Units = new IHardPointTarget[] { new IonCannonStub { Transform = muzzle.transform } };
             ShotEffect shot = null;
             try
             {
@@ -401,7 +401,7 @@ namespace EmpireAtWar.Tests.Editor
                 new VisionService(TestPlayers.CreateDuel(), false, () => 0f),
                 new OfflineSession(TestPlayers.Human));
             FakeCommand caster = CreateCaster();
-            caster.FakeHealth.Units = new IHardPointModel[] { new IonCannonStub() };
+            caster.FakeHealth.Units = new IHardPointTarget[] { new IonCannonStub() };
             FakeCommand target = CreateCaster();
             entities.AddEntity(target.Entity);
             ability.Start(caster, new ShipAbilityDefinition(), target.Entity);
@@ -421,7 +421,7 @@ namespace EmpireAtWar.Tests.Editor
                 new VisionService(TestPlayers.CreateDuel(), false, () => 0f),
                 new OfflineSession(TestPlayers.Human));
             FakeCommand caster = CreateCaster();
-            caster.FakeHealth.Units = new IHardPointModel[] { new IonCannonStub() };
+            caster.FakeHealth.Units = new IHardPointTarget[] { new IonCannonStub() };
             FakeCommand target = CreateCaster();
             entities.AddEntity(target.Entity);
             ability.Start(caster, new ShipAbilityDefinition(), target.Entity);
@@ -440,7 +440,7 @@ namespace EmpireAtWar.Tests.Editor
                 new VisionService(TestPlayers.CreateDuel(), false, () => 0f),
                 new OnlineSession(false, TestPlayers.Human));
             FakeCommand caster = CreateCaster();
-            caster.FakeHealth.Units = new IHardPointModel[] { new IonCannonStub { Id = 1 } };
+            caster.FakeHealth.Units = new IHardPointTarget[] { new IonCannonStub { Id = 1 } };
             FakeCommand target = CreateCaster();
             ability.Start(caster, new ShipAbilityDefinition(), target.Entity);
             ability.Advance(2f);
@@ -553,7 +553,7 @@ namespace EmpireAtWar.Tests.Editor
             targetTransform.position = Vector3.right * 100f;
             var caster = new FakeCommand(new ShipAbilityDefinition(), _targetView.transform);
             target = new FakeCommand(new ShipAbilityDefinition(), targetTransform, entityId: 2);
-            caster.FakeHealth.Units = new IHardPointModel[] { new IonCannonStub() };
+            caster.FakeHealth.Units = new IHardPointTarget[] { new IonCannonStub() };
             return caster;
         }
 
@@ -668,7 +668,7 @@ namespace EmpireAtWar.Tests.Editor
             targetTransform.position = Vector3.forward * 100f;
             FakeCommand caster = new FakeCommand(new ShipAbilityDefinition(), _targetView.transform);
             FakeCommand target = new FakeCommand(new ShipAbilityDefinition(), targetTransform);
-            caster.FakeHealth.Units = new IHardPointModel[] { new IonCannonStub() };
+            caster.FakeHealth.Units = new IHardPointTarget[] { new IonCannonStub() };
             IonPulseAbility ability = new IonPulseAbility(new IonPulseSettings(), new EntityLocator(), TestPlayers.CreateDuel(),
                 new OfflineSession(TestPlayers.Human));
             Assert.That(new IonPulseSettings().CanTarget(caster, target.Entity), Is.True);
@@ -1530,7 +1530,7 @@ namespace EmpireAtWar.Tests.Editor
             public void Stop() => StopCount++;
         }
 
-        private sealed class IonCannonStub : IHardPointModel, IReadOnlyHardPointModel
+        private sealed class IonCannonStub : IHardPointTarget, IReadOnlyHardPointModel
         {
             public event Action OnHardPointHealthChanged { add { } remove { } }
             public event Action OnDestroyed { add { } remove { } }
@@ -1667,11 +1667,11 @@ namespace EmpireAtWar.Tests.Editor
             public PlayerId Owner => TestPlayers.Human;
             public Transform Transform { get; }
             public bool HasShields => true;
-            public IHardPointModel[] Units { get; set; } = Array.Empty<IHardPointModel>();
+            public IHardPointTarget[] Units { get; set; } = Array.Empty<IHardPointTarget>();
 
             public FakeHealth(Transform transform) { Transform = transform; }
 
-            public IHardPointModel[] GetShipUnits(HardPointType hardPointType) =>
+            public IHardPointTarget[] GetShipUnits(HardPointType hardPointType) =>
                 Units;
         }
     }

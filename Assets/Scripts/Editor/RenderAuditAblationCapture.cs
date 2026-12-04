@@ -87,7 +87,7 @@ namespace EmpireAtWar.Editor
             _renderers = UnityEngine.Object.FindObjectsByType<Renderer>().ToDictionary(r => r, r => r.enabled);
             _decor = UnityEngine.Object.FindObjectsByType<DecorAsteroidRenderer>().ToDictionary(r => r, r => r.enabled);
             _lights = UnityEngine.Object.FindObjectsByType<Light>().Where(l => l.type == LightType.Directional).ToDictionary(l => l, l => l.shadows);
-            var map = UnityEngine.Object.FindObjectsByType<MapLayoutView>().Single();
+            var map = UnityEngine.Object.FindObjectsByType<BattleMapBuilder>().Single();
             var fieldRoot = (Transform)new SerializedObject(map).FindProperty("fieldRoot").objectReferenceValue;
             Renderer[] hazards = ByShader("SpaceHazard", "Map Space Dust");
             _groups = new Dictionary<string, Renderer[]>

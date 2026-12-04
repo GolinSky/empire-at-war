@@ -15,18 +15,18 @@ namespace EmpireAtWar.Tests.Movement
             var positions = new[] { new FormationPoint(0f, 0f), new FormationPoint(2f, 0f) };
             var rotated = new[] { new FormationPoint(0f, 0f), new FormationPoint(0f, 2f) };
             var radii = new[] { 5f, 5f };
-            FormationModel.CalculateCompactDestinations(positions, radii,
+            FormationLayout.CalculateCompactDestinations(positions, radii,
                 new FormationPoint(100f, 0f), east, 50f);
-            FormationModel.CalculateCompactDestinations(rotated, radii,
+            FormationLayout.CalculateCompactDestinations(rotated, radii,
                 new FormationPoint(0f, 100f), north, 50f);
             for (int i = 0; i < east.Count; i++)
             {
                 Assert.That(north[i].X, Is.EqualTo(-east[i].Z).Within(0.001f));
                 Assert.That(north[i].Z, Is.EqualTo(east[i].X).Within(0.001f));
-                Assert.That(FormationModel.HasClearance(east[i], 5f,
+                Assert.That(FormationLayout.HasClearance(east[i], 5f,
                     new FormationPoint(100f, 0f), 50f), Is.True);
             }
-            Assert.That(FormationModel.HasClearance(east[0], 5f, east[1], 5f), Is.True);
+            Assert.That(FormationLayout.HasClearance(east[0], 5f, east[1], 5f), Is.True);
         }
 
         private const int HEAVY_CRUISER = 4;
@@ -45,18 +45,18 @@ namespace EmpireAtWar.Tests.Movement
             var destinations = new List<FormationPoint>();
             var rows = new List<FormationRow>();
 
-            FormationModel.CalculateRowDestinations(positions, radii,
+            FormationLayout.CalculateRowDestinations(positions, radii,
                 new[] { HEAVY_CRUISER, HEAVY_CRUISER, HEAVY_CRUISER }, backRow, target, destinations, rows);
             Assert.That(rows, Is.All.EqualTo(FormationRow.Front));
 
-            FormationModel.CalculateRowDestinations(positions, radii, new[] { HEAVY_CRUISER, CAPITAL, CAPITAL },
+            FormationLayout.CalculateRowDestinations(positions, radii, new[] { HEAVY_CRUISER, CAPITAL, CAPITAL },
                 backRow, target, destinations, rows);
             Assert.That(rows, Is.EqualTo(new[] { FormationRow.Middle, FormationRow.Front, FormationRow.Front }));
             Assert.That(destinations[1].Z, Is.GreaterThan(destinations[0].Z), "The strongest tier present leads.");
             for (int i = 0; i < destinations.Count; i++)
             for (int j = i + 1; j < destinations.Count; j++)
                 // Hull to hull: allow float rounding at contact.
-                Assert.That(FormationModel.HasClearance(destinations[i], 4.99f, destinations[j], 4.99f), Is.True);
+                Assert.That(FormationLayout.HasClearance(destinations[i], 4.99f, destinations[j], 4.99f), Is.True);
         }
 
         [Test]
@@ -74,9 +74,9 @@ namespace EmpireAtWar.Tests.Movement
             var destinations = new List<FormationPoint>();
             var rows = new List<FormationRow>();
 
-            FormationModel.CalculateRowDestinations(positions, radii, tiers, backRow, target, destinations, rows);
+            FormationLayout.CalculateRowDestinations(positions, radii, tiers, backRow, target, destinations, rows);
 
-            FormationPoint center = FormationModel.CalculateCenter(positions);
+            FormationPoint center = FormationLayout.CalculateCenter(positions);
             float headingX = target.X - center.X;
             float headingZ = target.Z - center.Z;
             float length = (float)System.Math.Sqrt(headingX * headingX + headingZ * headingZ);
@@ -85,7 +85,7 @@ namespace EmpireAtWar.Tests.Movement
 
             Assert.That(Depth(destinations[0]), Is.EqualTo(0f).Within(0.01f), "No ship stands past the point.");
             Assert.That(Depth(destinations[1]), Is.EqualTo(0f).Within(0.01f));
-            const float CLEARANCE = FormationModel.ROW_SLOT_CLEARANCE;
+            const float CLEARANCE = FormationLayout.ROW_SLOT_CLEARANCE;
             Assert.That(CLEARANCE, Is.GreaterThan(1f), "Holding ships keep a gap between hulls.");
             Assert.That(Depth(destinations[2]), Is.LessThan(0f), "The smaller line stands behind the front line.");
             Assert.That(Depth(destinations[3]), Is.EqualTo(Depth(destinations[2])).Within(0.01f));
@@ -115,8 +115,8 @@ namespace EmpireAtWar.Tests.Movement
             var withoutGiant = new List<FormationPoint>();
             var withoutGiantRows = new List<FormationRow>();
 
-            FormationModel.CalculateRowDestinations(positions, radii, tiers, backRow, target, destinations, rows);
-            FormationModel.CalculateRowDestinations(positions[1..], radii[1..], tiers[1..], backRow[1..], target,
+            FormationLayout.CalculateRowDestinations(positions, radii, tiers, backRow, target, destinations, rows);
+            FormationLayout.CalculateRowDestinations(positions[1..], radii[1..], tiers[1..], backRow[1..], target,
                 withoutGiant, withoutGiantRows);
 
             Assert.That(rows[0], Is.EqualTo(FormationRow.Front));
@@ -139,7 +139,7 @@ namespace EmpireAtWar.Tests.Movement
                 float dx = destinations[a].X - destinations[b].X;
                 float dz = destinations[a].Z - destinations[b].Z;
                 Assert.That((float)System.Math.Sqrt(dx * dx + dz * dz),
-                    Is.GreaterThanOrEqualTo(FormationModel.SlotGap(radii[a], radii[b]) - 0.01f),
+                    Is.GreaterThanOrEqualTo(FormationLayout.SlotGap(radii[a], radii[b]) - 0.01f),
                     $"Slots {a} and {b} keep a hull gap.");
             }
         }
@@ -158,7 +158,7 @@ namespace EmpireAtWar.Tests.Movement
             var destinations = new List<FormationPoint>();
             var rows = new List<FormationRow>();
 
-            FormationModel.CalculateRowDestinations(positions, radii, tiers, backRow, new FormationPoint(0f, 500f),
+            FormationLayout.CalculateRowDestinations(positions, radii, tiers, backRow, new FormationPoint(0f, 500f),
                 destinations, rows);
 
             Assert.That(rows, Is.EqualTo(new[]
@@ -180,7 +180,7 @@ namespace EmpireAtWar.Tests.Movement
             var destinations = new List<FormationPoint>();
             var rows = new List<FormationRow>();
 
-            FormationModel.CalculateRowDestinations(positions, radii, tiers, backRow, new FormationPoint(0f, 2000f),
+            FormationLayout.CalculateRowDestinations(positions, radii, tiers, backRow, new FormationPoint(0f, 2000f),
                 destinations, rows);
 
             for (int cruiser = 2; cruiser < 8; cruiser++)
@@ -212,7 +212,7 @@ namespace EmpireAtWar.Tests.Movement
             var destinations = new List<FormationPoint>();
             var rows = new List<FormationRow>();
 
-            FormationModel.CalculateRowDestinations(positions, radii, tiers, backRow, target, destinations, rows);
+            FormationLayout.CalculateRowDestinations(positions, radii, tiers, backRow, target, destinations, rows);
 
             Assert.That(rows, Is.EqualTo(new[]
                 { FormationRow.Back, FormationRow.Front, FormationRow.Front, FormationRow.Middle }));
@@ -220,7 +220,7 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(destinations[3].Z, Is.GreaterThan(destinations[0].Z));
             for (int i = 0; i < destinations.Count; i++)
             for (int j = i + 1; j < destinations.Count; j++)
-                Assert.That(FormationModel.HasClearance(destinations[i], radii[i] * 0.999f, destinations[j],
+                Assert.That(FormationLayout.HasClearance(destinations[i], radii[i] * 0.999f, destinations[j],
                     radii[j] * 0.999f), Is.True, "Hull to hull, allowing float rounding at contact.");
         }
 
@@ -234,7 +234,7 @@ namespace EmpireAtWar.Tests.Movement
             var destinations = new List<FormationPoint>();
             var rows = new List<FormationRow>();
 
-            FormationModel.CalculateRowDestinations(positions, radii, tiers, backRow, new FormationPoint(0f, 500f),
+            FormationLayout.CalculateRowDestinations(positions, radii, tiers, backRow, new FormationPoint(0f, 500f),
                 destinations, rows);
 
             Assert.That(destinations[0].X, Is.GreaterThan(destinations[1].X), "No crossing paths inside the row.");
@@ -251,9 +251,9 @@ namespace EmpireAtWar.Tests.Movement
             var rows = new List<FormationRow>();
 
             var spaced = new float[radii.Length];
-            for (int i = 0; i < radii.Length; i++) spaced[i] = radii[i] * FormationModel.ROW_SLOT_CLEARANCE;
-            FormationModel.CalculateCompactDestinations(positions, spaced, target, compact);
-            FormationModel.CalculateRowDestinations(positions, radii, new[] { 3, 3, 3 },
+            for (int i = 0; i < radii.Length; i++) spaced[i] = radii[i] * FormationLayout.ROW_SLOT_CLEARANCE;
+            FormationLayout.CalculateCompactDestinations(positions, spaced, target, compact);
+            FormationLayout.CalculateRowDestinations(positions, radii, new[] { 3, 3, 3 },
                 new[] { false, false, false }, target, destinations, rows);
 
             Assert.That(destinations, Is.EqualTo(compact));
@@ -268,11 +268,11 @@ namespace EmpireAtWar.Tests.Movement
                 new FormationPoint(10f, 20f),
                 new FormationPoint(14f, 24f)
             };
-            FormationPoint center = FormationModel.CalculateCenter(positions);
+            FormationPoint center = FormationLayout.CalculateCenter(positions);
             FormationPoint targetCenter = new FormationPoint(100f, 200f);
 
-            FormationPoint first = FormationModel.CalculateDestination(positions[0], center, targetCenter);
-            FormationPoint second = FormationModel.CalculateDestination(positions[1], center, targetCenter);
+            FormationPoint first = FormationLayout.CalculateDestination(positions[0], center, targetCenter);
+            FormationPoint second = FormationLayout.CalculateDestination(positions[1], center, targetCenter);
 
             Assert.That(first.X, Is.EqualTo(98f));
             Assert.That(first.Z, Is.EqualTo(198f));
@@ -286,14 +286,14 @@ namespace EmpireAtWar.Tests.Movement
             FormationPoint position = new FormationPoint(10f, -5f);
 
             Assert.That(
-                FormationModel.HasClearance(
+                FormationLayout.HasClearance(
                     position,
                     5f,
                     position,
                     5f),
                 Is.False);
             Assert.That(
-                FormationModel.HasClearance(
+                FormationLayout.HasClearance(
                     position,
                     5f,
                     new FormationPoint(20f, -5f),
@@ -304,7 +304,7 @@ namespace EmpireAtWar.Tests.Movement
         [Test]
         public void CalculateCenter_ReturnsOriginForEmptyFormation()
         {
-            FormationPoint center = FormationModel.CalculateCenter(new List<FormationPoint>());
+            FormationPoint center = FormationLayout.CalculateCenter(new List<FormationPoint>());
 
             Assert.That(center.X, Is.Zero);
             Assert.That(center.Z, Is.Zero);
@@ -320,7 +320,7 @@ namespace EmpireAtWar.Tests.Movement
             };
             List<FormationPoint> destinations = new List<FormationPoint>();
 
-            FormationModel.CalculateDestinations(
+            FormationLayout.CalculateDestinations(
                 positions,
                 new FormationPoint(100f, 200f),
                 destinations);
@@ -337,8 +337,8 @@ namespace EmpireAtWar.Tests.Movement
         {
             FormationPoint target = new FormationPoint(100f, 200f);
 
-            FormationPoint first = FormationModel.CalculateGridDestination(0, 4, target, 12f);
-            FormationPoint fourth = FormationModel.CalculateGridDestination(3, 4, target, 12f);
+            FormationPoint first = FormationLayout.CalculateGridDestination(0, 4, target, 12f);
+            FormationPoint fourth = FormationLayout.CalculateGridDestination(3, 4, target, 12f);
 
             Assert.That(first.X, Is.EqualTo(94f));
             Assert.That(first.Z, Is.EqualTo(194f));
@@ -358,7 +358,7 @@ namespace EmpireAtWar.Tests.Movement
             List<FormationPoint> destinations = new List<FormationPoint>();
             FormationPoint target = new FormationPoint(10f, 0f);
 
-            FormationModel.CalculateCompactDestinations(
+            FormationLayout.CalculateCompactDestinations(
                 positions,
                 radii,
                 target,
@@ -385,7 +385,7 @@ namespace EmpireAtWar.Tests.Movement
             List<float> radii = new List<float> { 4f, 6f, 8f, 5f };
             List<FormationPoint> destinations = new List<FormationPoint>();
 
-            FormationModel.CalculateCompactDestinations(
+            FormationLayout.CalculateCompactDestinations(
                 positions,
                 radii,
                 default,
@@ -426,7 +426,7 @@ namespace EmpireAtWar.Tests.Movement
             }
             var destinations = new List<FormationPoint>();
 
-            FormationModel.CalculateCompactDestinations(positions, radii, new FormationPoint(600f, 300f),
+            FormationLayout.CalculateCompactDestinations(positions, radii, new FormationPoint(600f, 300f),
                 destinations);
 
             for (int first = 0; first < positions.Count; first++)

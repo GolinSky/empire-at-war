@@ -21,11 +21,11 @@ namespace EmpireAtWar.Battle.Health
         private bool _shieldRecovering;
 
         [SerializeField] private Shield shieldView;
-        private ShieldComponent _shield;
+        private ShieldVisuals _shield;
         private CombatModifiers _modifiers;
         private Transform _viewTransform;
-        private HardPointAdapter[] _hardPointAdapters;
-        private IHardPointModel[] _hullTargets = Array.Empty<IHardPointModel>();
+        private HardPointTarget[] _hardPointAdapters;
+        private IHardPointTarget[] _hullTargets = Array.Empty<IHardPointTarget>();
 
         private PlayerId _owner;
 
@@ -110,7 +110,7 @@ namespace EmpireAtWar.Battle.Health
 
             if (shieldView != null)
             {
-                _shield = new ShieldComponent(this, _modifiers, shieldView);
+                _shield = new ShieldVisuals(this, _modifiers, shieldView);
                 _shield.Initialize();
             }
         }
@@ -150,7 +150,7 @@ namespace EmpireAtWar.Battle.Health
                 return;
             }
 
-            foreach (HardPointAdapter hardPointAdapter in _hardPointAdapters)
+            foreach (HardPointTarget hardPointAdapter in _hardPointAdapters)
             {
                 hardPointAdapter.Dispose();
             }
@@ -176,7 +176,7 @@ namespace EmpireAtWar.Battle.Health
         /// Live hardpoints of the requested type (or all live ones when none match).
         /// Once every hardpoint is destroyed the wrecks stay targetable so the hull can still be finished off.
         /// </summary>
-        public IHardPointModel[] GetShipUnits(HardPointType hardPointType)
+        public IHardPointTarget[] GetShipUnits(HardPointType hardPointType)
         {
             if (_hardPointAdapters.Length == 0)
             {
@@ -187,7 +187,7 @@ namespace EmpireAtWar.Battle.Health
             int liveCount = 0;
             int typedCount = 0;
             int installedCount = 0;
-            foreach (HardPointAdapter hardPoint in _hardPointAdapters)
+            foreach (HardPointTarget hardPoint in _hardPointAdapters)
             {
                 if (hardPoint.IsInstalled) installedCount++;
                 if (hardPoint.IsDestroyed) continue;
@@ -204,7 +204,7 @@ namespace EmpireAtWar.Battle.Health
             return CollectHardPoints(byType ? typedCount : liveCount, false, byType, hardPointType);
         }
 
-        public void CopyShipUnits(List<IHardPointModel> destination)
+        public void CopyShipUnits(List<IHardPointTarget> destination)
         {
             destination.Clear();
             if (_hardPointAdapters.Length == 0)
@@ -215,19 +215,19 @@ namespace EmpireAtWar.Battle.Health
             }
 
             bool hasLiveHardPoints = HasLiveHardPoints;
-            foreach (HardPointAdapter hardPoint in _hardPointAdapters)
+            foreach (HardPointTarget hardPoint in _hardPointAdapters)
             {
                 if (hasLiveHardPoints ? !hardPoint.IsDestroyed : hardPoint.IsInstalled)
                     destination.Add(hardPoint);
             }
         }
 
-        private IHardPointModel[] CollectHardPoints(int count, bool installedOnly, bool byType,
+        private IHardPointTarget[] CollectHardPoints(int count, bool installedOnly, bool byType,
             HardPointType hardPointType)
         {
-            IHardPointModel[] hardPoints = new IHardPointModel[count];
+            IHardPointTarget[] hardPoints = new IHardPointTarget[count];
             int index = 0;
-            foreach (HardPointAdapter hardPoint in _hardPointAdapters)
+            foreach (HardPointTarget hardPoint in _hardPointAdapters)
             {
                 bool include = installedOnly
                     ? hardPoint.IsInstalled
@@ -255,15 +255,15 @@ namespace EmpireAtWar.Battle.Health
             Model.InitializeHardPoints(hardPointModels);
             if (ShipUnits.Count == 0)
             {
-                _hullTargets = new IHardPointModel[] { new HullTarget(Model, _viewTransform) };
+                _hullTargets = new IHardPointTarget[] { new HullTarget(Model, _viewTransform) };
             }
             // Views learn their install state before the adapters push health, so locked hardpoints never explode.
             SyncInstalledHardPoints();
 
-            _hardPointAdapters = new HardPointAdapter[ShipUnits.Count];
+            _hardPointAdapters = new HardPointTarget[ShipUnits.Count];
             for (int index = 0; index < ShipUnits.Count; index++)
             {
-                _hardPointAdapters[index] = new HardPointAdapter(model: hardPointModels[index], view: ShipUnits[index], pivot: transform);
+                _hardPointAdapters[index] = new HardPointTarget(model: hardPointModels[index], view: ShipUnits[index], pivot: transform);
             }
         }
 

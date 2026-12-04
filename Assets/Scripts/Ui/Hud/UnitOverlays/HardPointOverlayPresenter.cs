@@ -352,7 +352,7 @@ namespace EmpireAtWar.Ui.Hud.UnitOverlays
                    (!ship.TryGetFacade(out IConstructionFacade construction) || !construction.IsConstructing);
         }
 
-        private bool TryGetScreenPosition(IHardPointModel hardPoint, out Vector2 screenPosition)
+        private bool TryGetScreenPosition(IHardPointTarget hardPoint, out Vector2 screenPosition)
         {
             Vector3 worldPosition = hardPoint.Position;
             screenPosition = _cameraService.WorldToScreenPoint(worldPosition);

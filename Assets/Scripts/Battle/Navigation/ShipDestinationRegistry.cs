@@ -240,7 +240,7 @@ namespace EmpireAtWar.Battle.Navigation
                         SpatialPoint point = points[i];
                         if (point.RegistrationId == ignoredRegistrationId ||
                             !point.Entry.HullSpan.Overlaps(hullSpan)) continue;
-                        if (!FormationModel.HasClearance(position, radius,
+                        if (!FormationLayout.HasClearance(position, radius,
                                 point.Position, point.Entry.NavigationRadius))
                             return false;
                     }
@@ -282,7 +282,7 @@ namespace EmpireAtWar.Battle.Navigation
                     continue;
                 }
 
-                if (!FormationModel.HasClearance(
+                if (!FormationLayout.HasClearance(
                         position,
                         navigationRadius,
                         entry.CurrentPosition(),
@@ -292,7 +292,7 @@ namespace EmpireAtWar.Battle.Navigation
                 }
 
                 if (entry.ActiveFinalPosition.HasValue &&
-                    !FormationModel.HasClearance(
+                    !FormationLayout.HasClearance(
                         position,
                         navigationRadius,
                         entry.ActiveFinalPosition.Value,
@@ -302,7 +302,7 @@ namespace EmpireAtWar.Battle.Navigation
                 }
 
                 if (entry.PendingFinalPosition.HasValue &&
-                    !FormationModel.HasClearance(
+                    !FormationLayout.HasClearance(
                         position,
                         navigationRadius,
                         entry.PendingFinalPosition.Value,

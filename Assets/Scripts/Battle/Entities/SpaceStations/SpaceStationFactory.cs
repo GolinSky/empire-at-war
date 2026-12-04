@@ -8,7 +8,7 @@ using VContainer.Unity;
 
 namespace EmpireAtWar.Battle.Entities.SpaceStations
 {
-    public class SpaceStationFactory : BaseFactory
+    public class SpaceStationFactory : EntityScopeSpawner
     {
         private readonly ILocalPlayer _localPlayer;
         private readonly IUniqueIdGenerator _ids;

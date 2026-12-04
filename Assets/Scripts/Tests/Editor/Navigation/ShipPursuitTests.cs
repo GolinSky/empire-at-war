@@ -623,7 +623,7 @@ namespace EmpireAtWar.Tests.Movement
         }
 
         // The state has held this target past the facing dwell: the hull already turns to it.
-        private static void SettleFacing(IBaseState state, IEntity target) =>
+        private static void SettleFacing(IShipState state, IEntity target) =>
             ((ShipFacingDwell)state.GetType().GetField("_facingDwell", BindingFlags.Instance | BindingFlags.NonPublic)
                 .GetValue(state)).Advance(target, ShipEngagement.FACING_DWELL_SECONDS);
 
@@ -2000,7 +2000,7 @@ namespace EmpireAtWar.Tests.Movement
             _orderSettings = ScriptableObject.CreateInstance<UnitOrderSettings>();
             Radar radar = new Radar();
             radar.Enemies.Add(_target);
-            IBaseState state;
+            IShipState state;
             if (branch == "attack-move")
             {
                 _target.Transform.position = Vector3.right * 95f;
@@ -2294,7 +2294,7 @@ namespace EmpireAtWar.Tests.Movement
             public bool HasUnits => true;
             public PlayerId Owner => TestPlayers.Enemy;
             public bool HasShields => true;
-            public IHardPointModel[] GetShipUnits(HardPointType type) => Array.Empty<IHardPointModel>();
+            public IHardPointTarget[] GetShipUnits(HardPointType type) => Array.Empty<IHardPointTarget>();
         }
     }
 }

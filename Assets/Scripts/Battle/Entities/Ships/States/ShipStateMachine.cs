@@ -7,12 +7,12 @@ namespace EmpireAtWar.Battle.Entities.Ships
 {
     public sealed class ShipStateMachine
     {
-        public IBaseState CurrentState { get; private set; }
+        public IShipState CurrentState { get; private set; }
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         private ProfilerMarker _stateMarker;
 #endif
 
-        public void SetState(IBaseState state)
+        public void SetState(IShipState state)
         {
             CurrentState?.Exit();
             CurrentState = state;

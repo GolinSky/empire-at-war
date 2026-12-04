@@ -54,7 +54,7 @@ namespace EmpireAtWar.Editor
             GameObject root = PrefabUtility.LoadPrefabContents(sceneContext);
             try
             {
-                foreach (MapLayoutView view in root.GetComponentsInChildren<MapLayoutView>(true))
+                foreach (BattleMapBuilder view in root.GetComponentsInChildren<BattleMapBuilder>(true))
                 {
                     var serialized = new SerializedObject(view);
                     serialized.FindProperty("hazardPrefab").objectReferenceValue = cloud;

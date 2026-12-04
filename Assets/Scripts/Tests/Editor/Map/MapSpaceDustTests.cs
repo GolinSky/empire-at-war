@@ -23,7 +23,7 @@ namespace EmpireAtWar.Tests.Editor
         public void BattlePrefab_BindsDustAndItsRenderAssets()
         {
             GameObject root = AssetDatabase.LoadAssetAtPath<GameObject>(SCENE_CONTEXT_PATH);
-            MapLayoutView map = root.GetComponentInChildren<MapLayoutView>(true);
+            BattleMapBuilder map = root.GetComponentInChildren<BattleMapBuilder>(true);
             var mapProperties = new SerializedObject(map);
             var dust = (MapSpaceDust)mapProperties.FindProperty("spaceDust").objectReferenceValue;
             Assert.That(dust, Is.Not.Null, "Generated maps must initialize the ambient field.");

@@ -1179,7 +1179,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     ship.Status.IsDestroyed || !ship.TryGetFacade(out IUnitTypeFacade type) ||
                     !type.UnitTypeId.IsShip ||
                     !_faction.ShipFactionData.TryGetValue(type.UnitTypeId.ShipType, out FactionData data)) continue;
-                IHardPointModel[] engines = ship.Health().GetShipUnits(HardPointType.Engines);
+                IHardPointTarget[] engines = ship.Health().GetShipUnits(HardPointType.Engines);
                 bool enginesDestroyed = engines.Length > 0;
                 for (int e = 0; e < engines.Length && enginesDestroyed; e++) enginesDestroyed = engines[e].IsDestroyed;
                 if (!enginesDestroyed) continue;

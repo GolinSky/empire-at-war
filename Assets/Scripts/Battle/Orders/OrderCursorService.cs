@@ -18,11 +18,11 @@ namespace EmpireAtWar.Battle.Orders
         private readonly ISelectionService _selectionService;
         private readonly IShipAbilityTargeting _abilities;
         private readonly SuperWeaponTargetingModel _superWeapons;
-        private readonly UnitActionTargetingModel _targeting;
+        private readonly PendingOrder _targeting;
 
         public OrderCursorService(IHoveredEntityObserver hover, ILocalPlayer localPlayer,
             ISelectionService selectionService, IShipAbilityTargeting abilities,
-            SuperWeaponTargetingModel superWeapons, UnitActionTargetingModel targeting, IPlayerRegistry players,
+            SuperWeaponTargetingModel superWeapons, PendingOrder targeting, IPlayerRegistry players,
             IPlayerOrderInputHandler orderInput, IPointerInput pointer, IUiHitTest uiHitTest)
         {
             _orderInput = orderInput;
@@ -44,7 +44,7 @@ namespace EmpireAtWar.Battle.Orders
                 return reserve.CanDeployPreview ? OrderCursor.None : OrderCursor.Invalid;
 
             bool hasHovered = _hover.TryGetHovered(out IEntity hovered);
-            UnitActionId? pending = _targeting.Pending;
+            UnitOrderAction? pending = _targeting.Pending;
             bool isArmed = _superWeapons.Pending != null || _abilities.IsWaitingForTarget || pending != null;
             if (isArmed && _uiHitTest.IsOverUi(_pointer.Position)) return OrderCursor.None;
 
@@ -55,15 +55,15 @@ namespace EmpireAtWar.Battle.Orders
                     ? OrderCursor.Invalid : OrderCursor.AbilityTarget;
             switch (pending)
             {
-                case UnitActionId.AttackMove:
+                case UnitOrderAction.AttackMove:
                     return _orderInput.CanIssueAttackMove(_pointer.Position) ? OrderCursor.AttackMove : OrderCursor.Invalid;
-                case UnitActionId.Attack:
+                case UnitOrderAction.Attack:
                     return OrderCursor.Attack;
-                case UnitActionId.Guard:
+                case UnitOrderAction.Guard:
                     return hasHovered && _localPlayer.IsFriendly(hovered.Owner) &&
                            !hovered.TryGetFacade(out ISelectionFacade _)
                         ? OrderCursor.Invalid : OrderCursor.Guard;
-                case UnitActionId.WaypointMove:
+                case UnitOrderAction.WaypointMove:
                     return OrderCursor.Waypoint;
                 case null:
                     return hasHovered && IsEnemy(hovered) && HasAttacker() ? OrderCursor.Attack : OrderCursor.None;

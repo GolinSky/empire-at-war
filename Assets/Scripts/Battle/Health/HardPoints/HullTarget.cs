@@ -4,7 +4,7 @@ using UnityEngine;
 namespace EmpireAtWar.Battle.Health
 {
     /// <summary>A whole-hull aim point for units without destructible subsystems.</summary>
-    public sealed class HullTarget : IHardPointModel
+    public sealed class HullTarget : IHardPointTarget
     {
         private readonly HealthModel _health;
         private readonly Transform _transform;

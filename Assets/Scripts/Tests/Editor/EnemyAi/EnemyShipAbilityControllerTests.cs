@@ -418,8 +418,8 @@ namespace EmpireAtWar.Tests.Editor
                 _shieldPercentage = shieldPercentage;
             }
 
-            public IHardPointModel[] GetShipUnits(HardPointType hardPointType) =>
-                Array.Empty<IHardPointModel>();
+            public IHardPointTarget[] GetShipUnits(HardPointType hardPointType) =>
+                Array.Empty<IHardPointTarget>();
         }
     }
 }

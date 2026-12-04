@@ -23,7 +23,7 @@ namespace EmpireAtWar.Tutorial.Hints
 
         private void HandleOrderIssued(UnitOrder order)
         {
-            bool isMove = order.Action == UnitActionId.Move || order.Action == UnitActionId.AttackMove;
+            bool isMove = order.Action == UnitOrderAction.Move || order.Action == UnitOrderAction.AttackMove;
             if (isMove && _player.IsLocal(order.Issuer) && !_vision.IsVisible(_player.Id, order.Point)) IsMet = true;
         }
 

@@ -4,14 +4,14 @@ using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Battle.Entities.SpaceStations
 {
-    public class PlayerService : IInitializable, ILateDisposable, IStationSpawner
+    public class StationSpawner : IInitializable, ILateDisposable, IStationSpawner
     {
         private readonly SpaceStationFactory _spaceStationFactory;
         private readonly IMapModelObserver _mapModel;
         private readonly IPlayerRegistry _playerRegistry;
         private readonly PlayerSlot _owner;
 
-        public PlayerService(
+        public StationSpawner(
             SpaceStationFactory spaceStationFactory,
             IMapModelObserver mapModel,
             IPlayerRegistry playerRegistry,

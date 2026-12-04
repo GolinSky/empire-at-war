@@ -151,12 +151,12 @@ namespace EmpireAtWar.Battle.Combat
             return duration;
         }
 
-        public virtual void Attack(TargetGroup attackData, IHardPointModel hardPointModel)
+        public virtual void Attack(TargetGroup attackData, IHardPointTarget hardPointModel)
         {
             TryAttack(attackData, hardPointModel);
         }
 
-        protected bool TryAttack(TargetGroup attackData, IHardPointModel hardPointModel) =>
+        protected bool TryAttack(TargetGroup attackData, IHardPointTarget hardPointModel) =>
             CanEngage(attackData.TargetClass) &&
             _attackCoordinator.BeginSequence(WeaponPresenter, this, attackData, hardPointModel);
 
@@ -210,7 +210,7 @@ namespace EmpireAtWar.Battle.Combat
         /// Fires one shot. Combat times it from the shot prefab's flight rule and lands it on schedule; drawing it is
         /// best effort, so a shot with no free visual still fires, hits and can be intercepted.
         /// </summary>
-        internal void EmitScheduledShot(TargetGroup attackData, IHardPointModel hardPointModel, int sequenceGeneration,
+        internal void EmitScheduledShot(TargetGroup attackData, IHardPointTarget hardPointModel, int sequenceGeneration,
             float lateSeconds = 0f)
         {
             if (!_sequence.IsEmitting(sequenceGeneration))

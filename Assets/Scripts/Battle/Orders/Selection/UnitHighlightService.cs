@@ -60,7 +60,7 @@ namespace EmpireAtWar.Battle.Orders
 
         private void HandleOrder(UnitOrder order)
         {
-            if (order.Action != UnitActionId.Attack || !_localPlayer.IsLocal(order.Issuer) ||
+            if (order.Action != UnitOrderAction.Attack || !_localPlayer.IsLocal(order.Issuer) ||
                 order.Target == null || !_localPlayer.IsHostile(order.Target.Owner) ||
                 order.Target.Status.IsDestroyed || !order.Target.Status.HasUnits ||
                 order.Target.IsHiddenByFog() ||

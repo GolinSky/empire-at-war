@@ -18,7 +18,7 @@ namespace EmpireAtWar.Platform.Input
         private readonly IPointerInput _pointerInput;
         private readonly IUiHitTest _uiHitTest;
         private readonly IShipAbilityTargeting _abilities;
-        private readonly UnitActionTargetingModel _targeting;
+        private readonly PendingOrder _targeting;
         private readonly SuperWeaponTargetingModel _superWeapons;
 
         private readonly MouseDragState _drag = new MouseDragState();
@@ -49,7 +49,7 @@ namespace EmpireAtWar.Platform.Input
         public event Action DragCanceled;
 
         public PointerGestures(IPointerInput pointerInput, IUiHitTest uiHitTest, InputActionsProvider provider,
-            IShipAbilityTargeting abilities, UnitActionTargetingModel targeting, SuperWeaponTargetingModel superWeapons)
+            IShipAbilityTargeting abilities, PendingOrder targeting, SuperWeaponTargetingModel superWeapons)
         {
             _battle = provider.Actions.Battle;
             _pointerInput = pointerInput;

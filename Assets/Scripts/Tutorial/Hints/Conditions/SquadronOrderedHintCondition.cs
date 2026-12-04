@@ -24,8 +24,8 @@ namespace EmpireAtWar.Tutorial.Hints
         private void HandleOrderIssued(UnitOrder order)
         {
             if (!_player.IsLocal(order.Issuer) ||
-                order.Action != UnitActionId.Move && order.Action != UnitActionId.AttackMove &&
-                order.Action != UnitActionId.WaypointMove) return;
+                order.Action != UnitOrderAction.Move && order.Action != UnitOrderAction.AttackMove &&
+                order.Action != UnitOrderAction.WaypointMove) return;
             foreach (IEntity entity in _selection.PlayerSelectionContext.Entities)
                 if (entity.TryGetFacade(out IUnitTypeFacade unit) && unit.UnitTypeId.IsSquadron) IsMet = true;
         }

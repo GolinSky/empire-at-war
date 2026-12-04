@@ -334,7 +334,7 @@ namespace EmpireAtWar.Tests.Editor
                 IsDestroyed = isDestroyed;
             }
 
-            public IHardPointModel[] GetShipUnits(HardPointType type) => Array.Empty<IHardPointModel>();
+            public IHardPointTarget[] GetShipUnits(HardPointType type) => Array.Empty<IHardPointTarget>();
 
             public void Destroy()
             {

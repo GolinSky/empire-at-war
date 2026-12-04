@@ -101,7 +101,7 @@ namespace EmpireAtWar.Battle.Combat
         }
 
         public bool BeginSequence(IWeaponHitResolver owner, WeaponHardPoint hardPoint,
-            TargetGroup targetGroup, IHardPointModel target)
+            TargetGroup targetGroup, IHardPointTarget target)
         {
             if (!_owners.TryGetValue(owner, out int ownerGeneration))
                 throw new InvalidOperationException("Weapon must be registered before firing.");
@@ -179,7 +179,7 @@ namespace EmpireAtWar.Battle.Combat
         }
 
         public void ScheduleImpact(IWeaponHitResolver owner, TargetGroup targetGroup,
-            IHardPointModel target, float damage, DamageType damageType, float delay, IncomingMissile missile,
+            IHardPointTarget target, float damage, DamageType damageType, float delay, IncomingMissile missile,
             float expectedLoss = 0f)
         {
             if (!_owners.ContainsKey(owner))
@@ -495,7 +495,7 @@ namespace EmpireAtWar.Battle.Combat
         private struct SequenceRecord
         {
             public IWeaponHitResolver Owner;
-            public IHardPointModel Target;
+            public IHardPointTarget Target;
 
             public WeaponHardPoint HardPoint;
             public TargetGroup TargetGroup;
@@ -514,7 +514,7 @@ namespace EmpireAtWar.Battle.Combat
         private struct ImpactRecord
         {
             public IWeaponHitResolver Owner;
-            public IHardPointModel Target;
+            public IHardPointTarget Target;
 
             public TargetGroup TargetGroup;
             public IncomingMissile Missile;

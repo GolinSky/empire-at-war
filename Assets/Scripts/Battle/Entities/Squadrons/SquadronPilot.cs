@@ -39,7 +39,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         private readonly Vector3[] _aimPositions;
         private int _cachedSlotCount;
         private Transform _escortAnchor;
-        private readonly List<IHardPointModel> _aimUnits = new List<IHardPointModel>();
+        private readonly List<IHardPointTarget> _aimUnits = new List<IHardPointTarget>();
 
         private Mode _mode = Mode.Loiter;
         private Vector3 _destination;

@@ -59,7 +59,7 @@ namespace EmpireAtWar.Tests.Editor
         public void MapAndMinimapHavePersistedHazardBindingsAndRenderBelowFog()
         {
             var scene = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/View/LifetimeScopes/SceneContext.prefab");
-            MapLayoutView map = scene.GetComponentInChildren<MapLayoutView>(true);
+            BattleMapBuilder map = scene.GetComponentInChildren<BattleMapBuilder>(true);
             var mapSerialized = new SerializedObject(map);
             Assert.That(mapSerialized.FindProperty("hazardPrefab").objectReferenceValue, Is.TypeOf<HazardCloudView>());
             var effects = scene.GetComponentInChildren<HazardEffectsView>(true);

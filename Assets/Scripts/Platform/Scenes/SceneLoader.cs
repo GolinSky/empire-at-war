@@ -10,10 +10,10 @@ using LifetimeScope = global::VContainer.Unity.LifetimeScope;
 
 namespace EmpireAtWar.Platform.Scenes
 {
-    public class SceneService : ISceneService, IInitializable, ILateDisposable
+    public class SceneLoader : ISceneService, IInitializable, ILateDisposable
     {
         private const float MIN_SCENE_PROGRESS = 0.88f;
-        private static readonly ProfilerMarker LOADING_SCENE_MARKER = new ProfilerMarker("SceneService.LoadLoadingScene");
+        private static readonly ProfilerMarker LOADING_SCENE_MARKER = new ProfilerMarker("SceneLoader.LoadLoadingScene");
 
         private readonly SceneData _sceneModel;
         private readonly ProjectScope _projectScope;
@@ -28,7 +28,7 @@ namespace EmpireAtWar.Platform.Scenes
 
         public bool IsSceneLoaded => _asyncOperation != null && _asyncOperation.progress > MIN_SCENE_PROGRESS;
 
-        public SceneService(SceneData sceneModel, ProjectScope projectScope, OnlineRecoveryProgress recovery)
+        public SceneLoader(SceneData sceneModel, ProjectScope projectScope, OnlineRecoveryProgress recovery)
         {
             _sceneModel = sceneModel;
             _projectScope = projectScope;

@@ -21,8 +21,8 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
     {
         private IHangarData _data;
         private IHealthModelObserver _health;
-        private readonly List<(IHardPointModel Unit, Action Handler)> _hangarUnits =
-            new List<(IHardPointModel Unit, Action Handler)>();
+        private readonly List<(IHardPointTarget Unit, Action Handler)> _hangarUnits =
+            new List<(IHardPointTarget Unit, Action Handler)>();
 
         [SerializeField] private Transform launchPoint;
         [SerializeField] private HardPoint hangarHardPoint;
@@ -73,7 +73,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             }
 
             bool hasLaunchHangar = false;
-            foreach (IHardPointModel unit in _health.GetShipUnits(HardPointType.Hangar))
+            foreach (IHardPointTarget unit in _health.GetShipUnits(HardPointType.Hangar))
             {
                 hasLaunchHangar |= unit.Transform == hangarHardPoint.transform;
                 if (bayHardPoints.Length == 0)
@@ -103,7 +103,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             }
         }
 
-        private void TrackHangarHealth(IHardPointModel unit, Action handler)
+        private void TrackHangarHealth(IHardPointTarget unit, Action handler)
         {
             unit.OnHardPointHealthChanged += handler;
             _hangarUnits.Add((unit, handler));
@@ -142,7 +142,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             RecordHangar("hangarReleased", -1);
             if (isDestroyable)
             {
-                foreach ((IHardPointModel unit, Action handler) in _hangarUnits)
+                foreach ((IHardPointTarget unit, Action handler) in _hangarUnits)
                 {
                     unit.OnHardPointHealthChanged -= handler;
                 }
@@ -190,7 +190,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         {
             bool wasOperational = Model.IsOperational;
             bool hasLiveHangar = false;
-            foreach ((IHardPointModel unit, Action handler) in _hangarUnits)
+            foreach ((IHardPointTarget unit, Action handler) in _hangarUnits)
                 hasLiveHangar |= !unit.IsDestroyed;
             if (hasLiveHangar) Model.Resume();
             else Model.Shutdown();
