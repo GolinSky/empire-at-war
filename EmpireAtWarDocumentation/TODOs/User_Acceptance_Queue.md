@@ -714,3 +714,24 @@ created: "2026-10-29\r"
 - [ ] [[Review/Bugs/Shield_And_Beam_Vfx_Fixes]] — Laser beam ability (e.g. Xyston superlaser) on a shielded ship: rings and contact flare last the whole beam; no repeated shield-hit sound.
 - [ ] [[Review/Bugs/Shield_And_Beam_Vfx_Fixes]] — Zoomed-out camera: laser beams read as their colour (blue, red, Executor) with no thin white line or shimmer.
 - [ ] [[Review/Bugs/Shield_And_Beam_Vfx_Fixes]] — Tractor beam: wide, soft, see-through white glow, no inner line; clearly not a laser.
+
+## Clean Architecture Refactor W7
+
+- [ ] [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves]] — Skirmish vs AI: stations and defense platforms fire at contacts as soon as radar sees them; AI builds as before (pipelines, per-type queue limits).
+- [ ] [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves]] — Fighter Coordination (+15% speed, +20% accuracy for nearby squadrons) and Sensor Jamming (−20% enemy accuracy) feel unchanged; values now in `ShipAbilityCatalog.asset`.
+- [ ] [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves]] — Skirmish setup and online lobby: credits slider 5000–30000, default 12000 (now read from `EconomyData.asset`). Load a save with stations, mines, platforms, ships and squadrons: it restores (asset keys now from `*Assets` classes).
+
+## Clean Architecture Refactor W8
+
+- [ ] [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves]] — W8-b skirmish vs AI: human cannot buy a second station at main level 1, can at level 2; AI buys its second station only from level 2 (fleet plan, wing patrol and surplus buying still start at level 2, now from `StationLevelData.asset`).
+- [ ] [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves]] — W8-c two-PC survival: the client sees defeat only when the host does (client keeps playing while the host still has a station).
+- [ ] [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves]] — W8-d skirmish vs AI (+ quicksave/load, cheats, two-PC takeover): losing a ship, mine, platform, site facility or second station returns capacity, structure slot, capture site and second-station upgrade refund as before; also after load, for cheat spawns, and after an AI takeover (a facility destroyed right at takeover does not free a site holding a new facility).
+- [ ] [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves]] — W8-e pause menu offline and online: open/close (offline pauses and restores the prior state), resume, restart, exit to menu all work.
+- [ ] [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves]] — W8-f two-PC + survival: pause, fast speed, host-left exit (client lands in the menu at normal speed), loading a save from the pause menu, and client catch-up keep game speed right.
+- [ ] [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves]] — W8-g skirmish vs AI: "Enemy fleet approaching" (notification and voice) does not repeat after a pause; same 20 s spacing in play.
+- [ ] [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves]] — W8-h skirmish vs AI: ship sounds and voices sound as before at normal and fast speed, none queue up during pause; orbital (superweapon) shots are heard at the target like other world sounds (quiet when the target is off-screen or hidden).
+- [ ] [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves]] — W8-i Settings → Gameplay: DIAGNOSTICS section with "Write battle log files" and "Detailed console logs" (both On by default, tooltips show). Turn file logs off, play a skirmish: no new files in persistentDataPath/BattleTelemetry (or ShipNavigationFailures); turn on again: files return.
+- [ ] [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves]] — W8-j two-PC: two new builds (version 0.2.x) find each other in the lobby and play a match; an old 0.1.x build cannot see the new lobby.
+- [ ] [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves]] — W8-m launch: Steam join from an invite at launch opens the joining/lobby screen; rejoin after a drop shows the rejoin option; host-left returns to the online screen with the reason.
+- [ ] [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves]] — W8-o skirmish vs AI: every ship, squadron, mine, Tibanna station and platform mark shows on the minimap, moves with its unit, hides enemies outside vision or cloaked, and disappears when the unit dies (also for squadrons returning to hangars).
+- [ ] [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves]] — W8-l skirmish vs AI (with an AI ally): AI behaves as before; ally AI map markers (attack, defend, retreat, intel) keep their rhythm after a pause and after loading a save; the AI still reacts to enemy fleets it saw recently and forgets old sightings.

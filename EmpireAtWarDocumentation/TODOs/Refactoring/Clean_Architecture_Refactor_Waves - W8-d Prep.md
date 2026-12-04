@@ -10,7 +10,15 @@ created: 2026-12-03
 
 > [!done] Decision 2026-12-03 (user): Option A — shared entity facade death event raised where `OnRelease` / `Destroyed` are raised today; steps d0 (6 lock-in tests) → d1 facade → d2 ships → d3 mining facilities + platforms → d4 stations. Recorded in the parent plan, W8-d.
 
-Parent: [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves]] → `W8-d`. Source check 2026-12-03, read-only, while W4 moves files: **symbols are the reference**; paths = current location (may move in W4). Serena cross-file references returned only the declaring file during W4 (index stale), so the list comes from a full-text sweep of `Assets/Scripts` (production, Editor, Tests) and `Tools/*.cs`.
+> [!warning] Live check 2026-12-03 at `455e50904` (Serena references) — these win over the names below
+> - Still 21 sites: ships 4, mining facilities 6 + platforms 8 = 14, stations 3.
+> - `EnemyFactionController` no longer exists (W6-11): `Track(…)` ×4, `Adopt*`, `_platforms` (`HashSet<DefendPlatformEntity>`, read by `HasPlatformConstructing`) → `EnemyDeploymentService` (`Battle/EnemyAi/Controllers`); public `Adopt*` pass-throughs in `EnemyProductionService`.
+> - Paths: `Services/Saves/*` → `Platform/Saves/*` (`ReinforcementSaveSource`, `CaptureSitesSaveSource`, `BattleRestoreContext`, `AiProductionSaveSource`); `AbandonedPlayerTakeover` → `Platform/Networking`; `PlayerFactoryLookup` → `Battle/Players`; factories → `Battle/Entities/<Kind>/`. Cheats still in `Services/Cheats`.
+> - `SetupCrowdedBattle.cs` calls `ShipFactory.Create` directly (lines 106–115) and `ForceSpawnShipAtDefaultZone` (line 89).
+> - `TrackingShipFactory` still in `EnemyFactionControllerLifecycleTests` (fixture name unchanged). `IUnitDestroyedFacade` not created yet.
+> - TODO "User picks facade vs `HealthModel.OnDestroy`" is answered (Option A).
+
+Parent: [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves]] → `W8-d`. Brief: [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W8 Brief - 1]] (step d). Source check 2026-12-03, read-only, while W4 moves files: **symbols are the reference**; paths = current location (may move in W4). Serena cross-file references returned only the declaring file during W4 (index stale), so the list comes from a full-text sweep of `Assets/Scripts` (production, Editor, Tests) and `Tools/*.cs`.
 
 ## Result
 
@@ -139,6 +147,7 @@ Gaps — add **before d1** (lock today's behaviour; `Composition` fixture, reuse
 
 ## TODO
 
-- [ ] User picks facade event vs literal `HealthModel.OnDestroy` (Decision above).
-- [ ] Correct the group counts in the parent note's W8-d list (14 / 3) when W8-d starts.
+- [x] User picks facade event vs literal `HealthModel.OnDestroy` (Decision above): Option A.
+- [x] Correct the group counts in the parent note's W8-d list (14 / 3) when W8-d starts. Done 2026-12-03; Serena recount 21 (4 / 6+8 / 3) at W8-d start.
+- 2026-12-03: W8-d done — d0 `35ac46e0f` (6 lock-in tests, green before d1), d1 `a753a2e16`, d2 `cdbf797f3`, d3 `aac086e85`, d4 `3596956d7`; Composition 49/49 at wave end.
 - [ ] Verify `RegisterLifecycle` initialization order (view before `Entity`) before relying on the order notes.

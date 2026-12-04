@@ -38,6 +38,7 @@ tags:
 - W6: [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W6 Prep]] + [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W6 Prep - Classes]] — 17-step order; open: `UnitMiniMapMarks` → W8?, `OnlineMatchService` 3- vs 7-piece split, exception retargeting, H15 AI role words.
 - W8-d: [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W8-d Prep]] (decided: Option A).
 - W9: [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W9 Prep]] + [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W9 Prep - Project Organization]].
+- Briefs (live names at `455e50904`; Open items wait for the user): [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W7 Brief]] · [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W8 Brief - 1]] + [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W8 Brief - 2]] · [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W9 Brief]].
 
 ## Speed rules (W5 onward; user 2026-12-03)
 
@@ -236,48 +237,87 @@ Why: W4 took ~2 h, mostly fixed test cost (~15 s per category pass + ~60 s `Comp
 
 - Each step: one commit per class — the split plus the reflection-test updates it needs (was two commits per class; ~14 commits saved). Same behaviour.
 - Before the first AI split: one `Tools/BattleAudit` baseline run (user); after the last AI split: one comparison run. Not per class.
-- [ ] `WeaponComponent` (Q7 conditions) · [ ] `Squadron` → order runner + pace · [ ] `ShipOrderRunner` extractions (no formula merge) · [ ] `EnemyFactionController` → production / deployment / rules · [ ] `EnemyStrategicContextBuilder` (10 classes) and the 3 other AI files > 1,300 lines · [ ] `UnitOrderService` · [ ] `CaptureSitesSystem` (build selection split out, stays in Battle; the `*System → *Service` rename and plain-class change are NOT approved — skip until the user decides) · [ ] `ThreatNotifier`, `SkirmishScreenText` (static text helper out of `SkirmishUi`), battle-wide `UnitMiniMapMarks` · [ ] `OnlineMatchService` (7 classes) · [ ] `ReinforcementService` (authority vs drag, both in Battle) · [ ] `SettingsRouteUiController`, `SimulationResetService`, `PerformanceAnalyticsSampler`, `HangarComponent`.
+- [x] `WeaponComponent` (Q7 conditions) · [x] `Squadron` → order runner + pace · [x] `ShipOrderRunner` extractions (no formula merge) · [x] `EnemyFactionController` → production / deployment / rules · [x] `EnemyStrategicContextBuilder` (10 classes) and the 3 other AI files > 1,300 lines · [x] `UnitOrderService` · [x] `CaptureSitesSystem` (build selection split out, stays in Battle; the `*System → *Service` rename and plain-class change are NOT approved — skip until the user decides) · [x] `ThreatNotifier`, `SkirmishScreenText` (static text helper out of `SkirmishUi`); `UnitMiniMapMarks` → W8-o · [x] `OnlineMatchService` (reduced: 3 pieces) · [x] `ReinforcementService` (authority vs drag, both in Battle) · [x] `SettingsRouteUiController`, `PerformanceAnalyticsSampler`, `HangarComponent`; `SimulationResetService` → W5-f.
 - User decisions 2026-12-03 (W6 prep questions): `UnitMiniMapMarks` → W8-o (behaviour, not a split); `OnlineMatchService` reduced split (`OnlineTransport`, `ReconnectClient`, `ReconnectHost`; lobby + launcher stay in the facade), after W5-g; AI names with `Enemy` prefix + role words and the 2 extra holders `EnemyGroupForces`, `EnemyWingAssignments` approved; `FindReplacement` stays in `ShipOrderRunner`; `SquadronOrderFacade` forwards through `Squadron`; `SimulationResetService` (W5-f) and `MarkerInputController` out of W6.
   - Exception lines: W5 runs first and removes the `ReinforcementService` (8) / `OnlineMatchService` (3) lines. Any line that survives W5 may be renamed to the new class in the split commit (same edge, new type name, as in W3); a genuinely new edge still stops and asks.
 - Verify (wave end, once): union `Combat,Ships,Squadrons,Navigation,Balance,EnemyAi,Economy,GameFlow,BattleInput,Capture,Networking,Audio,Ui,Core,Composition` + dependency test — no full suite (user). User (wave end): one skirmish vs AI + the BattleAudit comparison.
+- **Evidence 2026-12-03 (code done; user checks open):**
+  - Commits: `455e50904` (steps 1–11 as one, first commit was blocked), `d47c92255` (12), `00ec79d38` (13), `dd66f6f51` (14), `cff68ab8d` `1e79355d7` `ff012a56e` `8ffb9f49f` (15.1–15.4), `d459ad0ac` (15.5–15.11, 16, 17 together, user asked), `f28e71e47` (test fixes).
+  - All 17 steps done (`SimulationResetService`, `MarkerInputController`, `UnitMiniMapMarks` out by decision). Line counts: `EnemyStrategicContextBuilder` 4,013 → 1,563; `EnemyProductionStrategy` 1,960 → 791; `EnemyTaskForceExecutor` 1,537 → 423; `EnemySquadronCommander` 1,347 → 409; `WeaponComponent` 1,380 → 973; `OnlineMatchService` 1,018 → 895; `Squadron` 901 → ~400.
+  - Tests: 15 categories, 4,808 run; first pass 16 failures, all W5-b fake leftovers (`SquadronTargetSelectorTests` target fakes without `HealthObserverFacade` ×15; `GravityWellOrderNotifierTests` fake reading its throwing `Status`), fixed in `f28e71e47`, reruns `Squadrons` 270/270 + fixture 1/1. `DependencyDirectionTests` 4/4. No exception-list change; no new edges.
+  - Deviations kept in the owner (shared mutable state, behaviour risk): surplus buying in `EnemyProductionStrategy`; marker fields + `_lastOrderPoint` in the executor; reconnect-client flow + `ClearRecovery` in `OnlineMatchService`; `FindFocusEnemy` / own `RequestDefense` writers and `UpdateArmadaSituation` in the builder. `EnemyDeploymentService` built inside `EnemyProductionService` (not registered). Step 15 order: FleetSituation before PoolZones.
+  - Lifecycle marker renamed: `EnemyFactionController.<Phase>()` → `EnemyProductionService.<Phase>()`.
+  - W7 inputs: one-line helper copies marked `// W7:` (`PlanarDistance`, `PlanarDistanceSquared`, `EVEN_FIGHT`, `IsAlive`, `VerifiedSteamId`, `RecordStabilityEvent`, `GetTradeCorrection`, `RateAgainstArmada`, `CentrePosition`, `PriorityConstructionPending`).
+  - Open user checks: one skirmish vs AI; BattleAudit comparison (no pre-step-11 commit exists; nearest baseline `937a9a941` also lacks steps 1–10); two-PC session for `OnlineMatchService`.
 
 ### W7 — Rules and helpers that exist twice and already agree (move only)
+
+- Brief: [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W7 Brief]]. Source lists: [[TODOs/Refactoring/Clean_Architecture_Review/Q8_Todo_Review_Sweep - Lists]] (no W7 prep note).
 
 - [ ] One `AddBaseTarget` for the radar → weapon rule (4 entities); `HangarCapacity.MaxLaunched` (6 places; cap 0 as decided); shared purchase limits for the checks human and AI really share (the intended human/AI differences stay separate); `DefendPlatform` + `MiningFacility` shared pieces; `EstimateLoss` moved unchanged; the 3 live ability constants into settings assets; starting-credits range into `EconomyData`.
 - [ ] Enum mappings: one per enum; explicit maps for parallel enums. `UnitRequest.Id` strings and persisted enum values unchanged.
 - [ ] Static helpers: move the ~127 non-private ones; merge private static helpers with identical bodies into one shared helper (list from Q8 Lists; compare bodies before merging).
 - Verify (wave end, once): `Economy`, `Squadrons`, `Combat`, `Balance` + categories of touched helper callers. Any case where the two copies differ is NOT merged here (compare bodies while editing, not by test runs).
+- 2026-12-03 evidence (W7 partly done; stays active):
+  - Commits `17c62eec9` … `6c6405a92`, 24 W7 commits; each compiled.
+    - Step 1: `IWeaponComponent.AddBaseTarget`. The first edit dropped `[Inject]` on `WeaponComponent.Construct` (station spawn NRE in game); fixed in the same commit, `Composition` 43/43.
+    - Step 2: `PurchaseLimits`. Step 3: `HealthLossEstimate`. Step 4: Fighter Coordination / Sensor Jamming values moved to `ShipAbilityCatalog.asset`.
+    - Step 6, enum keys: `DefendPlatformAssets` (AI satellites), `MiningFacilityAssets.GetDataKey/GetViewKey`, `ShipAssets`, `SquadronAssets`, `SpaceStationAssets`. Maps: `SkirmishOccupantDifficulty`, `SurvivalFactionOptions`.
+    - Step 7: own-class statics → `private`, test-only statics → `internal` (11 feature commits); 3 identical `IsAlive` copies → `OrderEntityStatus`.
+  - Step 5 done after the user's answer: `5a437ecb1`, starting credits in `EconomyData` via `IStartingMoneyData`.
+    - Reran Economy 150, Ui 454, GameFlow 238, Networking 139, Audio 139, Capture 125, Composition 43: all green. `DependencyDirectionTests` 4/4; exception list unchanged.
+  - Step 7 completed after the user's "name and move": commits `0284e8e67` … `ccd0def79`. Cross-class statics now live in named static homes, one commit per feature (list in the brief). 17 identical `PlanarDistance` copies and 5 identical `PlanarDistanceSquared` copies merged into `EnemyZoneGeometry`. A few statics were kept on purpose (reasons in the brief).
+    - Tests rerun: 17 categories, 5,237 tests, 5,236 passed.
+    - 1 failure belongs to W8-b: `EnemyFactionControllerLifecycleTests.SecondStation_RefundsAnUnsupportedUpgrade_AndKeepsAnUnplaceableStationQueued(False)`, null `StationLevelData` in `EnemyFactionModel.HasSecondStationLevel`. W8 fixed it in `05a35843b`; the fixture passes 44/44 (W8's run).
+    - `DependencyDirectionTests` 4/4; exception list unchanged.
+  - Commit hygiene: `3765619eb` swept in uncommitted W8-b edits (directory-path commit). W8 fixed it in `3ace7ce47`. Since then W7 commits use explicit file lists.
+  - Remaining: the brief's Open questions only.
+  - Tests: 17 categories, 5,223 tests (Combat 415, Health 473, Ships 645, Squadrons 270, Abilities 309, Economy 149, EnemyAi 945, Balance 74, Ui 454, BattleInput 503, Audio 139, Capture 125, Composition 43, GameFlow 238, Networking 139, Map 139, Core 163), all green after `6c6405a92`.
+    - Abilities had 14 pre-existing W5-b fake failures (`HarmonicBombTests`, `SuperWeaponTests` missing `HealthObserverFacade`); fixed in `6c6405a92`, rerun 309/309.
+    - `DependencyDirectionTests` 4/4. The proposed exception list equals the current one: no new violation, nothing regenerated.
+  - User checks: see `TODOs/User_Acceptance_Queue.md` → W7.
 
 ### W8 — Behaviour changes (one per step; each needs user acceptance)
+
+- Brief: [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W8 Brief - 1]] + [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W8 Brief - 2]]. Prep: [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W8-d Prep]] (W8-d only).
 
 - Speed: implement all steps one after another (one commit each, compile only); write each step's acceptance line into `TODOs/User_Acceptance_Queue.md` as it lands; tests once at wave end. The user accepts in one pass: one skirmish, one survival, and one two-PC session covering W8-c, W8-f and W8-j together. A failed gate → fix commit, re-check only that gate.
 
 - ~~W8-a Host rejects locked-unit purchases~~ — **dropped by the user (2026-12-02): do not change current business logic.** No unlock check is added on the purchase path.
-- [ ] W8-b Second station needs main level 2 for human and AI, from data.
-- [ ] W8-c Survival defeat decided by the host only. Two-PC check.
-- [ ] W8-d Death events and factories, in one buildable step per entity kind: every subscriber of `OnRelease` / `Destroyed` on a unit or structure moves to the health death event, then the factory returns `IEntity`. Ships first, structures second. Station death timing stays as it is.
+- [x] W8-b Second station needs main level 2 for human and AI, from data.
+- [x] W8-c Survival defeat decided by the host only. Two-PC check.
+- [x] W8-d Death events and factories, in one buildable step per entity kind: every subscriber of `OnRelease` / `Destroyed` on a unit or structure moves to the health death event, then the factory returns `IEntity`. Ships first, structures second. Station death timing stays as it is.
   - Full subscriber list (grep 2026-12-02, 21 sites; the first draft listed 10 because the main agent's own command cut the output):
     - Ships (4): `EnemyFactionController.cs:942`, `CheatService.cs:124`, `ShipReinforcementPlacement.cs:64`, `ReinforcementSaveSource.cs:76`.
-    - Mining facilities and platforms (13): `EnemyFactionController.cs:962,987`; `SiteFacilityBuilder.cs:82,89,101`; `CheatWorldService.cs:87`; `AbandonedPlayerTakeover.cs:153,158`; `MiningFacilityReinforcementPlacement.cs:51`; `DefendPlatformReinforcementPlacement.cs:51`; `CaptureSitesSaveSource.cs:49,56`; `ReinforcementSaveSource.cs:104,111`.
-    - Space stations, event `Destroyed` (4): `EnemyFactionController.cs:978`; `SecondStationReinforcementPlacement.cs:51`; `ReinforcementSaveSource.cs:94`.
+    - Mining facilities and platforms (14; first draft said 13): `EnemyFactionController.cs:962,987`; `SiteFacilityBuilder.cs:82,89,101`; `CheatWorldService.cs:87`; `AbandonedPlayerTakeover.cs:153,158`; `MiningFacilityReinforcementPlacement.cs:51`; `DefendPlatformReinforcementPlacement.cs:51`; `CaptureSitesSaveSource.cs:49,56`; `ReinforcementSaveSource.cs:104,111`.
+    - Space stations, event `Destroyed` (3; first draft said 4): `EnemyFactionController.cs:978`; `SecondStationReinforcementPlacement.cs:51`; `ReinforcementSaveSource.cs:94`.
   - **Decision (user, 2026-12-03): Option A** from [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W8-d Prep]]. Do NOT move handlers to `HealthModel.OnDestroy` (it fires later: second-station slot would free after the upgrade refund and loss record; a torn-down capture-site facility hit late could free a rebuilt site). Instead add one death event on the shared entity facade, raised exactly where `OnRelease` / `Destroyed` are raised today (same cases, same order); factories then return `IEntity`.
     - Steps: d0 six Composition tests that lock today's behaviour (list in the prep note) → d1 facade event → d2 ships → d3 mining facilities + defend platforms → d4 space stations. One commit each; tests at wave end per Speed rules.
     - Prep note corrections: 21 sites confirmed; subtotals are mining facilities/platforms 14, stations 3; `Tools/Performance/SetupCrowdedBattle.cs` (`AdoptShip` with concrete `Ship`) changes with the factory return type.
   - These handlers release reinforcement capacity, free structure slots and clear capture-site facilities. **Behaviour check required per site:** the handler must fire in exactly the cases it fires today (death vs ordinary release, save-restore re-subscription, takeover). Re-run the grep with Serena before starting; a missed subscriber leaks capacity silently.
-- [ ] W8-e Pause menu calls the battle directly (analytics event kept).
-- [ ] W8-f Battle orchestrator is the only `Time.timeScale` writer. Two-PC check.
-- [ ] W8-g "Enemy fleet approaching" quiet period on battle time (both copies).
-- [ ] W8-h Ship sound cooldowns into the SFX service on game time; orbital shots through the world sound service.
-- [ ] W8-i Diagnostics settings group: logs and telemetry toggles, default on.
-- [ ] W8-j Message namespaces changed once. Needs **both** a protocol bump (4 → 5) and an app version bump in the same release: Steam lobby discovery filters by `Application.version` (`SteamPlatform.cs:161`), and a renamed hello message fails before the protocol check, so old and new builds must not meet in a lobby.
+- [x] W8-e Pause menu calls the battle directly (analytics event kept).
+- [x] W8-f Battle orchestrator is the only `Time.timeScale` writer. Two-PC check.
+- [x] W8-g "Enemy fleet approaching" quiet period on battle time (both copies).
+- [x] W8-h Ship sound cooldowns into the SFX service on game time; orbital shots through the world sound service.
+- [x] W8-i Diagnostics settings group: logs and telemetry toggles, default on.
+- [x] W8-j Message namespaces changed once. Needs **both** a protocol bump (4 → 5) and an app version bump in the same release: Steam lobby discovery filters by `Application.version` (`SteamPlatform.cs:161`), and a renamed hello message fails before the protocol check, so old and new builds must not meet in a lobby.
 - [ ] W8-k Arc-tracking mode deleted — only after the user accepts the pursuit trial.
-- [ ] W8-l AI marker timing on `BattleClock` (approved earlier; timers change base).
-- [ ] W8-o `UnitMiniMapMarks`: one battle-wide minimap-mark service replaces the per-entity `MiniMapUnitMarkerPresenter` (from W6, user 2026-12-03). Changes marker add timing, slow-tick spread and marker order → user checks the minimap. Removes the 3 `EntityInstaller`/`MiningFacilityInstaller → MarkType, MiniMapUnitMarkerPresenter` exception lines.
-- [ ] W8-m First menu screen at launch decided only in `MainMenuOrchestrator` (online join / rejoin / host-left cases move there).
+- [x] W8-l AI marker timing on `BattleClock` (approved earlier; timers change base). 2026-12-03 stop: intel sightings were stamped with `Time.time`, so marker checks alone would mix clocks. User 2026-12-04: move the intel clock → `688399a02`: all 69 EnemyAi `Time.time` reads (31 files) → `BattleClock.CurrentElapsed` (marker classes use the injected clock); `EnemyAiTelemetry` keeps Unity `Time.time` stamps for BattleAudit. EnemyAi 947/947, Composition 49/49.
+- [x] W8-o `UnitMiniMapMarks`: one battle-wide minimap-mark service replaces the per-entity `MiniMapUnitMarkerPresenter` (from W6, user 2026-12-03). Changes marker add timing, slow-tick spread and marker order → user checks the minimap. Removes the 3 `EntityInstaller`/`MiningFacilityInstaller → MarkType, MiniMapUnitMarkerPresenter` exception lines.
+- [x] W8-m First menu screen at launch decided only in `MainMenuOrchestrator` (online join / rejoin / host-left cases move there).
+- 2026-12-03 evidence (W8; k skipped; l done 2026-12-04 `688399a02`; plan stays active):
+  - Commits `3ace7ce47` … `64a3e902b` (19), each compiled: b `3ace7ce47` + `05a35843b`; c `20d1ab749`; d0 `35ac46e0f` (6 lock-in tests, green before d1), d1 `a753a2e16`, d2 `cdbf797f3`, d3 `aac086e85`, d4 `3596956d7`; e `8bcf280b2`; f `33746c2ed`; g `fa3cbd92e`; h `edb2945b1`; i `a4bf68b2b`; j `a3c9cea00`; m `a9820f342`; o `7c0d7536b`; wave-end fixes `64a3e902b`.
+  - Decisions taken (brief Open, user 2026-12-03): b — every AI level-2 gate reads `StationLevelData` (`AiFleetPlanLevel`, `AiWingPatrolLevel`, `AiSurplusShipLevel`, `SecondStationLevel`; second station data level 1 → 2); i — option B, two toggles; j — namespaces mirror the folders, protocol 5, `bundleVersion` 0.2.0.
+  - Notes: W8-d keeps `SpaceStation.Destroyed` as the facade event (timing unchanged); W8-h orbital shots are heard at the target, gated by the target owner's vision; W8-i dev-only CSVs keep their `#if`.
+  - Tests: Economy 153, Capture 126, EnemyAi 947, GameFlow 242, Abilities 309, Ships 645, Navigation 473, BattleInput 503, Ui 455, Audio 139, Networking 139, Core 163, Composition 49 — all green after 7 fixes (minimap facade registration bug, settings tooltip list, SFX test clock). `DependencyDirectionTests` 4/4; exception list −3 (W8-o), proposed == current.
+  - W7 ran in the same checkout: its `3765619eb` swept in part of W8-b; fixed by `3ace7ce47`.
+  - User checks: `TODOs/User_Acceptance_Queue.md` → W8.
 - ~~W8-n Merge `IWeaponReachFacade` into `IUnitCombatObserverFacade`~~ — **dropped by the user (2026-12-02). Both facades stay as they are.** Record of why: Source check 2026-12-02: today only ships and squadrons have `IUnitCombatObserverFacade` (`ShipCombatObserverFacade`); stations and platforms have `IWeaponReachFacade` (`StationaryAttackFacade.cs:10`). 25 call sites use `TryGetFacade<IUnitCombatObserverFacade>` as "is this a mobile combat unit", e.g. `EnemyPatrolSafety.cs:68,84,92`, `EnemyRecoveryAnchor.cs:149,157,169`, `EnemyStrategicContextBuilder.cs:3176,3239,3743,3828,3885`, `EnemyTaskForceExecutor.cs:517,539`, `FieldRepairService.cs:115`, `ShipThreatSense.cs:48`, `SquadronTargetSelector.cs:109`, `Squadron.cs:734`. One site already handles both on purpose (`EnemyStrategicContextBuilder.cs:3283–3284`). Giving stations the wider facade makes them pass those checks → AI, repair and threat behaviour changes. Conflicts with "do not change current business logic". Default: keep both facades; no merge.
 - Not scheduled (user triage): online quicksave; ship destruction sound. Later, outside this plan: AI scheduler stall, host trusting client numbers, sender replay risks.
 
 ### W9 — Rules and documentation
+
+- Brief: [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W9 Brief]].
 
 - Drafts ready: [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W9 Prep]] + [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W9 Prep - Project Organization]] (written mid-W4; re-check paths against the final tree before applying).
 - User decisions 2026-12-03:
