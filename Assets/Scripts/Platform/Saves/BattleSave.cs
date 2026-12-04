@@ -70,7 +70,7 @@ namespace EmpireAtWar.Platform.Saves
             UnitSave[] units, StructureSave[] structures) =>
             new BattleSave { header = header, setup = setup, camera = camera, units = units, structures = structures };
 
-        public string ToJson() => JsonUtility.ToJson(this, true);
+        public string ToJson() => JsonUtility.ToJson(this, false);
 
         /// <summary>Throws <see cref="ArgumentException"/> for malformed JSON.</summary>
         public static BattleSave FromJson(string json) => JsonUtility.FromJson<BattleSave>(json);
