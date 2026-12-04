@@ -310,7 +310,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(viewport.rect.height, Is.EqualTo(210f).Within(0.01f));
             Assert.That(cards.Any(card => card.gameObject.activeSelf && card.Request is SquadronUnitRequest), Is.True);
             Assert.That(cards.Any(card => card.gameObject.activeSelf && card.Request is ShipUnitRequest), Is.False);
-            var heroButton = FindTypeButton("Hero Strikecraft");
+            var heroButton = FindTypeButton(UnitLabels.Of(ShipClass.HeroStrikecraft));
             var heroIcon = (Image)new SerializedObject(heroButton).FindProperty("icon").objectReferenceValue;
             Assert.That(heroIcon.sprite, Is.Not.Null);
             Assert.That(cards.Any(card => card.Request is SquadronUnitRequest &&

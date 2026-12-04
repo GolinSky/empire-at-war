@@ -431,14 +431,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
                 foreach (var cards in cardsByClass)
                 {
                     ShipClass type = cards.Key;
-                    string label = type switch
-                    {
-                        ShipClass.HeroStrikecraft => "Hero Strikecraft",
-                        ShipClass.HeavyCruiser => "Heavy Cruiser",
-                        ShipClass.BattleCruiser => "Battle Cruiser",
-                        _ => type.ToString()
-                    };
-                    AddTypeFilterButton(label, type, cards.First().FactionData.Icon);
+                    AddTypeFilterButton(UnitLabels.Of(type), type, cards.First().FactionData.Icon);
                 }
             }
 

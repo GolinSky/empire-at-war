@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using EmpireAtWar.Battle.Economy;
+using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Base.Tooltip;
 
 namespace EmpireAtWar.Ui.Hud.Economy
@@ -44,7 +46,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
                 {
                     ResearchStat.Income => "Applies to income from facilities you own.",
                     ResearchStat.StationIncome => "Applies to your base and station income.",
-                    _ => $"{label} applies to: {string.Join(", ", effect.ShipClasses)}."
+                    _ => $"{label} applies to: {string.Join(", ", effect.ShipClasses.Select(UnitLabels.Of))}."
                 });
             }
 

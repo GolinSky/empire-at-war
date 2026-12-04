@@ -33,28 +33,11 @@ namespace EmpireAtWar.Ui.Base.Tooltip
 
         private static string Subtitle(UnitSheet sheet)
         {
-            var parts = new List<string> { ClassLabel(sheet.ShipClass) };
+            var parts = new List<string> { UnitLabels.Of(sheet.ShipClass) };
             foreach (UnitRole role in Enum.GetValues(typeof(UnitRole)))
-                if (role != UnitRole.None && (sheet.Roles & role) == role) parts.Add(RoleLabel(role));
+                if (role != UnitRole.None && (sheet.Roles & role) == role) parts.Add(UnitLabels.Of(role));
             return string.Join(SEPARATOR, parts);
         }
 
-        private static string ClassLabel(ShipClass shipClass) => shipClass switch
-        {
-            ShipClass.HeroStrikecraft => "Hero strikecraft",
-            ShipClass.HeavyCruiser => "Heavy cruiser",
-            ShipClass.BattleCruiser => "Battlecruiser",
-            _ => shipClass.ToString()
-        };
-
-        private static string RoleLabel(UnitRole role) => role switch
-        {
-            UnitRole.Dps => "DPS",
-            UnitRole.MissileSpecialist => "Missile specialist",
-            UnitRole.IonSpecialist => "Ion specialist",
-            UnitRole.AntiStrikecraft => "Anti-strikecraft",
-            UnitRole.AntiCapital => "Anti-capital",
-            _ => role.ToString()
-        };
     }
 }

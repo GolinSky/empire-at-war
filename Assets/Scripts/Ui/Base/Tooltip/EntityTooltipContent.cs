@@ -34,7 +34,7 @@ namespace EmpireAtWar.Ui.Base.Tooltip
             var stats = new List<TooltipStat>();
             string order = entity.TryGetFacade(out IUnitOrderObserverFacade orders)
                 ? $" · Order: {orders.CurrentOrder}" : "";
-            string status = $"Owner: {ownerName} · {entity.Status.ShipClass}{order}";
+            string status = $"Owner: {ownerName} · {UnitLabels.Of(entity.Status.ShipClass)}{order}";
             if (entity.TryGetFacade(out ICombatModifiersFacade combat))
             {
                 var modifiers = combat.Modifiers;

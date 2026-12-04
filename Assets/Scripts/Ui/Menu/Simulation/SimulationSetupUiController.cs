@@ -34,7 +34,7 @@ namespace EmpireAtWar.Ui.Menu.Simulation
             if (_ui == null)
             {
                 _ui = CreateUi<SimulationSetupUi>(); _ui.AssignPresenter(this);
-                _ui.Initialize(UNIT_CLASSES.Select(type => type.ToString()).Prepend("All types").ToArray());
+                _ui.Initialize(UNIT_CLASSES.Select(UnitLabels.Of).Prepend("All types").ToArray());
             }
             if (_launcher.Current != null) _draft.Load(_launcher.Current);
             _launcher.Pause();
