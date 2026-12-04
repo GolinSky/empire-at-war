@@ -171,7 +171,7 @@ namespace EmpireAtWar.Battle.Economy
                     _incomeBreakdown.Facilities += income;
                     _incomeBreakdown.FacilityResearchBonus += income - facility.BaseIncomeShare;
                 }
-                else if (stationMultiplier != 1f && (provider == this || provider is IStationIncomeProvider))
+                else if (stationMultiplier != 1f && (provider == this || provider is StationIncomeSource))
                 {
                     _incomeBreakdown.StationResearchBonus += income - income / stationMultiplier;
                 }

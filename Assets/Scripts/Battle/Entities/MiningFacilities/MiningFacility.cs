@@ -14,7 +14,7 @@ using VContainer.Internal;
 
 namespace EmpireAtWar.Battle.Entities.MiningFacilities
 {
-    public class MiningFacility : EntityView, IIncomeProvider,
+    public class MiningFacility : EntityView,
         IUnitExplosionFacade, IUnitDestroyedFacade, IInitializable, ILateDisposable
     {
         private TeamIncomeSource _teamIncome;
@@ -52,9 +52,6 @@ namespace EmpireAtWar.Battle.Entities.MiningFacilities
         {
             _unitExplosionService.Spawn(explosionHullRenderers, kind);
         }
-
-        /// <summary>One team member's share; every allied economy receives this amount.</summary>
-        public float Income => _teamIncome.Income;
 
         [Inject]
         private void Construct(

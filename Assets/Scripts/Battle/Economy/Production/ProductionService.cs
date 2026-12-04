@@ -9,12 +9,11 @@ using EmpireAtWar.Lifecycle;
 namespace EmpireAtWar.Battle.Economy
 {
     public class ProductionService : IProductionService, IInitializable, ILateDisposable,
-        IStationIncomeProvider, IObserver<ISelectionSubject>, ITickable
+        IObserver<ISelectionSubject>, ITickable
     {
         private readonly ISelectionService _selectionService;
         private readonly IWallet _wallet;
         private readonly IReinforcementPool _reinforcementPool;
-        private readonly IEconomyProvider _economyProvider;
         private readonly IProductionAccess _productionAccess;
         private readonly IEntityLocator _entities;
         private ISelectionContext _selectionContext;
@@ -35,7 +34,8 @@ namespace EmpireAtWar.Battle.Economy
         public event System.Action<ResearchType> ResearchCompleted;
         public event System.Action StationUpgraded;
 
-        public float Income => StationIncome.Get(_model.CurrentLevel, _research.StationIncomeMultiplier, _secondStation.IsBuilt);
+        /// <summary>This player's station income in its own economy.</summary>
+        public StationIncomeSource StationIncomeSource { get; }
 
         public ProductionService(
             ISelectionService selectionService,
@@ -60,7 +60,7 @@ namespace EmpireAtWar.Battle.Economy
             _selectionService = selectionService;
             _wallet = wallet;
             _reinforcementPool = reinforcementPool;
-            _economyProvider = economyProvider;
+            StationIncomeSource = new StationIncomeSource(model, research, secondStation, economyProvider);
             _productionAccess = productionAccess;
             _entities = entities;
         }
@@ -73,11 +73,10 @@ namespace EmpireAtWar.Battle.Economy
             }
 
             _selectionService.AddObserver(this);
-            _economyProvider.AddProvider(this);
+            StationIncomeSource.Register();
             _model.OnUnitCompleted += BuildUnit;
             _entities.EntityAdded += HandleEntityAdded;
             _entities.EntityRemoved += HandleEntityRemoved;
-            _secondStation.BuiltChanged += HandleSecondStationChanged;
             foreach (IEntity entity in _entities.Entities) HandleEntityAdded(entity);
             _isInitialized = true;
         }
@@ -90,15 +89,12 @@ namespace EmpireAtWar.Battle.Economy
             }
 
             _selectionService.RemoveObserver(this);
-            _economyProvider.RemoveProvider(this);
+            StationIncomeSource.Release();
             _model.OnUnitCompleted -= BuildUnit;
             _entities.EntityAdded -= HandleEntityAdded;
             _entities.EntityRemoved -= HandleEntityRemoved;
-            _secondStation.BuiltChanged -= HandleSecondStationChanged;
             _isInitialized = false;
         }
-
-        private void HandleSecondStationChanged(bool built) => _economyProvider.RecalculateIncome(this);
 
         public void CloseSelection()
         {
@@ -139,7 +135,7 @@ namespace EmpireAtWar.Battle.Economy
             {
                 case LevelUnitRequest levelUnitRequest:
                     _model.CompleteLevelUpgrade();
-                    _economyProvider.RecalculateIncome(this);
+                    StationIncomeSource.Recalculate();
                     StationUpgraded?.Invoke();
                     return;
                 case ResearchUnitRequest researchUnitRequest:

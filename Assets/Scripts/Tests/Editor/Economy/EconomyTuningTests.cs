@@ -87,10 +87,10 @@ namespace EmpireAtWar.Tests.Editor
             economy.Initialize();
             try
             {
-                economy.AddProvider(station);
-                float stationIncome = station.Income;
+                economy.AddProvider(station.StationIncomeSource);
+                float stationIncome = station.StationIncomeSource.Income;
                 faction.CurrentLevel = 1;
-                Assert.That(stationIncome, Is.EqualTo(level * station.Income).Within(0.0001f),
+                Assert.That(stationIncome, Is.EqualTo(level * station.StationIncomeSource.Income).Within(0.0001f),
                     "Station income grows in equal steps per level.");
                 faction.CurrentLevel = level;
                 float baseIncome = stationIncome + economy.Income;
@@ -149,15 +149,15 @@ namespace EmpireAtWar.Tests.Editor
                 faction, research, null, TestPlayers.CreateDuel().Get(TestPlayers.Human), null, secondStation,
                 TestPlayers.CreateLocalPlayer(TestPlayers.CreateDuel()));
 
-            float single = station.Income;
+            float single = station.StationIncomeSource.Income;
             secondStation.IsBuilt = true;
-            float withSecond = station.Income;
+            float withSecond = station.StationIncomeSource.Income;
             Assert.That(withSecond, Is.GreaterThan(single));
             Assert.That(withSecond, Is.LessThan(2f * single), "The second station adds less than a full station.");
             secondStation.CompleteLevelUpgrade();
-            Assert.That(station.Income, Is.EqualTo(withSecond));
+            Assert.That(station.StationIncomeSource.Income, Is.EqualTo(withSecond));
             secondStation.HandleLost();
-            Assert.That(station.Income, Is.EqualTo(single));
+            Assert.That(station.StationIncomeSource.Income, Is.EqualTo(single));
         }
 
         [Test]

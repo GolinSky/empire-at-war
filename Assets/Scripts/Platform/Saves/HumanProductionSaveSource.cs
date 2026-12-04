@@ -47,7 +47,7 @@ namespace EmpireAtWar.Platform.Saves
         {
             _faction.CurrentLevel = save.StationLevel;
             _secondStation.CurrentLevel = save.SecondStationLevel;
-            _economyProvider.RecalculateIncome(_factionService);
+            _economyProvider.RecalculateIncome(_factionService.StationIncomeSource);
             ResearchSave.RestoreAll(save.Research, _research);
             _faction.RestoreQueue(save.Production.Select(item =>
                 new ProductionQueueItem(item.RestoreRequest(_requests, _roster, _levels, _factions), item.TimeLeft)));

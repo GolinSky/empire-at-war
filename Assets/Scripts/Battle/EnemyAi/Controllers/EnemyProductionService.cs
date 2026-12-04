@@ -22,10 +22,9 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// The AI's purchases and build queue: accepts or rejects a purchase, advances the builds every tick and hands
     /// finished builds to <see cref="EnemyDeploymentService"/>. Also the AI's station income and station cheat.
     /// </summary>
-    public sealed class EnemyProductionService : Controller<EnemyFactionModel>, IEnemyPurchaseProcessor, IEnemyStationCheat, IInitializable, ILateDisposable, IStationIncomeProvider,
+    public sealed class EnemyProductionService : Controller<EnemyFactionModel>, IEnemyPurchaseProcessor, IEnemyStationCheat, IInitializable, ILateDisposable,
         ITickable
     {
-        private readonly IEconomyProvider _economyProvider;
         private readonly IWallet _wallet;
         private readonly IEconomyModelObserver _economyModel;
         private readonly UnitCombatProfileCatalog _profiles;
@@ -90,7 +89,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _profiles = profiles;
             _playerRegistry = playerRegistry;
             _research = research;
-            _economyProvider = economyProvider;
+            StationIncomeSource = new StationIncomeSource(model, research, secondStation, economyProvider);
             _wallet = wallet;
             _unitLimitModel = unitLimitModel;
             _reinforcementData = reinforcementData;
@@ -99,7 +98,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             _squadronCommander = squadronCommander;
         }
 
-        public float Income => StationIncome.Get(Model.CurrentLevel, _research.StationIncomeMultiplier, _secondStation.IsBuilt);
+        /// <summary>The AI's station income in its own economy.</summary>
+        public StationIncomeSource StationIncomeSource { get; }
         public bool HasPendingReinforcement => _builds.Count > 0;
         public bool PriorityConstructionPending { get; set; }
         public bool IsUpgradingStation => _builds.Builds.Any(build => build.Request is LevelUnitRequest);
@@ -135,7 +135,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             _unitLimitModel.Reset();
             _enemyStructurePlacementService.Reset();
-            _economyProvider.AddProvider(this);
+            StationIncomeSource.Register();
             Model.OnLevelUpgraded += RecalculateIncome;
             _secondStation.BuiltChanged += HandleSecondStationChanged;
             _playerRegistry.RegisterAiStationCheat(Owner, this);
@@ -151,7 +151,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return;
             }
 
-            _economyProvider.RemoveProvider(this);
+            StationIncomeSource.Release();
             Model.OnLevelUpgraded -= RecalculateIncome;
             _secondStation.BuiltChanged -= HandleSecondStationChanged;
             _playerRegistry.UnregisterAiStationCheat(Owner);
@@ -427,11 +427,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             return false;
         }
 
-        private void RecalculateIncome(int level) => _economyProvider.RecalculateIncome(this);
+        private void RecalculateIncome(int level) => StationIncomeSource.Recalculate();
 
         private void HandleSecondStationChanged(bool built)
         {
-            _economyProvider.RecalculateIncome(this);
+            // StationIncomeSource recalculates the income on the same event, before this handler.
             if (built) return;
             // A lost second station takes its queued upgrade with it.
             foreach (EnemyPendingBuild upgrade in _builds.Builds.Where(build => build.Request is SecondStationLevelUnitRequest))
