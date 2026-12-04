@@ -199,7 +199,7 @@ Plan maintenance is part of the task. When creating, executing, or completing a 
 
 Summary. Reasons, examples and open sites: vault `Rules/CODE_RULES` (read before writing or reviewing C#).
 
-- **Names state the role** in the game, not the pattern. `Orchestrator` = a scene's entry point only. No new `Manager`, `Helper`, `Director`, `Flow` or `Sequence` names. Facades `I<Capability>Facade`; effects `<Effect>Vfx`; screens `XUi` + `XUiController`; AI classes keep `Enemy`.
+- **Names state the role** in the game, not the pattern. `Orchestrator` = a scene's entry point only. `*System` = scene MonoBehaviour that owns many scene objects of one kind (`CaptureSitesSystem`, `FogOfWarSystem`); `*Service` = plain C# class behind an interface. No new `Manager`, `Helper`, `Director`, `Flow` or `Sequence` names. Facades `I<Capability>Facade`; effects `<Effect>Vfx`; screens `XUi` + `XUiController`; AI classes keep `Enemy`.
 - **No magic strings:** keys, mixer parameters, shader properties and addresses are one `const` or `static readonly`, declared once.
 - **Load by type:** no bare `GameObject` contracts and no runtime-built screens or widgets. Prefabs through `LoadComponent<T>` / `BeginPreloadComponent<T>`; spawn with `Instantiate<T>`.
 - **Composition roots register;** creating runtime objects there is a justified exception, not the default.

@@ -17,6 +17,9 @@ Project C# rules with reasons and examples. Root `AGENTS.md` → `Code Rules` ho
 - A name states the role in the game, not the pattern (Clean Architecture ch. 21). `IGameCommand` was the game flow → `IGameFlow`.
 - Avoid `Manager`, `Helper`, `Handler`, `Command` unless the class is one.
 - `Orchestrator` = a scene's entry point only: `MainMenuOrchestrator`, `BattleOrchestrator`.
+- `*System` = scene MonoBehaviour that owns many scene objects of one kind: `CaptureSitesSystem`, `ReinforcementZonesSystem`, `FogOfWarSystem`.
+- `*Service` = plain C# class behind an interface, stateless or stateful, may tick: `VisionService`, `SlowTickService`, `CheatService`.
+  - Decision 2026-12-04 (user, H17): keep the 3 `*System` names; no `*System → *Service` rename.
 - No new `Director`, `Flow`, `Sequence` role names. Kept: `GameFlow`, `SimulationDirector`, `SurvivalWaveDirector`, `TutorialDirector`, `BattleStartupSequence`, `CinematicShotSequencer`, `ControlGroupAssignmentFlow`, `ShipDestroyFlow`, `SceneActivationFlow`.
 - Facades: `I<Capability>Facade` + `<Capability>Facade`. `Observer` = read-only; `Replica` last for network hooks; `Save` for save hooks. No `Entity` prefix (except `IEntityTransformFacade`); no `Ship` prefix when another unit kind implements it.
 - Spawned effects `<Effect>Vfx`; widgets inside a screen `XView`; screens `XUi` + `XUiController`. AI classes keep the `Enemy` prefix.
