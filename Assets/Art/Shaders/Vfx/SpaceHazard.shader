@@ -89,6 +89,7 @@ Shader "EmpireAtWar/SpaceHazard"
                     // Broad cloud banks with dark pockets, and faint electrical filaments at idle.
                     density = smoothstep(0.27, 0.73, n + (fine - 0.5) * 0.24);
                     col = lerp(_BaseColor.rgb, _AccentColor.rgb, density * lerp(0.72, 0.45, depth));
+                    col *= lerp(1, 0.52, saturate(_Inset / 56));
                     float ridge = 1 - abs(SAMPLE_TEXTURE2D(_Noise, sampler_Noise, (w + t * (2 / 1.1)) / 8).b * 2 - 1);
                     filament = pow(saturate(ridge), 18) * smoothstep(0.45, 0.75, fine) *
                         (0.6 + 0.4 * sin(_Time.y * 3 + n * 20)) * 0.24;

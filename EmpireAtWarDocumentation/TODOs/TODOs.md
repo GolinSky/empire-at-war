@@ -52,7 +52,7 @@
 
 - [ ] **Space hazards: Nebula / Ion Storm map areas (+ future map-wide events)** → [[TODOs/Features/Space_Hazards_Plan|Space Hazards Plan]]; [[TODOs/Features/Space_Hazards_Plan - Visuals|Visual art direction]]
   - Status: implemented; single hazards owner since 2026-10-29 (Rework + Shape Rework merged; current geometry = Shape Rework).
-  - 2026-12-04: dark teal Ion Storm banks, density-driven flash and two partly obscured bolt branches. Isolated Editor renders checked; Map fixture blocked by an existing test run. Pending battle readability, matched 5-vs-3-sheet GPU capture, SDF bake timing and Ion Storm data/material refactor.
+  - 2026-12-04: darker teal Ion Storm banks, denser 42 m-spaced sheets, density-driven flash and two partly obscured branches. Isolated renders checked; `SpaceHazardPresentationTests` 4/4. Pending battle readability, matched 5-vs-3-sheet GPU capture, SDF bake timing and Ion Storm data/material refactor.
 
 ### Bugs
 

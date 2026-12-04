@@ -22,6 +22,7 @@ namespace EmpireAtWar.Battle.Map
         // The top sheet keeps the old cloud height; deeper sheets stack below it so ships at the usual
         // tiers stay readable above the gas while the cloud gains depth.
         private const float SHEET_HEIGHT = -60f;
+        private const float ION_SHEET_SPACING = 42f;
         private const float SHEET_SPACING = 25f;
         // Deeper sheets shrink and soften so the cloud thins toward its bottom like a volume.
         private const float SHEET_INSET = 14f;
@@ -65,10 +66,11 @@ namespace EmpireAtWar.Battle.Map
                 CollectCorePoints(shape);
                 ConfigureArcs(shape.Data.VisualMaterial, flowDirection, noiseScale);
             }
+            float spacing = _isIon ? ION_SHEET_SPACING : SHEET_SPACING;
             _properties = new MaterialPropertyBlock[layers.Length];
             for (int i = 0; i < layers.Length; i++)
             {
-                float height = Mathf.Clamp(_height - i * SHEET_SPACING, floor, ceiling);
+                float height = Mathf.Clamp(_height - i * spacing, floor, ceiling);
                 layers[i].transform.localPosition = new Vector3(0f, height - center.y, 0f);
                 layers[i].transform.localScale = Vector3.one;
                 layers[i].sharedMaterial = shape.Data.VisualMaterial;

@@ -176,6 +176,7 @@ Detailed art direction: [[TODOs/Features/Space_Hazards_Plan - Visuals|Space Haza
 
 - Single owner of space-hazard work. [[Done/Features/Space_Hazards_Rework_Plan]] (bands, decor ring, dust) and [[Done/Features/Space_Hazards_Shape_Rework_Plan]] (lobed SDF clouds, current geometry) are closed history; current geometry = Shape Rework.
 - 2026-12-04: Ion Storm art pass implemented. Dark teal cloud banks, density-driven flash, two bolt branches. C# compiled; isolated preview captured idle, preflash, discharge and afterglow with zero shader messages. Map fixture blocked by an active Unity test run. Check battle readability and 5-vs-3-sheet GPU cost in a matched Player capture.
+- 2026-12-04 depth pass: Ion Storm alpha 0.38 → 0.72, sheet spacing 25 → 42 m, darker lower sheets. Isolated idle and discharge renders checked. `SpaceHazardPresentationTests` 4/4 passed. Battle readability and GPU check remain open.
 - [ ] Move remaining `HazardType.IonStorm` branches (`HazardCloud`, `HazardEntryCue`, editor builders) onto data/material (from Shape Rework).
 - [ ] Measure SDF bake time per map; target `< 20 ms` total on Large (from Shape Rework step 8).
 - Decor ring frame time and 5-sheet overdraw → [[TODOs/Optimization/Battle_FPS_Recovery_Plan]].

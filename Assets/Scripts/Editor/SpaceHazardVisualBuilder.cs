@@ -87,7 +87,7 @@ namespace EmpireAtWar.Editor
                 material = new Material(Shader.Find("EmpireAtWar/SpaceHazard"));
                 AssetDatabase.CreateAsset(material, path);
             }
-            material.SetColor("_BaseColor", ion ? new Color(0.04f,0.105f,0.135f,0.38f) : new Color(0.58f,0.26f,0.8f,0.36f));
+            material.SetColor("_BaseColor", ion ? new Color(0.04f,0.105f,0.135f,0.72f) : new Color(0.58f,0.26f,0.8f,0.36f));
             material.SetColor("_AccentColor", ion ? new Color(0.14f,0.38f,0.44f) : new Color(0.95f,0.45f,0.75f));
             material.SetFloat("_Ion", ion ? 1f : 0f);
             material.SetFloat("_Speed", ion ? 0.032f : 0.018f);
