@@ -2,6 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using DG.Tweening;
+using EmpireAtWar.Core;
 using EmpireAtWar.Ui.Base;
 using NUnit.Framework;
 using UnityEditor;
@@ -24,7 +25,7 @@ namespace EmpireAtWar.Tests.Editor
                 ui.Hide();
                 var factory = new UiServiceStub(ui);
                 var controller = new FadeUiController(factory, null);
-                var service = new FadeService(controller);
+                IFadeService service = controller;
                 Assert.That(factory.CreationCount, Is.Zero);
                 service.Cover();
                 service.Cover();

@@ -72,7 +72,7 @@ namespace EmpireAtWar.Battle.Entities.MiningFacilities
             ContainerLocal<IReadOnlyList<IMonoComponent>> monoComponents,
             LifetimeScope scope,
             Vector3 startPosition,
-            PlayerId owner, MiningFacilityData data, MiningFacilityModel rootModel)
+            PlayerId owner, MiningFacilityData data, MiningFacilityIncome income)
         {
             _healthComponent = healthComponent;
             _healthModel = healthModel;
@@ -86,7 +86,7 @@ namespace EmpireAtWar.Battle.Entities.MiningFacilities
             _scope = scope;
             _layerService = layerService;
             Data = data;
-            _teamIncome = new TeamIncomeSource(rootModel.BaseIncome, construction, research, playerRoster, playerRegistry, owner);
+            _teamIncome = new TeamIncomeSource(income.BaseIncome, construction, research, playerRoster, playerRegistry, owner);
         }
 
         public void Initialize()

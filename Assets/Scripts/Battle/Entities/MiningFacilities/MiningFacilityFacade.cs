@@ -5,10 +5,10 @@ namespace EmpireAtWar.Battle.Entities.MiningFacilities
     public sealed class MiningFacilityFacade : IMiningFacilityFacade
     {
         private readonly MiningFacility _facility;
-        private readonly MiningFacilityModel _model;
+        private readonly MiningFacilityIncome _model;
         private readonly IFactionResearchModelObserver _research;
 
-        public MiningFacilityFacade(MiningFacility facility, MiningFacilityModel model,
+        public MiningFacilityFacade(MiningFacility facility, MiningFacilityIncome model,
             IFactionResearchModelObserver research)
         {
             _facility = facility;

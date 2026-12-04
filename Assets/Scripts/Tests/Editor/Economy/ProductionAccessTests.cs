@@ -21,7 +21,7 @@ namespace EmpireAtWar.Tests.Editor
             Base host = new Base(1, TestPlayers.Human);
             Base enemy = new Base(2, TestPlayers.Enemy);
             entities.AddEntity(enemy);
-            HostedProductionAccess access = new HostedProductionAccess(TestPlayers.Human, new StationRegistry(entities),
+            SelfProductionAccess access = new SelfProductionAccess(TestPlayers.Human, new StationRegistry(entities),
                 TestPlayers.CreateDuel());
             Assert.That(access.CanProduce, Is.False);
             entities.AddEntity(host);

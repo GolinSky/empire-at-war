@@ -12,15 +12,11 @@ namespace EmpireAtWar.Composition
         {
             PlayerId host = battle.GetProductionHost(player).Slot.Id;
             // An online takeover uses the AI controller but retains the original human slot's production rules.
-            bool stationsOnly = battle.GetPlayer(player.Slot.Id).Role == PlayerRole.AiOpponent;
-            if (player.IsHosted)
-                builder.Register<IProductionAccess>(resolver =>
-                    new HostedProductionAccess(host, resolver.Resolve<IStationRegistry>(),
-                        resolver.Resolve<IPlayerRoster>()), Lifetime.Singleton);
-            else
-                builder.Register<IProductionAccess>(resolver =>
-                    new SelfProductionAccess(host, resolver.Resolve<IStationRegistry>(),
-                        resolver.Resolve<IPlayerRoster>(), stationsOnly), Lifetime.Singleton);
+            // A hosted player produces through its host's base, never stations-only.
+            bool stationsOnly = !player.IsHosted && battle.GetPlayer(player.Slot.Id).Role == PlayerRole.AiOpponent;
+            builder.Register<IProductionAccess>(resolver =>
+                new SelfProductionAccess(host, resolver.Resolve<IStationRegistry>(),
+                    resolver.Resolve<IPlayerRoster>(), stationsOnly), Lifetime.Singleton);
         }
     }
 }

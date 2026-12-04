@@ -1,3 +1,4 @@
+using EmpireAtWar.Core;
 using EmpireAtWar.Platform.Input;
 using System.Threading;
 using EmpireAtWar.Ui.Base;
@@ -6,7 +7,7 @@ using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Ui.Base
 {
-    public sealed class FadeUiController : UiController, ILateDisposable
+    public sealed class FadeUiController : UiController, IFadeService, ILateDisposable
     {
         private FadeUi _ui;
 

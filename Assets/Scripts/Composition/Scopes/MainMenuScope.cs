@@ -36,8 +36,6 @@ namespace EmpireAtWar.Composition
             UiRegistrations.Register(builder, Assets, transform);
             builder.Register<FadeUiController>(Lifetime.Singleton)
                 .AsImplementedInterfaces().AsSelf();
-            builder.Register<FadeService>(Lifetime.Singleton)
-                .AsImplementedInterfaces().AsSelf();
             builder.Register<PlayRouteUiController>(Lifetime.Singleton)
                 .AsImplementedInterfaces().AsSelf();
             builder.Register<SinglePlayerRouteUiController>(Lifetime.Singleton)

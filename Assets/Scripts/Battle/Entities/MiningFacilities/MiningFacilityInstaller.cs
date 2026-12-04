@@ -38,7 +38,7 @@ namespace EmpireAtWar.Battle.Entities.MiningFacilities
             EntityFeatureBindings.RegisterComponent(builder, View.Construction);
             builder.RegisterInstance(_type);
             builder.RegisterInstance(Data.ComponentData).AsSelf().As<IRadarData, IVisionData, ISpawnBlockerData>();
-            builder.Register<MiningFacilityModel>(Lifetime.Singleton).AsSelf().AsImplementedInterfaces()
+            builder.Register<MiningFacilityIncome>(Lifetime.Singleton).AsSelf()
                 .WithParameter("baseIncome", _income);
             builder.Register<HealthTooltipFacade>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<MiningFacilityFacade>(Lifetime.Singleton).AsImplementedInterfaces();

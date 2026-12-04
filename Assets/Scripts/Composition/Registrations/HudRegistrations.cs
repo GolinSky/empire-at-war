@@ -38,7 +38,6 @@ namespace EmpireAtWar.Composition
 
         public static void RegisterFadeAndPerformance(IContainerBuilder builder)
         {
-            builder.Register<FadeService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<FadeUiController>(Lifetime.Singleton)
                 .AsImplementedInterfaces().AsSelf();
             builder.Register<PerformanceOverlayModel>(Lifetime.Singleton);
