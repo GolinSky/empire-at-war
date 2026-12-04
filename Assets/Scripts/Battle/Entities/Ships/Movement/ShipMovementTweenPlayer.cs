@@ -37,6 +37,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private float _bankVelocity;
 
         private bool _isSelected;
+        private bool _isLineHidden;
         private bool _hasLookDirection;
         private bool _isTurningToRoute;
         private bool _isBraking;
@@ -67,6 +68,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
         /// <summary>The route the line shows; empty when there is none.</summary>
         public Vector3[] DisplayedRoute => _displayedRoute;
         public event Action RouteDisplayChanged;
+
+        private bool IsLineShown => _isSelected && !_isLineHidden;
 
         public Vector3? CurrentPathTangent => _currentPathTangent;
         public bool IsBraking => _isBraking;
@@ -115,7 +118,14 @@ namespace EmpireAtWar.Battle.Entities.Ships
         {
             _isSelected = isSelected;
             _lineRenderer.enabled =
-                isSelected && (isMoving || _isReplicaRoute) && _lineRenderer.positionCount > 1;
+                IsLineShown && (isMoving || _isReplicaRoute) && _lineRenderer.positionCount > 1;
+        }
+
+        /// <summary>Hides the route line whatever the selection, e.g. while the cinema camera runs.</summary>
+        public void SetLineHidden(bool isHidden, bool isMoving)
+        {
+            _isLineHidden = isHidden;
+            SetSelected(_isSelected, isMoving);
         }
 
         /// <summary>Online client: shows the host's route without moving the hull, which follows replication.</summary>
@@ -335,7 +345,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 _lineRenderer.SetPosition(i, waypoints[i]);
             }
 
-            _lineRenderer.enabled = _isSelected && waypoints.Length > 1;
+            _lineRenderer.enabled = IsLineShown && waypoints.Length > 1;
             _displayedRoute = waypoints;
             RouteDisplayChanged?.Invoke();
         }

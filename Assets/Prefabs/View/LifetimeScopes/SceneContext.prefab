@@ -264,7 +264,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6746720528034051062}
   - component: {fileID: 5965768392532275115}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: Border
   m_TagString: Untagged
   m_Icon: {fileID: 0}

@@ -1,4 +1,8 @@
 using System.Collections.Generic;
+using DG.Tweening;
+using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Health;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Core;
 using NUnit.Framework;
@@ -102,6 +106,61 @@ namespace EmpireAtWar.Tests.Editor
             }
 
             CollectionAssert.IsEmpty(failures);
+        }
+
+        [Test]
+        public void Prefabs_WorldIndicators_AreHiddenFromCinemaCamera()
+        {
+            List<string> failures = new List<string>();
+            int indicatorCount = 0;
+            foreach (GameObject prefab in LoadPrefabs())
+            {
+                foreach (CaptureRing ring in prefab.GetComponentsInChildren<CaptureRing>(true))
+                    CheckIndicator(prefab, ring, "ringRenderer", failures, ref indicatorCount);
+                foreach (RepairRangeComponent repair in prefab.GetComponentsInChildren<RepairRangeComponent>(true))
+                    CheckIndicator(prefab, repair, "ring", failures, ref indicatorCount);
+                foreach (BattleMapBuilder map in prefab.GetComponentsInChildren<BattleMapBuilder>(true))
+                    CheckIndicator(prefab, map, "borderLine", failures, ref indicatorCount);
+            }
+
+            Assert.Greater(indicatorCount, 0);
+            CollectionAssert.IsEmpty(failures);
+        }
+
+        [Test]
+        public void RouteLine_HiddenWhileCinemaRuns_EvenWhenSelected()
+        {
+            GameObject root = new GameObject("Ship");
+            try
+            {
+                LineRenderer line = root.AddComponent<LineRenderer>();
+                ShipMovementTweenPlayer motion = new ShipMovementTweenPlayer(root.transform, root.transform, line,
+                    Ease.Linear);
+                motion.ShowReplicaRoute(new[] { Vector3.zero, Vector3.forward * 100f });
+                motion.SetSelected(true, false);
+                Assert.IsTrue(line.enabled);
+
+                motion.SetLineHidden(true, false);
+                Assert.IsFalse(line.enabled);
+                motion.ShowReplicaRoute(new[] { Vector3.zero, Vector3.right * 100f });
+                Assert.IsFalse(line.enabled);
+
+                motion.SetLineHidden(false, false);
+                Assert.IsTrue(line.enabled);
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        private void CheckIndicator(GameObject prefab, Component owner, string rendererField, List<string> failures,
+            ref int indicatorCount)
+        {
+            var renderer = (Renderer)new SerializedObject(owner).FindProperty(rendererField).objectReferenceValue;
+            indicatorCount++;
+            if (Contains(_layerService.CinemaCameraMask, renderer.gameObject.layer))
+                failures.Add($"{AssetDatabase.GetAssetPath(prefab)}: {renderer.name}");
         }
 
         [Test]

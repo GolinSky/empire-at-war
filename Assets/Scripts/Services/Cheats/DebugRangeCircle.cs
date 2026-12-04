@@ -21,11 +21,13 @@ namespace EmpireAtWar.Utils
         private float _radius = -1f;
 
         public DebugRangeCircle(IRangeDebugObserver rangeDebug, ISelectionModelObserver selection, Material lineMaterial, string name,
-            Color color)
+            Color color, int layer)
         {
             _rangeDebug = rangeDebug;
             _selection = selection;
             _gameObject = new GameObject(name);
+            // World UI layer: the cinema camera does not render it.
+            _gameObject.layer = layer;
             _gameObject.SetActive(false);
             _line = _gameObject.AddComponent<LineRenderer>();
             _line.useWorldSpace = false;

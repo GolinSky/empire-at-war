@@ -14,6 +14,7 @@ using UnityEngine;
 using EmpireAtWar.Core;
 using VContainer;
 using EmpireAtWar.Lifecycle;
+using EmpireAtWar.Platform.Camera.Cinematic;
 using NumericsVector3 = System.Numerics.Vector3;
 
 namespace EmpireAtWar.Battle.Entities.Ships
@@ -60,6 +61,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private IWeaponFacing _weaponFacing;
         private ShipFacingSolveScheduler _facingScheduler;
         private BattleClock _clock;
+        private ICinematicCameraModelObserver _cinematic;
 
         [SerializeField] private LineRenderer lineRenderer;
         [SerializeField] private Transform bodyTransform;
@@ -201,10 +203,11 @@ namespace EmpireAtWar.Battle.Entities.Ships
             IWeaponFacing weaponFacing,
             ShipMoveModel model, CombatModifiers modifiers, ShipType shipType, Vector3 startPosition,
             PlayerId owner, ShipSpawnPose spawnPose, long entityId, ShipFacingSolveScheduler facingScheduler,
-            BattleClock clock)
+            BattleClock clock, ICinematicCameraModelObserver cinematic)
         {
             _spawnPose = spawnPose;
             _clock = clock;
+            _cinematic = cinematic;
             _weaponFacing = weaponFacing;
             _facingScheduler = facingScheduler;
             _refreshFacing = RefreshFacing;
@@ -233,6 +236,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _motion = new ShipMovementTweenPlayer(transform, bodyTransform,
                 lineRenderer, hyperSpaceEase);
             _motion.RouteDisplayChanged += HandleRouteDisplayChanged;
+            _motion.SetLineHidden(_cinematic.IsActive, IsMoving);
+            _cinematic.ActiveChanged += HandleCinematicChanged;
             _modifiers.Changed += HandleModifiersChanged;
             _enginePlumes = new ShipEnginePlumes(enginePlumes, Model.UndamagedSpeed);
             // Off until the jump lands: the jump moves the hull hundreds of units in seconds.
@@ -290,6 +295,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             // A ship destroyed mid-brake still ticks; Stop would reach the unregistered navigation agent.
             _isAnchorBraking = false;
             _modifiers.Changed -= HandleModifiersChanged;
+            _cinematic.ActiveChanged -= HandleCinematicChanged;
             _shipSpawnClearance.ReleaseLanding(this);
             if (_isNavigationRegistered)
             {
@@ -614,6 +620,9 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public void ShowReplicaRoute(Vector3[] route) => _motion.ShowReplicaRoute(route);
 
         private void HandleRouteDisplayChanged() => RouteChanged?.Invoke(_motion.DisplayedRoute);
+
+        // The cinema camera keeps the selection, so the route line is hidden explicitly.
+        private void HandleCinematicChanged(bool isActive) => _motion.SetLineHidden(isActive, IsMoving);
 
         private void FinishHyperSpaceJump()
         {

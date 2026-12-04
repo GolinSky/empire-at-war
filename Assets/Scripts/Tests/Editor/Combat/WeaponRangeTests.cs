@@ -129,7 +129,7 @@ namespace EmpireAtWar.Tests.Editor
             GameObject root = new GameObject("StationRoot");
             GameObject weaponObject = new GameObject("OffsetWeapon");
             DebugRangeCircle circle = new DebugRangeCircle(new RangeDebugModel { IsEnabled = true },
-                new SelectionModel { IsSelected = true }, null, "AttackRange", Color.red);
+                new SelectionModel { IsSelected = true }, null, "AttackRange", Color.red, 0);
             GameObject ring = (GameObject)typeof(DebugRangeCircle).GetField("_gameObject", PRIVATE_INSTANCE)
                 .GetValue(circle);
             try

@@ -382,7 +382,7 @@ namespace EmpireAtWar.Tests.Weapon
             model.SetRanges(100f, new Dictionary<ShipClass, float>());
             typeof(WeaponComponent).BaseType.GetMethod("SetModel", PRIVATE_INSTANCE)
                 .Invoke(_weapon, new object[] { model });
-            _circle = new DebugRangeCircle(new RangeDebugModel(), new SelectionModel(), null, "TestRange", Color.red);
+            _circle = new DebugRangeCircle(new RangeDebugModel(), new SelectionModel(), null, "TestRange", Color.red, 0);
             typeof(WeaponComponent).GetField("_attackRangeCircle", PRIVATE_INSTANCE).SetValue(_weapon, _circle);
             typeof(WeaponComponent).GetField("_viewTransform", PRIVATE_INSTANCE).SetValue(_weapon, _weapon.transform);
             List<WeaponHardPoint> mounts = new List<WeaponHardPoint>();

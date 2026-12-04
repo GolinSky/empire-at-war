@@ -189,6 +189,7 @@ MonoBehaviour:
   <SFoils>k__BackingField: {fileID: 0}
   <GravityWellEmitter>k__BackingField: {fileID: 0}
   <Cloak>k__BackingField: {fileID: 0}
+  <WeaponPowerBeacons>k__BackingField: {fileID: 0}
   <RepairRange>k__BackingField: {fileID: 4902024022926374319}
   <Injectables>k__BackingField:
   - {fileID: 4738334751003922498}
@@ -221,7 +222,7 @@ GameObject:
   - component: {fileID: 4902024022926374319}
   - component: {fileID: 3996681291467158431}
   - component: {fileID: 7910288282045510930}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: RepairRange
   m_TagString: Untagged
   m_Icon: {fileID: 0}

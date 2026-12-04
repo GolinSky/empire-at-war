@@ -427,7 +427,6 @@ MonoBehaviour:
   statusCanvas: {fileID: 6876218006707866006}
   progressFill: {fileID: 8152691365133480005}
   statusText: {fileID: 7906514327143189668}
-  tooltipHover: {fileID: 687230072245637770}
   screenHeightFraction: 0.24
 --- !u!114 &687230072245637770
 MonoBehaviour:
@@ -738,7 +737,7 @@ GameObject:
   - component: {fileID: 1011525818080179500}
   - component: {fileID: 3364349923518755514}
   - component: {fileID: 7562289083564657341}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: CaptureRing
   m_TagString: Untagged
   m_Icon: {fileID: 0}

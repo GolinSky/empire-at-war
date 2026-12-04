@@ -296,6 +296,7 @@ namespace EmpireAtWar.Tests.Editor
         private sealed class InactiveCinematicCamera : ICinematicCameraModelObserver
         {
             public bool IsActive => false;
+            public event System.Action<bool> ActiveChanged { add { } remove { } }
         }
 
         private sealed class FakeCamera : ICameraService

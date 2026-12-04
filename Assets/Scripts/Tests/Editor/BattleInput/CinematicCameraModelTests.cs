@@ -32,6 +32,21 @@ namespace EmpireAtWar.Tests.CinematicCamera
         }
 
         [Test]
+        public void SetActive_RaisesActiveChangedOnlyOnChange()
+        {
+            CinematicCameraModel model = new CinematicCameraModel();
+            int raised = 0;
+            model.ActiveChanged += _ => raised++;
+
+            model.SetActive(true);
+            model.SetActive(true);
+            model.SetActive(false);
+
+            Assert.That(raised, Is.EqualTo(2));
+            Assert.That(model.IsActive, Is.False);
+        }
+
+        [Test]
         public void Sequencer_NeverRepeatsShotTypeAndKeepsDurationInRange()
         {
             CinematicShotSequencer sequencer = new CinematicShotSequencer(new Random(7), 3f, 8f);

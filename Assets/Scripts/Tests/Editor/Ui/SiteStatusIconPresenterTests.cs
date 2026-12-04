@@ -415,6 +415,7 @@ namespace EmpireAtWar.Tests.Editor
             public bool IsHudVisible { get; set; } = true;
             public bool IsActive { get; set; }
             public bool IsLocked { get; set; }
+            public event Action<bool> ActiveChanged { add { } remove { } }
             public event Action<bool> LockChanged { add { } remove { } }
             public IDisposable Acquire() => throw new NotSupportedException();
             public IDisposable AcquireBattle() => throw new NotSupportedException();
