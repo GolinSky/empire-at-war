@@ -5,7 +5,7 @@ using System.Numerics;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Platform.Camera;
 
-namespace EmpireAtWar.Entities.CinematicCamera.Model
+namespace EmpireAtWar.Platform.Camera.Cinematic
 {
     public class CinematicInterestScorer
     {

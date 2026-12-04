@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace EmpireAtWar.Entities.CinematicCamera.Controller
+namespace EmpireAtWar.Platform.Camera.Cinematic
 {
     /// <summary>The gameplay camera pose the cinematic mode returns to when it exits.</summary>
     public interface ICinematicReturnPose

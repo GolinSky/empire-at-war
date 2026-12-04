@@ -1,4 +1,4 @@
-namespace EmpireAtWar.Entities.CinematicCamera.Model
+namespace EmpireAtWar.Platform.Camera.Cinematic
 {
     public interface ICinematicCameraModelObserver
     {

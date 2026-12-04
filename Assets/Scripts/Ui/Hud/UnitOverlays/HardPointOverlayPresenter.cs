@@ -5,10 +5,10 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Entities.CinematicCamera.Model;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Platform.Camera;
+using EmpireAtWar.Platform.Camera.Cinematic;
 using EmpireAtWar.Platform.Input;
 
 namespace EmpireAtWar.Ui.Hud.UnitOverlays

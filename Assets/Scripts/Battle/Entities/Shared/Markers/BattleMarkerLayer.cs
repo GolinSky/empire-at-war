@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Core;
-using EmpireAtWar.Entities.CinematicCamera.Model;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Platform.Camera;
 using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.UI;
+using EmpireAtWar.Platform.Camera.Cinematic;
 using VContainer;
 
 namespace EmpireAtWar.Battle.Entities

@@ -53,7 +53,6 @@ type CaptureSiteBuildUiController = Ui/Hud
 type ICaptureSiteBuildPresenter = Ui/Hud
 type SiteFacilityOptionView = Ui/Hud
 folder Entities/Cheats = Battle/Abilities                # H11 unresolved; spec default
-folder Entities/CinematicCamera = Platform/Camera        # H2 unresolved; spec default
 type EconomyUi = Ui/Hud
 type EconomyUiController = Ui/Hud
 type SimulationHudUi = Ui/Hud

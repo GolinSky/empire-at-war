@@ -1,7 +1,7 @@
 using UnityEngine;
 using EmpireAtWar.Core;
-using EmpireAtWar.Entities.CinematicCamera.Controller;
 using EmpireAtWar.Platform.Assets;
+using EmpireAtWar.Platform.Camera.Cinematic;
 using VContainer;
 using EmpireAtWar.Lifecycle;
 

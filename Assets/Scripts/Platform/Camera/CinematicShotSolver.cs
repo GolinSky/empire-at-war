@@ -1,5 +1,5 @@
-using EmpireAtWar.Entities.CinematicCamera.Model;
 using UnityEngine;
+using EmpireAtWar.Platform.Camera.Cinematic;
 
 namespace EmpireAtWar.Platform.Camera
 {

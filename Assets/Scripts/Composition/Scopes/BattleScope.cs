@@ -13,8 +13,6 @@ using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Core;
-using EmpireAtWar.Entities.CinematicCamera.Controller;
-using EmpireAtWar.Entities.CinematicCamera.Model;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Platform.Analytics;
 using EmpireAtWar.Platform.Assets;

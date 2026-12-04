@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Flow;
-using EmpireAtWar.Entities.CinematicCamera.Controller;
 using EmpireAtWar.Platform.Camera;
+using EmpireAtWar.Platform.Camera.Cinematic;
 using UnityEngine;
 
 namespace EmpireAtWar.Platform.Saves

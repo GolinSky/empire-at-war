@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace EmpireAtWar.Entities.CinematicCamera.Model
+namespace EmpireAtWar.Platform.Camera.Cinematic
 {
     public class CinematicActivityTracker
     {

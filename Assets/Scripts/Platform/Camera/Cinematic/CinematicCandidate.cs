@@ -2,7 +2,7 @@ using System.Numerics;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Players;
 
-namespace EmpireAtWar.Entities.CinematicCamera.Model
+namespace EmpireAtWar.Platform.Camera.Cinematic
 {
     public readonly struct CinematicCandidate
     {

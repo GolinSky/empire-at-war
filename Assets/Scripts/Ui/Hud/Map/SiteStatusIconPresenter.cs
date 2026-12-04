@@ -1,9 +1,9 @@
 using System;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Core;
-using EmpireAtWar.Entities.CinematicCamera.Model;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Platform.Camera;
+using EmpireAtWar.Platform.Camera.Cinematic;
 using EmpireAtWar.Platform.Input;
 using UnityEngine;
 

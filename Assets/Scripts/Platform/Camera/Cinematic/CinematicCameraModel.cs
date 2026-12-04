@@ -1,6 +1,6 @@
 using EmpireAtWar.Core;
 
-namespace EmpireAtWar.Entities.CinematicCamera.Model
+namespace EmpireAtWar.Platform.Camera.Cinematic
 {
     public class CinematicCameraModel : EmpireAtWar.Core.Model, ICinematicCameraModelObserver
     {

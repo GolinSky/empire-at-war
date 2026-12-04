@@ -394,7 +394,7 @@ Run the tests for the areas a change touches, not the whole suite. Every EditMod
 | `Battle/Economy`, `Battle/Entities/MiningFacilities`, `Battle/Entities/Structures`, `Ui/Hud/Economy` | `Economy` |
 | `Battle/EnemyAi`, `Editor/AI` | `EnemyAi` |
 | `Battle/Vision` | `Vision` |
-| `Battle/Orders`, `Ui/Hud/Orders`, `Entities/CinematicCamera`, `Platform/Input`, `Platform/Camera`, `Ui/Base/ISkirmishUiRoute` | `BattleInput` |
+| `Battle/Orders`, `Ui/Hud/Orders`, `Platform/Input`, `Platform/Camera`, `Ui/Base/ISkirmishUiRoute` | `BattleInput` |
 | `Ui` (except `Ui/Hud/Orders`), `Battle/Entities/Shared/Rendering`, `Tutorial` (no `Tutorial` category until a fixture exists), `Platform/Settings`, `Platform/Graphics` | `Ui` |
 | `Platform/Audio` | `Audio` |
 | `Platform/Networking` | `Networking` |

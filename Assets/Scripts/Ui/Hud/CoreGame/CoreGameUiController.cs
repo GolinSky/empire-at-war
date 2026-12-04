@@ -4,7 +4,7 @@ using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Entities.CinematicCamera.Controller;
+using EmpireAtWar.Platform.Camera.Cinematic;
 using EmpireAtWar.Platform.Input;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Lifecycle;
@@ -26,7 +26,7 @@ namespace EmpireAtWar.Ui.Hud.CoreGame
         private readonly INotifier<GameSpeed> _gameSpeed;
         private readonly ISkirmishFlow _skirmishFlow;
         private readonly INotifier<BattleResult> _battleVictoryNotifier;
-        private readonly ICinematicCameraController _cinematicCamera;
+        private readonly ICinematicCamera _cinematicCamera;
         private CoreGameUi _ui;
         private ISelectionContext _lastSelectionContext;
         private readonly ITooltipService _tooltipService;
@@ -76,7 +76,7 @@ namespace EmpireAtWar.Ui.Hud.CoreGame
             INotifier<GameSpeed> gameSpeed,
             ISkirmishFlow skirmishFlow,
             INotifier<BattleResult> battleVictoryNotifier,
-            ICinematicCameraController cinematicCamera,
+            ICinematicCamera cinematicCamera,
             ITooltipService tooltipService,
             IInputBindings bindings,
             IMatchSession session, BattleDefinition battle, BattleClock clock,

@@ -7,7 +7,6 @@ using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Core;
-using EmpireAtWar.Entities.CinematicCamera.Model;
 using EmpireAtWar.Platform.Camera;
 using EmpireAtWar.Platform.Input;
 using EmpireAtWar.Utils;
@@ -15,9 +14,9 @@ using UnityEngine;
 using EmpireAtWar.Lifecycle;
 using Random = System.Random;
 
-namespace EmpireAtWar.Entities.CinematicCamera.Controller
+namespace EmpireAtWar.Platform.Camera.Cinematic
 {
-    public class CinematicCameraPresenter : IUiCancelHandler, ICinematicCameraController, ICinematicReturnPose, IInitializable,
+    public class CinematicCamera : IUiCancelHandler, ICinematicCamera, ICinematicReturnPose, IInitializable,
         ILateTickable, ILateDisposable, IObserver<BattleState>
     {
         private const long NO_TARGET = -1;
@@ -66,7 +65,7 @@ namespace EmpireAtWar.Entities.CinematicCamera.Controller
         private bool _isBattleEnded;
         private bool _isFocused;
 
-        public CinematicCameraPresenter(
+        public CinematicCamera(
             ICameraService cameraService,
             IInputLock inputLock,
             IPointerInput pointerInput,

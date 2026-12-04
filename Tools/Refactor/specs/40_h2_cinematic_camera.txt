@@ -1,0 +1,3 @@
+# H2: cinematic camera moves to Platform/Camera/Cinematic (one namespace, Controller/Model folders merged)
+move Entities/CinematicCamera/Controller Platform/Camera/Cinematic EmpireAtWar.Platform.Camera.Cinematic
+move Entities/CinematicCamera/Model Platform/Camera/Cinematic EmpireAtWar.Platform.Camera.Cinematic

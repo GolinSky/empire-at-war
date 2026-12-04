@@ -1,7 +1,6 @@
 using EmpireAtWar.Battle.Orders;
-using EmpireAtWar.Entities.CinematicCamera.Controller;
-using EmpireAtWar.Entities.CinematicCamera.Model;
 using EmpireAtWar.Platform.Assets;
+using EmpireAtWar.Platform.Camera.Cinematic;
 using EmpireAtWar.Platform.Input;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Base.Tooltip;
@@ -81,7 +80,7 @@ namespace EmpireAtWar.Composition
             if (isPlayerMatch)
                 builder.Register<BaseMiniMapPresenter>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<CinematicCameraModel>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<CinematicCameraPresenter>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+            builder.Register<CinematicCamera>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             if (isPlayerMatch)
             {
                 builder.Register<MarkerRadialModel>(Lifetime.Singleton);
