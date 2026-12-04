@@ -143,13 +143,13 @@ verification: Reviewed affected source and regression fixtures. Unity 6000.4.7f1
 
 - `Assets/Settings/Data/Models/Weapon/WeaponsData.asset` — family/caliber/range rules and weapon definitions.
 - `Assets/Settings/Data/Models/Weapon/DamageMatrixData.asset` — class accuracy/damage and shield rules.
-- `Assets/Scripts/Components/AttackComponent/WeaponProfileFactory.cs` — `Create`; `Assets/Scripts/Components/AttackComponent/WeaponProfile.cs` — `CycleSeconds`, `DamagePerSecond`.
-- `Assets/Scripts/Components/AttackComponent/DamageType.cs`, `Assets/Scripts/Components/Health/Data/ShipClass.cs` — ID meanings.
-- `Assets/Scripts/Components/Weapon/WeaponComponent.cs` — `Initialize`, `RollHit`, `ApplyDamage`; `Assets/Scripts/Components/Weapon/WeaponModel.cs` — `RollHit`.
-- `Assets/Scripts/Components/Weapon/WeaponEngagementRange.cs` — `Calculate`, `EffectiveDamagePerSecond`.
-- `Assets/Scripts/Components/Weapon/WeaponTargetSelectionJob.cs` — preferred targets, range and arcs; `Assets/Scripts/Components/Weapon/WeaponTargetSelector.cs` — planar aim checks.
-- `Assets/Scripts/Components/Health/HealthModel.cs` — `ApplyDamage`, `AbsorbsDamage`, `DamageHardPoint`, `DamageHull`.
-- `Assets/Scripts/Components/Health/HealthComponent.cs` — `Tick`, `ApplyDamage`; `Assets/Scripts/Components/Squadron/Health/SquadronHealthModel.cs` — `ApplyDamage`, `RepairHull`.
+- `Assets/Scripts/Battle/Combat/Data/WeaponProfileFactory.cs` — `Create`; `Assets/Scripts/Battle/Combat/Data/WeaponProfile.cs` — `CycleSeconds`, `DamagePerSecond`.
+- `Assets/Scripts/Battle/Combat/Data/DamageType.cs`, `Assets/Scripts/Battle/Entities/Shared/ShipClass.cs` — ID meanings.
+- `Assets/Scripts/Battle/Combat/WeaponComponent.cs` — `Initialize`, `RollHit`, `ApplyDamage`; `Assets/Scripts/Battle/Combat/WeaponModel.cs` — `RollHit`.
+- `Assets/Scripts/Battle/Combat/WeaponEngagementRange.cs` — `Calculate`, `EffectiveDamagePerSecond`.
+- `Assets/Scripts/Battle/Combat/WeaponTargetSelectionJob.cs` — preferred targets, range and arcs; `Assets/Scripts/Battle/Combat/WeaponTargetSelector.cs` — planar aim checks.
+- `Assets/Scripts/Battle/Health/HealthModel.cs` — `ApplyDamage`, `AbsorbsDamage`, `DamageHardPoint`, `DamageHull`.
+- `Assets/Scripts/Battle/Health/HealthComponent.cs` — `Tick`, `ApplyDamage`; `Assets/Scripts/Battle/Entities/Squadrons/Health/SquadronHealthModel.cs` — `ApplyDamage`, `RepairHull`.
 
 ### Carrier balance verification
 

@@ -51,7 +51,7 @@ CreateUi<TUi> -> AssignPresenter -> explicit model/data setup -> Initialize -> S
 - Controllers use `EmpireAtWar.Lifecycle.IInitializable` / `ILateDisposable`; the owning scope calls `RegisterLifecycle()` once.
 - Screen identity and prefab key: concrete view type and `typeof(TUi).Name`.
 - No screen subcontainers, screen-interface casts or `[Inject]` on screen views.
-- Colocate `<Feature>Ui`, `I<Feature>Presenter` and `<Feature>UiController` under `Assets/Scripts/Entities/<Feature>/` (nested feature folders allowed); normalize their namespaces. Keep models, shared components, Services, Editor and Tests separate.
+- Colocate `<Feature>Ui`, `I<Feature>Presenter` and `<Feature>UiController` under `Assets/Scripts/Ui/Hud/<Folder>/` or `Assets/Scripts/Ui/Menu/<Screen>/` (namespace per folder, root `AGENTS.md` → Feature Tree and Module Rules). Rules and authority stay in the Battle feature; Editor and Tests stay separate.
 - Route controllers use `<Feature>RouteUiController` and `IUiRoute`; passive screens need no presenter interface.
 - Scene-placed `LoadingUi` is owned by its local controller and does not depend on scene-bound menu/battle UI services.
 

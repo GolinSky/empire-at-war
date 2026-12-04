@@ -77,7 +77,7 @@ reviewed: 2026-10-20
 - Art: `Assets/Art/{Models,Materials/Models,Textures/Models}/RepublicShips/StealthCorvette/`.
 - Visual/gameplay: `Assets/Prefabs/Models/Ships/StealthCorvette.prefab`, `StealthCorvetteShipView.prefab`; own reinforcement/wreck prefabs.
 - Data: `Assets/Settings/Data/Ship/StealthCorvetteShipData.asset`, `Ship/Wreck/StealthCorvetteWreckData.asset`.
-- Cloak: `Assets/Scripts/Services/ShipAbilities/Abilities/Cloak/`, `Assets/Scripts/Entities/BaseEntity/EntityDetection.cs`.
+- Cloak: `Assets/Scripts/Battle/Abilities/Effects/Cloak/`, `Assets/Scripts/Battle/Entities/Shared/EntityDetection.cs`.
 
 ## TODO
 - Authorized clean-skirmish check: spawn/placement, four weapons/shields, enemy and friendly cloak presentation, cached targets, cancellation/expiry/recharge, reinforcement rules and death/wreck.

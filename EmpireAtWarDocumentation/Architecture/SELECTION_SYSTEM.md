@@ -25,13 +25,13 @@ verification: Reviewed live selection query and depth classification source and 
 
 ## Files
 
-- `Assets/Scripts/Services/Selection/SelectionService.cs`
-- `Assets/Scripts/Services/Selection/SelectionQuery.cs`
-- `Assets/Scripts/Services/Selection/SelectionContext.cs`
-- `Assets/Scripts/Services/Input/PointerGestures.cs` and `Assets/Scripts/Services/Input/MouseDragState.cs`
-- `Assets/Scripts/Services/Camera/CameraInput.cs`; `Assets/Settings/Input/EmpireAtWar.inputactions` — camera drag action and middle-button binding.
-- `Assets/Scripts/Services/UnitOrders/UnitOrderService.cs`
-- `Assets/Scripts/Entities/BaseEntity/EntityFacades/IMoveFacade.cs`
-- `Assets/Scripts/Components/Selection/Marquee/`
+- `Assets/Scripts/Battle/Orders/Selection/SelectionService.cs`
+- `Assets/Scripts/Battle/Orders/Selection/SelectionQuery.cs`
+- `Assets/Scripts/Battle/Orders/Selection/SelectionContext.cs`
+- `Assets/Scripts/Platform/Input/PointerGestures.cs` and `Assets/Scripts/Platform/Input/MouseDragState.cs`
+- `Assets/Scripts/Platform/Camera/CameraInput.cs`; `Assets/Settings/Input/EmpireAtWar.inputactions` — camera drag action and middle-button binding.
+- `Assets/Scripts/Battle/Orders/UnitOrderService.cs`
+- `Assets/Scripts/Battle/Orders/Facades/IMoveFacade.cs`
+- `Assets/Scripts/Battle/Orders/Selection/Marquee/`
 - [[GameDesign/Commands_And_Controls]]
 - [[Architecture/00_Architecture]]

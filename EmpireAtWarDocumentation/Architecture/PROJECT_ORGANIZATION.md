@@ -1,142 +1,121 @@
 # Project Organization Guide - Empire at War
 
-- Scope: **Empire at War** Unity asset organization and naming rules.
-- Layout: Type-first.
-- Root folder → asset type; subfolder → domain/category.
+- Assets: type-first. Root folder → asset type; sub-folder → domain/category.
+- `Assets/Scripts`: feature-first. One folder per feature; module direction rules in root `AGENTS.md` → **Feature Tree and Module Rules**, enforced by `DependencyDirectionTests`.
 
-## Structure Overview
+## Asset Folders
 
 ```mermaid
 graph TD
     A["Assets/"] --> Art["Art/ - Visual assets"]
-    A --> Audio["Audio/ - Sound effects and music"]
-    A --> Plugins["Plugins/ - Core external plugins (Demigiant)"]
+    A --> Audio["Audio/ - Music, SFX, voices, mixer"]
+    A --> Plugins["Plugins/ - Core packages (Demigiant, Mirror)"]
     A --> Prefabs["Prefabs/ - Reusable GameObject prefabs"]
-    A --> Scripts["Scripts/ - C# source code"]
-    A --> Settings["Settings/ - Configuration assets, URP & Lighting"]
-    A --> Scenes["Scenes/ - Game levels"]
-    A --> Sandbox["Sandbox/ - Development and prototypes (on demand)"]
-    A --> ThirdParty["ThirdParty/ - External vendor assets (TextMesh Pro)"]
+    A --> Scripts["Scripts/ - C# source (feature-first)"]
+    A --> Settings["Settings/ - ScriptableObject data, URP, lighting, input"]
+    A --> Scenes["Scenes/ - Scenes and their generated lighting"]
+    A --> Sandbox["Sandbox/ - Prototypes (on demand)"]
+    A --> ThirdParty["ThirdParty/ - Vendor assets"]
     A --> Addressables["AddressableAssetsData/ - Addressables config (do not alter)"]
-    A --> Resources["Resources/ - Minimal bootstrap only"]
-
-    Art --> Art1["Models/ - 3D meshes & companion files"]
-    Art --> Art2["Materials/ - Material definitions"]
-    Art --> Art3["Textures/ - Textures, sprites, UI images"]
-    Art --> Art4["Animation/ - Controllers and animation clips"]
-    Art --> Art5["Shaders/ - Custom shaders and materials"]
-
-    Audio --> Aud1["Music/ - Background music tracks"]
-    Audio --> Aud2["SFX/ - Sound effects"]
-
-    Prefabs --> P1["Models/ - Entity prefabs (Ships, Stations, Platforms)"]
-    Prefabs --> P2["Ui/ - Canvases, HUDs, menus, and widgets"]
-    Prefabs --> P3["View/ - LifetimeScope and orchestration"]
-    Prefabs --> P4["Vfx/ - Visual effect prefabs"]
-    Prefabs --> P5["Light/ - Light setup prefabs"]
-
-    Scripts --> S1["Components/ - Logic and presentation components"]
-    Scripts --> S2["Entities/ - Entity/feature models, states, rules + colocated feature UI triplets"]
-    Scripts --> S3["Services/ - Global systems and VContainer scopes"]
-    Scripts --> S4["Editor/ - Editor tooling and maintenance scripts"]
-    Scripts --> S5["Tests/ - Automated unit and integration tests"]
-
-    Settings --> Set1["Render Pipelines/ - URP pipeline and renderer assets"]
-    Settings --> Set2["Lighting/ - Scene lighting settings (.lighting)"]
-    Settings --> Set3["Input/ - Input System actions and settings"]
-    Settings --> Set4["Data/ - Game databases and ScriptableObjects"]
+    A --> Resources["Resources/ - Bootstrap only"]
 ```
 
-## Root Folder Definitions
+### Art (`Assets/Art`)
 
-### 1. Art (`Assets/Art`)
+- `Models/`: meshes (`.fbx`, `.obj`, `.dae`, `.blend`) + MTL companions. Path: `Models/<Category>/<Asset>/<Asset>.<ext>`. Also `Models/Shields/`, `Models/Vfx/` (effect meshes).
+- `Materials/`: model materials `Materials/Models/<Category>/<Asset>/<Asset>_<PartOrSlot>[_Variant].mat`; wrecks `Materials/Wrecks/<Faction>/<UnitFolder>/<SourceMaterial>_Wreck.mat`; shared VFX `Materials/Vfx/`; retained `Materials/Unclassified/`.
+- `Textures/`: model textures `Textures/Models/<Category>/<Asset>/<Asset>_<PartOrSet>_<MapOrSource>[_Variant].<ext>`; VFX `Textures/Vfx/` (Texture3D nebula `.asset` files live here: they are textures, not config); UI `Textures/Ui/`; icons `Textures/Ui/Icons/{ShipIcon,SquadronIcon}/<Faction>/`; retained `Textures/Unclassified/`.
+- Icon and wreck factions: `Empire`, `Rebellion`, `Republic`, `Separatist`; shared wreck materials use `Shared`.
+- `Fonts/`: font sources and TextMesh Pro SDF assets (`Fonts/CoreGameHud/`).
+- `Animation/`: controllers, clips, avatar masks. `Shaders/`: shaders, HLSL, shader-only textures.
 
-- **Models/**: 3D meshes (`.fbx`, `.obj`, `.dae`, `.blend`), MTL companion files, and mesh assets.
-  - Path: `Assets/Art/Models/<Category>/<Asset>/<Asset>.<ext>`
-- **Materials/**: External material definitions (`.mat`).
-  - Model materials: `Assets/Art/Materials/Models/<Category>/<Asset>/<Asset>_<PartOrSlot>[_Variant].mat`
-  - Wreck materials: `Assets/Art/Materials/Wrecks/<Faction>/<UnitFolder>/<SourceMaterial>_Wreck.mat`
-  - Shared VFX materials: `Assets/Art/Materials/Vfx/`
-  - Retained unclassified: `Assets/Art/Materials/Unclassified/`
-- **Textures/**: Image files (`.png`, `.jpg`, `.jpeg`, `.tga`).
-  - Model textures: `Assets/Art/Textures/Models/<Category>/<Asset>/<Asset>_<PartOrSet>_<MapOrSource>[_Variant].<ext>`
-  - Shared VFX textures: `Assets/Art/Textures/Vfx/`
-  - UI textures & icons: `Assets/Art/Textures/Ui/`
-  - Ship and squadron icons: `Assets/Art/Textures/Ui/Icons/{ShipIcon,SquadronIcon}/<Faction>/`.
-  - Icon and wreck-material factions: `Empire`, `Rebellion`, `Republic`, `Separatist`; shared wreck materials use `Shared`, matching wreck-data categories.
-  - Retained unclassified: `Assets/Art/Textures/Unclassified/`
-- **Animation/**: Animator Controllers (`.controller`), Animation Clips (`.anim`), and Avatar Masks.
-- **Shaders/**: Shaders (`.shader`, `.hlsl`) and shader-specific textures.
+### Audio (`Assets/Audio`)
 
-### 2. Audio (`Assets/Audio`)
+- `Music/`, `SFX/`, `Voices/`. `AudioMixer.mixer` sits at the `Audio` root.
 
-- **Music/**: Background music tracks.
-- **SFX/**: Sound effect audio clips.
+### Prefabs (`Assets/Prefabs`)
 
-### 3. Prefabs (`Assets/Prefabs`)
+- `Models/`: unit and structure prefabs (ships, platforms, stations, facilities).
+- `Ui/`: screens, HUD, menus, popups, widgets. Screen prefab root carries its `XUi` class; the Addressables address = class name.
+- `View/`: non-physical prefabs (lifetime scopes, installers, zones).
+- `Vfx/`, `Light/`.
 
-- **Models/**: Entity prefabs representing physical game objects (Ships, Defense Platforms, Stations).
-- **Ui/**: Canvases, menus, HUD elements, and modal dialogs.
-- **View/**: Non-physical orchestration prefabs (e.g. `LifetimeScopes/SceneContext.prefab`).
-- **Vfx/**: Reusable visual effect prefabs.
-- **Light/**: Reusable lighting configuration prefabs.
+### Settings (`Assets/Settings`)
 
-### 4. Scripts (`Assets/Scripts`)
+- `Data/<Feature>/`: game data ScriptableObjects (`Data/Factions/<Faction>/`, `Data/Ship/<Faction>/`, `HardPointHealthSettings.asset`).
+- `Render Pipelines/`, `Lighting/` (reusable `.lighting`), `Input/`.
+- Root exceptions: `VContainerSettings.asset`. `AssetMappingData.asset` and `UnitOrderSettings.asset` are pending a move to `Data/` ([[TODOs/Refactoring/Project_Organization_Followup]]).
 
-- **Components/**: MonoBehaviours driving view rendering and user input (MVP View).
-- **Entities/**: Domain models, states, and business rules; feature UI triplets colocate under `Entities/<Feature>/` or its UI feature folder.
-  - `<Feature>Ui`, `I<Feature>Presenter`, `<Feature>UiController` share the feature namespace. Models and shared components remain separate; passive screens omit the presenter.
-- **Services/**: Application and game services, presenters, and VContainer composition scopes (MVP Presenter).
-  - `VContainer/`: project → scene → player → entity scopes and ordered lifecycle dispatch. Subfolders: `Lifecycle/`, `Scopes/` (`Players/`, `Entities/`), `Battle/Modules/`, `Battle/Modes/`, `Registrations/`. Rules: [[Architecture/VCONTAINER_LIFECYCLE]].
-  - `Factory/`: shared typed entity creation; no container resolution.
-- VContainer `1.19.0` is a pinned UPM dependency in `Packages/manifest.json`; settings live in `Assets/Settings/VContainerSettings.asset`.
-- **Editor/**: Editor tools, builders, windows, and custom inspectors.
-- **Tests/**: EditMode and PlayMode automated test suites.
+### Scenes (`Assets/Scenes`)
 
-### 5. Settings (`Assets/Settings`)
+- Scenes plus their generated `LightingData` and lightmaps. Reusable `.lighting` settings belong in `Settings/Lighting/`.
 
-- **Render Pipelines/**: URP pipeline assets (`UniversalRenderPipelineAsset`), renderer data (`UniversalRendererData`), and sample volume profiles (`.asset`).
-- **Lighting/**: Scene lighting configuration assets (`.lighting`).
-- **Input/**: `.inputactions` and `.inputsettings` assets.
-- **Data/**: Game databases and shared configuration ScriptableObjects.
+### Plugins, ThirdParty, Resources, Sandbox
 
-### 6. Plugins (`Assets/Plugins`)
+- `Plugins/`: Demigiant (DOTween), Mirror.
+- `ThirdParty/`: vendor packages (TextMesh Pro, MPUIKit, …). Do not reorganize vendor layouts.
+- `Resources/`: `ProjectContext.prefab`, `DOTweenSettings.asset` only.
+- `Sandbox/`: on demand; never commit empty prototype folders.
+- `UI Toolkit/UnityThemes`: Unity-generated; leave in place.
 
-- Core third-party plugins integrated into the project architecture.
-- **Demigiant**: DOTween animation engine.
+## Scripts (`Assets/Scripts`)
 
-### 7. ThirdParty (`Assets/ThirdParty`)
+Folders verified on disk 2026-12-04 (after W8).
 
-- External vendor packages and tools from Asset Store or external repos (e.g. `TextMesh Pro`).
+| Folder | Holds | Namespace |
+|---|---|---|
+| `Core/` | `Model`, `Data`, `MonoComponent<T>`, `Controller<T>` (`Controllers.cs`), `IModel`; `Attributes/`, `Collections/`, `Layers/`, `Lifecycle/`, `Math/`, `Notifications/`, `Pooling/`, `Profiling/`, `Timing/`, `Tweening/`. Rules: `Core/README.md` | `EmpireAtWar.Core`; `Core/Lifecycle` = `EmpireAtWar.Lifecycle` |
+| `Battle/Entities/Shared/` | `IEntity`, `IEntityLocator`, `IViewEntity`, `EntityBindings`, `CombatModifiers`, `ShipType`, `SquadronType`; `Facades/`, `Markers/`, `Matchups/`, `Rendering/` (team colour), `Saves/` | `EmpireAtWar.Battle.Entities` |
+| `Battle/Entities/{Ships,Squadrons,SpaceStations,DefendPlatforms,MiningFacilities,Structures}/` | unit/structure mediator, components, data, states, factory, installer | `EmpireAtWar.Battle.Entities.<Folder>` |
+| `Battle/Players/` | `PlayerId`, roster, local player, sessions, relations, `FactionType` | `EmpireAtWar.Battle.Players` |
+| `Battle/Combat/` | weapons, target selection batch and jobs; `Data/` (`TargetGroup`), `Facades/`, `Rating/` (force rating), `Shots/` | `EmpireAtWar.Battle.Combat` |
+| `Battle/Health/` | health, hardpoints, shields; `Data/`, `Effects/` (explosions), `Facades/`, `HardPoints/`, `Repair/`, `Saves/`, `Shield/`, `Visuals/`, `Wreck/` | `EmpireAtWar.Battle.Health` |
+| `Battle/Navigation/` | `Diagnostics/`, `Facades/`, `Formation/`, `NavMesh/`, `Routes/`, `Spacing/` | `EmpireAtWar.Battle.Navigation` |
+| `Battle/Vision/` | vision, team contacts, owned circles; `Facades/`, `Fog/`, `Radar/` | `EmpireAtWar.Battle.Vision` |
+| `Battle/Abilities/` | ship abilities; `AutoPower/`, `Effects/<Ability>/`, `Facades/`, `Saves/`, `SuperWeapons/` | `EmpireAtWar.Battle.Abilities` |
+| `Battle/Orders/` | unit orders, pace; `Commands/`, `ControlGroups/`, `Facades/`, `FocusFire/`, `Saves/`, `Selection/`, `TacticalMarkers/` | `EmpireAtWar.Battle.Orders` |
+| `Battle/Economy/` | wallet, income; `Factions/`, `Production/`, `Reinforcement/`, `Research/`, `Saves/` | `EmpireAtWar.Battle.Economy` |
+| `Battle/Map/` | map load, spawn facing; `Areas/`, `Capture/`, `CaptureSites/`, `Environment/`, `Generation/`, `Hazards/`, `Planets/`, `Zones/` | `EmpireAtWar.Battle.Map` |
+| `Battle/Flow/` | battle definition, `BattleOrchestrator`, `GameFlow`, outcome, clock, directors; `Saves/`, `Simulation/`, `Startup/` | `EmpireAtWar.Battle.Flow` |
+| `Battle/EnemyAi/` | AI faction; `Controllers/`, `Cooperation/`, `Models/`, `Strategy/` | `EmpireAtWar.Battle.EnemyAi` |
+| `Ui/Base/` | `BaseUi`, `UiController`, `UiService`, `UiSlot`; `Anchors/`, `Fade/`, `Navigation/`, `Popups/`, `Tooltip/`, `Widgets/` | `EmpireAtWar.Ui.Base[.<Folder>]`; `Navigation/` = `EmpireAtWar.Ui.Navigation` |
+| `Ui/Hud/` | `CoreGame`, `Economy`, `Flow`, `Map`, `Notifications`, `Orders`, `PerformanceOverlay`, `Shared`, `ShipSelection`, `UnitOverlays` | `EmpireAtWar.Ui.Hud.<Folder>` |
+| `Ui/Menu/` | `MainMenuOrchestrator`; one folder per screen (`Main`, `Online`, `Play`, `ServerBrowser`, `Settings`, `Simulation`, `SinglePlayer`, `Skirmish`, `Survival`, `Tutorial`); `Loading/`, `Saves/` | `EmpireAtWar.Ui.Menu.<Screen>`; root, `Loading/`, `Saves/` = `EmpireAtWar.Ui.Menu` |
+| `Tutorial/` | `Card/`, `Guided/`, `Hints/` | `EmpireAtWar.Tutorial.<Folder>` |
+| `Platform/` | `Analytics/`, `Assets/`, `Audio/`, `Camera/`, `Diagnostics/` (`Performance/`, `Telemetry/`, crash context, build info), `Graphics/`, `Input/`, `Networking/` (`Diagnostics/`, `Messages/`, `Online/` + `Online/Messages/`, `States/`), `Saves/`, `Scenes/`, `Settings/` | `EmpireAtWar.Platform.<Area>`; `Networking/Online` = `EmpireAtWar.Platform.Networking`; messages `.Networking.Messages`, `.Networking.Online.Messages` |
+| `Composition/` | `Battle/` (modules, modes), `Entities/` (factories, dynamic installers), `Lifecycle/`, `Registrations/`, `Scopes/` (+ `Entities/`, `Players/`) | `EmpireAtWar.Composition`; `Lifecycle/` = `EmpireAtWar.Lifecycle` |
+| `Editor/` | Editor tools by area (`Ship/`, `Squadron/`, `CaptureSites/`, `AI/`, `Balance/`, `BattleSimulator/`, …) | `EmpireAtWar.Editor[.<Area>]` |
+| `Tests/Editor/<Category>/` | EditMode fixtures, one folder per test category; `Tests/Benchmarks/` | `EmpireAtWar.Tests.Editor` |
 
-### 8. Resources (`Assets/Resources`)
+- Legacy folders still on disk: `Entities/{Cheats,CinematicCamera,TutorialUi}`, `Services/Cheats` (homes held: H2, H11); `Services/{Enemy,SceneContext}` hold no `.cs`. Do not add files there.
 
-- Minimal bootstrap assets only.
-- Allowed bootstrap exceptions: `ProjectContext.prefab`, `DOTweenSettings.asset`.
+### Where a new file goes
 
-### 9. Sandbox (`Assets/Sandbox`)
+| Code | Folder |
+|---|---|
+| Part of one unit (entity component, its model and data interface) | `Battle/Entities/<Kind>/`, or the feature that owns the behaviour when several unit kinds share it (`Battle/Health/HealthComponent`) |
+| Facade interface | the feature that owns the behaviour (`IDamageableFacade` → `Battle/Health/Facades`) |
+| Battle-wide service | its feature folder (`Battle/Navigation/ShipNavigationService`) |
+| Screen / HUD panel / widget | `Ui/Hud/<Folder>/` or `Ui/Menu/<Screen>/`; rules and authority stay in Battle |
+| Wire, file, platform, engine settings | `Platform/<Area>/` |
+| Registration, scope, installer, entity factory | `Composition/` (entity installers and factories stay beside their entity today) |
+| Shared base type or pure helper with no feature | `Core/` (must not name any other module) |
 
-- Development and testing sandbox; created strictly on demand.
-- Do not create or commit empty prototype folders.
+- Sub-folders only for a large feature (`Data/`, `States/`, `Facades/`, `Effects/`, `Saves/`).
+- One top-level type per file, file named after the type.
+- `*Message` full type names are frozen since lobby protocol 5 (root `AGENTS.md` → Change Safety).
+- VContainer is pinned to a git commit in `Packages/manifest.json` (`jp.hadashikick.vcontainer`); settings in `Assets/Settings/VContainerSettings.asset`. Scope and lifecycle rules: [[Architecture/VCONTAINER_LIFECYCLE]].
 
-## Placement & Naming Rules
+## Placement & Naming Rules (assets)
 
-1. **Type-First**: Asset placement is determined by type at the root level (`Art/Models`, `Art/Materials`, `Art/Textures`).
-2. **Model Categories**: Reuse these categories under `Art/Models`, `Art/Materials/Models` and `Art/Textures/Models`:
-   - `EmpireShips`: Empire vessels (AcclamatorAssault, Gladiator, Victory).
-   - `RebellionShips`: Rebellion vessels (CorellianCorvette, Endurance, HomeOne).
-   - `RepublicShips`: Republic vessels (Acclamator, Arquitens, Delta7, HeavyDreadnought, Thranta, Venator).
-   - `SeparatistShips`: Separatist vessels (Belbullab22, Lucrehulk, Munificent, Providence, Recusant).
-   - `SpaceStations`: Space stations (SpaceStationModular, Freeport, OpenSpaceStation, GangutStation, RefuelingStation, AsteroidMiningFacility, VestaStation, HaloStation).
-   - `DefendPlatforms`: Defense installations (XQ6Platform).
-   - `Asteroids`: Natural space hazards (Asteroid01).
-   - `Planets`: Celestial bodies (Coruscant, Kamino, Moon).
-   - `Cannons`: Turrets and heavy weapons (HeavyTurbolaserCannon).
-   - `Other`: Props, scenery, and unclassified models (JediCouncil, SciFiLamps).
-3. **Material Naming**: `<Asset>_<PartOrSlot>[_Variant].mat` (e.g. `AWing_CockpitInside.mat`, `Acclamator_Slot00.mat`, `Arquitens_Hull_Republic.mat`).
-4. **Wreck Material Naming**: `<SourceMaterialName>_Wreck.mat` under `Assets/Art/Materials/Wrecks/<Faction>/<UnitFolder>/`.
-5. **Texture Naming**: `<Asset>_<PartOrSet>_<MapOrSource>[_Variant].<ext>` (e.g. `Asteroid_01_Surface_Albedo.jpg`, `AWing_EngineLeft_BumpSource.jpg`).
-6. **Map Tokens**: Standard tokens include `Albedo`, `Normal`, `Emissive`, `Metallic`, `Roughness`, `Height`, `Specular`, `Opacity`, `AO`, `MetallicSmoothness`, `Occlusion`.
-7. **Neutral Slot / Set Identifiers**: Preserve neutral identifiers (`Slot00`, `Set01`, `Imported`, etc.) when geometry roles are unverified.
-8. **Addressables**: Never alter `Assets/AddressableAssetsData/` internal structure.
-9. **Asset Metadata**: Always use Unity-aware operations (`AssetDatabase.MoveAsset`) to preserve `.meta` files and GUIDs.
+1. **Type-first**: asset placement follows type at the root (`Art/Models`, `Art/Materials`, `Art/Textures`).
+2. **Model categories** under `Art/Models`, `Art/Materials/Models`, `Art/Textures/Models`:
+   - `EmpireShips`, `RebellionShips`, `RepublicShips`, `SeparatistShips`: faction vessels.
+   - `SpaceStations`, `DefendPlatforms`, `Asteroids`, `Planets`, `Cannons`, `Shields`, `Vfx`, `Other`.
+3. **Material naming**: `<Asset>_<PartOrSlot>[_Variant].mat` (`Acclamator_Slot00.mat`, `Arquitens_Hull_Republic.mat`).
+4. **Wreck material naming**: `<SourceMaterialName>_Wreck.mat` under `Art/Materials/Wrecks/<Faction>/<UnitFolder>/`.
+5. **Texture naming**: `<Asset>_<PartOrSet>_<MapOrSource>[_Variant].<ext>` (`Asteroid_01_Surface_Albedo.jpg`).
+6. **Map tokens**: `Albedo`, `Normal`, `Emissive`, `Metallic`, `Roughness`, `Height`, `Specular`, `Opacity`, `AO`, `MetallicSmoothness`, `Occlusion`.
+7. **Neutral identifiers**: keep `Slot00`, `Set01`, `Imported` while geometry roles are unverified.
+8. **Addressables**: never alter `Assets/AddressableAssetsData/` structure.
+9. **Metadata**: move and rename only through Unity (`AssetDatabase.MoveAsset`) so `.meta` GUIDs and references stay.

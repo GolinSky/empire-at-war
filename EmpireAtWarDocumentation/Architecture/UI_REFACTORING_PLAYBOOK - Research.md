@@ -86,7 +86,7 @@ flowchart LR
 
 ### 2. Create `<Feature>Data` first
 
-- Create the class under `Assets/Scripts/Entities/<Feature>`:
+- Create the class under its owner feature (`Assets/Scripts/Battle/<Feature>` for game data; historical text said `Entities/<Feature>`):
 
 ```csharp
 [CreateAssetMenu(fileName = nameof(FeatureData), menuName = "Data/Feature Data")]
@@ -142,7 +142,7 @@ public class FeatureModel : Model, IFeatureModelObserver
 
 - Rules:
 
-- It inherits `EmpireAtWar.Mvc.Model` (`Assets/Scripts/BaseSystem/Model.cs`; plain C#, no Unity base).
+- It inherits `EmpireAtWar.Mvc.Model` (`Assets/Scripts/Core/Model.cs`; plain C#, no Unity base).
 - It has no `[CreateAssetMenu]` and no `[SerializeField]` members.
 - It is not instantiated as a Unity asset.
 - Dependencies are supplied through the constructor.

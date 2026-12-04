@@ -130,7 +130,7 @@ verification: Inspected capture-site data and binding, construction dispatch,
 ### Stations
 - Shared station base values: 36,000 hull, 24,000 shields, 240 shield regeneration value, 3 s regeneration delay.
 - Station base radar detection range and fog vision radius: 900 world units each; hostile spawn block radius: 1,200 world units.
-- Station mounts use their own `profile.Range × VisionMultiplier`; `StationCombatPresenter` forwards radar-acquired enemies but does not give every weapon a 900-unit reach.
+- Station mounts use their own `profile.Range × VisionMultiplier`; the station entity (`SpaceStation`, `DefendPlatform`) forwards radar-acquired enemies but does not give every weapon a 900-unit reach.
 - Level 1–5 hull multipliers: 1, 1.4, 1.9, 2.6, 3.5.
 - Level 1–5 shield multipliers: 1, 1.5, 2.2, 3.1, 4.2.
 - Level 1–5 shield-regeneration multipliers: 1, 1.15, 1.35, 1.6, 1.9.
@@ -146,19 +146,19 @@ verification: Inspected capture-site data and binding, construction dispatch,
 - The 2026-11-16 check covers site settings, construction dispatch and authored structure values.
 
 ## Files
-- `Assets/Scripts/Entities/ReinforcementZones/ReinforcementZoneModel.cs`; `Assets/Scripts/Services/ReinforcementZones/ReinforcementZonesSystem.cs` — relay capture, per-frame strength, ownership, home/relay vision and blockers.
-- `Assets/Scripts/Services/SpawnBlocking/BattleAreaService.cs`; `Assets/Scripts/Services/OwnedAreas/OwnedCircleSet.cs` — non-allied circle exclusions, including neutral blockers.
-- `Assets/Scripts/Services/Reinforcement/ShipReinforcementPlacement.cs`; `Assets/Scripts/Services/Reinforcement/SquadronReinforcementPlacement.cs` — human deployment checks.
+- `Assets/Scripts/Battle/Map/Zones/ReinforcementZoneModel.cs`; `Assets/Scripts/Battle/Map/Zones/ReinforcementZonesSystem.cs` — relay capture, per-frame strength, ownership, home/relay vision and blockers.
+- `Assets/Scripts/Battle/Map/Areas/BattleAreaService.cs`; `Assets/Scripts/Battle/Vision/OwnedCircleSet.cs` — non-allied circle exclusions, including neutral blockers.
+- `Assets/Scripts/Battle/Economy/Reinforcement/ShipReinforcementPlacement.cs`; `Assets/Scripts/Battle/Economy/Reinforcement/SquadronReinforcementPlacement.cs` — human deployment checks.
 - `Assets/Prefabs/View/ReinforcementZones/ReinforcementZone.prefab`; `Assets/Settings/Data/ReinforcementZones/ReinforcementZoneData.asset` — relay radius, duration, weights and spawn-block/vision radii.
-- `Assets/Scripts/Entities/BaseEntity/EntityComponentData.cs`; `Assets/Scripts/Entities/SpaceStation/SpaceStationInstaller.cs`; `Assets/Scripts/Components/Weapon/StationCombatPresenter.cs`; `Assets/Scripts/Components/Weapon/WeaponComponent.cs` — radar/vision binding and per-mount weapon range.
-- `Assets/Scripts/Entities/CaptureSites/CaptureSiteModel.cs` — `TickCapture`, `TickConstruction`, `ReleaseFacility`.
-- `Assets/Scripts/Entities/Players/CaptureStrengthBuilder.cs`; `Assets/Scripts/Services/Ship/ShipService.cs`; `Assets/Scripts/Services/Squadron/SquadronRegistry.cs` — team/ship/squadron strength.
-- `Assets/Scripts/Services/CaptureSites/CaptureSitesSystem.cs` — update order, human/AI build selection, strength sampling.
-- `Assets/Scripts/Entities/CaptureSites/CaptureSitePresenter.cs`; `Assets/Scripts/Services/CaptureSites/SiteFacilityBuilder.cs` — visibility, payer, owner, spawn/destruction.
-- `Assets/Scripts/Services/Reinforcement/ReinforcementSpawnRule.cs`; `Assets/Scripts/Services/Reinforcement/StructureSpawnClearance.cs`; `Assets/Scripts/Services/Enemy/EnemyStructurePlacementService.cs` — placement constraints.
-- `Assets/Scripts/Services/Reinforcement/MiningFacilityReinforcementPlacement.cs`; `Assets/Scripts/Services/Reinforcement/DefendPlatformReinforcementPlacement.cs` — placement and slot release.
-- `Assets/Scripts/Entities/SpaceStation/SpaceStation.cs`; `Assets/Scripts/Entities/Map/BattleMapLoader.cs` — station level changes and map feature filtering.
+- `Assets/Scripts/Battle/Entities/Shared/EntityComponentData.cs`; `Assets/Scripts/Battle/Entities/SpaceStations/SpaceStationInstaller.cs`; `Assets/Scripts/Battle/Entities/SpaceStations/SpaceStation.cs` (radar → weapons, was `StationCombatPresenter`); `Assets/Scripts/Battle/Combat/WeaponComponent.cs` — radar/vision binding and per-mount weapon range.
+- `Assets/Scripts/Battle/Map/CaptureSites/CaptureSiteModel.cs` — `TickCapture`, `TickConstruction`, `ReleaseFacility`.
+- `Assets/Scripts/Battle/Map/Capture/CaptureStrengthBuilder.cs`; `Assets/Scripts/Battle/Entities/Ships/ShipService.cs`; `Assets/Scripts/Battle/Entities/Squadrons/SquadronRegistry.cs` — team/ship/squadron strength.
+- `Assets/Scripts/Battle/Map/CaptureSites/CaptureSitesSystem.cs` — update order, human/AI build selection, strength sampling.
+- `Assets/Scripts/Battle/Map/CaptureSites/CaptureSite.cs`; `Assets/Scripts/Battle/Map/CaptureSites/SiteFacilityBuilder.cs` — visibility, payer, owner, spawn/destruction.
+- `Assets/Scripts/Battle/Economy/Reinforcement/ReinforcementSpawnRule.cs`; `Assets/Scripts/Battle/Economy/Reinforcement/StructureSpawnClearance.cs`; `Assets/Scripts/Battle/EnemyAi/Strategy/EnemyStructurePlacementService.cs` — placement constraints.
+- `Assets/Scripts/Battle/Economy/Reinforcement/MiningFacilityReinforcementPlacement.cs`; `Assets/Scripts/Battle/Economy/Reinforcement/DefendPlatformReinforcementPlacement.cs` — placement and slot release.
+- `Assets/Scripts/Battle/Entities/SpaceStations/SpaceStation.cs`; `Assets/Scripts/Battle/Map/BattleMapLoader.cs` — station level changes and map feature filtering.
 - `Assets/Prefabs/View/CaptureSites/CaptureSite.prefab`; `Assets/Prefabs/View/CaptureSites/SatelliteCaptureSite.prefab` — mining and satellite view bindings.
-- `Assets/Scripts/Entities/Map/MapLayoutView.cs`; `Assets/Scripts/Entities/CaptureSites/CaptureSiteView.cs`; `Assets/Settings/Data/Models/CaptureSites/CaptureSiteData.asset` — settings binding, radius, duration, weights and facility construction.
+- `Assets/Scripts/Battle/Map/MapLayoutView.cs`; `Assets/Scripts/Battle/Map/CaptureSites/CaptureSiteComponent.cs`; `Assets/Settings/Data/Models/CaptureSites/CaptureSiteData.asset` — settings binding, radius, duration, weights and facility construction.
 - `Assets/Settings/Data/Models/MiningFacilities/MiningFacilityData.asset`; `Assets/Settings/Data/Models/MiningFacilities/AsteroidMiningFacilityData.asset`; `Assets/Settings/Data/Models/DefendPlatform/AsteroidDefendPlatformData.asset` — facility stats.
 - `Assets/Settings/Data/Factions/Shared/MiningFacilityCatalog.asset`; `Assets/Settings/Data/Factions/Shared/DefendPlatformCatalog.asset`; `Assets/Settings/Data/Models/SpaceStation/SpaceStationData.asset` — ordinary structure/catalog/station values.

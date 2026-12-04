@@ -97,11 +97,11 @@ verification: Reviewed affected source and regression fixtures. Unity 6000.4.7f1
 - [[Done/Bugs/Boost_Weapon_Power_Fire_Rate_Fix]]
 - [[Rules/BATTLE_PERFORMANCE_GUIDELINES]] — weapon cadence / pooled overlap contract.
 - [[TODOs/Bugs/Ship_Hardpoint_And_Balance_Plan]]
-- `Assets/Scripts/Components/Weapon/WeaponComponent.cs` — GetFiringTurnAngle, HasEnoughRange, CanEngageMainWeapon, CommitImpact.
-- `Assets/Scripts/Components/Weapon/WeaponEngagementRange.cs`; `WeaponTargetSelectionJob.cs`; `CombatAttackCoordinator.cs`.
-- `Assets/Scripts/Components/AttackComponent/WeaponProfile.cs` — CycleSeconds, DamagePerSecond.
-- `Assets/Scripts/Entities/Ship/StateMachine/ShipEngagement.cs`; `Assets/Scripts/Components/Ship/Movement/ShipMoveComponent.cs`.
-- `Assets/Scripts/Components/ViewComponents/Health/WeaponHardPoint.cs`; `Assets/Scripts/Components/Weapon/AttackSequenceState.cs`.
-- `Assets/Scripts/Components/ViewComponents/Weapon/ShotEffect.cs`; `Assets/Scripts/Components/AttackComponent/AttackData.cs`.
+- `Assets/Scripts/Battle/Combat/WeaponComponent.cs` — GetFiringTurnAngle, HasEnoughRange, CanEngageMainWeapon, CommitImpact.
+- `Assets/Scripts/Battle/Combat/WeaponEngagementRange.cs`; `WeaponTargetSelectionJob.cs`; `CombatAttackCoordinator.cs`.
+- `Assets/Scripts/Battle/Combat/Data/WeaponProfile.cs` — CycleSeconds, DamagePerSecond.
+- `Assets/Scripts/Battle/Entities/Ships/States/ShipEngagement.cs`; `Assets/Scripts/Battle/Entities/Ships/Movement/ShipMoveComponent.cs`.
+- `Assets/Scripts/Battle/Combat/WeaponHardPoint.cs`; `Assets/Scripts/Battle/Combat/AttackSequenceState.cs`.
+- `Assets/Scripts/Battle/Combat/Shots/ShotEffect.cs`; `Assets/Scripts/Battle/Combat/Data/TargetGroup.cs`.
 - `Logs/BalanceAudit/2026-11-14/weapon_angles.json`, `weapon_angles_full.csv`, `weapon_arc_raw_dps.csv`, `audit_weapon_angles.py`.
 - `C:/Users/golin/AppData/LocalLow/GolinSkyCompany/EmpireAtWar/BattleTelemetry/Battle_20261114_125915.csv`.

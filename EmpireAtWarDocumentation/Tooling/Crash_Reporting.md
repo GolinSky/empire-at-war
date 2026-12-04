@@ -60,8 +60,8 @@ verification: Official Unity documentation, live settings, Editor compilation,
 
 ## Files
 
-- `Assets/Scripts/Services/Diagnostics/` — interface, native context, battle tracker and probes.
-- `Assets/Scripts/Services/VContainer/Scopes/{ProjectScope,SkirmishScope}.cs` — registrations.
+- `Assets/Scripts/Platform/Diagnostics/` — interface, native context, battle tracker and probes.
+- `Assets/Scripts/Composition/Scopes/{ProjectScope,SkirmishScope}.cs` — registrations.
 - `Assets/Prefabs/Ui/MainMenu/{MainMenuUi,SettingsUi}.prefab` — usage-data wording.
 - `ProjectSettings/UnityConnectSettings.asset`, `Tools/Jenkins/Upload-DiagnosticsSymbols.ps1`.
 - [Consent behavior](https://docs.unity.com/en-us/cloud/developer-data/user-consent), [custom metadata](https://docs.unity.com/en-us/cloud/developer-data/custom-reports), [CI symbols](https://docs.unity.com/en-us/cloud/developer-data/upload-symbol-files-ci), [Diagnostics view](https://docs.unity.com/en-us/cloud/developer-data/diagnostics-page-reference).

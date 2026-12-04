@@ -19,6 +19,8 @@ updated: 2026-11-21
 - When behavior depends on a tuned value, read it from the asset; never repeat the number.
 - Logic tests that build their own inputs (`ScriptableObject.CreateInstance`, hand-made models) may use literal numbers.
 - Fixed design facts may stay exact: hero `MaxCount == 1`, faction membership, enum identity, asset paths and addresses.
+- Go through the public API. Reflection into private state only in state-corruption safety tests ([[Rules/RUNTIME_STATE_SAFETY]]); convert older reflection tests when their class is refactored. Why: [[Rules/CODE_RULES]] → `Tests`.
+- A fake implements an interface only where the real class cannot run in EditMode (Unity scene objects, files, network, Steam, wall-clock time); otherwise test with the real class ([[Rules/CODE_RULES]] → `Design`).
 - Policy source: root `AGENTS.md` → `Test Maintenance With Every Change`.
 
 ## Patterns

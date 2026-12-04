@@ -2,7 +2,7 @@
 category: Refactoring
 status: review
 acceptance: pending-user
-created: "2026-10-29\r"
+created: 2026-10-29
 ---
 # Hardpoint Health From Hull
 
@@ -27,7 +27,7 @@ created: "2026-10-29\r"
 ## Decision (implemented 2026-10-29)
 - Formula per installed hardpoint `i`:
   `HP_i = max(Min[class], MaxHull × R × W[type_i] × w_i / Σ(W[type] × w))`
-- `R = 1.15` global budget ratio → ~13% of hardpoint HP still alive at death in a pure hardpoint-fire case. `1.5` keeps most systems alive at death (weak sniping value).
+- `R = 1.15` global budget ratio at implementation; **live value `budgetRatio = 1.35`** since commit `1f862e888` (2026-11-13, `Assets/Settings/Data/HardPointHealthSettings.asset`). Worked examples below use 1.15 (historical). At 1.15 → ~13% of hardpoint HP still alive at death in a pure hardpoint-fire case; ≈26% at `R = 1.35` (1 − 1/1.35; arithmetic, not measured). `1.5` keeps most systems alive at death (weak sniping value).
 - `MaxHull` = live value (`_data.Hull × _hullMultiplier × _levelHullScale × _constructionScale`); Σ over installed hardpoints only (`UnlockLevel ≤ level`).
 - `hullDamageMultiplier` fixed at `1` → remove the field from ships (guarantee depends on it).
 - Min floor raises the ratio above `R` only for small/many-hardpoint ships → this is the requested small-ship advantage.
@@ -80,17 +80,17 @@ created: "2026-10-29\r"
 - High-ratio ships (MC75, VictoryI/II, ISD III, MC80) lose hardpoint durability sharply → expect large balance shift.
 
 ## Execution Decisions
-- Scope: ships only. Structures retain `EntityComponentData` flat health and `hardPointScale`.
+- Scope at implementation: ships only. Superseded: ships `budgetRatio` 1.35; stations and defend platforms (`ShipClass.Structure`) `structureBudgetRatio` 2.0, commit `03fb50036` (2026-11-30, `HardPointHealthBudget`). Mining facilities: not traced.
 - Weapon weight: one `Weapon` weight × per-hardpoint `healthWeight`.
-- `R = 1.15`; class minimums use the table above.
+- `R = 1.15` at implementation (live 1.35, see Decision); class minimums use the table above.
 - Retain starting values until user skirmish/final tuning acceptance.
 
 ## Files
-- `Assets/Scripts/Components/Health/HealthModel.cs`
-- `Assets/Scripts/Components/Health/HardPoints/HardPointModel.cs`
-- `Assets/Scripts/Components/Health/Data/HardPointHealth.cs`, `IHealthData.cs`, `ResearchHealthData.cs`
-- `Assets/Scripts/Components/ViewComponents/Health/HardPoint.cs`
-- `Assets/Scripts/Entities/Ship/Data/ShipData.cs`
+- `Assets/Scripts/Battle/Health/HealthModel.cs`
+- `Assets/Scripts/Battle/Health/HardPoints/HardPointModel.cs`, `HardPointHealthBudget.cs`
+- `Assets/Scripts/Battle/Health/Data/HardPointHealth.cs`, `IHealthData.cs`, `ResearchHealthData.cs`, `HardPointHealthSettings.cs`
+- `Assets/Scripts/Battle/Health/Visuals/HardPoint.cs`
+- `Assets/Scripts/Battle/Entities/Ships/Data/ShipData.cs`
 - `Assets/Scripts/Editor/BattleSimulator/SimUnitFactory.cs`, `SimUnitDefinition.cs`
 - `Assets/Scripts/Editor/Balance/BalanceValidation.cs`, `BalanceUnitAdapter.cs`
 - `Assets/Scripts/Editor/Ship/HardPoints/ShipHardPointValidator.cs`, `Editor/AloImport/AloExistingShipBuilder.cs`
@@ -101,7 +101,7 @@ created: "2026-10-29\r"
 - Local test execution disabled → run only on user request. User skirmish playtest.
 
 ## TODO
-- [x] Execution authorized 2026-10-29: recommended ships-only scope, type weights × per-hardpoint weight, `R = 1.15`, class minimums. Structures retain flat health.
+- [x] Execution authorized 2026-10-29: recommended ships-only scope, type weights × per-hardpoint weight, `R = 1.15` (live 1.35 since `1f862e888`), class minimums. Structures retain flat health (superseded 2026-11-30, `03fb50036`).
 - [x] Steps 1–5 runtime: shared pure calculator, settings injection, modifier/upgrade/construction recalculation.
 - [x] Steps 6–7 data migration: 62 ship data assets, 61 view prefabs, 11 overrides → relative weights; structures retain flat health.
 - [x] Step 8 tooling: draft-aware computed per-mount HP, totals/ratio, editable weights, validators, simulator and ALO import checks.
@@ -120,7 +120,7 @@ created: "2026-10-29\r"
 - Runtime: `ProjectScope` registers `HardPointHealthSettings.CreateBudget()`; `ProjectContext.prefab` references the asset; `HealthModel` ctor receives it. Ships → budget, multiplier `1`; structures → flat path unchanged.
 - Settings asset: `R = 1.15`, weights and class minimums match plan; arrays indexed by `HardPointType` (12) / `ShipClass` (9).
 - Data: 0 ship assets keep `hardPointHealth`; 0 ship mounts keep `healthOverride > 0`; 1256 mounts have `healthWeight` (9 non-1 weights from the 11 old overrides).
-- Independent recompute from assets: 61/61 ships Σ/hull ≥ `1.15` (range `1.15`–`2.00`; corvettes at floor: CR90/Raider `2.00`, Tartan `1.83`). Matches `Logs/Rebalance/2026-10-29-hardpoint-health/health.csv`.
+- Independent recompute from assets: 61/61 ships Σ/hull ≥ `1.15` (range `1.15`–`2.00`; corvettes at floor: CR90/Raider `2.00`, Tartan `1.83`). Matches `Logs/Rebalance/2026-10-29-hardpoint-health/health.csv`. Dated 2026-10-29 evidence; not re-run at 1.35.
 - Unity: Editor ready, not compiling, no compile errors; 2 console exceptions unrelated (MusicService teardown, `DefendPlatformCatalog` `BattleAsteroid`).
 - Tests: 11 new tests authored; not run (local policy).
 - Minor findings:

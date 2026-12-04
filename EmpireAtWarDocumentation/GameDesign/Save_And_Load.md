@@ -87,13 +87,13 @@ verification: Inspected the save header, validator, production save sources, aut
 
 ## Files
 
-- `Assets/Scripts/Services/Saves/BattleSave.cs`; `Assets/Scripts/Services/Saves/BattleSaveHeader.cs`; `Assets/Scripts/Services/Saves/BattleSaveValidator.cs` — serialized state, version and compatibility.
-- `Assets/Scripts/Services/Saves/BattleSaveService.cs`; `Assets/Scripts/Services/Saves/JsonBattleSaveRepository.cs` — capture, restrictions, storage.
-- `Assets/Scripts/Services/Saves/BattleSaveActions.cs`; `Assets/Scripts/Services/Saves/BattleSaveSlot.cs` — player actions and names.
-- `Assets/Scripts/Services/Saves/AutosaveSchedule.cs`; `Assets/Scripts/Services/Saves/BattleClock.cs`; `Assets/Scripts/Services/Saves/SurvivalAutosave.cs`.
-- `Assets/Scripts/Services/Saves/UnitSaveService.cs`; `Assets/Scripts/Services/Saves/AbilitySlotSave.cs`; `Assets/Scripts/Services/Saves/UnitOrderSave.cs`.
-- `Assets/Scripts/Services/Saves/BattleRestorer.cs`; `Assets/Scripts/Services/Saves/BattleRestoreStep.cs`.
-- `Assets/Scripts/Services/Saves/PlayerSave.cs`; `Assets/Scripts/Services/Saves/CaptureSiteSave.cs`; `Assets/Scripts/Services/Saves/ReinforcementZoneSave.cs`; `Assets/Scripts/Services/Saves/SurvivalSave.cs`.
-- `Assets/Scripts/Entities/Saves/SaveGameRouteUiController.cs`; `Assets/Scripts/Entities/Saves/LoadGameRouteUiController.cs`.
+- `Assets/Scripts/Platform/Saves/BattleSave.cs`; `Assets/Scripts/Platform/Saves/BattleSaveHeader.cs`; `Assets/Scripts/Platform/Saves/BattleSaveValidator.cs` — serialized state, version and compatibility.
+- `Assets/Scripts/Platform/Saves/BattleSaveService.cs`; `Assets/Scripts/Platform/Saves/JsonBattleSaveRepository.cs` — capture, restrictions, storage.
+- `Assets/Scripts/Platform/Saves/BattleSaveActions.cs`; `Assets/Scripts/Platform/Saves/BattleSaveSlot.cs` — player actions and names.
+- `Assets/Scripts/Platform/Saves/AutosaveSchedule.cs`; `Assets/Scripts/Battle/Flow/BattleClock.cs`; `Assets/Scripts/Platform/Saves/SurvivalAutosave.cs`.
+- `Assets/Scripts/Platform/Saves/UnitSaveService.cs`; `Assets/Scripts/Battle/Abilities/Saves/AbilitySlotSave.cs`; `Assets/Scripts/Battle/Orders/Saves/UnitOrderSave.cs`.
+- `Assets/Scripts/Platform/Saves/BattleRestorer.cs`; `Assets/Scripts/Platform/Saves/BattleRestoreStep.cs`.
+- `Assets/Scripts/Platform/Saves/PlayerSave.cs`; `Assets/Scripts/Battle/Map/CaptureSites/CaptureSiteSave.cs`; `Assets/Scripts/Battle/Map/Zones/ReinforcementZoneSave.cs`; `Assets/Scripts/Battle/Flow/Saves/SurvivalSave.cs`.
+- `Assets/Scripts/Ui/Menu/Saves/SaveGameRouteUiController.cs`; `Assets/Scripts/Ui/Menu/Saves/LoadGameRouteUiController.cs`.
 - `Assets/Prefabs/Ui/MainMenu/SaveBrowserUi.prefab`; `Assets/Settings/Input/EmpireAtWar.inputactions`.
 - [[GameDesign/00_GameDesign]].

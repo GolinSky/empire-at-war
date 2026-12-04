@@ -83,7 +83,7 @@ ShipEnginePlumeSetup.Apply(prefabPath,
 ## Files
 
 - `Assets/Prefabs/Vfx/Ships/ShipEnginePlume.prefab`
-- `Assets/Scripts/Components/Ship/Movement/ShipEnginePlumes.cs`, `ShipMoveComponent.cs`
+- `Assets/Scripts/Battle/Entities/Ships/Movement/ShipEnginePlumes.cs`, `ShipMoveComponent.cs`
 - `Assets/Scripts/Editor/Ship/ShipEnginePlumeSetup.cs`
 - `Assets/Scripts/Tests/Editor/Ships/ShipEnginePlumePrefabTests.cs`, `Navigation/ShipNavigationServiceTests.cs`
 - `Assets/Art/Materials/Vfx/ShipEngineTrail.mat`, `Assets/Art/Textures/Vfx/ShipEngineTrailProfile.png`

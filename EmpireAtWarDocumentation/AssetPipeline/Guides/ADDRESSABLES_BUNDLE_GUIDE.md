@@ -74,8 +74,8 @@ verification: Read live mapping, preview/preload, cached-load and music-routing
 
 - Provenance/remaining work: [[TODOs/Optimization/Addressables_Bundle_Remediation_Plan]]; [[TODOs/Optimization/Addressables_Bundle_Remediation_Plan - Research]].
 - Ownership/schema source: `Assets/AddressableAssetsData/AssetGroups/*.asset`; `Assets/AddressableAssetsData/AssetGroups/Schemas/*UnitViews_BundledAssetGroupSchema.asset`.
-- Registry/load source: `Assets/Scripts/Editor/AssetMappingContextMenu.cs`; `Assets/Scripts/Entities/Reinforcement/ReinforcementData.cs`; `Assets/Scripts/Services/Repository/BattleAssetPreload.cs`; `Assets/Scripts/Services/Repository/CachedAssetService.cs`.
-- Mixer source: `Assets/Scripts/Services/Audio/MusicService.cs`; serialized mapping: `Assets/Settings/AssetMappingData.asset`.
+- Registry/load source: `Assets/Scripts/Editor/AssetMappingContextMenu.cs`; `Assets/Scripts/Battle/Economy/Reinforcement/ReinforcementData.cs`; `Assets/Scripts/Battle/Flow/Startup/BattleAssetPreload.cs`; `Assets/Scripts/Platform/Assets/CachedAssetService.cs`.
+- Mixer source: `Assets/Scripts/Platform/Audio/MusicService.cs`; serialized mapping: `Assets/Settings/AssetMappingData.asset`.
 - Historical evidence: `Logs/AddressablesAudit/2026-10-24-phase5-final/{layout-summary.json,verification-result.json,catalog.bin,buildlayout_2026.10.24.18.35.02.json}`; `Logs/AddressablesAudit/2026-10-24-phase6/{current-overlap-decisions.csv,overlap-review.md}`.
 - Installed package behavior: `Library/PackageCache/com.unity.addressables@8460f1c9c927/Editor/Settings/{AddressableAssetSettings.cs,GroupSchemas/BundledAssetGroupSchema.cs}` (local cache path; resolve installed package before reuse).
 

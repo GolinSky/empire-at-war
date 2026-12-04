@@ -224,9 +224,9 @@ reviewed: 2026-10-20
 ## Files
 
 - `Tools/Blender/RebelSpaceStation/` — source audit, isolated MCP client, converter, Unity builders, verification scripts, preview renderer and commands.
-- `Assets/Scripts/Components/ViewComponents/Station/StationLevelArt.cs` — saved per-model hull, attachment and shield references.
-- `Assets/Scripts/Components/ViewComponents/Station/StationLevelView.cs` — explicit level mapping and visual updates.
-- `Assets/Scripts/Entities/SpaceStation/SpaceStation.cs` — existing upgrade-event integration.
-- `Assets/Scripts/Components/ViewComponents/Health/Shield.cs` — shield surface replacement.
+- `Assets/Scripts/Battle/Entities/SpaceStations/Visuals/StationLevelArt.cs` — saved per-model hull, attachment and shield references.
+- `Assets/Scripts/Battle/Entities/SpaceStations/Visuals/StationLevelComponent.cs` — explicit level mapping and visual updates.
+- `Assets/Scripts/Battle/Entities/SpaceStations/SpaceStation.cs` — existing upgrade-event integration.
+- `Assets/Scripts/Battle/Health/Visuals/Shield.cs` — shield surface replacement.
 - `Assets/Scripts/Tests/Editor/Ui/StationLevelViewTests.cs` — model identity, initial/upgraded level, faction isolation, attachment and shield tests.
 - `Temp/RebelStationImport/` — editable blends, conversion/source audits, raw Unity geometry, measured verification, test results and previews.

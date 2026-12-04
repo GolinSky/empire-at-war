@@ -132,6 +132,38 @@ tags:
 - `EnemyStrategicContextBuilder.Build` lends per-player collections until the next Build; current commander consumes them synchronously. Do not retain or asynchronously consume these collections.
 - `BattleTelemetry` performs full CSV serialization only on tracked combat-scene exit/quit. Auxiliary additive unloads do not flush combat telemetry; data since the previous exit is not crash-persistent.
 
+## Refactor conditions
+
+Binding for any move, rename or split that touches an optimized unit. Copied 2026-12-04 from [[TODOs/Refactoring/Clean_Architecture_Review/Q7_CPU_Hot_Path_Protection]] (inventory I1–I37 and per-proposal verdicts P1–P115 stay there as history). Root `AGENTS.md` → `Hot Paths` points here.
+
+### Rules
+
+- A wave is move/rename only or one behaviour change; never both. Lifecycle-order, tick-registration and timer changes are behaviour changes.
+- Keep every job, Burst path, native container, batch, pool, budget and stagger. No interface, event, lambda capturing locals, `new List/Dictionary` or `foreach` over `IReadOnlyList` inside a per-frame or per-shot method.
+- Hot readers keep concrete sealed types: `TargetSelectionBatch` takes `WeaponComponent` + `WeaponHardPoint`; `CombatModifiers` readers in weapons, hardpoints, health and `EntityDetection.IsCloaked`. Read-only observers only for UI, AI and audio.
+- `Entity.TryGetFacade` is a linear scan in registration order → hot facades (`ICombatModifiersFacade`, `IEntityTransformFacade`, health) keep their position; new facades register after them. Never `GetFacade`/cast per read.
+- Order-0 callbacks run in registration order → `BattleScopeTickOrderSnapshotTests` (`Composition`) must stay unchanged.
+
+### Contracts per unit
+
+| Unit | Keep |
+|---|---|
+| Combat (`TargetSelectionBatch`, `CombatAttackCoordinator`, `TargetSelectionCapture`) | Job struct fields/order (`WeaponTargetSelectionJob.Input/Result`, `TargetSlotPositionJob`, `TargetOriginReadJob`, `BoltParticleJob`, `WeaponFacingSweepJob`); `WeaponComponent` managed arrays `CandidateSlots`, `CandidateGroupIndices`, `GroupEligibility` copied with `NativeArray.Copy` (no copies, no `IReadOnlyList`); one group's candidates contiguous; no slot acquired between `BeginPositionRead` and `Refresh`; hardpoint/owner `Generation` keeps advancing; main thread only, jobs complete in the same LateTick |
+| Lifecycle (`Core/Lifecycle/LifecycleOrders`) | `FIGHTER_POSE_LATE_TICK` −2000 → `COMBAT_LATE_TICK` −1000; `SHIP_SFX_TICK` 1000 after every order-0 Tick; `BOLT_FLIGHT_DISPOSE`/`FIGHTER_POSE_DISPOSE` above `PLAYER_SCOPES_DISPOSE` 300 and `PLANETS_DISPOSE` 200; batches `Complete()` before `Dispose` |
+| Squadrons (`FighterPoseBatch`, `SquadronOrderScheduler`, `SquadronPool`) | `TransformAccessArray` ownership; `Unregister` no-op after `Dispose`; `Squadron.Tick` order and scheduler caps (0.15 s, ≤32 updates / 64 visits); prewarm ≤12 per type, 1 per frame; pooled respawn runs `Initialize`, not `Construct` |
+| Vision (`RadarScanService`, `FogVisibilityGridModel`, `OwnedCircleSet`) | `_targets`/`_targetIndices`/`_targetTransforms` index-aligned; `_detected` reused, never kept by callers; no sync grid accessor between schedule and `LateUpdate` (forces `CompleteWrite`); one `Time.frameCount`-keyed circle snapshot |
+| Navigation (`ShipNavMesh`, `ShipNavigationService`, `ShipDestinationRegistry`) | `ShipRoutePiece` stays a `readonly struct` (4 members, no managed fields; Burst element of `ShipTangentRouteJob`); reachability cache keyed by caller `Vector3[]` identity; ≤4 plans or 2 ms per LateTick; O(1) `ReservationVersion` for spacing wake checks |
+| Enemy AI | Cached predicate delegates and their scratch fields in one owner; `Build` lends collections until the next `Build`; frame-stamped caches keep `Time.frameCount`; new pieces are plain classes called from the existing Tick, not new tickables |
+| Audio, replication | `ShipAmbienceService` job at Tick 1000; replicated snapshots reused, change-only sends, no `RemoveAt(0)` replay queues |
+
+### Checks before commit
+
+1. Diff job struct fields and `[ReadOnly]`/`[WriteOnly]`/`NativeDisable*` attributes; every `Schedule`/`Run`/`Complete` site (same phase, same handle owner); allocator and disposal of each Persistent buffer; `[LifecycleOrder]` values.
+2. Job type moved → recompile and ask the user for a Burst inspector check.
+3. Rename → profiler markers `<FullName>.<Phase>()` change: record old → new in the wave note; update BattleAudit reflection paths (`Tools/BattleAudit/README.md`).
+4. Run the unit's fixtures (Q7 note → `Guard rails` table); never the full suite unless asked.
+5. User capture (agents do not run Play Mode): `battle_audit.py csv` / `profiler` / `decoder allocations` before vs after, same seed and population; GC bytes per frame must not rise.
+
 ## Important Values
 
 - Measurement protocol: record source revision + dirty paths, hardware/API, Editor versus Player, map seed + nebula variant, camera pose/FOV, preset, actual camera resolution/render scale/MSAA, population/orders/effects, time scale and capture tooling.
@@ -166,11 +198,11 @@ tags:
 - [[Rules/EMPIRE_AT_WAR_OPTIMIZATION_COOKBOOK]] — plan inventory and recipes. [[Artifacts/Audits/Optimization_2026-11-06/Optimization_Audit]] — November 6 source, VFX and camera checks.
 
 - Provenance: [[TODOs/Optimization/Battle_FPS_Recovery_Plan]]; [[TODOs/Optimization/Battle_FPS_Recovery_Plan - Research]].
-- Culling: `Assets/Scripts/Components/Environment/DecorAsteroidRenderer.cs`, `DecorAsteroidCell.cs`.
-- Quality: `Assets/Scripts/Components/Environment/MatchNebula.cs`, `PerformantPostProcessing.cs`.
+- Culling: `Assets/Scripts/Battle/Map/Environment/DecorAsteroidRenderer.cs`, `DecorAsteroidCell.cs`.
+- Quality: `Assets/Scripts/Battle/Map/Environment/MatchNebula.cs`, `PerformantPostProcessing.cs`.
 - Saved assets: `Assets/Prefabs/View/LifetimeScopes/SceneContext.prefab`; `Assets/Prefabs/Models/Obstacles/AsteroidRockMedium.prefab`, `AsteroidRockLarge.prefab`; `Assets/Settings/Render Pipelines/PerformantVolumeProfile.asset`.
-- VFX: `Assets/Scripts/Editor/Rendering/ParticleRecoveryBuilder.cs`; `Assets/Art/Shaders/Vfx/ParticleLegacyUnlit.shader`; `Assets/Scripts/Services/UnitExplosion/HardPointExplosionPool.cs`; `Assets/Scripts/Services/Audio/MusicService.cs`.
-- Fog: `Assets/Scripts/Services/FogOfWar/FogOfWarSystem.cs`; `Assets/Scripts/Entities/FogOfWar/FogVisibilityGridModel.cs`.
+- VFX: `Assets/Scripts/Editor/Rendering/ParticleRecoveryBuilder.cs`; `Assets/Art/Shaders/Vfx/ParticleLegacyUnlit.shader`; `Assets/Scripts/Battle/Health/Effects/HardPointExplosionPool.cs`; `Assets/Scripts/Platform/Audio/MusicService.cs`.
+- Fog: `Assets/Scripts/Battle/Vision/Fog/FogOfWarSystem.cs`; `Assets/Scripts/Battle/Vision/Fog/FogVisibilityGridModel.cs`.
 - Capture/build: `Assets/Scripts/Editor/RenderAuditAblationCapture.cs`; `Assets/Scripts/Editor/Versioning/BuildInfoWriter.cs`.
 - Read existing reports: `Logs/RenderAudit/performant-zero-after-fix.json`; `Logs/RenderAudit/20261029T122050363Z-profiler/fog-decor-attribution.json`. Mac report provenance: `Logs/BattleAudit/20261029-Mac-FPS-Recovery/results.json` on the capture host.
 

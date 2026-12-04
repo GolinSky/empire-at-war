@@ -8,12 +8,27 @@ tags:
 ---
 # Clean Architecture Refactor Waves — W9 Prep (drafts)
 
-Parent: [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves]] (`### W9 — Rules and documentation`). Companion: [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W9 Prep - Project Organization]].
+Parent: [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves]] (`### W9 — Rules and documentation`). Companion: [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W9 Prep - Project Organization]]. Brief: [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W9 Brief]].
 
 - Drafts only. Nothing in `AGENTS.md`, `Assets/`, `Tools/` or any existing vault note was changed. No Unity, no tests.
 - Snapshot: `main` at `b5a2d5b95` (W4 step 14 `Battle/Flow` done; `Battle/EnemyAi` folder appearing; Ui, Tutorial, Platform, Composition commits pending). Target tree = plan + S1 Moves, not today's disk.
 - Line numbers below refer to `AGENTS.md` as of `b5a2d5b95` (387 lines).
 - Tags: **confirm after Wn** = text depends on that wave's outcome; **user** = needs a decision.
+
+> [!warning] Live check 2026-12-03 at `455e50904` (after W4, W5, W6 1–11) — these win over the drafts below
+> - `AGENTS.md` 402 lines; draft line numbers +15: 143→158, 153→168, 155→170, 178→193, 191–193→206–208, 207→228, 215→230, 220→235, 229–239→244–254, 261–263→276–278, 316–337→331–352, 341→356.
+> - 1.1 R6: no `[Inject]` constructor left (`ShipAbilityService`, `EconomyModel` done). Standing exceptions: Combat ↔ Health and `HostedFactionLevel` lines do not exist; `DependencyExceptions.txt` has 74 entries (R2 23, R3 18, R4 3, R6 28, R7 2).
+> - 1.1 namespaces: `Composition/Lifecycle` = `EmpireAtWar.Lifecycle`; `Ui/Base/Navigation` = `EmpireAtWar.Ui.Navigation`; `Platform/Networking/Online` = `EmpireAtWar.Platform.Networking`; `Core/Notifications/INotifier.cs` = bare `EmpireAtWar`.
+> - 1.2: 66 facade interfaces now sit per feature (`Battle/Health/Facades/IDamageableFacade`); 3 left in `Battle/Entities/Shared/Facades`.
+> - 1.5: `EntityMediator.cs` gone; raycast lookup = `SelectionQuery.cs:166` (`Battle/Orders/Selection`); `IEntityLocator` overloads removed.
+> - 1.6: 4 lookups, not 3: + `Tutorial/Card/HintElementPreviewView.cs:23` `GetComponentsInChildren<Behaviour>`. `CachedAssetService` line 93. `Time.timeScale`: still 4 writers (`BattleOrchestrator`, `GameFlow`, `ClientReplicationReceiver`, `HostLeftBattleExit`) until W8-f.
+> - 1.7: one tick fixture `BattleScopeTickOrderSnapshotTests` (`Composition`) holds Battle, Survival and Simulation tests.
+> - 1.10: cheats still in `Entities/Cheats`, `Services/Cheats`, `Entities/TutorialUi/HintCheatPresenter` (H11 open; `Platform/Diagnostics/Cheats` does not exist); `Entities/CinematicCamera` still exists; `Battle/Flow/Simulation` holds only `SimulationBattleLauncher`.
+> - 3.1: line 55 → `Platform/Networking/Online/{OnlineMatchService,OnlineLobby,ReconnectReservations,ReconnectSessionStore}.cs`; line 56 → all 4 files in `Platform/Networking/` root. `OnlineMatchService` split (W6-17) not done yet.
+> - 3.2: line 198 → `Battle/EnemyAi/Strategy/…` (W6 12–15 not done; split names not live); line 200 → `Battle/Combat/Facades/IUnitCombatObserverFacade.cs`.
+> - 3.3 `PlanetFactory` = `Composition/Entities/PlanetFactory.cs`. 3.5 audio jobs already in `Platform/Audio`. 3.6 scopes in `Composition/Scopes/Players/`.
+> - 3.8: 37 reference notes confirmed (98 incl. TODOs/Review/Artifacts).
+> - 4.1: ≈40 multi-type files; `GameData.cs`, `EntityMediator.cs` gone. 4.2: R6 item done; CO8 still 35 guards in 18 files.
 
 ## Needs the user (before W9 lands)
 

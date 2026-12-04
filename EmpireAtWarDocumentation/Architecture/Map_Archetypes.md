@@ -23,7 +23,7 @@ verification: "Archetypes: Map 83/83, MapGeneration 224/224, MapExhaustive
 - `MapSizeSettings.ForArchetype` copies settings per call; never mutate shared serialized settings during generation.
 - `ArchetypeFieldPattern` stamps macro fields; lane and feature clearings retain priority. Belt gaps override pockets/fringes and remain excluded from `SealedSpaceFiller`, including raster spill margin.
 - Twin Pass reserves physical wall disks before placement and routes lanes around them. Curved flank columns keep station radius equal; relay candidates use an inner-to-outer flank band to avoid crowding stations.
-- Orbital Ring inserts a full-height navigation field disk. `PlanetView.FitObstacle` fits explicitly bound surface/cloud renderers to the same center and radius. Its central storm rotates with the skeleton, perpendicular to the main-relay direction.
+- Orbital Ring inserts a full-height navigation field disk. `PlanetComponent.FitObstacle` (`Battle/Map/Planets/PlanetComponent.cs`) fits explicitly bound surface/cloud renderers to the same center and radius. Its central storm rotates with the skeleton, perpendicular to the main-relay direction.
 - Lane routes through Belt/Twin Pass choose the shortest permitted crossing. A main-relay endpoint at the origin must not bias every route toward one flank.
 - Candidate placement checks central-planet clearance before accepting relays; late rejection alone can exhaust all attempts without trying valid relay orientations.
 - Hazard plug candidates must leave candidate capacity for broader placements; concentrating the entire budget at two gaps cannot satisfy larger hazard counts.
@@ -36,7 +36,7 @@ verification: "Archetypes: Map 83/83, MapGeneration 224/224, MapExhaustive
 - `BattleSaveValidator` computes counts through the same legacy/archetype branch as generation.
 
 ### Planet surface ceiling
-- `PlanetFactory.Create` clamps `PlanetView.VisualTop` after map scaling and optional orbital fit, before Build/activation. Only Y changes; obstacle XZ and radius remain unchanged.
+- `PlanetFactory.Create` (`Composition/Entities/PlanetFactory.cs`) clamps `PlanetComponent.VisualTop` after map scaling and optional orbital fit, before Build/activation. Only Y changes; obstacle XZ and radius remain unchanged.
 - `MapGenerationSettings.PlanetSurfaceCeiling` = −701 world units: Executor hull bottom −650.876 minus at least 50 units. Recheck against every `ShipData.Height + HullBottom` when adding/deepening ships.
 - `VisualTop` uses explicitly bound surface/cloud renderer local bounds transformed to world-space spheres; valid while inactive. A planet already below the ceiling keeps its authored depth.
 - `PlanetSuperWeaponOrigin` follows the moved planet transform and scaled surface radius.
@@ -60,7 +60,7 @@ verification: "Archetypes: Map 83/83, MapGeneration 224/224, MapExhaustive
 - Gallery previews are generated top-down layout schematics (Medium duel, seed 137), not screenshots of final battlefield materials or the selected match seed.
 
 ## Files
-- `Assets/Scripts/Entities/Map/Generation/` — station, relay, lane, field and hazard rules.
+- `Assets/Scripts/Battle/Map/Generation/` — station, relay, lane, field and hazard rules.
 - `Assets/Settings/Data/Models/Map/Archetypes/` and `PlanetMapProfiles.asset` — authored defaults and assignments.
 - `Assets/Scripts/Editor/MapArchetypePreviewBuilder.cs` → `Assets/Art/Textures/Ui/MapPreviews/`.
 - `Assets/Scripts/Tests/Editor/Map/MapArchetypeGenerationTests.cs` — explicit `MapGeneration` and `MapExhaustive` sweeps.

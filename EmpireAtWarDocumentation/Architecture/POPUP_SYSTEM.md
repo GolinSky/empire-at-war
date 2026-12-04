@@ -22,7 +22,7 @@ verification: Live source, Unity prefab and Addressables inspection, 1920×1080
 - Why: core stays small and Steam-free; each wrapper owns its dependencies, scope and rules.
 - Avoid: one generic service that grows a method per popup kind; per-lobby embedded popups; popups queuing behind each other.
 
-## Rules — Core (`Assets/Scripts/Services/Popups/`)
+## Rules — Core (`Assets/Scripts/Ui/Base/Popups/`)
 
 - Owns: ordered stack, handles, sibling order in `UiPlacement.modalSlot`, shared blocker, Escape priority, covered/uncovered notification, close reasons, teardown.
 - Knows no content types: no `AcceptPopupContent`, Steam, consent or lobby code.
@@ -81,11 +81,11 @@ Owner/route/teardown close  → Dismissed
 
 | Layer | Type | Location |
 |---|---|---|
-| Core | `IPopupService`, `PopupService`, `PopupHandle`, `IPopupController`, `PopupBlockerUi` | `Services/Popups/`, blocker view `Entities/Popups/` |
-| Confirm wrapper | `IConfirmPopupService.ShowAccept(AcceptPopupContent, Action<ConfirmPopupResult>)` → `PopupHandle`; `Close(handle)` → `Dismissed` | `Services/Popups/` |
-| Confirm popup | `AcceptPopupUi`, `AcceptPopupUiController` | `Entities/Popups/` |
+| Core | `IPopupService`, `PopupService`, `PopupHandle`, `IPopupController`, `PopupBlockerUi` | `Ui/Base/Popups/`, blocker view `Ui/Base/Popups/` |
+| Confirm wrapper | `IConfirmPopupService.ShowAccept(AcceptPopupContent, Action<ConfirmPopupResult>)` → `PopupHandle`; `Close(handle)` → `Dismissed` | `Ui/Base/Popups/` |
+| Confirm popup | `AcceptPopupUi`, `AcceptPopupUiController` | `Ui/Base/Popups/` |
 | Steam wrapper | `ISteamPopupService.OpenInvitePicker()` → `PopupHandle`; `CloseInvitePicker(handle)`, `ShowInviteReceived(from, Action<ConfirmPopupResult>)` | main-menu Online feature |
-| Steam popup | `SteamInvitePopupUi` + `SteamInvitePopupUiController`, reusing `SteamInvitePresenter` / `SteamInviteView` | `Entities/Popups/` |
+| Steam popup | `SteamInvitePopupUi` + `SteamInvitePopupUiController`, reusing `SteamInvitePresenter` / `SteamInviteView` | `Ui/Base/Popups/` |
 
 - `Open(IPopupController)` creates a view and returns a handle. The controller receives a completion callback for player actions.
 - `Close(handle)` dismisses the popup. `IsOpen(handle)` lets a wrapper reuse an existing instance.
@@ -105,7 +105,7 @@ Owner/route/teardown close  → Dismissed
 ## Files
 
 - Plan: [[Done/Refactoring/Shared_Invite_Friends_Popup_Plan]]
-- `Assets/Scripts/Services/Popups/`; `Assets/Scripts/Entities/Popups/`; `Assets/Prefabs/Ui/Popups/`
+- `Assets/Scripts/Ui/Base/Popups/`; `Assets/Scripts/Ui/Base/Popups/`; `Assets/Prefabs/Ui/Popups/`
 - `Assets/Scripts/Ui/Base/{UiCancelRouter,IUiPopupCancelLayer,UiController,UiPlacement}.cs`
-- `Assets/Scripts/Services/VContainer/Registrations/UiRegistrations.cs`; `Assets/Scripts/Services/VContainer/Scopes/MainMenuScope.cs`
+- `Assets/Scripts/Composition/Registrations/UiRegistrations.cs`; `Assets/Scripts/Composition/Scopes/MainMenuScope.cs`
 - Related: [[Rules/UI_CODE_BUILD_GUIDE]]; [[Rules/UI_UX_GUIDELINES]]; [[Architecture/VCONTAINER_LIFECYCLE]]

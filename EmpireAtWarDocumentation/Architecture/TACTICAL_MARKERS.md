@@ -52,7 +52,7 @@ verification: Unity compilation and saved asset checks; authorized EditMode
 ## Files
 
 - Plan: [[Done/Features/Tactical_Markers_Plan]]; acceptance: [[TODOs/User_Acceptance_Queue]].
-- Runtime: `Assets/Scripts/Services/TacticalMarkers/`, `Assets/Scripts/Entities/TacticalMarkers/`, `Assets/Scripts/Services/Networking/*TacticalMarker*`.
+- Runtime: `Assets/Scripts/Battle/Orders/TacticalMarkers/`, `Assets/Scripts/Ui/Hud/Orders/`, `Assets/Scripts/Platform/Networking/*TacticalMarker*`.
 - Settings/prefabs: `Assets/Settings/Data/TacticalMarkers/`, `Assets/Prefabs/Ui/TacticalMarkers/`; binding owner `Assets/Prefabs/View/LifetimeScopes/SceneContext.prefab`.
 - Assets: `Assets/Art/Textures/Ui/TacticalMarkers/`, `Assets/Art/Models/Vfx/TacticalMarkers/`, `Assets/Audio/SFX/TacticalMarkers/`, `Assets/Art/Shaders/TacticalMarker.shader`.
 - Authoring: `Tools/TacticalMarkers/generate_art.py`; `TacticalMarkerAssetBuilder.Build()` / `Validate()`. Art preview: `Logs/TacticalMarkers/marker-art-preview.png`.

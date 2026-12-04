@@ -102,12 +102,12 @@ verification: source-and-assets
 
 ## Files
 
-- `Assets/Settings/Input/EmpireAtWar.inputactions`; `Assets/Scripts/Services/Input/GameInputActions.cs` — default bindings.
-- `Assets/Scripts/Services/Input/PointerGestures.cs`, `Assets/Scripts/Services/Input/MouseDragState.cs` — click/drag and command events.
-- `Assets/Scripts/Services/Selection/SelectionService.cs`, `Assets/Scripts/Services/Selection/SelectionQuery.cs`, `Assets/Scripts/Services/Selection/SelectionInput.cs`.
-- `Assets/Scripts/Services/Camera/CameraInput.cs` — camera controls and edge scrolling.
-- `Assets/Scripts/Services/UnitOrders/PlayerOrderInputHandler.cs`, `Assets/Scripts/Services/UnitOrders/UnitOrderService.cs`.
-- `Assets/Scripts/Entities/UnitActions/Controller/UnitActionsPresenter.cs` — command availability and targeting.
-- `Assets/Scripts/Entities/Ship/Orders/ShipOrderRunner.cs` — ship order lifecycle.
+- `Assets/Settings/Input/EmpireAtWar.inputactions`; `Assets/Scripts/Platform/Input/GameInputActions.cs` — default bindings.
+- `Assets/Scripts/Platform/Input/PointerGestures.cs`, `Assets/Scripts/Platform/Input/MouseDragState.cs` — click/drag and command events.
+- `Assets/Scripts/Battle/Orders/Selection/SelectionService.cs`, `Assets/Scripts/Battle/Orders/Selection/SelectionQuery.cs`, `Assets/Scripts/Battle/Orders/Selection/SelectionInput.cs`.
+- `Assets/Scripts/Platform/Camera/CameraInput.cs` — camera controls and edge scrolling.
+- `Assets/Scripts/Battle/Orders/PlayerOrderInputHandler.cs`, `Assets/Scripts/Battle/Orders/UnitOrderService.cs`.
+- `Assets/Scripts/Ui/Hud/Orders/Controller/UnitActionsUiController.cs` — command availability and targeting.
+- `Assets/Scripts/Battle/Entities/Ships/Orders/ShipOrderRunner.cs` — ship order lifecycle.
 - `Assets/Settings/UnitOrderSettings.asset` — Guard/Hunt/retreat values.
 - [[GameDesign/00_GameDesign]].

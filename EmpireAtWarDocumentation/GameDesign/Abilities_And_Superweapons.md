@@ -137,16 +137,16 @@ verification: source-and-assets
 
 ## Files
 
-- `Assets/Scripts/Services/ShipAbilities/PlayerAutoPowerService.cs`, `AutoPowerCombatSnapshot.cs`, `AutoPowerRules.cs`, `AutoPowerMonitor.cs`, `AutoPowerTuning.cs` — player decisions, spatial snapshots and tuning.
-- `Assets/Scripts/Entities/Ship/Abilities/ShipAutoPowerFacade.cs`; `Assets/Scripts/Services/Saves/UnitSaveService.cs` — live observations and per-ship preference persistence.
+- `Assets/Scripts/Battle/Abilities/AutoPower/PlayerAutoPowerService.cs`, `AutoPowerCombatSnapshot.cs`, `AutoPowerRules.cs`, `AutoPowerMonitor.cs`, `AutoPowerTuning.cs` — player decisions, spatial snapshots and tuning.
+- `Assets/Scripts/Battle/Abilities/ShipAutoPowerFacade.cs`; `Assets/Scripts/Platform/Saves/UnitSaveService.cs` — live observations and per-ship preference persistence.
 
 - `Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset` — checked definition IDs and managed-reference settings.
 - `Assets/Settings/Data/Factions/Shared/SuperWeaponCatalog.asset` — prices, build times and levels.
 - `Assets/Settings/Data/Models/SuperWeapons/SuperWeaponData.asset` — shot, stun and area profiles.
 - `Assets/Settings/Data/Models/Weapon/DamageMatrixData.asset` — IonCannon, HypervelocityGun and PlasmaCannon interactions.
-- `Assets/Scripts/Services/ShipAbilities/ShipAbilityService.cs` — `Press`, `TryFindUsableSlot`, `TryActivate`, `SubmitTarget`, `Advance`.
-- `Assets/Scripts/Entities/Ship/Abilities/ShipAbilitySlot.cs` — availability and lifecycle; `Assets/Scripts/Services/ShipAbilities/ShipAbilityDefinition.cs` — definition fields.
-- `Assets/Scripts/Services/ShipAbilities/Abilities/TractorBeam/TractorBeamAbility.cs` — `CanStart`, `IsComplete`; `Assets/Scripts/Services/ShipAbilities/Abilities/Cloak/CloakAbility.cs` — cloak state.
-- `Assets/Scripts/Entities/SuperWeapon/Model/SuperWeaponModel.cs` — `CanPurchase`, `CanFire`, `Consume`, `COOLDOWN_DURATION`.
-- `Assets/Scripts/Services/SuperWeapons/SuperWeaponFireService.cs` — `CanTarget`, `ApplyHit`, `ApplyAreaDamage`, `ApplyStun`.
-- `Assets/Scripts/Entities/Players/PlayerRoster.cs` — team relations used for targeting.
+- `Assets/Scripts/Battle/Abilities/ShipAbilityService.cs` — `Press`, `TryFindUsableSlot`, `TryActivate`, `SubmitTarget`, `Advance`.
+- `Assets/Scripts/Battle/Abilities/ShipAbilitySlot.cs` — availability and lifecycle; `Assets/Scripts/Battle/Abilities/ShipAbilityDefinition.cs` — definition fields.
+- `Assets/Scripts/Battle/Abilities/Effects/TractorBeam/TractorBeamAbility.cs` — `CanStart`, `IsComplete`; `Assets/Scripts/Battle/Abilities/Effects/Cloak/CloakAbility.cs` — cloak state.
+- `Assets/Scripts/Battle/Abilities/SuperWeapons/SuperWeaponModel.cs` — `CanPurchase`, `CanFire`, `Consume`, `COOLDOWN_DURATION`.
+- `Assets/Scripts/Battle/Abilities/SuperWeapons/SuperWeaponFireService.cs` — `CanTarget`, `ApplyHit`, `ApplyAreaDamage`, `ApplyStun`.
+- `Assets/Scripts/Battle/Players/PlayerRoster.cs` — team relations used for targeting.

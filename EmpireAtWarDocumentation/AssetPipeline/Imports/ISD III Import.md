@@ -56,7 +56,7 @@ reviewed: 2026-10-20
 - Saved conversion/evidence: `output/aotr-empire-units/ISDIII-Converted/`.
 - Gameplay: `Assets/Prefabs/Models/Ships/ISDIIIShipView.prefab`.
 - Data: `Assets/Settings/Data/Ship/ISDIIIShipData.asset`.
-- Composite implementation: `Assets/Scripts/Services/ShipAbilities/Abilities/CompositeBeam/` and `Assets/Scripts/Entities/Ship/Abilities/ICompositeBeamFacade.cs`.
+- Composite implementation: `Assets/Scripts/Battle/Abilities/Effects/CompositeBeam/` and `Assets/Scripts/Battle/Abilities/ICompositeBeamFacade.cs`.
 
 ## TODO
 

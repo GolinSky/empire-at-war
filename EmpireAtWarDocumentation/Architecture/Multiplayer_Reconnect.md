@@ -2,9 +2,9 @@
 type: engineering-reference
 system:
   - networking
-verified: 2026-11-15
-verification: Live source and reliable baseline ordering inspected; automated
-  tests and two-PC acceptance not run.
+verified: 2026-12-04
+verification: Paths and protocol constant re-read after the Clean Architecture
+  refactor (W9); two-PC gates unchanged.
 ---
 # Multiplayer Reconnect
 
@@ -23,7 +23,7 @@ verification: Live source and reliable baseline ordering inspected; automated
 - Retries, repeated loading crashes and rebinds do not reset the deadline. Maximum late acceptance reservation: **480 s** from detected loss.
 - Host removes the deadline only after `BattleLoadedMessage`, reliable baseline delivery and `BattleSynchronizedMessage`. Expiry removes the member and raises `PlayerAbandoned` once.
 - Connect attempt timeout: **30 s**; accepted lobby state cancels it. No automatic retry loop.
-- Protocol revision: `OnlineMatchService.RECONNECT_PROTOCOL = 1`; both peers need the reconnect-compatible handshake.
+- Protocol revision: `OnlineMatchService.LOBBY_PROTOCOL_VERSION = 5` (W8-j, with app version 0.2.0); the hello is rejected unless both `Application.version` and the protocol match. Steam lobby discovery also filters by `Application.version`.
 
 ## Implementation
 
@@ -52,7 +52,7 @@ verification: Live source and reliable baseline ordering inspected; automated
 
 ## Files
 
-- `Assets/Scripts/Services/Networking/Online/OnlineMatchService.cs`, `OnlineLobby.cs`, `ReconnectReservations.cs`, `ReconnectSessionStore.cs`.
-- `Assets/Scripts/Services/Networking/HostBattleStartGate.cs`, `HostUnitOrderSender.cs`, `OnlineBattleLifetime.cs`, `HostLeftBattleExit.cs`.
-- `Assets/Scripts/Entities/MainMenu/Online/`, `Assets/Scripts/Entities/Loading/`, `Assets/Scripts/Services/SceneService/SceneService.cs`.
+- `Assets/Scripts/Platform/Networking/Online/OnlineMatchService.cs` (facade), `OnlineTransport.cs`, `OnlineLobby.cs`, `ReconnectHost.cs`, `ReconnectClient.cs`, `ReconnectTransport.cs`, `ReconnectReservations.cs`, `ReconnectSessionStore.cs`, `OnlineRecoveryProgress.cs`.
+- `Assets/Scripts/Platform/Networking/HostBattleStartGate.cs`, `HostUnitOrderSender.cs`, `OnlineBattleLifetime.cs`, `HostLeftBattleExit.cs`.
+- `Assets/Scripts/Ui/Menu/Online/`, `Assets/Scripts/Ui/Menu/Loading/`, `Assets/Scripts/Platform/Scenes/SceneService.cs`.
 - [[Done/Bugs/Multiplayer_Reconnect_Flow]], [[Done/Features/Rejoin_After_Battle_Exit_Plan]], [[TODOs/Features/Multiplayer_Plan]].

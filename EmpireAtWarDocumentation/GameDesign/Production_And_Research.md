@@ -95,13 +95,13 @@ verification: Inspected EnemyBuildQueue, PlayerFactionModel, FactionService, Ene
 - These asymmetries describe current implementation, not a decision that human/AI behavior should remain different.
 
 ## Files
-- `Assets/Scripts/Entities/Faction/Model/PlayerFactionModel.cs` — `CanQueueUnit`, `QueueUnit`, `TryCancelCurrentUnit`, `AdvancePipeline`.
-- `Assets/Scripts/Services/Faction/FactionService.cs` — `TryPurchaseUnit`, `BuildUnit`, `CancelBuilding`.
-- `Assets/Scripts/Entities/Faction/Ui/FactionUiController.cs` — `IsUnitAvailable`.
-- `Assets/Scripts/Entities/Reinforcement/ReinforcementModel.cs`; `Assets/Scripts/Services/Reinforcement/ReinforcementService.cs`; `Assets/Scripts/Services/Reinforcement/ReinforcementPlacementFactory.cs` — reserves and placement capacity.
-- `Assets/Scripts/Entities/EnemyFaction/Controllers/EnemyFactionController.cs`; `Assets/Scripts/Entities/EnemyFaction/Models/EnemyUnitLimitModel.cs`; `Assets/Scripts/Entities/EnemyFaction/Models/EnemyBuildQueue.cs` — AI purchase/reservation/completion.
-- `Assets/Scripts/Services/Station/SelfProductionAccess.cs`; `Assets/Scripts/Services/Station/HostedProductionAccess.cs`; `Assets/Scripts/Services/Station/HostedFactionLevel.cs` — production host rules.
-- `Assets/Scripts/Entities/Faction/Model/Research/FactionResearchModel.cs`; `Assets/Scripts/Entities/Faction/Model/Research/ResearchStat.cs`; `Assets/Scripts/Components/Health/Data/ShipClass.cs` — effects and class mapping.
+- `Assets/Scripts/Battle/Economy/Production/ProductionModel.cs` — `CanQueueUnit`, `QueueUnit`, `TryCancelCurrentUnit`, `AdvancePipeline`.
+- `Assets/Scripts/Battle/Economy/Production/ProductionService.cs` — `TryPurchaseUnit`, `BuildUnit`, `CancelBuilding`.
+- `Assets/Scripts/Ui/Hud/Economy/ProductionUiController.cs` — `IsUnitAvailable`.
+- `Assets/Scripts/Battle/Economy/Reinforcement/ReinforcementModel.cs`; `Assets/Scripts/Battle/Economy/Reinforcement/ReinforcementDragPlacement.cs`; `Assets/Scripts/Battle/Economy/Reinforcement/ReinforcementPlacementFactory.cs` — reserves and placement capacity.
+- `Assets/Scripts/Battle/EnemyAi/Controllers/EnemyDeploymentService.cs`; `Assets/Scripts/Battle/EnemyAi/Models/EnemyUnitLimitModel.cs`; `Assets/Scripts/Battle/EnemyAi/Models/EnemyBuildQueue.cs` — AI purchase/reservation/completion.
+- `Assets/Scripts/Battle/Economy/SelfProductionAccess.cs`; `Assets/Scripts/Battle/Economy/HostedProductionAccess.cs`; `Assets/Scripts/Composition/HostedFactionLevel.cs` — production host rules.
+- `Assets/Scripts/Battle/Economy/Research/FactionResearchModel.cs`; `Assets/Scripts/Battle/Economy/Research/ResearchStat.cs`; `Assets/Scripts/Battle/Entities/Shared/ShipClass.cs` — effects and class mapping.
 - `Assets/Settings/Data/Reinforcement/ReinforcementData.asset` — population cap.
 - `Assets/Settings/Data/Factions/Shared/StationLevelData.asset` — station upgrade price/time/level.
 - `Assets/Settings/Data/Factions/Republic/RepublicFaction.asset`; `Assets/Settings/Data/Factions/Separatist/SeparatistFaction.asset`; `Assets/Settings/Data/Factions/Empire/EmpireFaction.asset`; `Assets/Settings/Data/Factions/Rebellion/RebellionFaction.asset` — roster and research values.

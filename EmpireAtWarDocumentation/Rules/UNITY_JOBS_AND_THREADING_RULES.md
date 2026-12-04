@@ -53,7 +53,7 @@ Main thread: gather snapshot (+ stable ids / generation)
 | JOB-08 | Allocators: `Temp` = scope-local, never passed to scheduled jobs; `TempJob` must be freed within 4 frames; `Persistent` for owner-lifetime buffers (preferred for recurring work, grow-by-reallocation only while no job is in flight). One disposer per allocation. |
 | JOB-09 | Scheduled jobs cannot be cancelled. Shutdown order: stop accepting requests → stop scheduling → `Complete()` outstanding handles → drop stale results → `Dispose` buffers. Scene unload / scope teardown / pooling are **not** completion boundaries by themselves — wire them into this order (`IOrderedDisposable`/`ILateDisposable`). |
 | JOB-10 | Race-free ≠ deterministic. Define tie-breaking explicitly (e.g. lowest index wins) when ordering matters. |
-| JOB-11 | Validate numeric inputs (`math.isfinite`) inside kernels where bad data is possible; provide a serial fallback/flag rather than propagating NaN (see `WeaponTargetSelectionJob.RequiresSerialFallback`). |
+| JOB-11 | Validate numeric inputs (`math.isfinite`) inside kernels where bad data is possible; provide a serial fallback/flag rather than propagating NaN (see `WeaponTargetSelectionJob.Result.RequiresSerialFallback`). |
 | JOB-12 | No `throw` in Burst code for runtime failures: Editor logs it, **Player build aborts** (Burst 1.8, warning BC1370). Write a failure code to a `NativeReference<int>`; the managed caller logs and takes a valid fallback (see `ShipTangentRouteJob.Failure`). Throws only inside `[Conditional("ENABLE_UNITY_COLLECTIONS_CHECKS")]` helpers. |
 
 ## 4. Managed threading (outside Jobs)
@@ -94,8 +94,10 @@ Main thread: gather snapshot (+ stable ids / generation)
 
 ## Existing project Jobs usage
 
-- `Components/Weapon/WeaponTargetSelectionJob.cs` and `AttackDueJob.cs` — `IJobParallelFor`, Burst, scheduled and completed in the same frame by `CombatAttackCoordinator` with `Allocator.Persistent` buffers grown on demand and disposed in `Dispose()`.
-  - Use this as the reference pattern.
+- Reference pattern: `Battle/Combat/WeaponTargetSelectionJob.cs` (`[BurstCompile]`, `IJobParallelFor`). `TargetSelectionBatch` (owned by `CombatAttackCoordinator`) grows `Persistent` buffers with `NativeArrayBuffer.EnsureCapacity`, schedules and completes in the same frame, applies results with an owner generation check, and disposes in `Dispose()`. Non-finite input → `Result.RequiresSerialFallback` → serial path.
+- `AttackDueJob` no longer exists.
+- Job structs by feature (2026-12-04, 29 files): `Battle/Navigation` 11 (`NavMesh/*` 9, `Routes/ShipTangentRouteJob`, `Spacing/ShipSpacingJob`), `Battle/Vision` 7 (`Fog/*` 5, `Radar/*` 2), `Battle/Combat` 5, `Battle/Entities/Squadrons` 2, `Battle/Entities/Shared/Markers/SquadronGroupingJob`, `Battle/Health/Visuals/ShieldSurfaceClipJob`, `Platform/Audio` 2 (`ShipAmbiencePositionJob`, `ShipAmbienceDistanceJob`).
+- Refactors keep every job, Burst path and native buffer (root `AGENTS.md` → `Hot Paths`; conditions in [[Rules/BATTLE_PERFORMANCE_GUIDELINES]] → `Refactor conditions`).
 
 ## References
 

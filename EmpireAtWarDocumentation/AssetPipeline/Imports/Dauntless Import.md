@@ -48,7 +48,7 @@ reviewed: 2026-10-20
 - Art: `Assets/Art/{Models,Materials/Models,Textures/Models}/RebellionShips/Dauntless/`.
 - Prefabs: `Assets/Prefabs/Models/Ships/Dauntless.prefab`, `DauntlessShipView.prefab`; `Assets/Prefabs/Models/Wrecks/DauntlessWreckView.prefab`; `Assets/Prefabs/Ui/Reinforcement/DauntlessReinforcementView.prefab`.
 - Data: `Assets/Settings/Data/Ship/DauntlessShipData.asset`, `Ship/Wreck/DauntlessWreckData.asset`; icon `Assets/Art/Textures/Ui/Icons/ShipIcon/DauntlessIcon.png`.
-- Sensor implementation: `Assets/Scripts/Services/ShipAbilities/Abilities/SensorJamming/`; shared accuracy multiplier in `CombatModifiers` consumed by `WeaponComponent.RollHit`.
+- Sensor implementation: `Assets/Scripts/Battle/Abilities/Effects/SensorJamming/`; shared accuracy multiplier in `CombatModifiers` consumed by `WeaponComponent.RollHit`.
 
 ## Rules
 

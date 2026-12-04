@@ -48,9 +48,9 @@ verification: Source and fixtures reviewed, Unity recompiled, two assets
 
 ## Files
 
-- `Assets/Scripts/Services/ShipAbilities/ShipAbilityService.cs`, `ShipAbilityRange.cs`, `ShipAbilitySettings.cs`
-- `Assets/Scripts/Entities/Ship/Abilities/ShipAbilitySlot.cs`, `Assets/Scripts/Components/Hangar/HangarComponent.cs`
-- `Assets/Scripts/Services/Enemy/EnemyShipAbilityController.cs`, `Assets/Scripts/Services/ShipAbilities/AutoPowerCombatSnapshot.cs`, `Assets/Scripts/Entities/Squadron/Squadron.cs`
+- `Assets/Scripts/Battle/Abilities/ShipAbilityService.cs`, `ShipAbilityRange.cs`, `ShipAbilitySettings.cs`
+- `Assets/Scripts/Battle/Abilities/ShipAbilitySlot.cs`, `Assets/Scripts/Battle/Entities/Squadrons/Hangar/HangarComponent.cs`
+- `Assets/Scripts/Battle/EnemyAi/Strategy/EnemyShipAbilityController.cs`, `Assets/Scripts/Battle/Abilities/AutoPower/AutoPowerCombatSnapshot.cs`, `Assets/Scripts/Battle/Entities/Squadrons/Squadron.cs`
 - `Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset`, `Assets/Settings/Data/Models/Weapon/WeaponsData.asset`
 
 ## Verification

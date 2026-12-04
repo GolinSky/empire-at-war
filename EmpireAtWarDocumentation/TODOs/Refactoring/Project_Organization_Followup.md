@@ -10,6 +10,7 @@ created: 2026-10-13
 - Align `PROJECT_ORGANIZATION` with current architecture and enforce type-first asset placement.
 - Preserve asset GUIDs, subasset IDs, importer mappings, visuals and behavior.
 - Scope: proposed remediation; no asset moves or source edits performed.
+- Narrowed 2026-12-04 (Clean Architecture W9): step 1 done; remaining scope = steps 2–7 (asset manifest, moves, hygiene). Code moves belong to the refactor waves, not here.
 
 ## Decision
 
@@ -62,7 +63,7 @@ created: 2026-10-13
 
 ## Implementation
 
-1. [ ] Update PROJECT_ORGANIZATION from verified current conventions and the approved UI plan; document BaseSystem, Utils and asset-type exceptions.
+1. [x] Update PROJECT_ORGANIZATION from verified current conventions and the approved UI plan; document BaseSystem, Utils and asset-type exceptions. Done 2026-12-04 by the Clean Architecture W9 rewrite of [[Architecture/PROJECT_ORGANIZATION]] (feature-first `Assets/Scripts`, `Core` replaces BaseSystem/Utils, MVP split removed, `Art/Fonts`, `Audio/Voices`, mixer, Texture3D, scene lighting, `Resources` contents).
    - Verify: placement rules match AGENTS.md, the UI plan and representative live classes; no forced MVP migration.
 2. [ ] Build a per-file manifest for the 20 misplaced assets: old/new path, GUID, subasset IDs, importer maps, consumers, hashes and naming-dependent tools.
    - Verify: unique unoccupied targets; distinguish separate asset identities from duplicate content; inspect FBX externalObjects and OBJ/MTL links.
@@ -70,7 +71,7 @@ created: 2026-10-13
    - Verify: GUID/localID and importer maps unchanged; materials, textures and renderer slots resolve; no changed geometry or pixels.
 4. [ ] Move lighting/configuration assets; proposed targets: Settings/Lighting/Planets/<Scene>.lighting, Settings/Data/Repository/AssetMappingData.asset and Settings/Data/UnitOrders/UnitOrderSettings.asset.
    - Verify: update active source/tool path literals, preserve mapping entries and scene references; compile clean relative to baseline.
-5. [ ] Review OS debris, empty folder purpose, documentation ownership and generated-output retention as explicit separate cleanup decisions.
+5. [ ] Review OS debris, empty folder purpose, documentation ownership and generated-output retention as explicit separate cleanup decisions. Includes 6 tracked `Assets/TestResults_*.xml` (+ `.meta`) in the `Assets` root (test runner output, 2026-11-26 … 2026-12-01) and the code-free legacy folders `Assets/Scripts/Services/{Enemy,SceneContext}`.
    - Verify: no required tool inputs/evidence lost; no competing active backlog; links resolve.
 6. [ ] After each asset batch: Refresh → explicit changed-path ForceReserializeAssets → SaveAssets → inspect Console and persisted files.
    - Verify: no new import/serialization/reference errors; retained GUIDs and source hashes; no manual Editor interaction.

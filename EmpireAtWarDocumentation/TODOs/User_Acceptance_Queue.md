@@ -735,3 +735,11 @@ created: "2026-10-29\r"
 - [ ] [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves]] — W8-m launch: Steam join from an invite at launch opens the joining/lobby screen; rejoin after a drop shows the rejoin option; host-left returns to the online screen with the reason.
 - [ ] [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves]] — W8-o skirmish vs AI: every ship, squadron, mine, Tibanna station and platform mark shows on the minimap, moves with its unit, hides enemies outside vision or cloaked, and disappears when the unit dies (also for squadrons returning to hangars).
 - [ ] [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves]] — W8-l skirmish vs AI (with an AI ally): AI behaves as before; ally AI map markers (attack, defend, retreat, intel) keep their rhythm after a pause and after loading a save; the AI still reacts to enemy fleets it saw recently and forgets old sightings.
+
+## Clean Architecture Refactor W9
+
+- [ ] [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves]] — W9: read the `AGENTS.md` diff (new sections Feature Tree and Module Rules, Naming, Change Safety, Hot Paths, File Organization and Conventions; Test Selection rows).
+- [ ] [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves]] — W9: Editor Hub → Diagnostics / Render Audit → Capture All and Cancel Capture still run (class renamed to `RenderAuditCaptureTool`).
+- [ ] [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves]] — W9 follow-up: game launch (main menu appears, music plays) and starting directly in the battle scene still work after `ProjectScope` startup moved to `ProjectAssetBootstrap`; quitting during loading logs no error.
+- [ ] [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves]] — W9 follow-up: skirmish vs AI + quicksave/load: ships search, guard, attack-move and repath as before; squadron launches, auto-power, ability targeting, survival waves and fog firing reveal keep their rhythm, also right after loading a save (gameplay timers now on `BattleClock`).
+- [ ] [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves]] — W9 follow-up: box/click selection of ship and squadron markers still works (`ISelectableMarkers` moved to `Battle/Orders/Selection`).

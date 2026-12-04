@@ -43,8 +43,8 @@ verification: "Source review, Unity compilation/import, persisted prefab
 
 ## Files
 
-- `Assets/Scripts/Services/Graphics/{DisplaySettingsApplier,IDisplayOptions,GraphicsSettingsApplier}.cs`
-- `Assets/Scripts/Services/Settings/{DisplaySettingsData,DisplayWindowMode,GraphicsSettingsData,SettingsService,ISettingsService}.cs`
-- `Assets/Scripts/Entities/MainMenu/Settings/{SettingsDisplayEditor,SettingsDraftEditor,SettingsRouteUiController,SettingsUi,DisplayConfirmationCountdown}.cs`
+- `Assets/Scripts/Platform/Graphics/{DisplaySettingsApplier,IDisplayOptions,GraphicsSettingsApplier}.cs`
+- `Assets/Scripts/Platform/Settings/{DisplaySettingsData,DisplayWindowMode,GraphicsSettingsData,SettingsService,ISettingsService}.cs`
+- `Assets/Scripts/Ui/Menu/Settings/{SettingsDisplayEditor,SettingsDraftEditor,SettingsRouteUiController,SettingsUi,DisplayConfirmationCountdown}.cs`
 - `Assets/Prefabs/Ui/MainMenu/SettingsUi.prefab`
 - `Assets/Scripts/Editor/Rendering/{QualityPipelinePlayModeGuard,QualitySettingsPlayModeSaveFilter}.cs`

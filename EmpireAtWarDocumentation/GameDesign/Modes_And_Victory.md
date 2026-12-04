@@ -84,12 +84,12 @@ verification: Inspected current match rules, mode presets, BattleVictoryService,
 
 ## Files
 
-- `Assets/Scripts/Entities/Game/SkirmishPreset.cs`, `Assets/Scripts/Entities/Game/SurvivalPreset.cs`, `Assets/Scripts/Entities/Game/SimulationPreset.cs` — mode definitions.
-- `Assets/Scripts/Entities/Players/MatchRules.cs` — player/team/color validation.
-- `Assets/Scripts/Entities/Game/BattleVictoryModel.cs`, `Assets/Scripts/Entities/Game/SurvivalOutcomeRule.cs`, `Assets/Scripts/Entities/Game/SimulationModel.cs` — outcomes.
-- `Assets/Scripts/Services/BattleService/BattleVictoryService.cs` — living entity and pending-build counts.
-- `Assets/Scripts/Services/BattleService/SurvivalWaveDirector.cs`; `Assets/Scripts/Entities/Game/SurvivalModel.cs` — wave progression.
+- `Assets/Scripts/Battle/Flow/SkirmishPreset.cs`, `Assets/Scripts/Battle/Flow/SurvivalPreset.cs`, `Assets/Scripts/Battle/Flow/SimulationPreset.cs` — mode definitions.
+- `Assets/Scripts/Battle/Players/MatchRules.cs` — player/team/color validation.
+- `Assets/Scripts/Battle/Flow/EliminationOutcomeRule.cs`, `Assets/Scripts/Battle/Flow/SurvivalOutcomeRule.cs`, `Assets/Scripts/Battle/Flow/SimulationModel.cs` — outcomes.
+- `Assets/Scripts/Battle/Flow/BattleOutcomeService.cs` — living entity and pending-build counts.
+- `Assets/Scripts/Battle/Flow/SurvivalWaveDirector.cs`; `Assets/Scripts/Battle/Flow/SurvivalModel.cs` — wave progression.
 - `Assets/Settings/Data/Battles/SurvivalWaveData.asset` — faction rosters, quantities and preparation seconds.
-- `Assets/Scripts/Entities/Game/SimulationSetup.cs`, `Assets/Scripts/Entities/Game/SimulationDraft.cs`, `Assets/Scripts/Entities/Game/SimulationHudUiController.cs`.
-- `Assets/Scripts/Entities/CoreGame/SkirmishOrchestrator.cs` — time scale and lifecycle.
+- `Assets/Scripts/Battle/Flow/SimulationSetup.cs`, `Assets/Scripts/Battle/Flow/SimulationDraft.cs`, `Assets/Scripts/Ui/Hud/Flow/SimulationHudUiController.cs`.
+- `Assets/Scripts/Battle/Flow/BattleOrchestrator.cs` — time scale and lifecycle.
 - [[GameDesign/00_GameDesign]], [[GameDesign/Units_And_Factions]], [[GameDesign/Capture_And_Structures]].

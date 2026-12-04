@@ -125,6 +125,20 @@
 
 ### Optimization
 
+- [ ] **Q7 CPU win W2: delete dead capture/reinforcement status-canvas updates** — source: [[TODOs/Refactoring/Clean_Architecture_Review/Q7_CPU_Hot_Path_Protection#Free CPU wins (optional, separate)|Q7 free CPU wins]]. Live 2026-12-04: `CaptureSiteComponent` (`Camera.main`, `LateUpdate`) and `ReinforcementZoneComponent.LateUpdate` still run; canvases off since 2026-11-01. Behaviour change (prefab edit); measure before/after.
+- [ ] **Q7 CPU win W3: register `RadarComponent` tickable only in Editor/Development** — `Tick` body is `#if`-gated, callback still dispatched per radar in player builds. Source: Q7 note.
+- [ ] **Q7 CPU win W4: radar scans on clients** — scans registered unconditionally; decide first (alarm audio needs `ContactAdded`). Source: Q7 note.
+- [ ] **Q7 CPU win W5: remove `SelectionProbe` profiler strings** — `SelectionService` (`SelectionProbe.Notify.` + type name per observer per notify, `SelectionProbe.Replace`), `SelectionModel` (`SelectionProbe.OnSelected.`). Source: Q7 note.
+- [ ] **Q7 CPU win W6: audio stops polling `Time.timeScale`** — `AudioListener.pause` is event-driven since W8-f/W8-h (`AudioService.SetGamePaused`); `ShipSfxService` and `ShipAmbienceService` still read `Time.timeScale == 0f` per call/frame. Source: Q7 note.
+- [ ] **Q7 CPU win W7: indexed loop instead of LINQ in `HealthModel.DamageHardPointOnly`** (`Where(...).All(...)` per destroyed shield-generator hit). Source: Q7 note.
+- [ ] **Q7 CPU win W8: release logging/telemetry on tick paths** — re-check after W8-i (diagnostics toggles); remaining sites per Q7 list (AI purchase logs, deployment strings, economy/capture tick telemetry, `NetworkStatsCollector`, `AutoPowerTelemetry`). Source: Q7 note.
+- [ ] **Q7 CPU win W9: client applies host time scale on change only** — `ClientReplicationReceiver.LateTick` calls `BattleOrchestrator.FollowHost` every frame, which writes `Time.timeScale` while Running/Paused. Source: Q7 note.
+- [ ] **Q7 CPU win W10: cache static obstacle contacts per map + hull span** — `ShipNavigationService.BuildNavigationContacts` copies all map contacts per `IsPositionClear`/`IsReachable` call (AI loops). Measure first. Source: Q7 note.
+- [ ] **Q7 CPU win W11: `EnemyBaseFogLift.Tick` calls `SetFogLifted` only on change** (today every frame per player). Source: Q7 note.
+- [ ] **Q7 CPU win W12: `SpawnAreaOverlay` indexed loops** — `foreach` over `IReadOnlyList` (`_vision.Sources`, `_areas.Get(...)`); boxed enumerator likely, not measured. Source: Q7 note (P86).
+- [ ] **Q7 CPU win W13: `GetUnitClass` per production sort key** — check whether `ShipData` loads per call (`ProductionUi` → `IProductionPresenter.GetUnitClass`); cache per type if confirmed. Not verified. Source: Q7 note.
+- [ ] **Q7 CPU win W1: vision re-registration on `CombatModifiers.Changed`** — re-check: `ShipMoveComponent.HandleModifiersChanged` no longer touches vision (2026-12-04); `SquadronFlightComponent` not checked. Close if both are clean. Source: Q7 note.
+
 - [ ] **Cinematic explosion VFX: pool sizes from `[VfxPools]` log, overdraw capture** → [[TODOs/Optimization/Cinematic_Explosion_Vfx_Optimization|Cinematic Explosion VFX Optimization]]
   - 2026-11-23: textures capped 2048 + compressed (≈ 680 → 49 MB Editor), lights removed, Lit → Unlit, per-pool prewarm + peak logging.
 
@@ -232,7 +246,15 @@
     - Tests: 13 categories 4,343 tests green after fixes (Ui, Audio, Composition rerun); `DependencyDirectionTests` 4/4; exception list −3 lines (W8-o), proposed == current.
     - W8-l done 2026-12-04 `688399a02` (user: move the intel clock): whole EnemyAi on `BattleClock`; EnemyAi 947/947, Composition 49/49. Only k remains (blocked by the pursuit trial).
     - Pending user: W8 checks in the acceptance queue (one skirmish, one survival, one two-PC session).
-  - Next: rerun the W5 categories when the user allows, then the W5-h remainder, W0-e braces commit, W7 Open decisions.
+  - 2026-12-04: W9 done except the Open items — `RenderAuditCaptureTool` rename; `AGENTS.md` rules (feature tree, naming, change safety, hot paths, conventions, test table); `PROJECT_ORGANIZATION` rewritten; 7 stale notes + 38 reference notes fixed; Q7 conditions in `Rules/BATTLE_PERFORMANCE_GUIDELINES`; 13 Q7 CPU-win items under Optimization; `TEST_INVENTORY.md` regenerated. `Core` 163/163, `DependencyDirectionTests` 4/4. Open for the user: W9 brief `Open` list.
+  - Next: rerun the W5 categories when the user allows, then the W5-h remainder, W0-e braces commit, W7 and W9 Open decisions, W8-k after the pursuit trial.
+
+- [ ] **Apply the new code rules to existing sites** → [[Rules/CODE_RULES]] (decided 2026-12-04)
+  - Hint card preview → Option B: `HintDefinition` references a typed `HintPreviewView` prefab, spawned with `Instantiate<T>`; shared `ShipAutoPowerButtonFace` prefab for HUD + card; delete `HintElementPreviewView` (removes the 4th component lookup).
+  - Runtime-built objects in composition roots → prefabs loaded by type: `CheatView`, `EnemyEconomyDebugView` (`EconomyModule`), `NetworkStatusOverlayView`, `HardPointOverlayView`.
+  - `BattleAssetPreload` / `BattleAssetWarmup`: `BeginPreload<GameObject>` + literal keys (`"SurvivalHudUi"`, `"SimulationHudUi"`, `"DefendPlatformView"`, `"MiningFacilityView"`) → `BeginPreloadComponent<T>` + named keys.
+  - Magic strings: ~95 literal calls (mixer `"SfxDuckVolume"` ×2, shader `"_Opacity"`, …) → one `const` / `static readonly` each.
+  - `VisionService` `Time.time` constructor overload exists only for tests → tests pass a clock; delete the overload.
 
 - [ ] **Unit behaviour and group navigation: stance, one intent writer, deterministic group plan** → [[TODOs/Refactoring/Unit_Behaviour_And_Group_Navigation|Unit Behaviour And Group Navigation]] — 2026-12-01: idle self-orders removed; facing dwell, rear-row close-in and heading-aware escape fixed; stances built then removed at user request; ping-pong facing fixed (sticky bow-on, guns-vs-bow hysteresis); siege stacking fixed (settle substitutes, spacing deadlock); 4a-1 deterministic non-crossing slots done. 4a-2 shared route open; split logging added (`group_splits.py`), awaiting a battle; 4b–5 (group plan, pure pursuit follower) open.
 

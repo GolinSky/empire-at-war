@@ -8,7 +8,7 @@ tags:
 ---
 # W9 Prep — PROJECT_ORGANIZATION rewrite draft
 
-Parent: [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W9 Prep]]. Target: replace the whole body of [[Architecture/PROJECT_ORGANIZATION]] with the block below. Draft only; the note itself is unchanged.
+Parent: [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W9 Prep]]. Brief: [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W9 Brief]]. Target: replace the whole body of [[Architecture/PROJECT_ORGANIZATION]] with the block below. Draft only; the note itself is unchanged.
 
 ## Changes vs today's note
 
@@ -19,6 +19,16 @@ Parent: [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W9 Prep]]. Targe
 - Kept unchanged: art naming rules 2–9, Addressables and `.meta` rules.
 - **confirm after W4**: every `Platform/*`, `Ui/*`, `Tutorial/*`, `Composition/*` sub-folder and namespace; cheats home (H11); `Platform/Scenes` (H12).
 - **confirm after W5-a**: `Facades/` sub-folders per feature (today all in `Battle/Entities/Shared/Facades`).
+
+> [!warning] Live check 2026-12-03 at `455e50904` — fix the draft with these before applying
+> - `Ui/Hud`: 10 folders, no `UnitTooltips`.
+> - `Platform/Networking`: live sub-folders `Diagnostics/`, `Messages/`, `Online/` (+`Messages/`), `States/`; none of `Lobby/ Reconnect/ Replication/ Events/ Commands/ Steam/ Transport/`.
+> - `Platform/Diagnostics`: `Performance/`, `Telemetry/`; no cheats (still `Entities/Cheats`, `Services/Cheats`, H11 open).
+> - `Composition`: add `Lifecycle/` (namespace `EmpireAtWar.Lifecycle`); `Scopes/` has `Entities/`, `Players/`.
+> - `Ui/Base/Navigation` namespace = `EmpireAtWar.Ui.Navigation`; `Ui/Menu` root, `Loading`, `Saves` = `EmpireAtWar.Ui.Menu`.
+> - Battle sub-folders missing from the table: `Abilities/{Facades,Saves}`, `Combat/Facades`, `Economy/Saves`, `EnemyAi/{Controllers,Cooperation,Models,Strategy}`, `Flow/Saves`, `Health/{Data,Facades,HardPoints,Saves,Shield,Visuals}`, `Navigation/Facades`, `Orders/{Facades,Saves}`, `Vision/Facades`.
+> - `Battle/Flow/Simulation/` holds 1 file. Facades per feature: done (W5-a).
+> - Legacy folders still on disk: `Entities/{Cheats,CinematicCamera,TutorialUi}`, `Services/Cheats`.
 
 ## Draft (replacement body)
 

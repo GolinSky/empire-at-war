@@ -72,7 +72,7 @@ grep -A1 -E "^[A-Za-z.]*Exception:" Player.log | grep -E "Exception|^  at " | so
 
 ## Files
 
-- `Assets/Scripts/Components/Weapon/WeaponComponent.cs` — `SetMainTarget`.
-- `Assets/Scripts/Components/Weapon/TargetSelectionBatch.cs` — `Process` / `ProcessRequests`.
+- `Assets/Scripts/Battle/Combat/WeaponComponent.cs` — `SetMainTarget`.
+- `Assets/Scripts/Battle/Combat/TargetSelectionBatch.cs` — `Process` / `ProcessRequests`.
 - `Assets/Scripts/Tests/Editor/Combat/WeaponCandidateTests.cs` — `DestroyedOrderedMainTarget_ClearsTheOrder`, `TargetSelectionBatch_ThrowingRequest_IsNotReplayed`.
 - Related: [[Rules/TEST_GUIDELINES]].

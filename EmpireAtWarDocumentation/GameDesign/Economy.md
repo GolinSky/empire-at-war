@@ -75,14 +75,14 @@ verification: source-and-assets
 - Verification: live source and serialized assets read on 2026-10-20; no runtime test was run for this reference.
 
 ## Files
-- `Assets/Scripts/Entities/Economy/Model/EconomyModel.cs` — constructors, `TrySpend`, `AddMoney`, `Restore`.
-- `Assets/Scripts/Services/Economy/EconomyService.cs` — `Income`, `Tick`, `Refund`, `CalculateBaseIncome`.
-- `Assets/Scripts/Services/Faction/FactionService.cs` — `Income`, `BuildUnit`, `CancelBuilding`.
-- `Assets/Scripts/Entities/EnemyFaction/Controllers/EnemyFactionController.cs` — `Income`, `Purchase`, `ExecuteBuild`.
-- `Assets/Scripts/Entities/MiningFacility/MiningFacility.cs`; `Assets/Scripts/Entities/DefendPlatform/DefendPlatform.cs` — team income registration and release.
-- `Assets/Scripts/Entities/Faction/Model/Research/FactionResearchModel.cs` — `RecalculateMultipliers`.
-- `Assets/Scripts/Entities/MainMenu/Skirmish/SkirmishModel.cs`; `Assets/Scripts/Entities/Game/SkirmishPreset.cs`; `Assets/Scripts/Entities/Game/SurvivalPreset.cs`; `Assets/Scripts/Entities/Game/BattleDefinitionBuilder.cs` — setup amounts.
-- `Assets/Scripts/Services/VContainer/Battle/Modules/EconomyModule.cs`; `Assets/Scripts/Entities/EnemyFaction/Models/EnemyAiDifficultyProfile.cs` — enabled players and AI differences.
+- `Assets/Scripts/Battle/Economy/EconomyModel.cs` — constructors, `TrySpend`, `AddMoney`, `Restore`.
+- `Assets/Scripts/Battle/Economy/EconomyService.cs` — `Income`, `Tick`, `Refund`, `CalculateBaseIncome`.
+- `Assets/Scripts/Battle/Economy/Production/ProductionService.cs` — `Income`, `BuildUnit`, `CancelBuilding`.
+- `Assets/Scripts/Battle/EnemyAi/Controllers/EnemyDeploymentService.cs` — `Income`, `Purchase`, `ExecuteBuild`.
+- `Assets/Scripts/Battle/Entities/MiningFacilities/MiningFacility.cs`; `Assets/Scripts/Battle/Entities/DefendPlatforms/DefendPlatform.cs` — team income registration and release.
+- `Assets/Scripts/Battle/Economy/Research/FactionResearchModel.cs` — `RecalculateMultipliers`.
+- `Assets/Scripts/Ui/Menu/Skirmish/SkirmishModel.cs`; `Assets/Scripts/Battle/Flow/SkirmishPreset.cs`; `Assets/Scripts/Battle/Flow/SurvivalPreset.cs`; `Assets/Scripts/Battle/Flow/BattleDefinitionBuilder.cs` — setup amounts.
+- `Assets/Scripts/Composition/Battle/Modules/EconomyModule.cs`; `Assets/Scripts/Battle/EnemyAi/Models/EnemyAiDifficultyProfile.cs` — enabled players and AI differences.
 - `Assets/Settings/Data/Economy/EconomyData.asset` — payment interval and data-only starting amount.
 - `Assets/Settings/Data/Models/MiningFacilities/MiningFacilityData.asset`; `Assets/Settings/Data/Models/MiningFacilities/AsteroidMiningFacilityData.asset`; `Assets/Settings/Data/Models/DefendPlatform/AsteroidDefendPlatformData.asset` — facility income.
 - `Assets/Settings/Data/Factions/Republic/RepublicFaction.asset`; `Assets/Settings/Data/Factions/Separatist/SeparatistFaction.asset`; `Assets/Settings/Data/Factions/Empire/EmpireFaction.asset`; `Assets/Settings/Data/Factions/Rebellion/RebellionFaction.asset` — research prices and effects.

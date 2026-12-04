@@ -29,7 +29,7 @@ updated: 2026-11-22
 - `--paths`: folders or `.cs` files, separated by `,` or `;`, relative to the project root.
 - `--name`: `[A-Za-z0-9_-]+`; anything else → exit `2`.
 - Targets: `none`, `rider` (configured external editor + `plantuml4idea` preview), `editor` (`DiagramPreviewWindow`), `browser` (`file:///…svg`).
-- Example: `unity command diagram_generate --paths "Assets/Scripts/Services/Enemy" --name enemy_ai --open rider`.
+- Example: `unity command diagram_generate --paths "Assets/Scripts/Battle/EnemyAi/Strategy" --name enemy_ai --open rider`.
 - Preview window: `Tools/Empire At War/Workflow/Diagrams/Diagram Preview` (also in Editor Hub). Ctrl+wheel or slider zooms; drag pans.
 
 ## Change Preview Flow

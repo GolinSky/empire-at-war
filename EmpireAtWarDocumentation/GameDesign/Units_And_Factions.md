@@ -90,8 +90,8 @@ verification: Checked faction roster entries, 7-tier warship class ladder, 27
 - `Assets/Settings/Data/Factions/Republic/RepublicFaction.asset`, `Assets/Settings/Data/Factions/Separatist/SeparatistFaction.asset` — Republic/CIS rosters.
 - `Assets/Settings/Data/Factions/Rebellion/RebellionFaction.asset`, `Assets/Settings/Data/Factions/Empire/EmpireFaction.asset` — Rebellion/Empire rosters.
 - `Assets/Settings/Data/Ship/Rebellion/CorellianCorvetteShipData.asset`, `Assets/Settings/Data/Ship/Rebellion/EnduranceShipData.asset`, `Assets/Settings/Data/Squadron/VultureSquadronData.asset` — checked examples.
-- `Assets/Scripts/Entities/Faction/Model/FactionDefinition.cs`, `Assets/Scripts/Entities/Faction/Model/FactionCatalog.cs`, `Assets/Scripts/Entities/Faction/Model/FactionType.cs` — roster definitions and identifiers.
-- `Assets/Scripts/Entities/Faction/Model/FactionData.cs` — `Role`, purchase values and hero metadata.
-- `Assets/Scripts/Entities/Players/PlayerRoster.cs` — `IsAllied`, `IsHostile`.
-- `Assets/Scripts/Entities/Ship/Data/ShipData.cs`, `Assets/Scripts/Entities/Squadron/Data/SquadronData.cs` — unit schemas.
-- `Assets/Scripts/Components/Hangar/HangarModel.cs` — `TryLaunchImmediately`, `FindImmediateLaunchBay`, `DisableBay`.
+- `Assets/Scripts/Battle/Economy/Factions/FactionDefinition.cs`, `Assets/Scripts/Battle/Economy/Factions/FactionCatalog.cs`, `Assets/Scripts/Battle/Players/FactionType.cs` — roster definitions and identifiers.
+- `Assets/Scripts/Battle/Economy/Factions/FactionData.cs` — `Role`, purchase values and hero metadata.
+- `Assets/Scripts/Battle/Players/PlayerRoster.cs` — `IsAllied`, `IsHostile`.
+- `Assets/Scripts/Battle/Entities/Ships/Data/ShipData.cs`, `Assets/Scripts/Battle/Entities/Squadrons/Data/SquadronData.cs` — unit schemas.
+- `Assets/Scripts/Battle/Entities/Squadrons/Hangar/HangarModel.cs` — `TryLaunchImmediately`, `FindImmediateLaunchBay`, `DisableBay`.

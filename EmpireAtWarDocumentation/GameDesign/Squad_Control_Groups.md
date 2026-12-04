@@ -13,7 +13,7 @@
 
 ## Implementation
 
-- Model/service: `Services/ControlGroups`; UI: `Entities/ControlGroups`; save: `ControlGroupSaveSource`.
+- Model/service: `Battle/Orders/ControlGroups`; UI: `Ui/Hud/Orders`; save: `ControlGroupSaveSource`.
 - Use `ISelectionService.SelectEntities` for atomic ordinary selection lifecycle; never loop resetting `SelectEntity`.
 - Store `long` IDs, resolve via `IEntityLocator`, prune removed/dead/nonlocal entities.
 - Pooled squadrons can reuse IDs. Pending snapshots must record removal events, excluding that ID even if it resolves again before acceptance.

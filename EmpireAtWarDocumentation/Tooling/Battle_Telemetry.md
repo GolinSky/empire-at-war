@@ -29,10 +29,10 @@ verification: Reviewed live damage, AI decision, ship-order and squadron CSV
 - `<scene>_<yyyyMMdd_HHmmss>.csv` — damage telemetry (`BattleTelemetry`).
 - `<scene>_<yyyyMMdd_HHmmss>_ai.csv` — AI decision/purchase timeline (`EnemyAiTelemetry`).
 - `<scene>_<yyyyMMdd_HHmmss>_ai_orders.csv` — per-ship order/contact timeline (`ShipOrderTelemetry`).
-- `<scene>_<yyyyMMdd_HHmmss>_squadrons.csv` — hangar and squadron timeline, all players (`Assets/Scripts/Services/Squadron/SquadronTelemetry.cs`; hooks in `HangarComponent`, `Squadron`).
-- `Assets/Scripts/Services/Enemy/ShipOrderTelemetry.cs`; `ShipOrderTelemetrySource.cs` — runner lifecycle hooks, stable injected identity and live radar source.
-- `Assets/Scripts/Components/Weapon/BattleTelemetry.cs` — writer; hooks in `WeaponComponent.OnShotEmitted` / `CommitImpact`.
-- `Assets/Scripts/Services/Enemy/EnemyAiTelemetry.cs` — writer; hooks in `EnemyUnitCommander.PublishDecision`, `EnemyProductionStrategy` purchase.
+- `<scene>_<yyyyMMdd_HHmmss>_squadrons.csv` — hangar and squadron timeline, all players (`Assets/Scripts/Platform/Diagnostics/Telemetry/SquadronTelemetry.cs`; hooks in `HangarComponent`, `Squadron`).
+- `Assets/Scripts/Battle/Entities/Ships/Orders/Telemetry/ShipOrderTelemetry.cs`; `ShipOrderTelemetrySource.cs` — runner lifecycle hooks, stable injected identity and live radar source.
+- `Assets/Scripts/Platform/Diagnostics/Telemetry/BattleTelemetry.cs` — writer; hooks in `WeaponComponent.OnShotEmitted` / `CommitImpact`.
+- `Assets/Scripts/Battle/EnemyAi/Strategy/EnemyAiTelemetry.cs` — writer; hooks in `EnemyUnitCommander.PublishDecision`, `EnemyProductionStrategy` purchase.
 
 ## Damage CSV (`<scene>_<time>.csv`)
 

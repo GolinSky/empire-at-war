@@ -255,7 +255,7 @@ bpy.ops.import_scene.fbx(
 - `Tools/Blender/Start-Blender.ps1`, `mcp_call.py`, `export_rothana.py` — launcher, MCP SDK fallback and model-specific exporter.
 - `Assets/Prefabs/Models/Ships/Republic/View/RothanaShipView.prefab` and `Assets/Prefabs/Ui/Reinforcement/RothanaReinforcementView.prefab` — gameplay and placement examples.
 - `Assets/Settings/Data/Ship/Republic/RothanaShipData.asset` — ship values and dependencies; `Assets/Settings/Data/Reinforcement/ReinforcementData.asset` — preview registry.
-- `Assets/Art/Shaders/Units/ShipLitInput.hlsl`, `Assets/Scripts/Components/TeamColor/TeamColorView.cs`, `Assets/Scripts/Editor/Rendering/TeamLiveryAnalyzer.cs` — livery contract and detection limits.
+- `Assets/Art/Shaders/Units/ShipLitInput.hlsl`, `Assets/Scripts/Battle/Entities/Shared/Rendering/UnitRenderStateComponent.cs` (replaced `TeamColorView`, commit `81fd11c20`), `Assets/Scripts/Editor/Rendering/TeamLiveryAnalyzer.cs` — livery contract and detection limits.
 - `Assets/Scripts/Editor/ShipIconGenerator.cs`, `Assets/Scripts/Editor/Rendering/ShipWreckBuilder.cs` — generators must preserve hidden-renderer state.
 
 ### Gladiator regression checks — 2026-11-01

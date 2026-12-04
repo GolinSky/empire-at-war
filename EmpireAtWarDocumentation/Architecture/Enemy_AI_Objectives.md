@@ -4,9 +4,9 @@ system:
   - ai
   - capture
   - combat
-verified: 2026-11-19
-verification: Reviewed affected source and regression fixtures. Unity 6000.4.7f1
-  compiled with zero errors. Test execution and battle acceptance pending.
+verified: 2026-12-04
+verification: Fog exceptions and file paths re-read against source after the
+  Clean Architecture refactor (W9); behaviour unchanged.
 ---
 # Enemy AI Objectives
 
@@ -15,8 +15,14 @@ verification: Reviewed affected source and regression fixtures. Unity 6000.4.7f1
 - `EnemyShipTaskGroupPlanner` owns stable ship membership. Each group has its own `EnemyStrategicContextBuilder`, `EnemyStrategicDecisionModel` and `EnemyTaskForceExecutor`: objective safety, strategy/recovery and orders.
 - Station pressure is per player and independent of hostile/own strength ratio; every group builder shares `EnemyStationPressureTracker`. Visible threats or own-station durability loss can trigger `DefendBase`.
 - Direct/weapon-tracked station attacks use effective weapon range + station footprint + attacker footprint. Other visible contacts use the narrower center/contact envelope.
-- Station pressure latches after ≥0.5% maximum shields+hull loss from ≥2 observations spanning ≥3 s within 5 s, or a visible threatening contact. Release requires 30 s without visible threats or qualifying sustained loss; isolated damage does not refresh the latch; hidden attackers supply no live target or updated position.
+- Station pressure latches after ≥0.5% maximum shields+hull loss from ≥2 observations spanning ≥3 s within 5 s, or a visible threatening contact. Release requires 30 s without visible threats or qualifying sustained loss; isolated damage does not refresh the latch. Exception (kept on purpose, commit `136268bb2`, user decision Q6-1 A 2026-12-02): while the AI's own station took damage in the last `DAMAGE_REVEAL_SECONDS = 5` s (`EnemyStrategicContextBuilder`), every hostile unit attacking it enters team intel with live position, hull and shields, even when unseen. Cloaked units excluded. Allied AIs get it through team intel. Humans get a similar but shorter signal from the per-shot firing reveal.
 - Autonomous groups stay in combat under local pressure and focus the weakest known local ship, with the nearest known mine as a fallback. Allied retreat requests require a safe nearby anchor. Placement recovery issues no fleet orders.
+
+## Known AI advantages
+
+- AI reads friendly/hostile strength at every capture site and zone, and "hostile units present", through fog (`EnemySiteObjectives`, `TeamAiPicture`, `EnemyDefenseSnapshotBuilder`, `EnemySiteConstructionController`).
+- AI reads the income of every hostile mine, hidden ones included (`EnemyZoneObjectiveCollector`), and learns when a remembered unseen mine dies (`EnemySquadronCommander`).
+- Kept on purpose (user, Q6-2 A): AI tuning used this knowledge. Changing it = AI behaviour change + retuning.
 
 ## Implementation
 
@@ -195,9 +201,9 @@ verification: Reviewed affected source and regression fixtures. Unity 6000.4.7f1
 
 - Current policy and battle evidence → [[Done/Bugs/Enemy_AI_Active_Play_And_Ship_Combat]].
 
-- `Assets/Scripts/Services/Enemy/EnemyStrategicContextBuilder.cs`; `EnemyTaskForceExecutor.cs`; `EnemyCaptureObjective.cs`.
-- `Assets/Scripts/Entities/EnemyFaction/Models/EnemyStrategicDecisionModel.cs`.
-- `Assets/Scripts/Entities/BaseEntity/EntityFacades/IUnitCombatObserverFacade.cs`; ship/squadron installer bindings.
+- `Assets/Scripts/Battle/EnemyAi/Strategy/EnemyStrategicContextBuilder.cs`; `EnemyTaskForceExecutor.cs`; `EnemyCaptureObjective.cs`.
+- `Assets/Scripts/Battle/EnemyAi/Models/EnemyStrategicDecisionModel.cs`.
+- `Assets/Scripts/Battle/Combat/Facades/IUnitCombatObserverFacade.cs`; ship/squadron installer bindings.
 - [[Done/Bugs/Enemy_AI_Defense_And_Zone_Recovery_Plan]]; [[Done/Bugs/Enemy_AI_Defense_And_Zone_Recovery_Plan - Research]].
 
 ## Edge Cases

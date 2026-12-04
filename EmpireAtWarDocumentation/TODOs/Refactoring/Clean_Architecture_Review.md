@@ -190,7 +190,7 @@ User: "apply all with your recommendations", with the explicit answers marked **
   - Enemy AI splits and one clock: cached delegates stay with their scratch fields; `Time.frameCount` stamps stay for per-frame caches.
 - **Coverage gaps:** `Tests/Benchmarks` covers no production code; no fixture for `OwnedCircleSet`, `NativeArrayBuffer`, `NavMeshReachabilityJob`; no test pins the order-0 tick order or the PostTick order; ambience add/remove has no test. Reflection tests break under the `WeaponComponent` and `Squadron` splits.
 - 13 optional CPU wins are listed in Q7 as separate waves (not part of the structural refactor), e.g. vision re-registered on every modifier change, dead capture-zone canvases, a string allocated per observer in `SelectionService.cs:469`.
-- Stale rule note, not edited: [[Rules/UNITY_JOBS_AND_THREADING_RULES]] still names `AttackDueJob`, which no longer exists.
+- Fixed in W9 (2026-12-04): [[Rules/UNITY_JOBS_AND_THREADING_RULES]] no longer names `AttackDueJob`.
 
 ### `todo:review` sweep and convention scans — [[TODOs/Refactoring/Clean_Architecture_Review/Q8_Todo_Review_Sweep]] (lists: [[TODOs/Refactoring/Clean_Architecture_Review/Q8_Todo_Review_Sweep - Lists]])
 
@@ -373,7 +373,7 @@ The blanket move to `Ui/Hud/<Feature>` and the 26-folder proposal need another p
   - `FleetCommandService` being dead explains: 6 of 9 constants in `CombatModifiers`, `VisionMultiplier` always 1, ship vision re-registration.
 - **For synthesis to settle (new):** guard-carrier rule in `HangarComponent.Launch` (plan 09) vs carrier mediators (plan 03); `RadarContact` → Navigation `ObstacleContact` (plan 15) vs keep (plan 06); `IsPlayerBase()` Shared (plan 10) vs SpaceStation (plan 03); `HostedFactionLevel` EnemyAi (plan 10) vs composition (plan 02); `IShipAbilityFacade` split names (plans 03, 11).
 - **Refactor risks recorded:** ability catalog asset stores settings classes with namespace → `[MovedFrom]` needed on 24 classes (plan 11); saves and network store enum ints → definition assets need a stable persisted id (plan 13).
-- Stale notes reported, not edited: [[TODOs/Refactoring/Faction_Scalability]] (`ShipType` has 81 values, not 21; Resolute aura sits in dead code).
+- Stale notes reported, fixed in W9 (2026-12-04): [[TODOs/Refactoring/Faction_Scalability]] (`ShipType` has 81 values, not 21; Resolute aura sits in dead code).
 - Economy refactor waves are tied to Faction_Scalability phases (plan 13: A, B now; C with phase 2; D with phase 3).
 - No diagrams; counts mostly whole-word grep.
 
@@ -393,7 +393,7 @@ The blanket move to `Ui/Hud/<Feature>` and the 26-folder proposal need another p
 - **Refactor safety rules recorded:** enums go on the wire and into JSON as ints; all local builds report version `0.1.0`, so the protocol check cannot catch dev-build mismatches (plan 17 has a 6-point rule). `UnitActionId` has implicit values and is sent as a byte → give explicit values before moving it (plan 12).
 - **For synthesis to settle (new):** `OwnedCircle*` Vision (plan 14) vs Map/Areas (plan 06); `PlayerDisplayNames` Battle/Players (plan 17) vs `Ui/Hud` (plan 03); `IBattleMarkerLayer` HUD (plan 09) vs Selection-owned picking interface (plan 12); network diagnostics stay under `Platform/Networking/Diagnostics` (plan 17) vs `Platform/Diagnostics` (plan 01); ship order telemetry owner (plans 01, 05, 16); player-control classes `Battle/Orders` vs `Ui/Hud` (plan 12); replicated state classes into feature folders (plan 17).
 - **Existing names using rejected words:** `ControlGroupAssignmentFlow`, `CinematicShotSequencer`, `ShipDestroyFlow`, `SceneActivationFlow`, `BattleStartupSequence`, `SimulationDirector`, `SurvivalWaveDirector` → renames in synthesis.
-- Stale vault notes reported, not edited: [[Architecture/Multiplayer_Reconnect]] (protocol 1 vs code 4), [[Architecture/Enemy_AI_Objectives]] (fog rule vs code), [[Architecture/Map_Archetypes]] / [[Architecture/Map_Generation]] (`PlanetView` → `PlanetComponent`).
+- Stale vault notes reported, fixed in W9 (2026-12-04): [[Architecture/Multiplayer_Reconnect]] (protocol 1 vs code 4), [[Architecture/Enemy_AI_Objectives]] (fog rule vs code), [[Architecture/Map_Archetypes]] / [[Architecture/Map_Generation]] (`PlanetView` → `PlanetComponent`).
 - No diagrams; no agent used Serena in this batch; no `todo` comments found in these scopes.
 
 ## Conflicts: the two docs vs existing guidance

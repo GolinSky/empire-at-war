@@ -27,9 +27,9 @@ verification: Source/diff review and Unity compilation up_to_date, failed=false,
 
 ## Files
 
-- `Assets/Scripts/Services/Networking/Online/OnlineMatchService.cs`
-- `Assets/Scripts/Entities/MainMenu/Online/OnlineSkirmishLobbyUiController.cs`
-- `Assets/Scripts/Entities/MainMenu/Skirmish/SkirmishLobbySeating.cs`
-- `Assets/Scripts/Entities/MainMenu/Skirmish/SkirmishSlotRowView.cs`
+- `Assets/Scripts/Platform/Networking/Online/OnlineMatchService.cs`
+- `Assets/Scripts/Ui/Menu/Online/OnlineSkirmishLobbyUiController.cs`
+- `Assets/Scripts/Ui/Menu/Skirmish/SkirmishLobbySeating.cs`
+- `Assets/Scripts/Ui/Menu/Skirmish/SkirmishSlotRowView.cs`
 - Regression fixtures: `OnlineLobbyModeTests` (`Networking`), `SkirmishModelTests` (`GameFlow`), `SkirmishUiPrefabTests` (`Ui`).
 - [[Done/Bugs/Online_Skirmish_Join_Slot_Race]] — implementation evidence; automated runs pending authorization. Reproduction was explicitly declined by user.

@@ -112,15 +112,15 @@ verification: Review fixes source/fixtures reviewed; Unity compilation clean and
 
 ## Files
 
-- `Assets/Scripts/Services/Vision/{VisionService,VisionQueries,VisionHullGeometry}.cs`; `Assets/Scripts/Services/OwnedAreas/OwnedCircleSet.cs`.
-- `Assets/Scripts/Entities/Ship/EntityFacades/ShipVisionFootprint.cs`; `Assets/Scripts/Editor/Ship/ShipVisionHullBaker.cs`; `Assets/Scripts/Entities/Ship/Data/ShipData.cs`.
-- `Assets/Scripts/Services/Networking/{HostVisionRevealSender,ClientVisionRevealReceiver}.cs`; `Assets/Scripts/Services/Networking/Messages/VisionRevealMessage.cs`.
-- `Assets/Scripts/Services/VContainer/Battle/Modules/FogModule.cs` — enabled/disabled fog behavior.
-- `Assets/Scripts/Components/FogOfWar/FogVisibilityComponent.cs`; `Assets/Scripts/Entities/BaseEntity/EntityFeatureBindings.cs`.
-- `Assets/Scripts/Components/Radar/RadarModel.cs`; `Assets/Scripts/Services/Radar/RadarDetectionJob.cs`; `Assets/Scripts/Services/Radar/RadarScanService.cs`.
-- `Assets/Scripts/Components/Weapon/TargetSelectionCapture.cs`; `Assets/Scripts/Components/Weapon/WeaponComponent.cs`.
-- `Assets/Scripts/Services/ShipAbilities/Abilities/Cloak/CloakAbility.cs`; `Assets/Scripts/Components/ViewComponents/CloakView.cs`.
-- `Assets/Scripts/Entities/MiniMap/Presenter/MiniMapUnitMarkerPresenter.cs`.
+- `Assets/Scripts/Battle/Vision/{VisionService,VisionQueries}.cs`, `Assets/Scripts/Core/Math/VisionHullGeometry.cs`; `Assets/Scripts/Battle/Vision/OwnedCircleSet.cs`.
+- `Assets/Scripts/Battle/Entities/Ships/Facades/ShipVisionFootprintFacade.cs`; `Assets/Scripts/Editor/Ship/ShipVisionHullBaker.cs`; `Assets/Scripts/Battle/Entities/Ships/Data/ShipData.cs`.
+- `Assets/Scripts/Platform/Networking/{HostVisionRevealSender,ClientVisionRevealReceiver}.cs`; `Assets/Scripts/Platform/Networking/Messages/VisionRevealMessage.cs`.
+- `Assets/Scripts/Composition/Battle/Modules/FogModule.cs` — enabled/disabled fog behavior.
+- `Assets/Scripts/Battle/Vision/Fog/FogVisibilityComponent.cs`; `Assets/Scripts/Battle/Entities/Shared/EntityFeatureBindings.cs`.
+- `Assets/Scripts/Battle/Vision/Radar/RadarModel.cs`; `Assets/Scripts/Battle/Vision/Radar/RadarDetectionJob.cs`; `Assets/Scripts/Battle/Vision/Radar/RadarScanService.cs`.
+- `Assets/Scripts/Battle/Combat/TargetSelectionCapture.cs`; `Assets/Scripts/Battle/Combat/WeaponComponent.cs`.
+- `Assets/Scripts/Battle/Abilities/Effects/Cloak/CloakAbility.cs`; `Assets/Scripts/Battle/Entities/Ships/Cloak/CloakComponent.cs` (was `CloakView`).
+- `Assets/Scripts/Ui/Hud/Map/UnitMiniMapMarks.cs` (one battle-wide service; replaced the per-entity `MiniMapUnitMarkerPresenter` in W8-o).
 - `Assets/Settings/Data/ReinforcementZones/ReinforcementZoneData.asset`; `Assets/Settings/Data/Ship/Republic/StealthCorvetteShipData.asset`.
 - `Assets/Prefabs/Models/Stations/Republic/RepublicSpaceStationView.prefab`; `Assets/Prefabs/Models/Stations/Separatist/SeparatistSpaceStationView.prefab`.
 - `Assets/Prefabs/Models/Stations/Empire/EmpireSpaceStationView.prefab`; `Assets/Prefabs/Models/Stations/Rebellion/RebellionSpaceStationView.prefab`.

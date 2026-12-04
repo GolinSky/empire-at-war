@@ -73,8 +73,8 @@ verification: "Satellite pad expansion: Unity compile 0 errors; scripted
 
 ## Files
 
-- `Assets/Scripts/Entities/Map/Generation/` — placement, lane network, fields and main-line blocking.
-- `Assets/Scripts/Entities/Map/{MapLayoutView,MapGenerationSettings,MapSizeSettings,ZoneSpot}.cs`.
+- `Assets/Scripts/Battle/Map/Generation/` — placement, lane network, fields and main-line blocking.
+- `Assets/Scripts/Battle/Map/{MapLayoutView,MapGenerationSettings,MapSizeSettings,ZoneSpot}.cs`.
 - `Assets/Prefabs/View/ReinforcementZones/{ReinforcementZone,MainReinforcementZone}.prefab`.
 - `Assets/Settings/Data/Models/Map/MapGenerationSettings.asset`.
 - `Assets/Scripts/Tests/Editor/Map/MapLayoutGeneratorTests.cs` and `Assets/Scripts/Tests/Editor/Core/SerializedReferenceTests.cs`.
