@@ -442,6 +442,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// A Defend request for an allied AI station under pressure when this player's main force is free (no station
         /// pressure of its own) and every answering allied main force together with the station's defenders beats the
         /// attackers (<see cref="TeamAiCooperation.TryGetDefenseAssignment"/>); recovery does not block it. Null otherwise.
+        /// User 2026-12-04: a lost fight, or a fleet pressed at home while the allied station faces the larger threat,
+        /// still answers as a last resort (<see cref="TeamAiCooperation.TryGetLastResortDefense"/>) and holds at the
+        /// station; only an own station about to fall keeps the fleet.
         /// </summary>
         /// <remarks>
         /// S5: <paramref name="attacker"/> is the known hostile ship nearest the station (the answer attacks it); null
@@ -451,6 +454,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </remarks>
         public TacticalMarker SelectAllyDefenseRequest(out GameEntity attacker) =>
             _teamRequests.SelectAllyDefenseRequest(out attacker);
+
+        /// <summary>See <see cref="EnemyTeamRequestPlanner.IsAllyDefenseThreatLarger"/>.</summary>
+        public bool IsAllyDefenseThreatLarger(PlayerId requester) => _teamRequests.IsAllyDefenseThreatLarger(requester);
 
         /// <summary>S5: an ally-defence answer with nothing to fight this long is released.</summary>
         public const float ALLY_DEFENSE_IDLE_SECONDS = 30f;

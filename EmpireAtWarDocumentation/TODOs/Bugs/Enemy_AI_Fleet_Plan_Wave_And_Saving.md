@@ -134,7 +134,31 @@ created: 2026-12-01
 - [x] Tests `FleetPlanSavingTests` (3). Strategy wiring has no unit fixture.
 - Not changed: saving in the old non-plan ship path (used at level 1, critical station, fleet emergency).
 
+## Battle Check 2026-12-04 10:20 (after the refactor waves, `64a3e902b` dirty)
+- `Loading_20261204_102031`: human + ally Empire vs Rebellion Player1/Player3, UltraHard, 40 min. Damage Rebellion 23.5M vs Empire 13.5M (12-01 21:00, same setup: 3.6M vs 10.0M).
+- Fairness: same station income formula for human and AI (`StationIncome.Get`); start money 12,023; spent + left 1.27M / 1.30M ≤ start + logged income 1.51M; live population max 120/120; paid population max 240 (AI reserve rule, `RESERVE_FLEETS` 1). Difficulty profile holds no income or damage bonus.
+- Weapons: raw damage per hit for the same attacker + weapon + target type vs 12-01 21:00 → median ×1.00 both factions; 0 of 176 rows above ×1.5. Rebel rises ≤ ×1.39. Empire bomber torpedoes vs `Structure` ×0.14–0.19 = target mix (satellites, no station siege); Rebel Y-wing torpedoes vs `Structure` 1,778 → 1,691.
+- No ship, weapon, squadron or price data changed `fea0d9827..64a3e902b`.
+- Why stronger: Rebel income 620–746/s (12-01: 144–430); buys Liberator 48, Dauntless 25, MC30c 56, Nebula 8, Remonda 7, MonCal 6, HomeOne 4; fleets 16–29 ships at advantage 3–5×; `canAssault` 81/259 and 127/282 (12-01: 0).
+- Still banked: 207k and 364k at the end, `capacity` waits (ViscountPrototype 281 and 443 rows at 240/240).
+- Ally (Player2) did not defend the human station: siege min 20–27 with 29–31 Rebel ships within 700; ally ships within 700 of the human station 0–2, within 700 of its own station 4–15. 44 `allyDefense` rows `requester=Player0` (request accepted). `EnemyTeamRequestPlanner.SelectAllyDefenseRequest` drops the request while the ally's own `_stationPressure.HasPressure`; ally fleet 9–19 ships at advantage 0.2–0.6, income 242–520/s.
+
+## Fix 2026-12-04 (ally answers a sieged allied station)
+- Cause found in the log, siege 1320–1620 s: 66 of 89 ally decisions `requestDeferred=localFight` (`EnemyShipTaskGroup` N3 rule), 7 answered. Own-station pressure also makes the main force unavailable (`PublishStrike(..., !HasPressure)`); an unwinnable request was never assigned.
+- User decisions: both stations threatened → by threat size; a losing fight → still come, fight beside the station's guns.
+- [x] `TeamAiCooperation.TryGetLastResortDefense`: fresh request from another ally for a responder with a fresh main force; winnable or not, available or not.
+- [x] `TeamAiCooperation.IsDefenseThreatAtLeast(requester, other)`: request attackers vs the responder's local threat; unknown attackers count as larger.
+- [x] `EnemyTeamRequestPlanner.SelectAllyDefenseRequest`: blocked only by `IsStationCritical` (was `HasPressure`); winnable assignment first, else last resort; pressed at home → goes only when the allied threat is at least the local one; last resort → `attacker = null` → transit to the station and hold (no rear flank).
+- [x] `EnemyShipTaskGroup.Evaluate`: an ally-defense request is not deferred for a local fight when the allied threat is at least the local one.
+- [x] `allyDefense` rows carry `lastResort=True|False`.
+- [x] Tests `Defense_LastResortAnswersALostCauseAndAPressedResponder`, `Defense_ThreatAtTheAlliedStationIsComparedWithTheRespondersOwnFight`. `unity recompile` clean.
+- [x] `EnemyAi` category 2026-12-04: 950/950, both new tests included. No older test needed a change. Uncommitted.
+- Not a proportional split: the main force goes as one body to the larger threat; zone forces holding a zone under attack stay (existing `allyDefense` recall rule). A split needs a new relief group in `EnemyShipTaskGroupPlanner`.
+- Applies to every allied station, AI-owned too (hostile AI pairs help each other the same way).
+- Unchanged: `LastStand` and `Turtle` still drop the request.
+
 ## Open
+- Battle check: `allyDefense` rows followed by ally ships within 700 of the human station.
 - Population reserved by unfinished builds vs the 240 purchase cap.
 - Repair platform repeat buys with no placement.
 - Battle check with Rebel AIs: Dauntless and anchor buys; screens only in Rich fleets.

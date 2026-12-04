@@ -153,6 +153,46 @@ namespace EmpireAtWar.Tests.Editor
                 answering: requester), Is.False, "Own station pressure ends it.");
         }
 
+        // User 2026-12-04: a lost cause and a responder pressed at home still get a last-resort answer.
+        [Test]
+        public void Defense_LastResortAnswersALostCauseAndAPressedResponder()
+        {
+            var cooperation = new TeamAiCooperation();
+            var requester = new PlayerId(0);
+            cooperation.PublishStrike(LOW, Force(1), FOCUS, Vector3.zero, false, 0f);
+            cooperation.RequestDefense(requester, Vector3.right, 0f, attackers: Force(6), defenders: Force(1));
+
+            Assert.That(cooperation.TryGetDefenseAssignment(LOW, 1f, MIN_ADVANTAGE, out _, out _), Is.False);
+            Assert.That(cooperation.TryGetLastResortDefense(LOW, 1f, out PlayerId answered, out Vector3 station), Is.True);
+            Assert.That(answered, Is.EqualTo(requester));
+            Assert.That(station, Is.EqualTo(Vector3.right));
+            Assert.That(cooperation.TryGetLastResortDefense(requester, 1f, out _, out _), Is.False,
+                "The requester does not answer itself.");
+            Assert.That(cooperation.TryGetLastResortDefense(HIGH, 1f, out _, out _), Is.False,
+                "A player with no main force has nothing to send.");
+            Assert.That(cooperation.TryGetLastResortDefense(LOW, TeamAiCooperation.STALE_SECONDS + 1f, out _, out _),
+                Is.False, "A stale request is not answered.");
+        }
+
+        [Test]
+        public void Defense_ThreatAtTheAlliedStationIsComparedWithTheRespondersOwnFight()
+        {
+            var cooperation = new TeamAiCooperation();
+            var requester = new PlayerId(0);
+            var unseen = new PlayerId(4);
+            cooperation.RequestDefense(requester, Vector3.zero, 0f, attackers: Force(3));
+            cooperation.RequestDefense(unseen, Vector3.zero, 0f);
+
+            Assert.That(cooperation.IsDefenseThreatAtLeast(requester, Force(1)), Is.True,
+                "The allied station faces the larger force: the responder leaves its own fight.");
+            Assert.That(cooperation.IsDefenseThreatAtLeast(requester, Force(6)), Is.False,
+                "The responder's own fight is the larger one: it stays.");
+            Assert.That(cooperation.IsDefenseThreatAtLeast(requester, new ForceComposition()), Is.True);
+            Assert.That(cooperation.IsDefenseThreatAtLeast(unseen, Force(6)), Is.True,
+                "Unknown attackers count as the larger threat.");
+            Assert.That(cooperation.IsDefenseThreatAtLeast(LOW, Force(1)), Is.False, "No request, no threat.");
+        }
+
         [Test]
         public void ArmadaStrength_AddsEveryAvailableAllyWhateverItsFocus()
         {

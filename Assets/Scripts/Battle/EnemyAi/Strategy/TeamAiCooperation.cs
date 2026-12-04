@@ -166,6 +166,44 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>
+        /// User 2026-12-04: an allied station is not left alone because the fight looks lost or the responder has
+        /// trouble of its own. A fresh request from another ally for a responder with a fresh main force, winnable or
+        /// not; the caller holds such an answer beside the station's guns and decides whether its own threat is larger
+        /// (<see cref="IsDefenseThreatAtLeast"/>).
+        /// </summary>
+        public bool TryGetLastResortDefense(PlayerId responder, float now, out PlayerId requester, out Vector3 station)
+        {
+            if (_strikes.TryGetValue(responder, out Strike own) && !own.Force.IsEmpty &&
+                now - own.PublishedAt <= STALE_SECONDS)
+            {
+                foreach (KeyValuePair<PlayerId, DefenseRequest> request in _defenseRequests)
+                {
+                    if (request.Key == responder || now - request.Value.RequestedAt > STALE_SECONDS)
+                    {
+                        continue;
+                    }
+
+                    requester = request.Key;
+                    station = request.Value.Station;
+                    return true;
+                }
+            }
+
+            requester = PlayerId.None;
+            station = default;
+            return false;
+        }
+
+        /// <summary>
+        /// True when the known attackers at <paramref name="requester"/>'s station are at least as strong as
+        /// <paramref name="other"/> (what the responder faces where it stands). Unknown attackers count as the larger
+        /// threat: the station is losing durability to something the responder cannot see.
+        /// </summary>
+        public bool IsDefenseThreatAtLeast(PlayerId requester, ForceComposition other) =>
+            _defenseRequests.TryGetValue(requester, out DefenseRequest request) &&
+            (other.IsEmpty || request.Attackers.IsEmpty || CombatMatchup.Advantage(request.Attackers, other) >= 1f);
+
+        /// <summary>
         /// W47 AllyCombined: <paramref name="requester"/> wants to take <paramref name="zoneId"/> only together with an
         /// ally. Its ships wait near the zone; an answering ally gathers at <paramref name="staging"/> and, once
         /// <paramref name="committed"/>, attacks the zone centre. Repeating the request for the same zone keeps its first

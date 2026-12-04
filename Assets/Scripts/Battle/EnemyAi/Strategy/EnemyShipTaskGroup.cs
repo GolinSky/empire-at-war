@@ -109,7 +109,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 request = ContextBuilder.SelectAllyZoneStrike(next.State, out requestReason);
             // N3 (2026-11-30 battle): a group that meets another armada on its way changes goal: it fights that force
             // (or the decision pulls it back) and takes the request up again once the fight is over.
-            if (request != null && request.Type != TacticalMarkerType.Retreat && IsFightingElsewhere(request.Point))
+            // User 2026-12-04: an allied station under the larger threat is not dropped for a smaller fight elsewhere
+            // (66 of 89 decisions deferred while 29-31 hostile ships sieged the human station).
+            if (request != null && request.Type != TacticalMarkerType.Retreat && IsFightingElsewhere(request.Point) &&
+                !(allyDefense && ContextBuilder.IsAllyDefenseThreatLarger(request.Sender)))
             {
                 Context.AssaultGate += ";requestDeferred=localFight";
                 request = null;

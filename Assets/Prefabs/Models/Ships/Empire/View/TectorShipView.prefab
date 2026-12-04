@@ -6487,6 +6487,7 @@ MonoBehaviour:
   - {fileID: 5624220783552776971}
   - {fileID: 3723425269136756632}
   hyperSpaceEase: 15
+  usePursuitFollower: 1
   logNavigationDecisions: 0
 --- !u!114 &5034278607031375827
 MonoBehaviour:
@@ -20210,6 +20211,16 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 6288173655347290105}
     m_Modifications:
+    - target: {fileID: 689540217996900246, guid: 4b5a46fe6f24c6745bd3b9dfb528dc16,
+        type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2307698779809865563, guid: 4b5a46fe6f24c6745bd3b9dfb528dc16,
+        type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4316792258471210174, guid: 4b5a46fe6f24c6745bd3b9dfb528dc16,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -20264,6 +20275,11 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: Tector
+      objectReference: {fileID: 0}
+    - target: {fileID: 8963974281253681108, guid: 4b5a46fe6f24c6745bd3b9dfb528dc16,
+        type: 3}
+      propertyPath: m_Enabled
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

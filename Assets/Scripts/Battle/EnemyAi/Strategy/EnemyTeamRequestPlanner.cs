@@ -111,35 +111,77 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             attacker = null;
             float now = BattleClock.CurrentElapsed;
-            if (_stationPressure.HasPressure || now < _allyDefenseReleasedUntil ||
-                !_teamPicture.Cooperation.TryGetDefenseAssignment(_owner.Id, now,
-                    EnemyAiDifficultyProfile.Get(_owner.Difficulty).RetreatAdvantage, out PlayerId requester,
-                    out Vector3 station, _answeringRequester))
+            TeamAiCooperation cooperation = _teamPicture.Cooperation;
+            PlayerId requester = PlayerId.None;
+            Vector3 station = default;
+            // A station about to fall keeps its fleet. Otherwise a request is answered even when the fight looks lost
+            // or this fleet is pressed at home (2026-12-04 battle: 0-2 ally ships reached the sieged human station).
+            bool lastResort = false;
+            bool assigned = !_stationPressure.IsStationCritical && now >= _allyDefenseReleasedUntil &&
+                (!_stationPressure.HasPressure && cooperation.TryGetDefenseAssignment(_owner.Id, now,
+                     EnemyAiDifficultyProfile.Get(_owner.Difficulty).RetreatAdvantage, out requester, out station,
+                     _answeringRequester) ||
+                 (lastResort = cooperation.TryGetLastResortDefense(_owner.Id, now, out requester, out station)));
+            // Pressed at home too: the fleet goes only when the allied station faces the larger threat.
+            if (assigned && _stationPressure.HasPressure && !IsAllyDefenseThreatLarger(requester))
+            {
+                assigned = false;
+            }
+
+            if (!assigned)
             {
                 _allyDefenseIdleSince = float.NaN;
                 _answeringRequester = PlayerId.None;
                 return null;
             }
+
             _answeringRequester = requester;
             long id = -100L - requester.Index;
             if (_allyDefenseMarker == null || _allyDefenseMarker.Id != id ||
                 (_allyDefenseMarker.Point - station).sqrMagnitude > 1f)
+            {
                 _allyDefenseMarker = new TacticalMarker(id, TacticalMarkerType.Defend, requester, _owner.Team, station,
                     -1, now, now + TeamAiCooperation.STALE_SECONDS);
+            }
+
             attacker = _targets.FindStationAttacker(station, now, out float attackerDistance);
             bool idle = attacker == null && _group.LocalThreatForce.IsEmpty;
-            if (!idle) _allyDefenseIdleSince = float.NaN;
-            else if (float.IsNaN(_allyDefenseIdleSince)) _allyDefenseIdleSince = now;
+            if (!idle)
+            {
+                _allyDefenseIdleSince = float.NaN;
+            }
+            else if (float.IsNaN(_allyDefenseIdleSince))
+            {
+                _allyDefenseIdleSince = now;
+            }
+
             float idleSeconds = float.IsNaN(_allyDefenseIdleSince) ? 0f : now - _allyDefenseIdleSince;
             bool release = idleSeconds >= EnemyStrategicContextBuilder.ALLY_DEFENSE_IDLE_SECONDS;
-            RecordAllyDefense(requester, attacker, attackerDistance, idleSeconds, release);
-            if (!release) return _allyDefenseMarker;
+            RecordAllyDefense(requester, attacker, attackerDistance, idleSeconds, release, lastResort);
+            if (!release)
+            {
+                // A last-resort answer holds at the station under its guns; it does not flank the attackers' rear.
+                if (lastResort)
+                {
+                    attacker = null;
+                }
+
+                return _allyDefenseMarker;
+            }
+
             _allyDefenseReleasedUntil = now + EnemyStrategicContextBuilder.ALLY_DEFENSE_RELEASE_SECONDS;
             _allyDefenseIdleSince = float.NaN;
             _answeringRequester = PlayerId.None;
             attacker = null;
             return null;
         }
+
+        /// <summary>
+        /// The allied station of <paramref name="requester"/> faces at least the force this group fights where it
+        /// stands: the group leaves its own fight to answer.
+        /// </summary>
+        internal bool IsAllyDefenseThreatLarger(PlayerId requester) =>
+            _teamPicture.Cooperation.IsDefenseThreatAtLeast(requester, _group.LocalThreatForce);
 
         /// <summary>See <see cref="EnemyStrategicContextBuilder.SelectArmadaResponse"/>.</summary>
         internal TacticalMarker SelectArmadaResponse(EnemyStrategicState planned, out string reason)
@@ -423,10 +465,10 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         // S7: one allyDefense row per change of requester, target or release; idle seconds drift without a new row.
         private void RecordAllyDefense(PlayerId requester, GameEntity attacker, float distance, float idleSeconds,
-            bool release)
+            bool release, bool lastResort)
         {
             string key = FormattableString.Invariant(
-                $"requester={requester};attacker={(attacker == null ? 0 : attacker.Id)};released={release}");
+                $"requester={requester};attacker={(attacker == null ? 0 : attacker.Id)};released={release};lastResort={lastResort}");
             if (key == _lastAllyDefense) return;
             _lastAllyDefense = key;
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "allyDefense", FormattableString.Invariant(
