@@ -3,13 +3,6 @@ using EmpireAtWar.Core;
 
 namespace EmpireAtWar.Battle.Orders
 {
-    public interface ISelectionModelObserver : IModelObserver
-    {
-        event Action<bool> OnSelected;
-
-        bool IsSelected { get; }
-    }
-
     public class SelectionModel : Model, ISelectionModelObserver
     {
         private bool _isSelected;

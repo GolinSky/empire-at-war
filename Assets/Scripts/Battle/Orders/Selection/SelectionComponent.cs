@@ -8,18 +8,6 @@ using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Battle.Orders
 {
-    public interface ISelectionPositionProvider
-    {
-        Vector3 WorldPosition { get; }
-    }
-
-    public interface ISelectionComponent
-    {
-        Vector3 WorldPosition { get; }
-
-        void SetActive(bool isActive);
-    }
-
     public class SelectionComponent : MonoComponent<SelectionModel>, ISelectionComponent,
         IInitializable, ILateDisposable, IRespawnable, EmpireAtWar.IObserver<ISelectionSubject>
     {

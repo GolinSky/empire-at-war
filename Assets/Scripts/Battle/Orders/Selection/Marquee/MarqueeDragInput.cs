@@ -6,11 +6,6 @@ using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Battle.Orders
 {
-    public interface IMarqueeSelectionPresenter
-    {
-        event Action<MarqueeRectangle> Completed;
-    }
-
     public sealed class MarqueeDragInput : IMarqueeSelectionPresenter, IInitializable, ILateDisposable
     {
         private readonly IPointerGestures _gestures;
