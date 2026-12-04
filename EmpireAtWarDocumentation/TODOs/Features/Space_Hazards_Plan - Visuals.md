@@ -35,7 +35,7 @@ Gas cloud / nebula hazard for a space RTS. Large irregular semi-transparent purp
   1. Base cloud: nebula foundation, denser, colder, more turbulent.
   2. Energy structure: bright veins/streaks, animated flow lines, pulsing intensity zones.
   3. Arcs: short branching, random positions, not constant; sometimes between two cloud points, sometimes around an entering ship.
-  4. Flashes: small local flashes every 1.5–3 s; brief brightness spike in nearby gas; never screen-filling. Arc duration 0.15–0.40 s.
+  4. Flash: 2–6 s idle → 75 ms preflash → 100 ms arc → 350 ms afterglow. Cloud density shapes the light and masks sections of the bolt.
   5. Charged particles: fast tiny sparks/streaks, chaotic motion.
   6. Shield suppression cue on entry: bubble flickers → collapses (0.2 s) + blue-white arc snaps across hull. Key difference from the nebula.
 - Ships: visible but partially obscured; selection markers and team colors readable; small periodic hull flicker while inside.

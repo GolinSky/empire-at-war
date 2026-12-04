@@ -52,7 +52,7 @@
 
 - [ ] **Space hazards: Nebula / Ion Storm map areas (+ future map-wide events)** → [[TODOs/Features/Space_Hazards_Plan|Space Hazards Plan]]; [[TODOs/Features/Space_Hazards_Plan - Visuals|Visual art direction]]
   - Status: implemented; single hazards owner since 2026-10-29 (Rework + Shape Rework merged; current geometry = Shape Rework).
-  - Next: IonStorm branches → data/material; SDF bake timing. User review/tests → queue; decor perf → FPS Recovery.
+  - 2026-12-04: dark teal Ion Storm banks, density-driven flash and two partly obscured bolt branches. Isolated Editor renders checked; Map fixture blocked by an existing test run. Pending battle readability, matched 5-vs-3-sheet GPU capture, SDF bake timing and Ion Storm data/material refactor.
 
 ### Bugs
 
@@ -175,6 +175,7 @@
 
 - [ ] **Fix confirmed custom-shader defects, then measure shader optimizations** → [[TODOs/Optimization/Custom_Shader_Fixes_Plan|Custom Shader Fixes Plan]]; [[Artifacts/Audits/Custom_Shader_Audit_2026-11-16|November 16 shader audit]]
   - 2026-11-16: Phases 1–2 resolved: hazard flash guard, wreck noise skip, local soft-particle variant + orthographic depth, wreck zone stencil and ISD III hull alpha fix. User kept rim/fog fade. Compiled output rejected planet/decor edits; 30 targeted D3D stages compiled cleanly. Tests not run. Two Windows Development builds succeeded; startup exposed a shared-Tector catalog defect, now corrected in source. Further builds/tests stopped at user request. Phase 3 matched captures and visual acceptance remain; see [[TODOs/Optimization/Custom_Shader_Fixes_Plan - Research|experiment evidence]].
+  - 2026-12-04: Ion Storm art pass split ion filament and Nebula sparkle shader paths. Isolated render verified. Player timing remains pending.
 
 - [ ] **Nebula + hazard GPU optimization and upscaler settings** → [[TODOs/Optimization/Mac_Nebula_Hazard_GPU_Plan|Mac Nebula and Hazard GPU Plan]]
   - 2026-10-29 PC implementation: nebula bake/toggle, hazard H1/H2, resolution + Bilinear/FSR 1/STP, hazard audit pose and BuildInfo path. DLSS/FSR 2 rejected with reasons in plan.

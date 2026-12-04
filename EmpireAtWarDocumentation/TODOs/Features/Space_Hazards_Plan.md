@@ -90,7 +90,7 @@ Detailed art direction: [[TODOs/Features/Space_Hazards_Plan - Visuals|Space Haza
 | Opacity | 0.15–0.28 | 0.18–0.32 |
 | Brightness / contrast | medium-low / soft | medium + sharp flash peaks / strong |
 | Motion | slow drift, light swirl, lazy dust | faster noise, turbulent, chaotic sparks |
-| Electrical | none | veins, arcs every 1.5–3 s (0.15–0.40 s), local flashes |
+| Electrical | none | Faint filaments, branched arcs, density-masked local flashes |
 
 ### Shared Base (one shader, preset overrides)
 
@@ -175,7 +175,8 @@ Detailed art direction: [[TODOs/Features/Space_Hazards_Plan - Visuals|Space Haza
 ## Merged Open Work (2026-10-29)
 
 - Single owner of space-hazard work. [[Done/Features/Space_Hazards_Rework_Plan]] (bands, decor ring, dust) and [[Done/Features/Space_Hazards_Shape_Rework_Plan]] (lobed SDF clouds, current geometry) are closed history; current geometry = Shape Rework.
-- [ ] Move remaining `HazardType.IonStorm` branches (`HazardCloudView`, `HazardEntryCue`, editor builders) onto data/material (from Shape Rework).
+- 2026-12-04: Ion Storm art pass implemented. Dark teal cloud banks, density-driven flash, two bolt branches. C# compiled; isolated preview captured idle, preflash, discharge and afterglow with zero shader messages. Map fixture blocked by an active Unity test run. Check battle readability and 5-vs-3-sheet GPU cost in a matched Player capture.
+- [ ] Move remaining `HazardType.IonStorm` branches (`HazardCloud`, `HazardEntryCue`, editor builders) onto data/material (from Shape Rework).
 - [ ] Measure SDF bake time per map; target `< 20 ms` total on Large (from Shape Rework step 8).
 - Decor ring frame time and 5-sheet overdraw → [[TODOs/Optimization/Battle_FPS_Recovery_Plan]].
 - Tests on request (`Map`, `MapExhaustive`, clean full-suite comparison) and user review → [[TODOs/User_Acceptance_Queue]].

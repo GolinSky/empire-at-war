@@ -13,6 +13,12 @@ namespace EmpireAtWar.Battle.Map
         private static readonly int INSET = Shader.PropertyToID("_Inset");
         private static readonly int SOFTNESS = Shader.PropertyToID("_Softness");
         private static readonly int FLASH = Shader.PropertyToID("_Flash");
+        private static readonly int FLASH_TIMING = Shader.PropertyToID("_FlashTiming");
+        private static readonly int NOISE = Shader.PropertyToID("_Noise");
+        private static readonly int WARP_NOISE = Shader.PropertyToID("_WarpNoise");
+        private static readonly int STRETCH = Shader.PropertyToID("_Stretch");
+        private static readonly int SPEED = Shader.PropertyToID("_Speed");
+        private static readonly int ARC_MASK = Shader.PropertyToID("_ArcMask");
         // The top sheet keeps the old cloud height; deeper sheets stack below it so ships at the usual
         // tiers stay readable above the gas while the cloud gains depth.
         private const float SHEET_HEIGHT = -60f;
@@ -22,6 +28,11 @@ namespace EmpireAtWar.Battle.Map
         private const float WISP_REACH = 90f;
         private const float CORE_DEPTH = 40f;
         private const int ARC_POINTS = 20;
+        private const int BRANCH_POINTS = 6;
+        private const float PREFLASH_DURATION = 0.075f;
+        private const float ARC_DURATION = 0.1f;
+        private const float AFTERGLOW_DURATION = 0.35f;
+        private const float FLASH_DURATION = PREFLASH_DURATION + ARC_DURATION + AFTERGLOW_DURATION;
         private const float NOISE_SIZE_SHARE = 1.4f;
         [SerializeField] private MeshRenderer[] layers;
         [SerializeField] private MeshFilter[] filters;
@@ -31,9 +42,9 @@ namespace EmpireAtWar.Battle.Map
         private Mesh _mesh;
         private Texture2D _distance;
         private bool _isIon;
-        private bool _flashing;
+        private LineRenderer[] _branches;
+        private float _flashStart = float.NegativeInfinity;
         private float _nextFlash;
-        private float _flashEnd;
         private float _height;
         private int _qualityLevel = -1;
 
@@ -46,8 +57,14 @@ namespace EmpireAtWar.Battle.Map
             ReleaseResources();
             _distance = CreateDistanceTexture(shape);
             _mesh = CreateSheet(shape, center, WISP_REACH);
-            CollectCorePoints(shape);
             Vector3 flow = shape.Spot.Frame.Along;
+            Vector4 flowDirection = new Vector4(flow.x, flow.z, 0f, 0f);
+            float noiseScale = 1f / Mathf.Max(1f, shape.Spot.Roughness * NOISE_SIZE_SHARE);
+            if (_isIon)
+            {
+                CollectCorePoints(shape);
+                ConfigureArcs(shape.Data.VisualMaterial, flowDirection, noiseScale);
+            }
             _properties = new MaterialPropertyBlock[layers.Length];
             for (int i = 0; i < layers.Length; i++)
             {
@@ -58,8 +75,8 @@ namespace EmpireAtWar.Battle.Map
                 filters[i].sharedMesh = _mesh;
                 var properties = new MaterialPropertyBlock();
                 properties.SetTexture(DISTANCE, _distance);
-                properties.SetVector(FLOW_DIRECTION, new Vector4(flow.x, flow.z, 0f, 0f));
-                properties.SetFloat(NOISE_SCALE, 1f / Mathf.Max(1f, shape.Spot.Roughness * NOISE_SIZE_SHARE));
+                properties.SetVector(FLOW_DIRECTION, flowDirection);
+                properties.SetFloat(NOISE_SCALE, noiseScale);
                 // The top sheet is the full gameplay outline; the rest add depth without moving the edge.
                 properties.SetFloat(NOISE_OFFSET, i * 17.31f);
                 properties.SetFloat(INSET, i * SHEET_INSET);
@@ -69,10 +86,9 @@ namespace EmpireAtWar.Battle.Map
                 _properties[i] = properties;
             }
             ApplyQuality();
-            arc.enabled = false;
-            _flashing = false;
-            _flashEnd = 0f;
-            _nextFlash = Time.time + Random.Range(1.5f, 3f);
+            SetArcsVisible(false);
+            _flashStart = float.NegativeInfinity;
+            _nextFlash = Time.time + Random.Range(2f, 6f);
         }
 
         public static Texture2D CreateDistanceTexture(HazardShape shape)
@@ -159,22 +175,17 @@ namespace EmpireAtWar.Battle.Map
         private void Update()
         {
             if (!_isIon || _corePoints.Count == 0) return;
-            if (Time.time >= _nextFlash)
+            float now = Time.time;
+            if (now >= _nextFlash)
             {
-                _nextFlash = Time.time + Random.Range(1.5f, 3f);
-                _flashEnd = Time.time + Random.Range(0.15f, 0.4f);
+                _flashStart = now;
+                _nextFlash = now + FLASH_DURATION + Random.Range(2f, 6f);
                 StartFlash();
             }
-            bool flash = Time.time < _flashEnd;
-            if (flash == _flashing) return;
-            _flashing = flash;
-            arc.enabled = flash;
-            if (flash) return;
-            for (int i = 0; i < layers.Length; i++)
-            {
-                _properties[i].SetVector(FLASH, Vector4.zero);
-                layers[i].SetPropertyBlock(_properties[i]);
-            }
+
+            float elapsed = now - _flashStart;
+            bool arcVisible = elapsed >= PREFLASH_DURATION && elapsed < PREFLASH_DURATION + ARC_DURATION;
+            if (arc.enabled != arcVisible) SetArcsVisible(arcVisible);
         }
 
         private void LateUpdate()
@@ -203,7 +214,39 @@ namespace EmpireAtWar.Battle.Map
             }
         }
 
-        // A flash lights one region and a jagged bolt crosses it, instead of the whole storm blinking.
+        private void ConfigureArcs(Material cloudMaterial, Vector4 flowDirection, float noiseScale)
+        {
+            if (_branches == null)
+            {
+                _branches = new LineRenderer[2];
+                for (int i = 0; i < _branches.Length; i++)
+                {
+                    LineRenderer branch = Instantiate(arc, arc.transform.parent);
+                    branch.widthMultiplier = arc.widthMultiplier * 0.55f;
+                    Color tip = branch.endColor;
+                    tip.a = 0f;
+                    branch.endColor = tip;
+                    _branches[i] = branch;
+                }
+            }
+
+            var properties = new MaterialPropertyBlock();
+            properties.SetTexture(NOISE, cloudMaterial.GetTexture(NOISE));
+            properties.SetTexture(WARP_NOISE, cloudMaterial.GetTexture(WARP_NOISE));
+            properties.SetVector(FLOW_DIRECTION, flowDirection);
+            properties.SetVector(ARC_MASK, new Vector4(noiseScale, cloudMaterial.GetFloat(STRETCH), cloudMaterial.GetFloat(SPEED), 1f));
+            arc.SetPropertyBlock(properties);
+            foreach (LineRenderer branch in _branches) branch.SetPropertyBlock(properties);
+        }
+
+        private void SetArcsVisible(bool visible)
+        {
+            arc.enabled = visible;
+            if (_branches == null) return;
+            foreach (LineRenderer branch in _branches) branch.enabled = visible;
+        }
+
+        // The arc cuts through one lit pocket of gas.
         private void StartFlash()
         {
             Vector3 start = _corePoints[Random.Range(0, _corePoints.Count)];
@@ -218,14 +261,31 @@ namespace EmpireAtWar.Battle.Map
                 float t = i / (ARC_POINTS - 1f);
                 float jitter = i == 0 || i == ARC_POINTS - 1 ? 0f : Random.Range(-1f, 1f) * 22f * Mathf.Sin(t * Mathf.PI);
                 Vector3 position = Vector3.Lerp(start, end, t) + normal * jitter - transform.position;
-                position.y = _height - transform.position.y;
+                position.y = layers[1].transform.localPosition.y;
                 arc.SetPosition(i, position);
             }
+            for (int i = 0; i < _branches.Length; i++)
+            {
+                float side = i == 0 ? -1f : 1f;
+                LineRenderer branch = _branches[i];
+                Vector3 root = arc.GetPosition(i == 0 ? 6 : 12);
+                Vector3 tip = root + (end - start) * 0.25f + normal * (side * Random.Range(28f, 52f));
+                branch.positionCount = BRANCH_POINTS;
+                for (int point = 0; point < BRANCH_POINTS; point++)
+                {
+                    float t = point / (BRANCH_POINTS - 1f);
+                    float jitter = Random.Range(-7f, 7f) * Mathf.Sin(t * Mathf.PI);
+                    branch.SetPosition(point, Vector3.Lerp(root, tip, t) + normal * jitter);
+                }
+            }
+
             Vector3 middle = (start + end) * 0.5f;
-            Vector4 flash = new Vector4(middle.x, middle.z, Random.Range(200f, 400f), 0.9f);
+            Vector4 flash = new Vector4(middle.x, middle.z, Random.Range(140f, 260f), 1.8f);
+            Vector4 timing = new Vector4(_flashStart, PREFLASH_DURATION, PREFLASH_DURATION + ARC_DURATION, FLASH_DURATION);
             for (int i = 0; i < layers.Length; i++)
             {
                 _properties[i].SetVector(FLASH, flash);
+                _properties[i].SetVector(FLASH_TIMING, timing);
                 layers[i].SetPropertyBlock(_properties[i]);
             }
         }

@@ -19,6 +19,7 @@ Shader "EmpireAtWar/SpaceHazard"
         _Inset("Layer inset (m)", Float) = 0
         _Softness("Layer edge softness", Float) = 1
         _Flash("Flash (x, z, radius, strength)", Vector) = (0,0,1,0)
+        _FlashTiming("Flash timing", Vector) = (0,0,0,0)
     }
     SubShader
     {
@@ -42,7 +43,7 @@ Shader "EmpireAtWar/SpaceHazard"
             SAMPLER(sampler_WarpNoise);
             CBUFFER_START(UnityPerMaterial)
                 half4 _BaseColor, _AccentColor;
-                float4 _FlowDirection, _Flash;
+                float4 _FlowDirection, _Flash, _FlashTiming;
                 float _Ion, _Speed, _Feather, _WispReach, _Stretch, _NoiseScale;
                 float _LayerOpacity, _NoiseOffset, _Inset, _Softness;
             CBUFFER_END
@@ -81,18 +82,34 @@ Shader "EmpireAtWar/SpaceHazard"
                 float density = saturate(n * 1.6 - 0.35 + (fine - 0.5) * 0.7) * lerp(0.55, 1, depth);
 
                 half3 col = lerp(_AccentColor.rgb, _BaseColor.rgb, depth * 0.7) * (0.45 + density * 0.9);
-                // Ridged noise peaks on thin lines: crackling filaments in an ion storm.
-                float ridge = 1 - abs(SAMPLE_TEXTURE2D(_Noise, sampler_Noise, (w + t * (2 / 1.1)) / 8).b * 2 - 1);
-                float filament = pow(saturate(ridge), 18) * smoothstep(0.45, 0.75, fine) * _Ion *
-                    (0.6 + 0.4 * sin(_Time.y * 3 + n * 20)) * 2;
+                float filament = 0;
+                float sparkle = 0;
+                if (_Ion > 0.5)
+                {
+                    // Broad cloud banks with dark pockets, and faint electrical filaments at idle.
+                    density = smoothstep(0.27, 0.73, n + (fine - 0.5) * 0.24);
+                    col = lerp(_BaseColor.rgb, _AccentColor.rgb, density * lerp(0.72, 0.45, depth));
+                    float ridge = 1 - abs(SAMPLE_TEXTURE2D(_Noise, sampler_Noise, (w + t * (2 / 1.1)) / 8).b * 2 - 1);
+                    filament = pow(saturate(ridge), 18) * smoothstep(0.45, 0.75, fine) *
+                        (0.6 + 0.4 * sin(_Time.y * 3 + n * 20)) * 0.24;
+                }
+                else
+                {
+                    sparkle = pow(saturate(SAMPLE_TEXTURE2D(_Noise, sampler_Noise, p * (0.09 / 8)).a), 14) * 1.5;
+                }
                 float flash = 0;
-                if (_Flash.w > 0)
+                float elapsed = _Time.y - _FlashTiming.x;
+                if (_Flash.w > 0 && elapsed >= 0 && elapsed < _FlashTiming.w)
                 {
                     float2 toFlash = p - _Flash.xy;
-                    flash = _Flash.w * exp(-dot(toFlash, toFlash) / (_Flash.z * _Flash.z));
+                    float envelope = elapsed < _FlashTiming.y
+                        ? 0.42 * smoothstep(0, _FlashTiming.y, elapsed)
+                        : elapsed < _FlashTiming.z
+                            ? 1
+                            : 0.65 * (1 - smoothstep(_FlashTiming.z, _FlashTiming.w, elapsed));
+                    flash = _Flash.w * envelope * exp(-dot(toFlash, toFlash) / (_Flash.z * _Flash.z)) * density * body;
                 }
-                float sparkle = pow(saturate(SAMPLE_TEXTURE2D(_Noise, sampler_Noise, p * (0.09 / 8)).a), 14) * (1 - _Ion) * 1.5;
-                col += _AccentColor.rgb * (filament * 1.4 + flash) + sparkle;
+                col += _AccentColor.rgb * filament * 1.4 + half3(0.32, 0.75, 0.95) * flash + sparkle;
 
                 // The floor keeps the gameplay edge readable even where the noise thins out.
                 float alpha = body * (0.25 + 0.75 * density) + wisp * (1 - body) + (filament * 0.4 + flash * 0.25) * body;

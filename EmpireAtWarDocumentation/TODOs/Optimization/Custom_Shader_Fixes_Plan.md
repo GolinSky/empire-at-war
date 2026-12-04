@@ -50,7 +50,7 @@ tags:
 ### Phase 3 — Measured experiments (one variable each)
 
 1. [ ] Shield: precompute per-impact coefficients; cache property IDs and upload constants once in `Shield.cs:172–191`.
-2. [ ] SpaceHazard: skip the unused ion or non-ion sample/pow via uniform branch or local keyword; move flow basis out of the fragment.
+2. [ ] SpaceHazard: 2026-12-04 Ion Storm pass added separate ion filament and Nebula sparkle paths. Both shaders rendered with zero shader messages in an isolated Editor preview. Move the flow basis out of the fragment and measure the branch in a matched Player capture.
 3. [ ] ShipLit: early-out livery HSV detection when `_TeamLiveryStrength` is 0. Must keep the single shared variant.
 4. [ ] HeavyLaserBeam / SeismicCharge: move age-only terms out of the fragment; core/ring branch for the bomb.
 5. [ ] Planet atmosphere and city detail: pass object-space position from vertices.
