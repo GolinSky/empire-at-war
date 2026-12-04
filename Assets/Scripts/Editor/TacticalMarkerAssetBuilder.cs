@@ -119,7 +119,7 @@ namespace EmpireAtWar.Editor
             }
             if (!mapped) throw new InvalidOperationException("Radial asset mapping is incorrect.");
             var miniMap = AssetDatabase.LoadAssetAtPath<MiniMapData>(AssetDatabase.GUIDToAssetPath(AssetDatabase.FindAssets("t:MiniMapData").Single()));
-            for (int i = 0; i < 6; i++) if (miniMap.GetIcon((MarkType)((int)MarkType.TacticalLook + i)) == null)
+            for (int i = 0; i < 6; i++) if (miniMap.GetIcon(TacticalMarkTypes.ToMarkType((TacticalMarkerType)i)) == null)
                 throw new InvalidOperationException("Missing minimap marker icon.");
             RequireReferences(miniMap.MarkViewPrefab, "arrivalRing", "tacticalMarkerSettings");
             var actions = new GameInputActions();
@@ -304,7 +304,7 @@ namespace EmpireAtWar.Editor
             var pairs = so.FindProperty("<MarkWrapper>k__BackingField").FindPropertyRelative("keyValue");
             for (int i = 0; i < 6; i++)
             {
-                int key = (int)MarkType.TacticalLook + i, index = -1;
+                int key = (int)TacticalMarkTypes.ToMarkType((TacticalMarkerType)i), index = -1;
                 for (int j = 0; j < pairs.arraySize; j++)
                     if (pairs.GetArrayElementAtIndex(j).FindPropertyRelative("key").intValue == key) index = j;
                 if (index < 0) { index = pairs.arraySize; pairs.arraySize++; }

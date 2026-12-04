@@ -25,7 +25,7 @@ namespace EmpireAtWar.Ui.Hud.Orders
         private void Add(TacticalMarker marker)
         {
             if (!_local.IsFriendly(marker.Sender)) return;
-            var mapMarker = new MiniMapMarker((MarkType)((int)MarkType.TacticalLook + (int)marker.Type), marker.Sender);
+            var mapMarker = new MiniMapMarker(TacticalMarkTypes.ToMarkType(marker.Type), marker.Sender);
             mapMarker.SetPosition(marker.Point.x, marker.Point.z); mapMarker.SetVisible(true);
             _markers.Add(marker.Id, mapMarker); _map.AddMarker(mapMarker);
         }

@@ -192,7 +192,7 @@ namespace EmpireAtWar.Ui.Hud.Map
                             MarkType.CaptureSite => "Capture site",
                             MarkType.SatelliteSite => "Satellite site",
                             MarkType.TibannaGasStation => "Tibanna Gas Station",
-                            _ => marker.MarkType >= MarkType.TacticalLook && marker.MarkType <= MarkType.TacticalRetreat
+                            _ => TacticalMarkTypes.IsTactical(marker.MarkType)
                                 ? $"{marker.MarkType.ToString().Replace("Tactical", "")} marker"
                                 : marker.MarkType.ToString()
                         },

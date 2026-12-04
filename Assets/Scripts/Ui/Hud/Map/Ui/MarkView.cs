@@ -61,11 +61,10 @@ namespace EmpireAtWar.Ui.Hud.Map
             }
 
             Refresh();
-            if (marker.MarkType >= MarkType.TacticalLook && marker.MarkType <= MarkType.TacticalRetreat)
+            if (TacticalMarkTypes.TryGetTacticalType(marker.MarkType, out TacticalMarkerType tacticalType))
             {
                 arrivalRing.gameObject.SetActive(true);
-                arrivalRing.color = tacticalMarkerSettings.GetColor(
-                    (TacticalMarkerType)((int)marker.MarkType - (int)MarkType.TacticalLook));
+                arrivalRing.color = tacticalMarkerSettings.GetColor(tacticalType);
                 arrivalRing.rectTransform.localScale = Vector3.one;
                 arrivalRing.rectTransform.DOScale(2.4f, 0.6f).SetLink(gameObject);
                 arrivalRing.DOFade(0f, 0.6f).SetLink(gameObject).OnComplete(() => arrivalRing.gameObject.SetActive(false));
@@ -102,7 +101,7 @@ namespace EmpireAtWar.Ui.Hud.Map
                 rectTransform.sizeDelta = _miniMapPositionConvector.GetSize(_marker.WorldDiameter) * ZONE_SIZE_SCALE;
             }
 
-            Color color = _marker.MarkType >= MarkType.TacticalLook && _marker.MarkType <= MarkType.TacticalRetreat
+            Color color = TacticalMarkTypes.IsTactical(_marker.MarkType)
                 ? Color.white : _playerColors.GetColor(_marker.Owner);
             color.a = iconImage.color.a;
             iconImage.color = color;
