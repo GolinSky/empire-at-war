@@ -55,7 +55,7 @@
 | `Services/Input/` | `BindingSlotCatalog`, `BindingConflicts` | Input binding identifiers and conflict rules |
 | `Core/Profiling/`, `Platform/Diagnostics/Performance/` | `BattleProfilerMarkers`, `BattlePerformanceCaptureReport` | Battle profiling and reporting |
 | `Entities/BaseEntity/`, `Entities/Units/` | `EntityDetection`, `EntityRoles` | Entity facade queries |
-| `Entities/Players/` | `MatchRules` | Match roster validation |
+| `Battle/Players/`, `Battle/Flow/` | `LineupRules`, `BattleDefinitionRules` | Line-up and battle definition validation |
 | `Battle/Vision/Fog/` | `FogFalloff` | Fog reveal rules |
 | `Entities/Ship/StateMachine/` | `ShipEngagement` | Ship engagement and pursuit rules |
 | `Entities/EnemyFaction/Models/` | `ResponseCurve`, `IntelConfidence`, `CombatMatchup` | AI scoring, intelligence aging, combat forecasts |

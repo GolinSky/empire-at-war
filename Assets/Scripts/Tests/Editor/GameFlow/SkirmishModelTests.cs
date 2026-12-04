@@ -22,7 +22,7 @@ namespace EmpireAtWar.Tests.Editor
             model.SelectSlotOccupant(1, SkirmishSlotOccupant.Closed);
             var members = new List<SkirmishLobbySeat> { new SkirmishLobbySeat(0, "Host", true, 0UL) };
 
-            for (int i = 1; i < MatchRules.MAX_PLAYERS; i++)
+            for (int i = 1; i < LineupRules.MAX_PLAYERS; i++)
             {
                 members.Add(new SkirmishLobbySeat(i, $"Friend {i}", false, (ulong)i));
                 model.SeatMembers(members);
@@ -82,7 +82,7 @@ namespace EmpireAtWar.Tests.Editor
         public void TutorialSetup_EightViewRowsStillBuildOnlyItsFixedDuel()
         {
             var model = new TutorialSetupModel();
-            Assert.That(model.Slots.Count, Is.EqualTo(MatchRules.MAX_PLAYERS));
+            Assert.That(model.Slots.Count, Is.EqualTo(LineupRules.MAX_PLAYERS));
             for (int i = 2; i < model.Slots.Count; i++)
             {
                 Assert.That(model.Slots[i].IsOpen, Is.False);
@@ -107,7 +107,7 @@ namespace EmpireAtWar.Tests.Editor
 
             Assert.That(model.CanStart, Is.True);
             Assert.That(model.CreateBattle().Players.Count, Is.EqualTo(capacity));
-            if (capacity == MatchRules.MAX_PLAYERS) return;
+            if (capacity == LineupRules.MAX_PLAYERS) return;
 
             model.SelectSlotOccupant(capacity, SkirmishSlotOccupant.AiMedium);
             Assert.That(model.CanStart, Is.False);
@@ -119,7 +119,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             SkirmishModel model = new SkirmishModel(TestStartingMoney.Default);
             model.SelectMapSize(MapSize.Large);
-            for (int i = 2; i < MatchRules.MAX_PLAYERS; i++)
+            for (int i = 2; i < LineupRules.MAX_PLAYERS; i++)
                 model.SelectSlotOccupant(i, SkirmishSlotOccupant.AiMedium);
 
             model.SelectMapSize(MapSize.Small);
@@ -154,7 +154,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             SkirmishModel model = new SkirmishModel(TestStartingMoney.Default);
             model.SelectMapSize(MapSize.Large);
-            for (int i = 2; i < MatchRules.MAX_PLAYERS; i++)
+            for (int i = 2; i < LineupRules.MAX_PLAYERS; i++)
             {
                 model.SelectSlotOccupant(i, SkirmishSlotOccupant.AiMedium);
                 model.SelectSlotTeam(i, i);
@@ -219,7 +219,7 @@ namespace EmpireAtWar.Tests.Editor
                     PlayerController.Ai, EnemyAiDifficulty.Medium, 3)
             };
 
-            Assert.Throws<ArgumentException>(() => MatchRules.Validate(players));
+            Assert.Throws<ArgumentException>(() => LineupRules.Validate(players));
         }
     }
 }

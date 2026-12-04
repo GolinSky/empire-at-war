@@ -27,9 +27,9 @@ namespace EmpireAtWar.Battle.Flow
         private readonly List<IObserver<BattleResult>> _observers = new();
         private readonly List<PlayerBattleState> _states = new();
         private BattleResult _finalResult;
-        private readonly int[] _shipCounts = new int[MatchRules.MAX_PLAYERS];
-        private readonly int[] _unitCounts = new int[MatchRules.MAX_PLAYERS];
-        private readonly bool[] _aliveBases = new bool[MatchRules.MAX_PLAYERS];
+        private readonly int[] _shipCounts = new int[LineupRules.MAX_PLAYERS];
+        private readonly int[] _unitCounts = new int[LineupRules.MAX_PLAYERS];
+        private readonly bool[] _aliveBases = new bool[LineupRules.MAX_PLAYERS];
         private bool _isRunning;
 
         public BattleOutcomeService(

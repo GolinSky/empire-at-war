@@ -58,7 +58,7 @@ public static class PreviewMapArchetypeUi
 
             var model = new SkirmishModel();
             model.SelectMapSize(MapSize.Large);
-            for (int i = 2; i < MatchRules.MAX_PLAYERS; i++)
+            for (int i = 2; i < LineupRules.MAX_PLAYERS; i++)
                 model.SelectSlotOccupant(i, SkirmishSlotOccupant.AiMedium);
             string path = gallery ? "Assets/Prefabs/Ui/Popups/PlanetSelectionPopupUi.prefab"
                 : "Assets/Prefabs/Ui/MainMenu/SkirmishUi.prefab";

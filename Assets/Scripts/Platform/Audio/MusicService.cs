@@ -86,7 +86,7 @@ namespace EmpireAtWar.Platform.Audio
             IReadOnlyList<PlayerSlot> players = _gameModelObserver.Players;
             if (_gameModelObserver.GameMode == GameMode.BattleSimulation) return players[0].Faction;
             if (_onlineSlot.TryGetLocalSlot(out PlayerId local)) return players.First(slot => slot.Id == local).Faction;
-            return MatchRules.FindHuman(players).Faction;
+            return LineupRules.FindHuman(players).Faction;
         }
 
         private void PlayNext()

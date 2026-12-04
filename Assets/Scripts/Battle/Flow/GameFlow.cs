@@ -19,7 +19,7 @@ namespace EmpireAtWar.Battle.Flow
 
         public void StartBattle(BattleDefinition definition)
         {
-            MatchRules.Validate(definition);
+            BattleDefinitionRules.Validate(definition);
             Model.PendingBattleSave = null;
             Model.PendingLoadError = null;
             Model.Battle = definition;
@@ -31,7 +31,7 @@ namespace EmpireAtWar.Battle.Flow
             if (!save.Header.IsCompatible)
                 throw new System.IO.InvalidDataException("This save version is not supported.");
             BattleDefinition definition = save.Setup.Rebuild();
-            MatchRules.Validate(definition);
+            BattleDefinitionRules.Validate(definition);
             if (definition.Mode != save.Header.Mode)
                 throw new System.IO.InvalidDataException("The save header and battle mode do not match.");
             if (_saveValidator != null) _saveValidator.Validate(save, definition);

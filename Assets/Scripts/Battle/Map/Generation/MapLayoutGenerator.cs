@@ -51,7 +51,7 @@ namespace EmpireAtWar.Battle.Map
             if (ReferenceEquals(_settings.Profiles, null))
                 throw new InvalidOperationException("Map generation requires a planet profile table.");
             PlanetMapProfileEntry profile = _settings.Profiles.Get(planet);
-            int maximum = MatchRules.GetMaxPlayers(mapSize);
+            int maximum = MapSizeSettings.MaxPlayers(mapSize);
             if (players.Count < 2 || players.Count > maximum || players.Count > profile.Archetype.MaximumPlayers)
                 throw new InvalidOperationException($"{planet} on {mapSize} does not support {players.Count} players.");
             MapSizeSettings size = _settings.GetSize(mapSize);

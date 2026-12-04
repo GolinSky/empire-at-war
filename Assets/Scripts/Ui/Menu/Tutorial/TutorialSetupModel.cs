@@ -35,7 +35,7 @@ namespace EmpireAtWar.Ui.Menu.Tutorial
         public event Action Changed;
 
         public IReadOnlyList<SkirmishSlotSetup> Slots => _slots;
-        public int TeamCount => MatchRules.MAX_PLAYERS;
+        public int TeamCount => LineupRules.MAX_PLAYERS;
         public int ActivePlayerCount => _slots.Count(slot => slot.IsOpen);
         public int ActiveTeamCount => _slots.Where(slot => slot.IsOpen).Select(slot => slot.Team).Distinct().Count();
         public PlanetType Planet => TutorialPreset.PLANET;

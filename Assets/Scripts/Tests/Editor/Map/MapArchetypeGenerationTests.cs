@@ -45,7 +45,7 @@ namespace EmpireAtWar.Tests.Editor
                 PlanetType.Endor, PlanetType.Kessel, PlanetType.Dagobah, PlanetType.Kamino };
             foreach (PlanetType planet in planets)
             foreach (MapSize size in Enum.GetValues(typeof(MapSize)))
-            for (int count = 2; count <= MatchRules.GetMaxPlayers(size); count++)
+            for (int count = 2; count <= MapSizeSettings.MaxPlayers(size); count++)
                 yield return new TestCaseData(planet, size, count);
         }
 
@@ -157,7 +157,7 @@ namespace EmpireAtWar.Tests.Editor
                 PlanetMapProfileEntry profile = _settings.Profiles.Get(planet);
                 int expected = _settings.GetSize(mapSize).AdditionalZonePairCount +
                     profile.Archetype.AdditionalRelayPairs + profile.AdditionalRelayPairs;
-                for (int count = 2; count <= MatchRules.GetMaxPlayers(mapSize); count++)
+                for (int count = 2; count <= MapSizeSettings.MaxPlayers(mapSize); count++)
                     Assert.That(_settings.GetSize(mapSize).ForArchetype(profile, count).AdditionalZonePairCount,
                         Is.EqualTo(expected), $"{planet}/{mapSize}/{count}");
             }

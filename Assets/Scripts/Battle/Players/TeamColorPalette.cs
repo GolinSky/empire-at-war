@@ -45,8 +45,8 @@ namespace EmpireAtWar.Battle.Players
         /// <summary>Colors converted to linear space, the space the ship shader lights in.</summary>
         public Vector4[] CreateLinearColors()
         {
-            Vector4[] linearColors = new Vector4[MatchRules.MAX_TEAM_COLORS];
-            for (int i = 0; i < MatchRules.MAX_TEAM_COLORS; i++)
+            Vector4[] linearColors = new Vector4[LineupRules.MAX_TEAM_COLORS];
+            for (int i = 0; i < LineupRules.MAX_TEAM_COLORS; i++)
             {
                 linearColors[i] = entries[i].Color.linear;
             }

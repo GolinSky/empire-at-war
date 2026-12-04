@@ -18,15 +18,15 @@ namespace EmpireAtWar.Tests.Editor
         };
 
         [Test]
-        public void MatchRules_AllowsSeveralHumans_ButStillNeedsOne()
+        public void LineupRules_AllowsSeveralHumans_ButStillNeedsOne()
         {
-            Assert.DoesNotThrow(() => MatchRules.Validate(TwoHumans()));
+            Assert.DoesNotThrow(() => LineupRules.Validate(TwoHumans()));
             PlayerSlot[] noHuman =
             {
                 new PlayerSlot(new PlayerId(0), new TeamId(0), FactionType.Republic, PlayerController.Ai, EnemyAiDifficulty.Medium, 0),
                 new PlayerSlot(new PlayerId(1), new TeamId(1), FactionType.Separatist, PlayerController.Ai, EnemyAiDifficulty.Medium, 1)
             };
-            Assert.Throws<ArgumentException>(() => MatchRules.Validate(noHuman));
+            Assert.Throws<ArgumentException>(() => LineupRules.Validate(noHuman));
         }
 
         [Test]

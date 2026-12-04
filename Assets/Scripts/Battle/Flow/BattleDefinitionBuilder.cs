@@ -20,7 +20,7 @@ namespace EmpireAtWar.Battle.Flow
         {
             BattleDefinition definition = new BattleDefinition(Mode, Map, Players, Features,
                 VictoryCondition, StartingMoney, Survival, Simulation, InitialStationLevel);
-            MatchRules.Validate(definition);
+            BattleDefinitionRules.Validate(definition);
             return definition;
         }
     }

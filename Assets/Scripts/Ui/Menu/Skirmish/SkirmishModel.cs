@@ -31,7 +31,7 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
         public event Action Changed;
 
         public IReadOnlyList<SkirmishSlotSetup> Slots => _slots;
-        public int TeamCount => MatchRules.MAX_PLAYERS;
+        public int TeamCount => LineupRules.MAX_PLAYERS;
         public int ActivePlayerCount => _slots.Count(slot => slot.IsOpen);
         public int ActiveTeamCount => CountOpenTeams();
         public PlanetType Planet { get; private set; }
@@ -40,7 +40,7 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
         public float MinStartingMoney => _startingMoney.MinStartingMoney;
         public float MaxStartingMoney => _startingMoney.MaxStartingMoney;
         public float StartingMoney { get; private set; }
-        public bool CanStart => ActiveTeamCount >= 2 && ActivePlayerCount <= MatchRules.GetMaxPlayers(MapSize);
+        public bool CanStart => ActiveTeamCount >= 2 && ActivePlayerCount <= MapSizeSettings.MaxPlayers(MapSize);
         public bool SuperWeapons { get; private set; } = true;
 
         public bool IsOnline { get; private set; }
@@ -136,7 +136,7 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
         {
             int slotIndex = Array.FindIndex(_slots, slot => slot.MemberId == memberId);
             if (slotIndex < 0 || !Enum.IsDefined(typeof(FactionType), faction) || team < 0 || team >= TeamCount ||
-                colorIndex < 0 || colorIndex >= MatchRules.MAX_TEAM_COLORS) return false;
+                colorIndex < 0 || colorIndex >= LineupRules.MAX_TEAM_COLORS) return false;
             _slots[slotIndex].Faction = faction;
             _slots[slotIndex].Team = team;
             SelectSlotColor(slotIndex, colorIndex);

@@ -1,63 +1,15 @@
-using EmpireAtWar.Battle.Flow;
-using EmpireAtWar.Battle.Map;
 using System;
 using System.Collections.Generic;
 
 namespace EmpireAtWar.Battle.Players
 {
     /// <summary>Limits of a skirmish line-up and at least one human.</summary>
-    public static class MatchRules
+    public static class LineupRules
     {
-        public static void Validate(BattleDefinition definition)
-        {
-            var players = definition.Players;
-            if (definition.Mode != GameMode.BattleSimulation)
-                Validate(definition.Slots);
-            else if (players.Count != 2 || players[0].Slot.Team == players[1].Slot.Team)
-                throw new ArgumentException("Simulation requires two opposing sides.", nameof(definition));
-
-            if (definition.Map.Type == MapType.Full && players.Count > GetMaxPlayers(definition.Map.Size))
-                throw new ArgumentException($"{definition.Map.Size} maps support at most {GetMaxPlayers(definition.Map.Size)} players.", nameof(definition));
-
-            if (float.IsNaN(definition.StartingMoney) || float.IsInfinity(definition.StartingMoney) ||
-                definition.StartingMoney < 0f ||
-                definition.HasFeature(BattleFeatures.Economy) && definition.StartingMoney <= 0f)
-                throw new ArgumentOutOfRangeException(nameof(definition), "An economy requires positive starting money.");
-
-            for (int i = 0; i < players.Count; i++)
-            {
-                var player = players[i];
-                if (player.Slot.Id != new PlayerId(i) ||
-                    (player.Role == PlayerRole.Human) == player.Slot.IsAi)
-                    throw new ArgumentException("Player role must match its slot and controller.", nameof(definition));
-                if (definition.Mode == GameMode.BattleSimulation &&
-                    player.Role != PlayerRole.SimulationSide)
-                    throw new ArgumentException("Simulation requires SimulationSide roles.", nameof(definition));
-                if (player.Role == PlayerRole.AiAlly && !IsValidProductionHost(definition, player))
-                    throw new ArgumentException("An AI ally must be hosted by a human on its team.", nameof(definition));
-            }
-        }
-
         public const int MIN_PLAYERS = 2;
         public const int MAX_PLAYERS = 8;
         /// <summary>Size of the team color palette; must match MAX_TEAM_COLORS in ShipLitInput.hlsl.</summary>
         public const int MAX_TEAM_COLORS = 16;
-
-        public static int GetMaxPlayers(MapSize size) => size switch
-        {
-            MapSize.Small => 4,
-            MapSize.Medium => 6,
-            MapSize.Large => 8,
-            _ => throw new ArgumentOutOfRangeException(nameof(size), size, null)
-        };
-
-        private static bool IsValidProductionHost(BattleDefinition definition, BattlePlayer ally)
-        {
-            PlayerId host = ally.ProductionHostId;
-            if (host.IsNone || host.Index >= definition.Players.Count) return false;
-            BattlePlayer hostPlayer = definition.GetPlayer(host);
-            return hostPlayer.Role == PlayerRole.Human && hostPlayer.Slot.Team == ally.Slot.Team;
-        }
 
         /// <summary>The one human of an offline line-up; throws when there is none or more than one.</summary>
         public static PlayerSlot FindHuman(IReadOnlyList<PlayerSlot> players)

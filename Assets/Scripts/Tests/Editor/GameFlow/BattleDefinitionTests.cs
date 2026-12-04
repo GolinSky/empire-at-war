@@ -114,7 +114,7 @@ namespace EmpireAtWar.Tests.Editor
             var players = new[] { new BattlePlayer(preset.Slots[0], PlayerRole.AiOpponent, BattleFeatures.All), preset.Players[1] };
             var definition = new BattleDefinition(preset.Mode, preset.Map, players, preset.Features,
                 preset.VictoryCondition, preset.StartingMoney);
-            Assert.Throws<ArgumentException>(() => MatchRules.Validate(definition));
+            Assert.Throws<ArgumentException>(() => BattleDefinitionRules.Validate(definition));
         }
     }
 }

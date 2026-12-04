@@ -34,7 +34,7 @@ namespace EmpireAtWar.Tests.Editor
 
                 SerializedObject serializedPopup = new SerializedObject(popup);
                 SerializedProperty rows = serializedPopup.FindProperty("slotRows");
-                Assert.That(rows.arraySize, Is.EqualTo(MatchRules.MAX_PLAYERS));
+                Assert.That(rows.arraySize, Is.EqualTo(LineupRules.MAX_PLAYERS));
                 for (int i = 0; i < rows.arraySize; i++)
                 {
                     SkirmishSlotRowView row = rows.GetArrayElementAtIndex(i).objectReferenceValue as SkirmishSlotRowView;
@@ -59,7 +59,7 @@ namespace EmpireAtWar.Tests.Editor
                 foreach (string field in new[] { "bounds", "panel", "dismissButton", "closeButton", "colorName", "selectedMarker" })
                     Assert.That(serializedPalette.FindProperty(field).objectReferenceValue, Is.Not.Null, field);
                 SerializedProperty swatches = serializedPalette.FindProperty("swatches");
-                Assert.That(swatches.arraySize, Is.EqualTo(MatchRules.MAX_TEAM_COLORS));
+                Assert.That(swatches.arraySize, Is.EqualTo(LineupRules.MAX_TEAM_COLORS));
                 for (int i = 0; i < swatches.arraySize; i++)
                     Assert.That(swatches.GetArrayElementAtIndex(i).objectReferenceValue, Is.Not.Null, $"Swatch {i}");
                 GridLayoutGroup grid = paletteView.GetComponentInChildren<GridLayoutGroup>(true);

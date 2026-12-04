@@ -21,7 +21,7 @@ public static class BuildMapArchetypeUi
         {
             var fields = new SerializedObject(RootView<SkirmishUi>(root));
             SerializedProperty rows = fields.FindProperty("slotRows");
-            if (rows.arraySize != MatchRules.MAX_PLAYERS)
+            if (rows.arraySize != LineupRules.MAX_PLAYERS)
             {
                 var first = (SkirmishSlotRowView)rows.GetArrayElementAtIndex(0).objectReferenceValue;
                 Transform panel = first.transform.parent;
@@ -29,7 +29,7 @@ public static class BuildMapArchetypeUi
                 viewport.gameObject.AddComponent<RectMask2D>();
                 var background = viewport.gameObject.AddComponent<Image>();
                 background.color = Color.clear;
-                RectTransform content = Rect(viewport, "Content", Vector2.zero, new Vector2(1180, 124 * MatchRules.MAX_PLAYERS - 16));
+                RectTransform content = Rect(viewport, "Content", Vector2.zero, new Vector2(1180, 124 * LineupRules.MAX_PLAYERS - 16));
                 ScrollRect scroll = viewport.gameObject.AddComponent<ScrollRect>();
                 scroll.viewport = viewport;
                 scroll.content = content;
@@ -39,7 +39,7 @@ public static class BuildMapArchetypeUi
                 scroll.scrollSensitivity = 42;
                 int originalCount = rows.arraySize;
                 var donor = (SkirmishSlotRowView)rows.GetArrayElementAtIndex(originalCount - 1).objectReferenceValue;
-                rows.arraySize = MatchRules.MAX_PLAYERS;
+                rows.arraySize = LineupRules.MAX_PLAYERS;
                 for (int i = 0; i < rows.arraySize; i++)
                 {
                     SkirmishSlotRowView row = i < originalCount

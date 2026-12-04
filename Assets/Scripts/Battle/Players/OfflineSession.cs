@@ -10,7 +10,7 @@ namespace EmpireAtWar.Battle.Players
 
         /// <summary>Skirmish/Survival offline: the line-up's single human; throws when there is none or more than one.</summary>
         public static OfflineSession ForHuman(IPlayerRoster playerRoster) =>
-            new OfflineSession(MatchRules.FindHuman(playerRoster.Players).Id);
+            new OfflineSession(LineupRules.FindHuman(playerRoster.Players).Id);
 
         public bool IsOnline => false;
         public bool IsAuthority => true;

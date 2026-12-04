@@ -43,7 +43,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCaseSource(nameof(Planets))]
         public void EveryPlanet_SupportsEightPlayersInTwoTeams(PlanetType planet)
         {
-            PlayerSlot[] players = new PlayerSlot[MatchRules.GetMaxPlayers(MapSize.Large)];
+            PlayerSlot[] players = new PlayerSlot[MapSizeSettings.MaxPlayers(MapSize.Large)];
             for (int i = 0; i < players.Length; i++)
                 players[i] = new PlayerSlot(new PlayerId(i), new TeamId(i % 2),
                     i % 2 == 0 ? FactionType.Republic : FactionType.Separatist,

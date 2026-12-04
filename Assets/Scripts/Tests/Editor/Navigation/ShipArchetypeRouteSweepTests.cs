@@ -51,7 +51,7 @@ namespace EmpireAtWar.Tests.Editor
                          .GroupBy(entry => entry.Archetype.Kind).Select(group => group.First()))
             foreach (int seed in seeds)
             {
-                int count = Math.Min(MatchRules.GetMaxPlayers(MapSize.Large), profile.Archetype.MaximumPlayers);
+                int count = Math.Min(MapSizeSettings.MaxPlayers(MapSize.Large), profile.Archetype.MaximumPlayers);
                 PlayerSlot[] players = Enumerable.Range(0, count).Select(index => new PlayerSlot(
                     new PlayerId(index), new TeamId(index), index % 2 == 0 ? FactionType.Republic : FactionType.Separatist,
                     index == 0 ? PlayerController.Human : PlayerController.Ai, EnemyAiDifficulty.Medium, index)).ToArray();

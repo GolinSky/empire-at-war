@@ -8,7 +8,7 @@ namespace EmpireAtWar.Battle.Map
     {
         private readonly IPlayerRoster _playerRoster;
 
-        private readonly float[] _playerStrengths = new float[MatchRules.MAX_PLAYERS];
+        private readonly float[] _playerStrengths = new float[LineupRules.MAX_PLAYERS];
         private readonly Dictionary<TeamId, float> _teamStrengths = new Dictionary<TeamId, float>();
 
         public CaptureStrengthBuilder(IPlayerRoster playerRoster)

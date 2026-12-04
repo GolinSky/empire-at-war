@@ -70,6 +70,15 @@ namespace EmpireAtWar.Battle.Map
             return result;
         }
 
+        /// <summary>Largest player count a full map of this size supports.</summary>
+        public static int MaxPlayers(MapSize size) => size switch
+        {
+            MapSize.Small => 4,
+            MapSize.Medium => 6,
+            MapSize.Large => 8,
+            _ => throw new ArgumentOutOfRangeException(nameof(size), size, null)
+        };
+
         [field: SerializeField] public Vector2Range Bounds { get; private set; }
         [field: SerializeField, Min(0)] public int AdditionalZonePairCount { get; private set; }
         [field: SerializeField, Min(0f)] public float AdditionalZoneMainDistance { get; private set; }

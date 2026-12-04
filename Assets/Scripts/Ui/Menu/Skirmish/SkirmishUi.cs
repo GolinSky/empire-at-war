@@ -251,7 +251,7 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
             startingMoneySlider.SetValueWithoutNotify(_model.StartingMoney);
             superWeaponsToggle.SetIsOnWithoutNotify(_model.SuperWeapons);
             startingMoneyText.text = $"${(int)_model.StartingMoney:N0}";
-            int capacity = MatchRules.GetMaxPlayers(_model.MapSize);
+            int capacity = MapSizeSettings.MaxPlayers(_model.MapSize);
             activeSlotsText.text = SkirmishScreenText.ActiveSlots(_model, capacity);
             bool ready = SkirmishScreenText.IsReady(_model);
             readinessText.text = SkirmishScreenText.Readiness(_model, capacity);

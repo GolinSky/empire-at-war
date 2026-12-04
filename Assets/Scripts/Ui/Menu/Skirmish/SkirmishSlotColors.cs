@@ -9,7 +9,7 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
     {
         public static void Select(IReadOnlyList<SkirmishSlotSetup> slots, int slotIndex, int colorIndex)
         {
-            if (colorIndex < 0 || colorIndex >= MatchRules.MAX_TEAM_COLORS)
+            if (colorIndex < 0 || colorIndex >= LineupRules.MAX_TEAM_COLORS)
             {
                 throw new ArgumentOutOfRangeException(nameof(colorIndex), colorIndex, "No such team color.");
             }

@@ -69,7 +69,7 @@ namespace EmpireAtWar.Battle.Map
         {
             _areas.Add((contains, prepare));
             _strengths.Add(default);
-            _playerStrengths.Add(new float[MatchRules.MAX_PLAYERS]);
+            _playerStrengths.Add(new float[LineupRules.MAX_PLAYERS]);
             _nextRefresh.Add(0f);
             _refreshAll = true;
         }
