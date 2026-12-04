@@ -21,11 +21,11 @@ namespace EmpireAtWar.Tests.Editor
         private const string CATALOG = "Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset";
 
         [Test]
-        public void SavedShip_HasTargetableHardpointsTractorFullSalvoAndNoHangar()
+        public void SavedShip_HasTargetableHardpointsSuperlaserFullSalvoAndNoHangar()
         {
             ShipData data = AssetDatabase.LoadAssetAtPath<ShipData>(DATA);
             Assert.That(data.Abilities, Is.EquivalentTo(new[]
-                { ShipAbilityId.XystonSuperlaser, ShipAbilityId.TractorBeam, ShipAbilityId.FullSalvo }));
+                { ShipAbilityId.XystonSuperlaser, ShipAbilityId.FullSalvo }));
             Assert.That(data.HangarBays, Is.Empty);
             GameObject view = AssetDatabase.LoadAssetAtPath<GameObject>(VIEW);
             Assert.That(view.GetComponentsInChildren<MonoBehaviour>(true).Any(c => c.GetType().Name == "HangarComponent"), Is.False);

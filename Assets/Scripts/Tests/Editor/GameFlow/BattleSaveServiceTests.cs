@@ -381,12 +381,20 @@ namespace EmpireAtWar.Tests.Editor
             ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
         [TestCase(ShipType.Victory, FactionType.Republic, ShipAbilityId.BoostWeaponPower, ShipAbilityId.FullSalvo,
             ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(ShipType.ArquitensImperialCruiser, FactionType.Empire, ShipAbilityId.BoostWeaponPower, ShipAbilityId.FullSalvo,
+        [TestCase(ShipType.ArquitensImperialCruiser, FactionType.Empire, ShipAbilityId.FullSalvo, ShipAbilityId.BoostWeaponPower,
             ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
         [TestCase(ShipType.Lupus, FactionType.Separatist, ShipAbilityId.BoostWeaponPower, ShipAbilityId.FullSalvo,
             ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
         [TestCase(ShipType.Xyston, FactionType.Empire, ShipAbilityId.XystonSuperlaser, ShipAbilityId.XystonSuperlaser,
-            ShipAbilityId.TractorBeam, ShipAbilityId.TractorBeam, ShipAbilityId.None, ShipAbilityId.FullSalvo)]
+            ShipAbilityId.TractorBeam, ShipAbilityId.FullSalvo, ShipAbilityId.None, ShipAbilityId.None)]
+        [TestCase(ShipType.Xyston, FactionType.Empire, ShipAbilityId.XystonSuperlaser, ShipAbilityId.XystonSuperlaser,
+            ShipAbilityId.TractorBeam, ShipAbilityId.FullSalvo, ShipAbilityId.FullSalvo, ShipAbilityId.None)]
+        [TestCase(ShipType.ImperialVenator, FactionType.Empire, ShipAbilityId.ImperialVenatorIntensifyFirepower,
+            ShipAbilityId.PowerToMainBatteries, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
+        [TestCase(ShipType.NebulonB, FactionType.Rebellion, ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostShieldPower,
+            ShipAbilityId.None, ShipAbilityId.BoostWeaponPower, ShipAbilityId.None, ShipAbilityId.None)]
+        [TestCase(ShipType.Allegiance, FactionType.Empire, ShipAbilityId.PowerToMainBatteries, ShipAbilityId.BoostShieldPower,
+            ShipAbilityId.TractorBeam, ShipAbilityId.TractorBeam, ShipAbilityId.None, ShipAbilityId.None)]
         [TestCase(ShipType.InterdictorStarDestroyer, FactionType.Empire, ShipAbilityId.BoostWeaponPower,
             ShipAbilityId.DauntlessSensorJamming, ShipAbilityId.None, ShipAbilityId.Interdict, ShipAbilityId.None, ShipAbilityId.None)]
         [TestCase(ShipType.Praetor, FactionType.Republic, ShipAbilityId.FullSalvo, ShipAbilityId.BoostWeaponPower,
@@ -466,6 +474,8 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(migrated[0].TimeLeft, Is.EqualTo(19f));
             if (savedSecondary != ShipAbilityId.None && savedSecondary == expectedSecondary)
                 Assert.That(migrated[1], Is.SameAs(savedAbilities[1]));
+            if (savedTertiary != ShipAbilityId.None && savedTertiary == expectedSecondary)
+                Assert.That(migrated[1], Is.SameAs(savedAbilities[2]));
             foreach (AbilitySlotSave slot in migrated.Skip(savedAbilities.Length))
             {
                 Assert.That(slot.State, Is.EqualTo(ShipAbilityState.Ready));

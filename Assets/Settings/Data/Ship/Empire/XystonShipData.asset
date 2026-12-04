@@ -56,7 +56,7 @@ MonoBehaviour:
   <ShieldRegenerateDelay>k__BackingField: 1
   <Range>k__BackingField: 750
   <Delay>k__BackingField: 0.25
-  abilities: 3a0000001600000013000000
+  abilities: 3a00000013000000
   hangarBays: []
   <HangarMaxActive>k__BackingField: -1
   <HangarInitialDelay>k__BackingField: 4
