@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Orders;
 
 namespace EmpireAtWar.Battle.Entities
 {
