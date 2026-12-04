@@ -8,11 +8,11 @@ namespace EmpireAtWar.Editor
 {
     [InitializeOnLoad]
     [EditorToolInfo("Capture or cancel a coordinated profiler, Render Graph, Rendering Debugger and Frame Debugger audit. Outputs are written to Logs/RenderAudit.")]
-    internal static class RenderAuditOrchestrator
+    internal static class RenderAuditCaptureTool
     {
         private static CaptureOperation _activeCapture;
 
-        static RenderAuditOrchestrator()
+        static RenderAuditCaptureTool()
         {
             AssemblyReloadEvents.beforeAssemblyReload += () => CancelCapture("assembly_reload");
             EditorApplication.playModeStateChanged += state =>
