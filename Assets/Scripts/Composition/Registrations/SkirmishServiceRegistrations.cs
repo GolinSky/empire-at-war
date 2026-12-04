@@ -11,6 +11,7 @@ using EmpireAtWar.Core;
 using EmpireAtWar.Platform.Assets;
 using EmpireAtWar.Platform.Audio;
 using EmpireAtWar.Platform.Camera;
+using EmpireAtWar.Platform.Graphics;
 using EmpireAtWar.Platform.Input;
 using EmpireAtWar.Services.Cheats;
 using EmpireAtWar.Ui.Hud.UnitOverlays;
@@ -97,6 +98,8 @@ namespace EmpireAtWar.Composition
             builder.Register<SelectionQuery>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<SelectionService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<SelectionSfx>(Lifetime.Singleton).AsImplementedInterfaces();
+            builder.Register<ZoomShadowDistance>(Lifetime.Singleton).AsImplementedInterfaces();
+            builder.Register<CameraAntiAliasing>(Lifetime.Singleton).AsImplementedInterfaces();
         }
     }
 }

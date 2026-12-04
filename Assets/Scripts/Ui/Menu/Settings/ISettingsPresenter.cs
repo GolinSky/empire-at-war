@@ -24,6 +24,7 @@ namespace EmpireAtWar.Ui.Menu.Settings
         void SetNebulaEnabled(bool isOn);
         void SetRenderResolution(float resolution);
         void SelectUpscaler(int index);
+        void SelectAntiAliasing(int index);
 
         void SetMasterVolume(float volume);
 

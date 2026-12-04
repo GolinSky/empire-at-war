@@ -255,6 +255,8 @@ namespace EmpireAtWar.Ui.Menu.Settings
 
         public void SelectUpscaler(int index) => _draftEditor.SelectUpscaler(index);
 
+        public void SelectAntiAliasing(int index) => _draftEditor.SelectAntiAliasing(index);
+
         public void SetVSync(bool isOn) => _draftEditor.SetVSync(isOn);
 
         public void SetMasterVolume(float volume) => _draftEditor.SetMasterVolume(volume);

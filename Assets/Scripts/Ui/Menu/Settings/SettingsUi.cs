@@ -32,6 +32,7 @@ namespace EmpireAtWar.Ui.Menu.Settings
         [SerializeField] private SettingsToggleRow nebulaRow;
         [SerializeField] private SettingsSliderRow renderResolutionRow;
         [SerializeField] private SettingsDropdownRow upscalerRow;
+        [SerializeField] private SettingsDropdownRow antiAliasingRow;
         [SerializeField] private SettingsSliderRow masterVolumeRow;
         [SerializeField] private SettingsSliderRow musicVolumeRow;
         [SerializeField] private SettingsSliderRow voiceVolumeRow;
@@ -124,6 +125,7 @@ namespace EmpireAtWar.Ui.Menu.Settings
             nebulaRow.Render(_model.NebulaEnabled);
             renderResolutionRow.Render(_model.RenderResolution);
             upscalerRow.Render(_model.Upscaler);
+            antiAliasingRow.Render(_model.AntiAliasing);
 
             masterVolumeRow.Render(_model.MasterVolume);
             musicVolumeRow.Render(_model.MusicVolume);
@@ -176,6 +178,8 @@ namespace EmpireAtWar.Ui.Menu.Settings
             renderResolutionRow.ValueChanged += _presenter.SetRenderResolution;
             upscalerRow.Initialize();
             upscalerRow.ValueChanged += _presenter.SelectUpscaler;
+            antiAliasingRow.Initialize();
+            antiAliasingRow.ValueChanged += _presenter.SelectAntiAliasing;
             vSyncRow.Initialize();
             vSyncRow.ValueChanged += _presenter.SetVSync;
 
@@ -236,6 +240,8 @@ namespace EmpireAtWar.Ui.Menu.Settings
             renderResolutionRow.Dispose();
             upscalerRow.ValueChanged -= _presenter.SelectUpscaler;
             upscalerRow.Dispose();
+            antiAliasingRow.ValueChanged -= _presenter.SelectAntiAliasing;
+            antiAliasingRow.Dispose();
             vSyncRow.ValueChanged -= _presenter.SetVSync;
             vSyncRow.Dispose();
 

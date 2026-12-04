@@ -124,6 +124,7 @@ namespace EmpireAtWar.Tests.Editor
             "0 EmpireAtWar.Battle.Entities.Ships.ShipFacingSolveScheduler",
             "1000 EmpireAtWar.Platform.Audio.ShipSfxService",
             "2000 EmpireAtWar.Battle.Navigation.ShipNavigationService",
+            "3000 EmpireAtWar.Platform.Graphics.ZoomShadowDistance",
         };
 
         private static readonly string[] ExpectedSimulationOrderZeroTicks =
@@ -196,6 +197,7 @@ namespace EmpireAtWar.Tests.Editor
             "0 EmpireAtWar.Battle.Entities.Ships.ShipFacingSolveScheduler",
             "1000 EmpireAtWar.Platform.Audio.ShipSfxService",
             "2000 EmpireAtWar.Battle.Navigation.ShipNavigationService",
+            "3000 EmpireAtWar.Platform.Graphics.ZoomShadowDistance",
         };
 
         private static readonly string[] ExpectedSurvivalOrderZeroTicks =
@@ -280,6 +282,7 @@ namespace EmpireAtWar.Tests.Editor
             "0 EmpireAtWar.Battle.Entities.Ships.ShipFacingSolveScheduler",
             "1000 EmpireAtWar.Platform.Audio.ShipSfxService",
             "2000 EmpireAtWar.Battle.Navigation.ShipNavigationService",
+            "3000 EmpireAtWar.Platform.Graphics.ZoomShadowDistance",
         };
 
         private GameObject _root;

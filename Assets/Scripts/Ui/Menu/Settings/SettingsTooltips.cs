@@ -44,7 +44,8 @@ namespace EmpireAtWar.Ui.Menu.Settings
             "Quality" => "Choose the graphics quality preset.",
             "Nebula" => $"Render volumetric nebula clouds. Currently {(model.NebulaEnabled ? "On" : "Off")}.",
             "Render resolution" => $"Render the 3D scene at {model.RenderResolution:P0} of the display resolution; the interface stays sharp.",
-            "Upscaler" => "Choose how a reduced render resolution is upscaled to the display.",
+            "Upscaler" => "Choose how a reduced render resolution is upscaled to the display. STP, DLSS and FSR 3 also anti-alias the image.",
+            "Anti-aliasing" => "Smooth jagged edges. MSAA smooths geometry edges; FXAA and SMAA filter the finished image; TAA smooths over several frames and can blur motion. Locked while STP, DLSS or FSR 3 is selected: they anti-alias the image themselves.",
             "Frame rate" => "Set the frame rate limit. VSync may override it.",
             _ => throw new ArgumentOutOfRangeException(nameof(key))
         };

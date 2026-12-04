@@ -10,6 +10,10 @@ namespace EmpireAtWar.Ui.Menu.Settings
     {
         private const string UNLIMITED_FRAME_RATE_LABEL = "Unlimited";
         private static readonly string[] SQUAD_MODIFIER_LABELS = { "Control", "Command" };
+        private static readonly GraphicsAntiAliasing[] ANTI_ALIASING_MODES =
+            (GraphicsAntiAliasing[])Enum.GetValues(typeof(GraphicsAntiAliasing));
+        private static readonly string[] ANTI_ALIASING_LABELS =
+            Array.ConvertAll(ANTI_ALIASING_MODES, GraphicsAntiAliasingRules.Label);
 
         private readonly ISettingsService _settingsService;
         private readonly IGraphicsOptions _graphicsOptions;
@@ -76,7 +80,8 @@ namespace EmpireAtWar.Ui.Menu.Settings
                     !graphics.VSync),
                 graphics.VSync);
             _model.SetRendering(graphics.NebulaEnabled, graphics.RenderResolution,
-                new SettingsChoice(_upscalerLabels, Math.Max(0, Array.IndexOf(_upscalers, graphics.Upscaler)), true));
+                new SettingsChoice(_upscalerLabels, Math.Max(0, Array.IndexOf(_upscalers, graphics.Upscaler)), true),
+                AntiAliasingChoice(graphics));
 
             AudioSettingsData audio = Draft.Audio;
             _model.SetAudio(
@@ -151,6 +156,26 @@ namespace EmpireAtWar.Ui.Menu.Settings
         {
             Draft.Graphics.Upscaler = _upscalers[index];
             Refresh();
+        }
+
+        public void SelectAntiAliasing(int index)
+        {
+            Draft.Graphics.AntiAliasing = ANTI_ALIASING_MODES[index];
+            Refresh();
+        }
+
+        // A temporal upscaler runs its own anti-aliasing: the row shows that and stays locked; the saved choice
+        // returns when a non-temporal upscaler is picked.
+        private static SettingsChoice AntiAliasingChoice(GraphicsSettingsData graphics)
+        {
+            if (GraphicsAntiAliasingRules.UpscalerOwnsAntiAliasing(graphics.Upscaler))
+            {
+                return new SettingsChoice(
+                    new[] { $"By {GraphicsUpscalerSupport.Label(graphics.Upscaler)}" }, 0, false);
+            }
+
+            return new SettingsChoice(ANTI_ALIASING_LABELS,
+                Math.Max(0, Array.IndexOf(ANTI_ALIASING_MODES, graphics.AntiAliasing)), true);
         }
 
         public void SetVSync(bool isOn)

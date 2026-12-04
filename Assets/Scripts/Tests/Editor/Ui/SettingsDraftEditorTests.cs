@@ -47,6 +47,30 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
+        public void SelectAntiAliasing_WritesDraftAndMarksDirty()
+        {
+            _editor.Open();
+            _editor.SelectAntiAliasing((int)GraphicsAntiAliasing.Msaa4);
+
+            Assert.That(_settingsService.Draft.Graphics.AntiAliasing, Is.EqualTo(GraphicsAntiAliasing.Msaa4));
+            Assert.That(_model.AntiAliasing.Options[_model.AntiAliasing.Index], Is.EqualTo("MSAA 4x"));
+            Assert.That(_model.AntiAliasing.Interactable, Is.True);
+            Assert.That(_model.IsDirty, Is.True);
+        }
+
+        [Test]
+        public void TemporalUpscaler_LocksAntiAliasingAndKeepsSavedChoice()
+        {
+            _settingsService.Draft.Graphics.AntiAliasing = GraphicsAntiAliasing.Msaa4;
+            _settingsService.Draft.Graphics.Upscaler = GraphicsUpscaler.Dlss;
+            _editor.Open();
+
+            Assert.That(_model.AntiAliasing.Interactable, Is.False);
+            Assert.That(_model.AntiAliasing.Options, Is.EqualTo(new[] { "By DLSS" }));
+            Assert.That(_settingsService.Draft.Graphics.AntiAliasing, Is.EqualTo(GraphicsAntiAliasing.Msaa4));
+        }
+
+        [Test]
         public void Open_ReadsMonitorModesOncePerOpening()
         {
             _editor.Open();

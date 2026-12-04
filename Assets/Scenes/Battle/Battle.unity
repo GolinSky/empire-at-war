@@ -192,7 +192,7 @@ PrefabInstance:
     - target: {fileID: 5148086223573607964, guid: 78c9a2efe6e06854c820c86f9d0360a7,
         type: 3}
       propertyPath: m_Shadows.m_Bias
-      value: 0
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 5148086223573607964, guid: 78c9a2efe6e06854c820c86f9d0360a7,
         type: 3}

@@ -98,6 +98,14 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
+        public void FromJson_UnknownAntiAliasingFallsBackToSmaa()
+        {
+            SettingsData data = SettingsData.FromJson("{\"graphics\":{\"antiAliasing\":99}}");
+
+            Assert.That(data.Graphics.AntiAliasing, Is.EqualTo(GraphicsAntiAliasing.Smaa));
+        }
+
+        [Test]
         public void Clone_IsIndependentAndMatchesUntilEdited()
         {
             SettingsData original = new SettingsData();
@@ -129,8 +137,10 @@ namespace EmpireAtWar.Tests.Editor
 
             SettingsData gameplay = saved.Clone();
             gameplay.Gameplay.AutoPowerAbilities = false;
+            SettingsData antiAliasing = saved.Clone();
+            antiAliasing.Graphics.AntiAliasing = GraphicsAntiAliasing.Msaa4;
 
-            foreach (SettingsData edited in new[] { display, graphics, audio, camera, input, gameplay })
+            foreach (SettingsData edited in new[] { display, graphics, audio, camera, input, gameplay, antiAliasing })
             {
                 Assert.That(edited.Matches(saved), Is.False);
             }

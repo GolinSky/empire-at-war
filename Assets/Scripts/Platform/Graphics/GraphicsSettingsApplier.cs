@@ -94,10 +94,9 @@ namespace EmpireAtWar.Platform.Graphics
             if (Array.IndexOf(GraphicsUpscalerSupport.Available, graphics.Upscaler) < 0)
                 graphics.Upscaler = GraphicsUpscaler.Bilinear;
             pipeline.renderScale = graphics.RenderResolution;
+            // The battle camera's post-process mode follows the same rules (CameraAntiAliasing).
+            pipeline.msaaSampleCount = GraphicsAntiAliasingRules.MsaaSamples(graphics.AntiAliasing, graphics.Upscaler);
 #if ENABLE_UPSCALER_FRAMEWORK
-            // URP's temporal upscalers require single-sample rendering.
-            pipeline.msaaSampleCount = graphics.Upscaler == GraphicsUpscaler.Dlss || graphics.Upscaler == GraphicsUpscaler.Fsr3
-                ? 1 : _originalPipelines[level].msaaSampleCount;
             pipeline.supportsCameraOpaqueTexture = graphics.Upscaler == GraphicsUpscaler.Fsr3 ||
                 _originalPipelines[level].supportsCameraOpaqueTexture;
             // URP 17.4 exposes these settings as read-only; edit only the runtime clone.

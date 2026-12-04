@@ -295,6 +295,24 @@ Shader "EmpireAtWar/Ship Lit"
             #include "ShipLitDepthNormalsPass.hlsl"
             ENDHLSL
         }
+
+        // ---------------------------------------------------------------------
+        // Per-object motion vectors: TAA, STP, DLSS and FSR 3 reproject moving
+        // hulls with them; without this pass moving ships smear. Includes the
+        // ship input so the material CBUFFER matches (SRP Batcher).
+        // ---------------------------------------------------------------------
+        Pass
+        {
+            Name "MotionVectors"
+            Tags { "LightMode" = "MotionVectors" }
+            ColorMask RG
+            Cull Back
+
+            HLSLPROGRAM
+            #include "ShipLitInput.hlsl"
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ObjectMotionVectors.hlsl"
+            ENDHLSL
+        }
     }
 
     // If this shader cannot run, Unity draws the error shader instead of silently falling back.

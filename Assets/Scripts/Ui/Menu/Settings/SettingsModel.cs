@@ -20,6 +20,7 @@ namespace EmpireAtWar.Ui.Menu.Settings
         public bool NebulaEnabled { get; private set; }
         public float RenderResolution { get; private set; } = 1f;
         public SettingsChoice Upscaler { get; private set; } = SettingsChoice.Empty;
+        public SettingsChoice AntiAliasing { get; private set; } = SettingsChoice.Empty;
 
         public float MasterVolume { get; private set; }
         public float MusicVolume { get; private set; }
@@ -80,11 +81,13 @@ namespace EmpireAtWar.Ui.Menu.Settings
             Changed?.Invoke();
         }
 
-        public void SetRendering(bool nebulaEnabled, float renderResolution, SettingsChoice upscaler)
+        public void SetRendering(bool nebulaEnabled, float renderResolution, SettingsChoice upscaler,
+            SettingsChoice antiAliasing)
         {
             NebulaEnabled = nebulaEnabled;
             RenderResolution = renderResolution;
             Upscaler = upscaler;
+            AntiAliasing = antiAliasing;
             Changed?.Invoke();
         }
 

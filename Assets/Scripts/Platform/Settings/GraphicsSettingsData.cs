@@ -23,10 +23,13 @@ namespace EmpireAtWar.Platform.Settings
         [SerializeField] private float renderResolution = 1f;
         [SerializeField] private GraphicsUpscaler upscaler = GraphicsUpscaler.Bilinear;
 #endif
+        // Ignored while a temporal upscaler runs (GraphicsAntiAliasingRules).
+        [SerializeField] private GraphicsAntiAliasing antiAliasing = GraphicsAntiAliasing.Smaa;
 
         public bool NebulaEnabled { get => nebulaEnabled; set => nebulaEnabled = value; }
         public float RenderResolution { get => renderResolution; set => renderResolution = value; }
         public GraphicsUpscaler Upscaler { get => upscaler; set => upscaler = value; }
+        public GraphicsAntiAliasing AntiAliasing { get => antiAliasing; set => antiAliasing = value; }
 
         public string QualityPreset
         {
@@ -51,7 +54,8 @@ namespace EmpireAtWar.Platform.Settings
         {
             return qualityPreset == other.qualityPreset && vSync == other.vSync &&
                    frameRateLimit == other.frameRateLimit && nebulaEnabled == other.nebulaEnabled &&
-                   renderResolution == other.renderResolution && upscaler == other.upscaler;
+                   renderResolution == other.renderResolution && upscaler == other.upscaler &&
+                   antiAliasing == other.antiAliasing;
         }
 
         public void Sanitize()
@@ -59,6 +63,7 @@ namespace EmpireAtWar.Platform.Settings
             qualityPreset ??= string.Empty;
             renderResolution = float.IsNaN(renderResolution) ? 1f : Mathf.Clamp(renderResolution, 0.5f, 1f);
             if (!Enum.IsDefined(typeof(GraphicsUpscaler), upscaler)) upscaler = GraphicsUpscaler.Bilinear;
+            if (!Enum.IsDefined(typeof(GraphicsAntiAliasing), antiAliasing)) antiAliasing = GraphicsAntiAliasing.Smaa;
             if (frameRateLimit < MONITOR_FRAME_RATE)
             {
                 frameRateLimit = UNLIMITED_FRAME_RATE;

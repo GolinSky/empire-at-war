@@ -18,6 +18,7 @@ namespace EmpireAtWar.Ui.Menu.Settings
         bool NebulaEnabled { get; }
         float RenderResolution { get; }
         SettingsChoice Upscaler { get; }
+        SettingsChoice AntiAliasing { get; }
 
         float MasterVolume { get; }
         float MusicVolume { get; }
