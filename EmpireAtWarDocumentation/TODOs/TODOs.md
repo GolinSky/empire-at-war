@@ -253,7 +253,7 @@
 - [ ] **Apply the new code rules to existing sites** → [[Rules/CODE_RULES]] (decided 2026-12-04)
   - [x] Hint card preview → Option B done 2026-12-04: `HintDefinition.preview` references a typed `HintPreviewView` prefab (`AutoPowerButtonPreview.prefab`, visuals only), spawned once with `Instantiate<T>`; `HintElementPreviewView` deleted (4th component lookup gone). Not done: a face prefab shared with the HUD button (needs the HUD button's image moved off its root) → preview can drift if the HUD button art changes.
   - [x] Runtime-built IMGUI views in composition roots → `RegisterComponentOnNewGameObject` (2026-12-04): `CheatView`, `EnemyEconomyDebugView`, `NetworkStatusOverlayView`, `HardPointOverlayView`.
-  - [ ] Same pattern still in `SkirmishServiceRegistrations`: `MarqueeSelectionView`, `HealthOverlayView` (convertible); `BattleMarkerLayer` (hot path, tick order pinned → own step).
+  - [x] `SkirmishServiceRegistrations` (2026-12-04): `MarqueeSelectionView`, `HealthOverlayView`, `BattleMarkerLayer` → `RegisterComponentOnNewGameObject` at the same registration position (tick-order snapshot unchanged); marker materials via `WithParameter` into `Construct`.
   - [x] `BattleAssetPreload` / `BattleAssetWarmup` typed (2026-12-04): Ui screens preloaded by `UiBattlePreload` with `nameof`; structure keys from `DefendPlatformAssets` / `MiningFacilityAssets`.
   - [x] Magic strings (2026-12-04): 12 real sites fixed; the other ~95 lines were already `static readonly` shader ids (earlier count was wrong).
   - [x] `VisionService` `Time.time` overload deleted; 136 test calls pass `() => 0f` (2026-12-04).

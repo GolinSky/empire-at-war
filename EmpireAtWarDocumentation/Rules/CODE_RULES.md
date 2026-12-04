@@ -36,7 +36,7 @@ Project C# rules with reasons and examples. Root `AGENTS.md` → `Code Rules` ho
   - Allowed: a factory's staging parent that keeps a spawned unit inactive until built (`BaseFactory`, `PlanetFactory`).
   - A script-only MonoBehaviour (IMGUI views, no serialized state) needs no prefab: `builder.RegisterComponentOnNewGameObject<T>(Lifetime.Scoped, nameof(T)).UnderTransform(root)`. VContainer creates it on first resolve; if nothing consumes it, add `builder.RegisterBuildCallback(r => r.Resolve<T>())`. Done 2026-12-04: `CheatView`, `EnemyEconomyDebugView`, `NetworkStatusOverlayView`, `HardPointOverlayView`.
   - Preloads are typed: `BeginPreloadComponent<T>`; a mixed batch of prefab types (deferred views + wrecks) uses `BeginPreloadPrefab(key)`. Ui screen prefabs are preloaded by `UiBattlePreload` (Battle may not name Ui types) (2026-12-04).
-  - Open sites: `SkirmishServiceRegistrations` builds `MarqueeSelectionView`, `HealthOverlayView` (convertible as above) and `BattleMarkerLayer` (hot path, ticks; order pinned by `BattleScopeTickOrderSnapshotTests` → own step).
+  - Also done: `MarqueeSelectionView`, `HealthOverlayView`, `BattleMarkerLayer`. A ticking view keeps its tick order when the registration stays at the same line (the coordinator resolves `IReadOnlyList<ITickable>` in registration order); serialized-like inputs (materials) go through `.WithParameter("name", value)` into `[Inject] Construct`.
 
 ## Composition and Unity entry points
 
