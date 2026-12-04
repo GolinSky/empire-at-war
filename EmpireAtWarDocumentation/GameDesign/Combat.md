@@ -112,8 +112,8 @@ verification: Reviewed affected source and regression fixtures. Unity 6000.4.7f1
 |---|---|
 | Laser family baseline | `6` damage, `3` shots, `0.1 s` spacing, `1.5 s` reload, `300` range before caliber/range/variant multipliers |
 | Turbolaser family baseline | `16` damage, `3` shots, `0.2 s` spacing, `4 s` reload, `450` range before multipliers |
-| Laser damage matrix | Fighter `2×`/acc `0.7`; Bomber `2.5×`/`0.9`; Interceptor `2.5×`/`0.55`; Hero `0.5×`/`0.4`; Capital `0.25×`; shields `0.5×` |
-| PointDefense matrix | Fighter `2×`/acc `0.75`; Bomber `2.5×`/`0.95`; Interceptor `2.5×`/`0.65`; Hero `0.5×`/`0.45` |
+| Laser damage matrix | Hull / accuracy: Fighter `2.5×` / `0.7`, Bomber `2.1875×` / `0.9`, Interceptor `3.125×` / `0.55`, Hero `0.5×` / `0.4`. Capital hull `0.25×`. Shield damage: ship `0.5×`, squadron `1×` before per-unit modifiers. |
+| PointDefense matrix | Hull / accuracy: Fighter `4×` / `0.75`, Bomber `3.5×` / `0.95`, Interceptor `5×` / `0.65`, Hero `0.5×` / `0.45`. Shield damage: ship `0.25×`, squadron `1×`. |
 | FighterLaser damage matrix | Fighter `1.5×`/`0.8`; Bomber `1.5×`/`0.85`; Interceptor `1.5×`/`0.75`; Hero `0.3×`/`0.4`; Capital `0.03×`; shields `0.5×` |
 | InterceptorLaser matrix (`14`) | Fighter `1.5×`/`0.8`; Bomber `1.5×`/`0.85`; Interceptor `1.5×`/`0.75`; Hero `0.3×`/`0.4`; Corvette `0.048×`; Capital `0.0095×`; ship shields `0.5 × 0.19` (large-ship values ÷2.1 to offset bigger bolts) |
 | HeroLaser matrix (`15`) | Fighter/Bomber `2×`/`0.95`; Interceptor `2×`/`0.9`; Hero `1×`/`0.8`; Corvette `0.4×`; Frigate `0.25×`; Capital `0.1×`; ship shields `0.5 × 0.6` |

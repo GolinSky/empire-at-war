@@ -15,9 +15,9 @@ MonoBehaviour:
   damageTypes:
   - damageType: 0
     damage:
-      fighter: 2
-      bomber: 1.75
-      interceptor: 2.5
+      fighter: 2.5
+      bomber: 2.1875
+      interceptor: 3.125
       corvette: 1
       frigate: 0.5
       cruiser: 0.35
@@ -46,9 +46,9 @@ MonoBehaviour:
     shieldPiercing: 0
   - damageType: 1
     damage:
-      fighter: 2
-      bomber: 1.75
-      interceptor: 2.5
+      fighter: 4
+      bomber: 3.5
+      interceptor: 5
       corvette: 0.3
       frigate: 0.1
       cruiser: 0.075
