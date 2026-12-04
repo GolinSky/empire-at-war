@@ -245,9 +245,10 @@
     - b `3ace7ce47` (+ test fix `05a35843b`), c `20d1ab749`, d0–d4 `35ac46e0f` `a753a2e16` `cdbf797f3` `aac086e85` `3596956d7`, e `8bcf280b2`, f `33746c2ed`, g `fa3cbd92e`, h `edb2945b1`, i `a4bf68b2b`, j `a3c9cea00`, m `a9820f342`, o `7c0d7536b`, wave-end fixes `64a3e902b`.
     - Tests: 13 categories 4,343 tests green after fixes (Ui, Audio, Composition rerun); `DependencyDirectionTests` 4/4; exception list −3 lines (W8-o), proposed == current.
     - W8-l done 2026-12-04 `688399a02` (user: move the intel clock): whole EnemyAi on `BattleClock`; EnemyAi 947/947, Composition 49/49. Only k remains (blocked by the pursuit trial).
+    - W8-k done 2026-12-04 `d9039f144` + `a0ff08eab` (user accepted the pursuit trial): arc-tracking movement removed, follower fixes; Navigation 463/463, Composition 49/49, `DependencyDirectionTests` 4/4. W8 code complete.
     - Pending user: W8 checks in the acceptance queue (one skirmish, one survival, one two-PC session).
   - 2026-12-04: W9 done except the Open items — `RenderAuditCaptureTool` rename; `AGENTS.md` rules (feature tree, naming, change safety, hot paths, conventions, test table); `PROJECT_ORGANIZATION` rewritten; 7 stale notes + 38 reference notes fixed; Q7 conditions in `Rules/BATTLE_PERFORMANCE_GUIDELINES`; 13 Q7 CPU-win items under Optimization; `TEST_INVENTORY.md` regenerated. `Core` 163/163, `DependencyDirectionTests` 4/4. Open for the user: W9 brief `Open` list.
-  - Next: rerun the W5 categories when the user allows, then the W5-h remainder, W0-e braces commit, W7 and W9 Open decisions, W8-k after the pursuit trial.
+  - Next: rerun the W5 categories when the user allows, then the W5-h remainder, W0-e braces commit, W7 and W9 Open decisions.
 
 - [ ] **Apply the new code rules to existing sites** → [[Rules/CODE_RULES]] (decided 2026-12-04)
   - Hint card preview → Option B: `HintDefinition` references a typed `HintPreviewView` prefab, spawned with `Instantiate<T>`; shared `ShipAutoPowerButtonFace` prefab for HUD + card; delete `HintElementPreviewView` (removes the 4th component lookup).

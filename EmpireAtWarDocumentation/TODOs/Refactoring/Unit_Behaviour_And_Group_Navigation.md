@@ -75,7 +75,7 @@ Pose ArrivalPose(slot)
   - [ ] 4a-2. One shared group route — open question below.
   - [ ] 4b (+ step 5). Ships follow moving slots along the group route.
   - [~] 4c. Remove `PaceCluster`, attack-move pull-back, `ShipSpacingCoordinator` corrections — pull-back removed 2026-12-01; `PaceCluster` and spacing corrections stay (working).
-- [~] 5. Pure pursuit follower replacing the flag-based route player — built 2026-12-01 behind `ShipMoveComponent.usePursuitFollower` (default on); in-game trial pending.
+- [x] 5. Pure pursuit follower replacing the flag-based route player — built 2026-12-01 behind `ShipMoveComponent.usePursuitFollower` (default on); user accepted the trial 2026-12-04; switch and arc tracking removed in W8-k (`a0ff08eab`, follower fixes `d9039f144`).
 
 ## References
 - Pottinger, Coordinated Unit Movement / Implementing Coordinated Movement (gamedeveloper.com).
