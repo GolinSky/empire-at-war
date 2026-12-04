@@ -1,17 +1,25 @@
 # Test inventory
 
-Static source inventory: **2026-12-02**. No tests were run.
+Static source inventory: **2026-12-04** (after refactor wave W8). No tests were run.
 
 Writing rules (no tuned-value assertions, relational patterns): vault `Rules/TEST_GUIDELINES`.
 
 ## Scope and counts
 
-- `Assets/Scripts/Tests/Editor`: **435 fixture source files** named `*Tests.cs`; compiled into the predefined Editor assembly (no local `.asmdef`).
-- `Assets/Scripts/Tests`: **483 C# files** total, including support classes, benchmark implementations, and fixture wrappers.
+- `Assets/Scripts/Tests/Editor`: **442 fixture source files** named `*Tests.cs`; compiled into the predefined Editor assembly (no local `.asmdef`).
+- `Assets/Scripts/Tests`: **503 C# files** total, including support classes, benchmark implementations, and fixture wrappers.
 - Benchmark coverage: two abstract test bases, instantiated by four concrete Editor/player fixture wrappers in two separate assemblies.
 - Tooling coverage: eight Python test modules and three PowerShell regression scripts.
 - Counts describe source files, not discovered/runnable NUnit cases. Parameterized fixtures, `[TestCase]`, `[TestCaseSource]`, `[Values]`, inheritance, and explicit selection change runtime counts.
 - Source scan found no `[Ignore]`, `Assert.Ignore`, or `Assert.Inconclusive` in the project test tree. Benchmark setup uses `Assume.That(BurstCompiler.IsEnabled, ...)`, which can prevent benchmark execution when Burst is disabled.
+
+### Added by the Clean Architecture refactor (W0–W8, 2026-12-02 … 2026-12-04)
+
+- `Core`: `DependencyDirectionTests` (W0-a, module rules R1–R7 + `DependencyExceptions.txt`), `UiLoadKeyAddressablesTests`, `ClassNameDataAssetAddressablesTests`, `MirrorMessageIdSnapshotTests`, `ShipAbilityCatalogSerializeReferenceTests` (W0-b rename safety), `TelemetryLogTests` (W2).
+- `Composition`: `BattleScopeTickOrderSnapshotTests` (W0-c; Battle, Survival and Simulation order snapshots added in W5).
+- `Ships`: `ShipPrefabCharacterizationTests` (W0-c).
+- W8-d0 lock-in tests (unit and structure death handlers) were added inside `Core/RealEntityCompositionTests.cs` (`Composition`), not as a new file.
+- Same period, feature work outside the refactor: `EnemyAi/FleetPlanSavingTests`.
 
 ## Fixture categories
 
@@ -22,12 +30,12 @@ Counts are fixture source files carrying a category on the class or on one of it
 | `Abilities` | 21 |
 | `Audio` | 15 |
 | `Balance` | 13 |
-| `BattleInput` | 38 |
+| `BattleInput` | 37 |
 | `Capture` | 12 |
 | `Combat` | 32 |
-| `Composition` | 1 |
-| `Core` | 29 |
-| `Economy` | 13 |
+| `Composition` | 2 |
+| `Core` | 35 |
+| `Economy` | 14 |
 | `EditorPlayMode` | 6 |
 | `EnemyAi` | 47 |
 | `GameFlow` | 19 |
@@ -40,7 +48,7 @@ Counts are fixture source files carrying a category on the class or on one of it
 | `Navigation` | 31 |
 | `NavigationExhaustive` | 1 |
 | `Networking` | 18 |
-| `Ships` | 44 |
+| `Ships` | 45 |
 | `Simulation` | 6 |
 | `Squadrons` | 24 |
 | `Ui` | 45 |
@@ -127,7 +135,7 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [BalanceSharedMountTests.cs](../../Assets/Scripts/Tests/Editor/Balance/BalanceSharedMountTests.cs)
 - [BalanceShieldRegenTiersViewTests.cs](../../Assets/Scripts/Tests/Editor/Balance/BalanceShieldRegenTiersViewTests.cs)
 
-### BattleInput (34)
+### BattleInput (33)
 
 - [BattleInputPrefabTests.cs](../../Assets/Scripts/Tests/Editor/BattleInput/BattleInputPrefabTests.cs)
 - [CameraInputBindingsTests.cs](../../Assets/Scripts/Tests/Editor/BattleInput/CameraInputBindingsTests.cs)
@@ -141,10 +149,10 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [ControlGroupModelTests.cs](../../Assets/Scripts/Tests/Editor/BattleInput/ControlGroupModelTests.cs)
 - [FocusFireSettingsTests.cs](../../Assets/Scripts/Tests/Editor/BattleInput/FocusFireSettingsTests.cs)
 - [FocusFireSlotsTests.cs](../../Assets/Scripts/Tests/Editor/BattleInput/FocusFireSlotsTests.cs)
+- [HighlightFacadeTests.cs](../../Assets/Scripts/Tests/Editor/BattleInput/HighlightFacadeTests.cs)
 - [InputBindingServiceTests.cs](../../Assets/Scripts/Tests/Editor/BattleInput/InputBindingServiceTests.cs)
 - [InputLockServiceTests.cs](../../Assets/Scripts/Tests/Editor/BattleInput/InputLockServiceTests.cs)
 - [MarkerRadialModelTests.cs](../../Assets/Scripts/Tests/Editor/BattleInput/MarkerRadialModelTests.cs)
-- [MarqueeSelectionUtilityTests.cs](../../Assets/Scripts/Tests/Editor/BattleInput/MarqueeSelectionUtilityTests.cs)
 - [ModalRouteInputTests.cs](../../Assets/Scripts/Tests/Editor/BattleInput/ModalRouteInputTests.cs)
 - [PauseMenuUiPrefabTests.cs](../../Assets/Scripts/Tests/Editor/BattleInput/PauseMenuUiPrefabTests.cs)
 - [PlayerCommandSinkTests.cs](../../Assets/Scripts/Tests/Editor/BattleInput/PlayerCommandSinkTests.cs)
@@ -158,7 +166,6 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [TacticalMarkerRegistryTests.cs](../../Assets/Scripts/Tests/Editor/BattleInput/TacticalMarkerRegistryTests.cs)
 - [UiCancelRouterTests.cs](../../Assets/Scripts/Tests/Editor/BattleInput/UiCancelRouterTests.cs)
 - [UnitActionsUiControllerTests.cs](../../Assets/Scripts/Tests/Editor/BattleInput/UnitActionsUiControllerTests.cs)
-- [HighlightFacadeTests.cs](../../Assets/Scripts/Tests/Editor/BattleInput/HighlightFacadeTests.cs)
 - [UnitHighlightSettingsTests.cs](../../Assets/Scripts/Tests/Editor/BattleInput/UnitHighlightSettingsTests.cs)
 - [UnitHoverServiceTests.cs](../../Assets/Scripts/Tests/Editor/BattleInput/UnitHoverServiceTests.cs)
 - [UnitOrderModelTests.cs](../../Assets/Scripts/Tests/Editor/BattleInput/UnitOrderModelTests.cs)
@@ -219,7 +226,7 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [WeaponTaxonomyTests.cs](../../Assets/Scripts/Tests/Editor/Combat/WeaponTaxonomyTests.cs)
 - [WeaponTurnRateTests.cs](../../Assets/Scripts/Tests/Editor/Combat/WeaponTurnRateTests.cs)
 
-### Core (30)
+### Core (36)
 
 - [AddressableHandleLoaderTests.cs](../../Assets/Scripts/Tests/Editor/Core/AddressableHandleLoaderTests.cs)
 - [AssetMappingContextMenuTests.cs](../../Assets/Scripts/Tests/Editor/Core/AssetMappingContextMenuTests.cs)
@@ -227,9 +234,12 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [BattleAssetPreloaderTests.cs](../../Assets/Scripts/Tests/Editor/Core/BattleAssetPreloaderTests.cs)
 - [BattleMemorySnapshotExporterTests.cs](../../Assets/Scripts/Tests/Editor/Core/BattleMemorySnapshotExporterTests.cs)
 - [BattlePerformanceCaptureReportTests.cs](../../Assets/Scripts/Tests/Editor/Core/BattlePerformanceCaptureReportTests.cs)
+- [BattleScopeTickOrderSnapshotTests.cs](../../Assets/Scripts/Tests/Editor/Core/BattleScopeTickOrderSnapshotTests.cs)
 - [BattleSystemAttributionTests.cs](../../Assets/Scripts/Tests/Editor/Core/BattleSystemAttributionTests.cs)
 - [BuildInfoTests.cs](../../Assets/Scripts/Tests/Editor/Core/BuildInfoTests.cs)
 - [CachedAssetServiceTests.cs](../../Assets/Scripts/Tests/Editor/Core/CachedAssetServiceTests.cs)
+- [ClassNameDataAssetAddressablesTests.cs](../../Assets/Scripts/Tests/Editor/Core/ClassNameDataAssetAddressablesTests.cs)
+- [DependencyDirectionTests.cs](../../Assets/Scripts/Tests/Editor/Core/DependencyDirectionTests.cs)
 - [DiagramToolingTests.cs](../../Assets/Scripts/Tests/Editor/Core/DiagramToolingTests.cs)
 - [EntityBindingsTests.cs](../../Assets/Scripts/Tests/Editor/Core/EntityBindingsTests.cs)
 - [EntityComponentLifecycleTests.cs](../../Assets/Scripts/Tests/Editor/Core/EntityComponentLifecycleTests.cs)
@@ -238,16 +248,19 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [EntityOwnershipLifecycleTests.cs](../../Assets/Scripts/Tests/Editor/Core/EntityOwnershipLifecycleTests.cs)
 - [LifecycleContractTests.cs](../../Assets/Scripts/Tests/Editor/Core/LifecycleContractTests.cs)
 - [MetallicSmoothnessPackerTests.cs](../../Assets/Scripts/Tests/Editor/Core/MetallicSmoothnessPackerTests.cs)
+- [MirrorMessageIdSnapshotTests.cs](../../Assets/Scripts/Tests/Editor/Core/MirrorMessageIdSnapshotTests.cs)
 - [PipelineViewLifecycleTests.cs](../../Assets/Scripts/Tests/Editor/Core/PipelineViewLifecycleTests.cs)
 - [PlayerCoreInstallerTests.cs](../../Assets/Scripts/Tests/Editor/Core/PlayerCoreInstallerTests.cs)
 - [PostTickLifecycleTests.cs](../../Assets/Scripts/Tests/Editor/Core/PostTickLifecycleTests.cs)
 - [RealEntityCompositionTests.cs](../../Assets/Scripts/Tests/Editor/Core/RealEntityCompositionTests.cs)
 - [SceneDataTests.cs](../../Assets/Scripts/Tests/Editor/Core/SceneDataTests.cs)
 - [SerializedReferenceTests.cs](../../Assets/Scripts/Tests/Editor/Core/SerializedReferenceTests.cs)
+- [ShipAbilityCatalogSerializeReferenceTests.cs](../../Assets/Scripts/Tests/Editor/Core/ShipAbilityCatalogSerializeReferenceTests.cs)
 - [ShipClassExtensionsTests.cs](../../Assets/Scripts/Tests/Editor/Core/ShipClassExtensionsTests.cs)
 - [SlowTickServiceTests.cs](../../Assets/Scripts/Tests/Editor/Core/SlowTickServiceTests.cs)
 - [TelemetryLogTests.cs](../../Assets/Scripts/Tests/Editor/Core/TelemetryLogTests.cs)
 - [TestCategoryCoverageTests.cs](../../Assets/Scripts/Tests/Editor/Core/TestCategoryCoverageTests.cs)
+- [UiLoadKeyAddressablesTests.cs](../../Assets/Scripts/Tests/Editor/Core/UiLoadKeyAddressablesTests.cs)
 - [UniqueIdGeneratorTests.cs](../../Assets/Scripts/Tests/Editor/Core/UniqueIdGeneratorTests.cs)
 - [UtilityGeometryTests.cs](../../Assets/Scripts/Tests/Editor/Core/UtilityGeometryTests.cs)
 - [VContainerCompositionTests.cs](../../Assets/Scripts/Tests/Editor/Core/VContainerCompositionTests.cs)
@@ -256,10 +269,10 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 
 - [EconomyModelTests.cs](../../Assets/Scripts/Tests/Editor/Economy/EconomyModelTests.cs)
 - [EconomyTuningTests.cs](../../Assets/Scripts/Tests/Editor/Economy/EconomyTuningTests.cs)
-- [ProductionServiceStationLossTests.cs](../../Assets/Scripts/Tests/Editor/Economy/ProductionServiceStationLossTests.cs)
 - [FactionUnitAvailabilityTests.cs](../../Assets/Scripts/Tests/Editor/Economy/FactionUnitAvailabilityTests.cs)
 - [PlayerFactionProductionTests.cs](../../Assets/Scripts/Tests/Editor/Economy/PlayerFactionProductionTests.cs)
 - [ProductionAccessTests.cs](../../Assets/Scripts/Tests/Editor/Economy/ProductionAccessTests.cs)
+- [ProductionServiceStationLossTests.cs](../../Assets/Scripts/Tests/Editor/Economy/ProductionServiceStationLossTests.cs)
 - [ReinforcementDeployableCountTests.cs](../../Assets/Scripts/Tests/Editor/Economy/ReinforcementDeployableCountTests.cs)
 - [ReinforcementFacingTests.cs](../../Assets/Scripts/Tests/Editor/Economy/ReinforcementFacingTests.cs)
 - [ReinforcementInteractionTests.cs](../../Assets/Scripts/Tests/Editor/Economy/ReinforcementInteractionTests.cs)
@@ -320,19 +333,19 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 
 - [AutosaveScheduleTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/AutosaveScheduleTests.cs)
 - [BattleDefinitionTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/BattleDefinitionTests.cs)
+- [BattleOrchestratorTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/BattleOrchestratorTests.cs)
+- [BattleOutcomeServiceTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/BattleOutcomeServiceTests.cs)
 - [BattleSaveRepositoryTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/BattleSaveRepositoryTests.cs)
 - [BattleSaveServiceTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/BattleSaveServiceTests.cs)
 - [BattleSetupSaveTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/BattleSetupSaveTests.cs)
-- [EliminationOutcomeRuleTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/EliminationOutcomeRuleTests.cs)
-- [BattleOutcomeServiceTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/BattleOutcomeServiceTests.cs)
 - [ControlGroupSaveTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/ControlGroupSaveTests.cs)
+- [EliminationOutcomeRuleTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/EliminationOutcomeRuleTests.cs)
 - [GameFlowTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/GameFlowTests.cs)
 - [JsonSettingsRepositoryTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/JsonSettingsRepositoryTests.cs)
 - [MatchSessionTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/MatchSessionTests.cs)
 - [OnlineBattleLifetimeTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/OnlineBattleLifetimeTests.cs)
 - [PlayerSaveTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/PlayerSaveTests.cs)
 - [SkirmishModelTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/SkirmishModelTests.cs)
-- [BattleOrchestratorTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/BattleOrchestratorTests.cs)
 - [SurvivalCoopTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/SurvivalCoopTests.cs)
 - [SurvivalGameplayTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/SurvivalGameplayTests.cs)
 - [SurvivalSpawnTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/SurvivalSpawnTests.cs)
@@ -431,7 +444,7 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [TacticalMarkerRepliesTests.cs](../../Assets/Scripts/Tests/Editor/Networking/TacticalMarkerRepliesTests.cs)
 - [VisionRevealReplicationTests.cs](../../Assets/Scripts/Tests/Editor/Networking/VisionRevealReplicationTests.cs)
 
-### Ships (43)
+### Ships (44)
 
 - [AllegianceShipTests.cs](../../Assets/Scripts/Tests/Editor/Ships/AllegianceShipTests.cs)
 - [CarrierDeploymentTests.cs](../../Assets/Scripts/Tests/Editor/Ships/CarrierDeploymentTests.cs)
@@ -461,6 +474,7 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [ShipEngineHardpointTests.cs](../../Assets/Scripts/Tests/Editor/Ships/ShipEngineHardpointTests.cs)
 - [ShipEnginePlumePrefabTests.cs](../../Assets/Scripts/Tests/Editor/Ships/ShipEnginePlumePrefabTests.cs)
 - [ShipPickHullTests.cs](../../Assets/Scripts/Tests/Editor/Ships/ShipPickHullTests.cs)
+- [ShipPrefabCharacterizationTests.cs](../../Assets/Scripts/Tests/Editor/Ships/ShipPrefabCharacterizationTests.cs)
 - [ShipReinforcementPreviewSizeTests.cs](../../Assets/Scripts/Tests/Editor/Ships/ShipReinforcementPreviewSizeTests.cs)
 - [ShipRoleValidationTests.cs](../../Assets/Scripts/Tests/Editor/Ships/ShipRoleValidationTests.cs)
 - [ShipSpawnPointsTests.cs](../../Assets/Scripts/Tests/Editor/Ships/ShipSpawnPointsTests.cs)
@@ -536,14 +550,14 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [SettingsUiPrefabTests.cs](../../Assets/Scripts/Tests/Editor/Ui/SettingsUiPrefabTests.cs)
 - [ShipAutoPowerUiTests.cs](../../Assets/Scripts/Tests/Editor/Ui/ShipAutoPowerUiTests.cs)
 - [ShipDestroyFlowTests.cs](../../Assets/Scripts/Tests/Editor/Ui/ShipDestroyFlowTests.cs)
-- [SkirmishUiPrefabTests.cs](../../Assets/Scripts/Tests/Editor/Ui/SkirmishUiPrefabTests.cs)
-- [SliderInteractionTests.cs](../../Assets/Scripts/Tests/Editor/Ui/SliderInteractionTests.cs)
-- [StationLevelComponentTests.cs](../../Assets/Scripts/Tests/Editor/Ui/StationLevelComponentTests.cs)
-- [SteamInviteUiPrefabTests.cs](../../Assets/Scripts/Tests/Editor/Ui/SteamInviteUiPrefabTests.cs)
 - [SiteStatusIconModelTests.cs](../../Assets/Scripts/Tests/Editor/Ui/SiteStatusIconModelTests.cs)
 - [SiteStatusIconPresenterTests.cs](../../Assets/Scripts/Tests/Editor/Ui/SiteStatusIconPresenterTests.cs)
 - [SiteStatusIconSourcesTests.cs](../../Assets/Scripts/Tests/Editor/Ui/SiteStatusIconSourcesTests.cs)
 - [SiteStatusIconViewTests.cs](../../Assets/Scripts/Tests/Editor/Ui/SiteStatusIconViewTests.cs)
+- [SkirmishUiPrefabTests.cs](../../Assets/Scripts/Tests/Editor/Ui/SkirmishUiPrefabTests.cs)
+- [SliderInteractionTests.cs](../../Assets/Scripts/Tests/Editor/Ui/SliderInteractionTests.cs)
+- [StationLevelComponentTests.cs](../../Assets/Scripts/Tests/Editor/Ui/StationLevelComponentTests.cs)
+- [SteamInviteUiPrefabTests.cs](../../Assets/Scripts/Tests/Editor/Ui/SteamInviteUiPrefabTests.cs)
 - [SurvivalUiPrefabTests.cs](../../Assets/Scripts/Tests/Editor/Ui/SurvivalUiPrefabTests.cs)
 - [TeamColorViewPrefabTests.cs](../../Assets/Scripts/Tests/Editor/Ui/TeamColorViewPrefabTests.cs)
 - [TooltipPrefabTests.cs](../../Assets/Scripts/Tests/Editor/Ui/TooltipPrefabTests.cs)

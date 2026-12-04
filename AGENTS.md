@@ -26,6 +26,7 @@ Apply project guidance in this order:
 - Before asset imports or Addressables changes, read `AssetPipeline/Guides/ADDRESSABLES_BUNDLE_GUIDE` through `empire-vault`.
 - Before rendering, VFX, quality or profiling changes, read `Rules/BATTLE_PERFORMANCE_GUIDELINES` through `empire-vault`.
 - Before writing or changing tests, read `Rules/TEST_GUIDELINES` through `empire-vault`.
+- Before writing or reviewing C#, read `Rules/CODE_RULES` through `empire-vault`.
 - Verify relevant guidance against live source, serialized assets and current output before applying it. Notes preserve dated evidence and scoped exceptions; the authority order above still applies.
 - Attention flags and discovery: read `Rules/NOTE_FLAGS` and `Rules/DOCUMENTATION_ORGANIZATION`. Use vault `manage_tags` for tag changes; discover literal flags with `search_notes` and `searchFrontmatter: true`, then inspect actual tags.
 
@@ -155,6 +156,31 @@ Plan maintenance is part of the task. When creating, executing, or completing a 
 - Project-specific custom subagent roles are disabled.
 
 
+## Feature Tree and Module Rules
+
+`Assets/Scripts` is feature-first: one folder per feature, its files together. Sub-folders only for a large feature (`Data/`, `States/`, `Facades/`, `Saves/`).
+
+| Folder | Holds | Namespace |
+|---|---|---|
+| `Core/` | base types (`Model`, `Data`, `MonoComponent<T>`, `Controller<T>`), lifecycle, math, pooling, timing, layers | `EmpireAtWar.Core`; `Core/Lifecycle` = `EmpireAtWar.Lifecycle` |
+| `Battle/<Feature>/` | `Entities/{Shared,Ships,Squadrons,SpaceStations,DefendPlatforms,MiningFacilities,Structures}`, `Players`, `Combat`, `Health`, `Navigation`, `Vision`, `Abilities`, `Orders`, `Economy`, `Map`, `Flow`, `EnemyAi` | one per feature (`EmpireAtWar.Battle.Combat`); entities `EmpireAtWar.Battle.Entities[.Ships]` |
+| `Ui/{Base,Hud,Menu}/` | screens, widgets, tooltips, popups | per folder (`EmpireAtWar.Ui.Hud.Economy`); `Ui/Base/Navigation` = `EmpireAtWar.Ui.Navigation` |
+| `Tutorial/` | `Hints`, `Guided`, `Card` | per folder (`EmpireAtWar.Tutorial.Hints`) |
+| `Platform/<Area>/` | `Networking`, `Saves`, `Settings`, `Audio`, `Graphics`, `Input`, `Camera`, `Assets`, `Analytics`, `Diagnostics`, `Scenes` | per area (`EmpireAtWar.Platform.Networking`); messages `.Networking.Messages`, `.Networking.Online.Messages` |
+| `Composition/` | VContainer scopes, installers, registrations, entity factories | `EmpireAtWar.Composition`; `Composition/Lifecycle` = `EmpireAtWar.Lifecycle` |
+
+- Folder = module. `DependencyDirectionTests` reads compiled IL (method bodies included) against `Tests/Editor/Core/DependencyModules.txt`:
+  - R1 `Core` names nothing outside `Core`.
+  - R2 Only `Composition` names `Composition` types.
+  - R3 `Battle` (except `Battle/EnemyAi`) names no `Ui`, `Tutorial`, `Battle/EnemyAi`, `Platform/Networking` or `Platform/Saves` type. Battle owns the interface; the outer module implements it (`IBattleStartGate`).
+  - R4 `Platform` names no `Ui` type.
+  - R5 Mirror only in `Platform/Networking`.
+  - R6 Outside `Composition`, only MonoBehaviours and installers name VContainer types.
+  - R7 `Model` subclasses name no `UnityEngine` type.
+- Allowed: `Ui → Battle/Platform`, `Tutorial → Ui/Battle`, `Platform → Battle`, `Battle → Platform` (not Networking/Saves), anything → `Core`.
+- `Tests/Editor/Core/DependencyExceptions.txt` only shrinks. A change that needs a new line stops and asks the user. Standing exceptions (`standing` in the line): `ControlGroupAssignmentFlow` → Ui popup and notifications; `FactionDefinition` → `FleetJobsData`.
+- New file → its owner feature's folder and namespace; run `-TestName DependencyDirectionTests` with the feature's categories.
+
 ## Architecture: Pick the Shape by What the Code Is
 
 | Code | Shape | Reference |
@@ -165,9 +191,28 @@ Plan maintenance is part of the task. When creating, executing, or completing a 
 | One entity's API for other entities and abilities | Entity facade | `IGravityWellEmitterFacade` |
 
 - MVP is for UI only. Never split an entity component, hardpoint, service or effect into Model/View/Presenter, and never give one a `View`, `Presenter` or `Controller` name.
-- Remaining non-UI `*View` classes (`MapLayoutView`) are legacy names; spawned effects use the `Vfx` suffix (`HarmonicBombVfx`): do not copy them; rename only when asked.
+- Remaining non-UI `*View` classes (`MapLayoutView`, `HazardCloudView`) are legacy names: do not copy them; rename only when asked.
 - A map object follows the same shape: plain C# object + component (`CaptureSite` + `CaptureSiteComponent`, `ReinforcementZone` + `ReinforcementZoneComponent`).
 - When two shapes fit, pick the one with fewer types.
+
+## Code Rules
+
+Summary. Reasons, examples and open sites: vault `Rules/CODE_RULES` (read before writing or reviewing C#).
+
+- **Names state the role** in the game, not the pattern. `Orchestrator` = a scene's entry point only. No new `Manager`, `Helper`, `Director`, `Flow` or `Sequence` names. Facades `I<Capability>Facade`; effects `<Effect>Vfx`; screens `XUi` + `XUiController`; AI classes keep `Enemy`.
+- **No magic strings:** keys, mixer parameters, shader properties and addresses are one `const` or `static readonly`, declared once.
+- **Load by type:** no bare `GameObject` contracts and no runtime-built screens or widgets. Prefabs through `LoadComponent<T>` / `BeginPreloadComponent<T>`; spawn with `Instantiate<T>`.
+- **Composition roots register;** creating runtime objects there is a justified exception, not the default.
+- **Unity message methods** (`Awake`, `OnEnable`, `OnDestroy`, …) only set up and tear down the Unity object: no `async`, loading, flow or rules. Logic lives in plain C# (`IInitializable`, `ITickable`).
+- **Gameplay timers read `BattleClock`;** `Time.time` only for visuals, audio, shader sync, telemetry and frame budgets.
+- **`catch`** names a specific exception and states why ignoring it is safe; no empty `catch`.
+- **Order:** prefer contracts that need none; otherwise declare it with `[LifecycleOrder]` + a `LifecycleOrders` constant. Never rely on registration order silently.
+- **No speculative patterns:** a pattern, hook or interface needs a current caller.
+- **The consumer owns the interface,** with only the members it needs (`ISelectableMarkers` → `Battle/Orders/Selection`).
+- **Same actor → same feature folder; classes stay separate** (CCP). Never merge look-alikes that serve different actors.
+- **Plain data leaves the battle:** saves, network messages, telemetry and menu → battle setup carry primitives, enums, `long` ids and Unity value types; never `IEntity`, models or components.
+- **Growing content lives in data,** not enums, for new code.
+- One top-level type per file; statics, enum maps, member order and braces: `Rules/CODE_RULES` → `Conventions`.
 
 ## UI: Model-View-Presenter
 
@@ -190,7 +235,7 @@ Flow: **Data → Model → Component → Entity (mediator)**.
    - `[Inject] private void Construct(...)` only assigns dependencies and calls `SetModel(model)`.
    - `Initialize()` subscribes and registers. `Tick()` only for per-frame work.
    - `Release()` unsubscribes, unregisters and restores visuals, because views are reused. Guard it with `_isReleased` so a second call does nothing.
-   - The entity sees `IXComponent : IComponent`: commands plus events.
+   - The entity sees `IXComponent` (no shared base interface): commands plus events.
 4. **Registration:** give the component its own `EntityBindings` field (an array if there are several). The entity installer (`ShipInstaller`, `SpaceStationInstaller`, `MiningFacilityInstaller`) registers the model, then the component with `EntityFeatureBindings.RegisterComponent` or a shared `EntityFeatureBindings.RegisterX` helper.
    - Register optional features conditionally: `Data.Abilities.Contains(ShipAbilityId.Cloak)`, `LocalPlayer.IsFriendly(Owner)`.
    - `EntityBindings.Injectables` injects every entry for every viewer. Use it for always-present pieces (hardpoints, render state), never for an optional feature.
@@ -203,9 +248,9 @@ Flow: **Data → Model → Component → Entity (mediator)**.
 ##  SOLID and GRASP Standards
 
 - **Single Responsibility:** one reason to change per class. UI follows **UI: Model-View-Presenter**; units follow **Entity Components**.
-- **Dependency Inversion:** depend on interfaces such as `IShipMoveComponent` or `IEndGamePresenter`, not on concrete classes.
-- **High Cohesion:** Keep code belonging to one system, such as Inventory, together in its own namespace and appropriate project folders.
-- **Explicit Dependencies:** Use constructor injection for pure C# classes. Use explicit `[SerializeField]` fields assigned through the Inspector for Unity references. Avoid using `GetComponent`, `GetComponentsInChildren`, `GetComponentInParent`, or related Unity lookup APIs because they create implicit, hidden dependencies.
+- **Interfaces:** add one at a feature boundary or when 2+ implementations exist. A test fake counts only when the real class cannot run in an EditMode test (Unity scene objects, files, network, Steam, wall-clock time). Inside a feature, concrete classes are fine; a one-implementation interface there is a removal candidate, not a pattern to copy.
+- **High Cohesion:** one feature = one folder + one namespace (**Feature Tree and Module Rules**).
+- **Injection:** pure C# uses constructor injection and never names VContainer. `[Inject]` only on MonoBehaviours, as one `[Inject] private void Construct(...)`. Registrations live in installers and `Composition`. Unity references: `[SerializeField]`; lookups: **Explicit Component Binding**.
 - Avoid god objects and oversized manager classes. Prefer focused services and ScriptableObjects for global configuration or shared data.
 - If a class exceeds 200 lines, evaluate and suggest a focused refactor; do not refactor outside the requested scope without approval.
 
@@ -214,7 +259,7 @@ Flow: **Data → Model → Component → Entity (mediator)**.
 Use patterns only when their complexity is justified:
 
 - **Strategy:** Interchangeable behavior, such as distinct AI movement policies.
-- **Observer:** models and components report through C# events or `System.Action`; use UniTask only when the workflow is genuinely asynchronous. Do not use `UnityEvent` in models.
+- **Observer:** models and components report through C# events or `System.Action`; use UniTask only when the workflow is genuinely asynchronous. Never use `UnityEvent`; use `System.Action` or C# events instead.
 - **Factory:** Entity, prefab, or VFX creation when instantiation details should be encapsulated.
 
 ## Entity Communication
@@ -226,13 +271,29 @@ Use patterns only when their complexity is justified:
   - A component may read a sibling through a narrow read-only interface, such as `IWeaponFacing` or `IRadarModelObserver`, but never commands it.
   - Components never use `SetMediator`-style callbacks and never inject their owning entity.
 - **Ship state:** only `ShipOrderRunner` changes ship state. States report `IsComplete` and never switch states themselves.
+- Raycast → entity: Selection resolves the hit collider with one `GetComponentInParent<IViewEntity>()` call (`Battle/Orders/Selection/SelectionQuery`). `IEntityLocator` takes ids and entities, never `Collider` or `RaycastHit`.
+
+## Change Safety
+
+- One commit is move/rename/delete only, or one behaviour change; never both. Move assets through Unity (`AssetDatabase.MoveAsset`) so `.meta` GUIDs stay; never rename serialized fields.
+- Frozen (wire and saves): `*Message` full type names (Mirror ids hash `Type.FullName`; namespaces `EmpireAtWar.Platform.Networking.Messages` and `.Online.Messages` since lobby protocol 5), `UnitRequest.Id` strings, persisted enum ints, enum names used as save folders, replicated-state `Key` strings. Change them only with a `OnlineMatchService.LOBBY_PROTOCOL_VERSION` + app version bump or a save migration.
+- A type rename also updates its load sites: UI prefab address (`CreateUi<T>()` loads by class name), class-name data assets, `[MovedFrom]` on `[SerializeReference]` settings, tool scripts and player-only `#else` code. Rename-safety tests (`Core`): `UiLoadKeyAddressablesTests`, `ClassNameDataAssetAddressablesTests`, `MirrorMessageIdSnapshotTests`, `ShipAbilityCatalogSerializeReferenceTests`.
+
+## Hot Paths
+
+- Jobs, Burst, native containers, struct-of-arrays layouts, batches and pools stay. Never replace them with managed objects, interfaces, events or per-entity calls.
+- A move or rename keeps data layout, schedule site and call frequency. After moving a Burst type to a new namespace, recompile and ask the user for a Burst inspector check.
+- No interface, observer or facade lookup on a batch or per-shot path (`TargetSelectionBatch` queues `WeaponComponent` directly). Hot facades keep their registration position.
+- Order-0 tick callbacks run in registration order: registration changes keep `BattleScopeTickOrderSnapshotTests` (`Composition`; Battle, Survival and Simulation) unchanged.
+- Conditions per optimized unit: vault `Rules/BATTLE_PERFORMANCE_GUIDELINES` → `Refactor conditions`.
 
 ## Unity Constraints & Error Handling
 
 - Use PascalCase for types, methods, properties, and public members.
 - Use `_camelCase` for private fields.
 - **Constant Field Naming Style:** All `const` fields MUST use `UPPER_SNAKE_CASE` (e.g. `const string PREFAB_FOLDER = "...";`, `const float TWEEN_DURATION = 0.1f;` — all uppercase with underscores between words). Never use `PascalCase` or `camelCase` for `const` fields.
-- **Explicit Component Binding:** Avoid using `GetComponent`, `GetComponentsInChildren`, `GetComponentInParent`, `Find`, or `FindObjectOfType`. Use explicit `[SerializeField]` fields assigned through the Inspector or explicit dependency injection instead of implicit component searching.
+- **Explicit Component Binding:** no `GetComponent*`, `TryGetComponent`, `Find` or `FindObjectOfType`; use `[SerializeField]` fields or injection. Exceptions: the Selection raycast lookup (**Entity Communication**), `CachedAssetService` (component of a loaded prefab), `UiClickListener` (button click SFX).
+- Only `BattleOrchestrator` writes `Time.timeScale`.
 - **Avoid Silent Null References:** Never swallow null references, return silent dummy fallbacks, or mask missing mandatory dependencies using null-conditional operators (`?.`). Verify required UI setup and Inspector references in tests instead of adding routine null guards to production UI initialization.
 - **No Constructor Null Guards:** Assign injected constructor dependencies directly (e.g. `_gameModel = gameModel;`). Never add `throw new ArgumentNullException` in constructors, including `?? throw` assignments or explicit `if` checks. Do not substitute `ArgumentNullException.ThrowIfNull`, guard helpers, assertions, or other exceptions for these constructor null guards.
 - Resolve and cache Unity references during initialization, such as `Awake` or `Start`, or inject them explicitly.
@@ -243,15 +304,10 @@ Use patterns only when their complexity is justified:
 
 ## Project Placement Summary
 
-The complete and authoritative placement rules are in the **`PROJECT_ORGANIZATION`** note in the Obsidian Vault. AI agents must read it on demand via the **Obsidian MCP** tool (`vault_read` or `read_note` / `search_notes` for note `"PROJECT_ORGANIZATION"`) before creating, moving, or reorganizing project asset folders. At minimum:
+Read vault `Architecture/PROJECT_ORGANIZATION` (`empire-vault` `read_note`) before creating, moving or reorganizing folders. At minimum:
 
-- Follow a type-first layout under `Assets`.
-- Put visual source assets in `Assets/Art`.
-- Put reusable GameObject configurations in `Assets/Prefabs`.
-- Put project-owned C# in `Assets/Scripts`, preserving the `Components`, `Entities`, `Services`, `Editor`, and `Tests` separation.
-- Put configuration and ScriptableObject data in `Assets/Settings`.
-- Put major core packages in `Assets/Plugins` and other external assets in `Assets/ThirdParty`.
-- Use `Assets/Sandbox` for temporary prototypes and technical tests.
+- Assets are type-first: `Art`, `Audio`, `Prefabs`, `Scenes`, `Settings` (ScriptableObject data). `Assets/Scripts` is feature-first (**Feature Tree and Module Rules**).
+- Major packages in `Assets/Plugins`; other vendor assets in `Assets/ThirdParty`; prototypes in `Assets/Sandbox`; `Assets/Resources` for bootstrap only.
 
 ## UI/UX Recipe Manual
 
@@ -273,14 +329,11 @@ When creating, modifying, or refactoring any UI prefab, component, or view:
 - Unity `[SerializeField]` fields use unprefixed `camelCase` so serialized property names remain stable.
 - Preserve `[Header]` Inspector groups and their member order, including serialized auto-properties. Header grouping takes precedence over type-based field ordering.
 
-## C# File Organization
-
-- Define one top-level type per C# script and name the file exactly after that type. Do not group multiple classes or interfaces in a differently named `*Contracts.cs` file.
-
 ## Test Maintenance With Every Change
 
 - Every agent must review affected tests before finishing a code, prefab, scene, settings, asset, or tooling change. Use the category map below and `Tools/Jenkins/TEST_INVENTORY.md` to locate suites; search tests for changed symbols, serialized fields, asset paths, default values, and behavior contracts. Category membership alone is not enough.
 - Update affected tests, fixtures, mocks, setup, and expected values in the same change when intended behavior or dependencies change. If existing tests remain correct, state which were reviewed and why no update was needed. Running only related tests does not excuse skipping test review or test edits.
+- Tests use the public API. Reflection into private state only in state-corruption safety tests (vault `Rules/RUNTIME_STATE_SAFETY`); convert an older reflection test when its class is refactored.
 - Preserve meaningful assertions. Fix production regressions in production code; change test expectations only when the intended contract changed or the test's assumption is demonstrably wrong. Never delete, ignore, mark explicit, weaken assertions, or bypass the CI gate merely to make a build pass.
 - Never pin tuned balance values in tests. Tests that read shipped data (`Assets/Settings`, unit prefabs) must not assert exact health, shields, damage, DPS, speed, price, build time, capacity, unlock level, ability recovery/damage, income, research multipliers, yaw arcs, hardpoint counts, squadron sizes, or loadout counts. Assert wiring and relationships instead: data matches the prefab (loadout == mounts, member count == fighters), totals follow their formula, values are positive or in a valid range, and design intent holds (leader > wingman, a buff is > 1, a hero has `MaxCount` 1). When behavior depends on a tuned value, read it from the asset rather than repeating the number. Logic tests that build their own inputs may use literal numbers. Patterns and examples: vault `Rules/TEST_GUIDELINES`.
 - Keep scheduler and performance-related correctness tests independent of machine speed: test limits, ordering, and eventual completion; do not assume a fixed number of cheap operations will consume a wall-clock budget.
@@ -330,22 +383,22 @@ Run the tests for the areas a change touches, not the whole suite. Every EditMod
 
 | Changed path | Categories |
 |---|---|
-| `Battle/Map` (except `CaptureSites`, `Capture`, `Zones`) | `Map`; plus `MapGeneration` (explicit) when map generation changes |
+| `Battle/Map` (except `Areas`, `Capture`, `CaptureSites`, `Zones`) | `Map`; plus `MapGeneration` (explicit) when map generation changes |
 | `Battle/Navigation`, `Battle/Map/Areas`, `Battle/Map/SpawnFacingService` | `Navigation`; `NavigationExhaustive` only on explicit user request |
 | `Battle/Combat`, `Battle/Entities/Shared` (`CombatModifiers`), `Core/Pooling` | `Combat` |
-| `Battle/Health` | `Health` |
+| `Battle/Health`, `Ui/Hud/UnitOverlays` | `Health` |
 | `Battle/Entities/Ships`, `Battle/Entities/SpaceStations`, `Battle/Entities/DefendPlatforms`, `Editor/Ship` | `Ships` |
 | `Battle/Entities/Squadrons`, `Battle/Entities/Shared/Markers`, `Editor/Squadron` | `Squadrons` |
 | `Battle/Abilities`, `Entities/Cheats`, `Services/Cheats` | `Abilities` |
-| `Battle/Map/Capture`, `Battle/Map/CaptureSites`, `Battle/Map/Zones`, `Editor/CaptureSites` | `Capture` |
-| `Battle/Economy`, `Battle/Entities/MiningFacilities`, `Battle/Entities/Structures` | `Economy` |
-| `Battle/EnemyAi`, `Services/Enemy`, `Editor/AI` | `EnemyAi` |
+| `Battle/Map/Capture`, `Battle/Map/CaptureSites`, `Battle/Map/Zones`, `Ui/Hud/Map` (capture-site build screen), `Editor/CaptureSites` | `Capture` |
+| `Battle/Economy`, `Battle/Entities/MiningFacilities`, `Battle/Entities/Structures`, `Ui/Hud/Economy` | `Economy` |
+| `Battle/EnemyAi`, `Editor/AI` | `EnemyAi` |
 | `Battle/Vision` | `Vision` |
 | `Battle/Orders`, `Ui/Hud/Orders`, `Entities/CinematicCamera`, `Platform/Input`, `Platform/Camera`, `Ui/Base/ISkirmishUiRoute` | `BattleInput` |
-| `Ui` (except `Ui/Hud/Orders`), `Battle/Entities/Shared/Rendering`, `Tutorial` (no `Tutorial` category until a fixture exists), `Platform/Settings` | `Ui` |
+| `Ui` (except `Ui/Hud/Orders`), `Battle/Entities/Shared/Rendering`, `Tutorial` (no `Tutorial` category until a fixture exists), `Platform/Settings`, `Platform/Graphics` | `Ui` |
 | `Platform/Audio` | `Audio` |
 | `Platform/Networking` | `Networking` |
-| `Battle/Flow`, `Battle/Players`, `Ui/Menu/Saves`, `Platform/Saves`, `Platform/Assets` | `GameFlow` |
+| `Battle/Flow`, `Battle/Players`, `Ui/Hud/Flow`, `Ui/Menu/Saves`, `Platform/Saves`, `Platform/Assets` | `GameFlow` |
 | `Editor/Balance`, ship/squadron balance data in `Assets/Settings` | `Balance` |
 | `Editor/BattleSimulator` | `Simulation` |
 | `Core`, `Platform/Assets`, `Platform/Diagnostics`, `Platform/Scenes`, `Battle/Entities/Shared`, `Composition`, other shared infrastructure | `Core` |
