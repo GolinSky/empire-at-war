@@ -4,13 +4,6 @@ using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Battle.Economy
 {
-    public interface IEconomyModelObserver : IModelObserver
-    {
-        event Action<float> OnMoneyChanged;
-
-        float Money { get; }
-    }
-
     public class EconomyModel : Model, IEconomyModelObserver
     {
         private float _money;

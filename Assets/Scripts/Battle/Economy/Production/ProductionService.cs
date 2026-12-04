@@ -8,15 +8,6 @@ using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Battle.Economy
 {
-    public interface IProductionService
-    {
-        bool ForceUpgradeStation();
-
-        void TryPurchaseUnit(UnitRequest unitRequest);
-
-        void CancelBuilding(string id);
-    }
-
     public class ProductionService : IProductionService, IInitializable, ILateDisposable,
         IStationIncomeProvider, IObserver<ISelectionSubject>, ITickable
     {
