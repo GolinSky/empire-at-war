@@ -211,7 +211,7 @@ Summary. Reasons, examples and open sites: vault `Rules/CODE_RULES` (read before
 - **Same actor → same feature folder; classes stay separate** (CCP). Never merge look-alikes that serve different actors.
 - **Plain data leaves the battle:** saves, network messages, telemetry and menu → battle setup carry primitives, enums, `long` ids and Unity value types; never `IEntity`, models or components.
 - **Growing content lives in data,** not enums, for new code.
-- One top-level type per file; statics, enum maps, member order and braces: `Rules/CODE_RULES` → `Conventions`.
+- One top-level type per file; a generic and a non-generic type with the same name may share the file named after the non-generic type (`Controllers.cs`, `UnitRequest.cs`). Statics, enum maps, member order and braces: `Rules/CODE_RULES` → `Conventions`.
 
 ## UI: Model-View-Presenter
 
