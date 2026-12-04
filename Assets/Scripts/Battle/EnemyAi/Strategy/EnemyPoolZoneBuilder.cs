@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.SpaceStations;
@@ -77,7 +78,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <param name="origin">Where the pool stands; ships on the way from it to a zone defend that zone.</param>
         internal IReadOnlyList<EnemyZoneObjective> CollectPoolZones(Vector3 home, float speed, Vector3? origin = null)
         {
-            _teamPicture.EnsureRefreshed(Time.time);
+            _teamPicture.EnsureRefreshed(BattleClock.CurrentElapsed);
             _capture.ReservedCaptureObjectives = null;
             _capture.CollectCaptureObjectives();
             PlayerId focusEnemy = _targets.FindFocusEnemy(home);
@@ -97,7 +98,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             AddKeptZoneCandidates(home);
             _zoneObjectives.Collect(_zoneCandidates, _zonePriorities, home, speed, _targets.IsNearHostileBaseCheck);
             AddRouteDefenders(origin ?? home);
-            ApplyZonePlans(focusEnemy, speed, Time.time);
+            ApplyZonePlans(focusEnemy, speed, BattleClock.CurrentElapsed);
             return _zoneObjectives.Objectives;
         }
 

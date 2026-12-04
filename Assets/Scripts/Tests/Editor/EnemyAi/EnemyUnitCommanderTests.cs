@@ -450,9 +450,9 @@ namespace EmpireAtWar.Tests.Editor
             locator.AddEntity(centreMine);
             locator.AddEntity(outerMine);
             intel.Get(owner.Team).ReportMine(new HostileSighting(centreMine.Id, default, centreMine.Owner,
-                new FormationPoint(0f, 200f), 100f, 0f, 1f, Time.time));
+                new FormationPoint(0f, 200f), 100f, 0f, 1f, BattleClock.CurrentElapsed));
             intel.Get(owner.Team).ReportMine(new HostileSighting(outerMine.Id, default, outerMine.Owner,
-                new FormationPoint(0f, 300f), 100f, 0f, 1f, Time.time));
+                new FormationPoint(0f, 300f), 100f, 0f, 1f, BattleClock.CurrentElapsed));
             Dictionary<ISquadronFacade, CommandedSquadron> tracked = commander.Assignments.Squadrons;
             for (int i = 0; i < 3; i++)
             {
@@ -660,7 +660,7 @@ namespace EmpireAtWar.Tests.Editor
                 var battleState = new ReplayNotifier<BattleState>(BattleState.Running);
                 var intel = new TeamIntelRegistry();
                 intel.Get(owner.Team).ReportMine(new HostileSighting(mine.Id, default, mine.Owner,
-                    new FormationPoint(0f, 300f), 100f, 0f, 1f, Time.time));
+                    new FormationPoint(0f, 300f), 100f, 0f, 1f, BattleClock.CurrentElapsed));
                 var commander = new EnemySquadronCommander(Array.Empty<IEnemyCaptureObjectiveSource>(),
                     new ZoneSource(roster, -1, zoneCentre), locator, roster, forces, catalog, new ScoutPlacement(), intel,
                     owner, null, null, battleState, snapshot, new EnemyAiScheduler(battleState),
@@ -754,7 +754,7 @@ namespace EmpireAtWar.Tests.Editor
                 var intel = new TeamIntelRegistry();
                 if (attacked)
                     intel.Get(owner.Team).Report(new HostileSighting(40, UnitTypeId.Ship(ShipType.Venator),
-                        TestPlayers.Human, new FormationPoint(near.x, near.z), 100f, 0f, 1f, Time.time));
+                        TestPlayers.Human, new FormationPoint(near.x, near.z), 100f, 0f, 1f, BattleClock.CurrentElapsed));
                 var zones = new ZoneSource(roster, -1, far, near);
                 var battleState = new ReplayNotifier<BattleState>(BattleState.Running);
                 var commander = new EnemySquadronCommander(Array.Empty<IEnemyCaptureObjectiveSource>(), zones,
@@ -1134,19 +1134,19 @@ namespace EmpireAtWar.Tests.Editor
                 try
                 {
                     gatherer.RegisterPlayer(owner);
-                    gatherer.GatherAll(Time.time);
+                    gatherer.GatherAll(BattleClock.CurrentElapsed);
                     Assert.That(registry.Get(owner.Team).Sightings, Is.Empty);
 
-                    float lastSeen = Time.time - 5f;
+                    float lastSeen = BattleClock.CurrentElapsed - 5f;
                     registry.Get(owner.Team).Report(new HostileSighting(target.Id,
                         UnitTypeId.Ship(ShipType.Venator), TestPlayers.Human,
                         new FormationPoint(100f, 0f), 1f, 0f, 1f, lastSeen));
-                    gatherer.GatherAll(Time.time);
+                    gatherer.GatherAll(BattleClock.CurrentElapsed);
                     Assert.That(registry.Get(owner.Team).Sightings.Single().SeenAt, Is.EqualTo(lastSeen));
                     Assert.That(registry.Get(owner.Team).Sightings.Single().Position.X, Is.EqualTo(100f));
 
                     target.Modifiers.SetCloaked(false);
-                    gatherer.GatherAll(Time.time);
+                    gatherer.GatherAll(BattleClock.CurrentElapsed);
                     Assert.That(registry.Get(owner.Team).Sightings.Count, Is.EqualTo(1));
                     Assert.That(registry.Get(owner.Team).Sightings.Single().Position.X, Is.Zero);
                 }
@@ -2011,7 +2011,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 var station = new FakeEntity(new FakeHealthModel(stationView.transform), TestPlayers.Enemy, 3);
                 var pressure = new EnemyStationPressureTracker();
-                pressure.Update(station.Id, 100f, 100f, Time.time, station.Id);
+                pressure.Update(station.Id, 100f, 100f, BattleClock.CurrentElapsed, station.Id);
                 pressure.ObserveThreatPosition(0f, 0f, 2000f);
                 var orders = new FakeOrderService();
                 var context = Context(new IShipEntity[] { first, second }, ownBase: station, stationPressure: pressure);
@@ -2046,8 +2046,8 @@ namespace EmpireAtWar.Tests.Editor
             {
                 var station = new FakeEntity(new FakeHealthModel(stationView.transform), TestPlayers.Enemy, 10);
                 var pressure = new EnemyStationPressureTracker();
-                pressure.Update(station.Id, 100f, 100f, Time.time);
-                pressure.Update(station.Id, 99f, 100f, Time.time, station.Id);
+                pressure.Update(station.Id, 100f, 100f, BattleClock.CurrentElapsed);
+                pressure.Update(station.Id, 99f, 100f, BattleClock.CurrentElapsed, station.Id);
                 var orders = new FakeOrderService();
                 var executor = new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance);
                 var decision = new EnemyStrategicDecision(state: EnemyStrategicState.DefendBase,
@@ -2080,8 +2080,8 @@ namespace EmpireAtWar.Tests.Editor
             {
                 var station = new FakeEntity(new FakeHealthModel(stationView.transform), TestPlayers.Enemy, 10);
                 var pressure = new EnemyStationPressureTracker();
-                pressure.Update(station.Id, 100f, 100f, Time.time);
-                pressure.Update(station.Id, 99f, 100f, Time.time, station.Id);
+                pressure.Update(station.Id, 100f, 100f, BattleClock.CurrentElapsed);
+                pressure.Update(station.Id, 99f, 100f, BattleClock.CurrentElapsed, station.Id);
                 var orders = new FakeOrderService();
                 var executor = new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance);
                 var decision = new EnemyStrategicDecision(state: EnemyStrategicState.DefendBase,
@@ -2116,8 +2116,8 @@ namespace EmpireAtWar.Tests.Editor
                 stationView.transform.position = Vector3.left * 1000f;
                 var station = new FakeEntity(new FakeHealthModel(stationView.transform), TestPlayers.Enemy, 2);
                 var pressure = new EnemyStationPressureTracker();
-                pressure.Update(station.Id, 100f, 100f, Time.time);
-                pressure.Update(station.Id, 99f, 100f, Time.time, station.Id);
+                pressure.Update(station.Id, 100f, 100f, BattleClock.CurrentElapsed);
+                pressure.Update(station.Id, 99f, 100f, BattleClock.CurrentElapsed, station.Id);
                 if (hasBearing) pressure.ObserveThreatPosition(-1000f, 0f, 4000f);
                 var orders = new FakeOrderService();
                 var executor = new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance);
@@ -2611,7 +2611,7 @@ namespace EmpireAtWar.Tests.Editor
                 {
                     Vector3 position = entity.GetFacade<IEntityTransformFacade>().Transform.position;
                     intel.Get(owner.Team).Report(new HostileSighting(entity.Id, entity.UnitTypeId, entity.Owner,
-                        new FormationPoint(position.x, position.z), entity.Health().Hull, 0f, 1f, Time.time));
+                        new FormationPoint(position.x, position.z), entity.Health().Hull, 0f, 1f, BattleClock.CurrentElapsed));
                 }
             }
             finally
@@ -3081,7 +3081,7 @@ namespace EmpireAtWar.Tests.Editor
                 void Report(FakeEntity hostile) => registry.Get(owner.Team).Report(new HostileSighting(hostile.Id,
                     hostile.UnitTypeId, hostile.Owner, new FormationPoint(
                         hostile.Status is IEntityTransformFacade body ? body.Transform.position.x : 0f, 0f),
-                    1f, 1f, 1f, Time.time));
+                    1f, 1f, 1f, BattleClock.CurrentElapsed));
                 foreach (FakeEntity hostile in new[] { wing, ship })
                 {
                     locator.AddEntity(hostile);
@@ -3149,7 +3149,7 @@ namespace EmpireAtWar.Tests.Editor
                 if (!damagedRecently)
                     registry.Get(owner.Team).Report(new HostileSighting(attacker.Id,
                         UnitTypeId.Ship(ShipType.Venator), attacker.Owner,
-                        new FormationPoint(attackerView.transform.position.x, 0f), 1f, 1f, 1f, Time.time));
+                        new FormationPoint(attackerView.transform.position.x, 0f), 1f, 1f, 1f, BattleClock.CurrentElapsed));
                 UnitCombatProfileCatalog catalog = new UnitCombatProfileCatalog(null, null, null, null);
                 Dictionary<UnitTypeId, UnitCombatProfile> profiles =
                     (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
@@ -3160,9 +3160,9 @@ namespace EmpireAtWar.Tests.Editor
                 var pressure = new EnemyStationPressureTracker();
                 if (damagedRecently)
                 {
-                    pressure.Update(station.Id, 2f, 2f, Time.time - 1f);
+                    pressure.Update(station.Id, 2f, 2f, BattleClock.CurrentElapsed - 1f);
                     stationHealth.Shields = 0f;
-                    pressure.Update(station.Id, 1f, 2f, Time.time);
+                    pressure.Update(station.Id, 1f, 2f, BattleClock.CurrentElapsed);
                 }
                 EnemyStrategicContextBuilder builder = CreateContextBuilder(
                     null, null, Array.Empty<IEnemyCaptureObjectiveSource>(), locator, null, roster, catalog,
@@ -3209,7 +3209,7 @@ namespace EmpireAtWar.Tests.Editor
             var intel = new HostileIntelModel();
             if (known)
                 intel.Report(new HostileSighting(1, UnitTypeId.Ship(ShipType.Venator), TestPlayers.Human,
-                    default, 100f, 0f, 1f, Time.time));
+                    default, 100f, 0f, 1f, BattleClock.CurrentElapsed));
             var strategic = new List<EnemyCaptureObjective>();
             var squadrons = new EnemySquadronCaptureAssignments();
 
@@ -3726,7 +3726,7 @@ namespace EmpireAtWar.Tests.Editor
             var zones = (IReinforcementZoneSource)typeof(EnemyStrategicContextBuilder)
                 .GetField("_zones", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(builder);
             zones.Zones[0].Restore(TestPlayers.Enemy, PlayerId.None, 0f, false);
-            RefreshTeamPicture(builder, Time.time);
+            RefreshTeamPicture(builder, BattleClock.CurrentElapsed);
             planner.Reconcile(ships);
             planner.Allocate(ships, new HashSet<string>(), stationPressure: false);
 
@@ -3797,7 +3797,7 @@ namespace EmpireAtWar.Tests.Editor
                 new EntityLocator(), null, roster, null, new TeamIntelRegistry(), null,
                 roster.Get(TestPlayers.Enemy), null, new TestHazards(), zones, null, pressure, null);
             Vector3 staging = Vector3.forward * 2000f;
-            float now = Time.time;
+            float now = BattleClock.CurrentElapsed;
             builder.TeamCooperation.PublishStrike(TestPlayers.Enemy, CombatForce(100f, 10f), PlayerId.None,
                 Vector3.zero, true, now);
             builder.TeamCooperation.RequestZoneStrike(TestPlayers.SecondEnemy, "zone:1", Vector3.zero, staging,
@@ -3876,7 +3876,7 @@ namespace EmpireAtWar.Tests.Editor
                 .Add(weak);
             Assert.That(builder.TryBuildShipForce(weak, builder.Group.OwnForce), Is.True);
 
-            EnemyCaptureObjective objective = SelectCapture(builder, Time.time);
+            EnemyCaptureObjective objective = SelectCapture(builder, BattleClock.CurrentElapsed);
 
             Assert.That(objective, Is.Null);
         }
@@ -3901,7 +3901,7 @@ namespace EmpireAtWar.Tests.Editor
             var intel = new TeamIntelRegistry();
             if (defended)
                 intel.Get(roster.Get(TestPlayers.Enemy).Team).Report(new HostileSighting(4, type, TestPlayers.Human,
-                    new FormationPoint(0f, 0f), 100f, 0f, 1f, Time.time));
+                    new FormationPoint(0f, 0f), 100f, 0f, 1f, BattleClock.CurrentElapsed));
             // Candidates are already inside the zone; no navigation, station, raid or retreat query is needed.
             // The planner also asks for the home station and zone, so its fixture has production and a zone system.
             var builder = CreateContextBuilder(new ShipService(), forPlanner ? new WithdrawalZones() : null, withMine
@@ -4295,7 +4295,7 @@ namespace EmpireAtWar.Tests.Editor
                 if (knownDefender)
                     intel.Get(roster.Get(TestPlayers.Enemy).Team).Report(new HostileSighting(500,
                         UnitTypeId.Ship(ShipType.Venator), TestPlayers.Human, new FormationPoint(0f, 0f), 100f, 0f, 1f,
-                        Time.time));
+                        BattleClock.CurrentElapsed));
                 var builder = CreateContextBuilder(
                     new ShipService(), new WithdrawalZones(), Array.Empty<IEnemyCaptureObjectiveSource>(),
                     entities, gameData, roster, catalog,
@@ -4305,7 +4305,7 @@ namespace EmpireAtWar.Tests.Editor
                 var ownShipsField = builder.Group.OwnShips;
                 ownShipsField.AddRange(ships);
 
-                EnemyCaptureObjective selected = SelectCapture(builder, Time.time);
+                EnemyCaptureObjective selected = SelectCapture(builder, BattleClock.CurrentElapsed);
 
                 Assert.That(selected == null, Is.EqualTo(knownDefender),
                     "Presence alone never blocks the centre; an outmatching defender makes the group gather.");
@@ -4416,7 +4416,7 @@ namespace EmpireAtWar.Tests.Editor
             if (ownBase != null && stationPressure == null)
             {
                 stationPressure = new EnemyStationPressureTracker();
-                stationPressure.Update(ownBase.Id, 100f, 100f, Time.time, defenseTarget == null ? 0 : defenseTarget.Id);
+                stationPressure.Update(ownBase.Id, 100f, 100f, BattleClock.CurrentElapsed, defenseTarget == null ? 0 : defenseTarget.Id);
                 if (defenseTarget != null)
                 {
                     Vector3 threat = defenseTarget.GetFacade<IEntityTransformFacade>().Transform.position;

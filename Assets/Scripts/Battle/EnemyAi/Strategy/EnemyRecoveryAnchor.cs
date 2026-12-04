@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Combat;
 using System;
@@ -134,7 +135,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (IsActive && _stationLost && BlocksPlacement(_map.GetStationPosition(_owner.Id), LostHomeRadius()))
                 return false;
 
-            float now = Time.time;
+            float now = BattleClock.CurrentElapsed;
             foreach (HostileSighting sighting in _intel.Sightings)
             {
                 if (!_roster.IsHostile(_owner.Id, sighting.Owner) || _intel.GetConfidence(sighting, now) <= 0f) continue;
@@ -179,7 +180,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             float nearest = float.PositiveInfinity;
             foreach (HostileSighting sighting in _intel.Sightings)
-                if (_roster.IsHostile(_owner.Id, sighting.Owner) && _intel.GetConfidence(sighting, Time.time) > 0f)
+                if (_roster.IsHostile(_owner.Id, sighting.Owner) && _intel.GetConfidence(sighting, BattleClock.CurrentElapsed) > 0f)
                     nearest = Mathf.Min(nearest, Distance(position, ToVector(sighting.Position)));
             IReadOnlyList<AiWorldSnapshot.Entry> bases = _worldSnapshot.Bases;
             for (int i = 0; i < bases.Count; i++)

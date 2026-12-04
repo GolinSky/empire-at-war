@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Flow;
 using System;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
@@ -126,7 +127,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         internal void IssuePatrolOrder(ISquadronFacade wing)
         {
-            float now = Time.time;
+            float now = BattleClock.CurrentElapsed;
             CollectSeenShips(now);
             if (_beacon is Vector3 held && (now >= _beaconUntil || !IsBeaconSafe(held))) _beacon = null;
             if (_beacon == null && SeesHostileShip(wing.WorldPosition) &&

@@ -204,7 +204,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool TryTakeReinforcementDrop(out Vector3 point)
         {
             point = _dropRequest;
-            if (Time.time >= _dropRequestUntil) return false;
+            if (BattleClock.CurrentElapsed >= _dropRequestUntil) return false;
             _dropRequestUntil = float.NegativeInfinity;
             return true;
         }
@@ -460,7 +460,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             using (PATROL_SAMPLE_MARKER.Auto())
 #endif
-                _patrol.Sample(Time.time);
+                _patrol.Sample(BattleClock.CurrentElapsed);
             _ships.Clear();
             foreach (IShipEntity ship in _shipService.Ships)
                 if (ship.Owner == _owner.Id &&
@@ -506,7 +506,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             using (BUILD_GROUP_MARKER.Auto())
 #endif
-                group.Evaluate(_reservedCaptureObjectives, Time.time);
+                group.Evaluate(_reservedCaptureObjectives, BattleClock.CurrentElapsed);
             _contextBuilder.TeamCooperation.AddReservations(_owner.Id, _reservedCaptureObjectives);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             using (EXECUTOR_MARKER.Auto())
@@ -523,7 +523,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             RequestReinforcementDrop(group);
             NoteFleetTimeToLoss(group);
-            if (group.TryTakeOrderReport(Time.time, out int orders))
+            if (group.TryTakeOrderReport(BattleClock.CurrentElapsed, out int orders))
                 EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "groupOrders", FormattableString.Invariant(
                     $"group={group.Id};orders={orders};ships={group.Ships.Count};state={group.Decision.State};seconds={EnemyShipTaskGroup.ORDER_REPORT_INTERVAL:F0}"));
             _cycleBodyCount += group.Executor.BodyCount;
@@ -544,9 +544,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void RequestReinforcementDrop(EnemyShipTaskGroup group)
         {
             // A last stand lands every ship at its gather point instead.
-            if (_taskGroups.IsLastStand || !group.TryRequestReinforcementDrop(Time.time, out Vector3 point)) return;
+            if (_taskGroups.IsLastStand || !group.TryRequestReinforcementDrop(BattleClock.CurrentElapsed, out Vector3 point)) return;
             _dropRequest = point;
-            _dropRequestUntil = Time.time + DROP_REQUEST_SECONDS;
+            _dropRequestUntil = BattleClock.CurrentElapsed + DROP_REQUEST_SECONDS;
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "reinforcementDrop", FormattableString.Invariant(
                 $"group={group.Id};request=({point.x:F0} {point.z:F0})"));
         }
@@ -606,7 +606,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 #endif
             {
                 PruneDeadShips(_ships);
-                _taskGroups.Allocate(_ships, _reservedCaptureObjectives, _cycleHasPressure, Time.time);
+                _taskGroups.Allocate(_ships, _reservedCaptureObjectives, _cycleHasPressure, BattleClock.CurrentElapsed);
             }
             if (_contextBuilder.TryFindScuttleShip(_ships, out GameEntity scuttled)) Scuttle(scuttled);
             _contextBuilder.TeamCooperation.PublishReservations(_owner.Id, _reservedCaptureObjectives);
@@ -725,7 +725,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyAiTelemetry.RecordDecision(_owner.Id, _owner.Faction, hasChanged, decision, LastSnapshot,
                 bodyCount, rallyingCount, _lastContext,
                 _actionReason,
-                _recoveryStartedAt < 0f ? 0f : Time.time - _recoveryStartedAt);
+                _recoveryStartedAt < 0f ? 0f : BattleClock.CurrentElapsed - _recoveryStartedAt);
             if (!hasChanged)
             {
                 return;

@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
@@ -62,7 +63,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal void AssessThreats()
         {
             PlayerId self = _owner.Id;
-            float now = Time.time;
+            float now = BattleClock.CurrentElapsed;
             _ownShipPositions.Clear();
             IReadOnlyList<AiWorldSnapshot.Entry> owned = _worldSnapshot.GetOwnedUnits(self);
             for (int i = 0; i < owned.Count; i++)

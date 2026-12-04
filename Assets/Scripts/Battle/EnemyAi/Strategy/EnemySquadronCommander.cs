@@ -183,7 +183,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             PeriodicDiagnostics.Record();
             using var marker = PeriodicDiagnostics.Marker.Auto();
 #endif
-            _patrol.Sample(Time.time);
+            _patrol.Sample(BattleClock.CurrentElapsed);
             TrackOwnedSquadrons();
             Decide();
             _orderBuffer.Clear();
@@ -381,7 +381,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (EnemyWingGroup group in outerGroups)
                 if (group.Zone != null && group.Members.Contains(squadron) &&
                     EnemyZoneGeometry.IsInZone(group.Zone, squadron.WorldPosition))
-                    group.ZoneDeaths.Add(Time.time);
+                    group.ZoneDeaths.Add(BattleClock.CurrentElapsed);
             if (squadron == _assignments.PatrolWing) _wingPatrol.ReleasePatrolWing("lost");
             _assignments.BomberHolds.Remove(squadron);
             _assignments.BomberStrikes.Remove(squadron);

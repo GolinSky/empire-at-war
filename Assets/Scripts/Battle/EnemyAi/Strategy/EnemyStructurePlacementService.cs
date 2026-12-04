@@ -163,7 +163,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (_recovery.IsActive) return true;
                 if (!TryGetStationCenter(out Vector3 centre) ||
-                    Time.time < _baseLostAt + EnemyShipTaskGroupPlanner.TURTLE_SECONDS) return false;
+                    BattleClock.CurrentElapsed < _baseLostAt + EnemyShipTaskGroupPlanner.TURTLE_SECONDS) return false;
                 PrepareSearch();
                 return !_threats.HasThreatWithin(centre.x, centre.z, MINER_HOSTILE_RANGE);
             }
@@ -378,7 +378,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void RecordDefenseBlocked(bool allowExtra)
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            if (!Application.isPlaying || Time.time < _nextDefenseBlockedReport) return;
+            if (!Application.isPlaying || BattleClock.CurrentElapsed < _nextDefenseBlockedReport) return;
             ReinforcementZone centre = EnemyZoneGeometry.GetCentre(_zoneSource.Zones);
             foreach (ReinforcementZone zone in _zoneSource.Zones)
             {
@@ -405,7 +405,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
                 EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "defensePlacementBlocked",
                     FormattableString.Invariant($"zone=({zone.Center.x:F1} {zone.Center.z:F1});main={zone.IsMain};capturable={zone.IsCapturable};platforms={platforms};limit={limit};firstRing={firstRadius:F1};candidates={RING_COUNT * POSITIONS_PER_RING};outOfBounds={outOfBounds};notVisible={notVisible};blocked={blocked};excluded={excluded};unsafe={unsafePositions};occupied={occupied}"));
-                _nextDefenseBlockedReport = Time.time + DEFENSE_BLOCKED_REPORT_INTERVAL;
+                _nextDefenseBlockedReport = BattleClock.CurrentElapsed + DEFENSE_BLOCKED_REPORT_INTERVAL;
             }
 #endif
         }
@@ -659,7 +659,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _trackedBase.Status.IsDestroyed)
             {
                 _lostBases.Add(_trackedBaseCenter);
-                _baseLostAt = Time.time;
+                _baseLostAt = BattleClock.CurrentElapsed;
                 InvalidateSearches();
                 _hasPlacement = false;
             }

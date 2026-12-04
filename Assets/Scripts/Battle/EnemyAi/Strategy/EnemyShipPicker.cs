@@ -125,7 +125,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             // Counters answer what the team has seen of the enemy, not the whole hidden map; an armada that threatens a
             // team asset and outmatches the fleet is answered alone, so new ships are bought to beat it.
             if (!_stateProvider.TryCopyOutmatchingArmada(_hostileForce))
-                _forceBuilder.BuildKnown(_hostileForce, _intel, Time.time, sighting => true);
+                _forceBuilder.BuildKnown(_hostileForce, _intel, BattleClock.CurrentElapsed, sighting => true);
             // A fleet that dies fast with no station pressure buys like a critical station: what arrives in time.
             bool fleetEmergency = _stateProvider.TryGetFleetEmergency(out float fleetTimeToLoss, out _);
             bool emergency = _stationPressure.IsStationCritical || fleetEmergency;
@@ -392,7 +392,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             if (shipCount < SAVING_MIN_SHIPS || _enemyStructurePlacementService.IsRecovering) return false;
             PlayerId self = _owner.Id;
-            _forceBuilder.BuildKnown(_hostileForce, _intel, Time.time, sighting => true);
+            _forceBuilder.BuildKnown(_hostileForce, _intel, BattleClock.CurrentElapsed, sighting => true);
             _forceBuilder.Build(_ownForce, entity => entity.Owner == self, _liveUnitCounts);
             return CombatMatchup.Advantage(_ownForce, _hostileForce) >= SAVING_MIN_ADVANTAGE;
         }

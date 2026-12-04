@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Health;
 using System;
 using EmpireAtWar.Battle.Combat;
@@ -150,7 +151,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal void FillTargetDefenders(Vector3 target, ForceComposition defenders)
         {
             _ratedTarget = target;
-            _forceBuilder.BuildKnown(defenders, _intel, Time.time, _includeTargetDefender);
+            _forceBuilder.BuildKnown(defenders, _intel, BattleClock.CurrentElapsed, _includeTargetDefender);
             EnemyStructureScan.AddArmedStructures(defenders, _worldSnapshot, _playerRoster, _vision,
                 _forceBuilder, _intel, _owner.Id, target, EnemyZoneObjectiveCollector.DEFENDER_REACH);
         }
@@ -253,7 +254,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             FillTargetDefenders(best.Position, _raidDefenders);
             if (CombatMatchup.Advantage(_raidForce, _raidDefenders) < EVEN_FIGHT) return;
             var sighting = new HostileSighting(best.Id, default, best.Owner, ToPoint(best.Position),
-                best.Entity.Health().Hull, best.Entity.Health().Shields, 1f, Time.time);
+                best.Entity.Health().Hull, best.Entity.Health().Shields, 1f, BattleClock.CurrentElapsed);
             foreach (ISquadronFacade wing in _raidWings) _assignments.Raids.Add(wing, sighting);
         }
 

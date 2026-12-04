@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
@@ -69,7 +70,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         public GameEntity FindStrikeTarget(GameEntity previous)
         {
-            float now = Time.time;
+            float now = BattleClock.CurrentElapsed;
             GameEntity closest = null;
             float closestDistance = LOCAL_ENGAGEMENT_RADIUS;
             foreach (HostileSighting sighting in _intel.Sightings)

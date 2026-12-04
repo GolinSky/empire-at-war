@@ -111,7 +111,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
             foreach (HostileSighting sighting in _intel.Sightings)
             {
-                if (_reportedCapitals.Contains(sighting.EntityId) || _intel.GetConfidence(sighting, Time.time) <= 0f) continue;
+                if (_reportedCapitals.Contains(sighting.EntityId) || _intel.GetConfidence(sighting, _clock.Elapsed) <= 0f) continue;
                 ShipClass shipClass = _profiles.Get(sighting.UnitTypeId).ShipClass;
                 if (shipClass is not (ShipClass.Capital or ShipClass.BattleCruiser or ShipClass.Dreadnought)) continue;
                 if (Emit(TacticalMarkerType.Look, ToVector(sighting.Position), sighting.EntityId))
@@ -152,7 +152,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool HasThreatAt(Vector3 point)
         {
             foreach (HostileSighting sighting in _intel.Sightings)
-                if (_intel.GetConfidence(sighting, Time.time) > 0f && AllyAiMarkerRange.Near(ToVector(sighting.Position), point)) return true;
+                if (_intel.GetConfidence(sighting, _clock.Elapsed) > 0f && AllyAiMarkerRange.Near(ToVector(sighting.Position), point)) return true;
             return false;
         }
 
@@ -161,7 +161,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             point = target.GetFacade<IEntityTransformFacade>().Transform.position;
             if (_vision.IsVisible(_owner.Id, target)) return true;
             foreach (HostileSighting sighting in _intel.Sightings)
-                if (sighting.EntityId == target.Id && _intel.GetConfidence(sighting, Time.time) > 0f)
+                if (sighting.EntityId == target.Id && _intel.GetConfidence(sighting, _clock.Elapsed) > 0f)
                 { point = ToVector(sighting.Position); return true; }
             point = default;
             return false;

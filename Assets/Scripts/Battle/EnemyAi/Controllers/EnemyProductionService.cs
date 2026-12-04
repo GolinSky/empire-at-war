@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Health;
 using System;
 using EmpireAtWar.Battle.Combat;
@@ -247,11 +248,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             _aiState.ReportReinforcementBudget(GetReinforcementBudget());
             if (!defendHome) _deployment.DropHeldReinforcement();
             bool hasStation = _productionAccess.TryGetProductionBase(out var station);
-            if (Time.time >= _stationTelemetryAt || hasStation != _hadStation)
+            if (BattleClock.CurrentElapsed >= _stationTelemetryAt || hasStation != _hadStation)
             {
                 EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "station",
                     hasStation ? $"entity={station.Id};hull={station.Health().Hull};shields={station.Health().Shields};defendHome={defendHome};secondLevel={(_secondStation.IsBuilt ? _secondStation.CurrentLevel : 0)}" : "No living production station.");
-                _stationTelemetryAt = Time.time + 15f;
+                _stationTelemetryAt = BattleClock.CurrentElapsed + 15f;
                 _hadStation = hasStation;
             }
             AdvanceBuilds(Time.deltaTime, defendHome);
@@ -349,10 +350,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 bool hasHeldReserve = HasHeldShipReserve();
                 bool hasCapitalBuilding = HasAssaultCapitalBuilding();
                 if (hasHeldReserve && hasCapitalBuilding)
-                    _assaultWavePlanUntil = Time.time + EnemyDeploymentRules.ASSAULT_WAVE_INTERVAL;
+                    _assaultWavePlanUntil = BattleClock.CurrentElapsed + EnemyDeploymentRules.ASSAULT_WAVE_INTERVAL;
                 // At the unit cap no assault capital fits, so there is nothing to wait for: the plan counts as met (W33).
                 Model.HasAssaultReinforcementPlan = !AssaultCapitalFits() || hasCapitalBuilding &&
-                    (hasHeldReserve || assault && Time.time < _assaultWavePlanUntil);
+                    (hasHeldReserve || assault && BattleClock.CurrentElapsed < _assaultWavePlanUntil);
             }
             bool holdReserve = _productionAccess.CanProduce && (defendHome || _aiState.HoldFinishedReinforcements);
             // Opening: each ship deploys as soon as it is built, one by one, until the first outer zone is held.

@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Combat;
 using System;
@@ -54,7 +55,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private bool _resent;
 
-        public AiOrderDeduplicator(IUnitOrderService orders) : this(orders, () => Time.time) { }
+        public AiOrderDeduplicator(IUnitOrderService orders) : this(orders, () => BattleClock.CurrentElapsed) { }
 
         /// <param name="clock">Seconds; tests step it across the order dwell.</param>
         public AiOrderDeduplicator(IUnitOrderService orders, Func<float> clock)

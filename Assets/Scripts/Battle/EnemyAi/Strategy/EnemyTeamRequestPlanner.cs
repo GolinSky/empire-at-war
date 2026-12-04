@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.SpaceStations;
@@ -109,7 +110,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal TacticalMarker SelectAllyDefenseRequest(out GameEntity attacker)
         {
             attacker = null;
-            float now = Time.time;
+            float now = BattleClock.CurrentElapsed;
             if (_stationPressure.HasPressure || now < _allyDefenseReleasedUntil ||
                 !_teamPicture.Cooperation.TryGetDefenseAssignment(_owner.Id, now,
                     EnemyAiDifficultyProfile.Get(_owner.Difficulty).RetreatAdvantage, out PlayerId requester,
@@ -144,7 +145,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal TacticalMarker SelectArmadaResponse(EnemyStrategicState planned, out string reason)
         {
             reason = null;
-            float now = Time.time;
+            float now = BattleClock.CurrentElapsed;
             HostileArmada armada = null;
             float advantage = float.PositiveInfinity;
             // N3: while the answer is young it stays on the armada it chose; picking the weakest-rated one every
@@ -240,7 +241,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>W47 AllyCombined: asks the team for a combined strike on a pool zone (see <see cref="TeamAiCooperation.RequestZoneStrike"/>).</summary>
         internal void RequestAllyZoneStrike(string zoneId, Vector3 centre, Vector3 staging, ForceComposition needed,
             bool committed) =>
-            _teamPicture.Cooperation.RequestZoneStrike(_owner.Id, zoneId, centre, staging, needed, committed, Time.time);
+            _teamPicture.Cooperation.RequestZoneStrike(_owner.Id, zoneId, centre, staging, needed, committed, BattleClock.CurrentElapsed);
 
         /// <summary>W47 AllyCombined: no zone of this player waits for an ally any more.</summary>
         internal void ClearAllyZoneStrike() => _teamPicture.Cooperation.ClearZoneStrike(_owner.Id);
@@ -249,7 +250,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal TacticalMarker SelectAllyZoneStrike(EnemyStrategicState planned, out string reason)
         {
             reason = null;
-            float now = Time.time;
+            float now = BattleClock.CurrentElapsed;
             if (_stationPressure.HasPressure || _fleet.TeamStationPressure)
             {
                 _teamPicture.Cooperation.ReleaseZoneStrike(_owner.Id);

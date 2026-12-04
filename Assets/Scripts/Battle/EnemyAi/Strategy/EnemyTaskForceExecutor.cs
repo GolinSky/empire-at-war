@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Combat;
 using System;
 using System.Collections.Generic;
@@ -160,7 +161,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             switch (decision.State)
             {
                 case EnemyStrategicState.CaptureZone:
-                    _capture.ExecuteCapture(decision, context, now ?? Time.time);
+                    _capture.ExecuteCapture(decision, context, now ?? BattleClock.CurrentElapsed);
                     return;
                 case EnemyStrategicState.HuntFleet:
                     _strike.IssueAttackOrHunt(context, decision.CommittedShipCount, context.EnemyFleetTarget,

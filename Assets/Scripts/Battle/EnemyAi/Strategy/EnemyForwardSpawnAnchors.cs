@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Combat;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Map;
@@ -78,7 +79,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void FillPicture(IReadOnlyList<Vector3> landedShips, out Vector3 awayFrom)
         {
             _picture.Clear();
-            CollectHostileShips(Time.time);
+            CollectHostileShips(BattleClock.CurrentElapsed);
             awayFrom = GetAwayPoint();
             CollectHostiles();
             CollectFronts();

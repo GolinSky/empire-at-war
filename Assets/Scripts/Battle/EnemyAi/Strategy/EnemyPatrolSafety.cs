@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
@@ -56,7 +57,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (!raiding && _areas.IsBlocked(_owner.Id, destination)) return false;
             if (ship && (!_navigation.IsPositionClear(destination, clearance, includeReservations: false) ||
                 !_navigation.IsReachable(origin, destination, clearance, ShipHullSpan.Unbounded, _map.SizeRange))) return false;
-            _forces.BuildKnown(_threatForce, _intel, Time.time, sighting =>
+            _forces.BuildKnown(_threatForce, _intel, BattleClock.CurrentElapsed, sighting =>
             {
                 if (!_players.IsHostile(_owner.Id, sighting.Owner)) return false;
                 float reach = UNKNOWN_REACH;

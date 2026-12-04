@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities;
@@ -33,7 +34,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(first.x, Is.EqualTo(10f));
             var progress = (Dictionary<string, (float Distance, float At)>)typeof(EnemyPatrolService)
                 .GetField("_progress", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(patrol);
-            progress["unit"] = (10f, Time.time - 31f);
+            progress["unit"] = (10f, BattleClock.CurrentElapsed - 31f);
 
             Assert.That(patrol.TryGetTarget("unit", Vector3.zero, _ => true, out var next), Is.EqualTo(hasAlternative));
             if (hasAlternative) Assert.That(next.x, Is.EqualTo(100f));

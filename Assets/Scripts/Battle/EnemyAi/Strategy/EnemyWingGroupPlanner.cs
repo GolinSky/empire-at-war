@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Flow;
 using System;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
@@ -144,10 +145,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             string assignment = FormattableString.Invariant(
                 $"wings={_assignments.Squadrons.Count};groupA={_assignments.CentreGroup.Members.Count};groupB={DescribeOuterGroups()};captureWings={captureSquadrons.Count};openingBudget={captureWings};escorts={_assignments.Escorts.Count};raids={_assignments.Raids.Count};scout={(_assignments.Scout != null)};targets=") +
                 captureAssignments.Describe();
-            if (assignment != _lastWingAssignment && Time.time >= _nextWingAssignmentReport)
+            if (assignment != _lastWingAssignment && BattleClock.CurrentElapsed >= _nextWingAssignmentReport)
             {
                 _lastWingAssignment = assignment;
-                _nextWingAssignmentReport = Time.time + WING_ASSIGNMENT_REPORT_INTERVAL;
+                _nextWingAssignmentReport = BattleClock.CurrentElapsed + WING_ASSIGNMENT_REPORT_INTERVAL;
                 EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "wingAssignment", assignment);
             }
 #endif
@@ -170,7 +171,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void UpdateOuterZone(EnemyWingGroup group)
         {
             int capturers = CountCapturers(group);
-            float now = Time.time;
+            float now = BattleClock.CurrentElapsed;
             group.ZoneDeaths.RemoveAll(time => now - time > LONE_WING_DEATH_WINDOW);
             if (group.AbandonedZone != null && now >= group.AbandonedUntil) group.AbandonedZone = null;
             if (group.Zone != null && capturers <= 1 && group.ZoneDeaths.Count >= LONE_WING_DEATHS)

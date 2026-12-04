@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Flow;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -669,12 +670,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void RecordCapitalRefund(ShipUnitRequest shipUnitRequest, float heldSeconds)
         {
             _capitalRefundsSinceReport++;
-            if (Time.time < _nextCapitalRefundReport) return;
+            if (BattleClock.CurrentElapsed < _nextCapitalRefundReport) return;
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "capitalRefunded",
                 FormattableString.Invariant(
                     $"unit={shipUnitRequest.Id};reason=noStationNoBody;heldSeconds={heldSeconds:F1};refunds={_capitalRefundsSinceReport}"));
             _capitalRefundsSinceReport = 0;
-            _nextCapitalRefundReport = Time.time + EnemyDeploymentRules.CAPITAL_REFUND_REPORT_SECONDS;
+            _nextCapitalRefundReport = BattleClock.CurrentElapsed + EnemyDeploymentRules.CAPITAL_REFUND_REPORT_SECONDS;
         }
 
         private void Track(IEntity ship, ShipUnitRequest unitRequest)

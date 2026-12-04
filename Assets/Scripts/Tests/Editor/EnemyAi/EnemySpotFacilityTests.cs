@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Flow;
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.EnemyAi;
@@ -65,7 +66,7 @@ namespace EmpireAtWar.Tests.Editor
 
         private void Report(UnitTypeId unit) =>
             _intel.Get(_roster.Get(TestPlayers.Enemy).Team).Report(new HostileSighting(_nextSighting++, unit,
-                TestPlayers.Human, new FormationPoint(ZONE.x, ZONE.z), 100f, 0f, 1f, Time.time));
+                TestPlayers.Human, new FormationPoint(ZONE.x, ZONE.z), 100f, 0f, 1f, BattleClock.CurrentElapsed));
 
         private sealed class SiteStub : ICaptureSite
         {

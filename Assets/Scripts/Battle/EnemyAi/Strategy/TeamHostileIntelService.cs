@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
@@ -6,7 +7,6 @@ using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using System.Collections.Generic;
 using EmpireAtWar.Lifecycle;
-using UnityEngine;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 
 namespace EmpireAtWar.Battle.EnemyAi
@@ -101,7 +101,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return;
             }
 
-            float now = Time.time;
+            float now = BattleClock.CurrentElapsed;
             if (now < _nextScanTime)
             {
                 return;

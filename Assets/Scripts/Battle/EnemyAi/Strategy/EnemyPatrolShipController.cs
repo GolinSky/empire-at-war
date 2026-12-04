@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Flow;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
@@ -42,7 +43,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             // From level 2 a wing patrols instead (EnemySquadronCommander).
             IShipEntity selected = CanPatrol(_owner.Difficulty, ships.Count, stationCritical) &&
-                                   !_faction.HasWingPatrolLevel && Time.time >= _retryAt
+                                   !_faction.HasWingPatrolLevel && BattleClock.CurrentElapsed >= _retryAt
                 ? FindCheapest(ships) : null;
             if (selected != _ship)
             {
@@ -66,7 +67,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 Log(_ship, "released", "noSafeTarget");
                 _ship = null;
                 _hasIssuedTarget = false;
-                _retryAt = Time.time + NO_TARGET_RETRY_SECONDS;
+                _retryAt = BattleClock.CurrentElapsed + NO_TARGET_RETRY_SECONDS;
                 return null;
             }
             // Re-issuing the same attack-move every decision rebuilt the route and braked the ship each time.

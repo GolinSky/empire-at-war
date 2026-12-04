@@ -148,7 +148,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (_playerRoster.IsAllied(_owner.Id, station.Owner) && EnemyZoneGeometry.PlanarDistance(station.Position, rally) <= nearest)
                     return true;
             if (relay.IsContested) return false;
-            _teamPicture.EnsureRefreshed(Time.time);
+            _teamPicture.EnsureRefreshed(BattleClock.CurrentElapsed);
             foreach (HostileSighting sighting in _teamPicture.ConfidentSightings)
                 if (sighting.UnitTypeId.IsShip &&
                     EnemyZoneGeometry.PlanarDistance(ToVector(sighting.Position), relay.Center) <= CAPITAL_LANDING_SAFE_RADIUS)
@@ -632,13 +632,13 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         public bool IsMarkerApproachSafe(Vector3 point)
         {
-            _teamPicture.EnsureRefreshed(Time.time);
+            _teamPicture.EnsureRefreshed(BattleClock.CurrentElapsed);
             return _routeSafety.IsObjectiveSafe(ToVector(CalculateFleetCenter(_group.OwnShips)), point, AllyAiMarkerRange.REQUEST_RADIUS, false);
         }
 
         public bool AssessStation(IReadOnlyList<IShipEntity> ships)
         {
-            float now = Time.time;
+            float now = BattleClock.CurrentElapsed;
             _teamPicture.EnsureRefreshed(now);
             Vector3 origin = ToVector(CalculateFleetCenter(ships));
             GameEntity ownBase = FindOwnBase(origin);
@@ -659,7 +659,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _group.OwnShips.Clear();
             _group.OwnShips.AddRange(ships);
             _forceBuilder.Build(_group.OwnTeamForce, entity => _playerRoster.IsAllied(_owner.Id, entity.Owner));
-            _forceBuilder.BuildKnown(_group.FocusTeamForce, _intel, Time.time,
+            _forceBuilder.BuildKnown(_group.FocusTeamForce, _intel, BattleClock.CurrentElapsed,
                 sighting => _playerRoster.IsHostile(_owner.Id, sighting.Owner));
             _nearby.BuildOwnNear(_group.LocalOwnForce, origin, LOCAL_ENGAGEMENT_RADIUS);
             _nearby.BuildHostilesNear(_group.LocalThreatForce, origin, LOCAL_ENGAGEMENT_RADIUS);
@@ -725,7 +725,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 GetHomeWithoutStation(origin);
             // S6: a main force joins allied human ships fighting at a hostile station; own station pressure wins.
             GameEntity allyAssaultStation = preferStrategicObjectives && !_stationPressure.HasPressure
-                ? _teamRequests.FindAllyAssaultStation(origin, Time.time) : null;
+                ? _teamRequests.FindAllyAssaultStation(origin, BattleClock.CurrentElapsed) : null;
             PlayerId focusEnemy;
             if (allyAssaultStation == null) focusEnemy = _targets.FindFocusEnemy(home);
             else
@@ -737,7 +737,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _targets.FindClosestEntity(SpaceStationRoles.IsPlayerBase, owner => owner == focusEnemy, origin);
             _group.StrategicCenter = enemyBaseTarget == null ? home :
                 (home + enemyBaseTarget.GetFacade<IEntityTransformFacade>().Transform.position) * 0.5f;
-            float now = Time.time;
+            float now = BattleClock.CurrentElapsed;
             _teamPicture.EnsureRefreshed(now);
             _targets.FleetTarget = _targets.FindClosestKnownShip(origin, now);
             GameEntity enemyFleetTarget = _targets.FleetTarget;
@@ -1172,7 +1172,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             scuttled = null;
             bool populationNeeded = _stationPressure.HasPressure || _faction.ReserveReadyCapacity > 0;
             if (!populationNeeded) return false;
-            float now = Time.time;
+            float now = BattleClock.CurrentElapsed;
             for (int i = 0; i < ships.Count; i++)
             {
                 if (!_entityLocator.TryGetEntity(ships[i].EntityId, out GameEntity ship) ||
@@ -1356,7 +1356,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             int targetRank = int.MaxValue;
             int keptRank = int.MaxValue;
             float closest = float.MaxValue;
-            float now = Time.time;
+            float now = BattleClock.CurrentElapsed;
             if (ownBase != null)
             {
                 bool recentlyDamaged = _stationPressure.WasDamagedRecently(ownBase.Id, now, DAMAGE_REVEAL_SECONDS);

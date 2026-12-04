@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
@@ -267,7 +268,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (_group.OwnShips.Count == 0 || _group.LocalThreatForce.IsEmpty || _stationPressure.HasPressure) return null;
             // N4 (2026-11-30 battle): a fleet already under the hostiles' guns dies on the way out (9 ships lost
             // retreating at 150 s); it fights where it stands instead.
-            if (IsFleetUnderFire(Time.time)) return null;
+            if (IsFleetUnderFire(BattleClock.CurrentElapsed)) return null;
             foreach (AiWorldSnapshot.Entry station in _worldSnapshot.Bases)
                 if (_playerRoster.IsAllied(_owner.Id, station.Owner) &&
                     EnemyZoneGeometry.PlanarDistance(origin, station.Position) <= LOCAL_ENGAGEMENT_RADIUS) return null;

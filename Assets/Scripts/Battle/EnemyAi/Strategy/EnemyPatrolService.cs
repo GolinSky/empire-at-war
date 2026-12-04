@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Combat;
 using System;
 using System.Collections.Generic;
@@ -135,7 +136,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         public bool TryGetTarget(string unit, Vector3 origin, Func<Vector3, bool> isSafe, out Vector3 target)
         {
-            float now = Time.time;
+            float now = BattleClock.CurrentElapsed;
             Sample(now);
             FormationPoint start = ToPoint(origin);
             EnemyPatrolPoint current = null;

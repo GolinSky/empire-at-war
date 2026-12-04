@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
 using System.Collections.Generic;
@@ -65,7 +66,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 // A free pad (a point of its own on a lane) is work for wings, never for the ship fleet.
                 if (IsFreePad(site)) continue;
                 // Satellite pads are defended by their own guns and squadrons; they never pull the ship fleet.
-                bool threatened = site.Kind != CaptureSiteKind.Satellite && IsThreatened(i, site, intel, Time.time);
+                bool threatened = site.Kind != CaptureSiteKind.Satellite && IsThreatened(i, site, intel, BattleClock.CurrentElapsed);
                 long? blockingFacilityId = null;
                 float progress = site.CaptureProgress;
                 bool isMine = site.Kind == CaptureSiteKind.Mining;
@@ -196,7 +197,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             foreach (HostileSighting sighting in intel.Sightings)
                 if (_players.IsHostile(_owner.Id, sighting.Owner) &&
-                    intel.GetConfidence(sighting, Time.time) > 0f && site.Contains(ToVector(sighting.Position)))
+                    intel.GetConfidence(sighting, BattleClock.CurrentElapsed) > 0f && site.Contains(ToVector(sighting.Position)))
                     return true;
             return false;
         }

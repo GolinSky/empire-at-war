@@ -284,7 +284,7 @@ namespace EmpireAtWar.Tests.Editor
             KillStation(primary);
 
             var recovery = ai.Container.Resolve<EnemyRecoveryAnchor>();
-            recovery.Update(Vector3.zero, 1f, false, false, Time.time, (_, _) => true);
+            recovery.Update(Vector3.zero, 1f, false, false, BattleClock.CurrentElapsed, (_, _) => true);
             Assert.That(recovery.IsActive, Is.False);
             var strategy = ai.Container.Resolve<EnemyProductionStrategy>();
             strategy.Start();

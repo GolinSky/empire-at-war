@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Flow;
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
@@ -80,7 +81,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         public EnemyDefenseSnapshot Build()
         {
-            float now = Time.time;
+            float now = BattleClock.CurrentElapsed;
             _forces.Build(_own, entity => entity.Owner == _owner.Id);
             _forces.BuildKnown(_hostile, _intel, now, sighting => _players.IsHostile(_owner.Id, sighting.Owner));
             if (_options.Count == 0) LoadOptions();

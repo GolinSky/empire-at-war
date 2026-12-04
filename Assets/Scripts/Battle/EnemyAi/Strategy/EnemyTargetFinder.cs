@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
@@ -210,7 +211,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             PlayerId focus;
             if (closestStation == null)
             {
-                GameEntity closestShip = FindClosestKnownShip(home, Time.time);
+                GameEntity closestShip = FindClosestKnownShip(home, BattleClock.CurrentElapsed);
                 focus = closestShip != null ? closestShip.Owner : PlayerId.None;
             }
             else

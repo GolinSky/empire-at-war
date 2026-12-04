@@ -6,7 +6,6 @@ using EmpireAtWar.Battle.Entities.Squadrons;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
-using UnityEngine;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {
@@ -168,7 +167,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             List<ProductionCandidate> candidates = _ships.Candidates;
             List<UnitTypeId> candidateIds = _ships.CandidateIds;
             if (!_stateProvider.TryCopyOutmatchingArmada(hostileForce))
-                _forceBuilder.BuildKnown(hostileForce, _intel, Time.time, sighting => true);
+                _forceBuilder.BuildKnown(hostileForce, _intel, BattleClock.CurrentElapsed, sighting => true);
             if (hostileForce.IsEmpty) return;
             PlayerId self = _owner.Id;
             _forceBuilder.Build(ownForce, entity => entity.Owner == self, _ships.LiveUnitCounts);

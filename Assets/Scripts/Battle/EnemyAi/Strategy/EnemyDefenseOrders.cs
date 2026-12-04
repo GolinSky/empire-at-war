@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Combat;
 using System;
 using System.Collections.Generic;
@@ -90,12 +91,12 @@ namespace EmpireAtWar.Battle.EnemyAi
                 Vector3 targetPosition = combat.Target.GetFacade<IEntityTransformFacade>().Transform.position;
                 firing |= EnemyZoneGeometry.PlanarDistance(ships[i].WorldPosition, targetPosition) <= combat.WeaponRange;
             }
-            if (firing || Time.time - pressure.LastDamageTime > 5f || !hasBearing) _memory.NoFiringSince = -1f;
-            else if (_memory.NoFiringSince < 0f) _memory.NoFiringSince = Time.time;
-            else if (Time.time - _memory.NoFiringSince >= NO_FIRING_SECONDS)
+            if (firing || BattleClock.CurrentElapsed - pressure.LastDamageTime > 5f || !hasBearing) _memory.NoFiringSince = -1f;
+            else if (_memory.NoFiringSince < 0f) _memory.NoFiringSince = BattleClock.CurrentElapsed;
+            else if (BattleClock.CurrentElapsed - _memory.NoFiringSince >= NO_FIRING_SECONDS)
             {
                 _memory.DefenseAdvance = leash;
-                _memory.NoFiringSince = Time.time;
+                _memory.NoFiringSince = BattleClock.CurrentElapsed;
             }
             bool intercept = target != null && EnemyZoneGeometry.PlanarDistance(center,
                 target.GetFacade<IEntityTransformFacade>().Transform.position) <= leash;

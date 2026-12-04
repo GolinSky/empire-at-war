@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities.Ships;
 using System.Collections.Generic;
@@ -81,7 +82,7 @@ namespace EmpireAtWar.Tests.Editor
             AddZone(PlayerId.None, Vector3.right * 400f);
             EnemyPatrolMemory memory = _intel.GetPatrol(_owner.Team);
             memory.Register("sector:1,1", new FormationPoint(500f, 0f), "sector", 1f);
-            memory.Observe("sector:1,1", Time.time);
+            memory.Observe("sector:1,1", BattleClock.CurrentElapsed);
 
             Update();
 
@@ -137,7 +138,7 @@ namespace EmpireAtWar.Tests.Editor
             AddZone(TestPlayers.Human, Vector3.zero);
             AddZone(TestPlayers.Human, Vector3.right * 2000f);
             ReportHostile(new FormationPoint(-1000f, 0f));
-            _recovery.Update(Vector3.zero, advantage, false, false, Time.time, (position, radius) => true);
+            _recovery.Update(Vector3.zero, advantage, false, false, BattleClock.CurrentElapsed, (position, radius) => true);
             Assert.That(_recovery.TryGetBuildAnchor(out Vector3 anchor), Is.True);
             Assert.That(anchor.x, Is.Zero);
         }
@@ -200,7 +201,7 @@ namespace EmpireAtWar.Tests.Editor
             // The route check reads the fleet's ships; one may die before the next update (L5, 21:20 log).
             AddZone(TestPlayers.Human, new Vector3(900f, 0f, 0f));
             bool updating = true;
-            _recovery.Update(Vector3.zero, 0.5f, false, false, Time.time, (position, radius) =>
+            _recovery.Update(Vector3.zero, 0.5f, false, false, BattleClock.CurrentElapsed, (position, radius) =>
             {
                 Assert.That(updating, Is.True, "The route check ran outside Update.");
                 return true;
@@ -218,7 +219,7 @@ namespace EmpireAtWar.Tests.Editor
         public void UnsafeRouteAtUpdate_KeepsTheAnchorAndZoneOutOfPlacement()
         {
             AddZone(TestPlayers.Human, new Vector3(900f, 0f, 0f));
-            _recovery.Update(Vector3.zero, 0.5f, false, false, Time.time, (position, radius) => false);
+            _recovery.Update(Vector3.zero, 0.5f, false, false, BattleClock.CurrentElapsed, (position, radius) => false);
 
             Assert.That(_recovery.TryGetBuildAnchor(out _), Is.False);
             var bounds = new List<Bounds>();
@@ -228,10 +229,10 @@ namespace EmpireAtWar.Tests.Editor
 
         private void ReportHostile(FormationPoint position) =>
             _intel.Get(_owner.Team).Report(new HostileSighting(123, UnitTypeId.Ship(ShipType.Venator),
-                TestPlayers.Enemy, position, 100f, 0f, 1f, Time.time));
+                TestPlayers.Enemy, position, 100f, 0f, 1f, BattleClock.CurrentElapsed));
 
         private void Update() =>
-            _recovery.Update(Vector3.zero, 0.5f, false, false, Time.time, (position, radius) => true);
+            _recovery.Update(Vector3.zero, 0.5f, false, false, BattleClock.CurrentElapsed, (position, radius) => true);
 
         private ReinforcementZone AddZone(PlayerId owner, Vector3 center)
         {

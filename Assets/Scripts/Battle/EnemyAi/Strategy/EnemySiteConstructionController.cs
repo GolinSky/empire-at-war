@@ -5,7 +5,6 @@ using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using Utilities.ScriptUtils.Time;
 using EmpireAtWar.Lifecycle;
-using UnityEngine;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 
 namespace EmpireAtWar.Battle.EnemyAi
@@ -195,7 +194,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>A known hostile ship, or at least <see cref="HELD_ATTACK_WINGS"/> hostile wings, inside the zone.</summary>
         private bool IsHeldZoneAttacked(ReinforcementZone zone)
         {
-            float now = Time.time;
+            float now = BattleClock.CurrentElapsed;
             int wings = 0;
             HostileIntelModel intel = _intel.Get(_owner.Team);
             foreach (HostileSighting sighting in intel.Sightings)

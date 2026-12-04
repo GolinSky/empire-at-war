@@ -242,7 +242,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         public void Observe(EnemyStrategicContext context, EnemyStrategicDecision decision)
             => _emitter.Observe(context, decision);
 
-        private void BuildThreat(Vector3 point) => _forces.BuildKnown(_threat, _intel, Time.time,
+        private void BuildThreat(Vector3 point) => _forces.BuildKnown(_threat, _intel, _clock.Elapsed,
             sighting => _players.IsHostile(_owner.Id, sighting.Owner) && AllyAiMarkerRange.Near(ToVector(sighting.Position), point));
     }
 }
