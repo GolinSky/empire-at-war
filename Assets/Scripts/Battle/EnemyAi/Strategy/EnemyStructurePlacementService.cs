@@ -369,7 +369,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             foreach (AiWorldSnapshot.Entry structure in _world.Structures)
                 if (structure.Owner == _owner.Id && structure.Entity.TryGetFacade(out IRepairSourceFacade repairer) &&
-                    PlanarDistanceSquared(repairer.Position, position) <= repairer.Profile.Radius * repairer.Profile.Radius)
+                    EnemyZoneGeometry.PlanarDistanceSquared(repairer.Position, position) <= repairer.Profile.Radius * repairer.Profile.Radius)
                     return true;
             return false;
         }
@@ -459,8 +459,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             ReinforcementZone nearest = null;
             foreach (ReinforcementZone zone in _zoneSource.Zones)
                 if (zone != centre && zone.IsCapturable && zone.Owner == _owner.Id &&
-                    (nearest == null || PlanarDistanceSquared(zone.Center, home) <
-                        PlanarDistanceSquared(nearest.Center, home)))
+                    (nearest == null || EnemyZoneGeometry.PlanarDistanceSquared(zone.Center, home) <
+                        EnemyZoneGeometry.PlanarDistanceSquared(nearest.Center, home)))
                     nearest = zone;
             _placementSource = "heldZone";
             if (nearest != null && TryGetPositionNear(nearest.Center, nearest.Radius, out position) &&
@@ -477,16 +477,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             foreach (AiWorldSnapshot.Entry station in _world.Bases)
                 if (_relations.IsHostile(_owner.Id, station.Owner) &&
-                    PlanarDistanceSquared(candidate, station.Position) < PlanarDistanceSquared(home, station.Position))
+                    EnemyZoneGeometry.PlanarDistanceSquared(candidate, station.Position) < EnemyZoneGeometry.PlanarDistanceSquared(home, station.Position))
                     return true;
             return false;
-        }
-
-        private static float PlanarDistanceSquared(Vector3 a, Vector3 b)
-        {
-            float x = a.x - b.x;
-            float z = a.z - b.z;
-            return x * x + z * z;
         }
 
         private bool SearchPlacement(out Vector3 position)
@@ -679,7 +672,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             float closed = GetStationRadius() + LOST_BASE_CLOSED_MARGIN;
             foreach (Vector3 lost in _lostBases)
-                if (PlanarDistanceSquared(candidate, lost) <= closed * closed) return true;
+                if (EnemyZoneGeometry.PlanarDistanceSquared(candidate, lost) <= closed * closed) return true;
             return false;
         }
 

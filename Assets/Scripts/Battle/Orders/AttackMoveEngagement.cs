@@ -87,18 +87,18 @@ namespace EmpireAtWar.Battle.Orders
             for (int i = 0; i < detected.Count; i++)
             {
                 IEntity enemy = detected[i];
-                if (!IsAlive(enemy)) continue;
+                if (!enemy.IsDetectable()) continue;
                 contacts.Add(enemy);
                 Increment(_reporters, enemy);
             }
         }
 
-        public bool Contains(IEntity enemy) => IsAlive(enemy) && _reporters.ContainsKey(enemy);
+        public bool Contains(IEntity enemy) => enemy.IsDetectable() && _reporters.ContainsKey(enemy);
 
         public bool HasPreferred(Func<IEntity, bool> isPreferred)
         {
             foreach (IEntity enemy in _reporters.Keys)
-                if (IsAlive(enemy) && isPreferred(enemy)) return true;
+                if (enemy.IsDetectable() && isPreferred(enemy)) return true;
             return false;
         }
 
@@ -129,7 +129,7 @@ namespace EmpireAtWar.Battle.Orders
             float nearest = float.PositiveInfinity;
             foreach (IEntity enemy in _reporters.Keys)
             {
-                if (!IsAlive(enemy) || (isEligible != null && !isEligible(enemy))) continue;
+                if (!enemy.IsDetectable() || (isEligible != null && !isEligible(enemy))) continue;
                 bool preferred = isPreferred(enemy);
                 if (bestPreferred && !preferred) continue;
                 bool outranks = preferred && !bestPreferred;
@@ -182,7 +182,5 @@ namespace EmpireAtWar.Battle.Orders
             else counts[enemy] = count;
         }
 
-        private static bool IsAlive(IEntity enemy) =>
-            !enemy.Status.IsDestroyed && enemy.Status.HasUnits && !enemy.IsCloaked();
     }
 }

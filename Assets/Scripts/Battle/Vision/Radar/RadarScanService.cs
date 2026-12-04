@@ -192,7 +192,7 @@ namespace EmpireAtWar.Battle.Vision
             for (int i = 0; i < targetCount; i++)
             {
                 IEntity target = _targets[i];
-                _targetStates[i] = new RadarTarget(GetOwnerSlot(target.Owner), IsDetectable(target));
+                _targetStates[i] = new RadarTarget(GetOwnerSlot(target.Owner), target.IsDetectable());
             }
 
             _queries.Clear();
@@ -373,7 +373,5 @@ namespace EmpireAtWar.Battle.Vision
             return slot;
         }
 
-        private static bool IsDetectable(IEntity entity) =>
-            !entity.Status.IsDestroyed && entity.Status.HasUnits && !entity.IsCloaked();
     }
 }

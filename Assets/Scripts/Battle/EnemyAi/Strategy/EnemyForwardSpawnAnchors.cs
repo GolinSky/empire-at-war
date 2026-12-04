@@ -118,7 +118,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 (Vector3 position, int kind) = picture.Candidates[i];
                 if (IsRejected(picture, position, capital, plannedWave)) continue;
-                ranked.Add((position, kind, PlanarDistanceSquared(position, task)));
+                ranked.Add((position, kind, EnemyZoneGeometry.PlanarDistanceSquared(position, task)));
             }
 
             // Landed ships first, then by distance to the task; kind breaks ties.
@@ -142,7 +142,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             int beacon = ranked.FindIndex(entry => entry.Kind == BEACON);
             if (beacon <= 0) return;
             int first = ranked[0].Kind == LANDED ? -1 : 0;
-            if (first < 0 || PlanarDistanceSquared(ranked[beacon].Position, ranked[first].Position) >
+            if (first < 0 || EnemyZoneGeometry.PlanarDistanceSquared(ranked[beacon].Position, ranked[first].Position) >
                 BEACON_LEAD_RADIUS * BEACON_LEAD_RADIUS) return;
             var entry = ranked[beacon];
             ranked.RemoveAt(beacon);
@@ -152,7 +152,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private static bool IsRejected(AnchorPicture picture, Vector3 position, bool capital, bool plannedWave)
         {
             foreach (Vector3 hostile in picture.Hostiles)
-                if (PlanarDistanceSquared(hostile, position) <= HOSTILE_CLEAR_RADIUS * HOSTILE_CLEAR_RADIUS) return true;
+                if (EnemyZoneGeometry.PlanarDistanceSquared(hostile, position) <= HOSTILE_CLEAR_RADIUS * HOSTILE_CLEAR_RADIUS) return true;
             if (plannedWave) return false;
             int escorts = CountWithin(picture.OwnShips, position, ESCORT_RADIUS);
             if (capital && escorts < CAPITAL_ESCORT_SHIPS) return true;
@@ -169,7 +169,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private static float NearestSquared(List<Vector3> points, Vector3 position)
         {
             float nearest = float.PositiveInfinity;
-            foreach (Vector3 point in points) nearest = Mathf.Min(nearest, PlanarDistanceSquared(point, position));
+            foreach (Vector3 point in points) nearest = Mathf.Min(nearest, EnemyZoneGeometry.PlanarDistanceSquared(point, position));
             return nearest;
         }
 
@@ -177,7 +177,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             int count = 0;
             foreach (Vector3 point in points)
-                if (PlanarDistanceSquared(point, position) <= radius * radius) count++;
+                if (EnemyZoneGeometry.PlanarDistanceSquared(point, position) <= radius * radius) count++;
             return count;
         }
 
@@ -233,13 +233,6 @@ namespace EmpireAtWar.Battle.EnemyAi
             Vector3 sum = Vector3.zero;
             foreach (Vector3 ship in _hostileShips) sum += ship;
             return sum / _hostileShips.Count;
-        }
-
-        private static float PlanarDistanceSquared(Vector3 a, Vector3 b)
-        {
-            float x = a.x - b.x;
-            float z = a.z - b.z;
-            return x * x + z * z;
         }
 
         /// <summary>Plain positions the anchor rules read; reused between calls.</summary>

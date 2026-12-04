@@ -32,7 +32,6 @@ namespace EmpireAtWar.Editor.Ship
         public const float AVOID_RADIUS_PER_LENGTH = 0.1f;
 
         private const string MENU_PATH = "Tools/Empire At War/Units/Ships/Set Up Weapon Power Beacons";
-        private const string SHIP_VIEW_SUFFIX = "ShipView";
         private const string BANKING_BODY = "BankingBody";
         private const string FOG_RENDERERS_PROPERTY = "renderers";
         private const string BINDING_PROPERTY = "<WeaponPowerBeacons>k__BackingField";
@@ -63,14 +62,14 @@ namespace EmpireAtWar.Editor.Ship
             ShipsData shipsData = AssetDatabase.LoadAssetAtPath<ShipsData>(SHIPS_DATA_PATH);
             Dictionary<string, string> views = AddressableAssetSettingsDefaultObject.Settings.groups
                 .SelectMany(group => group.entries)
-                .Where(entry => entry.address.EndsWith(SHIP_VIEW_SUFFIX))
+                .Where(entry => entry.address.EndsWith(ShipAssets.VIEW_SUFFIX))
                 .GroupBy(entry => entry.address)
                 .ToDictionary(group => group.Key, group => group.First().AssetPath);
             foreach (KeyValuePair<ShipType, string> ship in ShipDataPaths(shipsData))
             {
                 ShipData data = AssetDatabase.LoadAssetAtPath<ShipData>(ship.Value);
                 if (!UsesWeaponPower(data)) continue;
-                if (views.TryGetValue(ship.Key + SHIP_VIEW_SUFFIX, out string view)) yield return view;
+                if (views.TryGetValue(ship.Key + ShipAssets.VIEW_SUFFIX, out string view)) yield return view;
             }
         }
 

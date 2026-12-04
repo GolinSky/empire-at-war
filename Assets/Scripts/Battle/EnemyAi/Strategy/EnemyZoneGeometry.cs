@@ -24,7 +24,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (ReinforcementZone zone in zones)
             {
                 if (!zone.IsCapturable || zone.IsMain || zone == exclude) continue;
-                float candidate = DistanceSquared(home, zone.Center);
+                float candidate = PlanarDistanceSquared(home, zone.Center);
                 if (candidate >= distance) continue;
                 closest = zone;
                 distance = candidate;
@@ -33,7 +33,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         internal static bool IsInZone(ReinforcementZone zone, Vector3 position) =>
-            DistanceSquared(zone.Center, position) <= 4f * zone.Radius * zone.Radius;
+            PlanarDistanceSquared(zone.Center, position) <= 4f * zone.Radius * zone.Radius;
 
         internal static Vector3 GetOpeningHome(AiWorldSnapshot world, PlayerId owner, Vector3 fallback)
         {
@@ -57,10 +57,5 @@ namespace EmpireAtWar.Battle.EnemyAi
             return offset.sqrMagnitude;
         }
 
-        private static float DistanceSquared(Vector3 first, Vector3 second)
-        {
-            Vector3 offset = first - second;
-            return offset.x * offset.x + offset.z * offset.z;
-        }
     }
 }

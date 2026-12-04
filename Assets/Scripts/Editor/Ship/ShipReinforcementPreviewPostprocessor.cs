@@ -17,11 +17,11 @@ namespace EmpireAtWar.Editor
             List<ShipType> changed = new List<ShipType>();
             foreach (string path in importedAssets)
             {
-                if (!path.EndsWith(ShipReinforcementPreviewSync.SHIP_VIEW_SUFFIX + PREFAB_EXTENSION, StringComparison.Ordinal))
+                if (!path.EndsWith(ShipAssets.VIEW_SUFFIX + PREFAB_EXTENSION, StringComparison.Ordinal))
                     continue;
 
                 string name = Path.GetFileNameWithoutExtension(path);
-                string shipName = name.Substring(0, name.Length - ShipReinforcementPreviewSync.SHIP_VIEW_SUFFIX.Length);
+                string shipName = name.Substring(0, name.Length - ShipAssets.VIEW_SUFFIX.Length);
                 if (Enum.TryParse(shipName, out ShipType shipType))
                     changed.Add(shipType);
             }

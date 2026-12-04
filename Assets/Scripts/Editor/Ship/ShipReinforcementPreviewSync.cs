@@ -14,7 +14,6 @@ namespace EmpireAtWar.Editor
     [EditorToolInfo("Fit ship reinforcement previews to their ship view prefabs' size and offset.")]
     public static class ShipReinforcementPreviewSync
     {
-        public const string SHIP_VIEW_SUFFIX = "ShipView";
         public const string IN_SYNC = "in sync";
         private const string REINFORCEMENT_DATA_PATH = "Assets/Settings/Data/Reinforcement/ReinforcementData.asset";
         private const string ASSET_MAPPING_PATH = "Assets/Settings/AssetMappingData.asset";
@@ -97,7 +96,7 @@ namespace EmpireAtWar.Editor
             AssetMappingData mappings = AssetDatabase.LoadAssetAtPath<AssetMappingData>(ASSET_MAPPING_PATH);
             // An unmapped name comes back unchanged, resolves to no path and loads null.
             return AssetDatabase.LoadAssetAtPath<GameObject>(
-                AssetDatabase.GUIDToAssetPath(mappings.GetAssetKey(shipType + SHIP_VIEW_SUFFIX)));
+                AssetDatabase.GUIDToAssetPath(mappings.GetAssetKey(shipType + ShipAssets.VIEW_SUFFIX)));
         }
 
         public static bool IsMatch(Bounds preview, Bounds ship)

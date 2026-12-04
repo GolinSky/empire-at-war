@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
@@ -19,7 +20,6 @@ namespace EmpireAtWar.Editor.AI
         public const string SQUADRON_DATA_FOLDER = "Assets/Settings/Data/Squadron";
         private const string SQUADRON_VIEW_FOLDER = "Assets/Prefabs/Models/Squadrons";
         private const string SHIP_DATA_SUFFIX = "ShipData";
-        private const string SHIP_VIEW_SUFFIX = "ShipView";
         private const string SQUADRON_DATA_SUFFIX = "SquadronData";
         private const string SQUADRON_VIEW_SUFFIX = "SquadronView";
         private const string HARD_POINTS_PROPERTY = "hardPoints";
@@ -67,7 +67,7 @@ namespace EmpireAtWar.Editor.AI
         public static GameObject LoadShipView(ShipData data)
         {
             var mappings = AssetDatabase.LoadAssetAtPath<AssetMappingData>("Assets/Settings/AssetMappingData.asset");
-            string viewName = data.name.Substring(0, data.name.Length - SHIP_DATA_SUFFIX.Length) + SHIP_VIEW_SUFFIX;
+            string viewName = data.name.Substring(0, data.name.Length - SHIP_DATA_SUFFIX.Length) + ShipAssets.VIEW_SUFFIX;
             string viewPath = AssetDatabase.GUIDToAssetPath(mappings.GetAssetKey(viewName));
             GameObject view = AssetDatabase.LoadAssetAtPath<GameObject>(viewPath);
             if (view == null)

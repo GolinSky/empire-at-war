@@ -102,7 +102,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (Vector3 added in _satellitePads)
             {
                 float radius = Mathf.Min(captureRadius, _padRadius[added]);
-                if (PlanarDistanceSquared(added, pad) > radius * radius) continue;
+                if (EnemyZoneGeometry.PlanarDistanceSquared(added, pad) > radius * radius) continue;
                 covering = added;
                 return true;
             }
@@ -117,7 +117,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool HasTargetIn(Vector3 centre, float reach)
         {
             foreach (Vector3 target in _targets.Keys)
-                if (PlanarDistanceSquared(target, centre) <= reach * reach) return true;
+                if (EnemyZoneGeometry.PlanarDistanceSquared(target, centre) <= reach * reach) return true;
             return false;
         }
 
@@ -210,11 +210,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             _zoneHome = home;
             _zoneSpots.Clear();
             foreach (Vector3 spot in _spots.Keys)
-                if (PlanarDistanceSquared(spot, centre) <= reach * reach && HasWorkAt(spot)) _zoneSpots.Add(spot);
+                if (EnemyZoneGeometry.PlanarDistanceSquared(spot, centre) <= reach * reach && HasWorkAt(spot)) _zoneSpots.Add(spot);
             _zoneSpots.Sort(_compareByHome);
             _zoneSites.Clear();
             foreach (Vector3 target in _targets.Keys)
-                if (PlanarDistanceSquared(target, centre) <= reach * reach) _zoneSites.Add(target);
+                if (EnemyZoneGeometry.PlanarDistanceSquared(target, centre) <= reach * reach) _zoneSites.Add(target);
             _zoneSites.Sort(_compareByHome);
 
             int parts = spread
@@ -285,21 +285,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (Vector3 pad in _satellitePads)
             {
                 float radius = _padRadius[pad];
-                if (PlanarDistanceSquared(pad, spot) <= radius * radius) return true;
+                if (EnemyZoneGeometry.PlanarDistanceSquared(pad, spot) <= radius * radius) return true;
             }
             return false;
         }
 
         // Base-side (nearer home) first.
         private int CompareByHome(Vector3 left, Vector3 right) =>
-            PlanarDistanceSquared(left, _zoneHome).CompareTo(PlanarDistanceSquared(right, _zoneHome));
-
-        private static float PlanarDistanceSquared(Vector3 a, Vector3 b)
-        {
-            float x = a.x - b.x;
-            float z = a.z - b.z;
-            return x * x + z * z;
-        }
+            EnemyZoneGeometry.PlanarDistanceSquared(left, _zoneHome).CompareTo(EnemyZoneGeometry.PlanarDistanceSquared(right, _zoneHome));
 
         /// <summary>Spreads every wing not yet assigned in this pass, as <see cref="Assign"/> does.</summary>
         public void AssignRemaining(IReadOnlyList<ISquadronFacade> squadrons, Action<ISquadronFacade, ForceComposition> addWing = null)

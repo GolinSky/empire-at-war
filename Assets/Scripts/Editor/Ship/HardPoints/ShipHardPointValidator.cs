@@ -14,7 +14,7 @@ namespace EmpireAtWar.Editor.Ship.HardPoints
     public static class ShipHardPointValidator
     {
         private const string SHIP_VIEW_FOLDER = "Assets/Prefabs/Models/Ships/";
-        private const string SHIP_VIEW_SUFFIX = "ShipView.prefab";
+        private const string SHIP_VIEW_SUFFIX = ShipAssets.VIEW_SUFFIX + ".prefab";
         private const string SHIP_DATA_SUFFIX = "ShipData.asset";
 
         /// <summary>Hardpoints in the hierarchy that HealthComponent.ShipUnits does not list.</summary>
