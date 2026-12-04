@@ -75,17 +75,14 @@ namespace EmpireAtWar.Battle.Combat
         {
             ShipData data = _assetService.Load<ShipData>(_shipsData.GetShipDataPath(shipType));
             List<UnitCombatProfile> hangar = new List<UnitCombatProfile>();
-            foreach (HangarBay bay in data.HangarBays)
+            foreach ((SquadronType type, int count) in HangarCapacity.LaunchedPerBay(data))
             {
-                UnitCombatProfile squadron = Get(UnitTypeId.Squadron(bay.SquadronType));
-                for (int i = 0; i < bay.MaxActive; i++)
+                UnitCombatProfile squadron = Get(UnitTypeId.Squadron(type));
+                for (int i = 0; i < count; i++)
                 {
                     hangar.Add(squadron);
                 }
             }
-
-            if (data.HangarMaxActive >= 0 && hangar.Count > data.HangarMaxActive)
-                hangar.RemoveRange(data.HangarMaxActive, hangar.Count - data.HangarMaxActive);
 
             return UnitCombatProfileFactory.Create(data.ShipClass, data.Hull, data.Shields,
                 data.WeaponLoadout, _weaponsData, _damageMatrix, hangar,

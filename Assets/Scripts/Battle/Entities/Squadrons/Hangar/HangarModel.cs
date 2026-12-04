@@ -37,8 +37,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
                 for (int bay = 0; bay < BayCount; bay++)
                     if (!_disabled[bay])
                         count += Math.Min(_reserve[bay], Math.Max(0, _data.HangarBays[bay].MaxActive - _active[bay]));
-                if (_data.HangarMaxActive >= 0)
-                    count = Math.Min(count, Math.Max(0, _data.HangarMaxActive - TotalActive()));
+                count = Math.Min(count, Math.Max(0, HangarCapacity.MaxLaunched(_data) - TotalActive()));
                 return count;
             }
         }

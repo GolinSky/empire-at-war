@@ -5,6 +5,7 @@ using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Entities.Squadrons;
 
 namespace EmpireAtWar.Editor
 {
@@ -119,7 +120,7 @@ namespace EmpireAtWar.Editor
 
         /// <summary>Enough hangar bays and a squadron cap that lets it launch (0 = launches nothing).</summary>
         public static bool IsCarrier(ShipData ship) =>
-            ship.HangarBays.Count >= MIN_CARRIER_BAYS && ship.HangarMaxActive != 0;
+            ship.HangarBays.Count >= MIN_CARRIER_BAYS && HangarCapacity.Launches(ship);
 
         /// <summary>
         /// The flags ship data supports; <paramref name="classMates"/> are the ships of its faction and class, itself

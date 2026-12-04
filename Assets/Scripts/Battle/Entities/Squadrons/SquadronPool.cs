@@ -191,7 +191,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
                 foreach (var shipType in faction.Ships.Keys)
                 {
                     ShipData ship = _assetService.Load<ShipData>(_shipsData.GetShipDataPath(shipType));
-                    foreach (HangarBay bay in ship.HangarBays) AddBay(counts, bay);
+                    foreach ((SquadronType type, int count) in HangarCapacity.LaunchedPerBay(ship)) AddCount(counts, type, count);
                 }
 
                 AddBay(counts, _assetService.Load<SpaceStationData>(nameof(SpaceStationData)).GetHangarBay(_owner.Faction));
@@ -202,10 +202,13 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             }
         }
 
-        private static void AddBay(Dictionary<SquadronType, int> counts, HangarBay bay)
+        private static void AddBay(Dictionary<SquadronType, int> counts, HangarBay bay) =>
+            AddCount(counts, bay.SquadronType, bay.MaxActive);
+
+        private static void AddCount(Dictionary<SquadronType, int> counts, SquadronType type, int count)
         {
-            counts.TryGetValue(bay.SquadronType, out int count);
-            counts[bay.SquadronType] = count + bay.MaxActive;
+            counts.TryGetValue(type, out int current);
+            counts[type] = current + count;
         }
 
         private bool TryTakeDespawned((PlayerId, SquadronType) key, out Squadron squadron)
