@@ -121,10 +121,6 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public void SetData(IEntity mainTarget, Vector3 formationOffset, int hardPointId, bool holdPosition = false)
         {
             _holdPosition = holdPosition;
-            if (mainTarget == null)
-            {
-                throw new ArgumentNullException(nameof(mainTarget));
-            }
 
             bool targetChanged = !IsTheSameTarget(mainTarget) ||
                                  _focusedHardPointId != hardPointId;

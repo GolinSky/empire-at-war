@@ -122,10 +122,6 @@ namespace EmpireAtWar.Views.Cheats
 
         public void SetShips(IReadOnlyList<ShipType> ships)
         {
-            if (ships == null)
-            {
-                throw new ArgumentNullException(nameof(ships));
-            }
 
             _ships = new ShipType[ships.Count];
             _shipNames = new string[ships.Count];

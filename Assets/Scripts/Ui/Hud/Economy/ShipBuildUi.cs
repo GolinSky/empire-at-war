@@ -56,8 +56,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
         {
             if (_presenter != null)
                 throw new InvalidOperationException("ShipBuildUi presenter can only be assigned once.");
-            _presenter = presenter ??
-                throw new ArgumentNullException(nameof(presenter));
+            _presenter = presenter;
         }
 
         public void RenderPipelines(IReadOnlyList<ProductionQueueSnapshot> snapshots)

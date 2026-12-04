@@ -181,10 +181,6 @@ namespace EmpireAtWar.Ui.Hud.CoreGame
             SkirmishUiRoutePosition position,
             ISkirmishUiRoute route)
         {
-            if (route == null)
-            {
-                throw new ArgumentNullException(nameof(route));
-            }
 
             if (!_routes.TryGetValue(position, out List<ISkirmishUiRoute> routes))
             {

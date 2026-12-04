@@ -83,10 +83,6 @@ namespace EmpireAtWar.Services.Cheats
 
         public void AddShipReinforcement(ShipUnitRequest request)
         {
-            if (request == null)
-            {
-                throw new ArgumentNullException(nameof(request));
-            }
 
             _reinforcementModel.UpdateShipData(request);
             _reinforcementModel.AddReinforcement(request);
@@ -94,10 +90,6 @@ namespace EmpireAtWar.Services.Cheats
 
         public bool ForceSpawnShipAtDefaultZone(ShipUnitRequest request)
         {
-            if (request == null)
-            {
-                throw new ArgumentNullException(nameof(request));
-            }
 
             if (!_shipSpawnPoints.TryGetDefaultZoneSpawnPosition(
                     _owner.Id,

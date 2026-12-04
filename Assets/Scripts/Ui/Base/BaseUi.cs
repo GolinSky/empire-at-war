@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 
 namespace EmpireAtWar.Ui.Base
@@ -14,10 +13,6 @@ namespace EmpireAtWar.Ui.Base
 
         public virtual void SetParent(Transform parent)
         {
-            if (parent == null)
-            {
-                throw new ArgumentNullException(nameof(parent));
-            }
 
             transform.SetParent(parent, false);
         }

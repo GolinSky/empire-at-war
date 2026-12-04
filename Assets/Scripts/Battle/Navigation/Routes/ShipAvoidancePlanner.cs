@@ -11,10 +11,6 @@ namespace EmpireAtWar.Battle.Navigation
 
         public static Vector3 ClampToMap(Vector3 point, Vector2Range mapRange, float margin)
         {
-            if (mapRange == null)
-            {
-                throw new ArgumentNullException(nameof(mapRange));
-            }
 
             if (margin < 0f)
             {
@@ -36,10 +32,6 @@ namespace EmpireAtWar.Battle.Navigation
             Vector2Range mapRange,
             out Vector3 resolvedDestination)
         {
-            if (contacts == null)
-            {
-                throw new ArgumentNullException(nameof(contacts));
-            }
 
             requestedDestination.y = shipHeight;
             requestedDestination = ClampToMap(requestedDestination, mapRange, clearance);

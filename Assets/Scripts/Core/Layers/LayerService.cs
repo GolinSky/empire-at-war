@@ -63,20 +63,12 @@ namespace EmpireAtWar.Core
 
         public bool IsInLayer(GameObject gameObject, LayerKey key)
         {
-            if (gameObject == null)
-            {
-                throw new ArgumentNullException(nameof(gameObject));
-            }
 
             return gameObject.layer == GetLayer(key);
         }
 
         public void Apply(GameObject gameObject, LayerKey key, bool includeChildren)
         {
-            if (gameObject == null)
-            {
-                throw new ArgumentNullException(nameof(gameObject));
-            }
 
             int layer = GetLayer(key);
             gameObject.layer = layer;

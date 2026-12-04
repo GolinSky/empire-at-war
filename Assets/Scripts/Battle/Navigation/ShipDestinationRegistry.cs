@@ -46,10 +46,6 @@ namespace EmpireAtWar.Battle.Navigation
             ShipHullSpan hullSpan,
             FormationPoint initialFinalPosition)
         {
-            if (currentPosition == null)
-            {
-                throw new ArgumentNullException(nameof(currentPosition));
-            }
 
             // Spawn points are validated by the spawner's hull check; navigation radii may overlap.
             ValidateRadius(navigationRadius);

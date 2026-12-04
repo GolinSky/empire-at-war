@@ -48,10 +48,6 @@ namespace EmpireAtWar.Ui.Hud.Economy
 
         public void Render(IReadOnlyList<ProductionQueueSnapshot> snapshots)
         {
-            if (snapshots == null)
-            {
-                throw new ArgumentNullException(nameof(snapshots));
-            }
 
             RemoveMissingPipelines(snapshots);
             foreach (ProductionQueueSnapshot snapshot in snapshots)

@@ -105,10 +105,6 @@ namespace EmpireAtWar.Battle.Economy
 
         public bool IsUnitLimitReached(UnitRequest unitRequest)
         {
-            if (unitRequest == null)
-            {
-                throw new ArgumentNullException(nameof(unitRequest));
-            }
 
             if (PurchaseLimits.IsUniqueRequest(unitRequest, out UnitTypeId unique) && _reservedUniqueUnits.Contains(unique)) return true;
 
@@ -127,10 +123,6 @@ namespace EmpireAtWar.Battle.Economy
 
         public void QueueUnit(UnitRequest unitRequest)
         {
-            if (unitRequest == null)
-            {
-                throw new ArgumentNullException(nameof(unitRequest));
-            }
 
             if (!CanQueueUnit(unitRequest))
             {

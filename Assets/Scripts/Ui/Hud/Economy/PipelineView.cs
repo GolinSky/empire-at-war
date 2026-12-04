@@ -42,10 +42,6 @@ namespace EmpireAtWar.Ui.Hud.Economy
 
         public void Render(ProductionQueueSnapshot snapshot)
         {
-            if (snapshot == null)
-            {
-                throw new ArgumentNullException(nameof(snapshot));
-            }
 
             _id = snapshot.UnitRequest.Id;
             tooltipTrigger.SetKey(_id);
@@ -68,8 +64,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
         {
             skipButton.onClick.RemoveListener(SkipSequence);
             skipButton.onClick.AddListener(SkipSequence);
-            _cancelBuilding = cancelBuilding ??
-                throw new ArgumentNullException(nameof(cancelBuilding));
+            _cancelBuilding = cancelBuilding;
         }
     }
 }

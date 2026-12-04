@@ -85,7 +85,6 @@ namespace EmpireAtWar.Battle.Combat
 
         public void Register(IWeaponHitResolver owner)
         {
-            if (owner == null) throw new ArgumentNullException(nameof(owner));
             if (_owners.ContainsKey(owner)) throw new InvalidOperationException("Weapon is already registered.");
             _owners.Add(owner, ++_nextOwnerGeneration);
         }

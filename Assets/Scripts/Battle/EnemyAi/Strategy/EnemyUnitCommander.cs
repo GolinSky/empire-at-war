@@ -399,20 +399,12 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private void HandleShipChanged(IShipEntity ship)
         {
-            if (ship == null)
-            {
-                throw new ArgumentNullException(nameof(ship));
-            }
 
             HandleWorldChanged();
         }
 
         private void HandleShipRemoved(IShipEntity ship)
         {
-            if (ship == null)
-            {
-                throw new ArgumentNullException(nameof(ship));
-            }
 
             _ships.Remove(ship);
             if (_cyclePatrolShip == ship) _cyclePatrolShip = null;
@@ -422,10 +414,6 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private void HandleEntityChanged(GameEntity entity)
         {
-            if (entity == null)
-            {
-                throw new ArgumentNullException(nameof(entity));
-            }
 
             HandleWorldChanged();
         }

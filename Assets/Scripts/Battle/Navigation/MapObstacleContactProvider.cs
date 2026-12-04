@@ -48,10 +48,6 @@ namespace EmpireAtWar.Battle.Navigation
 
         public void CopyContacts(List<ObstacleContact> destination)
         {
-            if (destination == null)
-            {
-                throw new ArgumentNullException(nameof(destination));
-            }
 
             destination.Clear();
             for (int i = 0; i < _sources.Count; i++)

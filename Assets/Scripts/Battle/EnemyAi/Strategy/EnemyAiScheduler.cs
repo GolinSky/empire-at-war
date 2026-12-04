@@ -115,10 +115,6 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         public void Unregister(WorkHandle handle)
         {
-            if (handle == null)
-            {
-                throw new ArgumentNullException(nameof(handle));
-            }
 
             handle.Removed = true;
             _items.Remove(handle);
@@ -126,10 +122,6 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         public void MarkDirty(WorkHandle handle, float minimumGap)
         {
-            if (handle == null)
-            {
-                throw new ArgumentNullException(nameof(handle));
-            }
 
             if (handle.Removed)
             {
@@ -148,10 +140,6 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         public void MarkDue(WorkHandle handle)
         {
-            if (handle == null)
-            {
-                throw new ArgumentNullException(nameof(handle));
-            }
 
             if (handle.Removed)
             {
@@ -166,10 +154,6 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         public float GetRemainingDelay(WorkHandle handle)
         {
-            if (handle == null)
-            {
-                throw new ArgumentNullException(nameof(handle));
-            }
 
             return Mathf.Max(0f, handle.DueTime - _battleClock);
         }
