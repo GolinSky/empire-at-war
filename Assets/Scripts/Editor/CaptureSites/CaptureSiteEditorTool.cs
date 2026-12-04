@@ -184,7 +184,7 @@ namespace EmpireAtWar.Editor.CaptureSites
 
             CaptureSiteComponent view = root.AddComponent<CaptureSiteComponent>();
             SerializedObject serializedView = new SerializedObject(view);
-            CaptureRingView captureRing = root.AddComponent<CaptureRingView>();
+            CaptureRing captureRing = root.AddComponent<CaptureRing>();
             SerializedObject serializedRing = new SerializedObject(captureRing);
             serializedRing.FindProperty("ringRenderer").objectReferenceValue = ring;
             serializedRing.FindProperty("siteBorder").boolValue = true;

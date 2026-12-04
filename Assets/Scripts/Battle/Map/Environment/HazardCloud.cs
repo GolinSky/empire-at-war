@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace EmpireAtWar.Battle.Map
 {
-    public sealed class HazardCloudView : MonoBehaviour
+    public sealed class HazardCloud : MonoBehaviour
     {
         private static readonly int DISTANCE = Shader.PropertyToID("_Distance");
         private static readonly int FLOW_DIRECTION = Shader.PropertyToID("_FlowDirection");

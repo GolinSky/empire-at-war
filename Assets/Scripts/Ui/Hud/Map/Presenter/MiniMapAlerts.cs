@@ -15,7 +15,7 @@ namespace EmpireAtWar.Ui.Hud.Map
     /// Combat pings are limited to one per map cell per <see cref="COMBAT_COOLDOWN_SECONDS"/>.
     /// </summary>
     [LifecycleOrder(Initialize = LifecycleOrders.HUD_PRESENTERS_INITIALIZE)]
-    public sealed class MiniMapAlertPresenter : IInitializable, ILateDisposable, IObserver<BattleState>
+    public sealed class MiniMapAlerts : IInitializable, ILateDisposable, IObserver<BattleState>
     {
         private const float COMBAT_COOLDOWN_SECONDS = 4f;
         private const int COMBAT_CELLS_PER_SIDE = 10;
@@ -29,7 +29,7 @@ namespace EmpireAtWar.Ui.Hud.Map
         private readonly Dictionary<int, float> _combatCellReadyAt = new Dictionary<int, float>();
         private bool _running;
 
-        public MiniMapAlertPresenter(MiniMapData miniMapData, IMapModelObserver map,
+        public MiniMapAlerts(MiniMapData miniMapData, IMapModelObserver map,
             IEntityLocator entities, ILocalPlayer localPlayer,
             INotifier<BattleState> battleState)
         {

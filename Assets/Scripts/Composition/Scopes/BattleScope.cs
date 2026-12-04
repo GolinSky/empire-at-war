@@ -71,10 +71,10 @@ namespace EmpireAtWar.Composition
         [SerializeField] private CameraService cameraService;
         [SerializeField] private MapGenerationSettings settings;
         [SerializeField] private BattleMapBuilder mapLayoutView;
-        [SerializeField] private HazardEffectsView hazardEffectsView;
+        [SerializeField] private HazardEntryCueSpawner hazardEffectsView;
         [SerializeField] private ReinforcementZonesSystem reinforcementZonesSystem;
         [SerializeField] private CaptureSitesSystem captureSitesSystem;
-        [SerializeField] private BattleAtmosphereView atmosphereView;
+        [SerializeField] private BattleAtmosphere atmosphereView;
 
         private MiniMapData _miniMapData;
 

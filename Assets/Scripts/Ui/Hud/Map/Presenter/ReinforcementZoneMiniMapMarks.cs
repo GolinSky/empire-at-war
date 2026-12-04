@@ -6,7 +6,7 @@ using EmpireAtWar.Lifecycle;
 namespace EmpireAtWar.Ui.Hud.Map
 {
     [LifecycleOrder(Initialize = LifecycleOrders.HUD_PRESENTERS_INITIALIZE)]
-    public sealed class ReinforcementZoneMiniMapPresenter :
+    public sealed class ReinforcementZoneMiniMapMarks :
         IInitializable, ILateTickable, ILateDisposable, IObserver<BattleState>
     {
         private readonly ReinforcementZonesSystem _reinforcementZonesSystem;
@@ -15,7 +15,7 @@ namespace EmpireAtWar.Ui.Hud.Map
 
         private bool _hasMarkers;
 
-        public ReinforcementZoneMiniMapPresenter(
+        public ReinforcementZoneMiniMapMarks(
             MiniMapData miniMapData,
             ReinforcementZonesSystem reinforcementZonesSystem,
             INotifier<BattleState> battleState)

@@ -32,7 +32,7 @@ namespace EmpireAtWar.Battle.Entities.SpaceStations
         {
             builder.RegisterInstance(Data);
             builder.RegisterInstance(_factionType);
-            builder.RegisterInstance(Data.ComponentData).AsSelf().As<IRadarData, IFogVisionData, ISpawnBlockerData>();
+            builder.RegisterInstance(Data.ComponentData).AsSelf().As<IRadarData, IVisionData, ISpawnBlockerData>();
             builder.Register<PlayerBaseFacade>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<ProductionBaseFacade>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<StationFootprintFacade>(Lifetime.Singleton).AsImplementedInterfaces()

@@ -15,7 +15,7 @@ using EmpireAtWar.Ui.Hud.UnitOverlays;
 
 namespace EmpireAtWar.Ui.Base.Tooltip
 {
-    public sealed class WorldTooltipPresenter : IInitializable, ITickable, ILateDisposable, IObserver<BattleMap>
+    public sealed class WorldTooltips : IInitializable, ITickable, ILateDisposable, IObserver<BattleMap>
     {
         private readonly IHoveredEntityObserver _hover;
         private readonly IPointerInput _pointerInput;
@@ -35,7 +35,7 @@ namespace EmpireAtWar.Ui.Base.Tooltip
 
         private bool CanHover => _hover.CanHover;
 
-        public WorldTooltipPresenter(IHoveredEntityObserver hover, IPointerInput pointerInput,
+        public WorldTooltips(IHoveredEntityObserver hover, IPointerInput pointerInput,
             ITooltipService tooltipService, IVisionService visionService, ILocalPlayer local,
             IReadOnlyList<IWorldTooltipSource> sources, ICameraService cameraService, HardPointOverlayData hardPointData,
             INotifier<BattleMap> battleMap, PlayerDisplayNames names, EntityTooltipContent entityTooltips)

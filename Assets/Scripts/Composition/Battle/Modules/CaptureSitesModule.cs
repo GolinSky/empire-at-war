@@ -31,7 +31,7 @@ namespace EmpireAtWar.Composition
             builder.RegisterComponent(_sites).AsImplementedInterfaces().AsSelf();
             builder.Register<CaptureSiteTooltipSource>(Lifetime.Singleton).As<IWorldTooltipSource>();
             builder.Register<ConstructingSitesSurvival>(Lifetime.Singleton).As<IBattleSurvivalSource>();
-            builder.Register<CaptureSiteMiniMapPresenter>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+            builder.Register<CaptureSiteMiniMapMarks>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<CaptureSiteBuildUiController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<CaptureSitesSaveSource>(Lifetime.Singleton).As<IBattleSaveSource>();
             builder.Register<CaptureSitesReplicatedState>(Lifetime.Singleton).AsImplementedInterfaces();

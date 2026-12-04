@@ -64,7 +64,7 @@ namespace EmpireAtWar.Battle.Vision
                     if (!useRowSpan && distSqr > sqrOuterRadius) continue;
                     float distance = Distance(distSqr);
                     float visibility =
-                        FogVisibilityModel.SoftVisibility(distance, circle.Radius, EdgeSoftness) * Intensity;
+                        FogFalloff.SoftVisibility(distance, circle.Radius, EdgeSoftness) * Intensity;
                     int index = rowOffset + x;
                     if (visibility > Target[index]) Target[index] = visibility;
                 }

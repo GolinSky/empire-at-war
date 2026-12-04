@@ -7,11 +7,11 @@ namespace EmpireAtWar.Battle.Map
     {
         private readonly IGameModelObserver _gameModel;
         private readonly MapGenerationSettings _settings;
-        private readonly BattleAtmosphereView _view;
+        private readonly BattleAtmosphere _view;
         private readonly INotifier<BattleMap> _battleMap;
 
         public PlanetAtmosphereApplier(IGameModelObserver gameModel, MapGenerationSettings settings,
-            BattleAtmosphereView view, INotifier<BattleMap> battleMap)
+            BattleAtmosphere view, INotifier<BattleMap> battleMap)
         {
             _gameModel = gameModel;
             _settings = settings;

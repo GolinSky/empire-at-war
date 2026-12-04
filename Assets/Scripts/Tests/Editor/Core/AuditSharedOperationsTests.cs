@@ -94,7 +94,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             MiniMapData data = ScriptableObject.CreateInstance<MiniMapData>();
             GameObject source = new GameObject("VisionSource");
-            BaseMiniMapPresenter presenter = null;
+            StationMiniMapMarks presenter = null;
             try
             {
                 PlayerRoster roster = TestPlayers.CreateDuel();
@@ -114,7 +114,7 @@ namespace EmpireAtWar.Tests.Editor
                     Array.Empty<AsteroidField>(), default, Vector3.zero);
                 BattleMap map = new BattleMap(layout, Array.Empty<ReinforcementZoneComponent>(),
                     Array.Empty<CaptureSiteComponent>(), Array.Empty<MapObstacle>(), Array.Empty<StationObstacle>());
-                presenter = new BaseMiniMapPresenter(vision, TestPlayers.CreateLocalPlayer(roster), roster,
+                presenter = new StationMiniMapMarks(vision, TestPlayers.CreateLocalPlayer(roster), roster,
                     new ReplayNotifier<BattleMap>(map),
                     AssetDatabase.LoadAssetAtPath<MapGenerationSettings>(
                         "Assets/Settings/Data/Models/Map/MapGenerationSettings.asset"), data, locator);

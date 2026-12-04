@@ -40,7 +40,7 @@ namespace EmpireAtWar.Editor
                 mesh.RecalculateBounds();
                 AssetDatabase.CreateAsset(mesh, MESH_PATH);
             }
-            HazardCloudView cloud = CreateCloud(mesh, nebula, arc);
+            HazardCloud cloud = CreateCloud(mesh, nebula, arc);
             HazardEntryCue entry = CreateEntry(arc);
             foreach (string guid in AssetDatabase.FindAssets("t:SpaceHazardData", new[] { "Assets/Settings" }))
             {
@@ -61,8 +61,8 @@ namespace EmpireAtWar.Editor
                     
                     serialized.ApplyModifiedPropertiesWithoutUndo();
                 }
-                var effects = root.GetComponentInChildren<HazardEffectsView>(true);
-                if (effects == null) effects = root.AddComponent<HazardEffectsView>();
+                var effects = root.GetComponentInChildren<HazardEntryCueSpawner>(true);
+                if (effects == null) effects = root.AddComponent<HazardEntryCueSpawner>();
                 var effectsSerialized = new SerializedObject(effects);
                 effectsSerialized.FindProperty("hazardEntryPrefab").objectReferenceValue = entry;
                 effectsSerialized.ApplyModifiedPropertiesWithoutUndo();
@@ -98,12 +98,12 @@ namespace EmpireAtWar.Editor
             return material;
         }
 
-        private static HazardCloudView CreateCloud(Mesh mesh, Material material, Material arcMaterial)
+        private static HazardCloud CreateCloud(Mesh mesh, Material material, Material arcMaterial)
         {
             var root = new GameObject("SpaceHazard");
             try
             {
-                var view = root.AddComponent<HazardCloudView>();
+                var view = root.AddComponent<HazardCloud>();
                 var serialized = new SerializedObject(view);
                 SerializedProperty layers = serialized.FindProperty("layers");
                 layers.arraySize = SHEET_COUNT;
@@ -128,7 +128,7 @@ namespace EmpireAtWar.Editor
                 serialized.ApplyModifiedPropertiesWithoutUndo();
                 string path = PREFAB_FOLDER + "/SpaceHazard.prefab";
                 PrefabUtility.SaveAsPrefabAsset(root, path);
-                return AssetDatabase.LoadAssetAtPath<HazardCloudView>(path);
+                return AssetDatabase.LoadAssetAtPath<HazardCloud>(path);
             }
             finally { Object.DestroyImmediate(root); }
         }

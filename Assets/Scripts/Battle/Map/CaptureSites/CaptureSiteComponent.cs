@@ -9,7 +9,7 @@ namespace EmpireAtWar.Battle.Map
 {
     public sealed class CaptureSiteComponent : MonoBehaviour, ICaptureSiteComponent
     {
-        [SerializeField] private CaptureRingView captureRing;
+        [SerializeField] private CaptureRing captureRing;
         [SerializeField] private Transform asteroidRocks;
         [SerializeField] private MeshCollider[] pointerColliders;
         [SerializeField] private MapObstacle[] rockObstacles = Array.Empty<MapObstacle>();

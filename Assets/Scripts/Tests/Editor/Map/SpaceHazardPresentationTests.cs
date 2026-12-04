@@ -61,8 +61,8 @@ namespace EmpireAtWar.Tests.Editor
             var scene = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/View/LifetimeScopes/SceneContext.prefab");
             BattleMapBuilder map = scene.GetComponentInChildren<BattleMapBuilder>(true);
             var mapSerialized = new SerializedObject(map);
-            Assert.That(mapSerialized.FindProperty("hazardPrefab").objectReferenceValue, Is.TypeOf<HazardCloudView>());
-            var effects = scene.GetComponentInChildren<HazardEffectsView>(true);
+            Assert.That(mapSerialized.FindProperty("hazardPrefab").objectReferenceValue, Is.TypeOf<HazardCloud>());
+            var effects = scene.GetComponentInChildren<HazardEntryCueSpawner>(true);
             Assert.That(effects, Is.Not.Null);
             Assert.That(new SerializedObject(effects).FindProperty("hazardEntryPrefab").objectReferenceValue, Is.TypeOf<HazardEntryCue>());
             string[] presets = AssetDatabase.FindAssets("t:SpaceHazardData", new[] { "Assets/Settings" });

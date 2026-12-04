@@ -23,7 +23,7 @@ namespace EmpireAtWar.Ui.Hud.Map
         private readonly ILocalPlayer _localPlayer;
         private readonly INotifier<BattleMap> _battleMap;
 
-        private readonly FogVisibilityGridModel _grid = new FogVisibilityGridModel(RESOLUTION);
+        private readonly FogMaskGrid _grid = new FogMaskGrid(RESOLUTION);
         private readonly Texture2D _texture;
         private Vector2 _mapMin;
         private Vector2 _mapSize;

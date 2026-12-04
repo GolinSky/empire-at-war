@@ -4,7 +4,7 @@ using EmpireAtWar.Battle.Players;
 
 namespace EmpireAtWar.Battle.Map
 {
-    public sealed class CaptureRingView : MonoBehaviour
+    public sealed class CaptureRing : MonoBehaviour
     {
         private const float MIN_BLINK_OPACITY = 0.6f;
         private const float BLINK_FADE_DURATION = 1f;

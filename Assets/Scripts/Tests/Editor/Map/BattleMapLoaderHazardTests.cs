@@ -97,7 +97,7 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(observer.Map.Layout.EdgeMargin, Is.GreaterThan(0f), "Filtering must preserve exterior terrain settings.");
                 Assert.That(observer.Map.Layout.Hazards, Is.Not.Empty,
                     "The published map must preserve hazards through the loader's layout reconstruction.");
-                Assert.That(scene.GetComponentsInChildren<HazardCloudView>(true).Length,
+                Assert.That(scene.GetComponentsInChildren<HazardCloud>(true).Length,
                     Is.EqualTo(observer.Map.Layout.Hazards.Count), "Every published hazard needs a spawned visual.");
             }
             finally

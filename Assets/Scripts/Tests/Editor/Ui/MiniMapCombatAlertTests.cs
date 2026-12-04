@@ -29,7 +29,7 @@ namespace EmpireAtWar.Tests.Editor
             entities.AddEntity(local);
             entities.AddEntity(enemy);
             var state = new ReplayNotifier<BattleState>(BattleState.Running);
-            var presenter = new MiniMapAlertPresenter(data, new Map(), entities,
+            var presenter = new MiniMapAlerts(data, new Map(), entities,
                 TestPlayers.CreateLocalPlayer(TestPlayers.CreateDuel()), state);
             var alerts = new List<(MiniMapAlertType Type, Vector3 Position)>();
             data.OnAlertAdded += (type, position) => alerts.Add((type, position));

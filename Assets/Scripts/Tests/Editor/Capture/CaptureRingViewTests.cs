@@ -27,13 +27,13 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 CaptureSiteComponent view = root.GetComponent<CaptureSiteComponent>();
-                var ring = (CaptureRingView)new SerializedObject(view).FindProperty("captureRing").objectReferenceValue;
+                var ring = (CaptureRing)new SerializedObject(view).FindProperty("captureRing").objectReferenceValue;
                 var renderer = (MeshRenderer)new SerializedObject(ring).FindProperty("ringRenderer").objectReferenceValue;
                 view.Render(owner, state, SiteFacilityType.Mining, "MINE", capturer, 0.2f, 0.4f, contested,
                     contested ? OwnerRelation.Own : OwnerRelation.Neutral,
                     contested ? OwnerRelation.Enemy : OwnerRelation.Neutral);
                 view.SetVisibility(true, false);
-                Assert.That(typeof(CaptureRingView).GetField("_blink", BindingFlags.Instance | BindingFlags.NonPublic)
+                Assert.That(typeof(CaptureRing).GetField("_blink", BindingFlags.Instance | BindingFlags.NonPublic)
                     .GetValue(ring), Is.EqualTo(blink));
                 Assert.That(renderer.enabled, Is.EqualTo(visible));
             }
@@ -50,12 +50,12 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 CaptureSiteComponent view = root.GetComponent<CaptureSiteComponent>();
-                var ring = (CaptureRingView)new SerializedObject(view).FindProperty("captureRing").objectReferenceValue;
+                var ring = (CaptureRing)new SerializedObject(view).FindProperty("captureRing").objectReferenceValue;
                 var renderer = (MeshRenderer)new SerializedObject(ring).FindProperty("ringRenderer").objectReferenceValue;
                 view.Render(OwnerRelation.Neutral, CaptureSiteState.Neutral, facilityType, "", OwnerRelation.Own,
                     0.2f, 0f, false);
                 view.SetVisibility(true, false);
-                var tween = (Tween)typeof(CaptureRingView).GetField("_blinkTween", BindingFlags.Instance | BindingFlags.NonPublic)
+                var tween = (Tween)typeof(CaptureRing).GetField("_blinkTween", BindingFlags.Instance | BindingFlags.NonPublic)
                     .GetValue(ring);
                 var block = new MaterialPropertyBlock();
                 Color neutral = ring.GetColor(OwnerRelation.Neutral, false);
@@ -76,7 +76,7 @@ namespace EmpireAtWar.Tests.Editor
                 AssertColorEqual(block.GetColor("_BaseColor"), neutral);
 
                 ring.Render(OwnerRelation.Own, false, false, false);
-                Assert.That(typeof(CaptureRingView).GetField("_blinkTween", BindingFlags.Instance | BindingFlags.NonPublic)
+                Assert.That(typeof(CaptureRing).GetField("_blinkTween", BindingFlags.Instance | BindingFlags.NonPublic)
                     .GetValue(ring), Is.Null);
                 renderer.GetPropertyBlock(block);
                 AssertColorEqual(block.GetColor("_BaseColor"), player);
@@ -93,7 +93,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 CaptureSiteComponent view = root.GetComponent<CaptureSiteComponent>();
                 var serializedView = new SerializedObject(view);
-                var ring = (CaptureRingView)serializedView.FindProperty("captureRing").objectReferenceValue;
+                var ring = (CaptureRing)serializedView.FindProperty("captureRing").objectReferenceValue;
                 var canvas = (Canvas)serializedView.FindProperty("statusCanvas").objectReferenceValue;
                 var renderer = (MeshRenderer)new SerializedObject(ring).FindProperty("ringRenderer").objectReferenceValue;
                 view.Render(OwnerRelation.Neutral, CaptureSiteState.Neutral, SiteFacilityType.Mining, "MINE",
@@ -103,13 +103,13 @@ namespace EmpireAtWar.Tests.Editor
                 var block = new MaterialPropertyBlock();
                 renderer.GetPropertyBlock(block);
                 AssertColorEqual(block.GetColor("_BaseColor"), ring.GetColor(OwnerRelation.Own, false));
-                var tween = (Tween)typeof(CaptureRingView).GetField("_blinkTween", BindingFlags.Instance | BindingFlags.NonPublic)
+                var tween = (Tween)typeof(CaptureRing).GetField("_blinkTween", BindingFlags.Instance | BindingFlags.NonPublic)
                     .GetValue(ring);
                 tween.Goto(1f);
                 renderer.GetPropertyBlock(block);
                 AssertColorEqual(block.GetColor("_BaseColor"), ring.GetColor(OwnerRelation.Enemy, false));
                 ring.SetVisibility(false);
-                Assert.That(typeof(CaptureRingView).GetField("_blinkTween", BindingFlags.Instance | BindingFlags.NonPublic)
+                Assert.That(typeof(CaptureRing).GetField("_blinkTween", BindingFlags.Instance | BindingFlags.NonPublic)
                     .GetValue(ring), Is.Null);
             }
             finally { Object.DestroyImmediate(root); }
@@ -125,13 +125,13 @@ namespace EmpireAtWar.Tests.Editor
                 ReinforcementZoneComponent view = root.GetComponent<ReinforcementZoneComponent>();
                 var serializedView = new SerializedObject(view);
                 var canvas = (Canvas)serializedView.FindProperty("captureCanvas").objectReferenceValue;
-                var ring = (CaptureRingView)serializedView.FindProperty("captureRing").objectReferenceValue;
+                var ring = (CaptureRing)serializedView.FindProperty("captureRing").objectReferenceValue;
                 view.Render(OwnerRelation.Neutral, OwnerRelation.Own, 0.2f, false);
                 view.SetVisibility(true, true);
                 Assert.That(canvas.gameObject.activeSelf, Is.False);
-                Assert.That(typeof(CaptureRingView).GetField("_captureBlink", BindingFlags.Instance | BindingFlags.NonPublic)
+                Assert.That(typeof(CaptureRing).GetField("_captureBlink", BindingFlags.Instance | BindingFlags.NonPublic)
                     .GetValue(ring), Is.True);
-                var tween = (Tween)typeof(CaptureRingView).GetField("_blinkTween", BindingFlags.Instance | BindingFlags.NonPublic)
+                var tween = (Tween)typeof(CaptureRing).GetField("_blinkTween", BindingFlags.Instance | BindingFlags.NonPublic)
                     .GetValue(ring);
                 Assert.That(tween.Duration(false), Is.EqualTo(1f));
             }
@@ -153,8 +153,8 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 MeshRenderer renderer = root.AddComponent<MeshRenderer>();
-                CaptureRingView ring = root.AddComponent<CaptureRingView>();
-                typeof(CaptureRingView).GetField("ringRenderer", BindingFlags.Instance | BindingFlags.NonPublic)
+                CaptureRing ring = root.AddComponent<CaptureRing>();
+                typeof(CaptureRing).GetField("ringRenderer", BindingFlags.Instance | BindingFlags.NonPublic)
                     .SetValue(ring, renderer);
                 ring.Render(OwnerRelation.Own, false, false, true);
                 ring.SetVisibility(true);

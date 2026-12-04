@@ -8,7 +8,7 @@ using UnityEngine;
 namespace EmpireAtWar.Battle.Entities
 {
     [Serializable]
-    public sealed class EntityComponentData : IHealthData, IRadarData, IFogVisionData, ISpawnBlockerData
+    public sealed class EntityComponentData : IHealthData, IRadarData, IVisionData, ISpawnBlockerData
     {
         [Header("Destruction Settings")]
         [Tooltip("Seconds the dead unit stays under its explosion before it is removed.")]

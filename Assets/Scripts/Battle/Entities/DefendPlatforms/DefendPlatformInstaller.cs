@@ -32,7 +32,7 @@ namespace EmpireAtWar.Battle.Entities.DefendPlatforms
             builder.RegisterInstance(_buildTime);
             EntityFeatureBindings.RegisterComponent(builder, View.Construction);
             builder.RegisterInstance(_type);
-            builder.RegisterInstance(Data.ComponentData).AsSelf().As<IRadarData, IFogVisionData, ISpawnBlockerData>();
+            builder.RegisterInstance(Data.ComponentData).AsSelf().As<IRadarData, IVisionData, ISpawnBlockerData>();
             builder.Register<HealthTooltipFacade>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<DefendPlatformTypeFacade>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<StructureKindFacade>(Lifetime.Singleton).AsImplementedInterfaces()

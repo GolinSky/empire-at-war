@@ -14,7 +14,7 @@ namespace EmpireAtWar.Ui.Hud.Map
     /// Marks every space station. Friendly stations are always shown; a hostile station appears only once the
     /// local team's vision reaches its footprint, and then stays until the station is destroyed.
     /// </summary>
-    public sealed class BaseMiniMapPresenter : IInitializable, ILateTickable, ILateDisposable, IObserver<BattleMap>
+    public sealed class StationMiniMapMarks : IInitializable, ILateTickable, ILateDisposable, IObserver<BattleMap>
     {
         private readonly IVisionService _vision;
         private readonly ILocalPlayer _localPlayer;
@@ -29,7 +29,7 @@ namespace EmpireAtWar.Ui.Hud.Map
             new List<(PlayerSlot Player, MiniMapMarker Marker)>();
         private MapLayout _layout;
 
-        public BaseMiniMapPresenter(
+        public StationMiniMapMarks(
             IVisionService vision,
             ILocalPlayer localPlayer,
             IPlayerRoster playerRoster,

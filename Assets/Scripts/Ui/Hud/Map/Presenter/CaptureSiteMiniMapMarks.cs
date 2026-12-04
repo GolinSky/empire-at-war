@@ -10,7 +10,7 @@ namespace EmpireAtWar.Ui.Hud.Map
     /// Marks every capture site with its last seen owner; a facility seen built shows its own unit marker instead.
     /// </summary>
     [LifecycleOrder(Initialize = LifecycleOrders.HUD_PRESENTERS_INITIALIZE)]
-    public sealed class CaptureSiteMiniMapPresenter : IInitializable, ILateTickable, ILateDisposable,
+    public sealed class CaptureSiteMiniMapMarks : IInitializable, ILateTickable, ILateDisposable,
         IObserver<BattleState>
     {
         private readonly ICaptureSiteDirectory _captureSitesSystem;
@@ -21,7 +21,7 @@ namespace EmpireAtWar.Ui.Hud.Map
 
         private bool _running;
 
-        public CaptureSiteMiniMapPresenter(
+        public CaptureSiteMiniMapMarks(
             ICaptureSiteDirectory captureSitesSystem,
             MiniMapData miniMapData,
             INotifier<BattleState> battleState,

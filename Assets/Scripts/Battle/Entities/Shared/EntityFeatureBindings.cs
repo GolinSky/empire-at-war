@@ -122,7 +122,7 @@ namespace EmpireAtWar.Battle.Entities
 
         public static void RegisterStructureVision(IContainerBuilder builder)
         {
-            builder.Register<FogVisionSource>(Lifetime.Singleton).AsImplementedInterfaces();
+            builder.Register<StructureVisionSource>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<SpawnBlockerSource>(Lifetime.Singleton).AsImplementedInterfaces();
         }
 

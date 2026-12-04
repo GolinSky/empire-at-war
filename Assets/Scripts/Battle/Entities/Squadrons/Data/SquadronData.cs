@@ -10,7 +10,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
 {
     [CreateAssetMenu(fileName = "SquadronData", menuName = "Data/SquadronData")]
     public class SquadronData : EmpireAtWar.Core.Data, IFighterFlightData,
-        ISquadronHealthData, IRadarData, IFogVisionData
+        ISquadronHealthData, IRadarData, IVisionData
     {
         [Header("Orders")]
         [Tooltip("Radius used when compacting group move orders.")]

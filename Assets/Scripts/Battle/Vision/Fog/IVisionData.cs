@@ -1,6 +1,6 @@
 namespace EmpireAtWar.Battle.Vision
 {
-    public interface IFogVisionData
+    public interface IVisionData
     {
         float VisionRange { get; }
     }

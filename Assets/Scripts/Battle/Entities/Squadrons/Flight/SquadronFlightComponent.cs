@@ -20,7 +20,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         IInitializable, ILateDisposable
     {
         private IVisionService _visionService;
-        private IFogVisionData _visionData;
+        private IVisionData _visionData;
         private CombatModifiers _modifiers;
         private FighterPoseBatch _poseBatch;
 
@@ -42,7 +42,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         public Vector3 FighterCentroid => Model.GetCentroid().ToUnity();
 
         [Inject]
-        private void Construct(IVisionService visionService, IFogVisionData visionData,
+        private void Construct(IVisionService visionService, IVisionData visionData,
             SquadronFlightModel model, Vector3 startPosition, Quaternion startRotation, PlayerId owner,
             CombatModifiers modifiers, FighterPoseBatch poseBatch)
         {

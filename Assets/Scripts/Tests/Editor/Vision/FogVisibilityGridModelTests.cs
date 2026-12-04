@@ -109,8 +109,8 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(true)]
         public void ScheduledChain_MatchesSeparateOperationsAcrossRebuildAndFadeFrames(bool keepHistory)
         {
-            using FogVisibilityGridModel separate = new FogVisibilityGridModel(32);
-            using FogVisibilityGridModel chained = new FogVisibilityGridModel(32);
+            using FogMaskGrid separate = new FogMaskGrid(32);
+            using FogMaskGrid chained = new FogMaskGrid(32);
             using NativeArray<byte> expected = new NativeArray<byte>(32 * 32, Allocator.TempJob);
             using NativeArray<byte> actual = new NativeArray<byte>(32 * 32, Allocator.TempJob);
             for (int frame = 0; frame < 20; frame++)
@@ -172,7 +172,7 @@ namespace EmpireAtWar.Tests.Editor
 
                         float distance = (float)math.sqrt((double)distSqr);
                         float visibility =
-                            FogVisibilityModel.SoftVisibility(distance, circle.Radius, EdgeSoftness) * Intensity;
+                            FogFalloff.SoftVisibility(distance, circle.Radius, EdgeSoftness) * Intensity;
                         int index = rowOffset + x;
                         if (visibility > Target[index]) Target[index] = visibility;
                     }
@@ -204,7 +204,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Fade_MovesTowardRevealedTargetByMaxDelta()
         {
-            using FogVisibilityGridModel grid = new FogVisibilityGridModel(8);
+            using FogMaskGrid grid = new FogMaskGrid(8);
             grid.ResetTargets(false);
             grid.Reveal(4, 4, 2, 0f, 1f);
 
@@ -216,7 +216,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void ResetTargets_WithHistory_KeepsExploredCellsDimlyVisible()
         {
-            using FogVisibilityGridModel grid = new FogVisibilityGridModel(8);
+            using FogMaskGrid grid = new FogMaskGrid(8);
             grid.Reveal(4, 4, 2, 0f, 1f);
             grid.Fade(1f);
 
@@ -230,7 +230,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void ResetTargets_WithoutHistory_ReturnsFullFog()
         {
-            using FogVisibilityGridModel grid = new FogVisibilityGridModel(8);
+            using FogMaskGrid grid = new FogMaskGrid(8);
             grid.Reveal(4, 4, 2, 0f, 1f);
             grid.Fade(1f);
 
@@ -244,8 +244,8 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void QueuedReveals_MatchSeparateReveals()
         {
-            using FogVisibilityGridModel separate = new FogVisibilityGridModel(32);
-            using FogVisibilityGridModel queued = new FogVisibilityGridModel(32);
+            using FogMaskGrid separate = new FogMaskGrid(32);
+            using FogMaskGrid queued = new FogMaskGrid(32);
             separate.Reveal(5, 6, 4, 0.5f, 1f);
             separate.Reveal(9, 8, 6, 0.5f, 1f);
             separate.Reveal(31, 0, 3, 0.5f, 1f);
@@ -264,7 +264,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void GetVisibility_OutsideGrid_SamplesClampedEdge()
         {
-            using FogVisibilityGridModel grid = new FogVisibilityGridModel(8);
+            using FogMaskGrid grid = new FogMaskGrid(8);
             grid.Reveal(7, 0, 1, 0f, 1f);
             grid.Fade(1f);
 

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace EmpireAtWar.Battle.Map
 {
-    public sealed class HazardEffectsView : MonoBehaviour, IHazardEffectsView
+    public sealed class HazardEntryCueSpawner : MonoBehaviour, IHazardEffectsView
     {
         [SerializeField] private HazardEntryCue hazardEntryPrefab;
 

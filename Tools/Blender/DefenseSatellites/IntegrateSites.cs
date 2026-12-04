@@ -66,10 +66,10 @@ public static class IntegrateSatelliteSites
             Component view = site ? (Component)Components<CaptureSiteComponent>(root).Single()
                 : Components<ReinforcementZoneComponent>(root).Single();
             SerializedObject serialized = new SerializedObject(view);
-            CaptureRingView ring = (CaptureRingView)serialized.FindProperty("captureRing").objectReferenceValue;
+            CaptureRing ring = (CaptureRing)serialized.FindProperty("captureRing").objectReferenceValue;
             if (ring != null) return;
             MeshRenderer renderer = Components<MeshRenderer>(root).Single(r => r.name == (site ? "CaptureRing" : "SphereRenderer"));
-            ring = view.gameObject.AddComponent<CaptureRingView>();
+            ring = view.gameObject.AddComponent<CaptureRing>();
             SerializedObject palette = new SerializedObject(ring);
             palette.FindProperty("ringRenderer").objectReferenceValue = renderer;
             palette.FindProperty("siteBorder").boolValue = site;

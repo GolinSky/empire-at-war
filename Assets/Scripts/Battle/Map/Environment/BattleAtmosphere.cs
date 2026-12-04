@@ -3,7 +3,7 @@ using UnityEngine.Rendering;
 
 namespace EmpireAtWar.Battle.Map
 {
-    public sealed class BattleAtmosphereView : MonoBehaviour
+    public sealed class BattleAtmosphere : MonoBehaviour
     {
         [SerializeField] private Light sun;
         [SerializeField] private Volume gradeVolume;

@@ -8,7 +8,7 @@ namespace EmpireAtWar.Battle.Map
 {
     public sealed class ReinforcementZoneComponent : MonoBehaviour, IReinforcementZoneComponent
     {
-        [SerializeField] private CaptureRingView captureRing;
+        [SerializeField] private CaptureRing captureRing;
         [SerializeField, FormerlySerializedAs("_captureCanvas")] private Canvas captureCanvas;
         [SerializeField, FormerlySerializedAs("_captureCanvasScaler")] private CanvasScaler captureCanvasScaler;
         [SerializeField, FormerlySerializedAs("_captureProgress")] private Image captureProgress;

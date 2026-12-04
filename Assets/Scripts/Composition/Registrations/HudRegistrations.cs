@@ -33,7 +33,7 @@ namespace EmpireAtWar.Composition
             builder.Register<UnitHoverService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<PlayerDisplayNames>(Lifetime.Singleton);
             builder.Register<EntityTooltipContent>(Lifetime.Singleton);
-            builder.Register<WorldTooltipPresenter>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+            builder.Register<WorldTooltips>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
         }
 
         public static void RegisterFadeAndPerformance(IContainerBuilder builder)
@@ -73,12 +73,12 @@ namespace EmpireAtWar.Composition
             builder.RegisterInstance(miniMapData).AsImplementedInterfaces().AsSelf();
             builder.Register<UnitMiniMapMarks>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<MiniMapUiController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<ReinforcementZoneMiniMapPresenter>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<MiniMapAlertPresenter>(Lifetime.Singleton).AsImplementedInterfaces();
+            builder.Register<ReinforcementZoneMiniMapMarks>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+            builder.Register<MiniMapAlerts>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<SiteStatusIconSources>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<SiteStatusIconPresenter>(Lifetime.Singleton).AsImplementedInterfaces();
             if (isPlayerMatch)
-                builder.Register<BaseMiniMapPresenter>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+                builder.Register<StationMiniMapMarks>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<CinematicCameraModel>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<CinematicCamera>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             if (isPlayerMatch)

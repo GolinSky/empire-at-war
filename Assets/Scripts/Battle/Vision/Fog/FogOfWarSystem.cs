@@ -46,7 +46,7 @@ namespace EmpireAtWar.Battle.Vision
         public bool keepHistory;
 
         private Texture2D _fogTexture;
-        private FogVisibilityGridModel _grid;
+        private FogMaskGrid _grid;
         private Vector3 _authoredScale;
 
         private float _timer;
@@ -99,7 +99,7 @@ namespace EmpireAtWar.Battle.Vision
             _fogTexture.wrapMode = TextureWrapMode.Clamp;
             _fogTexture.filterMode = FilterMode.Bilinear;
 
-            _grid = new FogVisibilityGridModel(resolution);
+            _grid = new FogMaskGrid(resolution);
             WritePixels();
             _fogMaterial.SetTexture(MAIN_TEX_ID, _fogTexture);
             enabled = true;

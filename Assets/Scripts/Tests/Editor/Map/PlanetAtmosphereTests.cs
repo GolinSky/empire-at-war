@@ -56,7 +56,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 Light sun = root.AddComponent<Light>();
                 Volume volume = root.AddComponent<Volume>();
-                BattleAtmosphereView view = root.AddComponent<BattleAtmosphereView>();
+                BattleAtmosphere view = root.AddComponent<BattleAtmosphere>();
                 using (var serialized = new SerializedObject(view))
                 {
                     serialized.FindProperty("sun").objectReferenceValue = sun;

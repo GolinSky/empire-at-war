@@ -8,7 +8,7 @@ namespace EmpireAtWar.Battle.Vision
     /// Fog visibility per cell. The per-cell passes run as Burst jobs: a 512² battle mask is 262,144 cells
     /// faded and written every frame the fog changes.
     /// </summary>
-    public sealed class FogVisibilityGridModel : IDisposable
+    public sealed class FogMaskGrid : IDisposable
     {
         private const float HISTORIC_VISIBILITY = 0.35f;
         private const int REVEAL_ROWS_PER_BATCH = 16;
@@ -23,7 +23,7 @@ namespace EmpireAtWar.Battle.Vision
 
         public int Resolution { get; }
 
-        public FogVisibilityGridModel(int resolution)
+        public FogMaskGrid(int resolution)
         {
             Resolution = resolution;
             _current = new NativeArray<float>(resolution * resolution, Allocator.Persistent);

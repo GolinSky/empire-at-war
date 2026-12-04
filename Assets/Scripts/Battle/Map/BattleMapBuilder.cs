@@ -28,7 +28,7 @@ namespace EmpireAtWar.Battle.Map
         [SerializeField] private Transform fieldRoot;
         [SerializeField] private LineRenderer borderLine;
         [SerializeField] private MapSpaceDust spaceDust;
-        [SerializeField] private HazardCloudView hazardPrefab;
+        [SerializeField] private HazardCloud hazardPrefab;
         [SerializeField] private DecorAsteroidRenderer decorRenderer;
         private ICameraService _camera;
         private IReadOnlyList<IMapBoundsListener> _boundsListeners;
@@ -74,7 +74,7 @@ namespace EmpireAtWar.Battle.Map
 
             foreach (HazardShape hazard in layout.Hazards)
             {
-                HazardCloudView view = Instantiate(hazardPrefab, fieldRoot);
+                HazardCloud view = Instantiate(hazardPrefab, fieldRoot);
                 view.Configure(hazard, _generationSettings.HazardFloor, _generationSettings.HazardCeiling);
                 sliceStart = await YieldWhenSliceSpent(sliceStart, cancellationToken);
             }

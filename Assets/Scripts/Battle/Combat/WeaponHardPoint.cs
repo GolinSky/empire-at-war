@@ -46,7 +46,7 @@ namespace EmpireAtWar.Battle.Combat
         internal event System.Action DestructionChanged;
 
         [field:SerializeField] public WeaponType WeaponType { get; private set; }
-        protected IWeaponHitResolver WeaponPresenter { get; private set; }
+        protected IWeaponHitResolver HitResolver { get; private set; }
         public bool Destroyed { get; private set; }
         public bool IsBusy => _sequence.IsBusy || !_reloadTimer.IsComplete || Time.time < _turnEndTime;
         public float MaxAttackDistance => _maxAttackDistance * _modifiers.VisionMultiplier;
@@ -109,7 +109,7 @@ namespace EmpireAtWar.Battle.Combat
         }
 
         public void SetData(WeaponProfile profile, float maxAttackDistance, float missSpread,
-            IWeaponHitResolver weaponPresenter, CombatAttackCoordinator attackCoordinator, CombatModifiers modifiers,
+            IWeaponHitResolver hitResolver, CombatAttackCoordinator attackCoordinator, CombatModifiers modifiers,
             ImpactEffects impactPresenter, IncomingMissileRegistry missiles, ShotPoolPrewarmer poolPrewarmer,
             bool strikecraftOwner = false)
         {
@@ -120,7 +120,7 @@ namespace EmpireAtWar.Battle.Combat
             _maxAttackDistance = maxAttackDistance;
             _missSpread = missSpread;
             _hits = new HitAccumulator(Random.value);
-            WeaponPresenter = weaponPresenter;
+            HitResolver = hitResolver;
             _attackCoordinator = attackCoordinator;
             _modifiers = modifiers;
             (_reloadMultiplier, _intervalMultiplier) = GetTimingMultipliers();
@@ -158,7 +158,7 @@ namespace EmpireAtWar.Battle.Combat
 
         protected bool TryAttack(TargetGroup attackData, IHardPointTarget hardPointModel) =>
             CanEngage(attackData.TargetClass) &&
-            _attackCoordinator.BeginSequence(WeaponPresenter, this, attackData, hardPointModel);
+            _attackCoordinator.BeginSequence(HitResolver, this, attackData, hardPointModel);
 
         public void ReleaseAttackSequence()
         {
@@ -219,7 +219,7 @@ namespace EmpireAtWar.Battle.Combat
                 return;
             }
 
-            bool isHit = _hits.Roll(WeaponPresenter.GetHitChance(attackData, _profile), Random.value);
+            bool isHit = _hits.Roll(HitResolver.GetHitChance(attackData, _profile), Random.value);
             Vector3 aimOffset = isHit ? Vector3.zero : Random.onUnitSphere * _missSpread;
             Vector3 muzzle = transform.position;
             Vector3 aimPoint = hardPointModel.Transform.position + aimOffset;
@@ -242,7 +242,7 @@ namespace EmpireAtWar.Battle.Combat
             if (AttackEmitted != null) AttackEmitted.Invoke(attackData);
             if (ShotEmitted != null) ShotEmitted.Invoke(_profile, transform, DelayBetweenShots);
             if (isHit)
-                WeaponPresenter.ApplyDamage(attackData, hardPointModel, _profile, duration, shot.DamageDuration, missile);
+                HitResolver.ApplyDamage(attackData, hardPointModel, _profile, duration, shot.DamageDuration, missile);
         }
 
         internal void PrepareEffects() => GetVisuals();

@@ -2,7 +2,7 @@ using System;
 
 namespace EmpireAtWar.Battle.Vision
 {
-    public static class FogVisibilityModel
+    public static class FogFalloff
     {
         public static float CalculateSoftVisibility(
             float distance,

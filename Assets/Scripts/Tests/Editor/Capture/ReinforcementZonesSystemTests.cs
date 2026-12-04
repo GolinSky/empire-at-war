@@ -530,7 +530,7 @@ namespace EmpireAtWar.Tests.Editor
             gameObject.transform.SetParent(parent);
             gameObject.transform.position = center;
             ReinforcementZoneComponent view = gameObject.AddComponent<ReinforcementZoneComponent>();
-            CaptureRingView ring = gameObject.AddComponent<CaptureRingView>();
+            CaptureRing ring = gameObject.AddComponent<CaptureRing>();
             SetField(ring, "ringRenderer", gameObject.AddComponent<MeshRenderer>());
             SetField(view, "captureRing", ring);
             GameObject captureUi = new GameObject("CaptureUi", typeof(RectTransform));
