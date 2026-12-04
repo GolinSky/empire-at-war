@@ -107,9 +107,6 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(slowPlan.MovementDuration, Is.GreaterThan(fastPlan.MovementDuration));
             Assert.That(slowPlan.MovementDuration, Is.GreaterThan(slowPlan.Route.Length / slow.NavigationSpeed));
             Assert.That(fastPlan.MovementDuration, Is.GreaterThan(fastPlan.Route.Length / fast.NavigationSpeed));
-            Assert.That(fastPlan.SpeedProfile.Duration, Is.EqualTo(fastPlan.MovementDuration));
-            Assert.That(fastPlan.SpeedProfile.Matches(fastPlan.Route, fast.NavigationSpeed,
-                fast.NavigationRotationSpeed, fast.NavigationCurrentSpeed, 0f), Is.True);
         }
 
         [Test]
@@ -1378,7 +1375,7 @@ namespace EmpireAtWar.Tests.Movement
         }
 
         [Test]
-        public void Replan_UsesActualHullHeadingAndBrakesDespiteZeroReportedTurn()
+        public void Replan_UsesActualHullHeading()
         {
             var ship = new GameObject("Misaligned reroute");
             try
@@ -1395,20 +1392,18 @@ namespace EmpireAtWar.Tests.Movement
                 component.MoveToPosition(Vector3.forward * 80f);
                 Assert.That(navigation.PlanCallCount, Is.EqualTo(2));
                 Assert.That(navigation.LastForward, Is.EqualTo(ship.transform.forward));
-                Assert.That(motion.IsBraking, Is.True,
-                    "The recording planner reports zero TurnDuration; actual hull mismatch still requires braking.");
             }
             finally { Object.DestroyImmediate(ship); }
         }
 
-        // Step 5: the pursuit follower steers onto a new route under way; the legacy player braked first.
+        // The pursuit follower steers onto a new route under way; the removed arc tracking (W8-k) braked first.
         [Test]
         public void PursuitFollower_ReplanOffTheBowKeepsMovingInsteadOfBraking()
         {
             var ship = new GameObject("Pursuit reroute");
             try
             {
-                ShipMoveComponent component = CreateReadyComponent(ship, out var navigation, usePursuit: true);
+                ShipMoveComponent component = CreateReadyComponent(ship, out var navigation);
                 navigation.IsDeferred = false;
                 component.MoveToPosition(Vector3.forward * 500f);
                 for (int i = 0; i < 100; i++) TickMotion(component, 0.02f);
@@ -1555,8 +1550,7 @@ namespace EmpireAtWar.Tests.Movement
             bool isReady = true,
             bool ignoresMapObstacles = false,
             CombatModifiers modifiers = null,
-            GunReach gunReach = null,
-            bool usePursuit = false)
+            GunReach gunReach = null)
         {
             recordingShipNavigationService = new RecordingShipNavigationService();
             modifiers ??= new CombatModifiers();
@@ -1582,7 +1576,7 @@ namespace EmpireAtWar.Tests.Movement
             object motion = System.Activator.CreateInstance(motionType,
                 BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public,
                 null, new object[] { gameObject.transform, gameObject.transform,
-                    gameObject.AddComponent<LineRenderer>(), DG.Tweening.Ease.Linear, usePursuit }, null);
+                    gameObject.AddComponent<LineRenderer>(), DG.Tweening.Ease.Linear }, null);
             SetPrivateField(component, "_motion", motion);
             SetPrivateField(component, "_enginePlumes",
                 new ShipEnginePlumes(System.Array.Empty<TrailRenderer>(), 1f));

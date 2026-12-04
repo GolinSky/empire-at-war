@@ -11,29 +11,22 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private const float BANK_SMOOTH_TIME = 0.6f;
         // Longest single route step, in seconds: a long frame is followed in steps of at most this length.
         private const float MAX_FOLLOW_STEP = 0.05f;
-        private const float ROUTE_HEADING_TOLERANCE = 1f;
 
         private readonly Transform _rootTransform;
         private readonly Transform _bodyTransform;
         private readonly LineRenderer _lineRenderer;
         private Sequence _translationSequence;
         private ShipRoute _route;
-        private ShipRouteSpeedProfile _speedProfile;
         private Action _pathCompleted;
 
         private readonly Ease _hyperSpaceEase;
-        // Step 5 experiment (2026-12-01): pure pursuit instead of exact arc tracking with stop-and-pivot.
-        private readonly bool _usePursuit;
+        // Routes are followed by pure pursuit (user accepted 2026-12-04; the exact arc tracking with stop-and-pivot
+        // was removed in W8-k).
         private readonly ShipPursuitFollower _follower = new ShipPursuitFollower();
         private readonly Quaternion _bodyRestRotation;
         private Vector3 _lookDirection;
         private Vector3? _currentPathTangent;
 
-        private float _routeDistance;
-        private float _profileTime;
-        private int _pieceIndex;
-        private int _profilePhaseIndex;
-        private int _nextTurnPiece;
         private float _routeSpeed;
         private float _pauseRampSpeed;
         private float _currentSpeed;
@@ -46,7 +39,6 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private bool _isSelected;
         private bool _hasLookDirection;
         private bool _isTurningToRoute;
-        private bool _isRecoveringHeading;
         private bool _isBraking;
         private bool _isReplicaRoute;
         private Vector3[] _displayedRoute = Array.Empty<Vector3>();
@@ -87,10 +79,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
             Transform rootTransform,
             Transform bodyTransform,
             LineRenderer lineRenderer,
-            Ease hyperSpaceEase,
-            bool usePursuit = false)
+            Ease hyperSpaceEase)
         {
-            _usePursuit = usePursuit;
             _rootTransform = rootTransform;
             _bodyTransform = bodyTransform;
             _lineRenderer = lineRenderer;
@@ -101,27 +91,26 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
         public void SetRouteSpeed(float speed)
         {
-            if (_routeSpeed == speed) return;
             if (speed <= 0f && _routeSpeed > 0f)
             {
                 _pauseRampSpeed = _currentSpeed;
             }
             _routeSpeed = speed;
-            if (_route != null && !_usePursuit) RebuildSpeedProfile();
         }
 
         public void BrakeForReplan()
         {
             _isBraking = true;
-            if (_usePursuit && _route != null) _follower.Brake();
+            if (_route != null)
+            {
+                _follower.Brake();
+            }
         }
 
         /// <summary>
         /// Pursuit mode: a new route keeps the hull's speed and turn, so there is no brake before it (the old player
         /// stopped and pivoted whenever a new route did not leave along the bow).
         /// </summary>
-        public bool UsesPursuit => _usePursuit;
-
         public void SetSelected(bool isSelected, bool isMoving)
         {
             _isSelected = isSelected;
@@ -196,32 +185,15 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _hasLookDirection = false;
             _route = plan.Route;
             _pathCompleted = completed;
-            _routeDistance = 0f;
-            _pieceIndex = 0;
             _routeSpeed = speed;
             _rotationSpeed = rotationSpeed;
             _turnAcceleration = turnAcceleration;
             _maximumBankAngle = maximumBankAngle;
             _isBraking = false;
-            _isRecoveringHeading = false;
-            if (_usePursuit)
-            {
-                _follower.SetPose(_rootTransform.position, _rootTransform.rotation, _currentSpeed, _angularVelocity);
-                _follower.Follow(_route);
-                _isTurningToRoute = _follower.IsPivoting;
-                _currentPathTangent = null;
-                DisplayRoute(plan.Trajectory);
-                return;
-            }
-            _isTurningToRoute = Vector3.Angle(_rootTransform.forward,
-                _route.InitialTangent) > ROUTE_HEADING_TOLERANCE;
-            if (_isTurningToRoute)
-            {
-                // The hull turns in place before it moves, so it starts the route from rest.
-                _currentSpeed = 0f;
-            }
-            RebuildSpeedProfile(plan.SpeedProfile);
-            FindNextTurn();
+            // A new route keeps the hull's speed and turn: no brake and pivot before it.
+            _follower.SetPose(_rootTransform.position, _rootTransform.rotation, _currentSpeed, _angularVelocity);
+            _follower.Follow(_route);
+            _isTurningToRoute = _follower.IsPivoting;
             _currentPathTangent = null;
             DisplayRoute(plan.Trajectory);
         }
@@ -229,12 +201,10 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public void StopPath()
         {
             _route = null;
-            _speedProfile = null;
             _currentSpeed = 0f;
             _pathCompleted = null;
             _currentPathTangent = null;
             _isTurningToRoute = false;
-            _isRecoveringHeading = false;
             _isBraking = false;
             _follower.Clear();
             ClearRoute();
@@ -267,7 +237,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             }
         }
 
-        private void TickPursuit(float deltaTime)
+        private void TickRoute(float deltaTime)
         {
             // Speed changes ramp over SPEED_RAMP_TIME of the route speed; a speed cap of 0 (paused order) brakes at the
             // rate of the speed the ship had when the cap dropped.
@@ -286,7 +256,10 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _currentPathTangent = _follower.RouteTangent;
             _isTurningToRoute = _follower.IsPivoting;
             SmoothBank(deltaTime);
-            if (!_follower.IsComplete) return;
+            if (!_follower.IsComplete)
+            {
+                return;
+            }
             if (_isBraking)
             {
                 StopPath();
@@ -295,151 +268,6 @@ namespace EmpireAtWar.Battle.Entities.Ships
             Action completed = _pathCompleted;
             StopPath();
             completed?.Invoke();
-        }
-
-        private void TickRoute(float deltaTime)
-        {
-            if (_usePursuit)
-            {
-                TickPursuit(deltaTime);
-                return;
-            }
-            if (_isBraking && _currentSpeed <= Mathf.Epsilon)
-            {
-                StopPath();
-                return;
-            }
-            if (_isTurningToRoute)
-            {
-                _route.EvaluateDistance(_routeDistance, ref _pieceIndex,
-                    out Vector3 turnTangent, out _);
-                StepRotation(turnTangent, deltaTime);
-                if (Vector3.Angle(_rootTransform.forward, turnTangent) > 0.01f)
-                    return;
-                _isTurningToRoute = false;
-                return;
-            }
-
-            bool recoveringHeading = _isRecoveringHeading;
-            if (_isBraking || recoveringHeading)
-            {
-                float previousSpeed = _currentSpeed;
-                _currentSpeed = Mathf.MoveTowards(_currentSpeed, 0f,
-                    _speedProfile.Acceleration * deltaTime);
-                _routeDistance = Mathf.Min(_route.Length,
-                    _routeDistance + (previousSpeed + _currentSpeed) * 0.5f * deltaTime);
-                if (_nextTurnPiece < _route.Pieces.Count &&
-                    _routeDistance >= _route.GetPieceStartDistance(_nextTurnPiece))
-                {
-                    // If there is not enough stopping distance, stop at the checked corner.
-                    // Never integrate onto its outgoing leg with residual speed or yaw.
-                    _routeDistance = _route.GetPieceStartDistance(_nextTurnPiece);
-                    _rootTransform.position = _route.Pieces[_nextTurnPiece].Start;
-                    if (_isBraking)
-                    {
-                        StopPath();
-                        return;
-                    }
-                    _currentSpeed = 0f;
-                    _pieceIndex = _nextTurnPiece;
-                    _isRecoveringHeading = false;
-                    _isTurningToRoute = true;
-                    RebuildSpeedProfile();
-                    FindNextTurn();
-                    return;
-                }
-            }
-            else
-            {
-                _profileTime = Mathf.Min(_profileTime + deltaTime, _speedProfile.Duration);
-                if (_nextTurnPiece < _route.Pieces.Count &&
-                    _profileTime >= _speedProfile.GetPieceStartTime(_nextTurnPiece))
-                {
-                    _profileTime = _speedProfile.GetPieceStartTime(_nextTurnPiece);
-                    _routeDistance = _route.GetPieceStartDistance(_nextTurnPiece);
-                    _pieceIndex = _nextTurnPiece;
-                    _currentSpeed = 0f;
-                    _isTurningToRoute = true;
-                    FindNextTurn();
-                }
-                else
-                {
-                    _speedProfile.EvaluateTime(_profileTime, ref _profilePhaseIndex,
-                        out _routeDistance, out _currentSpeed);
-                }
-            }
-
-            _rootTransform.position = _route.EvaluateDistance(_routeDistance,
-                ref _pieceIndex, out Vector3 routeTangent, out float curvature);
-            _currentPathTangent = routeTangent;
-            if (!_isTurningToRoute)
-            {
-                // Only the turn rate decides whether the hull can stay on the curve. A lower
-                // route speed cap brakes the ship through the profile while it stays locked on.
-                if (recoveringHeading ||
-                    _currentSpeed > _speedProfile.GetTurnSpeedLimit(_pieceIndex) + Mathf.Epsilon)
-                {
-                    // Keep recovery after crossing the turn limit; slowing down does not
-                    // establish heading alignment. Brake to rest so even a tight arc can align.
-                    StepRotation(routeTangent, deltaTime);
-                    _isRecoveringHeading = Vector3.Angle(_rootTransform.forward,
-                        routeTangent) > 0.01f;
-                }
-                else
-                {
-                    _rootTransform.rotation = Quaternion.LookRotation(routeTangent, Vector3.up);
-                    _angularVelocity = _currentSpeed * curvature * Mathf.Rad2Deg;
-                    SmoothBank(deltaTime);
-                }
-            }
-
-            if (_isBraking)
-            {
-                if (_currentSpeed <= Mathf.Epsilon || _routeDistance >= _route.Length)
-                    StopPath();
-                return;
-            }
-            if (recoveringHeading)
-            {
-                if (!_isRecoveringHeading || _currentSpeed <= Mathf.Epsilon ||
-                    _routeDistance >= _route.Length)
-                {
-                    if (_isRecoveringHeading)
-                    {
-                        _currentSpeed = 0f;
-                        _isTurningToRoute = true;
-                        _isRecoveringHeading = false;
-                    }
-                    RebuildSpeedProfile();
-                }
-                return;
-            }
-            if (_profileTime < _speedProfile.Duration) return;
-
-            // A replan shorter than the stopping distance must stop at its validated endpoint;
-            // carrying residual speed beyond it would leave the clearance-checked route.
-            Action completed = _pathCompleted;
-            StopPath();
-            completed?.Invoke();
-        }
-
-        private void RebuildSpeedProfile(ShipRouteSpeedProfile planned = null)
-        {
-            _speedProfile = planned != null && planned.Matches(_route, _routeSpeed, _rotationSpeed,
-                _currentSpeed, _routeDistance)
-                ? planned
-                : new ShipRouteSpeedProfile(_route, _routeSpeed, _rotationSpeed,
-                    _currentSpeed, startDistance: _routeDistance);
-            _profileTime = 0f;
-            _profilePhaseIndex = 0;
-        }
-
-        private void FindNextTurn()
-        {
-            _nextTurnPiece = _pieceIndex + 1;
-            while (_nextTurnPiece < _route.Pieces.Count &&
-                   !_route.RequiresTurnAtPiece(_nextTurnPiece))
-                _nextTurnPiece++;
         }
 
         // Telemetry only: which way the hull turns in place (+ right, - left) and every change of side mid-turn.

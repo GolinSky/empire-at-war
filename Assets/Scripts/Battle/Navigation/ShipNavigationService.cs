@@ -33,7 +33,6 @@ namespace EmpireAtWar.Battle.Navigation
         public float MovementDuration { get; }
         public bool IsStationary { get; }
         public bool IsDeferred { get; }
-        internal ShipRouteSpeedProfile SpeedProfile { get; }
 
         public ShipNavigationPlan(
             ShipRoute route,
@@ -51,7 +50,6 @@ namespace EmpireAtWar.Battle.Navigation
             MovementDuration = movementDuration;
             IsStationary = isStationary;
             IsDeferred = isDeferred;
-            SpeedProfile = null;
         }
 
         internal ShipNavigationPlan(
@@ -64,7 +62,6 @@ namespace EmpireAtWar.Battle.Navigation
             bool isDeferred = false)
             : this(route, destination, detour, turnDuration, speedProfile.Duration, isStationary, isDeferred)
         {
-            SpeedProfile = speedProfile;
         }
     }
 
