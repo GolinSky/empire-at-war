@@ -407,7 +407,8 @@ namespace EmpireAtWar.Tests.Editor
                 new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>()));
             var zones = new TestZoneSource();
             var zoneSystem = new TestZonesSystem();
-            var navigation = new ShipNavigationService(new TestObstacles(), new TestHazards(), new OfflineSession(PlayerId.None));
+            var navigation = new ShipNavigationService(new TestObstacles(), new TestHazards(), new OfflineSession(PlayerId.None),
+                new BattleClock(null));
             var patrol = new EnemyPatrolService(intelRegistry, owner, new MapModel(), zones,
                 Array.Empty<ICaptureSiteDirectory>(), new VisionService(roster, fogEnabled: false),
                 new BattleAreaService(roster), entities, roster, snapshot);

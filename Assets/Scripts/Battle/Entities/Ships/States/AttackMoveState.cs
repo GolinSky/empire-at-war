@@ -1,6 +1,7 @@
 using System;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Core;
@@ -48,6 +49,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private readonly Func<IEntity, int> _priority;
         private readonly Func<IEntity, bool> _mayPick;
         private readonly IShipThreatSense _threats;
+        private readonly BattleClock _clock;
         private AttackMoveEngagement _nextEngagement;
         private AttackMoveEngagement _engagement;
         // The enemy the ship turns to on its slot; its guns pick their own targets.
@@ -109,12 +111,13 @@ namespace EmpireAtWar.Battle.Entities.Ships
         }
 
         public AttackMoveState(IShipMovement movement, IWeaponComponent weapon, IRadarComponent radar,
-            IShipThreatSense threats)
+            IShipThreatSense threats, BattleClock clock)
         {
             _movement = movement;
             _weapon = weapon;
             _radar = radar;
             _threats = threats;
+            _clock = clock;
             _rangeTo = enemy => _movement.GetRange(enemy.GetFacade<IEntityTransformFacade>().Transform.position);
             _isInHeldReach = enemy => ShipEngagement.CanEngage(enemy, _movement, _weapon, isHolding: true);
             _hasEnemyInHeldReach = HasEnemyInHeldReach;
@@ -167,14 +170,14 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 if (_movement.IsMoving) _movement.Stop();
                 Note("enter:stay");
             }
-            _nextMoveRetryTime = Time.time + MOVE_RETRY_INTERVAL;
-            _nextSearchTime = Time.time + UnityEngine.Random.value * SEARCH_INTERVAL;
+            _nextMoveRetryTime = _clock.Elapsed + MOVE_RETRY_INTERVAL;
+            _nextSearchTime = _clock.Elapsed + UnityEngine.Random.value * SEARCH_INTERVAL;
         }
 
         public void Tick(float deltaTime)
         {
             _engagement.Report(_member, _radar.Enemies);
-            bool isSearchDue = Time.time >= _nextSearchTime;
+            bool isSearchDue = _clock.Elapsed >= _nextSearchTime;
             if (!_hasArrived)
             {
                 if (_movement.IsMoving)
@@ -196,10 +199,10 @@ namespace EmpireAtWar.Battle.Entities.Ships
                     Note("stop:enemyInRangeAtRest");
                 }
                 // An anchored ship cannot leave: it only turns toward its contacts below.
-                else if (!_movement.IsAnchored && Time.time >= _nextMoveRetryTime)
+                else if (!_movement.IsAnchored && _clock.Elapsed >= _nextMoveRetryTime)
                 {
                     // Stopped short of the slot: try again instead of holding where the failed plan left it.
-                    _nextMoveRetryTime = Time.time + MOVE_RETRY_INTERVAL;
+                    _nextMoveRetryTime = _clock.Elapsed + MOVE_RETRY_INTERVAL;
                     _movement.MoveToPosition(_goal);
                     Note("move:retry");
                     return;
@@ -223,7 +226,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
             if (isSearchDue)
             {
-                _nextSearchTime = Time.time + SEARCH_INTERVAL;
+                _nextSearchTime = _clock.Elapsed + SEARCH_INTERVAL;
                 _hasSearched = true;
                 // Sticky: a facing target is kept until it dies or leaves the group's contacts; an in-reach one also
                 // until it leaves reach, an out-of-reach one until another enemy comes into reach.
@@ -331,7 +334,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private bool IsOnGoal() =>
             _movement.GetRange(_goal) <= _movement.NavigationRadius * ARRIVAL_RADIUS_FACTOR;
 
-        private bool InTransit() => _engagement.IsTransit(Time.time) &&
+        private bool InTransit() => _engagement.IsTransit(_clock.Elapsed) &&
             _movement.GetRange(_destination) > _weapon.AttackDistance;
 
         private bool ShouldStop() => InTransit() ? IsRouteBlocked(isHolding: false) : HasEnemyInRange();
@@ -368,7 +371,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 capitalAhead |= enemyClass.HullTier() >= ShipClass.Capital.HullTier();
             }
             bool blocked = AttackMoveRules.TransitBlocks(ahead, capitalAhead);
-            if (blocked) _engagement.ReportTransitBlocked(Time.time);
+            if (blocked) _engagement.ReportTransitBlocked(_clock.Elapsed);
             return blocked;
         }
 

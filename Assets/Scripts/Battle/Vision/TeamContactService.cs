@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 using UnityEngine;
 
@@ -16,13 +17,16 @@ namespace EmpireAtWar.Battle.Vision
         private readonly IEntityLocator _entities;
         private readonly IVisionService _vision;
         private readonly IPlayerRelations _relations;
+        private readonly BattleClock _clock;
         private readonly Dictionary<PlayerId, Snapshot> _snapshots = new Dictionary<PlayerId, Snapshot>();
 
-        public TeamContactService(IEntityLocator entities, IVisionService vision, IPlayerRelations relations)
+        public TeamContactService(IEntityLocator entities, IVisionService vision, IPlayerRelations relations,
+            BattleClock clock)
         {
             _entities = entities;
             _vision = vision;
             _relations = relations;
+            _clock = clock;
         }
 
         public void FillVisibleHostiles(PlayerId viewer, Vector3 center, float radius, List<IEntity> results)
@@ -32,7 +36,7 @@ namespace EmpireAtWar.Battle.Vision
                 snapshot = new Snapshot();
                 _snapshots.Add(viewer, snapshot);
             }
-            if (Time.time - snapshot.BuiltAt >= REFRESH_SECONDS) Rebuild(viewer, snapshot);
+            if (_clock.Elapsed - snapshot.BuiltAt >= REFRESH_SECONDS) Rebuild(viewer, snapshot);
 
             float radiusSquared = radius * radius;
             foreach (IEntity entity in snapshot.Hostiles)
@@ -46,7 +50,7 @@ namespace EmpireAtWar.Battle.Vision
 
         private void Rebuild(PlayerId viewer, Snapshot snapshot)
         {
-            snapshot.BuiltAt = Time.time;
+            snapshot.BuiltAt = _clock.Elapsed;
             snapshot.Hostiles.Clear();
             foreach (IEntity entity in _entities.Entities)
             {

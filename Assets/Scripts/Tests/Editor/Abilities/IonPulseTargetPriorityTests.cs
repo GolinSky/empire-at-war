@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using EmpireAtWar.Battle.Abilities;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Health;
@@ -180,9 +181,10 @@ namespace EmpireAtWar.Tests.Editor
         {
             PlayerRoster roster = TestPlayers.CreateDuel();
             var service = new ShipAbilityService(new NoAbilityFactory(), roster, new VisionService(roster, fogEnabled: false));
-            var combat = new AutoPowerCombatSnapshot(_entities, roster, service, null, null, _catalog);
+            var clock = new BattleClock(new SkirmishStateModel());
+            var combat = new AutoPowerCombatSnapshot(_entities, roster, service, null, null, _catalog, clock);
             combat.Capture();
-            var targets = new AbilityTargetCoordinator(_entities, service, combat, _catalog);
+            var targets = new AbilityTargetCoordinator(_entities, service, combat, _catalog, clock);
             return targets.FindTarget(_caster,
                 new ShipAbilitySlot(_caster, definition ?? _definition, ShipAbilityId.IonPulse));
         }

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Core;
@@ -26,6 +27,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private readonly ITargetGroupFactory _attackDataFactory;
         private readonly IShipThreatSense _threats;
         private readonly IFocusFireClaim _focusFire;
+        private readonly BattleClock _clock;
         private readonly List<IEntity> _candidates = new List<IEntity>();
         private readonly List<IEntity> _teamHostiles = new List<IEntity>();
         private IEntity _friendly;
@@ -52,9 +54,10 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
         public GuardState(IShipMovement movement, IWeaponComponent weapon,
             IRadarComponent radar, ITargetGroupFactory attackDataFactory,
-            UnitOrderSettings settings, IShipThreatSense threats, IFocusFireClaim focusFire)
+            UnitOrderSettings settings, IShipThreatSense threats, IFocusFireClaim focusFire, BattleClock clock)
         {
             _focusFire = focusFire;
+            _clock = clock;
             _movement = movement;
             _weapon = weapon;
             _radar = radar;
@@ -104,11 +107,11 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 _settings.GuardFollowRadius) _isReturning = false;
 
             // A held target gives way to a preferred enemy, or to an attacker while this ship is under fire.
-            if (!_isReturning && Time.time >= _nextSearchTime &&
+            if (!_isReturning && _clock.Elapsed >= _nextSearchTime &&
                 (_engagementTarget == null || !ShipEngagement.IsPreferred(_engagementTarget, _weapon) ||
                  _threats.WasDamagedRecently && ShipEngagement.ThreatRank(_engagementTarget, _threats) == 0))
             {
-                _nextSearchTime = Time.time + SEARCH_INTERVAL;
+                _nextSearchTime = _clock.Elapsed + SEARCH_INTERVAL;
                 IEntity enemy = FindTarget(home);
                 if (enemy != null && enemy != _engagementTarget &&
                     (_engagementTarget == null || ShipEngagement.Outranks(enemy, _engagementTarget, _weapon, _threats)))
@@ -175,9 +178,9 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 _candidates.Add(enemy);
             }
 
-            if (_threats.WasDamagedRecently && Time.time >= _nextTeamSearchTime)
+            if (_threats.WasDamagedRecently && _clock.Elapsed >= _nextTeamSearchTime)
             {
-                _nextTeamSearchTime = Time.time + TEAM_SEARCH_INTERVAL;
+                _nextTeamSearchTime = _clock.Elapsed + TEAM_SEARCH_INTERVAL;
                 _teamHostiles.Clear();
                 _threats.FillTeamVisibleHostiles(_movement.CurrentPosition, ShipEngagement.TEAM_THREAT_RADIUS,
                     _teamHostiles);

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Vision;
 using UnityEngine;
@@ -26,6 +27,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private readonly ITargetGroupFactory _attackDataFactory;
         private readonly IShipThreatSense _threats;
         private readonly IFocusFireClaim _focusFire;
+        private readonly BattleClock _clock;
         private readonly List<IEntity> _candidates = new List<IEntity>();
         private readonly List<IEntity> _teamHostiles = new List<IEntity>();
         private IEntity _engagementTarget;
@@ -42,9 +44,11 @@ namespace EmpireAtWar.Battle.Entities.Ships
             IRadarComponent radarComponent,
             ITargetGroupFactory attackDataFactory,
             IShipThreatSense threats,
-            IFocusFireClaim focusFire)
+            IFocusFireClaim focusFire,
+            BattleClock clock)
         {
             _focusFire = focusFire;
+            _clock = clock;
             _shipMoveComponent = shipMoveComponent;
             _weaponComponent = weaponComponent;
             _radarComponent = radarComponent;
@@ -62,7 +66,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _weaponComponent.ResetTarget();
             _hasMainTarget = false;
             // Random phase: ships stopping together do not all search on the same frames.
-            _nextSearchTime = Time.time + Random.value * SEARCH_INTERVAL;
+            _nextSearchTime = _clock.Elapsed + Random.value * SEARCH_INTERVAL;
             _nextTeamSearchTime = _nextSearchTime;
         }
 
@@ -78,9 +82,9 @@ namespace EmpireAtWar.Battle.Entities.Ships
             bool isSearching = _engagementTarget == null ||
                                !ShipEngagement.IsPreferred(_engagementTarget, _weaponComponent) ||
                                _threats.WasDamagedRecently && ShipEngagement.ThreatRank(_engagementTarget, _threats) == 0;
-            if (isSearching && Time.time >= _nextSearchTime)
+            if (isSearching && _clock.Elapsed >= _nextSearchTime)
             {
-                _nextSearchTime = Time.time + SEARCH_INTERVAL;
+                _nextSearchTime = _clock.Elapsed + SEARCH_INTERVAL;
                 IEntity found = FindThreat();
                 if (found != null && found != _engagementTarget && (_engagementTarget == null ||
                         ShipEngagement.Outranks(found, _engagementTarget, _weaponComponent, _threats)))
@@ -107,9 +111,9 @@ namespace EmpireAtWar.Battle.Entities.Ships
             }
 
             // A ship out-sighted by a bigger hull is shot from beyond its own radar; team vision still lists it.
-            if (_threats.WasDamagedRecently || Time.time >= _nextTeamSearchTime)
+            if (_threats.WasDamagedRecently || _clock.Elapsed >= _nextTeamSearchTime)
             {
-                _nextTeamSearchTime = Time.time + TEAM_SEARCH_INTERVAL;
+                _nextTeamSearchTime = _clock.Elapsed + TEAM_SEARCH_INTERVAL;
                 _teamHostiles.Clear();
                 _threats.FillTeamVisibleHostiles(_shipMoveComponent.CurrentPosition,
                     ShipEngagement.TEAM_THREAT_RADIUS, _teamHostiles);

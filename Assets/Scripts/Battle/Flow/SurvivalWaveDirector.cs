@@ -27,6 +27,7 @@ namespace EmpireAtWar.Battle.Flow
         private readonly IStationRegistry _stations;
         private readonly IUnitOrderService _orders;
         private readonly IMapModelObserver _map;
+        private readonly BattleClock _clock;
         private readonly PlayerId _enemy;
         private readonly PlayerId[] _humans;
         // Co-op humans and the AI ally; every defender beyond the first enlarges each wave.
@@ -41,10 +42,11 @@ namespace EmpireAtWar.Battle.Flow
 
         public SurvivalWaveDirector(SurvivalModel model, SurvivalWaveData data, SurvivalWaveComposer composer, BattleDefinition battle,
             SkirmishStateModel state, PlayerFactoryLookup spawner, IEdgeSpawnPoints points,
-            IEntityLocator entities, IStationRegistry stations, IUnitOrderService orders, IMapModelObserver map)
+            IEntityLocator entities, IStationRegistry stations, IUnitOrderService orders, IMapModelObserver map,
+            BattleClock clock)
         {
             _model = model; _data = data; _composer = composer; _battle = battle; _state = state; _spawner = spawner;
-            _points = points; _entities = entities; _stations = stations; _orders = orders; _map = map;
+            _points = points; _entities = entities; _stations = stations; _orders = orders; _map = map; _clock = clock;
             _enemy = battle.Players.Single(player => player.Role == PlayerRole.WaveAttacker).Slot.Id;
             _humans = battle.Humans.Select(human => human.Slot.Id).ToArray();
             _defenders = battle.Players.Count(player => player.Role != PlayerRole.WaveAttacker);
@@ -103,8 +105,8 @@ namespace EmpireAtWar.Battle.Flow
                 }
             }
             // Batch completed orders instead of rebuilding their formation and engagement every frame.
-            bool retryIdle = Time.time >= _nextIdleRetryTime;
-            if (retryIdle) _nextIdleRetryTime = Time.time + IDLE_RETRY_INTERVAL;
+            bool retryIdle = _clock.Elapsed >= _nextIdleRetryTime;
+            if (retryIdle) _nextIdleRetryTime = _clock.Elapsed + IDLE_RETRY_INTERVAL;
             _newUnits.Clear();
             int alive = 0;
             foreach (IEntity entity in _entities.Entities)

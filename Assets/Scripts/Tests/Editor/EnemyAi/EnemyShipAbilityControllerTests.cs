@@ -3,6 +3,7 @@ using System;
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
@@ -29,10 +30,11 @@ namespace EmpireAtWar.Tests.Editor
         private EnemyShipAbilityController CreateController(IEntityLocator entities, PlayerRoster roster,
             ShipAbilityService service)
         {
-            var combat = new AutoPowerCombatSnapshot(entities, roster, service, null, null, _catalog);
+            var clock = new BattleClock(new SkirmishStateModel());
+            var combat = new AutoPowerCombatSnapshot(entities, roster, service, null, null, _catalog, clock);
             return new EnemyShipAbilityController(entities, service, roster.Get(TestPlayers.Enemy),
                 new ShipAbilityAutoUse(null), combat,
-                new AbilityTargetCoordinator(entities, service, combat, _catalog), _catalog);
+                new AbilityTargetCoordinator(entities, service, combat, _catalog, clock), _catalog);
         }
 
         private static ShipAbilityDefinition CreateRuleDefinition(ShipAbilitySettings settings,

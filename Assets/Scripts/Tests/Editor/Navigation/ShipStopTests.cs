@@ -2,6 +2,7 @@ using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Orders;
 using NUnit.Framework;
@@ -27,7 +28,8 @@ namespace EmpireAtWar.Tests.Editor
             else model.Replace(order);
             FakeMovement movement = new FakeMovement();
             FakeWeapon weapon = new FakeWeapon();
-            IdleState idle = new IdleState(movement, weapon, null, null, new FakeShipThreats(), FreeFocusFireClaim.Instance);
+            IdleState idle = new IdleState(movement, weapon, null, null, new FakeShipThreats(), FreeFocusFireClaim.Instance,
+                new BattleClock(new SkirmishStateModel()));
             ShipStateMachine stateMachine = new ShipStateMachine();
             stateMachine.SetState(new PassiveState());
             ShipOrderRunner runner = new ShipOrderRunner(orders: model, stateMachine: stateMachine, movement: movement, weapon: weapon,

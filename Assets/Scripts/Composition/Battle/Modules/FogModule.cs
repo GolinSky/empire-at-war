@@ -32,8 +32,12 @@ namespace EmpireAtWar.Composition
         public void ConfigureLocalPlayer(IContainerBuilder builder, BattlePlayer player, Transform playerRoot) { }
 
         private void RegisterVision(IContainerBuilder builder, bool fogEnabled) =>
-            builder.Register(resolver => new VisionService(resolver.Resolve<IPlayerRelations>(), fogEnabled,
-                    _fog.FiringRevealSeconds),
+            builder.Register(resolver =>
+                {
+                    BattleClock clock = resolver.Resolve<BattleClock>();
+                    return new VisionService(resolver.Resolve<IPlayerRelations>(), fogEnabled, () => clock.Elapsed,
+                        _fog.FiringRevealSeconds);
+                },
                 Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
     }
 }

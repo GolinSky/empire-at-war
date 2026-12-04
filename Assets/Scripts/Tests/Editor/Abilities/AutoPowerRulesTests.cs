@@ -1,4 +1,5 @@
 using EmpireAtWar.Battle.Abilities;
+using EmpireAtWar.Battle.Flow;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -15,7 +16,8 @@ namespace EmpireAtWar.Tests.Editor
         public void SetUp()
         {
             _catalog = ScriptableObject.CreateInstance<ShipAbilityCatalog>();
-            _combat = new AutoPowerCombatSnapshot(null, null, null, null, null, _catalog);
+            _combat = new AutoPowerCombatSnapshot(null, null, null, null, null, _catalog,
+                new BattleClock(new SkirmishStateModel()));
         }
 
         [TearDown]

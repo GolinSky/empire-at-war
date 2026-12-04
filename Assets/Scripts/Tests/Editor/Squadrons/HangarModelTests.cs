@@ -3,6 +3,7 @@ using System.Reflection;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Squadrons;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Platform.Networking;
@@ -81,7 +82,7 @@ namespace EmpireAtWar.Tests.Editor
                 model.SquadronLost(0);
                 var component = root.AddComponent<HangarComponent>();
                 ISquadronLaunchSlots launchSlots = launchBudgetOpen
-                    ? new SquadronLaunchSlots()
+                    ? new SquadronLaunchSlots(new BattleClock(new SkirmishStateModel()))
                     : new ClosedSquadronLaunchSlots();
                 typeof(HangarComponent).GetMethod("Construct", BindingFlags.Instance | BindingFlags.NonPublic)
                     .Invoke(component, new object[] { data, null, model, null, launchSlots, TestPlayers.Human, 0L,

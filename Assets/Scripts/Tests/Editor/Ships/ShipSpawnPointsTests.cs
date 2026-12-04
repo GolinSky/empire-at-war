@@ -6,6 +6,7 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Entities.Squadrons;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
@@ -193,7 +194,8 @@ namespace EmpireAtWar.Tests.Editor
                 siteViews: System.Array.Empty<CaptureSiteComponent>(),
                 obstacles: System.Array.Empty<MapObstacle>(),
                 stationObstacles: System.Array.Empty<StationObstacle>()));
-            return new ShipSpawnPoints(system, system, rule, _roster, _data, entities ?? new EntityLocator(), null);
+            return new ShipSpawnPoints(system, system, rule, _roster, _data, entities ?? new EntityLocator(), null,
+                new BattleClock(new SkirmishStateModel()));
         }
 
         private static MapLayout CreateLayout(params ZoneSpot[] zones)

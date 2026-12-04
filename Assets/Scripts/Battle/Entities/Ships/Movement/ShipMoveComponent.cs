@@ -1,6 +1,7 @@
 using System;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Players;
@@ -58,6 +59,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private IRadarModelObserver _radarModel;
         private IWeaponFacing _weaponFacing;
         private ShipFacingSolveScheduler _facingScheduler;
+        private BattleClock _clock;
 
         [SerializeField] private LineRenderer lineRenderer;
         [SerializeField] private Transform bodyTransform;
@@ -201,9 +203,11 @@ namespace EmpireAtWar.Battle.Entities.Ships
             IRadarModelObserver radarModel,
             IWeaponFacing weaponFacing,
             ShipMoveModel model, CombatModifiers modifiers, ShipType shipType, Vector3 startPosition,
-            PlayerId owner, ShipSpawnPose spawnPose, long entityId, ShipFacingSolveScheduler facingScheduler)
+            PlayerId owner, ShipSpawnPose spawnPose, long entityId, ShipFacingSolveScheduler facingScheduler,
+            BattleClock clock)
         {
             _spawnPose = spawnPose;
+            _clock = clock;
             _weaponFacing = weaponFacing;
             _facingScheduler = facingScheduler;
             _refreshFacing = RefreshFacing;
@@ -340,7 +344,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _isArrivalCorrectionPlan = false;
             _failedDestination = null;
             Model.Request(destination.ToNumerics());
-            _lastPlanTime = Time.time;
+            _lastPlanTime = _clock.Elapsed;
             Plan(destination);
             DestinationChanged?.Invoke(Model.Destination.ToUnity());
             return IsMoving;
@@ -472,7 +476,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             EnqueuePlan();
         }
 
-        private bool IsRepathDue() => Time.time - _lastPlanTime >= REPATH_INTERVAL;
+        private bool IsRepathDue() => _clock.Elapsed - _lastPlanTime >= REPATH_INTERVAL;
 
         private void EnqueuePlan()
         {
@@ -486,7 +490,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _isInPlanQueue = false;
             if (!_hasQueuedPlan || _isReleased || _motion.IsBraking) return;
             _hasQueuedPlan = false;
-            _lastPlanTime = Time.time;
+            _lastPlanTime = _clock.Elapsed;
             Plan(_queuedDestination, _queuedPreserveCourse);
             DestinationChanged?.Invoke(Model.Destination.ToUnity());
         }
@@ -501,7 +505,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 bearing.y = 0f;
                 bool first = !_hasSolvedFacing;
                 bool changedTarget = !first && _solvedTargetId != target.Id;
-                bool expired = !first && !changedTarget && Time.time - _solvedFacingTime > _facingResolveInterval;
+                bool expired = !first && !changedTarget && _clock.Elapsed - _solvedFacingTime > _facingResolveInterval;
                 if (first || changedTarget)
                 {
                     _pendingFacingTarget = null;
@@ -560,7 +564,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 : STERN_FACING_DEGREES);
             _solvedBearing = bearing;
             _solvedTargetId = target.Id;
-            _solvedFacingTime = Time.time;
+            _solvedFacingTime = _clock.Elapsed;
             _hasSolvedFacing = true;
         }
 

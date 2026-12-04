@@ -2535,7 +2535,8 @@ namespace EmpireAtWar.Tests.Editor
         {
             var views = new List<GameObject>();
             var hazards = new TestHazards();
-            var navigation = new ShipNavigationService(new RetreatObstacleProvider(), hazards, new OfflineSession(PlayerId.None));
+            var navigation = new ShipNavigationService(new RetreatObstacleProvider(), hazards, new OfflineSession(PlayerId.None),
+                new BattleClock(null));
             var game = new BattleSession();
             try
             {
@@ -3516,7 +3517,8 @@ namespace EmpireAtWar.Tests.Editor
             zones.Zones[0].Restore(TestPlayers.Enemy, PlayerId.None, 0f, false);
             TestHazards hazards = new TestHazards();
             RetreatObstacleProvider obstacles = new RetreatObstacleProvider();
-            ShipNavigationService navigation = new ShipNavigationService(obstacles, hazards, new OfflineSession(PlayerId.None));
+            ShipNavigationService navigation = new ShipNavigationService(obstacles, hazards, new OfflineSession(PlayerId.None),
+                new BattleClock(null));
             UnitOrderSettings settings = ScriptableObject.CreateInstance<UnitOrderSettings>();
             SpaceHazardData hazardData = ScriptableObject.CreateInstance<SpaceHazardData>();
             GameObject view = new GameObject("Retreat reservation test");
@@ -4099,7 +4101,8 @@ namespace EmpireAtWar.Tests.Editor
             var obstacles = new RetreatObstacleProvider();
             obstacles.Contacts.Add(new ObstacleContact(center + Vector3.forward * 30f, 5f, false));
             var hazards = new TestHazards();
-            var navigation = new ShipNavigationService(obstacles, hazards, new OfflineSession(PlayerId.None));
+            var navigation = new ShipNavigationService(obstacles, hazards, new OfflineSession(PlayerId.None),
+                new BattleClock(null));
             try
             {
                 var builder = CaptureBuilder(roster, new ZoneSource(roster, center), new SiteSource(), hazards, navigation);
@@ -4122,7 +4125,8 @@ namespace EmpireAtWar.Tests.Editor
             Vector3 center = Vector3.right * 100f;
             var obstacles = new RetreatObstacleProvider();
             var hazards = new TestHazards();
-            var navigation = new ShipNavigationService(obstacles, hazards, new OfflineSession(PlayerId.None));
+            var navigation = new ShipNavigationService(obstacles, hazards, new OfflineSession(PlayerId.None),
+                new BattleClock(null));
             try
             {
                 var builder = CaptureBuilder(roster, new ZoneSource(roster, center), new SiteSource(), hazards, navigation);
@@ -4154,7 +4158,7 @@ namespace EmpireAtWar.Tests.Editor
             var gameData = new BattleSession();
             var hazards = new TestHazards();
             var navigation = new ShipNavigationService(new RetreatObstacleProvider(), hazards,
-                new OfflineSession(PlayerId.None));
+                new OfflineSession(PlayerId.None), clock);
             try
             {
                 clock.Restore(30f);
@@ -4201,7 +4205,7 @@ namespace EmpireAtWar.Tests.Editor
             var gameData = new BattleSession();
             var hazards = new TestHazards();
             var navigation = new ShipNavigationService(new RetreatObstacleProvider(), hazards,
-                new OfflineSession(PlayerId.None));
+                new OfflineSession(PlayerId.None), clock);
             try
             {
                 clock.Restore(200f);
@@ -4256,7 +4260,7 @@ namespace EmpireAtWar.Tests.Editor
             var gameData = new BattleSession();
             var hazards = new TestHazards();
             var navigation = new ShipNavigationService(new RetreatObstacleProvider(), hazards,
-                new OfflineSession(PlayerId.None));
+                new OfflineSession(PlayerId.None), new BattleClock(null));
             try
             {
                 PlayerRoster roster = TestPlayers.CreateDuel(EnemyAiDifficulty.UltraHard);

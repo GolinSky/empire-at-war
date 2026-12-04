@@ -569,7 +569,7 @@ namespace EmpireAtWar.Tests.Editor
                 "The shield boost must not end the running ability.");
         }
 
-        [TestCase(ShipType.Allegiance)]
+        [TestCase(ShipType.Resurgent)]
         [TestCase(ShipType.ISDII)]
         public void PlayerAutoPower_MainBatteriesUsesNormalLifecycle(ShipType shipType)
         {
@@ -618,7 +618,8 @@ namespace EmpireAtWar.Tests.Editor
             var combat = new AutoPowerCombatSnapshot(entities, _battle.Container.Resolve<IPlayerRoster>(),
                 new ShipAbilityService(null, _battle.Container.Resolve<IPlayerRoster>(),
                     _battle.Container.Resolve<IVisionService>()),
-                profiles, new ForceCompositionBuilder(entities, profiles, _battle.Container.Resolve<AiWorldSnapshot>()), catalog);
+                profiles, new ForceCompositionBuilder(entities, profiles, _battle.Container.Resolve<AiWorldSnapshot>()), catalog,
+                _battle.Container.Resolve<BattleClock>());
             combat.Capture();
             Assert.That(combat.Decide(caster.GetFacade<IAbilityCasterFacade>(), caster.GetFacade<IShipAutoPowerFacade>(),
                 AutoPowerShieldLoss.None), Is.EqualTo(AutoPowerRole.Weapons), "The fixture must establish a useful engagement.");
@@ -628,7 +629,8 @@ namespace EmpireAtWar.Tests.Editor
             battle.SetState(BattleState.Running);
             var autoUse = _battle.Container.Resolve<ShipAbilityAutoUse>();
             var service = new PlayerAutoPowerService(entities, local, settings, battle, abilities, combat,
-                new AbilityTargetCoordinator(entities, abilities, combat, catalog), catalog, autoUse);
+                new AbilityTargetCoordinator(entities, abilities, combat, catalog, _battle.Container.Resolve<BattleClock>()),
+                catalog, autoUse);
             HealthModel health = ship.transform.parent.GetComponent<EntityLifetimeScope>().Container.Resolve<HealthModel>();
             return new AutoPowerRuntime(service, abilities, entities, caster, entities.GetEntity(hostile.EntityId), settings,
                 (SelectionContext)selection.PlayerSelectionContext, health, catalog);
@@ -692,7 +694,7 @@ namespace EmpireAtWar.Tests.Editor
             IEntity entity = _battle.Container.Resolve<IEntityLocator>().GetEntity(ship.EntityId);
             IAbilityCasterFacade abilities = entity.GetFacade<IAbilityCasterFacade>();
             Assert.That(abilities.Slots.Select(slot => slot.Id),
-                Is.SupersetOf(new[] { ShipAbilityId.XystonSuperlaser, ShipAbilityId.TractorBeam }));
+                Is.EquivalentTo(new[] { ShipAbilityId.XystonSuperlaser, ShipAbilityId.FullSalvo }));
             Assert.That(abilities.Slots.Single(slot => slot.Id == ShipAbilityId.XystonSuperlaser).State,
                 Is.EqualTo(ShipAbilityState.Ready));
             Assert.That(entity.GetFacade<ICompositeBeamFacade>().Muzzle, Is.EqualTo(ship.CompositeBeamMuzzle));

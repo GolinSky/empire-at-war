@@ -3,6 +3,7 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.SpaceStations;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Navigation;
@@ -37,6 +38,7 @@ namespace EmpireAtWar.Tests.Movement
 
         private Vector2Range _mapRange;
         private readonly List<ShipNavigationService> _services = new List<ShipNavigationService>();
+        private readonly BattleClock _clock = new BattleClock(new SkirmishStateModel());
 
         [SetUp]
         public void SetUp()
@@ -62,7 +64,7 @@ namespace EmpireAtWar.Tests.Movement
                 HazardShape zone = TestHazards.CreateEllipse(data, Vector3.zero, Vector3.forward, 30f, 20f);
                 ShipNavigationService service = new ShipNavigationService(
                     new FakeMapObstacleContactProvider(System.Array.Empty<ObstacleContact>()),
-                    new TestHazards { Sources = new IHazardSource[] { zone } }, new OfflineSession(TestPlayers.Human));
+                    new TestHazards { Sources = new IHazardSource[] { zone } }, new OfflineSession(TestPlayers.Human), _clock);
                 _services.Add(service);
                 FakeAgent agent = new FakeAgent(new Vector3(-80f, 0f, 0f), 0f, 4f, 10f, 30f);
                 ShipNavigationPlan around = Plan(service, agent, new Vector3(80f, 0f, 0f));
@@ -279,7 +281,7 @@ namespace EmpireAtWar.Tests.Movement
                 HazardShape zone = TestHazards.CreateEllipse(data, Vector3.zero, Vector3.forward, 30f, 20f);
                 var service = new ShipNavigationService(
                     new FakeMapObstacleContactProvider(new[] { new ObstacleContact(Vector3.zero, 30f, false) }),
-                    new TestHazards { Sources = new IHazardSource[] { zone } }, new OfflineSession(TestPlayers.Human));
+                    new TestHazards { Sources = new IHazardSource[] { zone } }, new OfflineSession(TestPlayers.Human), _clock);
                 _services.Add(service);
                 Vector3 destination = new Vector3(300f, 0f, 0f);
                 var parked = new FakeAgent(destination, 0f, 5f, 10f, 30f);
@@ -1464,7 +1466,7 @@ namespace EmpireAtWar.Tests.Movement
                 new ObstacleContact(new Vector3(0f, 0f, -60f), 65f, false)
             };
             var provider = new FakeMapObstacleContactProvider(obstacles);
-            var service = new ShipNavigationService(provider, new TestHazards(), new OfflineSession(TestPlayers.Human));
+            var service = new ShipNavigationService(provider, new TestHazards(), new OfflineSession(TestPlayers.Human), _clock);
             _services.Add(service);
             var origin = new Vector3(-85f, 0f, 0f);
             var positions = new[]
@@ -1493,7 +1495,7 @@ namespace EmpireAtWar.Tests.Movement
             {
                 new ObstacleContact(Vector3.zero, 10f, false)
             });
-            var service = new ShipNavigationService(provider, new TestHazards(), new OfflineSession(TestPlayers.Human));
+            var service = new ShipNavigationService(provider, new TestHazards(), new OfflineSession(TestPlayers.Human), _clock);
             _services.Add(service);
             var origin = new Vector3(-80f, 0f, 0f);
             var positions = new[] { origin, Vector3.zero };
@@ -1516,7 +1518,7 @@ namespace EmpireAtWar.Tests.Movement
             ShipNavigationService service = new ShipNavigationService(
                 new FakeMapObstacleContactProvider(
                     staticObstacles ??
-                    System.Array.Empty<ObstacleContact>()), new TestHazards(), new OfflineSession(TestPlayers.Human));
+                    System.Array.Empty<ObstacleContact>()), new TestHazards(), new OfflineSession(TestPlayers.Human), _clock);
             _services.Add(service);
             return service;
         }
@@ -1573,7 +1575,7 @@ namespace EmpireAtWar.Tests.Movement
                 recordingShipNavigationService, new IgnoredSpawnClearance(), null, null,
                 gunReach ?? new GunReach(float.PositiveInfinity), model, modifiers,
                 ShipType.Arquitens, Vector3.zero, TestPlayers.Human, ShipSpawnPose.Hyperspace, 1L,
-                new EmpireAtWar.Battle.Entities.Ships.ShipFacingSolveScheduler() });
+                new EmpireAtWar.Battle.Entities.Ships.ShipFacingSolveScheduler(), _clock });
             System.Type motionType = typeof(ShipMoveComponent).Assembly.GetType(
                 "EmpireAtWar.Battle.Entities.Ships.ShipMovementTweenPlayer");
             Assert.That(motionType, Is.Not.Null);

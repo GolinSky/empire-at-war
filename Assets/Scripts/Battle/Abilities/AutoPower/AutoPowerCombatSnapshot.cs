@@ -2,6 +2,7 @@ using EmpireAtWar.Battle.Entities.SpaceStations;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Core;
@@ -25,12 +26,13 @@ namespace EmpireAtWar.Battle.Abilities
         private readonly UnitCombatProfileCatalog _profiles;
         private readonly ForceCompositionBuilder _forces;
         private readonly AutoPowerTuning _tuning;
+        private readonly BattleClock _clock;
         private float _maxTargetFootprint;
         private float _capturedAt = float.NegativeInfinity;
 
         /// <summary>One snapshot serves every owner: each assessment reads the caster's own owner.</summary>
         public AutoPowerCombatSnapshot(IEntityLocator entities, IPlayerRelations relations, ShipAbilityService abilities,
-            UnitCombatProfileCatalog profiles, ForceCompositionBuilder forces, ShipAbilityCatalog catalog)
+            UnitCombatProfileCatalog profiles, ForceCompositionBuilder forces, ShipAbilityCatalog catalog, BattleClock clock)
         {
             _entities = entities;
             _relations = relations;
@@ -38,6 +40,7 @@ namespace EmpireAtWar.Battle.Abilities
             _profiles = profiles;
             _forces = forces;
             _tuning = catalog.AutoPower;
+            _clock = clock;
         }
 
         /// <summary>
@@ -46,12 +49,12 @@ namespace EmpireAtWar.Battle.Abilities
         /// </summary>
         public void CaptureIfStale()
         {
-            if (Time.time - _capturedAt >= _tuning.DecisionInterval) Capture();
+            if (_clock.Elapsed - _capturedAt >= _tuning.DecisionInterval) Capture();
         }
 
         public void Capture()
         {
-            _capturedAt = Time.time;
+            _capturedAt = _clock.Elapsed;
             _units.Clear();
             _stations.Clear();
             _maxTargetFootprint = 0f;

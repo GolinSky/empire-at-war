@@ -5,6 +5,7 @@ using EmpireAtWar.Battle.Combat;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Structures;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Core;
@@ -26,17 +27,19 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private readonly ITeamContacts _teamContacts;
         private readonly IPlayerRelations _relations;
         private readonly PlayerId _owner;
+        private readonly BattleClock _clock;
         private float _lastDamageTime = float.NegativeInfinity;
 
         public bool PicksStrikecraft { get; }
 
-        public bool WasDamagedRecently => Time.time - _lastDamageTime <= RECENT_DAMAGE_SECONDS;
+        public bool WasDamagedRecently => _clock.Elapsed - _lastDamageTime <= RECENT_DAMAGE_SECONDS;
 
         public ShipThreatSense(IDamageObserverFacade damage, IEntityLocator entities, long entityId,
-            ITeamContacts teamContacts, IPlayerRelations relations, PlayerId owner, IShipData data)
+            ITeamContacts teamContacts, IPlayerRelations relations, PlayerId owner, IShipData data, BattleClock clock)
         {
             PicksStrikecraft = ShipEngagement.PicksStrikecraft(data.Roles, data.ShipClass);
             _entities = entities;
+            _clock = clock;
             _entityId = entityId;
             _teamContacts = teamContacts;
             _relations = relations;
@@ -68,7 +71,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public void FillTeamVisibleHostiles(Vector3 center, float radius, List<IEntity> results) =>
             _teamContacts.FillVisibleHostiles(_owner, center, radius, results);
 
-        private void RecordDamage() => _lastDamageTime = Time.time;
+        private void RecordDamage() => _lastDamageTime = _clock.Elapsed;
 
         private static float FootprintRadius(IEntity entity) =>
             entity.TryGetFacade(out INavigationFootprintFacade footprint) ? footprint.NavigationRadius : 0f;

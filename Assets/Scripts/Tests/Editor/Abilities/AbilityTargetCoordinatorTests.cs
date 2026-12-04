@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using EmpireAtWar.Battle.Abilities;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Health;
@@ -42,8 +43,9 @@ namespace EmpireAtWar.Tests.Editor
             _entities = new EntityLocator();
             PlayerRoster roster = TestPlayers.CreateDuel();
             _service = new ShipAbilityService(new BeamFactory(), roster, new VisionService(roster, fogEnabled: false));
-            _combat = new AutoPowerCombatSnapshot(_entities, roster, _service, null, null, _catalog);
-            _targets = new AbilityTargetCoordinator(_entities, _service, _combat, _catalog);
+            var clock = new BattleClock(new SkirmishStateModel());
+            _combat = new AutoPowerCombatSnapshot(_entities, roster, _service, null, null, _catalog, clock);
+            _targets = new AbilityTargetCoordinator(_entities, _service, _combat, _catalog, clock);
         }
 
         [TearDown]

@@ -4,6 +4,7 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
@@ -60,8 +61,9 @@ namespace EmpireAtWar.Tests.Editor
                 var roster = TestPlayers.CreateDuel();
                 var service = new ShipAbilityService(new SingleAbilityFactory(new ConcentrateFireAbility(entities, settings)),
                     roster, new VisionService(roster, fogEnabled: false));
-                var combat = new AutoPowerCombatSnapshot(entities, null, service, null, null, catalog);
-                var targets = new AbilityTargetCoordinator(entities, service, combat, catalog);
+                var clock = new BattleClock(new SkirmishStateModel());
+                var combat = new AutoPowerCombatSnapshot(entities, null, service, null, null, catalog, clock);
+                var targets = new AbilityTargetCoordinator(entities, service, combat, catalog, clock);
                 Assert.That(targets.FindTarget(caster, caster.Slots[0]),
                     Is.SameAs(orderedDistance <= 10f ? ordered : null));
 

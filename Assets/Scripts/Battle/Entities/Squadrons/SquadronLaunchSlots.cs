@@ -1,4 +1,4 @@
-using UnityEngine;
+using EmpireAtWar.Battle.Flow;
 
 namespace EmpireAtWar.Battle.Entities.Squadrons
 {
@@ -7,13 +7,19 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         // At most ten reserve launches per second across the whole battle.
         private const float LAUNCH_INTERVAL = 0.1f;
 
+        private readonly BattleClock _clock;
         private float _nextLaunchTime = float.NegativeInfinity;
+
+        public SquadronLaunchSlots(BattleClock clock)
+        {
+            _clock = clock;
+        }
 
         /// <summary>While false, no hangar launches squadrons.</summary>
         public bool IsEnabled { get; set; } = true;
 
-        public bool IsAvailable => IsEnabled && Time.time >= _nextLaunchTime;
+        public bool IsAvailable => IsEnabled && _clock.Elapsed >= _nextLaunchTime;
 
-        public void Take() => _nextLaunchTime = Time.time + LAUNCH_INTERVAL;
+        public void Take() => _nextLaunchTime = _clock.Elapsed + LAUNCH_INTERVAL;
     }
 }

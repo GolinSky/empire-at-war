@@ -2,6 +2,7 @@ using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Core;
 using EmpireAtWar.Lifecycle;
@@ -20,16 +21,18 @@ namespace EmpireAtWar.Battle.Abilities
         private readonly IEntityLocator _entities;
         private readonly ShipAbilityService _abilities;
         private readonly AutoPowerCombatSnapshot _combat;
+        private readonly BattleClock _clock;
         private readonly AbilityTargetClaims _claims = new AbilityTargetClaims();
         // A picked target stays reserved across the confirming check and the activation request.
         private readonly float _reservationSeconds;
 
         public AbilityTargetCoordinator(IEntityLocator entities, ShipAbilityService abilities,
-            AutoPowerCombatSnapshot combat, ShipAbilityCatalog catalog)
+            AutoPowerCombatSnapshot combat, ShipAbilityCatalog catalog, BattleClock clock)
         {
             _entities = entities;
             _abilities = abilities;
             _combat = combat;
+            _clock = clock;
             _reservationSeconds = catalog.AutoPower.DecisionInterval * 2f;
             _abilities.StateChanged += HandleStateChanged;
             _entities.EntityRemoved += HandleRemoved;
@@ -68,7 +71,7 @@ namespace EmpireAtWar.Battle.Abilities
             var priority = definition.Settings as IShipAbilityTargetPriority;
             AbilityTargetSharing sharing = definition.Settings is { } settings
                 ? settings.TargetSharing : AbilityTargetSharing.Shared;
-            float now = Time.time;
+            float now = _clock.Elapsed;
             IEntity target = null;
             int best = int.MinValue;
             float nearest = float.PositiveInfinity;
@@ -106,7 +109,7 @@ namespace EmpireAtWar.Battle.Abilities
 
         private IEntity Reserve(IAbilityCasterFacade caster, ShipAbilitySlot slot, IEntity target)
         {
-            float now = Time.time;
+            float now = _clock.Elapsed;
             _claims.Reserve(slot, caster.Entity.Id, target.Id, EstimateDamage(slot.Definition, target), now,
                 now + _reservationSeconds);
             return target;

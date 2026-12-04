@@ -1,6 +1,7 @@
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using System.Diagnostics;
@@ -129,6 +130,7 @@ namespace EmpireAtWar.Battle.Navigation
         private readonly IMapObstacleContactProvider _mapObstacleContactProvider;
         private readonly IHazardService _hazards;
         private readonly IMatchSession _session;
+        private readonly BattleClock _clock;
 
         private readonly List<ObstacleContact> _mapObstacleContacts =
             new List<ObstacleContact>();
@@ -158,10 +160,10 @@ namespace EmpireAtWar.Battle.Navigation
                 _planQueue.Dequeue().ExecuteQueuedPlan();
             }
             if (!_session.IsAuthority || Time.deltaTime <= 0f) return;
-            _spacing.Tick(Time.time);
+            _spacing.Tick(_clock.Elapsed);
             if (plans < MAX_QUEUED_PLANS_PER_FRAME && _planQueue.Count == 0 &&
                 Stopwatch.GetTimestamp() - start < PLAN_BUDGET_TICKS)
-                _spacing.TryCorrect(Time.time);
+                _spacing.TryCorrect(_clock.Elapsed);
         }
 
         public void RequestPlan(IShipPlanRequester requester) => _planQueue.Enqueue(requester);
@@ -177,11 +179,13 @@ namespace EmpireAtWar.Battle.Navigation
         }
 
         public ShipNavigationService(
-            IMapObstacleContactProvider mapObstacleContactProvider, IHazardService hazards, IMatchSession session)
+            IMapObstacleContactProvider mapObstacleContactProvider, IHazardService hazards, IMatchSession session,
+            BattleClock clock)
         {
             _mapObstacleContactProvider = mapObstacleContactProvider;
             _hazards = hazards;
             _session = session;
+            _clock = clock;
             _spacing = new ShipSpacingCoordinator(_destinationRegistry);
         }
 

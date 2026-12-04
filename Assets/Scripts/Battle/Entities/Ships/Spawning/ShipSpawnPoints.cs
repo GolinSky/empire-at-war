@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using UnityEngine;
@@ -25,6 +26,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private readonly ReinforcementZoneData _data;
         private readonly IEntityLocator _entities;
         private readonly IShipSpawnClearance _clearance;
+        private readonly BattleClock _clock;
         private readonly List<Vector3> _stationPositions = new List<Vector3>();
         private readonly List<(Vector3 Position, float Radius, bool Station)> _targetedAnchors =
             new List<(Vector3, float, bool)>();
@@ -47,10 +49,11 @@ namespace EmpireAtWar.Battle.Entities.Ships
             IReinforcementSpawnRule spawnRule,
             IPlayerRelations relations,
             ReinforcementZoneData data,
-            IEntityLocator entities, IShipSpawnClearance clearance)
+            IEntityLocator entities, IShipSpawnClearance clearance, BattleClock clock)
         {
             _entities = entities;
             _clearance = clearance;
+            _clock = clock;
             _zoneSource = zoneSource;
             _zones = zones;
             _spawnRule = spawnRule;
@@ -106,7 +109,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _forwardOwner = owner;
             _forwardShip = shipType;
             _forwardRadius = _clearance.GetPlanarRadius(shipType);
-            float now = Time.time;
+            float now = _clock.Elapsed;
             _forwardLandings.RemoveAll(landing => landing.Until <= now);
             if (!ForwardSpawnRing.TryFind(units, awayFrom, _isForwardOpen, _isForwardClear, out position,
                     out attempt)) return false;

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 using NUnit.Framework;
 using UnityEngine;
@@ -21,7 +22,7 @@ namespace EmpireAtWar.Tests.Editor
         public void SecondShipOfAnotherTypeDoesNotLandOnTheFirstShipsPoint()
         {
             var spawnPoints = new ShipSpawnPoints(null, null, new OpenRule(), null, null, new EntityLocator(),
-                new ClearAtAnyHeight());
+                new ClearAtAnyHeight(), new BattleClock(new SkirmishStateModel()));
             var units = new List<Vector3> { UNIT };
 
             Assert.That(spawnPoints.TryGetSpawnPositionNearUnits(TestPlayers.Enemy, ShipType.Munificent, units,
