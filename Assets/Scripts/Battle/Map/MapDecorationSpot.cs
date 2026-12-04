@@ -18,5 +18,12 @@ namespace EmpireAtWar.Battle.Map
             Scale = scale;
             Radius = radius;
         }
+
+        public void Spawn(Transform parent)
+        {
+            GameObject instance = Object.Instantiate(Prefab, Position,
+                Quaternion.Euler(0f, Yaw, 0f) * Prefab.transform.localRotation, parent);
+            instance.transform.localScale = Prefab.transform.localScale * Scale;
+        }
     }
 }

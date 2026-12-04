@@ -68,7 +68,7 @@ namespace EmpireAtWar.Battle.Map
 
             foreach (MapDecorationSpot decoration in layout.Decorations)
             {
-                MapDecorationView.Spawn(decoration, fieldRoot);
+                decoration.Spawn(fieldRoot);
                 sliceStart = await YieldWhenSliceSpent(sliceStart, cancellationToken);
             }
 
