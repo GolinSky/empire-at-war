@@ -17,16 +17,6 @@ using IEntity = EmpireAtWar.Battle.Entities.IEntity;
 
 namespace EmpireAtWar.Battle.Entities.Ships
 {
-    public interface IShipEntity
-    {
-        PlayerId Owner { get; }
-        Vector3 WorldPosition { get; }
-        float NavigationRadius { get; }
-        float NavigationSpeed { get; }
-        long EntityId { get; }
-        UnitOrderType CurrentOrder { get; }
-    }
-
     /// <summary>
     /// Ship lifecycle and component wiring. Orders and states live in <see cref="ShipOrderRunner"/>.
     /// </summary>

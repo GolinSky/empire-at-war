@@ -4,11 +4,6 @@ using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Battle.Entities
 {
-    public interface IUniqueIdGenerator
-    {
-        long GenerateUniqueId();
-    }
-
     /// <summary>
     /// Battle-scope entity ids: sequential and allocated only by the authority, so a client can spawn the
     /// host's entities under the host's ids. Every registered entity (including restored ones) advances the

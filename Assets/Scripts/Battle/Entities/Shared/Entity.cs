@@ -6,18 +6,6 @@ using System.Collections.Generic;
 
 namespace EmpireAtWar.Battle.Entities
 {
-    public interface IEntity
-    {
-        long Id { get; }
-        IEntityStatus Status { get; }
-
-        PlayerId Owner { get; }
-
-        bool TryGetFacade<TFacade>(out TFacade entityFacade) where TFacade : IEntityFacade;
-
-        TFacade GetFacade<TFacade>() where TFacade : IEntityFacade;
-    }
-    
     public class Entity: IEntity, IInitializable, ILateDisposable
     {
         private readonly IEntityLocator _entityLocator;
