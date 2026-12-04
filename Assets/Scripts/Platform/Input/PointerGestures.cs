@@ -104,6 +104,8 @@ namespace EmpireAtWar.Platform.Input
             }
             bool commandReleased = _battle.Command.WasReleasedThisFrame();
             bool commandWorld = commandReleased && _commandPressedInWorld && !_uiHitTest.IsOverUi(position);
+            if (commandReleased && !commandWorld && _targeting.Pending == UnitOrderAction.AttackMove)
+                LogDroppedCommand(_commandPressedInWorld ? position : _commandPressPosition);
             if (commandReleased) _commandPressedInWorld = false;
             if (_abilities.IsWaitingForTarget || _targeting.Pending != null || _superWeapons.Pending != null)
             {
@@ -152,6 +154,24 @@ namespace EmpireAtWar.Platform.Input
             _lastCommandTime = now;
             _lastCommandPosition = position;
             WorldCommanded?.Invoke(position);
+        }
+
+        // TEMP diagnostics for the attack-move bug: remove once the cause is fixed.
+        [System.Diagnostics.Conditional("UNITY_EDITOR"), System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
+        private static void LogDroppedCommand(Vector2 position)
+        {
+            string blocker = "unknown";
+            UnityEngine.EventSystems.EventSystem eventSystem = UnityEngine.EventSystems.EventSystem.current;
+            if (eventSystem != null)
+            {
+                var results = new System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>();
+                eventSystem.RaycastAll(new UnityEngine.EventSystems.PointerEventData(eventSystem) { position = position },
+                    results);
+                if (results.Count > 0)
+                    blocker = $"'{results[0].gameObject.name}' (root '{results[0].gameObject.transform.root.name}', " +
+                              $"module {results[0].module.GetType().Name})";
+            }
+            Debug.Log($"[AttackMoveDebug] dropped: right-click counted as over UI; top UI hit {blocker}");
         }
 
         private void Press(Vector2 position)

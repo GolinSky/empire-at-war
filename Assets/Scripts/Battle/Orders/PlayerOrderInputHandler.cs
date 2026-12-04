@@ -275,17 +275,39 @@ namespace EmpireAtWar.Battle.Orders
         {
             if (TryGetOrderSnap(screen, out Vector3 snap))
             {
-                TryIssueMove(snap, pace, attackMove: true);
+                bool issued = TryIssueMove(snap, pace, attackMove: true);
+                LogAttackMove(issued ? $"issued: snapped to site {snap}" : $"refused: snap {snap} had no receiver", screen);
                 return;
             }
 
-            if (IsObstacle(screen)) return;
+            if (IsObstacle(screen))
+            {
+                LogAttackMove("refused: obstacle under cursor", screen);
+                return;
+            }
             List<IEntity> receivers = Snapshot();
-            if (receivers.Count == 0) return;
-            _playerOrders.IssueAttackMove(receivers,
-                _cameraService.GetWorldPoint(screen, ReferencePosition(receivers)), pace);
+            if (receivers.Count == 0)
+            {
+                LogAttackMove("refused: no live selected unit", screen);
+                return;
+            }
+            Vector3 point = _cameraService.GetWorldPoint(screen, ReferencePosition(receivers));
+            _playerOrders.IssueAttackMove(receivers, point, pace);
+            LogAttackMove($"issued: {receivers.Count} unit(s) to {point}", screen);
             _targeting.Cancel();
             _lastTapAttackMoved = true;
+        }
+
+        // TEMP diagnostics for the attack-move bug: remove once the cause is fixed.
+        [System.Diagnostics.Conditional("UNITY_EDITOR"), System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
+        private void LogAttackMove(string outcome, Vector2 screen)
+        {
+            RaycastHit hit = _cameraService.ScreenPointToRay(screen);
+            string hitText = hit.collider == null
+                ? "nothing"
+                : $"'{hit.collider.name}' (root '{hit.collider.transform.root.name}', layer " +
+                  $"{LayerMask.LayerToName(hit.collider.gameObject.layer)}, trigger {hit.collider.isTrigger})";
+            Debug.Log($"[AttackMoveDebug] {outcome}; first hit {hitText}");
         }
 
         private bool TryGetOrderSnap(Vector2 screen, out Vector3 point)
