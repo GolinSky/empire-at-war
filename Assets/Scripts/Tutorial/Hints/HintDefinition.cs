@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using EmpireAtWar.Tutorial.Card;
 using EmpireAtWar.Ui.Base.Anchors;
 
 namespace EmpireAtWar.Tutorial.Hints
@@ -49,8 +50,9 @@ namespace EmpireAtWar.Tutorial.Hints
         [SerializeField] private bool waitSilently;
         [Tooltip("Short animation shown on the card.")]
         [SerializeField] private HintDemo demo;
-        [Tooltip("Shows a copy of the highlighted HUD element on the card, so the player knows what it looks like.")]
-        [SerializeField] private bool previewAnchor;
+        [Tooltip("Still picture of the marked HUD element shown on the card, so the player knows what it looks like. " +
+                 "None for most steps.")]
+        [SerializeField] private HintPreviewView preview;
 
         public string Id => id;
         public string Title => title;
@@ -71,6 +73,6 @@ namespace EmpireAtWar.Tutorial.Hints
         public float AutoCloseSeconds => autoCloseSeconds;
         public bool WaitSilently => waitSilently;
         public HintDemo Demo => demo;
-        public bool PreviewAnchor => previewAnchor;
+        public HintPreviewView Preview => preview;
     }
 }

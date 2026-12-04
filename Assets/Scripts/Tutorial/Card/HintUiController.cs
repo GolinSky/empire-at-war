@@ -65,9 +65,9 @@ namespace EmpireAtWar.Tutorial.Card
             if (hint.Body.IndexOf('[') >= 0) RefreshBody(hint);
             bool hasAnchor = _anchors.Track(hint.Anchor, hint.AnchorFallback, out Rect screenRect);
             _ui.SetSpotlight(hasAnchor, screenRect, hint.BlockPointerOutsideSpotlight);
-            if (hint.PreviewAnchor && hasAnchor && !_isPreviewShown)
+            if (hint.Preview != null && hasAnchor && !_isPreviewShown)
             {
-                _ui.SetPreview(_anchors.Anchors[0].Target);
+                _ui.SetPreview(hint.Preview);
                 _isPreviewShown = true;
             }
             bool hasTarget = _hints.TryGetWorldTarget(out Vector3 position);

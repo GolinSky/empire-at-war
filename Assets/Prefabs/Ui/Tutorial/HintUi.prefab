@@ -805,9 +805,8 @@ GameObject:
   m_Component:
   - component: {fileID: 470613482157031321}
   - component: {fileID: 3933910256100853605}
-  - component: {fileID: 4086224444837644675}
   m_Layer: 5
-  m_Name: ElementPreview
+  m_Name: Preview
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -853,19 +852,6 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
---- !u!114 &4086224444837644675
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2615639011347423335}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 16018560cf0236a4baa028518402bb7b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Entities.TutorialUi.HintElementPreviewView
-  slot: {fileID: 4541103705428371312}
 --- !u!1 &3206137027124237154
 GameObject:
   m_ObjectHideFlags: 0
@@ -1503,7 +1489,8 @@ MonoBehaviour:
   spotlight: {fileID: 6575415397481283722}
   worldMarker: {fileID: 1922113872289034660}
   dragSelectDemo: {fileID: 6620492484636814661}
-  elementPreview: {fileID: 4086224444837644675}
+  previewPanel: {fileID: 470613482157031321}
+  previewSlot: {fileID: 4541103705428371312}
   inputRow: {fileID: 3749089237767701880}
   inputTemplate: {fileID: 3907134294687265790}
 --- !u!1 &4779477533706114727

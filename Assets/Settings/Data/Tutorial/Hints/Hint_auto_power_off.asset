@@ -20,8 +20,11 @@ MonoBehaviour:
   - <Mouse>/leftButton
   anchor: 11
   anchorFallback: 0
+  blockPointerOutsideSpotlight: 0
   target: 0
+  hideTargetMarker: 0
   completion: 21
+  completionCount: 1
   listenFromShown: 1
   requires:
   - state: 3
@@ -31,4 +34,4 @@ MonoBehaviour:
   autoCloseSeconds: 0
   waitSilently: 0
   demo: 0
-  previewAnchor: 1
+  preview: {fileID: 8301484446354289876, guid: aafda82218ab4a84c89fff3a0dfeab37, type: 3}

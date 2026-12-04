@@ -29,11 +29,15 @@ namespace EmpireAtWar.Tutorial.Card
         [SerializeField] private HintSpotlightView spotlight;
         [SerializeField] private HintWorldMarkerView worldMarker;
         [SerializeField] private HintDragSelectDemoView dragSelectDemo;
-        [SerializeField] private HintElementPreviewView elementPreview;
+        [SerializeField] private RectTransform previewPanel;
+        [SerializeField] private RectTransform previewSlot;
         [SerializeField] private RectTransform inputRow;
         [SerializeField] private HintInputGlyph inputTemplate;
 
         private readonly List<HintInputGlyph> _inputGlyphs = new List<HintInputGlyph>();
+        private readonly Dictionary<HintPreviewView, HintPreviewView> _previews =
+            new Dictionary<HintPreviewView, HintPreviewView>();
+        private HintPreviewView _shownPreview;
         private IHintPresenter _presenter;
         private Vector2 _cardRestPosition;
         private float _slide;
@@ -140,10 +144,20 @@ namespace EmpireAtWar.Tutorial.Card
         }
 
         /// <param name="source">HUD element to copy onto the card; null hides the preview.</param>
-        public void SetPreview(RectTransform source)
+        // One instance per preview prefab, spawned on first use and reused; null hides the preview panel.
+        public void SetPreview(HintPreviewView prefab)
         {
-            if (source != null) elementPreview.Show(source);
-            else elementPreview.Hide();
+            if (_shownPreview != null) _shownPreview.Hide();
+            _shownPreview = null;
+            previewPanel.gameObject.SetActive(prefab != null);
+            if (prefab == null) return;
+            if (!_previews.TryGetValue(prefab, out HintPreviewView preview))
+            {
+                preview = Instantiate(prefab, previewSlot, false);
+                _previews.Add(prefab, preview);
+            }
+            preview.Show();
+            _shownPreview = preview;
         }
 
         private void Update()
