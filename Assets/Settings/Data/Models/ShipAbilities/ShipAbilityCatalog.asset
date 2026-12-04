@@ -398,11 +398,12 @@ MonoBehaviour:
       value:
         icon: {fileID: 21300000, guid: ee7b79f13d927674cb535bcd3d3a2042, type: 3}
         displayName: Seismic Charge
-        description: Drop a stationary charge. After 1.5 seconds it detonates and
-          its shockwave spreads over about 1 second, hitting each enemy within 336
-          units once as it arrives for 720 damage to each fighter and 1200 to each
-          ship. Ready again 20 seconds after activation.
-        duration: 1.5
+        description: Fly up to 250 units to the densest group of enemy fighters,
+          bombers first, and drop a stationary charge there. After 1.5 seconds it
+          detonates and its shockwave spreads over about 1 second, hitting each enemy
+          within 336 units once as it arrives for 720 damage to each fighter and
+          1200 to each ship. Ready again 18.5 seconds after the drop.
+        duration: 0
         recoveryDelay: 18.5
         canCancel: 0
         isToggle: 0
@@ -749,6 +750,8 @@ MonoBehaviour:
         damageType: 18
         minimumTargets: 3
         dropRange: 250
+        maxFlightTime: 6
+        fuse: 1.5
         bomberWeight: 2
         viewPrefab: {fileID: 2672410178665344242, guid: bc5edc30e2c06774dbe9b04d9ffdecbf,
           type: 3}

@@ -17,8 +17,12 @@ namespace EmpireAtWar.Battle.Abilities
         [SerializeField] private float shipDamage = 1200f;
         [SerializeField] private DamageType damageType = DamageType.SeismicCharge;
         [SerializeField] private int minimumTargets = 3;
-        [Tooltip("Farthest the charge lands from the caster, toward the densest fighter group.")]
+        [Tooltip("Farthest Slave I flies to drop the charge on the densest fighter group.")]
         [SerializeField] private float dropRange = 250f;
+        [Tooltip("Seconds Slave I chases the group before releasing the charge where it is.")]
+        [SerializeField] private float maxFlightTime = 6f;
+        [Tooltip("Seconds from release to detonation.")]
+        [SerializeField] private float fuse = 1.5f;
         [Tooltip("How much one bomber counts against one fighter when choosing where to drop.")]
         [SerializeField] private float bomberWeight = 2f;
         [SerializeField] private HarmonicBombVfx viewPrefab;
@@ -26,6 +30,8 @@ namespace EmpireAtWar.Battle.Abilities
         public float Radius => radius;
         public int MinimumTargets => minimumTargets;
         public float DropRange => dropRange;
+        public float MaxFlightTime => maxFlightTime;
+        public float Fuse => fuse;
         public float BomberWeight => bomberWeight;
         public float Damage => damage;
         public float FighterDamageMultiplier => fighterDamageMultiplier;
@@ -38,6 +44,6 @@ namespace EmpireAtWar.Battle.Abilities
             minimumTargets;
 
         public override IShipAbility CreateAbility(ShipAbilityDependencies dependencies) =>
-            new HarmonicBombAbility(dependencies.HarmonicBombs, this);
+            new HarmonicBombAbility(dependencies.HarmonicBombs, this, dependencies.Session);
     }
 }

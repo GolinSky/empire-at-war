@@ -8,6 +8,7 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Platform.Audio;
@@ -39,11 +40,11 @@ namespace EmpireAtWar.Tests.Editor
                 float ignition = serialized.FindProperty("ignitionDuration").floatValue;
                 float hold = serialized.FindProperty("holdDuration").floatValue;
                 float collapse = serialized.FindProperty("collapseDuration").floatValue;
-                float markerDuration = definition.Duration - (ignition + hold + collapse);
+                float markerDuration = settings.Fuse - (ignition + hold + collapse);
                 using var wave = new SerializedObject(view.Shockwave);
                 var fireRing = (MeshRenderer)wave.FindProperty("fireRing").objectReferenceValue;
 
-                view.ShowMarker(Vector3.zero, definition.Duration, settings.Radius);
+                view.ShowMarker(Vector3.zero, settings.Fuse, settings.Radius);
                 Assert.That(view.Shockwave.IsRefracting, Is.False);
                 view.Advance(markerDuration + ignition * 0.25f);
                 Assert.That(view.Shockwave.IsRefracting, Is.True);
@@ -65,7 +66,7 @@ namespace EmpireAtWar.Tests.Editor
                 view.Advance(view.WaveTravelTime(settings.Radius));
                 Assert.That(view.VisibilityRadius, Is.EqualTo(settings.Radius).Within(settings.Radius * 0.0001f));
 
-                view.ShowMarker(Vector3.zero, definition.Duration, settings.Radius);
+                view.ShowMarker(Vector3.zero, settings.Fuse, settings.Radius);
                 Assert.That(view.Shockwave.IsRefracting, Is.False);
                 Assert.That(fireRing.gameObject.activeInHierarchy, Is.False);
             }
@@ -97,16 +98,16 @@ namespace EmpireAtWar.Tests.Editor
             Wing above = AddWing(TestPlayers.Enemy, 0f);
             above.Units[0].Position = Vector3.up * (radius + 1f);
             Vector3 emptyDrop = new Vector3(500f, 4f, -250f);
-            _bombs.Drop(TestPlayers.Enemy, emptyDrop, definition.Duration, settings);
+            _bombs.Drop(TestPlayers.Enemy, emptyDrop, settings.Fuse, settings);
             for (int i = 0; i < 2; i++)
-                _bombs.Drop(TestPlayers.Human, Vector3.zero, definition.Duration, settings);
+                _bombs.Drop(TestPlayers.Human, Vector3.zero, settings.Fuse, settings);
             _poolRoot = GameObject.Find("Harmonic Bombs");
 
             _bombs.Advance(1f);
             Assert.That(center.Hits, Is.Empty);
             Assert.That(audio.Cues, Is.Empty);
             movedIn.Units[0].Position = Vector3.zero;
-            _bombs.Advance(definition.Duration - 1f);
+            _bombs.Advance(settings.Fuse - 1f);
             _bombs.Advance(settings.ViewPrefab.WaveDuration);
             float fighterDamage = settings.Damage * settings.FighterDamageMultiplier;
             Assert.That(fighterDamage, Is.GreaterThan(0f));
@@ -164,15 +165,15 @@ namespace EmpireAtWar.Tests.Editor
             Wing second = AddWing(TestPlayers.Enemy, 0f);
             first.ThrowsOnNextHit = true;
             second.ThrowsOnNextHit = true;
-            _bombs.Drop(TestPlayers.Human, Vector3.zero, definition.Duration, settings);
+            _bombs.Drop(TestPlayers.Human, Vector3.zero, settings.Fuse, settings);
             _poolRoot = GameObject.Find("Harmonic Bombs");
 
-            Assert.Throws<InvalidOperationException>(() => _bombs.Advance(definition.Duration + 1f));
+            Assert.Throws<InvalidOperationException>(() => _bombs.Advance(settings.Fuse + 1f));
             Assert.That(first.ThrowsOnNextHit ^ second.ThrowsOnNextHit, Is.True,
                 "The blast stopped at the first throwing callback.");
 
-            _bombs.Drop(TestPlayers.Human, new Vector3(5000f, 0f, 0f), definition.Duration, settings);
-            Assert.DoesNotThrow(() => _bombs.Advance(definition.Duration + 1f),
+            _bombs.Drop(TestPlayers.Human, new Vector3(5000f, 0f, 0f), settings.Fuse, settings);
+            Assert.DoesNotThrow(() => _bombs.Advance(settings.Fuse + 1f),
                 "A bomb far away must not deal the first bomb's damage.");
             Assert.That(first.Hits, Is.Empty);
             Assert.That(second.Hits, Is.Empty);
@@ -191,10 +192,10 @@ namespace EmpireAtWar.Tests.Editor
             Hull touching = AddHull(TestPlayers.Enemy, settings.Radius + FOOTPRINT * 0.9f, FOOTPRINT);
             Hull clear = AddHull(TestPlayers.Enemy, settings.Radius + FOOTPRINT * 1.1f, FOOTPRINT);
             Hull ally = AddHull(TestPlayers.Ally, 0f, FOOTPRINT);
-            _bombs.Drop(TestPlayers.Human, Vector3.zero, definition.Duration, settings);
+            _bombs.Drop(TestPlayers.Human, Vector3.zero, settings.Fuse, settings);
             _poolRoot = GameObject.Find("Harmonic Bombs");
 
-            _bombs.Advance(definition.Duration);
+            _bombs.Advance(settings.Fuse);
             _bombs.Advance(settings.ViewPrefab.WaveDuration);
 
             Assert.That(settings.ShipDamage, Is.GreaterThan(0f));
@@ -210,10 +211,10 @@ namespace EmpireAtWar.Tests.Editor
             float distance = settings.Radius * 0.9f;
             float arrival = ArrivalAge(settings, distance);
             Wing edge = AddWing(TestPlayers.Enemy, distance);
-            _bombs.Drop(TestPlayers.Human, Vector3.zero, definition.Duration, settings);
+            _bombs.Drop(TestPlayers.Human, Vector3.zero, settings.Fuse, settings);
             _poolRoot = GameObject.Find("Harmonic Bombs");
 
-            _bombs.Advance(definition.Duration);
+            _bombs.Advance(settings.Fuse);
             Assert.That(edge.Hits, Is.Empty, "The front has not travelled at detonation.");
             _bombs.Advance(arrival * 0.9f);
             Assert.That(edge.Hits, Is.Empty, "The front has not reached the target yet.");
@@ -228,11 +229,11 @@ namespace EmpireAtWar.Tests.Editor
             float radius = settings.Radius;
             Wing wing = AddWing(TestPlayers.Enemy, 0f, radius * 0.25f, radius * 0.5f, radius * 0.75f, radius);
             Hull hull = AddHull(TestPlayers.Enemy, radius, 40f);
-            _bombs.Drop(TestPlayers.Human, Vector3.zero, definition.Duration, settings);
+            _bombs.Drop(TestPlayers.Human, Vector3.zero, settings.Fuse, settings);
             _poolRoot = GameObject.Find("Harmonic Bombs");
 
             const float STEP = 0.01f;
-            for (float time = 0f; time < definition.Duration + settings.ViewPrefab.WaveDuration; time += STEP)
+            for (float time = 0f; time < settings.Fuse + settings.ViewPrefab.WaveDuration; time += STEP)
                 _bombs.Advance(STEP);
 
             Assert.That(wing.Hits.Select(hit => hit.Item3), Is.EquivalentTo(new[] { 0, 1, 2, 3, 4 }));
@@ -245,10 +246,10 @@ namespace EmpireAtWar.Tests.Editor
             (ShipAbilityDefinition definition, HarmonicBombSettings settings) = CreateBombService();
             float distance = settings.Radius * 0.9f;
             Wing fleeing = AddWing(TestPlayers.Enemy, distance);
-            _bombs.Drop(TestPlayers.Human, Vector3.zero, definition.Duration, settings);
+            _bombs.Drop(TestPlayers.Human, Vector3.zero, settings.Fuse, settings);
             _poolRoot = GameObject.Find("Harmonic Bombs");
 
-            _bombs.Advance(definition.Duration);
+            _bombs.Advance(settings.Fuse);
             _bombs.Advance(ArrivalAge(settings, distance) * 0.5f);
             fleeing.Units[0].Position = Vector3.right * (settings.Radius * 2f);
             _bombs.Advance(settings.ViewPrefab.WaveDuration);
@@ -265,10 +266,10 @@ namespace EmpireAtWar.Tests.Editor
             Hull hull = AddHull(TestPlayers.Enemy, hullDistance + FOOTPRINT, FOOTPRINT);
             float hullArrival = ArrivalAge(settings, hullDistance);
             Assert.That(ArrivalAge(settings, hullDistance + FOOTPRINT), Is.GreaterThan(hullArrival * 1.1f));
-            _bombs.Drop(TestPlayers.Human, Vector3.zero, definition.Duration, settings);
+            _bombs.Drop(TestPlayers.Human, Vector3.zero, settings.Fuse, settings);
             _poolRoot = GameObject.Find("Harmonic Bombs");
 
-            _bombs.Advance(definition.Duration);
+            _bombs.Advance(settings.Fuse);
             _bombs.Advance(hullArrival * 0.9f);
             Assert.That(hull.Hits, Is.Empty);
             _bombs.Advance(hullArrival * 0.2f);
@@ -281,10 +282,10 @@ namespace EmpireAtWar.Tests.Editor
             (ShipAbilityDefinition definition, HarmonicBombSettings settings) = CreateBombService();
             Wing center = AddWing(TestPlayers.Enemy, 0f);
             Wing edge = AddWing(TestPlayers.Enemy, settings.Radius * 0.9f);
-            _bombs.Drop(TestPlayers.Human, Vector3.zero, definition.Duration, settings);
+            _bombs.Drop(TestPlayers.Human, Vector3.zero, settings.Fuse, settings);
             _poolRoot = GameObject.Find("Harmonic Bombs");
 
-            _bombs.Advance(definition.Duration);
+            _bombs.Advance(settings.Fuse);
             Assert.That(center.Hits.Count, Is.EqualTo(1));
             // Clearing disposes the view pool, which destroys the bomb view and its root.
             LogAssert.Expect(LogType.Error, new Regex("Destroy may not be called from edit mode"));
@@ -366,6 +367,130 @@ namespace EmpireAtWar.Tests.Editor
             _bombs.FindDropPoint(TestPlayers.Human, Vector3.zero, settings, out Vector3 point);
 
             Assert.That(point.x, Is.GreaterThan(0f));
+        }
+
+        [Test]
+        public void SlaveIFliesToTheGroupAndDropsOnArrival()
+        {
+            (ShipAbilityDefinition definition, HarmonicBombSettings settings) = CreateBombService();
+            Assert.That(definition.Duration, Is.Zero, "The slot stays active until the charge drops.");
+            float offset = settings.DropRange * 0.8f;
+            Wing cluster = AddWing(TestPlayers.Enemy, offset, offset, offset);
+            Slave slave = new Slave(TestPlayers.Human, _entities);
+            var ability = new HarmonicBombAbility(_bombs, settings, new Session(true));
+            var fires = new List<ShipAbilityFire>();
+            ability.Fired += fires.Add;
+
+            ability.Start(slave, definition, null);
+            Assert.That(Vector3.Distance(slave.Destination, Vector3.right * offset), Is.LessThan(1f));
+            ability.Advance(0.1f);
+            Assert.That(ability.IsComplete, Is.False, "No drop before Slave I gets there.");
+
+            slave.WorldPosition = slave.Destination;
+            ability.Advance(0.1f);
+            Assert.That(ability.IsComplete, Is.True);
+            Assert.That(fires.Single().Origin, Is.EqualTo(slave.Destination));
+            _poolRoot = GameObject.Find("Harmonic Bombs");
+            _bombs.Advance(settings.Fuse);
+            _bombs.Advance(settings.ViewPrefab.WaveDuration);
+            Assert.That(cluster.Hits.Count, Is.EqualTo(cluster.Units.Length));
+        }
+
+        [Test]
+        public void AnotherOrderReleasesTheChargeWhereSlaveIIs()
+        {
+            (ShipAbilityDefinition definition, HarmonicBombSettings settings) = CreateBombService();
+            AddWing(TestPlayers.Enemy, settings.DropRange * 0.8f);
+            Slave slave = new Slave(TestPlayers.Human, _entities);
+            var ability = new HarmonicBombAbility(_bombs, settings, new Session(true));
+            var fires = new List<ShipAbilityFire>();
+            ability.Fired += fires.Add;
+            ability.Start(slave, definition, null);
+
+            slave.WorldPosition = new Vector3(5f, 0f, 30f);
+            slave.MoveTo(new Vector3(-500f, 0f, 0f));
+            ability.Advance(0.1f);
+
+            Assert.That(ability.IsComplete, Is.True);
+            Assert.That(fires.Single().Origin, Is.EqualTo(slave.WorldPosition));
+            _poolRoot = GameObject.Find("Harmonic Bombs");
+        }
+
+        [Test]
+        public void LongChaseReleasesTheChargeAtMaxFlightTime()
+        {
+            (ShipAbilityDefinition definition, HarmonicBombSettings settings) = CreateBombService();
+            Assert.That(settings.MaxFlightTime, Is.GreaterThan(0f));
+            AddWing(TestPlayers.Enemy, settings.DropRange * 0.8f);
+            Slave slave = new Slave(TestPlayers.Human, _entities);
+            var ability = new HarmonicBombAbility(_bombs, settings, new Session(true));
+            ability.Start(slave, definition, null);
+
+            ability.Advance(settings.MaxFlightTime * 0.9f);
+            Assert.That(ability.IsComplete, Is.False);
+            ability.Advance(settings.MaxFlightTime * 0.2f);
+            Assert.That(ability.IsComplete, Is.True);
+            _poolRoot = GameObject.Find("Harmonic Bombs");
+        }
+
+        [Test]
+        public void OnlineClientNeverFliesAndDropsWhereTheHostSays()
+        {
+            (ShipAbilityDefinition definition, HarmonicBombSettings settings) = CreateBombService();
+            float offset = settings.DropRange * 0.8f;
+            Wing cluster = AddWing(TestPlayers.Enemy, offset, offset);
+            Slave slave = new Slave(TestPlayers.Human, _entities);
+            var ability = new HarmonicBombAbility(_bombs, settings, new Session(false));
+
+            ability.Start(slave, definition, null);
+            ability.Advance(settings.MaxFlightTime * 2f);
+            Assert.That(slave.Orders, Is.Zero);
+            Assert.That(ability.IsComplete, Is.False);
+
+            ability.FireReplica(new ShipAbilityFire(Vector3.right * offset, Vector3.zero, 0f, 0f));
+            Assert.That(ability.IsComplete, Is.True);
+            _poolRoot = GameObject.Find("Harmonic Bombs");
+            _bombs.Advance(settings.Fuse);
+            _bombs.Advance(settings.ViewPrefab.WaveDuration);
+            Assert.That(cluster.Hits.Count, Is.EqualTo(cluster.Units.Length));
+        }
+
+        private sealed class Session : IMatchSession
+        {
+            public Session(bool isAuthority) => IsAuthority = isAuthority;
+            public bool IsOnline => !IsAuthority;
+            public bool IsAuthority { get; }
+            public PlayerId LocalPlayerId => TestPlayers.Human;
+        }
+
+        // Slave I: its position, the move orders the charge gives it, and the order revision.
+        private sealed class Slave : IAbilityCasterFacade, IMoveFacade, IOrderRevisionFacade
+        {
+            public Slave(PlayerId owner, IEntityLocator locator)
+            {
+                Wing health = new Wing(owner, Array.Empty<float>());
+                Entity = new Entity(health, locator, new IEntityFacade[] { this }, owner, 9999,
+                    Array.Empty<IPooledEntityEvents>());
+            }
+
+            public Vector3 WorldPosition { get; set; }
+            public Vector3 Destination { get; private set; }
+            public int Orders { get; private set; }
+            public int OrderRevision => Orders;
+            public IEntity Entity { get; }
+            public float NavigationRadius => 0f;
+            public float PaceSpeed => 0f;
+
+            public void MoveTo(Vector3 worldPosition, PaceCluster pace = null)
+            {
+                Destination = worldPosition;
+                Orders++;
+            }
+
+            public CombatModifiers Modifiers => throw new NotSupportedException();
+            public IHealthModelObserver Health => throw new NotSupportedException();
+            public float RadarRange => throw new NotSupportedException();
+            public IReadOnlyList<ShipAbilitySlot> Slots => throw new NotSupportedException();
         }
 
         [Test]

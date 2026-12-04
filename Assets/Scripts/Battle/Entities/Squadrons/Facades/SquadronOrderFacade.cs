@@ -7,7 +7,8 @@ using UnityEngine;
 namespace EmpireAtWar.Battle.Entities.Squadrons
 {
     public sealed class SquadronOrderFacade : IUnitOrderObserverFacade, IMoveFacade, IAttackFacade, IAttackMoveFacade, IStopFacade,
-        IGuardFacade, IWaypointMoveFacade, IHuntFacade, IRetreatFacade, IAbilityCastFacade, IUnitOrderReplicaFacade
+        IGuardFacade, IWaypointMoveFacade, IHuntFacade, IRetreatFacade, IAbilityCastFacade, IUnitOrderReplicaFacade,
+        IOrderRevisionFacade
     {
         private readonly Squadron _squadron;
 
