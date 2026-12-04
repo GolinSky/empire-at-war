@@ -21,7 +21,7 @@ namespace EmpireAtWar.Ui.Menu.Tutorial
         private readonly TutorialSetupModel _model;
         private readonly TeamColorPalette _palette;
         private readonly IMenuFactionSfxService _factionAudio;
-        private readonly TutorialSetupHintsController _hints;
+        private readonly TutorialSetupHintsUiController _hints;
         private readonly TooltipRequests _tooltips;
         private TooltipHoverSubscription _tooltipHover;
         private SkirmishUi _ui;
@@ -29,7 +29,7 @@ namespace EmpireAtWar.Ui.Menu.Tutorial
 
         public TutorialRouteUiController(IUiService uiService, IUiCancelRouter cancelRouter, IGameFlow gameCommand,
             TutorialSetupModel model, TeamColorPalette palette, IMenuFactionSfxService factionAudio,
-            TutorialSetupHintsController hints, ITooltipService tooltipService)
+            TutorialSetupHintsUiController hints, ITooltipService tooltipService)
             : base(uiService, cancelRouter)
         {
             _gameCommand = gameCommand;

@@ -12,7 +12,7 @@ namespace EmpireAtWar.Ui.Menu.Tutorial
     /// Picking a faction or colour completes its card; a step done early is skipped. Dismiss skips a card and
     /// Turn off ends the cards for this visit.
     /// </summary>
-    public sealed class TutorialSetupHintsController : UiController, IHintPresenter, ILateTickable, ILateDisposable
+    public sealed class TutorialSetupHintsUiController : UiController, IHintPresenter, ILateTickable, ILateDisposable
     {
         // Long enough for the card's done mark.
         private const float STEP_GAP_SECONDS = 0.6f;
@@ -35,7 +35,7 @@ namespace EmpireAtWar.Ui.Menu.Tutorial
         private int _step = NO_STEP;
         private float _nextStepAt;
 
-        public TutorialSetupHintsController(IUiService uiService) : base(uiService)
+        public TutorialSetupHintsUiController(IUiService uiService) : base(uiService)
         {
         }
 

@@ -66,7 +66,7 @@ namespace EmpireAtWar.Composition
             builder.Register<ServerBrowserRouteUiController>(Lifetime.Singleton)
                 .AsImplementedInterfaces().AsSelf();
             builder.Register<TutorialSetupModel>(Lifetime.Singleton);
-            builder.Register<TutorialSetupHintsController>(Lifetime.Singleton)
+            builder.Register<TutorialSetupHintsUiController>(Lifetime.Singleton)
                 .As<ILifecycleLateTickable, ILifecycleLateDisposable>().AsSelf();
             // The tutorial route reuses the Skirmish setup view; its presenter interface stays unregistered.
             builder.Register<TutorialRouteUiController>(Lifetime.Singleton)
