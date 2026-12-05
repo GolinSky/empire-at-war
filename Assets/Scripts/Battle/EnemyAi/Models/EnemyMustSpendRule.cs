@@ -10,7 +10,21 @@ namespace EmpireAtWar.Battle.EnemyAi
         public static float FleetReplacementCost(float priceSum, float slotSum, int maxUnitCapacity) =>
             slotSum > 0f ? maxUnitCapacity * priceSum / slotSum : float.PositiveInfinity;
 
+        /// <summary>
+        /// Seconds the reserve still counts as full after the cap was last reached. A ship death drops the field below the
+        /// cap until the replacement is bought; without the hold must-spend flipped every second and switched the
+        /// losing-fight retreat on and off (spectator battle 2026-12-05 21:38: assault ↔ retreat every 1–10 s).
+        /// </summary>
+        public const float RESERVE_FULL_HOLD_SECONDS = 20f;
+
         public static bool MustSpend(bool reserveFull, float money, float fleetReplacementCost) =>
             reserveFull && money >= fleetReplacementCost;
+
+        /// <summary>
+        /// The reserve counts as full at the cap and for <see cref="RESERVE_FULL_HOLD_SECONDS"/> after it. A time from
+        /// before a clock reset (later than <paramref name="now"/>) does not count.
+        /// </summary>
+        public static bool IsReserveFull(bool atCap, float now, float lastFullAt) =>
+            atCap || now >= lastFullAt && now - lastFullAt <= RESERVE_FULL_HOLD_SECONDS;
     }
 }

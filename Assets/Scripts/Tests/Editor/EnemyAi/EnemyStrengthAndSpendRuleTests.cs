@@ -60,6 +60,19 @@ namespace EmpireAtWar.Tests.Editor
         public void MustSpend_NeedsAFullReserveAndAFleetReplacement(bool reserveFull, float money, float cost, bool expected) =>
             Assert.That(EnemyMustSpendRule.MustSpend(reserveFull, money, cost), Is.EqualTo(expected));
 
+        // Spectator battle 2026-12-05 21:38: one ship death dropped the reserve below the cap and must-spend flipped
+        // every second. The reserve stays full for the hold after the cap was last reached.
+        [Test]
+        public void IsReserveFull_HoldsAfterTheCapForTheHoldSeconds()
+        {
+            float hold = EnemyMustSpendRule.RESERVE_FULL_HOLD_SECONDS;
+            Assert.That(EnemyMustSpendRule.IsReserveFull(true, 100f, float.NegativeInfinity), Is.True);
+            Assert.That(EnemyMustSpendRule.IsReserveFull(false, 100f, 100f - hold), Is.True);
+            Assert.That(EnemyMustSpendRule.IsReserveFull(false, 100f, 100f - hold - 1f), Is.False);
+            Assert.That(EnemyMustSpendRule.IsReserveFull(false, 100f, float.NegativeInfinity), Is.False);
+            Assert.That(EnemyMustSpendRule.IsReserveFull(false, 5f, 300f), Is.False, "A time from before a reset.");
+        }
+
         [Test]
         public void FleetReplacementCost_IsTheCapAtTheAveragePricePerSlot()
         {

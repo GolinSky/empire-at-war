@@ -46,6 +46,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly Action<IReadOnlyList<UnitRequest>> _deployDefenseWave;
         private readonly HashSet<string> _busyPipelines = new HashSet<string>();
         private float _stationTelemetryAt;
+        private float _reserveFullAt = float.NegativeInfinity;
         private float _assaultWavePlanUntil;
         private bool _outerWingCountSent;
         private bool _hadStation;
@@ -309,7 +310,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             int free = Math.Max(0, _reinforcementData.MaxUnitCapacity - _unitLimitModel.CurrentUnitCapacity);
             float capacityCredits = slots > 0f ? free * price / slots : 0f;
             float readySeconds = (types > 0 ? buildTime / types : 0f) + GetPipelineWaitSeconds();
-            Model.MustSpend = EnemyMustSpendRule.MustSpend(Model.IsAtUnitCap, _economyModel.Money,
+            float now = BattleClock.CurrentElapsed;
+            if (Model.IsAtUnitCap) _reserveFullAt = now;
+            Model.MustSpend = EnemyMustSpendRule.MustSpend(
+                EnemyMustSpendRule.IsReserveFull(Model.IsAtUnitCap, now, _reserveFullAt), _economyModel.Money,
                 EnemyMustSpendRule.FleetReplacementCost(price, slots, _reinforcementData.MaxUnitCapacity));
             return new EnemyReinforcementBudget(_economyModel.Money, capacityCredits, readySeconds);
         }
