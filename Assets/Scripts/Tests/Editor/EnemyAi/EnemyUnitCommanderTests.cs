@@ -2287,14 +2287,20 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 var station = new FakeEntity(new FakeHealthModel(stationView.transform), TestPlayers.Enemy, 3);
-                var bombers = new FakeEntity(new FakeHealthModel(bomberView.transform)
-                    { Hull = 300f, Shields = 0f, ShipClass = ShipClass.Bomber }, TestPlayers.Human, 4);
+                var fighters = new FakeEntity(new FakeHealthModel(bomberView.transform)
+                    { Hull = 300f, Shields = 0f, ShipClass = ShipClass.Fighter }, TestPlayers.Human, 4);
                 bomberView.transform.position = Vector3.right * 600f;
-                var defenders = new Dictionary<IEntity, ForceComposition> { [bombers] = CombatForce(300f, 30f) };
+                var defenders = new Dictionary<IEntity, ForceComposition> { [fighters] = CombatForce(300f, 30f) };
+                // Both ships can hurt fighters, so without the escort rule both would intercept.
+                var shipForces = new Dictionary<IShipEntity, ForceComposition>
+                {
+                    [escort] = CombatForce(100f, 10f, fighterDps: 10f),
+                    [cruiser] = CombatForce(100f, 10f, fighterDps: 10f)
+                };
                 var orders = new FakeOrderService();
                 var executor = new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance);
                 EnemyStrategicContext context = Context(new IShipEntity[] { escort, cruiser }, ownBase: station,
-                    defenseTarget: bombers, targetForces: defenders);
+                    defenseTarget: fighters, shipForces: shipForces, targetForces: defenders);
                 ((FakeEntity)context.Receivers[cruiser]).PicksStrikecraft = false;
 
                 executor.Execute(new EnemyStrategicDecision("test", EnemyStrategicState.DefendBase, 2), context);

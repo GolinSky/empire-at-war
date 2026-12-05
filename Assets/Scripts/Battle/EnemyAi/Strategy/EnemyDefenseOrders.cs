@@ -1,4 +1,5 @@
 using EmpireAtWar.Battle.Flow;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using System;
 using System.Collections.Generic;
@@ -31,6 +32,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly HashSet<IShipEntity> _interceptors = new HashSet<IShipEntity>();
         private readonly List<IShipEntity> _interceptOrder = new List<IShipEntity>();
         private readonly List<IShipEntity> _defenseShips = new List<IShipEntity>();
+        private readonly List<IShipEntity> _escorts = new List<IShipEntity>();
         private float _defenseThreatRange;
         private Comparison<IShipEntity> _byDefenseDistance;
         private Vector3 _defenseCenter;
@@ -100,7 +102,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             bool intercept = target != null && EnemyZoneGeometry.PlanarDistance(center,
                 target.GetFacade<IEntityTransformFacade>().Transform.position) <= leash;
-            if (intercept) _memory.AttackForce.Assemble(context, target, count);
+            // Against a squadron only escorts intercept, as in the strike (battle 2026-12-05: a Captor carrier cruiser
+            // chased Mace Windu's Eta-2 for 52 s, retrying its approach 22 times); the rest hold defense points.
+            if (intercept) _memory.AttackForce.Assemble(context, target, count, Interceptable(context, target));
             else _memory.AttackForce.Clear();
             // Interceptors past the focus fire limit take a defense point instead.
             if (intercept) SelectInterceptors(context, target, ships, count);
@@ -205,6 +209,16 @@ namespace EmpireAtWar.Battle.EnemyAi
                     if (_interceptors.Contains(ship) || InterceptPass(context, target, ship) != pass) continue;
                     _interceptors.Add(ship);
                 }
+        }
+
+        // The ships that may intercept the target: all of them, or only the escorts against a squadron.
+        private IReadOnlyList<IShipEntity> Interceptable(EnemyStrategicContext context, GameEntity target)
+        {
+            if (!target.Status.ShipClass.IsStrikecraft()) return context.Ships;
+            _escorts.Clear();
+            foreach (IShipEntity ship in context.Ships)
+                if (context.Receivers[ship].GetFacade<IAbilityCasterFacade>().PicksStrikecraft) _escorts.Add(ship);
+            return _escorts;
         }
 
         // 0 carrier, 1 slot holder, 2 last cycle's interceptor of this target, 3 any other.
