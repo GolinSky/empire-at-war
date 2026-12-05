@@ -19,6 +19,11 @@ namespace EmpireAtWar.Battle.Combat
         // FACING_SCORE_MARGIN of the battery's total weight; tiny gains made capitals swing back and forth.
         internal const float FACING_DEAD_ZONE_DEGREES = 10f;
         internal const float FACING_SCORE_MARGIN = 0.1f;
+        // A swing to a far facing is scored with ranges scaled by this, so a gun right at its range line
+        // cannot cause it.
+        internal const float FACING_SWING_RANGE_FACTOR = 0.95f;
+        // A best facing this close to the previous one is a same-side re-aim; the previous one may re-aim this far.
+        internal const float PREFERRED_REAIM_DEGREES = 30f;
         // With a target bearing, main batteries only count with the target this close to the bow: they share a
         // forward firing sector, so a broadside turn leaves one side silent. Secondaries may turn the target abeam.
         internal const float MAIN_BATTERY_SECTOR_DEGREES = 15f;
@@ -131,8 +136,8 @@ namespace EmpireAtWar.Battle.Combat
             if (_reachableTargets.Count >= BURST_PAIR_THRESHOLD)
             {
                 bestTurn = FindTurnBurst(mounts, maximumScore, targetBearing, sectorHalfAngle, out bestScore);
-                bestTurn = KeepPreferredHeading(mounts, maximumScore, targetBearing, sectorHalfAngle, preferredTurn,
-                    bestTurn, ref bestScore);
+                bestTurn = KeepPreferredHeading(mounts, targetBearing, sectorHalfAngle, preferredTurn, bestTurn,
+                    ref bestScore);
                 return KeepCurrentHeading(mounts, maximumScore, targetBearing, sectorHalfAngle, bestTurn,
                     ref bestScore);
             }
@@ -160,45 +165,77 @@ namespace EmpireAtWar.Battle.Combat
             using (_sweepMarker.Auto(Mathf.Min(step + 1, HEADING_COUNT), _aimChecks,
                        step < HEADING_COUNT - 1 ? 1 : 0)) { }
 #endif
-            bestTurn = KeepPreferredHeading(mounts, maximumScore, targetBearing, sectorHalfAngle, preferredTurn,
-                bestTurn, ref bestScore);
+            bestTurn = KeepPreferredHeading(mounts, targetBearing, sectorHalfAngle, preferredTurn, bestTurn,
+                ref bestScore);
             return KeepCurrentHeading(mounts, maximumScore, targetBearing, sectorHalfAngle, bestTurn,
                 ref bestScore);
         }
 
         /// <summary>
-        /// Sticky solve: the facing the previous solve on the same target chose wins over another best facing while it
-        /// still fires, stays inside the pass's sector and the best gains less than <see cref="FACING_SCORE_MARGIN"/>
-        /// of the battery's weight. Without it a long hull holding at the edge of reach swung from one broadside to
-        /// the other as single mounts crossed the range line (battle 2026-12-04: a Mediator turned -92°, +98°, -70°,
-        /// +126° in 8 s on one target).
+        /// Sticky solve: the facing the previous solve on the same target chose is kept while it fires, stays inside the
+        /// pass's sector and the best facing beats it by less than <see cref="FACING_SCORE_MARGIN"/> of the best score.
+        /// A best facing more than <see cref="PREFERRED_REAIM_DEGREES"/> away is a swing: it must win with ranges cut to
+        /// <see cref="FACING_SWING_RANGE_FACTOR"/>, and when the exact facing fails a nearby facing on the same side that
+        /// still passes that test is taken first. Without it a long hull holding at the edge of reach swung from one
+        /// broadside to the other as single mounts crossed the range line (battle 2026-12-04: a Mediator turned -92°,
+        /// +98°, -70°, +126° in 8 s on one target).
         /// </summary>
-        private float KeepPreferredHeading(List<Mount> mounts, int maximumScore, float? targetBearing,
-            float sectorHalfAngle, float? preferredTurn, float bestTurn, ref int bestScore)
+        private float KeepPreferredHeading(List<Mount> mounts, float? targetBearing, float sectorHalfAngle,
+            float? preferredTurn, float bestTurn, ref int bestScore)
         {
             if (!preferredTurn.HasValue)
             {
                 return bestTurn;
             }
-            int step = GetStep(preferredTurn.Value);
+            float preferred = preferredTurn.Value;
+            // Measured against what the best facing actually fires, not every mount that passed the reach filter.
+            int margin = Mathf.Max(1, Mathf.CeilToInt(bestScore * FACING_SCORE_MARGIN));
             // The exact preferred turn, not its 2° sample: repeated solves must not creep the facing.
-            if (WeaponFacingSweepJob.GetTurn(step) == bestTurn)
+            bool preferredAllowed = !targetBearing.HasValue ||
+                                    Mathf.Abs(Mathf.DeltaAngle(targetBearing.Value, preferred)) <= sectorHalfAngle;
+            int preferredScore = preferredAllowed ? Score(mounts, GetStep(preferred), reuseRotation: false) : 0;
+
+            if (Mathf.Abs(Mathf.DeltaAngle(bestTurn, preferred)) <= PREFERRED_REAIM_DEGREES)
             {
-                return bestScore > 0 ? preferredTurn.Value : bestTurn;
-            }
-            if (targetBearing.HasValue &&
-                !WeaponFacingSweepJob.KeepsTargetAhead(step, targetBearing.Value, sectorHalfAngle))
-            {
+                // The best is a same-side re-aim, never a swing.
+                if (preferredScore > 0 && bestScore - preferredScore < margin)
+                {
+                    bestScore = preferredScore;
+                    return preferred;
+                }
                 return bestTurn;
             }
-            int preferredScore = Score(mounts, step, reuseRotation: false);
-            int margin = Mathf.Max(1, Mathf.CeilToInt(maximumScore * FACING_SCORE_MARGIN));
-            if (preferredScore <= 0 || bestScore - preferredScore >= margin)
+
+            // A swing must win with shortened ranges, so a gun right at the range line cannot cause it.
+            int challenger = Score(mounts, GetStep(bestTurn), reuseRotation: false,
+                rangeSquaredScale: FACING_SWING_RANGE_FACTOR * FACING_SWING_RANGE_FACTOR);
+            int floor = challenger - margin;
+            if (preferredScore > 0 && preferredScore > floor)
             {
-                return bestTurn;
+                bestScore = preferredScore;
+                return preferred;
             }
-            bestScore = preferredScore;
-            return preferredTurn.Value;
+            // The exact facing failed: re-aim on the same side, nearest first, before swinging.
+            for (int delta = WeaponFacingSweepJob.TURN_STEP; delta <= PREFERRED_REAIM_DEGREES;
+                 delta += WeaponFacingSweepJob.TURN_STEP)
+            {
+                for (int sign = 1; sign >= -1; sign -= 2)
+                {
+                    int step = GetStep(preferred + sign * delta);
+                    if (targetBearing.HasValue &&
+                        !WeaponFacingSweepJob.KeepsTargetAhead(step, targetBearing.Value, sectorHalfAngle))
+                    {
+                        continue;
+                    }
+                    int score = Score(mounts, step, reuseRotation: false);
+                    if (score > 0 && score > floor)
+                    {
+                        bestScore = score;
+                        return WeaponFacingSweepJob.GetTurn(step);
+                    }
+                }
+            }
+            return bestTurn;
         }
 
         // Inverse of WeaponFacingSweepJob.GetTurn: the sampled heading nearest to the turn.
@@ -303,7 +340,7 @@ namespace EmpireAtWar.Battle.Combat
             return bestTurn;
         }
 
-        private int Score(List<Mount> mounts, int step, bool reuseRotation = true)
+        private int Score(List<Mount> mounts, int step, bool reuseRotation = true, float rangeSquaredScale = 1f)
         {
             // Counter-rotate the targets once per sample to keep the mounts in their current frame.
             int start = step * _targets.Count;
@@ -333,7 +370,7 @@ namespace EmpireAtWar.Battle.Combat
                     float dx = turned.x - mount.Offset.x;
                     float dz = turned.y - mount.Offset.z;
                     float distanceSquared = dx * dx + dz * dz;
-                    if (distanceSquared > mount.RangeSquared) continue;
+                    if (distanceSquared > mount.RangeSquared * rangeSquaredScale) continue;
                     if (!mount.FullCircle)
                     {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD

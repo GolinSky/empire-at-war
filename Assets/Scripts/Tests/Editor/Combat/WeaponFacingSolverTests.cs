@@ -178,6 +178,129 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(score, Is.EqualTo(1));
         }
 
+        // 1 copy → managed sweep; 9 copies → 243 pairs → Burst sweep.
+        [TestCase(1)]
+        [TestCase(9)]
+        public void WeakPreviousFacingAtTheEdgeOfReachGivesWayToTheStrongSide(int copies)
+        {
+            using var solver = new WeaponFacingSolver();
+            for (int i = 0; i < copies; i++)
+            {
+                solver.AddTarget(Vector3.forward * 100f);
+            }
+            for (int i = 0; i < copies; i++)
+            {
+                solver.AddMount(Vector3.zero, Quaternion.identity, 150f, -100f, -80f, 5, mainBattery: false);
+                solver.AddMount(Vector3.zero, Quaternion.identity, 150f, 80f, 100f, 30, mainBattery: false);
+                // Passes the reach filter but never fires while the target stays inside the secondary sector.
+                solver.AddMount(Vector3.back * 200f, Quaternion.identity, 110f, -180f, 180f, 265, mainBattery: false);
+            }
+
+            float turn = solver.FindTurn(out int score, targetBearing: 0f, preferredTurn: 85f);
+
+            Assert.That(turn, Is.InRange(-100f, -80f), "The port gun alone is no reason to keep the facing.");
+            Assert.That(score, Is.EqualTo(30 * copies));
+        }
+
+        [TestCase(1, false)]
+        [TestCase(1, true)]
+        [TestCase(9, false)]
+        [TestCase(9, true)]
+        public void BroadsideSwingIsMeasuredAgainstTheBestScore(int copies, bool clearlyBetter)
+        {
+            const int BEST_WEIGHT = 100;
+            int margin = Margin(BEST_WEIGHT);
+            Assume.That(Margin(BEST_WEIGHT * copies), Is.EqualTo(margin * copies));
+            // Better by the full margin swings; better by one less keeps the side.
+            int previousWeight = BEST_WEIGHT - margin + (clearlyBetter ? 0 : 1);
+            using var solver = new WeaponFacingSolver();
+            AddMirroredBroadsides(solver, copies, starboardWeight: previousWeight, portWeight: BEST_WEIGHT);
+
+            float turn = solver.FindTurn(out int score, preferredTurn: -90f);
+
+            if (clearlyBetter)
+            {
+                Assert.That(turn, Is.InRange(80f, 100f));
+                Assert.That(score, Is.EqualTo(BEST_WEIGHT * copies));
+            }
+            else
+            {
+                Assert.That(turn, Is.EqualTo(-90f));
+                Assert.That(score, Is.EqualTo(previousWeight * copies));
+            }
+        }
+
+        [TestCase(1)]
+        [TestCase(9)]
+        public void PreviousFacingJustOutsideTheSectorReAimsOnTheSameSide(int copies)
+        {
+            using var solver = new WeaponFacingSolver();
+            for (int i = 0; i < copies; i++)
+            {
+                solver.AddTarget(Vector3.forward * 100f);
+            }
+            for (int i = 0; i < copies; i++)
+            {
+                solver.AddMount(Vector3.zero, Quaternion.identity, 150f, -135f, -45f, 100, mainBattery: false);
+                solver.AddMount(Vector3.zero, Quaternion.identity, 150f, 45f, 135f, 101, mainBattery: false);
+            }
+            // 2° outside the 90° secondary sector.
+            const float PREFERRED = 92f;
+
+            float turn = solver.FindTurn(out int score, targetBearing: 0f, preferredTurn: PREFERRED);
+
+            Assert.That(turn, Is.GreaterThan(0f), "A 1-weight gain is no reason to swing to the other broadside.");
+            Assert.That(Mathf.Abs(Mathf.DeltaAngle(turn, PREFERRED)),
+                Is.LessThanOrEqualTo(WeaponFacingSolver.PREFERRED_REAIM_DEGREES));
+            Assert.That(Mathf.Abs(Mathf.DeltaAngle(0f, turn)), Is.LessThanOrEqualTo(90f));
+            Assert.That(score, Is.EqualTo(100 * copies));
+        }
+
+        [TestCase(1, true)]
+        [TestCase(9, true)]
+        [TestCase(1, false)]
+        [TestCase(9, false)]
+        public void ExtraGunAtItsRangeLineDoesNotSwingTheHull(int copies, bool atRangeLine)
+        {
+            const float TARGET_DISTANCE = 100f;
+            const int SIDE_WEIGHT = 10;
+            const int EXTRA_WEIGHT = 5;
+            // Halfway between the shortened swing range and the full range, or well inside range.
+            float extraRange = atRangeLine
+                ? TARGET_DISTANCE * 2f / (1f + WeaponFacingSolver.FACING_SWING_RANGE_FACTOR)
+                : TARGET_DISTANCE * 1.5f;
+            Assume.That(EXTRA_WEIGHT * copies, Is.GreaterThanOrEqualTo(Margin((SIDE_WEIGHT + EXTRA_WEIGHT) * copies)),
+                "Without the shortened range the extra gun alone would swing the hull.");
+            using var solver = new WeaponFacingSolver();
+            for (int i = 0; i < copies; i++)
+            {
+                solver.AddTarget(Vector3.forward * TARGET_DISTANCE);
+            }
+            for (int i = 0; i < copies; i++)
+            {
+                solver.AddMount(Vector3.zero, Quaternion.identity, 150f, 80f, 100f, SIDE_WEIGHT, mainBattery: false);
+                solver.AddMount(Vector3.zero, Quaternion.identity, 150f, -100f, -80f, SIDE_WEIGHT, mainBattery: false);
+                solver.AddMount(Vector3.zero, Quaternion.identity, extraRange, -100f, -80f, EXTRA_WEIGHT,
+                    mainBattery: false);
+            }
+
+            float turn = solver.FindTurn(out int score, preferredTurn: -90f);
+
+            if (atRangeLine)
+            {
+                Assert.That(turn, Is.EqualTo(-90f), "A gun at its range line must not swing the hull.");
+                Assert.That(score, Is.EqualTo(SIDE_WEIGHT * copies));
+            }
+            else
+            {
+                Assert.That(turn, Is.InRange(80f, 100f));
+                Assert.That(score, Is.EqualTo((SIDE_WEIGHT + EXTRA_WEIGHT) * copies));
+            }
+        }
+
+        private static int Margin(int bestScore) =>
+            Mathf.Max(1, Mathf.CeilToInt(bestScore * WeaponFacingSolver.FACING_SCORE_MARGIN));
+
         // Starboard arc 80..100° bears after a left turn of 80–100°; port arc -100..-80° after a right turn.
         private static void AddMirroredBroadsides(WeaponFacingSolver solver, int copies, int starboardWeight,
             int portWeight)
