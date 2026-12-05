@@ -24,16 +24,16 @@ namespace EmpireAtWar.Battle.EnemyAi
         public Vector3? StrikeFallbackPoint { get; private set; }
         public IReadOnlyList<IShipEntity> AssaultCapitals { get; }
         public Vector3 CaptureTarget { get; }
-        public GameEntity EnemyFleetTarget { get; }
-        public GameEntity EnemyBaseTarget { get; }
-        public GameEntity OwnBase { get; }
+        public GameEntity EnemyFleetTarget { get; private set; }
+        public GameEntity EnemyBaseTarget { get; private set; }
+        public GameEntity OwnBase { get; private set; }
         /// <summary>Closest known hostile near the fleet, ships before squadrons; null when none.</summary>
-        public GameEntity LocalThreatTarget { get; }
+        public GameEntity LocalThreatTarget { get; private set; }
         /// <summary>Closest known undefended hostile structure; null when none.</summary>
-        public GameEntity RaidTarget { get; }
+        public GameEntity RaidTarget { get; private set; }
         public EnemyCaptureObjective CaptureObjective { get; }
-        public GameEntity CaptureBlockingFacility { get; }
-        public GameEntity DefenseTarget { get; }
+        public GameEntity CaptureBlockingFacility { get; private set; }
+        public GameEntity DefenseTarget { get; private set; }
         public string StationPressureReason { get; }
         public EnemyStationPressureTracker StationPressure { get; }
         public Func<Vector3, float, bool> IsDefensePointClear { get; }
@@ -137,15 +137,16 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>
-        /// Drops ships destroyed since the context was built: a group is evaluated frames before its cycle
-        /// publishes, so telemetry and markers must not read a destroyed ship. Copies only when a ship is gone.
+        /// Drops ships and targets destroyed or despawned since the context was built: a group is evaluated frames
+        /// before its cycle publishes, so telemetry and markers must not read a destroyed view. A gone target becomes
+        /// null; the ship list is copied only when a ship is gone.
         /// </summary>
-        public void RemoveShips(Predicate<IShipEntity> isGone)
+        public void ForgetGone(Predicate<long> isGone)
         {
             List<IShipEntity> live = null;
             for (int i = 0; i < Ships.Count; i++)
             {
-                if (isGone(Ships[i]))
+                if (isGone(Ships[i].EntityId))
                 {
                     if (live != null) continue;
                     live = new List<IShipEntity>(Ships.Count);
@@ -157,6 +158,18 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
             }
             if (live != null) Ships = live;
+            StrikeTarget = Live(StrikeTarget, isGone);
+            EnemyFleetTarget = Live(EnemyFleetTarget, isGone);
+            EnemyBaseTarget = Live(EnemyBaseTarget, isGone);
+            OwnBase = Live(OwnBase, isGone);
+            LocalThreatTarget = Live(LocalThreatTarget, isGone);
+            RaidTarget = Live(RaidTarget, isGone);
+            CaptureBlockingFacility = Live(CaptureBlockingFacility, isGone);
+            DefenseTarget = Live(DefenseTarget, isGone);
+            AssaultTarget = Live(AssaultTarget, isGone);
         }
+
+        private static GameEntity Live(GameEntity entity, Predicate<long> isGone) =>
+            entity == null || isGone(entity.Id) ? null : entity;
     }
 }

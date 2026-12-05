@@ -480,8 +480,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             _lastContext = _cyclePrimary.Context;
-            // The primary group may have been evaluated frames ago; ships destroyed since must not reach telemetry.
-            _lastContext.RemoveShips(IsShipGone);
+            // The primary group may have been evaluated frames ago; ships and targets gone since must not reach
+            // telemetry or allied markers.
+            _lastContext.ForgetGone(IsEntityGone);
             EnemyStrategicSnapshot snapshot = _cyclePrimary.Context.Snapshot;
             LastSnapshot = new EnemyStrategicSnapshot(snapshot.VictoryCondition, snapshot.Difficulty,
                 _ships.Count + (_cyclePatrolShip == null ? 0 : 1), snapshot.EnemyShipCount, snapshot.OwnedCapturableZoneCount,
@@ -534,15 +535,15 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             for (int i = ships.Count - 1; i >= 0; i--)
             {
-                if (IsShipGone(ships[i]))
+                if (IsEntityGone(ships[i].EntityId))
                 {
                     ships.RemoveAt(i);
                 }
             }
         }
 
-        private bool IsShipGone(IShipEntity ship) =>
-            !_entityLocator.TryGetEntity(ship.EntityId, out GameEntity entity) || entity.Status.IsDestroyed;
+        private bool IsEntityGone(long entityId) =>
+            !_entityLocator.TryGetEntity(entityId, out GameEntity entity) || entity.Status.IsDestroyed;
 
         private void MoveShipsOutOfDefaultZone(IReadOnlyList<IShipEntity> ships)
         {
