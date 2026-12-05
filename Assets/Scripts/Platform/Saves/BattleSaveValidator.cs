@@ -477,10 +477,10 @@ namespace EmpireAtWar.Platform.Saves
                 if (!seen.Add(save.Player) || !rosters.TryGetValue(save.Player, out FactionRoster roster) ||
                     save.StationLevel < 1 || save.StationLevel > levels.MaxLevel)
                     throw new InvalidDataException($"Player {save.Player} state is invalid.");
+                // More tiers than the line has now is valid: an older save, restored at the line's last tier.
                 foreach (ResearchSave research in save.Research)
                     if (!Enum.IsDefined(typeof(ResearchType), research.Type) ||
-                        !roster.ResearchLines.TryGetValue(research.Type, out ResearchLineData line) ||
-                        research.CompletedTiers < 0 || research.CompletedTiers > line.Tiers.Length)
+                        !roster.ResearchLines.ContainsKey(research.Type) || research.CompletedTiers < 0)
                         throw new InvalidDataException($"Saved research {research.Type} is not valid for {save.Player}.");
                 ValidateRequests(save.Production, roster, levels);
                 ValidateRequests(save.Reserve, roster, levels);

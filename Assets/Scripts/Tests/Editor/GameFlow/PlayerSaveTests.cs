@@ -30,6 +30,19 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
+        public void Research_RestoreAll_StopsAtTheLineLastTierForOlderSavesWithMoreTiers()
+        {
+            FactionRoster roster = CreateRoster(FactionType.Empire);
+            FactionResearchModel research = new FactionResearchModel(roster);
+            int tierCount = roster.ResearchLines[ResearchType.OrbitalWeapons].Tiers.Length;
+
+            ResearchSave.RestoreAll(new[] { ResearchSave.Create(ResearchType.OrbitalWeapons, tierCount + 2) }, research);
+
+            Assert.That(research.GetCompletedTiers(ResearchType.OrbitalWeapons), Is.EqualTo(tierCount));
+            Assert.That(research.TryGetNextTier(ResearchType.OrbitalWeapons, out _), Is.False);
+        }
+
+        [Test]
         public void UnitRequest_EveryKind_RebuildsTheSameRequestFromFactionData()
         {
             FactionRoster roster = CreateRoster(FactionType.Empire);

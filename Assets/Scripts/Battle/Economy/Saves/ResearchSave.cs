@@ -26,8 +26,11 @@ namespace EmpireAtWar.Battle.Economy
         /// <summary>Completes each saved tier again, so the research bonuses are rebuilt the way they were earned.</summary>
         public static void RestoreAll(IEnumerable<ResearchSave> saves, FactionResearchModel research)
         {
+            // A save from before a research line lost tiers stops at the line's last tier.
             foreach (ResearchSave save in saves)
-                for (int tier = research.GetCompletedTiers(save.type); tier < save.completedTiers; tier++)
+                for (int tier = research.GetCompletedTiers(save.type);
+                     tier < save.completedTiers && research.TryGetNextTier(save.type, out _);
+                     tier++)
                     research.Complete(save.type);
         }
     }

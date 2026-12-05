@@ -246,7 +246,7 @@ namespace EmpireAtWar.Tests.Editor
                 Does.Contain("facility 999 is missing"));
 
             var badPlayer = PlayerSave.Create(new PlayerId(0));
-            badPlayer.Research = new[] { ResearchSave.Create(ResearchType.IncreasedProduction, 99) };
+            badPlayer.Research = new[] { ResearchSave.Create(ResearchType.IncreasedProduction, -1) };
             var badPlayerSave = BattleSave.Create(header, setup, camera,
                 Array.Empty<UnitSave>(), Array.Empty<StructureSave>());
             badPlayerSave.CaptureSites = CreateDefaultCaptureSites(mapSettings, definition);
