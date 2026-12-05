@@ -2723,10 +2723,10 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6146158660393979794}
-  - component: {fileID: 4206287514478518589}
   - component: {fileID: 7651714309652356756}
+  - component: {fileID: 5649615021814006164}
   m_Layer: 0
-  m_Name: TractorBeam
+  m_Name: MediumDualIonCannonBow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2748,26 +2748,6 @@ Transform:
   - {fileID: 2006716782663036433}
   m_Father: {fileID: 2233506052443792404}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &4206287514478518589
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3480691586977430392}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 31c0e7ee7c1c471b9a3c750fed830803, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.ViewComponents.Health.HardPoint
-  spawnDestroyedExplosion: 1
-  destroyedVfxAnchor: {fileID: 2006716782663036433}
-  destroyedVfxScale: 1.3770033
-  unlockLevel: 1
-  healthOverride: 0
-  healthWeight: 1
-  <HardPointType>k__BackingField: 7
-  <Id>k__BackingField: 30
 --- !u!135 &7651714309652356756
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -2789,6 +2769,31 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 3
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &5649615021814006164
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3480691586977430392}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6535a63451984d3d8510459aec130f3f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Battle.Combat.WeaponHardPoint
+  spawnDestroyedExplosion: 1
+  destroyedVfxAnchor: {fileID: 2006716782663036433}
+  destroyedVfxScale: 1.3770033
+  unlockLevel: 1
+  healthOverride: 0
+  healthWeight: 1
+  <HardPointType>k__BackingField: 0
+  <Id>k__BackingField: 30
+  yAxisRange:
+    <Min>k__BackingField: -90
+    <Max>k__BackingField: 90
+  mainBattery: 0
+  <WeaponType>k__BackingField: 37
 --- !u!1 &3593091786071991105
 GameObject:
   m_ObjectHideFlags: 0
@@ -4749,7 +4754,7 @@ MonoBehaviour:
   - {fileID: 7682080530129798618}
   - {fileID: 8041259901701305623}
   - {fileID: 8512450829853059837}
-  - {fileID: 4206287514478518589}
+  - {fileID: 5649615021814006164}
   - {fileID: 4544179061180053389}
   - {fileID: 8499016351256242090}
   - {fileID: 4888484362143689287}
@@ -4937,7 +4942,7 @@ MonoBehaviour:
   - {fileID: 7682080530129798618}
   - {fileID: 8041259901701305623}
   - {fileID: 8512450829853059837}
-  - {fileID: 4206287514478518589}
+  - {fileID: 5649615021814006164}
   - {fileID: 4544179061180053389}
   - {fileID: 8499016351256242090}
   - {fileID: 4888484362143689287}
@@ -7982,6 +7987,7 @@ MonoBehaviour:
   - {fileID: 6448216807282982386}
   - {fileID: 618341109791642522}
   - {fileID: 4412469858566557218}
+  - {fileID: 5649615021814006164}
   rangeMultiplier: 1
 --- !u!1 &9054688578228272714
 GameObject:

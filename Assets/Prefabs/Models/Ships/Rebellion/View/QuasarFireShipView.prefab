@@ -2598,8 +2598,8 @@ MonoBehaviour:
   - {fileID: 341223499409669990}
   - {fileID: 5831482073139858341}
   - {fileID: 5659436133121343482}
-  - {fileID: 5302573374466363573}
-  - {fileID: 5206522372183049082}
+  - {fileID: 8925202276669823909}
+  - {fileID: 8483941762848561935}
   - {fileID: 576510098497107401}
 --- !u!114 &6698126527802799869
 MonoBehaviour:
@@ -2704,8 +2704,8 @@ MonoBehaviour:
   - {fileID: 341223499409669990}
   - {fileID: 5831482073139858341}
   - {fileID: 5659436133121343482}
-  - {fileID: 5302573374466363573}
-  - {fileID: 5206522372183049082}
+  - {fileID: 8925202276669823909}
+  - {fileID: 8483941762848561935}
   - {fileID: 576510098497107401}
   - {fileID: 4935637198760390441}
 --- !u!114 &4935637198760390441
@@ -3855,10 +3855,10 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3333689552885081860}
-  - component: {fileID: 5302573374466363573}
   - component: {fileID: 9211032894375816228}
+  - component: {fileID: 8925202276669823909}
   m_Layer: 0
-  m_Name: TractorBeamLeft
+  m_Name: MediumDualLaserLeft
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3880,26 +3880,6 @@ Transform:
   - {fileID: 2835763380654161297}
   m_Father: {fileID: 2383469451193542982}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &5302573374466363573
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7016588726183348091}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 31c0e7ee7c1c471b9a3c750fed830803, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.ViewComponents.Health.HardPoint
-  spawnDestroyedExplosion: 1
-  destroyedVfxAnchor: {fileID: 2835763380654161297}
-  destroyedVfxScale: 0.53043765
-  unlockLevel: 1
-  healthOverride: 0
-  healthWeight: 1
-  <HardPointType>k__BackingField: 7
-  <Id>k__BackingField: 7
 --- !u!135 &9211032894375816228
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -3921,6 +3901,31 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 1.5
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &8925202276669823909
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7016588726183348091}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6535a63451984d3d8510459aec130f3f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Battle.Combat.WeaponHardPoint
+  spawnDestroyedExplosion: 1
+  destroyedVfxAnchor: {fileID: 2835763380654161297}
+  destroyedVfxScale: 0.53043765
+  unlockLevel: 1
+  healthOverride: 0
+  healthWeight: 1
+  <HardPointType>k__BackingField: 0
+  <Id>k__BackingField: 7
+  yAxisRange:
+    <Min>k__BackingField: -22
+    <Max>k__BackingField: 154
+  mainBattery: 0
+  <WeaponType>k__BackingField: 94
 --- !u!1 &7162882137479819966
 GameObject:
   m_ObjectHideFlags: 0
@@ -4261,6 +4266,8 @@ MonoBehaviour:
   - {fileID: 7687693778136228240}
   - {fileID: 1795479934829823115}
   - {fileID: 2438951109118766285}
+  - {fileID: 8925202276669823909}
+  - {fileID: 8483941762848561935}
   rangeMultiplier: 1
 --- !u!1 &9110016438902449775
 GameObject:
@@ -4271,10 +4278,10 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8392944320793357443}
-  - component: {fileID: 5206522372183049082}
   - component: {fileID: 2597292926432162065}
+  - component: {fileID: 8483941762848561935}
   m_Layer: 0
-  m_Name: TractorBeamRight
+  m_Name: MediumDualLaserRight
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4296,26 +4303,6 @@ Transform:
   - {fileID: 3659398046365575135}
   m_Father: {fileID: 2383469451193542982}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &5206522372183049082
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9110016438902449775}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 31c0e7ee7c1c471b9a3c750fed830803, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.ViewComponents.Health.HardPoint
-  spawnDestroyedExplosion: 1
-  destroyedVfxAnchor: {fileID: 3659398046365575135}
-  destroyedVfxScale: 0.53043765
-  unlockLevel: 1
-  healthOverride: 0
-  healthWeight: 1
-  <HardPointType>k__BackingField: 7
-  <Id>k__BackingField: 8
 --- !u!135 &2597292926432162065
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -4337,6 +4324,31 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 1.5
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &8483941762848561935
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9110016438902449775}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6535a63451984d3d8510459aec130f3f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Battle.Combat.WeaponHardPoint
+  spawnDestroyedExplosion: 1
+  destroyedVfxAnchor: {fileID: 3659398046365575135}
+  destroyedVfxScale: 0.53043765
+  unlockLevel: 1
+  healthOverride: 0
+  healthWeight: 1
+  <HardPointType>k__BackingField: 0
+  <Id>k__BackingField: 8
+  yAxisRange:
+    <Min>k__BackingField: -153
+    <Max>k__BackingField: 23
+  mainBattery: 0
+  <WeaponType>k__BackingField: 94
 --- !u!1 &9130461819773229114
 GameObject:
   m_ObjectHideFlags: 0

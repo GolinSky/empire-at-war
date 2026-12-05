@@ -33,9 +33,10 @@ namespace EmpireAtWar.Tests.Editor
             HardPoint[] points = view.GetComponentsInChildren<HardPoint>(true);
             WeaponHardPoint[] weapons = view.GetComponentsInChildren<WeaponHardPoint>(true);
             Assert.That(health.ShipUnits.Select(p => p.Id).OrderBy(id => id), Is.EqualTo(Enumerable.Range(0, points.Length)));
-            foreach (HardPointType required in new[] { HardPointType.ShieldGenerator, HardPointType.Engines, HardPointType.TractorBeam })
+            foreach (HardPointType required in new[] { HardPointType.ShieldGenerator, HardPointType.Engines })
                 Assert.That(health.ShipUnits.Any(p => p.HardPointType == required), Is.True, required.ToString());
             Assert.That(health.ShipUnits.Any(p => p.HardPointType == HardPointType.Hangar), Is.False);
+            Assert.That(health.ShipUnits.Any(p => p.HardPointType == HardPointType.TractorBeam), Is.False);
             Assert.That(weapons.All(health.ShipUnits.Contains), Is.True);
             Assert.That(data.WeaponLoadout.Sum(entry => entry.Count), Is.EqualTo(weapons.Length));
             foreach (var group in weapons.GroupBy(w => w.WeaponType))

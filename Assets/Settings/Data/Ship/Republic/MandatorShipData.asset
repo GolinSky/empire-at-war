@@ -80,7 +80,7 @@ MonoBehaviour:
   - weaponType: 5
     count: 8
   - weaponType: 14
-    count: 14
+    count: 15
   - weaponType: 32
     count: 8
   - weaponType: 121
