@@ -25555,7 +25555,6 @@ MonoBehaviour:
   - {fileID: 7203630403873102643}
   - {fileID: 2048570845929729322}
   - {fileID: 6177931474391105626}
-  - {fileID: 2498016851757632669}
   - {fileID: 134582011986977819}
   - {fileID: 960998897150984528}
   - {fileID: 1771000990516219204}
@@ -25573,7 +25572,6 @@ MonoBehaviour:
   - {fileID: 983536972069878181}
   - {fileID: 5432108872032808261}
   - {fileID: 2455423100204385007}
-  - {fileID: 6457476534539755731}
   - {fileID: 1014610945103307135}
   - {fileID: 5481267081385528823}
   - {fileID: 5509734603797217826}
@@ -25586,9 +25584,6 @@ MonoBehaviour:
   - {fileID: 7849116580428190260}
   - {fileID: 56470605350670112}
   - {fileID: 7364455664861293675}
-  - {fileID: 3784452263241194564}
-  - {fileID: 8533273003204128207}
-  - {fileID: 5474084656991874429}
   - {fileID: 3250641584256226956}
   - {fileID: 2117587098324887356}
   - {fileID: 2739876757744039989}
@@ -25596,6 +25591,12 @@ MonoBehaviour:
   - {fileID: 4407592939546757081}
   - {fileID: 6160839895470268643}
   - {fileID: 7590144111555724961}
+  lightRenderers:
+  - {fileID: 2498016851757632669}
+  - {fileID: 6457476534539755731}
+  - {fileID: 3784452263241194564}
+  - {fileID: 8533273003204128207}
+  - {fileID: 5474084656991874429}
 --- !u!114 &7256685330956268558
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -48656,6 +48657,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 6288173655347290105}
     m_Modifications:
+    - target: {fileID: 357183639511207356, guid: b00e173fa2add824b93dde17c25ef505,
+        type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 3f16cafaa0fa98e4cbb9e1d22ca5909d, type: 2}
+    - target: {fileID: 3099935065491472544, guid: b00e173fa2add824b93dde17c25ef505,
+        type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: bb9363e9475b05c42895674fc5472dd3, type: 2}
+    - target: {fileID: 4138637407323327758, guid: b00e173fa2add824b93dde17c25ef505,
+        type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 3f16cafaa0fa98e4cbb9e1d22ca5909d, type: 2}
+    - target: {fileID: 5052385110102785079, guid: b00e173fa2add824b93dde17c25ef505,
+        type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 3f16cafaa0fa98e4cbb9e1d22ca5909d, type: 2}
     - target: {fileID: 7026502001907944034, guid: b00e173fa2add824b93dde17c25ef505,
         type: 3}
       propertyPath: m_LocalPosition.x

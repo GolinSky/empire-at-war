@@ -6091,7 +6091,6 @@ MonoBehaviour:
   meshRenderers:
   - {fileID: 8453992121817408755}
   - {fileID: 8127174921425906579}
-  - {fileID: 1888470581226939806}
   - {fileID: 1178427795620007911}
   - {fileID: 1215263152422936910}
   - {fileID: 3787574790377096284}
@@ -6118,6 +6117,8 @@ MonoBehaviour:
   - {fileID: 1046815079837414395}
   - {fileID: 6212649910796492338}
   - {fileID: 2561499397476259715}
+  lightRenderers:
+  - {fileID: 1888470581226939806}
 --- !u!114 &7256685330956268558
 MonoBehaviour:
   m_ObjectHideFlags: 0

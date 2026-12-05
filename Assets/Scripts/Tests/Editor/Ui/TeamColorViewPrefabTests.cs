@@ -109,5 +109,44 @@ namespace EmpireAtWar.Tests.Editor
 
             Assert.That(checkedViews, Is.GreaterThan(0));
         }
+
+        /// <summary>
+        /// Ship Light Overlay decodes the light blink from the user value; a light left in meshRenderers would read
+        /// team and highlight bits as the blink. Fix with Tools/Empire At War/Rendering/Materials/Assign Unit Light Renderers.
+        /// </summary>
+        [Test]
+        public void LightOverlayRenderers_AreListedOnlyAsLightRenderers()
+        {
+            int checkedViews = 0;
+            foreach (string guid in AssetDatabase.FindAssets("t:Prefab", UNIT_PREFAB_FOLDERS))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                UnitRenderStateComponent view = prefab.GetComponent<UnitRenderStateComponent>();
+                if (view == null)
+                {
+                    continue;
+                }
+
+                SerializedProperty lights = new SerializedObject(view).FindProperty(UnitLightsSetup.LIGHT_RENDERERS_PROPERTY);
+                Object[] listed = new Object[lights.arraySize];
+                for (int i = 0; i < listed.Length; i++)
+                    listed[i] = lights.GetArrayElementAtIndex(i).objectReferenceValue;
+                Assert.That(listed, Is.All.Not.Null, path);
+                Assert.That(listed, Is.EquivalentTo(UnitLightsSetup.LightRenderers(prefab)),
+                    $"{path}: lightRenderers must list exactly the Ship Light Overlay renderers.");
+                foreach (MeshRenderer meshRenderer in prefab.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    int lightSlots = meshRenderer.sharedMaterials.Count(material =>
+                        material != null && UnitLightsSetup.IsLightOverlay(material));
+                    Assert.That(lightSlots == 0 || UnitLightsSetup.UsesLightOverlay(meshRenderer), Is.True,
+                        $"{path}: {meshRenderer.name} mixes hull and light slots; one user value cannot serve both.");
+                }
+
+                checkedViews++;
+            }
+
+            Assert.That(checkedViews, Is.GreaterThan(0));
+        }
     }
 }

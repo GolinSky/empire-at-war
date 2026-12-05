@@ -132,11 +132,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   shieldView: {fileID: 3154434721882762188}
-  ionStunPrefab: {fileID: 6241401996787714037, guid: f49dbb9fe33e5814f8900d78fb93f2e9,
-    type: 3}
-  ionFieldBounds:
-    m_Center: {x: 0, y: 0.0000038146973, z: 0}
-    m_Extent: {x: 44.2412, y: 49.9556, z: 59.999996}
   <ShipUnits>k__BackingField:
   - {fileID: 4857334380463656886}
   - {fileID: 2159636519144197231}
@@ -190,7 +185,6 @@ MonoBehaviour:
   meshRenderers:
   - {fileID: 8393265745385271566}
   - {fileID: 4225004989859197926}
-  - {fileID: 2442534932993954252}
   - {fileID: 7240090868511604183}
   - {fileID: 4881524578065485804}
   - {fileID: 4923347090509369397}
@@ -203,6 +197,8 @@ MonoBehaviour:
   - {fileID: 2504484784642514934}
   - {fileID: 373060523890517048}
   - {fileID: 4810850481389787144}
+  lightRenderers:
+  - {fileID: 2442534932993954252}
 --- !u!114 &3175288273375849023
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -233,6 +229,10 @@ MonoBehaviour:
   <SquadronFlight>k__BackingField: {fileID: 0}
   <SquadronIcon>k__BackingField: {fileID: 0}
   <SFoils>k__BackingField: {fileID: 0}
+  <GravityWellEmitter>k__BackingField: {fileID: 0}
+  <Cloak>k__BackingField: {fileID: 0}
+  <WeaponPowerBeacons>k__BackingField: {fileID: 0}
+  <RepairRange>k__BackingField: {fileID: 0}
   <Injectables>k__BackingField:
   - {fileID: 1741931594841422934}
   - {fileID: 4857334380463656886}
@@ -350,6 +350,7 @@ MonoBehaviour:
   destroyedVfxScale: 1.8032547
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 2
   <Id>k__BackingField: 0
 --- !u!1 &5334382664052385171
@@ -1705,6 +1706,7 @@ MonoBehaviour:
   - {fileID: 3904722521049085063}
   - {fileID: 4187391721111521243}
   - {fileID: 3007545869417895737}
+  rangeMultiplier: 1
 --- !u!1001 &242868363153557149
 PrefabInstance:
   m_ObjectHideFlags: 0

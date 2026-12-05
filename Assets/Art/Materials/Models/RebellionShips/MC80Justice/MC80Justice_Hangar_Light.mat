@@ -43,6 +43,8 @@ Material:
     m_Ints: []
     m_Floats:
     - _Cull: 2
+    - _HullDamageMarkScale: 1.5554557
+    - _HullDamageOpacityScale: 1
     - _MipBias: -1
     - _UseTextureAlpha: 0
     - _ViewPull: 0.001

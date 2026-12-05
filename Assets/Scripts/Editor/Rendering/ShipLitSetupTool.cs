@@ -107,20 +107,23 @@ namespace EmpireAtWar.Editor.Rendering
             }
 
             serializedView.ApplyModifiedPropertiesWithoutUndo();
+            UnitLightsSetup.AssignLightRenderers(root, new StringBuilder());
             return renderers.Length;
         }
 
         /// <summary>
         /// Renderers the unit render state colors. Authoring-time collection only: the result is stored as explicit
-        /// serialized references. Engine glows and alert lamps are left out: their renderer user value carries the glow
-        /// fade (ShipEngineGlowComponent) or the blink (WeaponPowerBeaconComponent).
+        /// serialized references. Engine glows, alert lamps and light overlays are left out: their renderer user value
+        /// carries the glow fade (ShipEngineGlowComponent), the blink (WeaponPowerBeaconComponent) or the light blink
+        /// (UnitRenderStateComponent.lightRenderers, see <see cref="UnitLightsSetup"/>).
         /// </summary>
         public static MeshRenderer[] TeamColoredRenderers(GameObject root)
         {
             var lamps = new HashSet<MeshRenderer>(root.GetComponentsInChildren<WeaponPowerBeaconComponent>(true)
                 .SelectMany(component => component.GetComponentsInChildren<MeshRenderer>(true)));
             return root.GetComponentsInChildren<MeshRenderer>(true)
-                .Where(renderer => !ShipEngineGlowSetup.UsesEngineGlow(renderer) && !lamps.Contains(renderer)).ToArray();
+                .Where(renderer => !ShipEngineGlowSetup.UsesEngineGlow(renderer) && !lamps.Contains(renderer) &&
+                                   !UnitLightsSetup.UsesLightOverlay(renderer)).ToArray();
         }
 
         /// <summary>

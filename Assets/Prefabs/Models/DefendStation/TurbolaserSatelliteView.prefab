@@ -57,7 +57,6 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 5
 --- !u!1 &414979512125735457
 GameObject:
@@ -236,11 +235,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   shieldView: {fileID: 4226294663843316607}
-  ionStunPrefab: {fileID: 6241401996787714037, guid: f49dbb9fe33e5814f8900d78fb93f2e9,
-    type: 3}
-  ionFieldBounds:
-    m_Center: {x: 0, y: 1.4395328, z: -0.0000019073486}
-    m_Extent: {x: 11.240704, y: 5.86233, z: 9.854648}
   <ShipUnits>k__BackingField:
   - {fileID: 28117646719766866}
   - {fileID: 6367201991607864671}
@@ -329,7 +323,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Components.TeamColor.TeamColorView
   meshRenderers:
   - {fileID: 6657542534430760818}
-  - {fileID: 8990519439876676731}
   - {fileID: 8867728165362474556}
   - {fileID: 7480498007200175476}
   - {fileID: 2148021192804448016}
@@ -380,6 +373,8 @@ MonoBehaviour:
   - {fileID: 4385045635608295561}
   - {fileID: 7710941533243313637}
   - {fileID: 3291800770654672724}
+  lightRenderers:
+  - {fileID: 8990519439876676731}
 --- !u!114 &345778069765291551
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -410,6 +405,10 @@ MonoBehaviour:
   <SquadronFlight>k__BackingField: {fileID: 0}
   <SquadronIcon>k__BackingField: {fileID: 0}
   <SFoils>k__BackingField: {fileID: 0}
+  <GravityWellEmitter>k__BackingField: {fileID: 0}
+  <Cloak>k__BackingField: {fileID: 0}
+  <WeaponPowerBeacons>k__BackingField: {fileID: 0}
+  <RepairRange>k__BackingField: {fileID: 0}
   <Injectables>k__BackingField:
   - {fileID: 4738334751003922498}
   - {fileID: 28117646719766866}
@@ -540,7 +539,6 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 5
 --- !u!1 &1101465123697707325
 GameObject:
@@ -599,7 +597,6 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 5
 --- !u!1 &1507760735803111220
 GameObject:
@@ -658,7 +655,6 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 5
 --- !u!1 &3614247928478018712
 GameObject:
@@ -2198,7 +2194,6 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 5
 --- !u!1 &8851998928645443631
 GameObject:
@@ -2257,7 +2252,6 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 5
 --- !u!1 &9208288799206979059
 GameObject:

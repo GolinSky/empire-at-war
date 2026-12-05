@@ -60,6 +60,8 @@ Material:
     - _Cutoff: 0.5
     - _DstBlend: 1
     - _DstBlendAlpha: 1
+    - _HullDamageMarkScale: 5.1924996
+    - _HullDamageOpacityScale: 1
     - _QueueOffset: 0
     - _SampleGI: 0
     - _SrcBlend: 5

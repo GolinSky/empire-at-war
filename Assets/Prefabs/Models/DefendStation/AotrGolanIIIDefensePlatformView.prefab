@@ -112,13 +112,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 20
   yAxisRange:
     <Min>k__BackingField: -95
     <Max>k__BackingField: 95
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 66
 --- !u!1 &280964911283088138
 GameObject:
@@ -232,13 +232,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 1
   yAxisRange:
     <Min>k__BackingField: -50
     <Max>k__BackingField: 50
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 3
 --- !u!1 &414979512125735457
 GameObject:
@@ -546,11 +546,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   shieldView: {fileID: 4226294663843316607}
-  ionStunPrefab: {fileID: 6241401996787714037, guid: f49dbb9fe33e5814f8900d78fb93f2e9,
-    type: 3}
-  ionFieldBounds:
-    m_Center: {x: 0.0000076293945, y: -0.0000076293945, z: 0}
-    m_Extent: {x: 66.181366, y: 73.18016, z: 150.00003}
   <ShipUnits>k__BackingField:
   - {fileID: 8655591698918302514}
   - {fileID: 1430274502407032525}
@@ -828,7 +823,6 @@ MonoBehaviour:
   - {fileID: 464717318663079288}
   - {fileID: 5111609550173330373}
   - {fileID: 9193261902290651889}
-  - {fileID: 3627019322031396509}
   - {fileID: 440485971687081212}
   - {fileID: 4875041288063546557}
   - {fileID: 6584105278123655355}
@@ -870,8 +864,6 @@ MonoBehaviour:
   - {fileID: 1014767055544631539}
   - {fileID: 7098933402616964765}
   - {fileID: 4750799900863667208}
-  - {fileID: 6139707512229864772}
-  - {fileID: 6822550279518894006}
   - {fileID: 1964882785245263504}
   - {fileID: 168810474626686437}
   - {fileID: 7007107338623439488}
@@ -912,7 +904,6 @@ MonoBehaviour:
   - {fileID: 7851915406761883903}
   - {fileID: 3505735495075653694}
   - {fileID: 7177001731859123202}
-  - {fileID: 3679647779927045657}
   - {fileID: 7734554602073952718}
   - {fileID: 2691284590828895679}
   - {fileID: 1300923279464641087}
@@ -923,6 +914,11 @@ MonoBehaviour:
   - {fileID: 2610669317389447899}
   - {fileID: 5127250339459121610}
   - {fileID: 3291800770654672724}
+  lightRenderers:
+  - {fileID: 3627019322031396509}
+  - {fileID: 6139707512229864772}
+  - {fileID: 6822550279518894006}
+  - {fileID: 3679647779927045657}
 --- !u!114 &2270364830419150575
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -953,6 +949,10 @@ MonoBehaviour:
   <SquadronFlight>k__BackingField: {fileID: 0}
   <SquadronIcon>k__BackingField: {fileID: 0}
   <SFoils>k__BackingField: {fileID: 0}
+  <GravityWellEmitter>k__BackingField: {fileID: 0}
+  <Cloak>k__BackingField: {fileID: 0}
+  <WeaponPowerBeacons>k__BackingField: {fileID: 0}
+  <RepairRange>k__BackingField: {fileID: 0}
   <Injectables>k__BackingField:
   - {fileID: 4738334751003922498}
   - {fileID: 8655591698918302514}
@@ -1206,13 +1206,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 33
   yAxisRange:
     <Min>k__BackingField: -100
     <Max>k__BackingField: 100
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 8
 --- !u!1 &565525367672403983
 GameObject:
@@ -1264,13 +1264,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 17
   yAxisRange:
     <Min>k__BackingField: -95
     <Max>k__BackingField: 95
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 66
 --- !u!1 &741693986118500699
 GameObject:
@@ -1384,13 +1384,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 24
   yAxisRange:
     <Min>k__BackingField: -135
     <Max>k__BackingField: 135
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 65
 --- !u!1 &878339428219945784
 GameObject:
@@ -1473,13 +1473,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 29
   yAxisRange:
     <Min>k__BackingField: -100
     <Max>k__BackingField: 100
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 8
 --- !u!1 &1356133569025136389
 GameObject:
@@ -1655,6 +1655,7 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 2
   <Id>k__BackingField: 37
 --- !u!1 &1674866779515005465
@@ -1707,13 +1708,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 0
   yAxisRange:
     <Min>k__BackingField: -50
     <Max>k__BackingField: 50
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 3
 --- !u!1 &1689989398649444583
 GameObject:
@@ -1796,13 +1797,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 19
   yAxisRange:
     <Min>k__BackingField: -95
     <Max>k__BackingField: 95
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 66
 --- !u!1 &1828003529060298066
 GameObject:
@@ -1885,13 +1886,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 14
   yAxisRange:
     <Min>k__BackingField: -95
     <Max>k__BackingField: 95
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 66
 --- !u!1 &2376298050733436678
 GameObject:
@@ -1943,13 +1944,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 3
   yAxisRange:
     <Min>k__BackingField: -50
     <Max>k__BackingField: 50
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 3
 --- !u!1 &2443680959274043691
 GameObject:
@@ -2001,6 +2002,7 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 2
   <Id>k__BackingField: 36
 --- !u!1 &2472991175626228099
@@ -2084,13 +2086,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 35
   yAxisRange:
     <Min>k__BackingField: -100
     <Max>k__BackingField: 100
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 8
 --- !u!1 &2803446429556179699
 GameObject:
@@ -2142,13 +2144,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 4
   yAxisRange:
     <Min>k__BackingField: -67.5
     <Max>k__BackingField: 67.5
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 3
 --- !u!1 &2877502070825992639
 GameObject:
@@ -2200,13 +2202,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 21
   yAxisRange:
     <Min>k__BackingField: -95
     <Max>k__BackingField: 95
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 66
 --- !u!1 &3074026320589876616
 GameObject:
@@ -2258,13 +2260,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 10
   yAxisRange:
     <Min>k__BackingField: -67.5
     <Max>k__BackingField: 67.5
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 3
 --- !u!1 &3122561493271136257
 GameObject:
@@ -2316,13 +2318,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 9
   yAxisRange:
     <Min>k__BackingField: -67.5
     <Max>k__BackingField: 67.5
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 3
 --- !u!1 &3179239013832807076
 GameObject:
@@ -2374,13 +2376,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 2
   yAxisRange:
     <Min>k__BackingField: -50
     <Max>k__BackingField: 50
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 3
 --- !u!1 &3196409007350874385
 GameObject:
@@ -2432,13 +2434,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 12
   yAxisRange:
     <Min>k__BackingField: -95
     <Max>k__BackingField: 95
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 66
 --- !u!1 &3375937551915273450
 GameObject:
@@ -2490,6 +2492,7 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 2
   <Id>k__BackingField: 38
 --- !u!1 &3399267221788872869
@@ -2635,13 +2638,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 25
   yAxisRange:
     <Min>k__BackingField: -135
     <Max>k__BackingField: 135
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 65
 --- !u!1 &3957565039936907212
 GameObject:
@@ -2848,13 +2851,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 27
   yAxisRange:
     <Min>k__BackingField: -135
     <Max>k__BackingField: 135
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 65
 --- !u!1 &4703798239815885572
 GameObject:
@@ -2906,13 +2909,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 13
   yAxisRange:
     <Min>k__BackingField: -95
     <Max>k__BackingField: 95
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 66
 --- !u!1 &4726147113517613758
 GameObject:
@@ -2964,13 +2967,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 18
   yAxisRange:
     <Min>k__BackingField: -95
     <Max>k__BackingField: 95
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 66
 --- !u!1 &4788665845304481154
 GameObject:
@@ -3084,13 +3087,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 16
   yAxisRange:
     <Min>k__BackingField: -95
     <Max>k__BackingField: 95
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 66
 --- !u!1 &4894072397899905062
 GameObject:
@@ -3173,13 +3176,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 28
   yAxisRange:
     <Min>k__BackingField: -100
     <Max>k__BackingField: 100
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 8
 --- !u!1 &5079944491212426318
 GameObject:
@@ -3262,13 +3265,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 32
   yAxisRange:
     <Min>k__BackingField: -100
     <Max>k__BackingField: 100
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 8
 --- !u!1 &5334382664052385171
 GameObject:
@@ -3356,13 +3359,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 8
   yAxisRange:
     <Min>k__BackingField: -67.5
     <Max>k__BackingField: 67.5
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 3
 --- !u!1 &5456852201226050558
 GameObject:
@@ -3414,13 +3417,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 7
   yAxisRange:
     <Min>k__BackingField: -67.5
     <Max>k__BackingField: 67.5
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 3
 --- !u!1 &6073691633516703738
 GameObject:
@@ -3629,13 +3632,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 6
   yAxisRange:
     <Min>k__BackingField: -67.5
     <Max>k__BackingField: 67.5
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 3
 --- !u!1 &6276098892792056489
 GameObject:
@@ -3936,13 +3939,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 30
   yAxisRange:
     <Min>k__BackingField: -100
     <Max>k__BackingField: 100
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 8
 --- !u!1 &7497104315821595272
 GameObject:
@@ -4025,13 +4028,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 31
   yAxisRange:
     <Min>k__BackingField: -100
     <Max>k__BackingField: 100
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 8
 --- !u!1 &7726285607705871687
 GameObject:
@@ -5215,13 +5218,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 22
   yAxisRange:
     <Min>k__BackingField: -95
     <Max>k__BackingField: 95
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 66
 --- !u!1 &8145011148499024716
 GameObject:
@@ -5273,13 +5276,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 23
   yAxisRange:
     <Min>k__BackingField: -95
     <Max>k__BackingField: 95
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 66
 --- !u!1 &8166864663160560076
 GameObject:
@@ -5331,13 +5334,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 15
   yAxisRange:
     <Min>k__BackingField: -95
     <Max>k__BackingField: 95
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 66
 --- !u!1 &8423918593231072338
 GameObject:
@@ -5451,13 +5454,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 34
   yAxisRange:
     <Min>k__BackingField: -100
     <Max>k__BackingField: 100
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 8
 --- !u!1 &8854552171979959949
 GameObject:
@@ -5509,13 +5512,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 11
   yAxisRange:
     <Min>k__BackingField: -67.5
     <Max>k__BackingField: 67.5
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 3
 --- !u!1 &8925447674948787484
 GameObject:
@@ -5567,13 +5570,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 26
   yAxisRange:
     <Min>k__BackingField: -135
     <Max>k__BackingField: 135
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 65
 --- !u!1 &8989000379280490449
 GameObject:
@@ -5656,13 +5659,13 @@ MonoBehaviour:
   destroyedVfxScale: 3.487238
   unlockLevel: 1
   healthOverride: 0
+  healthWeight: 1
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 5
   yAxisRange:
     <Min>k__BackingField: -67.5
     <Max>k__BackingField: 67.5
   mainBattery: 0
-  prewarmEffects: 0
   <WeaponType>k__BackingField: 3
 --- !u!1 &9208288799206979059
 GameObject:
@@ -5745,6 +5748,7 @@ MonoBehaviour:
   - {fileID: 8576389402838053260}
   - {fileID: 1877661034661855228}
   - {fileID: 7572245820032570381}
+  rangeMultiplier: 1
 --- !u!1001 &6511076088555589972
 PrefabInstance:
   m_ObjectHideFlags: 0

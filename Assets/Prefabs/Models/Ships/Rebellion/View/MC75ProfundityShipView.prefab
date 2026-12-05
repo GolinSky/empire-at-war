@@ -3125,12 +3125,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Components.TeamColor.TeamColorView
   meshRenderers:
-  - {fileID: 6540357706600895530}
   - {fileID: 7259548067414351723}
   - {fileID: 1455833794287622403}
+  - {fileID: 676955951209049671}
+  lightRenderers:
+  - {fileID: 6540357706600895530}
   - {fileID: 3979138582023782418}
   - {fileID: 3722578251753459242}
-  - {fileID: 676955951209049671}
 --- !u!114 &4029310798491478972
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -383,11 +383,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   shieldView: {fileID: 4226294663843316607}
-  ionStunPrefab: {fileID: 6241401996787714037, guid: f49dbb9fe33e5814f8900d78fb93f2e9,
-    type: 3}
-  ionFieldBounds:
-    m_Center: {x: 0, y: -0.0000076293945, z: 0}
-    m_Extent: {x: 150, y: 103.69917, z: 133.19313}
   <ShipUnits>k__BackingField:
   - {fileID: 2107639715431118917}
   - {fileID: 3315108221466471429}
@@ -518,19 +513,7 @@ MonoBehaviour:
   - {fileID: 8091588959639755490}
   - {fileID: 8799865991591985256}
   - {fileID: 4001613912387476260}
-  - {fileID: 6417667630546117060}
-  - {fileID: 8647645875559318201}
-  - {fileID: 4634774986550949902}
-  - {fileID: 6252930629846114814}
-  - {fileID: 7449711061625800622}
-  - {fileID: 5121784031483271227}
   - {fileID: 4248744309582352600}
-  - {fileID: 4715275532512051140}
-  - {fileID: 5747014678411668527}
-  - {fileID: 4310308141501437397}
-  - {fileID: 7259970503793259945}
-  - {fileID: 2711166727100074756}
-  - {fileID: 238884959207153028}
   - {fileID: 6648657550742228836}
   - {fileID: 1126992022845648836}
   - {fileID: 8680133801306324922}
@@ -580,6 +563,19 @@ MonoBehaviour:
   - {fileID: 4983421247641311596}
   - {fileID: 4803012193471559431}
   - {fileID: 3291800770654672724}
+  lightRenderers:
+  - {fileID: 6417667630546117060}
+  - {fileID: 8647645875559318201}
+  - {fileID: 4634774986550949902}
+  - {fileID: 6252930629846114814}
+  - {fileID: 7449711061625800622}
+  - {fileID: 5121784031483271227}
+  - {fileID: 4715275532512051140}
+  - {fileID: 5747014678411668527}
+  - {fileID: 4310308141501437397}
+  - {fileID: 7259970503793259945}
+  - {fileID: 2711166727100074756}
+  - {fileID: 238884959207153028}
 --- !u!114 &451424655689287553
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -611,6 +607,9 @@ MonoBehaviour:
   <SquadronIcon>k__BackingField: {fileID: 0}
   <SFoils>k__BackingField: {fileID: 0}
   <GravityWellEmitter>k__BackingField: {fileID: 0}
+  <Cloak>k__BackingField: {fileID: 0}
+  <WeaponPowerBeacons>k__BackingField: {fileID: 0}
+  <RepairRange>k__BackingField: {fileID: 0}
   <Injectables>k__BackingField:
   - {fileID: 4738334751003922498}
   - {fileID: 5422540933819209815}

@@ -78,6 +78,8 @@ Material:
     - _DstBlendAlpha: 1
     - _FlipbookBlending: 0
     - _FlipbookMode: 0
+    - _HullDamageMarkScale: 1.5618361
+    - _HullDamageOpacityScale: 1
     - _Mode: 0
     - _QueueOffset: 0
     - _SampleGI: 0
