@@ -122,8 +122,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 13.151558, y: 4.8, z: 6.167561}
-  m_Center: {x: -0.00000047683716, y: -0.2999997, z: -2.1550596}
+  m_Size: {x: 16.80563, y: 6.1062, z: 7.8749695}
+  m_Center: {x: 0, y: -0.38399982, z: -2.7570806}
 --- !u!1001 &4191528046275699925
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -149,18 +149,33 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 4a28dce88e7c1ee4a97e1b87b8b54550, type: 2}
     - target: {fileID: 3352315758155200477, guid: afebfd796fe258049b960bef5852e0e5,
         type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.271
+      objectReference: {fileID: 0}
+    - target: {fileID: 3352315758155200477, guid: afebfd796fe258049b960bef5852e0e5,
+        type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.271
+      objectReference: {fileID: 0}
+    - target: {fileID: 3352315758155200477, guid: afebfd796fe258049b960bef5852e0e5,
+        type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.271
+      objectReference: {fileID: 0}
+    - target: {fileID: 3352315758155200477, guid: afebfd796fe258049b960bef5852e0e5,
+        type: 3}
       propertyPath: m_LocalPosition.x
-      value: 5
+      value: 6.3999996
       objectReference: {fileID: 0}
     - target: {fileID: 3352315758155200477, guid: afebfd796fe258049b960bef5852e0e5,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.59999996
+      value: -0.76799995
       objectReference: {fileID: 0}
     - target: {fileID: 3352315758155200477, guid: afebfd796fe258049b960bef5852e0e5,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: -4
+      value: -5.12
       objectReference: {fileID: 0}
     - target: {fileID: 3352315758155200477, guid: afebfd796fe258049b960bef5852e0e5,
         type: 3}
@@ -309,6 +324,21 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 4a28dce88e7c1ee4a97e1b87b8b54550, type: 2}
+    - target: {fileID: 3352315758155200477, guid: afebfd796fe258049b960bef5852e0e5,
+        type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.271
+      objectReference: {fileID: 0}
+    - target: {fileID: 3352315758155200477, guid: afebfd796fe258049b960bef5852e0e5,
+        type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.271
+      objectReference: {fileID: 0}
+    - target: {fileID: 3352315758155200477, guid: afebfd796fe258049b960bef5852e0e5,
+        type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.271
+      objectReference: {fileID: 0}
     - target: {fileID: 3352315758155200477, guid: afebfd796fe258049b960bef5852e0e5,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -473,18 +503,33 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 4a28dce88e7c1ee4a97e1b87b8b54550, type: 2}
     - target: {fileID: 3352315758155200477, guid: afebfd796fe258049b960bef5852e0e5,
         type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.271
+      objectReference: {fileID: 0}
+    - target: {fileID: 3352315758155200477, guid: afebfd796fe258049b960bef5852e0e5,
+        type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.271
+      objectReference: {fileID: 0}
+    - target: {fileID: 3352315758155200477, guid: afebfd796fe258049b960bef5852e0e5,
+        type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.271
+      objectReference: {fileID: 0}
+    - target: {fileID: 3352315758155200477, guid: afebfd796fe258049b960bef5852e0e5,
+        type: 3}
       propertyPath: m_LocalPosition.x
-      value: -5
+      value: -6.3999996
       objectReference: {fileID: 0}
     - target: {fileID: 3352315758155200477, guid: afebfd796fe258049b960bef5852e0e5,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.59999996
+      value: -0.76799995
       objectReference: {fileID: 0}
     - target: {fileID: 3352315758155200477, guid: afebfd796fe258049b960bef5852e0e5,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: -4
+      value: -5.12
       objectReference: {fileID: 0}
     - target: {fileID: 3352315758155200477, guid: afebfd796fe258049b960bef5852e0e5,
         type: 3}

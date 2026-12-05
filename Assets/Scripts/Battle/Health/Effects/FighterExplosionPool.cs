@@ -46,11 +46,12 @@ namespace EmpireAtWar.Battle.Health
             if (!Application.isPlaying && _root != null) Object.DestroyImmediate(_root.gameObject);
         }
 
-        public void Play(Vector3 position)
+        public void Play(Vector3 position, float size)
         {
             ExplosionVfx explosion = TakeIdle();
             explosion.transform.position = position;
-            bool isHidden = !_visionService.IsAreaVisible(_localPlayer.Id, position, REVEAL_RADIUS);
+            explosion.transform.localScale = _prefab.transform.localScale * size;
+            bool isHidden = !_visionService.IsAreaVisible(_localPlayer.Id, position, REVEAL_RADIUS * size);
             foreach (Renderer explosionRenderer in explosion.Renderers)
             {
                 explosionRenderer.forceRenderingOff = isHidden;

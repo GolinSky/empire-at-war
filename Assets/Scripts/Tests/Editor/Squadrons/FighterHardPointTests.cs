@@ -112,7 +112,7 @@ namespace EmpireAtWar.Tests.Editor
         private sealed class SilentExplosions : IFighterExplosionPool
         {
             public int PlayCount { get; private set; }
-            public void Play(Vector3 position) => PlayCount++;
+            public void Play(Vector3 position, float size) => PlayCount++;
         }
     }
 }

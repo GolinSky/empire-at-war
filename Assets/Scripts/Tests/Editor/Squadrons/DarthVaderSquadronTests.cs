@@ -52,9 +52,10 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(leaderRenderers, Is.Not.Empty);
             Bounds leaderBounds = leaderRenderers[0].bounds;
             foreach (MeshRenderer renderer in leaderRenderers.Skip(1)) leaderBounds.Encapsulate(renderer.bounds);
-            Assert.That(Mathf.Max(leaderBounds.size.x, leaderBounds.size.y, leaderBounds.size.z),
-                Is.EqualTo(6f).Within(0.1f), "The imported model's scale must survive FBX root conversion.");
-        }
+            // Body scale is the lore size relative to the ARC-170; divide it out to check the import scale.
+            Assert.That(Mathf.Max(leaderBounds.size.x, leaderBounds.size.y, leaderBounds.size.z)
+                    / fighters[0].Body.localScale.x,
+                Is.EqualTo(6f).Within(0.1f), "The imported model's scale must survive FBX root conversion.");        }
 
         [Test]
         public void SavedWeapons_OutgunRepublicHeroesWithoutChangingOrdinaryTieLasers()

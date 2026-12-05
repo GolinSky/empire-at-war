@@ -21,7 +21,7 @@ MonoBehaviour:
   <MaxBankAngle>k__BackingField: 50
   <BankResponse>k__BackingField: 4
   <Height>k__BackingField: 11
-  <FormationSpacing>k__BackingField: 3
+  <FormationSpacing>k__BackingField: 1.2
   <LoiterRadius>k__BackingField: 20
   <BreakDistance>k__BackingField: 10
   <ExtendDistance>k__BackingField: 44
@@ -30,7 +30,7 @@ MonoBehaviour:
   <ShipClass>k__BackingField: 9
   <MemberHull>k__BackingField: 2600
   <MemberShields>k__BackingField: 1500
-  <ShieldRegenerateValue>k__BackingField: 2
+  <ShieldRegenFractionPerSecond>k__BackingField: 0.03
   <ShieldRegenerateDelay>k__BackingField: 2
   <LaserShieldDamageMultiplier>k__BackingField: 1
   <HullRepairPerSecond>k__BackingField: 0

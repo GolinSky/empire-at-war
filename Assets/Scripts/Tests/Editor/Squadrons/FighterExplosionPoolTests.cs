@@ -13,6 +13,7 @@ namespace EmpireAtWar.Tests.Editor
     {
         private const float VISION_RADIUS = 50f;
         private const int PREWARM_COUNT = 16;
+        private const float PREFAB_SCALE = 0.5f;
 
         private readonly List<GameObject> _gameObjects = new List<GameObject>();
         private FighterExplosionPool _pool;
@@ -26,6 +27,7 @@ namespace EmpireAtWar.Tests.Editor
             vision.Register(TestPlayers.Human, visionSource.transform, VISION_RADIUS);
 
             GameObject prefab = Track(new GameObject("FighterExplosionVfx"));
+            prefab.transform.localScale = Vector3.one * PREFAB_SCALE;
             ParticleSystem particles = prefab.AddComponent<ParticleSystem>();
             ParticleSystemRenderer prefabRenderer = prefab.GetComponent<ParticleSystemRenderer>();
             ExplosionVfx explosion = prefab.AddComponent<ExplosionVfx>();
@@ -81,7 +83,15 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(PlayingRenderers(), Has.Count.EqualTo(PREWARM_COUNT + 1));
         }
 
-        private void Play(Vector3 position) => _pool.Play(position);
+        [Test]
+        public void Play_ScalesWithFighterSize()
+        {
+            _pool.Play(Vector3.zero, 2f);
+
+            Assert.That(Root().GetChild(0).localScale, Is.EqualTo(Vector3.one * PREFAB_SCALE * 2f));
+        }
+
+        private void Play(Vector3 position) => _pool.Play(position, 1f);
 
         private Transform Root() => GameObject.Find(nameof(FighterExplosionPool)).transform;
 

@@ -64,7 +64,8 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             if (wasAlive && IsDestroyed)
             {
                 Disable();
-                _explosions.Play(transform.position);
+                // Body scale = the craft's lore size relative to the ARC-170.
+                _explosions.Play(transform.position, body.localScale.x);
             }
             else if (!wasAlive && !IsDestroyed)
             {

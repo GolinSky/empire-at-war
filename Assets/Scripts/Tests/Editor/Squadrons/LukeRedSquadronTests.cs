@@ -63,7 +63,8 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(renderers, Is.Not.Empty, fighter.name);
                 Bounds bounds = renderers[0].bounds;
                 foreach (MeshRenderer renderer in renderers.Skip(1)) bounds.Encapsulate(renderer.bounds);
-                Assert.That(bounds.size.z, Is.EqualTo(6f).Within(0.1f), fighter.name);
+                // Body scale is the lore size relative to the ARC-170; divide it out to check the import scale.
+                Assert.That(bounds.size.z / fighter.Body.localScale.z, Is.EqualTo(6f).Within(0.1f), fighter.name);
                 foreach (MeshRenderer renderer in renderers)
                 {
                     Mesh mesh = renderer.GetComponent<MeshFilter>().sharedMesh;
