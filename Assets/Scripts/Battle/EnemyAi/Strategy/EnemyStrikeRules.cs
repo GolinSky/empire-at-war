@@ -5,6 +5,7 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Battle.Orders;
+using EmpireAtWar.Battle.Players;
 using UnityEngine;
 using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 
@@ -42,11 +43,15 @@ namespace EmpireAtWar.Battle.EnemyAi
             int cap = focusFire.GetCap(target, isSquadron: false);
             if (cap == FocusFireCaps.UNLIMITED || count == 0) return int.MaxValue;
             float scale = EnemyAiDifficultyProfile.Get(context.Snapshot.Difficulty).FocusFireScale;
-            int scaled = Math.Max(1, Mathf.CeilToInt(cap * scale));
+            PlayerId team = ships[0].Owner;
+            int free = focusFire.FreeSlots(team, target, isSquadron: false);
+            // P4: the team's cap grows with its fleet (FocusFireSlots.FLEET_SHARE); holders + free slots is that cap.
+            int teamCap = Math.Max(cap, focusFire.CountHolders(team, target, isSquadron: false) + free);
+            int scaled = Math.Max(1, Mathf.CeilToInt(teamCap * scale));
             int held = 0;
             for (int i = 0; i < count; i++)
                 if (focusFire.Holds(context.Receivers[ships[i]], target)) held++;
-            return Math.Min(scaled, held + focusFire.FreeSlots(ships[0].Owner, target, isSquadron: false));
+            return Math.Min(scaled, held + free);
         }
 
         /// <summary>

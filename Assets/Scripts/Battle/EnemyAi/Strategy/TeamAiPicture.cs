@@ -56,6 +56,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         public IReadOnlyList<EnemyCaptureObjective> BaseCaptureObjectives => _baseCaptureObjectives;
         /// <summary>Hostile armadas from the confident ship sightings, refreshed with the picture.</summary>
         public IReadOnlyList<HostileArmada> Armadas => _armadas.Armadas;
+        /// <summary>P4: hostile value per cell from the confident sightings, faded by confidence; refreshed with the picture.</summary>
+        public HostileThreatMap ThreatMap { get; } = new HostileThreatMap();
 
         public TeamAiPicture(
             TeamId team,
@@ -92,12 +94,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             _lastRefreshFrame = Time.frameCount;
             _lastRefreshTime = now;
             _confidentSightings.Clear();
+            ThreatMap.Clear();
             foreach (HostileSighting sighting in _intel.Sightings)
             {
-                if (_intel.GetConfidence(sighting, now) > 0f &&
-                    _roster.IsHostile(RepresentativePlayer, sighting.Owner))
+                float confidence = _intel.GetConfidence(sighting, now);
+                if (confidence > 0f && _roster.IsHostile(RepresentativePlayer, sighting.Owner))
                 {
                     _confidentSightings.Add(sighting);
+                    ThreatMap.Add(ToVector(sighting.Position), _catalog.Get(sighting.UnitTypeId).Price * confidence);
                 }
             }
 

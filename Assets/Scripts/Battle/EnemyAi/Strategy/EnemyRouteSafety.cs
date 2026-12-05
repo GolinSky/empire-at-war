@@ -279,24 +279,36 @@ namespace EmpireAtWar.Battle.EnemyAi
                     EnemyZoneGeometry.PlanarDistance(origin, station.Position) <= LOCAL_ENGAGEMENT_RADIUS) return null;
             // 2026-11-28: the nearest held zone in a straight line was often across the map, through the centre and
             // the zones the enemy held; ~37 of ~130 Rebel losses died on the way. A point behind hostile ground is
-            // skipped; with none left the group does not withdraw.
+            // skipped; with none left the group does not withdraw. P4: among the rest the cheapest wins, distance
+            // weighted by the threat map's hostile value around the point (GetWithdrawCost).
             Vector3? best = CrossesHostileGround(origin, home) ? (Vector3?)null : home;
             float bestDistance = best.HasValue ? EnemyZoneGeometry.PlanarDistance(origin, home) : float.PositiveInfinity;
+            float bestCost = best.HasValue ? GetWithdrawCost(home, bestDistance) : float.PositiveInfinity;
             foreach (ReinforcementZone zone in _zones.Zones)
             {
                 if (zone.IsContested || zone.Owner.IsNone || !_playerRoster.IsAllied(_owner.Id, zone.Owner)) continue;
                 if (EnemyZoneGeometry.IsInZone(zone, origin)) return null;
                 if (_zoneObjectives.HasHostileNear(zone.Center, zone.Radius)) continue;
                 float distance = EnemyZoneGeometry.PlanarDistance(origin, zone.Center);
-                if (distance >= bestDistance) continue;
                 Vector3 point = ToVector(ToPoint(zone.Center));
+                float cost = GetWithdrawCost(point, distance);
+                if (cost >= bestCost) continue;
                 if (CrossesHostileGround(origin, point)) continue;
                 best = point;
                 bestDistance = distance;
+                bestCost = cost;
             }
             if (!best.HasValue || bestDistance <= FleetCohesion.RADIUS || IsCutOff(origin, best.Value)) return null;
             return best;
         }
+
+        /// <summary>
+        /// P4: travel distance times 1 + the known hostile value within <see cref="LOCAL_ENGAGEMENT_RADIUS"/> of the
+        /// point (threat map) per own fleet value: a point the group would meet hostiles at costs more.
+        /// </summary>
+        private float GetWithdrawCost(Vector3 point, float distance) =>
+            distance * (1f + _teamPicture.ThreatMap.StrengthNear(point, LOCAL_ENGAGEMENT_RADIUS) /
+                Mathf.Max(1f, _group.OwnForceValue));
 
         /// <summary>
         /// The straight route passes through a zone a hostile team holds or within <see cref="LOCAL_ENGAGEMENT_RADIUS"/>
