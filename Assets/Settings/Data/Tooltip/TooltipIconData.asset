@@ -329,3 +329,5 @@ MonoBehaviour:
     key: 92956b3628c9a204096b6524ee1217e6:21300000
   - sprite: {fileID: 21300000, guid: d57ba2a9c45adf44ebecfbb9347fa1b0, type: 3}
     key: d57ba2a9c45adf44ebecfbb9347fa1b0:21300000
+  - sprite: {fileID: -562897419, guid: 6337212567b6e9c438bb15dc230abaac, type: 3}
+    key: 6337212567b6e9c438bb15dc230abaac:-562897419

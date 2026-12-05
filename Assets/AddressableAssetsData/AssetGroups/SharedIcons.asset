@@ -300,6 +300,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6337212567b6e9c438bb15dc230abaac
+    m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/Republic/ResoluteHeroIcon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6475693b4e9a23943aa6f6d43d698437
     m_Address: Assets/Art/Textures/Ui/Icons/SquadronIcon/Belbullab22Icon.png
     m_ReadOnly: 0

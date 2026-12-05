@@ -116,7 +116,7 @@ MonoBehaviour:
         displayName: Resolute
         description: 
         role: "Hero \xB7 Fleet command carrier"
-        iconKey: 8ee3ff50731492c43b11469ff405c5d6:21300000
+        iconKey: 6337212567b6e9c438bb15dc230abaac:-562897419
         isHero: 1
         isUnique: 0
         <Name>k__BackingField: "Resolute \u2014 Admiral Yularen"
@@ -125,7 +125,7 @@ MonoBehaviour:
         <Price>k__BackingField: 6000
         <BuildTime>k__BackingField: 60
         <UnitCapacity>k__BackingField: 10
-        <Icon>k__BackingField: {fileID: 21300000, guid: 8ee3ff50731492c43b11469ff405c5d6,
+        <Icon>k__BackingField: {fileID: -562897419, guid: 6337212567b6e9c438bb15dc230abaac,
           type: 3}
     - key: 9
       value:

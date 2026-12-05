@@ -39,7 +39,7 @@ MonoBehaviour:
     - key: 106
       value: {fileID: 21300000, guid: c204e9888dc32854493ab00345e38bf4, type: 3}
     - key: 8
-      value: {fileID: 21300000, guid: 8ee3ff50731492c43b11469ff405c5d6, type: 3}
+      value: {fileID: -562897419, guid: 6337212567b6e9c438bb15dc230abaac, type: 3}
     - key: 12
       value: {fileID: 21300000, guid: 8ee3ff50731492c43b11469ff405c5d6, type: 3}
     - key: 9
