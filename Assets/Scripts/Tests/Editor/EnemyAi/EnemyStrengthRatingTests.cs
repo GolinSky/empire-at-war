@@ -394,6 +394,32 @@ namespace EmpireAtWar.Tests.Editor
                 "A clearly weaker ship takes the focus after the hold.");
         }
 
+        // Spectator battle 20261205_175738: a parked group still listed a ship that had moved on and counted its
+        // later death too (71 ships counted twice).
+        [Test]
+        public void GroupShipDeath_IsCountedOnceForTheTeam()
+        {
+            Scene scene = CreateScene();
+            StubEntity ship = scene.AddShip(1, TestPlayers.Enemy, Vector3.zero, 1000f);
+            EnemyStrategicContextBuilder other = scene.Builder.CreateGroupBuilder();
+            var shipList = new IShipEntity[] { new StubShip(1, Vector3.zero) };
+            int Lost(EnemyStrategicContextBuilder builder, bool holdsShip)
+            {
+                builder.Group.GroupScoped = true;
+                builder.Group.OwnShipIds.Clear();
+                if (holdsShip) builder.Group.OwnShipIds.Add(1);
+                builder.LocalFight.BuildLocalForces(holdsShip ? shipList : Array.Empty<IShipEntity>(), Vector3.zero, 0f);
+                return builder.LocalFight.LostShips.Count;
+            }
+            scene.RefreshPicture(0f);
+            Lost(scene.Builder, true);
+            Lost(other, true);
+
+            ((StubHealth)ship.Status).IsDestroyed = true;
+
+            Assert.That(Lost(scene.Builder, false) + Lost(other, false), Is.EqualTo(1));
+        }
+
         // P1c F-c: the rating at the start of a fight stays until the fight ends.
         [Test]
         public void FightStartRating_IsKeptForTheWholeFightAndClearedAfterIt()

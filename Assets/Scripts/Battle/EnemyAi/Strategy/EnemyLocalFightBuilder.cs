@@ -252,7 +252,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (!_group.OwnShipIds.Contains(id)) _goneShipIds.Add(id);
             foreach (long id in _goneShipIds)
             {
-                if (!_entityLocator.TryGetEntity(id, out GameEntity entity) || entity.Status.IsDestroyed)
+                // Counted once per team: a group that lost track of a ship (parked, moved) does not count it again.
+                if ((!_entityLocator.TryGetEntity(id, out GameEntity entity) || entity.Status.IsDestroyed) &&
+                    _teamPicture.ClaimLoss(id))
                 {
                     _lastDeathPosition = _lastShipPositions[id];
                     _lastDeathTime = now;

@@ -32,6 +32,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly AiWorldSnapshot _worldSnapshot;
         private readonly HostileIntelModel _intel;
         private readonly List<HostileSighting> _confidentSightings = new List<HostileSighting>();
+        private readonly HashSet<long> _countedLosses = new HashSet<long>();
         private readonly List<EnemyCaptureObjective> _baseCaptureObjectives = new List<EnemyCaptureObjective>();
         private readonly List<string> _zoneIds = new List<string>();
         private readonly Dictionary<long, ForceComposition> _structureThreats = new Dictionary<long, ForceComposition>();
@@ -203,6 +204,13 @@ namespace EmpireAtWar.Battle.EnemyAi
             _objectiveThreats[objectiveId] = threat;
             return threat;
         }
+
+        /// <summary>
+        /// True the first time a group of the team reports <paramref name="entityId"/> destroyed. A group that was parked
+        /// or skipped a cycle still lists ships that left it; without the claim it counted their later deaths too
+        /// (spectator battle 20261205_175738: 71 ships counted twice, up to 20 min apart).
+        /// </summary>
+        public bool ClaimLoss(long entityId) => _countedLosses.Add(entityId);
 
         public void BuildKnownFromConfident(ForceComposition force, Predicate<HostileSighting> include)
         {
