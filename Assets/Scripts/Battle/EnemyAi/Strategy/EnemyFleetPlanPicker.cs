@@ -121,12 +121,18 @@ namespace EmpireAtWar.Battle.EnemyAi
                 : buyNow ? _economyModel.Money + _incomeRate.IncomePerSecond * PLAN_SHORT_SAVE_SECONDS
                 : _fleetPlan.Budget;
             int free = _rules.PurchaseCapacityLimit - _unitLimitModel.CurrentUnitCapacity;
+            // A kept pick waits for room as well as money: dropping it when the free capacity was short bought a fitting
+            // small ship that filled the cap again (battle 2026-12-05 23:03: Xyston/Allegiance picked 176 times, never
+            // bought; 141 checks with fits=False).
             if (!_stationPressure.HasPressure && _planSaving.TryGet(BattleClock.CurrentElapsed, out FleetPlanPick kept) &&
-                CanOrderForPlan(kept.Unit) && _rules.GetData(kept.Unit).UnitCapacity <= free)
+                CanOrderForPlan(kept.Unit) &&
+                FleetPlanSaving.CanFitAtCap(_rules.GetData(kept.Unit).UnitCapacity, _rules.PurchaseCapacityLimit))
             {
                 selectedId = kept.Unit;
                 selectedData = _rules.GetData(kept.Unit);
-                if (_rules.IsAffordable(selectedData)) _planSaving.Clear();
+                if (!FleetPlanSaving.IsWaitedFor(_rules.IsAffordable(selectedData),
+                        _rules.FitsRemainingCapacity(selectedData), selectedData.UnitCapacity,
+                        _rules.PurchaseCapacityLimit)) _planSaving.Clear();
                 RecordFleetPlan(true, kept, spendLimit, false, true);
                 return true;
             }
@@ -142,7 +148,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (!found) return false;
             selectedId = pick.Unit;
             selectedData = _rules.GetData(pick.Unit);
-            if (!_stationPressure.HasPressure && pick.FitsCapacity && !_rules.IsAffordable(selectedData))
+            if (!_stationPressure.HasPressure && FleetPlanSaving.IsWaitedFor(_rules.IsAffordable(selectedData),
+                    pick.FitsCapacity, selectedData.UnitCapacity, _rules.PurchaseCapacityLimit))
                 _planSaving.Track(pick, BattleClock.CurrentElapsed);
             return true;
         }

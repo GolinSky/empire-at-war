@@ -33,5 +33,15 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         public void Clear() => _active = false;
+
+        /// <summary>A unit no larger than the purchase capacity limit fits once enough own units die or land.</summary>
+        public static bool CanFitAtCap(int unitCapacity, int capacityLimit) => unitCapacity <= capacityLimit;
+
+        /// <summary>
+        /// A pick is saved for while it lacks money or free room but can fit at the cap; one that is affordable and fits
+        /// is bought, so the saving ends.
+        /// </summary>
+        public static bool IsWaitedFor(bool affordable, bool fitsFreeCapacity, int unitCapacity, int capacityLimit) =>
+            (!affordable || !fitsFreeCapacity) && CanFitAtCap(unitCapacity, capacityLimit);
     }
 }
