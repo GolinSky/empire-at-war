@@ -75,6 +75,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         private string _recall = "none";
         private readonly List<string> _expiredBlocks = new List<string>();
         private string _lastAllocation;
+        // P0 telemetry: the gather point's source (lastStand, zone:<id>, home) and since when.
+        private string _gatherId;
+        private float _gatherSince;
 
         public IReadOnlyList<EnemyShipTaskGroup> Groups => _groups;
         /// <summary>Where the reserve gathers; new ships are sent here. Null before the first allocation.</summary>
@@ -235,6 +238,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _contextBuilder.ReserveStagingPoint = gather == EnemyZoneAllocator.RESERVE || turtle || lastStand
                     ? (Vector3?)null : _pool.GetPoolStagingPoint(gather, home);
                 GatherPoint = LastStandPoint ?? _contextBuilder.ReserveStagingPoint ?? _pool.GetIdleGatherPoint(home);
+                NoteGatherSwitch(LastStandPoint.HasValue ? "lastStand" : _contextBuilder.ReserveStagingPoint.HasValue
+                    ? "zone:" + zones[gather].Id : "home", lastStand ? "invalid:lastStand" : turtle ? "invalid:stationLost" : "better", now);
                 int deploy = turtle || lastStand ? EnemyZoneAllocator.RESERVE : _allocator.DeployZone;
                 DeploymentPoint = deploy == EnemyZoneAllocator.RESERVE ? (Vector3?)null : _pool.GetPoolZoneCentre(deploy);
                 // W68: a rated zone still to be taken gets its reinforcements as one wave dropped beside it.
@@ -257,6 +262,21 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             // Allied AIs see whole zones as taken, not only their individual sites.
             foreach (string reservation in _zoneReservations) reservedObjectives.Add(reservation);
+        }
+
+
+        /// <summary>
+        /// P0 telemetry (2026-12-05): a new gather source adds a <c>domain=gather</c> row. No score or commitment
+        /// applies here yet, so those fields read <c>na</c>.
+        /// </summary>
+        private void NoteGatherSwitch(string gatherId, string cause, float now)
+        {
+            if (gatherId == _gatherId) return;
+            if (_gatherId != null)
+                _contextBuilder.RecordStabilityEvent("objectiveSwitch", FormattableString.Invariant(
+                    $"domain=gather; fromId={_gatherId}; toId={gatherId}; fromScore=na; toScore=na; margin=na; heldSeconds={now - _gatherSince:F1}; cause={cause}"));
+            _gatherId = gatherId;
+            _gatherSince = now;
         }
 
         /// <summary>

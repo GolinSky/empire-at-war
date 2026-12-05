@@ -122,6 +122,36 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>
+        /// The uncontested mine still to take nearest <paramref name="home"/>, within <paramref name="reach"/> of it.
+        /// Call after <see cref="RateTargets"/>.
+        /// </summary>
+        public bool TryGetFreeMineNear(Vector3 home, float reach, out Vector3 mine)
+        {
+            mine = default;
+            bool found = false;
+            float best = reach * reach;
+            foreach (Vector3 target in _mines)
+            {
+                if (IsContested(target))
+                {
+                    continue;
+                }
+
+                float distance = EnemyZoneGeometry.PlanarDistanceSquared(target, home);
+                if (distance > best)
+                {
+                    continue;
+                }
+
+                mine = target;
+                best = distance;
+                found = true;
+            }
+
+            return found;
+        }
+
+        /// <summary>
         /// Asks <paramref name="fillDefenders"/> for the hostile force at every target added so far. A target left
         /// empty is uncontested and needs one wing.
         /// </summary>

@@ -14,7 +14,7 @@ namespace EmpireAtWar.Composition
             builder.Register<TeamIntelRegistry>(Lifetime.Singleton).AsSelf().As<IBattleResettable>();
             builder.Register<AiWorldSnapshot>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<TeamHostileIntelService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.Register<TeamAiPictureRegistry>(Lifetime.Singleton);
+            builder.Register<TeamAiPictureRegistry>(Lifetime.Singleton).AsSelf().As<IBattleResettable>();
             builder.Register<EnemyAiScheduler>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.RegisterInstance<IEnemyHitAndRunSettings>(
                 assets.Load<EnemyHitAndRunSettings>(nameof(EnemyHitAndRunSettings)));

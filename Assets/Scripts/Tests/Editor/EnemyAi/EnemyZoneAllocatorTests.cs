@@ -375,6 +375,35 @@ namespace EmpireAtWar.Tests.Editor
                 "A held zone without hostiles needs no defence.");
         }
 
+
+        // Battle 2026-12-05 13:24: the AI's wings held two centre satellites while a hostile scout stood there, so the
+        // first warship defended the centre and the free home mine waited 2 minutes. A free own-side mine comes first.
+        [Test]
+        public void FreeOwnSideMine_OnlyAnUndefendedOwnSideMineOutsideTheCentre()
+        {
+            Assert.That(EnemyZoneRules.IsFreeOwnSideMine(Zone("home", ownSide: true, openMines: 1)), Is.True);
+            Assert.That(EnemyZoneRules.IsFreeOwnSideMine(Zone("defended", defenders: 1, ownSide: true, openMines: 1)),
+                Is.False);
+            Assert.That(EnemyZoneRules.IsFreeOwnSideMine(Zone("enemySide", openMines: 1)), Is.False);
+            Assert.That(EnemyZoneRules.IsFreeOwnSideMine(Zone("centre", ownSide: true, centre: true, openMines: 1)),
+                Is.False);
+            Assert.That(EnemyZoneRules.IsFreeOwnSideMine(Zone("built", ownSide: true)), Is.False);
+        }
+
+        [Test]
+        public void Allocate_FreeOwnSideMineIsServedBeforeAHeldZoneUnderAttack()
+        {
+            EnemyZoneObjective centre = Zone("centre", defenders: 1, priority: 0f, centre: true, held: true,
+                ownStructures: 2);
+            EnemyZoneObjective builtHome = Zone("builtHome", priority: -500f, ownSide: true);
+            EnemyZoneObjective homeMine = Zone("homeMine", priority: -500f, ownSide: true, openMines: 1);
+
+            Assert.That(Allocate(new EnemyZoneAllocator(), new[] { centre, builtHome }, ships: 1).Single(),
+                Is.EqualTo(0), "Without an open mine the held centre under attack comes first.");
+            Assert.That(Allocate(new EnemyZoneAllocator(), new[] { centre, homeMine }, ships: 1).Single(),
+                Is.EqualTo(1));
+        }
+
         [Test]
         public void Allocate_HeldZoneWithOwnSatellitesGetsShipsBelowAnEvenFight_ARelayAloneDoesNot()
         {
@@ -439,10 +468,11 @@ namespace EmpireAtWar.Tests.Editor
 
         private static EnemyZoneObjective Zone(string id, int defenders = 0, float priority = 500f,
             string denyReason = null, bool threatened = false, bool ownSide = false, bool centre = false,
-            bool held = false, int ownStructures = 0)
+            bool held = false, int ownStructures = 0, int openMines = 0)
         {
             var zone = new EnemyZoneObjective();
-            zone.Reset(id, centre, ownSide, priority, 30f, 0, denyReason, threatened, held, ownStructures);
+            zone.Reset(id, centre, ownSide, priority, 30f, 0, denyReason, threatened, held, ownStructures,
+                openMines: openMines);
             AddShips(zone.Defenders, defenders);
             return zone;
         }

@@ -26,6 +26,14 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal Dictionary<IShipEntity, GameEntity> DefenseTargets { get; } = new Dictionary<IShipEntity, GameEntity>();
         internal Dictionary<IShipEntity, GameEntity> StrikeTargets { get; } = new Dictionary<IShipEntity, GameEntity>();
         internal Dictionary<IShipEntity, GameEntity> OverflowTargets { get; } = new Dictionary<IShipEntity, GameEntity>();
+        /// <summary>
+        /// P0 telemetry: the target each strike or overflow ship was last sent at, and since when. Survives state
+        /// changes and <see cref="ForgetShip"/>; pruned only when the ship leaves the group.
+        /// </summary>
+        internal Dictionary<IShipEntity, (GameEntity Target, float Since)> SentTargets { get; } =
+            new Dictionary<IShipEntity, (GameEntity, float)>();
+        /// <summary>P0 telemetry: <c>objectiveSwitch</c> rows the owning group logs and clears after each run.</summary>
+        internal List<string> TargetSwitches { get; } = new List<string>();
         internal EnemyAttackTaskForce AttackForce { get; } = new EnemyAttackTaskForce();
         internal BattleSlots StateSlots { get; } = new BattleSlots();
         internal List<IShipEntity> Body { get; } = new List<IShipEntity>();

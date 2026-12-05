@@ -56,6 +56,14 @@
 
 ### Bugs
 
+- [ ] **Enemy AI: decision churn, hostile fleet ignored, ally coordination edge cases, fixed late-game limits** → [[TODOs/Bugs/Enemy_AI_Decision_Churn_And_Fleet_Focus]] ([[TODOs/Bugs/Enemy_AI_Decision_Churn_And_Fleet_Focus - Research]])
+  - 2026-12-05 P2b proposal added (not implemented): joint attack on the center. Battle 14:58 confirms it: both hostile AIs' ships at the center at once 0 s (Player1 834 s, Player3 383 s alone).
+  - 2026-12-05: research only, from source + 2026-12-04 19:33 battle log. F1–F4 confirmed; plan P1–P5 proposed; architecture crosscheck recorded. No code changed, no tests run.
+  - 2026-12-05 second review: churn numbers corrected (real AI orders 4.7 per ship-minute, median gap 8.3 s; first count included ship-internal `attackMove` rows). Existing mechanisms and external options recorded; no framework. Plan now P0 (measure) → P1; P2 beside P1; P3 after P1; P4/P5 wait for user decisions. Ready for an agent: P0, P1, P2.
+  - 2026-12-05 P0 step 1 done: `Tools/BattleAudit/ai_order_churn.py` + 8 tests (pass). Baselines from 6 current-code and 24 older battles in the research note. Long-battle range: 4.4–4.7 orders per ship-minute, 14–16% within 2 s, 6.1–8.4 refused-by-dwell per ship-minute. Next: P0 telemetry rows, then P1.
+  - 2026-12-05 P2 ally bugs 1–5 done, uncommitted: team-fact human siege in `JoinAssault`, no per-AI clear of human-station requests, last resort ignores the 90 s release, most urgent defense request first (tie → lower index), `TeamAiPictureRegistry` reset on simulation reset. 4 new tests; `TeamAiCooperationTests` 18/18, `EnemyAi` 959/959. Open in P2: ally strength by travel time (own commit).
+  - 2026-12-05 P0 step 2 + P1 steps 1–3 done, uncommitted: `objectiveSwitch` rows for hunt, raid, strike, gather; early cycle only for own ships and zone ownership; hunt and raid targets through `EnemyTargetCommitment` (they held valid targets forever before; user chose the 10 s / 20% rule anyway). 3 new tests; `EnemyAi` 961/961. Next: user plays a 3-AI battle ≥ 20 min → `ai_order_churn.py` vs `Loading_20261204_193353`.
+  - 2026-12-05 battle 13:24 analysed: P1 churn pass marks 3 of 4 fail (churn = strike targets + gather). Opening fix done, uncommitted: free own-side mine ranks first in `EnemyZoneAllocator` (home mine was 168 s, good battles 42–72 s). 2 tests; `EnemyAi` 963/963. Open: held-zone-under-attack takes every ship; strength swings.
 - [ ] **Enemy AI fleet plan: wave counter runs ahead (Diamond spam) and cash-only buying** → [[TODOs/Bugs/Enemy_AI_Fleet_Plan_Wave_And_Saving]]
   - 2026-12-01: battle 19:07 analyzed; wave count now uses offered units, small fleets save 30 s of income. Screen job weight fixed at 0.5, bomber counter raise moved to fighter wings. Uncommitted. `EnemyFleetPlanModelTests` 20/20, `FleetJobsDataTests` 8/8, `EnemyProductionDecisionModelTests` 33/33. Next: battle log check.
 

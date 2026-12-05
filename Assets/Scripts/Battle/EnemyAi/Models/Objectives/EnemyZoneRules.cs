@@ -35,6 +35,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             !zone.IsThreatened && zone.Defenders.IsEmpty && zone.StaticDefenders == 0;
 
         /// <summary>
+        /// A mine site on the own side, outside the centre, with no armed hostile: one ship takes it, and it is the
+        /// opening income. The allocator sends ships there before any other zone (user, 2026-12-05: the home mine is
+        /// captured and built first; battle 13:24 sent the first ship to defend centre satellites instead).
+        /// </summary>
+        public static bool IsFreeOwnSideMine(EnemyZoneObjective zone) =>
+            zone.OpenMines > 0 && zone.IsOwnSide && !zone.IsCentre && HasNoArmedHostile(zone);
+
+        /// <summary>
         /// Selection order before score: lower tiers win. Go zones of the chosen tier are interchangeable. The centre
         /// is never excluded. Behind on zones it is the last target while it needs assembly, unless the economy
         /// already stands (an outer zone and the home mine held); a centre the force beats is taken like any other

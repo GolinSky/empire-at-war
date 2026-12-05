@@ -1,12 +1,16 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {
-    /// <summary>Battle-scope registry of <see cref="TeamAiPicture"/> instances, one per active AI team.</summary>
-    public sealed class TeamAiPictureRegistry
+    /// <summary>
+    /// Battle-scope registry of <see cref="TeamAiPicture"/> instances, one per active AI team. A simulation reset drops
+    /// them with the team intel they read, so no cooperation state carries into the next simulation.
+    /// </summary>
+    public sealed class TeamAiPictureRegistry : IBattleResettable
     {
         private readonly TeamIntelRegistry _intelRegistry;
         private readonly IPlayerRoster _roster;
@@ -50,5 +54,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _pictures.TryGetValue(team, out picture);
 
         public void Clear() => _pictures.Clear();
+
+        public void ResetForSimulation() => Clear();
     }
 }

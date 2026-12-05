@@ -2,6 +2,7 @@ using System;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 using NUnit.Framework;
 using UnityEngine;
@@ -183,14 +184,14 @@ namespace EmpireAtWar.Tests.Editor
             cooperation.RequestDefense(requester, Vector3.zero, 0f, attackers: Force(3));
             cooperation.RequestDefense(unseen, Vector3.zero, 0f);
 
-            Assert.That(cooperation.IsDefenseThreatAtLeast(requester, Force(1)), Is.True,
+            Assert.That(cooperation.IsDefenseThreatAtLeast(requester, Force(1), 0f), Is.True,
                 "The allied station faces the larger force: the responder leaves its own fight.");
-            Assert.That(cooperation.IsDefenseThreatAtLeast(requester, Force(6)), Is.False,
+            Assert.That(cooperation.IsDefenseThreatAtLeast(requester, Force(6), 0f), Is.False,
                 "The responder's own fight is the larger one: it stays.");
-            Assert.That(cooperation.IsDefenseThreatAtLeast(requester, new ForceComposition()), Is.True);
-            Assert.That(cooperation.IsDefenseThreatAtLeast(unseen, Force(6)), Is.True,
+            Assert.That(cooperation.IsDefenseThreatAtLeast(requester, new ForceComposition(), 0f), Is.True);
+            Assert.That(cooperation.IsDefenseThreatAtLeast(unseen, Force(6), 0f), Is.True,
                 "Unknown attackers count as the larger threat.");
-            Assert.That(cooperation.IsDefenseThreatAtLeast(LOW, Force(1)), Is.False, "No request, no threat.");
+            Assert.That(cooperation.IsDefenseThreatAtLeast(LOW, Force(1), 0f), Is.False, "No request, no threat.");
         }
 
         [Test]
@@ -265,6 +266,98 @@ namespace EmpireAtWar.Tests.Editor
             cooperation.ClearZoneStrike(third);
             Assert.That(cooperation.TryGetZoneStrikeAssignment(HIGH, expired, out _, out _), Is.False,
                 "A request for an owned or abandoned zone is cleared.");
+        }
+
+        // P2 2026-12-05: an AI that does not see the human siege reset the lead, final leg and staging clock every cycle.
+        [Test]
+        public void Assault_HumanSiegeStaysTheLeadWhileAnyFreshAllyReportsIt()
+        {
+            var cooperation = new TeamAiCooperation();
+            const long STATION = 7L;
+            var human = new Vector3(0f, 0f, 1000f);
+            float now = 0f;
+            for (; now < TeamAiCooperation.ASSAULT_STAGE_TIMEOUT_SECONDS; now += 1f)
+            {
+                Assert.That(cooperation.JoinAssault(LOW, STATION, Vector3.zero, Vector3.right * 1000f, human, now, out _),
+                    Is.EqualTo(TeamAssaultRole.Flank));
+                Assert.That(cooperation.JoinAssault(HIGH, STATION, Vector3.zero, Vector3.left * 1000f, null, now + 0.5f,
+                    out Vector3 bearing), Is.EqualTo(TeamAssaultRole.Flank), "An ally that does not see the siege flanks it too.");
+                Assert.That(bearing, Is.EqualTo(Vector3.forward), "The bearing stays on the human lead.");
+            }
+
+            Assert.That(cooperation.CanStartFinalLeg(STATION, now), Is.True,
+                "The staging clock runs from the start of the team assault; the ally without the siege did not restart it.");
+
+            float reportedAt = now - 1f;
+            Assert.That(cooperation.JoinAssault(LOW, STATION, Vector3.zero, Vector3.right * 1000f, null, reportedAt + 5f, out _),
+                Is.EqualTo(TeamAssaultRole.Flank), "The siege report holds for STALE_SECONDS.");
+            float lapsed = reportedAt + TeamAiCooperation.STALE_SECONDS + 1f;
+            cooperation.JoinAssault(HIGH, STATION, Vector3.zero, Vector3.left * 1000f, null, reportedAt + 6f, out _);
+            Assert.That(cooperation.JoinAssault(LOW, STATION, Vector3.zero, Vector3.right * 1000f, null, lapsed, out _),
+                Is.EqualTo(TeamAssaultRole.Lead), "Once no fresh report remains, the AIs lead the assault themselves.");
+        }
+
+        [Test]
+        public void Defense_AStaleRequestIsNoThreat()
+        {
+            var cooperation = new TeamAiCooperation();
+            var requester = new PlayerId(0);
+            cooperation.RequestDefense(requester, Vector3.zero, 0f, attackers: Force(3));
+
+            Assert.That(cooperation.IsDefenseThreatAtLeast(requester, Force(1), TeamAiCooperation.STALE_SECONDS), Is.True);
+            Assert.That(cooperation.IsDefenseThreatAtLeast(requester, Force(1), TeamAiCooperation.STALE_SECONDS + 1f),
+                Is.False, "A lapsed request no longer pulls a responder out of its own fight.");
+        }
+
+        // P2: two requests → the station whose attackers most outmatch its defenders first; a tie → lower player index.
+        [Test]
+        public void Defense_TheMostUrgentRequestIsAnsweredFirst()
+        {
+            var cooperation = new TeamAiCooperation();
+            var calm = new PlayerId(0);
+            var overrun = new PlayerId(4);
+            cooperation.PublishStrike(LOW, Force(4), FOCUS, Vector3.zero, true, 0f);
+            cooperation.PublishStrike(HIGH, Force(4), FOCUS, Vector3.zero, true, 0f);
+            cooperation.RequestDefense(calm, Vector3.zero, 0f, attackers: Force(1), defenders: Force(3));
+            cooperation.RequestDefense(overrun, Vector3.right, 0f, attackers: Force(3));
+
+            Assert.That(cooperation.TryGetDefenseAssignment(LOW, 1f, MIN_ADVANTAGE, out PlayerId answered, out Vector3 station),
+                Is.True);
+            Assert.That(answered, Is.EqualTo(overrun), "The station without defenders is answered first.");
+            Assert.That(station, Is.EqualTo(Vector3.right));
+            Assert.That(cooperation.TryGetLastResortDefense(LOW, 1f, out answered, out _), Is.True);
+            Assert.That(answered, Is.EqualTo(overrun), "The last resort picks the most urgent request too.");
+
+            var tied = new TeamAiCooperation();
+            var later = new PlayerId(4);
+            var lower = new PlayerId(2);
+            tied.PublishStrike(LOW, Force(4), FOCUS, Vector3.zero, true, 0f);
+            tied.RequestDefense(later, Vector3.right, 0f, attackers: Force(2));
+            tied.RequestDefense(lower, Vector3.left, 0f, attackers: Force(2));
+
+            Assert.That(tied.TryGetDefenseAssignment(LOW, 1f, MIN_ADVANTAGE, out answered, out _), Is.True);
+            Assert.That(answered, Is.EqualTo(lower), "Equal urgency → the lower player index.");
+            Assert.That(tied.TryGetLastResortDefense(LOW, 1f, out answered, out _), Is.True);
+            Assert.That(answered, Is.EqualTo(lower));
+        }
+
+        [Test]
+        public void PictureRegistry_SimulationResetDropsEveryTeamPicture()
+        {
+            PlayerRoster roster = TestPlayers.CreateTeamGame();
+            PlayerSlot enemy = roster.Get(TestPlayers.Enemy);
+            var registry = new TeamAiPictureRegistry(new TeamIntelRegistry(), roster, null, null, null);
+            TeamAiPicture before = registry.GetOrCreate(enemy);
+            before.Cooperation.RequestDefense(enemy.Id, Vector3.zero, 0f);
+
+            var resettable = (object)registry as IBattleResettable;
+            Assert.That(resettable, Is.Not.Null, "The simulation reset reaches the registry.");
+            resettable.ResetForSimulation();
+
+            Assert.That(registry.TryGet(enemy.Team, out _), Is.False);
+            TeamAiPicture after = registry.GetOrCreate(enemy);
+            Assert.That(after, Is.Not.SameAs(before));
+            Assert.That(after.Cooperation.HasDefenseRequest(0f), Is.False, "No request survives into the next simulation.");
         }
 
         private static ForceComposition Force(int units)

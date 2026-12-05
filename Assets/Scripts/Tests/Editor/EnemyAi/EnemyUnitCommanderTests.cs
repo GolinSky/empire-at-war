@@ -1249,6 +1249,71 @@ namespace EmpireAtWar.Tests.Editor
             finally { UnityEngine.Object.DestroyImmediate(view); }
         }
 
+
+        // P1 (2026-12-05): hunt and raid targets go through EnemyTargetCommitment. A valid target stays at least
+        // MIN_TARGET_SECONDS, then yields only to one past SWITCH_MARGIN (squared distance); an invalid one at once.
+        [TestCase("FindClosestKnownShip")]
+        [TestCase("FindRaidTarget")]
+        public void StrategicTarget_ValidTargetIsCommittedForMinimumTimeAndMargin(string selector)
+        {
+            GameObject firstView = new GameObject("First");
+            GameObject secondView = new GameObject("Second");
+            try
+            {
+                bool hunt = selector == "FindClosestKnownShip";
+                firstView.transform.position = Vector3.right * 10f;
+                secondView.transform.position = Vector3.left * 12f;
+                PlayerRoster roster = TestPlayers.CreateDuel();
+                PlayerSlot owner = roster.Get(TestPlayers.Enemy);
+                EntityLocator locator = new EntityLocator();
+                FakeEntity first = new FakeEntity(new FakeHealthModel(firstView.transform), TestPlayers.Human, 1)
+                    { IsUnit = hunt };
+                FakeEntity second = new FakeEntity(new FakeHealthModel(secondView.transform), TestPlayers.Human, 2)
+                    { IsUnit = hunt };
+                locator.AddEntity(first);
+                locator.AddEntity(second);
+                TeamIntelRegistry registry = new TeamIntelRegistry();
+                if (hunt)
+                {
+                    HostileIntelModel intel = registry.Get(owner.Team);
+                    intel.Report(new HostileSighting(1, UnitTypeId.Ship(ShipType.Venator), TestPlayers.Human,
+                        new FormationPoint(10f, 0f), 1f, 0f, 1f, 0f));
+                    intel.Report(new HostileSighting(2, UnitTypeId.Ship(ShipType.Venator), TestPlayers.Human,
+                        new FormationPoint(-12f, 0f), 1f, 0f, 1f, 0f));
+                }
+                EnemyStrategicContextBuilder builder = CreateContextBuilder(
+                    null, null, Array.Empty<IEnemyCaptureObjectiveSource>(), locator, null, roster, null, registry,
+                    new VisionService(roster, false, () => 0f), owner, null, new TestHazards(), null, null,
+                    new EnemyStationPressureTracker(), CreateRecovery(roster));
+                MethodInfo find = typeof(EnemyTargetFinder).GetMethod(selector,
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                object Pick(float originX, float now)
+                {
+                    object picked = find.Invoke(builder.Targets, new object[] { Vector3.right * originX, now });
+                    // Build stores this result between decisions.
+                    builder.Targets.FleetTarget = (IEntity)picked;
+                    builder.Targets.RaidTarget = (IEntity)picked;
+                    return picked;
+                }
+                float hold = EnemyTargetCommitment.MIN_TARGET_SECONDS;
+
+                Assert.That(Pick(0f, 0f), Is.SameAs(first));
+                // From x = -3 the second target is far more than the margin nearer (81 vs 169).
+                Assert.That(Pick(-3f, hold * 0.5f), Is.SameAs(first), "Kept for the minimum time.");
+                // From x = -1.2 the second target is nearer, but inside the margin (116.6 vs 125.4).
+                Assert.That(Pick(-1.2f, hold * 2f), Is.SameAs(first), "Kept inside the switch margin.");
+                Assert.That(Pick(-3f, hold * 2f), Is.SameAs(second), "Replaced past the margin after the hold.");
+
+                ((FakeHealthModel)second.Status).IsDestroyed = true;
+                Assert.That(Pick(-3f, hold * 2f + 1f), Is.SameAs(first), "An invalid target is replaced at once.");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(firstView);
+                UnityEngine.Object.DestroyImmediate(secondView);
+            }
+        }
+
 [TestCase(0, 100f, true)]
         [TestCase(3, 100f, false)]
         [TestCase(0, 2000f, false)]

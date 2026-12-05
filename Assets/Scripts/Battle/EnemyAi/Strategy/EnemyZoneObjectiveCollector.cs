@@ -62,6 +62,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly List<bool> _threatened = new List<bool>();
         private readonly List<int> _openSites = new List<int>();
         private readonly List<int> _unbuiltMines = new List<int>();
+        private readonly List<int> _openMines = new List<int>();
         private readonly List<ReinforcementZone> _areaZones = new List<ReinforcementZone>();
         private readonly List<Vector3> _sitePositions = new List<Vector3>();
         private readonly List<int> _siteAreas = new List<int>();
@@ -129,6 +130,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _threatened.Clear();
             _openSites.Clear();
             _unbuiltMines.Clear();
+            _openMines.Clear();
             _areaZones.Clear();
             _areaOf.Clear();
             _zoneArea.Clear();
@@ -148,6 +150,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     _threatened.Add(false);
                     _openSites.Add(0);
                     _unbuiltMines.Add(0);
+                    _openMines.Add(0);
                     _areaZones.Add(zone);
                     if (zone != null) _zoneArea.Add(zone, area);
                 }
@@ -157,7 +160,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _priorities[area] = Mathf.Max(_priorities[area], priority);
                 _threatened[area] |= candidate.IsThreatened;
                 if (!_roster.IsAllied(_owner, candidate.Owner)) _openSites[area]++;
-                if (candidate.IsMine && !candidate.BlockingFacilityId.HasValue) _unbuiltMines[area]++;
+                if (candidate.IsMine && !candidate.BlockingFacilityId.HasValue)
+                {
+                    _unbuiltMines[area]++;
+                    if (!_roster.IsAllied(_owner, candidate.Owner)) _openMines[area]++;
+                }
             }
 
             float teamIncome = GetTeamIncome(out float mineIncome);
@@ -185,7 +192,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 objective.Reset(zone != null ? $"zone:{IndexOf(zone)}" : $"site:({centre.x:F0} {centre.z:F0})",
                     isCentre, ownSide, _priorities[area],
                     EnemyZoneGeometry.PlanarDistance(origin, centre) / Mathf.Max(1f, speed), statics, deny, _threatened[area], held,
-                    ownStructures, _openSites[area]);
+                    ownStructures, _openSites[area], _openMines[area]);
                 bool owned = zone != null ? !zone.Owner.IsNone && _roster.IsAllied(_owner, zone.Owner) : _openSites[area] == 0;
                 float worthShare = (GetZoneIncome(area, mineIncome) + (zone != null ? RELAY_ACCESS_SHARE * teamIncome : 0f)) /
                     teamIncome + ownStructures * PLATFORM_WORTH_SHARE;

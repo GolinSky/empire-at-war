@@ -55,6 +55,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             _capture = new EnemyCaptureOrders(_memory, _cohesion, _unitOrderService);
         }
 
+        /// <summary>P0 telemetry: strike target switches since the owning group last logged and cleared them.</summary>
+        internal List<string> TargetSwitches => _memory.TargetSwitches;
+
         /// <summary>Orders this executor passed on since it was created, counted per ship (W57).</summary>
         public int IssuedOrderCount => _orderFilter.PassedOrders;
 
@@ -149,6 +152,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (IShipEntity ship in _memory.StrikeTargets.Keys)
                 if (!context.Receivers.ContainsKey(ship)) _memory.LostShips.Add(ship);
             foreach (IShipEntity ship in _memory.LostShips) _memory.StrikeTargets.Remove(ship);
+            _memory.LostShips.Clear();
+            foreach (IShipEntity ship in _memory.SentTargets.Keys)
+                if (!context.Receivers.ContainsKey(ship)) _memory.LostShips.Add(ship);
+            foreach (IShipEntity ship in _memory.LostShips) _memory.SentTargets.Remove(ship);
             _memory.LostShips.Clear();
             foreach (IShipEntity ship in _memory.HoldPoints.Keys)
                 if (!context.Receivers.ContainsKey(ship)) _memory.LostShips.Add(ship);

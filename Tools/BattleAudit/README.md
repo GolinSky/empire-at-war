@@ -23,6 +23,7 @@ Compare stern-facing shares for attacks within firing reach using the order capt
 python Tools/BattleAudit/battle_audit.py combat-facing BattleTelemetry/<scene>_<time>_ai_orders.csv Victory VictoryI VictoryII
 ```
 - `Tools/BattleAudit/group_splits.py` — pace groups whose ships pass the same obstacle on opposite sides, from `plan` rows (`detour=`, `group=`): `python Tools/BattleAudit/group_splits.py BattleTelemetry/<scene>_<time>_ai_orders.csv`.
+- `Tools/BattleAudit/ai_order_churn.py` — enemy AI order churn, one table row per battle: `python Tools/BattleAudit/ai_order_churn.py BattleTelemetry/<old>_ai_orders.csv BattleTelemetry/<new>_ai_orders.csv`. AI orders are `issued` rows with `issuer=executor`; `attackMove`, `attackLeg`, `attackHold`, `plan`, `turn` and `settle` rows are ship-internal steps, never orders. `kept` rows are attempts the order filter refused. Reads `objectiveSwitch`/`stateSwitch` from the `_ai.csv` beside it.
 - `Assets/Scripts/Services/Timing/BattleProfilerMarkers.cs` — `Battle.*` markers used in captures.
 - Unity MCP tools (Pipeline 1.0): `script_eval` (`code` or `file`), `global_render_audit_profiler`, `console_get`; CLI `unity command editor status --json`.
 

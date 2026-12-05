@@ -175,6 +175,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                 Executor.Rally(Context);
             else if (execute) Executor.Execute(Decision, Context, now);
             if (request != null || execute) _executedShipCount = Ships.Count;
+            foreach (string row in Executor.TargetSwitches)
+                ContextBuilder.RecordStabilityEvent("objectiveSwitch", $"group={group}; " + row);
+            Executor.TargetSwitches.Clear();
             EnemyCaptureObjective executedObjective = Decision.State == EnemyStrategicState.CaptureZone &&
                 Executor.BodyCount > 0 ? Context.CaptureObjective : null;
             // X9: a force holding while its body assembles is not stalled on its capture.

@@ -35,6 +35,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         public const float GARRISON_SURVIVAL_SCALE = 1.2f;
         /// <summary>Ranking cost per travel-distance unit of the nearest free ship; scores are in the same units.</summary>
         public const float TRAVEL_COST_SCALE = 1f;
+        /// <summary>Rank of <see cref="EnemyZoneRules.IsFreeOwnSideMine"/>: before a held zone under attack (tier -1).</summary>
+        private const int FREE_MINE_TIER = -2;
 
         private readonly EnemyZoneEvaluator _evaluator = new EnemyZoneEvaluator();
         private readonly ForceComposition _force = new ForceComposition();
@@ -157,7 +159,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 EnemyZoneAssessment assessment = _evaluator.Assess(zones[zone], _force,
                     EnemyZoneEvaluator.COMMIT_ADVANTAGE);
-                _tiers.Add(EnemyZoneRules.GetTier(zones[zone], assessment.Verdict, behindOnZones, StrongEconomy));
+                _tiers.Add(EnemyZoneRules.IsFreeOwnSideMine(zones[zone]) ? FREE_MINE_TIER
+                    : EnemyZoneRules.GetTier(zones[zone], assessment.Verdict, behindOnZones, StrongEconomy));
                 _scores.Add(assessment.Score -
                     TRAVEL_COST_SCALE * NearestFreeDistance(zone, ships.Count, distance, assignment));
                 if (!_served[zone] && !zones[zone].IsDenied && !IsBlocked(zones[zone])) _order.Add(zone);

@@ -151,6 +151,74 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(scheduler.GetRemainingDelay(handle), Is.EqualTo(0.4f));
         }
 
+
+        // P1 trigger (2026-12-05): IShipService is battle-wide; only this AI's own ships pull its next cycle forward.
+        [TestCase(true, "HandleShipChanged", 0.5f)]
+        [TestCase(true, "HandleShipRemoved", 0.5f)]
+        [TestCase(false, "HandleShipChanged", 4f)]
+        [TestCase(false, "HandleShipRemoved", 4f)]
+        public void ShipWorldChanges_OnlyOwnShipsPullTheDecisionForward(bool ownShip, string handler, float expectedDelay)
+        {
+            var battleState = new ReplayNotifier<BattleState>(BattleState.Running);
+            var scheduler = new EnemyAiScheduler(battleState);
+            scheduler.Initialize();
+            EnemyUnitCommander commander = CreateShipCommander(scheduler, out EnemyAiScheduler.WorkHandle handle);
+            SetShipClock(scheduler, handle, 0f, 4f);
+            var ship = new TestShip(1, ownShip ? TestPlayers.Enemy : TestPlayers.Human, Vector3.zero);
+
+            typeof(EnemyUnitCommander).GetMethod(handler, BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(commander, new object[] { ship });
+
+            Assert.That(scheduler.GetRemainingDelay(handle), Is.EqualTo(expectedDelay).Within(0.0001f));
+        }
+
+        // P1 trigger (2026-12-05): any entity added or removed on the map (shots, squadrons, structures) no longer
+        // forces an early cycle; an own ship still does.
+        [Test]
+        public void MapEntityChanges_WaitForTheDecisionInterval()
+        {
+            var battleState = new ReplayNotifier<BattleState>(BattleState.Running);
+            var scheduler = new EnemyAiScheduler(battleState);
+            scheduler.Initialize();
+            PlayerRoster roster = TestPlayers.CreateDuel();
+            PlayerSlot owner = roster.Get(TestPlayers.Enemy);
+            var entities = new EntityLocator();
+            var snapshot = new AiWorldSnapshot(entities);
+            var intelRegistry = new TeamIntelRegistry();
+            var catalog = new UnitCombatProfileCatalog(null, null, null, null);
+            var pictures = new TeamAiPictureRegistry(intelRegistry, roster, new TestZoneSource(), catalog, snapshot);
+            var builder = new EnemyStrategicContextBuilder(null, null, Array.Empty<IEnemyCaptureObjectiveSource>(),
+                entities, null, roster, null, intelRegistry, null, owner, null, null, null, null, null, null,
+                snapshot, pictures, new EnemyFactionModel(null, null), new PlayerRegistry());
+            var ships = new ShipService();
+            var commander = new EnemyUnitCommander(ships, new TestZonesSystem(), entities, null, null, null, builder, null,
+                owner, null, null, battleState, scheduler, UnlimitedFocusFireSlots.Instance,
+                new TestHitAndRunSettings(TestHitAndRunSettings.OFF));
+            commander.Initialize();
+            try
+            {
+                var handle = (EnemyAiScheduler.WorkHandle)typeof(EnemyUnitCommander)
+                    .GetField("_workHandle", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(commander);
+                SetShipClock(scheduler, handle, 0f, 4f);
+                var hostile = new TestEntity(7, TestPlayers.Human, new TestHealthModel { ShipClass = ShipClass.Capital },
+                    CreateTransform()) { IsUnit = true, UnitTypeId = UnitTypeId.Ship(ShipType.Venator) };
+
+                entities.AddEntity(hostile);
+                entities.RemoveEntity(hostile);
+                ships.Add(new TestShip(7, TestPlayers.Human, Vector3.zero));
+                Assert.That(scheduler.GetRemainingDelay(handle), Is.EqualTo(4f).Within(0.0001f));
+
+                ships.Add(new TestShip(8, TestPlayers.Enemy, Vector3.zero));
+                Assert.That(scheduler.GetRemainingDelay(handle), Is.EqualTo(0.5f).Within(0.0001f));
+            }
+            finally
+            {
+                commander.LateDispose();
+                snapshot.LateDispose();
+                scheduler.LateDispose();
+            }
+        }
+
         [Test]
         public void Scheduler_RunsDueUnitsOldestFirst_AndRespectsBudgetUntilCompletion()
         {

@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Orders;
 using UnityEngine;
@@ -281,6 +282,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (attacking && keepTargets && previous != target && KeepsTarget(context, ship, previous)) continue;
                 _memory.StrikeTargets[ship] = target;
                 string reason = GetRetargetReason(attacking ? previous : null, target, keepTargets);
+                NoteSentTarget(ship, target, reason == "outOfReach");
                 if (!_retargetReceivers.TryGetValue(reason, out var group))
                     _retargetReceivers[reason] = group = (new List<GameEntity>(), new List<Vector3>());
                 group.Receivers.Add(context.Receivers[ship]);
@@ -359,6 +361,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             List<GameEntity> receivers = new List<GameEntity>();
             foreach (IShipEntity ship in _overflowShips)
             {
+                NoteSentTarget(ship, target, false);
                 if (ship.CurrentOrder == UnitOrderType.AttackMove &&
                     _memory.OverflowTargets.TryGetValue(ship, out GameEntity previous) && previous == target) continue;
                 _memory.OverflowTargets[ship] = target;
@@ -412,6 +415,24 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (previous.Status.IsDestroyed) return "dead";
             if (previous.IsCloaked()) return "cloaked";
             return keepTargets ? "outOfReach" : "new";
+        }
+
+
+        /// <summary>
+        /// P0 telemetry (2026-12-05): a strike or overflow ship sent at another target than its last one adds a
+        /// <c>domain=strike</c> row. No score or commitment applies here yet, so those fields read <c>na</c>.
+        /// </summary>
+        private void NoteSentTarget(IShipEntity ship, GameEntity target, bool outOfReach)
+        {
+            float now = BattleClock.CurrentElapsed;
+            bool known = _memory.SentTargets.TryGetValue(ship, out (GameEntity Target, float Since) sent);
+            if (known && sent.Target == target) return;
+            _memory.SentTargets[ship] = (target, now);
+            if (!known) return;
+            string cause = sent.Target.Status.IsDestroyed ? "invalid:dead" : sent.Target.IsCloaked() ? "invalid:cloaked" :
+                outOfReach ? "invalid:outOfReach" : "better";
+            _memory.TargetSwitches.Add(FormattableString.Invariant(
+                $"domain=strike; ship={ship.EntityId}; fromId={sent.Target.Id}; toId={target.Id}; fromScore=na; toScore=na; margin=na; heldSeconds={now - sent.Since:F1}; cause={cause}"));
         }
 
         /// <summary>

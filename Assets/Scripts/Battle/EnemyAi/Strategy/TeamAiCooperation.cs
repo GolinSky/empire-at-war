@@ -151,14 +151,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     station = current.Station;
                     return true;
                 }
-                foreach (KeyValuePair<PlayerId, DefenseRequest> request in _defenseRequests)
-                {
-                    if (request.Key == responder || now - request.Value.RequestedAt > STALE_SECONDS ||
-                        !CanWin(request.Key, request.Value, now, minimumAdvantage)) continue;
-                    requester = request.Key;
-                    station = request.Value.Station;
-                    return true;
-                }
+                return TrySelectMostUrgentRequest(responder, now, true, minimumAdvantage, out requester, out station);
             }
             requester = PlayerId.None;
             station = default;
@@ -176,17 +169,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (_strikes.TryGetValue(responder, out Strike own) && !own.Force.IsEmpty &&
                 now - own.PublishedAt <= STALE_SECONDS)
             {
-                foreach (KeyValuePair<PlayerId, DefenseRequest> request in _defenseRequests)
-                {
-                    if (request.Key == responder || now - request.Value.RequestedAt > STALE_SECONDS)
-                    {
-                        continue;
-                    }
-
-                    requester = request.Key;
-                    station = request.Value.Station;
-                    return true;
-                }
+                return TrySelectMostUrgentRequest(responder, now, false, 0f, out requester, out station);
             }
 
             requester = PlayerId.None;
@@ -195,12 +178,51 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>
+        /// P2: the fresh request of another ally whose attackers most outmatch the defenders at its station; a tie
+        /// goes to the lower player index. With <paramref name="mustWin"/> only requests the team can win count.
+        /// </summary>
+        private bool TrySelectMostUrgentRequest(PlayerId responder, float now, bool mustWin, float minimumAdvantage,
+            out PlayerId requester, out Vector3 station)
+        {
+            requester = PlayerId.None;
+            station = default;
+            float bestUrgency = float.NegativeInfinity;
+            foreach (KeyValuePair<PlayerId, DefenseRequest> request in _defenseRequests)
+            {
+                if (request.Key == responder || now - request.Value.RequestedAt > STALE_SECONDS ||
+                    mustWin && !CanWin(request.Key, request.Value, now, minimumAdvantage))
+                {
+                    continue;
+                }
+                float urgency = GetUrgency(request.Value);
+                if (!requester.IsNone &&
+                    (urgency < bestUrgency || urgency == bestUrgency && request.Key.Index > requester.Index))
+                {
+                    continue;
+                }
+                requester = request.Key;
+                station = request.Value.Station;
+                bestUrgency = urgency;
+            }
+            return !requester.IsNone;
+        }
+
+        /// <summary>
+        /// How far the attackers outmatch the defenders at the station. Unknown attackers are the most urgent, as in
+        /// <see cref="IsDefenseThreatAtLeast"/>: the station loses durability to something nobody sees.
+        /// </summary>
+        private static float GetUrgency(DefenseRequest request) =>
+            request.Attackers.IsEmpty ? float.PositiveInfinity : CombatMatchup.Advantage(request.Attackers, request.Defenders);
+
+        /// <summary>
         /// True when the known attackers at <paramref name="requester"/>'s station are at least as strong as
         /// <paramref name="other"/> (what the responder faces where it stands). Unknown attackers count as the larger
-        /// threat: the station is losing durability to something the responder cannot see.
+        /// threat: the station is losing durability to something the responder cannot see. A missing or stale request
+        /// is no threat.
         /// </summary>
-        public bool IsDefenseThreatAtLeast(PlayerId requester, ForceComposition other) =>
+        public bool IsDefenseThreatAtLeast(PlayerId requester, ForceComposition other, float now) =>
             _defenseRequests.TryGetValue(requester, out DefenseRequest request) &&
+            now - request.RequestedAt <= STALE_SECONDS &&
             (other.IsEmpty || request.Attackers.IsEmpty || CombatMatchup.Advantage(request.Attackers, other) >= 1f);
 
         /// <summary>
@@ -274,7 +296,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>
         /// G5: <paramref name="player"/> assaults the hostile station <paramref name="stationId"/> from
         /// <paramref name="approach"/>. The first fresh AI is the lead; a later one flanks from the opposite side. A
-        /// human siege (<paramref name="humanSiegeFrom"/>) is the lead: every AI flanks it. <paramref name="bearing"/> is
+        /// human siege (<paramref name="humanSiegeFrom"/>) is the lead: every AI flanks it while any fresh member reported
+        /// the siege within <see cref="STALE_SECONDS"/>. <paramref name="bearing"/> is
         /// the unit direction from the station toward the lead; the role is <see cref="TeamAssaultRole.None"/> while
         /// the AI assaults alone.
         /// </summary>
@@ -287,14 +310,22 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _assaults.Add(stationId, assault);
             }
             PruneMembers(assault, now);
-            assault.Members[player] = new AssaultMember { PublishedAt = now, Staged = IsStaged(assault, player) };
+            // P2: the human siege is a team fact. A member keeps its last siege report, so an ally that does not see
+            // the siege no longer flips the lead, final leg and staging clock every cycle.
+            float siegeReportedAt = humanSiegeFrom.HasValue ? now :
+                assault.Members.TryGetValue(player, out AssaultMember previous) ? previous.SiegeReportedAt :
+                float.NegativeInfinity;
+            assault.Members[player] = new AssaultMember
+            {
+                PublishedAt = now, Staged = IsStaged(assault, player), SiegeReportedAt = siegeReportedAt
+            };
             if (humanSiegeFrom.HasValue)
             {
                 assault.Lead = PlayerId.None;
                 assault.HumanLead = true;
                 assault.Bearing = Planar(humanSiegeFrom.Value - station, approach - station);
             }
-            else
+            else if (!HasFreshSiegeReport(assault, now))
             {
                 if (assault.HumanLead || assault.Lead.IsNone || !assault.Members.ContainsKey(assault.Lead))
                 {
@@ -303,7 +334,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                     assault.FinalLegStarted = false;
                     assault.StartedAt = now;
                 }
-                if (assault.Lead == player) assault.Bearing = Planar(approach - station, Vector3.forward);
+                if (assault.Lead == player)
+                {
+                    assault.Bearing = Planar(approach - station, Vector3.forward);
+                }
             }
             bearing = assault.Bearing;
             // L6 (2026-11-30 battle): the staging clock starts when the assault becomes a team assault, not when the
@@ -318,6 +352,19 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (assault.HumanLead) return TeamAssaultRole.Flank;
             if (!coordinated) return TeamAssaultRole.None;
             return assault.Lead == player ? TeamAssaultRole.Lead : TeamAssaultRole.Flank;
+        }
+
+        /// <summary>A fresh member reported the human siege within <see cref="STALE_SECONDS"/>.</summary>
+        private static bool HasFreshSiegeReport(TeamAssault assault, float now)
+        {
+            foreach (KeyValuePair<PlayerId, AssaultMember> member in assault.Members)
+            {
+                if (now - member.Value.SiegeReportedAt <= STALE_SECONDS)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>The AI reached (or left) its staging point for the assault on <paramref name="stationId"/>.</summary>
@@ -435,6 +482,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             public float PublishedAt;
             public bool Staged;
+            /// <summary>Last time this member reported a human siege; negative infinity when never.</summary>
+            public float SiegeReportedAt;
         }
 
         private sealed class ZoneStrike

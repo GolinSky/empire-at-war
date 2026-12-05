@@ -117,11 +117,19 @@ namespace EmpireAtWar.Battle.EnemyAi
             // A station about to fall keeps its fleet. Otherwise a request is answered even when the fight looks lost
             // or this fleet is pressed at home (2026-12-04 battle: 0-2 ally ships reached the sieged human station).
             bool lastResort = false;
-            bool assigned = !_stationPressure.IsStationCritical && now >= _allyDefenseReleasedUntil &&
-                (!_stationPressure.HasPressure && cooperation.TryGetDefenseAssignment(_owner.Id, now,
-                     EnemyAiDifficultyProfile.Get(_owner.Difficulty).RetreatAdvantage, out requester, out station,
-                     _answeringRequester) ||
-                 (lastResort = cooperation.TryGetLastResortDefense(_owner.Id, now, out requester, out station)));
+            bool assigned = false;
+            if (!_stationPressure.IsStationCritical)
+            {
+                assigned = now >= _allyDefenseReleasedUntil && !_stationPressure.HasPressure &&
+                    cooperation.TryGetDefenseAssignment(_owner.Id, now,
+                        EnemyAiDifficultyProfile.Get(_owner.Difficulty).RetreatAdvantage, out requester, out station,
+                        _answeringRequester);
+                // P2: the idle release holds back only the regular answer; a station that still asks gets its last resort.
+                if (!assigned)
+                {
+                    assigned = lastResort = cooperation.TryGetLastResortDefense(_owner.Id, now, out requester, out station);
+                }
+            }
             // Pressed at home too: the fleet goes only when the allied station faces the larger threat.
             if (assigned && _stationPressure.HasPressure && !IsAllyDefenseThreatLarger(requester))
             {
@@ -156,7 +164,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             float idleSeconds = float.IsNaN(_allyDefenseIdleSince) ? 0f : now - _allyDefenseIdleSince;
-            bool release = idleSeconds >= EnemyStrategicContextBuilder.ALLY_DEFENSE_IDLE_SECONDS;
+            // A last-resort answer is never released: the next cycle would take it up again.
+            bool release = !lastResort && idleSeconds >= EnemyStrategicContextBuilder.ALLY_DEFENSE_IDLE_SECONDS;
             RecordAllyDefense(requester, attacker, attackerDistance, idleSeconds, release, lastResort);
             if (!release)
             {
@@ -181,7 +190,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// stands: the group leaves its own fight to answer.
         /// </summary>
         internal bool IsAllyDefenseThreatLarger(PlayerId requester) =>
-            _teamPicture.Cooperation.IsDefenseThreatAtLeast(requester, _group.LocalThreatForce);
+            _teamPicture.Cooperation.IsDefenseThreatAtLeast(requester, _group.LocalThreatForce, BattleClock.CurrentElapsed);
 
         /// <summary>See <see cref="EnemyStrategicContextBuilder.SelectArmadaResponse"/>.</summary>
         internal TacticalMarker SelectArmadaResponse(EnemyStrategicState planned, out string reason)
@@ -414,9 +423,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 GameEntity attacker = _targets.FindStationAttacker(station.Position, now, out _);
                 pressure.Update(station.Id, health.Hull + health.Shields, Mathf.Max(maximum, 1f), now,
                     attacker == null ? 0L : attacker.Id);
+                // P2: no clear here. This tracker is one AI's view; clearing deleted the request another AI had just
+                // written. The request lapses after TeamAiCooperation.STALE_SECONDS once no AI renews it.
                 if (!pressure.HasPressure)
                 {
-                    _teamPicture.Cooperation.ClearDefense(station.Owner);
                     continue;
                 }
                 _humanStationCenter = station.Position;

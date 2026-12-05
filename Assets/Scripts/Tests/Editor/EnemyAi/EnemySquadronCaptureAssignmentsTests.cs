@@ -143,6 +143,33 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(assignments.TryGetTarget(third, out _), Is.True);
         }
 
+        // User 2026-12-05: the free mine beside the own station gets a wing before the groups work their zones.
+        [Test]
+        public void HomeMine_IsTheNearestFreeMineInReach_AndOneWingLandsOnIt()
+        {
+            var assignments = new EnemySquadronCaptureAssignments();
+            Vector3 home = Vector3.zero;
+            Vector3 homeMine = Vector3.right * 500f;
+            Vector3 contestedMine = Vector3.right * 200f;
+            Vector3 centreMine = Vector3.right * 3000f;
+            Vector3 pad = Vector3.right * 100f;
+            assignments.AddTarget(homeMine, isMine: true);
+            assignments.AddTarget(contestedMine, isMine: true);
+            assignments.AddTarget(centreMine, isMine: true);
+            assignments.AddTarget(pad, isSatellitePad: true, captureRadius: 10f);
+            assignments.RateTargets((target, defenders) => { if (target == contestedMine) AddWings(defenders, 3); });
+
+            Assert.That(assignments.TryGetFreeMineNear(home, 1200f, out Vector3 mine), Is.True);
+            Assert.That(mine, Is.EqualTo(homeMine), "A contested mine and a satellite pad are not the home mine.");
+            Assert.That(assignments.TryGetFreeMineNear(home, 400f, out _), Is.False, "No free mine in reach.");
+
+            var wing = new Squadron(Vector3.zero);
+            assignments.BeginAssignment();
+            assignments.AssignInZone(new[] { wing }, mine, 50f, home, AddWing);
+            Assert.That(assignments.TryGetTarget(wing, out Vector3 target), Is.True);
+            Assert.That(target, Is.EqualTo(homeMine));
+        }
+
         [Test]
         public void Assign_NoTargetsLeavesSquadronsUnassigned()
         {

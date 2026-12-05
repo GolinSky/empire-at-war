@@ -272,9 +272,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 () => _cycleInProgress);
             _shipService.ShipAdded += HandleShipChanged;
             _shipService.ShipRemoved += HandleShipRemoved;
+            // P1 trigger (2026-12-05): only own ships and zone ownership pull the next cycle forward. Every map
+            // entity add/remove did too, so a busy fight ran early cycles and re-ordered ships about 4.7 times per
+            // ship-minute; other changes wait for the difficulty interval.
             _reinforcementZonesSystem.OwnershipChanged += HandleWorldChanged;
-            _entityLocator.EntityAdded += HandleEntityChanged;
-            _entityLocator.EntityRemoved += HandleEntityChanged;
             _battleState.AddObserver(this);
         }
 
@@ -286,8 +287,6 @@ namespace EmpireAtWar.Battle.EnemyAi
             _shipService.ShipRemoved -= HandleShipRemoved;
             _zoneExitTargets.Clear();
             _reinforcementZonesSystem.OwnershipChanged -= HandleWorldChanged;
-            _entityLocator.EntityAdded -= HandleEntityChanged;
-            _entityLocator.EntityRemoved -= HandleEntityChanged;
             _contextBuilder.TeamCooperation.RemovePlayer(_owner.Id);
             if (_workHandle != null)
             {
@@ -309,24 +308,18 @@ namespace EmpireAtWar.Battle.EnemyAi
 #endif
         }
 
+        // IShipService is battle-wide: it reports every player's ships.
         private void HandleShipChanged(IShipEntity ship)
         {
-
-            HandleWorldChanged();
+            if (ship.Owner == _owner.Id) HandleWorldChanged();
         }
 
         private void HandleShipRemoved(IShipEntity ship)
         {
-
+            if (ship.Owner != _owner.Id) return;
             _ships.Remove(ship);
             if (_cyclePatrolShip == ship) _cyclePatrolShip = null;
             _zoneExitTargets.Remove(ship);
-            HandleWorldChanged();
-        }
-
-        private void HandleEntityChanged(GameEntity entity)
-        {
-
             HandleWorldChanged();
         }
 

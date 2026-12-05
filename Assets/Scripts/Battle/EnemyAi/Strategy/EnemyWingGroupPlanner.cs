@@ -22,6 +22,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>A lone outer wing that died twice at its zone within this window leaves the zone for as long.</summary>
         private const float LONE_WING_DEATH_WINDOW = 180f;
         private const int LONE_WING_DEATHS = 2;
+        /// <summary>A free mine this close to the own station is the home mine: one wing takes it first.</summary>
+        private const float HOME_MINE_REACH = 1200f;
+        /// <summary>Search reach around the home mine itself when its wing is assigned.</summary>
+        private const float HOME_MINE_SPOT_REACH = 50f;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         private const float WING_ASSIGNMENT_REPORT_INTERVAL = 6f;
         private string _lastWingAssignment;
@@ -124,6 +128,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _assignments.BomberHolds.Clear();
             _assignments.BomberStrikes.Clear();
             Vector3 home = _assignments.GetHome(_worldSnapshot, _owner.Id);
+            AssignHomeMine(home);
             AssignGroup(_assignments.CentreGroup, home);
             foreach (EnemyWingGroup group in _assignments.OuterGroups) AssignGroup(group, home);
             ReinforcementZone centre = EnemyZoneGeometry.GetCentre(_zones.Zones);
@@ -139,6 +144,12 @@ namespace EmpireAtWar.Battle.EnemyAi
                 captureAssignments.GetOpeningWingBudget(captureSquadrons.Count));
             _wingPatrol.AssignScout(captureWings);
             if (_assignments.Scout != null) captureSquadrons.Remove(_assignments.Scout);
+            // The scout was the home mine's wing: it scouts, and the next free wing takes the mine.
+            if (_assignments.Scout != null && captureAssignments.TryGetTarget(_assignments.Scout, out _))
+            {
+                captureAssignments.Release(_assignments.Scout);
+                AssignHomeMine(home, _assignments.Scout);
+            }
             captureAssignments.AssignRemaining(captureSquadrons, _raidPlanner.AddWingForceAction);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             // Which wings go where: the opening race for zones is decided here, before any ship exists.
@@ -161,6 +172,58 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (zone.IsCapturable && !zone.IsMain) outerGroups.Add(new EnemyWingGroup(EnemyWingRole.Outer, zone));
             outerGroups.Sort((left, right) => EnemyZoneGeometry.PlanarDistanceSquared(left.HomeZone.Center, home)
                 .CompareTo(EnemyZoneGeometry.PlanarDistanceSquared(right.HomeZone.Center, home)));
+        }
+
+        /// <summary>
+        /// User 2026-12-05: the free mine beside the own station is the opening income and is taken first. One fighter
+        /// wing, group A's first or else an outer group's, lands on it before the groups work their zones. Battle
+        /// 13:24: the ally's home mine got no wing for 168 s while 13 wings stood on a centre mine.
+        /// </summary>
+        private void AssignHomeMine(Vector3 home, ISquadronFacade exclude = null)
+        {
+            EnemySquadronCaptureAssignments captureAssignments = _assignments.CaptureAssignments;
+            if (!captureAssignments.TryGetFreeMineNear(home, HOME_MINE_REACH, out Vector3 mine))
+            {
+                return;
+            }
+
+            _groupWings.Clear();
+            AddFirstCapturer(_assignments.CentreGroup, exclude);
+            foreach (EnemyWingGroup group in _assignments.OuterGroups)
+            {
+                AddFirstCapturer(group, exclude);
+            }
+
+            if (_groupWings.Count == 0)
+            {
+                return;
+            }
+
+            // A wing its group already placed in this pass leaves that target for the home mine.
+            captureAssignments.Release(_groupWings[0]);
+            captureAssignments.AssignInZone(_groupWings, mine, HOME_MINE_SPOT_REACH, home,
+                _raidPlanner.AddWingForceAction);
+        }
+
+        // Adds the group's first free fighter or interceptor wing while none is picked yet.
+        private void AddFirstCapturer(EnemyWingGroup group, ISquadronFacade exclude)
+        {
+            if (_groupWings.Count > 0)
+            {
+                return;
+            }
+
+            foreach (ISquadronFacade wing in group.Members)
+            {
+                if (wing == exclude || _assignments.Raids.ContainsKey(wing) || _assignments.Escorts.Contains(wing) ||
+                    _assignments.Squadrons[wing].Profile.ShipClass == ShipClass.Bomber)
+                {
+                    continue;
+                }
+
+                _groupWings.Add(wing);
+                return;
+            }
         }
 
         /// <summary>

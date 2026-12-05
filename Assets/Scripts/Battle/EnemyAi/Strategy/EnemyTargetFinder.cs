@@ -10,6 +10,7 @@ using EmpireAtWar.Battle.Vision;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 
@@ -35,6 +36,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly IEntityLocator _entityLocator;
         private readonly EnemyGroupForces _group;
         private readonly EnemyRouteSafety _routeSafety;
+        private readonly EnemyTargetCommitment _huntCommitment = new EnemyTargetCommitment();
+        private readonly EnemyTargetCommitment _raidCommitment = new EnemyTargetCommitment();
 
         public EnemyTargetFinder(PlayerSlot owner, IPlayerRoster playerRoster, AiWorldSnapshot worldSnapshot,
             TeamAiPicture teamPicture, HostileIntelModel intel, IVisionService vision, IEntityLocator entityLocator,
@@ -157,14 +160,17 @@ namespace EmpireAtWar.Battle.EnemyAi
             _teamPicture.EnsureRefreshed(now);
             GameEntity closest = null;
             bool closestIsMine = false;
-            bool keepsPrevious = false;
             float closestDistance = float.MaxValue;
+            float previousDistance = 0f;
+            string previousInvalid = RaidTarget == null ? "none" : "removed";
             IReadOnlyList<AiWorldSnapshot.Entry> raidStructures = _worldSnapshot.RaidStructures;
             for (int i = 0; i < raidStructures.Count; i++)
             {
                 AiWorldSnapshot.Entry entry = raidStructures[i];
+                bool isPrevious = ReferenceEquals(entry.Entity, RaidTarget);
                 if (!_playerRoster.IsHostile(_owner.Id, entry.Owner) || entry.Entity.Status.IsDestroyed)
                 {
+                    if (isPrevious) previousInvalid = entry.Entity.Status.IsDestroyed ? "destroyed" : "notHostile";
                     continue;
                 }
 
@@ -173,15 +179,31 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (!_vision.IsVisible(_owner.Id, entry.Entity))
                 {
                     if (!isMine || !_intel.TryGetMine(entry.Id, out HostileSighting known) ||
-                        known.Owner != entry.Owner) continue;
+                        known.Owner != entry.Owner)
+                    {
+                        if (isPrevious) previousInvalid = "notVisible";
+                        continue;
+                    }
                     position = ToVector(known.Position);
                 }
-                if (IsNearHostileBase(position) || _routeSafety.IsDefended(entry.Id, position, now)) continue;
-                if (ReferenceEquals(entry.Entity, RaidTarget) && _routeSafety.GetIonCost(position) == 0f)
-                    keepsPrevious = true;
+                if (IsNearHostileBase(position))
+                {
+                    if (isPrevious) previousInvalid = "nearBase";
+                    continue;
+                }
+                if (_routeSafety.IsDefended(entry.Id, position, now))
+                {
+                    if (isPrevious) previousInvalid = "defended";
+                    continue;
+                }
                 float distance = GetTargetScore(origin, position);
                 // A target the hostile fleet reaches before this one is a race the raid loses.
                 if (HostileReachesFirst(origin, position, now)) distance *= RAID_CONTESTED_SCORE_FACTOR;
+                if (isPrevious)
+                {
+                    previousInvalid = _routeSafety.GetIonCost(position) == 0f ? null : "ionStorm";
+                    previousDistance = distance;
+                }
                 if (closest != null && (closestIsMine && !isMine ||
                     closestIsMine == isMine && distance >= closestDistance))
                 {
@@ -193,9 +215,31 @@ namespace EmpireAtWar.Battle.EnemyAi
                 closestDistance = distance;
             }
 
-            // Preserve an existing raid unless a mining target becomes available.
-            return keepsPrevious && (!closestIsMine || RaidTarget.TryGetFacade(out IMiningFacilityFacade _))
-                ? RaidTarget : closest;
+            // P1 (2026-12-05): through EnemyTargetCommitment; a mining target still replaces any other raid at once.
+            if (previousInvalid == null && closestIsMine && !RaidTarget.TryGetFacade(out IMiningFacilityFacade _))
+                previousInvalid = "mineAvailable";
+            return Commit("raid", _raidCommitment, closest, closestDistance, RaidTarget, previousDistance,
+                previousInvalid, now);
+        }
+
+        /// <summary>
+        /// Picks between <paramref name="current"/> and <paramref name="candidate"/> by <paramref name="commitment"/>
+        /// and records an <c>objectiveSwitch</c> row when the pick changes (P0/P1, 2026-12-05). Costs are squared
+        /// distances (smaller is better); <see cref="EnemyTargetCommitment"/> takes utilities, so they are negated.
+        /// <paramref name="currentInvalid"/> is null while <paramref name="current"/> may be kept.
+        /// </summary>
+        private GameEntity Commit(string domain, EnemyTargetCommitment commitment, GameEntity candidate,
+            float candidateCost, GameEntity current, float currentCost, string currentInvalid, float now)
+        {
+            string currentId = current == null ? null : current.Id.ToString(CultureInfo.InvariantCulture);
+            string selected = commitment.Select(
+                candidate == null ? null : candidate.Id.ToString(CultureInfo.InvariantCulture), -candidateCost,
+                currentId, current == null ? 0f : -currentCost, currentInvalid == null, now, currentInvalid ?? "none");
+            if (commitment.Changed)
+                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "objectiveSwitch", FormattableString.Invariant(
+                    $"domain={domain}; fromId={commitment.LastFromId ?? "none"}; toId={selected ?? "none"}; fromScore={commitment.LastFromScore:F3}; toScore={commitment.LastToScore:F3}; margin={EnemyTargetCommitment.SWITCH_MARGIN:F2}; heldSeconds={commitment.LastHeldSeconds:F1}; cause={commitment.LastCause}"));
+            // An invalid current target with the same id (a replaced entity) still yields the live candidate.
+            return currentInvalid == null && selected == currentId ? current : candidate;
         }
 
         /// <summary>
@@ -211,7 +255,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             PlayerId focus;
             if (closestStation == null)
             {
-                GameEntity closestShip = FindClosestKnownShip(home, BattleClock.CurrentElapsed);
+                // Not FindClosestKnownShip: this read from home must not move the hunt commitment.
+                GameEntity closestShip = ScanKnownShips(home, BattleClock.CurrentElapsed, out _, out _,
+                    out string fleetTargetInvalid);
+                if (fleetTargetInvalid == null) closestShip = FleetTarget;
                 focus = closestShip != null ? closestShip.Owner : PlayerId.None;
             }
             else
@@ -228,36 +275,64 @@ namespace EmpireAtWar.Battle.EnemyAi
             return focus;
         }
 
-        /// <summary>Retains a visible, safe fleet target; otherwise chooses the nearest known ship.</summary>
+        /// <summary>
+        /// The nearest visible, safe known ship through <see cref="EnemyTargetCommitment"/> (P1, 2026-12-05): a valid
+        /// <see cref="FleetTarget"/> stays for the minimum time and yields only past the switch margin.
+        /// </summary>
         internal GameEntity FindClosestKnownShip(Vector3 origin, float now)
+        {
+            GameEntity closest = ScanKnownShips(origin, now, out float closestCost, out float previousCost,
+                out string previousInvalid);
+            return Commit("hunt", _huntCommitment, closest, closestCost, FleetTarget, previousCost, previousInvalid, now);
+        }
+
+        /// <summary>
+        /// The nearest visible, uncloaked known ship by <see cref="GetTargetScore"/> (a cost: smaller is nearer).
+        /// <paramref name="previousInvalid"/> is null while <see cref="FleetTarget"/> is visible and ion-safe,
+        /// else why it is not.
+        /// </summary>
+        private GameEntity ScanKnownShips(Vector3 origin, float now, out float closestCost, out float previousCost,
+            out string previousInvalid)
         {
             _teamPicture.EnsureRefreshed(now);
             GameEntity closest = null;
-            bool keepsPrevious = false;
-            float closestDistance = float.MaxValue;
+            closestCost = float.MaxValue;
+            previousCost = 0f;
+            previousInvalid = FleetTarget == null ? "none" : null;
+            bool previousSeen = false;
             foreach (HostileSighting sighting in _intel.Sightings)
             {
                 if (!sighting.UnitTypeId.IsShip ||
                     _intel.GetConfidence(sighting, now) <= 0f ||
-                    !_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity entity) ||
-                    entity.Status.IsDestroyed || !entity.Status.HasUnits ||
-                    entity.IsCloaked() ||
-                    !_vision.IsVisible(_owner.Id, entity))
+                    !_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity entity))
                 {
                     continue;
                 }
 
-                if (ReferenceEquals(entity, FleetTarget) && _routeSafety.GetIonCost(ToVector(sighting.Position)) == 0f)
-                    keepsPrevious = true;
-                float distance = GetTargetScore(origin, ToVector(sighting.Position));
-                if (distance < closestDistance)
+                bool isPrevious = ReferenceEquals(entity, FleetTarget);
+                string invalid = entity.Status.IsDestroyed || !entity.Status.HasUnits ? "destroyed" :
+                    entity.IsCloaked() ? "cloaked" : !_vision.IsVisible(_owner.Id, entity) ? "notVisible" : null;
+                Vector3 position = ToVector(sighting.Position);
+                if (isPrevious)
+                {
+                    previousSeen = true;
+                    previousInvalid = invalid ?? (_routeSafety.GetIonCost(position) == 0f ? null : "ionStorm");
+                }
+                if (invalid != null) continue;
+
+                float cost = GetTargetScore(origin, position);
+                if (isPrevious) previousCost = cost;
+                if (cost < closestCost)
                 {
                     closest = entity;
-                    closestDistance = distance;
+                    closestCost = cost;
                 }
             }
 
-            return keepsPrevious ? FleetTarget : closest;
+            if (FleetTarget != null && !previousSeen)
+                previousInvalid = _entityLocator.TryGetEntity(FleetTarget.Id, out GameEntity live) &&
+                    ReferenceEquals(live, FleetTarget) ? "noIntel" : "removed";
+            return closest;
         }
 
         internal int CountKnownShips(PlayerId focusEnemy, float now)
