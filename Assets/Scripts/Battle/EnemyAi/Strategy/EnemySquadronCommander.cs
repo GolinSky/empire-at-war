@@ -2,6 +2,7 @@ using EmpireAtWar.Battle.Health;
 using System;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
@@ -79,6 +80,16 @@ namespace EmpireAtWar.Battle.EnemyAi
                                        !_assignments.StationDefense.HasValue;
 
         public bool TryGetSpawnBeacon(out Vector3 position) => _wingPatrol.TryGetSpawnBeacon(out position);
+
+        public bool SetPathfinderTask(Vector3? task) => _wingPatrol.SetPathfinderTask(task);
+
+        public bool TryUsePathfinderShip(IShipEntity ship, out Vector3 staging) =>
+            _wingPatrol.TryUsePathfinderShip(ship, out staging);
+
+        public void ReleasePathfinderShip(string reason) => _wingPatrol.ReleasePathfinderShip(reason);
+
+        public bool TryGetPathfinder(out Vector3 position, out Vector3 task) =>
+            _wingPatrol.TryGetPathfinder(out position, out task);
 
         internal EnemyWingAssignments Assignments => _assignments;
         internal EnemyWingGroupPlanner GroupPlanner => _groupPlanner;
@@ -300,6 +311,12 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return;
             }
 
+            if (squadron == _assignments.PathfinderWing)
+            {
+                _wingPatrol.IssuePathfinderOrder(squadron);
+                return;
+            }
+
             if (_assignments.BomberStrikes.TryGetValue(squadron, out IEntity strike) && !strike.Status.IsDestroyed)
             {
                 AttackWithinCap(squadron, strike);
@@ -383,6 +400,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     EnemyZoneGeometry.IsInZone(group.Zone, squadron.WorldPosition))
                     group.ZoneDeaths.Add(BattleClock.CurrentElapsed);
             if (squadron == _assignments.PatrolWing) _wingPatrol.ReleasePatrolWing("lost");
+            if (squadron == _assignments.PathfinderWing) _wingPatrol.ReleasePathfinder(EnemyWingPatrol.PATHFINDER_LOST);
             _assignments.BomberHolds.Remove(squadron);
             _assignments.BomberStrikes.Remove(squadron);
             _reachedHolds.Remove(squadron);

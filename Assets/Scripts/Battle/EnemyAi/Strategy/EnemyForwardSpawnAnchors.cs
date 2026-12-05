@@ -17,6 +17,9 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// or relay than any own one) without <see cref="DEEP_ESCORT_SHIPS"/> own ships near; for a capital, any unit
     /// without <see cref="CAPITAL_ESCORT_SHIPS"/> own ships near. Ships move away from the known hostile ships' centre,
     /// else from the map centre. A planned attack wave (<see cref="CollectPlannedWave"/>, W68) skips both escort filters.
+    /// P6 (user 2026-12-05): a pathfinder holding its staging point for the same task (within
+    /// <see cref="BEACON_LEAD_RADIUS"/>) leads every other anchor, landed ships included; it skips the deep escort filter
+    /// (it stands there alone by design) but keeps the hostile clearance and the capital escort rule.
     /// </summary>
     public sealed class EnemyForwardSpawnAnchors : IEnemyForwardSpawnAnchors
     {
@@ -32,8 +35,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         public const int WING = 2;
         public const int SHIP = 3;
         public const int STRUCTURE = 4;
+        public const int PATHFINDER = 5;
 
-        private static readonly string[] KINDS = { "landed", "beacon", "wing", "ship", "structure" };
+        private static readonly string[] KINDS = { "landed", "beacon", "wing", "ship", "structure", "pathfinder" };
+        private static readonly Vector3[] NO_LANDED_SHIPS = new Vector3[0];
 
         private readonly AiWorldSnapshot _world;
         private readonly HostileIntelModel _intel;
@@ -65,18 +70,38 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool Collect(Vector3 task, IReadOnlyList<Vector3> landedShips, bool capital,
             List<ForwardSpawnAnchor> anchors, out Vector3 awayFrom)
         {
-            FillPicture(landedShips, out awayFrom);
+            FillPicture(landedShips, task, true, out awayFrom);
             return Select(_picture, task, capital, anchors);
         }
 
         public bool CollectPlannedWave(Vector3 task, IReadOnlyList<Vector3> landedShips,
             List<ForwardSpawnAnchor> anchors, out Vector3 awayFrom)
         {
-            FillPicture(landedShips, out awayFrom);
+            FillPicture(landedShips, task, true, out awayFrom);
             return Select(_picture, task, false, anchors, plannedWave: true);
         }
 
-        private void FillPicture(IReadOnlyList<Vector3> landedShips, out Vector3 awayFrom)
+        public bool IsFarTask(Vector3 task)
+        {
+            FillPicture(NO_LANDED_SHIPS, task, false, out _);
+            return IsFar(_picture, task);
+        }
+
+        /// <summary>
+        /// P6 far task: no anchor that a normal (non-capital) drop would accept stands within
+        /// <see cref="BEACON_LEAD_RADIUS"/> of the task. Battle 145834: ships of every anchor kind spawned more than 2000
+        /// from their rally point (ship 21% … landed 44%). A pathfinder never counts, so it does not end its own task.
+        /// </summary>
+        internal static bool IsFar(AnchorPicture picture, Vector3 task)
+        {
+            foreach ((Vector3 position, int kind) in picture.Candidates)
+                if (kind != PATHFINDER && !IsRejected(picture, position, kind, false, false) &&
+                    EnemyZoneGeometry.PlanarDistanceSquared(position, task) <= BEACON_LEAD_RADIUS * BEACON_LEAD_RADIUS)
+                    return false;
+            return true;
+        }
+
+        private void FillPicture(IReadOnlyList<Vector3> landedShips, Vector3 task, bool withPathfinder, out Vector3 awayFrom)
         {
             _picture.Clear();
             CollectHostileShips(BattleClock.CurrentElapsed);
@@ -84,6 +109,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             CollectHostiles();
             CollectFronts();
 
+            // P6: the pathfinder serves only the task it staged for.
+            if (withPathfinder && _squadrons.TryGetPathfinder(out Vector3 pathfinder, out Vector3 pathfinderTask) &&
+                EnemyZoneGeometry.PlanarDistanceSquared(pathfinderTask, task) <= BEACON_LEAD_RADIUS * BEACON_LEAD_RADIUS)
+                _picture.Candidates.Add((pathfinder, PATHFINDER));
             if (_squadrons.TryGetSpawnBeacon(out Vector3 beacon)) _picture.Candidates.Add((beacon, BEACON));
             IReadOnlyList<AiWorldSnapshot.Entry> owned = _world.GetOwnedUnits(_owner.Id);
             for (int i = 0; i < owned.Count; i++)
@@ -117,7 +146,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < picture.Candidates.Count; i++)
             {
                 (Vector3 position, int kind) = picture.Candidates[i];
-                if (IsRejected(picture, position, capital, plannedWave)) continue;
+                if (IsRejected(picture, position, kind, capital, plannedWave)) continue;
                 ranked.Add((position, kind, EnemyZoneGeometry.PlanarDistanceSquared(position, task)));
             }
 
@@ -131,9 +160,20 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return byDistance != 0 ? byDistance : a.Kind.CompareTo(b.Kind);
             });
             PromoteBeacon(ranked);
+            PromotePathfinder(ranked);
             for (int i = 0; i < ranked.Count && anchors.Count < MAX_ANCHORS; i++)
                 anchors.Add(new ForwardSpawnAnchor(ranked[i].Position, KINDS[ranked[i].Kind]));
             return anchors.Count > 0;
+        }
+
+        /// <summary>P6: the pathfinder holds a staging point picked for this task, so it leads every other anchor.</summary>
+        private static void PromotePathfinder(List<(Vector3 Position, int Kind, float Distance)> ranked)
+        {
+            int pathfinder = ranked.FindIndex(entry => entry.Kind == PATHFINDER);
+            if (pathfinder <= 0) return;
+            var entry = ranked[pathfinder];
+            ranked.RemoveAt(pathfinder);
+            ranked.Insert(0, entry);
         }
 
         /// <summary>The beacon leads only when it stands within <see cref="BEACON_LEAD_RADIUS"/> of the best other anchor.</summary>
@@ -149,14 +189,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             ranked.Insert(0, entry);
         }
 
-        private static bool IsRejected(AnchorPicture picture, Vector3 position, bool capital, bool plannedWave)
+        private static bool IsRejected(AnchorPicture picture, Vector3 position, int kind, bool capital, bool plannedWave)
         {
             foreach (Vector3 hostile in picture.Hostiles)
                 if (EnemyZoneGeometry.PlanarDistanceSquared(hostile, position) <= HOSTILE_CLEAR_RADIUS * HOSTILE_CLEAR_RADIUS) return true;
             if (plannedWave) return false;
             int escorts = CountWithin(picture.OwnShips, position, ESCORT_RADIUS);
             if (capital && escorts < CAPITAL_ESCORT_SHIPS) return true;
-            return IsDeep(picture, position) && escorts < DEEP_ESCORT_SHIPS;
+            return kind != PATHFINDER && IsDeep(picture, position) && escorts < DEEP_ESCORT_SHIPS;
         }
 
         /// <summary>Nearer a hostile station or relay than any own station or relay.</summary>

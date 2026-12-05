@@ -211,7 +211,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     if (isPrevious) previousInvalid = "nearBase";
                     continue;
                 }
-                if (_routeSafety.IsDefended(entry.Id, position, now))
+                if (_routeSafety.IsDefended(entry.Id, position, now, kept: isPrevious))
                 {
                     if (isPrevious) previousInvalid = "defended";
                     continue;

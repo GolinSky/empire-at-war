@@ -28,8 +28,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         public const float RETAIN_SCALE = 0.85f;
 
         private readonly ForceComposition _supported = new ForceComposition();
+        // Last Go/Assemble verdict per zone id from Select, for the switch margin (one evaluator per group).
+        private readonly Dictionary<string, EnemyZoneVerdict> _lastVerdicts = new Dictionary<string, EnemyZoneVerdict>();
 
-        public EnemyZoneAssessment Assess(EnemyZoneObjective zone, ForceComposition force, float commitAdvantage)
+        public EnemyZoneAssessment Assess(EnemyZoneObjective zone, ForceComposition force, float commitAdvantage,
+            EnemyZoneVerdict? previous = null)
         {
             if (zone.IsDenied)
                 return new EnemyZoneAssessment(EnemyZoneVerdict.Deny, 0f, float.PositiveInfinity, 0f, zone.DenyReason);
@@ -44,9 +47,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             float requiredScale = zone.Defenders.IsEmpty ? 0f :
                 force.Value > 0f ? GetRequiredScale(zone, force.Value, advantage * zone.TradeCorrection) :
                 commitAdvantage / Math.Max(advantage, CombatMatchup.MIN_ADVANTAGE);
+            // P1 (battle 132426): near the commit line the verdict flipped Go ↔ Assemble at every evaluation. With the
+            // previous verdict known, a Go stays while a force SWITCH_MARGIN larger would go, and an Assemble turns Go
+            // only when the force would go even SWITCH_MARGIN smaller.
+            float scale = previous == EnemyZoneVerdict.Go ? 1f + EnemyTargetCommitment.SWITCH_MARGIN :
+                previous == EnemyZoneVerdict.Assemble ? 1f / (1f + EnemyTargetCommitment.SWITCH_MARGIN) : 1f;
             bool go = zone.Defenders.IsEmpty || (force.Value > 0f
-                ? Gain(zone, force.Value, advantage * zone.TradeCorrection, 1f) > 0f
-                : advantage >= commitAdvantage);
+                ? Gain(zone, force.Value, advantage * zone.TradeCorrection, scale) > 0f
+                : advantage * scale >= commitAdvantage);
             float score = zone.Priority - Math.Max(0f, requiredScale - 1f) * MISSING_FORCE_COST;
             return new EnemyZoneAssessment(go ? EnemyZoneVerdict.Go : EnemyZoneVerdict.Assemble, advantage,
                 requiredScale, score, go ? "attack gains against the known defenders" : "force too small; assemble");
@@ -90,7 +98,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             float bestScore = float.NegativeInfinity;
             for (int i = 0; i < zones.Count; i++)
             {
-                EnemyZoneAssessment assessment = Assess(zones[i], force, commitAdvantage);
+                EnemyZoneAssessment assessment = Assess(zones[i], force, commitAdvantage,
+                    _lastVerdicts.TryGetValue(zones[i].Id, out EnemyZoneVerdict last) ? last : null);
+                _lastVerdicts[zones[i].Id] = assessment.Verdict;
                 results.Add(assessment);
                 if (assessment.Verdict == EnemyZoneVerdict.Deny) continue;
                 int tier = EnemyZoneRules.GetTier(zones[i], assessment.Verdict, behindOnZones, strongEconomy);

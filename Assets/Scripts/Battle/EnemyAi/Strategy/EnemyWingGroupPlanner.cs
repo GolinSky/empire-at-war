@@ -109,7 +109,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (KeyValuePair<ISquadronFacade, CommandedSquadron> pair in _assignments.Squadrons)
             {
                 if (!EnemyWingAssignments.IsFree(pair.Value) || _assignments.IsGrouped(pair.Key) ||
-                    pair.Key == _assignments.PatrolWing) continue;
+                    pair.Key == _assignments.PatrolWing || pair.Key == _assignments.PathfinderWing) continue;
                 EnemyWingGroup group = pair.Value.Profile.ShipClass == ShipClass.Bomber
                     ? outerGroups.Count > 0 ? outerGroups[0] : centreGroup
                     : SelectGroupWithRoom() ?? centreGroup;

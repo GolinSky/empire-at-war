@@ -1546,6 +1546,8 @@ namespace EmpireAtWar.Tests.Editor
                 PlannedWaveCalls++;
                 return Collect(task, landedShips, false, anchors, out awayFrom);
             }
+
+            public bool IsFarTask(Vector3 task) => false;
         }
 
         private sealed class ForwardShipSpawnPoints : IShipSpawnPoints

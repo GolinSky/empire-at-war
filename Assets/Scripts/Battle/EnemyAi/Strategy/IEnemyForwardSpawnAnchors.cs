@@ -19,5 +19,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <param name="landedShips">Ships placed earlier in this tick, not yet in the world snapshot.</param>
         bool CollectPlannedWave(Vector3 task, IReadOnlyList<Vector3> landedShips,
             List<ForwardSpawnAnchor> anchors, out Vector3 awayFrom);
+
+        /// <summary>P6: no anchor a normal drop would accept stands near <paramref name="task"/>: a pathfinder goes ahead.</summary>
+        bool IsFarTask(Vector3 task);
     }
 }

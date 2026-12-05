@@ -482,7 +482,8 @@ namespace EmpireAtWar.Tests.Editor
                 new BattleAreaService(roster), entities, roster, snapshot);
             patrol.Memory.NextSampleTime = float.PositiveInfinity;
             var orders = new TestOrderService();
-            var patrolShips = new EnemyPatrolShipController(patrol, null, null, entities, orders, owner);
+            var patrolShips = new EnemyPatrolShipController(patrol, null, null, entities, orders, owner,
+                new NoPatrolSquadronCommander(), NoForwardSpawnAnchors.Instance);
             var pressure = new EnemyStationPressureTracker();
             var production = new TestProductionAccess(owner.Id);
             var recovery = new EnemyRecoveryAnchor(zoneSystem, zones, roster, entities, new BattleAreaService(roster),

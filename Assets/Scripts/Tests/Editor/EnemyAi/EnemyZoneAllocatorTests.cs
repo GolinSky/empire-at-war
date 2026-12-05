@@ -421,6 +421,26 @@ namespace EmpireAtWar.Tests.Editor
                 "Far below the defend floor the ships gather instead of dying one by one.");
         }
 
+        // P1d spawn first (user 2026-12-05; battle 132426: 18 ships fed one by one into the attacked centre).
+        [Test]
+        public void Allocate_NewShipsGoFirstToAHeldZoneUnderAttackItsForceDoesNotWin()
+        {
+            EnemyZoneObjective open = Zone("open", priority: 900f);
+            EnemyZoneObjective overrun = Zone("overrun", defenders: 10, held: true, ownStructures: 2);
+            EnemyZoneObjective held = Zone("held", defenders: 1, held: true, ownStructures: 2);
+            var spawnFirst = new EnemyZoneAllocator();
+            var nothingMissing = new EnemyZoneAllocator();
+
+            EnemyZoneObjective strong = Zone("strong", defenders: 10, priority: 900f);
+
+            Allocate(spawnFirst, new[] { open, overrun }, ships: 2);
+            Allocate(nothingMissing, new[] { strong, held }, ships: 4);
+
+            Assert.That(spawnFirst.DeployZone, Is.EqualTo(1), "Reinforcements land at the zone that is losing.");
+            Assert.That(nothingMissing.DeployZone, Is.EqualTo(0),
+                "A held zone its force wins needs none: they gather for the next zone as before.");
+        }
+
         [Test]
         public void Allocate_LeftoverShipJoinsOnlyAForceItKeepsWinning()
         {

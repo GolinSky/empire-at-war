@@ -123,7 +123,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// Known hostile units near the structure plus the armed structures covering it are more than this group
         /// can attack.
         /// </summary>
-        internal bool IsDefended(long entityId, Vector3 position, float now)
+        internal bool IsDefended(long entityId, Vector3 position, float now, bool kept = false)
         {
             if (_teamPicture.TryGetStructureThreat(entityId, out ForceComposition cachedThreat))
                 _objectiveThreat.CopyFrom(cachedThreat);
@@ -134,9 +134,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _teamPicture.BuildKnownFromConfident(_objectiveThreat, _includeDefender);
             }
             _zoneObjectives.AddStaticDefenders(_objectiveThreat, position);
-            return !_objectiveThreat.IsEmpty &&
-                CombatMatchup.Advantage(_group.OwnForce, _objectiveThreat) <
-                EnemyAiDifficultyProfile.Get(_owner.Difficulty).RequiredAttackRatio;
+            // P1 (battle 132426: raid targets held 3.1 s median, 101 switches `defended`): a target already picked
+            // counts as defended only once the group falls SWITCH_MARGIN below the attack ratio.
+            float required = EnemyAiDifficultyProfile.Get(_owner.Difficulty).RequiredAttackRatio *
+                (kept ? 1f - EnemyTargetCommitment.SWITCH_MARGIN : 1f);
+            return !_objectiveThreat.IsEmpty && CombatMatchup.Advantage(_group.OwnForce, _objectiveThreat) < required;
         }
 
         internal float GetIonCost(Vector3 position)

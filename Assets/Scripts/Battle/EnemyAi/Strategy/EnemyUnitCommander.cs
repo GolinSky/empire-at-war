@@ -55,6 +55,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private int _nextGroupIndex;
         private bool _cycleHasPressure;
         private IShipEntity _cyclePatrolShip;
+        private IShipEntity _cyclePathfinderShip;
         private EnemyShipTaskGroup _cyclePrimary;
         private int _cycleBodyCount;
         private int _cycleRallyingCount;
@@ -319,6 +320,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (ship.Owner != _owner.Id) return;
             _ships.Remove(ship);
             if (_cyclePatrolShip == ship) _cyclePatrolShip = null;
+            if (_cyclePathfinderShip == ship) _cyclePathfinderShip = null;
             _zoneExitTargets.Remove(ship);
             HandleWorldChanged();
         }
@@ -367,8 +369,15 @@ namespace EmpireAtWar.Battle.EnemyAi
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             using (PATROL_SELECT_MARKER.Auto())
 #endif
+            {
+                // P6: a far reinforcement rally gets a pathfinder first; the patrol corvette is never taken for it.
+                Vector3? pathfinderRally = ResolveReinforcementRally(out Vector3 rally, out bool defendHome, out _) &&
+                                           !defendHome ? (Vector3?)rally : null;
+                _cyclePathfinderShip = _patrolShips.SelectPathfinder(_ships, pathfinderRally);
+                if (_cyclePathfinderShip != null) _ships.Remove(_cyclePathfinderShip);
                 _cyclePatrolShip = _patrolShips.Select(_ships,
                     _contextBuilder.StationCritical);
+            }
             if (_cyclePatrolShip != null) _ships.Remove(_cyclePatrolShip);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             using (RECONCILE_MARKER.Auto())
@@ -469,6 +478,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 _contextBuilder.TeamCooperation.PublishReservations(_owner.Id, _reservedCaptureObjectives);
                 if (_cyclePatrolShip != null) _ships.Add(_cyclePatrolShip);
+                if (_cyclePathfinderShip != null) _ships.Add(_cyclePathfinderShip);
                 return;
             }
 
@@ -478,7 +488,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             _lastContext.ForgetGone(IsEntityGone);
             EnemyStrategicSnapshot snapshot = _cyclePrimary.Context.Snapshot;
             LastSnapshot = new EnemyStrategicSnapshot(snapshot.VictoryCondition, snapshot.Difficulty,
-                _ships.Count + (_cyclePatrolShip == null ? 0 : 1), snapshot.EnemyShipCount, snapshot.OwnedCapturableZoneCount,
+                _ships.Count + (_cyclePatrolShip == null ? 0 : 1) + (_cyclePathfinderShip == null ? 0 : 1),
+                snapshot.EnemyShipCount, snapshot.OwnedCapturableZoneCount,
                 snapshot.FleetAdvantage, snapshot.BaseThreatRatio, snapshot.HasCaptureTarget,
                 snapshot.HasEnemyBaseTarget, snapshot.HasOwnBase, snapshot.HasThreatenedSite,
                 snapshot.LocalAdvantage, snapshot.HasLocalThreat, snapshot.HasRaidTarget,
@@ -506,10 +517,17 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             if (_contextBuilder.TryFindScuttleShip(_ships, out GameEntity scuttled)) Scuttle(scuttled);
             _contextBuilder.TeamCooperation.PublishReservations(_owner.Id, _reservedCaptureObjectives);
-            if (_cyclePatrolShip != null && _entityLocator.TryGetEntity(_cyclePatrolShip.EntityId, out GameEntity patrolEntity) &&
-                !patrolEntity.Status.IsDestroyed)
+            AddBackIfAlive(_cyclePatrolShip);
+            AddBackIfAlive(_cyclePathfinderShip);
+        }
+
+        /// <summary>The patrol and pathfinder corvettes count as own ships again once the groups are allocated.</summary>
+        private void AddBackIfAlive(IShipEntity ship)
+        {
+            if (ship != null && _entityLocator.TryGetEntity(ship.EntityId, out GameEntity entity) &&
+                !entity.Status.IsDestroyed)
             {
-                _ships.Add(_cyclePatrolShip);
+                _ships.Add(ship);
             }
         }
 

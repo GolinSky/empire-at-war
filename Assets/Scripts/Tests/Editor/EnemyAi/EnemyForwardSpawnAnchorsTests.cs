@@ -119,6 +119,66 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(EnemyForwardSpawnAnchors.Select(_picture, TASK, true, _anchors, plannedWave: true), Is.False);
         }
 
+        // P6: the pathfinder holds a staging point picked for this task, so ships land beside it first.
+        [Test]
+        public void Pathfinder_LeadsLandedShipsAndAnchorsNearerTheTask()
+        {
+            Vector3 landed = new Vector3(0f, 0f, 0f);
+            _picture.Candidates.Add((landed, EnemyForwardSpawnAnchors.LANDED));
+            _picture.OwnShips.Add(landed);
+            Vector3 nearShip = new Vector3(0f, 0f, 1900f);
+            _picture.Candidates.Add((nearShip, EnemyForwardSpawnAnchors.SHIP));
+            Vector3 pathfinder = new Vector3(400f, 0f, 1200f);
+            _picture.Candidates.Add((pathfinder, EnemyForwardSpawnAnchors.PATHFINDER));
+
+            Assert.That(Select(capital: false), Is.True);
+            Assert.That(_anchors[0].Position, Is.EqualTo(pathfinder));
+            Assert.That(_anchors[0].Kind, Is.EqualTo("pathfinder"), "Deployment rows show anchor=pathfinder.");
+            Assert.That(_anchors[1].Position, Is.EqualTo(landed));
+        }
+
+        [Test]
+        public void Pathfinder_WithAKnownHostileNearIsRejectedLikeOtherAnchors()
+        {
+            Vector3 pathfinder = new Vector3(0f, 0f, 1500f);
+            _picture.Candidates.Add((pathfinder, EnemyForwardSpawnAnchors.PATHFINDER));
+            _picture.Hostiles.Add(pathfinder +
+                new Vector3(EnemyForwardSpawnAnchors.HOSTILE_CLEAR_RADIUS * 0.5f, 0f, 0f));
+
+            Assert.That(Select(capital: false), Is.False);
+        }
+
+        // The pathfinder stands alone by design: no deep escort filter. The capital escort rule stays.
+        [Test]
+        public void Pathfinder_SkipsTheDeepEscortFilterButNotTheCapitalOne()
+        {
+            _picture.HostileFronts.Clear();
+            _picture.HostileFronts.Add(new Vector3(0f, 0f, 3000f));
+            Vector3 deepPathfinder = new Vector3(0f, 0f, 2000f);
+            _picture.Candidates.Add((deepPathfinder, EnemyForwardSpawnAnchors.PATHFINDER));
+
+            Assert.That(Select(capital: false), Is.True);
+            Assert.That(Select(capital: true), Is.False);
+        }
+
+        [Test]
+        public void FarTask_OnlyWithoutAnAcceptedAnchorNearIt()
+        {
+            Vector3 farWing = TASK + new Vector3(0f, 0f, -2.5f * EnemyForwardSpawnAnchors.BEACON_LEAD_RADIUS);
+            _picture.Candidates.Add((farWing, EnemyForwardSpawnAnchors.WING));
+            Vector3 pathfinder = TASK + new Vector3(100f, 0f, 0f);
+            _picture.Candidates.Add((pathfinder, EnemyForwardSpawnAnchors.PATHFINDER));
+            Assert.That(EnemyForwardSpawnAnchors.IsFar(_picture, TASK), Is.True,
+                "A pathfinder never ends its own task.");
+
+            Vector3 nearWing = TASK + new Vector3(0f, 0f, -0.5f * EnemyForwardSpawnAnchors.BEACON_LEAD_RADIUS);
+            _picture.Candidates.Add((nearWing, EnemyForwardSpawnAnchors.WING));
+            Assert.That(EnemyForwardSpawnAnchors.IsFar(_picture, TASK), Is.False);
+
+            _picture.Hostiles.Add(nearWing);
+            Assert.That(EnemyForwardSpawnAnchors.IsFar(_picture, TASK), Is.True, "A rejected anchor does not count.");
+        }
+
         private bool Select(bool capital) =>
             EnemyForwardSpawnAnchors.Select(_picture, TASK, capital, _anchors);
     }

@@ -21,5 +21,8 @@ namespace EmpireAtWar.Tests.Editor
         public bool CollectPlannedWave(Vector3 task, IReadOnlyList<Vector3> landedShips,
             List<ForwardSpawnAnchor> anchors, out Vector3 awayFrom) =>
             Collect(task, landedShips, false, anchors, out awayFrom);
+
+        /// <summary>No anchor anywhere: every task is far.</summary>
+        public bool IsFarTask(Vector3 task) => true;
     }
 }

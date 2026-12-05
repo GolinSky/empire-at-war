@@ -35,6 +35,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyZoneEvaluator _evaluator = new EnemyZoneEvaluator();
         private readonly ForceComposition _hostileReference = new ForceComposition();
         private readonly ForceComposition _withAllies = new ForceComposition();
+        private readonly ForceComposition _allies = new ForceComposition();
         private readonly ForceComposition _reinforcement = new ForceComposition();
         private readonly List<float> _arrivals = new List<float>();
         private readonly List<string> _reservationIds = new List<string>();
@@ -72,8 +73,6 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             Observe(collector, now);
             _picture.BuildKnownFromConfident(_hostileReference, _includeHostileShip);
-            _withAllies.CopyFrom(ownFleet);
-            _picture.Cooperation.AddAvailableAlliedStrength(_withAllies, _owner, now);
             IReadOnlyList<EnemyZoneObjective> zones = collector.Objectives;
             for (int area = 0; area < zones.Count; area++)
             {
@@ -92,10 +91,24 @@ namespace EmpireAtWar.Battle.EnemyAi
                     _caution.GetLosses(zone.Id, now) / Mathf.Max(1f, ownFleet.Value), spawnNear,
                     GetArmadaDistance(centre), rateReach(centre));
                 bool important = zone.IsCentre || zone.WorthShare >= EnemyZoneCaution.IMPORTANT_WORTH_SHARE;
+                // P2: only allied forces that reach this zone in the reach window help here.
+                _allies.Clear();
+                _picture.Cooperation.AddAvailableAlliedStrength(_allies, _owner, centre, now);
+                _withAllies.CopyFrom(ownFleet);
+                _withAllies.Add(_allies);
+                // P1d (user 2026-12-05): at a held zone under attack those allies fight beside the zone's support, so
+                // the allocator sends only the ships still missing.
+                if (zone.IsHeldUnderAttack) zone.OwnSupport.Add(_allies);
                 bool gainsWithAlly = zone.IsDenied || _evaluator.Assess(zone, _withAllies,
                     EnemyZoneEvaluator.COMMIT_ADVANTAGE).Verdict == EnemyZoneVerdict.Go;
-                EnemyZonePlan plan = _caution.IsSkipped(zone.Id, now) && !zone.IsHeld ? EnemyZonePlan.Skip :
-                    EnemyZoneRules.SelectPlan(level, failures, retakes, zone.IsHeld, important, gainsWithAlly, spawnNear);
+                bool soloAssembles = !zone.IsDenied && _evaluator.Assess(zone, ownFleet,
+                    EnemyZoneEvaluator.COMMIT_ADVANTAGE).Verdict == EnemyZoneVerdict.Assemble;
+                // P2b: a skipped centre is tried again once an ally can make the attack a gain.
+                bool joint = zone.IsCentre && soloAssembles && gainsWithAlly;
+                EnemyZonePlan plan = _caution.IsSkipped(zone.Id, now) && !zone.IsHeld && !joint
+                    ? EnemyZonePlan.Skip
+                    : EnemyZoneRules.SelectPlan(level, failures, retakes, zone.IsHeld, important, gainsWithAlly, spawnNear,
+                        zone.IsCentre, soloAssembles);
                 if (plan == EnemyZonePlan.Skip && !_caution.IsSkipped(zone.Id, now)) _caution.Skip(zone.Id, now);
                 zone.SetPlan(plan, level);
             }

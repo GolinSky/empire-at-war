@@ -37,6 +37,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal ISquadronFacade Scout { get; set; }
         internal Vector3 ScoutTarget { get; set; }
         internal ISquadronFacade PatrolWing { get; set; }
+        /// <summary>P6: the wing holding a staging point near a far task; null when none.</summary>
+        internal ISquadronFacade PathfinderWing { get; set; }
 
         internal Vector3? StationDefense { get; set; }
         internal Vector3? ZoneScoutTarget { get; set; }

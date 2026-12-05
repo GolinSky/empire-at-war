@@ -54,6 +54,28 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(result.Verdict, Is.EqualTo(EnemyZoneVerdict.Go));
         }
 
+        // P1 (battle 132426): near the commit line the same zone flipped Go ↔ Assemble at every evaluation.
+        [Test]
+        public void Assess_PreviousVerdictHoldsInsideTheSwitchMargin()
+        {
+            EnemyZoneObjective zone = Zone("a");
+            AddShips(zone.Defenders, 2);
+            ForceComposition force = Force(2);
+            float advantage = CombatMatchup.Advantage(force, zone.Defenders);
+            var evaluator = new EnemyZoneEvaluator();
+            float justBelow = advantage * 0.95f;
+            float justAbove = advantage * 1.05f;
+
+            Assert.That(evaluator.Assess(zone, force, justBelow).Verdict, Is.EqualTo(EnemyZoneVerdict.Go));
+            Assert.That(evaluator.Assess(zone, force, justBelow, EnemyZoneVerdict.Assemble).Verdict,
+                Is.EqualTo(EnemyZoneVerdict.Assemble), "An Assemble turns Go only past the margin.");
+            Assert.That(evaluator.Assess(zone, force, justAbove).Verdict, Is.EqualTo(EnemyZoneVerdict.Assemble));
+            Assert.That(evaluator.Assess(zone, force, justAbove, EnemyZoneVerdict.Go).Verdict,
+                Is.EqualTo(EnemyZoneVerdict.Go), "A Go stays inside the margin.");
+            Assert.That(evaluator.Assess(zone, force, advantage * 2f, EnemyZoneVerdict.Go).Verdict,
+                Is.EqualTo(EnemyZoneVerdict.Assemble), "Far past the margin a Go turns Assemble.");
+        }
+
         [Test]
         public void Select_DeniedZoneIsNeverChosen()
         {

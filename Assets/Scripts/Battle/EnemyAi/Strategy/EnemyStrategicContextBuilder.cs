@@ -803,10 +803,15 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (ships != null && preferStrategicObjectives)
             {
                 // Allied main forces aimed at the same enemy attack together once their summed strength passes.
+                // P2: a force that pulls back or recovers is no help to allies; allies count it only where its
+                // slowest ship arrives within the reach window.
+                float slowest = float.PositiveInfinity;
+                for (int i = 0; i < ownShips.Count; i++)
+                    if (ownShips[i].NavigationSpeed > 0f) slowest = Mathf.Min(slowest, ownShips[i].NavigationSpeed);
                 _teamPicture.Cooperation.PublishStrike(self, _group.OwnForce, focusEnemy, origin,
-                    !_stationPressure.HasPressure, now);
+                    !_stationPressure.HasPressure && !_recovery.IsActive && !IsRetreating(ownShips), now, slowest);
                 _combinedStrikeForce.CopyFrom(_group.OwnForce);
-                _teamPicture.Cooperation.AddAlliedStrikeStrength(_combinedStrikeForce, self, focusEnemy, now);
+                _teamPicture.Cooperation.AddAlliedStrikeStrength(_combinedStrikeForce, self, focusEnemy, origin, now);
                 strikeForce = _combinedStrikeForce;
             }
             // Zones are rated for the force that would go: the main force counts allied strike strength.

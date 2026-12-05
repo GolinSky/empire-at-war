@@ -178,7 +178,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             AssignLeftovers(zones, ships, distance, assignment);
-            SelectDeployZone(assignment);
+            SelectDeployZone(zones, ships, assignment);
         }
 
         // The zone's force with this ship added is a Go. A zone with no armed hostile, and every zone in the late-game
@@ -318,8 +318,21 @@ namespace EmpireAtWar.Battle.EnemyAi
             return float.IsPositiveInfinity(nearest) ? 0f : nearest;
         }
 
-        private void SelectDeployZone(List<int> assignment)
+        private void SelectDeployZone(IReadOnlyList<EnemyZoneObjective> zones, IReadOnlyList<ForceComposition> ships,
+            List<int> assignment)
         {
+            // P1d spawn first (user 2026-12-05): new ships go to a held zone under attack its force does not yet win,
+            // before field ships are pulled from their tasks for it.
+            for (int zone = 0; zone < zones.Count; zone++)
+            {
+                if (!zones[zone].IsHeldUnderAttack) continue;
+                _force.Clear();
+                for (int ship = 0; ship < ships.Count; ship++)
+                    if (assignment[ship] == zone) _force.Add(ships[ship]);
+                if (IsGo(zones[zone], _force)) continue;
+                DeployZone = zone;
+                return;
+            }
             DeployZone = GatherZone;
             if (DeployZone != RESERVE) return;
             for (int zone = 0; zone < _served.Count; zone++)

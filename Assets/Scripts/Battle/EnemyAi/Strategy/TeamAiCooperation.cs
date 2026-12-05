@@ -64,8 +64,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool IsReservedBy(PlayerId player, string objectiveId) =>
             _reservations.TryGetValue(player, out HashSet<string> own) && own.Contains(objectiveId);
 
+        /// <param name="available">False under station pressure and while the force retreats or recovers.</param>
+        /// <param name="speed">Speed of the force's slowest ship: allies count it only where it arrives in time.</param>
         public void PublishStrike(PlayerId player, ForceComposition force, PlayerId focusEnemy, Vector3 center,
-            bool available, float now)
+            bool available, float now, float speed = float.PositiveInfinity)
         {
             if (!_strikes.TryGetValue(player, out Strike strike))
             {
@@ -77,26 +79,48 @@ namespace EmpireAtWar.Battle.EnemyAi
             strike.Center = center;
             strike.Available = available;
             strike.PublishedAt = now;
+            strike.Speed = speed;
         }
 
-        /// <summary>Adds every other ally's fresh, available main force aimed at the same focus enemy.</summary>
-        public void AddAlliedStrikeStrength(ForceComposition target, PlayerId player, PlayerId focusEnemy, float now)
+        /// <summary>
+        /// Adds every other ally's fresh, available main force aimed at the same focus enemy that reaches
+        /// <paramref name="area"/> within the reach window.
+        /// </summary>
+        public void AddAlliedStrikeStrength(ForceComposition target, PlayerId player, PlayerId focusEnemy,
+            Vector3 area, float now)
         {
             if (focusEnemy.IsNone) return;
             foreach (KeyValuePair<PlayerId, Strike> pair in _strikes)
             {
                 Strike strike = pair.Value;
-                if (pair.Key == player || !strike.Available || strike.FocusEnemy != focusEnemy ||
-                    now - strike.PublishedAt > STALE_SECONDS) continue;
+                if (pair.Key == player || strike.FocusEnemy != focusEnemy || !IsAvailable(strike, now) ||
+                    !CanArrive(strike, area)) continue;
                 target.Add(strike.Force);
             }
         }
 
-        /// <summary>Adds every other ally's fresh, available main force whatever its focus: they meet an armada together.</summary>
-        public void AddAvailableAlliedStrength(ForceComposition target, PlayerId player, float now)
+        /// <summary>
+        /// Adds every other ally's fresh, available main force whatever its focus that reaches <paramref name="area"/>
+        /// within the reach window: they meet an armada together.
+        /// </summary>
+        public void AddAvailableAlliedStrength(ForceComposition target, PlayerId player, Vector3 area, float now)
         {
             foreach (KeyValuePair<PlayerId, Strike> pair in _strikes)
-                if (pair.Key != player && IsAvailable(pair.Value, now)) target.Add(pair.Value.Force);
+                if (pair.Key != player && IsAvailable(pair.Value, now) && CanArrive(pair.Value, area))
+                    target.Add(pair.Value.Force);
+        }
+
+        /// <summary>
+        /// P2 (audit C6): an ally's force helps only where it can be within the reach window
+        /// (<see cref="EnemyFleetRating.REACH_WINDOW_SECONDS"/>); before, a far force counted everywhere.
+        /// </summary>
+        private static bool CanArrive(Strike strike, Vector3 area)
+        {
+            Vector3 offset = area - strike.Center;
+            offset.y = 0f;
+            float reach = strike.Speed * EnemyFleetRating.REACH_WINDOW_SECONDS +
+                EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS;
+            return offset.sqrMagnitude <= reach * reach;
         }
 
         /// <summary>
@@ -441,7 +465,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (request.Attackers.IsEmpty) return true;
             _combined.CopyFrom(request.Defenders);
             foreach (KeyValuePair<PlayerId, Strike> pair in _strikes)
-                if (pair.Key != requester && IsAvailable(pair.Value, now)) _combined.Add(pair.Value.Force);
+                if (pair.Key != requester && IsAvailable(pair.Value, now) && CanArrive(pair.Value, request.Station))
+                    _combined.Add(pair.Value.Force);
             return CombatMatchup.Advantage(_combined, request.Attackers) >= minimumAdvantage;
         }
 
@@ -465,6 +490,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             public Vector3 Center;
             public bool Available;
             public float PublishedAt;
+            public float Speed = float.PositiveInfinity;
         }
 
         private sealed class TeamAssault

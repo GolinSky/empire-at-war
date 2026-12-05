@@ -81,8 +81,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         /// <param name="gainsWithAlly">The own fleet with the available allied main forces takes the zone with gain.</param>
         public static EnemyZonePlan SelectPlan(float level, int failures, int retakes, bool held, bool important,
-            bool gainsWithAlly, bool hostileSpawnNear)
+            bool gainsWithAlly, bool hostileSpawnNear, bool isCentre = false, bool soloAssembles = false)
         {
+            // P2b (battles 132426, 145834: the allied AIs attacked the centre one after the other, never together): a
+            // centre the fleet alone cannot take but takes with an ally that can arrive goes with the ally at once,
+            // without waiting for failures (each AI counted its own, so the joint plan never came in the same window).
+            if (!held && isCentre && soloAssembles && gainsWithAlly) return EnemyZonePlan.AllyCombined;
             if (!held && (failures >= SKIP_FAILURES || level >= SKIP_LEVEL || failures > 0 && !gainsWithAlly))
                 return EnemyZonePlan.Skip;
             if (failures >= COMBINED_FAILURES && important) return EnemyZonePlan.AllyCombined;

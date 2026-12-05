@@ -1,4 +1,5 @@
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
 
 namespace EmpireAtWar.Battle.EnemyAi
@@ -24,5 +25,20 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>A patrol wing is wanted but none is free: production buys one outside the wing cap.</summary>
         bool NeedsPatrolWing { get; }
+
+        /// <summary>
+        /// P6: the far task a pathfinder stages for; null releases it. Takes a free fighter or interceptor wing at once
+        /// unless a corvette already serves. True when a wing serves the task.
+        /// </summary>
+        bool SetPathfinderTask(UnityEngine.Vector3? task);
+
+        /// <summary>P6: no free wing; the cheapest corvette is the pathfinder. False while no staging point is safe.</summary>
+        bool TryUsePathfinderShip(IShipEntity ship, out UnityEngine.Vector3 staging);
+
+        /// <summary>P6: the corvette pathfinder leaves the task; <c>"lost"</c> makes the next one a replacement.</summary>
+        void ReleasePathfinderShip(string reason);
+
+        /// <summary>P6: the pathfinder holds its staging point; ships bought for <paramref name="task"/> spawn beside it.</summary>
+        bool TryGetPathfinder(out UnityEngine.Vector3 position, out UnityEngine.Vector3 task);
     }
 }

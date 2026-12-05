@@ -2,10 +2,12 @@ using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using UnityEngine;
+using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {
@@ -82,6 +84,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         // P0 telemetry: the gather point's source (lastStand, zone:<id>, home) and since when.
         private string _gatherId;
         private float _gatherSince;
+        // P1: the zone reinforcements gather for, held through its commitment (battle 145834: 43/40/78 early switches).
+        private readonly EnemyTargetCommitment _gatherCommitment = new EnemyTargetCommitment();
+        /// <summary>P1d (user 2026-12-05): a hostile station below this hull share keeps its siege.</summary>
+        private const float SIEGE_COMMITTED_HULL = 0.5f;
+        private string _gatherZoneId;
 
         public IReadOnlyList<EnemyShipTaskGroup> Groups => _groups;
         /// <summary>Where the reserve gathers; new ships are sent here. Null before the first allocation.</summary>
@@ -211,6 +218,15 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (stationPressure)
                     for (int i = 0; i < _assignment.Count; i++)
                         if (_assignment[i] != _current[i]) _assignment[i] = EnemyZoneAllocator.RESERVE;
+                // P1d (user 2026-12-05): a siege that has the hostile station below half hull, or still wins, goes on;
+                // a zone under attack gets new ships and zone forces, never the sieging main force.
+                if (IsSiegeCommitted())
+                {
+                    _recall = "siege";
+                    for (int i = 0; i < _assignment.Count; i++)
+                        if (_current[i] == EnemyZoneAllocator.RESERVE && _reserve.Ships.Contains(_poolShips[i]))
+                            _assignment[i] = EnemyZoneAllocator.RESERVE;
+                }
                 // A lost station or a last stand: every force comes home and the fleet gathers before it moves again.
                 if (turtle || lastStand)
                 {
@@ -235,7 +251,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
                 ParkEmptyZoneGroups();
                 SetZoneGuardPoints(zones, home);
-                int gather = _allocator.GatherZone;
+                int gather = SelectGatherZone(zones, _allocator.GatherZone, now);
                 // Weak phase: reinforcements gather near the zone the pool attacks.
                 if (gather == EnemyZoneAllocator.RESERVE && _assignment.Contains(_allocator.WeakTarget))
                     gather = _allocator.WeakTarget;
@@ -274,6 +290,41 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// P0 telemetry (2026-12-05): a new gather source adds a <c>domain=gather</c> row. No score or commitment
         /// applies here yet, so those fields read <c>na</c>.
         /// </summary>
+        /// <summary>
+        /// P1 (battle 145834: gather switched early 43/40/78 times per AI): the allocator's gather zone, the first zone
+        /// it cannot fill this cycle, through <see cref="EnemyTargetCommitment"/>. The kept zone stays while it is
+        /// still an unfilled, unheld, open zone; only then does the allocator's new pick take over.
+        /// </summary>
+        internal int SelectGatherZone(IReadOnlyList<EnemyZoneObjective> zones, int candidate, float now)
+        {
+            int current = EnemyZoneAllocator.RESERVE;
+            for (int zone = 0; zone < zones.Count; zone++)
+                if (zones[zone].Id == _gatherZoneId) current = zone;
+            string invalid = _gatherZoneId == null ? "none" : current == EnemyZoneAllocator.RESERVE ? "gone" :
+                zones[current].IsHeld ? "held" : zones[current].IsDenied ? "denied" :
+                _blockedZoneIds.Contains(_gatherZoneId) ? "blocked" : _assignment.Contains(current) ? "served" : null;
+            // Equal scores: the allocator's order is no score, so a valid kept zone is never "beaten".
+            string selected = _gatherCommitment.Select(
+                candidate == EnemyZoneAllocator.RESERVE ? null : zones[candidate].Id, 0f,
+                _gatherZoneId, 0f, invalid == null, now, invalid ?? "none");
+            _gatherZoneId = selected;
+            return selected == null ? EnemyZoneAllocator.RESERVE :
+                invalid == null && selected == zones[current].Id ? current : candidate;
+        }
+
+        /// <summary>
+        /// P1d: the main force assaults a hostile station that is below half its hull, or its assault gate still holds
+        /// (it wins). Battle-log case: the AI nearly killed a station, then turned back to save a zone with money to spare.
+        /// </summary>
+        private bool IsSiegeCommitted()
+        {
+            EnemyStrategicContext context = _reserve.Context;
+            if (context == null || _reserve.Decision.State != EnemyStrategicState.AssaultBase) return false;
+            GameEntity station = context.EnemyBaseTarget;
+            if (station == null || station.Status.IsDestroyed) return false;
+            return station.Health().HullPercentage < SIEGE_COMMITTED_HULL || context.Snapshot.CanAssaultBase;
+        }
+
         private void NoteGatherSwitch(string gatherId, string cause, float now)
         {
             if (gatherId == _gatherId) return;

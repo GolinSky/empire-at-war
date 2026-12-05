@@ -115,7 +115,7 @@ namespace EmpireAtWar.Tests.Editor
                 PlayerSlot owner = TestPlayers.CreateDuel().Get(TestPlayers.Enemy);
                 var patrol = new EnemyPatrolService(new TeamIntelRegistry(), owner, null, null,
                     Array.Empty<ICaptureSiteDirectory>(), null, null, locator, null, new AiWorldSnapshot(locator));
-                var controller = new EnemyPatrolShipController(patrol, null, faction, locator, null, owner);
+                var controller = new EnemyPatrolShipController(patrol, null, faction, locator, null, owner, null, null);
                 BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
                 var selected = (IShipEntity)typeof(EnemyPatrolShipController).GetMethod("FindCheapest", flags)
                     .Invoke(controller, new object[] { ships });
@@ -1314,7 +1314,48 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
-[TestCase(0, 100f, true)]
+// P1 (battle 132426: raid targets held 3.1 s median, 101 switches `defended`).
+        [Test]
+        public void RaidDefense_AKeptTargetIsDefendedOnlyPastTheSwitchMargin()
+        {
+            PlayerRoster roster = TestPlayers.CreateDuel();
+            PlayerSlot owner = roster.Get(TestPlayers.Enemy);
+            var catalog = new UnitCombatProfileCatalog(null, null, null, null);
+            float[] damage = Enumerable.Repeat(10f, ForceComposition.ClassSlots).ToArray();
+            var profile = new UnitCombatProfile(ShipClass.Capital, 100f, 0f,
+                damage, damage, new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
+            ((Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
+                .GetField("_profiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog))
+                .Add(UnitTypeId.Ship(ShipType.Venator), profile);
+            var registry = new TeamIntelRegistry();
+            registry.Get(owner.Team).Report(new HostileSighting(1, UnitTypeId.Ship(ShipType.Venator),
+                TestPlayers.Human, new FormationPoint(100f, 0f), 100f, 0f, 1f, 0f));
+            var builder = CreateContextBuilder(null, null, Array.Empty<IEnemyCaptureObjectiveSource>(), new EntityLocator(),
+                null, roster, catalog, registry, new VisionService(roster, false, () => 0f),
+                owner, null, new TestHazards(), null, null, new EnemyStationPressureTracker(), CreateRecovery(roster));
+            var threat = new ForceComposition();
+            threat.Add(profile, 100f, 0f, 1f);
+            float required = EnemyAiDifficultyProfile.Get(owner.Difficulty).RequiredAttackRatio;
+            float target = required * (1f - EnemyTargetCommitment.SWITCH_MARGIN * 0.5f);
+            // Own hull for an advantage halfway inside the margin (advantage grows with own hull).
+            float low = 1f, high = 10000f;
+            var own = new ForceComposition();
+            for (int step = 0; step < 40; step++)
+            {
+                float middle = 0.5f * (low + high);
+                own.Clear();
+                own.Add(profile, middle, 0f, 1f);
+                if (CombatMatchup.Advantage(own, threat) < target) low = middle; else high = middle;
+            }
+            builder.Group.OwnForce.Clear();
+            builder.Group.OwnForce.Add(profile, high, 0f, 1f);
+
+            Assert.That(builder.RouteSafety.IsDefended(0L, Vector3.zero, 0f), Is.True, "A new target is defended.");
+            Assert.That(builder.RouteSafety.IsDefended(0L, Vector3.zero, 0f, kept: true), Is.False,
+                "The picked target is kept inside the margin.");
+        }
+
+        [TestCase(0, 100f, true)]
         [TestCase(3, 100f, false)]
         [TestCase(0, 2000f, false)]
         public void RaidDefense_UsesLocalCombatStrengthInsteadOfAnyShipPresence(
@@ -4067,6 +4108,36 @@ namespace EmpireAtWar.Tests.Editor
                 new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance), orders,
                 UnlimitedFocusFireSlots.Instance, TestHitAndRunSettings.OFF);
             return (planner, builder, orders, weak, strong, second);
+        }
+
+        // P1 (battle 145834): the gather zone was the allocator's first unfilled zone, re-picked every cycle.
+        [Test]
+        public void GatherZone_IsKeptWhileItStaysOpenAndUnfilled()
+        {
+            PlayerRoster roster = TestPlayers.CreateDuel();
+            EnemyStrategicContextBuilder builder = CaptureBuilder(roster, new ZoneSource(roster),
+                new SiteSource(), new TestHazards());
+            FakeOrderService orders = new FakeOrderService();
+            var planner = new EnemyShipTaskGroupPlanner(builder, new EnemyStrategicDecisionModel(),
+                new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance), orders,
+                UnlimitedFocusFireSlots.Instance, TestHitAndRunSettings.OFF);
+            EnemyZoneObjective Zone(string id, bool held = false)
+            {
+                var zone = new EnemyZoneObjective();
+                zone.Reset(id, false, false, 500f, 30f, 0, null, isHeld: held);
+                return zone;
+            }
+            var zones = new List<EnemyZoneObjective> { Zone("a"), Zone("b") };
+            float hold = EnemyTargetCommitment.MIN_TARGET_SECONDS;
+
+            Assert.That(planner.SelectGatherZone(zones, 0, 0f), Is.EqualTo(0));
+            Assert.That(planner.SelectGatherZone(zones, 1, hold * 3f), Is.EqualTo(0),
+                "The allocator's new first unfilled zone does not replace an open kept one.");
+
+            zones[0] = Zone("a", held: true);
+            Assert.That(planner.SelectGatherZone(zones, 1, hold * 3f + 1f), Is.EqualTo(1),
+                "A gather zone the team took is replaced at once.");
+            Assert.That(planner.SelectGatherZone(zones, EnemyZoneAllocator.RESERVE, hold * 4f), Is.EqualTo(1));
         }
 
         [Test]

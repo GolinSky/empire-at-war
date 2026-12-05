@@ -2,6 +2,7 @@ using EmpireAtWar.Battle.Flow;
 using System;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
@@ -13,11 +14,12 @@ using static EmpireAtWar.Battle.Navigation.FormationConversion;
 namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
-    /// <see cref="EnemySquadronCommander"/>'s roaming wings: the patrol wing with its spawn beacon, and the scout.
+    /// <see cref="EnemySquadronCommander"/>'s roaming wings: the patrol wing with its spawn beacon, the scout, and the
+    /// P6 pathfinder (a wing, or the ship side's corvette) holding a staging point near a far task.
     /// </summary>
     internal sealed class EnemyWingPatrol
     {
-        /// <summary>Group A gives one wing to the patrol only while it keeps more than this many.</summary>
+        /// <summary>Group A gives one wing to the patrol or the pathfinder only while it keeps more than this many.</summary>
         private const int PATROL_SPARE_GROUP_WINGS = 4;
         /// <summary>The patrol wing reacts to hostile ships this close (its vision plus known intel).</summary>
         private const float PATROL_SIGHT_RADIUS = 1200f;
@@ -26,6 +28,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         private const float BEACON_SHIP_CLEARANCE = 1200f;
         private const float BEACON_HOLD_SECONDS = 60f;
         private const float BEACON_ARRIVED_RADIUS = 150f;
+        /// <summary>P6 telemetry: the pathfinder died; the next unit sent for the task is its replacement.</summary>
+        internal const string PATHFINDER_LOST = "lost";
+        private const string PATHFINDER_WING = "wing";
+        private const string PATHFINDER_CORVETTE = "corvette";
 
         private readonly EnemyWingAssignments _assignments;
         private readonly PlayerSlot _owner;
@@ -42,6 +48,16 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly List<Vector3> _seenShips = new List<Vector3>();
         private Vector3? _beacon;
         private float _beaconUntil;
+        // P6 pathfinder: the far task, the staging point held for it, and the corvette when no wing serves.
+        private Vector3? _pathfinderTask;
+        private Vector3? _pathfinderStaging;
+        private float _pathfinderStagingUntil;
+        private IShipEntity _pathfinderShip;
+        // The unit and point of the last "sent" row: a re-search that keeps both is no new trip.
+        private long _sentUnit;
+        private Vector3 _sentPoint;
+        private bool _pathfinderArrived;
+        private bool _pathfinderLost;
 
         internal EnemyWingPatrol(
             EnemyWingAssignments assignments,
@@ -89,24 +105,40 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return;
             }
             if (_assignments.PatrolWing != null) return;
+            if (TryTakeFreeWing(out ISquadronFacade wing, out string source)) AssignPatrolWing(wing, source);
+        }
+
+        /// <summary>
+        /// A free ungrouped fighter or interceptor wing (a purchase made for it), else a spare wing of group A while it
+        /// keeps more than <see cref="PATROL_SPARE_GROUP_WINGS"/>. The patrol and the pathfinder (P6) pick alike.
+        /// </summary>
+        private bool TryTakeFreeWing(out ISquadronFacade wing, out string source)
+        {
             Dictionary<ISquadronFacade, CommandedSquadron> squadrons = _assignments.Squadrons;
             foreach (KeyValuePair<ISquadronFacade, CommandedSquadron> pair in squadrons)
                 if (EnemyWingAssignments.IsFree(pair.Value) && !pair.Value.IsHangarLaunched &&
-                    !_assignments.IsGrouped(pair.Key) && IsPatrolClass(pair.Value.Profile.ShipClass))
+                    !_assignments.IsGrouped(pair.Key) && IsPatrolClass(pair.Value.Profile.ShipClass) &&
+                    pair.Key != _assignments.PatrolWing && pair.Key != _assignments.PathfinderWing)
                 {
-                    AssignPatrolWing(pair.Key, "free");
-                    return;
+                    wing = pair.Key;
+                    source = "free";
+                    return true;
                 }
             EnemyWingGroup centreGroup = _assignments.CentreGroup;
-            if (centreGroup.Members.Count <= PATROL_SPARE_GROUP_WINGS) return;
-            for (int i = centreGroup.Members.Count - 1; i >= 0; i--)
+            if (centreGroup.Members.Count > PATROL_SPARE_GROUP_WINGS)
             {
-                ISquadronFacade wing = centreGroup.Members[i];
-                if (squadrons[wing].IsHangarLaunched || !IsPatrolClass(squadrons[wing].Profile.ShipClass)) continue;
-                centreGroup.Members.RemoveAt(i);
-                AssignPatrolWing(wing, "groupA");
-                return;
+                for (int i = centreGroup.Members.Count - 1; i >= 0; i--)
+                {
+                    wing = centreGroup.Members[i];
+                    if (squadrons[wing].IsHangarLaunched || !IsPatrolClass(squadrons[wing].Profile.ShipClass)) continue;
+                    centreGroup.Members.RemoveAt(i);
+                    source = "groupA";
+                    return true;
+                }
             }
+            wing = null;
+            source = null;
+            return false;
         }
 
         internal void ReleasePatrolWing(string reason)
@@ -118,6 +150,152 @@ namespace EmpireAtWar.Battle.EnemyAi
             _patrol.Release($"squadron:{patrolWing.EntityId}");
             _assignments.PatrolWing = null;
             _beacon = null;
+        }
+
+        /// <summary>
+        /// P6 (user 2026-12-05): a far task gets a pathfinder that holds a staging point near it; ships bought for the
+        /// task spawn beside it (<see cref="EnemyForwardSpawnAnchors.PATHFINDER"/>). A free fighter or interceptor wing
+        /// first (<see cref="TryTakeFreeWing"/>); without one the ship side hands in its cheapest corvette
+        /// (<see cref="TryUsePathfinderShip"/>). A held corvette is not swapped for a wing. Null releases the pathfinder.
+        /// </summary>
+        /// <returns>A wing serves the task.</returns>
+        internal bool SetPathfinderTask(Vector3? task)
+        {
+            if (task is not Vector3 point)
+            {
+                ReleasePathfinder("taskDone");
+                _pathfinderTask = null;
+                _pathfinderLost = false;
+                return false;
+            }
+            if (_pathfinderTask != point) _pathfinderStaging = null;
+            _pathfinderTask = point;
+            if (_assignments.PathfinderWing == null && _pathfinderShip == null &&
+                TryTakeFreeWing(out ISquadronFacade wing, out _))
+                _assignments.PathfinderWing = wing;
+            return _assignments.PathfinderWing != null;
+        }
+
+        /// <summary>P6: no free wing; <paramref name="ship"/> is the pathfinder. False while no staging point is safe.</summary>
+        internal bool TryUsePathfinderShip(IShipEntity ship, out Vector3 staging)
+        {
+            staging = default;
+            if (_pathfinderTask == null || _assignments.PathfinderWing != null) return false;
+            if (ship != _pathfinderShip)
+            {
+                _pathfinderShip = ship;
+                _pathfinderStaging = null;
+            }
+            if (!TryHoldStaging(ship.EntityId, ship.WorldPosition, ship.NavigationRadius, true, PATHFINDER_CORVETTE,
+                    out staging)) return false;
+            NoteArrival(ship.EntityId, PATHFINDER_CORVETTE, ship.WorldPosition, staging);
+            return true;
+        }
+
+        /// <summary>P6: the corvette pathfinder leaves the task (lost, last ship, taken elsewhere).</summary>
+        internal void ReleasePathfinderShip(string reason)
+        {
+            if (_pathfinderShip == null) return;
+            RecordPathfinder("released", _pathfinderShip.EntityId, PATHFINDER_CORVETTE, reason);
+            _pathfinderShip = null;
+            _pathfinderStaging = null;
+            _sentUnit = 0;
+            _pathfinderLost = reason == PATHFINDER_LOST;
+        }
+
+        /// <summary>P6: the wing or corvette pathfinder leaves the task.</summary>
+        internal void ReleasePathfinder(string reason)
+        {
+            ISquadronFacade wing = _assignments.PathfinderWing;
+            if (wing != null)
+            {
+                RecordPathfinder("released", wing.EntityId, PATHFINDER_WING, reason);
+                _assignments.PathfinderWing = null;
+                _pathfinderStaging = null;
+                _sentUnit = 0;
+                _pathfinderLost = reason == PATHFINDER_LOST;
+            }
+            ReleasePathfinderShip(reason);
+        }
+
+        /// <summary>P6: the pathfinder wing flies to its staging point and holds it; with no safe point it waits at home.</summary>
+        internal void IssuePathfinderOrder(ISquadronFacade wing)
+        {
+            if (TryHoldStaging(wing.EntityId, wing.WorldPosition, 0f, false, PATHFINDER_WING, out Vector3 staging))
+            {
+                NoteArrival(wing.EntityId, PATHFINDER_WING, wing.WorldPosition, staging);
+                _entityLocator.GetEntity(wing.EntityId).GetFacade<IMoveFacade>().MoveTo(staging);
+                return;
+            }
+            wing.AttackMoveTo(_assignments.GetHome(_worldSnapshot, _owner.Id));
+        }
+
+        /// <summary>The pathfinder holds its staging point: ships bought for <paramref name="task"/> spawn beside it.</summary>
+        internal bool TryGetPathfinder(out Vector3 position, out Vector3 task)
+        {
+            position = default;
+            task = _pathfinderTask ?? default;
+            if (_pathfinderTask == null || _pathfinderStaging is not Vector3 staging) return false;
+            if (_assignments.PathfinderWing != null) position = _assignments.PathfinderWing.WorldPosition;
+            else if (_pathfinderShip != null && _entityLocator.TryGetEntity(_pathfinderShip.EntityId, out IEntity ship) &&
+                     !ship.Status.IsDestroyed) position = _pathfinderShip.WorldPosition;
+            else return false;
+            return IsArrived(position, staging);
+        }
+
+        /// <summary>
+        /// Keeps the staging point for <see cref="BEACON_HOLD_SECONDS"/> while it stays a safe beacon; else the first
+        /// point from the task toward home, in <see cref="BEACON_STEP"/> steps, that is a safe beacon and that the unit
+        /// reaches past no known weapon reach (<see cref="EnemyPatrolSafety.IsObjectiveSafe"/>, the lone-patrol rule).
+        /// </summary>
+        private bool TryHoldStaging(long unitId, Vector3 origin, float clearance, bool ship, string kind,
+            out Vector3 staging)
+        {
+            float now = BattleClock.CurrentElapsed;
+            CollectSeenShips(now);
+            if (_pathfinderStaging is Vector3 held && (now >= _pathfinderStagingUntil || !IsBeaconSafe(held)))
+                _pathfinderStaging = null;
+            if (_pathfinderStaging == null)
+            {
+                if (!TryStepTowardHome(_pathfinderTask.Value, point => IsBeaconSafe(point) &&
+                        _patrolSafety.IsObjectiveSafe(unitId, origin, point, clearance, ship), out Vector3 found))
+                {
+                    staging = default;
+                    return false;
+                }
+                _pathfinderStaging = found;
+                _pathfinderStagingUntil = now + BEACON_HOLD_SECONDS;
+                if (unitId != _sentUnit || !IsArrived(found, _sentPoint))
+                {
+                    _sentUnit = unitId;
+                    _sentPoint = found;
+                    _pathfinderArrived = false;
+                    RecordPathfinder(_pathfinderLost ? "replaced" : "sent", unitId, kind, null);
+                    _pathfinderLost = false;
+                }
+            }
+            staging = _pathfinderStaging.Value;
+            return true;
+        }
+
+        private void NoteArrival(long unitId, string kind, Vector3 position, Vector3 staging)
+        {
+            if (_pathfinderArrived || !IsArrived(position, staging)) return;
+            _pathfinderArrived = true;
+            RecordPathfinder("arrived", unitId, kind, null);
+        }
+
+        private static bool IsArrived(Vector3 position, Vector3 staging) =>
+            EnemyZoneGeometry.PlanarDistanceSquared(position, staging) <= BEACON_ARRIVED_RADIUS * BEACON_ARRIVED_RADIUS;
+
+        private void RecordPathfinder(string action, long unit, string kind, string reason)
+        {
+            string point = _pathfinderStaging is Vector3 staging
+                ? FormattableString.Invariant($"({staging.x:F0} {staging.z:F0})") : "none";
+            Vector3 task = _pathfinderTask ?? default;
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "pathfinder", FormattableString.Invariant(
+                $"action={action};unit={unit};kind={kind};point={point};task=({task.x:F0} {task.z:F0})") +
+                (reason != null ? $";reason={reason}" : ""));
         }
 
         /// <summary>
@@ -241,7 +419,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>The first point toward home, in <see cref="BEACON_STEP"/> steps, that is a safe beacon.</summary>
-        private bool TryFindBeacon(Vector3 origin, out Vector3 beacon)
+        private bool TryFindBeacon(Vector3 origin, out Vector3 beacon) =>
+            TryStepTowardHome(origin, IsBeaconSafe, out beacon);
+
+        /// <summary>The first point from <paramref name="origin"/> toward home, in <see cref="BEACON_STEP"/> steps, that passes <paramref name="isSafe"/>.</summary>
+        private bool TryStepTowardHome(Vector3 origin, Predicate<Vector3> isSafe, out Vector3 point)
         {
             Vector3 toHome = _assignments.GetHome(_worldSnapshot, _owner.Id) - origin;
             toHome.y = 0f;
@@ -249,11 +431,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             Vector3 direction = length > 0f ? toHome / length : Vector3.zero;
             for (float travelled = 0f; travelled <= length; travelled += BEACON_STEP)
             {
-                beacon = origin + direction * travelled;
-                beacon.y = 0f;
-                if (IsBeaconSafe(beacon)) return true;
+                point = origin + direction * travelled;
+                point.y = 0f;
+                if (isSafe(point)) return true;
             }
-            beacon = default;
+            point = default;
             return false;
         }
 

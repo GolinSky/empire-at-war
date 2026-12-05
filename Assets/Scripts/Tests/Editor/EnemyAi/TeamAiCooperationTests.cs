@@ -62,12 +62,33 @@ namespace EmpireAtWar.Tests.Editor
             cooperation.PublishStrike(LOW, Force(1), FOCUS, Vector3.zero, true, 0f);
 
             ForceComposition combined = Force(1);
-            cooperation.AddAlliedStrikeStrength(combined, LOW, FOCUS, 1f);
+            cooperation.AddAlliedStrikeStrength(combined, LOW, FOCUS, Vector3.zero, 1f);
             Assert.That(combined.UnitCount, Is.EqualTo(2), "Only the available ally on the same focus joins; self is not added twice.");
 
             ForceComposition stale = Force(1);
-            cooperation.AddAlliedStrikeStrength(stale, LOW, FOCUS, TeamAiCooperation.STALE_SECONDS + 1f);
+            cooperation.AddAlliedStrikeStrength(stale, LOW, FOCUS, Vector3.zero, TeamAiCooperation.STALE_SECONDS + 1f);
             Assert.That(stale.UnitCount, Is.EqualTo(1), "Stale published forces are ignored.");
+        }
+
+        // P2 (audit C6): an ally's force counted everywhere, however far away it stood.
+        [Test]
+        public void Strike_AllyCountsOnlyWhereItArrivesWithinTheReachWindow()
+        {
+            const float SPEED = 30f;
+            float reach = SPEED * EnemyFleetRating.REACH_WINDOW_SECONDS;
+            var cooperation = new TeamAiCooperation();
+            cooperation.PublishStrike(HIGH, Force(1), FOCUS, Vector3.zero, true, 0f, SPEED);
+
+            ForceComposition near = Force(1);
+            cooperation.AddAlliedStrikeStrength(near, LOW, FOCUS, Vector3.right * (reach * 0.5f), 1f);
+            ForceComposition far = Force(1);
+            cooperation.AddAlliedStrikeStrength(far, LOW, FOCUS, Vector3.right * (reach * 3f), 1f);
+            ForceComposition farArmada = Force(1);
+            cooperation.AddAvailableAlliedStrength(farArmada, LOW, Vector3.right * (reach * 3f), 1f);
+
+            Assert.That(near.UnitCount, Is.EqualTo(2));
+            Assert.That(far.UnitCount, Is.EqualTo(1), "A force that cannot arrive in time is no help there.");
+            Assert.That(farArmada.UnitCount, Is.EqualTo(1));
         }
 
         private const float MIN_ADVANTAGE = 0.8f;
@@ -204,7 +225,7 @@ namespace EmpireAtWar.Tests.Editor
             cooperation.PublishStrike(LOW, Force(1), FOCUS, Vector3.zero, true, 0f);
 
             ForceComposition combined = Force(1);
-            cooperation.AddAvailableAlliedStrength(combined, LOW, 1f);
+            cooperation.AddAvailableAlliedStrength(combined, LOW, Vector3.zero, 1f);
 
             Assert.That(combined.UnitCount, Is.EqualTo(3), "Both available allies join; the unavailable one and self do not.");
         }
