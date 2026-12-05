@@ -135,5 +135,28 @@ namespace EmpireAtWar.Battle.EnemyAi
             StrikeFallbackPoint = fallbackPoint;
             Ships = stateShips;
         }
+
+        /// <summary>
+        /// Drops ships destroyed since the context was built: a group is evaluated frames before its cycle
+        /// publishes, so telemetry and markers must not read a destroyed ship. Copies only when a ship is gone.
+        /// </summary>
+        public void RemoveShips(Predicate<IShipEntity> isGone)
+        {
+            List<IShipEntity> live = null;
+            for (int i = 0; i < Ships.Count; i++)
+            {
+                if (isGone(Ships[i]))
+                {
+                    if (live != null) continue;
+                    live = new List<IShipEntity>(Ships.Count);
+                    for (int j = 0; j < i; j++) live.Add(Ships[j]);
+                }
+                else if (live != null)
+                {
+                    live.Add(Ships[i]);
+                }
+            }
+            if (live != null) Ships = live;
+        }
     }
 }
