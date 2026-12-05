@@ -771,6 +771,30 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(decision.CommittedShipCount, Is.EqualTo(20));
         }
 
+        // Faction sweep 2026-12-05: the losing side kept landing a few ships, so the must-spend hunt always had a target
+        // and the leader never attacked the base. With the assault gate open, the end game goes for the base.
+        [TestCase(true, EnemyStrategicState.AssaultBase)]
+        [TestCase(false, EnemyStrategicState.HuntFleet)]
+        public void EndGame_OpenAssaultGateBeatsTheMustSpendHunt(bool canAssault, EnemyStrategicState expected)
+        {
+            float ratio = EnemyAiDifficultyProfile.Get(EnemyAiDifficulty.UltraHard).RequiredAttackRatio;
+            EnemyStrategicDecision decision = new EnemyStrategicDecisionModel().Evaluate(
+                CreateSnapshot(BattleVictoryCondition.DestroyEnemyFleet, EnemyAiDifficulty.UltraHard,
+                    ownShipCount: 14, enemyShipCount: 3, ownedCapturableZoneCount: 2, fleetAdvantage: ratio * 3f,
+                    canAssaultBase: canAssault, canHuntFleet: true, isEndGame: true, mustSpend: true));
+
+            Assert.That(decision.State, Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void IsLosingFight_NeedsHalfTheStartRatingAndBelowEven()
+        {
+            Assert.That(EnemyStrategicDecisionModel.IsLosingFight(0.6f, 1.4f), Is.True);
+            Assert.That(EnemyStrategicDecisionModel.IsLosingFight(0.8f, 1.4f), Is.False, "Not yet half the start.");
+            Assert.That(EnemyStrategicDecisionModel.IsLosingFight(1.2f, 4f), Is.False, "Still above an even fight.");
+            Assert.That(EnemyStrategicDecisionModel.IsLosingFight(0.1f, float.NaN), Is.False, "No fight under way.");
+        }
+
         [Test]
         public void MidGame_SameFleetKeepsExpanding()
         {

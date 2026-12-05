@@ -34,6 +34,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool MustSpend { get; set; }
         /// <summary>Finished assault capitals waiting in the build queue to land. Set by the controller.</summary>
         public int HeldAssaultCapitals { get; set; }
+        /// <summary>No unlocked assault capital fits the free unit capacity, so no capital can join. Set by the controller.</summary>
+        public bool IsAssaultCapitalCapped { get; set; }
 
         /// <summary>The main station has no further level to buy.</summary>
         public bool IsAtTopLevel => GetCurrentLevelFactionData() == null;

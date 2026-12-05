@@ -265,12 +265,15 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// it, otherwise home. Null (fight in place) while defending the station or a held zone, with no local fight,
         /// when already at the point, or when a force the group cannot beat stands ahead on the way back (cut off).
         /// </summary>
-        internal Vector3? FindWithdrawPoint(Vector3 origin, Vector3 home)
+        /// <param name="losingFight">The fight turned against the group (<see cref="EnemyStrategicDecisionModel.IsLosingFight(float, float)"/>):
+        /// it pulls back even under fire.</param>
+        internal Vector3? FindWithdrawPoint(Vector3 origin, Vector3 home, bool losingFight = false)
         {
             if (_group.OwnShips.Count == 0 || _group.LocalThreatForce.IsEmpty || _stationPressure.HasPressure) return null;
             // N4 (2026-11-30 battle): a fleet already under the hostiles' guns dies on the way out (9 ships lost
-            // retreating at 150 s); it fights where it stands instead.
-            if (IsFleetUnderFire(BattleClock.CurrentElapsed)) return null;
+            // retreating at 150 s); it fights where it stands instead. A fight already lost is left anyway (user
+            // 2026-12-05: staying blocked every losing-fight pull-back, 19 of 32 in the spectator runs).
+            if (!losingFight && IsFleetUnderFire(BattleClock.CurrentElapsed)) return null;
             foreach (AiWorldSnapshot.Entry station in _worldSnapshot.Bases)
                 if (_playerRoster.IsAllied(_owner.Id, station.Owner) &&
                     EnemyZoneGeometry.PlanarDistance(origin, station.Position) <= LOCAL_ENGAGEMENT_RADIUS) return null;

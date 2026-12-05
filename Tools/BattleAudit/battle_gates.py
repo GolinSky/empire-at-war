@@ -61,14 +61,15 @@ def per_minute(count, minutes):
 def home_mine(ai_rows, player):
     """Battle seconds when the AI first owns the mine at its home point.
 
-    The home point is where the AI owns its first satellite with no previous owner (start ownership).
+    The home point is where the AI takes its first site (satellite or mine) with no previous owner. A first mine
+    counts too: an AI that takes its home mine before its home satellites has no earlier satellite there.
     """
     owners = [(row, fields(row)) for row in ai_rows if row["kind"] == "zoneOwner"]
     if not owners:
         return NO_ROWS
     home = None
     for _, values in owners:
-        if values.get("kind") == "Satellite" and values.get("from") == "None" and values.get("owner") == player:
+        if values.get("kind") in ("Satellite", "Mining") and values.get("from") == "None" and                 values.get("owner") == player:
             home = values.get("point")
             break
     if home is None:
@@ -111,7 +112,11 @@ def churn(ai_rows, order_rows, player, minutes):
 
 
 def defense_episodes(rows, last_time):
-    """(start, end, first arrival or None) per held-zone-under-attack episode; open episodes end at last_time."""
+    """(start, end, first arrival or None) per held-zone-under-attack episode; open episodes end at last_time.
+
+    A zone that already holds own ships at the start (present > 0) counts as defended at once: the arrive row follows
+    only a later ship (2026-12-05: 22 of 23 assigned ships present, no arrival row, counted as a failure).
+    """
     episodes, open_episodes = [], {}
     for row in sorted(rows, key=lambda item: float(item["time"])):
         time, values = float(row["time"]), fields(row)
@@ -120,7 +125,7 @@ def defense_episodes(rows, last_time):
             if zone in open_episodes:
                 start, arrival = open_episodes[zone]
                 episodes.append((start, time, arrival))
-            open_episodes[zone] = [time, None]
+            open_episodes[zone] = [time, time if int(values.get("present", "0")) > 0 else None]
         elif event == "arrive" and zone in open_episodes and open_episodes[zone][1] is None:
             open_episodes[zone][1] = time
         elif event == "end" and zone in open_episodes:
@@ -130,8 +135,23 @@ def defense_episodes(rows, last_time):
     return episodes
 
 
+def is_excused(own_rows, start, end):
+    """The AI left the zone by rule: a siege that goes on (zoneAlloc recall=siege) or its station defense."""
+    for row in own_rows:
+        if not start <= float(row["time"]) <= end:
+            continue
+        if row["kind"] == "zoneAlloc" and "recall=siege" in row["reason"]:
+            return True
+        if row["kind"] == "sample" and row.get("state") == DEFEND_STATE:
+            return True
+    return False
+
+
 def reinforcement(ai_rows, player):
-    """Reinforced/episodes for zone-under-attack episodes of at least DEFENSE_MIN_SECONDS."""
+    """Reinforced/episodes for zone-under-attack episodes of at least DEFENSE_MIN_SECONDS.
+
+    Unreinforced episodes the AI left by rule (siege goes on, station defense) are excused, not counted.
+    """
     if not any(row["kind"] == "zoneDefense" for row in ai_rows):
         return NO_ROWS
     own = [row for row in ai_rows if row["player"] == player]
@@ -139,9 +159,12 @@ def reinforcement(ai_rows, player):
     episodes = [episode for episode in defense_episodes([row for row in own if row["kind"] == "zoneDefense"],
                                                         last_time)
                 if episode[1] - episode[0] >= DEFENSE_MIN_SECONDS]
+    excused = sum(arrival is None and is_excused(own, start, end) for start, end, arrival in episodes)
     delays = [arrival - start for start, _, arrival in episodes if arrival is not None]
+    counted = len(episodes) - excused
     median = f", median {statistics.median(delays):.1f} s" if delays else ""
-    return f"{len(delays)}/{len(episodes)}{median} {mark(len(delays) == len(episodes))}"
+    note = f" ({excused} excused)" if excused else ""
+    return f"{len(delays)}/{counted}{median}{note} {mark(len(delays) == counted)}"
 
 
 def armada_switches(ai_rows, player, minutes):

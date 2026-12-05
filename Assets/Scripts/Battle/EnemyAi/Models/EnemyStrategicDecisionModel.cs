@@ -56,6 +56,13 @@ namespace EmpireAtWar.Battle.EnemyAi
             // G3 (D2): a rich AI at the cap always attacks, one place then the next; the enemy fleet first, then a zone to
             // take, then hostile income, then the base. Losses are accepted: the reserve and money turn into ships.
             // L1: a joined allied assault already is the offensive task; must-spend never pulls the fleet off it.
+            // End game with the assault gate open: the base goes first. The losing side keeps landing a few ships at
+            // home, so a hunt or must-spend hunt always had a target and the base was never attacked (faction sweep
+            // 2026-12-05: loser station at full hull in 6 of 8 1v1 battles while the leader hunted with 100k+ banked).
+            new EnemyStrategicRule(EnemyStrategicState.AssaultBase, 0.885f,
+                "End game: the assault is ready and the fleet outmatches the enemy, so it destroys the base.",
+                (s, p) => ResponseCurve.When(s.IsEndGame && s.CanAssaultBase && s.HasEnemyBaseTarget &&
+                    !s.JoinsAllyAssault) * ResponseCurve.AtLeast(s.FleetAdvantage, p.RequiredAttackRatio)),
             new EnemyStrategicRule(EnemyStrategicState.HuntFleet, 0.88f,
                 "Must spend: the reserve is full, so the whole fleet attacks the enemy fleet.",
                 (s, p) => ResponseCurve.When(s.MustSpend && !s.JoinsAllyAssault && s.EnemyShipCount > 0 &&
@@ -335,8 +342,15 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <see cref="EVEN_FIGHT"/>. A steady even fight is not losing.
         /// </summary>
         public static bool IsLosingFight(EnemyStrategicSnapshot snapshot) =>
-            snapshot.OwnShipCount > 0 && snapshot.HasLocalThreat && !float.IsNaN(snapshot.FightStartLocal) &&
-            snapshot.LocalRaw < EVEN_FIGHT && snapshot.LocalRaw * LOSING_FIGHT_DROP <= snapshot.FightStartLocal;
+            snapshot.OwnShipCount > 0 && snapshot.HasLocalThreat &&
+            IsLosingFight(snapshot.LocalRaw, snapshot.FightStartLocal);
+
+        /// <summary>
+        /// The live local rating <paramref name="raw"/> fell to half the fight's start rating
+        /// <paramref name="startRaw"/> and below an even fight. No fight under way (<c>NaN</c> start) is never lost.
+        /// </summary>
+        public static bool IsLosingFight(float raw, float startRaw) =>
+            !float.IsNaN(startRaw) && raw < EVEN_FIGHT && raw * LOSING_FIGHT_DROP <= startRaw;
 
         private static int CalculateCommittedShipCount(
             EnemyStrategicState state,

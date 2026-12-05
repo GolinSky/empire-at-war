@@ -770,7 +770,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (!_defendedZones.TryGetValue(id, out (float Since, int MostPresent) defense))
                 {
                     _defendedZones[id] = (now, present);
-                    RecordDefenseRow(id, "start", present, assigned, zones[zone].Defenders.UnitCount, 0f);
+                    RecordDefenseRow(id, "start", present, assigned, zones[zone].Defenders.UnitCount, 0f,
+                        FormattableString.Invariant(
+                            $"; plan={_allocator.GetPlan(zone)}; denied={(zones[zone].IsDenied ? zones[zone].DenyReason : "none")}; reserveState={_reserve.Decision.State}"));
                     continue;
                 }
                 if (present <= defense.MostPresent) continue;
@@ -780,8 +782,9 @@ namespace EmpireAtWar.Battle.EnemyAi
 #endif
         }
 
-        private void RecordDefenseRow(string zone, string kind, int present, int assigned, int attackers, float seconds) =>
+        private void RecordDefenseRow(string zone, string kind, int present, int assigned, int attackers, float seconds,
+            string detail = "") =>
             _contextBuilder.RecordStabilityEvent("zoneDefense", FormattableString.Invariant(
-                $"zone={zone}; event={kind}; present={present}; assigned={assigned}; attackers={attackers}; seconds={seconds:F1}"));
+                $"zone={zone}; event={kind}; present={present}; assigned={assigned}; attackers={attackers}; seconds={seconds:F1}") + detail);
     }
 }

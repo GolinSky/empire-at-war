@@ -32,6 +32,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>Strike ships over the focus fire limit; they attack-move to the target instead (approach 5).</summary>
         private readonly List<IShipEntity> _overflowShips = new List<IShipEntity>();
         private readonly List<IShipEntity> _strikeOrder = new List<IShipEntity>();
+        private readonly List<IShipEntity> _keptTargetShips = new List<IShipEntity>();
         private readonly Dictionary<string, (List<GameEntity> Receivers, List<Vector3> Offsets)> _retargetReceivers =
             new Dictionary<string, (List<GameEntity>, List<Vector3>)>();
         // Hit-and-run strike ships keep their own battle slots, so a state strike on another target does not re-slot them.
@@ -267,7 +268,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void IssueStrikeAttack(EnemyStrategicContext context, GameEntity target, BattleSlots slots,
             bool keepTargets = false, string path = "")
         {
-            SplitStrikeOverflow(context, target);
+            SplitStrikeOverflow(context, target, keepTargets);
             IssueOverflowAttackMove(context, target);
             List<Vector3> offsets = BattleOffsets(slots, _strikeShips, _strikeShips.Count, target, out bool rebuilt);
             ApplyCarrierStandoff(context, target, offsets);
@@ -304,9 +305,23 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// already holding a slot (no churn), then the most damage on the target, or the nearest when the task force is
         /// not assembled for it.
         /// </summary>
-        private void SplitStrikeOverflow(EnemyStrategicContext context, GameEntity target)
+        private void SplitStrikeOverflow(EnemyStrategicContext context, GameEntity target, bool keepTargets)
         {
             _overflowShips.Clear();
+            // A ship that keeps attacking its own target (keepTargets) adds no fire to this target and is never sent to
+            // the overflow: the overflow attack-move was refused by the order dwell every tick and then cut its attack
+            // (faction sweep 2026-12-05: ~1000 refused overflow orders per battle).
+            _keptTargetShips.Clear();
+            if (keepTargets)
+                for (int i = _strikeShips.Count - 1; i >= 0; i--)
+                {
+                    IShipEntity ship = _strikeShips[i];
+                    if (ship.CurrentOrder != UnitOrderType.Attack ||
+                        !_memory.StrikeTargets.TryGetValue(ship, out GameEntity previous) || previous == null ||
+                        previous == target || !KeepsTarget(context, ship, previous)) continue;
+                    _keptTargetShips.Add(ship);
+                    _strikeShips.RemoveAt(i);
+                }
             // Only anti-strikecraft escorts attack a squadron; the others attack-move to it and leave it to their guns
             // (battle 2026-12-04: Nebulon-Bs turned their hulls 93 times on strike orders against squadrons).
             if (target.Status.ShipClass.IsStrikecraft())
@@ -348,6 +363,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
             }
 
+            _strikeShips.AddRange(_keptTargetShips);
             foreach (IShipEntity ship in _strikeShips) _memory.OverflowTargets.Remove(ship);
         }
 

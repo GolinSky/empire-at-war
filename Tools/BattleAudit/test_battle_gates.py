@@ -61,6 +61,11 @@ class HomeMineTests(unittest.TestCase):
     def test_home_mine_owned_late_fails_and_other_mines_do_not_count(self):
         self.assertEqual(battle_gates.home_mine(home_rows(168.5), "Player1"), "168.5 FAIL")
 
+    def test_home_mine_taken_before_any_satellite_marks_the_home_point(self):
+        rows = [ai(50, "zoneOwner", "id=site:12;point=0;kind=Mining;from=None;owner=Player1;battleTime=42.9"),
+                ai(70, "zoneOwner", "id=site:36;point=9;kind=Satellite;from=None;owner=Player1;battleTime=61.9")]
+        self.assertEqual(battle_gates.home_mine(rows, "Player1"), "42.9 PASS")
+
 
 class ChurnTests(unittest.TestCase):
     @staticmethod
@@ -115,6 +120,20 @@ class ReinforcementTests(unittest.TestCase):
                 ai(150, "zoneDefense", "zone=zone:1; event=end"),
                 ai(151, "zoneDefense", "zone=zone:1; event=arrive")]
         self.assertEqual(battle_gates.reinforcement(rows, "Player1"), "0/1 FAIL")
+
+    def test_zone_already_holding_own_ships_is_defended(self):
+        rows = [ai(100, "zoneDefense", "zone=zone:1; event=start; present=22; assigned=23; attackers=1"),
+                ai(150, "zoneDefense", "zone=zone:1; event=end")]
+        self.assertEqual(battle_gates.reinforcement(rows, "Player1"), "1/1, median 0.0 s PASS")
+
+    def test_siege_or_station_defense_excuses_an_unreinforced_zone(self):
+        rows = [ai(100, "zoneDefense", "zone=zone:1; event=start; present=0; assigned=3"),
+                ai(110, "zoneAlloc", "pool=4;reserve=21;recall=siege"),
+                ai(150, "zoneDefense", "zone=zone:1; event=end"),
+                ai(200, "zoneDefense", "zone=zone:2; event=start; present=0; assigned=0"),
+                dict(ai(210, "sample"), state="DefendBase"),
+                ai(250, "zoneDefense", "zone=zone:2; event=end")]
+        self.assertEqual(battle_gates.reinforcement(rows, "Player1"), "0/0 (2 excused) PASS")
 
     def test_armada_answer_switches(self):
         rows = [ai(1, "armadaPick", "group=1; armada=4; answer=intercept; cause=better"),

@@ -1879,6 +1879,70 @@ namespace EmpireAtWar.Tests.Editor
             finally { UnityEngine.Object.DestroyImmediate(view); }
         }
 
+        // Faction sweep 2026-12-05: a ship still attacking its own target in reach was pushed into the focus-fire
+        // overflow every tick; the attack-move was refused by the order dwell and then cut the attack.
+        [Test]
+        public void StrikeOverflow_AShipKeepingItsOwnTargetIsNotSentToTheOverflow()
+        {
+            var keeper = new FakeShip(Vector3.zero, 1);
+            var other = new FakeShip(Vector3.right * 50f, 2);
+            var firstView = new GameObject("First");
+            var secondView = new GameObject("Second");
+            try
+            {
+                firstView.transform.position = Vector3.forward * 100f;
+                secondView.transform.position = Vector3.right * 400f;
+                var first = new FakeEntity(new FakeHealthModel(firstView.transform), TestPlayers.Human, 5);
+                var second = new FakeEntity(new FakeHealthModel(secondView.transform), TestPlayers.Human, 6);
+                var orders = new FakeOrderService();
+                var executor = new EnemyTaskForceExecutor(orders, new CappedFocusFireSlots(1));
+                var decision = new EnemyStrategicDecision("test", EnemyStrategicState.EngageLocal, 2);
+                EnemyStrategicContext Fight(IEntity target)
+                {
+                    EnemyStrategicContext context = Context(new IShipEntity[] { keeper, other },
+                        localThreatTarget: target);
+                    foreach (FakeEntity receiver in context.Receivers.Values) receiver.WeaponRange = 500f;
+                    return context;
+                }
+
+                executor.Execute(decision, Fight(first));
+                Assert.That(orders.Calls.Where(call => call.Action == UnitOrderAction.Attack)
+                    .SelectMany(call => call.Receivers).Select(entity => entity.Id),
+                    Is.EquivalentTo(new[] { keeper.EntityId }), "The nearer ship holds the one attack slot.");
+
+                keeper.CurrentOrder = UnitOrderType.Attack;
+                other.CurrentOrder = UnitOrderType.AttackMove;
+                orders.Calls.Clear();
+                executor.Execute(decision, Fight(second));
+
+                Assert.That(orders.Calls.SelectMany(call => call.Receivers).Select(entity => entity.Id),
+                    Has.No.Member(keeper.EntityId), "The keeper still attacks its own target in reach.");
+                OrderCall attack = orders.Calls.Single(call => call.Action == UnitOrderAction.Attack);
+                Assert.That(attack.Target, Is.SameAs(second));
+                Assert.That(attack.Receivers.Select(entity => entity.Id), Is.EquivalentTo(new[] { other.EntityId }));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(firstView);
+                UnityEngine.Object.DestroyImmediate(secondView);
+            }
+        }
+
+        // Faction sweep 2026-12-05: leaders at the unit cap held 0–1 capitals and never assaulted. At the cap a capital
+        // cannot join, so a decisive or end-game 2 : 1 fleet goes without them; otherwise the 3-capital rule stays.
+        [TestCase(0, true, false, false, false, 0.5f, true, TestName = "AllyAssault_NeedsNoCapitals")]
+        [TestCase(3, false, false, false, false, 1f, true, TestName = "ThreeCapitals_Pass")]
+        [TestCase(1, false, true, true, false, 1f, true, TestName = "Capped_DecisiveSurplus_Passes")]
+        [TestCase(1, false, true, false, true, 2f, true, TestName = "Capped_EndGameTwoToOne_Passes")]
+        [TestCase(1, false, true, false, true, 1.5f, false, TestName = "Capped_EndGameBelowTwoToOne_Fails")]
+        [TestCase(1, false, false, true, true, 5f, false, TestName = "NotCapped_StillNeedsCapitals")]
+        public void AssaultCapitalGate(int capitals, bool allyAssault, bool capped, bool decisive, bool endGame,
+            float assaultRaw, bool expected)
+        {
+            Assert.That(EnemyStrategicContextBuilder.HasAssaultCapitals(capitals, allyAssault, capped, decisive, endGame,
+                assaultRaw), Is.EqualTo(expected));
+        }
+
         // S5: an allied station's defence attacks the known attacker instead of attack-moving to the station.
         [Test]
         public void AllyDefenseAnswer_AttacksTheKnownAttacker()

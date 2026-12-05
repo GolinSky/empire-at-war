@@ -553,6 +553,17 @@ namespace EmpireAtWar.Battle.EnemyAi
         private float RateAtTarget(GameEntity target, float tradeCorrection) => ClampAdvantage(tradeCorrection *
             RateReachAt(_group.OwnForce, _group.OwnForceValue, target.GetFacade<IEntityTransformFacade>().Transform.position, false));
 
+        /// <summary>
+        /// The assault's capital requirement: an allied assault needs none; otherwise
+        /// <see cref="EnemyFactionModel.MINIMUM_ASSAULT_CAPITALS"/>. At the unit cap no capital can join, so a fleet that
+        /// clearly outmatches the target (decisive surplus, or the end game at 2 : 1) goes without them
+        /// (faction sweep 2026-12-05: leaders with 0–1 capitals banked 100k+ and never assaulted).
+        /// </summary>
+        internal static bool HasAssaultCapitals(int capitals, bool allyAssault, bool capitalCapped,
+            bool decisiveSurplus, bool endGame, float assaultRaw) =>
+            allyAssault || capitals >= EnemyFactionModel.MINIMUM_ASSAULT_CAPITALS ||
+            capitalCapped && (decisiveSurplus || endGame && assaultRaw >= ASSAULT_KEEP_ADVANTAGE);
+
         /// <summary>W47 AllyCombined: asks the team for a combined strike on a pool zone (see <see cref="TeamAiCooperation.RequestZoneStrike"/>).</summary>
         public void RequestAllyZoneStrike(string zoneId, Vector3 centre, Vector3 staging, ForceComposition needed,
             bool committed) =>
@@ -829,7 +840,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 #endif
             // An outmatched group away from held ground pulls back to its gathering point instead of dying in place.
-            Vector3? withdrawPoint = _routeSafety.FindWithdrawPoint(origin, home);
+            // The live local rating with this tick's loss exchange, as the decision rates it below.
+            float liveLocal = ClampAdvantage(CombatMatchup.Advantage(_group.LocalOwnForce, _group.LocalThreatForce) *
+                GetTradeCorrection(focusEnemy, now));
+            Vector3? withdrawPoint = _routeSafety.FindWithdrawPoint(origin, home,
+                EnemyStrategicDecisionModel.IsLosingFight(liveLocal, _localFight.FightStartRaw));
             // W49: a group already retreating keeps the point it retreats to until it gets there.
             bool retreating = _group.GroupScoped && !_stationPressure.HasPressure && IsRetreating(ownShips);
             // A kept point whose route now crosses hostile ground is dropped for a new one (2026-11-28: retreats kept
@@ -910,10 +925,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 (hasZoneMajority || hasDecisiveSurplus || endGame));
             bool canAssault = preferStrategicObjectives && (centre == null || securedCentre || skipsCentre) &&
                 !_stationPressure.HasPressure && ownBase != null && _productionAccess.HasHostBase &&
-                (allyAssault || gateCapitals >= EnemyFactionModel.MINIMUM_ASSAULT_CAPITALS) &&
+                HasAssaultCapitals(gateCapitals, allyAssault, _faction.IsAssaultCapitalCapped, hasDecisiveSurplus,
+                    endGame, assaultRaw) &&
                 (assaultPlanned || keepsAssault);
             AssaultGate = FormattableString.Invariant(
-                $"capitals={_assaultCapitals.Count};fleetCapitals={FleetAssaultCapitals};heldCapitals={_faction.HeldAssaultCapitals};reinforcementPlan={_faction.HasAssaultReinforcementPlan};zoneMajority={hasZoneMajority};decisiveSurplus={hasDecisiveSurplus};keep={keepsAssault};assaultRaw={assaultRaw:F2};objective={_gameModel.VictoryCondition};securedCentre={securedCentre};stationPressure={_stationPressure.HasPressure};hostBase={_productionAccess.HasHostBase};reserveShips={ownShips.Count};press={PressSituation};endGame={endGame};allyAssault={allyAssault};canAssault={canAssault};reserveReady={_faction.ReserveReadyCapacity};{_teamRequests.SiegeTelemetry}");
+                $"capitals={_assaultCapitals.Count};fleetCapitals={FleetAssaultCapitals};heldCapitals={_faction.HeldAssaultCapitals};capitalCapped={_faction.IsAssaultCapitalCapped};reinforcementPlan={_faction.HasAssaultReinforcementPlan};zoneMajority={hasZoneMajority};decisiveSurplus={hasDecisiveSurplus};keep={keepsAssault};assaultRaw={assaultRaw:F2};objective={_gameModel.VictoryCondition};securedCentre={securedCentre};stationPressure={_stationPressure.HasPressure};hostBase={_productionAccess.HasHostBase};reserveShips={ownShips.Count};press={PressSituation};endGame={endGame};allyAssault={allyAssault};canAssault={canAssault};reserveReady={_faction.ReserveReadyCapacity};{_teamRequests.SiegeTelemetry}");
             EnemyAiDifficultyProfile profile = EnemyAiDifficultyProfile.Get(_owner.Difficulty);
             float retreatLine = profile.RetreatAdvantage;
             _advantageSmoother.Sample(localRaw, fleetRaw, now, !_group.LocalThreatForce.IsEmpty, hasFleetThreat, retreatLine);

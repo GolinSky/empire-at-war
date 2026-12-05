@@ -251,7 +251,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (BattleClock.CurrentElapsed >= _stationTelemetryAt || hasStation != _hadStation)
             {
                 EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "station",
-                    hasStation ? $"entity={station.Id};hull={station.Health().Hull};shields={station.Health().Shields};defendHome={defendHome};secondLevel={(_secondStation.IsBuilt ? _secondStation.CurrentLevel : 0)}" : "No living production station.");
+                    hasStation ? FormattableString.Invariant($"entity={station.Id};hull={station.Health().Hull};shields={station.Health().Shields};defendHome={defendHome};secondLevel={(_secondStation.IsBuilt ? _secondStation.CurrentLevel : 0)}") : "No living production station.");
                 _stationTelemetryAt = BattleClock.CurrentElapsed + 15f;
                 _hadStation = hasStation;
             }
@@ -352,7 +352,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (hasHeldReserve && hasCapitalBuilding)
                     _assaultWavePlanUntil = BattleClock.CurrentElapsed + EnemyDeploymentRules.ASSAULT_WAVE_INTERVAL;
                 // At the unit cap no assault capital fits, so there is nothing to wait for: the plan counts as met (W33).
-                Model.HasAssaultReinforcementPlan = !AssaultCapitalFits() || hasCapitalBuilding &&
+                Model.IsAssaultCapitalCapped = !AssaultCapitalFits();
+                Model.HasAssaultReinforcementPlan = Model.IsAssaultCapitalCapped || hasCapitalBuilding &&
                     (hasHeldReserve || assault && BattleClock.CurrentElapsed < _assaultWavePlanUntil);
             }
             bool holdReserve = _productionAccess.CanProduce && (defendHome || _aiState.HoldFinishedReinforcements);
