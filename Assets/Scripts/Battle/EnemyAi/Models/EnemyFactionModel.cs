@@ -36,6 +36,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         public int HeldAssaultCapitals { get; set; }
         /// <summary>No unlocked assault capital fits the free unit capacity, so no capital can join. Set by the controller.</summary>
         public bool IsAssaultCapitalCapped { get; set; }
+        /// <summary>
+        /// Purchase capacity the fleet plan's saved ship still lacks while money pays it; the controller frees it from
+        /// finished reserve ships waiting to land. Set by the production strategy, 0 when nothing waits for room.
+        /// </summary>
+        public int SavedShipRoomNeeded { get; set; }
 
         /// <summary>The main station has no further level to buy.</summary>
         public bool IsAtTopLevel => GetCurrentLevelFactionData() == null;

@@ -45,6 +45,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly Action<UnitRequest> _executeBuild;
         private readonly Action<IReadOnlyList<UnitRequest>> _deployDefenseWave;
         private readonly HashSet<string> _busyPipelines = new HashSet<string>();
+        private readonly List<ShipUnitRequest> _refundOrder = new List<ShipUnitRequest>();
         private float _stationTelemetryAt;
         private float _reserveFullAt = float.NegativeInfinity;
         private float _assaultWavePlanUntil;
@@ -348,6 +349,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private void AdvanceBuilds(float deltaTime, bool defendHome)
         {
+            if (!defendHome) FreeRoomForSavedShip();
             bool assault = !defendHome && _aiState.CurrentState == EnemyStrategicState.AssaultBase;
             if (Model.CurrentLevel >= 4)
             {
@@ -377,6 +379,44 @@ namespace EmpireAtWar.Battle.EnemyAi
             Model.HeldShips = _builds.CountHeldShips();
             Model.ReserveReadyCapacity = _builds.CountReadyCombatCapacity();
             Model.HeldAssaultCapitals = Model.CurrentLevel >= 4 ? CountHeldAssaultCapitals() : 0;
+        }
+
+        /// <summary>
+        /// The fleet plan's paid ship lacks room (<see cref="EnemyFactionModel.SavedShipRoomNeeded"/>): the cheapest
+        /// finished reserve ships waiting to land are refunded until it fits. Nothing is refunded when the whole
+        /// waiting reserve cannot free enough; assault capitals are kept.
+        /// </summary>
+        private void FreeRoomForSavedShip()
+        {
+            int needed = Model.SavedShipRoomNeeded;
+            if (needed <= 0) return;
+            Model.SavedShipRoomNeeded = 0;
+            _refundOrder.Clear();
+            int available = 0;
+            IReadOnlyList<EnemyPendingBuild> builds = _builds.Builds;
+            for (int i = 0; i < builds.Count; i++)
+            {
+                if (builds[i].TimeLeft > 0f || builds[i].Request is not ShipUnitRequest ship ||
+                    Model.IsAssaultCapital(ship.Key, _profiles.Get(UnitTypeId.Ship(ship.Key)).ShipClass)) continue;
+                _refundOrder.Add(ship);
+                available += ship.FactionData.UnitCapacity;
+            }
+            if (available < needed) return;
+            _refundOrder.Sort((first, second) => first.FactionData.Price.CompareTo(second.FactionData.Price));
+            int freed = 0;
+            int refunded = 0;
+            foreach (ShipUnitRequest ship in _refundOrder)
+            {
+                if (freed >= needed) break;
+                _builds.RemoveAll(request => ReferenceEquals(request, ship));
+                _unitLimitModel.CancelShipOrder();
+                _deployment.ReleaseUnit(ship);
+                _wallet.Refund(ship);
+                freed += ship.FactionData.UnitCapacity;
+                refunded++;
+            }
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "reserveRefund", FormattableString.Invariant(
+                $"needed={needed};freed={freed};ships={refunded};money={_economyModel.Money:F0}"));
         }
 
         // Loops instead of LINQ: AdvanceBuilds runs every AI tick.
