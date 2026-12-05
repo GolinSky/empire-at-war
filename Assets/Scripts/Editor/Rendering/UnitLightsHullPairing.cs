@@ -253,6 +253,14 @@ namespace EmpireAtWar.Editor.Rendering
         // identity transform. The old light renderer is removed (or switched off inside a nested prefab instance).
         private static MeshRenderer BakeIntoHullSpace(MeshRenderer light, MeshRenderer hull)
         {
+            // A nested unit view (Chimaera nests the ISD II view) may already carry the copy baked in its source.
+            Transform existing = hull.transform.Find(light.name + BAKED_SUFFIX);
+            if (existing != null)
+            {
+                light.enabled = false;
+                return existing.GetComponent<MeshRenderer>();
+            }
+
             Mesh source = light.GetComponent<MeshFilter>().sharedMesh;
             Matrix4x4 toHull = hull.transform.worldToLocalMatrix * light.transform.localToWorldMatrix;
             Matrix4x4 normalToHull = toHull.inverse.transpose;
@@ -304,9 +312,9 @@ namespace EmpireAtWar.Editor.Rendering
                 var hidden = new List<Object>();
                 for (int i = 0; i < fogRenderers.arraySize; i++)
                     hidden.Add(fogRenderers.GetArrayElementAtIndex(i).objectReferenceValue);
-                int index = hidden.IndexOf(light);
-                if (index < 0) continue;
-                hidden[index] = bakedRenderer;
+                // The old renderer stays listed too: fog hides every renderer of the unit, drawn or not.
+                if (!hidden.Contains(light) || hidden.Contains(bakedRenderer)) continue;
+                hidden.Add(bakedRenderer);
                 fogRenderers.arraySize = hidden.Count;
                 for (int i = 0; i < hidden.Count; i++)
                     fogRenderers.GetArrayElementAtIndex(i).objectReferenceValue = hidden[i];

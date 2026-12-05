@@ -220,7 +220,9 @@ namespace EmpireAtWar.Tests.Editor
                 var launch = root.transform.Find("HangarLaunchPoint");
                 var fog = new SerializedObject(root.GetComponents<MonoBehaviour>().Single(c => c.GetType().Name == "FogVisibilityComponent"));
                 var team = new SerializedObject(root.GetComponents<MonoBehaviour>().Single(c => c.GetType().Name == "UnitRenderStateComponent"));
-                Assert.That(team.FindProperty("meshRenderers").arraySize, Is.EqualTo(root.GetComponentsInChildren<MeshRenderer>(true).Length));
+                // Light overlays carry the light blink in their user value, so they sit in lightRenderers instead.
+                Assert.That(team.FindProperty("meshRenderers").arraySize + team.FindProperty("lightRenderers").arraySize,
+                    Is.EqualTo(root.GetComponentsInChildren<MeshRenderer>(true).Length));
                 root.transform.SetPositionAndRotation(new Vector3(100, 20, -300), Quaternion.Euler(0, 60, 0));
                 foreach (int level in new[] {initialLevel, 2, 3, 4, 5, 5})
                 {
@@ -245,7 +247,8 @@ namespace EmpireAtWar.Tests.Editor
                     foreach (var renderer in current.GetComponentsInChildren<MeshRenderer>(true))
                     {
                         Assert.That(References(fog.FindProperty("renderers"), renderer), Is.True);
-                        Assert.That(References(team.FindProperty("meshRenderers"), renderer), Is.True);
+                        Assert.That(References(team.FindProperty("meshRenderers"), renderer) ||
+                                    References(team.FindProperty("lightRenderers"), renderer), Is.True);
                     }
                     Assert.That(root.GetComponentsInChildren<HardPoint>(true).OrderBy(h => h.Id), Is.EqualTo(hardpoints));
                 }

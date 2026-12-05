@@ -1262,6 +1262,7 @@ MonoBehaviour:
   - {fileID: 6896194605718455207}
   - {fileID: 6476203660060066556}
   - {fileID: 4785768586148416379}
+  - {fileID: 3338405707712194372}
   revealRadius: 0
   staysRevealedOnceSeen: 0
 --- !u!114 &170039148551410930

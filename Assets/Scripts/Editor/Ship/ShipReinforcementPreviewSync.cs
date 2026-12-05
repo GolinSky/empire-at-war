@@ -2,6 +2,7 @@ using System;
 using System.Text;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Editor.Rendering;
 using EmpireAtWar.Platform.Assets;
 using UnityEditor;
 using UnityEngine;
@@ -117,7 +118,9 @@ namespace EmpireAtWar.Editor
             foreach (MeshRenderer renderer in root.GetComponentsInChildren<MeshRenderer>(true))
             {
                 MeshFilter filter = renderer.GetComponent<MeshFilter>();
-                if (renderer.name == SHIELD_SURFACE_NAME || filter == null || filter.sharedMesh == null)
+                // Light overlays sit on the hull; baked into the hull's space their box no longer reads as flat.
+                if (renderer.name == SHIELD_SURFACE_NAME || filter == null || filter.sharedMesh == null ||
+                    UnitLightsSetup.UsesLightOverlay(renderer))
                     continue;
 
                 Bounds mesh = filter.sharedMesh.bounds;
