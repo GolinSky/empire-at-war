@@ -12,9 +12,7 @@ Material:
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
-  m_InvalidKeywords:
-  - _EMISSION
-  - _NORMALMAP
+  m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
@@ -37,6 +35,10 @@ Material:
         m_Texture: {fileID: 2800000, guid: cb5fdcf2c1a281f44a89f419d367f145, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _HullMarkingMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _MetallicGlossMap:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
@@ -55,8 +57,11 @@ Material:
     - _Cutoff: 0.5
     - _HullDamageMarkScale: 2.7956202
     - _HullDamageOpacityScale: 1
+    - _HullMarkingDiameter: 1
+    - _HullMarkingSpacing: 1
     - _Metallic: 0.1
     - _OcclusionStrength: 0.65
+    - _RadialHullMarkings: 0
     - _Smoothness: 0.25
     - _TeamEmissionTint: 0.5
     - _TeamLiveryHue: 0
@@ -79,7 +84,8 @@ Material:
     - _WreckTornEdgeWidth: 4
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
-    - _EmissionColor: {r: 1.25, g: 1.25, b: 1.25, a: 1.25}
+    - _EmissionColor: {r: 3.75, g: 3.75, b: 3.75, a: 1.25}
+    - _HullMarkingInk: {r: 1, g: 1, b: 1, a: 0}
     - _WreckAxis: {r: 1, g: 0, b: 0, a: 0}
     - _WreckAxisRange: {r: -1, g: 1, b: 0, a: 0}
     - _WreckCenter: {r: 0, g: 0, b: 0, a: 0}

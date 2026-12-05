@@ -49,6 +49,10 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _EmissionMap:
+        m_Texture: {fileID: 2800000, guid: 0056a9dea18ca5b47b966684d5767caf, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _HullMarkingMap:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
@@ -113,11 +117,14 @@ Material:
     - _GlossyReflections: 1
     - _HullDamageMarkScale: 0.4496135
     - _HullDamageOpacityScale: 1
+    - _HullMarkingDiameter: 1
+    - _HullMarkingSpacing: 1
     - _Metallic: 0.391
     - _Mode: 0
     - _OcclusionStrength: 1
     - _Parallax: 0.02
     - _QueueOffset: 0
+    - _RadialHullMarkings: 0
     - _ReceiveShadows: 1
     - _Shininess: 0
     - _Smoothness: 0.448
@@ -154,7 +161,8 @@ Material:
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
-    - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _EmissionColor: {r: 2.5, g: 2.5, b: 2.5, a: 1}
+    - _HullMarkingInk: {r: 1, g: 1, b: 1, a: 0}
     - _SpecColor: {r: 1, g: 1, b: 1, a: 1}
     - _WreckAxis: {r: 1, g: 0, b: 0, a: 0}
     - _WreckAxisRange: {r: -1, g: 1, b: 0, a: 0}
