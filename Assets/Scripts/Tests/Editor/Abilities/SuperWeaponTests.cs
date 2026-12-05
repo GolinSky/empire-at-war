@@ -837,7 +837,7 @@ namespace EmpireAtWar.Tests.Editor
                 ILocalPlayer local = TestPlayers.CreateLocalPlayer(players);
                 PlayerSlot owner = TestPlayers.Slot(players, local.Id);
                 handlers.RegisterProduction(local.Id, Production);
-                var commands = new AuthorityCommandSink(null, null, handlers, null);
+                var commands = new AuthorityCommandSink(null, null, handlers, null, players);
                 var battle = new SkirmishStateModel();
                 battle.SetState(BattleState.Running);
                 InputLock = new InputLockService(_inputActions);

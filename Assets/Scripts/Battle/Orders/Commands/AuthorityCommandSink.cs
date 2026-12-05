@@ -16,19 +16,22 @@ namespace EmpireAtWar.Battle.Orders
         private readonly IUnitOrderService _orders;
         private readonly PlayerCommandHandlers _handlers;
         private readonly SkirmishStateModel _battle;
+        private readonly IPlayerRoster _players;
 
         public AuthorityCommandSink(IEntityLocator entities, IUnitOrderService orders, PlayerCommandHandlers handlers,
-            SkirmishStateModel battle)
+            SkirmishStateModel battle, IPlayerRoster players)
         {
             _entities = entities;
             _orders = orders;
             _handlers = handlers;
             _battle = battle;
+            _players = players;
         }
 
         public void Submit(UnitOrderCommand command)
         {
             List<IEntity> receivers = OwnedEntities(command.ReceiverIds, command.Issuer);
+            RecordAction(command.Issuer, PlayerActionTelemetry.Describe(command, receivers.Count));
 
             IEntity target = null;
             if (receivers.Count == 0 ||
@@ -81,17 +84,41 @@ namespace EmpireAtWar.Battle.Orders
             return owned;
         }
 
-        public void Submit(PlaceMarkerCommand command) => _handlers.TacticalMarkers.TryPlace(command);
+        // Battle log only: outside Play Mode (EditMode tests) nothing is written and the roster is not read. A command
+        // without an issuer is dropped by its handler and has no player row.
+        private void RecordAction(PlayerId issuer, string text)
+        {
+            if (!UnityEngine.Application.isPlaying || issuer.IsNone) return;
+            AiTelemetryLog.RecordEvent(issuer, _players.Get(issuer).Faction, PlayerActionTelemetry.KIND, text);
+        }
 
-        public void Submit(PurchaseUnitCommand command) => _handlers.GetProduction(command.Issuer).Purchase(command);
+        public void Submit(PlaceMarkerCommand command)
+        {
+            RecordAction(command.Issuer, PlayerActionTelemetry.Describe(command));
+            _handlers.TacticalMarkers.TryPlace(command);
+        }
 
-        public void Submit(CancelPurchaseCommand command) => _handlers.GetProduction(command.Issuer).Cancel(command);
+        public void Submit(PurchaseUnitCommand command)
+        {
+            RecordAction(command.Issuer, PlayerActionTelemetry.Describe(command));
+            _handlers.GetProduction(command.Issuer).Purchase(command);
+        }
 
-        public void Submit(BuildSiteFacilityCommand command) =>
+        public void Submit(CancelPurchaseCommand command)
+        {
+            RecordAction(command.Issuer, PlayerActionTelemetry.Describe(command));
+            _handlers.GetProduction(command.Issuer).Cancel(command);
+        }
+
+        public void Submit(BuildSiteFacilityCommand command)
+        {
+            RecordAction(command.Issuer, PlayerActionTelemetry.Describe(command));
             _handlers.SiteConstruction.TryStartAlliedConstruction(command.SiteIndex, command.Issuer, command.FacilityType);
+        }
 
         public void Submit(ShipAbilityCommand command)
         {
+            RecordAction(command.Issuer, PlayerActionTelemetry.Describe(command));
             List<IEntity> casters = OwnedEntities(command.CasterIds, command.Issuer);
             IEntity target = null;
             if (casters.Count == 0 ||
@@ -100,17 +127,22 @@ namespace EmpireAtWar.Battle.Orders
             _handlers.Abilities.Execute(casters, command.AbilityId, target, command.Cancel, command.Automatic);
         }
 
-        public void Submit(DeployReinforcementCommand command) =>
+        public void Submit(DeployReinforcementCommand command)
+        {
+            RecordAction(command.Issuer, PlayerActionTelemetry.Describe(command));
             _handlers.GetReinforcements(command.Issuer).Deploy(command);
+        }
 
         public void Submit(FireSuperWeaponCommand command)
         {
+            RecordAction(command.Issuer, PlayerActionTelemetry.Describe(command));
             if (_entities.TryGetEntity(command.TargetId, out IEntity target))
                 _handlers.GetSuperWeapons(command.Issuer).Fire(command.Type, target);
         }
 
         public void Submit(DestroyShipCommand command)
         {
+            RecordAction(command.Issuer, PlayerActionTelemetry.Describe(command));
             if (_battle.State is not (BattleState.Running or BattleState.Paused) || command.Issuer.IsNone ||
                 !_entities.TryGetEntity(command.TargetId, out IEntity ship) || ship.Owner != command.Issuer ||
                 !ship.IsShip() || ship.Status.IsDestroyed ||

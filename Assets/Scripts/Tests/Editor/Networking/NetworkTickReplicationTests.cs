@@ -380,7 +380,8 @@ namespace EmpireAtWar.Tests.Editor
                 SkirmishStateModel battle = new SkirmishStateModel();
                 battle.SetState(BattleState.Running);
                 HostCommandReceiver receiver = new HostCommandReceiver(
-                    new AuthorityCommandSink(hostEntities, null, new PlayerCommandHandlers(), battle), new ShipCommandPlayerDirectory());
+                    new AuthorityCommandSink(hostEntities, null, new PlayerCommandHandlers(), battle,
+                        TestPlayers.CreateDuel()), new ShipCommandPlayerDirectory());
                 ClientReplicationReceiver client = new ClientReplicationReceiver(buffer, null, clientEntities,
                     new RecordingTimeScaleFollower());
                 MethodInfo receive = typeof(HostCommandReceiver).GetMethod("Receive", BindingFlags.Instance | BindingFlags.NonPublic);

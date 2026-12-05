@@ -887,7 +887,7 @@ namespace EmpireAtWar.Tests.Editor
             entities.AddEntity(target);
             var handlers = new PlayerCommandHandlers();
             handlers.RegisterAbilities(service);
-            var sink = new AuthorityCommandSink(entities, null, handlers, null);
+            var sink = new AuthorityCommandSink(entities, null, handlers, null, TestPlayers.CreateDuel());
             ShipAbilityCommand command = ShipAbilityCommand.Create(TestPlayers.Human, caster.Slots[0].Id,
                 new[] { caster.Entity }, target, cancel: false);
 

@@ -37,7 +37,7 @@ namespace EmpireAtWar.Tests.Editor
             _handlers = new PlayerCommandHandlers();
             _battle = new SkirmishStateModel();
             _battle.SetState(BattleState.Running);
-            _sink = new AuthorityCommandSink(_entities, _orders, _handlers, _battle);
+            _sink = new AuthorityCommandSink(_entities, _orders, _handlers, _battle, TestPlayers.CreateDuel());
             _own = new FakeEntity(1, TestPlayers.Human);
             _enemy = new FakeEntity(2, TestPlayers.Enemy);
             _entities.AddEntity(_own);

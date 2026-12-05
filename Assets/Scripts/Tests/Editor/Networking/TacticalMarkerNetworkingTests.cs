@@ -72,7 +72,8 @@ namespace EmpireAtWar.Tests.Editor
             PlayerDirectory players = new PlayerDirectory();
             players.Players.Add(71, TestPlayers.Human);
             HostCommandReceiver receiver = new HostCommandReceiver(
-                new AuthorityCommandSink(null, null, handlers, new SkirmishStateModel()), players);
+                new AuthorityCommandSink(null, null, handlers, new SkirmishStateModel(), TestPlayers.CreateDuel()),
+                players);
             MethodInfo receive = typeof(HostCommandReceiver).GetMethod("Receive", BindingFlags.Instance | BindingFlags.NonPublic);
             RecordingConnection connection = new RecordingConnection(71);
             PlayerCommandMessage message = new PlayerCommandMessage
