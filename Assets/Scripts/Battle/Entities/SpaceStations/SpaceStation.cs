@@ -122,6 +122,8 @@ namespace EmpireAtWar.Battle.Entities.SpaceStations
             if (levelView != null)
             {
                 levelView.ApplyLevel(level);
+                // Destroyed mount art breaks off with the look of this level's station wreck.
+                if (Data.TryGetWrecks(_factionType, out StationLevelWrecks wrecks)) levelView.SetMountWreck(wrecks.Get(level));
                 explosionHullRenderers = levelView.CurrentModel.HullRenderers;
             }
             StationLevelStats stats = Data.GetLevelStats(level);

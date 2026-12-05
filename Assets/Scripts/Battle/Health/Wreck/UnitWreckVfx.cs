@@ -9,32 +9,11 @@ namespace EmpireAtWar.Battle.Health
     /// </summary>
     public sealed class UnitWreckVfx : MonoBehaviour
     {
-        // Past the end of any mesh: puts unused cut slots out of reach.
-        private const float NO_CUT = 1000000f;
-
         [SerializeField] private MeshRenderer[] meshRenderers;
         [SerializeField] private MeshFilter[] meshFilters;
         private readonly Dictionary<Material, Material> _instances = new Dictionary<Material, Material>();
 
         private Bounds _shipBounds;
-
-        private static readonly int AXIS_ID = Shader.PropertyToID("_WreckAxis");
-        private static readonly int CENTER_ID = Shader.PropertyToID("_WreckCenter");
-        private static readonly int CUTS_ID = Shader.PropertyToID("_WreckCuts");
-        private static readonly int AXIS_RANGE_ID = Shader.PropertyToID("_WreckAxisRange");
-        private static readonly int SEED_ID = Shader.PropertyToID("_WreckSeed");
-        private static readonly int START_TIME_ID = Shader.PropertyToID("_WreckStartTime");
-        private static readonly int LIFETIME_ID = Shader.PropertyToID("_WreckLifetime");
-        private static readonly int DISSOLVE_DURATION_ID = Shader.PropertyToID("_WreckDissolveDuration");
-        private static readonly int SEPARATION_SPEED_ID = Shader.PropertyToID("_WreckSeparationSpeed");
-        private static readonly int TILT_SPEED_ID = Shader.PropertyToID("_WreckTiltSpeed");
-        private static readonly int SINK_SPEED_ID = Shader.PropertyToID("_WreckSinkSpeed");
-        private static readonly int GLOW_DURATION_ID = Shader.PropertyToID("_WreckGlowDuration");
-        private static readonly int TORN_EDGE_WIDTH_ID = Shader.PropertyToID("_WreckTornEdgeWidth");
-        private static readonly int HEAT_COLOR_ID = Shader.PropertyToID("_WreckHeatColor");
-        private static readonly int DISSOLVE_EDGE_COLOR_ID = Shader.PropertyToID("_WreckDissolveEdgeColor");
-        private static readonly int DISSOLVE_EDGE_WIDTH_ID = Shader.PropertyToID("_WreckDissolveEdgeWidth");
-        private static readonly int DISSOLVE_NOISE_SCALE_ID = Shader.PropertyToID("_WreckDissolveNoiseScale");
 
         private void Awake()
         {
@@ -92,7 +71,7 @@ namespace EmpireAtWar.Battle.Health
             foreach (Material material in _instances.Values)
             {
                 ApplyCut(material, cutPlan, seed);
-                Apply(material, startTime, data);
+                WreckMaterialProperties.SetTimingAndLook(material, startTime, data);
             }
 
             gameObject.SetActive(true);
@@ -141,33 +120,15 @@ namespace EmpireAtWar.Battle.Health
             // World units per root unit along the axis: converts the ship's length into world units.
             float worldPerRoot = worldAxis.magnitude;
             float halfLength = Vector3.Dot(extents, rootAxis) * worldPerRoot;
-            Vector4 cuts = new Vector4(NO_CUT, NO_CUT, NO_CUT, NO_CUT);
+            Vector4 cuts = new Vector4(WreckMaterialProperties.NO_CUT, WreckMaterialProperties.NO_CUT,
+                WreckMaterialProperties.NO_CUT, WreckMaterialProperties.NO_CUT);
             for (int i = 0; i < cutPlan.Cuts.Count; i++)
             {
                 cuts[i] = Mathf.Lerp(-halfLength, halfLength, cutPlan.Cuts[i]);
             }
 
-            material.SetVector(AXIS_ID, worldAxis / worldPerRoot);
-            material.SetVector(CENTER_ID, transform.TransformPoint(_shipBounds.center));
-            material.SetVector(CUTS_ID, cuts);
-            material.SetVector(AXIS_RANGE_ID, new Vector4(-halfLength, halfLength, 0f, 0f));
-            material.SetFloat(SEED_ID, seed);
-        }
-
-        private static void Apply(Material material, float startTime, UnitWreckData data)
-        {
-            material.SetFloat(START_TIME_ID, startTime);
-            material.SetFloat(LIFETIME_ID, data.Lifetime);
-            material.SetFloat(DISSOLVE_DURATION_ID, data.DissolveDuration);
-            material.SetFloat(SEPARATION_SPEED_ID, data.SeparationSpeed);
-            material.SetFloat(TILT_SPEED_ID, data.TiltSpeed);
-            material.SetFloat(SINK_SPEED_ID, data.SinkSpeed);
-            material.SetFloat(GLOW_DURATION_ID, data.GlowDuration);
-            material.SetFloat(TORN_EDGE_WIDTH_ID, data.TornEdgeWidth);
-            material.SetColor(HEAT_COLOR_ID, data.HeatColor);
-            material.SetColor(DISSOLVE_EDGE_COLOR_ID, data.DissolveEdgeColor);
-            material.SetFloat(DISSOLVE_EDGE_WIDTH_ID, data.DissolveEdgeWidth);
-            material.SetFloat(DISSOLVE_NOISE_SCALE_ID, data.DissolveNoiseScale);
+            WreckMaterialProperties.SetCutFrame(material, worldAxis / worldPerRoot,
+                transform.TransformPoint(_shipBounds.center), cuts, -halfLength, halfLength, seed);
         }
     }
 }

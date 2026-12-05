@@ -5573,6 +5573,7 @@ MonoBehaviour:
   selectionMarker: {fileID: 8000202830491400828}
   shield: {fileID: 7442863198398755758}
   shieldMesh: {fileID: 3439370593060855890}
+  wreckShader: {fileID: 4800000, guid: 423a9599c199c944e999717f28ca7991, type: 3}
 --- !u!114 &3124335448729163689
 MonoBehaviour:
   m_ObjectHideFlags: 0

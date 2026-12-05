@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using EmpireAtWar.Battle.Health;
 
@@ -14,8 +15,12 @@ namespace EmpireAtWar.Battle.Entities.SpaceStations
         [SerializeField] private RectTransform selectionMarker;
         [SerializeField] private Shield shield;
         [SerializeField] private MeshFilter shieldMesh;
+        [Tooltip("EmpireAtWar/Ship Wreck: destroyed mount art floats off and dissolves on copies of its materials.")]
+        [SerializeField] private Shader wreckShader;
 
+        private readonly Dictionary<GameObject, StationMountWreck> _mountWrecks = new Dictionary<GameObject, StationMountWreck>();
         private HardPointHealthObserver[] _observers;
+        private UnitWreckData _mountWreckData;
 
         public StationLevelArt CurrentModel { get; private set; }
         public BoxCollider HullCollider => hullCollider;
@@ -36,6 +41,20 @@ namespace EmpireAtWar.Battle.Entities.SpaceStations
             {
                 ((INotifier<float>)hardPoints[index]).RemoveObserver(_observers[index]);
             }
+
+            foreach (StationMountWreck wreck in _mountWrecks.Values)
+            {
+                wreck.Dispose();
+            }
+        }
+
+        /// <summary>
+        /// Look and timing of destroyed mount art: the station wreck of the current level. Without it, destroyed
+        /// mount art just hides (a faction with no station wrecks).
+        /// </summary>
+        public void SetMountWreck(UnitWreckData data)
+        {
+            _mountWreckData = data;
         }
 
         public void ApplyLevel(int level)
@@ -54,7 +73,10 @@ namespace EmpireAtWar.Battle.Entities.SpaceStations
             {
                 HardPoint hardPoint = GetHardPoint(mount.HardPointId);
                 hardPoint.transform.position = mount.Point.position;
-                if (mount.Art != null) mount.Art.SetActive(!hardPoint.IsDestroyed);
+                if (mount.Art == null) continue;
+                // A level swap does not replay a break: art destroyed before it just stays hidden.
+                if (_mountWrecks.TryGetValue(mount.Art, out StationMountWreck wreck)) wreck.Restore();
+                mount.Art.SetActive(!hardPoint.IsDestroyed);
             }
 
             launchPoint.position = next.LaunchExit.position;
@@ -70,8 +92,36 @@ namespace EmpireAtWar.Battle.Entities.SpaceStations
             if (CurrentModel == null) return;
             foreach (StationMount mount in CurrentModel.Mounts)
             {
-                if (mount.HardPointId == hardPointId && mount.Art != null) mount.Art.SetActive(healthPercentage > 0f);
+                if (mount.HardPointId != hardPointId || mount.Art == null) continue;
+                if (healthPercentage > 0f) RestoreArt(mount.Art);
+                else BreakArt(mount.Art);
             }
+        }
+
+        private void RestoreArt(GameObject art)
+        {
+            if (_mountWrecks.TryGetValue(art, out StationMountWreck wreck)) wreck.Restore();
+            art.SetActive(true);
+        }
+
+        // Live art breaks off and floats away; art already hidden (destroyed before a level swap) stays hidden.
+        private void BreakArt(GameObject art)
+        {
+            if (_mountWreckData == null || !art.activeSelf)
+            {
+                art.SetActive(false);
+                return;
+            }
+
+            if (!_mountWrecks.TryGetValue(art, out StationMountWreck wreck))
+            {
+                wreck = new StationMountWreck(art, CurrentModel.HullRenderers);
+                _mountWrecks.Add(art, wreck);
+            }
+
+            Vector3 stationCenter = CurrentModel.transform.TransformPoint(CurrentModel.HullBounds.center);
+            // Time.time is the clock of the shader's _Time.y (visual only, as UnitWreckService).
+            wreck.Break(wreckShader, _mountWreckData, stationCenter, Time.time, Random.value);
         }
 
         private HardPoint GetHardPoint(int id)
