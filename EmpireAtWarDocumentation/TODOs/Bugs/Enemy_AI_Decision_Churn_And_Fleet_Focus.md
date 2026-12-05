@@ -238,8 +238,9 @@ Related: [[TODOs/Bugs/Ship_Turn_Back_In_Combat]] (order dwell 8 s in `AiOrderDed
   - [ ] A zone group may answer a hostile fleet near it; armada response also when the fleet threatens no asset.
   - Tests: `HostileArmadaTrackerTests`, `EnemyDecisionStabilityTests`; category `EnemyAi`.
 
-- [ ] **P4 Scale limits**: focus-fire caps and radii as ratios of fleet size/spread. Candidate technique: one threat map (grid of hostile strength, fading with sighting age) replacing the separate 1000/500 radii. Needs user decision.
-- [ ] **P5 Phase-aware weights**: deferred. Decide after P1–P4 are measured; highest retuning risk.
+- [ ] **P4 Scale limits** — 2026-12-06 (user: "do all"): local fight radii grow with the group's spread (`EnemyLocalFightBuilder.GetSpreadExtra`, +farthest ship distance, capped `MAX_SPREAD_EXTRA` 1000). Not done: threat map; focus-fire cap is bounded by the shared slot registry (`FreeSlots`), so it does not scale with fleet size yet. Tests not run.
+- [ ] **P5 Phase-aware weights** — 2026-12-06: `EnemyStrategicDecisionModel.PhaseScale`: late game (not end game, not must-spend) plain `CaptureZone` ×`LATE_CAPTURE_SCALE` 0.9, `HuntFleet`/`AssaultBase` ×`LATE_OFFENSE_SCALE` 1.05. Needs a battle to tune. Tests not run.
+- P3 2026-12-06 (second pass): out-of-vision hunt — `EnemyTargetFinder.TryGetRememberedFleet` (largest armada, none visible) → `EnemyStrategicContext.HuntPoint`, executor attack-moves there (`path=huntMemory`); rating = own vs armada strength × mean intel confidence (step 2). Step 4: `EnemyTeamRequestPlanner` answers an armada near the group (within `FIGHT_RATING_RADIUS`) even when it threatens no asset; such an answer is rated and pointed at the armada centre. Tests not run.
 
 ## Decisions
 - Keep the 22-rule utility table. Extend and connect the existing classes. Why: mechanisms exist; start/mid game plays well; rewrite or framework port is high risk.

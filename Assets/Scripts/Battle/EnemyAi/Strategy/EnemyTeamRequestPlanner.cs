@@ -214,7 +214,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 foreach (HostileArmada candidate in _teamPicture.Armadas)
                 {
                     bool isCurrent = candidate.Id == _armadaId;
-                    if (!candidate.ThreatensAsset ||
+                    // P3 step 4: a fleet near the group is answered even when it threatens no asset.
+                    if (!candidate.ThreatensAsset && !IsNearGroup(candidate) ||
                         !EnemyStrikeRules.IsArmada(candidate, CombatMatchup.Advantage(_group.OwnForce, candidate.Strength)))
                     {
                         if (isCurrent) currentInvalid = "noThreat";
@@ -271,7 +272,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             TacticalMarkerType type = intercept ? TacticalMarkerType.Attack : TacticalMarkerType.Defend;
             if (_armadaMarker == null || _armadaMarker.Type != type) _armadaResponseSince = now;
-            Vector3 point = intercept ? armada.Centre : armada.AssetPosition;
+            Vector3 point = intercept || !armada.ThreatensAsset ? armada.Centre : armada.AssetPosition;
             bool holds = !intercept && advantage >= profile.RetreatAdvantage;
             string answer = intercept ? "intercept" : holds ? "hold" : "gather";
             // Each new point re-orders every ship: keep it while the armada moves less than one weapon range.
@@ -292,6 +293,15 @@ namespace EmpireAtWar.Battle.EnemyAi
             RecordArmadaResponse(FormattableString.Invariant(
                 $"response={answer};asset={armada.AssetKind};assetAt=({armada.AssetPosition.x:F0} {armada.AssetPosition.z:F0});armadaShips={armada.Ships};advantage={advantage:F2};mobile={mobile:F2}"));
             return _armadaMarker;
+        }
+
+        /// <summary>An own ship of the group stands within <see cref="EnemyStrategicContextBuilder.FIGHT_RATING_RADIUS"/> of the armada.</summary>
+        private bool IsNearGroup(HostileArmada armada)
+        {
+            for (int i = 0; i < _group.OwnShips.Count; i++)
+                if (EnemyZoneGeometry.PlanarDistance(_group.OwnShips[i].WorldPosition, armada.Centre) <=
+                    EnemyStrategicContextBuilder.FIGHT_RATING_RADIUS) return true;
+            return false;
         }
 
         /// <summary>
@@ -553,7 +563,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         // W7: copy of EnemyStrategicContextBuilder.RateAgainstArmada.
         private float RateAgainstArmada(ForceComposition own, float ownValue, HostileArmada armada, bool atAsset) =>
-            _group.RateReachAt(own, ownValue, armada.AssetPosition, atAsset);
+            _group.RateReachAt(own, ownValue, armada.ThreatensAsset ? armada.AssetPosition : armada.Centre, atAsset);
 
         // One armadaResponse row per change of response or asset; ship count and advantage drift without a new row.
         private void RecordArmadaResponse(string details)

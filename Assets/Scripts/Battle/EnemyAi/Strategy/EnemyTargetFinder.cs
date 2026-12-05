@@ -556,5 +556,34 @@ namespace EmpireAtWar.Battle.EnemyAi
             fleet != null && fleet.Ships >= HUNT_FLEET_MIN_SHIPS &&
             EnemyZoneGeometry.PlanarDistance(position, fleet.Centre) <= HUNT_FLEET_RADIUS;
 
+        /// <summary>
+        /// P3: the team's largest known armada when none of its ships is visible now: the hunt goes to its last known
+        /// centre. <paramref name="confidence"/> is the mean intel confidence of the sightings there (0..1), so an old
+        /// sighting rates weaker (P3 step 2).
+        /// </summary>
+        internal bool TryGetRememberedFleet(float now, out HostileArmada fleet, out float confidence)
+        {
+            fleet = null;
+            confidence = 0f;
+            IReadOnlyList<HostileArmada> armadas = _teamPicture.Armadas;
+            for (int i = 0; i < armadas.Count; i++)
+                if (armadas[i].Ships >= HUNT_FLEET_MIN_SHIPS && (fleet == null || armadas[i].Ships > fleet.Ships))
+                    fleet = armadas[i];
+            if (fleet == null) return false;
+            float sum = 0f;
+            int count = 0;
+            foreach (HostileSighting sighting in _intel.Sightings)
+            {
+                if (!sighting.UnitTypeId.IsShip || !IsFleetShip(fleet, ToVector(sighting.Position))) continue;
+                if (_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity entity) &&
+                    _vision.IsVisible(_owner.Id, entity)) return false;
+                sum += _intel.GetConfidence(sighting, now);
+                count++;
+            }
+            if (count == 0) return false;
+            confidence = sum / count;
+            return confidence > 0f;
+        }
+
     }
 }

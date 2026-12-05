@@ -40,6 +40,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// ships lost while it fought on to 0.5).
         /// </summary>
         public const float LOSING_FIGHT_DROP = 2f;
+        /// <summary>P5: late-game weight of plain zone expansion.</summary>
+        public const float LATE_CAPTURE_SCALE = 0.9f;
+        /// <summary>P5: late-game weight of hunts and assaults.</summary>
+        public const float LATE_OFFENSE_SCALE = 1.05f;
         /// <summary>An even local fight; below it a fight that started better is going wrong.</summary>
         public const float EVEN_FIGHT = 1f;
 
@@ -209,7 +213,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (!mustSpendOffense && rule.State == EnemyStrategicState.CaptureZone &&
                     (!_hasLastState || _lastState != EnemyStrategicState.CaptureZone) && snapshot.HasLocalThreat &&
                     snapshot.LocalAdvantage < profile.RetreatAdvantage * CAPTURE_LOCAL_MARGIN) continue;
-                float score = rule.Score(snapshot, profile);
+                float score = rule.Score(snapshot, profile) * PhaseScale(rule.State, snapshot);
                 if (_hasLastState && (rule.State == _lastState || _lastState == EnemyStrategicState.Consolidate &&
                         rule.State == EnemyStrategicState.GuardSite))
                     lastStateScore = Math.Max(lastStateScore, score);
@@ -341,6 +345,22 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// its live rating fell to that divided by <see cref="LOSING_FIGHT_DROP"/> or less, and it is below
         /// <see cref="EVEN_FIGHT"/>. A steady even fight is not losing.
         /// </summary>
+/// <summary>
+        /// P5 (user 2026-12-06): the late game, short of the end game, fights for the enemy fleet and base over new
+        /// zones: plain expansion weighs <see cref="LATE_CAPTURE_SCALE"/>, hunts and assaults
+        /// <see cref="LATE_OFFENSE_SCALE"/>. Must-spend and the end game keep their own order.
+        /// </summary>
+        public static float PhaseScale(EnemyStrategicState state, EnemyStrategicSnapshot snapshot)
+        {
+            if (!snapshot.IsLateGame || snapshot.IsEndGame || snapshot.MustSpend) return 1f;
+            return state switch
+            {
+                EnemyStrategicState.CaptureZone when !snapshot.HasThreatenedSite => LATE_CAPTURE_SCALE,
+                EnemyStrategicState.HuntFleet or EnemyStrategicState.AssaultBase => LATE_OFFENSE_SCALE,
+                _ => 1f
+            };
+        }
+
         public static bool IsLosingFight(EnemyStrategicSnapshot snapshot) =>
             snapshot.OwnShipCount > 0 && snapshot.HasLocalThreat &&
             IsLosingFight(snapshot.LocalRaw, snapshot.FightStartLocal);

@@ -199,6 +199,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private static readonly ProfilerMarker ADD_TARGET_FORCE_MARKER = new ProfilerMarker("EnemyAI.Context.AddTargetForce");
 #endif
         private readonly ForceComposition _combinedStrikeForce = new ForceComposition();
+        private readonly ForceComposition _rememberedFleetForce = new ForceComposition();
         private readonly ForceComposition _baseThreatForce = new ForceComposition();
         private readonly ForceComposition _stationDefenders = new ForceComposition();
         private readonly ForceComposition _fleetForce = new ForceComposition();
@@ -943,6 +944,22 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool canHunt = enemyFleetTarget != null && (!securedCentre || canAssault || pressesAdvantage) &&
                 !_targets.IsNearHostileBase(enemyFleetTarget.GetFacade<IEntityTransformFacade>().Transform.position) &&
                 RateAtTarget(enemyFleetTarget, tradeCorrection) >= profile.HuntAdvantage;
+            // P3: no visible fleet ship → hunt the remembered fleet at its last known centre, rated by its strength
+            // times the intel confidence there (an old sighting weighs less).
+            Vector3? huntPoint = null;
+            if (enemyFleetTarget == null && (!securedCentre || canAssault || pressesAdvantage) &&
+                _targets.TryGetRememberedFleet(now, out HostileArmada rememberedFleet, out float fleetConfidence) &&
+                !_targets.IsNearHostileBase(rememberedFleet.Centre))
+            {
+                _rememberedFleetForce.Clear();
+                _rememberedFleetForce.AddShare(rememberedFleet.Strength, fleetConfidence);
+                if (ClampAdvantage(tradeCorrection * CombatMatchup.Advantage(_group.OwnForce, _rememberedFleetForce)) >=
+                    profile.HuntAdvantage)
+                {
+                    canHunt = true;
+                    huntPoint = rememberedFleet.Centre;
+                }
+            }
             if (_targets.LocalThreat != null && _advantageSmoother.Local <= retreatLine)
                 _targets.LocalThreat = _targets.FindLastStandTarget(origin, now) ?? _targets.LocalThreat;
             GameEntity assaultTarget = enemyBaseTarget == null ? null : _targets.FindAssaultTarget(enemyBaseTarget, origin, now);
@@ -1057,6 +1074,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 RouteVia = _routeSafety.RouteVia,
                 IsZoneForce = AssignedZoneId != null,
                 AssaultTarget = assaultTarget,
+                HuntPoint = huntPoint,
                 AssaultGate = AssaultGate,
                 LocalOrigin = LocalOriginSource
             };

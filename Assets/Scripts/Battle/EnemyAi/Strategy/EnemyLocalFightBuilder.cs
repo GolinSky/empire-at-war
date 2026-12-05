@@ -24,6 +24,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>Death this close to the body centre is already inside its local rating.</summary>
         private const float DEATH_RERATE_MIN_DISTANCE = 200f;
         private const float FIGHT_RATING_RADIUS = EnemyStrategicContextBuilder.FIGHT_RATING_RADIUS;
+        /// <summary>P4: most the group's spread widens the local fight radii.</summary>
+        internal const float MAX_SPREAD_EXTRA = LOCAL_ENGAGEMENT_RADIUS;
 
         private readonly PlayerSlot _owner;
         private readonly IPlayerRoster _playerRoster;
@@ -125,13 +127,16 @@ namespace EmpireAtWar.Battle.EnemyAi
                     }
                 }
             }
-            _nearby.BuildHostilesNear(_group.LocalThreatForce, origin, LOCAL_ENGAGEMENT_RADIUS);
+            // P4 (user 2026-12-06): the radii grow with the group's own spread, so a fleet strung out over the map counts
+            // the hostiles at its far ships too (fixed 1000/2000 around the centre missed them).
+            float spread = GetSpreadExtra(ownShips, origin);
+            _nearby.BuildHostilesNear(_group.LocalThreatForce, origin, LOCAL_ENGAGEMENT_RADIUS + spread);
             // P1c F-a (user 2026-12-05): once hostiles stand within the engagement radius, every known hostile within
             // FIGHT_RATING_RADIUS is in the fight. Battle 145834: a fleet just outside 1000 was not in the first rating
             // (4.96), and the group lost 20 of 22 ships in 30 s.
             if (!_group.LocalThreatForce.IsEmpty)
-                _nearby.BuildHostilesNear(_group.LocalThreatForce, origin, FIGHT_RATING_RADIUS);
-            _nearby.BuildOwnNear(_group.LocalOwnForce, origin, LOCAL_ENGAGEMENT_RADIUS);
+                _nearby.BuildHostilesNear(_group.LocalThreatForce, origin, FIGHT_RATING_RADIUS + spread);
+            _nearby.BuildOwnNear(_group.LocalOwnForce, origin, LOCAL_ENGAGEMENT_RADIUS + spread);
             float deathDistance = EnemyZoneGeometry.PlanarDistance(origin, _lastDeathPosition);
             // P1c F-b: a group ship dying within FIGHT_RATING_RADIUS of the body re-rates the fight; only a straggler
             // lost farther away leaves it alone (W61).
@@ -146,6 +151,18 @@ namespace EmpireAtWar.Battle.EnemyAi
             _group.LocalOwnForce.CopyFrom(_deathOwnForce);
             LocalOriginSource = "death";
             return _lastDeathPosition;
+        }
+
+        /// <summary>
+        /// P4: how far the group's farthest live ship stands from <paramref name="origin"/>, capped at
+        /// <see cref="MAX_SPREAD_EXTRA"/>; added to the local fight radii.
+        /// </summary>
+        internal static float GetSpreadExtra(IReadOnlyList<IShipEntity> ownShips, Vector3 origin)
+        {
+            float farthest = 0f;
+            for (int i = 0; i < ownShips.Count; i++)
+                farthest = Math.Max(farthest, EnemyZoneGeometry.PlanarDistance(ownShips[i].WorldPosition, origin));
+            return Math.Min(farthest, MAX_SPREAD_EXTRA);
         }
 
         /// <summary>

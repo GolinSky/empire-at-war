@@ -57,6 +57,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// else a known hostile ship at the base, else a visible armed platform there, else the station itself.
         /// </summary>
         public GameEntity AssaultTarget { get; set; }
+        /// <summary>
+        /// P3: last known centre of the enemy fleet the hunt goes for when none of its ships is visible
+        /// (<see cref="EnemyFleetTarget"/> is null then). The group attack-moves there.
+        /// </summary>
+        public Vector3? HuntPoint { get; set; }
         /// <summary><c>canAssault</c> parts of this build (W43 telemetry).</summary>
         public string AssaultGate { get; set; } = "";
         /// <summary>Where the local fight was rated: <c>body</c>, <c>all</c> or <c>death</c> (W43 telemetry).</summary>
