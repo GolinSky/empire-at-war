@@ -43,8 +43,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _supported.Add(zone.OwnSupport);
                 force = _supported;
             }
-            float advantage = CombatMatchup.Advantage(force, zone.Defenders);
-            float requiredScale = zone.Defenders.IsEmpty ? 0f :
+            float advantage = CombatMatchup.Advantage(force, zone.RatedHostiles);
+            float requiredScale = zone.RatedHostiles.IsEmpty ? 0f :
                 force.Value > 0f ? GetRequiredScale(zone, force.Value, advantage * zone.TradeCorrection) :
                 commitAdvantage / Math.Max(advantage, CombatMatchup.MIN_ADVANTAGE);
             // P1 (battle 132426): near the commit line the verdict flipped Go ↔ Assemble at every evaluation. With the
@@ -52,7 +52,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             // only when the force would go even SWITCH_MARGIN smaller.
             float scale = previous == EnemyZoneVerdict.Go ? 1f + EnemyTargetCommitment.SWITCH_MARGIN :
                 previous == EnemyZoneVerdict.Assemble ? 1f / (1f + EnemyTargetCommitment.SWITCH_MARGIN) : 1f;
-            bool go = zone.Defenders.IsEmpty || (force.Value > 0f
+            bool go = zone.RatedHostiles.IsEmpty || (force.Value > 0f
                 ? Gain(zone, force.Value, advantage * zone.TradeCorrection, scale) > 0f
                 : advantage * scale >= commitAdvantage);
             float score = zone.Priority - Math.Max(0f, requiredScale - 1f) * MISSING_FORCE_COST;
@@ -81,7 +81,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         private static float Gain(EnemyZoneObjective zone, float ownValue, float advantage, float scale) =>
-            CombatMatchup.ExpectedGain(advantage * scale, ownValue * scale, zone.Defenders.Value, zone.Value);
+            CombatMatchup.ExpectedGain(advantage * scale, ownValue * scale, zone.RatedHostiles.Value, zone.Value);
 
         /// <summary>
         /// Fills <paramref name="results"/> with one assessment per zone (same order) and returns the chosen index,

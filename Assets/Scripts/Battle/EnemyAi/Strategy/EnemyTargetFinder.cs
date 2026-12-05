@@ -26,6 +26,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         private const float BASE_EXCLUSION_MARGIN = 900f;
         private const float RAID_CONTEST_RADIUS = 2500f;
         private const float RAID_CONTESTED_SCORE_FACTOR = 4f;
+        /// <summary>P3: a fleet ship's squared-distance cost share (0.25 = a fleet twice as far ties with a lone ship).</summary>
+        internal const float HUNT_FLEET_COST_SCALE = 0.25f;
+        internal const float HUNT_FLEET_RADIUS = LOCAL_ENGAGEMENT_RADIUS;
+        internal const int HUNT_FLEET_MIN_SHIPS = 3;
 
         private readonly PlayerSlot _owner;
         private readonly IPlayerRoster _playerRoster;
@@ -371,7 +375,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
                 if (invalid != null) continue;
 
-                float cost = GetTargetScore(origin, position);
+                float cost = GetTargetScore(origin, position) * GetFleetFocusScale(position);
                 if (isPrevious) previousCost = cost;
                 if (cost < closestCost)
                 {
@@ -532,6 +536,25 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             return (position - origin).sqrMagnitude * (1f + _group.IonRiskWeight * _routeSafety.GetIonCost(position));
         }
+
+        /// <summary>
+        /// P3 step 1: the hunt is for the enemy fleet, not the nearest ship. A ship inside the team's largest known
+        /// armada (most ships, within <see cref="HUNT_FLEET_RADIUS"/> of its centre) costs <see cref="HUNT_FLEET_COST_SCALE"/>
+        /// of its distance cost, so a fresh spawn or a lone scout nearer the group no longer wins the hunt.
+        /// </summary>
+        private float GetFleetFocusScale(Vector3 position)
+        {
+            HostileArmada largest = null;
+            IReadOnlyList<HostileArmada> armadas = _teamPicture.Armadas;
+            for (int i = 0; i < armadas.Count; i++)
+                if (largest == null || armadas[i].Ships > largest.Ships) largest = armadas[i];
+            return IsFleetShip(largest, position) ? HUNT_FLEET_COST_SCALE : 1f;
+        }
+
+        /// <summary>The position stands in <paramref name="fleet"/>, a group of at least <see cref="HUNT_FLEET_MIN_SHIPS"/>.</summary>
+        internal static bool IsFleetShip(HostileArmada fleet, Vector3 position) =>
+            fleet != null && fleet.Ships >= HUNT_FLEET_MIN_SHIPS &&
+            EnemyZoneGeometry.PlanarDistance(position, fleet.Centre) <= HUNT_FLEET_RADIUS;
 
     }
 }

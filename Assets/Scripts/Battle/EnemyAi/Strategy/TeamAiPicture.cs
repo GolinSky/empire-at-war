@@ -33,6 +33,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly HostileIntelModel _intel;
         private readonly List<HostileSighting> _confidentSightings = new List<HostileSighting>();
         private readonly HashSet<long> _countedLosses = new HashSet<long>();
+        private readonly Dictionary<PlayerId, int> _centreFailures = new Dictionary<PlayerId, int>();
         private readonly List<EnemyCaptureObjective> _baseCaptureObjectives = new List<EnemyCaptureObjective>();
         private readonly List<string> _zoneIds = new List<string>();
         private readonly Dictionary<long, ForceComposition> _structureThreats = new Dictionary<long, ForceComposition>();
@@ -211,6 +212,19 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// (spectator battle 20261205_175738: 71 ships counted twice, up to 20 min apart).
         /// </summary>
         public bool ClaimLoss(long entityId) => _countedLosses.Add(entityId);
+
+        /// <summary>
+        /// P2b step 5: <paramref name="ai"/>'s own recent failures at the centre (its <see cref="EnemyZoneCaution"/>
+        /// count, already faded). Returns the team's total, the count every AI of the team plans the centre with, so one
+        /// AI's failed attack raises the other's caution and both reach the joint plan in the same window.
+        /// </summary>
+        public int ReportCentreFailures(PlayerId ai, int failures)
+        {
+            _centreFailures[ai] = failures;
+            int total = 0;
+            foreach (int count in _centreFailures.Values) total += count;
+            return total;
+        }
 
         public void BuildKnownFromConfident(ForceComposition force, Predicate<HostileSighting> include)
         {

@@ -30,6 +30,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool IsHeld { get; private set; }
         /// <summary>A held zone with hostiles in reach: defended before any new zone, around its satellites.</summary>
         public bool IsHeldUnderAttack => IsHeld && !Defenders.IsEmpty;
+        /// <summary>
+        /// P1d: what a force sent to the zone must beat. A held zone under attack is rated against every hostile that
+        /// reaches it before help (<see cref="Threat"/>) when that outweighs the hostiles already there; any other zone
+        /// against its <see cref="Defenders"/>.
+        /// </summary>
+        public ForceComposition RatedHostiles => IsHeldUnderAttack && Threat.Value > Defenders.Value ? Threat : Defenders;
 
         public string Id { get; private set; }
         public bool IsCentre { get; private set; }

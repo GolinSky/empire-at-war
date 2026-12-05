@@ -85,6 +85,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 zone.SetHold(zone.IsOwned ? _caution.GetHeldSeconds(zone.Id, now) : 0f, hostileNear, help, tradeCorrection);
 
                 int failures = _caution.CountFailures(zone.Id, now);
+                // P2b step 5: the centre is planned with the team's failures there, not only this AI's.
+                if (zone.IsCentre) failures = _picture.ReportCentreFailures(_owner, failures);
                 int retakes = _caution.CountRetakes(zone.Id, now);
                 bool spawnNear = GetHostileSpawnDistance(centre) <= HOSTILE_SPAWN_NEAR_DISTANCE + radius;
                 float level = EnemyZoneRules.GetLevel(failures,

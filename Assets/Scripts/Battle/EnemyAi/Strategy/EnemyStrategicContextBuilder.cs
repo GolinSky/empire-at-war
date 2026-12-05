@@ -975,7 +975,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                 hasGuardSite: guardPosition.HasValue,
                 isCentreGuardGoal: preferStrategicObjectives && centre != null && !canAssault && !skipsCentre,
                 canAssaultBase: canAssault,
-                canHuntFleet: canHunt && captureObjective == null,
+                // P3 step 3: a capturable zone no longer shuts the hunt off; the rule scores decide (CaptureZone 0.6
+                // beats the plain hunt 0.5, a clearly outmatched enemy fleet is pressed at 0.75).
+                canHuntFleet: canHunt,
                 hasSecuredCentre: preferStrategicObjectives && securedCentre,
                 canDisengage: withdrawPoint.HasValue,
                 raidWhenBehind: preferStrategicObjectives && _capture.BehindOnZones && captureObjective == null,

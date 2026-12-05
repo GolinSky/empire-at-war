@@ -280,7 +280,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 bool attacking = ship.CurrentOrder == UnitOrderType.Attack &&
                                  _memory.StrikeTargets.TryGetValue(ship, out previous) && previous != null;
                 if (attacking && !rebuilt && previous == target) continue;
-                if (attacking && keepTargets && previous != target && KeepsTarget(context, ship, previous)) continue;
+                if (attacking && previous != target && (keepTargets || HoldsSentTarget(ship, previous)) &&
+                    KeepsTarget(context, ship, previous)) continue;
                 _memory.StrikeTargets[ship] = target;
                 string reason = GetRetargetReason(attacking ? previous : null, target, keepTargets);
                 NoteSentTarget(ship, target, reason == "outOfReach");
@@ -311,17 +312,18 @@ namespace EmpireAtWar.Battle.EnemyAi
             // A ship that keeps attacking its own target (keepTargets) adds no fire to this target and is never sent to
             // the overflow: the overflow attack-move was refused by the order dwell every tick and then cut its attack
             // (faction sweep 2026-12-05: ~1000 refused overflow orders per battle).
+            // A ship also keeps a live target it was sent to less than MIN_TARGET_SECONDS ago (HoldsSentTarget).
             _keptTargetShips.Clear();
-            if (keepTargets)
-                for (int i = _strikeShips.Count - 1; i >= 0; i--)
-                {
-                    IShipEntity ship = _strikeShips[i];
-                    if (ship.CurrentOrder != UnitOrderType.Attack ||
-                        !_memory.StrikeTargets.TryGetValue(ship, out GameEntity previous) || previous == null ||
-                        previous == target || !KeepsTarget(context, ship, previous)) continue;
-                    _keptTargetShips.Add(ship);
-                    _strikeShips.RemoveAt(i);
-                }
+            for (int i = _strikeShips.Count - 1; i >= 0; i--)
+            {
+                IShipEntity ship = _strikeShips[i];
+                if (ship.CurrentOrder != UnitOrderType.Attack ||
+                    !_memory.StrikeTargets.TryGetValue(ship, out GameEntity previous) || previous == null ||
+                    previous == target || !(keepTargets || HoldsSentTarget(ship, previous)) ||
+                    !KeepsTarget(context, ship, previous)) continue;
+                _keptTargetShips.Add(ship);
+                _strikeShips.RemoveAt(i);
+            }
             // Only anti-strikecraft escorts attack a squadron; the others attack-move to it and leave it to their guns
             // (battle 2026-12-04: Nebulon-Bs turned their hulls 93 times on strike orders against squadrons).
             if (target.Status.ShipClass.IsStrikecraft())
@@ -377,9 +379,12 @@ namespace EmpireAtWar.Battle.EnemyAi
             List<GameEntity> receivers = new List<GameEntity>();
             foreach (IShipEntity ship in _overflowShips)
             {
-                NoteSentTarget(ship, target, false);
+                // An overflow ship attack-moving on a live target it was sent to less than MIN_TARGET_SECONDS ago
+                // keeps it: the group target changing is no reason to turn every ship (strike early switches).
                 if (ship.CurrentOrder == UnitOrderType.AttackMove &&
-                    _memory.OverflowTargets.TryGetValue(ship, out GameEntity previous) && previous == target) continue;
+                    _memory.OverflowTargets.TryGetValue(ship, out GameEntity previous) &&
+                    (previous == target || HoldsSentTarget(ship, previous))) continue;
+                NoteSentTarget(ship, target, false);
                 _memory.OverflowTargets[ship] = target;
                 receivers.Add(context.Receivers[ship]);
             }
@@ -450,6 +455,16 @@ namespace EmpireAtWar.Battle.EnemyAi
             _memory.TargetSwitches.Add(FormattableString.Invariant(
                 $"domain=strike; ship={ship.EntityId}; fromId={sent.Target.Id}; toId={target.Id}; fromScore=na; toScore=na; margin=na; heldSeconds={now - sent.Since:F1}; cause={cause}"));
         }
+
+        /// <summary>
+        /// The ship was sent at <paramref name="previous"/> less than <see cref="EnemyTargetCommitment.MIN_TARGET_SECONDS"/>
+        /// ago and that target still stands and is visible: the per-ship form of the group commitment (battles
+        /// 2026-12-05: 39–444 strike switches within 10 s per AI, most when the group target changed).
+        /// </summary>
+        private bool HoldsSentTarget(IShipEntity ship, GameEntity previous) =>
+            _memory.SentTargets.TryGetValue(ship, out (GameEntity Target, float Since) sent) && sent.Target == previous &&
+            !previous.Status.IsDestroyed && !previous.IsCloaked() &&
+            BattleClock.CurrentElapsed - sent.Since < EnemyTargetCommitment.MIN_TARGET_SECONDS;
 
         /// <summary>
         /// Carriers attack from the gun line's side of the target at their own weapon range, behind the gun ships,
