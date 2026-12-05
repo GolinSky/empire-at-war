@@ -73,9 +73,11 @@ Pose ArrivalPose(slot)
 - [ ] 4. `PlanGroup` + `Sample()`; replace per-ship plans and `ShipSpacingCoordinator` corrections. Staged (user chose 2026-12-01):
   - [x] 4a-1. Deterministic, non-crossing slots for every group order.
   - [ ] 4a-2. One shared group route — open question below.
+    - Evidence 2026-12-05 (battle 13:24): moving overlap 6.6 same-type pairs <25 u per 1000 samples (12-04 19:33: 0.5; 12-01 20:00: 0.4). Cause: a 20-ship human attack-move; every ship planned alone and all routes passed one obstacle corner (detour ≈ (484–525, −1605…−1618)) → Assault Frigates 4–24 u apart for 15 s+. `ShipSpacingCoordinator` only fixes settled ships (skips moving blockers); no ship–ship avoidance while moving. Not a regression: map/fleet dependent.
   - [ ] 4b (+ step 5). Ships follow moving slots along the group route.
   - [~] 4c. Remove `PaceCluster`, attack-move pull-back, `ShipSpacingCoordinator` corrections — pull-back removed 2026-12-01; `PaceCluster` and spacing corrections stay (working).
 - [x] 5. Pure pursuit follower replacing the flag-based route player — built 2026-12-01 behind `ShipMoveComponent.usePursuitFollower` (default on); user accepted the trial 2026-12-04; switch and arc tracking removed in W8-k (`a0ff08eab`, follower fixes `d9039f144`).
+  - Regression from `d9039f144` (found 2026-12-05): "past the end" radius used the braking speed → stop/turn-back flicker each frame, creep, then 180° turn back. Route turns ≥120° within 300 u of the goal: 1.5 per 100 plans (12-04 10:20) → 20 / 28.5 / 17.6 (12-04 16:51, 19:33, 12-05 13:24). Fix (uncommitted): radius from route speed + latched `_isStoppingPastEnd`; test `UnderWay_JustPastTheEnd_StopsAheadWithoutTurningBack`. Navigation 464/464.
 
 ## Handed over (2026-12-04, from closed refactor plans)
 - When this plan restructures `ShipNavigationService` / `FormationModel`: split their extra top-level types (`IShipNavigationAgent`, `ShipNavigationPlan`, `IShipNavigationService`; `FormationPoint`) into their own files, and drop their 9 method-level `ArgumentNullException` guards (`ShipNavigationService` 4, `FormationModel` 5). Rules: [[Rules/CODE_RULES]]. Sources: [[Done/Refactoring/Type_File_Split_And_Placement]], [[Done/Refactoring/Injection_And_Guard_Conventions]].

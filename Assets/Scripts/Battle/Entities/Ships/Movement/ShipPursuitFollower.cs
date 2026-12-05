@@ -37,6 +37,10 @@ namespace EmpireAtWar.Battle.Entities.Ships
         // Braking to turn back in place: kept until the hull is slow enough to pivot, or the turn back half-made
         // re-accelerated it into a loop around the goal.
         private bool _isBrakingToTurnBack;
+        // Past the end: kept until the route finishes, so the hull stops there instead of flickering between stopping
+        // and turning back as its speed (and with it the "near the end" radius) drops (battle 2026-12-05 13:24: 716
+        // 180° turn-backs within 300 of the goal).
+        private bool _isStoppingPastEnd;
         private bool _isBraking;
 
         public Vector3 Position { get; private set; }
@@ -70,6 +74,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _routeDistance = 0f;
             _isBraking = false;
             _isBrakingToTurnBack = false;
+            _isStoppingPastEnd = false;
             IsComplete = false;
             _route.EvaluateDistance(0f, ref _pieceIndex, out Vector3 tangent, out _);
             RouteTangent = tangent;
@@ -85,6 +90,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _route = null;
             _isBraking = false;
             _isPivoting = false;
+            _isStoppingPastEnd = false;
             IsComplete = false;
         }
 
@@ -126,10 +132,17 @@ namespace EmpireAtWar.Battle.Entities.Ships
             // the end: a route that starts with its end behind the ship has not been passed (battle 2026-12-01 20:00:
             // an Acclamator flickered between stopping and turning on a goal 47 behind it).
             // Only near the end: a hull that overshot wide (slow yaw) turns back to it instead of stopping 70 short.
-            bool isPastEnd = isLastStretch && Vector3.Dot(aim, Forward) < 0f &&
+            // "Near" uses the turning radius at route speed, not the braking speed, and holds once reached.
+            float routeTurnRadius = Mathf.Max(maxSpeed, Speed) / Mathf.Max(rotationSpeed * Mathf.Deg2Rad, Mathf.Epsilon);
+            _isStoppingPastEnd |= isLastStretch && Vector3.Dot(aim, Forward) < 0f &&
                 _routeDistance >= _route.Length - SNAP_DISTANCE &&
-                endDistance <= 2f * turnRadius + SNAP_DISTANCE;
-            if (isPastEnd) aim = Forward;
+                endDistance <= 2f * routeTurnRadius + SNAP_DISTANCE;
+            bool isPastEnd = _isStoppingPastEnd;
+            if (isPastEnd)
+            {
+                aim = Forward;
+                _isBrakingToTurnBack = false;
+            }
             LastAim = aim;
             float bearing = aim.sqrMagnitude > Mathf.Epsilon
                 ? Mathf.Abs(ShipRotationKinematics.GetRemainingYaw(Forward, aim, yawRate))

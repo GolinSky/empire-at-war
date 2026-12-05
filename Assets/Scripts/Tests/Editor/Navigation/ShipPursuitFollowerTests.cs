@@ -220,6 +220,31 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(travelled, Is.LessThan(130f), "Brake, turn, go: no loop around the goal.");
         }
 
+        // Battle 2026-12-05 13:24: ships a few units past their goal flickered between stopping and turning back as their
+        // braking speed shrank the "near the end" radius, crept on, then turned 180° and came back (716 such turns).
+        [Test]
+        public void UnderWay_JustPastTheEnd_StopsAheadWithoutTurningBack()
+        {
+            const float SPEED = 10f;
+            const float ROTATION = 30f;
+            var follower = new ShipPursuitFollower();
+            follower.SetPose(Vector3.forward * 5f, Quaternion.LookRotation(Vector3.forward), SPEED, 0f);
+            follower.Follow(Route(ShipRoutePiece.Line(Vector3.back * 10f, Vector3.zero)));
+
+            float turned = 0f;
+            Quaternion previous = follower.Rotation;
+            for (float time = 0f; time < 60f && !follower.IsComplete; time += DELTA_TIME)
+            {
+                follower.Step(DELTA_TIME, SPEED, SPEED / ShipRouteSpeedProfile.SPEED_RAMP_TIME, ROTATION, 60f);
+                turned += Quaternion.Angle(previous, follower.Rotation);
+                previous = follower.Rotation;
+            }
+
+            Assert.That(follower.IsComplete, Is.True);
+            Assert.That(turned, Is.LessThan(1f), "It stops past the end instead of turning back.");
+            Assert.That(follower.Position.z, Is.GreaterThan(5f), "It brakes ahead, on its heading.");
+        }
+
         private static ShipPursuitFollower AtRest(Vector3 position, Vector3 forward)
         {
             ShipPursuitFollower follower = new ShipPursuitFollower();
