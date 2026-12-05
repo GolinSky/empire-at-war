@@ -45,11 +45,15 @@ namespace EmpireAtWar.Tests.Editor
                         Assert.That(serializedRow.FindProperty(field).objectReferenceValue, Is.Not.Null,
                             $"Slot row {i} has no {field}.");
                     }
+                }
 
-                    var faction = (TMP_Dropdown)serializedRow.FindProperty("factionDropdown").objectReferenceValue;
-                    var checkmark = (TMP_Text)faction.template.GetComponentInChildren<Toggle>(true).graphic;
-                    Assert.That(checkmark.text, Is.EqualTo("\u2713"));
-                    Assert.That(checkmark.color, Is.EqualTo((Color)new Color32(246, 208, 137, 255)));
+                foreach (TMP_Dropdown dropdown in root.GetComponentsInChildren<TMP_Dropdown>(true))
+                {
+                    Graphic graphic = dropdown.template.GetComponentInChildren<Toggle>(true).graphic;
+                    Assert.That(graphic, Is.InstanceOf<TMP_Text>(), dropdown.name);
+                    var checkmark = (TMP_Text)graphic;
+                    Assert.That(checkmark.text, Is.EqualTo("\u2713"), dropdown.name);
+                    Assert.That(checkmark.color, Is.EqualTo((Color)new Color32(246, 208, 137, 255)), dropdown.name);
                 }
 
                 var paletteView = (SkirmishColorPaletteView)serializedPopup.FindProperty("colorPalette").objectReferenceValue;
