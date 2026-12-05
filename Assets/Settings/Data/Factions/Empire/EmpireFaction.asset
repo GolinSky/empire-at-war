@@ -886,9 +886,9 @@ MonoBehaviour:
             isUnique: 0
             <Name>k__BackingField: Orbital Weapons II
             <MaxCount>k__BackingField: 1
-            <AvailableLevel>k__BackingField: 3
-            <Price>k__BackingField: 3500
-            <BuildTime>k__BackingField: 75
+            <AvailableLevel>k__BackingField: 4
+            <Price>k__BackingField: 5000
+            <BuildTime>k__BackingField: 105
             <UnitCapacity>k__BackingField: 0
             <Icon>k__BackingField: {fileID: 21300000, guid: 632f1f446bdb46678c7eeeced2c6917d,
               type: 3}
@@ -901,38 +901,6 @@ MonoBehaviour:
             isHero: 0
             isUnique: 0
             <Name>k__BackingField: Orbital Weapons III
-            <MaxCount>k__BackingField: 1
-            <AvailableLevel>k__BackingField: 4
-            <Price>k__BackingField: 5000
-            <BuildTime>k__BackingField: 105
-            <UnitCapacity>k__BackingField: 0
-            <Icon>k__BackingField: {fileID: 21300000, guid: 632f1f446bdb46678c7eeeced2c6917d,
-              type: 3}
-          effects: []
-        - factionData:
-            displayName: Orbital IV
-            description: 
-            role: Research
-            iconKey: 632f1f446bdb46678c7eeeced2c6917d:21300000
-            isHero: 0
-            isUnique: 0
-            <Name>k__BackingField: Orbital Weapons IV
-            <MaxCount>k__BackingField: 1
-            <AvailableLevel>k__BackingField: 5
-            <Price>k__BackingField: 7500
-            <BuildTime>k__BackingField: 150
-            <UnitCapacity>k__BackingField: 0
-            <Icon>k__BackingField: {fileID: 21300000, guid: 632f1f446bdb46678c7eeeced2c6917d,
-              type: 3}
-          effects: []
-        - factionData:
-            displayName: Orbital V
-            description: 
-            role: Research
-            iconKey: 632f1f446bdb46678c7eeeced2c6917d:21300000
-            isHero: 0
-            isUnique: 0
-            <Name>k__BackingField: Orbital Weapons V
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 5
             <Price>k__BackingField: 12000
@@ -998,29 +966,6 @@ MonoBehaviour:
             isUnique: 0
             <Name>k__BackingField: Fortified Structures II
             <MaxCount>k__BackingField: 1
-            <AvailableLevel>k__BackingField: 2
-            <Price>k__BackingField: 1600
-            <BuildTime>k__BackingField: 75
-            <UnitCapacity>k__BackingField: 0
-            <Icon>k__BackingField: {fileID: 21300000, guid: 3ff66a9c1b175d843b4d7f0d774d8742,
-              type: 3}
-          effects:
-          - shipClasses: 06000000
-            stat: 6
-            multiplier: 1.15
-          - shipClasses: 06000000
-            stat: 4
-            multiplier: 1.15
-        - factionData:
-            displayName: Fortification III
-            description: Raises the hull and shields of all your structures. Replaces
-              the previous tier.
-            role: Research
-            iconKey: 3ff66a9c1b175d843b4d7f0d774d8742:21300000
-            isHero: 0
-            isUnique: 0
-            <Name>k__BackingField: Fortified Structures III
-            <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 3
             <Price>k__BackingField: 3000
             <BuildTime>k__BackingField: 105
@@ -1035,37 +980,14 @@ MonoBehaviour:
             stat: 4
             multiplier: 1.25
         - factionData:
-            displayName: Fortification IV
+            displayName: Fortification III
             description: Raises the hull and shields of all your structures. Replaces
               the previous tier.
             role: Research
             iconKey: 3ff66a9c1b175d843b4d7f0d774d8742:21300000
             isHero: 0
             isUnique: 0
-            <Name>k__BackingField: Fortified Structures IV
-            <MaxCount>k__BackingField: 1
-            <AvailableLevel>k__BackingField: 4
-            <Price>k__BackingField: 5000
-            <BuildTime>k__BackingField: 150
-            <UnitCapacity>k__BackingField: 0
-            <Icon>k__BackingField: {fileID: 21300000, guid: 3ff66a9c1b175d843b4d7f0d774d8742,
-              type: 3}
-          effects:
-          - shipClasses: 06000000
-            stat: 6
-            multiplier: 1.4
-          - shipClasses: 06000000
-            stat: 4
-            multiplier: 1.4
-        - factionData:
-            displayName: Fortification V
-            description: Raises the hull and shields of all your structures. Replaces
-              the previous tier.
-            role: Research
-            iconKey: 3ff66a9c1b175d843b4d7f0d774d8742:21300000
-            isHero: 0
-            isUnique: 0
-            <Name>k__BackingField: Fortified Structures V
+            <Name>k__BackingField: Fortified Structures III
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 5
             <Price>k__BackingField: 8000

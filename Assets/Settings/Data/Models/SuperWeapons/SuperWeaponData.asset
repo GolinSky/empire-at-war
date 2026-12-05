@@ -47,9 +47,7 @@ MonoBehaviour:
         stunnedTargetDamageMultiplier: 1
         researchDamage:
         - 1200
-        - 2500
         - 5000
-        - 10000
         - 280000
         researchAreaDamage: []
         areaDamage: 0
@@ -87,9 +85,7 @@ MonoBehaviour:
         stunnedTargetDamageMultiplier: 0.5
         researchDamage:
         - 900
-        - 1250
         - 1650
-        - 2100
         - 2650
         researchAreaDamage: []
         areaDamage: 0
@@ -127,15 +123,11 @@ MonoBehaviour:
         stunnedTargetDamageMultiplier: 0.5
         researchDamage:
         - 7000
-        - 10000
         - 15000
-        - 20000
         - 25000
         researchAreaDamage:
         - 1150
-        - 1650
         - 2500
-        - 3300
         - 4200
         areaDamage: 770
         areaRadius: 30
