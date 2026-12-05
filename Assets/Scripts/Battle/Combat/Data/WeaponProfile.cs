@@ -137,6 +137,14 @@ namespace EmpireAtWar.Battle.Combat
                 _preferredTarget, beamPrefab);
         }
 
+        /// <summary>A copy flying at <paramref name="speed"/>; keeps every other field, a missing family included.</summary>
+        public WeaponProfile WithProjectileSpeed(float speed)
+        {
+            WeaponProfile copy = (WeaponProfile)MemberwiseClone();
+            copy.projectileSpeed = speed;
+            return copy;
+        }
+
         public float GetDamageBias(ShipClass targetClass) => _hasTargetSizeBias ? _damageBias[targetClass] : 1f;
 
         public float GetAccuracyBias(ShipClass targetClass) => _hasTargetSizeBias ? _accuracyBias[targetClass] : 1f;

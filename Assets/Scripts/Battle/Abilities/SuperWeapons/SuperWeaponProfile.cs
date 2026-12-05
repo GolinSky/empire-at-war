@@ -12,6 +12,8 @@ namespace EmpireAtWar.Battle.Abilities
         [SerializeField] private WeaponProfile weapon;
         [SerializeField] private float impactSize = 2f;
         [SerializeField, Min(0f)] private float firingDelay;
+        [Tooltip("Seconds each shot flies from the planet, whatever the distance to the target. Zero keeps the shot's own timing (projectile speed or the prefab's fixed flight).")]
+        [SerializeField, Min(0f)] private float flightSeconds;
 
         [Header("Disable")]
         [Tooltip("Seconds the target stays disabled after a hit. Zero disables the effect.")]
@@ -34,6 +36,7 @@ namespace EmpireAtWar.Battle.Abilities
         public WeaponProfile Weapon => weapon;
         public float ImpactSize => impactSize;
         public float FiringDelay => firingDelay;
+        public float FlightSeconds => flightSeconds;
         public float StunDuration => stunDuration;
         public CombatStatModifier StunModifier => stunModifier;
         public float StunnedTargetDamageMultiplier => stunnedTargetDamageMultiplier;

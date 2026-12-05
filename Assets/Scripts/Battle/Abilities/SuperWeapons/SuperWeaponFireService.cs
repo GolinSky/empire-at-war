@@ -191,23 +191,36 @@ namespace EmpireAtWar.Battle.Abilities
             // Heard at the target like other world sounds; a salvo keeps no issuer, so the target's owner gates vision.
             _worldSfx.TryPlayOneShot(salvo.Target.Owner, sound, target.position);
             float damage = profile.GetDamage(salvo.ResearchTier);
+            WeaponProfile weapon = GetShotWeapon(profile, salvo.Origin.position, target.position);
             float travelTime;
             // Bolt prefabs (Hypervelocity slug) fly in the shared bolt batch; other shots are one-off objects.
-            if (profile.Weapon.ShotPrefab is BoltShot bolt)
+            if (weapon.ShotPrefab is BoltShot bolt)
             {
-                travelTime = _boltFlights.Launch(bolt, profile.Weapon, salvo.Origin, target, target, Vector3.zero,
+                travelTime = _boltFlights.Launch(bolt, weapon, salvo.Origin, target, target, Vector3.zero,
                     salvo.Target.Health(), _impactPresenter, damage, profile.ImpactSize, true, null, 0f);
             }
             else
             {
-                ShotEffect shot = Object.Instantiate(profile.Weapon.ShotPrefab);
-                shot.PrepareImpact(_impactPresenter, salvo.Target.Health(), profile.Weapon.DamageType, damage,
+                ShotEffect shot = Object.Instantiate(weapon.ShotPrefab);
+                shot.PrepareImpact(_impactPresenter, salvo.Target.Health(), weapon.DamageType, damage,
                     profile.ImpactSize, true);
-                travelTime = shot.Fire(salvo.Origin, target, target, Vector3.zero, profile.Weapon);
+                travelTime = shot.Fire(salvo.Origin, target, target, Vector3.zero, weapon);
                 shot.RetireAfterCompletion();
             }
             salvo.ImpactTimes.Add(travelTime);
             salvo.ShotsFired++;
+        }
+
+        /// <summary>
+        /// The planet sits anywhere on the map, so a fixed projectile speed would make far strikes land many seconds
+        /// late. A set flight time picks the speed that covers this shot's distance in that time.
+        /// </summary>
+        private static WeaponProfile GetShotWeapon(SuperWeaponProfile profile, Vector3 origin, Vector3 target)
+        {
+            if (profile.FlightSeconds <= 0f) return profile.Weapon;
+            // Shots time their flight from the horizontal distance (ShotEffect.GetTravelTime).
+            float distance = new Vector2(target.x - origin.x, target.z - origin.z).magnitude;
+            return profile.Weapon.WithProjectileSpeed(Mathf.Max(distance, 1f) / profile.FlightSeconds);
         }
 
         private void ApplyHit(SuperWeaponSalvo salvo)

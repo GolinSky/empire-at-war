@@ -35,6 +35,7 @@ MonoBehaviour:
           size: {x: 36, y: 3, z: 3}
         impactSize: 18
         firingDelay: 0.45
+        flightSeconds: 0
         stunDuration: 3
         stunModifier:
           damageMultiplier: 1
@@ -74,6 +75,7 @@ MonoBehaviour:
           size: {x: 3.6, y: 3.6, z: 3.6}
         impactSize: 9
         firingDelay: 0
+        flightSeconds: 1.2
         stunDuration: 0
         stunModifier:
           damageMultiplier: 1
@@ -113,6 +115,7 @@ MonoBehaviour:
           size: {x: 90, y: 90, z: 90}
         impactSize: 36
         firingDelay: 0
+        flightSeconds: 2
         stunDuration: 0
         stunModifier:
           damageMultiplier: 1

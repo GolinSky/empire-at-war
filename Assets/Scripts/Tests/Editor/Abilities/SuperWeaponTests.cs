@@ -451,6 +451,51 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        [TestCase(SuperWeaponType.HypervelocityGun)]
+        [TestCase(SuperWeaponType.PlasmaCannon)]
+        public void ShotFlightTimeDoesNotDependOnPlanetDistance(SuperWeaponType type)
+        {
+            var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            var existingRoots = new HashSet<GameObject>(scene.GetRootGameObjects());
+            SuperWeaponData data = LoadData();
+            SuperWeaponProfile profile = data.GetProfile(type);
+            Assert.That(profile.FlightSeconds, Is.GreaterThan(0f),
+                "A speed-driven strike needs a set flight time, or far targets wait many seconds.");
+            var boltFlights = new BoltFlightBatch();
+            var entities = new EntityLocator();
+            SuperWeaponFireService fire = CreateFireService(entities, data, new RecordingWorldSfx(), boltFlights);
+            MethodInfo advance = typeof(SuperWeaponFireService).GetMethod("AdvanceSalvo",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            try
+            {
+                float FirstImpactSeconds(float distance, long id)
+                {
+                    GameObject view = new GameObject("Target");
+                    GameObject origin = new GameObject("Origin");
+                    view.transform.position = Vector3.forward * distance;
+                    var health = new StationTarget(view.transform);
+                    var target = new Entity(health, entities,
+                        new IEntityFacade[] { health, new HealthObserverFacade(health) }, TestPlayers.Human, id,
+                        Array.Empty<IPooledEntityEvents>());
+                    var salvo = new SuperWeaponSalvo(type, target, profile, origin.transform) { NextShotTime = 0f };
+                    advance.Invoke(fire, new object[] { salvo, 0f });
+                    return salvo.ImpactTimes[0];
+                }
+
+                float near = FirstImpactSeconds(150f, 201);
+                float far = FirstImpactSeconds(3000f, 202);
+                Assert.That(far, Is.EqualTo(near).Within(profile.FlightSeconds * 0.1f));
+                Assert.That(far, Is.EqualTo(profile.FlightSeconds).Within(profile.FlightSeconds * 0.1f));
+            }
+            finally
+            {
+                fire.LateDispose();
+                boltFlights.Dispose();
+                foreach (GameObject root in scene.GetRootGameObjects())
+                    if (!existingRoots.Contains(root)) UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         [Test]
         public void Model_OnePurchaseIsOneShot()
         {
