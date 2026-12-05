@@ -57,5 +57,30 @@ namespace EmpireAtWar.Battle.EnemyAi
         public static bool IsArmada(HostileArmada group, float fleetAdvantage) =>
             group.Strength.UnitCount >= MIN_SHIPS &&
             (group.CapitalShips >= MIN_CAPITAL_SHIPS || fleetAdvantage < OUTMATCH_RATIO);
+
+        /// <summary>
+        /// P1b: whether an armada answer intercepts (or holds at the asset). The answer flips only past
+        /// <see cref="EnemyTargetCommitment.SWITCH_MARGIN"/> around <paramref name="requiredRatio"/>: battle 132426
+        /// flipped intercept ↔ hold every few seconds at mobile 1.06–2.09 around the attack ratio.
+        /// </summary>
+        public static bool KeepsIntercept(bool intercepting, float mobile, float requiredRatio) =>
+            intercepting
+                ? mobile >= requiredRatio * (1f - EnemyTargetCommitment.SWITCH_MARGIN)
+                : mobile >= requiredRatio * (1f + EnemyTargetCommitment.SWITCH_MARGIN);
+
+        /// <summary>
+        /// P1c F-d: the straight route from <paramref name="from"/> to <paramref name="to"/> passes within
+        /// <paramref name="reach"/> of <paramref name="blocker"/> (ground plane). Battle 145834: a group flew to an
+        /// armada point through the hostile fleet in between.
+        /// </summary>
+        public static bool IsRouteBlocked(Vector3 from, Vector3 to, Vector3 blocker, float reach)
+        {
+            Vector2 start = new Vector2(from.x, from.z);
+            Vector2 route = new Vector2(to.x, to.z) - start;
+            Vector2 point = new Vector2(blocker.x, blocker.z) - start;
+            float length = route.sqrMagnitude;
+            float along = length <= Mathf.Epsilon ? 0f : Mathf.Clamp01(Vector2.Dot(point, route) / length);
+            return (point - route * along).sqrMagnitude <= reach * reach;
+        }
     }
 }

@@ -12,6 +12,7 @@ using EmpireAtWar.Battle.Vision;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 
@@ -29,8 +30,6 @@ namespace EmpireAtWar.Battle.EnemyAi
         private const float ARMADA_RESPONSE_HOLD_SECONDS = 15f;
         /// <summary>The intercept point follows the armada only once it moved this far: one common weapon range.</summary>
         private const float ARMADA_REPOINT_DISTANCE = 500f;
-        /// <summary>The armada an answer follows is the one within this distance of its point (N3).</summary>
-        private const float ARMADA_TRACK_DISTANCE = 1000f;
         /// <summary>An answered armada missing for less than this keeps its answer (N4).</summary>
         private const float ARMADA_LOSS_GRACE_SECONDS = 6f;
         private const long ZONE_STRIKE_MARKER_ID = -300L;
@@ -70,7 +69,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         private TacticalMarker _armadaMarker;
         private string _lastArmadaResponse;
         private float _armadaResponseSince = float.NegativeInfinity;
-        private float _armadaPointSince = float.NegativeInfinity;
+        // P1b: the answered armada (HostileArmada.Id, 0 = none) and its commitment; replaces N3's 15 s distance tracking.
+        private readonly EnemyTargetCommitment _armadaCommitment = new EnemyTargetCommitment();
+        private int _armadaId;
+        private string _lastArmadaPick;
+        private string _armadaPickCause;
+        private float _armadaPickSince;
         private float _armadaLastSeen = float.NegativeInfinity;
         private string _armadaReason;
         private TacticalMarker _zoneStrikeMarker;
@@ -197,87 +201,88 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             reason = null;
             float now = BattleClock.CurrentElapsed;
-            HostileArmada armada = null;
-            float advantage = float.PositiveInfinity;
-            // N3: while the answer is young it stays on the armada it chose; picking the weakest-rated one every
-            // cycle hopped between armadas and re-ordered every ship (2026-11-26: 295 jumps over 300 within 5 s).
-            bool tracking = _armadaMarker != null && now - _armadaPointSince < ARMADA_RESPONSE_HOLD_SECONDS;
-            HostileArmada tracked = null;
-            float trackedAdvantage = float.PositiveInfinity;
-            float trackedDistance = ARMADA_TRACK_DISTANCE;
+            EnemyAiDifficultyProfile profile = EnemyAiDifficultyProfile.Get(_owner.Difficulty);
+            HostileArmada best = null;
+            float bestValue = float.PositiveInfinity;
+            HostileArmada current = null;
+            float currentValue = 0f;
+            string currentInvalid = _armadaId == 0 ? "none" : "gone";
             bool canRespond = !_stationPressure.HasPressure && _group.OwnShips.Count > 0 && planned is not (
                 EnemyStrategicState.HuntFleet or EnemyStrategicState.AssaultBase or EnemyStrategicState.DefendBase or
                 EnemyStrategicState.RetreatValue);
             if (canRespond)
                 foreach (HostileArmada candidate in _teamPicture.Armadas)
                 {
+                    bool isCurrent = candidate.Id == _armadaId;
                     if (!candidate.ThreatensAsset ||
                         !EnemyStrikeRules.IsArmada(candidate, CombatMatchup.Advantage(_group.OwnForce, candidate.Strength)))
-                        continue;
-                    float value = RateAgainstArmada(_group.OwnForce, _group.OwnForceValue, candidate, true);
-                    if (tracking)
                     {
-                        float distance = EnemyZoneGeometry.PlanarDistance(_armadaMarker.Point, _armadaMarker.Type == TacticalMarkerType.Attack
-                            ? candidate.Centre : candidate.AssetPosition);
-                        if (distance < trackedDistance)
-                        {
-                            tracked = candidate;
-                            trackedAdvantage = value;
-                            trackedDistance = distance;
-                        }
+                        if (isCurrent) currentInvalid = "noThreat";
+                        continue;
                     }
-                    if (value >= advantage) continue;
-                    armada = candidate;
-                    advantage = value;
+                    // P1c F-d (user 2026-12-05): an answer whose way passes a hostile fleet this group does not beat is
+                    // not taken (battle 145834: the group flew through the player's fleet to an ally's lost zone).
+                    if (IsArmadaRouteBlocked(candidate, profile))
+                    {
+                        if (isCurrent) currentInvalid = "blocked";
+                        continue;
+                    }
+                    float value = RateAgainstArmada(_group.OwnForce, _group.OwnForceValue, candidate, true);
+                    if (isCurrent)
+                    {
+                        current = candidate;
+                        currentValue = value;
+                        currentInvalid = null;
+                    }
+                    if (value >= bestValue) continue;
+                    best = candidate;
+                    bestValue = value;
                 }
-            if (tracked != null)
-            {
-                armada = tracked;
-                advantage = trackedAdvantage;
-            }
+            // P1b: one armada through EnemyTargetCommitment. The weakest-rated armada was picked every cycle once the
+            // 15 s hold ran out, and the answer hopped between two armadas 3,300 apart (battle 132426). Lower rating =
+            // more urgent, so the rating is the cost.
+            HostileArmada armada = SelectArmada(best, bestValue, current, currentValue, currentInvalid, now);
             // N4: an armada that drops below the armada test for a moment keeps its answer for a short grace;
             // the answer switched on and off every few seconds and flipped ships between orders (2026-11-26).
             if (armada == null && canRespond && _armadaMarker != null &&
-                now - _armadaLastSeen < ARMADA_LOSS_GRACE_SECONDS)
+                now - _armadaLastSeen < ARMADA_LOSS_GRACE_SECONDS && currentInvalid != "blocked")
             {
                 reason = _armadaReason;
                 return _armadaMarker;
             }
             if (armada == null)
             {
-                _armadaMarker = null;
-                _armadaResponseSince = float.NegativeInfinity;
-                RecordArmadaResponse("response=none");
+                ClearArmadaAnswer(now, "response=none");
                 return null;
             }
-            EnemyAiDifficultyProfile profile = EnemyAiDifficultyProfile.Get(_owner.Difficulty);
+            float advantage = armada == current ? currentValue : bestValue;
             // The platforms at the asset fight only where they stand: away from them the ships must win alone.
             float mobile = RateAgainstArmada(_group.OwnForce, _group.OwnForceValue, armada, false);
-            bool intercept = mobile >= profile.RequiredAttackRatio;
+            bool wasIntercept = _armadaMarker != null && _armadaMarker.Type == TacticalMarkerType.Attack;
+            bool intercept = EnemyStrikeRules.KeepsIntercept(wasIntercept, mobile, profile.RequiredAttackRatio);
             // A response is kept for ARMADA_RESPONSE_HOLD_SECONDS: gather and intercept flipped every 3–40 s (W37).
             if (_armadaMarker != null && now - _armadaResponseSince < ARMADA_RESPONSE_HOLD_SECONDS)
-                intercept = _armadaMarker.Type == TacticalMarkerType.Attack;
+                intercept = wasIntercept;
             // A lost zone is only retaken by an intercept the ships win alone: no own platform is left to hold under.
             if (!intercept && armada.AssetKind == ArmadaAssetKind.LostZone)
             {
-                _armadaMarker = null;
-                _armadaResponseSince = float.NegativeInfinity;
-                RecordArmadaResponse("response=none;lostZoneOutmatched");
+                ClearArmadaAnswer(now, "response=none;lostZoneOutmatched");
                 return null;
             }
             TacticalMarkerType type = intercept ? TacticalMarkerType.Attack : TacticalMarkerType.Defend;
             if (_armadaMarker == null || _armadaMarker.Type != type) _armadaResponseSince = now;
             Vector3 point = intercept ? armada.Centre : armada.AssetPosition;
+            bool holds = !intercept && advantage >= profile.RetreatAdvantage;
+            string answer = intercept ? "intercept" : holds ? "hold" : "gather";
             // Each new point re-orders every ship: keep it while the armada moves less than one weapon range.
             if (_armadaMarker == null || _armadaMarker.Type != type ||
                 EnemyZoneGeometry.PlanarDistance(_armadaMarker.Point, point) > ARMADA_REPOINT_DISTANCE)
             {
                 _armadaMarker = new TacticalMarker(ARMADA_MARKER_ID, type, _owner.Id, _owner.Team, point, -1, now,
                     now + TeamAiCooperation.STALE_SECONDS);
-                _armadaPointSince = now;
             }
             _armadaLastSeen = now;
-            bool holds = !intercept && advantage >= profile.RetreatAdvantage;
+            RecordArmadaPick(armada.Id, _armadaMarker.Point, answer, mobile, advantage, now);
             reason = intercept
                 ? "Intercept: the team's ships beat the armada that threatens its " + armada.AssetKind + "."
                 : holds
@@ -285,8 +290,69 @@ namespace EmpireAtWar.Battle.EnemyAi
                     : "Gather: an armada stronger than the team threatens its " + armada.AssetKind + "; hold under its platforms.";
             _armadaReason = reason;
             RecordArmadaResponse(FormattableString.Invariant(
-                $"response={(intercept ? "intercept" : holds ? "hold" : "gather")};asset={armada.AssetKind};assetAt=({armada.AssetPosition.x:F0} {armada.AssetPosition.z:F0});armadaShips={armada.Ships};advantage={advantage:F2};mobile={mobile:F2}"));
+                $"response={answer};asset={armada.AssetKind};assetAt=({armada.AssetPosition.x:F0} {armada.AssetPosition.z:F0});armadaShips={armada.Ships};advantage={advantage:F2};mobile={mobile:F2}"));
             return _armadaMarker;
+        }
+
+        /// <summary>
+        /// P1b: <paramref name="current"/> (the armada answered so far) or <paramref name="best"/> through
+        /// <see cref="EnemyTargetCommitment"/>. Ratings are costs (lower = more urgent). Null when neither is left.
+        /// </summary>
+        private HostileArmada SelectArmada(HostileArmada best, float bestValue, HostileArmada current, float currentValue,
+            string currentInvalid, float now)
+        {
+            string selected = _armadaCommitment.Select(best == null ? null : best.Id.ToString(CultureInfo.InvariantCulture),
+                -bestValue, current == null ? null : current.Id.ToString(CultureInfo.InvariantCulture), -currentValue,
+                currentInvalid == null, now, currentInvalid ?? "none");
+            if (_armadaCommitment.Changed) _armadaPickCause = _armadaCommitment.LastCause;
+            HostileArmada armada = currentInvalid == null && current != null &&
+                selected == current.Id.ToString(CultureInfo.InvariantCulture) ? current : best;
+            _armadaId = armada == null ? 0 : armada.Id;
+            return armada;
+        }
+
+        /// <summary>
+        /// P1c F-d: another known armada the group does not beat (attack ratio) stands within
+        /// <see cref="HostileArmadaTracker.LINK_RADIUS"/> of the straight way from the group to <paramref name="target"/>.
+        /// </summary>
+        private bool IsArmadaRouteBlocked(HostileArmada target, EnemyAiDifficultyProfile profile)
+        {
+            Vector3 from = _group.LocalOrigin;
+            foreach (HostileArmada other in _teamPicture.Armadas)
+            {
+                if (other == target || CombatMatchup.Advantage(_group.OwnForce, other.Strength) >=
+                    profile.RequiredAttackRatio) continue;
+                if (EnemyStrikeRules.IsRouteBlocked(from, target.Centre, other.Centre, HostileArmadaTracker.LINK_RADIUS))
+                    return true;
+            }
+            return false;
+        }
+
+        private void ClearArmadaAnswer(float now, string response)
+        {
+            _armadaMarker = null;
+            _armadaResponseSince = float.NegativeInfinity;
+            if (_armadaId != 0)
+            {
+                _armadaCommitment.Select(null, 0f, null, 0f, false, now);
+                RecordArmadaPick(0, Vector3.zero, "none", 0f, 0f, now);
+            }
+            _armadaId = 0;
+            RecordArmadaResponse(response);
+        }
+
+        // P1b telemetry: one armadaPick row per change of armada or answer.
+        private void RecordArmadaPick(int armadaId, Vector3 point, string answer, float mobile, float advantage, float now)
+        {
+            string key = FormattableString.Invariant($"{armadaId}/{answer}");
+            if (key == _lastArmadaPick) return;
+            bool armadaChanged = _lastArmadaPick == null || !_lastArmadaPick.StartsWith(armadaId + "/", StringComparison.Ordinal);
+            string cause = _lastArmadaPick == null ? "new" : armadaChanged ? _armadaPickCause ?? "better" : "answer";
+            float held = now - _armadaPickSince;
+            _lastArmadaPick = key;
+            _armadaPickSince = now;
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "armadaPick", FormattableString.Invariant(
+                $"group={_group.GroupId}; armada={(armadaId == 0 ? "none" : armadaId.ToString(CultureInfo.InvariantCulture))}; point=({point.x:F0} {point.z:F0}); answer={answer}; cause={cause}; heldSeconds={held:F1}; mobile={mobile:F2}; advantage={advantage:F2}"));
         }
 
         /// <summary>W47 AllyCombined: asks the team for a combined strike on a pool zone (see <see cref="TeamAiCooperation.RequestZoneStrike"/>).</summary>

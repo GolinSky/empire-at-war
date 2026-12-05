@@ -23,6 +23,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private const float DEATH_RERATE_SECONDS = 10f;
         /// <summary>Death this close to the body centre is already inside its local rating.</summary>
         private const float DEATH_RERATE_MIN_DISTANCE = 200f;
+        private const float FIGHT_RATING_RADIUS = EnemyStrategicContextBuilder.FIGHT_RATING_RADIUS;
 
         private readonly PlayerSlot _owner;
         private readonly IPlayerRoster _playerRoster;
@@ -42,8 +43,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly HashSet<IShipEntity> _committedBodySet = new HashSet<IShipEntity>();
         private readonly List<FormationPoint> _bodyPositions = new List<FormationPoint>();
         private readonly Dictionary<long, UnitTypeId> _groupShipTypes = new Dictionary<long, UnitTypeId>();
+        private readonly List<(long Id, UnitTypeId Type)> _lostShips = new List<(long, UnitTypeId)>();
         private Vector3 _lastDeathPosition;
         private float _lastDeathTime = float.NegativeInfinity;
+        private float _fightStartedAt = float.NaN;
+        private float _lastReportedRaw = float.NaN;
+        private float _lastOwnValue;
+        private float _lastHostileValue;
 
         public EnemyLocalFightBuilder(PlayerSlot owner, IPlayerRoster playerRoster, ForceCompositionBuilder forceBuilder,
             TeamAiPicture teamPicture, IEntityLocator entityLocator, EnemyGroupForces group, EnemyNearbyForces nearby,
@@ -63,6 +69,12 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>Where the last local rating was centred: <c>body</c>, <c>all</c> or <c>death</c> (telemetry).</summary>
         internal string LocalOriginSource { get; private set; } = "all";
+
+        /// <summary>P1c F-c: the live local rating when the running fight began; NaN outside a fight.</summary>
+        internal float FightStartRaw { get; private set; } = float.NaN;
+
+        /// <summary>Group ships found destroyed by the last <see cref="BuildLocalForces"/> (shipLost telemetry).</summary>
+        internal IReadOnlyList<(long Id, UnitTypeId Type)> LostShips => _lostShips;
 
         internal Vector3 LastDeathPosition
         {
@@ -87,6 +99,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             Vector3 origin = fleetCenter;
             LocalOriginSource = "all";
+            _lostShips.Clear();
             if (_group.GroupScoped)
             {
                 TrackGroupDeaths(ownShips, now);
@@ -113,10 +126,17 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
             }
             _nearby.BuildHostilesNear(_group.LocalThreatForce, origin, LOCAL_ENGAGEMENT_RADIUS);
+            // P1c F-a (user 2026-12-05): once hostiles stand within the engagement radius, every known hostile within
+            // FIGHT_RATING_RADIUS is in the fight. Battle 145834: a fleet just outside 1000 was not in the first rating
+            // (4.96), and the group lost 20 of 22 ships in 30 s.
+            if (!_group.LocalThreatForce.IsEmpty)
+                _nearby.BuildHostilesNear(_group.LocalThreatForce, origin, FIGHT_RATING_RADIUS);
             _nearby.BuildOwnNear(_group.LocalOwnForce, origin, LOCAL_ENGAGEMENT_RADIUS);
             float deathDistance = EnemyZoneGeometry.PlanarDistance(origin, _lastDeathPosition);
+            // P1c F-b: a group ship dying within FIGHT_RATING_RADIUS of the body re-rates the fight; only a straggler
+            // lost farther away leaves it alone (W61).
             if (!_group.GroupScoped || now - _lastDeathTime > DEATH_RERATE_SECONDS ||
-                deathDistance <= DEATH_RERATE_MIN_DISTANCE || deathDistance > LOCAL_ENGAGEMENT_RADIUS) return origin;
+                deathDistance <= DEATH_RERATE_MIN_DISTANCE || deathDistance > FIGHT_RATING_RADIUS) return origin;
             _nearby.BuildHostilesNear(_deathThreatForce, _lastDeathPosition, LOCAL_ENGAGEMENT_RADIUS);
             if (_deathThreatForce.IsEmpty) return origin;
             _nearby.BuildOwnNear(_deathOwnForce, _lastDeathPosition, LOCAL_ENGAGEMENT_RADIUS);
@@ -154,6 +174,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             if (_targets.LocalThreat != null && _playerRoster.IsHostile(_owner.Id, _targets.LocalThreat.Owner))
                 hostileOwner = _targets.LocalThreat.Owner;
+            _lastOwnValue = ownValue;
+            _lastHostileValue = hostileValue;
             bool inFight = !hostileOwner.IsNone;
             _fight.Update(now, inFight, inFight ? _playerRoster.Get(hostileOwner).Team : default, advantage, ownValue,
                 hostileValue, _isHostileGone);
@@ -166,6 +188,57 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _fight.TrackHostile(sighting.EntityId, _playerRoster.Get(sighting.Owner).Team,
                     _forceBuilder.GetProfile(sighting.UnitTypeId).Price);
             }
+        }
+
+        /// <summary>
+        /// P1c: notes the group's live local rating <paramref name="raw"/>. A fight starts when hostiles stand in the
+        /// local threat force and ends when none are left; <see cref="FightStartRaw"/> keeps the rating at its start.
+        /// One <c>localRating</c> row at the start, on each change to at least twice or at most half the last reported
+        /// rating, and at the end.
+        /// </summary>
+        internal void NoteRating(float raw, Vector3 origin, float now)
+        {
+            bool inFight = _group.GroupScoped && !_group.LocalThreatForce.IsEmpty;
+            if (!inFight)
+            {
+                if (!float.IsNaN(FightStartRaw)) RecordRating("end", raw, origin, now);
+                FightStartRaw = float.NaN;
+                _fightStartedAt = float.NaN;
+                _lastReportedRaw = float.NaN;
+                return;
+            }
+            if (float.IsNaN(FightStartRaw))
+            {
+                FightStartRaw = raw;
+                _fightStartedAt = now;
+                _lastReportedRaw = raw;
+                RecordRating("start", raw, origin, now);
+                return;
+            }
+            if (raw < _lastReportedRaw * EnemyStrategicDecisionModel.LOSING_FIGHT_DROP &&
+                raw * EnemyStrategicDecisionModel.LOSING_FIGHT_DROP > _lastReportedRaw) return;
+            _lastReportedRaw = raw;
+            RecordRating("change", raw, origin, now);
+        }
+
+        private void RecordRating(string kind, float raw, Vector3 origin, float now)
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            float uncounted = -1f;
+            float oldest = 0f;
+            float searchRadius = FIGHT_RATING_RADIUS + LOCAL_ENGAGEMENT_RADIUS;
+            IReadOnlyList<HostileSighting> sightings = _teamPicture.ConfidentSightings;
+            for (int i = 0; i < sightings.Count; i++)
+            {
+                HostileSighting sighting = sightings[i];
+                if (!sighting.UnitTypeId.IsShip || !_playerRoster.IsHostile(_owner.Id, sighting.Owner)) continue;
+                float distance = EnemyZoneGeometry.PlanarDistance(ToVector(sighting.Position), origin);
+                if (distance <= FIGHT_RATING_RADIUS) oldest = Mathf.Max(oldest, now - sighting.SeenAt);
+                else if (distance <= searchRadius && (uncounted < 0f || distance < uncounted)) uncounted = distance;
+            }
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "localRating", FormattableString.Invariant(
+                $"group={_group.GroupId}; event={kind}; raw={raw:F3}; startRaw={FightStartRaw:F3}; own={_group.LocalOwnForce.UnitCount}/{_lastOwnValue:F0}; hostile={_group.LocalThreatForce.UnitCount}/{_lastHostileValue:F0}; origin={LocalOriginSource}; at=({origin.x:F0} {origin.z:F0}); uncountedNearest={uncounted:F0}; oldestSightingAge={oldest:F1}; fightSeconds={(float.IsNaN(_fightStartedAt) ? 0f : now - _fightStartedAt):F1}"));
+#endif
         }
 
         /// <summary>
@@ -184,6 +257,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     _lastDeathPosition = _lastShipPositions[id];
                     _lastDeathTime = now;
                     _fight.RecordOwnLoss(_forceBuilder.GetProfile(_groupShipTypes[id]).Price, now);
+                    _lostShips.Add((id, _groupShipTypes[id]));
                 }
                 _lastShipPositions.Remove(id);
                 _groupShipTypes.Remove(id);

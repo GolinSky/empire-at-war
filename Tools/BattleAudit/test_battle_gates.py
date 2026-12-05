@@ -1,0 +1,186 @@
+"""Regression coverage for the per-AI battle gates."""
+import csv
+import pathlib
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+import ai_order_churn  # noqa: E402
+import battle_gates  # noqa: E402
+
+AI_HEADER = ["time", "kind", "player", "faction", "state", "committed", "ownShips", "body", "rallying", "enemyShips",
+             "fleetAdvantage", "localAdvantage", "localThreat", "baseThreat", "category", "counter", "unit", "price",
+             "money", "reason"]
+ORDER_HEADER = ["timeScaledSinceStartup", "kind", "player", "entityId", "order", "targetId", "destinationX",
+                "destinationZ", "hull", "shields", "reason", "issuer"]
+
+
+def ai(time, kind, reason="", player="Player1"):
+    return {"time": str(time), "kind": kind, "player": player, "reason": reason}
+
+
+def order(time, kind, entity=1, x=0.0, hull="100", reason="", player="Player1"):
+    return {"timeScaledSinceStartup": str(time), "kind": kind, "player": player, "entityId": str(entity),
+            "order": "AttackMove", "targetId": "0", "destinationX": str(x), "destinationZ": "0", "hull": hull,
+            "shields": "0", "reason": reason, "issuer": "executor" if kind == "issued" else ""}
+
+
+def decisions(minutes=10.0, player="Player1"):
+    """Decision rows spanning the given AI minutes."""
+    return [ai(0, "decision", "group=1; groupKind=main; x", player), ai(minutes * 60, "sample", "", player)]
+
+
+def write_csv(path, header, rows):
+    with open(path, "w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=header, restval="")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def round_trip(header, rows):
+    """Rows written to a temporary CSV and read back as the command reads them."""
+    with tempfile.TemporaryDirectory() as directory:
+        path = pathlib.Path(directory) / "Loading_20260101_000000_ai.csv"
+        write_csv(path, header, rows)
+        return list(ai_order_churn.read(path))
+
+
+def home_rows(mine_seconds):
+    return [ai(25, "zoneOwner", "id=site:23;point=2;kind=Satellite;from=None;owner=Player1;battleTime=8.3"),
+            ai(26, "zoneOwner", "id=site:28;point=3;kind=Satellite;from=None;owner=Player3;battleTime=8.5",
+               "Player3"),
+            ai(30, "zoneOwner", "id=site:27;point=3;kind=Mining;from=None;owner=Player1;battleTime=12.0"),
+            ai(40, "zoneOwner", f"id=site:22;point=2;kind=Mining;from=None;owner=Player1;battleTime={mine_seconds}")]
+
+
+class HomeMineTests(unittest.TestCase):
+    def test_home_mine_owned_in_time_passes(self):
+        self.assertEqual(battle_gates.home_mine(home_rows(29.7), "Player1"), "29.7 PASS")
+
+    def test_home_mine_owned_late_fails_and_other_mines_do_not_count(self):
+        self.assertEqual(battle_gates.home_mine(home_rows(168.5), "Player1"), "168.5 FAIL")
+
+
+class ChurnTests(unittest.TestCase):
+    @staticmethod
+    def orders(gap, kept):
+        rows = [order(index * gap, "issued", x=index * 1000) for index in range(int(60 / gap) + 1)]
+        rows += [order(1 + index * 0.1, "kept", reason="kept=dwell") for index in range(kept)]
+        return sorted(rows, key=lambda row: float(row["timeScaledSinceStartup"]))  # files are time-ordered
+
+    def test_calm_orders_pass(self):
+        cells = battle_gates.churn([], self.orders(10, 3), "Player1", 1.0)
+        self.assertEqual(cells[1], "3.00 PASS")
+        self.assertEqual(cells[2], "0% PASS")
+
+    def test_churning_orders_fail(self):
+        cells = battle_gates.churn([], self.orders(1, 4), "Player1", 1.0)
+        self.assertEqual(cells[1], "4.00 FAIL")
+        self.assertEqual(cells[2], "100% FAIL")
+
+    def test_other_players_orders_do_not_count(self):
+        rows = self.orders(10, 0) + [order(0.5 * index, "issued", entity=9, x=index * 1000, player="Player2")
+                                     for index in range(100)]
+        self.assertEqual(battle_gates.churn([], rows, "Player1", 1.0)[2], "0% PASS")
+
+    def test_early_switches_fail_per_domain(self):
+        rows = [ai(1, "objectiveSwitch", "group=1;domain=strike;heldSeconds=3.0;cause=better"),
+                ai(2, "objectiveSwitch", "group=1;domain=gather; heldSeconds=12.0; cause=better"),
+                ai(3, "objectiveSwitch", "group=1;domain=gather; heldSeconds=2.0; cause=invalid:stalled")]
+        self.assertEqual(battle_gates.churn(rows, None, "Player1", 1.0)[3], "1 FAIL (strike:1)")
+
+    def test_late_or_forced_switches_pass(self):
+        rows = [ai(2, "objectiveSwitch", "group=1;domain=gather; heldSeconds=12.0; cause=better")]
+        self.assertEqual(battle_gates.churn(rows, None, "Player1", 1.0)[3], "0 PASS")
+
+    def test_state_switch_rate(self):
+        rows = [ai(0, "stateSwitch", "group=1; from=none; to=RebuildFleet")] + \
+               [ai(index, "stateSwitch", "group=1; from=Hold; to=CaptureZone") for index in range(1, 6)]
+        self.assertEqual(battle_gates.churn(rows, None, "Player1", 1.25)[4], "4.00 PASS")
+        self.assertEqual(battle_gates.churn(rows, None, "Player1", 1.0)[4], "5.00 FAIL")
+
+
+class ReinforcementTests(unittest.TestCase):
+    def test_every_long_episode_reinforced_passes(self):
+        rows = [ai(100, "zoneDefense", "zone=zone:1; event=start; present=0; assigned=2; attackers=3; seconds=0"),
+                ai(112, "zoneDefense", "zone=zone:1;event=arrive;present=2"),
+                ai(150, "zoneDefense", "zone=zone:1; event=end; seconds=50"),
+                ai(200, "zoneDefense", "zone=zone:2; event=start"),
+                ai(210, "zoneDefense", "zone=zone:2; event=end")]
+        self.assertEqual(battle_gates.reinforcement(rows, "Player1"), "1/1, median 12.0 s PASS")
+
+    def test_unreinforced_long_episode_fails(self):
+        rows = [ai(100, "zoneDefense", "zone=zone:1; event=start"),
+                ai(150, "zoneDefense", "zone=zone:1; event=end"),
+                ai(151, "zoneDefense", "zone=zone:1; event=arrive")]
+        self.assertEqual(battle_gates.reinforcement(rows, "Player1"), "0/1 FAIL")
+
+    def test_armada_answer_switches(self):
+        rows = [ai(1, "armadaPick", "group=1; armada=4; answer=intercept; cause=better"),
+                ai(2, "armadaPick", "group=1; armada=4; answer=intercept; cause=kept"),
+                ai(3, "armadaPick", "group=1; armada=none; answer=none; cause=invalid:gone")]
+        self.assertEqual(battle_gates.armada_switches(rows, "Player1", 2.0), "1.00 PASS")
+        self.assertEqual(battle_gates.armada_switches(rows, "Player1", 1.0), "2.00 FAIL")
+
+
+class EngageThenLoseTests(unittest.TestCase):
+    @staticmethod
+    def fight(retreat):
+        rows = [ai(100, "localRating", "group=1; event=start; raw=1.4; startRaw=1.4; own=4/4000; hostile=3/2000"),
+                ai(110, "shipLost", "group=1; ship=7; type=CR70; state=EngageLocal; answer=none; inFight=True"),
+                ai(115, "shipLost", "group=1; ship=8; type=CR70; state=EngageLocal; answer=none; inFight=True"),
+                ai(116, "shipLost", "group=2; ship=9; type=CR70; state=Hold; answer=none; inFight=False"),
+                ai(130, "localRating", "group=1; event=end; raw=0.3"),
+                ai(140, "stateSwitch", "group=1; from=EngageLocal; to=RetreatValue")]
+        if retreat:
+            rows.append(ai(120, "stateSwitch", "group=1; from=EngageLocal; to=RetreatValue; bypass=losingFight"))
+        return rows
+
+    def test_losing_fight_with_pull_back_passes(self):
+        self.assertEqual(battle_gates.engage_then_lose(self.fight(True), "Player1"), "1/1 pulled back PASS")
+
+    def test_losing_fight_without_pull_back_fails(self):
+        self.assertEqual(battle_gates.engage_then_lose(self.fight(False), "Player1"), "0/1 pulled back FAIL")
+
+    def test_fight_started_below_even_is_not_an_event(self):
+        rows = [row for row in self.fight(False) if "event=start" not in row["reason"]]
+        rows.append(ai(100, "localRating", "group=1; event=start; raw=0.8; own=4/4000"))
+        self.assertEqual(battle_gates.engage_then_lose(rows, "Player1"), "0/0 pulled back PASS")
+
+
+class LossesTests(unittest.TestCase):
+    def test_losses_by_state_and_answer_with_unattributed_rest(self):
+        ai_rows = [ai(1, "shipLost", "group=1; state=EngageLocal; answer=none"),
+                   ai(2, "shipLost", "group=1; state=Hold; answer=intercept"),
+                   ai(3, "shipLost", "group=1; state=Hold; answer=intercept")]
+        order_rows = [order(1, "release", entity=index, hull="0.0") for index in range(5)] + \
+                     [order(1, "release", entity=9, hull="55.0")]
+        lines = battle_gates.losses_table(ai_rows, order_rows, "Player1", 2.0)
+        self.assertIn("| Hold/intercept | 2 | 1.00 |", lines)
+        self.assertIn("| EngageLocal | 1 | 0.50 |", lines)
+        self.assertIn("| unattributed | 2 | 1.00 |", lines)
+        self.assertIn("| total | 5 | 2.50 |", lines)
+
+
+class MissingRowsTests(unittest.TestCase):
+    def test_older_logs_print_no_rows_never_pass(self):
+        ai_rows = round_trip(AI_HEADER, decisions(10.0) + decisions(10.0, "Player2"))
+        report = battle_gates.report(ai_rows, round_trip(ORDER_HEADER, [order(0, "release", hull="0")]))
+        player_rows = [line for line in report.splitlines() if line.startswith("| Player")]
+        self.assertEqual(len(player_rows), 2)
+        for line in player_rows:
+            cells = [cell.strip() for cell in line.strip("|").split("|")]
+            self.assertTrue(all(cell == battle_gates.NO_ROWS for cell in cells[1:]), line)
+        self.assertNotIn("PASS", report)
+
+    def test_battle_paths_accept_stamp_or_ai_csv(self):
+        ai_path, orders_path = battle_gates.battle_paths("20261205_145834", "BattleTelemetry")
+        self.assertEqual(ai_path.name, "Loading_20261205_145834_ai.csv")
+        self.assertEqual(orders_path.name, "Loading_20261205_145834_ai_orders.csv")
+        ai_path, orders_path = battle_gates.battle_paths("x/Loading_1_ai.csv", "ignored")
+        self.assertEqual(orders_path, pathlib.Path("x/Loading_1_ai_orders.csv"))
+
+
+if __name__ == "__main__":
+    unittest.main()

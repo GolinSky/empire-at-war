@@ -102,6 +102,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         public bool MustSpend { get; }
 
+        /// <summary>
+        /// P1c F-c: the live local rating when the group's current local fight began; NaN outside a fight.
+        /// </summary>
+        public float FightStartLocal { get; }
+
         public EnemyStrategicSnapshot(
             BattleVictoryCondition victoryCondition,
             EnemyAiDifficulty difficulty,
@@ -127,8 +132,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool canDisengage = false, bool raidWhenBehind = false, bool isLateGame = false,
             bool hasReachedRetreatPoint = true, float tradeCorrection = 1f, bool isEndGame = false,
             bool joinsAllyAssault = false, EnemyStrikePhase strikePhase = EnemyStrikePhase.Idle,
-            float strengthRatio = CombatMatchup.MAX_ADVANTAGE, bool mustSpend = false)
+            float strengthRatio = CombatMatchup.MAX_ADVANTAGE, bool mustSpend = false,
+            float fightStartLocal = float.NaN)
         {
+            FightStartLocal = fightStartLocal;
             StrengthRatio = strengthRatio;
             MustSpend = mustSpend;
             StrikePhase = strikePhase;

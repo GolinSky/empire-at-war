@@ -851,6 +851,56 @@ namespace EmpireAtWar.Tests.Editor
                 Is.Not.EqualTo(EnemyStrategicState.RetreatValue));
         }
 
+        // P1c F-c (battle 145834): the capture group engaged at 4.96, fell to 0.89 and 0.59 and fought on to the
+        // retreat line; 20 of 22 ships were lost.
+        [Test]
+        public void LocalFight_ThatTurnedAgainstTheGroupPullsBackAboveTheRetreatLine()
+        {
+            EnemyAiDifficultyProfile profile = EnemyAiDifficultyProfile.Get(EnemyAiDifficulty.UltraHard);
+            float live = (profile.RetreatAdvantage + EnemyStrategicDecisionModel.EVEN_FIGHT) * 0.5f;
+            EnemyStrategicSnapshot Snapshot(float fightStart, bool canDisengage = true, bool mustSpend = false) =>
+                new EnemyStrategicSnapshot(
+                    BattleVictoryCondition.DestroyEnemyFleet, EnemyAiDifficulty.UltraHard, ownShipCount: 6,
+                    enemyShipCount: 8, ownedCapturableZoneCount: 1, fleetAdvantage: 1f, baseThreatRatio: 0f,
+                    hasCaptureTarget: false, hasEnemyBaseTarget: true, hasOwnBase: true, localAdvantage: live,
+                    localRaw: live, hasLocalThreat: true, canDisengage: canDisengage, mustSpend: mustSpend,
+                    fightStartLocal: fightStart);
+            float lost = live * EnemyStrategicDecisionModel.LOSING_FIGHT_DROP * 2f;
+            float steady = live * EnemyStrategicDecisionModel.LOSING_FIGHT_DROP * 0.9f;
+            var model = new EnemyStrategicDecisionModel();
+
+            EnemyStrategicDecision decision = model.Evaluate(Snapshot(lost), now: 0f);
+
+            Assert.That(live, Is.GreaterThan(profile.RetreatAdvantage), "The live rating is above the retreat line.");
+            Assert.That(decision.State, Is.EqualTo(EnemyStrategicState.RetreatValue));
+            Assert.That(model.Bypass, Is.EqualTo("losingFight"));
+            Assert.That(new EnemyStrategicDecisionModel().Evaluate(Snapshot(steady), now: 0f).State,
+                Is.Not.EqualTo(EnemyStrategicState.RetreatValue), "A fight that did not halve is not lost.");
+            Assert.That(new EnemyStrategicDecisionModel().Evaluate(Snapshot(float.NaN), now: 0f).State,
+                Is.Not.EqualTo(EnemyStrategicState.RetreatValue), "No fight start, no losing fight.");
+            Assert.That(new EnemyStrategicDecisionModel().Evaluate(Snapshot(lost, canDisengage: false), now: 0f).State,
+                Is.Not.EqualTo(EnemyStrategicState.RetreatValue), "On held ground the group fights on.");
+            Assert.That(new EnemyStrategicDecisionModel().Evaluate(Snapshot(lost, mustSpend: true), now: 0f).State,
+                Is.Not.EqualTo(EnemyStrategicState.RetreatValue), "Must-spend accepts losses.");
+        }
+
+        [Test]
+        public void LocalFight_BelowAnEvenFightIsLostOnlyWhenItStartedBetter()
+        {
+            EnemyStrategicSnapshot Snapshot(float live, float fightStart) => new EnemyStrategicSnapshot(
+                BattleVictoryCondition.DestroyEnemyFleet, EnemyAiDifficulty.UltraHard, ownShipCount: 6,
+                enemyShipCount: 8, ownedCapturableZoneCount: 1, fleetAdvantage: 1f, baseThreatRatio: 0f,
+                hasCaptureTarget: false, hasEnemyBaseTarget: true, hasOwnBase: true, localAdvantage: live,
+                localRaw: live, hasLocalThreat: true, fightStartLocal: fightStart);
+            float even = EnemyStrategicDecisionModel.EVEN_FIGHT;
+            float drop = EnemyStrategicDecisionModel.LOSING_FIGHT_DROP;
+
+            Assert.That(EnemyStrategicDecisionModel.IsLosingFight(Snapshot(even * 0.9f, even * 0.9f * drop)), Is.True);
+            Assert.That(EnemyStrategicDecisionModel.IsLosingFight(Snapshot(even * 1.1f, even * 5f)), Is.False,
+                "A fight still above even is not lost, however far it fell.");
+            Assert.That(EnemyStrategicDecisionModel.IsLosingFight(Snapshot(even * 0.9f, even)), Is.False);
+        }
+
         // L1 (2026-11-30 battle): must-spend pulled the ally off a winning allied siege to hunt the fleet.
         [Test]
         public void MustSpend_KeepsAJoinedAlliedAssault()

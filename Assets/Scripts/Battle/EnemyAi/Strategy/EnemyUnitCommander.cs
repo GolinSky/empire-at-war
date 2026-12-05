@@ -623,7 +623,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyAiTelemetry.RecordDecision(_owner.Id, _owner.Faction, hasChanged, decision, LastSnapshot,
                 bodyCount, rallyingCount, _lastContext,
                 _actionReason,
-                _recoveryStartedAt < 0f ? 0f : BattleClock.CurrentElapsed - _recoveryStartedAt);
+                _recoveryStartedAt < 0f ? 0f : BattleClock.CurrentElapsed - _recoveryStartedAt,
+                _cyclePrimary == null ? "" : System.FormattableString.Invariant(
+                    $"group={_cyclePrimary.Id}; groupKind={(_cyclePrimary.IsMainForce ? "main" : "zone:" + _cyclePrimary.ContextBuilder.AssignedZoneId)}; "));
             if (!hasChanged)
             {
                 return;

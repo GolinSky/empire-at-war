@@ -59,6 +59,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal HashSet<long> OwnShipIds { get; } = new HashSet<long>();
         /// <summary>The last build rated the given ships only, not every ship of the player.</summary>
         internal bool GroupScoped { get; set; }
+        /// <summary><see cref="EnemyShipTaskGroup.Id"/> of the owning group, for telemetry rows (0 before one owns it).</summary>
+        internal int GroupId { get; set; }
         internal ForceComposition OwnForce { get; } = new ForceComposition();
         /// <summary>Summed price of <see cref="OwnForce"/> at the last Build: the reference that turns credits into strength (W63).</summary>
         internal float OwnForceValue { get; set; }

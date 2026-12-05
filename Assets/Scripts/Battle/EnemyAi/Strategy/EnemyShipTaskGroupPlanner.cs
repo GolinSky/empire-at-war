@@ -70,6 +70,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         private float _turtleUntil = float.NegativeInfinity;
         // A3: every zone a force retreated or stalled from, with the time it is blocked until.
         private readonly Dictionary<string, float> _blockedUntil = new Dictionary<string, float>();
+        // P1b telemetry: held zones under attack → when the attack began and the most own ships seen there since.
+        private readonly Dictionary<string, (float Since, int MostPresent)> _defendedZones =
+            new Dictionary<string, (float, int)>();
+        private readonly List<string> _endedDefenses = new List<string>();
         private readonly HashSet<string> _blockedZoneIds = new HashSet<string>();
         // Why the last allocation sent every zone force home (zoneAlloc telemetry); "none" when the allocator decided.
         private string _recall = "none";
@@ -258,6 +262,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                         _zoneReservations.Add(_pool.GetExpansionReservationId(presenter));
                 }
                 RecordAllocation(zones, home, behind);
+                RecordZoneDefense(zones, ships, now);
                 RebuildGroups();
             }
             // Allied AIs see whole zones as taken, not only their individual sites.
@@ -677,5 +682,55 @@ namespace EmpireAtWar.Battle.EnemyAi
             _lastAllocation = allocation;
             _pool.RecordZoneAllocation(allocation);
         }
+
+        /// <summary>
+        /// P1b telemetry: one <c>zoneDefense</c> row when a held zone comes under attack (<c>start</c>), each time more
+        /// own ships stand within the engagement radius of its centre than before (<c>arrive</c>), and when the attack
+        /// ends (<c>end</c>). Battle 132426: new ships never reached the centre fight.
+        /// </summary>
+        private void RecordZoneDefense(IReadOnlyList<EnemyZoneObjective> zones, IReadOnlyList<IShipEntity> ships, float now)
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            _endedDefenses.Clear();
+            foreach (string id in _defendedZones.Keys)
+            {
+                bool attacked = false;
+                foreach (EnemyZoneObjective zone in zones)
+                    if (zone.Id == id && zone.IsHeldUnderAttack) attacked = true;
+                if (!attacked) _endedDefenses.Add(id);
+            }
+            foreach (string id in _endedDefenses)
+            {
+                RecordDefenseRow(id, "end", _defendedZones[id].MostPresent, 0, 0, now - _defendedZones[id].Since);
+                _defendedZones.Remove(id);
+            }
+            for (int zone = 0; zone < zones.Count; zone++)
+            {
+                if (!zones[zone].IsHeldUnderAttack) continue;
+                Vector3 centre = _pool.GetPoolZoneCentre(zone);
+                int present = 0;
+                foreach (IShipEntity ship in ships)
+                    if (EnemyZoneGeometry.PlanarDistance(ship.WorldPosition, centre) <=
+                        EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS) present++;
+                int assigned = 0;
+                foreach (int target in _assignment)
+                    if (target == zone) assigned++;
+                string id = zones[zone].Id;
+                if (!_defendedZones.TryGetValue(id, out (float Since, int MostPresent) defense))
+                {
+                    _defendedZones[id] = (now, present);
+                    RecordDefenseRow(id, "start", present, assigned, zones[zone].Defenders.UnitCount, 0f);
+                    continue;
+                }
+                if (present <= defense.MostPresent) continue;
+                _defendedZones[id] = (defense.Since, present);
+                RecordDefenseRow(id, "arrive", present, assigned, zones[zone].Defenders.UnitCount, now - defense.Since);
+            }
+#endif
+        }
+
+        private void RecordDefenseRow(string zone, string kind, int present, int assigned, int attackers, float seconds) =>
+            _contextBuilder.RecordStabilityEvent("zoneDefense", FormattableString.Invariant(
+                $"zone={zone}; event={kind}; present={present}; assigned={assigned}; attackers={attackers}; seconds={seconds:F1}"));
     }
 }

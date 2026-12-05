@@ -260,20 +260,158 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(rating, Is.EqualTo(baseline).Within(1e-5f));
         }
 
+        // P1c F-b (battle 145834): a death beyond the engagement radius but inside the fight radius re-rates the fight;
+        // before, only deaths within 1000 of the body did.
         [Test]
-        public void DeathInsideTheGroupFight_StillReRatesAtTheDeathSpot()
+        public void DeathInsideTheFightRadius_ReRatesAtTheDeathSpot()
+        {
+            const float FIGHT = EnemyStrategicContextBuilder.FIGHT_RATING_RADIUS;
+            const float ENGAGE = EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS;
+            Scene scene = CreateScene();
+            scene.AddShip(1, TestPlayers.Enemy, Vector3.zero, 1000f);
+            scene.AddShip(2, TestPlayers.Human, Vector3.right * 300f, 200f);
+            // Outside the fight radius of the body, within the engagement radius of the death spot.
+            scene.AddShip(3, TestPlayers.Human, Vector3.right * (FIGHT + 600f), 5000f);
+            scene.AddShip(4, TestPlayers.Human, Vector3.right * (FIGHT + 600f), 5000f);
+            float baseline = scene.RateGroupFight(1, null);
+            Vector3 death = Vector3.right * (FIGHT - 200f);
+
+            float rating = scene.RateGroupFight(1, death);
+
+            Assert.That(death.x, Is.GreaterThan(ENGAGE), "The death lies beyond the engagement radius.");
+            Assert.That(scene.Builder.LocalOriginSource, Is.EqualTo("death"));
+            Assert.That(rating, Is.LessThan(baseline));
+        }
+
+        // P1c F-a (battle 145834): a fleet just outside the engagement radius was not in the first rating (4.96) and
+        // the group lost 20 of 22 ships in 30 s.
+        [Test]
+        public void RunningFight_CountsHostilesWithinTheFightRadius()
+        {
+            const float RING = (EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS +
+                EnemyStrategicContextBuilder.FIGHT_RATING_RADIUS) * 0.5f;
+            Scene alone = CreateScene();
+            alone.AddShip(1, TestPlayers.Enemy, Vector3.zero, 1000f);
+            alone.AddShip(2, TestPlayers.Human, Vector3.right * 300f, 200f);
+            Scene backed = CreateScene();
+            backed.AddShip(1, TestPlayers.Enemy, Vector3.zero, 1000f);
+            backed.AddShip(2, TestPlayers.Human, Vector3.right * 300f, 200f);
+            backed.AddShip(3, TestPlayers.Human, Vector3.right * RING, 5000f);
+            Scene noFight = CreateScene();
+            noFight.AddShip(1, TestPlayers.Enemy, Vector3.zero, 1000f);
+            noFight.AddShip(3, TestPlayers.Human, Vector3.right * RING, 5000f);
+
+            Assert.That(backed.RateGroupFight(1, null), Is.LessThan(alone.RateGroupFight(1, null)));
+            noFight.RateGroupFight(1, null);
+            Assert.That(noFight.Builder.Group.LocalThreatForce.IsEmpty, Is.True,
+                "Without a hostile within the engagement radius there is no fight to widen.");
+        }
+
+        // P1b (battle 132426): two armadas threatened two assets 3,300 apart; once the 15 s hold ran out the answer
+        // re-picked the weaker-rated one every cycle and sent new ships back and forth.
+        [Test]
+        public void ArmadaAnswer_StaysOnOneArmadaWhileTwoRateAlike()
+        {
+            const float SPACING = 3000f;
+            Scene scene = CreateScene();
+            scene.AddStation(10, TestPlayers.Enemy, Vector3.left * SPACING, 1000f);
+            scene.AddStation(11, TestPlayers.Enemy, Vector3.right * SPACING, 1000f);
+            Vector3 west = Vector3.left * SPACING + Vector3.forward * 600f;
+            Vector3 east = Vector3.right * SPACING + Vector3.forward * 600f;
+            scene.AddShip(1, TestPlayers.Enemy, Vector3.zero, 1000f);
+            StubEntity[] westShips = { scene.AddShip(2, TestPlayers.Human, west, 1000f), scene.AddShip(3, TestPlayers.Human, west, 1000f) };
+            StubEntity[] eastShips = { scene.AddShip(4, TestPlayers.Human, east, 1000f), scene.AddShip(5, TestPlayers.Human, east, 1000f) };
+            EnemyGroupForces group = scene.Builder.Group;
+            group.OwnShips.Add(new StubShip(1, Vector3.zero));
+            group.OwnForce.Add(scene.Profile, 1000f, 0f, 1f);
+            var clock = new BattleClock(new SkirmishStateModel());
+            float? side = null;
+            const float CYCLE = 5f;
+
+            for (int cycle = 0; cycle < 12; cycle++)
+            {
+                float now = cycle * CYCLE;
+                // Each cycle the other armada is a little stronger: inside the switch margin.
+                float westHull = cycle % 2 == 0 ? 1000f : 950f;
+                float eastHull = cycle % 2 == 0 ? 950f : 1000f;
+                foreach (StubEntity ship in westShips) scene.Report(ship, west, westHull, now);
+                foreach (StubEntity ship in eastShips) scene.Report(ship, east, eastHull, now);
+                clock.Restore(now);
+                scene.RefreshPicture(now);
+
+                TacticalMarker marker = scene.Builder.SelectArmadaResponse(EnemyStrategicState.Hold, out _);
+
+                Assert.That(marker, Is.Not.Null, $"Cycle {cycle}: an armada threatens an own station.");
+                side ??= Mathf.Sign(marker.Point.x);
+                Assert.That(Mathf.Sign(marker.Point.x), Is.EqualTo(side.Value), $"Cycle {cycle} at {now} s.");
+            }
+        }
+
+        // P1c (battle 145834): the assault target was the defender nearest the moving fleet, re-picked every cycle
+        // (26 group retargets in AssaultBase, each re-ordering up to 18 ships).
+        [Test]
+        public void AssaultTarget_DefenderIsCommittedForMinimumTimeAndMargin()
+        {
+            Scene scene = CreateScene();
+            StubEntity station = scene.AddStation(10, TestPlayers.Human, Vector3.zero, 5000f);
+            StubEntity east = scene.AddShip(2, TestPlayers.Human, Vector3.right * 300f, 1000f);
+            StubEntity west = scene.AddShip(3, TestPlayers.Human, Vector3.left * 360f, 1000f);
+            EnemyTargetFinder targets = scene.Builder.Targets;
+            float hold = EnemyTargetCommitment.MIN_TARGET_SECONDS;
+
+            Assert.That(targets.FindAssaultTarget(station, Vector3.right * 3000f, 0f), Is.SameAs(east));
+            Assert.That(targets.FindAssaultTarget(station, Vector3.left * 1000f, hold * 0.5f), Is.SameAs(east),
+                "Kept for the minimum time.");
+            // From x = -4000 the west defender is nearer (3640 vs 4300), but inside the switch margin.
+            Assert.That(targets.FindAssaultTarget(station, Vector3.left * 4000f, hold * 2f), Is.SameAs(east),
+                "Kept inside the switch margin.");
+            Assert.That(targets.FindAssaultTarget(station, Vector3.left * 1000f, hold * 2f), Is.SameAs(west),
+                "Replaced past the margin after the hold.");
+
+            ((StubHealth)west.Status).IsDestroyed = true;
+            Assert.That(targets.FindAssaultTarget(station, Vector3.left * 1000f, hold * 2f + 1f), Is.SameAs(east),
+                "A destroyed defender is replaced at once.");
+        }
+
+        // P1c (battle 145834): a losing fight focused the weakest hostile, re-picked every cycle as damage landed.
+        [Test]
+        public void LastStandTarget_WeakestShipIsCommittedUntilAnotherIsClearlyWeaker()
+        {
+            Scene scene = CreateScene();
+            scene.AddShip(1, TestPlayers.Enemy, Vector3.zero, 1000f);
+            StubEntity first = scene.AddShip(2, TestPlayers.Human, Vector3.right * 300f, 500f);
+            StubEntity second = scene.AddShip(3, TestPlayers.Human, Vector3.left * 300f, 600f);
+            scene.RateGroupFight(1, null);
+            EnemyTargetFinder targets = scene.Builder.Targets;
+            float hold = EnemyTargetCommitment.MIN_TARGET_SECONDS;
+
+            Assert.That(targets.FindLastStandTarget(Vector3.zero, 0f), Is.SameAs(first));
+            ((StubHealth)second.Status).Hull = 450f;
+            Assert.That(targets.FindLastStandTarget(Vector3.zero, hold * 2f), Is.SameAs(first),
+                "A slightly weaker ship does not take the focus.");
+            ((StubHealth)second.Status).Hull = 200f;
+            Assert.That(targets.FindLastStandTarget(Vector3.zero, hold * 0.5f + hold * 2f), Is.SameAs(second),
+                "A clearly weaker ship takes the focus after the hold.");
+        }
+
+        // P1c F-c: the rating at the start of a fight stays until the fight ends.
+        [Test]
+        public void FightStartRating_IsKeptForTheWholeFightAndClearedAfterIt()
         {
             Scene scene = CreateScene();
             scene.AddShip(1, TestPlayers.Enemy, Vector3.zero, 1000f);
             scene.AddShip(2, TestPlayers.Human, Vector3.right * 300f, 200f);
-            scene.AddShip(3, TestPlayers.Human, Vector3.right * 1600f, 5000f);
-            scene.AddShip(4, TestPlayers.Human, Vector3.right * 1600f, 5000f);
-            float baseline = scene.RateGroupFight(1, null);
+            EnemyLocalFightBuilder fight = scene.Builder.LocalFight;
+            scene.RateGroupFight(1, null);
 
-            float rating = scene.RateGroupFight(1, Vector3.right * 900f);
+            Assert.That(fight.FightStartRaw, Is.NaN, "No fight noted yet.");
+            fight.NoteRating(4f, Vector3.zero, 0f);
+            fight.NoteRating(0.5f, Vector3.zero, 5f);
+            Assert.That(fight.FightStartRaw, Is.EqualTo(4f));
 
-            Assert.That(scene.Builder.LocalOriginSource, Is.EqualTo("death"));
-            Assert.That(rating, Is.LessThan(baseline));
+            scene.Builder.Group.LocalThreatForce.Clear();
+            fight.NoteRating(0.5f, Vector3.zero, 10f);
+            Assert.That(fight.FightStartRaw, Is.NaN);
         }
 
         // W62
@@ -359,11 +497,12 @@ namespace EmpireAtWar.Tests.Editor
             var damage = new float[ForceComposition.ClassSlots];
             damage[(int)ShipClass.Capital] = 100f;
             damage[(int)ShipClass.Structure] = 100f;
-            ((Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog).GetField("_profiles", PRIVATE)
-                .GetValue(catalog)).Add(UnitTypeId.Ship(ShipType.Venator), new UnitCombatProfile(ShipClass.Capital, 1000f,
+            var profile = new UnitCombatProfile(ShipClass.Capital, 1000f,
                 0f, damage, damage, new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>(),
-                speed: SHIP_SPEED, price: 1000f));
-            return new Scene(roster, catalog, _views);
+                speed: SHIP_SPEED, price: 1000f);
+            ((Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog).GetField("_profiles", PRIVATE)
+                .GetValue(catalog)).Add(UnitTypeId.Ship(ShipType.Venator), profile);
+            return new Scene(roster, catalog, _views) { Profile = profile };
         }
 
         private sealed class Scene
@@ -374,6 +513,8 @@ namespace EmpireAtWar.Tests.Editor
             public readonly TeamIntelRegistry Intel = new TeamIntelRegistry();
             public readonly VisionService Vision;
             public readonly EnemyStrategicContextBuilder Builder;
+            /// <summary>The one ship profile of the scene's catalog.</summary>
+            public UnitCombatProfile Profile;
             private readonly List<GameObject> _views;
 
             public Scene(PlayerRoster roster, UnitCombatProfileCatalog catalog, List<GameObject> views)
@@ -400,6 +541,11 @@ namespace EmpireAtWar.Tests.Editor
                         ToPoint(position), hull, 0f, 1f, 0f));
                 return ship;
             }
+
+            /// <summary>A fresh sighting of a hostile ship with <paramref name="hull"/>, seen at <paramref name="now"/>.</summary>
+            public void Report(StubEntity ship, Vector3 position, float hull, float now) =>
+                Intel.Get(Roster.Get(TestPlayers.Enemy).Team).Report(new HostileSighting(ship.Id, ship.UnitTypeId,
+                    ship.Owner, ToPoint(position), hull, 0f, 1f, now));
 
             public StubEntity AddStation(long id, PlayerId owner, Vector3 position, float hull)
             {
@@ -493,11 +639,11 @@ namespace EmpireAtWar.Tests.Editor
             public event Action OnValueChanged { add { } remove { } }
             public ShipClass ShipClass { get; }
             public IReadOnlyList<IReadOnlyHardPointModel> HardPointModels => Array.Empty<IReadOnlyHardPointModel>();
-            public float Hull { get; }
+            public float Hull { get; set; }
             public float HullPercentage => 1f;
             public float Shields => 0f;
             public float ShieldPercentage => 0f;
-            public bool IsDestroyed => false;
+            public bool IsDestroyed { get; set; }
             public bool IsLostShieldGenerator => false;
             public bool HasUnits => true;
             public bool HasLiveHardPoints => true;

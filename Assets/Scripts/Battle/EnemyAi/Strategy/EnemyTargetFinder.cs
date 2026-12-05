@@ -38,6 +38,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyRouteSafety _routeSafety;
         private readonly EnemyTargetCommitment _huntCommitment = new EnemyTargetCommitment();
         private readonly EnemyTargetCommitment _raidCommitment = new EnemyTargetCommitment();
+        private readonly EnemyTargetCommitment _lastStandCommitment = new EnemyTargetCommitment();
+        private readonly EnemyTargetCommitment _assaultCommitment = new EnemyTargetCommitment();
+        // The ship last picked by FindLastStandTarget / FindAssaultTarget, kept by its commitment.
+        private GameEntity _lastStandShip;
+        private GameEntity _assaultShip;
 
         public EnemyTargetFinder(PlayerSlot owner, IPlayerRoster playerRoster, AiWorldSnapshot worldSnapshot,
             TeamAiPicture teamPicture, HostileIntelModel intel, IVisionService vision, IEntityLocator entityLocator,
@@ -76,6 +81,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool previousIsShip = false;
             float closestDistance = float.MaxValue;
             float radiusSquared = LOCAL_ENGAGEMENT_RADIUS * LOCAL_ENGAGEMENT_RADIUS;
+            // P1c: the previous pick stays while it is inside the fight; the rating origin moving to a death spot and
+            // back re-picked the target every cycle (battle 145834: 110 group retargets in EngageLocal).
+            const float KEEP_RADIUS_SQUARED = EnemyStrategicContextBuilder.FIGHT_RATING_RADIUS *
+                EnemyStrategicContextBuilder.FIGHT_RATING_RADIUS;
             bool insideHostileBase = IsNearHostileBase(origin);
             foreach (HostileSighting sighting in _intel.Sightings)
             {
@@ -93,7 +102,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     continue;
                 }
 
-                if (ReferenceEquals(entity, LocalThreat) && distance <= radiusSquared &&
+                if (ReferenceEquals(entity, LocalThreat) && distance <= KEEP_RADIUS_SQUARED &&
                     _intel.GetConfidence(sighting, now) > 0f)
                 {
                     keepsPrevious = _routeSafety.GetIonCost(ToVector(sighting.Position)) == 0f;
@@ -120,6 +129,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             GameEntity weakest = null;
             float durability = float.PositiveInfinity;
+            float previousDurability = 0f;
+            string previousInvalid = _lastStandShip == null ? "none" : "removed";
             foreach (HostileSighting sighting in _intel.Sightings)
             {
                 if (!sighting.UnitTypeId.IsShip || !_playerRoster.IsHostile(_owner.Id, sighting.Owner) ||
@@ -129,13 +140,22 @@ namespace EmpireAtWar.Battle.EnemyAi
                     entity.Status.IsDestroyed || entity.IsCloaked() || !_vision.IsVisible(_owner.Id, entity)) continue;
                 IHealthModelObserver health = entity.Health();
                 float remaining = health.Hull + health.Shields;
-                if (remaining >= durability ||
-                    CombatMatchup.TimeToDestroyTarget(_group.LocalOwnForce, health.ShipClass, health.Hull, health.Shields,
+                if (CombatMatchup.TimeToDestroyTarget(_group.LocalOwnForce, health.ShipClass, health.Hull, health.Shields,
                         null) >= CombatMatchup.MAX_TIME) continue;
+                if (ReferenceEquals(entity, _lastStandShip))
+                {
+                    previousInvalid = null;
+                    previousDurability = remaining;
+                }
+                if (remaining >= durability) continue;
                 durability = remaining;
                 weakest = entity;
             }
-            if (weakest != null) return weakest;
+            // P1c: the weakest ship changes as damage lands; through EnemyTargetCommitment the focus stays on one
+            // ship until it dies or another is clearly weaker (battle 145834: losing fights retargeted every cycle).
+            _lastStandShip = Commit("lastStand", _lastStandCommitment, weakest, durability, _lastStandShip,
+                previousDurability, previousInvalid, now);
+            if (_lastStandShip != null) return _lastStandShip;
 
             GameEntity mine = null;
             float distance = LOCAL_ENGAGEMENT_RADIUS;
@@ -237,7 +257,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 currentId, current == null ? 0f : -currentCost, currentInvalid == null, now, currentInvalid ?? "none");
             if (commitment.Changed)
                 EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "objectiveSwitch", FormattableString.Invariant(
-                    $"domain={domain}; fromId={commitment.LastFromId ?? "none"}; toId={selected ?? "none"}; fromScore={commitment.LastFromScore:F3}; toScore={commitment.LastToScore:F3}; margin={EnemyTargetCommitment.SWITCH_MARGIN:F2}; heldSeconds={commitment.LastHeldSeconds:F1}; cause={commitment.LastCause}"));
+                    $"group={_group.GroupId}; domain={domain}; fromId={commitment.LastFromId ?? "none"}; toId={selected ?? "none"}; fromScore={commitment.LastFromScore:F3}; toScore={commitment.LastToScore:F3}; margin={EnemyTargetCommitment.SWITCH_MARGIN:F2}; heldSeconds={commitment.LastHeldSeconds:F1}; cause={commitment.LastCause}"));
             // An invalid current target with the same id (a replaced entity) still yields the live candidate.
             return currentInvalid == null && selected == currentId ? current : candidate;
         }
@@ -369,20 +389,31 @@ namespace EmpireAtWar.Battle.EnemyAi
                 EnemyZoneGeometry.PlanarDistance(origin, stationPosition)) return LocalThreat;
             GameEntity best = null;
             float bestDistance = float.PositiveInfinity;
+            float previousDistance = 0f;
+            string previousInvalid = _assaultShip == null ? "none" : "removed";
             foreach (HostileSighting sighting in _intel.Sightings)
             {
                 Vector3 position = ToVector(sighting.Position);
                 if (!sighting.UnitTypeId.IsShip || !_playerRoster.IsHostile(_owner.Id, sighting.Owner) ||
                     EnemyZoneGeometry.PlanarDistance(position, stationPosition) > BASE_EXCLUSION_MARGIN ||
-                    _intel.GetConfidence(sighting, now) <= 0f) continue;
-                float distance = EnemyZoneGeometry.PlanarDistance(origin, position);
-                if (distance >= bestDistance ||
+                    _intel.GetConfidence(sighting, now) <= 0f ||
                     !_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity entity) ||
                     entity.Status.IsDestroyed || entity.IsCloaked()) continue;
+                float distance = EnemyZoneGeometry.PlanarDistance(origin, position);
+                if (ReferenceEquals(entity, _assaultShip))
+                {
+                    previousInvalid = null;
+                    previousDistance = distance;
+                }
+                if (distance >= bestDistance) continue;
                 best = entity;
                 bestDistance = distance;
             }
-            if (best != null) return best;
+            // P1c: the nearest defender changes as the fleet moves; through EnemyTargetCommitment the strike keeps one
+            // defender until it dies or leaves, or another is clearly nearer (battle 145834: 26 group retargets).
+            _assaultShip = Commit("assault", _assaultCommitment, best, bestDistance, _assaultShip, previousDistance,
+                previousInvalid, now);
+            if (_assaultShip != null) return _assaultShip;
             IReadOnlyList<AiWorldSnapshot.Entry> structures = _worldSnapshot.RaidStructures;
             for (int i = 0; i < structures.Count; i++)
             {

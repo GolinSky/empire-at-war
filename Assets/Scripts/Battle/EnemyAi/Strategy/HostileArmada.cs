@@ -10,6 +10,11 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// </summary>
     public sealed class HostileArmada
     {
+        /// <summary>
+        /// Stable id: an armada that continues a previous one (within <see cref="HostileArmadaTracker.MATCH_DISTANCE"/>)
+        /// keeps its id, a new one gets the next (P1b: an answer is committed to one armada by id).
+        /// </summary>
+        public int Id { get; internal set; }
         public ForceComposition Strength { get; } = new ForceComposition();
         public Vector3 Centre { get; internal set; }
         /// <summary>Movement of the centre in units per second, measured between samples.</summary>

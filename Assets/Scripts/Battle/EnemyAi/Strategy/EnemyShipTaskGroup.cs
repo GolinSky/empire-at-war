@@ -23,6 +23,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         private float _nextDropRequestAt = float.NegativeInfinity;
         private float _nextOrderReportAt = float.NegativeInfinity;
         private int _reportedOrders;
+        // The team request answered last cycle (shipLost telemetry): none, allyDefense, intercept or hold.
+        private string _answer = "none";
         /// <summary>Stable id of this group for its whole life, also across an empty cycle (W49, W57).</summary>
         public int Id => _groupId;
         public List<IShipEntity> Ships { get; } = new List<IShipEntity>();
@@ -69,11 +71,13 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         public void Evaluate(ISet<string> reservedObjectives, float now)
         {
+            ContextBuilder.Group.GroupId = _groupId;
             ContextBuilder.CommittedBody = Executor.Body;
             ContextBuilder.AssaultUnderWay = _hasDecision && Decision.State == EnemyStrategicState.AssaultBase;
             ContextBuilder.StrikeCycleShips = StrikeCycle.Strikers;
             Context = ContextBuilder.Build(Ships, reservedObjectives, preferStrategicObjectives: IsMainForce,
                 unbuiltMinesOnly: _unbuiltMinesOnly);
+            RecordLosses();
             UpdateStrikeCycle(now);
             if (Context.Snapshot.HasCaptureTarget)
                 NoViableCaptureSince = -1f;
@@ -123,6 +127,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (Turtle && request != null && request.Type != TacticalMarkerType.Retreat) request = null;
             if (LastStand) request = null;
             IsAnsweringTeam = request != null && requestReason != null;
+            _answer = request == null ? "none" : allyDefense ? "allyDefense" :
+                request.Type == TacticalMarkerType.Attack ? "intercept" : "hold";
             if (IsAnsweringTeam && allyDefense) AllyDefenseRequester = request.Sender;
             if (Turtle && next.State is not (EnemyStrategicState.DefendBase or EnemyStrategicState.Hold or
                     EnemyStrategicState.RebuildFleet or EnemyStrategicState.RetreatValue))
@@ -214,6 +220,15 @@ namespace EmpireAtWar.Battle.EnemyAi
             StrikeCycle.Update(Context, inFight, now);
             if (StrikeCycle.PhaseChanged) RecordStrikeCycle();
             Context.Snapshot = snapshot.WithStrikePhase(StrikeCycle.Phase);
+        }
+
+        /// <summary>One <c>shipLost</c> row per group ship lost since the last cycle, with the task it died on.</summary>
+        private void RecordLosses()
+        {
+            EnemyLocalFightBuilder fight = ContextBuilder.LocalFight;
+            foreach ((long id, UnitTypeId type) in fight.LostShips)
+                ContextBuilder.RecordStabilityEvent("shipLost", System.FormattableString.Invariant(
+                    $"group={_groupId}; ship={id}; type={type}; state={(_hasDecision ? Decision.State.ToString() : "none")}; answer={_answer}; inFight={Context.Snapshot.HasLocalThreat}; localRaw={Context.Snapshot.LocalRaw:F3}; startRaw={fight.FightStartRaw:F3}"));
         }
 
         private void RecordStrikeCycle() =>

@@ -80,6 +80,11 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>Hostiles this close to the fleet center can engage it soon: twice the common ship weapon range (500).</summary>
         internal const float LOCAL_ENGAGEMENT_RADIUS = 1000f;
+        /// <summary>
+        /// P1c F-a (user 2026-12-05): a running local fight counts every known hostile within this radius, and a group
+        /// death this close re-rates it (F-b); the local target stays while inside it.
+        /// </summary>
+        internal const float FIGHT_RATING_RADIUS = 2f * LOCAL_ENGAGEMENT_RADIUS;
         /// <summary>Seconds after station damage during which its attackers are revealed to the team.</summary>
         private const float DAMAGE_REVEAL_SECONDS = 5f;
 
@@ -875,6 +880,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             float tradeCorrection = GetTradeCorrection(focusEnemy, now);
             localRaw = ClampAdvantage(localRaw * tradeCorrection);
             fleetRaw = ClampAdvantage(fleetRaw * tradeCorrection);
+            _localFight.NoteRating(localRaw, localOrigin, now);
 
             // W63: an assault or a hunt is rated where it fights: what each side can bring to the target in the reach
             // window, not what stands around the group now.
@@ -955,7 +961,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 isEndGame: endGame,
                 joinsAllyAssault: allyAssault,
                 strengthRatio: strengthRatio,
-                mustSpend: mustSpend);
+                mustSpend: mustSpend,
+                fightStartLocal: _localFight.FightStartRaw);
             _group.ResetLent();
             foreach (IShipEntity ship in ownShips)
             {

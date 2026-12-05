@@ -34,6 +34,14 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// L3: a retreat stays latched at most this long; 2026-11-30 a latch ran 312 s and covered a whole allied siege.
         /// </summary>
         public const float MAX_RETREAT_LATCH_SECONDS = 45f;
+        /// <summary>
+        /// P1c F-c (user 2026-12-05): a fight whose local rating fell to its start rating divided by this, and below an
+        /// even fight, is lost: the group pulls back above the retreat line (battle 145834: 4.96 → 0.89 → 0.59, 20 of 22
+        /// ships lost while it fought on to 0.5).
+        /// </summary>
+        public const float LOSING_FIGHT_DROP = 2f;
+        /// <summary>An even local fight; below it a fight that started better is going wrong.</summary>
+        public const float EVEN_FIGHT = 1f;
 
         private static readonly EnemyStrategicRule[] _rules =
         {
@@ -242,12 +250,20 @@ namespace EmpireAtWar.Battle.EnemyAi
             // L3: the live rating must agree; the smoothed one lags (2026-11-30: raw 1.13, smoothed 0.27 → 94 s retreat).
             bool disengage = standAndFight && snapshot.CanDisengage && snapshot.StrikePhase == EnemyStrikePhase.Idle &&
                 !snapshot.MustSpend && snapshot.LocalRaw <= profile.RetreatAdvantage;
+            bool losingFight = !disengage && IsLosingFight(snapshot) && snapshot.CanDisengage &&
+                snapshot.StrikePhase == EnemyStrikePhase.Idle && !snapshot.MustSpend;
             if (disengage)
             {
                 // Pull back only as far as the gathering point; the state hold below stops a flip back.
                 state = EnemyStrategicState.RetreatValue;
                 reason = "Hostiles near the fleet outmatch it away from held ground; pull back to the gathering point.";
                 Bypass = "disengage";
+            }
+            else if (losingFight)
+            {
+                state = EnemyStrategicState.RetreatValue;
+                reason = "The local fight turned against the fleet since it began; pull back to the gathering point.";
+                Bypass = "losingFight";
             }
             else if (standAndFight)
             {
@@ -307,11 +323,20 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             return new EnemyStrategicDecision(
                 state: state,
-                committedShipCount: (standAndFight || retreatLatched) &&
+                committedShipCount: (standAndFight || losingFight || retreatLatched) &&
                     state is EnemyStrategicState.EngageLocal or EnemyStrategicState.RetreatValue
                     ? snapshot.OwnShipCount : CalculateCommittedShipCount(state, snapshot, profile),
                 reason: reason);
         }
+
+        /// <summary>
+        /// P1c F-c: the group is in a local fight that started at <see cref="EnemyStrategicSnapshot.FightStartLocal"/>,
+        /// its live rating fell to that divided by <see cref="LOSING_FIGHT_DROP"/> or less, and it is below
+        /// <see cref="EVEN_FIGHT"/>. A steady even fight is not losing.
+        /// </summary>
+        public static bool IsLosingFight(EnemyStrategicSnapshot snapshot) =>
+            snapshot.OwnShipCount > 0 && snapshot.HasLocalThreat && !float.IsNaN(snapshot.FightStartLocal) &&
+            snapshot.LocalRaw < EVEN_FIGHT && snapshot.LocalRaw * LOSING_FIGHT_DROP <= snapshot.FightStartLocal;
 
         private static int CalculateCommittedShipCount(
             EnemyStrategicState state,

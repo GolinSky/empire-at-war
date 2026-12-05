@@ -30,6 +30,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly List<int> _group = new List<int>();
         private readonly List<int> _members = new List<int>();
         private readonly Stack<int> _open = new Stack<int>();
+        private int _nextId;
 
         public IReadOnlyList<HostileArmada> Armadas => _armadas;
 
@@ -105,12 +106,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             if (match == null)
             {
+                armada.Id = ++_nextId;
                 armada.Velocity = Vector3.zero;
                 armada.SampleCentre = armada.Centre;
                 armada.SampleTime = now;
                 return;
             }
             _matched.Add(match);
+            armada.Id = match.Id;
             float elapsed = now - match.SampleTime;
             if (elapsed >= HEADING_SAMPLE_SECONDS)
             {

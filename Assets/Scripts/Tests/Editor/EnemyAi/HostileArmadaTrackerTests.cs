@@ -74,6 +74,57 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(armada.AssetPosition, Is.EqualTo(east.Position));
         }
 
+        // P1b (battle 132426): the armada answer hopped between two armadas; it now holds one armada by id.
+        [Test]
+        public void Update_AnArmadaKeepsItsIdWhileItMovesAndANewOneGetsAnotherId()
+        {
+            var tracker = new HostileArmadaTracker();
+            var ships = new List<Vector3>();
+            AddCluster(ships, Vector3.zero, CLUSTER_SHIPS);
+            tracker.Update(ships, AddShip, Array.Empty<ArmadaAsset>(), 0f);
+            int first = tracker.Armadas[0].Id;
+
+            ships.Clear();
+            AddCluster(ships, Vector3.right * (HostileArmadaTracker.MATCH_DISTANCE * 0.5f), CLUSTER_SHIPS);
+            AddCluster(ships, Vector3.left * (HostileArmadaTracker.MATCH_DISTANCE * 4f), CLUSTER_SHIPS);
+            tracker.Update(ships, AddShip, Array.Empty<ArmadaAsset>(), 1f);
+
+            Assert.That(tracker.Armadas.Count, Is.EqualTo(2));
+            Assert.That(tracker.Armadas[0].Id, Is.EqualTo(first), "The moved armada continues the first one.");
+            Assert.That(tracker.Armadas[1].Id, Is.Not.EqualTo(first));
+        }
+
+        // P1b (battle 132426): intercept ↔ hold flipped at mobile 1.06–2.09 around the attack ratio.
+        [Test]
+        public void KeepsIntercept_TheAnswerFlipsOnlyPastTheSwitchMargin()
+        {
+            const float RATIO = 1.1f;
+            float margin = EnemyTargetCommitment.SWITCH_MARGIN;
+
+            Assert.That(EnemyStrikeRules.KeepsIntercept(false, RATIO * (1f + margin * 0.5f), RATIO), Is.False,
+                "Just above the ratio a hold does not turn into an intercept.");
+            Assert.That(EnemyStrikeRules.KeepsIntercept(false, RATIO * (1f + margin * 1.5f), RATIO), Is.True);
+            Assert.That(EnemyStrikeRules.KeepsIntercept(true, RATIO * (1f - margin * 0.5f), RATIO), Is.True,
+                "Just below the ratio an intercept goes on.");
+            Assert.That(EnemyStrikeRules.KeepsIntercept(true, RATIO * (1f - margin * 1.5f), RATIO), Is.False);
+        }
+
+        // P1c F-d (battle 145834): the route to an armada point led through the hostile fleet in between.
+        [Test]
+        public void IsRouteBlocked_OnlyAFleetNearTheStraightWayBlocksIt()
+        {
+            const float REACH = HostileArmadaTracker.LINK_RADIUS;
+            Vector3 from = Vector3.zero;
+            Vector3 to = Vector3.right * (REACH * 6f);
+
+            Assert.That(EnemyStrikeRules.IsRouteBlocked(from, to, new Vector3(REACH * 3f, 0f, REACH * 0.5f), REACH),
+                Is.True, "A fleet beside the middle of the way blocks it.");
+            Assert.That(EnemyStrikeRules.IsRouteBlocked(from, to, new Vector3(REACH * 3f, 0f, REACH * 2f), REACH),
+                Is.False, "A fleet off to the side does not.");
+            Assert.That(EnemyStrikeRules.IsRouteBlocked(from, to, Vector3.left * (REACH * 2f), REACH), Is.False,
+                "A fleet behind the group does not.");
+        }
+
         private static void AddCluster(List<Vector3> ships, Vector3 centre, int count)
         {
             for (int i = 0; i < count; i++) ships.Add(centre + new Vector3(i * 50f, 0f, 0f));
