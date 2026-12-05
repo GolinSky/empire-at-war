@@ -97,6 +97,12 @@
 .balance-regen-cell > .balance-compare-input { width: 100px; }
 .balance-regen-cell > .balance-muted { font-size: 9px; }
 #compare-drag-handle { width: 20px; flex-shrink: 0; -unity-text-align: middle-center; color: var(--balance-accent); }
+.balance-hangar-card { flex-shrink: 0; max-width: 720px; }
+.balance-hangar-settings { flex-direction: row; flex-wrap: wrap; margin-bottom: 6px; }
+.balance-hangar-settings > * { flex-basis: 200px; flex-grow: 1; }
+.balance-hangar-index { width: 40px; flex-shrink: 0; -unity-text-align: middle-left; padding-left: 6px; }
+.balance-hangar-type { width: 220px; flex-shrink: 0; }
+.balance-hangar-number { width: 110px; flex-shrink: 0; }
 .balance-dragging { opacity: 0.5; }
 .balance-drop-before { border-left-width: 2px; border-left-color: var(--balance-accent); }
 .balance-drop-after { border-right-width: 2px; border-right-color: var(--balance-accent); }

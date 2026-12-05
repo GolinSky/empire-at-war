@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Economy;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.SpaceStations;
@@ -117,9 +118,10 @@ namespace EmpireAtWar.Editor.Balance
                 foreach (SerializedProperty bay in BalanceRegistration.Keyed(serialized, "hangarBays.keyValue"))
                 {
                     int faction = bay.FindPropertyRelative("key").intValue;
-                    foreach (string name in new[] { "reserve", "maxActive" })
+                    foreach (string name in new[] { "squadronType", "reserve", "maxActive" })
                         registry.Add(station, "hangar/" + faction + "/" + name, bay.propertyPath + ".value." + name, BalanceFieldGroup.Hangar, "Station " + (FactionType)faction,
-                            BalanceFieldOwner.FactionEntry, false, users.Where(unit => unit.Faction == ((FactionType)faction).ToString()));
+                            BalanceFieldOwner.FactionEntry, false, users.Where(unit => unit.Faction == ((FactionType)faction).ToString()),
+                            name == "squadronType" ? typeof(SquadronType) : null);
                 }
             }
         }

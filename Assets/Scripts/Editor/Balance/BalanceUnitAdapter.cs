@@ -95,6 +95,8 @@ namespace EmpireAtWar.Editor.Balance
                 BalanceFieldOwner.UnitData, false, new[] { unit }, typeof(ShipAbilityId));
             if (ship)
             {
+                registry.Add(data, "HangarMaxActive", BalanceRegistration.Auto("HangarMaxActive"), BalanceFieldGroup.Hangar, unit.Name,
+                    BalanceFieldOwner.UnitData, false, new[] { unit }, minimum: -1);
                 registry.Add(data, "HeightTier", BalanceRegistration.Auto("HeightTier"), BalanceFieldGroup.Movement, unit.Name,
                     BalanceFieldOwner.UnitData, false, new[] { unit }, typeof(ShipHeightTier));
                 registry.Add(data, "ShieldRegenTier", BalanceRegistration.Auto("ShieldRegenTier"), BalanceFieldGroup.Combat, unit.Name,
@@ -154,10 +156,11 @@ namespace EmpireAtWar.Editor.Balance
             foreach (SerializedProperty entry in BalanceRegistration.Elements(entries))
             {
                 int squadronType = entry.FindPropertyRelative("squadronType").intValue;
-                foreach (string name in new[] { "reserve", "maxActive" })
+                foreach (string name in new[] { "squadronType", "reserve", "maxActive" })
                     registry.Add(data, key + "/bay/" + bayIndex + "/" + name, entry.propertyPath + "." + name,
                         BalanceFieldGroup.Hangar, unit.Name + " / Bay " + (bayIndex + 1) + " / " + ((SquadronType)squadronType),
-                        BalanceFieldOwner.UnitData, unit.Kind == BalanceUnitKind.Structure, new[] { unit });
+                        BalanceFieldOwner.UnitData, unit.Kind == BalanceUnitKind.Structure, new[] { unit },
+                        name == "squadronType" ? typeof(SquadronType) : null);
                 bayIndex++;
             }
         }

@@ -95,7 +95,7 @@ namespace EmpireAtWar.Editor.Balance
 
         private void Navigation(Toolbar tabs)
         {
-            foreach (BalanceTab tab in new[] { BalanceTab.Units, BalanceTab.Compare, BalanceTab.Combat, BalanceTab.Changes })
+            foreach (BalanceTab tab in new[] { BalanceTab.Units, BalanceTab.Compare, BalanceTab.Combat, BalanceTab.Squadrons, BalanceTab.Changes })
             {
                 ToolbarButton button = new ToolbarButton(() => _controller.ShowTab(tab)) { text = tab.ToString(), name = "workflow-" + tab };
                 button.AddToClassList("balance-workflow");
@@ -144,6 +144,9 @@ namespace EmpireAtWar.Editor.Balance
                 case BalanceTab.Compare:
                     BalanceCompareView.Build(centre, _registry, _controller, false);
                     break;
+                case BalanceTab.Squadrons:
+                    BalanceSquadronView.Build(centre, _registry, _controller, ChangeBays);
+                    break;
                 case BalanceTab.Changes:
                     BalanceChangesView.Build(centre, _registry, _controller, Apply, RestorePrevious);
                     break;
@@ -176,6 +179,13 @@ namespace EmpireAtWar.Editor.Balance
         {
             _registry = BalanceApplyService.Apply(state.Draft, BalanceInventory.Build);
             _message = "Applied, saved, imported and read back. Previous apply can be restored.";
+        });
+
+        private void ChangeBays(Action write) => Run(() =>
+        {
+            write();
+            _registry = BalanceInventory.Build();
+            _message = "Hangar bays saved to the ship data. Edit > Undo reverts the change.";
         });
 
         private void RestorePrevious() => Run(() =>

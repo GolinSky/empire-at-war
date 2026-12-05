@@ -7,6 +7,7 @@ namespace EmpireAtWar.Editor.Balance
         Combat,
         Changes,
         GlobalData,
-        AbilityCatalog
+        AbilityCatalog,
+        Squadrons
     }
 }
