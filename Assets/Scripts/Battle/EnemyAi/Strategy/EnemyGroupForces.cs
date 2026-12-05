@@ -160,6 +160,29 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>
+        /// Assault rating at a hostile base: <see cref="RateReachAt"/> with the team's structures, plus the base's own
+        /// defense on the hostile side (known stations, armed platforms and the repairers covering it). Without them a
+        /// capped fleet rated 2–6 at a level-5 station whose fight it lost at 0.55–1.2 (verification battles 2026-12-05):
+        /// it assaulted, lost and never damaged the station. Fleets, credits turned into ships within the reach window
+        /// and income count on both sides as in every reach rating; the difficulty's attack ratio judges the result.
+        /// </summary>
+        internal float RateAssaultAt(ForceComposition own, float ownValue, Vector3 area)
+        {
+            const float RADIUS = EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS;
+            CollectReach(own, area, false);
+            EnemyStructureScan.AddAlliedArmedStructures(ReachOwnForce, _worldSnapshot, _playerRoster, _forceBuilder,
+                _owner.Id, area, RADIUS);
+            _nearby.AddTeamStations(ReachOwnForce, area, RADIUS);
+            EnemyStructureScan.AddArmedStructures(ReachHostileForce, _worldSnapshot, _playerRoster, _vision,
+                _forceBuilder, _intel, _owner.Id, area, RADIUS);
+            _nearby.AddHostileStations(ReachHostileForce, area, RADIUS);
+            EnemyStructureScan.AddHostileRepairSources(ReachHostileForce, _worldSnapshot, _playerRoster, _vision, _intel,
+                _owner.Id, area);
+            return EnemyFleetRating.Rate(ReachOwnForce, ReachHostileForce, own, ownValue, OwnCredits,
+                HostileIncomeCredits, RatedOwnForce, RatedHostileForce);
+        }
+
+        /// <summary>
         /// W63: fills <see cref="ReachOwnForce"/> with <paramref name="group"/> and the team's other units that reach
         /// <paramref name="area"/> (within <see cref="EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS"/>) in the
         /// reach window, and <see cref="ReachHostileForce"/> with the known hostile units that reach it. Stations and

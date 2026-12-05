@@ -904,7 +904,10 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             // W63: an assault or a hunt is rated where it fights: what each side can bring to the target in the reach
             // window, not what stands around the group now.
-            float assaultRaw = enemyBaseTarget == null ? fleetRaw : RateAtTarget(enemyBaseTarget, tradeCorrection);
+            // The base's own guns, platforms and repairers count: the assault is rated against what defends it.
+            float assaultRaw = enemyBaseTarget == null ? fleetRaw : ClampAdvantage(tradeCorrection *
+                _group.RateAssaultAt(_group.OwnForce, _group.OwnForceValue,
+                    enemyBaseTarget.GetFacade<IEntityTransformFacade>().Transform.position));
             bool hasDecisiveSurplus = _faction.HasAssaultSurplus && assaultRaw >= 2f &&
                 assaultInvestment >= 2f * unseenInvestment;
             // An assault under way is not dropped for a hostile force the fleet still outmatches 2 : 1 (W33).
