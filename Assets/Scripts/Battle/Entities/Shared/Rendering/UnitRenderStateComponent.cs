@@ -25,8 +25,12 @@ namespace EmpireAtWar.Battle.Entities
         private const uint OUTLINE_OWNER_COUNT = 0x7FFu;
 
         [SerializeField] private MeshRenderer[] meshRenderers;
+        // "Ship Light Overlay" renderers: hull damage bits plus the light blink (ShipLightUserValue), no highlight.
+        [SerializeField] private MeshRenderer[] lightRenderers;
 
         private uint _userValue;
+        private uint _lightTransition;
+        private int _enabledFrame = -1;
         private bool _ionStunned;
 
         /// <summary>Team, hull damage and pattern seed, without the live highlight: what a wreck inherits.</summary>
@@ -61,6 +65,15 @@ namespace EmpireAtWar.Battle.Entities
 
             _ionStunned = stunned;
             WriteUserValue();
+            // Lights blink out / on with the stun. A view that is inactive (spawn, pool reuse) or appeared this frame
+            // (save load restores stuns right after the rebuild) settles at once, so no blink replays when it appears.
+            // Shader sync clock, as ShipEngineGlowComponent.
+            float now = Time.timeSinceLevelLoad;
+            bool animate = gameObject.activeInHierarchy && Time.frameCount != _enabledFrame;
+            _lightTransition = animate
+                ? ShipLightUserValue.Start(stunned, now, ShipLightUserValue.GetProgress(_lightTransition, now))
+                : ShipLightUserValue.Settled(stunned);
+            WriteLightValue();
         }
 
         /// <summary>Hull scorch level 0-31 shown for this hull; each higher level switches on more marks.</summary>
@@ -72,7 +85,9 @@ namespace EmpireAtWar.Battle.Entities
         // the slot's previous (dead, damaged) unit. Writing again once enabled keeps the drawer in sync.
         private void OnEnable()
         {
+            _enabledFrame = Time.frameCount;
             WriteUserValue();
+            WriteLightValue();
         }
 
         private void ApplyUserValue(uint userValue)
@@ -82,8 +97,19 @@ namespace EmpireAtWar.Battle.Entities
                 return;
             }
 
+            bool damageChanged = ((_userValue ^ userValue) & ShipLightUserValue.DAMAGE_MASK) != 0u;
             _userValue = userValue;
             WriteUserValue();
+            // Highlight changes skip the lights: they carry only damage bits and the blink.
+            if (damageChanged)
+                WriteLightValue();
+        }
+
+        private void WriteLightValue()
+        {
+            uint lightValue = (_userValue & ShipLightUserValue.DAMAGE_MASK) | _lightTransition;
+            foreach (MeshRenderer lightRenderer in lightRenderers)
+                lightRenderer.SetShaderUserValue(lightValue);
         }
 
         private void WriteUserValue()

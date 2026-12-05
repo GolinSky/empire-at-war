@@ -20,6 +20,7 @@ namespace EmpireAtWar.Tests.Editor
 
         private GameObject _root;
         private MeshRenderer _renderer;
+        private MeshRenderer _light;
         private UnitRenderStateComponent _component;
         private IPlayerRoster _roster;
         // Team 2 plus this unit's pattern seed, as written by Construct.
@@ -35,6 +36,11 @@ namespace EmpireAtWar.Tests.Editor
             SerializedProperty renderers = serialized.FindProperty("meshRenderers");
             renderers.arraySize = 1;
             renderers.GetArrayElementAtIndex(0).objectReferenceValue = _renderer;
+            _light = new GameObject("Light").AddComponent<MeshRenderer>();
+            _light.transform.SetParent(_root.transform);
+            SerializedProperty lights = serialized.FindProperty("lightRenderers");
+            lights.arraySize = 1;
+            lights.GetArrayElementAtIndex(0).objectReferenceValue = _light;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             _roster = TestPlayers.CreateDuel();
             typeof(UnitRenderStateComponent).GetMethod("Construct", BindingFlags.Instance | BindingFlags.NonPublic)
@@ -225,6 +231,78 @@ namespace EmpireAtWar.Tests.Editor
 
             Assert.That(_component.WreckUserValue, Is.EqualTo(_base | (31u << 11)));
             Assert.That(_renderer.GetShaderUserValue() & HIGHLIGHT_MASK, Is.Not.Zero);
+        }
+
+        [Test]
+        public void Lights_GetSeedAndDamageBitsOnly()
+        {
+            _component.SetHullDamage(0.5f);
+            _component.SetHighlight(UnitHighlight.Selected);
+
+            Assert.That(_light.GetShaderUserValue(), Is.EqualTo(_renderer.GetShaderUserValue() & (DAMAGE_MASK | SEED_MASK)));
+            Assert.That(_light.GetShaderUserValue() & DAMAGE_MASK, Is.Not.Zero);
+            Assert.That(_light.renderingLayerMask & UnitOutlineRendererFeature.OUTLINE_RENDERING_LAYER, Is.Zero);
+        }
+
+        [Test]
+        public void HighlightChange_DoesNotRewriteLights()
+        {
+            _light.SetShaderUserValue(123u);
+
+            _component.SetHighlight(UnitHighlight.Hovered);
+
+            Assert.That(_light.GetShaderUserValue(), Is.EqualTo(123u));
+        }
+
+        [Test]
+        public void IonStunWhileActive_StartsALightTransitionWithoutTheStunLayer()
+        {
+            _component.SetIonStunned(true);
+            uint light = _light.GetShaderUserValue();
+
+            Assert.That(ShipLightUserValue.IsOff(light), Is.True);
+            Assert.That(ShipLightUserValue.GetStartTicks(light), Is.Not.Zero, "An active view blinks out.");
+            Assert.That(_light.renderingLayerMask & UnitIonStunRendererFeature.ION_STUN_RENDERING_LAYER, Is.Zero);
+
+            _component.SetIonStunned(false);
+            light = _light.GetShaderUserValue();
+            Assert.That(ShipLightUserValue.IsOff(light), Is.False);
+            Assert.That(ShipLightUserValue.GetStartTicks(light), Is.Not.Zero, "An active view blinks back on.");
+        }
+
+        [Test]
+        public void IonStunWhileInactive_SettlesAtOnce()
+        {
+            _root.SetActive(false);
+
+            _component.SetIonStunned(true);
+
+            Assert.That(_light.GetShaderUserValue() & ~(DAMAGE_MASK | SEED_MASK), Is.EqualTo(ShipLightUserValue.Settled(true)));
+        }
+
+        [Test]
+        public void HullDamageDuringABlink_KeepsTheTransition()
+        {
+            _component.SetIonStunned(true);
+            uint transition = _light.GetShaderUserValue() & ~ShipLightUserValue.DAMAGE_MASK;
+
+            _component.SetHullDamage(0f);
+
+            Assert.That(_light.GetShaderUserValue() & ~ShipLightUserValue.DAMAGE_MASK, Is.EqualTo(transition));
+            Assert.That(_light.GetShaderUserValue() & DAMAGE_MASK, Is.EqualTo(31u << 11));
+        }
+
+        [Test]
+        public void Enable_RewritesLights()
+        {
+            _component.SetHullDamage(0.5f);
+            uint expected = _light.GetShaderUserValue();
+            _light.SetShaderUserValue(0u);
+
+            typeof(UnitRenderStateComponent).GetMethod("OnEnable", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(_component, null);
+
+            Assert.That(_light.GetShaderUserValue(), Is.EqualTo(expected));
         }
     }
 }
