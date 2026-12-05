@@ -14,7 +14,11 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
         private const string READY_LABEL = "READY";
         private const string CANCEL_READY_LABEL = "NOT READY";
         // Online AI rows list the open seat after the AI levels.
-        internal const int VACANT_OPTION_INDEX = 5;
+        private const int VACANT_OPTION_INDEX = 5;
+        // Offline the local row lists the spectator after the human.
+        private const int SPECTATOR_OPTION_INDEX = 1;
+
+        private static readonly string[] LOCAL_OCCUPANT_OPTIONS = { HUMAN_OCCUPANT_LABEL, "Spectator" };
 
         // Labels for the AI rows, in SkirmishSlotOccupant order (Closed .. AiUltraHard).
         private static readonly string[] AI_OCCUPANT_OPTIONS =
@@ -68,14 +72,22 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
             bool occupantEditable = model.CanEditOccupant(slotIndex);
             bool detailsEditable = model.CanEditDetails(slotIndex);
             bool teamEditable = model.CanEditTeam(slotIndex);
+            if (!model.IsOnline && model.IsLocalSlot(slotIndex))
+            {
+                // Offline the local row plays (Human) or only watches the AI rows (Spectator).
+                return new SkirmishSlotRowState(slot.IsSpectator ? "SPECTATOR" : "COMMANDER", "YOU",
+                    LOCAL_OCCUPANT_OPTIONS, slot.IsSpectator ? SPECTATOR_OPTION_INDEX : 0,
+                    occupantEditable, detailsEditable, teamEditable, avatar);
+            }
+
             if (slot.IsHuman)
             {
-                string name = model.IsOnline ? slot.PlayerName : HUMAN_OCCUPANT_LABEL;
-                string title = !model.IsOnline ? "COMMANDER" : slot.Ready ? "READY" : "NOT READY";
-                // Online the name sits under the avatar; offline the role label keeps YOU.
-                string role = model.IsOnline ? slot.PlayerName : "YOU";
-                string[] options = occupantEditable ? new[] { name, KICK_OPTION_LABEL } : new[] { name };
-                return new SkirmishSlotRowState(title, role, options, 0,
+                // Online the name sits under the avatar.
+                string title = slot.Ready ? "READY" : "NOT READY";
+                string[] options = occupantEditable
+                    ? new[] { slot.PlayerName, KICK_OPTION_LABEL }
+                    : new[] { slot.PlayerName };
+                return new SkirmishSlotRowState(title, slot.PlayerName, options, 0,
                     occupantEditable, detailsEditable, teamEditable, avatar);
             }
 
@@ -86,6 +98,17 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
                 model.IsOnline ? ONLINE_AI_OCCUPANT_OPTIONS : AI_OCCUPANT_OPTIONS,
                 isVacant ? VACANT_OPTION_INDEX : (int)slot.Occupant,
                 occupantEditable, detailsEditable, teamEditable, null);
+        }
+
+        /// <summary>The occupant a row's dropdown option stands for.</summary>
+        public static SkirmishSlotOccupant ToOccupant(ISkirmishModelObserver model, int slotIndex, int optionIndex)
+        {
+            if (!model.IsOnline && model.IsLocalSlot(slotIndex))
+                return optionIndex == SPECTATOR_OPTION_INDEX ? SkirmishSlotOccupant.Spectator : SkirmishSlotOccupant.Human;
+            // A member's row offers only Kick, which frees the seat; AI rows map option index to occupant.
+            return model.Slots[slotIndex].IsHuman || optionIndex == VACANT_OPTION_INDEX
+                ? SkirmishSlotOccupant.Vacant
+                : (SkirmishSlotOccupant)optionIndex;
         }
     }
 }

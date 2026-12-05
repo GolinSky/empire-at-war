@@ -9,7 +9,7 @@ namespace EmpireAtWar.Composition
     {
         public static IBattleMode Create(BattleDefinition battle, IAssetService assets, OnlineMatchService online) => battle.Mode switch
         {
-            GameMode.Skirmish => new SkirmishMode(online),
+            GameMode.Skirmish => new SkirmishMode(battle, online),
             GameMode.Survival => new SurvivalMode(assets, online),
             GameMode.BattleSimulation => new SimulationMode(battle),
             GameMode.Tutorial => new TutorialMode(),

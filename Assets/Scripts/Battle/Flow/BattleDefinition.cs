@@ -41,6 +41,9 @@ namespace EmpireAtWar.Battle.Flow
         /// <summary>Players fight (any mode but Battle Simulation, where two AI fleets are watched).</summary>
         public bool IsPlayerMatch => Mode != GameMode.BattleSimulation;
 
+        /// <summary>Offline skirmish of AI players only: the local player watches without a slot.</summary>
+        public bool IsSpectated => Mode == GameMode.Skirmish && Humans.Count == 0;
+
         public BattlePlayer GetPlayer(PlayerId id) => Players[id.Index];
         /// <summary>The player whose production bases <paramref name="player"/> buys from.</summary>
         public BattlePlayer GetProductionHost(BattlePlayer player) => GetPlayer(player.ProductionHostId);

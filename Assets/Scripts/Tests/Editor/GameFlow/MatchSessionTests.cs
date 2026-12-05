@@ -3,6 +3,7 @@ using System;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Platform.Networking;
 using NUnit.Framework;
 
@@ -17,16 +18,87 @@ namespace EmpireAtWar.Tests.Editor
             new PlayerSlot(new PlayerId(1), new TeamId(1), FactionType.Separatist, PlayerController.Human, EnemyAiDifficulty.Medium, 1)
         };
 
+        private static PlayerSlot[] TwoAis() => new[]
+        {
+            new PlayerSlot(new PlayerId(0), new TeamId(0), FactionType.Republic, PlayerController.Ai, EnemyAiDifficulty.Medium, 0),
+            new PlayerSlot(new PlayerId(1), new TeamId(1), FactionType.Separatist, PlayerController.Ai, EnemyAiDifficulty.Medium, 1)
+        };
+
         [Test]
-        public void LineupRules_AllowsSeveralHumans_ButStillNeedsOne()
+        public void LineupRules_AllowsSeveralHumansOrNone()
         {
             Assert.DoesNotThrow(() => LineupRules.Validate(TwoHumans()));
-            PlayerSlot[] noHuman =
+            // No human: an offline skirmish the local player only spectates.
+            Assert.DoesNotThrow(() => LineupRules.Validate(TwoAis()));
+        }
+
+        [Test]
+        public void SpectatedSkirmish_HasNoHumansAndIsMarkedSpectated()
+        {
+            BattleDefinition spectated = SkirmishPreset.Create(TwoAis(), PlanetType.Coruscant, MapSize.Small,
+                BattleVictoryCondition.DestroyEnemyFleet, 1000f, true, 1).Build();
+
+            Assert.That(spectated.Humans, Is.Empty);
+            Assert.That(spectated.IsSpectated, Is.True);
+            Assert.That(spectated.IsPlayerMatch, Is.True);
+            Assert.That(SkirmishPreset.Default().IsSpectated, Is.False);
+        }
+
+        [Test]
+        public void SpectatorLocalPlayer_OwnsNothing_AndSeesEveryOwnerAsEnemy()
+        {
+            PlayerRoster roster = new PlayerRoster(TwoAis());
+            SpectatorLocalPlayer spectator = new SpectatorLocalPlayer(roster);
+
+            Assert.That(spectator.Id, Is.EqualTo(PlayerId.None));
+            Assert.That(spectator.Slot, Is.SameAs(roster.Players[0]));
+            foreach (PlayerSlot slot in roster.Players)
             {
-                new PlayerSlot(new PlayerId(0), new TeamId(0), FactionType.Republic, PlayerController.Ai, EnemyAiDifficulty.Medium, 0),
-                new PlayerSlot(new PlayerId(1), new TeamId(1), FactionType.Separatist, PlayerController.Ai, EnemyAiDifficulty.Medium, 1)
+                Assert.That(spectator.IsLocal(slot.Id), Is.False);
+                Assert.That(spectator.IsFriendly(slot.Id), Is.False);
+                Assert.That(spectator.IsHostile(slot.Id), Is.True);
+                Assert.That(spectator.GetRelation(slot.Id), Is.EqualTo(OwnerRelation.Enemy));
+            }
+
+            Assert.That(spectator.IsHostile(PlayerId.None), Is.False);
+            Assert.That(spectator.GetRelation(PlayerId.None), Is.EqualTo(OwnerRelation.Neutral));
+        }
+
+        [Test]
+        public void SpectatorFogLift_LiftsFogForTheSpectatorOnly()
+        {
+            PlayerRoster roster = new PlayerRoster(TwoAis());
+            VisionService vision = new VisionService(roster, true, () => 0f);
+
+            new SpectatorFogLift(vision).Initialize();
+
+            Assert.That(vision.IsFogLifted(PlayerId.None), Is.True);
+            Assert.That(vision.IsFogLifted(new PlayerId(0)), Is.False);
+            Assert.That(vision.IsFogLifted(new PlayerId(1)), Is.False);
+        }
+
+        [Test]
+        public void SpectatorOutcomeRule_LastTeamStanding_TracksTeamsButKeepsTheBattleRunning()
+        {
+            EliminationOutcomeRule elimination = new EliminationOutcomeRule();
+            SpectatorOutcomeRule rule = new SpectatorOutcomeRule(elimination);
+            PlayerBattleState[] alive =
+            {
+                new PlayerBattleState(new PlayerId(0), new TeamId(0), 1, true, false),
+                new PlayerBattleState(new PlayerId(1), new TeamId(1), 1, true, false)
             };
-            Assert.Throws<ArgumentException>(() => LineupRules.Validate(noHuman));
+            PlayerBattleState[] secondFell =
+            {
+                new PlayerBattleState(new PlayerId(0), new TeamId(0), 1, true, false),
+                new PlayerBattleState(new PlayerId(1), new TeamId(1), 0, false, false)
+            };
+
+            Assert.That(rule.Evaluate(BattleVictoryCondition.DestroyOpponentBase, alive, new TeamId(1)),
+                Is.EqualTo(BattleOutcome.None));
+            Assert.That(rule.Evaluate(BattleVictoryCondition.DestroyOpponentBase, secondFell, new TeamId(1)),
+                Is.EqualTo(BattleOutcome.None));
+            Assert.That(elimination.SurvivingTeams, Is.EquivalentTo(new[] { new TeamId(0) }));
+            Assert.That(elimination.AreEnemyBasesDown(new TeamId(0)), Is.True);
         }
 
         [Test]

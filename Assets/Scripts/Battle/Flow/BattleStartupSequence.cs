@@ -74,7 +74,7 @@ namespace EmpireAtWar.Battle.Flow
                     if (_session.IsAuthority && _battle.GetPlayer(player.Id).OwnsStation)
                         _playerRegistry.GetStationSpawner(player.Id).Spawn();
                 }
-                _cameraService.MoveTo(_mapModel.GetStationPosition(_localPlayer.Id));
+                _cameraService.MoveTo(_localPlayer.Id.IsNone ? MapCenter() : _mapModel.GetStationPosition(_localPlayer.Id));
             }
             // Prewarmed squadrons take entity ids, which only the authority allocates; a client builds the
             // host's squadrons on demand under the host's ids. Run after restore/station spawn so
@@ -95,6 +95,13 @@ namespace EmpireAtWar.Battle.Flow
             // Render the revealed battle once while the loading cover is still visible.
             await Awaitable.NextFrameAsync(cancellationToken);
             await _fadeService.FadeOutAsync(FADE_OUT_DURATION, cancellationToken);
+        }
+
+        // A spectator (SpectatorLocalPlayer) owns no station and starts over the middle of the map.
+        private Vector3 MapCenter()
+        {
+            Vector2 center = (_mapModel.SizeRange.Min + _mapModel.SizeRange.Max) * 0.5f;
+            return new Vector3(center.x, 0f, center.y);
         }
     }
 }

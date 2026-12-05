@@ -10,6 +10,8 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
         AiUltraHard = 4,
         Human = 5,
         /// <summary>Online lobby: an open seat the next joining player takes; not in the battle.</summary>
-        Vacant = 6
+        Vacant = 6,
+        /// <summary>Offline: the local player only watches the AI rows fight; not in the battle.</summary>
+        Spectator = 7
     }
 }

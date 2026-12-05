@@ -58,12 +58,12 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
             StartingMoney = startingMoney.DefaultStartingMoney;
         }
 
-        /// <summary>Offline: the human row; online: the row this PC's member sits in.</summary>
+        /// <summary>Offline: the human (or spectator) row; online: the row this PC's member sits in.</summary>
         public bool IsLocalSlot(int slotIndex) => IsLocal(_slots[slotIndex]);
 
-        /// <summary>Offline: AI rows; online: the host changes every row but its own (a member's row: kick).</summary>
-        public bool CanEditOccupant(int slotIndex) =>
-            IsOnline ? IsHost && !IsLocalSlot(slotIndex) : !_slots[slotIndex].IsHuman;
+        /// <summary>Offline: every row (the local row picks Human or Spectator); online: the host changes every row
+        /// but its own (a member's row: kick).</summary>
+        public bool CanEditOccupant(int slotIndex) => !IsOnline || IsHost && !IsLocalSlot(slotIndex);
 
         /// <summary>Faction, team and color: each human picks their own; the host also picks for AI rows.</summary>
         public bool CanEditDetails(int slotIndex)
@@ -88,12 +88,15 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
         }
 
         /// <param name="occupant">
-        /// Offline, row 0 always stays the human; other rows pick Closed or an AI level. Online, the host may also
-        /// open a seat (<see cref="SkirmishSlotOccupant.Vacant"/>); a member's row loses its member.
+        /// Offline, row 0 stays the local player: Human, or Spectator to only watch the AI rows; other rows pick
+        /// Closed or an AI level. Online, the host may also open a seat (<see cref="SkirmishSlotOccupant.Vacant"/>);
+        /// a member's row loses its member.
         /// </param>
         public void SelectSlotOccupant(int slotIndex, SkirmishSlotOccupant occupant)
         {
-            if (!CanEditOccupant(slotIndex) || occupant == SkirmishSlotOccupant.Human ||
+            bool isLocalPlayer = occupant == SkirmishSlotOccupant.Human || occupant == SkirmishSlotOccupant.Spectator;
+            bool isOfflineLocalRow = !IsOnline && IsLocalSlot(slotIndex);
+            if (!CanEditOccupant(slotIndex) || isLocalPlayer != isOfflineLocalRow ||
                 occupant == SkirmishSlotOccupant.Vacant && !IsOnline)
             {
                 throw new ArgumentException($"Row {slotIndex} cannot become {occupant}.", nameof(slotIndex));
@@ -238,7 +241,8 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
             return players;
         }
 
-        private bool IsLocal(SkirmishSlotSetup slot) => IsOnline ? slot.MemberId == LocalMemberId : slot.IsHuman;
+        private bool IsLocal(SkirmishSlotSetup slot) =>
+            IsOnline ? slot.MemberId == LocalMemberId : slot.IsHuman || slot.IsSpectator;
 
         private int CountOpenTeams()
         {

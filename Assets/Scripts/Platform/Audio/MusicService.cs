@@ -80,11 +80,13 @@ namespace EmpireAtWar.Platform.Audio
             else PlayNext();
         }
 
-        // Online line-ups hold several humans; this PC plays the faction of its own slot.
+        // Online line-ups hold several humans; this PC plays the faction of its own slot. Without a human
+        // (simulation, spectated skirmish) the first player's faction plays.
         private FactionType LocalFaction()
         {
             IReadOnlyList<PlayerSlot> players = _gameModelObserver.Players;
-            if (_gameModelObserver.GameMode == GameMode.BattleSimulation) return players[0].Faction;
+            if (_gameModelObserver.GameMode == GameMode.BattleSimulation || players.All(slot => slot.IsAi))
+                return players[0].Faction;
             if (_onlineSlot.TryGetLocalSlot(out PlayerId local)) return players.First(slot => slot.Id == local).Faction;
             return LineupRules.FindHuman(players).Faction;
         }

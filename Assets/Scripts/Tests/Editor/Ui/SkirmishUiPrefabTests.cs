@@ -164,7 +164,9 @@ namespace EmpireAtWar.Tests.Editor
                 Color normalRowFill = thirdBackground.color;
                 Button startGameButton = serializedPopup.FindProperty("startGameButton").objectReferenceValue as Button;
 
-                Assert.That(humanOccupant.interactable, Is.False);
+                // Offline the local row switches between Human and Spectator.
+                Assert.That(humanOccupant.interactable, Is.True);
+                Assert.That(humanOccupant.options.Count, Is.EqualTo(2));
                 Assert.That(thirdFaction.interactable, Is.False);
                 Assert.That(thirdEdge.enabled, Is.True);
                 Assert.That(thirdEdge.color, Is.EqualTo((Color)new Color32(232, 110, 108, 255)));

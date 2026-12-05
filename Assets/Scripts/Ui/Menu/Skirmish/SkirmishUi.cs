@@ -278,14 +278,8 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
             return SkirmishScreenText.CreateRowState(_model, slotIndex, avatar);
         }
 
-        // A member's row offers only Kick, which frees the seat; AI rows map option index to occupant.
-        private void HandleOccupantChanged(int slotIndex, int optionIndex)
-        {
-            SkirmishSlotOccupant occupant = _model.Slots[slotIndex].IsHuman || optionIndex == SkirmishScreenText.VACANT_OPTION_INDEX
-                ? SkirmishSlotOccupant.Vacant
-                : (SkirmishSlotOccupant)optionIndex;
-            _presenter.SelectSlotOccupant(slotIndex, (int)occupant);
-        }
+        private void HandleOccupantChanged(int slotIndex, int optionIndex) =>
+            _presenter.SelectSlotOccupant(slotIndex, (int)SkirmishScreenText.ToOccupant(_model, slotIndex, optionIndex));
 
         private void RaiseInviteRequested() => InviteRequested?.Invoke();
 

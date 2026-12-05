@@ -221,5 +221,75 @@ namespace EmpireAtWar.Tests.Editor
 
             Assert.Throws<ArgumentException>(() => LineupRules.Validate(players));
         }
+
+        [Test]
+        public void Spectate_OfflineHumanRow_BattleHoldsOnlyTheAiRows()
+        {
+            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default);
+            model.SelectSlotOccupant(0, SkirmishSlotOccupant.Spectator);
+
+            // The spectator row leaves the battle: one AI team is not enough.
+            Assert.That(model.CanStart, Is.False);
+            model.SelectSlotOccupant(2, SkirmishSlotOccupant.AiEasy);
+            model.SelectSlotOccupant(3, SkirmishSlotOccupant.AiHard);
+            model.SelectSlotOccupant(4, SkirmishSlotOccupant.AiMedium);
+            Assert.That(model.CanStart, Is.True);
+            Assert.That(model.ActivePlayerCount, Is.EqualTo(4));
+
+            BattleDefinition battle = model.CreateBattle();
+
+            Assert.That(battle.IsSpectated, Is.True);
+            Assert.That(battle.Humans, Is.Empty);
+            Assert.That(battle.Players, Has.Count.EqualTo(4));
+            Assert.That(battle.Players.All(player => player.Slot.IsAi && player.Role == PlayerRole.AiOpponent), Is.True);
+        }
+
+        [Test]
+        public void Spectate_LocalRowSwitchesBackToHuman_AndKeepsNoDetailsWhileSpectating()
+        {
+            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default);
+
+            Assert.That(model.CanEditOccupant(0), Is.True);
+            model.SelectSlotOccupant(0, SkirmishSlotOccupant.Spectator);
+            Assert.That(model.IsLocalSlot(0), Is.True);
+            Assert.That(model.CanEditOccupant(0), Is.True);
+            Assert.That(model.CanEditDetails(0), Is.False);
+
+            model.SelectSlotOccupant(0, SkirmishSlotOccupant.Human);
+            Assert.That(model.Slots[0].IsHuman, Is.True);
+            Assert.That(model.CreateBattle().IsSpectated, Is.False);
+        }
+
+        [Test]
+        public void Spectate_OnlyTheOfflineLocalRow_CanSpectate()
+        {
+            SkirmishModel offline = new SkirmishModel(TestStartingMoney.Default);
+            Assert.Throws<ArgumentException>(() => offline.SelectSlotOccupant(1, SkirmishSlotOccupant.Spectator));
+            Assert.Throws<ArgumentException>(() => offline.SelectSlotOccupant(1, SkirmishSlotOccupant.Human));
+            Assert.Throws<ArgumentException>(() => offline.SelectSlotOccupant(0, SkirmishSlotOccupant.AiHard));
+
+            SkirmishModel host = new SkirmishModel(TestStartingMoney.Default);
+            host.BeginHostLobby(1, "Host");
+            Assert.Throws<ArgumentException>(() => host.SelectSlotOccupant(0, SkirmishSlotOccupant.Spectator));
+            Assert.Throws<ArgumentException>(() => host.SelectSlotOccupant(1, SkirmishSlotOccupant.Spectator));
+        }
+
+        [Test]
+        public void Spectate_LocalRowDropdown_OffersHumanAndSpectator()
+        {
+            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default);
+            SkirmishSlotRowState human = SkirmishScreenText.CreateRowState(model, 0, null);
+            Assert.That(human.OccupantEditable, Is.True);
+            Assert.That(human.OccupantOptions.Count(), Is.EqualTo(2));
+            Assert.That(human.OccupantIndex, Is.EqualTo(0));
+            Assert.That(SkirmishScreenText.ToOccupant(model, 0, 1), Is.EqualTo(SkirmishSlotOccupant.Spectator));
+
+            model.SelectSlotOccupant(0, SkirmishSlotOccupant.Spectator);
+            SkirmishSlotRowState spectator = SkirmishScreenText.CreateRowState(model, 0, null);
+            Assert.That(spectator.OccupantIndex, Is.EqualTo(1));
+            Assert.That(SkirmishScreenText.ToOccupant(model, 0, 0), Is.EqualTo(SkirmishSlotOccupant.Human));
+            Assert.That(SkirmishScreenText.ToOccupant(model, 1, (int)SkirmishSlotOccupant.AiHard),
+                Is.EqualTo(SkirmishSlotOccupant.AiHard));
+        }
     }
 }
