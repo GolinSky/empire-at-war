@@ -397,6 +397,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < builds.Count; i++)
             {
                 if (builds[i].TimeLeft > 0f || builds[i].Request is not ShipUnitRequest ship ||
+                    ship.FactionData.UnitCapacity >= Model.SavedShipCapacity ||
                     Model.IsAssaultCapital(ship.Key, _profiles.Get(UnitTypeId.Ship(ship.Key)).ShipClass)) continue;
                 _refundOrder.Add(ship);
                 available += ship.FactionData.UnitCapacity;

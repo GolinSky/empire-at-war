@@ -285,11 +285,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool canBuildShip = hasShipOption && _rules.IsAffordable(shipChoice) && _rules.FitsRemainingCapacity(shipChoice);
             // A fleet at the unit limit cannot spend on ships, so held zones take further platforms.
             bool shipBlockedByCapacity = hasShipOption && _rules.IsAffordable(shipChoice) && !canBuildShip;
-            // A paid fleet-plan ship short only of room asks the controller to free it from the waiting reserve
-            // (spectator 2026-12-06 00:28: Resurgent saved for 946 checks at 240/240 capacity with 1M banked).
-            _factionModel.SavedShipRoomNeeded = pickedByPlan && !critical && shipBlockedByCapacity
+            // A paid fleet-plan battlecruiser or dreadnought short only of room asks the controller to free it from the
+            // waiting reserve (spectator 2026-12-06 00:28: Resurgent saved for 946 checks at 240/240 capacity with 1M
+            // banked). Smaller picks never refund: at 00:43 every Victory pick swapped waiting ships for new ones.
+            _factionModel.SavedShipRoomNeeded = pickedByPlan && !critical && shipBlockedByCapacity && pickId.IsShip &&
+                _profileCatalog.Get(pickId).ShipClass is ShipClass.BattleCruiser or ShipClass.Dreadnought
                 ? shipChoice.UnitCapacity - (_rules.PurchaseCapacityLimit - _unitLimitModel.CurrentUnitCapacity)
                 : 0;
+            _factionModel.SavedShipCapacity = _factionModel.SavedShipRoomNeeded > 0 ? shipChoice.UnitCapacity : 0;
             // No platforms while a team station is under pressure and a ship can be bought.
             bool platformsBlockedByPressure = canBuildShip && _stateProvider.HasTeamStationPressure;
             // P5: ships that fit the free capacity come first while the fleet is below its minimum or the money cannot

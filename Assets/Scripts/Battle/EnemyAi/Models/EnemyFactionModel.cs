@@ -41,6 +41,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// finished reserve ships waiting to land. Set by the production strategy, 0 when nothing waits for room.
         /// </summary>
         public int SavedShipRoomNeeded { get; set; }
+        /// <summary>Unit capacity of that saved ship; only smaller waiting ships are refunded for it.</summary>
+        public int SavedShipCapacity { get; set; }
 
         /// <summary>The main station has no further level to buy.</summary>
         public bool IsAtTopLevel => GetCurrentLevelFactionData() == null;
