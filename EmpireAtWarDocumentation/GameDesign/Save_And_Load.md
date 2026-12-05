@@ -4,8 +4,10 @@ system:
   - saves
   - persistence
 design_state: implemented
-verified: 2026-11-16
-verification: Inspected the save header, validator, production save sources, autosave and pause-menu availability. Original UI and input snapshot dated 2026-10-20.
+verified: 2026-12-05
+verification: Hangar bay and hardpoint fitting checked against
+  BattleSaveValidator, HangarBayFit and HangarAirWing.Capture 2026-12-05;
+  earlier sections inspected 2026-11-16.
 ---
 # Save and Load
 
@@ -68,9 +70,16 @@ verification: Inspected the save header, validator, production save sources, aut
 
 ## Important Values
 
-- New saves use format `5`. The loader accepts versions `4` and `5`.
-- Version `4` hangar stocks migrate to the current bay data during validation.
-- The validator also handles known hardpoint and ability-slot layouts for specific ships. Layouts outside the supported migrations fail validation.
+- New saves use format `6`. The loader accepts versions `4`–`6`.
+- Version `4`/`5` hangar stocks migrate through per-ship tables (`HangarStockMigration`).
+- Hangar bay changes do not break saves (2026-12-05, `HangarBayFit`):
+  - `HangarSave.bays` records each bay's squadron type and starting stock. Older saves have none; the field needs no version bump.
+  - Saved bays match current bays by squadron type in bay order, each used once; no bay types → match by position.
+  - Matched bay keeps squadrons spent (`new stock − (saved stock − saved remaining)`, min 0); without saved stock → `min(remaining, new stock)`.
+  - New bay → full stock. Removed bay → its launched squadron stays in battle without a bay. Hangar added → full; hangar removed → dropped.
+- Ship hardpoint count changes do not break saves: saved fractions kept in prefab order, added hardpoints at `1.0`, extras dropped.
+- Adjustments are committed only after every check passes. `BattleSaveValidator.Validate` returns one note per distinct change → `BattleSession.PendingLoadNotes` → one grouped Tactical HUD card when the battle runs + full list in the log.
+- Ability-slot layouts outside the known migrations, squadron member counts and station hardpoints still fail validation.
 - Files are written to a temporary file, then replaced/moved into the slot path.
 - Capture happens before background file writing; Unity state is captured on the calling main-thread flow.
 - `autosave.json` and `quicksave.json` are independent in Skirmish and Survival.
@@ -79,7 +88,9 @@ verification: Inspected the save header, validator, production save sources, aut
 
 - Save state is not a complete simulation snapshot: live projectiles, VFX, selection/UI targeting, fog-grid/discovery presentation and active ability effects are not serialized.
 - Unit save records do not preserve weapon reload, shield-regeneration delay or movement interpolation internals.
-- Restoration uses current unit definitions. Unsupported hardpoint or ability-slot layouts and mismatched squadron member counts fail validation.
+- Restoration uses current unit definitions. Unsupported ability-slot layouts and mismatched squadron member counts fail validation; ship hangar bays and hardpoints are fitted instead.
+- Unit types retired from every faction roster still fail the load (no skip path; open design decision).
+- A hardpoint inserted mid-list in a prefab shifts saved damage to the wrong hardpoint; hardpoints have no stable id.
 - Saved game speed does not record a paused-state flag; do not assume loading returns to a paused battle.
 - Quickload is refused while the battle is loading, ended or writing a save.
 - Earlier plans record v1 and v2 save formats. Use the header and validator for current compatibility.

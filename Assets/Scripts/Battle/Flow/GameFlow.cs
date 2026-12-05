@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Core;
 using EmpireAtWar.Platform.Saves;
@@ -22,6 +24,7 @@ namespace EmpireAtWar.Battle.Flow
             BattleDefinitionRules.Validate(definition);
             Model.PendingBattleSave = null;
             Model.PendingLoadError = null;
+            Model.PendingLoadNotes = Array.Empty<string>();
             Model.Battle = definition;
             _sceneService.LoadScene(SceneType.Battle);
         }
@@ -34,16 +37,20 @@ namespace EmpireAtWar.Battle.Flow
             BattleDefinitionRules.Validate(definition);
             if (definition.Mode != save.Header.Mode)
                 throw new System.IO.InvalidDataException("The save header and battle mode do not match.");
-            if (_saveValidator != null) _saveValidator.Validate(save, definition);
+            IReadOnlyList<string> notes = _saveValidator != null
+                ? _saveValidator.Validate(save, definition)
+                : Array.Empty<string>();
             Model.Battle = definition;
             Model.PendingBattleSave = save;
             Model.PendingLoadError = null;
+            Model.PendingLoadNotes = notes;
             _sceneService.LoadScene(SceneType.Battle);
         }
 
         public void ExitGame()
         {
             Model.PendingBattleSave = null;
+            Model.PendingLoadNotes = Array.Empty<string>();
             _sceneService.LoadScene(SceneType.MainMenu);
         }
     }

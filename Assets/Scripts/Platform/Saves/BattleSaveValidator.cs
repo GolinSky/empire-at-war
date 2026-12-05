@@ -26,16 +26,6 @@ namespace EmpireAtWar.Platform.Saves
     /// <summary>Verifies a save against current game data and map counts before loading the battle scene.</summary>
     public sealed class BattleSaveValidator
     {
-        private const int LEGACY_CD273_HARDPOINT_COUNT = 10;
-        private const int CD273_HARDPOINT_COUNT = 16;
-        private const int LEGACY_DH_OMNI_HARDPOINT_COUNT = 4;
-        private const int DH_OMNI_HARDPOINT_COUNT = 14;
-        private const int LEGACY_INTERDICTOR_HARDPOINT_COUNT = 23;
-        private const int INTERDICTOR_HARDPOINT_COUNT = 24;
-        private const int LEGACY_INVINCIBLE_HARDPOINT_COUNT = 30;
-        private const int INVINCIBLE_HARDPOINT_COUNT = 32;
-        private const int LEGACY_SECUTOR_HARDPOINT_COUNT = 46;
-        private const int SECUTOR_HARDPOINT_COUNT = 47;
         private const ShipAbilityId LEGACY_HOME_ONE_CONCENTRATE_FIRE = (ShipAbilityId)16;
         private const ShipAbilityId LEGACY_MC30C_TORPEDO_SALVO = (ShipAbilityId)36;
         private const ShipAbilityId LEGACY_BOTHAN_COORDINATED_ASSAULT = (ShipAbilityId)42;
@@ -49,7 +39,12 @@ namespace EmpireAtWar.Platform.Saves
             _mapSettings = mapSettings;
         }
 
-        public void Validate(BattleSave save, BattleDefinition definition)
+        /// <summary>
+        /// Rejects saves that cannot be restored and fits ship hangars and hardpoints to current data.
+        /// Changes are committed only when every check passes.
+        /// </summary>
+        /// <returns>One line per distinct adjustment for the player, empty when the save already matched.</returns>
+        public IReadOnlyList<string> Validate(BattleSave save, BattleDefinition definition)
         {
             FactionCatalog factions = _assets.Load<FactionCatalog>(nameof(FactionCatalog));
             ValidateMapCounts(save, definition);
@@ -91,30 +86,25 @@ namespace EmpireAtWar.Platform.Saves
 
             var siteFacilities = ValidateSitesAndZones(save, players, facilityIds);
             var adoptedSquadrons = new HashSet<long>();
-            List<(UnitSave Unit, HangarSave Hangar)> migratedHangars =
-                save.Header.Version < BattleSaveHeader.CURRENT_VERSION ? new() : null;
-            var migratedHealth = new List<(UnitSave Unit, UnitHealthSave Health)>();
-            var migratedAbilities = new List<(UnitSave Unit, AbilitySlotSave[] Slots)>();
+            var changes = new SaveChanges(save.Header.Version < BattleSaveHeader.CURRENT_VERSION);
             foreach (StructureSave structure in save.Structures)
                 ValidateStructure(structure, players, rosters, siteFacilities, squadrons, adoptedSquadrons);
             foreach (UnitSave unit in save.Units)
                 ValidateUnit(unit, players, rosters, factions, shipsData, squadrons, adoptedSquadrons, save.Header.Version,
-                    migratedHangars, migratedHealth, migratedAbilities);
+                    changes);
             ValidatePlayers(save.Players, players, rosters, levels, squadrons);
             ValidateCombatAndVictory(save, players, entityIds);
 
-            foreach ((UnitSave unit, UnitHealthSave health) in migratedHealth)
+            // Commit only after all checks pass, so a rejected or retried load keeps the saved values.
+            foreach ((UnitSave unit, UnitHealthSave health) in changes.Health)
                 unit.SetMigratedHealth(health);
-            foreach ((UnitSave unit, AbilitySlotSave[] slots) in migratedAbilities)
+            foreach ((UnitSave unit, AbilitySlotSave[] slots) in changes.Abilities)
                 unit.WithAbilities(slots);
-
-            if (migratedHangars != null)
-            {
-                // Commit only after all checks pass, so a rejected or retried load keeps its original reserves.
-                foreach ((UnitSave unit, HangarSave hangar) in migratedHangars)
-                    unit.WithHangar(hangar);
+            foreach ((UnitSave unit, HangarSave hangar) in changes.Hangars)
+                unit.WithHangar(hangar);
+            if (changes.MigratesHangarStock)
                 save.Header.FinishHangarMigration();
-            }
+            return changes.Notes;
         }
 
         internal static void ValidateControlGroups(ControlGroupSave[] groups)
@@ -274,9 +264,7 @@ namespace EmpireAtWar.Platform.Saves
         private void ValidateUnit(UnitSave unit, IReadOnlyDictionary<PlayerId, BattlePlayer> players,
             IReadOnlyDictionary<PlayerId, FactionRoster> rosters, FactionCatalog factions, ShipsData shipsData,
             IReadOnlyDictionary<long, UnitSave> squadrons, HashSet<long> adoptedSquadrons, int saveVersion,
-            List<(UnitSave Unit, HangarSave Hangar)> migratedHangars,
-            List<(UnitSave Unit, UnitHealthSave Health)> migratedHealth,
-            List<(UnitSave Unit, AbilitySlotSave[] Slots)> migratedAbilities)
+            SaveChanges changes)
         {
             if (!players.ContainsKey(unit.Owner))
                 throw new InvalidDataException($"Unit {unit.Id} belongs to unknown player {unit.Owner}.");
@@ -288,37 +276,30 @@ namespace EmpireAtWar.Platform.Saves
                     throw new InvalidDataException($"Ship {shipType} cannot be restored for {unit.Owner}.");
                 ShipData data = _assets.Load<ShipData>(shipsData.GetShipDataPath(shipType));
                 ShipEntity view = _assets.LoadComponent<ShipEntity>(ShipAssets.GetViewKey(shipType));
-                UnitHealthSave health = unit.Health;
-                (int legacyCount, int currentCount) = shipType switch
-                {
-                    ShipType.CD273 => (LEGACY_CD273_HARDPOINT_COUNT, CD273_HARDPOINT_COUNT),
-                    ShipType.DHOmni => (LEGACY_DH_OMNI_HARDPOINT_COUNT, DH_OMNI_HARDPOINT_COUNT),
-                    ShipType.InterdictorStarDestroyer => (LEGACY_INTERDICTOR_HARDPOINT_COUNT, INTERDICTOR_HARDPOINT_COUNT),
-                    ShipType.Invincible => (LEGACY_INVINCIBLE_HARDPOINT_COUNT, INVINCIBLE_HARDPOINT_COUNT),
-                    ShipType.Secutor => (LEGACY_SECUTOR_HARDPOINT_COUNT, SECUTOR_HARDPOINT_COUNT),
-                    _ => (0, 0)
-                };
-                if (legacyCount > 0 && health?.HardPoints?.Length == legacyCount &&
-                    view.Bindings.Health[0].ShipUnits.Count == currentCount)
-                {
-                    // Newly appended hardpoints start at full health.
-                    var hardPoints = new float[currentCount];
-                    Array.Copy(health.HardPoints, hardPoints, legacyCount);
-                    Array.Fill(hardPoints, 1f, legacyCount, currentCount - legacyCount);
-                    health = UnitHealthSave.ForShip(health.Hull, health.Shields, hardPoints);
-                    migratedHealth.Add((unit, health));
-                }
+                UnitHealthSave health = FitHardPoints(unit, shipType, view.Bindings.Health[0].ShipUnits.Count, changes);
                 ValidateHardPoints(view, health, unit.Id);
                 AbilitySlotSave[] slots = MigrateShipAbilities(shipType, unit.Abilities);
                 ValidateAbilities(slots, data.Abilities, unit.Id);
                 if (slots != unit.Abilities)
-                    migratedAbilities.Add((unit, slots));
+                    changes.Abilities.Add((unit, slots));
                 HangarSave hangar = unit.Hangar;
-                if (migratedHangars != null &&
+                if (changes.MigratesHangarStock &&
                     HangarStockMigration.TryMigrate(unit, data.HangarBays, saveVersion, out HangarSave migrated))
                 {
                     hangar = migrated;
-                    migratedHangars.Add((unit, migrated));
+                    changes.Hangars.Add((unit, migrated));
+                }
+                else
+                {
+                    HangarSave fitted = HangarBayFit.Fit(hangar, data.HangarBays, unit.Id, out int released);
+                    if (!ReferenceEquals(fitted, hangar))
+                    {
+                        hangar = fitted;
+                        changes.Hangars.Add((unit, fitted));
+                        changes.Note($"{shipType}: hangar bays updated to current data.");
+                        if (released > 0)
+                            changes.Note($"{shipType}: squadrons from removed hangar bays now fly without a bay.");
+                    }
                 }
                 ValidateHangar(hangar, data.HangarBays.Count, squadrons, adoptedSquadrons, unit.Id);
                 return;
@@ -332,13 +313,34 @@ namespace EmpireAtWar.Platform.Saves
                 squadronSlots[0] is { Id: ShipAbilityId.BoostWeaponPower })
             {
                 squadronSlots = Array.Empty<AbilitySlotSave>();
-                migratedAbilities.Add((unit, squadronSlots));
+                changes.Abilities.Add((unit, squadronSlots));
             }
             ValidateAbilities(squadronSlots, squadronData.Abilities, unit.Id);
             ValidateHangar(unit.Hangar, 0, squadrons, adoptedSquadrons, unit.Id);
             int fighters = _assets.LoadComponent<Squadron>(SquadronAssets.GetViewKey(squadronType)).Bindings.SquadronHealth.FighterCount;
             if (unit.Health == null || unit.Health.MemberHull.Length != fighters || unit.Health.MemberShields.Length != fighters)
                 throw new InvalidDataException($"Saved {unit.Health?.MemberHull.Length ?? 0} fighters; {squadronType} has {fighters}.");
+        }
+
+        /// <summary>
+        /// Keeps saved hardpoint health in prefab order: added hardpoints start at full health, extra saved ones are
+        /// dropped.
+        /// </summary>
+        private static UnitHealthSave FitHardPoints(UnitSave unit, ShipType shipType, int hardPointCount, SaveChanges changes)
+        {
+            UnitHealthSave health = unit.Health;
+            if (health?.HardPoints == null || health.HardPoints.Length == hardPointCount) return health;
+            int savedCount = health.HardPoints.Length;
+            var hardPoints = new float[hardPointCount];
+            int kept = Math.Min(savedCount, hardPointCount);
+            Array.Copy(health.HardPoints, hardPoints, kept);
+            Array.Fill(hardPoints, 1f, kept, hardPointCount - kept);
+            health = UnitHealthSave.ForShip(health.Hull, health.Shields, hardPoints);
+            changes.Health.Add((unit, health));
+            changes.Note(hardPointCount > savedCount
+                ? $"{shipType}: {hardPointCount - savedCount} hardpoints added at full health."
+                : $"{shipType}: {savedCount - hardPointCount} hardpoints removed.");
+            return health;
         }
 
         /// <summary>
@@ -539,6 +541,25 @@ namespace EmpireAtWar.Platform.Saves
                 foreach (SuperWeaponStunSave stun in save.SuperWeaponStuns)
                     if (!entityIds.Contains(stun.TargetId))
                         throw new InvalidDataException($"Superweapon stun target {stun.TargetId} is missing from restored units.");
+        }
+
+        /// <summary>Adjustments found while validating, committed only after every check passes.</summary>
+        private sealed class SaveChanges
+        {
+            public readonly List<(UnitSave Unit, UnitHealthSave Health)> Health = new();
+            public readonly List<(UnitSave Unit, AbilitySlotSave[] Slots)> Abilities = new();
+            public readonly List<(UnitSave Unit, HangarSave Hangar)> Hangars = new();
+            public readonly List<string> Notes = new();
+
+            public SaveChanges(bool migratesHangarStock) => MigratesHangarStock = migratesHangarStock;
+
+            /// <summary>Older saves use the per-ship stock tables of <see cref="HangarStockMigration"/>.</summary>
+            public bool MigratesHangarStock { get; }
+
+            public void Note(string note)
+            {
+                if (!Notes.Contains(note)) Notes.Add(note);
+            }
         }
     }
 }

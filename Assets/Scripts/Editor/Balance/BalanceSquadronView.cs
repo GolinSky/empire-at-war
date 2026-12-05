@@ -16,7 +16,7 @@ namespace EmpireAtWar.Editor.Balance
     public static class BalanceSquadronView
     {
         private const string HELP = "Bays launch in rotation. Total = squadrons a bay launches over the battle; Max active = its squadrons out at once. "
-            + "Ship max active caps all bays: -1 = bay limits only, 0 = launches nothing. Changing the bay count breaks saved battles that hold this ship.";
+            + "Ship max active caps all bays: -1 = bay limits only, 0 = launches nothing. Saved battles fit their bays to the new layout on load.";
 
         public static void Build(VisualElement panel, BalanceRegistration registry, BalanceEditorController controller, Action<Action> structural)
         {

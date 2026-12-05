@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
@@ -16,6 +17,8 @@ namespace EmpireAtWar.Battle.Flow
         public BattleDefinition Battle { get; set; } = SkirmishPreset.Default();
         public BattleSave PendingBattleSave { get; set; }
         public string PendingLoadError { get; set; }
+        /// <summary>What loading changed to fit the save to current unit data; the battle HUD shows it once.</summary>
+        public IReadOnlyList<string> PendingLoadNotes { get; set; } = Array.Empty<string>();
         public GameMode GameMode => Battle.Mode;
         public PlanetType PlanetType => Battle.Map.Planet;
         public MapSize MapSize => Battle.Map.Size;

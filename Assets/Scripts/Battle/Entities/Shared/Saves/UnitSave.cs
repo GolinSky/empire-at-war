@@ -67,9 +67,10 @@ namespace EmpireAtWar.Battle.Entities
 
         internal void SetMigratedHealth(UnitHealthSave save) => health = save;
 
+        /// <param name="save">Null removes the hangar, for a unit whose current data has no bays.</param>
         public UnitSave WithHangar(HangarSave save)
         {
-            hasHangar = true;
+            hasHangar = save != null;
             hangar = save;
             return this;
         }

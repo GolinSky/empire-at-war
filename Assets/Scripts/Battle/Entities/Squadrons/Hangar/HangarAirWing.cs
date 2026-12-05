@@ -42,7 +42,9 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             LaunchedSquadronSave[] launched = new LaunchedSquadronSave[_launched.Count];
             for (int i = 0; i < launched.Length; i++)
                 launched[i] = LaunchedSquadronSave.Create(_launched[i].Squadron.EntityId, _launched[i].Bay);
-            return HangarSave.Create(reserve, _model.Cooldown, launched);
+            var bays = new HangarBay[_data.HangarBays.Count];
+            for (int i = 0; i < bays.Length; i++) bays[i] = _data.HangarBays[i];
+            return HangarSave.Create(reserve, _model.Cooldown, launched, bays);
         }
 
         /// <summary>Loads reserves and the launch timer, then takes back each launched squadron that was restored.</summary>

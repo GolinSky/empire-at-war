@@ -347,12 +347,13 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(ship.Hangar.Launched.Single().Bay, Is.Zero);
         }
 
-        [TestCase(ShipType.CD273, FactionType.Rebellion, 10, 6)]
-        [TestCase(ShipType.DHOmni, FactionType.Separatist, 4, 10)]
-        [TestCase(ShipType.Invincible, FactionType.Separatist, 30, 2)]
-        [TestCase(ShipType.Secutor, FactionType.Republic, 46, 1)]
-        public void Validator_MigratesAppendedHardpointsOnceAndPreservesExistingDamage(
-            ShipType shipType, FactionType faction, int legacyCount, int addedCount)
+        // Positive: the prefab gained hardpoints since the save; negative: it lost them.
+        [TestCase(ShipType.CD273, FactionType.Rebellion, 2)]
+        [TestCase(ShipType.DHOmni, FactionType.Separatist, 1)]
+        [TestCase(ShipType.Invincible, FactionType.Separatist, -2)]
+        [TestCase(ShipType.Secutor, FactionType.Republic, -1)]
+        public void Validator_FitsChangedHardpointCountOnceAndPreservesExistingDamage(
+            ShipType shipType, FactionType faction, int addedCount)
         {
             using var assets = new CachedAssetService(new AddressableHandleLoader());
             BattleDefinition defaults = SkirmishPreset.Default();
@@ -362,7 +363,10 @@ namespace EmpireAtWar.Tests.Editor
                 defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, 0).Build();
             ShipData shipData = assets.Load<ShipData>(assets.Load<ShipsData>(nameof(ShipsData)).GetShipDataPath(shipType));
             ShipAbilityCatalog abilities = assets.Load<ShipAbilityCatalog>(nameof(ShipAbilityCatalog));
-            float[] originalHardPoints = Enumerable.Range(1, legacyCount).Select(index => index / 10f).ToArray();
+            int currentCount = assets.LoadComponent<ShipEntity>(ShipAssets.GetViewKey(shipType))
+                .Bindings.Health[0].ShipUnits.Count;
+            int savedCount = currentCount - addedCount;
+            float[] originalHardPoints = Enumerable.Range(1, savedCount).Select(index => index / 100f).ToArray();
             UnitSave ship = UnitSave.Create(1, human.Id, UnitTypeId.Ship(shipType), Vector3.zero,
                 Quaternion.identity, UnitHealthSave.ForShip(0.5f, 0.25f, originalHardPoints), null)
                 .WithAbilities(shipData.Abilities.Select(id =>
@@ -383,13 +387,79 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(ship.Health.HardPoints, Is.SameAs(originalHardPoints));
 
             save.ObservedBases = Array.Empty<int>();
-            validator.Validate(save, battle);
+            Assert.That(validator.Validate(save, battle).Single(), Does.StartWith($"{shipType}:").And.Contain("hardpoints"));
             UnitHealthSave migrated = ship.Health;
-            validator.Validate(save, battle);
+            Assert.That(validator.Validate(save, battle), Is.Empty);
             Assert.That(ship.Health, Is.SameAs(migrated));
             Assert.That(migrated.Hull, Is.EqualTo(0.5f));
             Assert.That(migrated.Shields, Is.EqualTo(0.25f));
-            Assert.That(migrated.HardPoints, Is.EqualTo(originalHardPoints.Concat(Enumerable.Repeat(1f, addedCount))));
+            Assert.That(migrated.HardPoints, Is.EqualTo(addedCount > 0
+                ? originalHardPoints.Concat(Enumerable.Repeat(1f, addedCount))
+                : originalHardPoints.Take(currentCount)));
+        }
+
+        [Test]
+        public void Validator_CarrierBaysChangedSinceSave_FitsHangarKeepsMatchedWingAndReportsIt()
+        {
+            using var assets = new CachedAssetService(new AddressableHandleLoader());
+            BattleDefinition defaults = SkirmishPreset.Default();
+            var rebel = new PlayerSlot(TestPlayers.Human, new TeamId(0), FactionType.Rebellion,
+                PlayerController.Human, EnemyAiDifficulty.Medium, 0);
+            BattleDefinition battle = SkirmishPreset.Create(new[] { rebel, defaults.Slots[1] }, defaults.Map.Planet,
+                defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, 0).Build();
+            ShipData shipData = assets.Load<ShipData>("QuasarFireShipData");
+            Assume.That(shipData.HangarBays.Count, Is.GreaterThan(0), "The test needs a carrier.");
+            ShipAbilityCatalog abilities = assets.Load<ShipAbilityCatalog>(nameof(ShipAbilityCatalog));
+            AbilitySlotSave SaveAbility(ShipAbilityId id) =>
+                AbilitySlotSave.From(new ShipAbilitySlot(null, abilities.Get(id), id));
+            HangarBay first = shipData.HangarBays[0];
+            SquadronType wingType = first.SquadronType;
+            int hardpointCount = assets.LoadComponent<ShipEntity>("QuasarFireShipView").Bindings.Health[0].ShipUnits.Count;
+
+            // Saved before an extra bay of a kind the carrier no longer holds was removed from the front of the hangar.
+            SquadronType retiredType = new[] { SquadronType.XWing, SquadronType.YWing, SquadronType.AWing, SquadronType.TIEFighter }
+                .First(type => shipData.HangarBays.All(bay => bay.SquadronType != type));
+            HangarBay retired = new HangarBay(retiredType, 3, 1);
+            HangarBay[] savedBays = shipData.HangarBays.Prepend(retired).ToArray();
+            int[] savedReserve = savedBays.Select(bay => bay.Reserve).ToArray();
+            savedReserve[1] = Math.Max(0, first.Reserve - 1);
+            const long WING_ID = 2;
+            const long RELEASED_ID = 3;
+            UnitSave ship = UnitSave.Create(1, rebel.Id, UnitTypeId.Ship(ShipType.QuasarFire), Vector3.zero,
+                Quaternion.identity, UnitHealthSave.ForShip(1f, 1f, new float[hardpointCount]), null)
+                .WithAbilities(shipData.Abilities.Select(SaveAbility).ToArray())
+                .WithHangar(HangarSave.Create(savedReserve, 4f, new[]
+                {
+                    LaunchedSquadronSave.Create(RELEASED_ID, 0), LaunchedSquadronSave.Create(WING_ID, 1)
+                }, savedBays));
+            UnitSave Wing(long id, SquadronType type)
+            {
+                SquadronData data = assets.Load<SquadronData>(SquadronAssets.GetDataKey(type));
+                int members = assets.LoadComponent<Squadron>(SquadronAssets.GetViewKey(type)).Bindings.SquadronHealth.FighterCount;
+                return UnitSave.Create(id, rebel.Id, UnitTypeId.Squadron(type), Vector3.zero, Quaternion.identity,
+                    UnitHealthSave.ForSquadron(new float[members], new float[members]), null)
+                    .WithAbilities(data.Abilities.Select(SaveAbility).ToArray());
+            }
+            BattleSave save = BattleSave.Create(BattleSaveHeader.Create(GameMode.Skirmish, BattleSaveSlot.Quicksave,
+                    DateTime.UtcNow, 0f, GameSpeed.Normal), BattleSetupSave.From(battle),
+                CameraPoseSave.Create(Vector3.zero, Quaternion.identity, 500f),
+                new[] { ship, Wing(WING_ID, wingType), Wing(RELEASED_ID, retired.SquadronType) },
+                Array.Empty<StructureSave>());
+            var validator = new BattleSaveValidator(assets);
+
+            IReadOnlyList<string> notes = validator.Validate(save, battle);
+
+            Assert.That(ship.Hangar.Reserve.Length, Is.EqualTo(shipData.HangarBays.Count));
+            Assert.That(ship.Hangar.Reserve[0], Is.EqualTo(savedReserve[1]), "The matched bay keeps its spent squadron.");
+            Assert.That(ship.Hangar.Reserve.Skip(1), Is.EqualTo(shipData.HangarBays.Skip(1).Select(bay => bay.Reserve)));
+            Assert.That(ship.Hangar.Cooldown, Is.EqualTo(4f));
+            Assert.That(ship.Hangar.Launched.Single().SquadronId, Is.EqualTo(WING_ID));
+            Assert.That(ship.Hangar.Launched.Single().Bay, Is.Zero);
+            Assert.That(notes, Has.Some.Contains("hangar bays updated"));
+            Assert.That(notes, Has.Some.Contains("without a bay"));
+            HangarSave fitted = ship.Hangar;
+            Assert.That(validator.Validate(save, battle), Is.Empty);
+            Assert.That(ship.Hangar, Is.SameAs(fitted));
         }
 
         [TestCase(ShipType.MC50, FactionType.Rebellion, (ShipAbilityId)40, ShipAbilityId.BoostWeaponPower,
