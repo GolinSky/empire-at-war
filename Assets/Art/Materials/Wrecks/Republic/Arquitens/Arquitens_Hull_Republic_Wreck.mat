@@ -161,7 +161,7 @@ Material:
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
-    - _EmissionColor: {r: 2.5, g: 2.5, b: 2.5, a: 1}
+    - _EmissionColor: {r: 1.627, g: 1.627, b: 1.627, a: 1}
     - _HullMarkingInk: {r: 1, g: 1, b: 1, a: 0}
     - _SpecColor: {r: 1, g: 1, b: 1, a: 1}
     - _WreckAxis: {r: 1, g: 0, b: 0, a: 0}

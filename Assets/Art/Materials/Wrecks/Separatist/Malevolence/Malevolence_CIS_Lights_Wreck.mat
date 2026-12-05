@@ -77,7 +77,7 @@ Material:
     - _WreckTornEdgeWidth: 4
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
-    - _EmissionColor: {r: 2, g: 2, b: 2, a: 1}
+    - _EmissionColor: {r: 1.613, g: 1.613, b: 1.613, a: 1}
     - _WreckAxis: {r: 1, g: 0, b: 0, a: 0}
     - _WreckAxisRange: {r: -1, g: 1, b: 0, a: 0}
     - _WreckCenter: {r: 0, g: 0, b: 0, a: 0}
