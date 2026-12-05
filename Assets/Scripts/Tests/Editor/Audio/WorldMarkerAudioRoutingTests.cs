@@ -28,7 +28,7 @@ namespace EmpireAtWar.Tests.Editor
                 source.outputAudioMixerGroup = bundledMixer.FindMatchingGroups("Sfx").Single(group => group.name == "Sfx");
 
                 var controller = new WorldMarkerController(new EmptyMarkers(), null, null, null, null, null, null,
-                    new TacticalMarkerReplies(null, null), null, mixer);
+                    new TacticalMarkerReplies(null, null), null, mixer, null);
                 controller.Initialize(null, source);
 
                 Assert.That(source.outputAudioMixerGroup.audioMixer, Is.SameAs(mixer));

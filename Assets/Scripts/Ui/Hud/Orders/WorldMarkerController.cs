@@ -25,6 +25,7 @@ namespace EmpireAtWar.Ui.Hud.Orders
         private readonly TacticalMarkerReplies _replies;
         private readonly PlayerDisplayNames _names;
         private readonly AudioMixer _mixer;
+        private readonly TacticalMarkerTargets _targets;
         // Markers older than this on arrival came from a late-join snapshot and are shown silently.
         private const float FRESH_MARKER_SECONDS = 0.5f;
         private readonly Dictionary<long, WorldMarkerView> _active = new Dictionary<long, WorldMarkerView>();
@@ -36,11 +37,11 @@ namespace EmpireAtWar.Ui.Hud.Orders
         public WorldMarkerController(ITacticalMarkerObserver markers, TacticalMarkerSettings settings,
             ILocalPlayer local, IPlayerColors colors, ICameraService camera, IBattleNotifications notifications,
             IAudioService audio, TacticalMarkerReplies replies,
-            PlayerDisplayNames names, AudioMixer mixer)
+            PlayerDisplayNames names, AudioMixer mixer, TacticalMarkerTargets targets)
         {
             _markers = markers; _settings = settings; _local = local; _colors = colors;
             _camera = camera; _notifications = notifications; _audio = audio; _replies = replies;
-            _names = names; _mixer = mixer;
+            _names = names; _mixer = mixer; _targets = targets;
         }
 
         public void Initialize(WorldMarkerView prefab, AudioSource source)
@@ -96,8 +97,16 @@ namespace EmpireAtWar.Ui.Hud.Orders
             if (!_initialized) return;
             foreach (TacticalMarker marker in _markers.Markers)
                 if (_active.TryGetValue(marker.Id, out WorldMarkerView view))
-                    view.Render(marker.Point, _camera.SceneCamera, _markers.Time - marker.CreatedAt, marker.ExpiresAt - _markers.Time);
+                    view.Render(DisplayPoint(marker), _camera.SceneCamera, _markers.Time - marker.CreatedAt, marker.ExpiresAt - _markers.Time);
         }
+
+        // The registry moves a tracked marker every 0.2 s (clients only every 25 m), so a marker on a
+        // moving ship would step; follow the visible target every frame and use the stored point otherwise.
+        private Vector3 DisplayPoint(TacticalMarker marker) =>
+            marker.TargetId != TacticalMarkerTarget.NO_TARGET &&
+            _targets.TryGetVisiblePoint(marker.Sender, marker.TargetId, out Vector3 point, out _)
+                ? point
+                : marker.Point;
 
         public void LateDispose()
         {
