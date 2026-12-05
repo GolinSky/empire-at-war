@@ -124,6 +124,17 @@ namespace EmpireAtWar.Battle.EnemyAi
                 requestTarget = null;
                 allyDefense = false;
             }
+            // Spectator battle 20261205_182225: a group losing its fight took a team request and held (Hold) instead of
+            // pulling back. Its own pull-back goes first; only a retreat request is still taken.
+            if (request != null && request.Type != TacticalMarkerType.Retreat &&
+                IsPullingBack(next.State, DecisionModel.Bypass))
+            {
+                Context.AssaultGate += ";requestDeferred=pullBack";
+                request = null;
+                requestReason = null;
+                requestTarget = null;
+                allyDefense = false;
+            }
             if (Turtle && request != null && request.Type != TacticalMarkerType.Retreat) request = null;
             if (LastStand) request = null;
             IsAnsweringTeam = request != null && requestReason != null;
@@ -241,6 +252,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 EnemyStrategicState.HuntFleet or EnemyStrategicState.AssaultBase;
 
         /// <summary>W48: under a last stand the fleet only defends the station, guards its gather point or fights locally.</summary>
+        /// <summary>The decision pulls the group out of a fight it loses (disengage or a losing fight).</summary>
+        internal static bool IsPullingBack(EnemyStrategicState state, string bypass) =>
+            state == EnemyStrategicState.RetreatValue && bypass is "disengage" or "losingFight";
+
         internal static bool IsLastStandState(EnemyStrategicState state) =>
             state is EnemyStrategicState.DefendBase or EnemyStrategicState.GuardSite or
                 EnemyStrategicState.EngageLocal or EnemyStrategicState.RebuildFleet;

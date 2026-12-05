@@ -42,6 +42,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyTargetCommitment _assaultCommitment = new EnemyTargetCommitment();
         // The ship last picked by FindLastStandTarget / FindAssaultTarget, kept by its commitment.
         private GameEntity _lastStandShip;
+        private long _localSwitchId;
+        private float _localSwitchAt;
         private GameEntity _assaultShip;
 
         public EnemyTargetFinder(PlayerSlot owner, IPlayerRoster playerRoster, AiWorldSnapshot worldSnapshot,
@@ -85,11 +87,18 @@ namespace EmpireAtWar.Battle.EnemyAi
             // back re-picked the target every cycle (battle 145834: 110 group retargets in EngageLocal).
             const float KEEP_RADIUS_SQUARED = EnemyStrategicContextBuilder.FIGHT_RATING_RADIUS *
                 EnemyStrategicContextBuilder.FIGHT_RATING_RADIUS;
+            // Telemetry: why the previous pick was not kept (domain=local rows).
+            string previousDrop = LocalThreat == null ? "none" : "removed";
             bool insideHostileBase = IsNearHostileBase(origin);
             foreach (HostileSighting sighting in _intel.Sightings)
             {
                 Vector3 position = ToVector(sighting.Position);
-                if (!insideHostileBase && IsNearHostileBase(position)) continue;
+                bool isPrevious = LocalThreat != null && sighting.EntityId == LocalThreat.Id;
+                if (!insideHostileBase && IsNearHostileBase(position))
+                {
+                    if (isPrevious) previousDrop = "nearBase";
+                    continue;
+                }
                 Vector3 offset = position - origin;
                 offset.y = 0f;
                 float distance = offset.sqrMagnitude;
@@ -99,13 +108,18 @@ namespace EmpireAtWar.Battle.EnemyAi
                     entity.Status.IsDestroyed || !entity.Status.HasUnits || entity.IsCloaked() ||
                     !_vision.IsVisible(_owner.Id, entity))
                 {
+                    if (isPrevious)
+                        previousDrop = entity == null || entity.Status.IsDestroyed || !entity.Status.HasUnits ? "destroyed" :
+                            entity.IsCloaked() ? "cloaked" : "notVisible";
                     continue;
                 }
 
-                if (ReferenceEquals(entity, LocalThreat) && distance <= KEEP_RADIUS_SQUARED &&
-                    _intel.GetConfidence(sighting, now) > 0f)
+                if (ReferenceEquals(entity, LocalThreat))
                 {
-                    keepsPrevious = _routeSafety.GetIonCost(ToVector(sighting.Position)) == 0f;
+                    previousDrop = distance > KEEP_RADIUS_SQUARED ? "outOfFight" :
+                        _intel.GetConfidence(sighting, now) <= 0f ? "noIntel" :
+                        _routeSafety.GetIonCost(ToVector(sighting.Position)) > 0f ? "ionStorm" : null;
+                    keepsPrevious = previousDrop == null;
                     previousIsShip = isShip;
                 }
 
@@ -122,7 +136,24 @@ namespace EmpireAtWar.Battle.EnemyAi
                 closestDistance = score;
             }
 
-            return keepsPrevious && (previousIsShip || !closestIsShip) ? LocalThreat : closest;
+            GameEntity picked = keepsPrevious && (previousIsShip || !closestIsShip) ? LocalThreat : closest;
+            if (keepsPrevious && picked != LocalThreat) previousDrop = "shipOverSquadron";
+            RecordLocalSwitch(picked, previousDrop, now);
+            return picked;
+        }
+
+        // Spectator battle 20261205_182225: strike targets still switched early (59–285 per AI) as whole groups; the
+        // per-ship rows cannot tell a target that left vision from a better pick. One objectiveSwitch domain=local row
+        // per change of the group's local target, with why the old one was dropped.
+        private void RecordLocalSwitch(GameEntity picked, string previousDrop, float now)
+        {
+            long pickedId = picked == null ? 0L : picked.Id;
+            if (pickedId == _localSwitchId) return;
+            if (_localSwitchId != 0L || pickedId != 0L)
+                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "objectiveSwitch", FormattableString.Invariant(
+                    $"group={_group.GroupId}; domain=local; fromId={(_localSwitchId == 0L ? "none" : _localSwitchId.ToString(CultureInfo.InvariantCulture))}; toId={(pickedId == 0L ? "none" : pickedId.ToString(CultureInfo.InvariantCulture))}; fromScore=na; toScore=na; margin=na; heldSeconds={now - _localSwitchAt:F1}; cause={(previousDrop == "none" ? "new" : previousDrop == null ? "overridden" : "invalid:" + previousDrop)}"));
+            _localSwitchId = pickedId;
+            _localSwitchAt = now;
         }
 
         internal GameEntity FindLastStandTarget(Vector3 origin, float now)

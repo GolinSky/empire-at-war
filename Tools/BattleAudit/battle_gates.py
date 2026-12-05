@@ -26,8 +26,10 @@ SHORT_GAP_MAX_SHARE = 0.10     # share of order gaps < 2 s
 STATE_SWITCH_MAX = 4.3         # per AI-minute
 ARMADA_SWITCH_MAX = 1.0        # per AI-minute
 DEFENSE_MIN_SECONDS = 30.0     # shorter zone-under-attack episodes need no reinforcement
-LOSING_SHARE = 0.5             # group lost this share of its count at fight start
+LOSING_FIGHT_DROP = 2.0        # EnemyStrategicDecisionModel.LOSING_FIGHT_DROP: start raw / this = losing line
+PULL_BACK_SECONDS = 30.0       # a pull-back (or the fight's end) within this long after the drop counts
 RETREAT_STATE = "RetreatValue"
+DEFEND_STATE = "DefendBase"
 
 COLUMNS = ["AI", "home mine s", "orders/ship-min", "kept dwell/ship-min", "gaps <2 s", "early switches",
            "state switches/AI-min", "reinforced zones", "armada switches/AI-min", "engage-then-lose"]
@@ -167,22 +169,38 @@ def fight_windows(rows, last_time):
 
 
 def engage_then_lose(ai_rows, player):
-    """Fights where the group lost >= LOSING_SHARE of its start count; PASS when each one pulled back."""
-    if not any(row["kind"] == "localRating" for row in ai_rows) or \
-            not any(row["kind"] == "shipLost" for row in ai_rows):
+    """
+    Fights that started at raw >= 1 and whose rating then fell to the AI's losing-fight line (raw <= start / 2 and
+    raw < 1), outside a station defense (no retreat there by design). PASS when each one pulled back
+    (RetreatValue) or ended within PULL_BACK_SECONDS of that drop. A long fight the group keeps winning or one
+    reinforced back above the line is no event.
+    """
+    if not any(row["kind"] == "localRating" for row in ai_rows):
         return NO_ROWS
     own = [(row, float(row["time"]), fields(row)) for row in ai_rows if row["player"] == player]
     last_time = max((time for _, time, _ in own), default=0.0)
     events, pulled = 0, 0
-    for group, start, end, count in fight_windows([row for row, _, _ in own if row["kind"] == "localRating"],
-                                                  last_time):
-        in_fight = [(row, values) for row, time, values in own
+    for group, start, end, _ in fight_windows([row for row, _, _ in own if row["kind"] == "localRating"],
+                                              last_time):
+        in_fight = [(row, time, values) for row, time, values in own
                     if values.get("group") == group and start <= time <= end]
-        losses = sum(row["kind"] == "shipLost" for row, _ in in_fight)
-        if count <= 0 or losses < LOSING_SHARE * count:
+        start_raw = next(float(values["raw"]) for row, _, values in in_fight
+                         if row["kind"] == "localRating" and values.get("event") == "start")
+        state, drop = None, None
+        for row, time, values in in_fight:
+            if row["kind"] == "stateSwitch":
+                state = values.get("to")
+            elif row["kind"] == "localRating" and values.get("event") == "change":
+                raw = float(values.get("raw", "1"))
+                if raw < 1.0 and raw * LOSING_FIGHT_DROP <= start_raw and state != DEFEND_STATE:
+                    drop = time
+                    break
+        if drop is None:
             continue
         events += 1
-        pulled += any(row["kind"] == "stateSwitch" and values.get("to") == RETREAT_STATE for row, values in in_fight)
+        pulled += end - drop <= PULL_BACK_SECONDS or any(
+            row["kind"] == "stateSwitch" and values.get("to") == RETREAT_STATE and
+            drop <= time <= drop + PULL_BACK_SECONDS for row, time, values in in_fight)
     return f"{pulled}/{events} pulled back {mark(pulled == events)}"
 
 

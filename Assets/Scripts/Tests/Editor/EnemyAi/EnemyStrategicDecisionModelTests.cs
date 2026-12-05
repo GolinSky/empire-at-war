@@ -884,6 +884,17 @@ namespace EmpireAtWar.Tests.Editor
                 Is.Not.EqualTo(EnemyStrategicState.RetreatValue), "Must-spend accepts losses.");
         }
 
+        // Spectator battle 20261205_182225: a losing group took a team request and held instead of pulling back.
+        [Test]
+        public void PullBack_OnlyALosingOrOutmatchedRetreatDefersATeamRequest()
+        {
+            Assert.That(EnemyShipTaskGroup.IsPullingBack(EnemyStrategicState.RetreatValue, "losingFight"), Is.True);
+            Assert.That(EnemyShipTaskGroup.IsPullingBack(EnemyStrategicState.RetreatValue, "disengage"), Is.True);
+            Assert.That(EnemyShipTaskGroup.IsPullingBack(EnemyStrategicState.RetreatValue, "none"), Is.False,
+                "A latched or planned retreat still answers the team.");
+            Assert.That(EnemyShipTaskGroup.IsPullingBack(EnemyStrategicState.EngageLocal, "standAndFight"), Is.False);
+        }
+
         [Test]
         public void LocalFight_BelowAnEvenFightIsLostOnlyWhenItStartedBetter()
         {

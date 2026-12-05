@@ -126,13 +126,14 @@ class ReinforcementTests(unittest.TestCase):
 
 class EngageThenLoseTests(unittest.TestCase):
     @staticmethod
-    def fight(retreat):
+    def fight(retreat, state="EngageLocal", drop_raw=0.5, end=200):
         rows = [ai(100, "localRating", "group=1; event=start; raw=1.4; startRaw=1.4; own=4/4000; hostile=3/2000"),
-                ai(110, "shipLost", "group=1; ship=7; type=CR70; state=EngageLocal; answer=none; inFight=True"),
+                ai(101, "stateSwitch", f"group=1; from=Hold; to={state}"),
+                ai(110, "localRating", f"group=1; event=change; raw={drop_raw}; startRaw=1.4"),
                 ai(115, "shipLost", "group=1; ship=8; type=CR70; state=EngageLocal; answer=none; inFight=True"),
-                ai(116, "shipLost", "group=2; ship=9; type=CR70; state=Hold; answer=none; inFight=False"),
-                ai(130, "localRating", "group=1; event=end; raw=0.3"),
-                ai(140, "stateSwitch", "group=1; from=EngageLocal; to=RetreatValue")]
+                ai(116, "localRating", "group=2; event=change; raw=0.1"),
+                ai(end, "localRating", "group=1; event=end; raw=0.3"),
+                ai(end + 10, "stateSwitch", "group=1; from=EngageLocal; to=RetreatValue")]
         if retreat:
             rows.append(ai(120, "stateSwitch", "group=1; from=EngageLocal; to=RetreatValue; bypass=losingFight"))
         return rows
@@ -142,6 +143,16 @@ class EngageThenLoseTests(unittest.TestCase):
 
     def test_losing_fight_without_pull_back_fails(self):
         self.assertEqual(battle_gates.engage_then_lose(self.fight(False), "Player1"), "0/1 pulled back FAIL")
+
+    def test_station_defense_and_a_fight_above_the_line_are_no_events(self):
+        self.assertEqual(battle_gates.engage_then_lose(self.fight(False, state="DefendBase"), "Player1"),
+                         "0/0 pulled back PASS")
+        self.assertEqual(battle_gates.engage_then_lose(self.fight(False, drop_raw=0.8), "Player1"),
+                         "0/0 pulled back PASS")
+
+    def test_a_fight_that_ends_soon_after_the_drop_passes(self):
+        self.assertEqual(battle_gates.engage_then_lose(self.fight(False, end=125), "Player1"),
+                         "1/1 pulled back PASS")
 
     def test_fight_started_below_even_is_not_an_event(self):
         rows = [row for row in self.fight(False) if "event=start" not in row["reason"]]
