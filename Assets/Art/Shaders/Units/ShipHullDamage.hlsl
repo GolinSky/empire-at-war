@@ -5,7 +5,7 @@
 //
 // How it stays cheap and batchable
 //   * The damage level (0-31) and a pattern seed live in the renderer user value
-//     (bits 11-20, see ShipLitInput.hlsl). No material, keyword or property block changes.
+//     (bits 11-20, see UnitUserValue.hlsl). No material, keyword or property block changes.
 //   * The look comes from a few globals (HullDamageService.cs); no textures are sampled.
 //   * Level 0 skips the whole block: one branch, constant for the whole draw.
 //
@@ -18,6 +18,10 @@
 // -----------------------------------------------------------------------------
 #ifndef SHIP_HULL_DAMAGE_INCLUDED
 #define SHIP_HULL_DAMAGE_INCLUDED
+
+// Needs from the including shader: Core.hlsl, URP's SurfaceData, and _HullDamageMarkScale + _HullDamageOpacityScale
+// in its UnityPerMaterial buffer ("Ship Lit" and "Ship Light Overlay" both declare them).
+#include "UnitUserValue.hlsl"
 
 float4 _HullDamageParams;    // x = edge noise frequency (per cell), y = 1 / mark spacing (world units), z = largest mark radius (cells), w = share of cells marked at 0 hull
 float4 _HullDamageSurface;   // x = lowest middle soot opacity, y = edge breakup (radii), z = smallest / largest mark radius, w = highest middle soot opacity
@@ -231,12 +235,98 @@ void ApplyHullDamageSoot(inout SurfaceData surface, half soot)
     surface.emission *= 1.0h - soot;
 }
 
+// How much hull one pixel covers, in mark cells. Uses derivatives: call it before any branch.
+float GetHullDamageFootprint(float3 positionDamage)
+{
+    return max(length(ddx(positionDamage)), length(ddy(positionDamage))) * (_HullDamageParams.y / _HullDamageMarkScale);
+}
+
+// The soot part of the marks, plus what the burnt patch needs afterwards. detail = 0 when there is no patch to draw.
+struct HullDamageSootSample
+{
+    half soot;
+    half detail;
+    float3 cellPosition;
+    float3 patch;
+};
+
+// Soot at this pixel: the two nearest marks with a frayed outline, blended into even soot far away.
+// normalPattern: surface normal in pattern space (HullDamageWorldToPatternDir). level > 0.
+HullDamageSootSample SampleHullDamageSoot(float3 positionDamage, float3 normalPattern, half level, float footprint)
+{
+    HullDamageSootSample result;
+    result.soot = 0.0h;
+    result.detail = 0.0h;
+    result.cellPosition = float3(0.0, 0.0, 0.0);
+    result.patch = float3(0.0, 0.0, 0.0);
+
+    // Far away the marks shrink below a pixel: they blend into an even soot (the average of what the marks would
+    // cover) between 2 and 1 pixels across the largest mark, and past that the mark search is skipped.
+    float largestRadius = _HullDamageParams.z;
+    half farBlend = smoothstep(largestRadius, 2.0 * largestRadius, footprint);
+    half farSoot = level * _HullDamageBurnt.w * saturate(_HullDamageOpacityScale);
+    result.soot = farSoot;
+    // One exit: FXC flags early struct returns from branches as "potentially uninitialized".
+    UNITY_BRANCH
+    if (farBlend < 1.0h)
+    {
+        // The material's mark scale grows marks and their spacing together, so marks stay within the 27-cell search.
+        float3 cellPosition = positionDamage * (_HullDamageParams.y / _HullDamageMarkScale);
+        float3 patch;
+        float4 marks = GetNearestHullDamageMarks(cellPosition, normalPattern, level, patch);
+        result.cellPosition = cellPosition;
+        result.patch = patch;
+        // Most of the hull is far from any mark: skip the rest there.
+        result.soot = farSoot * farBlend;
+        UNITY_BRANCH
+        if (marks.x < 1.0 + _HullDamageSurface.y)
+        {
+            // Detail (frayed outline, burnt patch) only where a mark is big enough on screen to show it: fades out
+            // between 2x and 1x the minimum pixel size across the largest mark radius. Far-away ships get plain soot.
+            half detail = 1.0h - smoothstep(largestRadius / (2.0 * _HullDamageBurnt.z),
+                largestRadius / _HullDamageBurnt.z, footprint);
+
+            // Smooth noise waves the outline into an irregular stain (two octaves at full quality).
+            float fray = 0.0;
+            UNITY_BRANCH
+            if (detail > 0.0h)
+            {
+                float3 noisePosition = cellPosition * _HullDamageParams.x;
+                float noise = HullDamageValueNoise(noisePosition);
+                if (_HullDamageQuality >= HULL_DAMAGE_FULL_QUALITY_LEVEL)
+                    noise = 0.65 * noise + 0.35 * HullDamageValueNoise(noisePosition * 2.3 + 11.7);
+                fray = (noise - 0.5) * 2.0 * _HullDamageSurface.y * detail;
+            }
+            // Overlapping marks stack like two layers of soot.
+            half soot = 1.0h - (1.0h - GetHullDamageSoot(marks.x + fray, marks.y))
+                * (1.0h - GetHullDamageSoot(marks.z + fray, marks.w));
+            result.soot = lerp(soot, farSoot, farBlend);
+            result.detail = detail;
+        }
+    }
+
+    return result;
+}
+
+// Soot amount 0..1 only (no burnt patch, no embers): what darkens light overlays under the hull marks.
+// footprint from GetHullDamageFootprint, taken before any branch. level 0 = intact.
+half GetHullDamageSootAmount(float3 positionDamage, float3 normalPattern, half level, float footprint)
+{
+    half soot = 0.0h;
+    UNITY_BRANCH
+    if (level > 0.0h)
+    {
+        soot = SampleHullDamageSoot(positionDamage, normalPattern, level, footprint).soot;
+    }
+
+    return soot;
+}
+
 // level: 0 = intact (skipped), 1 = destroyed.
 void ApplyHullDamage(inout SurfaceData surface, float3 positionDamage, half level, half3 normalWS, half4 tangentWS)
 {
-    // How much hull one pixel covers, in mark cells. Derivatives first: they are only valid outside the branches.
-    float footprint = max(length(ddx(positionDamage)), length(ddy(positionDamage)))
-        * (_HullDamageParams.y / _HullDamageMarkScale);
+    // Derivatives first: they are only valid outside the branches.
+    float footprint = GetHullDamageFootprint(positionDamage);
 
     // One user value per draw, so every pixel of the draw takes the same side.
     UNITY_BRANCH
@@ -245,58 +335,20 @@ void ApplyHullDamage(inout SurfaceData surface, float3 positionDamage, half leve
         return;
     }
 
-    // Far away the marks shrink below a pixel: they blend into an even soot (the average of what the marks would
-    // cover) between 2 and 1 pixels across the largest mark, and past that the mark search is skipped.
-    float largestRadius = _HullDamageParams.z;
-    half farBlend = smoothstep(largestRadius, 2.0 * largestRadius, footprint);
-    half farSoot = level * _HullDamageBurnt.w * saturate(_HullDamageOpacityScale);
-    UNITY_BRANCH
-    if (farBlend >= 1.0h)
-    {
-        ApplyHullDamageSoot(surface, farSoot);
-        return;
-    }
-
-    // The material's mark scale grows marks and their spacing together, so marks stay within the 27-cell search.
-    float3 cellPosition = positionDamage * (_HullDamageParams.y / _HullDamageMarkScale);
     float3 normalOS = HullDamageWorldToPatternDir(normalWS);
-    float3 patch;
-    float4 marks = GetNearestHullDamageMarks(cellPosition, normalOS, level, patch);
-    // Most of the hull is far from any mark: skip the rest there.
-    UNITY_BRANCH
-    if (marks.x >= 1.0 + _HullDamageSurface.y)
-    {
-        ApplyHullDamageSoot(surface, farSoot * farBlend);
-        return;
-    }
+    HullDamageSootSample sootSample = SampleHullDamageSoot(positionDamage, normalOS, level, footprint);
+    ApplyHullDamageSoot(surface, sootSample.soot);
 
-    // Detail (frayed outline, burnt patch) only where a mark is big enough on screen to show it: fades out between
-    // 2x and 1x the minimum pixel size across the largest mark radius. Far-away ships get plain soot.
-    half detail = 1.0h - smoothstep(largestRadius / (2.0 * _HullDamageBurnt.z), largestRadius / _HullDamageBurnt.z,
-        footprint);
-    bool fullQuality = _HullDamageQuality >= HULL_DAMAGE_FULL_QUALITY_LEVEL;
-
-    // Smooth noise waves the outline into an irregular stain (two octaves at full quality).
-    float fray = 0.0;
-    UNITY_BRANCH
-    if (detail > 0.0h)
-    {
-        float3 noisePosition = cellPosition * _HullDamageParams.x;
-        float noise = HullDamageValueNoise(noisePosition);
-        if (fullQuality)
-            noise = 0.65 * noise + 0.35 * HullDamageValueNoise(noisePosition * 2.3 + 11.7);
-        fray = (noise - 0.5) * 2.0 * _HullDamageSurface.y * detail;
-    }
-    // Overlapping marks stack like two layers of soot.
-    half soot = 1.0h - (1.0h - GetHullDamageSoot(marks.x + fray, marks.y))
-        * (1.0h - GetHullDamageSoot(marks.z + fray, marks.w));
-    ApplyHullDamageSoot(surface, lerp(soot, farSoot, farBlend));
-
+    half detail = sootSample.detail;
     UNITY_BRANCH
     if (detail <= 0.0h)
     {
         return;
     }
+
+    float3 cellPosition = sootSample.cellPosition;
+    float3 patch = sootSample.patch;
+    bool fullQuality = _HullDamageQuality >= HULL_DAMAGE_FULL_QUALITY_LEVEL;
 
     // Burnt patch: irregular burnt metal around a random spot inside the nearest mark, sunken, with a glowing rim.
     // The noise decides the shape; nearness to the patch centre only biases it, so no patch repeats another or

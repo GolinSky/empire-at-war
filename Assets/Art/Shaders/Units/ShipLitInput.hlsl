@@ -95,42 +95,8 @@ float4 _TeamColors[MAX_TEAM_COLORS];
 // Unity stores that number with the renderer's built-in per-draw data (not in the
 // material), so one material can be shared by every player's ships and still be
 // colored per ship - without MaterialPropertyBlocks, which would break the SRP Batcher.
-//
-// Encoding (see UnitRenderStateComponent.cs):
-//   bits 0-7 : team. 0 -> the renderer has no owner (prefab preview, editor): no team color.
-//                    n > 0 -> palette index n - 1.
-//   bit 8    : hovered
-//   bit 9    : selected
-//   bit 10   : attack-order feedback
-//   bits 11-15: hull damage level, 0 = intact, 31 = destroyed (see ShipHullDamage.hlsl)
-//   bits 16-20: hull damage pattern seed
-//   bits 21-31: outline owner id, 1-2047, shared by every renderer of one unit (see ShipOutlinePass.hlsl)
-#define NO_TEAM_USER_VALUE 0u
-#define TEAM_USER_VALUE_MASK 0xFFu
-#define HIGHLIGHT_USER_VALUE_SHIFT 8u
-#define HIGHLIGHT_USER_VALUE_MASK 0x7u
-#define HOVERED_FLAG 1u
-#define SELECTED_FLAG 2u
-#define ATTACKED_FLAG 4u
-#define HULL_DAMAGE_LEVEL_SHIFT 11u
-#define HULL_DAMAGE_LEVEL_MASK 0x1Fu
-#define HULL_DAMAGE_MAX_LEVEL 31.0
-#define HULL_DAMAGE_SEED_SHIFT 16u
-#define HULL_DAMAGE_SEED_MASK 0x1Fu
-#define OUTLINE_OWNER_USER_VALUE_SHIFT 21u
-#define OUTLINE_OWNER_USER_VALUE_MASK 0x7FFu
-
-// 0 = intact, 1 = destroyed.
-half GetHullDamageLevel()
-{
-    uint level = (unity_RendererUserValue >> HULL_DAMAGE_LEVEL_SHIFT) & HULL_DAMAGE_LEVEL_MASK;
-    return (half)(level / HULL_DAMAGE_MAX_LEVEL);
-}
-
-uint GetHullDamageSeed()
-{
-    return (unity_RendererUserValue >> HULL_DAMAGE_SEED_SHIFT) & HULL_DAMAGE_SEED_MASK;
-}
+// Bit layout and decode helpers: UnitUserValue.hlsl.
+#include "UnitUserValue.hlsl"
 
 // Returns rgb = team color, a = 1 when the renderer has a team, 0 otherwise.
 // Using "a" as an on/off weight lets callers blend with lerp() instead of branching.

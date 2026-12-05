@@ -120,6 +120,23 @@ half3 ApplyRadialHullMarkings(half3 albedo, Varyings input)
 }
 #endif
 
+// While the unit is ion stunned (UnitRenderStateComponent puts the hull on ION_STUN_RENDERING_LAYER) its emission
+// sputters: mostly dark, with brief flashes per patch of hull. The layer carries no start time, so there is no timed
+// blink-out here; light overlays blink out on their own (ShipLightOverlay.shader). Snaps back on when cleared.
+#define LIGHT_SPUTTER_CELL_SIZE 2.5     // world units per flashing patch
+#define LIGHT_SPUTTER_RATE 7.0          // flash chances per second
+#define LIGHT_SPUTTER_ODDS 0.12         // share of chances that flash
+#define LIGHT_SPUTTER_FLASH_SHARE 0.35  // flash length, share of one chance
+
+half GetIonStunSputter(float3 positionDamage)
+{
+    int3 cell = (int3)floor(positionDamage / LIGHT_SPUTTER_CELL_SIZE);
+    float phase = (float)HullDamageActivationHash(cell) * HULL_DAMAGE_UINT_TO_UNIT;
+    float chances = _Time.y * LIGHT_SPUTTER_RATE + phase * 13.7;
+    float roll = (float)HullDamageActivationHash(cell + int3((int)floor(chances), 0, 0)) * HULL_DAMAGE_UINT_TO_UNIT;
+    return (roll < LIGHT_SPUTTER_ODDS && frac(chances) < LIGHT_SPUTTER_FLASH_SHARE) ? 1.0h : 0.0h;
+}
+
 // Builds "what the surface is" from the material textures. The standard maps use
 // neutral defaults, so regular hull materials share the same compiled variant.
 SurfaceData CreateSurfaceData(Varyings input)
@@ -149,6 +166,12 @@ SurfaceData CreateSurfaceData(Varyings input)
 
     half3 emission = SAMPLE_TEXTURE2D(_EmissionMap, sampler_BaseMap, input.uv).rgb * _EmissionColor.rgb;
     surface.emission = ApplyTeamEmission(emission, input.teamColor);
+    // Same side for the whole draw: the rendering layer is per renderer.
+    UNITY_BRANCH
+    if ((GetMeshRenderingLayer() & ION_STUN_RENDERING_LAYER) != 0u)
+    {
+        surface.emission *= GetIonStunSputter(input.positionDamage);
+    }
 
     // After the team paint, so scorches cover the livery too.
     ApplyHullDamage(surface, input.positionDamage, input.hullDamageLevel, input.normalWS, input.tangentWS);
