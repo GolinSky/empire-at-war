@@ -81,6 +81,8 @@ namespace EmpireAtWar.Battle.Combat
             bool hasMainBattery = false;
             bool anyBearing = false;
             bool anyReach = false;
+            // A main whose arc never covers the target bow-on: only its reach at the current heading can decide.
+            bool anyUnbearing = false;
             int bearingWeight = 0;
             int reachingWeight = 0;
             for (int i = 0; i < hardPoints.Count; i++)
@@ -110,6 +112,7 @@ namespace EmpireAtWar.Battle.Combat
                     if (reaches) break;
                 }
 
+                anyUnbearing |= !bears;
                 if (!bears || !reachesAtContact && !reaches) continue;
                 anyBearing = true;
                 if (!reaches && !isHolding) return false;
@@ -118,8 +121,10 @@ namespace EmpireAtWar.Battle.Combat
             }
 
             if (anyBearing) return reachingWeight * 2 >= bearingWeight;
-            // No main battery bears bow-on: fall back to any main reaching the target.
-            return !hasMainBattery || anyReach;
+            // No main gains from closing bow-on. Mains that bear but stay short even hull to hull cannot hold the ship
+            // back (battle 2026-12-05: a Mandator at hull contact with a station retried 20° side-steps, turning in
+            // place each time). Mains that never bear bow-on fall back to any main reaching the target.
+            return !hasMainBattery || !anyUnbearing || anyReach;
         }
 
         internal bool TryGetHardPointApproach(TargetGroup target, List<WeaponHardPoint> hardPoints, out Vector3 offset)

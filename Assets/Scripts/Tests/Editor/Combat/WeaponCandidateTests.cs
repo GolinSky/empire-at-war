@@ -374,6 +374,27 @@ namespace EmpireAtWar.Tests.Weapon
                 "Below half of the bearing main weight, a holding ship closes in again.");
         }
 
+        // Battle 2026-12-05: a Mandator stopped at hull contact with a station; its aft mains stayed short even there,
+        // so it never counted as in reach and side-stepped around the station, turning in place for every retry.
+        [Test]
+        public void MainBatteryReaches_WhenEveryMainStaysShortEvenAtContact_DoesNotHoldTheShipBack()
+        {
+            const float CONTACT_DISTANCE = 30f;
+            List<WeaponHardPoint> mounts = ConfigureMounts(2);
+            foreach (WeaponHardPoint mount in mounts)
+            {
+                mount.transform.SetParent(_weapon.transform);
+                mount.transform.localPosition = Vector3.back * 150f;
+                typeof(WeaponHardPoint).GetField("mainBattery", PRIVATE_INSTANCE).SetValue(mount, true);
+                typeof(HardPoint).GetField("spawnDestroyedExplosion", PRIVATE_INSTANCE).SetValue(mount, false);
+            }
+            TargetGroup group = Group(1);
+            group.Units[0].Transform.position = Vector3.forward * 40f;
+
+            Assert.That(_weapon.MainBatteryReaches(group.TargetEntity, CONTACT_DISTANCE, 1f, false), Is.True,
+                "Closing in cannot bring these mains into range, so they must not keep the ship approaching.");
+        }
+
         private List<WeaponHardPoint> ConfigureMounts(int count, TargetPreference preference = TargetPreference.Any)
         {
             CombatModifiers modifiers = new CombatModifiers();
