@@ -162,6 +162,55 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(FindTarget(second), Is.SameAs(station));
         }
 
+        // An automatic Xyston superlaser opened on nearly dead Dreadnoughts while healthy ships stood in range.
+        [Test]
+        public void Laser_NearlyDeadHighRankShip_LosesToAHealthyLowerRankShip()
+        {
+            FakeCaster caster = AddLaserCaster();
+            AddShip(ShipClass.Dreadnought, RANGE * 0.2f, NEARLY_DEAD);
+            IEntity capital = AddShip(ShipClass.Capital, RANGE * 0.5f, HEALTHY);
+
+            Assert.That(FindTarget(caster), Is.SameAs(capital));
+        }
+
+        [Test]
+        public void Laser_ShipLeftWithLittleAfterAnotherBeam_SecondBeamPicksAnotherShip()
+        {
+            FakeCaster first = AddLaserCaster();
+            FakeCaster second = AddLaserCaster();
+            var estimate = (IShipAbilityDamageEstimate)first.Slots[0].Definition.Settings;
+            IEntity probe = AddShip(ShipClass.Capital, RANGE * 3f);
+            // One beam lands fully; what is left for the second is below its minimum share.
+            float beam = estimate.EstimateDamage(probe);
+            IEntity weakened = AddShip(ShipClass.Capital, RANGE * 0.2f,
+                beam * (1f + ShipAbilityOverkill.MIN_DAMAGE_SHARE * 0.5f));
+            IEntity healthy = AddShip(ShipClass.Capital, RANGE * 0.5f, HEALTHY);
+
+            Assert.That(FindTarget(first), Is.SameAs(weakened));
+            Assert.That(FindTarget(second), Is.SameAs(healthy));
+        }
+
+        [Test]
+        public void Laser_AttackOrderOnNearlyDeadShip_PicksAHealthyShipInstead()
+        {
+            FakeCaster caster = AddLaserCaster();
+            caster.AttackTarget = AddShip(ShipClass.Dreadnought, RANGE * 0.2f, NEARLY_DEAD);
+            IEntity capital = AddShip(ShipClass.Capital, RANGE * 0.5f, HEALTHY);
+
+            Assert.That(FindTarget(caster), Is.SameAs(capital));
+        }
+
+        [Test]
+        public void Laser_AttackOrderOnHealthyShip_StillWins()
+        {
+            FakeCaster caster = AddLaserCaster();
+            IEntity capital = AddShip(ShipClass.Capital, RANGE * 0.5f, HEALTHY);
+            AddShip(ShipClass.Dreadnought, RANGE * 0.2f, HEALTHY);
+            caster.AttackTarget = capital;
+
+            Assert.That(FindTarget(caster), Is.SameAs(capital));
+        }
+
         [Test]
         public void Laser_RunningBeamHoldsTheTargetUntilItEnds()
         {

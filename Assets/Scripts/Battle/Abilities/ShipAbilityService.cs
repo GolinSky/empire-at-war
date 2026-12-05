@@ -183,9 +183,11 @@ namespace EmpireAtWar.Battle.Abilities
                     {
                         IUnitOrderObserverFacade order = casters[i].GetFacade<IUnitOrderObserverFacade>();
                         // Same rule as AbilityTargetCoordinator, from the authority's order: an attack-order target
-                        // in range wins; out of range, abilities bound to it wait and the others keep their pick.
+                        // in range wins unless the beam would be wasted on it; out of range, abilities bound to it
+                        // wait and the others keep their pick.
                         if (order.CurrentOrder == UnitOrderType.Attack && order.AttackTarget != null &&
-                            CanTarget(command, slot.Definition, order.AttackTarget))
+                            CanTarget(command, slot.Definition, order.AttackTarget) &&
+                            !ShipAbilityOverkill.IsWasted(slot.Definition, order.AttackTarget, 0f))
                         {
                             if (IsInRange(slot, order.AttackTarget)) automaticTarget = order.AttackTarget;
                             else if (slot.Definition.Settings is { WaitsForOrderedTarget: true }) continue;
