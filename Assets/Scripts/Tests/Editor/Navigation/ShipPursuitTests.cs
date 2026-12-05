@@ -861,6 +861,7 @@ namespace EmpireAtWar.Tests.Movement
         public void SharedPursuit_StandoffRespectsTargetHull()
         {
             _target.NavigationRadius = 100f;
+            _target.HasStationHull = false;
             ShipEngagement.Pursue(_movement, _weapon, _target);
             Assert.That(Vector3.Distance(_movement.Destination, _target.Transform.position),
                 Is.EqualTo(105f));
@@ -875,6 +876,7 @@ namespace EmpireAtWar.Tests.Movement
             Vector3 slot = new Vector3(20f, 0f, 40f);
             _target.Transform.position = new Vector3(5000f, 0f, 0f);
             _target.NavigationRadius = targetRadius;
+            _target.HasStationHull = false;
             var movement = new Movement { NavigationRadius = shipRadius };
             var state = new AttackTargetState(null, _weapon, movement, FreeFocusFireClaim.Instance);
             state.SetData(_target, slot, UnitOrderModel.NO_HARD_POINT);
@@ -893,7 +895,7 @@ namespace EmpireAtWar.Tests.Movement
             state.SetData(_target, offset, UnitOrderModel.NO_HARD_POINT);
             state.Tick(0.1f);
             _movement.Stop();
-            var replacement = new Target(_target.Transform) { Id = 2, NavigationRadius = 200f };
+            var replacement = new Target(_target.Transform) { Id = 2, NavigationRadius = 200f, HasStationHull = false };
             state.SetData(replacement, offset, UnitOrderModel.NO_HARD_POINT);
             state.Tick(0.1f);
             Assert.That(_movement.Destination, Is.EqualTo(replacement.Transform.position + Vector3.forward * 205f));
@@ -919,16 +921,17 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(first, Is.EqualTo(_target.Transform.position + Vector3.forward * 65f));
         }
 
+        // Every ship closes to a station's hull, not its map keep-out ring (user 2026-12-05); siege adds its margin.
         [TestCase(true, 321f)]
-        [TestCase(false, 500f)]
-        public void SharedPursuit_ContactLimitedSiegeUsesLiveHullAndTighterGate(bool siegeApproach, float expected)
+        [TestCase(false, 320f)]
+        public void SharedPursuit_ContactLimitedShipClosesToTheStationHull(bool siegeApproach, float expected)
         {
             _weapon.UseSiegeApproach = siegeApproach;
             _movement.NavigationRadius = 300f;
             _target.NavigationRadius = 200f;
             _target.HullRadius = 20f;
 
-            Assert.That(ShipEngagement.CanEngage(_target, _movement, _weapon), Is.EqualTo(!siegeApproach));
+            Assert.That(ShipEngagement.CanEngage(_target, _movement, _weapon), Is.False);
             ShipEngagement.Pursue(_movement, _weapon, _target, newTarget: true);
             Assert.That(Vector3.Distance(_movement.Destination, _target.Transform.position),
                 Is.EqualTo(expected).Within(0.001f));
@@ -938,7 +941,7 @@ namespace EmpireAtWar.Tests.Movement
         }
 
         [Test]
-        public void SharedPursuit_SiegeWithNominalReachPreservesNormalStandoff()
+        public void SharedPursuit_StationStandoffIgnoresTheKeepOutRing()
         {
             _weapon.UseSiegeApproach = true;
             _target.NavigationRadius = 200f;
@@ -946,8 +949,9 @@ namespace EmpireAtWar.Tests.Movement
 
             ShipEngagement.Pursue(_movement, _weapon, _target, newTarget: true);
 
+            // Ordinary engagement standoff (65): the 200 keep-out ring no longer pushes the ship out to 205.
             Assert.That(Vector3.Distance(_movement.Destination, _target.Transform.position),
-                Is.EqualTo(205f).Within(0.001f));
+                Is.EqualTo(65f).Within(0.001f));
         }
 
         [Test]
@@ -1017,7 +1021,9 @@ namespace EmpireAtWar.Tests.Movement
         [Test]
         public void AbilityApproach_HullContactCountsAsInRangeBeyondCastDistance()
         {
+            // A large ship: its navigation radius is its live footprint.
             _target.NavigationRadius = 120f;
+            _target.HasStationHull = false;
             AbilityApproachState state = new AbilityApproachState(_movement);
             state.SetData(_target, 100f);
             state.Enter();

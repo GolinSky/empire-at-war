@@ -5,6 +5,7 @@ using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Vision;
 using DG.Tweening;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -358,9 +359,12 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private bool KeepsHoldTargetInReach(Vector3 destination)
         {
             Vector3 target = _combatHoldTransform.position;
-            float contact = NavigationRadius + (_combatHoldTarget.TryGetFacade(out INavigationFootprintFacade footprint)
-                ? footprint.NavigationRadius
-                : 0f);
+            // Same contact as ShipEngagement.ContactDistance: a station blocks with its hull, not its keep-out ring.
+            float contact = NavigationRadius + (_combatHoldTarget.TryGetFacade(out IStationHullFacade hull)
+                ? hull.GetHullRadius(target)
+                : _combatHoldTarget.TryGetFacade(out INavigationFootprintFacade footprint)
+                    ? footprint.NavigationRadius
+                    : 0f);
             ShipClass targetClass = _combatHoldTarget.Status.ShipClass;
             float goalDistance = PlanarGeometry.Distance(destination, target);
             if (_weaponFacing.IsWithinReach(goalDistance, contact, targetClass)) return true;

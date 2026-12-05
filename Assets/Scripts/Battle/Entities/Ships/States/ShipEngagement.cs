@@ -302,6 +302,12 @@ namespace EmpireAtWar.Battle.Entities.Ships
         /// </summary>
         public static float ContactDistance(IShipMovement movement, IEntity target)
         {
+            // A station's footprint radius is its map keep-out ring; navigation blocks only its hull box, so ships close
+            // to the hull (user 2026-12-05). Battle 2026-12-05: a Mandator held at the ring, 744 from a Separatist
+            // station whose hull reaches 124 (ring 261), and its aft main batteries never reached.
+            if (target.TryGetFacade(out IStationHullFacade hull))
+                return movement.NavigationRadius +
+                       hull.GetHullRadius(target.GetFacade<IEntityTransformFacade>().Transform.position);
             float targetRadius = target.TryGetFacade(out INavigationFootprintFacade footprint)
                 ? footprint.NavigationRadius
                 : 0f;
