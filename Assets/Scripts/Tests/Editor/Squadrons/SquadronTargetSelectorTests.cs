@@ -788,7 +788,7 @@ namespace EmpireAtWar.Tests.Editor
             public ShipClass ShipClass { get; set; }
             public float MemberHull => 1f;
             public float MemberShields => 0f;
-            public float ShieldRegenerateValue => 0f;
+            public float ShieldRegenFractionPerSecond => 0f;
             public float ShieldRegenerateDelay => 0f;
             public float LaserShieldDamageMultiplier => 1f;
         }

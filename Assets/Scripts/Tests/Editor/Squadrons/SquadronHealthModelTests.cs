@@ -113,7 +113,7 @@ namespace EmpireAtWar.Tests.Editor
             model.ApplyDamage(MEMBER_HULL, DamageType.ProtonTorpedo, 0);
             model.ApplyDamage(20f, DamageType.Laser, 1);
 
-            model.RegenerateShields(100f);
+            model.RegenerateShields(1f);
 
             Assert.That(model.GetMemberShields(0), Is.EqualTo(0f));
             Assert.That(model.GetMemberShields(1), Is.EqualTo(MEMBER_SHIELDS));
@@ -212,15 +212,15 @@ namespace EmpireAtWar.Tests.Editor
         {
             SquadronHealthModel model = CreateModel(out HardPointModel[] members);
             model.SetShieldSuppressed(true);
-            model.RegenerateShields(100f);
+            model.RegenerateShields(1f);
             Assert.That(model.Shields, Is.Zero);
             model.ApplyDamage(5f, DamageType.Laser, 0);
             Assert.That(members[0].Health, Is.LessThan(members[0].MaxHealth));
             model.SetShieldSuppressed(false);
             Assert.That(model.Shields, Is.Zero);
-            model.RegenerateShields(1f);
-            Assert.That(model.GetMemberShields(0), Is.EqualTo(1f));
-            Assert.That(model.GetMemberShields(1), Is.EqualTo(1f));
+            model.RegenerateShields(0.05f);
+            Assert.That(model.GetMemberShields(0), Is.EqualTo(MEMBER_SHIELDS * 0.05f).Within(0.0001f));
+            Assert.That(model.GetMemberShields(1), Is.EqualTo(MEMBER_SHIELDS * 0.05f).Within(0.0001f));
         }
 
         [Test]
@@ -237,9 +237,24 @@ namespace EmpireAtWar.Tests.Editor
             model.Restore(new[] { 0.5f, 1f, 1f }, new[] { 0.25f, 1f, 1f });
             Assert.That(members[0].Health, Is.EqualTo(1600f));
             Assert.That(model.GetMemberShields(0), Is.EqualTo(600f));
-            model.RegenerateShields(10000f);
+            model.RegenerateShields(1f);
             Assert.That(model.GetMemberShields(0), Is.EqualTo(2400f));
             Assert.That(model.GetMemberShields(1), Is.EqualTo(MEMBER_SHIELDS));
+        }
+
+        [Test]
+        public void RegenerateShields_RestoresTheSameShareOfEachFightersOwnMaximum()
+        {
+            var data = new TestHealthData { LeaderHull = 3200f, LeaderShields = 2400f };
+            var model = new SquadronHealthModel(data, _matrix, new CombatModifiers());
+            model.InitializeMembers(CreateMembers());
+            model.Restore(new[] { 1f, 1f, 1f }, new[] { 0f, 0f, 0f });
+
+            model.RegenerateShields(0.1f);
+
+            Assert.That(model.GetMemberShieldPercentage(0), Is.EqualTo(0.1f).Within(0.0001f));
+            Assert.That(model.GetMemberShieldPercentage(1), Is.EqualTo(0.1f).Within(0.0001f));
+            Assert.That(model.AliveMaxShields, Is.EqualTo(2400f + 2f * MEMBER_SHIELDS));
         }
 
         [Test]
@@ -314,7 +329,7 @@ namespace EmpireAtWar.Tests.Editor
             public float LeaderHull { get; set; }
             public float LeaderShields { get; set; }
             public bool ProtectLeaderUntilEscortsLost { get; set; }
-            public float ShieldRegenerateValue => 1f;
+            public float ShieldRegenFractionPerSecond => 0.05f;
             public float ShieldRegenerateDelay => 1f;
             public float LaserShieldDamageMultiplier => 1f;
         }

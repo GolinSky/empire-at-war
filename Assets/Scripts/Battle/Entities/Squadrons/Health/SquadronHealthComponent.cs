@@ -60,7 +60,9 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         public float MaxShields => Model.MaxShields;
         public bool IsShieldRecovering => _shieldRecovering && !_shieldRecoveryTimer.IsComplete;
         public float ShieldRegeneration => Model.IsShieldSuppressed || IsShieldRecovering ? 0f
-            : Model.ShieldRegenerateValue * _modifiers.ShieldRegenMultiplier * Model.ShieldedAliveCount;
+            : ShieldRegenFractionPerTick * Model.AliveMaxShields;
+        private float ShieldRegenFractionPerTick =>
+            Model.ShieldRegenFractionPerSecond * Model.ShieldRegenerateDelay * _modifiers.ShieldRegenMultiplier;
         public float ShieldRegenerationInterval => Model.ShieldRegenerateDelay;
         public float HullPercentage => Model.HullPercentage;
         public float Shields => Model.Shields;
@@ -128,7 +130,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             Model.RepairHull(Data.HullRepairPerSecond * Time.deltaTime);
             if (Model.IsShieldSuppressed || IsShieldRecovering || !_regenerateShieldsTimer.IsComplete) return;
 
-            Model.RegenerateShields(Model.ShieldRegenerateValue * _modifiers.ShieldRegenMultiplier);
+            Model.RegenerateShields(ShieldRegenFractionPerTick);
             _regenerateShieldsTimer.StartTimer();
         }
 

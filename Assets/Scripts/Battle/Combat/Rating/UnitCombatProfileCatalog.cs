@@ -194,7 +194,7 @@ namespace EmpireAtWar.Battle.Combat
                 data.TotalShields,
                 data.WeaponLoadout, _weaponsData, _damageMatrix,
                 Array.Empty<UnitCombatProfile>(), data.WarheadDamageMultiplier, data.WarheadReloadMultiplier,
-                data.ShieldRegenerateValue * data.MemberCount / data.ShieldRegenerateDelay, data.CruiseSpeed,
+                data.ShieldRegenFractionPerSecond * data.TotalShields, data.CruiseSpeed,
                 GetSquadronPrice(squadronType), GetSquadronFaction(squadronType));
         }
     }

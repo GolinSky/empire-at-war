@@ -80,7 +80,8 @@ namespace EmpireAtWar.Editor.BattleSimulator
             if (time + 0.000001 < _nextRegen || LostGenerator) return;
             // Runtime timers start complete. Ship timers restart only when shields need regeneration.
             if (Definition.IsSquadron)
-                _squadron.RegenerateShields(Definition.ShieldRegenerateValue * Modifiers.ShieldRegenMultiplier);
+                _squadron.RegenerateShields(Definition.ShieldRegenFractionPerSecond * Definition.ShieldRegenerateDelay *
+                    Modifiers.ShieldRegenMultiplier);
             else
             {
                 if (_ship.Shields >= _ship.MaxShields) return;

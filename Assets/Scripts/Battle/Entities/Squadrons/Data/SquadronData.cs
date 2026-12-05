@@ -44,7 +44,8 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         [field: SerializeField] public ShipClass ShipClass { get; private set; } = ShipClass.Fighter;
         [field: SerializeField] public float MemberHull { get; private set; } = 80f;
         [field: SerializeField] public float MemberShields { get; private set; } = 25f;
-        [field: SerializeField] public float ShieldRegenerateValue { get; private set; } = 2f;
+        [Tooltip("Share of each fighter's own max shields restored per second (0.03 = 3%/s); the leader uses its own max.")]
+        [field: SerializeField, Min(0f)] public float ShieldRegenFractionPerSecond { get; private set; } = 0.03f;
         [field: SerializeField] public float ShieldRegenerateDelay { get; private set; } = 2f;
         [Tooltip("Laser damage multiplier for this squadron's shields.")]
         [field: SerializeField] public float LaserShieldDamageMultiplier { get; private set; } = 1f;

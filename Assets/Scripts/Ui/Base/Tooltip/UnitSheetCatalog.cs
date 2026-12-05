@@ -48,7 +48,7 @@ namespace EmpireAtWar.Ui.Base.Tooltip
             SquadronData data = _assets.Load<SquadronData>(squadronType + SQUADRON_DATA_POSTFIX);
             return new UnitSheet(_factions.GetSquadronFactionData(squadronType), FindSquadronFaction(squadronType),
                 data.ShipClass, data.Roles, data.TotalHull, data.TotalShields,
-                data.ShieldRegenerateValue * data.MemberCount / data.ShieldRegenerateDelay, false);
+                data.ShieldRegenFractionPerSecond * data.TotalShields, false);
         }
 
         // A unit listed by several rosters (the Tector) takes the first faction that lists it.

@@ -21,6 +21,7 @@ namespace EmpireAtWar.Editor.BattleSimulator
         public float Shields { get; set; }
         public float ShieldRegenerateValue { get; set; }
         public float ShieldRegenerateDelay { get; set; }
+        public float ShieldRegenFractionPerSecond { get; set; }
         public float MemberHull { get; set; }
         public float MemberShields { get; set; }
         public float LeaderHull { get; set; }

@@ -10,7 +10,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         float LeaderHull { get; }
         float LeaderShields { get; }
         bool ProtectLeaderUntilEscortsLost { get; }
-        float ShieldRegenerateValue { get; }
+        float ShieldRegenFractionPerSecond { get; }
         float ShieldRegenerateDelay { get; }
         float LaserShieldDamageMultiplier { get; }
     }

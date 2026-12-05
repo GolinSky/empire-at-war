@@ -31,7 +31,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         public float Shields { get; private set; }
         public float HullPercentage => MaxHull <= 0f ? 0f : Hull / MaxHull;
         public float ShieldPercentage => MaxShields <= 0f ? 0f : Shields / MaxShields;
-        public float ShieldRegenerateValue => _data.ShieldRegenerateValue;
+        public float ShieldRegenFractionPerSecond => _data.ShieldRegenFractionPerSecond;
         public float ShieldRegenerateDelay => _data.ShieldRegenerateDelay;
         public bool IsDestroyed { get; private set; }
         public bool IsShieldSuppressed { get; private set; }
@@ -39,7 +39,8 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         public bool HasUnits => !IsDestroyed && Members.Length > 0;
         public bool HasLiveHardPoints => AliveCount > 0;
         public int AliveCount { get; private set; }
-        public int ShieldedAliveCount { get; private set; }
+        /// <summary>Max shields of the live fighters (suppression ignored): the base for shield regeneration.</summary>
+        public float AliveMaxShields { get; private set; }
         public float MaxHull => Members.Length == 0 ? 0f :
             (GetMemberHull(0) + _data.MemberHull * (Members.Length - 1)) * _hullMultiplier;
         public float MaxShields => Members.Length == 0 ? 0f :
@@ -202,14 +203,16 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             }
         }
 
-        public void RegenerateShields(float value)
+        /// <summary>Restores <paramref name="fraction"/> of each live fighter's own max shields, so the leader and wingmen refill equally fast.</summary>
+        public void RegenerateShields(float fraction)
         {
             if (IsShieldSuppressed) return;
             for (int i = 0; i < Members.Length; i++)
             {
                 if (!Members[i].IsDestroyed)
                 {
-                    _shields[i] = Math.Min(GetMemberMaxShields(i) * _shieldsMultiplier, _shields[i] + value);
+                    float max = GetMemberMaxShields(i) * _shieldsMultiplier;
+                    _shields[i] = Math.Min(max, _shields[i] + max * fraction);
                 }
             }
 
@@ -258,21 +261,21 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         {
             float hull = 0f;
             float shields = 0f;
+            float aliveMaxShields = 0f;
             int alive = 0;
-            int shieldedAlive = 0;
             for (int i = 0; i < Members.Length; i++)
             {
                 if (Members[i].IsDestroyed) continue;
                 hull += Members[i].Health;
                 shields += _shields[i];
+                aliveMaxShields += GetMemberMaxShields(i) * _shieldsMultiplier;
                 alive++;
-                if (GetMemberMaxShields(i) > 0f) shieldedAlive++;
             }
 
             Hull = hull;
             Shields = shields;
             AliveCount = alive;
-            ShieldedAliveCount = shieldedAlive;
+            AliveMaxShields = aliveMaxShields;
         }
     }
 }

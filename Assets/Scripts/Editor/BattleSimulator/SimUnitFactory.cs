@@ -67,7 +67,7 @@ namespace EmpireAtWar.Editor.BattleSimulator
                     definition.LeaderShields = squadron.LeaderShields;
                     definition.ProtectLeaderUntilEscortsLost = squadron.ProtectLeaderUntilEscortsLost;
                     definition.ShieldRegenerateDelay = squadron.ShieldRegenerateDelay;
-                    definition.ShieldRegenerateValue = squadron.ShieldRegenerateValue;
+                    definition.ShieldRegenFractionPerSecond = squadron.ShieldRegenFractionPerSecond;
                     definition.LaserShieldDamageMultiplier = squadron.LaserShieldDamageMultiplier;
                     definition.HullRepairPerSecond = squadron.HullRepairPerSecond;
                     definition.Range = squadron.Range;

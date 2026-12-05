@@ -90,9 +90,11 @@ namespace EmpireAtWar.Editor.Balance
                 Editable(card, "Shield regen multiplier", Field(unit, registry, "ShieldRegenMultiplier"), draft, usage, edit);
                 Editable(card, "Faction tier regen (HP)", Field(unit, registry, BalanceUnitAdapter.SHIELD_REGEN_TIER_VALUE + regenTier.DraftValue(draft)), draft, usage, edit);
             }
-            else Editable(card, squadron ? "Shield regen / member (HP)" : "Shield regen (HP)", Field(unit, registry, "ShieldRegenerateValue"), draft, usage, edit);
+            else if (squadron) Editable(card, "Shield regen (share of max / s)", Field(unit, registry, "ShieldRegenFractionPerSecond"), draft, usage, edit);
+            else Editable(card, "Shield regen (HP)", Field(unit, registry, "ShieldRegenerateValue"), draft, usage, edit);
             Editable(card, "Shield regen delay (s)", Field(unit, registry, "ShieldRegenerateDelay"), draft, usage, edit);
-            Metric(card, squadron ? "Shield regen / member" : "Shield regen", ShieldRegenRate(unit, registry, draft), "HP/s");
+            if (squadron) Metric(card, "Shield regen / member", SquadronShieldRegenPercent(unit, registry, draft), "% of max/s");
+            else Metric(card, "Shield regen", ShieldRegenRate(unit, registry, draft), "HP/s");
 
             Section(card, "Mobility & economy");
             Editable(card, "Speed (u/s)", Field(unit, registry, "Speed", "CruiseSpeed"), draft, usage, edit);
@@ -238,6 +240,14 @@ namespace EmpireAtWar.Editor.Balance
             double? delay = delayField == null ? null : Number(delayField.DraftValue(draft));
             double? amount = ShieldRegenAmount(unit, registry, draft);
             return delay > 0 && amount.HasValue ? (amount.Value / delay.Value).ToString(CultureInfo.InvariantCulture) : "N/A";
+        }
+
+        // Squadrons restore a share of each fighter's own max shields per second, whatever the regen delay.
+        private static string SquadronShieldRegenPercent(BalanceUnit unit, BalanceRegistration registry, BalanceDraft draft)
+        {
+            BalanceField field = Field(unit, registry, "ShieldRegenFractionPerSecond");
+            double? fraction = field == null ? null : Number(field.DraftValue(draft));
+            return fraction.HasValue ? (fraction.Value * 100d).ToString(CultureInfo.InvariantCulture) : "N/A";
         }
 
         private static double? ShieldRegenAmount(BalanceUnit unit, BalanceRegistration registry, BalanceDraft draft)
