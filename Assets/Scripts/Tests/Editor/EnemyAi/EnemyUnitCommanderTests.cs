@@ -1336,7 +1336,6 @@ namespace EmpireAtWar.Tests.Editor
             var builder = CreateContextBuilder(null, null, Array.Empty<IEnemyCaptureObjectiveSource>(), locator, null, roster,
                 catalog, registry, new VisionService(roster, false, () => 0f),
                 owner, null, new TestHazards(), null, null, new EnemyStationPressureTracker(), CreateRecovery(roster));
-            BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
             ForceComposition ownForce = builder.Group.OwnForce;
             for (int i = 0; i < ownShipCount; i++) ownForce.AddNew(profile, false);
 
@@ -2274,6 +2273,41 @@ namespace EmpireAtWar.Tests.Editor
                     Is.EquivalentTo(new[] { frigate.EntityId }));
             }
             finally { UnityEngine.Object.DestroyImmediate(view); }
+        }
+
+        // Battle 2026-12-05: station defense sent a Captor carrier cruiser after Mace Windu's Eta-2 (22 approach retries
+        // in 52 s). Against a squadron near the station only escorts intercept; the rest hold defense points.
+        [Test]
+        public void DefendBase_AgainstASquadronOnlyEscortsIntercept()
+        {
+            var escort = new FakeShip(Vector3.zero, 1);
+            var cruiser = new FakeShip(Vector3.right * 20f, 2);
+            var stationView = new GameObject("Station");
+            var bomberView = new GameObject("Bombers");
+            try
+            {
+                var station = new FakeEntity(new FakeHealthModel(stationView.transform), TestPlayers.Enemy, 3);
+                var bombers = new FakeEntity(new FakeHealthModel(bomberView.transform)
+                    { Hull = 300f, Shields = 0f, ShipClass = ShipClass.Bomber }, TestPlayers.Human, 4);
+                bomberView.transform.position = Vector3.right * 600f;
+                var defenders = new Dictionary<IEntity, ForceComposition> { [bombers] = CombatForce(300f, 30f) };
+                var orders = new FakeOrderService();
+                var executor = new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance);
+                EnemyStrategicContext context = Context(new IShipEntity[] { escort, cruiser }, ownBase: station,
+                    defenseTarget: bombers, targetForces: defenders);
+                ((FakeEntity)context.Receivers[cruiser]).PicksStrikecraft = false;
+
+                executor.Execute(new EnemyStrategicDecision("test", EnemyStrategicState.DefendBase, 2), context);
+
+                long[] attackers = orders.Calls.Where(call => call.Action == UnitOrderAction.Attack)
+                    .SelectMany(call => call.Receivers).Select(entity => entity.Id).ToArray();
+                Assert.That(attackers, Is.EqualTo(new[] { escort.EntityId }));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(bomberView);
+                UnityEngine.Object.DestroyImmediate(stationView);
+            }
         }
 
         [TestCase(EnemyStrategicState.DefendBase)]
@@ -3448,7 +3482,6 @@ namespace EmpireAtWar.Tests.Editor
             var zones = new ZoneSource(roster, relay);
             var sites = new SiteSource(new CaptureSiteStub(Vector3.right * 100f));
             EnemyStrategicContextBuilder builder = CaptureBuilder(roster, zones, sites, new TestHazards());
-            BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
             builder.Group.PreferStrategicObjectives = true;
             builder.Group.StrategicCenter = relay;
 
@@ -3970,7 +4003,6 @@ namespace EmpireAtWar.Tests.Editor
         public void CaptureSelection_RejectsAnOutmatchedApproachForCentreAndOrdinaryRelay(bool isCentre)
         {
             var (builder, weak, _, _) = CaptureProbeBuilder(isCentre: isCentre);
-            BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
             (builder.Group.OwnShips)
                 .Add(weak);
             Assert.That(builder.TryBuildShipForce(weak, builder.Group.OwnForce), Is.True);
