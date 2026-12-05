@@ -33,8 +33,9 @@ Material:
     - _HullDamageMarkScale: 0.5228957
     - _HullDamageOpacityScale: 1
     - _MipBias: -1
+    - _SurfaceOffset: 0.034
     - _UseTextureAlpha: 0
-    - _ViewPull: 0.001
+    - _ViewPull: 0.00002
     m_Colors:
     - _BaseColor: {r: 1.536, g: 1.536, b: 1.536, a: 1}
   m_BuildTextureStacks: []

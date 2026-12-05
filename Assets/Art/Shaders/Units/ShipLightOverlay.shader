@@ -9,9 +9,12 @@ Shader "EmpireAtWar/Ship Light Overlay"
     {
         [MainTexture] _BaseMap("Light Map", 2D) = "white" {}
         [MainColor] _BaseColor("Light Color", Color) = (1, 1, 1, 1)
-        // Fraction of the camera distance the light mesh moves toward the camera.
-        // Authored light polygons lie on the hull surface; this keeps them in front without z-fighting.
-        _ViewPull("View Pull", Range(0, 0.01)) = 0.001
+        // World units the light mesh moves toward the camera. Authored light polygons lie on or just under
+        // the hull surface; a fixed distance (about 1.5 per mille of the ship's size) keeps them in front at
+        // every zoom. A share of the camera distance instead reveals lights behind hull edges when zoomed out.
+        _SurfaceOffset("Surface Offset", Float) = 0.5
+        // Extra share of the camera distance, only against depth precision loss far away.
+        _ViewPull("View Pull", Range(0, 0.001)) = 0.00002
         // Negative bias keeps thin light lines from fading into black in lower mips.
         _MipBias("Mip Bias", Range(-3, 0)) = -1
         // 0 = additive by RGB only, for light meshes that sample a map whose alpha is not a light mask.
@@ -61,6 +64,7 @@ Shader "EmpireAtWar/Ship Light Overlay"
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseMap_ST;
                 half4 _BaseColor;
+                float _SurfaceOffset;
                 float _ViewPull;
                 float _MipBias;
                 half _UseTextureAlpha;
@@ -106,9 +110,9 @@ Shader "EmpireAtWar/Ship Light Overlay"
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
 
                 // Scaling the view-space position toward the eye keeps the screen position
-                // and moves depth forward by a share of the distance, at any ship scale.
+                // and moves depth forward by _SurfaceOffset world units at any zoom.
                 float3 positionVS = TransformWorldToView(TransformObjectToWorld(input.positionOS.xyz));
-                positionVS *= 1.0 - _ViewPull;
+                positionVS *= 1.0 - saturate(_SurfaceOffset / max(length(positionVS), 1e-4) + _ViewPull);
                 output.positionCS = TransformWViewToHClip(positionVS);
                 output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
                 output.fogFactor = ComputeFogFactor(output.positionCS.z);
