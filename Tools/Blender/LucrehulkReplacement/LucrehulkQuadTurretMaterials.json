@@ -1,0 +1,52 @@
+[
+ {
+  "name": "LucrehulkQuadTurret_M004",
+  "mesh": "Turret",
+  "shader": "MeshBumpColorize.fx",
+  "base": "Lucrehulk_Consortium_Lucrehulk_Engine_Section",
+  "normal": "Lucrehulk_Consortium_Lucrehulk_Engine_Section_B",
+  "hidden": false,
+  "diffuse": [
+   1.0,
+   1.0,
+   1.0,
+   0.0
+  ],
+  "color": null
+ },
+ {
+  "name": "LucrehulkQuadTurret_M005",
+  "mesh": "Turret_Shadow",
+  "shader": "MeshShadowVolume.fx",
+  "base": null,
+  "normal": null,
+  "hidden": true,
+  "diffuse": null,
+  "color": null
+ },
+ {
+  "name": "LucrehulkQuadTurret_M006",
+  "mesh": "Barrel",
+  "shader": "MeshBumpColorize.fx",
+  "base": "Lucrehulk_Consortium_Lucrehulk_Engine_Section",
+  "normal": "Lucrehulk_Consortium_Lucrehulk_Engine_Section_B",
+  "hidden": false,
+  "diffuse": [
+   1.0,
+   1.0,
+   1.0,
+   0.0
+  ],
+  "color": null
+ },
+ {
+  "name": "LucrehulkQuadTurret_M007",
+  "mesh": "Barrel_Shadow",
+  "shader": "MeshShadowVolume.fx",
+  "base": null,
+  "normal": null,
+  "hidden": true,
+  "diffuse": null,
+  "color": null
+ }
+]

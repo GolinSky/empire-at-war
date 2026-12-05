@@ -1,0 +1,552 @@
+[
+ {
+  "name": "Lucrehulk_M013",
+  "mesh": "Cargo Hull Small",
+  "shader": "MeshBumpColorize.fx",
+  "base": "Lucrehulk_Consortium_Lucrehulk_Small_Hull_Parts",
+  "normal": "Lucrehulk_Consortium_Lucrehulk_Small_Hull_Parts_B",
+  "hidden": false,
+  "diffuse": [
+   1.0,
+   1.0,
+   1.0,
+   0.0
+  ],
+  "color": null
+ },
+ {
+  "name": "Lucrehulk_M014",
+  "mesh": "Core Ship",
+  "shader": "MeshBumpColorize.fx",
+  "base": "Lucrehulk_Consortium_Lucrehulk_Core_Ship",
+  "normal": "Lucrehulk_Consortium_Lucrehulk_Core_Ship_B",
+  "hidden": false,
+  "diffuse": [
+   1.0,
+   1.0,
+   1.0,
+   0.0
+  ],
+  "color": null
+ },
+ {
+  "name": "Lucrehulk_M015",
+  "mesh": "Engine Section",
+  "shader": "MeshBumpColorize.fx",
+  "base": "Lucrehulk_Consortium_Lucrehulk_Engine_Section",
+  "normal": "Lucrehulk_Consortium_Lucrehulk_Engine_Section_B",
+  "hidden": false,
+  "diffuse": [
+   1.0,
+   1.0,
+   1.0,
+   0.0
+  ],
+  "color": null
+ },
+ {
+  "name": "Lucrehulk_M016",
+  "mesh": "Core Ship Shadow",
+  "shader": "MeshShadowVolume.fx",
+  "base": null,
+  "normal": null,
+  "hidden": true,
+  "diffuse": null,
+  "color": null
+ },
+ {
+  "name": "Lucrehulk_M017",
+  "mesh": "Engine Section Shadow",
+  "shader": "MeshShadowVolume.fx",
+  "base": null,
+  "normal": null,
+  "hidden": true,
+  "diffuse": null,
+  "color": null
+ },
+ {
+  "name": "Lucrehulk_M018",
+  "mesh": "Cargo_Hull_Large",
+  "shader": "MeshBumpColorize.fx",
+  "base": "Lucrehulk_Consortium_Lucrehulk_Large_Hull_Parts",
+  "normal": "Lucrehulk_Consortium_Lucrehulk_Large_Hull_Parts_B",
+  "hidden": false,
+  "diffuse": [
+   1.0,
+   1.0,
+   1.0,
+   0.0
+  ],
+  "color": null
+ },
+ {
+  "name": "Lucrehulk_M019",
+  "mesh": "Ship Lights",
+  "shader": "MeshAdditive.fx",
+  "base": "Lucrehulk_Consortium_Lucrehulk_Lights",
+  "normal": null,
+  "hidden": false,
+  "diffuse": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   0.0
+  ]
+ },
+ {
+  "name": "Lucrehulk_M020",
+  "mesh": "More lights",
+  "shader": "MeshAdditive.fx",
+  "base": "Lucrehulk_Consortium_Lucrehulk_Lights",
+  "normal": null,
+  "hidden": false,
+  "diffuse": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   0.0
+  ]
+ },
+ {
+  "name": "Lucrehulk_M021",
+  "mesh": "Small Hanger Lights",
+  "shader": "MeshAdditive.fx",
+  "base": "Lucrehulk_BS_Lucrehulk_Core_Ship",
+  "normal": null,
+  "hidden": false,
+  "diffuse": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   0.0
+  ]
+ },
+ {
+  "name": "Lucrehulk_M022",
+  "mesh": "Hanger Entrance Lights",
+  "shader": "MeshAdditive.fx",
+  "base": "Lucrehulk_Consortium_Lucrehulk_Small_Hull_Parts",
+  "normal": null,
+  "hidden": false,
+  "diffuse": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   0.0
+  ]
+ },
+ {
+  "name": "Lucrehulk_M023",
+  "mesh": "Hull Greeble",
+  "shader": "MeshBumpColorize.fx",
+  "base": "Lucrehulk_Consortium_Lucrehulk_Large_Hull_Parts",
+  "normal": "Lucrehulk_Consortium_Lucrehulk_Large_Hull_Parts_B",
+  "hidden": false,
+  "diffuse": [
+   1.0,
+   1.0,
+   1.0,
+   0.0
+  ],
+  "color": null
+ },
+ {
+  "name": "Lucrehulk_M024",
+  "mesh": "Core Greeble",
+  "shader": "MeshBumpColorize.fx",
+  "base": "Lucrehulk_Consortium_Lucrehulk_Large_Hull_Parts",
+  "normal": "Lucrehulk_Consortium_Lucrehulk_Large_Hull_Parts_B",
+  "hidden": false,
+  "diffuse": [
+   1.0,
+   1.0,
+   1.0,
+   0.0
+  ],
+  "color": null
+ },
+ {
+  "name": "Lucrehulk_M025",
+  "mesh": "Hanger_Shields",
+  "shader": "MeshShield.fx",
+  "base": "Lucrehulk_NB_SHIELDBASE",
+  "normal": null,
+  "hidden": false,
+  "diffuse": null,
+  "color": [
+   0.2196078598499298,
+   0.7529412508010864,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "name": "Lucrehulk_M026",
+  "mesh": "Shadow",
+  "shader": "MeshShadowVolume.fx",
+  "base": null,
+  "normal": null,
+  "hidden": true,
+  "diffuse": null,
+  "color": null
+ },
+ {
+  "name": "Lucrehulk_M027",
+  "mesh": "Hanger Entrance Lights.001",
+  "shader": "MeshAdditive.fx",
+  "base": "Lucrehulk_Consortium_Lucrehulk_Small_Hull_Parts",
+  "normal": null,
+  "hidden": false,
+  "diffuse": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   0.0
+  ]
+ },
+ {
+  "name": "Lucrehulk_M028",
+  "mesh": "Hull Greeble Shadow",
+  "shader": "MeshShadowVolume.fx",
+  "base": null,
+  "normal": null,
+  "hidden": true,
+  "diffuse": null,
+  "color": null
+ },
+ {
+  "name": "Lucrehulk_M029",
+  "mesh": "Core Greeble Shadow",
+  "shader": "MeshShadowVolume.fx",
+  "base": null,
+  "normal": null,
+  "hidden": true,
+  "diffuse": null,
+  "color": null
+ },
+ {
+  "name": "Lucrehulk_M030",
+  "mesh": "Plane01",
+  "shader": "MeshAdditive.fx",
+  "base": "Lucrehulk_glow_blue",
+  "normal": null,
+  "hidden": false,
+  "diffuse": null,
+  "color": [
+   0.5803921818733215,
+   0.8549020290374756,
+   1.0,
+   0.0
+  ]
+ },
+ {
+  "name": "Lucrehulk_M031",
+  "mesh": "Plane02",
+  "shader": "MeshAdditive.fx",
+  "base": "Lucrehulk_glow_blue",
+  "normal": null,
+  "hidden": false,
+  "diffuse": null,
+  "color": [
+   0.5803921818733215,
+   0.8549020290374756,
+   1.0,
+   0.0
+  ]
+ },
+ {
+  "name": "Lucrehulk_M032",
+  "mesh": "LensEffect_Big04",
+  "shader": "MeshAdditive.fx",
+  "base": "Lucrehulk_P_ISD_ENG",
+  "normal": null,
+  "hidden": false,
+  "diffuse": null,
+  "color": [
+   0.6235294342041016,
+   0.6039215922355652,
+   0.6549019813537598,
+   0.0
+  ]
+ },
+ {
+  "name": "Lucrehulk_M033",
+  "mesh": "LensEffect_Big05",
+  "shader": "MeshAdditive.fx",
+  "base": "Lucrehulk_P_ISD_ENG",
+  "normal": null,
+  "hidden": false,
+  "diffuse": null,
+  "color": [
+   0.6235294342041016,
+   0.6039215922355652,
+   0.6549019813537598,
+   0.0
+  ]
+ },
+ {
+  "name": "Lucrehulk_M034",
+  "mesh": "LensEffect_Small10",
+  "shader": "MeshAdditive.fx",
+  "base": "Lucrehulk_P_ISD_ENG",
+  "normal": null,
+  "hidden": false,
+  "diffuse": null,
+  "color": [
+   0.9686275124549866,
+   0.48235297203063965,
+   1.0,
+   0.0
+  ]
+ },
+ {
+  "name": "Lucrehulk_M035",
+  "mesh": "LensEffect_Small11",
+  "shader": "MeshAdditive.fx",
+  "base": "Lucrehulk_P_ISD_ENG",
+  "normal": null,
+  "hidden": false,
+  "diffuse": null,
+  "color": [
+   0.9686275124549866,
+   0.48235297203063965,
+   1.0,
+   0.0
+  ]
+ },
+ {
+  "name": "Lucrehulk_M036",
+  "mesh": "LensEffect_Big02",
+  "shader": "MeshAdditive.fx",
+  "base": "Lucrehulk_P_ISD_ENG",
+  "normal": null,
+  "hidden": false,
+  "diffuse": null,
+  "color": [
+   0.6235294342041016,
+   0.6039215922355652,
+   0.6549019813537598,
+   0.0
+  ]
+ },
+ {
+  "name": "Lucrehulk_M037",
+  "mesh": "LensEffect_Big03",
+  "shader": "MeshAdditive.fx",
+  "base": "Lucrehulk_P_ISD_ENG",
+  "normal": null,
+  "hidden": false,
+  "diffuse": null,
+  "color": [
+   0.6235294342041016,
+   0.6039215922355652,
+   0.6549019813537598,
+   0.0
+  ]
+ },
+ {
+  "name": "Lucrehulk_M038",
+  "mesh": "LensEffect_Small",
+  "shader": "MeshAdditive.fx",
+  "base": "Lucrehulk_P_ISD_ENG",
+  "normal": null,
+  "hidden": false,
+  "diffuse": null,
+  "color": [
+   0.9686275124549866,
+   0.48235297203063965,
+   1.0,
+   0.0
+  ]
+ },
+ {
+  "name": "Lucrehulk_M039",
+  "mesh": "LensEffect_Small01",
+  "shader": "MeshAdditive.fx",
+  "base": "Lucrehulk_P_ISD_ENG",
+  "normal": null,
+  "hidden": false,
+  "diffuse": null,
+  "color": [
+   0.9686275124549866,
+   0.48235297203063965,
+   1.0,
+   0.0
+  ]
+ },
+ {
+  "name": "Lucrehulk_M040",
+  "mesh": "LensEffect_Small02",
+  "shader": "MeshAdditive.fx",
+  "base": "Lucrehulk_P_ISD_ENG",
+  "normal": null,
+  "hidden": false,
+  "diffuse": null,
+  "color": [
+   0.9686275124549866,
+   0.48235297203063965,
+   1.0,
+   0.0
+  ]
+ },
+ {
+  "name": "Lucrehulk_M041",
+  "mesh": "LensEffect_Small03",
+  "shader": "MeshAdditive.fx",
+  "base": "Lucrehulk_P_ISD_ENG",
+  "normal": null,
+  "hidden": false,
+  "diffuse": null,
+  "color": [
+   0.9686275124549866,
+   0.48235297203063965,
+   1.0,
+   0.0
+  ]
+ },
+ {
+  "name": "Lucrehulk_M042",
+  "mesh": "LensEffect_Small04",
+  "shader": "MeshAdditive.fx",
+  "base": "Lucrehulk_P_ISD_ENG",
+  "normal": null,
+  "hidden": false,
+  "diffuse": null,
+  "color": [
+   0.9686275124549866,
+   0.48235297203063965,
+   1.0,
+   0.0
+  ]
+ },
+ {
+  "name": "Lucrehulk_M043",
+  "mesh": "LensEffect_Small05",
+  "shader": "MeshAdditive.fx",
+  "base": "Lucrehulk_P_ISD_ENG",
+  "normal": null,
+  "hidden": false,
+  "diffuse": null,
+  "color": [
+   0.9686275124549866,
+   0.48235297203063965,
+   1.0,
+   0.0
+  ]
+ },
+ {
+  "name": "Lucrehulk_M044",
+  "mesh": "LensEffect_Small06",
+  "shader": "MeshAdditive.fx",
+  "base": "Lucrehulk_P_ISD_ENG",
+  "normal": null,
+  "hidden": false,
+  "diffuse": null,
+  "color": [
+   0.9686275124549866,
+   0.48235297203063965,
+   1.0,
+   0.0
+  ]
+ },
+ {
+  "name": "Lucrehulk_M045",
+  "mesh": "LensEffect_Small07",
+  "shader": "MeshAdditive.fx",
+  "base": "Lucrehulk_P_ISD_ENG",
+  "normal": null,
+  "hidden": false,
+  "diffuse": null,
+  "color": [
+   0.9686275124549866,
+   0.48235297203063965,
+   1.0,
+   0.0
+  ]
+ },
+ {
+  "name": "Lucrehulk_M046",
+  "mesh": "LensEffect_Big",
+  "shader": "MeshAdditive.fx",
+  "base": "Lucrehulk_P_ISD_ENG",
+  "normal": null,
+  "hidden": false,
+  "diffuse": null,
+  "color": [
+   0.6235294342041016,
+   0.6039215922355652,
+   0.6549019813537598,
+   0.0
+  ]
+ },
+ {
+  "name": "Lucrehulk_M047",
+  "mesh": "LensEffect_Big01",
+  "shader": "MeshAdditive.fx",
+  "base": "Lucrehulk_P_ISD_ENG",
+  "normal": null,
+  "hidden": false,
+  "diffuse": null,
+  "color": [
+   0.6235294342041016,
+   0.6039215922355652,
+   0.6549019813537598,
+   0.0
+  ]
+ },
+ {
+  "name": "Lucrehulk_M048",
+  "mesh": "LensEffect_Small08",
+  "shader": "MeshAdditive.fx",
+  "base": "Lucrehulk_P_ISD_ENG",
+  "normal": null,
+  "hidden": false,
+  "diffuse": null,
+  "color": [
+   0.9686275124549866,
+   0.48235297203063965,
+   1.0,
+   0.0
+  ]
+ },
+ {
+  "name": "Lucrehulk_M049",
+  "mesh": "LensEffect_Small09",
+  "shader": "MeshAdditive.fx",
+  "base": "Lucrehulk_P_ISD_ENG",
+  "normal": null,
+  "hidden": false,
+  "diffuse": null,
+  "color": [
+   0.9686275124549866,
+   0.48235297203063965,
+   1.0,
+   0.0
+  ]
+ },
+ {
+  "name": "Lucrehulk_M050",
+  "mesh": "Cargo_Hull_Large_Shadow",
+  "shader": "MeshShadowVolume.fx",
+  "base": null,
+  "normal": null,
+  "hidden": true,
+  "diffuse": null,
+  "color": null
+ },
+ {
+  "name": "Lucrehulk_M051",
+  "mesh": "Cargo Hull Small Shadow",
+  "shader": "MeshShadowVolume.fx",
+  "base": null,
+  "normal": null,
+  "hidden": true,
+  "diffuse": null,
+  "color": null
+ }
+]

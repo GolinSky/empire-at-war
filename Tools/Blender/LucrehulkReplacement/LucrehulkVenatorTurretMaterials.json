@@ -1,0 +1,92 @@
+[
+ {
+  "name": "LucrehulkVenatorTurret_M004",
+  "mesh": "Barrels",
+  "shader": "MeshBumpSpecGlowColorize.fx",
+  "base": "LucrehulkVenatorTurret_IMP_VENATOR_HULL_diff",
+  "normal": "LucrehulkVenatorTurret_IMP_VENATOR_HULL_norm",
+  "hidden": false,
+  "diffuse": [
+   1.0,
+   1.0,
+   1.0,
+   0.0
+  ],
+  "color": null
+ },
+ {
+  "name": "LucrehulkVenatorTurret_M005",
+  "mesh": "Lightmesh",
+  "shader": "MeshAdditive.fx",
+  "base": "LucrehulkVenatorTurret_Venatorlightingmap",
+  "normal": null,
+  "hidden": false,
+  "diffuse": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "name": "LucrehulkVenatorTurret_M006",
+  "mesh": "Extras",
+  "shader": "MeshBumpSpecGlowColorize.fx",
+  "base": "LucrehulkVenatorTurret_IMP_VENATOR_HULL_diff",
+  "normal": "LucrehulkVenatorTurret_IMP_VENATOR_HULL_norm",
+  "hidden": false,
+  "diffuse": [
+   1.0,
+   1.0,
+   1.0,
+   0.0
+  ],
+  "color": null
+ },
+ {
+  "name": "LucrehulkVenatorTurret_M007",
+  "mesh": "Turret Pad",
+  "shader": "MeshBumpSpecGlowColorize.fx",
+  "base": "LucrehulkVenatorTurret_IMP_VENATOR_HULL_diff",
+  "normal": "LucrehulkVenatorTurret_IMP_VENATOR_HULL_norm",
+  "hidden": false,
+  "diffuse": [
+   1.0,
+   1.0,
+   1.0,
+   0.0
+  ],
+  "color": null
+ },
+ {
+  "name": "LucrehulkVenatorTurret_M008",
+  "mesh": "Extras 2",
+  "shader": "MeshBumpSpecGlowColorize.fx",
+  "base": "LucrehulkVenatorTurret_IMP_VENATOR_HULL_diff",
+  "normal": "LucrehulkVenatorTurret_IMP_VENATOR_HULL_norm",
+  "hidden": false,
+  "diffuse": [
+   1.0,
+   1.0,
+   1.0,
+   0.0
+  ],
+  "color": null
+ },
+ {
+  "name": "LucrehulkVenatorTurret_M009",
+  "mesh": "Turret",
+  "shader": "MeshBumpSpecGlowColorize.fx",
+  "base": "LucrehulkVenatorTurret_IMP_VENATOR_HULL_diff",
+  "normal": "LucrehulkVenatorTurret_IMP_VENATOR_HULL_norm",
+  "hidden": false,
+  "diffuse": [
+   1.0,
+   1.0,
+   1.0,
+   0.0
+  ],
+  "color": null
+ }
+]

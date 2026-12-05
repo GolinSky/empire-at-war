@@ -1,0 +1,270 @@
+fileFormatVersion: 2
+guid: 2f28795318002624dac0abbb9a475518
+ModelImporter:
+  serializedVersion: 24200
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lucrehulk_M013
+    second: {fileID: 2100000, guid: 7b4374c762c6e1a48b907f71305a8329, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lucrehulk_M014
+    second: {fileID: 2100000, guid: acfe46d00032ddf4b85f9f8f4328c7f1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lucrehulk_M015
+    second: {fileID: 2100000, guid: 045404fd602417240b0d191deda64f82, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lucrehulk_M018
+    second: {fileID: 2100000, guid: 9e58051f445c458429a43325f803549e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lucrehulk_M019
+    second: {fileID: 2100000, guid: acbcc765e93db0642a3715e330efaf77, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lucrehulk_M020
+    second: {fileID: 2100000, guid: 9b992b7db6b4d2948a11c7dc9d9f33c4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lucrehulk_M021
+    second: {fileID: 2100000, guid: 210d4956342bc43478c0aee1e9881d0e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lucrehulk_M022
+    second: {fileID: 2100000, guid: 45f703055a9a2f54581c891f2568cbe0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lucrehulk_M023
+    second: {fileID: 2100000, guid: 7cebfb404deaa034e9151f80e166ae5c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lucrehulk_M024
+    second: {fileID: 2100000, guid: ade701cfe5d59484e9aa09abe48b2c4d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lucrehulk_M025
+    second: {fileID: 2100000, guid: b314e806a99df3749a6a54fe66cad7ee, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lucrehulk_M027
+    second: {fileID: 2100000, guid: d44c7db1d1e10a04eb9dde1e8a2c5f2c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lucrehulk_M030
+    second: {fileID: 2100000, guid: 34e306d21157c9a468ee12b8ec627e72, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lucrehulk_M031
+    second: {fileID: 2100000, guid: 3b95f22877cd07d4bbb9b8ad66356891, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lucrehulk_M032
+    second: {fileID: 2100000, guid: 6bcff2a905887244e9c58e7cd4933d4d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lucrehulk_M033
+    second: {fileID: 2100000, guid: 18b2f577ae194784b8eed4208f045c34, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lucrehulk_M034
+    second: {fileID: 2100000, guid: 87d45f96900b50845bdf4e1df52dad96, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lucrehulk_M035
+    second: {fileID: 2100000, guid: 43e9c09ddf22752488bf631ede9d6361, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lucrehulk_M036
+    second: {fileID: 2100000, guid: 7d0e62d751fb42f43baa170f9a23104b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lucrehulk_M037
+    second: {fileID: 2100000, guid: b1abb8f7e89a51243ad1951ed138233b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lucrehulk_M038
+    second: {fileID: 2100000, guid: be6ea2e71eb507e4ba12ea6c7e2548b4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lucrehulk_M039
+    second: {fileID: 2100000, guid: f988e3f7afefc4d4ca47d9e9bf90c9e6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lucrehulk_M040
+    second: {fileID: 2100000, guid: bbb1fd9b2afcb3943998f050fab95ebf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lucrehulk_M041
+    second: {fileID: 2100000, guid: 809374f45fe7472419655a3b4406743b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lucrehulk_M042
+    second: {fileID: 2100000, guid: ab78506fc668f7a48995e92570d3adaf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lucrehulk_M043
+    second: {fileID: 2100000, guid: 45ffc40a942ccae44bccdbaef6643236, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lucrehulk_M044
+    second: {fileID: 2100000, guid: bdc0729ad145abc4e9af7d8749e64289, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lucrehulk_M045
+    second: {fileID: 2100000, guid: ed421ee6bbe979c4b81b879a909188f5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lucrehulk_M046
+    second: {fileID: 2100000, guid: 8fcd0ff9d0056634584a0315ea6de532, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lucrehulk_M047
+    second: {fileID: 2100000, guid: 37f93c8a5c16a054b9d2532cd29893e7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lucrehulk_M048
+    second: {fileID: 2100000, guid: e7dcd748f1c781241824cd7393700373, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lucrehulk_M049
+    second: {fileID: 2100000, guid: 9bfb965258938884ca336bf139068c19, type: 2}
+  materials:
+    materialImportMode: 1
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 1
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 0.02
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 1
+    importLights: 1
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 0
+    bakeAxisConversion: 0
+    preserveHierarchy: 1
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 0
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 0.0002
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
