@@ -173,7 +173,7 @@ namespace EmpireAtWar.Battle.Combat
             return false;
         }
 
-        internal float GetFiringTurnAngle(IEntity target, Vector3 pivot, float? targetBearing,
+        internal float GetFiringTurnAngle(IEntity target, Vector3 pivot, float? targetBearing, float? preferredTurn,
             List<WeaponHardPoint> hardPoints, CombatModifiers modifiers, WeaponTargets targets)
         {
             if (modifiers.IsIonDisabled || modifiers.IsCloaked || target.IsCloaked()) return 0f;
@@ -199,7 +199,7 @@ namespace EmpireAtWar.Battle.Combat
                     mount.MaxAttackDistance, mount.MinYaw, mount.MaxYaw, _facingWeights[i], mount.IsMainBattery);
             }
 
-            return _facingSolver.FindTurn(out _, targetBearing);
+            return _facingSolver.FindTurn(out _, targetBearing, preferredTurn);
         }
 
         private static void CollectFacingTargets(IEntity target, IHealthModelObserver health, List<Vector3> positions,

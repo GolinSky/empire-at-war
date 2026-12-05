@@ -443,8 +443,9 @@ namespace EmpireAtWar.Battle.Combat
         public bool CanEngageMainWeapon(ShipClass targetClass, Vector3 position) =>
             _reach.CanEngageMainWeapon(hardPoints, targetClass, position);
 
-        public float GetFiringTurnAngle(IEntity target, Vector3 pivot, float? targetBearing = null) =>
-            _reach.GetFiringTurnAngle(target, pivot, targetBearing, hardPoints, _modifiers, _targets);
+        public float GetFiringTurnAngle(IEntity target, Vector3 pivot, float? targetBearing = null,
+            float? preferredTurn = null) =>
+            _reach.GetFiringTurnAngle(target, pivot, targetBearing, preferredTurn, hardPoints, _modifiers, _targets);
 
         public void ResetTarget()
         {

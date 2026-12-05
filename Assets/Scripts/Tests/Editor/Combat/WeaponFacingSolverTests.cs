@@ -121,6 +121,77 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        // 1 copy → managed sweep; 9 copies → 162 pairs → Burst sweep.
+        [TestCase(1)]
+        [TestCase(9)]
+        public void EqualBroadsidesKeepThePreviouslySolvedSide(int copies)
+        {
+            using var solver = new WeaponFacingSolver();
+            AddMirroredBroadsides(solver, copies, starboardWeight: 1, portWeight: 1);
+            float free = solver.FindTurn(out int freeScore);
+            Assume.That(freeScore, Is.GreaterThan(0));
+
+            float preferred = -Mathf.Sign(free) * 90f;
+            float turn = solver.FindTurn(out int score, preferredTurn: preferred);
+
+            Assert.That(turn, Is.EqualTo(preferred), "An equal other broadside is no reason to swing the hull.");
+            Assert.That(score, Is.EqualTo(freeScore));
+        }
+
+        [Test]
+        public void ClearlyBetterBroadsideReplacesThePreviouslySolvedSide()
+        {
+            using var solver = new WeaponFacingSolver();
+            AddMirroredBroadsides(solver, 1, starboardWeight: 1, portWeight: 10);
+
+            float turn = solver.FindTurn(out int score, preferredTurn: -90f);
+
+            Assert.That(turn, Is.InRange(80f, 100f));
+            Assert.That(score, Is.EqualTo(10));
+        }
+
+        [Test]
+        public void PreviouslySolvedFacingThatNoLongerFiresIsDropped()
+        {
+            using var solver = new WeaponFacingSolver();
+            solver.AddTarget(Vector3.forward * 100f);
+            // Only the starboard battery: it bears with the hull turned left (target abeam to starboard).
+            solver.AddMount(Vector3.zero, Quaternion.identity, 150f, 80f, 100f, 1, mainBattery: false);
+
+            float turn = solver.FindTurn(out int score, preferredTurn: 90f);
+
+            Assert.That(turn, Is.InRange(-100f, -80f));
+            Assert.That(score, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void PreviouslySolvedFacingOutsideTheMainBatterySectorIsDropped()
+        {
+            using var solver = new WeaponFacingSolver();
+            solver.AddTarget(Vector3.forward * 100f);
+            solver.AddMount(Vector3.zero, Quaternion.identity, 150f, -180f, 180f, 1, mainBattery: true);
+
+            float turn = solver.FindTurn(out int score, targetBearing: 0f, preferredTurn: 60f);
+
+            Assert.That(Mathf.Abs(turn), Is.LessThanOrEqualTo(WeaponFacingSolver.MAIN_BATTERY_SECTOR_DEGREES),
+                "Main batteries keep the bow on the target.");
+            Assert.That(score, Is.EqualTo(1));
+        }
+
+        // Starboard arc 80..100° bears after a left turn of 80–100°; port arc -100..-80° after a right turn.
+        private static void AddMirroredBroadsides(WeaponFacingSolver solver, int copies, int starboardWeight,
+            int portWeight)
+        {
+            for (int i = 0; i < copies; i++) solver.AddTarget(Vector3.forward * (100f + i));
+            for (int i = 0; i < copies; i++)
+            {
+                solver.AddMount(Vector3.zero, Quaternion.identity, 150f, 80f, 100f, starboardWeight,
+                    mainBattery: false);
+                solver.AddMount(Vector3.zero, Quaternion.identity, 150f, -100f, -80f, portWeight,
+                    mainBattery: false);
+            }
+        }
+
         [TestCase(257)]
         [TestCase(1031)]
         public void SeededLayoutsPreserveReferenceTurnAndScore(int seed)

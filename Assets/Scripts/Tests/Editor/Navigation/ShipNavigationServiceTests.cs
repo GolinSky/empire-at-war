@@ -1666,7 +1666,8 @@ namespace EmpireAtWar.Tests.Movement
         {
             private readonly float _reach;
             public GunReach(float reach) => _reach = reach;
-            public float GetFiringTurnAngle(IEntity target, Vector3 pivot, float? targetBearing = null) =>
+            public float GetFiringTurnAngle(IEntity target, Vector3 pivot, float? targetBearing = null,
+                float? preferredTurn = null) =>
                 targetBearing.GetValueOrDefault();
             public bool IsWithinReach(float distance, float contactDistance, ShipClass targetClass) =>
                 distance <= _reach;

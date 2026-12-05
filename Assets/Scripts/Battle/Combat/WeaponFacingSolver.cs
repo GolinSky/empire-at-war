@@ -92,7 +92,7 @@ namespace EmpireAtWar.Battle.Combat
 
         public float FindTurn() => FindTurn(out _);
 
-        internal float FindTurn(out int score, float? targetBearing = null)
+        internal float FindTurn(out int score, float? targetBearing = null, float? preferredTurn = null)
         {
             _preparedHeadings = 0;
             if (_mainBatteries.Count == 0 && _secondaryBatteries.Count == 0)
@@ -108,17 +108,18 @@ namespace EmpireAtWar.Battle.Combat
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             using (_mainMarker.Auto(_mainBatteries.Count, _targets.Count))
 #endif
-                turn = FindTurn(_mainBatteries, targetBearing, MAIN_BATTERY_SECTOR_DEGREES, out score);
+                turn = FindTurn(_mainBatteries, targetBearing, MAIN_BATTERY_SECTOR_DEGREES, preferredTurn, out score);
             if (score > 0) return turn;
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             using (_secondaryMarker.Auto(_secondaryBatteries.Count, _targets.Count))
 #endif
-                turn = FindTurn(_secondaryBatteries, targetBearing, SECONDARY_SECTOR_DEGREES, out score);
+                turn = FindTurn(_secondaryBatteries, targetBearing, SECONDARY_SECTOR_DEGREES, preferredTurn, out score);
             return score > 0 ? turn : targetBearing.GetValueOrDefault();
         }
 
-        private float FindTurn(List<Mount> mounts, float? targetBearing, float sectorHalfAngle, out int bestScore)
+        private float FindTurn(List<Mount> mounts, float? targetBearing, float sectorHalfAngle, float? preferredTurn,
+            out int bestScore)
         {
             bestScore = 0;
             if (mounts.Count == 0) return 0f;
@@ -130,6 +131,8 @@ namespace EmpireAtWar.Battle.Combat
             if (_reachableTargets.Count >= BURST_PAIR_THRESHOLD)
             {
                 bestTurn = FindTurnBurst(mounts, maximumScore, targetBearing, sectorHalfAngle, out bestScore);
+                bestTurn = KeepPreferredHeading(mounts, maximumScore, targetBearing, sectorHalfAngle, preferredTurn,
+                    bestTurn, ref bestScore);
                 return KeepCurrentHeading(mounts, maximumScore, targetBearing, sectorHalfAngle, bestTurn,
                     ref bestScore);
             }
@@ -157,8 +160,61 @@ namespace EmpireAtWar.Battle.Combat
             using (_sweepMarker.Auto(Mathf.Min(step + 1, HEADING_COUNT), _aimChecks,
                        step < HEADING_COUNT - 1 ? 1 : 0)) { }
 #endif
+            bestTurn = KeepPreferredHeading(mounts, maximumScore, targetBearing, sectorHalfAngle, preferredTurn,
+                bestTurn, ref bestScore);
             return KeepCurrentHeading(mounts, maximumScore, targetBearing, sectorHalfAngle, bestTurn,
                 ref bestScore);
+        }
+
+        /// <summary>
+        /// Sticky solve: the facing the previous solve on the same target chose wins over another best facing while it
+        /// still fires, stays inside the pass's sector and the best gains less than <see cref="FACING_SCORE_MARGIN"/>
+        /// of the battery's weight. Without it a long hull holding at the edge of reach swung from one broadside to
+        /// the other as single mounts crossed the range line (battle 2026-12-04: a Mediator turned -92°, +98°, -70°,
+        /// +126° in 8 s on one target).
+        /// </summary>
+        private float KeepPreferredHeading(List<Mount> mounts, int maximumScore, float? targetBearing,
+            float sectorHalfAngle, float? preferredTurn, float bestTurn, ref int bestScore)
+        {
+            if (!preferredTurn.HasValue)
+            {
+                return bestTurn;
+            }
+            int step = GetStep(preferredTurn.Value);
+            // The exact preferred turn, not its 2° sample: repeated solves must not creep the facing.
+            if (WeaponFacingSweepJob.GetTurn(step) == bestTurn)
+            {
+                return bestScore > 0 ? preferredTurn.Value : bestTurn;
+            }
+            if (targetBearing.HasValue &&
+                !WeaponFacingSweepJob.KeepsTargetAhead(step, targetBearing.Value, sectorHalfAngle))
+            {
+                return bestTurn;
+            }
+            int preferredScore = Score(mounts, step, reuseRotation: false);
+            int margin = Mathf.Max(1, Mathf.CeilToInt(maximumScore * FACING_SCORE_MARGIN));
+            if (preferredScore <= 0 || bestScore - preferredScore >= margin)
+            {
+                return bestTurn;
+            }
+            bestScore = preferredScore;
+            return preferredTurn.Value;
+        }
+
+        // Inverse of WeaponFacingSweepJob.GetTurn: the sampled heading nearest to the turn.
+        private static int GetStep(float turn)
+        {
+            int sampled = Mathf.RoundToInt(Mathf.DeltaAngle(0f, turn) / WeaponFacingSweepJob.TURN_STEP) *
+                          WeaponFacingSweepJob.TURN_STEP;
+            if (sampled <= -180)
+            {
+                sampled = 180;
+            }
+            if (sampled == 0)
+            {
+                return 0;
+            }
+            return sampled > 0 ? sampled - 1 : -sampled;
         }
 
         /// <summary>

@@ -549,6 +549,11 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
         private void SolveFacing(IEntity target, Vector3 bearing, int reason)
         {
+            // Reasons 2 (aged out) and 3 (bearing moved) re-solve the same target: the solver keeps the last solved
+            // facing unless another fires clearly more, so a big hull at the reach edge stops swinging side to side.
+            float? preferredTurn = reason >= 2 && _hasSolvedFacing && !_isBowOnFacing && _solvedTargetId == target.Id
+                ? Vector3.SignedAngle(transform.forward, _solvedFacing, Vector3.up)
+                : (float?)null;
             float turn;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             using (BattleProfilerMarkers.ShipFacingSolve.Auto())
@@ -556,7 +561,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
 #endif
                 turn = _weaponFacing.GetFiringTurnAngle(target, transform.position,
                     bearing.sqrMagnitude > Mathf.Epsilon
-                        ? Vector3.SignedAngle(transform.forward, bearing, Vector3.up) : (float?)null);
+                        ? Vector3.SignedAngle(transform.forward, bearing, Vector3.up) : (float?)null,
+                    preferredTurn);
             _solvedFacing = Quaternion.AngleAxis(turn, Vector3.up) * transform.forward;
             // Reasons 2 (aged out) and 3 (bearing moved) re-solve the same target: its bow-on choice is sticky.
             bool wasBowOn = reason >= 2 && _isBowOnFacing;
