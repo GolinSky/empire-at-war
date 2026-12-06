@@ -72,7 +72,7 @@ Material:
     - _TeamMaskStrength: 1
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
-    - _EmissionColor: {r: 2.29, g: 2.29, b: 2.29, a: 1}
+    - _EmissionColor: {r: 2.86, g: 2.86, b: 2.86, a: 1}
     - _HullMarkingInk: {r: 1, g: 1, b: 1, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
