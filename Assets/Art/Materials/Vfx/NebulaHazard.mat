@@ -27,43 +27,17 @@ Material:
         m_Texture: {fileID: 2800000, guid: 0daa0e140ec88e44a84af8c182d9e984, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
-    - _Distance:
-        m_Texture: {fileID: 0}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
-    - _Noise:
-        m_Texture: {fileID: 2800000, guid: 735fa15d82b717f469685568e1b55e87, type: 3}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
-    - _WarpNoise:
-        m_Texture: {fileID: 2800000, guid: db2a361b95b735e44a73a2b7df3fa2f9, type: 3}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _Distortion: 25
     - _EdgeSoftness: 1.2
-    - _Feather: 28
-    - _FlashMultiplier: 1
-    - _Inset: 0
     - _Intensity: 1.5
-    - _Ion: 0
-    - _LayerOpacity: 1
-    - _NoiseOffset: 0
-    - _NoiseScale: 0.004
     - _Saturation: 0.75
-    - _Softness: 1
     - _SpatialFrequency: 0.002
-    - _Speed: 0.018
-    - _Stretch: 0.35
     - _TemporalFrequency: 0.05
-    - _WispReach: 100
     m_Colors:
-    - _AccentColor: {r: 0.95, g: 0.45, b: 0.75, a: 1}
-    - _BaseColor: {r: 0.58, g: 0.26, b: 0.8, a: 0.36}
     - _Flash: {r: 0, g: 0, b: 1, a: 0}
     - _FlashTiming: {r: 0, g: 0, b: 0, a: 0}
-    - _FlowDirection: {r: 1, g: 0, b: 0, a: 0}
     - _ScrollRate: {r: 0.001, g: 0.001, b: 0, a: 0}
     - _Tint: {r: 1, g: 0.7, b: 1.15, a: 1}
   m_BuildTextureStacks: []
