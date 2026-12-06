@@ -56,7 +56,7 @@ verification: "Satellite pad expansion: Unity compile 0 errors; scripted
 | Station distance minimum | 1100 | 1300 | 1500 |
 | Station corner jitter | 180 | 240 | 360 |
 
-- Outer relay count ignores roster size: `ForArchetype` adds only `MapArchetype.AdditionalRelayPairs` + `PlanetMapProfileEntry.AdditionalRelayPairs` (all `0`). Hazards still grow with players.
+- Outer relay count ignores roster size: `ForArchetype` adds only `MapArchetype.AdditionalRelayPairs` + `PlanetMapProfileEntry.AdditionalRelayPairs` (all `0`). Hazard pairs ignore roster size too (2026-12-06): base `HazardCount` + archetype/profile `AdditionalHazardPairs` (all `0`).
 - Distance tuning (2026-11-22, 7 planets × every size/roster × seeds `0,7,19`, both team assignments): failure edges Small main `1700` (legacy edge band), Medium main `1900` (Orbital Ring 6p fairness), Large main `3200` (Orbital Ring 7p fairness), Large spacing `4000` (3-player unmirrored). Shipped values one step below; Small kept `1500` for edge-band margin.
 - Archetype radial candidates start at `clamp(MainDistance / half, 0.4, 0.8)` of half-extent so main-distance rejects are rare.
 

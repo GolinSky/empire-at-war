@@ -54,8 +54,9 @@ namespace EmpireAtWar.Battle.Map
             // Outer relays do not grow with the roster; only explicit archetype or planet pairs add them.
             result.AdditionalZonePairCount = AdditionalZonePairCount +
                 profile.Archetype.AdditionalRelayPairs + profile.AdditionalRelayPairs;
-            result.HazardCount = HazardCount + (Mathf.Max(0, (playerCount - 3) / 2) +
-                profile.Archetype.AdditionalHazardPairs + profile.AdditionalHazardPairs) * 2;
+            // Hazards do not grow with the roster either; only explicit archetype or planet pairs add them.
+            result.HazardCount = HazardCount +
+                (profile.Archetype.AdditionalHazardPairs + profile.AdditionalHazardPairs) * 2;
             if (result.Archetype == MapArchetypeKind.OrbitalRing && result.HazardCount > 0)
                 result.HazardCount++;
             result.FieldThreshold = profile.Archetype.FieldThreshold;
