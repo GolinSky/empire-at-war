@@ -45,7 +45,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _TeamMaskMap:
-        m_Texture: {fileID: 2800000, guid: 1d9abffc37a953546849e22670e43e0d, type: 3}
+        m_Texture: {fileID: 2800000, guid: 0c4e62a6f1abaea48a7d0d0545728d32, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
