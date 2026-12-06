@@ -192,6 +192,14 @@ Detailed art direction: [[TODOs/Features/Space_Hazards_Plan - Visuals|Space Haza
   - Verified by Editor sweeps (no tests run): plain sizes Small/Medium/Large × 2–4p × 30 seeds = 270/270; planet profiles Small/Medium × 2–4p × 3 seeds = 1026/1026; Orbital Ring incl. Large 216/216. Pre-change code: plain Small/Medium 180/180 (thin islands).
   - Centre zone: 0 of all runs. Full maps keep the main relay on the centre, Orbital Ring keeps its storm there → the 30% centre zone never fires. Needs a decision (allow it over the main relay, or drop it).
   - New test `SmallFourPlayer_CrowdedOuterRelayLineStillGeneratesRoundHazards` (not run).
+- 2026-12-06 user decisions: zones over relays, no avoidance, Small = 1 per type:
+  - Placement: `HazardPlacer.Fits` keeps only map bounds + home stations (`ZoneClearance`). Zones may cover the main relay, outer relays, mining points, shortcut walls and the Orbital Ring planet. `PointOfInterestPlacer` dependency removed.
+  - Outer relays: relay-seeking candidates centre on an outer relay with `OUTER_RELAY_CHANCE` 0.5 (else on its main line at 35–65 %).
+  - Centre zone: 30 % chance, over the main relay, Medium/Large only (`allowCenterZone = mapSize != Small`). Orbital Ring storm fixed at 0.13 side.
+  - Small: one mirrored pair = 1 nebula + 1 ion storm (all profiles have `AdditionalHazardPairs` 0). Orbital Ring Small = storm + pair.
+  - Ships: `PathCost` 0 on `Nebula.asset` (was 3) and `IonStorm.asset` (was 8) → no navigation detour (`NavigationHazardRaster`) and no enemy ion-storm avoidance (`EnemyRouteSafety.GetIonCost`). Effects (ability/shield suppression, reinforcement block) unchanged.
+  - Sweeps (no tests run): sizes 270/270 — Small 2 zones, 0 centre, ~60 % of zones on outer relays; Medium centre 14–15/30, Large 8–11/30. Planets Small/Medium/Large 1539/1539, 241 centre zones.
+  - Tests updated: `Hazards_AlwaysFitAndAvoidHomeStationsAcrossRosters` (was `…AvoidGameplayFeatures…`), `Hazards_SitOnAdditionalRelaysOrTheirMainLinesWhenThereIsRoom`.
 - [ ] Move remaining `HazardType.IonStorm` branches (`HazardCloud`, `HazardEntryCue`, editor builders) onto data/material (from Shape Rework).
 - [ ] Measure SDF bake time per map; target `< 20 ms` total on Large (from Shape Rework step 8).
 - Decor ring frame time and 5-sheet overdraw → [[TODOs/Optimization/Battle_FPS_Recovery_Plan]].

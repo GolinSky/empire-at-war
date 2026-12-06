@@ -374,7 +374,7 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void Hazards_PreferMainToAdditionalRelayLinesWhenThereIsRoom()
+        public void Hazards_SitOnAdditionalRelaysOrTheirMainLinesWhenThereIsRoom()
         {
             MapGenerationSettings settings = UnityEngine.Object.Instantiate(_settings);
             try
@@ -397,13 +397,16 @@ namespace EmpireAtWar.Tests.Editor
                 PlayerSlot[] players = CreateRoster(2, FactionType.Separatist, EnemyAiDifficulty.Medium);
                 MapSizeSettings size = settings.GetSize(MapSize.Large);
                 MapStation[] stations = new StationPlacer(settings, _radii).Place(size, players, new Random(11));
-                HazardPlacer placer = new HazardPlacer(settings, new PointOfInterestPlacer(settings, _radii));
-                IReadOnlyList<HazardSpot> spots = placer.Place(size, stations, nodes, Array.Empty<FieldVolume>(), 11);
+                HazardPlacer placer = new HazardPlacer(settings);
+                IReadOnlyList<HazardSpot> spots = placer.Place(size, stations, nodes, false, 11);
                 Assert.That(spots.Count, Is.EqualTo(2));
                 foreach (HazardSpot spot in spots)
                 {
+                    // On the relay itself, or along its line from the main relay (35–65 %).
                     Assert.That(Mathf.Abs(spot.Center.z), Is.LessThan(TOLERANCE));
-                    Assert.That(Mathf.Abs(spot.Center.x), Is.InRange(1050f, 1950f));
+                    float along = Mathf.Abs(spot.Center.x);
+                    Assert.That(Mathf.Abs(along - 3000f) < TOLERANCE || along >= 1050f && along <= 1950f, Is.True,
+                        $"Zone at {spot.Center}");
                 }
             }
             finally
@@ -483,7 +486,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(MapSize.Small)]
         [TestCase(MapSize.Medium)]
         [TestCase(MapSize.Large)]
-        public void Hazards_AlwaysFitAndAvoidGameplayFeaturesAcrossRosters(MapSize mapSize)
+        public void Hazards_AlwaysFitAndAvoidHomeStationsAcrossRosters(MapSize mapSize)
         {
             MapSizeSettings size = _settings.GetSize(mapSize);
             for (int playerCount = 2; playerCount <= 4; playerCount++)
@@ -494,8 +497,9 @@ namespace EmpireAtWar.Tests.Editor
                     string context = $"{mapSize}, {playerCount} players, seed {seed}";
                     MapLayout layout = null;
                     Assert.DoesNotThrow(() => layout = GetLayout(mapSize, players, seed), context);
-                    // Mirrored pairs, plus at most one optional zone on the map centre.
-                    Assert.That(layout.Hazards.Count, Is.InRange(size.HazardCount, size.HazardCount + 1), context);
+                    // Mirrored pairs, plus at most one optional zone on the map centre (never on Small maps).
+                    Assert.That(layout.Hazards.Count, Is.InRange(size.HazardCount,
+                        size.HazardCount + (mapSize == MapSize.Small ? 0 : 1)), context);
                     if (size.HazardCount == 2)
                     {
                         Assert.That(layout.Hazards[0].Data.HazardType, Is.Not.EqualTo(layout.Hazards[1].Data.HazardType), context);
@@ -528,21 +532,10 @@ namespace EmpireAtWar.Tests.Editor
                         Assert.That(band.Bounds.max.z, Is.LessThanOrEqualTo(size.Bounds.Max.y), context);
                         for (int j = i + 1; j < layout.Hazards.Count; j++)
                             Assert.That(spot.GetClearance(layout.Hazards[j].Spot), Is.GreaterThan(0f), context);
+                        // Zones may cover relays, sites and fields; only home stations stay clear.
                         foreach (PlayerSlot player in players)
                             Assert.That(band.Contains(layout.GetStationPosition(player.Id),
                                 _settings.GetStationRadius(player.Faction) + _settings.ZoneClearance, false), Is.False, context);
-                        foreach (ZoneSpot zone in layout.Zones)
-                            Assert.That(band.Contains(zone.Center,
-                                (zone.IsMain ? _radii.MainZone : _radii.Zone) + _settings.ZoneClearance, false), Is.False, context);
-                        foreach (SiteSpot site in layout.Sites)
-                            Assert.That(band.Contains(site.Center, GetSiteRadius(site.Kind), false), Is.False, context);
-                        foreach (AsteroidField field in layout.Fields)
-                        {
-                            foreach (FieldVolume volume in field.Volumes)
-                                Assert.That(band.Contains(volume.Center, volume.Radius, false), Is.False, context);
-                            foreach (AsteroidSpot rock in field.Rocks)
-                                Assert.That(band.Contains(rock.Position, size.FieldCellSize, false), Is.False, context);
-                        }
                     }
                 }
             }

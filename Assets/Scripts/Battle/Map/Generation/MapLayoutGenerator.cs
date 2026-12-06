@@ -31,7 +31,7 @@ namespace EmpireAtWar.Battle.Map
             _pointOfInterestPlacer = new PointOfInterestPlacer(settings, radii);
             _laneNetworkBuilder = new LaneNetworkBuilder(settings);
             _asteroidFieldBuilder = new AsteroidFieldBuilder(settings);
-            _hazardPlacer = new HazardPlacer(settings, _pointOfInterestPlacer);
+            _hazardPlacer = new HazardPlacer(settings);
             _sealedSpaceFiller = new SealedSpaceFiller(settings);
             _freeSatellitePlacer = new FreeSatellitePlacer(settings, _pointOfInterestPlacer);
         }
@@ -156,8 +156,8 @@ namespace EmpireAtWar.Battle.Map
                     fairnessFailures++;
                     continue;
                 }
-                // Shortcut walls first, round hazards in the space they leave: a round zone is narrower than a lane
-                // and cannot stand in for a wall. On crowded Small maps a relay line no wall fits across stays open.
+                // Shortcut walls first: a round zone is narrower than a lane and cannot stand in for one.
+                // On crowded Small maps a relay line no wall fits across stays open.
                 MainLineBlocker blocker = new MainLineBlocker(_settings);
                 List<FieldVolume> reserved = new List<FieldVolume>();
                 if (!size.IsArchetypeLayout &&
@@ -168,7 +168,9 @@ namespace EmpireAtWar.Battle.Map
                     obstacleFailures++;
                     continue;
                 }
-                IReadOnlyList<HazardSpot> spots = _hazardPlacer.Place(size, stations, nodes, reserved, hazardSeed + attempt);
+                // Small maps keep one nebula and one ion storm; larger maps may add a zone over the main relay.
+                IReadOnlyList<HazardSpot> spots = _hazardPlacer.Place(size, stations, nodes, mapSize != MapSize.Small,
+                    hazardSeed + attempt);
                 // The placer may add one optional centre zone on top of the required count.
                 if (_settings.Hazards.Count > 0 && spots.Count < size.HazardCount)
                 {
