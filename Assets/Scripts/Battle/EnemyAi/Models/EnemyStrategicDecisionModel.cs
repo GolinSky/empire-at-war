@@ -60,6 +60,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// Must-spend fleets never pull back and are not held.
         /// </summary>
         public const float ASSAULT_RETRY_SECONDS = 60f;
+        /// <summary>A defense of the team's stations is kept at least this long while a threat to them remains.</summary>
+        public const float DEFENSE_COMMIT_SECONDS = 25f;
+        /// <summary>
+        /// A capture group whose live local rating falls below this pulls back and rejoins the fleet, even when its
+        /// fight started below even (battle 20261206_193905: a 10-ship zone group fought on from 0.82 and lost ~15 ships).
+        /// </summary>
+        public const float CAPTURE_PULL_BACK_ADVANTAGE = 0.8f;
 
         private static readonly EnemyStrategicRule[] _rules =
         {
@@ -284,7 +291,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             // L3: the live rating must agree; the smoothed one lags (2026-11-30: raw 1.13, smoothed 0.27 → 94 s retreat).
             bool disengage = standAndFight && snapshot.CanDisengage && snapshot.StrikePhase == EnemyStrikePhase.Idle &&
                 !snapshot.MustSpend && snapshot.LocalRaw <= profile.RetreatAdvantage;
-            bool losingFight = !disengage && IsLosingFight(snapshot) && snapshot.CanDisengage &&
+            bool losingFight = !disengage &&
+                (IsLosingFight(snapshot) || captureDetachment && IsCaptureFightLost(snapshot)) && snapshot.CanDisengage &&
                 snapshot.StrikePhase == EnemyStrikePhase.Idle && !snapshot.MustSpend;
             if ((disengage || losingFight) && _hasLastState && _lastState == EnemyStrategicState.AssaultBase &&
                 !float.IsNaN(now))
@@ -335,8 +343,12 @@ namespace EmpireAtWar.Battle.EnemyAi
                 EnemyStrategicState.Hold or EnemyStrategicState.RebuildFleet => false,
                 _ => lastStateScore > 0f
             };
+            // Battle 20261206_193905: a defense answering a threat at the team's stations flipped with holds and zone
+            // answers every 1–8 s; it stays while the threat does.
+            float minSeconds = _lastState == EnemyStrategicState.DefendBase && snapshot.BaseThreatRatio > 0f
+                ? DEFENSE_COMMIT_SECONDS : MIN_STATE_SECONDS;
             bool held = _hasLastState && state != _lastState && Bypass == "none" &&
-                !float.IsNaN(now) && StateHeldSeconds < MIN_STATE_SECONDS && lastStillValid;
+                !float.IsNaN(now) && StateHeldSeconds < minSeconds && lastStillValid;
             if (held)
             {
                 BlockedState = state;
@@ -394,6 +406,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         public float AssaultRetrySeconds(float now) =>
             float.IsNaN(now) || float.IsNaN(_assaultFailedAt) ? 0f :
                 Math.Max(0f, ASSAULT_RETRY_SECONDS - (now - _assaultFailedAt));
+
+        /// <summary>A capture group's live local rating is below <see cref="CAPTURE_PULL_BACK_ADVANTAGE"/> in a fight.</summary>
+        public static bool IsCaptureFightLost(EnemyStrategicSnapshot snapshot) =>
+            snapshot.OwnShipCount > 0 && snapshot.HasLocalThreat && IsCaptureFightLost(snapshot.LocalRaw);
+
+        public static bool IsCaptureFightLost(float raw) => !float.IsNaN(raw) && raw < CAPTURE_PULL_BACK_ADVANTAGE;
 
         public static bool IsLosingFight(EnemyStrategicSnapshot snapshot) =>
             snapshot.OwnShipCount > 0 && snapshot.HasLocalThreat &&

@@ -55,27 +55,33 @@ namespace EmpireAtWar.Battle.EnemyAi
                     assemble: false);
                 return;
             }
-            if (_memory.DefenseStation != context.OwnBase)
+            // Only an allied station or platform under threat: the defense forms around it, facing its attacker.
+            GameEntity station = context.DefendedAsset ?? context.OwnBase;
+            if (_memory.DefenseStation != station)
             {
-                _memory.DefenseStation = context.OwnBase;
+                _memory.DefenseStation = station;
                 _defenseThreatRange = 0f;
                 _memory.DefensePoints.Clear();
                 _memory.DefenseTargets.Clear();
                 _memory.DefenseAdvance = 0f;
                 _memory.NoFiringSince = -1f;
             }
-            Vector3 center = context.OwnBase.GetFacade<IEntityTransformFacade>().Transform.position;
-            float stationRadius = context.OwnBase.GetFacade<INavigationFootprintFacade>().NavigationRadius;
+            Vector3 center = station.GetFacade<IEntityTransformFacade>().Transform.position;
+            float stationRadius = station.TryGetFacade(out INavigationFootprintFacade stationBody)
+                ? stationBody.NavigationRadius : 0f;
             GameEntity target = context.DefenseTarget;
             if (target != null && target.TryGetFacade(out IUnitCombatObserverFacade threatCombat))
                 _defenseThreatRange = threatCombat.WeaponRange;
             float leash = stationRadius + Mathf.Max(INTERCEPT_DISTANCE, _defenseThreatRange + 300f);
             EnemyStationPressureTracker pressure = context.StationPressure;
-            Vector3 known = new Vector3(pressure.ThreatX, pressure.ThreatY, pressure.ThreatZ);
+            bool alliedAsset = context.DefendedAsset != null;
+            Vector3 known = alliedAsset && target != null
+                ? target.GetFacade<IEntityTransformFacade>().Transform.position
+                : new Vector3(pressure.ThreatX, pressure.ThreatY, pressure.ThreatZ);
             Vector3 bearing = known - center;
             bearing.y = 0f;
             float gap = bearing.magnitude;
-            bool hasBearing = pressure.HasThreatPosition && gap > 0f;
+            bool hasBearing = (alliedAsset ? target != null : pressure.HasThreatPosition) && gap > 0f;
             if (hasBearing) bearing /= gap;
             // The ships nearest the station answer first; the rest keep their current fight.
             List<IShipEntity> ships = _defenseShips;

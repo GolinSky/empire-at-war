@@ -948,6 +948,48 @@ namespace EmpireAtWar.Tests.Editor
                 Is.EqualTo(EnemyStrategicState.AssaultBase));
         }
 
+        // Battle 20261206_193905: a 10-ship zone group fought on from 0.82 and lost ~15 ships one by one.
+        [Test]
+        public void CaptureGroup_BelowThePullBackRating_RetreatsEvenWhenItStartedBelowEven()
+        {
+            EnemyAiDifficultyProfile profile = EnemyAiDifficultyProfile.Get(EnemyAiDifficulty.UltraHard);
+            float live = (profile.RetreatAdvantage + EnemyStrategicDecisionModel.CAPTURE_PULL_BACK_ADVANTAGE) * 0.5f;
+            EnemyStrategicSnapshot Snapshot(float raw) => new EnemyStrategicSnapshot(
+                BattleVictoryCondition.DestroyEnemyFleet, EnemyAiDifficulty.UltraHard, ownShipCount: 6,
+                enemyShipCount: 8, ownedCapturableZoneCount: 1, fleetAdvantage: 1f, baseThreatRatio: 0f,
+                hasCaptureTarget: true, hasEnemyBaseTarget: true, hasOwnBase: true, localAdvantage: raw,
+                localRaw: raw, hasLocalThreat: true, canDisengage: true, fightStartLocal: raw);
+
+            Assert.That(live, Is.GreaterThan(profile.RetreatAdvantage));
+            Assert.That(new EnemyStrategicDecisionModel().Evaluate(Snapshot(live), captureDetachment: true, now: 0f).State,
+                Is.EqualTo(EnemyStrategicState.RetreatValue));
+            Assert.That(new EnemyStrategicDecisionModel().Evaluate(Snapshot(live), now: 0f).State,
+                Is.Not.EqualTo(EnemyStrategicState.RetreatValue), "The main fleet keeps its own losing-fight rule.");
+            Assert.That(new EnemyStrategicDecisionModel().Evaluate(
+                    Snapshot(EnemyStrategicDecisionModel.CAPTURE_PULL_BACK_ADVANTAGE * 1.2f), captureDetachment: true,
+                    now: 0f).State, Is.Not.EqualTo(EnemyStrategicState.RetreatValue));
+        }
+
+        // Battle 20261206_193905: the defense of an allied station flipped with hold answers every 1–8 s.
+        [Test]
+        public void Defense_StaysWhileTheThreatRemains()
+        {
+            EnemyAiDifficultyProfile profile = EnemyAiDifficultyProfile.Get(EnemyAiDifficulty.UltraHard);
+            EnemyStrategicSnapshot Snapshot(float threat) => new EnemyStrategicSnapshot(
+                BattleVictoryCondition.DestroyEnemyFleet, EnemyAiDifficulty.UltraHard, ownShipCount: 10,
+                enemyShipCount: 10, ownedCapturableZoneCount: 1, fleetAdvantage: 1f, baseThreatRatio: threat,
+                hasCaptureTarget: true, hasEnemyBaseTarget: false, hasOwnBase: true);
+            var model = new EnemyStrategicDecisionModel();
+            float weak = profile.DefenseThreatRatio * 0.9f;
+
+            Assert.That(model.Evaluate(Snapshot(profile.DefenseThreatRatio * 2f), now: 0f).State,
+                Is.EqualTo(EnemyStrategicState.DefendBase));
+            Assert.That(model.Evaluate(Snapshot(weak), now: EnemyStrategicDecisionModel.MIN_STATE_SECONDS + 1f).State,
+                Is.EqualTo(EnemyStrategicState.DefendBase), "A threat still stands: the defense stays.");
+            Assert.That(model.Evaluate(Snapshot(0f), now: EnemyStrategicDecisionModel.DEFENSE_COMMIT_SECONDS + 1f).State,
+                Is.Not.EqualTo(EnemyStrategicState.DefendBase), "No threat left: the defense ends.");
+        }
+
         // Spectator battle 20261205_182225: a losing group took a team request and held instead of pulling back.
         [Test]
         public void PullBack_OnlyALosingOrOutmatchedRetreatDefersATeamRequest()

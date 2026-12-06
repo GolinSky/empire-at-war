@@ -58,6 +58,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         public GameEntity AssaultTarget { get; set; }
         /// <summary>
+        /// The allied station or platform the defense answers when only it, not the own station, is threatened
+        /// (W53 threats); null when the own station is the one to defend.
+        /// </summary>
+        public GameEntity DefendedAsset { get; set; }
+        /// <summary>
         /// P3: last known centre of the enemy fleet the hunt goes for when none of its ships is visible
         /// (<see cref="EnemyFleetTarget"/> is null then). The group attack-moves there.
         /// </summary>
@@ -172,6 +177,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             CaptureBlockingFacility = Live(CaptureBlockingFacility, isGone);
             DefenseTarget = Live(DefenseTarget, isGone);
             AssaultTarget = Live(AssaultTarget, isGone);
+            DefendedAsset = Live(DefendedAsset, isGone);
         }
 
         private static GameEntity Live(GameEntity entity, Predicate<long> isGone) =>

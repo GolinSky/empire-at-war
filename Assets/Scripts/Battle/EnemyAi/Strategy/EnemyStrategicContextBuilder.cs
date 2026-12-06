@@ -127,6 +127,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyTargetFinder _targets;
         private readonly EnemyCapturePlanner _capture;
         private readonly HashSet<long> _stationThreats = new HashSet<long>();
+        private GameEntity _defendedAsset;
         private readonly List<AiWorldSnapshot.Entry> _teamAssets = new List<AiWorldSnapshot.Entry>();
         private readonly EnemyAdvantageSmoother _advantageSmoother = new EnemyAdvantageSmoother();
         public bool CaptureReservedByOtherGroup => _capture.CaptureReservedByOtherGroup;
@@ -859,7 +860,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             float liveLocal = ClampAdvantage(CombatMatchup.Advantage(_group.LocalOwnForce, _group.LocalThreatForce) *
                 GetTradeCorrection(focusEnemy, now));
             Vector3? withdrawPoint = _routeSafety.FindWithdrawPoint(origin, home,
-                EnemyStrategicDecisionModel.IsLosingFight(liveLocal, _localFight.FightStartRaw));
+                EnemyStrategicDecisionModel.IsLosingFight(liveLocal, _localFight.FightStartRaw) ||
+                AssignedZoneId != null && !_group.LocalThreatForce.IsEmpty &&
+                EnemyStrategicDecisionModel.IsCaptureFightLost(liveLocal));
             // W49: a group already retreating keeps the point it retreats to until it gets there.
             bool retreating = _group.GroupScoped && !_stationPressure.HasPressure && IsRetreating(ownShips);
             // A kept point whose route now crosses hostile ground is dropped for a new one (2026-11-28: retreats kept
@@ -1101,7 +1104,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 AssaultTarget = assaultTarget,
                 HuntPoint = huntPoint,
                 AssaultGate = AssaultGate,
-                LocalOrigin = LocalOriginSource
+                LocalOrigin = LocalOriginSource,
+                DefendedAsset = _defendedAsset
             };
         }
 
@@ -1479,8 +1483,12 @@ namespace EmpireAtWar.Battle.EnemyAi
             // Ships rank 0 and 1 count as one class for keeping: a defender stays on the ship it fights.
             if (kept != null && (keptRank < 2 || targetRank == 2)) target = kept;
             GameEntity stationTarget = target;
-            GameEntity assetTarget = AddTeamAssetThreats(ownBase, now);
+            GameEntity assetTarget = AddTeamAssetThreats(ownBase, now, out GameEntity threatenedAsset);
             target ??= assetTarget;
+            // Battle 20261206_193905: with only an ally's station under attack, the defense held four points around the
+            // untouched own station 3,200 away and flipped with the ally answer. It now defends the threatened asset.
+            _defendedAsset = stationTarget == null && assetTarget != null && !_stationPressure.HasPressure
+                ? threatenedAsset : null;
             _defenseTargetId = target == null ? 0 : target.Id;
             if (ownBase == null) _stationPressure.Reset();
             else
@@ -1504,8 +1512,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// station (same reach rule as the station). Returns the one to defend against: the previous pick while it still
         /// threatens with a ship, else a ship attacking an asset, then the nearest ship, then the nearest wing.
         /// </summary>
-        private GameEntity AddTeamAssetThreats(GameEntity ownBase, float now)
+        /// <param name="threatenedAsset">The asset nearest the returned hostile; null with no target.</param>
+        private GameEntity AddTeamAssetThreats(GameEntity ownBase, float now, out GameEntity threatenedAsset)
         {
+            threatenedAsset = null;
             _teamAssets.Clear();
             IReadOnlyList<AiWorldSnapshot.Entry> bases = _worldSnapshot.Bases;
             for (int i = 0; i < bases.Count; i++)
@@ -1527,6 +1537,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (_teamAssets.Count == 0) return null;
             GameEntity target = null;
             GameEntity kept = null;
+            GameEntity targetAsset = null;
+            GameEntity keptAsset = null;
             int targetRank = int.MaxValue;
             int keptRank = int.MaxValue;
             float closest = float.MaxValue;
@@ -1542,6 +1554,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 bool threatens = false;
                 bool attacking = false;
                 float nearest = float.MaxValue;
+                GameEntity nearestAsset = null;
                 foreach (AiWorldSnapshot.Entry asset in _teamAssets)
                 {
                     float assetRadius = asset.Entity.TryGetFacade(out INavigationFootprintFacade footprint)
@@ -1552,7 +1565,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                         !attackingAsset && distance > Mathf.Max(combat.WeaponRange, assetRadius + hostileRadius)) continue;
                     threatens = true;
                     attacking |= attackingAsset;
-                    nearest = Mathf.Min(nearest, distance);
+                    if (distance < nearest)
+                    {
+                        nearest = distance;
+                        nearestAsset = asset.Entity;
+                    }
                 }
                 if (!threatens) continue;
                 _stationThreats.Add(hostile.Id);
@@ -1561,15 +1578,19 @@ namespace EmpireAtWar.Battle.EnemyAi
                 {
                     kept = hostile;
                     keptRank = rank;
+                    keptAsset = nearestAsset;
                 }
                 if (rank < targetRank || rank == targetRank && nearest < closest)
                 {
                     closest = nearest;
                     target = hostile;
                     targetRank = rank;
+                    targetAsset = nearestAsset;
                 }
             }
-            return kept != null && (keptRank < 2 || targetRank == 2) ? kept : target;
+            bool keep = kept != null && (keptRank < 2 || targetRank == 2);
+            threatenedAsset = keep ? keptAsset : targetAsset;
+            return keep ? kept : target;
         }
 
         private bool IsNearTeamStation(Vector3 position)
