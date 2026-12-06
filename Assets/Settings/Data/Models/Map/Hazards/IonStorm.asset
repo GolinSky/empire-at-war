@@ -22,6 +22,6 @@ MonoBehaviour:
   <BlocksReinforcements>k__BackingField: 1
   <ShieldRecoveryDelay>k__BackingField: 2
   <ExitHysteresis>k__BackingField: 10
-  <PathCost>k__BackingField: 8
+  <PathCost>k__BackingField: 0
   <VisualMaterial>k__BackingField: {fileID: 2100000, guid: 6e23a0974cfab9840ab254096a9a9380,
     type: 2}
