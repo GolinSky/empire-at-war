@@ -157,7 +157,21 @@ created: 2026-12-01
 - Applies to every allied station, AI-owned too (hostile AI pairs help each other the same way).
 - Unchanged: `LastStand` and `Turtle` still drop the request.
 
+## Battle Check 2026-12-05 13:24 (home mine, centre)
+- `Loading_20261205_132426`: human + ally Empire (Player2) vs Rebellion Player1/Player3, 33 min, map seed 978817805.
+- Home mine capture: human 36 s; Player3 137 s, Player1 140 s, ally 168 s. Ally `wingAssignment`: target `(977 2742):got0:mine` in every row to 168 s; 6–13 wings on centre mine `(191 191)`, 1 wing per outer zone. Wing groups exist only for the centre and capturable zones; no group covers the home zone. A ship (group 9) got the site at 125 s.
+- Parallel session (same day, uncommitted): `EnemyZoneRules.IsFreeOwnSideMine` + `EnemyZoneAllocator.FREE_MINE_TIER` send the first ship to the home mine. Ships exist from ≈ 50 s; wings from ≈ 14 s.
+- Centre: zone:0 held by the ally 64–1800 s. Hostile count at the centre seen by the enemy AIs: 44–89 units + 10–20 satellites/platforms.
+- Enemy attacks on the centre, never together: Player3 337–388 s (15 ships vs 71), Player1 403–578 s (21 vs 89), Player3 771–879 s (16 vs 69), Player1 1111–1167 s (21 vs 52), Player3 1299–1343 s (11 vs 23), Player1 1699–1706 s. Verdicts between: `Assemble` "force too small", plan `Skip` 122 and 375 rows. `AllyCombined` was planned for zone:1 and zone:2 only (`EnemyZoneRules.SelectPlan`: needs 2 failures + `important`).
+
+## Fix 2026-12-05 (wing to the home mine)
+- [x] `EnemySquadronCaptureAssignments.TryGetFreeMineNear(home, reach, out mine)`: nearest uncontested mine target in reach.
+- [x] `EnemyWingGroupPlanner.AssignHomeMine`: before the groups are assigned, one fighter/interceptor wing (group A's first, else an outer group's) lands on the free mine within `HOME_MINE_REACH` 1200 of the own station. Scout picked from that wing → next free wing takes the mine.
+- [x] Test `HomeMine_IsTheNearestFreeMineInReach_AndOneWingLandsOnIt`; `EnemyAi` 964/964 (includes the parallel session's uncommitted changes). Uncommitted.
+- Not changed: centre joint strike. `EnemyZoneRules.cs` is under edit by the parallel session.
+
 ## Open
+- Centre: plan `AllyCombined` for the centre when one AI alone reads "force too small" and both together gain.
 - Battle check: `allyDefense` rows followed by ally ships within 700 of the human station.
 - Population reserved by unfinished builds vs the 240 purchase cap.
 - Repair platform repeat buys with no placement.

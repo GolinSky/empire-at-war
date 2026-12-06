@@ -1669,6 +1669,7 @@ namespace EmpireAtWar.Tests.Movement
             public float GetFiringTurnAngle(IEntity target, Vector3 pivot, float? targetBearing = null,
                 float? preferredTurn = null) =>
                 targetBearing.GetValueOrDefault();
+            public string DescribeLastFacingSolve() => null;
             public bool IsWithinReach(float distance, float contactDistance, ShipClass targetClass) =>
                 distance <= _reach;
         }

@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
 using System;
@@ -58,6 +59,11 @@ namespace EmpireAtWar.Tests.Editor
             new SerializedReference(typeof(BattleScope), "hardPointExplosion"),
             new SerializedReference(typeof(BattleScope), "hullScorchBlast"),
             new SerializedReference(typeof(BattleScope), "muzzleBlast"),
+            new SerializedReference(typeof(BattleScope), "firingHaze"),
+            new SerializedReference(typeof(FiringHazeVfx), "particles"),
+            new SerializedReference(typeof(BattleMapBuilder), "fieldAmbience"),
+            new SerializedReference(typeof(AsteroidFieldAmbience), "meshFilter"),
+            new SerializedReference(typeof(AsteroidFieldAmbience), "fieldRenderer"),
             new SerializedReference(typeof(BattleScope), "unitExplosionPrefab"),
             new SerializedReference(typeof(BattleScope), "orbitalHitExplosionPrefab"),
             new SerializedReference(typeof(BattleScope), "unitShockwavePrefab"),

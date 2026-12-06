@@ -50,6 +50,7 @@ namespace EmpireAtWar.Battle.Entities.DefendPlatforms
             EntityFeatureBindings.RegisterRadar(builder, Bindings);
             EntityFeatureBindings.RegisterWeapons(builder, Bindings, Data.ComponentData.ShipClass);
             EntityFeatureBindings.RegisterMuzzleBlasts(builder);
+            EntityFeatureBindings.RegisterFiringHaze(builder);
             EntityFeatureBindings.RegisterStationaryCombat(builder);
             EntityFeatureBindings.RegisterFog(builder, Bindings, !LocalPlayer.IsFriendly(Owner));
             EntityFeatureBindings.RegisterStructureVision(builder);

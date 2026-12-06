@@ -56,6 +56,7 @@ namespace EmpireAtWar.Composition
         [SerializeField] private ExplosionVfx hullScorchBlast;
         [SerializeField] private HullBlastLimits hullBlastLimits = new HullBlastLimits();
         [SerializeField] private ExplosionVfx muzzleBlast;
+        [SerializeField] private FiringHazeVfx firingHaze;
         [SerializeField] private ImpactVfx impactEffectPrefab;
         [SerializeField] private UnitExplosionVfx unitExplosionPrefab;
         [SerializeField] private UnitExplosionVfx orbitalHitExplosionPrefab;
@@ -142,7 +143,7 @@ namespace EmpireAtWar.Composition
             BattleDataRegistrations.Register(builder, Assets);
             builder.Register<LayerService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             HealthRegistrations.RegisterEffectPools(builder, fighterExplosion, hardPointExplosion, hullScorchBlast,
-                hullBlastLimits, muzzleBlast, cameraService.SceneCamera);
+                hullBlastLimits, muzzleBlast, firingHaze, cameraService.SceneCamera);
             builder.Register<SlowTickService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<BattleAreaService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.RegisterComponent(spawnAreaOverlay).AsImplementedInterfaces().AsSelf();

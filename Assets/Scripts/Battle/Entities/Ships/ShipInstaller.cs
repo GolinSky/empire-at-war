@@ -50,6 +50,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             EntityFeatureBindings.RegisterRadar(builder, Bindings);
             EntityFeatureBindings.RegisterWeapons(builder, Bindings, Data.ShipClass);
             EntityFeatureBindings.RegisterMuzzleBlasts(builder);
+            EntityFeatureBindings.RegisterFiringHaze(builder);
             foreach (var weapon in Bindings.Weapons)
             {
                 weapon.ConfigureArtillery(Data.UsesArtilleryStandoff);

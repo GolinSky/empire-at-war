@@ -39,6 +39,11 @@ namespace EmpireAtWar.Battle.Entities.Ships
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         private static readonly ProfilerMarker<int, int, int> _facingTrigger =
             new ProfilerMarker<int, int, int>("Battle.Ship.FacingSolve.Trigger", "Ship type", "Target class", "Reason");
+        // Telemetry only: a solve that moves the solved facing by at least this many degrees is logged.
+        private const float FACING_EVENT_DEGREES = 10f;
+        private const string NO_ANGLE = "none";
+        // Index = solve reason: first solve, new target, solve aged out, bearing to the target moved.
+        private static readonly string[] _facingReasons = { "first", "newTarget", "aged", "bearing" };
 #endif
         // A ship chasing a moving target re-plans its course at most this often; new orders plan at once.
         private const float REPATH_INTERVAL = 0.5f;
@@ -112,6 +117,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         private string _settleEvent;
         private string _planEvent;
+        private string _facingEvent;
 #endif
 
         public int SpacingRevision => _spacingRevision;
@@ -159,6 +165,17 @@ namespace EmpireAtWar.Battle.Entities.Ships
         }
 
         public string TakeTurnEvent() => _motion?.TakeTurnEvent();
+
+        public string TakeFacingEvent()
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            string pending = _facingEvent;
+            _facingEvent = null;
+            return pending;
+#else
+            return null;
+#endif
+        }
 
         public event Action<Vector3> DestinationChanged;
 
@@ -558,15 +575,16 @@ namespace EmpireAtWar.Battle.Entities.Ships
             float? preferredTurn = reason >= 2 && _hasSolvedFacing && !_isBowOnFacing && _solvedTargetId == target.Id
                 ? Vector3.SignedAngle(transform.forward, _solvedFacing, Vector3.up)
                 : (float?)null;
+            float? targetBearing = bearing.sqrMagnitude > Mathf.Epsilon
+                ? Vector3.SignedAngle(transform.forward, bearing, Vector3.up) : (float?)null;
+            bool isResolve = reason >= 2 && _hasSolvedFacing;
+            Vector3 previousFacing = _solvedFacing;
             float turn;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             using (BattleProfilerMarkers.ShipFacingSolve.Auto())
             using (_facingTrigger.Auto((int)_shipType, (int)target.Status.ShipClass, reason))
 #endif
-                turn = _weaponFacing.GetFiringTurnAngle(target, transform.position,
-                    bearing.sqrMagnitude > Mathf.Epsilon
-                        ? Vector3.SignedAngle(transform.forward, bearing, Vector3.up) : (float?)null,
-                    preferredTurn);
+                turn = _weaponFacing.GetFiringTurnAngle(target, transform.position, targetBearing, preferredTurn);
             _solvedFacing = Quaternion.AngleAxis(turn, Vector3.up) * transform.forward;
             // Reasons 2 (aged out) and 3 (bearing moved) re-solve the same target: its bow-on choice is sticky.
             bool wasBowOn = reason >= 2 && _isBowOnFacing;
@@ -579,6 +597,28 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _solvedTargetId = target.Id;
             _solvedFacingTime = _clock.Elapsed;
             _hasSolvedFacing = true;
+            NoteFacing(reason, turn, targetBearing, preferredTurn,
+                isResolve ? Vector3.Angle(previousFacing, _solvedFacing) : Mathf.Abs(turn));
+        }
+
+        // Telemetry only: a solve that moved the solved facing (or asked a new target for a turn) by at least
+        // FACING_EVENT_DEGREES, with the weapon solver's pass, pick and scores.
+        [System.Diagnostics.Conditional("UNITY_EDITOR"), System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
+        private void NoteFacing(int reason, float turn, float? targetBearing, float? preferredTurn, float change)
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (change < FACING_EVENT_DEGREES)
+            {
+                return;
+            }
+            System.Globalization.CultureInfo culture = System.Globalization.CultureInfo.InvariantCulture;
+            _facingEvent = string.Format(culture,
+                "facing:{0} turn={1:F0} change={2:F0} bearing={3} preferred={4} bowOn={5} {6}",
+                _facingReasons[reason], turn, change,
+                targetBearing.HasValue ? targetBearing.Value.ToString("F0", culture) : NO_ANGLE,
+                preferredTurn.HasValue ? preferredTurn.Value.ToString("F0", culture) : NO_ANGLE,
+                _isBowOnFacing ? 1 : 0, _weaponFacing.DescribeLastFacingSolve());
+#endif
         }
 
         public float GetRange(Vector3 targetPosition) =>

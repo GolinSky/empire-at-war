@@ -298,6 +298,24 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        [Test]
+        public void LastSolveDescriptionNamesThePassAndThePick()
+        {
+            using var solver = new WeaponFacingSolver();
+            AddMirroredBroadsides(solver, 1, starboardWeight: 1, portWeight: 10);
+
+            solver.FindTurn(out _);
+            Assert.That(solver.DescribeLastSolve(), Does.Contain("pass=secondary").And.Contain("pick=best"));
+
+            solver.FindTurn(out _, preferredTurn: -90f);
+            Assert.That(solver.DescribeLastSolve(), Does.Contain("pick=swing"),
+                "The weak previous side loses to the strong one.");
+
+            solver.FindTurn(out _, preferredTurn: 90f);
+            Assert.That(solver.DescribeLastSolve(), Does.Contain("pick=kept"),
+                "The strong previous side is kept.");
+        }
+
         private static int Margin(int bestScore) =>
             Mathf.Max(1, Mathf.CeilToInt(bestScore * WeaponFacingSolver.FACING_SCORE_MARGIN));
 

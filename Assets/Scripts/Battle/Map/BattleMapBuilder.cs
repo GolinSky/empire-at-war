@@ -30,6 +30,7 @@ namespace EmpireAtWar.Battle.Map
         [SerializeField] private MapSpaceDust spaceDust;
         [SerializeField] private HazardCloud hazardPrefab;
         [SerializeField] private DecorAsteroidRenderer decorRenderer;
+        [SerializeField] private AsteroidFieldAmbience fieldAmbience;
         private ICameraService _camera;
         private IReadOnlyList<IMapBoundsListener> _boundsListeners;
         private MapGenerationSettings _generationSettings;
@@ -64,6 +65,7 @@ namespace EmpireAtWar.Battle.Map
             UpdateBounds(layout.SizeRange);
             spaceDust.Configure(layout.SizeRange.Min, layout.SizeRange.Max, layout.EdgeMargin);
             decorRenderer.Configure(layout.DecorRocks, _camera.SceneCamera);
+            fieldAmbience.Configure(layout.Fields);
             float sliceStart = Time.realtimeSinceStartup;
 
             foreach (MapDecorationSpot decoration in layout.Decorations)

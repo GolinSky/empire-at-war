@@ -447,6 +447,8 @@ namespace EmpireAtWar.Battle.Combat
             float? preferredTurn = null) =>
             _reach.GetFiringTurnAngle(target, pivot, targetBearing, preferredTurn, hardPoints, _modifiers, _targets);
 
+        public string DescribeLastFacingSolve() => _reach.DescribeLastFacingSolve();
+
         public void ResetTarget()
         {
             if (_followsHost) return;

@@ -476,6 +476,7 @@ MonoBehaviour:
   hazardPrefab: {fileID: 3559053867414749907, guid: 3202db9a050986e41a82a36a62789d27,
     type: 3}
   decorRenderer: {fileID: 312690830002158774}
+  fieldAmbience: {fileID: 4249972938955561570}
   borderHeight: 0
 --- !u!114 &1561019271551565166
 MonoBehaviour:
@@ -920,6 +921,7 @@ Transform:
   - {fileID: 662069581004455885}
   - {fileID: 1369556255246066554}
   - {fileID: 4655082402915932404}
+  - {fileID: 2717321538098743347}
   - {fileID: 7583294571638639192}
   - {fileID: 945159334965399985}
   - {fileID: 8962005783758833865}
@@ -963,6 +965,8 @@ MonoBehaviour:
     unitInterval: 0.6
     minScreenPixels: 6
   muzzleBlast: {fileID: 154364686753786765, guid: 850cd8b37b6a6174e98b34586cbe4265,
+    type: 3}
+  firingHaze: {fileID: 107183359682028597, guid: a1ad05a8a56b4164b9a4c13bc8edf6cd,
     type: 3}
   impactEffectPrefab: {fileID: 2053978733039751709, guid: 11b47c313b274964b8d7b31e5eb9fdf7,
     type: 3}
@@ -1209,6 +1213,92 @@ Light:
     type: 3}
   m_PrefabInstance: {fileID: 3420031554209763887}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &3986007065177948442
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 5922927045858997487}
+    m_Modifications:
+    - target: {fileID: 1361487608165026089, guid: 526e2d302f93d4842b495306c140a744,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1361487608165026089, guid: 526e2d302f93d4842b495306c140a744,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1361487608165026089, guid: 526e2d302f93d4842b495306c140a744,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1361487608165026089, guid: 526e2d302f93d4842b495306c140a744,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1361487608165026089, guid: 526e2d302f93d4842b495306c140a744,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1361487608165026089, guid: 526e2d302f93d4842b495306c140a744,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1361487608165026089, guid: 526e2d302f93d4842b495306c140a744,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1361487608165026089, guid: 526e2d302f93d4842b495306c140a744,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1361487608165026089, guid: 526e2d302f93d4842b495306c140a744,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1361487608165026089, guid: 526e2d302f93d4842b495306c140a744,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3067492495431933334, guid: 526e2d302f93d4842b495306c140a744,
+        type: 3}
+      propertyPath: m_Name
+      value: AsteroidFieldAmbience
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 526e2d302f93d4842b495306c140a744, type: 3}
+--- !u!4 &2717321538098743347 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1361487608165026089, guid: 526e2d302f93d4842b495306c140a744,
+    type: 3}
+  m_PrefabInstance: {fileID: 3986007065177948442}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4249972938955561570 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 985104764915751800, guid: 526e2d302f93d4842b495306c140a744,
+    type: 3}
+  m_PrefabInstance: {fileID: 3986007065177948442}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d763cc6fb92df8344a272a3aaf045045, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Battle.Map.AsteroidFieldAmbience
 --- !u!1001 &4715110672876300141
 PrefabInstance:
   m_ObjectHideFlags: 0

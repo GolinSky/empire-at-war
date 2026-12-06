@@ -20,7 +20,7 @@ namespace EmpireAtWar.Composition
 
         public static void RegisterEffectPools(IContainerBuilder builder, ExplosionVfx fighterExplosion,
             ExplosionVfx hardPointExplosion, ExplosionVfx hullScorchBlast, HullBlastLimits hullBlastLimits,
-            ExplosionVfx muzzleBlast, UnityEngine.Camera sceneCamera)
+            ExplosionVfx muzzleBlast, FiringHazeVfx firingHaze, UnityEngine.Camera sceneCamera)
         {
             builder.Register<FighterExplosionPool>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf()
                 .WithParameter(fighterExplosion);
@@ -33,6 +33,9 @@ namespace EmpireAtWar.Composition
             builder.Register<MuzzleBlastPool>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf()
                 .WithParameter(muzzleBlast).WithParameter(sceneCamera)
                 .WithParameter("prewarmCount", MUZZLE_BLAST_PREWARM);
+            // Not ticked: registering it last keeps the order-0 tick sequence unchanged.
+            builder.Register<FiringHazeService>(Lifetime.Singleton).AsImplementedInterfaces()
+                .WithParameter(firingHaze).WithParameter(sceneCamera);
         }
     }
 }

@@ -350,6 +350,18 @@ Binding for any move, rename or split that touches an optimized unit. Copied 202
 - Gating 2026-11-26: `UnitExplosionService.Spawn` skips the shockwave when `IVisionService.IsAreaVisible(local, center, hullRadius)` is false (fog never reveals a death) or `MAX_ACTIVE_SHOCKWAVES` 8 are alive. `Tick` frustum-tests `ShockwaveView.Bounds` → `SetOnScreen`; the feature copies only while `ShockwaveView.OnScreenCount > 0` (was every alive wave).
 - `ShockwaveFireRing.shader` returns 0 before noise where `radius − _RingRadius > _RingWidth + _Wobble` or `< −(1.6 × _RingWidth + _Wobble)`: identical output (Fbm ∈ 0..1 bounds wobble to ±`_Wobble`).
 
+### Ambient depth VFX · 2026-12-05
+
+- Map dust = one draw: `MapSpaceDust.asset` baked by `Editor/Rendering/MapSpaceDustMeshBuilder` (menu *Empire At War/Rendering/Rebuild Map Space Dust Mesh*). Kinds (`AmbientCards.hlsl`): 0 speck 6500, 1 fog 180, 2 pebble 700, 3 junk flake 220, 4 deep mote 1400 → 36,000 verts (test budget 40,000), 28-byte vertices.
+- Deep motes: normalized seed y −0.85…−0.1 → below `heightRange`; wrap window ×1.75 (`_DeepSpanScale`). Focus point uses each card's own altitude.
+- Fog card max 600: `MapSpaceDust.BILLBOARD_MARGIN` (1720) must cover the card diagonal (`MapSpaceDustTests` bounds check).
+- Pebbles/junk are procedural in the fragment (no texture): lumpy disc lit by `_MainLightPosition`, plate with rare glint. Fade 30–140 near, 1300–2300 far.
+- Fog wisps are procedural too (`FogMask`, 2-octave warped value noise); the dust texture's G channel is no longer used by fog. Per-tile variation keys on `round((center − seed) / span)` → changes only at the wrap, where cards are fully faded. Never scale fog up in the shader (bounds margin).
+- Junk/pebble spin ≤ 0.12 rad/s; faster reads as "flying" debris.
+- Asteroid fields: `AsteroidFieldAmbienceMesh.Create` → one mesh per map at load (~5,800–15,800 cards on sample maps, cap `MAX_CARDS` 16000 = 16-bit index limit). Orbit = Rodrigues rotation in the vertex shader; no per-frame CPU. Generated volumes are small (radius ~60–110, half of fields one volume): size density and thresholds from real layouts, not guesses.
+- Background stars: one baked mesh (`StarSphereMeshBuilder` → `StarSphere.asset`, 30,300 stars, 121k verts), billboarded on a camera-centered sphere (`NebulaStars.shader`, `_Radius` 100000 < far clip 200000, pixel floor 1.25). Never a particle slab: it ends at the horizon in cinema shots, and particles rebuild every billboard on the CPU each frame.
+- Firing haze: `UnitFiringHaze` (per unit, `MainBatterySalvoStarted`, ≥ 2.5 s per unit, fog-hidden skip) → `FiringHazeService` (≤ 3 puffs/frame, frustum, ≥ 12 px) → one shared `FiringHazeVfx` particle system, `maxParticles` 160 = the pool; never instantiates per puff. Clears on `IBattleResettable`.
+
 ### Small VFX costs · 2026-11-26
 
 - Looping hardpoint fire: `HardPointExplosionPool` pauses sustained emission below `MIN_SUSTAINED_SCREEN_PIXELS` 4 (diameter `StartSize × localScale`), same as off-camera/fog. Shared math: `VfxScreenSize.Pixels` (also hull blasts).

@@ -12,6 +12,12 @@ namespace EmpireAtWar.Battle.Combat
         /// </summary>
         float GetFiringTurnAngle(IEntity target, Vector3 pivot, float? targetBearing = null, float? preferredTurn = null);
 
+        /// <summary>
+        /// Telemetry only: which pass and rule chose the last <see cref="GetFiringTurnAngle"/> turn, with its scores;
+        /// null outside the Editor and development builds.
+        /// </summary>
+        string DescribeLastFacingSolve();
+
         /// <summary>True while the guns reach a target of this class at this centre distance.</summary>
         bool IsWithinReach(float distance, float contactDistance, ShipClass targetClass);
     }

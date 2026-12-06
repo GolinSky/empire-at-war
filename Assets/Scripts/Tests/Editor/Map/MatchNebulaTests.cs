@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using System.Reflection;
 using EmpireAtWar.Battle.Map;
+using EmpireAtWar.Editor.Rendering;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace EmpireAtWar.Tests.Editor
 {
@@ -65,21 +67,30 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void Stars_AreStationaryAndPersistForTheMatch()
+        public void Stars_FillTheWholeSkyAsOneStaticMesh()
         {
-            var source = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Vfx/Nebula/SkirmishVfx.prefab");
-            var stars = source.GetComponentsInChildren<ParticleSystem>();
-            Assert.That(stars.Length,Is.EqualTo(2));
-            foreach (var system in stars)
+            var source = AssetDatabase.LoadAssetAtPath<GameObject>(StarSphereMeshBuilder.PREFAB_PATH);
+            Assert.That(source.GetComponentsInChildren<ParticleSystem>(),Is.Empty,"No per-frame star particles");
+            Transform stars = source.transform.Find(StarSphereMeshBuilder.STARS_OBJECT);
+            Assert.That(stars,Is.Not.Null);
+            var renderer = stars.GetComponent<MeshRenderer>();
+            Assert.That(renderer.shadowCastingMode,Is.EqualTo(ShadowCastingMode.Off));
+            Assert.That(ShaderUtil.ShaderHasError(renderer.sharedMaterial.shader),Is.False);
+            Mesh mesh = stars.GetComponent<MeshFilter>().sharedMesh;
+            Assert.That(mesh,Is.EqualTo(AssetDatabase.LoadAssetAtPath<Mesh>(StarSphereMeshBuilder.MESH_PATH)));
+            Assert.That(mesh.subMeshCount,Is.EqualTo(1),"One draw call");
+
+            // The old slab ended above ~35° below the horizon; every octant of the sky must now hold stars.
+            var octants = new int[8];
+            foreach (Vector3 direction in mesh.vertices)
             {
-                Assert.That(system.main.startSpeed.constant,Is.Zero);
-                Assert.That(system.main.startLifetime.constant,Is.GreaterThan(86400));
-                Assert.That(system.emission.rateOverTime.constant,Is.Zero);
-                Assert.That(system.emission.burstCount,Is.EqualTo(1));
-                Assert.That(system.colorOverLifetime.enabled,Is.False);
-                Assert.That(system.sizeOverLifetime.enabled,Is.False);
-                Assert.That(ShaderUtil.ShaderHasError(system.GetComponent<ParticleSystemRenderer>().sharedMaterial.shader),Is.False);
+                Assert.That(direction.magnitude,Is.EqualTo(1f).Within(1e-3f));
+                octants[(direction.x > 0 ? 1 : 0) + (direction.y > 0 ? 2 : 0) + (direction.z > 0 ? 4 : 0)]++;
             }
+
+            int perOctant = mesh.vertexCount / 8;
+            foreach (int count in octants)
+                Assert.That(count,Is.InRange(perOctant * 0.8f,perOctant * 1.2f),"Stars spread evenly over the sky");
         }
     }
 }

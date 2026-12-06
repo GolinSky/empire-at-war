@@ -292,6 +292,16 @@ bpy.ops.import_scene.fbx(
 - Texture compression: staged PNGs import at the 2048 ceiling with unscreened default compression. Screen them with the desktop gates (`Tools/DesktopAssetCompression/DesktopCompressionResurgent.cs` pattern, [[TODOs/Optimization/Desktop_Asset_Compression_Plan]]): normals DXT5 → BC7, colour DXT1/DXT5 → BC7, failures uncompressed.
 - Reference: [[Done/Features/Resurgent_Import]], tooling `Tools/Blender/Resurgent/`.
 
+### Lucrehulk replacement evidence — 2026-12-05
+
+- In-place model swap pattern (keeps ship identity, data, hardpoint ids/arcs/bindings, prefab GUIDs): new `Body` under the view root, move project parts (shield, engine glow discs) from the old body with world transforms, instantiate the visual, rebind `bodyTransform`, delete the old body. Tooling: `Tools/Blender/LucrehulkReplacement/`.
+- Weapon re-seating: unique nearest source socket (turret mounts + embedded cannon bones), greedy by distance → stays mirror-symmetric and on its side, so arcs stay valid.
+- Old prefabs can hold misplaced systems (Lucrehulk `Engines` sat at the bow); map systems to source bones explicitly.
+- `ShipWreckBuilder.Build` moves the wreck's Addressables entry to the generic `View` group → move it back to the faction `<Faction>UnitViews` group (same address) and diff both group files.
+- `HealthComponent.ionFieldBounds` no longer exists; older build scripts that set it throw.
+- Mod textures: a hull may bind another faction's livery (AotR Lucrehulk → Black Sun `bs_*`). Check sibling albedos with the same UV layout (`Consortium_*` = CIS blue) and swap in the audit, recording the source name.
+- Wrong source check: `Neutral_CIS_Lucrehulk_Coreship.alo` is only the core sphere; confirm the model against the current hull shape before converting.
+
 ### Hero fighter import evidence — 2026-11-16
 
 - FBX normalization: multiply imported root scale by target/measured length; do not replace the root scale. Remake Vader FBX root scale 100 caused a 100× undersized prefab when overwritten. Verify the saved formation alongside existing fighters.

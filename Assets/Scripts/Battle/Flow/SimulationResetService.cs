@@ -51,7 +51,7 @@ namespace EmpireAtWar.Battle.Flow
             _repairs.Clear();
             _players.DisposeAll();
             _attacks.ClearPendingAttacks();
-            // Today only the team intel, which was cleared at this point before W5-f.
+            // Today the team intel (cleared at this point before W5-f) and the team AI pictures.
             for (int i = 0; i < _resettables.Count; i++) _resettables[i].ResetForSimulation();
             _shots.Clear(); _bolts.Clear(); _missiles.Clear();
             _wrecks.Clear(); _explosions.Clear(); _fighters.Clear(); _hardPoints.Clear(); _scorchBlasts.Clear(); _muzzleBlasts.Clear(); _impacts.Clear();

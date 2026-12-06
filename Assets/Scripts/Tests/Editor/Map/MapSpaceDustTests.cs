@@ -17,7 +17,12 @@ namespace EmpireAtWar.Tests.Editor
     {
         private const string PREFAB_PATH = "Assets/Prefabs/Vfx/MapSpaceDust.prefab";
         private const string SCENE_CONTEXT_PATH = "Assets/Prefabs/View/LifetimeScopes/SceneContext.prefab";
-        private const int MAX_VERTEX_BUDGET = 18000;
+        // One draw call; raised from 18000 for the pebble, junk and deep-parallax layers (2026-12-05).
+        private const int MAX_VERTEX_BUDGET = 40000;
+        // Card kinds, matching AmbientCards.hlsl.
+        private const int KIND_PEBBLE = 2;
+        private const int KIND_JUNK = 3;
+        private const int KIND_DEEP = 4;
 
         [Test]
         public void BattlePrefab_BindsDustAndItsRenderAssets()
@@ -131,6 +136,44 @@ namespace EmpireAtWar.Tests.Editor
                 for (int band = 0; band < 8; band++)
                     Assert.That(heights.Any(height => height >= band / 8f && height < (band + 1) / 8f),
                         Is.True, $"Layer {kind} has no particles in altitude band {band}");
+            }
+        }
+
+        [Test]
+        public void BakedField_HasRockJunkAndDeepParallaxLayers()
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PREFAB_PATH);
+            Mesh mesh = prefab.GetComponent<MeshFilter>().sharedMesh;
+            Vector3[] seeds = mesh.vertices;
+            var cards = new List<Vector4>();
+            mesh.GetUVs(1, cards);
+            int[] quads = Enumerable.Range(0, seeds.Length / 4).Select(index => index * 4).ToArray();
+
+            foreach (int kind in new[] { KIND_PEBBLE, KIND_JUNK })
+            {
+                int[] solids = quads.Where(index => Mathf.RoundToInt(cards[index].y) == kind).ToArray();
+                Assert.That(solids, Is.Not.Empty, $"Missing layer {kind}");
+                Assert.That(solids.Any(index => cards[index].w != 0f), Is.True, $"Layer {kind} never tumbles");
+            }
+
+            float[] deepHeights = quads.Where(index => Mathf.RoundToInt(cards[index].y) == KIND_DEEP)
+                .Select(index => seeds[index].y).ToArray();
+            Assert.That(deepHeights, Is.Not.Empty, "Missing deep parallax layer");
+            Assert.That(deepHeights, Is.All.LessThan(0f), "Deep motes sit below the battle altitude range");
+
+            // Deep cards must stay inside the renderer bounds set by Configure, or the field could be culled.
+            var properties = new SerializedObject(prefab.GetComponent<MapSpaceDust>());
+            Vector2 altitude = properties.FindProperty("heightRange").vector2Value;
+            float lowest = altitude.x + deepHeights.Min() * (altitude.y - altitude.x);
+            GameObject instance = Object.Instantiate(prefab);
+            try
+            {
+                instance.GetComponent<MapSpaceDust>().Configure(Vector2.one * -2000f, Vector2.one * 2000f, 0f);
+                Assert.That(instance.GetComponent<MeshRenderer>().bounds.min.y, Is.LessThanOrEqualTo(lowest));
+            }
+            finally
+            {
+                Object.DestroyImmediate(instance);
             }
         }
     }

@@ -52,6 +52,12 @@ namespace EmpireAtWar.Battle.Entities
             builder.Register<UnitMuzzleBlasts>(Lifetime.Singleton).AsImplementedInterfaces();
         }
 
+        /// <summary>Dirty dust left around ships, stations and platforms while their main batteries fire. Needs <see cref="RegisterWeapons"/>.</summary>
+        public static void RegisterFiringHaze(IContainerBuilder builder)
+        {
+            builder.Register<UnitFiringHaze>(Lifetime.Singleton).AsImplementedInterfaces();
+        }
+
         public static void RegisterSelection(IContainerBuilder builder, EntityBindings bindings,
             SelectionType selectionType, SelectionType selectedAs)
         {

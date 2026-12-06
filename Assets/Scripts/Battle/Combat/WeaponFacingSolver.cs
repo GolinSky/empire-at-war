@@ -28,6 +28,23 @@ namespace EmpireAtWar.Battle.Combat
         // forward firing sector, so a broadside turn leaves one side silent. Secondaries may turn the target abeam.
         internal const float MAIN_BATTERY_SECTOR_DEGREES = 15f;
         private const float SECONDARY_SECTOR_DEGREES = 90f;
+        // Telemetry labels of DescribeLastSolve: the pass that chose the turn, and the rule that picked it.
+        private const string PASS_NONE = "none";
+        private const string PASS_MAIN = "main";
+        private const string PASS_SECONDARY = "secondary";
+        // No previous facing: the sweep's best.
+        private const string PICK_BEST = "best";
+        // The previous facing was kept.
+        private const string PICK_KEPT = "kept";
+        // The best facing sits inside the re-aim window and beat the previous one.
+        private const string PICK_NEAR_BEST = "nearBest";
+        // The previous facing failed; a nearby facing on the same side was taken.
+        private const string PICK_REAIM = "reaim";
+        // A far best facing won.
+        private const string PICK_SWING = "swing";
+        // The dead zone kept the current heading.
+        private const string PICK_CURRENT = "current";
+        private const int NOT_SCORED = -1;
         private static readonly Vector2[] _headingRotations = BuildHeadingRotations();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         private static readonly ProfilerMarker<int, int> _mainMarker =
@@ -37,6 +54,14 @@ namespace EmpireAtWar.Battle.Combat
         private static readonly ProfilerMarker<int, int, int> _sweepMarker =
             new ProfilerMarker<int, int, int>("Battle.Ship.FacingSolve.Sweep", "Headings", "Aim checks", "Early exit");
         private int _aimChecks;
+        // Telemetry only: how the last solve chose its turn (DescribeLastSolve).
+        private string _solvePass = PASS_NONE;
+        private string _solvePick = PICK_BEST;
+        private float _solveBestTurn;
+        private int _solveBestScore;
+        private int _solvePreferredScore = NOT_SCORED;
+        private int _solveChallengerScore = NOT_SCORED;
+        private int _solveMargin;
 #endif
         private readonly List<Mount> _mainBatteries = new List<Mount>();
         private readonly List<Mount> _secondaryBatteries = new List<Mount>();
@@ -100,6 +125,8 @@ namespace EmpireAtWar.Battle.Combat
         internal float FindTurn(out int score, float? targetBearing = null, float? preferredTurn = null)
         {
             _preparedHeadings = 0;
+            NotePass(PASS_NONE);
+            NoteSweep(0f, 0);
             if (_mainBatteries.Count == 0 && _secondaryBatteries.Count == 0)
             {
                 score = 0;
@@ -114,13 +141,22 @@ namespace EmpireAtWar.Battle.Combat
             using (_mainMarker.Auto(_mainBatteries.Count, _targets.Count))
 #endif
                 turn = FindTurn(_mainBatteries, targetBearing, MAIN_BATTERY_SECTOR_DEGREES, preferredTurn, out score);
-            if (score > 0) return turn;
+            if (score > 0)
+            {
+                NotePass(PASS_MAIN);
+                return turn;
+            }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             using (_secondaryMarker.Auto(_secondaryBatteries.Count, _targets.Count))
 #endif
                 turn = FindTurn(_secondaryBatteries, targetBearing, SECONDARY_SECTOR_DEGREES, preferredTurn, out score);
-            return score > 0 ? turn : targetBearing.GetValueOrDefault();
+            if (score > 0)
+            {
+                NotePass(PASS_SECONDARY);
+                return turn;
+            }
+            return targetBearing.GetValueOrDefault();
         }
 
         private float FindTurn(List<Mount> mounts, float? targetBearing, float sectorHalfAngle, float? preferredTurn,
@@ -136,6 +172,7 @@ namespace EmpireAtWar.Battle.Combat
             if (_reachableTargets.Count >= BURST_PAIR_THRESHOLD)
             {
                 bestTurn = FindTurnBurst(mounts, maximumScore, targetBearing, sectorHalfAngle, out bestScore);
+                NoteSweep(bestTurn, bestScore);
                 bestTurn = KeepPreferredHeading(mounts, targetBearing, sectorHalfAngle, preferredTurn, bestTurn,
                     ref bestScore);
                 return KeepCurrentHeading(mounts, maximumScore, targetBearing, sectorHalfAngle, bestTurn,
@@ -165,6 +202,7 @@ namespace EmpireAtWar.Battle.Combat
             using (_sweepMarker.Auto(Mathf.Min(step + 1, HEADING_COUNT), _aimChecks,
                        step < HEADING_COUNT - 1 ? 1 : 0)) { }
 #endif
+            NoteSweep(bestTurn, bestScore);
             bestTurn = KeepPreferredHeading(mounts, targetBearing, sectorHalfAngle, preferredTurn, bestTurn,
                 ref bestScore);
             return KeepCurrentHeading(mounts, maximumScore, targetBearing, sectorHalfAngle, bestTurn,
@@ -194,24 +232,29 @@ namespace EmpireAtWar.Battle.Combat
             bool preferredAllowed = !targetBearing.HasValue ||
                                     Mathf.Abs(Mathf.DeltaAngle(targetBearing.Value, preferred)) <= sectorHalfAngle;
             int preferredScore = preferredAllowed ? Score(mounts, GetStep(preferred), reuseRotation: false) : 0;
+            NoteScores(preferredScore, NOT_SCORED, margin);
 
             if (Mathf.Abs(Mathf.DeltaAngle(bestTurn, preferred)) <= PREFERRED_REAIM_DEGREES)
             {
                 // The best is a same-side re-aim, never a swing.
                 if (preferredScore > 0 && bestScore - preferredScore < margin)
                 {
+                    NotePick(PICK_KEPT);
                     bestScore = preferredScore;
                     return preferred;
                 }
+                NotePick(PICK_NEAR_BEST);
                 return bestTurn;
             }
 
             // A swing must win with shortened ranges, so a gun right at the range line cannot cause it.
             int challenger = Score(mounts, GetStep(bestTurn), reuseRotation: false,
                 rangeSquaredScale: FACING_SWING_RANGE_FACTOR * FACING_SWING_RANGE_FACTOR);
+            NoteScores(preferredScore, challenger, margin);
             int floor = challenger - margin;
             if (preferredScore > 0 && preferredScore > floor)
             {
+                NotePick(PICK_KEPT);
                 bestScore = preferredScore;
                 return preferred;
             }
@@ -230,11 +273,13 @@ namespace EmpireAtWar.Battle.Combat
                     int score = Score(mounts, step, reuseRotation: false);
                     if (score > 0 && score > floor)
                     {
+                        NotePick(PICK_REAIM);
                         bestScore = score;
                         return WeaponFacingSweepJob.GetTurn(step);
                     }
                 }
             }
+            NotePick(PICK_SWING);
             return bestTurn;
         }
 
@@ -268,8 +313,66 @@ namespace EmpireAtWar.Battle.Combat
             int currentScore = Score(mounts, 0, reuseRotation: false);
             int margin = Mathf.Max(1, Mathf.CeilToInt(maximumScore * FACING_SCORE_MARGIN));
             if (currentScore <= 0 || bestScore - currentScore >= margin) return bestTurn;
+            NotePick(PICK_CURRENT);
             bestScore = currentScore;
             return 0f;
+        }
+
+        /// <summary>
+        /// Telemetry only: pass, pick and scores of the last solve, for example
+        /// <c>pass=secondary mains=0 pick=swing best=-64/310 preferredScore=120 challenger=290 margin=31</c>.
+        /// <c>mains</c> counts the main batteries in reach (above 0 with <c>pass=secondary</c>: none of them could
+        /// fire); a score of -1 was not evaluated.
+        /// </summary>
+        internal string DescribeLastSolve()
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            return string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "pass={0} mains={1} pick={2} best={3:F0}/{4} preferredScore={5} challenger={6} margin={7}",
+                _solvePass, _mainBatteries.Count, _solvePick, _solveBestTurn, _solveBestScore, _solvePreferredScore,
+                _solveChallengerScore, _solveMargin);
+#else
+            return null;
+#endif
+        }
+
+        [System.Diagnostics.Conditional("UNITY_EDITOR"), System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
+        private void NotePass(string pass)
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            _solvePass = pass;
+#endif
+        }
+
+        [System.Diagnostics.Conditional("UNITY_EDITOR"), System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
+        private void NoteSweep(float bestTurn, int bestScore)
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            _solvePick = PICK_BEST;
+            _solveBestTurn = bestTurn;
+            _solveBestScore = bestScore;
+            _solvePreferredScore = NOT_SCORED;
+            _solveChallengerScore = NOT_SCORED;
+            _solveMargin = 0;
+#endif
+        }
+
+        [System.Diagnostics.Conditional("UNITY_EDITOR"), System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
+        private void NoteScores(int preferredScore, int challengerScore, int margin)
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            _solvePreferredScore = preferredScore;
+            _solveChallengerScore = challengerScore;
+            _solveMargin = margin;
+#endif
+        }
+
+        [System.Diagnostics.Conditional("UNITY_EDITOR"), System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
+        private void NotePick(string pick)
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            _solvePick = pick;
+#endif
         }
 
         private float FindTurnBurst(List<Mount> mounts, int maximumScore, float? targetBearing, float sectorHalfAngle,

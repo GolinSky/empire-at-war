@@ -29,12 +29,17 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _DeepSpanScale: 1.75
+    - _EdgeMargin: 1500
     - _FieldSpan: 3200
     m_Colors:
+    - _DeepColor: {r: 0.54999995, g: 0.65999997, b: 0.82, a: 0.4}
     - _DustColor: {r: 0.62, g: 0.72, b: 0.82, a: 0.55}
     - _HeightRange: {r: -650, g: 180, b: 0, a: 0}
+    - _JunkColor: {r: 0.47999996, g: 0.52, b: 0.56, a: 0.85}
     - _MapBounds: {r: -4500, g: -4500, b: 4500, a: 4500}
-    - _PocketColor: {r: 0.38, g: 0.46, b: 0.55, a: 0.24}
-    - _WispColor: {r: 0.34, g: 0.43, b: 0.52, a: 0.04}
+    - _PebbleColor: {r: 0.43999997, g: 0.40999997, b: 0.37999994, a: 0.9}
+    - _PocketColor: {r: 0.37999994, g: 0.45999992, b: 0.54999995, a: 0.095}
+    - _WispColor: {r: 0.33999997, g: 0.42999998, b: 0.52, a: 0.016}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

@@ -745,3 +745,12 @@ created: "2026-10-29\r"
 - [ ] [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves]] — W9 follow-up: skirmish vs AI + quicksave/load: ships search, guard, attack-move and repath as before; squadron launches, auto-power, ability targeting, survival waves and fog firing reveal keep their rhythm, also right after loading a save (gameplay timers now on `BattleClock`).
 - [ ] [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves]] — W9 follow-up: box/click selection of ship and squadron markers still works (`ISelectableMarkers` moved to `Battle/Orders/Selection`).
 - [ ] [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves]] — W9 follow-up: tutorial "Auto abilities" card shows the auto-power button picture (gold highlight, "A") once the marked button is on screen; the picture is now an authored prefab, not a live copy.
+
+
+## Ambient Space Depth VFX
+
+- [ ] [[Review/Features/Ambient_Space_Depth_Vfx]] — Battle: pan and zoom over empty space; dust is smoother, pebbles, junk flakes and deep motes read as depth, not noise.
+- [ ] [[Review/Features/Ambient_Space_Depth_Vfx]] — Battle near asteroid fields: drifting pebbles, dust haze and tilted rings look right and do not distract.
+- [ ] [[Review/Features/Ambient_Space_Depth_Vfx]] — Atzerri or Tatooine: junk props denser and spread to the map edges, at varied heights.
+- [ ] [[Review/Features/Ambient_Space_Depth_Vfx]] — Large battle: dirty dust gathers around firing ships without hiding units; FPS unchanged.
+- [ ] [[Review/Features/Ambient_Space_Depth_Vfx]] — Cinema mode: stars fill the whole sky (above and below the horizon, every direction), no edge; top-down star look unchanged.

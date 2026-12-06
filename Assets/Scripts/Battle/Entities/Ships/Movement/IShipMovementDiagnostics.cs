@@ -14,5 +14,12 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
         /// <summary>The last in-place turn start or mid-turn reversal since the previous call, or null.</summary>
         string TakeTurnEvent();
+
+        /// <summary>
+        /// The last combat-facing solve since the previous call that moved the solved facing by 10° or more, or null:
+        /// <c>facing:&lt;first|newTarget|aged|bearing&gt; turn= change= bearing= preferred= bowOn=</c> plus the weapon
+        /// solver's pass, pick and scores.
+        /// </summary>
+        string TakeFacingEvent();
     }
 }

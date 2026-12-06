@@ -207,6 +207,8 @@ namespace EmpireAtWar.Battle.Combat
             return _facingSolver.FindTurn(out _, targetBearing, preferredTurn);
         }
 
+        internal string DescribeLastFacingSolve() => _facingSolver.DescribeLastSolve();
+
         private static void CollectFacingTargets(IEntity target, IHealthModelObserver health, List<Vector3> positions,
             List<IHardPointTarget> units, IHardPointTarget focusedHardPoint = null)
         {
