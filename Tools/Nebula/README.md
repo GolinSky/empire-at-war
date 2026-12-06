@@ -1,12 +1,12 @@
 # Match nebula
 
-- `SkirmishVfx.prefab` contains a single raymarched volume and two stationary star emitters.
+- `SkirmishVfx.prefab` contains a single raymarched volume and a baked full-sky star mesh.
 - `MatchNebula.Awake` chooses one of six compositions once per match (Azure Rift, Violet Pillars, Ember Wings, Jade Halo, Rose Hourglass, Frost Streams); the previous selection is excluded within the session.
 - Selection uses its own random stream. Re-enabling the object does not change the composition.
 - Six distinct baked 3D fields (`_Variant` 0–5 in the bake compute shader) contain cool emission, warm emission, absorbing dust, and diffuse extinction.
 - Fields: 512 × 320 × 48, RGBA32, 30 MiB in memory / ~60 MB on disk each; CPU readability disabled. Baking runs in the Editor, never during a match.
 - Rendering: 128 samples, premultiplied emission/transmittance, opaque depth clipping; queue 2560 follows stars at 2550 and precedes planet clouds/atmosphere.
-- Stars: 6,500 fine points plus 60 larger points across the entire background volume; no continuous emission, movement, or lifetime fade.
+- Stars: one baked mesh (`Art/Models/Vfx/StarSphere.asset`, 30,000 fine + 300 bright) on a full sphere centered on the camera by `NebulaStars.shader`; one draw, no per-frame CPU. Rebuild: menu `Empire At War/Rendering/Rebuild Star Sphere` (`StarSphereMeshBuilder`).
 - Internal drift moves fine turbulence slowly; the composition stays fixed in world space for camera parallax.
 
 ## Build and preview

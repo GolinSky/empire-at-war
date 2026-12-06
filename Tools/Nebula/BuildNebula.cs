@@ -122,55 +122,7 @@ public static class BuildNebula
         material.shader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/Art/Shaders/Vfx/NebulaStars.shader");
         material.renderQueue = 2550;
         EditorUtility.SetDirty(material);
-        const string PREFAB = "Assets/Prefabs/Vfx/Nebula/SkirmishVfx.prefab";
-        var root = PrefabUtility.LoadPrefabContents(PREFAB);
-        try
-        {
-            var bright = root.transform.Find("BrightStars");
-            if (bright != null) UnityEngine.Object.DestroyImmediate(bright.gameObject);
-            foreach (var stars in root.GetComponentsInChildren<ParticleSystem>(true))
-            {
-                if (stars.name != "StarVfx") continue;
-                stars.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
-                stars.transform.localScale = Vector3.one;
-                stars.transform.localPosition = new Vector3(0,-100000,60000);
-                var main = stars.main;
-                main.loop = false;
-                main.prewarm = false;
-                main.startLifetime = 100000000;
-                main.startSpeed = 0;
-                main.startSize3D = false;
-                main.startSize = new ParticleSystem.MinMaxCurve(160,500);
-                main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.65f,0.78f,1f), new Color(1f,0.94f,0.84f));
-                main.maxParticles = 6500;
-                main.simulationSpace = ParticleSystemSimulationSpace.Local;
-                var emission = stars.emission;
-                emission.rateOverTime = 0;
-                emission.SetBursts(new[] { new ParticleSystem.Burst(0,6500) });
-                var shape = stars.shape;
-                shape.enabled = true;
-                shape.shapeType = ParticleSystemShapeType.Box;
-                shape.position = Vector3.zero;
-                shape.rotation = Vector3.zero;
-                shape.scale = new Vector3(180000,14000,130000);
-                var color = stars.colorOverLifetime; color.enabled = false;
-                var colorSpeed = stars.colorBySpeed; colorSpeed.enabled = false;
-                var size = stars.sizeOverLifetime; size.enabled = false;
-                var sizeSpeed = stars.sizeBySpeed; sizeSpeed.enabled = false;
-                var velocity = stars.velocityOverLifetime; velocity.enabled = false;
-                var noise = stars.noise; noise.enabled = false;
-                var sheet = stars.textureSheetAnimation; sheet.enabled = false;
-                stars.useAutoRandomSeed = true;
-                var brightStars = UnityEngine.Object.Instantiate(stars, root.transform);
-                brightStars.name = "BrightStars";
-                var brightMain = brightStars.main;
-                brightMain.startSize = new ParticleSystem.MinMaxCurve(900,2000);
-                brightMain.maxParticles = 60;
-                var brightEmission = brightStars.emission;
-                brightEmission.SetBursts(new[] { new ParticleSystem.Burst(0,60) });
-            }
-            PrefabUtility.SaveAsPrefabAsset(root,PREFAB);
-        }
-        finally { PrefabUtility.UnloadPrefabContents(root); }
+        // Baked full-sky star mesh; replaces the old particle slab below the map.
+        EmpireAtWar.Editor.Rendering.StarSphereMeshBuilder.Rebuild();
     }
 }
