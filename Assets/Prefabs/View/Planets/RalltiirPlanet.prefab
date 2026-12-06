@@ -28,8 +28,8 @@ Transform:
   m_GameObject: {fileID: 2294565640125916445}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: 0.82815814, w: 0.5604946}
-  m_LocalPosition: {x: -0, y: -1588.8488, z: -0}
-  m_LocalScale: {x: 10.474413, y: 10.474413, z: 10.474413}
+  m_LocalPosition: {x: -0, y: -1214.8279, z: -0}
+  m_LocalScale: {x: 5.2372065, y: 5.2372065, z: 5.2372065}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 8604337041495511050}
@@ -50,8 +50,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3d50ce2ff81f4514b12a90247bb05c0e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  viewComponents: []
-  <ModelDependencies>k__BackingField: []
   planetRenderers:
   - {fileID: 7723838788499592736}
   cloudRenderers:
