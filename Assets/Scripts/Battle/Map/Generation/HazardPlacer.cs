@@ -20,6 +20,8 @@ namespace EmpireAtWar.Battle.Map
         private const float CENTER_ZONE_CHANCE = 0.3f;
         // Share of relay-seeking candidates centred on an outer relay instead of on its line to the centre.
         private const float OUTER_RELAY_CHANCE = 0.5f;
+        // A zone on an outer relay is at least this many times the relay's capture radius.
+        private const float RELAY_COVER_SCALE = 1.5f;
         private const int CENTER_RADIUS_STEPS = 4;
         // Keeps the map centre open between the two single-pair zones.
         private const float ISLAND_MIN_OFFSET = 0.15f;
@@ -90,8 +92,11 @@ namespace EmpireAtWar.Battle.Map
                 Vector3 position;
                 if (preferRelay && random.NextDouble() < OUTER_RELAY_CHANCE)
                 {
-                    // Some zones sit right on an outer relay, so that relay is fought for inside the gas.
-                    position = relayTargets[attempt % relayTargets.Count].Center;
+                    // Some zones sit right on an outer relay, so that relay is fought for inside the gas. The zone
+                    // covers the relay's capture area with open gas around it.
+                    MapNode relay = relayTargets[attempt % relayTargets.Count];
+                    position = relay.Center;
+                    radius = Mathf.Max(radius, relay.Radius * RELAY_COVER_SCALE);
                 }
                 else if (size.IsArchetypeLayout)
                 {

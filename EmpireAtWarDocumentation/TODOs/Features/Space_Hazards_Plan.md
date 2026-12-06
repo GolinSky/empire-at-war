@@ -194,7 +194,7 @@ Detailed art direction: [[TODOs/Features/Space_Hazards_Plan - Visuals|Space Haza
   - New test `SmallFourPlayer_CrowdedOuterRelayLineStillGeneratesRoundHazards` (not run).
 - 2026-12-06 user decisions: zones over relays, no avoidance, Small = 1 per type:
   - Placement: `HazardPlacer.Fits` keeps only map bounds + home stations (`ZoneClearance`). Zones may cover the main relay, outer relays, mining points, shortcut walls and the Orbital Ring planet. `PointOfInterestPlacer` dependency removed.
-  - Outer relays: relay-seeking candidates centre on an outer relay with `OUTER_RELAY_CHANCE` 0.5 (else on its main line at 35–65 %).
+  - Outer relays: relay-seeking candidates centre on an outer relay with `OUTER_RELAY_CHANCE` 0.5 (else on its main line at 35–65 %). Radius ≥ relay capture radius × `RELAY_COVER_SCALE` 1.5 (relay 270 m → ≥ 405 m, ≥ 135 m gas around it); before this, Small zones on relays were 242–358 m and barely covered the relay. Including the asteroid pocket (×1.6 of radius + pocket → 864 m) never fit on Small. Sweeps after: 270/270 sizes, 1539/1539 planets; on-relay zones 1.5–3.0× relay radius.
   - Centre zone: 30 % chance, over the main relay, Medium/Large only (`allowCenterZone = mapSize != Small`). Orbital Ring storm fixed at 0.13 side.
   - Small: one mirrored pair = 1 nebula + 1 ion storm (all profiles have `AdditionalHazardPairs` 0). Orbital Ring Small = storm + pair.
   - Ships: `PathCost` 0 on `Nebula.asset` (was 3) and `IonStorm.asset` (was 8) → no navigation detour (`NavigationHazardRaster`) and no enemy ion-storm avoidance (`EnemyRouteSafety.GetIonCost`). Effects (ability/shield suppression, reinforcement block) unchanged.
