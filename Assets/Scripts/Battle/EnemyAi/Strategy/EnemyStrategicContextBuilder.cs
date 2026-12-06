@@ -75,6 +75,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         public string AssaultGate { get; private set; } = "";
         /// <summary>Fleet advantage that keeps an assault under way when its opening conditions lapse (W33).</summary>
         public const float ASSAULT_KEEP_ADVANTAGE = 2f;
+        /// <summary>
+        /// Assault rating at the hostile base (its station, platforms and repairers counted) from which the fleet pushes
+        /// without the centre and without assault capitals.
+        /// </summary>
+        public const float PUSH_ADVANTAGE = 2.5f;
         /// <summary>Where the last local rating was centred: <c>body</c>, <c>all</c> or <c>death</c> (telemetry).</summary>
         public string LocalOriginSource => _localFight.LocalOriginSource;
 
@@ -562,8 +567,17 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         internal static bool HasAssaultCapitals(int capitals, bool allyAssault, bool capitalCapped,
             bool decisiveSurplus, bool endGame, float assaultRaw) =>
-            allyAssault || capitals >= EnemyFactionModel.MINIMUM_ASSAULT_CAPITALS ||
+            allyAssault || capitals >= EnemyFactionModel.MINIMUM_ASSAULT_CAPITALS || assaultRaw >= PUSH_ADVANTAGE ||
             capitalCapped && (decisiveSurplus || endGame && assaultRaw >= ASSAULT_KEEP_ADVANTAGE);
+
+        /// <summary>The point lies in a zone (outer or centre) a hostile team owns.</summary>
+        private bool IsInHostileZone(Vector3 position)
+        {
+            foreach (ReinforcementZone zone in _zones.Zones)
+                if (!zone.Owner.IsNone && _playerRoster.IsHostile(_owner.Id, zone.Owner) &&
+                    EnemyZoneGeometry.IsInZone(zone, position)) return true;
+            return false;
+        }
 
         /// <summary>W47 AllyCombined: asks the team for a combined strike on a pool zone (see <see cref="TeamAiCooperation.RequestZoneStrike"/>).</summary>
         public void RequestAllyZoneStrike(string zoneId, Vector3 centre, Vector3 staging, ForceComposition needed,
@@ -927,7 +941,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 : _assaultCapitals.Count;
             bool assaultPlanned = assaultRaw >= 1f && (allyAssault || _faction.HasAssaultReinforcementPlan &&
                 (hasZoneMajority || hasDecisiveSurplus || endGame));
-            bool canAssault = preferStrategicObjectives && (centre == null || securedCentre || skipsCentre) &&
+            // User battle 2026-12-06 16:14: Rebels with zone majority and assaultRaw 2–3 never pushed (centre held by the
+            // enemy, 0 capitals). A fleet rated PUSH_ADVANTAGE at the base, its defenses included, pushes regardless.
+            bool pushes = assaultRaw >= PUSH_ADVANTAGE;
+            bool canAssault = preferStrategicObjectives &&
+                (centre == null || securedCentre || skipsCentre || pushes) &&
                 !_stationPressure.HasPressure && ownBase != null && _productionAccess.HasHostBase &&
                 HasAssaultCapitals(gateCapitals, allyAssault, _faction.IsAssaultCapitalCapped, hasDecisiveSurplus,
                     endGame, assaultRaw) &&
@@ -1001,6 +1019,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                 hasSecuredCentre: preferStrategicObjectives && securedCentre,
                 canDisengage: withdrawPoint.HasValue,
                 raidWhenBehind: preferStrategicObjectives && _capture.BehindOnZones && captureObjective == null,
+                // Sabotage (user 2026-12-06): nothing to capture, and the raid target stands in a hostile-held zone.
+                hasSabotageTarget: captureObjective == null && _targets.RaidTarget != null &&
+                    IsInHostileZone(_targets.RaidTarget.GetFacade<IEntityTransformFacade>().Transform.position),
                 isLateGame: LateGameSituation,
                 hasReachedRetreatPoint: reachedRetreatPoint,
                 tradeCorrection: tradeCorrection,

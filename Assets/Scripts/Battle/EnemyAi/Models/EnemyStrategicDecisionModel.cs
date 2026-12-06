@@ -120,6 +120,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 "Destroy exposed hostile income before expanding to another objective.",
                 (s, p) => ResponseCurve.When(s.HasRaidTarget && s.HasEconomyRaidTarget && !s.HasThreatenedSite &&
                     (!s.IsCentreGuardGoal || s.RaidWhenBehind))),
+            // User 2026-12-06: a zone the fleet cannot capture still loses its exposed structures. Above plain
+            // expansion; below an exposed mine (0.66) and a contested own site (0.7).
+            new EnemyStrategicRule(EnemyStrategicState.RaidStructures, 0.62f,
+                "Sabotage: nothing can be captured, so the fleet destroys exposed structures in a hostile zone.",
+                (s, p) => ResponseCurve.When(s.HasSabotageTarget && s.HasRaidTarget && !s.HasThreatenedSite)),
             new EnemyStrategicRule(EnemyStrategicState.CaptureZone, 0.6f,
                 "Expanding map control to the next closest relay or site.",
                 (s, p) => ResponseCurve.When(s.HasCaptureTarget)),

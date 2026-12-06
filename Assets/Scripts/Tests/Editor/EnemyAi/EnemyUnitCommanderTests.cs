@@ -1935,7 +1935,9 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(1, false, true, true, false, 1f, true, TestName = "Capped_DecisiveSurplus_Passes")]
         [TestCase(1, false, true, false, true, 2f, true, TestName = "Capped_EndGameTwoToOne_Passes")]
         [TestCase(1, false, true, false, true, 1.5f, false, TestName = "Capped_EndGameBelowTwoToOne_Fails")]
-        [TestCase(1, false, false, true, true, 5f, false, TestName = "NotCapped_StillNeedsCapitals")]
+        [TestCase(1, false, false, true, true, 2.2f, false, TestName = "NotCapped_BelowPush_StillNeedsCapitals")]
+        [TestCase(0, false, false, false, false, EnemyStrategicContextBuilder.PUSH_ADVANTAGE, true,
+            TestName = "PushAdvantage_NeedsNoCapitals")]
         public void AssaultCapitalGate(int capitals, bool allyAssault, bool capped, bool decisive, bool endGame,
             float assaultRaw, bool expected)
         {

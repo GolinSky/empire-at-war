@@ -786,6 +786,21 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(decision.State, Is.EqualTo(expected));
         }
 
+        // User battle 2026-12-06 16:14: 0 raids in 30 min while the centre and outer zones could not be taken.
+        [TestCase(true, EnemyStrategicState.RaidStructures)]
+        [TestCase(false, EnemyStrategicState.GuardSite)]
+        public void Sabotage_ANonCapturableHostileZoneLosesItsExposedStructures(bool sabotage,
+            EnemyStrategicState expected)
+        {
+            var snapshot = new EnemyStrategicSnapshot(BattleVictoryCondition.DestroyEnemyFleet,
+                EnemyAiDifficulty.UltraHard, ownShipCount: 10, enemyShipCount: 10, ownedCapturableZoneCount: 2,
+                fleetAdvantage: 1f, baseThreatRatio: 0f, hasCaptureTarget: false, hasEnemyBaseTarget: true,
+                hasOwnBase: true, hasRaidTarget: true, hasGuardSite: true, canAssaultBase: false, canHuntFleet: false,
+                hasSabotageTarget: sabotage);
+
+            Assert.That(new EnemyStrategicDecisionModel().Evaluate(snapshot).State, Is.EqualTo(expected));
+        }
+
         [Test]
         public void IsLosingFight_NeedsHalfTheStartRatingAndBelowEven()
         {

@@ -55,6 +55,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// hostile income instead of waiting at its gathering point.
         /// </summary>
         public bool RaidWhenBehind { get; }
+        /// <summary>Nothing to capture, and the raid target stands in a hostile-held zone (outer or centre): sabotage.</summary>
+        public bool HasSabotageTarget { get; }
 
         /// <summary>The station is losing hull fast enough that the whole fleet must defend it.</summary>
         public bool IsStationCritical { get; }
@@ -139,8 +141,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool hasReachedRetreatPoint = true, float tradeCorrection = 1f, bool isEndGame = false,
             bool joinsAllyAssault = false, EnemyStrikePhase strikePhase = EnemyStrikePhase.Idle,
             float strengthRatio = CombatMatchup.MAX_ADVANTAGE, bool mustSpend = false,
-            float fightStartLocal = float.NaN, bool isLatePhase = false)
+            float fightStartLocal = float.NaN, bool isLatePhase = false, bool hasSabotageTarget = false)
         {
+            HasSabotageTarget = hasSabotageTarget;
             FightStartLocal = fightStartLocal;
             IsLatePhase = isLatePhase;
             StrengthRatio = strengthRatio;
