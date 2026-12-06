@@ -51,6 +51,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly HashSet<IEntity> _kept = new HashSet<IEntity>();
         private readonly Dictionary<IEntity, (UnitOrderType Type, IEntity Target, float At)> _dwell =
             new Dictionary<IEntity, (UnitOrderType, IEntity, float)>();
+        private readonly Dictionary<IEntity, (UnitOrderType Type, float At)> _keptNoted =
+            new Dictionary<IEntity, (UnitOrderType, float)>();
         private readonly Func<float> _clock;
 
         private bool _resent;
@@ -280,6 +282,13 @@ namespace EmpireAtWar.Battle.EnemyAi
                     if (receiver.Status.IsDestroyed) _receivers.Add(receiver);
                 foreach (IEntity receiver in _receivers) _issued.Remove(receiver);
             }
+            if (_keptNoted.Count >= PRUNE_SIZE)
+            {
+                _receivers.Clear();
+                foreach (var entry in _keptNoted)
+                    if (now - entry.Value.At >= ORDER_DWELL_SECONDS) _receivers.Add(entry.Key);
+                foreach (IEntity receiver in _receivers) _keptNoted.Remove(receiver);
+            }
             if (_dwell.Count < PRUNE_SIZE) return;
             _receivers.Clear();
             foreach (var entry in _dwell)
@@ -309,7 +318,14 @@ namespace EmpireAtWar.Battle.EnemyAi
                                                     orders.AttackTarget.IsCloaked()))
                 return false;
             if (type == UnitOrderType.Attack && target != null && hasFight && fight.IsInHeldReach(target)) return false;
-            if (hasFight) fight.NoteOrderKept(type, "dwell");
+            // One kept row per ship and refused order type per dwell: the planners retry every tick, and the row count
+            // measured retries (6,300 rows for two AIs in 25 min), not conflicts.
+            if (hasFight && (!_keptNoted.TryGetValue(receiver, out var noted) || noted.Type != type ||
+                             now - noted.At >= ORDER_DWELL_SECONDS))
+            {
+                _keptNoted[receiver] = (type, now);
+                fight.NoteOrderKept(type, "dwell");
+            }
             return true;
         }
 

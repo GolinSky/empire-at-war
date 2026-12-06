@@ -215,7 +215,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 {
                     bool isCurrent = candidate.Id == _armadaId;
                     // P3 step 4: a fleet near the group is answered even when it threatens no asset.
-                    if (!candidate.ThreatensAsset && !IsNearGroup(candidate) ||
+                    // Only one the group beats away from any platform: an outmatched one was picked, dropped as
+                    // noAssetOutmatched and picked again every few seconds (spectator 2026-12-06 14:12: 13 flips).
+                    if (!candidate.ThreatensAsset && !(IsNearGroup(candidate) &&
+                            RateAgainstArmada(_group.OwnForce, _group.OwnForceValue, candidate, false) >=
+                            profile.RequiredAttackRatio) ||
                         !EnemyStrikeRules.IsArmada(candidate, CombatMatchup.Advantage(_group.OwnForce, candidate.Strength)))
                     {
                         if (isCurrent) currentInvalid = "noThreat";
