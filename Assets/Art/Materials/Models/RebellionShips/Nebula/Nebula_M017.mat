@@ -50,6 +50,6 @@ Material:
     - _UseTextureAlpha: 1
     - _ViewPull: 0.00002
     m_Colors:
-    - _BaseColor: {r: 7.389, g: 7.389, b: 7.389, a: 1}
+    - _BaseColor: {r: 4.754, g: 4.754, b: 4.754, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
