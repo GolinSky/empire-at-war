@@ -157,7 +157,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 7523e4e3e02b8f1499891a82e20a614b, type: 2}
+  - {fileID: 2100000, guid: e6cc606ac903d314d8c5c10f8600932e, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -504,8 +504,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3d50ce2ff81f4514b12a90247bb05c0e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  viewComponents: []
-  <ModelDependencies>k__BackingField: []
   planetRenderers:
   - {fileID: 1540173426946512879}
   cloudRenderers:
