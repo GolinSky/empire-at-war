@@ -44,6 +44,14 @@ namespace EmpireAtWar.Battle.EnemyAi
         public const float LATE_CAPTURE_SCALE = 0.9f;
         /// <summary>P5: late-game weight of hunts and assaults.</summary>
         public const float LATE_OFFENSE_SCALE = 1.05f;
+        /// <summary>P5: own station level from which the battle is in its late phase.</summary>
+        public const int LATE_PHASE_LEVEL = 4;
+        /// <summary>P5: battle seconds after which the battle is in its late phase whatever the level.</summary>
+        public const float LATE_PHASE_SECONDS = 1200f;
+
+        /// <summary>P5: own station at <see cref="LATE_PHASE_LEVEL"/> or the battle past <see cref="LATE_PHASE_SECONDS"/>.</summary>
+        public static bool IsLatePhase(int stationLevel, float battleSeconds) =>
+            stationLevel >= LATE_PHASE_LEVEL || battleSeconds >= LATE_PHASE_SECONDS;
         /// <summary>An even local fight; below it a fight that started better is going wrong.</summary>
         public const float EVEN_FIGHT = 1f;
 
@@ -352,7 +360,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         public static float PhaseScale(EnemyStrategicState state, EnemyStrategicSnapshot snapshot)
         {
-            if (!snapshot.IsLateGame || snapshot.IsEndGame || snapshot.MustSpend) return 1f;
+            // Review 2026-12-06: IsLateGame was never true in the 45-min runs (0 of ~1,800 decisions); it means station
+            // pressure, not a phase. The real phase: IsLatePhase.
+            if (!snapshot.IsLatePhase || snapshot.IsEndGame || snapshot.MustSpend) return 1f;
             return state switch
             {
                 EnemyStrategicState.CaptureZone when !snapshot.HasThreatenedSite => LATE_CAPTURE_SCALE,

@@ -26,6 +26,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         private const float FIGHT_RATING_RADIUS = EnemyStrategicContextBuilder.FIGHT_RATING_RADIUS;
         /// <summary>P4: most the group's spread widens the local fight radii.</summary>
         internal const float MAX_SPREAD_EXTRA = LOCAL_ENGAGEMENT_RADIUS;
+        /// <summary>Most a running fight's centre moves per rating (about one ship's travel per second).</summary>
+        internal const float FIGHT_CENTER_STEP = 150f;
 
         private readonly PlayerSlot _owner;
         private readonly IPlayerRoster _playerRoster;
@@ -49,6 +51,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         private Vector3 _lastDeathPosition;
         private float _lastDeathTime = float.NegativeInfinity;
         private float _fightStartedAt = float.NaN;
+        // Centre of the running fight; null between fights (see BuildLocalForces).
+        private Vector3? _fightCentre;
         private float _lastReportedRaw = float.NaN;
         private float _lastOwnValue;
         private float _lastHostileValue;
@@ -127,8 +131,18 @@ namespace EmpireAtWar.Battle.EnemyAi
                     }
                 }
             }
+            // Review 2026-12-06: while a fight runs its centre moves at most FIGHT_CENTER_STEP per rating toward the
+            // body/all/death pick. The pick hopped ~600 between two clusters every 1–2 s (spectator 150246: 0.35 ↔ 1.14,
+            // 217 of 483 rating changes were 2× jumps) and drove most failed pull-backs.
+            if (_fightCentre.HasValue)
+            {
+                origin = Vector3.MoveTowards(_fightCentre.Value, origin, FIGHT_CENTER_STEP);
+                _fightCentre = origin;
+                LocalOriginSource = "fight";
+            }
             // P4 (user 2026-12-06): the radii grow with the group's own spread, so a fleet strung out over the map counts
-            // the hostiles at its far ships too (fixed 1000/2000 around the centre missed them).
+            // the hostiles at its far ships too (fixed 1000/2000 around the centre missed them). Measured from the
+            // stable fight centre.
             float spread = GetSpreadExtra(ownShips, origin);
             _nearby.BuildHostilesNear(_group.LocalThreatForce, origin, LOCAL_ENGAGEMENT_RADIUS + spread);
             // P1c F-a (user 2026-12-05): once hostiles stand within the engagement radius, every known hostile within
@@ -222,8 +236,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 FightStartRaw = float.NaN;
                 _fightStartedAt = float.NaN;
                 _lastReportedRaw = float.NaN;
+                _fightCentre = null;
                 return;
             }
+            if (!_fightCentre.HasValue) _fightCentre = origin;
             if (float.IsNaN(FightStartRaw))
             {
                 FightStartRaw = raw;
@@ -254,7 +270,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 else if (distance <= searchRadius && (uncounted < 0f || distance < uncounted)) uncounted = distance;
             }
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "localRating", FormattableString.Invariant(
-                $"group={_group.GroupId}; event={kind}; raw={raw:F3}; startRaw={FightStartRaw:F3}; own={_group.LocalOwnForce.UnitCount}/{_lastOwnValue:F0}; hostile={_group.LocalThreatForce.UnitCount}/{_lastHostileValue:F0}; origin={LocalOriginSource}; at=({origin.x:F0} {origin.z:F0}); uncountedNearest={uncounted:F0}; oldestSightingAge={oldest:F1}; fightSeconds={(float.IsNaN(_fightStartedAt) ? 0f : now - _fightStartedAt):F1}"));
+                $"group={_group.GroupId}; event={kind}; raw={raw:F3}; startRaw={FightStartRaw:F3}; own={_group.LocalOwnForce.UnitCount}/{_lastOwnValue:F0}; hostile={_group.LocalThreatForce.UnitCount}/{_lastHostileValue:F0}; origin={LocalOriginSource}; bodyCount={(_group.CommittedBody == null ? 0 : _group.CommittedBody.Count)}; at=({origin.x:F0} {origin.z:F0}); uncountedNearest={uncounted:F0}; oldestSightingAge={oldest:F1}; fightSeconds={(float.IsNaN(_fightStartedAt) ? 0f : now - _fightStartedAt):F1}"));
 #endif
         }
 

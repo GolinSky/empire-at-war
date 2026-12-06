@@ -111,7 +111,7 @@ def churn(ai_rows, order_rows, player, minutes):
     return cells
 
 
-def defense_episodes(rows, last_time):
+def defense_episodes(rows, last_time, with_zone=False):
     """(start, end, first arrival or None) per held-zone-under-attack episode; open episodes end at last_time.
 
     A zone that already holds own ships at the start (present > 0) counts as defended at once: the arrive row follows
@@ -124,23 +124,37 @@ def defense_episodes(rows, last_time):
         if event == "start":
             if zone in open_episodes:
                 start, arrival = open_episodes[zone]
-                episodes.append((start, time, arrival))
+                episodes.append((start, time, arrival, zone))
             open_episodes[zone] = [time, time if int(values.get("present", "0")) > 0 else None]
         elif event == "arrive" and zone in open_episodes and open_episodes[zone][1] is None:
             open_episodes[zone][1] = time
         elif event == "end" and zone in open_episodes:
             start, arrival = open_episodes.pop(zone)
-            episodes.append((start, time, arrival))
-    episodes.extend((start, last_time, arrival) for start, arrival in open_episodes.values())
-    return episodes
+            episodes.append((start, time, arrival, zone))
+    episodes.extend((start, last_time, arrival, zone) for zone, (start, arrival) in open_episodes.items())
+    return episodes if with_zone else [episode[:3] for episode in episodes]
+
+
+def zone_eta(own_rows, zone, start):
+    """Seconds help needs to reach the zone: the last zoneEval eta for it at or before the episode start; 0 if none."""
+    eta = 0.0
+    for row in own_rows:
+        if row["kind"] == "zoneEval" and float(row["time"]) <= start and f"zone={zone};" in row["reason"]:
+            value = fields(row).get("eta")
+            if value is not None:
+                eta = float(value)
+    return eta
+
+
+EXCUSED_RECALLS = ("recall=siege", "recall=endGameStrike", "recall=turtle", "recall=lastStand")
 
 
 def is_excused(own_rows, start, end):
-    """The AI left the zone by rule: a siege that goes on (zoneAlloc recall=siege) or its station defense."""
+    """The AI left the zone by rule: a recall (siege, end-game strike, turtle, last stand) or its station defense."""
     for row in own_rows:
         if not start <= float(row["time"]) <= end:
             continue
-        if row["kind"] == "zoneAlloc" and "recall=siege" in row["reason"]:
+        if row["kind"] == "zoneAlloc" and any(recall in row["reason"] for recall in EXCUSED_RECALLS):
             return True
         if row["kind"] == "sample" and row.get("state") == DEFEND_STATE:
             return True
@@ -157,8 +171,9 @@ def reinforcement(ai_rows, player):
     own = [row for row in ai_rows if row["player"] == player]
     last_time = max((float(row["time"]) for row in own), default=0.0)
     episodes = [episode for episode in defense_episodes([row for row in own if row["kind"] == "zoneDefense"],
-                                                        last_time)
-                if episode[1] - episode[0] >= DEFENSE_MIN_SECONDS]
+                                                        last_time, with_zone=True)
+                if episode[1] - episode[0] >= max(DEFENSE_MIN_SECONDS, zone_eta(own, episode[3], episode[0]))]
+    episodes = [episode[:3] for episode in episodes]
     excused = sum(arrival is None and is_excused(own, start, end) for start, end, arrival in episodes)
     delays = [arrival - start for start, _, arrival in episodes if arrival is not None]
     counted = len(episodes) - excused
@@ -221,7 +236,10 @@ def engage_then_lose(ai_rows, player):
         if drop is None:
             continue
         events += 1
-        pulled += end - drop <= PULL_BACK_SECONDS or any(
+        # A group already retreating when its rating drops is pulling back (review 2026-12-06: 4 of 22 failures).
+        before = [values.get("to") for row, time, values in own
+                  if row["kind"] == "stateSwitch" and values.get("group") == group and time <= drop]
+        pulled += bool(before) and before[-1] == RETREAT_STATE or end - drop <= PULL_BACK_SECONDS or any(
             row["kind"] == "stateSwitch" and values.get("to") == RETREAT_STATE and
             drop <= time <= drop + PULL_BACK_SECONDS for row, time, values in in_fight)
     return f"{pulled}/{events} pulled back {mark(pulled == events)}"

@@ -280,8 +280,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 bool attacking = ship.CurrentOrder == UnitOrderType.Attack &&
                                  _memory.StrikeTargets.TryGetValue(ship, out previous) && previous != null;
                 if (attacking && !rebuilt && previous == target) continue;
-                if (attacking && previous != target && (keepTargets || HoldsSentTarget(ship, previous)) &&
-                    KeepsTarget(context, ship, previous)) continue;
+                if (_keptTargetShips.Contains(ship)) continue;
                 _memory.StrikeTargets[ship] = target;
                 string reason = GetRetargetReason(attacking ? previous : null, target, keepTargets);
                 NoteSentTarget(ship, target, reason == "outOfReach");
@@ -313,14 +312,13 @@ namespace EmpireAtWar.Battle.EnemyAi
             // the overflow: the overflow attack-move was refused by the order dwell every tick and then cut its attack
             // (faction sweep 2026-12-05: ~1000 refused overflow orders per battle).
             // A ship also keeps a live target it was sent to less than MIN_TARGET_SECONDS ago (HoldsSentTarget).
+            // Review 2026-12-06: the hold reads the last sent target, whatever role the ship had: a role change
+            // (overflow ↔ strike) deleted the role's memory and re-sent the ship at once (35 / 56 role-change switches).
             _keptTargetShips.Clear();
             for (int i = _strikeShips.Count - 1; i >= 0; i--)
             {
                 IShipEntity ship = _strikeShips[i];
-                if (ship.CurrentOrder != UnitOrderType.Attack ||
-                    !_memory.StrikeTargets.TryGetValue(ship, out GameEntity previous) || previous == null ||
-                    previous == target || !(keepTargets || HoldsSentTarget(ship, previous)) ||
-                    !KeepsTarget(context, ship, previous)) continue;
+                if (!KeepsOwnTarget(context, ship, target, keepTargets)) continue;
                 _keptTargetShips.Add(ship);
                 _strikeShips.RemoveAt(i);
             }
@@ -465,6 +463,20 @@ namespace EmpireAtWar.Battle.EnemyAi
             _memory.SentTargets.TryGetValue(ship, out (GameEntity Target, float Since) sent) && sent.Target == previous &&
             !previous.Status.IsDestroyed && !previous.IsCloaked() &&
             BattleClock.CurrentElapsed - sent.Since < EnemyTargetCommitment.MIN_TARGET_SECONDS;
+
+        /// <summary>
+        /// The ship stays on its own target instead of <paramref name="target"/>: an attacking ship whose state keeps
+        /// targets (<paramref name="keepTargets"/>) and whose target is in reach, or any ship sent at a live target less
+        /// than <see cref="EnemyTargetCommitment.MIN_TARGET_SECONDS"/> ago (an attacker only while it still reaches it).
+        /// </summary>
+        private bool KeepsOwnTarget(EnemyStrategicContext context, IShipEntity ship, GameEntity target, bool keepTargets)
+        {
+            if (!_memory.SentTargets.TryGetValue(ship, out (GameEntity Target, float Since) sent) ||
+                sent.Target == null || sent.Target == target) return false;
+            bool attacking = ship.CurrentOrder == UnitOrderType.Attack;
+            if (attacking && keepTargets && KeepsTarget(context, ship, sent.Target)) return true;
+            return HoldsSentTarget(ship, sent.Target) && (!attacking || KeepsTarget(context, ship, sent.Target));
+        }
 
         /// <summary>
         /// Carriers attack from the gun line's side of the target at their own weapon range, behind the gun ships,

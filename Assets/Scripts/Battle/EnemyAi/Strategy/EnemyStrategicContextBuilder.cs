@@ -947,14 +947,17 @@ namespace EmpireAtWar.Battle.EnemyAi
             // P3: no visible fleet ship → hunt the remembered fleet at its last known centre, rated by its strength
             // times the intel confidence there (an old sighting weighs less).
             Vector3? huntPoint = null;
-            if (enemyFleetTarget == null && (!securedCentre || canAssault || pressesAdvantage) &&
-                _targets.TryGetRememberedFleet(now, out HostileArmada rememberedFleet, out float fleetConfidence) &&
-                !_targets.IsNearHostileBase(rememberedFleet.Centre))
+            if (enemyFleetTarget == null && _group.GroupScoped &&
+                _targets.TryGetRememberedFleet(now, out HostileArmada rememberedFleet, out float fleetConfidence))
             {
                 _rememberedFleetForce.Clear();
                 _rememberedFleetForce.AddShare(rememberedFleet.Strength, fleetConfidence);
-                if (ClampAdvantage(tradeCorrection * CombatMatchup.Advantage(_group.OwnForce, _rememberedFleetForce)) >=
-                    profile.HuntAdvantage)
+                string outcome = !(!securedCentre || canAssault || pressesAdvantage) ? "rejected:holdsCentre"
+                    : _targets.IsNearHostileBase(rememberedFleet.Centre) ? "rejected:nearHostileBase"
+                    : ClampAdvantage(tradeCorrection * CombatMatchup.Advantage(_group.OwnForce, _rememberedFleetForce)) <
+                      profile.HuntAdvantage ? "rejected:outmatched" : "go";
+                _targets.RecordHuntMemory(outcome, now);
+                if (outcome == "go")
                 {
                     canHunt = true;
                     huntPoint = rememberedFleet.Centre;
@@ -1005,7 +1008,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 joinsAllyAssault: allyAssault,
                 strengthRatio: strengthRatio,
                 mustSpend: mustSpend,
-                fightStartLocal: _localFight.FightStartRaw);
+                fightStartLocal: _localFight.FightStartRaw,
+                isLatePhase: EnemyStrategicDecisionModel.IsLatePhase(_faction.CurrentLevel, BattleClock.CurrentElapsed));
             _group.ResetLent();
             foreach (IShipEntity ship in ownShips)
             {

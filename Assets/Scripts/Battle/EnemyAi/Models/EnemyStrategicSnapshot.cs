@@ -107,6 +107,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         public float FightStartLocal { get; }
 
+        /// <summary>
+        /// P5: the battle's late phase (own station at <c>LATE_PHASE_LEVEL</c> or past <c>LATE_PHASE_SECONDS</c>), for the
+        /// phase weights. Not <see cref="IsLateGame"/>, which means station pressure or an outmatching armada.
+        /// </summary>
+        public bool IsLatePhase { get; }
+
         public EnemyStrategicSnapshot(
             BattleVictoryCondition victoryCondition,
             EnemyAiDifficulty difficulty,
@@ -133,9 +139,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool hasReachedRetreatPoint = true, float tradeCorrection = 1f, bool isEndGame = false,
             bool joinsAllyAssault = false, EnemyStrikePhase strikePhase = EnemyStrikePhase.Idle,
             float strengthRatio = CombatMatchup.MAX_ADVANTAGE, bool mustSpend = false,
-            float fightStartLocal = float.NaN)
+            float fightStartLocal = float.NaN, bool isLatePhase = false)
         {
             FightStartLocal = fightStartLocal;
+            IsLatePhase = isLatePhase;
             StrengthRatio = strengthRatio;
             MustSpend = mustSpend;
             StrikePhase = strikePhase;

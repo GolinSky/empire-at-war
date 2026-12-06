@@ -39,6 +39,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly IVisionService _vision;
         // P3: armada ids whose last known centre was seen empty; skipped by the out-of-vision hunt until resighted.
         private readonly HashSet<int> _emptyFleetIds = new HashSet<int>();
+        private string _lastHuntMemory = "";
         private readonly IEntityLocator _entityLocator;
         private readonly EnemyGroupForces _group;
         private readonly EnemyRouteSafety _routeSafety;
@@ -142,7 +143,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 closestDistance = score;
             }
 
-            GameEntity picked = keepsPrevious && (previousIsShip || !closestIsShip) ? LocalThreat : closest;
+            // Review 2026-12-06: a kept squadron target yields to a ship only after the minimum hold (shipOverSquadron
+            // re-sent the whole group 68 / 75 times per battle).
+            bool squadronHeld = keepsPrevious && !previousIsShip && closestIsShip &&
+                                now - _localSwitchAt < EnemyTargetCommitment.MIN_TARGET_SECONDS;
+            GameEntity picked = keepsPrevious && (previousIsShip || !closestIsShip || squadronHeld) ? LocalThreat : closest;
             if (keepsPrevious && picked != LocalThreat) previousDrop = "shipOverSquadron";
             RecordLocalSwitch(picked, previousDrop, now);
             return picked;
@@ -340,7 +345,33 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             GameEntity closest = ScanKnownShips(origin, now, out float closestCost, out float previousCost,
                 out string previousInvalid);
+            // P3 (review 2026-12-06): a hunted ship of the largest known fleet that left vision is followed to the
+            // fleet's last known centre (HuntPoint), not swapped for another visible ship (invalid:notVisible
+            // 192 / 47 / 181 times; the memory hunt ran once in three battles).
+            if (previousInvalid == "notVisible" && FleetTarget != null && IsInRememberedFleet(FleetTarget, now))
+            {
+                closest = null;
+                RecordHuntMemory("targetLeftVision", now);
+            }
             return Commit("hunt", _huntCommitment, closest, closestCost, FleetTarget, previousCost, previousInvalid, now);
+        }
+
+        /// <summary>The ship's last sighting stands in the remembered (out-of-vision) largest fleet.</summary>
+        private bool IsInRememberedFleet(GameEntity ship, float now)
+        {
+            if (!TryGetRememberedFleet(now, out HostileArmada fleet, out _)) return false;
+            foreach (HostileSighting sighting in _intel.Sightings)
+                if (sighting.EntityId == ship.Id) return IsFleetShip(fleet, ToVector(sighting.Position));
+            return false;
+        }
+
+        /// <summary>One <c>huntMemory</c> row per change of the out-of-vision hunt's outcome (go or why not).</summary>
+        internal void RecordHuntMemory(string outcome, float now)
+        {
+            if (outcome == _lastHuntMemory) return;
+            _lastHuntMemory = outcome;
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "huntMemory",
+                FormattableString.Invariant($"group={_group.GroupId}; outcome={outcome}; battleTime={now:F1}"));
         }
 
         /// <summary>

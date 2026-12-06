@@ -135,6 +135,15 @@ class ReinforcementTests(unittest.TestCase):
                 ai(250, "zoneDefense", "zone=zone:2; event=end")]
         self.assertEqual(battle_gates.reinforcement(rows, "Player1"), "0/0 (2 excused) PASS")
 
+    def test_end_game_strike_recall_excuses_and_short_episodes_under_the_eta_are_ignored(self):
+        rows = [ai(50, "zoneEval", "group=1;zone=zone:3;verdict=Go;eta=70.0"),
+                ai(100, "zoneDefense", "zone=zone:3; event=start; present=0; assigned=2"),
+                ai(150, "zoneDefense", "zone=zone:3; event=end"),
+                ai(200, "zoneDefense", "zone=zone:4; event=start; present=0; assigned=2"),
+                ai(210, "zoneAlloc", "pool=4;recall=endGameStrike"),
+                ai(260, "zoneDefense", "zone=zone:4; event=end")]
+        self.assertEqual(battle_gates.reinforcement(rows, "Player1"), "0/0 (1 excused) PASS")
+
     def test_armada_answer_switches(self):
         rows = [ai(1, "armadaPick", "group=1; armada=4; answer=intercept; cause=better"),
                 ai(2, "armadaPick", "group=1; armada=4; answer=intercept; cause=kept"),
@@ -168,6 +177,11 @@ class EngageThenLoseTests(unittest.TestCase):
                          "0/0 pulled back PASS")
         self.assertEqual(battle_gates.engage_then_lose(self.fight(False, drop_raw=0.8), "Player1"),
                          "0/0 pulled back PASS")
+
+    def test_a_group_already_retreating_at_the_drop_passes(self):
+        rows = self.fight(False)
+        rows.append(ai(105, "stateSwitch", "group=1; from=EngageLocal; to=RetreatValue; bypass=disengage"))
+        self.assertEqual(battle_gates.engage_then_lose(rows, "Player1"), "1/1 pulled back PASS")
 
     def test_a_fight_that_ends_soon_after_the_drop_passes(self):
         self.assertEqual(battle_gates.engage_then_lose(self.fight(False, end=125), "Player1"),

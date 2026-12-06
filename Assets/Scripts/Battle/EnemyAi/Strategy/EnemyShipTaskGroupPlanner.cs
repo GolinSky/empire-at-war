@@ -253,15 +253,18 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
                 ParkEmptyZoneGroups();
                 SetZoneGuardPoints(zones, home);
-                int gather = SelectGatherZone(zones, _allocator.GatherZone, now);
-                // Weak phase: reinforcements gather near the zone the pool attacks.
-                if (gather == EnemyZoneAllocator.RESERVE && _assignment.Contains(_allocator.WeakTarget))
-                    gather = _allocator.WeakTarget;
+                // Weak phase: reinforcements gather near the zone the pool attacks, through the same commitment
+                // (review 2026-12-06: the override skipped it).
+                int gather = SelectGatherZone(zones,
+                    _allocator.GatherZone == EnemyZoneAllocator.RESERVE && _assignment.Contains(_allocator.WeakTarget)
+                        ? _allocator.WeakTarget : _allocator.GatherZone, now);
                 _contextBuilder.ReserveStagingPoint = gather == EnemyZoneAllocator.RESERVE || turtle || lastStand
                     ? (Vector3?)null : _pool.GetPoolStagingPoint(gather, home);
                 GatherPoint = LastStandPoint ?? _contextBuilder.ReserveStagingPoint ?? _pool.GetIdleGatherPoint(home);
                 NoteGatherSwitch(LastStandPoint.HasValue ? "lastStand" : _contextBuilder.ReserveStagingPoint.HasValue
-                    ? "zone:" + zones[gather].Id : "home", lastStand ? "invalid:lastStand" : turtle ? "invalid:stationLost" : "better", now);
+                    ? "zone:" + zones[gather].Id : "home", lastStand ? "invalid:lastStand" : turtle ? "invalid:stationLost" :
+                    // The commitment's own cause (served, held, ...); the row hard-coded "better" before.
+                    _gatherCommitment.LastCause ?? "better", now);
                 int deploy = turtle || lastStand ? EnemyZoneAllocator.RESERVE : _allocator.DeployZone;
                 DeploymentPoint = deploy == EnemyZoneAllocator.RESERVE ? (Vector3?)null : _pool.GetPoolZoneCentre(deploy);
                 // W68: a rated zone still to be taken gets its reinforcements as one wave dropped beside it.
