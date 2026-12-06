@@ -17,7 +17,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &5667752271437197539
 Transform:
   m_ObjectHideFlags: 0
@@ -66,7 +66,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: e9c0a5cbf26b1a148801263f3450e4f8, type: 2}
+  - {fileID: 2100000, guid: 8b172c838b19e8c42b9aaf727b83700d, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -230,8 +230,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3d50ce2ff81f4514b12a90247bb05c0e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  viewComponents: []
-  <ModelDependencies>k__BackingField: []
   planetRenderers:
   - {fileID: 3403415050751834772}
   cloudRenderers:
@@ -335,7 +333,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: cca4c3f3a063c3a42adac7ee89454083, type: 2}
+  - {fileID: 2100000, guid: bb8bd98a3685a0941a65e6653fda327e, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
