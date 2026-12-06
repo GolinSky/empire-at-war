@@ -24,12 +24,14 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// Picks the cheapest unlocked next tier, not already being researched, among the lines that raise income
-        /// (<paramref name="raisesIncome"/>) or among the combat lines.
+        /// (<paramref name="raisesIncome"/>) or among the combat lines. <paramref name="preferOrbital"/>: an open
+        /// <see cref="ResearchType.OrbitalWeapons"/> tier goes first (station assaults use its ion charge).
         /// </summary>
         internal bool TrySelectResearch(
             bool raisesIncome,
             out ResearchType selectedType,
-            out ResearchTierData selectedTier)
+            out ResearchTierData selectedTier,
+            bool preferOrbital = false)
         {
             selectedType = default;
             selectedTier = null;
@@ -48,8 +50,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                     continue;
                 }
 
-                int priority = IncomePriority(researchType);
-                int selectedPriority = IncomePriority(selectedType);
+                int priority = Priority(researchType, preferOrbital);
+                int selectedPriority = Priority(selectedType, preferOrbital);
                 if (selectedTier == null || priority > selectedPriority ||
                     priority == selectedPriority && tier.FactionData.Price < selectedTier.FactionData.Price)
                 {
@@ -68,6 +70,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                 researchType,
                 _research.GetCompletedTiers(researchType) + 1);
         }
+
+        private static int Priority(ResearchType type, bool preferOrbital) =>
+            preferOrbital && type == ResearchType.OrbitalWeapons ? 3 : IncomePriority(type);
 
         private static int IncomePriority(ResearchType type) => type switch
         {

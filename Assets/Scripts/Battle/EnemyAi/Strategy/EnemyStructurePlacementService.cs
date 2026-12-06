@@ -166,7 +166,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (!TryGetStationCenter(out Vector3 centre) ||
                     BattleClock.CurrentElapsed < _baseLostAt + EnemyShipTaskGroupPlanner.TURTLE_SECONDS) return false;
                 PrepareSearch();
-                return !_threats.HasThreatWithin(centre.x, centre.z, MINER_HOSTILE_RANGE);
+                // User 2026-12-06: mines are easy money; a station under siege still rebuilds them where the safe
+                // placement search finds room (away from the attackers, an owned zone or free space).
+                return !_threats.HasThreatWithin(centre.x, centre.z, MINER_HOSTILE_RANGE) ||
+                       TryGetPosition(out Vector3 safe) &&
+                       EnemyZoneGeometry.PlanarDistance(safe, centre) > MINER_HOSTILE_RANGE;
             }
         }
 

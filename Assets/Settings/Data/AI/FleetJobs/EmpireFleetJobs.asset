@@ -19,7 +19,7 @@ MonoBehaviour:
     capitalCarrier: 1.5
     lightCarrier: 1
     line: 1.25
-    artillery: 1
+    artillery: 1.25
     screen: 1
     bomberStrike: 0.75
     fighterCover: 1
@@ -70,7 +70,7 @@ MonoBehaviour:
     ship: 209
     squadron: 0
   - job: 2
-    grade: 2
+    grade: 3
     ship: 320
     squadron: 0
   - job: 3

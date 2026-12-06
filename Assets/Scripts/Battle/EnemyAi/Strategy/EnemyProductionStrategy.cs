@@ -359,19 +359,28 @@ namespace EmpireAtWar.Battle.EnemyAi
                                      _rules.IsAffordable(incomeTier.FactionData);
             bool canResearchPriorityIncome = canResearchIncome &&
                 incomeResearch is ResearchType.IncreasedProduction or ResearchType.IncreasedStationIncome;
+            // User 2026-12-06: orbital weapons come during a station assault, for the ion charge against its shields.
+            bool assaulting = _stateProvider.CurrentState == EnemyStrategicState.AssaultBase;
             bool canResearchCombat = _researchPicker.TrySelectResearch(false, out ResearchType combatResearch,
-                                         out ResearchTierData combatTier) &&
+                                         out ResearchTierData combatTier, preferOrbital: assaulting) &&
                                      _rules.IsAffordable(combatTier.FactionData) &&
                                      BattleClock.CurrentElapsed >= _nextCombatResearchTime;
+            bool orbitalForAssault = canResearchCombat && assaulting && combatResearch == ResearchType.OrbitalWeapons;
             // P6: at the unit cap the ship waits for a free slot, not for money: research is not held back.
             if (savingForShip && !shipBlockedByCapacity)
             {
                 float nonCompetingCap = shipChoice.Price * NON_COMPETING_RESEARCH_SHARE;
                 if (canResearchIncome && !canResearchPriorityIncome && incomeTier.FactionData.Price > nonCompetingCap)
                     canResearchIncome = false;
-                if (canResearchCombat && combatTier.FactionData.Price > nonCompetingCap)
+                if (canResearchCombat && !orbitalForAssault && combatTier.FactionData.Price > nonCompetingCap)
                     canResearchCombat = false;
             }
+            // User 2026-12-06: combat research (shields, defenses, engines, weapons, structures) is good to have, not
+            // mandatory: it only spends money left over after the next ship (battle 20261206_193905: shields,
+            // defenses, a hero and station income research took the Victory II savings five times).
+            if (canResearchCombat && !orbitalForAssault && hasShipOption && !shipBlockedByCapacity && !critical &&
+                _economyModel.Money - combatTier.FactionData.Price < shipChoice.Price)
+                canResearchCombat = false;
             int miningFacilityTarget = _structures.GetMiningFacilityTarget();
 
             float cheapestCapital = float.PositiveInfinity;
