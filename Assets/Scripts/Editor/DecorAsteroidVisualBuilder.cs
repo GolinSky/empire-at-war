@@ -10,6 +10,8 @@ namespace EmpireAtWar.Editor
     {
         private const string SCENE_CONTEXT_PATH = "Assets/Prefabs/View/LifetimeScopes/SceneContext.prefab";
 
+        // Copies the source rock prefabs' materials into SceneContext's decor meshes.
+        [MenuItem("Tools/Empire At War/Build Decor Asteroid Visuals")]
         public static void Build()
         {
             GameObject root = PrefabUtility.LoadPrefabContents(SCENE_CONTEXT_PATH);

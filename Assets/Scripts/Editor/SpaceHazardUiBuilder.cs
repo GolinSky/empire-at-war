@@ -12,6 +12,8 @@ namespace EmpireAtWar.Editor
     {
         private const string ICON_FOLDER = "Assets/Art/Textures/Ui/Icons/MiniMap/";
 
+        // Rebuilds the hazard minimap and ship-card status bindings; resets the status label's font and size.
+        [MenuItem("Tools/Empire At War/Build Space Hazard UI")]
         public static void Build()
         {
             Sprite nebula = ImportIcon("NebulaWhite.png");

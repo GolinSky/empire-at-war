@@ -65,8 +65,6 @@ namespace EmpireAtWar.Editor
                 PrefabUtility.SaveAsPrefabAsset(root, sceneContext);
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
-            SpaceHazardUiBuilder.Build();
-            DecorAsteroidVisualBuilder.Build();
             AssetDatabase.SaveAssets();
         }
 
