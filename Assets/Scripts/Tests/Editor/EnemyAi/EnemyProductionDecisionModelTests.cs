@@ -616,13 +616,14 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
-        // Round 6 (G4): saving for a ship the AI cannot pay is allowed only for a fleet of 10+ that beats what it knows.
-        [TestCase(1, 4, true)]
-        [TestCase(10, 4, false)]
+        // User rule 2026-12-06: the AI saves for a ship it cannot pay unless something precious (here a held zone) is
+        // attacked; then it buys what it can pay now. Fleet size no longer decides (was: only a fleet of 10+ saves).
+        [TestCase(true, 4, true)]
+        [TestCase(false, 4, false)]
         // Tier span: two levels below the station, the paid-for Munificent is no longer bought.
-        [TestCase(1, 3, false)]
-        public void UnaffordablePreferredShip_OnlyAStrongFleetSavesForIt(int fleetShips, int cheapShipLevel,
-            bool buysNow)
+        [TestCase(true, 3, false)]
+        public void UnaffordablePreferredShip_IsSavedForUnlessAHeldZoneIsAttacked(bool zoneUnderAttack,
+            int cheapShipLevel, bool buysNow)
         {
             ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
             FactionDefinition definition =
@@ -643,9 +644,9 @@ namespace EmpireAtWar.Tests.Editor
                 ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
                 ReserveDefensePlatform(factionModel, limits);
                 ReserveCaptureWings(factionModel, limits);
+                // A small fleet: its size no longer decides, only what is attacked.
                 FactionData munificent = factionModel.ShipFactionData[ShipType.Munificent];
-                for (int i = 0; i < fleetShips; i++)
-                    limits.Adopt(GetUnitId<ShipUnitRequest>(ShipType.Munificent.ToString()), munificent.UnitCapacity);
+                limits.Adopt(GetUnitId<ShipUnitRequest>(ShipType.Munificent.ToString()), munificent.UnitCapacity);
 
                 var purchases = new RecordingPurchaseProcessor();
                 var entities = new EntityLocator();
@@ -658,13 +659,12 @@ namespace EmpireAtWar.Tests.Editor
                     requestFactory: new UnitRequestFactory(),
                     // The Recusant (preferred: fewer copies) is out of reach; the Munificent is paid for.
                     economyModel: new EconomyModelStub(3500f),
-                    stateProvider: new StateProviderStub(),
+                    stateProvider: new StateProviderStub { HoldsZoneUnderAttack = zoneUnderAttack },
                     decisionModel: new EnemyProductionDecisionModel(),
                     unitLimitModel: limits,
                     reinforcementData: reinforcementData,
                     enemyStructurePlacementService: new StructurePlacementServiceStub(),
                     productionAccess: new OperationalProductionAccess(),
-                    // No hostile is known, so the fleet wins its matchup.
                     forceBuilder: new ForceCompositionBuilder(entities,
                         new UnitCombatProfileCatalog(null, null, null, null), new AiWorldSnapshot(entities)),
                     profileCatalog: UniformValueCatalog(definition),
@@ -1849,6 +1849,7 @@ namespace EmpireAtWar.Tests.Editor
         private sealed class StateProviderStub : IEnemyAiStateProvider
         {
             public int ActiveShipCount { get; set; } = 1;
+            public bool HoldsZoneUnderAttack { get; set; }
             public EnemyStrategicState CurrentState =>
                 EnemyStrategicState.RebuildFleet;
 

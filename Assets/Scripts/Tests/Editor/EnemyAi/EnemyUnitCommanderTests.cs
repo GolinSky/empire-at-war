@@ -1888,6 +1888,7 @@ namespace EmpireAtWar.Tests.Editor
             var other = new FakeShip(Vector3.right * 50f, 2);
             var firstView = new GameObject("First");
             var secondView = new GameObject("Second");
+            var clock = new BattleClock(new SkirmishStateModel());
             try
             {
                 firstView.transform.position = Vector3.forward * 100f;
@@ -1913,6 +1914,8 @@ namespace EmpireAtWar.Tests.Editor
                 keeper.CurrentOrder = UnitOrderType.Attack;
                 other.CurrentOrder = UnitOrderType.AttackMove;
                 orders.Calls.Clear();
+                // The overflow ship's hold on the target it was sent to has run out; only the keeper stays.
+                clock.Restore(EnemyTargetCommitment.MIN_TARGET_SECONDS);
                 executor.Execute(decision, Fight(second));
 
                 Assert.That(orders.Calls.SelectMany(call => call.Receivers).Select(entity => entity.Id),
@@ -1923,6 +1926,7 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
+                clock.Restore(0f);
                 UnityEngine.Object.DestroyImmediate(firstView);
                 UnityEngine.Object.DestroyImmediate(secondView);
             }

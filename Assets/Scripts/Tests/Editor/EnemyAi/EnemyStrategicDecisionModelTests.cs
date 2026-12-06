@@ -792,11 +792,12 @@ namespace EmpireAtWar.Tests.Editor
         public void Sabotage_ANonCapturableHostileZoneLosesItsExposedStructures(bool sabotage,
             EnemyStrategicState expected)
         {
+            // A centre-guard fleet: without a sabotage target no raid rule applies, so it guards.
             var snapshot = new EnemyStrategicSnapshot(BattleVictoryCondition.DestroyEnemyFleet,
                 EnemyAiDifficulty.UltraHard, ownShipCount: 10, enemyShipCount: 10, ownedCapturableZoneCount: 2,
                 fleetAdvantage: 1f, baseThreatRatio: 0f, hasCaptureTarget: false, hasEnemyBaseTarget: true,
-                hasOwnBase: true, hasRaidTarget: true, hasGuardSite: true, canAssaultBase: false, canHuntFleet: false,
-                hasSabotageTarget: sabotage);
+                hasOwnBase: true, hasRaidTarget: true, hasGuardSite: true, isCentreGuardGoal: true,
+                canAssaultBase: false, canHuntFleet: false, hasSabotageTarget: sabotage);
 
             Assert.That(new EnemyStrategicDecisionModel().Evaluate(snapshot).State, Is.EqualTo(expected));
         }
