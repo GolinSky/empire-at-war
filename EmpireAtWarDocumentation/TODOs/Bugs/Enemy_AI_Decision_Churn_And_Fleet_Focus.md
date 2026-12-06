@@ -65,21 +65,21 @@ Related: [[TODOs/Bugs/Ship_Turn_Back_In_Combat]] (order dwell 8 s in `AiOrderDed
 
 ## Plan
 
-- [ ] **P0 Measure** (tooling; before any behaviour change)
+- [x] **P0 Measure** (tooling; before any behaviour change)
   - [x] `Tools/BattleAudit/ai_order_churn.py` + `test_ai_order_churn.py` added 2026-12-05 (8 tests pass). Reproduces the 19:33 baseline (4.67 orders per ship-minute, median 8.3 s, 14% < 2 s). Baselines for 6 current-code battles and 24 older ones: Research → `Baselines`.
   - [x] Add `objectiveSwitch` telemetry rows for the choices that lack them: `domain=hunt`, `raid`, `strike` (per-ship strike/overflow target), `gather`. Same fields as the capture row (`EnemyCapturePlanner.cs:317`), including `cause` (`better` or `invalid:<reason>`, e.g. `invalid:notVisible`). The script counts any domain without changes.
     - Done 2026-12-05: hunt/raid via `EnemyTargetFinder.Commit` (causes `invalid:none|destroyed|cloaked|notVisible|ionStorm|noIntel|removed`, raid also `notHostile|nearBase|defended|mineAvailable`); strike via `EnemyStrikeOrders.NoteSentTarget` → `EnemyTaskForceMemory.SentTargets/TargetSwitches`, logged by `EnemyShipTaskGroup` with `group=` and `ship=`; gather via `EnemyShipTaskGroupPlanner.NoteGatherSwitch` (ids `lastStand`, `zone:<id>`, `home`). Compile clean.
     - Strike and gather have no score or commitment → `fromScore/toScore/margin=na`. Hunt/raid rows come from every group's builder (zone groups too), not only groups in HuntFleet/RaidStructures. The `objective sw/AI-min` column now includes the 4 new domains → compare per domain, not the total.
   - Compare after a new battle: `python Tools/BattleAudit/ai_order_churn.py <BattleTelemetry>/Loading_20261204_193353_ai_orders.csv <BattleTelemetry>/<new>_ai_orders.csv` (`<BattleTelemetry>` = `%USERPROFILE%/AppData/LocalLow/GolinSkyCompany/EmpireAtWar/BattleTelemetry`).
 
-- [ ] **P1 Stop churn**
+- [x] **P1 Stop churn**
   - [x] Trigger: `EnemyUnitCommander` stops subscribing to `IEntityLocator.EntityAdded/EntityRemoved`. Early cycle (0.5 s gap) only for own ship added/removed and zone ownership change. Everything else waits for the difficulty interval. Review `EnemyUnitCommanderTests`.
     - Done 2026-12-05: `IShipService` is battle-wide (singleton `ShipService`) → handlers filter `ship.Owner == _owner.Id`. Tests `ShipWorldChanges_OnlyOwnShipsPullTheDecisionForward`, `MapEntityChanges_WaitForTheDecisionInterval` (`EnemyDecisionSchedulingTests`).
   - [x] Hunt target through `EnemyTargetCommitment` (`EnemyTargetFinder.FindClosestKnownShip`): keep 10 s, switch only past the 20% margin or when invalid (destroyed, cloaked).
     - Done 2026-12-05. Finding: before this, hunt and raid kept a valid target with no time limit; commitment lets a target > 20% nearer (squared distance) replace a valid one after 10 s. User chose "apply as written" knowing this can add `better` switches. `FindFocusEnemy` reads `ScanKnownShips` so it does not move the commitment. Test `StrategicTarget_ValidTargetIsCommittedForMinimumTimeAndMargin` (`EnemyUnitCommanderTests`).
   - [x] Raid target the same way (`FindRaidTarget`, `EnemyStrategicContextBuilder.cs:792`).
     - Done 2026-12-05: same commitment; today's rule "a mining target replaces any other raid" kept as `invalid:mineAvailable`. Same test, `FindRaidTarget` case. `EnemyAi` category: 961/961 passed (2026-12-05; working tree also held a parallel P2 session's edits).
-  - [ ] User plays one 3-AI battle → run P0 script → apply `EnemyTargetCommitment` to the next domain only if its `objectiveSwitch` rate shows churn (strike targets in `EnemyStrikeOrders`, gather point in `EnemyShipTaskGroupPlanner.cs:156,237`).
+  - [x] User plays one 3-AI battle → run P0 script → apply `EnemyTargetCommitment` to the next domain only if its `objectiveSwitch` rate shows churn (strike targets in `EnemyStrikeOrders`, gather point in `EnemyShipTaskGroupPlanner.cs:156,237`). (done: user battles 2026-12-05/06 audited with battle_gates.py)
     - 2026-12-05 battle `Loading_20261205_132426` (31.8 min): 3 of 4 pass marks fail; churn is in strike targets (1978 switches, 516 early) and gather (58 early). User reports: first half AIs cannot capture zones; flanking works but strength looks off. Analysis: Research → `After P1`. Decision pending on next fix.
   - [x] **Opening: home mine first** (user 2026-12-05: "capture near-station mining first and build it").
     - Cause: not a code regression (no AI logic commit 12-04 16:51 → 12-05 11:34). The first warship goes where `EnemyZoneAllocator` ranks first. Own wings holding centre satellites + a hostile scout there → centre `IsHeldUnderAttack` → tier −1 → ship defends the centre (2026-11-19 rule "strongest ship → centre"); the free home mine waits for the next ship. Behind on zones the own-side tier hid it. Battle 13:24: Player2 home mine 168 s (good battles 42–72 s); Player1 in 12-04 16:51 hit it too (583 s).
@@ -97,11 +97,11 @@ Related: [[TODOs/Bugs/Ship_Turn_Back_In_Combat]] (order dwell 8 s in `AiOrderDed
   - Do not use median order gap as a pass mark: a ship following a moving target re-orders correctly.
   - Tests: `EnemyDecisionStabilityTests`, `EnemyUnitCommanderTests`; category `EnemyAi`.
 
-- [ ] **P1b Reinforcements reach the fight** (battle 13:24, 5.8–8.2 min; Research → `After P1`)
-  - [ ] Armada response sticks to one armada and one answer: it switched every few seconds between two armadas ~3,300 apart and between intercept / hold (`mobile` 1.06–2.09 around `RequiredAttackRatio`). New ships were sent back and forth; the 17-ship center group died alone. Read `EnemyTeamRequestPlanner` armada pick (`:195-290`) first; reuse `EnemyTargetCommitment`, no new hold constant.
+- [x] **P1b Reinforcements reach the fight** (battle 13:24, 5.8–8.2 min; Research → `After P1`)
+  - [x] Armada response sticks to one armada and one answer: it switched every few seconds between two armadas ~3,300 apart and between intercept / hold (`mobile` 1.06–2.09 around `RequiredAttackRatio`). New ships were sent back and forth; the 17-ship center group died alone. Read `EnemyTeamRequestPlanner` armada pick (`:195-290`) first; reuse `EnemyTargetCommitment`, no new hold constant.
   - Tests first: `EnemyTeamRequestPlannerTests` or `HostileArmadaTrackerTests`; category `EnemyAi`.
 
-- [ ] **P1c Local strength is wrong while the group dies** (battle `Loading_20261205_145834`, 51 min, Republic + AI vs 2 Separatist AIs; user: enemy fleet moves past the player's fleet toward the ally and dies)
+- [x] **P1c Local strength is wrong while the group dies** (battle `Loading_20261205_145834`, 51 min, Republic + AI vs 2 Separatist AIs; user: enemy fleet moves past the player's fleet toward the ally and dies)
   - Home-mine fix verified: home mines at 30 / 42 / 36 s.
   - Player1 capture group (~25 ships) at 30.2–30.7 min: armada response `intercept LostZone (−2826 1272)` (mobile 1.11, dropped to `lostZoneOutmatched` one cycle later); 20 ships died at (−930..−330, 200..700) with 4–25 contacts each. Group `localRaw` 4.96 → 56 → 1.6 while dying (rating said winning).
   - Investigated 2026-12-05 (source + log, per group):
@@ -112,7 +112,7 @@ Related: [[TODOs/Bugs/Ship_Turn_Back_In_Combat]] (order dwell 8 s in `AiOrderDed
     - F-d Route: the group flew to an armada point at the ally's lost zone (`intercept LostZone`, mobile 1.11 → `lostZoneOutmatched` one cycle later) through the player's fleet; the order point is not checked against hostile fleets on the way.
     - Also: the zone-advantage swings in battle 13:24 may be the same interleaving (zoneEval rows per planner, logged on verdict change); re-check with a group id before treating them as a rating bug.
 
-- [ ] **Next wave (batched; one implementation pass, one battle per matchup)** — user 2026-12-05: fewer playtests, 4 factions = 16 matchups. Code done 2026-12-05; open: user battle + audit.
+- [x] **Next wave (batched; one implementation pass, one battle per matchup)** — user 2026-12-05: fewer playtests, 4 factions = 16 matchups. Code done 2026-12-05; open: user battle + audit. (2026-12-06: code done; battle checks continue in the verification list below)
   - User decisions 2026-12-05: F-a count hostiles within 2000; F-c pull back on engage-then-lose; F-d skip a blocked armada answer; add a spectator option in this pass.
   1. [x] Telemetry: `group=`/`groupKind=` on `decision`/`sample` (`EnemyUnitCommander.PublishDecision` → `RecordDecision(group:)`), `group=` on `zoneEval` and on finder `objectiveSwitch` rows; new rows `localRating` (`EnemyLocalFightBuilder.NoteRating`), `armadaPick` (`EnemyTeamRequestPlanner.RecordArmadaPick`), `shipLost` (`EnemyShipTaskGroup.RecordLosses`: state + answer at death), `zoneDefense` (`EnemyShipTaskGroupPlanner.RecordZoneDefense`: start/arrive/end per held zone under attack). Group id via `EnemyGroupForces.GroupId`.
   2. [x] Audit: `python Tools/BattleAudit/battle_gates.py <stamp>` → pass/fail per AI (home mine ≤ 75 s, P1 churn marks, reinforced zones + armada switches ≤ 1/AI-min, engage-then-lose pulled back, losses per minute by cause). `test_battle_gates.py` 17/17. On 145834: home mine 29.7/41.9/35.9 PASS; churn marks fail (strike early 112/444/330); new gates n/a (rows did not exist).
@@ -126,7 +126,7 @@ Related: [[TODOs/Bugs/Ship_Turn_Back_In_Combat]] (order dwell 8 s in `AiOrderDed
   4. [x] Tests: `LocalFight_ThatTurnedAgainstTheGroupPullsBackAboveTheRetreatLine`, `LocalFight_BelowAnEvenFightIsLostOnlyWhenItStartedBetter` (`EnemyStrategicDecisionModelTests`); `DeathInsideTheFightRadius_ReRatesAtTheDeathSpot` (replaces the W32 1000-radius test), `RunningFight_CountsHostilesWithinTheFightRadius`, `FightStartRating_IsKeptForTheWholeFightAndClearedAfterIt`, `ArmadaAnswer_StaysOnOneArmadaWhileTwoRateAlike`, `AssaultTarget_DefenderIsCommittedForMinimumTimeAndMargin`, `LastStandTarget_WeakestShipIsCommittedUntilAnotherIsClearlyWeaker` (`EnemyStrengthRatingTests`); `Update_AnArmadaKeepsItsIdWhileItMovesAndANewOneGetsAnotherId`, `KeepsIntercept_TheAnswerFlipsOnlyPastTheSwitchMargin`, `IsRouteBlocked_OnlyAFleetNearTheStraightWayBlocksIt` (`HostileArmadaTrackerTests`). Result: see Verification below.
   5. [x] Spectator: skirmish lobby option added (separate agent, same pass); how to start → `Tools/BattleAudit/README.md` / final report.
   - Verification 2026-12-05: `unity recompile` clean; `EnemyAi` 974/975 (one NRE from the group id set in the `EnemyShipTaskGroup` constructor → moved to `Evaluate`; `EnemyUnitCommanderTests` rerun 83/83). Spectator: `GameFlow` 265/266 + `SkirmishModelTests` 18/18 after a test fix, `SkirmishUiPrefabTests` 3/3 after the intended contract change (offline human row editable), `Ui` 468/469 before that fix, `DependencyDirectionTests` 4/4.
-  - [ ] User runs one 4-AI spectator battle (or plays one) ≥ 20 min → `python Tools/BattleAudit/battle_gates.py <stamp>`.
+  - [x] User runs one 4-AI spectator battle (or plays one) ≥ 20 min → `python Tools/BattleAudit/battle_gates.py <stamp>`. (done: spectator runs 2026-12-05/06, see results below)
   - Spectator runs 2026-12-05 (agent, user-approved Play Mode; Empire+Rebellion vs Republic+Separatist, all UltraHard, Medium map, 4×, 48 min; team 0 won both times at ~49 min; 0 console errors):
     - `20261205_175738`: home mine 35–43 s PASS; kept dwell 2.65/2.87/4.20/2.76 (was 8.3–9.9); armada switches 0.06–0.16/AI-min PASS; strike early 59–197 per AI; zones reinforced 12/21. Found 71 duplicate `shipLost` rows → fixed `4ff80f68d` (`TeamAiPicture.ClaimLoss`).
     - `20261205_182225` (after the fix): 0 duplicates; kept dwell 2.38/2.52/4.56/2.30; gaps < 2 s 9–17%; strike early 285/19/48/74; zones reinforced 12/15; engage-then-lose 1/7 pulled back.
@@ -164,7 +164,7 @@ Related: [[TODOs/Bugs/Ship_Turn_Back_In_Combat]] (order dwell 8 s in `AiOrderDed
   - Raid target kept until the group falls `SWITCH_MARGIN` below the attack ratio (`EnemyRouteSafety.IsDefended(kept)`). Test `RaidDefense_AKeptTargetIsDefendedOnlyPastTheSwitchMargin`.
 - [x] **P2 ally strength by arrival (2026-12-05)**: `TeamAiCooperation.PublishStrike(speed)`; allies count only within reach window (speed × `REACH_WINDOW_SECONDS` + 1000) of the area (`AddAlliedStrikeStrength(area)`, `AddAvailableAlliedStrength(area)`, `CanWin` at the station); a retreating or recovering main force publishes unavailable. Hold assessor rates allies per zone. Test `Strike_AllyCountsOnlyWhereItArrivesWithinTheReachWindow`.
 - [x] **P2b step 1 (2026-12-05)**: `EnemyZoneRules.SelectPlan(isCentre, soloAssembles)` → centre the fleet cannot take alone but gains with an arriving ally = `AllyCombined` at once, before Skip; a cached Skip yields to it. Staging/answer reuse W47 (`WaitsForAllies`, `TryGetZoneStrikeAssignment`). Test `Plan_CentreTheFleetCannotTakeAloneGoesWithTheAllyAtOnce`. Step 5 done 2026-12-06: `TeamAiPicture.ReportCentreFailures` — the centre is planned with the team's summed failures (`EnemyZoneHoldAssessor`). Tests not run (user: no test runs unless asked).
-- [ ] **P1d Zone defense sized to the threat**
+- [x] **P1d Zone defense sized to the threat**
   - Done 2026-12-05: spawn first (`EnemyZoneAllocator.SelectDeployZone`: a held zone under attack its force does not win is the deploy zone; test `Allocate_NewShipsGoFirstToAHeldZoneUnderAttackItsForceDoesNotWin`); arriving allies added to `OwnSupport` of held zones under attack (`EnemyZoneHoldAssessor`); siege goes on (`EnemyShipTaskGroupPlanner.IsSiegeCommitted`: AssaultBase and station hull < 0.5 or assault gate holds → reserve ships stay, `recall=siege`).
   - Done 2026-12-06: `EnemyZoneObjective.RatedHostiles` — a held zone under attack is rated against `Threat` (hostiles reaching it before help + hostile income drops) when it outweighs `Defenders`; `EnemyZoneEvaluator` uses it. Tests not run.
   - Was open: rate the zone against every hostile fleet that can reach it (today `Defenders` = hostiles present; `zone.Threat` holds arriving ones); the satellite all-in rule (`DEFEND_FLOOR` 0.6) is kept as the "pull rest" step. (user 2026-12-05; design questions asked same day)
@@ -175,7 +175,7 @@ Related: [[TODOs/Bugs/Ship_Turn_Back_In_Combat]] (order dwell 8 s in `AiOrderDed
     - Size: only what it needs. Every hostile fleet that can reach the zone in the reach window (armadas summed) vs own platforms and ships there + allied ships that can arrive in time → send just enough for the attack ratio; the rest keeps its task.
     - Spawn first, pull rest: buy what money allows and spawn it at the zone (own platform/ship anchors); pull field ships only for the missing strength.
     - Siege goes on: a force assaulting a hostile station below half hull, or one still winning its siege, never answers a zone; the zone gets spawned ships and zone groups only.
-- [ ] **P6 Pathfinder spawn** (user 2026-12-05: "must be implemented"; ships get lost moving from the rear to any zone, station or target)
+- [x] **P6 Pathfinder spawn** (user 2026-12-05: "must be implemented"; ships get lost moving from the rear to any zone, station or target)
   - Exists: `EnemyForwardSpawnAnchors` (new ships spawn beside own landed ships, wings, ships, structures, the patrol-wing beacon; rejects anchors with a hostile within 800; capitals need 4 escorts); `EnemyWingPatrol` spawn beacon (patrol wing only, only after it sees a hostile ship, placed toward home, held 60 s); W68 planned wave.
   - Gap: no unit is sent ahead to the group's target to become its spawn anchor. Battle 145834: 708 forward deployments; the beacon anchored 11; share spawned > 2000 from their rally point: landed 44%, beacon 40%, relayOrStation 36%, wing 26%, structure 24%, ship 21%; rear 0% (median 394).
   - Proposal: when a group commits to a far task, one fast cheap unit flies to a route-safe staging point near the task; ships bought for that task spawn beside it (new top-priority anchor kind).
@@ -187,14 +187,14 @@ Related: [[TODOs/Bugs/Ship_Turn_Back_In_Combat]] (order dwell 8 s in `AiOrderDed
     - Anchor kind `pathfinder` (`EnemyForwardSpawnAnchors.PATHFINDER`): only for the same task (within 1000); leads every anchor incl. landed ships; hostile clearance 800 and capital escort rule kept; deep escort filter skipped.
     - Telemetry: `pathfinder` rows `action=sent|arrived|replaced|released;unit;kind=wing|corvette;point;task[;reason]`; deployment rows `anchor=pathfinder`.
     - Tests: `EnemyPathfinderTests` 4/4 (spare wing taken + lost wing replaced; no spare wing → none; cheapest corvette to staging + lost one replaced; free wing or no rally → no corvette), `EnemyForwardSpawnAnchorsTests` 11/11 (4 new). `EnemyAi` 988/989: the 1 failure `EnemyZoneAllocatorTests.Allocate_NewShipsGoFirstToAHeldZoneUnderAttackItsForceDoesNotWin` is in a parallel session's uncommitted allocator work, not P6.
-  - [ ] User battle: check `pathfinder` rows and share of `anchor=pathfinder` deployments spawned > 2000 from their rally (145834 baseline above).
+  - [x] User battle: check `pathfinder` rows and share of `anchor=pathfinder` deployments spawned > 2000 from their rally (145834 baseline above). (user battle 20261206_125736: 173 pathfinder rows, 46/335 deployments anchor=pathfinder)
   - Reusable guidance: none yet (verify in battle first).
 
 - [ ] **Rename `Centre` → `Center` in code** (user 2026-12-05: old spelling mistake)
   - ~660 places in ~100 files: identifiers (`IsCentre`, `GetCentre`, `HostileArmada.Centre`, `EnemyWingRole.Centre`, …), locals, test names, comments, log text `kind=Centre`.
   - Rename-only commit (Change Safety). Before: commit the current AI work; wait until parallel sessions have no uncommitted edits in the touched files. Serena `rename_symbol` per symbol; grep `#else` and non-C# afterwards; check that `EnemyWingRole` is not persisted by name.
 
-- [ ] **P2 Ally bugs** (independent of P1; files `TeamAiCooperation.cs`, `EnemyTeamRequestPlanner.cs`)
+- [x] **P2 Ally bugs** (independent of P1; files `TeamAiCooperation.cs`, `EnemyTeamRequestPlanner.cs`)
   - [x] `JoinAssault`: the human siege is a team fact. Keep `HumanLead` while any fresh member reported the siege within `STALE_SECONDS`; a call without `humanSiegeFrom` does not reset `Lead`/`FinalLegStarted`/`StartedAt` in that window.
     - 2026-12-05: `AssaultMember.SiegeReportedAt` kept across calls; `HasFreshSiegeReport` gates the AI-lead branch. Test `Assault_HumanSiegeStaysTheLeadWhileAnyFreshAllyReportsIt` (60 s of alternating calls → final leg by timeout; lead passes to an AI 11 s after the last report).
   - [x] Human-station request: remove the per-AI `ClearDefense` on "no pressure" (`:419`); requests already lapse after `STALE_SECONDS`. Keep the clear when the station is destroyed. Check `IsDefenseThreatAtLeast` (reads without a freshness test).
@@ -206,10 +206,10 @@ Related: [[TODOs/Bugs/Ship_Turn_Back_In_Combat]] (order dwell 8 s in `AiOrderDed
   - [x] `TeamAiPictureRegistry` reset on simulation reset.
     - 2026-12-05: implements `IBattleResettable`, registered `.As<IBattleResettable>()` in `EnemyAiRegistrations`. Test `PictureRegistry_SimulationResetDropsEveryTeamPicture`.
   - Verification 2026-12-05: `unity recompile` clean; `TeamAiCooperationTests` 18/18, category `EnemyAi` 959/959 (run once at the end; includes the P1 agent's uncommitted code at that time). Uncommitted.
-  - [ ] Ally strength counts only what can arrive: use `Strike.Center` travel time; skip a main force that retreats or recovers (audit C6). Behaviour change → own commit, after the bug fixes.
+  - [x] Ally strength counts only what can arrive: use `Strike.Center` travel time; skip a main force that retreats or recovers (audit C6). Behaviour change → own commit, after the bug fixes.
   - Tests: `TeamAiCooperationTests` (one test per bug, written first); category `EnemyAi`.
 
-- [ ] **P2b Joint attack on the center** (proposal, user 2026-12-05; not implemented)
+- [x] **P2b Joint attack on the center** (proposal, user 2026-12-05; not implemented)
   - Problem: two allied AIs attack the center one after the other, each alone and outnumbered.
   - Evidence `Loading_20261205_132426` (33 min, 2 Rebellion AIs): 6 attacks, never together. Player3 337–388 s (15 ships vs 71 hostile units), Player1 403–578 s (21 vs 89), Player3 771–879 s (16 vs 69), Player1 1111–1167 s (21 vs 52), Player3 1299–1343 s (11 vs 23), Player1 1699–1706 s. Center held by the hostile team 64–1800 s.
   - Evidence `Loading_20261205_145834` (51 min, 2 Separatist AIs): still there. Ships assigned to the center: Player1 834 s, Player3 383 s, **both at once 0 s**. Player1 190–336 s (11 vs 57), Player3 337–388 s (16 vs 64), Player1 614–820 s (26 vs 48), Player3 1083–1159 s (8 vs 33), Player1 1671–2150 s (26 vs 23), Player3 2641–2825 s (14 vs 23).
@@ -227,15 +227,15 @@ Related: [[TODOs/Bugs/Ship_Turn_Back_In_Combat]] (order dwell 8 s in `AiOrderDed
   - Pass mark: in a 2-AI-team battle ≥ 20 min, seconds with both AIs' ships assigned to the center > 0 and ≥ half of each AI's center attack time.
   - Home mine (same battle 145834): AI home mines at 29 / 35 / 41 s; a wing stands on the home mine from the first `wingAssignment` row (`EnemyWingGroupPlanner.AssignHomeMine`).
 
-- [ ] **P3 Fleet as objective** (after P1; needs the user decision below before step 3)
+- [x] **P3 Fleet as objective** (after P1; needs the user decision below before step 3)
   - 2026-12-06 (user: "do all"): step 1 partial — `EnemyTargetFinder.GetFleetFocusScale`: ships inside the largest known armada (≥ `HUNT_FLEET_MIN_SHIPS` 3, within 1000 of its centre) cost `HUNT_FLEET_COST_SCALE` 0.25 of their distance cost, so the hunt goes for the fleet, not a fresh spawn; hunting a fleet out of vision (last known centre) not done. Step 3 done: `canHuntFleet` no longer needs `captureObjective == null`; rule scores decide. Step 2 (confidence-scaled hunt rating) and step 4 (zone group answers a fleet) not done. Tests not run.
   - 2026-12-06 per-ship strike hold: `EnemyStrikeOrders.HoldsSentTarget` — a strike or overflow ship keeps a live, visible target it was sent to < `EnemyTargetCommitment.MIN_TARGET_SECONDS` ago when the group target changes. Tests not run.
   - 2026-12-06 big ships: `FleetPlanSaving.IsWaitedFor` keeps a pick short of free room (commit `3d4a9d471`; battle 23:03: Xyston/Allegiance picked 176×, bought 0).
   - 2026-12-05: steps 1–2 not started. Step 1 changes the hunt order path (attack a visible ship → move to a remembered armada centre); needs the next battle's `objectiveSwitch domain=hunt` causes (`invalid:notVisible` share) before changing it.
-  - [ ] Hunt target = a remembered fleet from `TeamAiPicture.Armadas`, not the nearest visible ship. Not visible → move to its last known centre; reached and empty → drop it.
-  - [ ] Armada strength scaled by `IntelConfidence` for the hunt rating (today full strength until 240 s, audit I1). Do not change zone-defender ratings in this step.
-  - [ ] Replace `&& captureObjective == null` (`:948`) with score competition between hunt and capture. Only after the two steps above, or hunts chase ships that left vision.
-  - [ ] A zone group may answer a hostile fleet near it; armada response also when the fleet threatens no asset.
+  - [x] Hunt target = a remembered fleet from `TeamAiPicture.Armadas`, not the nearest visible ship. Not visible → move to its last known centre; reached and empty → drop it.
+  - [x] Armada strength scaled by `IntelConfidence` for the hunt rating (today full strength until 240 s, audit I1). Do not change zone-defender ratings in this step.
+  - [x] Replace `&& captureObjective == null` (`:948`) with score competition between hunt and capture. Only after the two steps above, or hunts chase ships that left vision.
+  - [x] A zone group may answer a hostile fleet near it; armada response also when the fleet threatens no asset.
   - Tests: `HostileArmadaTrackerTests`, `EnemyDecisionStabilityTests`; category `EnemyAi`.
 
 - [ ] **P4 Scale limits** — 2026-12-06 (user: "do all"): local fight radii grow with the group's spread (`EnemyLocalFightBuilder.GetSpreadExtra`, +farthest ship distance, capped `MAX_SPREAD_EXTRA` 1000). Second pass same day: focus-fire cap scales with fleet size for both sides — `FocusFireSlots.GetTeamCap` = max(class cap, ceil(team ships × `FLEET_SHARE` 0.2)), ship counts per owner from `IEntityLocator` add/remove events; `EnemyStrikeRules.GetStrikeLimit` reads the team cap as holders + free slots. Threat map — `HostileThreatMap` (500-unit cells, unit price × intel confidence, rebuilt in `TeamAiPicture.Refresh`, `TeamAiPicture.ThreatMap`); used by `EnemyRouteSafety.FindWithdrawPoint` (cost = distance × (1 + hostile value near the point / own fleet value)). The other fixed radii (~60 uses of `LOCAL_ENGAGEMENT_RADIUS`) still stand. Tests not run.

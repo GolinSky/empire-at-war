@@ -37,6 +37,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly TeamAiPicture _teamPicture;
         private readonly HostileIntelModel _intel;
         private readonly IVisionService _vision;
+        // P3: armada ids whose last known centre was seen empty; skipped by the out-of-vision hunt until resighted.
+        private readonly HashSet<int> _emptyFleetIds = new HashSet<int>();
         private readonly IEntityLocator _entityLocator;
         private readonly EnemyGroupForces _group;
         private readonly EnemyRouteSafety _routeSafety;
@@ -567,7 +569,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             confidence = 0f;
             IReadOnlyList<HostileArmada> armadas = _teamPicture.Armadas;
             for (int i = 0; i < armadas.Count; i++)
-                if (armadas[i].Ships >= HUNT_FLEET_MIN_SHIPS && (fleet == null || armadas[i].Ships > fleet.Ships))
+                if (armadas[i].Ships >= HUNT_FLEET_MIN_SHIPS && !_emptyFleetIds.Contains(armadas[i].Id) &&
+                    (fleet == null || armadas[i].Ships > fleet.Ships))
                     fleet = armadas[i];
             if (fleet == null) return false;
             float sum = 0f;
@@ -576,9 +579,21 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (!sighting.UnitTypeId.IsShip || !IsFleetShip(fleet, ToVector(sighting.Position))) continue;
                 if (_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity entity) &&
-                    _vision.IsVisible(_owner.Id, entity)) return false;
+                    _vision.IsVisible(_owner.Id, entity))
+                {
+                    // Seen again: the normal hunt takes it; a fleet dropped as empty counts again.
+                    _emptyFleetIds.Remove(fleet.Id);
+                    return false;
+                }
                 sum += _intel.GetConfidence(sighting, now);
                 count++;
+            }
+            // P3: the team sees the last known centre and none of the fleet's ships: it left; drop it instead of
+            // sending the hunt to an empty point again.
+            if (_vision.IsVisible(_owner.Id, fleet.Centre))
+            {
+                _emptyFleetIds.Add(fleet.Id);
+                return false;
             }
             if (count == 0) return false;
             confidence = sum / count;
