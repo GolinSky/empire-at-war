@@ -383,8 +383,7 @@ namespace EmpireAtWar.Tests.Editor
                 SerializedProperty value = serialized.FindProperty("sizes.keyValue").GetArrayElementAtIndex(2)
                     .FindPropertyRelative("value");
                 value.FindPropertyRelative("<HazardCount>k__BackingField").intValue = 2;
-                value.FindPropertyRelative("<HazardLengthShare>k__BackingField").vector2Value = new Vector2(0.1f, 0.1f);
-                value.FindPropertyRelative("<HazardHalfWidthShare>k__BackingField").vector2Value = new Vector2(0.01f, 0.01f);
+                value.FindPropertyRelative("<HazardRadiusShare>k__BackingField").vector2Value = new Vector2(0.03f, 0.03f);
                 serialized.ApplyModifiedPropertiesWithoutUndo();
                 MapNode[] nodes =
                 {
@@ -405,7 +404,6 @@ namespace EmpireAtWar.Tests.Editor
                 {
                     Assert.That(Mathf.Abs(spot.Center.z), Is.LessThan(TOLERANCE));
                     Assert.That(Mathf.Abs(spot.Center.x), Is.InRange(1050f, 1950f));
-                    Assert.That(Mathf.Abs(Vector3.Dot(spot.Frame.Along, Vector3.right)), Is.LessThan(TOLERANCE));
                 }
             }
             finally
@@ -496,31 +494,33 @@ namespace EmpireAtWar.Tests.Editor
                     string context = $"{mapSize}, {playerCount} players, seed {seed}";
                     MapLayout layout = null;
                     Assert.DoesNotThrow(() => layout = GetLayout(mapSize, players, seed), context);
-                    Assert.That(layout.Hazards.Count, Is.EqualTo(size.HazardCount), context);
+                    // Mirrored pairs, plus at most one optional zone on the map centre.
+                    Assert.That(layout.Hazards.Count, Is.InRange(size.HazardCount, size.HazardCount + 1), context);
                     if (size.HazardCount == 2)
                     {
                         Assert.That(layout.Hazards[0].Data.HazardType, Is.Not.EqualTo(layout.Hazards[1].Data.HazardType), context);
-                        // Preferred islands fold across the relay line; fallback islands use the team split.
+                        // A single pair sits on one line through the centre (relay line or team split).
                         Vector3 axis = layout.Hazards[0].Spot.Center.normalized;
-                        foreach (HazardShape hazard in layout.Hazards)
-                        {
-                            Vector3 center = hazard.Spot.Center;
-                            Assert.That(Mathf.Abs(axis.x * center.z - axis.z * center.x), Is.LessThan(0.01f), context);
-                            Assert.That(hazard.Spot.Frame.IsFolded, Is.True, context);
-                            Assert.That(Mathf.Abs(Vector3.Dot(hazard.Spot.Frame.Along, axis)), Is.LessThan(0.01f), context);
-                        }
+                        Vector3 other = layout.Hazards[1].Spot.Center;
+                        Assert.That(Mathf.Abs(axis.x * other.z - axis.z * other.x), Is.LessThan(0.01f), context);
                     }
                     for (int i = 0; i < layout.Hazards.Count; i++)
                     {
                         HazardShape band = layout.Hazards[i];
                         HazardSpot spot = band.Spot;
-                        HazardSpot mirror = layout.Hazards[i ^ 1].Spot;
-                        Assert.That(mirror.Lobes.Count, Is.EqualTo(spot.Lobes.Count), context);
-                        for (int p = 0; p < spot.Lobes.Count; p++)
+                        foreach (HazardLobe lobe in spot.Lobes)
+                            Assert.That(lobe.Length, Is.EqualTo(lobe.Width), context + ": hazards are round");
+                        if (i >= size.HazardCount)
+                            Assert.That(spot.Center.sqrMagnitude, Is.LessThan(TOLERANCE), context + ": extra zone sits on the centre");
+                        else
                         {
-                            Assert.That((spot.Lobes[p].Center + mirror.Lobes[p].Center).sqrMagnitude, Is.LessThan(TOLERANCE), context);
-                            Assert.That(spot.Lobes[p].Width, Is.EqualTo(mirror.Lobes[p].Width), context);
-                            Assert.That(spot.Lobes[p].Length, Is.EqualTo(mirror.Lobes[p].Length), context);
+                            HazardSpot mirror = layout.Hazards[i ^ 1].Spot;
+                            Assert.That(mirror.Lobes.Count, Is.EqualTo(spot.Lobes.Count), context);
+                            for (int p = 0; p < spot.Lobes.Count; p++)
+                            {
+                                Assert.That((spot.Lobes[p].Center + mirror.Lobes[p].Center).sqrMagnitude, Is.LessThan(TOLERANCE), context);
+                                Assert.That(spot.Lobes[p].Width, Is.EqualTo(mirror.Lobes[p].Width), context);
+                            }
                         }
                         Assert.That(band.Bounds.min.x, Is.GreaterThanOrEqualTo(size.Bounds.Min.x), context);
                         Assert.That(band.Bounds.max.x, Is.LessThanOrEqualTo(size.Bounds.Max.x), context);

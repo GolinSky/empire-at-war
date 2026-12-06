@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: IonStormHazard
-  m_Shader: {fileID: 4800000, guid: 22010532eb4bcd94a8099ae6183404d0, type: 3}
+  m_Shader: {fileID: 4800000, guid: 84021a9bae18ab345986acd6bb806a89, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -23,6 +23,10 @@ Material:
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: 9775f18140be8e04998e46774648b783, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _Distance:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
@@ -37,21 +41,30 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _Distortion: 25
+    - _EdgeSoftness: 1.2
     - _Feather: 20
     - _FlashMultiplier: 1
     - _Inset: 0
+    - _Intensity: 1
     - _Ion: 1
     - _LayerOpacity: 1
     - _NoiseOffset: 0
     - _NoiseScale: 0.004
+    - _Saturation: 0.35
     - _Softness: 1
+    - _SpatialFrequency: 0.002
     - _Speed: 0.032
     - _Stretch: 0.74
+    - _TemporalFrequency: 0.12
     - _WispReach: 70
     m_Colors:
     - _AccentColor: {r: 0.14, g: 0.38, b: 0.44, a: 1}
     - _BaseColor: {r: 0.04, g: 0.105, b: 0.135, a: 0.72}
     - _Flash: {r: 0, g: 0, b: 1, a: 0}
+    - _FlashTiming: {r: 0, g: 0, b: 0, a: 0}
     - _FlowDirection: {r: 1, g: 0, b: 0, a: 0}
+    - _ScrollRate: {r: 0.004, g: 0.003, b: 0, a: 0}
+    - _Tint: {r: 0.55, g: 0.95, b: 1.2, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

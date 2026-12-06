@@ -65,8 +65,7 @@ namespace EmpireAtWar.Battle.Map
             result.ExtraLaneChanceMultiplier = profile.Archetype.ExtraLaneChanceMultiplier;
             result.LaneBendMultiplier = profile.Archetype.LaneBendMultiplier;
             result.MaximumFairnessRatio = profile.Archetype.MaximumFairnessRatio;
-            result.HazardLengthShare = new Vector2(0.16f, 0.25f);
-            result.HazardHalfWidthShare = new Vector2(0.018f, 0.03f);
+            result.HazardRadiusShare = new Vector2(0.045f, 0.065f);
             return result;
         }
 
@@ -94,8 +93,8 @@ namespace EmpireAtWar.Battle.Map
         [field: SerializeField, Min(0), Tooltip("Even count of neutral satellite pads placed on lanes between relays.")]
         public int FreeSatelliteCount { get; private set; }
         [field: SerializeField, Min(0)] public int HazardCount { get; private set; } = 2;
-        [field: SerializeField] public Vector2 HazardLengthShare { get; private set; } = new Vector2(0.35f, 0.5f);
-        [field: SerializeField] public Vector2 HazardHalfWidthShare { get; private set; } = new Vector2(0.03f, 0.065f);
+        [field: SerializeField, Tooltip("Round hazard radius range as a share of the shorter map side.")]
+        public Vector2 HazardRadiusShare { get; private set; } = new Vector2(0.06f, 0.09f);
         [field: SerializeField, Min(0f)] public float HazardFringeWidth { get; private set; } = 60f;
         [field: SerializeField, Min(0f)] public float EdgeMargin { get; private set; } = 1500f;
         [field: SerializeField, Min(0f), Tooltip("Minimum free gap between the asteroid pockets of two points of interest.")]

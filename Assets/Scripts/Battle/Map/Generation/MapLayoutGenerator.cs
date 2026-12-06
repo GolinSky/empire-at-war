@@ -157,7 +157,8 @@ namespace EmpireAtWar.Battle.Map
                     continue;
                 }
                 IReadOnlyList<HazardSpot> spots = _hazardPlacer.Place(size, stations, nodes, hazardSeed + attempt);
-                if (_settings.Hazards.Count > 0 && spots.Count != size.HazardCount)
+                // The placer may add one optional centre zone on top of the required count.
+                if (_settings.Hazards.Count > 0 && spots.Count < size.HazardCount)
                 {
                     hazardFailures++;
                     continue;

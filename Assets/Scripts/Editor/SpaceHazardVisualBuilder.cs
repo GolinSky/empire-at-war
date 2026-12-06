@@ -11,19 +11,18 @@ namespace EmpireAtWar.Editor
     {
         private const string MATERIAL_FOLDER = "Assets/Art/Materials/Vfx";
         private const string PREFAB_FOLDER = "Assets/Prefabs/Vfx/SpaceHazards";
-        private const string MESH_PATH = "Assets/Art/Models/Other/SpaceHazards/HazardSheet.asset";
-        private const int SHEET_COUNT = 5;
+        // Vanilla EaW W_NEBULA00.ALO GeoSphere and wraps, converted by Tools/Blender/NebulaHazard/Convert.py.
+        private const string MESH_PATH = "Assets/Art/Models/Vfx/NebulaHazard/NebulaHazardSphere.obj";
+        private const string TEXTURE_FOLDER = "Assets/Art/Textures/Vfx/NebulaHazard";
 
         [MenuItem("Tools/Empire At War/Build Space Hazard Visuals")]
         public static void Build()
         {
             Directory.CreateDirectory(PREFAB_FOLDER);
-            Directory.CreateDirectory(Path.GetDirectoryName(MESH_PATH));
             Directory.CreateDirectory(MATERIAL_FOLDER);
             AssetDatabase.Refresh();
             Material nebula = CloudMaterial("NebulaHazard", false);
             Material ion = CloudMaterial("IonStormHazard", true);
-            HazardNoiseBuilder.Build();
             Material arc = AssetDatabase.LoadAssetAtPath<Material>(MATERIAL_FOLDER + "/SpaceHazardArc.mat");
             if (arc == null)
             {
@@ -32,14 +31,7 @@ namespace EmpireAtWar.Editor
             }
             Mesh mesh = AssetDatabase.LoadAssetAtPath<Mesh>(MESH_PATH);
             if (mesh == null)
-            {
-                mesh = new Mesh { name = "HazardSheet" };
-                mesh.vertices = new[] { new Vector3(-1,0,-1), new Vector3(-1,0,1), new Vector3(1,0,1), new Vector3(1,0,-1) };
-                mesh.uv = new[] { Vector2.zero, Vector2.up, Vector2.one, Vector2.right };
-                mesh.triangles = new[] { 0,1,2,0,2,3 };
-                mesh.RecalculateBounds();
-                AssetDatabase.CreateAsset(mesh, MESH_PATH);
-            }
+                throw new FileNotFoundException("Run Tools/Blender/NebulaHazard/Convert.py first.", MESH_PATH);
             HazardCloud cloud = CreateCloud(mesh, nebula, arc);
             HazardEntryCue entry = CreateEntry(arc);
             foreach (string guid in AssetDatabase.FindAssets("t:SpaceHazardData", new[] { "Assets/Settings" }))
@@ -82,18 +74,26 @@ namespace EmpireAtWar.Editor
         {
             string path = MATERIAL_FOLDER + "/" + name + ".mat";
             Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            Shader shader = Shader.Find("EmpireAtWar/NebulaHazardSphere");
             if (material == null)
             {
-                material = new Material(Shader.Find("EmpireAtWar/SpaceHazard"));
+                material = new Material(shader);
                 AssetDatabase.CreateAsset(material, path);
             }
-            material.SetColor("_BaseColor", ion ? new Color(0.04f,0.105f,0.135f,0.72f) : new Color(0.58f,0.26f,0.8f,0.36f));
-            material.SetColor("_AccentColor", ion ? new Color(0.14f,0.38f,0.44f) : new Color(0.95f,0.45f,0.75f));
-            material.SetFloat("_Ion", ion ? 1f : 0f);
-            material.SetFloat("_Speed", ion ? 0.032f : 0.018f);
-            material.SetFloat("_Feather", ion ? 20f : 28f);
-            material.SetFloat("_WispReach", ion ? 70f : 100f);
-            material.SetFloat("_Stretch", ion ? 0.74f : 0.35f);
+            // Keep the asset (and its GUID in the hazard presets); drop the old sheet shader's properties.
+            material.shader = shader;
+            material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(
+                TEXTURE_FOLDER + (ion ? "/NebulaWrapIon.png" : "/NebulaWrap.png")));
+            // Vanilla Nebula.fx values: UVScrollRate 0.001, DistortionScale 25, SFreq 0.002, TFreq 0.05.
+            // Tints keep the two types apart at a glance: violet gas versus a cold, faster cyan storm.
+            material.SetColor("_Tint", ion ? new Color(0.55f, 0.95f, 1.2f) : new Color(1f, 0.7f, 1.15f));
+            material.SetFloat("_Saturation", ion ? 0.35f : 0.75f);
+            material.SetFloat("_Intensity", ion ? 1f : 1.5f);
+            material.SetVector("_ScrollRate", ion ? new Vector4(0.004f, 0.003f, 0f, 0f) : new Vector4(0.001f, 0.001f, 0f, 0f));
+            material.SetFloat("_Distortion", 25f);
+            material.SetFloat("_SpatialFrequency", 0.002f);
+            material.SetFloat("_TemporalFrequency", ion ? 0.12f : 0.05f);
+            material.renderQueue = -1;
             EditorUtility.SetDirty(material);
             return material;
         }
@@ -105,23 +105,16 @@ namespace EmpireAtWar.Editor
             {
                 var view = root.AddComponent<HazardCloud>();
                 var serialized = new SerializedObject(view);
-                SerializedProperty layers = serialized.FindProperty("layers");
-                layers.arraySize = SHEET_COUNT;
-                SerializedProperty filters = serialized.FindProperty("filters");
-                filters.arraySize = SHEET_COUNT;
-                for (int i = 0; i < SHEET_COUNT; i++)
-                {
-                    var layer = new GameObject("CloudLayer" + i);
-                    layer.transform.SetParent(root.transform, false);
-                    MeshFilter filter = layer.AddComponent<MeshFilter>();
-                    filter.sharedMesh = mesh;
-                    filters.GetArrayElementAtIndex(i).objectReferenceValue = filter;
-                    MeshRenderer renderer = layer.AddComponent<MeshRenderer>();
-                    renderer.sharedMaterial = material;
-                    renderer.shadowCastingMode = ShadowCastingMode.Off;
-                    renderer.receiveShadows = false;
-                    layers.GetArrayElementAtIndex(i).objectReferenceValue = renderer;
-                }
+                var sphere = new GameObject("Sphere");
+                sphere.transform.SetParent(root.transform, false);
+                sphere.AddComponent<MeshFilter>().sharedMesh = mesh;
+                MeshRenderer renderer = sphere.AddComponent<MeshRenderer>();
+                renderer.sharedMaterial = material;
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+                renderer.lightProbeUsage = LightProbeUsage.Off;
+                renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
+                serialized.FindProperty("sphere").objectReferenceValue = renderer;
                 var arcObject = new GameObject("Arc");
                 arcObject.transform.SetParent(root.transform, false);
                 serialized.FindProperty("arc").objectReferenceValue = AddLine(arcObject, arcMaterial, 2f);

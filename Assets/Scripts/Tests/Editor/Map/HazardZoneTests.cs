@@ -81,60 +81,36 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void GeneratedClouds_AreOnePieceWithinTheirConservativeReach()
+        public void RoundZone_IsOneCircleWithinItsConservativeReach()
         {
-            for (int seed = 0; seed < 12; seed++)
+            Vector3 center = new Vector3(700f, 0f, -300f);
+            const float radius = 450f;
+            HazardSpot spot = HazardCloudGenerator.CreateRound(_data, center, radius, CELL_SIZE);
+            HazardShape shape = new HazardShape(spot);
+            Assert.That(CountInsidePieces(shape), Is.EqualTo(1));
+            Assert.That(shape.SignedDistance(center), Is.EqualTo(-radius).Within(CELL_SIZE));
+            for (int i = 0; i < 32; i++)
             {
-                HazardSpot stream = HazardCloudGenerator.CreateStream(_data, Vector3.zero, Vector3.right,
-                    1800f, 220f, CELL_SIZE, new Random(seed));
-                HazardSpot island = HazardCloudGenerator.CreateIsland(_data, Vector3.zero, Vector3.forward,
-                    1200f, 300f, CELL_SIZE, new Random(seed));
-                foreach (HazardSpot spot in new[] { stream, island })
-                {
-                    HazardShape shape = new HazardShape(spot);
-                    Assert.That(CountInsidePieces(shape), Is.EqualTo(1), $"seed {seed}");
-                    Bounds reach = spot.GetReach();
-                    Random random = new Random(seed + 100);
-                    for (int i = 0; i < 400; i++)
-                    {
-                        Vector3 point = new Vector3(Mathf.Lerp(reach.min.x - 200f, reach.max.x + 200f, (float)random.NextDouble()),
-                            0f, Mathf.Lerp(reach.min.z - 200f, reach.max.z + 200f, (float)random.NextDouble()));
-                        // Placement relies on the lobe proxy never claiming more room than the baked cloud leaves.
-                        Assert.That(spot.GetClearance(point),
-                            Is.LessThanOrEqualTo(Mathf.Max(0f, shape.SignedDistance(point)) + CELL_SIZE),
-                            $"seed {seed}");
-                    }
-                }
+                float angle = i / 32f * Mathf.PI * 2f;
+                Vector3 rim = center + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius;
+                Assert.That(shape.SignedDistance(rim), Is.EqualTo(0f).Within(1f), $"angle {angle}");
             }
-        }
-
-        [Test]
-        public void Island_IsMirrorSymmetricAcrossItsCenterLine()
-        {
-            for (int seed = 0; seed < 6; seed++)
+            Bounds reach = spot.GetReach();
+            Random random = new Random(100);
+            for (int i = 0; i < 400; i++)
             {
-                Vector3 center = new Vector3(700f, 0f, -300f);
-                Vector3 along = new Vector3(1f, 0f, 1f).normalized;
-                HazardShape shape = new HazardShape(HazardCloudGenerator.CreateIsland(_data, center, along,
-                    1200f, 300f, CELL_SIZE, new Random(seed)));
-                Random random = new Random(seed);
-                for (int i = 0; i < 300; i++)
-                {
-                    Vector3 point = new Vector3(Mathf.Lerp(shape.Bounds.min.x, shape.Bounds.max.x, (float)random.NextDouble()),
-                        0f, Mathf.Lerp(shape.Bounds.min.z, shape.Bounds.max.z, (float)random.NextDouble()));
-                    Vector3 offset = point - center;
-                    Vector3 reflected = point - along * (2f * Vector3.Dot(offset, along));
-                    Assert.That(shape.SignedDistance(reflected), Is.EqualTo(shape.SignedDistance(point)).Within(CELL_SIZE),
-                        $"seed {seed}");
-                }
+                Vector3 point = new Vector3(Mathf.Lerp(reach.min.x - 200f, reach.max.x + 200f, (float)random.NextDouble()),
+                    0f, Mathf.Lerp(reach.min.z - 200f, reach.max.z + 200f, (float)random.NextDouble()));
+                // Placement relies on the lobe proxy never claiming more room than the baked zone leaves.
+                Assert.That(spot.GetClearance(point),
+                    Is.LessThanOrEqualTo(Mathf.Max(0f, shape.SignedDistance(point)) + CELL_SIZE));
             }
         }
 
         [Test]
         public void MirroredPair_HasPointSymmetricDistances()
         {
-            HazardSpot spot = HazardCloudGenerator.CreateStream(_data, new Vector3(-900f, 0f, 400f),
-                new Vector3(0.6f, 0f, 0.8f), 1800f, 220f, CELL_SIZE, new Random(3));
+            HazardSpot spot = HazardCloudGenerator.CreateRound(_data, new Vector3(-900f, 0f, 400f), 500f, CELL_SIZE);
             HazardShape shape = new HazardShape(spot);
             HazardShape mirror = new HazardShape(spot.Mirror(Vector3.zero));
             Random random = new Random(3);
@@ -150,8 +126,7 @@ namespace EmpireAtWar.Tests.Editor
         public void RepeatedBake_PreservesDistancesAfterScratchReuse()
         {
             var center = new Vector3(300f, 0f, -100f);
-            HazardSpot spot = HazardCloudGenerator.CreateIsland(_data, center, Vector3.right,
-                1200f, 300f, CELL_SIZE, new Random(7));
+            HazardSpot spot = HazardCloudGenerator.CreateRound(_data, center, 600f, CELL_SIZE);
             HazardShape original = new HazardShape(spot);
             var middle = new HazardShape(spot.Mirror(Vector3.zero));
             HazardShape repeated = new HazardShape(spot);
