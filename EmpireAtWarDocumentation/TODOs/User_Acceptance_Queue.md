@@ -315,6 +315,7 @@ created: "2026-10-29\r"
 ## Space Hazards
 
 - [[TODOs/Features/Space_Hazards_Plan]]
+  - [ ] In-game review of round EaW nebula spheres (2026-12-06, `142130e3d`): look vs vanilla, nebula/ion contrast, rim vs gameplay edge at min/max zoom, ship readability inside, zone sizes, center zone frequency (~30%).
   - [ ] In-game review: colours/opacity, island layout, asteroid clumps, both hazard types readable; gameplay effects (abilities jammed, shields offline, reinforcement block).
   - [ ] Tests on request: `Map` category, `MapExhaustive` (`--include-explicit true`), clean full-suite comparison.
 

@@ -177,6 +177,21 @@ Detailed art direction: [[TODOs/Features/Space_Hazards_Plan - Visuals|Space Haza
 - Single owner of space-hazard work. [[Done/Features/Space_Hazards_Rework_Plan]] (bands, decor ring, dust) and [[Done/Features/Space_Hazards_Shape_Rework_Plan]] (lobed SDF clouds, current geometry) are closed history; current geometry = Shape Rework.
 - 2026-12-04: Ion Storm art pass implemented. Dark teal cloud banks, density-driven flash, two bolt branches. C# compiled; isolated preview captured idle, preflash, discharge and afterglow with zero shader messages. Map fixture blocked by an active Unity test run. Check battle readability and 5-vs-3-sheet GPU cost in a matched Player capture.
 - 2026-12-04 depth pass: Ion Storm alpha 0.38 → 0.72, sheet spacing 25 → 42 m, darker lower sheets. Isolated idle and discharge renders checked. `SpaceHazardPresentationTests` 4/4 passed. Battle readability and GPU check remain open.
+- 2026-12-06 round EaW nebula rework (`142130e3d`), supersedes the lobed SDF cloud shape and sheet visuals:
+  - Source: vanilla `models.meg::W_NEBULA00.ALO` (SpaceProps `Nebula Medium`, GeoSphere, `Nebula.fx`) + `textures.meg::W_NEBULA_WRAP(_BLUE).DDS` (512² DXT1, additive). Converter + values: `Tools/Blender/NebulaHazard/`.
+  - Shape: one round lobe per zone, roughness 0 → gameplay edge = circle. `MapSizeSettings.HazardRadiusShare` 0.06–0.09 of map side (archetypes 0.045–0.065); Orbital Ring storm 0.07.
+  - Placement: same fair pair search; 30% of non–Orbital Ring maps add one centre zone when the centre is free → `MapLayoutGenerator` accepts `HazardCount` or `+1`.
+  - View: `HazardCloud` = one `Sphere` (`NebulaHazardSphere.shader`, Transparent-50, additive, Cull Off) scaled radius ×1.08, height radius×0.34 at y -60; ion arcs + flash kept.
+  - Verified: compile 0 errors; isolated preview render `Logs/NebulaHazard/preview.png`. Tests updated (`HazardZoneTests`, `MapLayoutGeneratorTests`, `MapPlanetRosterTests`), **not run**.
+  - Cleanup (`Hazards: delete unused…` commit): `SpaceHazard.shader`, `HazardNoiseBake.shader`, `HazardNoise.png`/`HazardWarp.png`, `HazardNoiseBuilder` deleted; stale material properties removed; arc shader mask removed. Still unused: `HazardFrame.IsFolded`/`NoiseOffset` and the `HazardShape` noise path (roughness always 0).
+  - Builders split: **Build Space Hazard Visuals** no longer runs `SpaceHazardUiBuilder`/`DecorAsteroidVisualBuilder` (they reset ShipUi hazard-label fonts and SceneContext decor to `RockyPack_Surface`). Both have their own menu items; both are stale vs current prefabs.
+- 2026-12-06 Small-map generation fix (`035e0a32b`), after `Small OpenField 4-player seed 1644445481 layout failed` (hazards=7, rest uncounted `MainLineBlocker` failures):
+  - Cause: Small `LaneWidth` 1000 m. Old thin islands crossed relay lines and replaced the shortcut wall; round zones cannot. Small 3–4p outer relay line (~1560 m) has ~510 m free (main outer 660, relay outer 390) → no wall and no round zone fits.
+  - Order now: `MainLineBlocker.TryReserve` (no hazards) → `HazardPlacer.Place(reserved)` avoids walls. Small maps only: unplaceable line left open (`leaveUnplaceableOpen`, user decision 2026-12-06). Blocker failures now count as `obstacle`.
+  - Zones shrink to 0.5× min radius over the last third of attempts. Orbital Ring storm 0.13 side → shrinks to planet radius; old 0.07 (322 m) sat inside the 368 m planet.
+  - Verified by Editor sweeps (no tests run): plain sizes Small/Medium/Large × 2–4p × 30 seeds = 270/270; planet profiles Small/Medium × 2–4p × 3 seeds = 1026/1026; Orbital Ring incl. Large 216/216. Pre-change code: plain Small/Medium 180/180 (thin islands).
+  - Centre zone: 0 of all runs. Full maps keep the main relay on the centre, Orbital Ring keeps its storm there → the 30% centre zone never fires. Needs a decision (allow it over the main relay, or drop it).
+  - New test `SmallFourPlayer_CrowdedOuterRelayLineStillGeneratesRoundHazards` (not run).
 - [ ] Move remaining `HazardType.IonStorm` branches (`HazardCloud`, `HazardEntryCue`, editor builders) onto data/material (from Shape Rework).
 - [ ] Measure SDF bake time per map; target `< 20 ms` total on Large (from Shape Rework step 8).
 - Decor ring frame time and 5-sheet overdraw → [[TODOs/Optimization/Battle_FPS_Recovery_Plan]].
