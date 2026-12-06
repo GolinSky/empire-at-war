@@ -9,7 +9,8 @@ namespace EmpireAtWar.Ui.Hud.Map
 {
     public class MarkView:MonoBehaviour
     {
-        private const float STATION_SIZE = 24f;
+        private const float STATION_SIZE = 32f;
+        private const float TACTICAL_MARKER_SIZE = 24f;
         private const float SHIP_SIZE = 6f;
         private const float PLATFORM_SIZE = 14f;
         private const float TIBANNA_GAS_STATION_SIZE = 10f;
@@ -50,7 +51,7 @@ namespace EmpireAtWar.Ui.Hud.Map
                 MarkType.Ship => SHIP_SIZE,
                 MarkType.PlayerBase or MarkType.EnemyBase => STATION_SIZE,
                 MarkType.TacticalLook or MarkType.TacticalAttack or MarkType.TacticalCapture or
-                    MarkType.TacticalDefend or MarkType.TacticalRally or MarkType.TacticalRetreat => STATION_SIZE,
+                    MarkType.TacticalDefend or MarkType.TacticalRally or MarkType.TacticalRetreat => TACTICAL_MARKER_SIZE,
                 MarkType.TibannaGasStation => TIBANNA_GAS_STATION_SIZE,
                 _ => PLATFORM_SIZE
             });
