@@ -70,7 +70,7 @@ MonoBehaviour:
     ship: 209
     squadron: 0
   - job: 2
-    grade: 3
+    grade: 2
     ship: 320
     squadron: 0
   - job: 3
