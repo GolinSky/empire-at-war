@@ -10789,6 +10789,7 @@ MonoBehaviour:
   bindings: {fileID: 9107119948429776911}
   explosionHullRenderers:
   - {fileID: 532031077112773532}
+  - {fileID: 6523293057184204100}
   compositeBeamMuzzle: {fileID: 0}
 --- !u!65 &5952501562155706629
 BoxCollider:
@@ -11032,6 +11033,7 @@ MonoBehaviour:
   - {fileID: 5444213215224845695}
   - {fileID: 6399140213705581743}
   - {fileID: 5261028156585414171}
+  - {fileID: 6523293057184204100}
   revealRadius: 0
   staysRevealedOnceSeen: 0
 --- !u!114 &7532020912885601778
@@ -11051,6 +11053,7 @@ MonoBehaviour:
   - {fileID: 295433823712343759}
   - {fileID: 1349120504424286518}
   - {fileID: 532031077112773532}
+  - {fileID: 6523293057184204100}
   lightRenderers:
   - {fileID: 8388166578152909810}
   - {fileID: 5261028156585414171}
@@ -24102,6 +24105,12 @@ MeshRenderer:
 --- !u!4 &6487951975085379220 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 9202340378524817021, guid: dc97b91173de0434ab3687e6332e9cdc,
+    type: 3}
+  m_PrefabInstance: {fileID: 2719208954834360553}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &6523293057184204100 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 9168192333148724653, guid: dc97b91173de0434ab3687e6332e9cdc,
     type: 3}
   m_PrefabInstance: {fileID: 2719208954834360553}
   m_PrefabAsset: {fileID: 0}
