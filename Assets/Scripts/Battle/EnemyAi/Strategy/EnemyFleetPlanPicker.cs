@@ -117,15 +117,20 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool planWingGap = _fleetPlan.GetDeficit(FleetJob.BomberStrike) +
                 _fleetPlan.GetDeficit(FleetJob.FighterCover) > 0;
             bool allowWings = (hasSquadronRoom || planWingGap) && !_decisionModel.NeedsMinimumFleet(shipCount);
+            // Battle 20261206_193905: the Empire AI saved 20k for a Xyston, then an Allegiance, while it defended its
+            // station at 7 ships against 17; the station only counted as pressed once damaged. A fleet that defends,
+            // whose team station is pressed or that fights unequal saves only briefly.
+            bool urgent = _stateProvider.CurrentState == EnemyStrategicState.DefendBase ||
+                _stateProvider.HasTeamStationPressure || _stateProvider.IsFightingUnequal;
             float spendLimit = _stationPressure.HasPressure ? _economyModel.Money
-                : buyNow ? _economyModel.Money + _incomeRate.IncomePerSecond * PLAN_SHORT_SAVE_SECONDS
+                : buyNow || urgent ? _economyModel.Money + _incomeRate.IncomePerSecond * PLAN_SHORT_SAVE_SECONDS
                 : _fleetPlan.Budget;
             int free = _rules.PurchaseCapacityLimit - _unitLimitModel.CurrentUnitCapacity;
             // A kept pick waits for room as well as money: dropping it when the free capacity was short bought a fitting
             // small ship that filled the cap again (battle 2026-12-05 23:03: Xyston/Allegiance picked 176 times, never
             // bought; 141 checks with fits=False).
             if (!_stationPressure.HasPressure && _planSaving.TryGet(BattleClock.CurrentElapsed, out FleetPlanPick kept) &&
-                CanOrderForPlan(kept.Unit) &&
+                CanOrderForPlan(kept.Unit) && (!urgent || _rules.GetData(kept.Unit).Price <= spendLimit) &&
                 FleetPlanSaving.CanFitAtCap(_rules.GetData(kept.Unit).UnitCapacity, _rules.PurchaseCapacityLimit))
             {
                 selectedId = kept.Unit;
