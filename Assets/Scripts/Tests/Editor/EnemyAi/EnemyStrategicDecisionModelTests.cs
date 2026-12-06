@@ -924,6 +924,30 @@ namespace EmpireAtWar.Tests.Editor
                 Is.Not.EqualTo(EnemyStrategicState.RetreatValue), "Must-spend accepts losses.");
         }
 
+        // Battle 20261206_181755: the Empire AI re-joined an allied assault 8 s after each losing-fight retreat, 8 times.
+        [Test]
+        public void Assault_LostToALosingFight_WaitsTheRetryTimeBeforeAssaultingAgain()
+        {
+            EnemyAiDifficultyProfile profile = EnemyAiDifficultyProfile.Get(EnemyAiDifficulty.UltraHard);
+            float live = (profile.RetreatAdvantage + EnemyStrategicDecisionModel.EVEN_FIGHT) * 0.5f;
+            EnemyStrategicSnapshot Snapshot(bool inFight) => new EnemyStrategicSnapshot(
+                BattleVictoryCondition.DestroyEnemyFleet, EnemyAiDifficulty.UltraHard, ownShipCount: 10,
+                enemyShipCount: 10, ownedCapturableZoneCount: 1, fleetAdvantage: 2f, baseThreatRatio: 0f,
+                hasCaptureTarget: false, hasEnemyBaseTarget: true, hasOwnBase: true,
+                localAdvantage: inFight ? live : CombatMatchup.MAX_ADVANTAGE, localRaw: inFight ? live : float.NaN,
+                hasLocalThreat: inFight, canAssaultBase: true, canDisengage: true, joinsAllyAssault: true,
+                fightStartLocal: inFight ? live * EnemyStrategicDecisionModel.LOSING_FIGHT_DROP * 2f : float.NaN);
+            var model = new EnemyStrategicDecisionModel();
+            const float lostAt = 20f;
+
+            Assert.That(model.Evaluate(Snapshot(false), now: 0f).State, Is.EqualTo(EnemyStrategicState.AssaultBase));
+            Assert.That(model.Evaluate(Snapshot(true), now: lostAt).State, Is.EqualTo(EnemyStrategicState.RetreatValue));
+            Assert.That(model.Evaluate(Snapshot(false), now: lostAt + EnemyStrategicDecisionModel.ASSAULT_RETRY_SECONDS * 0.5f).State,
+                Is.Not.EqualTo(EnemyStrategicState.AssaultBase), "No new assault right after the lost one.");
+            Assert.That(model.Evaluate(Snapshot(false), now: lostAt + EnemyStrategicDecisionModel.ASSAULT_RETRY_SECONDS).State,
+                Is.EqualTo(EnemyStrategicState.AssaultBase));
+        }
+
         // Spectator battle 20261205_182225: a losing group took a team request and held instead of pulling back.
         [Test]
         public void PullBack_OnlyALosingOrOutmatchedRetreatDefersATeamRequest()

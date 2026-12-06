@@ -35,6 +35,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         public const float RUNNING_POINT_SHARE = 0.25f;
         public const float REISSUE_SECONDS = 10f;
+        /// <summary>A running move or attack-move gets a new point no sooner than this after its last one.</summary>
+        public const float REPOINT_SECONDS = 3f;
         /// <summary>
         /// S1: after an order, another order type or attack target waits this long. It passes at once for a retreat,
         /// once the ship no longer runs that order (ended, target lost, replaced) and for an attack on an enemy in held
@@ -352,7 +354,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool samePoint = (new Vector2(last.Point.x - point.x, last.Point.z - point.z)).sqrMagnitude <=
                              tolerance * tolerance;
             bool same = type == UnitOrderType.Attack ? last.Target == target && (!comparePoint || samePoint) : samePoint;
-            if (!same) return false;
+            // A running move or attack-move takes a new point at most every REPOINT_SECONDS (battle 20261206_181755:
+            // the threat-facing defense line re-pointed ships every 0.5–1.5 s; 70% of order gaps under 2 s).
+            if (!same) return type is UnitOrderType.Move or UnitOrderType.AttackMove && hasOrders &&
+                              orders.CurrentOrder == type && now - last.At < REPOINT_SECONDS;
             // X5: a ship now attacking another target (another issuer re-targeted it) still needs this attack.
             bool attackingOther = hasOrders && type == UnitOrderType.Attack &&
                                   orders.CurrentOrder == UnitOrderType.Attack && orders.AttackTarget != null &&

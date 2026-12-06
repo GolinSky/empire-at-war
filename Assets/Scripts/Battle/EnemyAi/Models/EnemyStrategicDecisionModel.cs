@@ -54,6 +54,12 @@ namespace EmpireAtWar.Battle.EnemyAi
             stationLevel >= LATE_PHASE_LEVEL || battleSeconds >= LATE_PHASE_SECONDS;
         /// <summary>An even local fight; below it a fight that started better is going wrong.</summary>
         public const float EVEN_FIGHT = 1f;
+        /// <summary>
+        /// Battle 20261206_181755: an assault that pulled back from a lost or outmatched fight is not tried again for
+        /// this long. The Empire AI re-assaulted 8 s after each losing-fight retreat, 8 times, losing ships each round.
+        /// Must-spend fleets never pull back and are not held.
+        /// </summary>
+        public const float ASSAULT_RETRY_SECONDS = 60f;
 
         private static readonly EnemyStrategicRule[] _rules =
         {
@@ -169,6 +175,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool _hadBase;
         private float _stateStartedAt;
         private bool _holdEpisode;
+        private float _assaultFailedAt = float.NaN;
         public float StateHeldSeconds { get; private set; }
         public bool SwitchHeld { get; private set; }
         public string Bypass { get; private set; } = "none";
@@ -191,6 +198,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool hadBase = _hadBase;
             bool holdEpisode = _holdEpisode;
             float startedAt = _stateStartedAt;
+            float assaultFailedAt = _assaultFailedAt;
+            bool assaultRetryWait = !snapshot.MustSpend && AssaultRetrySeconds(now) > 0f;
             EnemyAiDifficultyProfile profile = EnemyAiDifficultyProfile.Get(snapshot.Difficulty);
             EnemyStrategicRule best = _rules[_rules.Length - 1];
             float bestScore = 0f;
@@ -208,6 +217,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     EnemyStrategicState.HuntFleet or EnemyStrategicState.RaidStructures or EnemyStrategicState.CaptureZone;
                 // G3: a must-spend fleet skips the strength gates of offense and the idle states.
                 if (snapshot.MustSpend && rule.State is EnemyStrategicState.Hold or EnemyStrategicState.GuardSite) continue;
+                if (assaultRetryWait && rule.State == EnemyStrategicState.AssaultBase) continue;
                 if (!mustSpendOffense && (rule.State == EnemyStrategicState.AssaultBase && !snapshot.CanAssaultBase ||
                     rule.State == EnemyStrategicState.HuntFleet && !snapshot.CanHuntFleet)) continue;
                 if (snapshot.HasSecuredCentre && snapshot.HasCaptureTarget &&
@@ -276,6 +286,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                 !snapshot.MustSpend && snapshot.LocalRaw <= profile.RetreatAdvantage;
             bool losingFight = !disengage && IsLosingFight(snapshot) && snapshot.CanDisengage &&
                 snapshot.StrikePhase == EnemyStrikePhase.Idle && !snapshot.MustSpend;
+            if ((disengage || losingFight) && _hasLastState && _lastState == EnemyStrategicState.AssaultBase &&
+                !float.IsNaN(now))
+                _assaultFailedAt = now;
             if (disengage)
             {
                 // Pull back only as far as the gathering point; the state hold below stops a flip back.
@@ -344,6 +357,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _hadBase = hadBase;
                 _holdEpisode = holdEpisode;
                 _stateStartedAt = startedAt;
+                _assaultFailedAt = assaultFailedAt;
             }
             return new EnemyStrategicDecision(
                 state: state,
@@ -375,6 +389,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _ => 1f
             };
         }
+
+        /// <summary>Seconds until a failed assault may be tried again (<see cref="ASSAULT_RETRY_SECONDS"/>); 0 when free.</summary>
+        public float AssaultRetrySeconds(float now) =>
+            float.IsNaN(now) || float.IsNaN(_assaultFailedAt) ? 0f :
+                Math.Max(0f, ASSAULT_RETRY_SECONDS - (now - _assaultFailedAt));
 
         public static bool IsLosingFight(EnemyStrategicSnapshot snapshot) =>
             snapshot.OwnShipCount > 0 && snapshot.HasLocalThreat &&

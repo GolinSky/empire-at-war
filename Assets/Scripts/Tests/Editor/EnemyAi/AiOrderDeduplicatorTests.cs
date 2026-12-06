@@ -19,7 +19,8 @@ namespace EmpireAtWar.Tests.Editor
         public void SamePoint_IsNotSentAgainWhileTheOrderRuns()
         {
             var orders = new RecordingOrders();
-            var filter = new AiOrderDeduplicator(orders);
+            float now = 0f;
+            var filter = new AiOrderDeduplicator(orders, () => now);
             var ship = new OrderedEntity(UnitOrderType.AttackMove);
 
             filter.IssueAttackMove(new IEntity[] { ship }, new Vector3(100f, 0f, 0f));
@@ -27,7 +28,28 @@ namespace EmpireAtWar.Tests.Editor
 
             Assert.That(orders.Issued, Is.EqualTo(new[] { "AttackMove:1" }));
 
+            now = AiOrderDeduplicator.REPOINT_SECONDS;
             filter.IssueAttackMove(new IEntity[] { ship }, new Vector3(100f + 2f * AiOrderDeduplicator.SAME_POINT_DISTANCE, 0f, 0f));
+            Assert.That(orders.Issued, Is.EqualTo(new[] { "AttackMove:1", "AttackMove:1" }));
+        }
+
+        // Battle 20261206_181755: a moving defense line re-pointed running attack-moves every 0.5–1.5 s.
+        [Test]
+        public void RunningMove_NewPointWaitsForTheRepointTime()
+        {
+            var orders = new RecordingOrders();
+            float now = 0f;
+            var filter = new AiOrderDeduplicator(orders, () => now);
+            var ship = new OrderedEntity(UnitOrderType.AttackMove);
+            var far = new Vector3(1000f, 0f, 0f);
+
+            filter.IssueAttackMove(new IEntity[] { ship }, Vector3.zero);
+            now = AiOrderDeduplicator.REPOINT_SECONDS * 0.5f;
+            filter.IssueAttackMove(new IEntity[] { ship }, far);
+            Assert.That(orders.Issued, Is.EqualTo(new[] { "AttackMove:1" }));
+
+            now = AiOrderDeduplicator.REPOINT_SECONDS;
+            filter.IssueAttackMove(new IEntity[] { ship }, far);
             Assert.That(orders.Issued, Is.EqualTo(new[] { "AttackMove:1", "AttackMove:1" }));
         }
 
@@ -194,7 +216,8 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 var orders = new RecordingOrders();
-                var filter = new AiOrderDeduplicator(orders);
+                float now = 0f;
+                var filter = new AiOrderDeduplicator(orders, () => now);
                 var ship = new PlacedEntity(UnitOrderType.AttackMove, view.transform);
                 const float remaining = 1000f;
                 float small = remaining * AiOrderDeduplicator.RUNNING_POINT_SHARE * 0.5f;
@@ -202,6 +225,7 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(small, Is.GreaterThan(AiOrderDeduplicator.SAME_POINT_DISTANCE));
 
                 filter.IssueAttackMove(new IEntity[] { ship }, new Vector3(remaining, 0f, 0f));
+                now = AiOrderDeduplicator.REPOINT_SECONDS;
                 filter.IssueAttackMove(new IEntity[] { ship }, new Vector3(remaining, 0f, small));
                 Assert.That(orders.Issued, Is.EqualTo(new[] { "AttackMove:1" }));
 

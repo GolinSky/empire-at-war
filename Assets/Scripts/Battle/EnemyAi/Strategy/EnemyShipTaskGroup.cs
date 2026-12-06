@@ -89,6 +89,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             // counting ships kept a 13-capital ally at the centre for 30 min while its human ally sieged a base.
             bool canAssemble = Executor.CanAssemble(next, Context);
             Context.AssaultGate += $";canAssemble={canAssemble}";
+            Context.AssaultGate += System.FormattableString.Invariant($";assaultRetryIn={DecisionModel.AssaultRetrySeconds(now):F0}");
             next = DecisionModel.Evaluate(Context.Snapshot, IsCaptureDetachment, allowOffense: canAssemble, now: now);
             if (IsMainForce && next.State == EnemyStrategicState.CaptureZone)
                 next = new EnemyStrategicDecision(next.Reason, next.State, Ships.Count);
@@ -175,6 +176,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             else if (DecisionModel.SwitchHeld)
                 ContextBuilder.RecordStabilityEvent("stateSwitchHeld", System.FormattableString.Invariant(
                     $"group={group}; current={Decision.State}; blocked={DecisionModel.BlockedState}; scoreGap={DecisionModel.BestScore - DecisionModel.RunnerUpScore:F3}; heldSeconds={DecisionModel.StateHeldSeconds:F1}"));
+            if (next.State == EnemyStrategicState.AssaultBase && (!_hasDecision || Decision.State != next.State))
+                ContextBuilder.LocalFight.RestartFight();
             Decision = next;
             _hasDecision = true;
             if (Context.Snapshot.RecoveryMode && RecoveryStartedAt < 0f) RecoveryStartedAt = now;

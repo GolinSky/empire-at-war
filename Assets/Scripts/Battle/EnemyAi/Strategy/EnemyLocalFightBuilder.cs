@@ -254,6 +254,18 @@ namespace EmpireAtWar.Battle.EnemyAi
             RecordRating("change", raw, origin, now);
         }
 
+        /// <summary>
+        /// A new assault rates its fight from its own start: the next <see cref="NoteRating"/> sets
+        /// <see cref="FightStartRaw"/> again. Battle 20261206_181755: one "fight" ran 1,100 s on a start rating of 2.11,
+        /// so every later assault that dipped below even counted as lost.
+        /// </summary>
+        internal void RestartFight()
+        {
+            FightStartRaw = float.NaN;
+            _fightStartedAt = float.NaN;
+            _lastReportedRaw = float.NaN;
+        }
+
         private void RecordRating(string kind, float raw, Vector3 origin, float now)
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
