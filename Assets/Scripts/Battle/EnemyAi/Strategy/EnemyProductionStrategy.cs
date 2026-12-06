@@ -707,9 +707,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         private bool TryBuyAllySiegePlatform()
         {
-            if (_stationPressure.HasPressure || PriorityConstructionPending || _purchaseProcessor.HasPlatformInProgress)
-                return false;
-            if (!_structures.TrySelectAllySiegePlatform(out KeyValuePair<DefendPlatformType, FactionData> choice))
+            // The own besieged station takes siege platforms too, from any money that pays one (user battle
+            // 2026-12-06 12:57: the Rebel station fell with no platform; 7k of 600k went to defense).
+            if (PriorityConstructionPending || _purchaseProcessor.HasPlatformInProgress) return false;
+            if (!_structures.TrySelectAllySiegePlatform(_stationPressure.HasPressure,
+                    out KeyValuePair<DefendPlatformType, FactionData> choice))
                 return false;
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "allySiegePlatform",
                 FormattableString.Invariant($"unit={choice.Key};price={choice.Value.Price};money={_economyModel.Money:F1}"));

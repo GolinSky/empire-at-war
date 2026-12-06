@@ -90,6 +90,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly Dictionary<ReinforcementZone, float> _zoneHeldSince =
             new Dictionary<ReinforcementZone, float>();
         private bool _bigPlatformSearch;
+        private bool _siegeSearch;
         private IEntity _trackedBase;
         private Vector3 _trackedBaseCenter;
         private float _baseLostAt = float.NegativeInfinity;
@@ -350,14 +351,20 @@ namespace EmpireAtWar.Battle.EnemyAi
             float reach = GetFirstRingRadius(stationRadius) + RING_COUNT * RING_SPACING;
             foreach (AiWorldSnapshot.Entry station in _world.Bases)
             {
-                if (station.Owner == _owner.Id || _relations.IsHostile(_owner.Id, station.Owner) ||
+                // The own station counts too (user battle 2026-12-06 12:57: the besieged Rebel station got no
+                // platform; every spot near it failed the hostile-reach safety check).
+                if (_relations.IsHostile(_owner.Id, station.Owner) ||
                     station.Entity.Status.IsDestroyed ||
                     !_threats.HasThreatWithin(station.Position.x, station.Position.z, ALLY_SIEGE_RANGE)) continue;
                 if (repair ? IsCoveredByOwnRepairer(station.Position)
                         : CountPlatforms(station.Position, reach) >= ALLY_SIEGE_PLATFORMS) continue;
                 var hostile = _threats.GetLocalCentroid(station.Position.x, station.Position.z, ALLY_SIEGE_RANGE);
                 _awayFrom = new Vector2(hostile.X - station.Position.x, hostile.Z - station.Position.z);
+                // A siege platform stands in the station's shadow, away from the attackers; it is placed although
+                // hostiles reach the spot (none is "safe" during a siege).
+                _siegeSearch = true;
                 bool found = TryGetPositionNear(station.Position, stationRadius, out position);
+                _siegeSearch = false;
                 _awayFrom = null;
                 if (found) return true;
             }
@@ -687,7 +694,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             !IsNearRecentDestroyedPosition(candidate) &&
             !IsInLostBaseArea(candidate) &&
             _spawnRule.IsOpenForStructure(_owner.Id, candidate) &&
-            IsPlacementSafe(candidate) &&
+            (_siegeSearch || IsPlacementSafe(candidate)) &&
             (!_bigPlatformSearch || !_threats.HasThreatWithin(candidate.x, candidate.z, BIG_PLATFORM_HOSTILE_RANGE)) &&
             IsClear(candidate);
 

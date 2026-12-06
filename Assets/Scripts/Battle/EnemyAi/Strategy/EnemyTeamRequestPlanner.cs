@@ -270,6 +270,13 @@ namespace EmpireAtWar.Battle.EnemyAi
                 ClearArmadaAnswer(now, "response=none;lostZoneOutmatched");
                 return null;
             }
+            // P3 step 4: a nearby fleet that threatens no asset is only intercepted; there is nothing to hold or
+            // gather at (user battle 2026-12-06 12:57: "Hold … threatens its None" sent the outmatched group to it).
+            if (!intercept && !armada.ThreatensAsset)
+            {
+                ClearArmadaAnswer(now, "response=none;noAssetOutmatched");
+                return null;
+            }
             TacticalMarkerType type = intercept ? TacticalMarkerType.Attack : TacticalMarkerType.Defend;
             if (_armadaMarker == null || _armadaMarker.Type != type) _armadaResponseSince = now;
             Vector3 point = intercept || !armada.ThreatensAsset ? armada.Centre : armada.AssetPosition;

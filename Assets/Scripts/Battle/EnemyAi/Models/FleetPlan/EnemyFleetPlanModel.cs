@@ -23,6 +23,8 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>Hull factor of every wing; a ship's is √(price ÷ dearest payable ship), at most 1.</summary>
         public const float WING_HULL_FACTOR = 0.7f;
+        /// <summary>Value-per-credit share inside which two job entries tie and the fewer-owned one is taken.</summary>
+        public const float VALUE_TIE_SHARE = 0.1f;
 
         private static readonly FleetJob[] _jobs = (FleetJob[])Enum.GetValues(typeof(FleetJob));
         private static readonly FleetJobGrade[] _grades = (FleetJobGrade[])Enum.GetValues(typeof(FleetJobGrade));
@@ -250,8 +252,12 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (FleetJobGrade grade in _grades)
             {
                 if (grade == FleetJobGrade.LastResort && !lastResortOpen) return false;
+                // User battle 2026-12-06 12:57: the Rebel AI took the fewest-owned entry (CD273 at 0.25 value per credit,
+                // MC50 0.68) beside MC80 Justice (1.22). The best value per credit wins; fewest owned breaks a tie
+                // within VALUE_TIE_SHARE.
                 bool found = false;
                 int bestOwned = int.MaxValue;
+                float bestValue = 0f;
                 foreach (FleetJobEntry entry in _entries)
                 {
                     if (entry.Job != job || entry.Grade != grade ||
@@ -259,14 +265,27 @@ namespace EmpireAtWar.Battle.EnemyAi
                         units.GetPrice(entry.Unit) > spendLimit || units.GetCapacity(entry.Unit) > capacityLimit)
                         continue;
                     int owned = units.GetOwned(entry.Unit);
-                    if (found && owned >= bestOwned) continue;
+                    float value = units.GetCombatValue(entry.Unit) / Math.Max(1f, units.GetPrice(entry.Unit));
+                    if (found && !IsBetterEntry(value, owned, bestValue, bestOwned)) continue;
                     best = entry;
                     bestOwned = owned;
+                    bestValue = value;
                     found = true;
                 }
                 if (found) return true;
             }
             return false;
+        }
+
+        /// <summary>
+        /// A job entry beats the best so far by more than <see cref="VALUE_TIE_SHARE"/> of value per credit; inside
+        /// that share the one owned fewer times wins (the old variety rule).
+        /// </summary>
+        public static bool IsBetterEntry(float value, int owned, float bestValue, int bestOwned)
+        {
+            if (value > bestValue * (1f + VALUE_TIE_SHARE)) return true;
+            if (value * (1f + VALUE_TIE_SHARE) < bestValue) return false;
+            return owned < bestOwned;
         }
 
         /// <summary>A Poor fleet, or a job with no unlocked entry of its own grades (D6), takes its last-resort units.</summary>

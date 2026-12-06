@@ -52,6 +52,8 @@ namespace EmpireAtWar.Tests.Editor
         public bool IsOffered(UnitTypeId unit) => IsUnlocked(unit) && !_blocked.Contains(unit);
         public bool CanOrder(UnitTypeId unit) => IsOffered(unit) && !_busy.Contains(unit);
         public float GetPrice(UnitTypeId unit) => _units[unit].Price;
+        // Value equal to price: every unit rates the same per credit, so the fewest-owned rule decides as before.
+        public float GetCombatValue(UnitTypeId unit) => _units[unit].Price;
         public int GetCapacity(UnitTypeId unit) => _units[unit].Capacity;
         public int GetOwned(UnitTypeId unit) => _owned.TryGetValue(unit, out int count) ? count : 0;
         public int GetHangarWings(FleetJob job) => _hangarWings.TryGetValue(job, out int count) ? count : 0;

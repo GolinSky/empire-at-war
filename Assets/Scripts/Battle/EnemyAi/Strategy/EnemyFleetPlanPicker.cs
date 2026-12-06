@@ -261,6 +261,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             public bool IsOffered(UnitTypeId unit) => _picker.IsOfferedForPlan(unit);
             public bool CanOrder(UnitTypeId unit) => _picker.CanOrderForPlan(unit);
             public float GetPrice(UnitTypeId unit) => _picker._rules.GetData(unit).Price;
+            public float GetCombatValue(UnitTypeId unit) => _picker._profileCatalog.Get(unit).GetCombatValue();
             public int GetCapacity(UnitTypeId unit) => _picker._rules.GetData(unit).UnitCapacity;
             public int GetOwned(UnitTypeId unit) => _picker._rules.GetReservedCount(unit);
             public int GetHangarWings(FleetJob job) => _picker.CountHangarWings(job);

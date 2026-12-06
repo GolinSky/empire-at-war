@@ -176,7 +176,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// G5.4 (D3, no money transfer): the platform a rich AI builds behind a besieged allied station, a repair
         /// platform first, then the best armed platform it can pay for, each only where a position is free.
         /// </summary>
-        internal bool TrySelectAllySiegePlatform(out KeyValuePair<DefendPlatformType, FactionData> choice)
+        /// <param name="ownSiege">The own (team) station is besieged: any affordable platform, not only a rich AI's.</param>
+        internal bool TrySelectAllySiegePlatform(bool ownSiege, out KeyValuePair<DefendPlatformType, FactionData> choice)
         {
             choice = default;
             KeyValuePair<DefendPlatformType, FactionData> repair = default;
@@ -186,7 +187,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (KeyValuePair<DefendPlatformType, FactionData> option in _factionModel.DefendPlatforms)
             {
                 if (!_rules.IsAvailable(option.Value) || !_rules.IsAffordable(option.Value) ||
-                    !(_factionModel.MustSpend || _economyModel.Money >= ALLY_SIEGE_RICH_FACTOR * option.Value.Price) ||
+                    !(ownSiege || _factionModel.MustSpend ||
+                      _economyModel.Money >= ALLY_SIEGE_RICH_FACTOR * option.Value.Price) ||
                     !_rules.CanReserve<DefendPlatformUnitRequest>(option.Key.ToString(), option.Value)) continue;
                 if (EnemyRepairPlatformRule.IsRepairPlatform(option.Key))
                 {

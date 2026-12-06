@@ -19,6 +19,9 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         float GetPrice(UnitTypeId unit);
 
+        /// <summary>Combat value (durability × damage) of one unit, for value per credit within a job.</summary>
+        float GetCombatValue(UnitTypeId unit);
+
         int GetCapacity(UnitTypeId unit);
 
         /// <summary>Units of this type alive or bought.</summary>
