@@ -98,6 +98,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool HoldsOuterZone => _contextBuilder.HoldsOuterZone();
         public bool IsStationCritical => _contextBuilder.StationCritical;
         public bool HasTeamStationPressure => _contextBuilder.TeamStationPressure;
+        public bool HoldsZoneUnderAttack => _taskGroups.HoldsZoneUnderAttack;
         public bool IsFightingUnequal => HasTeamStationPressure || TryGetFleetEmergency(out _, out _) ||
             HasDecision && LastSnapshot.OwnShipCount > 0 && (LastSnapshot.FleetAdvantage < 1f ||
                 LastSnapshot.StrengthRatio < 1f || LastSnapshot.MustSpend ||

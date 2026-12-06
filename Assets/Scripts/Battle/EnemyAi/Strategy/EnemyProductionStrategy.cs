@@ -234,7 +234,12 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool needsCaptureWings = !critical && _rules.CountReservedSquadrons() + _wings.CountHangarSquadrons() <
                 _wings.GetCaptureWingTarget();
             // A small or losing fleet buys what fights now; only a strong fleet may save for a unit it cannot pay.
-            bool buyNow = _stationPressure.HasPressure || !_ships.CanSaveForUnit(shipCount);
+            // User rule 2026-12-06: money buys cheap units now only when something precious is attacked (own or team
+            // station, a held zone); otherwise the fleet plan saves for its Standard/Quality picks. The old rule (fewer
+            // than 10 ships or weaker than every known hostile) kept a small Rebel fleet on Cheap picks for the whole
+            // battle (341 Cheap picks, all buy-now).
+            bool buyNow = _stationPressure.HasPressure || _stateProvider.HasTeamStationPressure ||
+                          _stateProvider.HoldsZoneUnderAttack;
             // Normal buying fills the fleet plan's jobs; a critical station, missing capture wings, a dying fleet and the
             // level-1 opening keep their own paths. With open jobs and nothing payable the plan waits (no round-robin).
             bool usePlan = _plan.UsesFleetPlan(critical, needsCaptureWings);

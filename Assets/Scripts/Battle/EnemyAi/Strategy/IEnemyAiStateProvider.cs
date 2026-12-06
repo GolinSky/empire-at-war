@@ -14,6 +14,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         bool IsStationCritical => false;
         /// <summary>A station of this AI or of an allied AI is under pressure.</summary>
         bool HasTeamStationPressure => false;
+        /// <summary>A zone this AI holds has hostiles in it.</summary>
+        bool HoldsZoneUnderAttack => false;
         /// <summary>
         /// G4: the fleet is in a fight it would lose at its field share: a team station under pressure, a fleet or
         /// local fight below even, or a fleet emergency. The whole fleet cap then lands.

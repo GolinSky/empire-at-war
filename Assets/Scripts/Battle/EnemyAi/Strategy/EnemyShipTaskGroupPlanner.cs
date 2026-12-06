@@ -104,6 +104,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool IsLastStand => _lastStand.IsActive;
         /// <summary>W48: where the last stand gathers; null outside a last stand or with no living team station.</summary>
         public Vector3? LastStandPoint { get; private set; }
+        /// <summary>A zone this AI holds has hostiles in it (last allocation): production buys now, not saving.</summary>
+        public bool HoldsZoneUnderAttack { get; private set; }
         /// <summary>W68: centre of a zone a force waits to attack until a scout has seen its defenders; null when none.</summary>
         public Vector3? ScoutTarget { get; private set; }
         /// <summary>
@@ -279,6 +281,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
                 RecordAllocation(zones, home, behind);
                 RecordZoneDefense(zones, ships, now);
+                HoldsZoneUnderAttack = false;
+                for (int zone = 0; zone < zones.Count; zone++)
+                    if (zones[zone].IsHeldUnderAttack) HoldsZoneUnderAttack = true;
                 RebuildGroups();
             }
             // Allied AIs see whole zones as taken, not only their individual sites.
@@ -355,8 +360,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         private bool NoteLastStand(IReadOnlyList<IShipEntity> ships, bool turtle, float now)
         {
-            bool threatened = turtle || _contextBuilder.TeamStationPressure ||
-                _contextBuilder.IsArmadaThreateningTeamStation();
+            // User battle 2026-12-06 12:57: an armada predicted near the station (none attacking, no pressure in 102 of
+            // 102 checks) held a Rebel AI in last stand 43% of the battle; every outer-zone attack was recalled. Only a
+            // pressed or lost station starts it now; an armada near the station is the armada answer's job.
+            bool threatened = turtle || _contextBuilder.TeamStationPressure;
             bool active = _lastStand.Update(GetMainFleetAdvantage(), threatened, now);
             LastStandPoint = active && _contextBuilder.TryGetLastStandPoint(GetCentre(ships), out Vector3 point)
                 ? point : (Vector3?)null;

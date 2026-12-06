@@ -17,11 +17,10 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// </summary>
     internal sealed class EnemyShipPicker
     {
-        /// <summary>A fleet below this many ships buys what fights now (<see cref="CanSaveForUnit"/>).</summary>
+        /// <summary>A fleet below this many ships counts as small for defense platform choices.</summary>
         internal const int SAVING_MIN_SHIPS = 10;
 
         private const int MAX_LEVEL1_CORVETTES = 2;
-        private const float SAVING_MIN_ADVANTAGE = 1f;
         /// <summary>Ships more than this many levels below the station level are no longer bought.</summary>
         private const int SHIP_TIER_SPAN = 1;
 
@@ -382,19 +381,6 @@ namespace EmpireAtWar.Battle.EnemyAi
                     : _profileCatalog.GetSquadronTravelTime(unitTypeId.SquadronType, offset.magnitude);
             }
             return _purchaseProcessor.GetQueueRemainingTime(unitTypeId.ToString()) + data.BuildTime + travel;
-        }
-
-        /// <summary>
-        /// Saving for a unit the AI cannot pay yet is allowed only for a fleet of at least
-        /// <see cref="SAVING_MIN_SHIPS"/> ships that beats the known hostile force, outside recovery mode.
-        /// </summary>
-        internal bool CanSaveForUnit(int shipCount)
-        {
-            if (shipCount < SAVING_MIN_SHIPS || _enemyStructurePlacementService.IsRecovering) return false;
-            PlayerId self = _owner.Id;
-            _forceBuilder.BuildKnown(_hostileForce, _intel, BattleClock.CurrentElapsed, sighting => true);
-            _forceBuilder.Build(_ownForce, entity => entity.Owner == self, _liveUnitCounts);
-            return CombatMatchup.Advantage(_ownForce, _hostileForce) >= SAVING_MIN_ADVANTAGE;
         }
 
         /// <summary>True when any ship type is unlocked at the current level and within its limits.</summary>
