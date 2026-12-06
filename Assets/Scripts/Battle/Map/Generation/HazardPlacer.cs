@@ -13,8 +13,9 @@ namespace EmpireAtWar.Battle.Map
         private const int MAX_CANDIDATE_PAIRS = 64;
         private const float RELAY_SEGMENT_MIN_SHARE = 0.35f;
         private const float RELAY_SEGMENT_MAX_SHARE = 0.65f;
+        private const float SHRINK_FLOOR = 0.5f;
         // Orbital Ring's central ion storm radius as a share of the map side.
-        private const float CENTRAL_STORM_SHARE = 0.07f;
+        private const float CENTRAL_STORM_SHARE = 0.13f;
         // Share of maps that also get a zone on the centre, when nothing sits there.
         private const float CENTER_ZONE_CHANCE = 0.3f;
         private const int CENTER_RADIUS_STEPS = 4;
@@ -34,8 +35,9 @@ namespace EmpireAtWar.Battle.Map
             _points = points;
         }
 
+        /// <param name="reserved">Shortcut walls already placed; zones keep clear of them.</param>
         public IReadOnlyList<HazardSpot> Place(MapSizeSettings size, IReadOnlyList<MapStation> stations,
-            IReadOnlyList<MapNode> nodes, int seed)
+            IReadOnlyList<MapNode> nodes, IReadOnlyList<FieldVolume> reserved, int seed)
         {
             List<HazardSpot> result = new List<HazardSpot>();
             if (_settings.Hazards.Count == 0 || size.HazardCount == 0)
@@ -55,9 +57,15 @@ namespace EmpireAtWar.Battle.Map
                     if (preset.HazardType == HazardType.IonStorm) stormData = preset;
                 if (ReferenceEquals(stormData, null))
                     throw new System.InvalidOperationException("Orbital Ring requires an Ion Storm hazard preset.");
-                HazardSpot storm = HazardCloudGenerator.CreateRound(stormData, center, side * CENTRAL_STORM_SHARE, cellSize);
-                if (!Fits(storm, size, stations, nodes, true)) return result;
-                result.Add(storm);
+                // The storm wraps the central planet; it shrinks toward the planet until the off-centre main relay is clear.
+                float planetShare = size.CentralObstacleRadius / side;
+                for (int step = 0; step < CENTER_RADIUS_STEPS && result.Count == 0; step++)
+                {
+                    float share = Mathf.Lerp(CENTRAL_STORM_SHARE, planetShare, step / (CENTER_RADIUS_STEPS - 1f));
+                    HazardSpot storm = HazardCloudGenerator.CreateRound(stormData, center, side * share, cellSize);
+                    if (Fits(storm, size, stations, nodes, reserved, true)) result.Add(storm);
+                }
+                if (result.Count == 0) return result;
             }
             Vector3 splitAxis = GetSplitAxis(stations, center);
             // A single pair sits on the line between the teams, so each zone is fair on its own.
@@ -79,6 +87,10 @@ namespace EmpireAtWar.Battle.Map
                 bool preferRelay = relayTargets.Count > 0 && attempt < attempts / 2 &&
                     candidates.Count < MAX_CANDIDATE_PAIRS;
                 float radius = side * (sweep ? size.HazardRadiusShare.x : Range(random, size.HazardRadiusShare));
+                // Crowded maps: over the last third of attempts, zones shrink toward SHRINK_FLOOR of the minimum radius.
+                if (attempt >= attempts * 2 / 3)
+                    radius = side * size.HazardRadiusShare.x * Mathf.Lerp(1f, SHRINK_FLOOR,
+                        Mathf.InverseLerp(attempts * 2f / 3f, attempts - 1f, attempt));
                 Vector3 position;
                 if (size.IsArchetypeLayout)
                 {
@@ -119,7 +131,7 @@ namespace EmpireAtWar.Battle.Map
                 }
                 HazardSpot first = HazardCloudGenerator.CreateRound(data, position, radius, cellSize);
                 HazardSpot second = first.Mirror(center);
-                if (!Fits(first, size, stations, nodes) || !Fits(second, size, stations, nodes) ||
+                if (!Fits(first, size, stations, nodes, reserved) || !Fits(second, size, stations, nodes, reserved) ||
                     first.GetClearance(second) <= 0f ||
                     centralStorm && (Overlaps(first, result[0]) || Overlaps(second, result[0])))
                     continue;
@@ -147,13 +159,14 @@ namespace EmpireAtWar.Battle.Map
                 break;
             }
             if (!centralStorm && result.Count == size.HazardCount)
-                TryAddCenterZone(size, stations, nodes, center, side, cellSize, random, result);
+                TryAddCenterZone(size, stations, nodes, reserved, center, side, cellSize, random, result);
             return result;
         }
 
         // A zone on the map centre is point-symmetric on its own, so it stays fair to every team.
         private void TryAddCenterZone(MapSizeSettings size, IReadOnlyList<MapStation> stations,
-            IReadOnlyList<MapNode> nodes, Vector3 center, float side, float cellSize, Random random,
+            IReadOnlyList<MapNode> nodes, IReadOnlyList<FieldVolume> reserved, Vector3 center, float side,
+            float cellSize, Random random,
             List<HazardSpot> result)
         {
             if (random.NextDouble() >= CENTER_ZONE_CHANCE) return;
@@ -163,7 +176,7 @@ namespace EmpireAtWar.Battle.Map
                 float share = Mathf.Lerp(size.HazardRadiusShare.y, size.HazardRadiusShare.x,
                     step / (CENTER_RADIUS_STEPS - 1f));
                 HazardSpot spot = HazardCloudGenerator.CreateRound(data, center, side * share, cellSize);
-                if (!Fits(spot, size, stations, nodes)) continue;
+                if (!Fits(spot, size, stations, nodes, reserved)) continue;
                 bool clear = true;
                 foreach (HazardSpot placed in result)
                     if (Overlaps(spot, placed))
@@ -224,7 +237,7 @@ namespace EmpireAtWar.Battle.Map
         }
 
         private bool Fits(HazardSpot spot, MapSizeSettings size, IReadOnlyList<MapStation> stations,
-            IReadOnlyList<MapNode> nodes, bool allowCentralObstacle = false)
+            IReadOnlyList<MapNode> nodes, IReadOnlyList<FieldVolume> reserved, bool allowCentralObstacle = false)
         {
             Bounds reach = spot.GetReach();
             if (reach.min.x < size.Bounds.Min.x || reach.max.x > size.Bounds.Max.x ||
@@ -235,6 +248,9 @@ namespace EmpireAtWar.Battle.Map
                     (size.Bounds.Min.y + size.Bounds.Max.y) * 0.5f)) <= size.CentralObstacleRadius)
                 return false;
             foreach (FieldVolume wall in size.StructuralFields)
+                if (spot.GetClearance(wall.Center) <= wall.Radius + size.FieldCellSize)
+                    return false;
+            foreach (FieldVolume wall in reserved)
                 if (spot.GetClearance(wall.Center) <= wall.Radius + size.FieldCellSize)
                     return false;
             foreach (MapStation station in stations)

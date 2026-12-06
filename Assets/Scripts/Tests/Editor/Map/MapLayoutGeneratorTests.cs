@@ -398,7 +398,7 @@ namespace EmpireAtWar.Tests.Editor
                 MapSizeSettings size = settings.GetSize(MapSize.Large);
                 MapStation[] stations = new StationPlacer(settings, _radii).Place(size, players, new Random(11));
                 HazardPlacer placer = new HazardPlacer(settings, new PointOfInterestPlacer(settings, _radii));
-                IReadOnlyList<HazardSpot> spots = placer.Place(size, stations, nodes, 11);
+                IReadOnlyList<HazardSpot> spots = placer.Place(size, stations, nodes, Array.Empty<FieldVolume>(), 11);
                 Assert.That(spots.Count, Is.EqualTo(2));
                 foreach (HazardSpot spot in spots)
                 {
@@ -546,6 +546,19 @@ namespace EmpireAtWar.Tests.Editor
                     }
                 }
             }
+        }
+
+        [Test]
+        public void SmallFourPlayer_CrowdedOuterRelayLineStillGeneratesRoundHazards()
+        {
+            // Regression: no shortcut wall fits on this seed's outer relay line, and round zones cannot cover it.
+            const int seed = 1644445481;
+            MapLayout layout = null;
+            Assert.DoesNotThrow(() => layout = _generator.Generate(MapSize.Small,
+                CreateRoster(4, FactionType.Separatist, EnemyAiDifficulty.Medium), new Random(seed), seed));
+            Assert.That(layout.Hazards.Count, Is.GreaterThanOrEqualTo(_settings.GetSize(MapSize.Small).HazardCount));
+            foreach (HazardShape hazard in layout.Hazards)
+                Assert.That(hazard.Spot.Lobes[0].Length, Is.EqualTo(hazard.Spot.Lobes[0].Width));
         }
 
         [Test]

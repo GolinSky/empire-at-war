@@ -156,7 +156,19 @@ namespace EmpireAtWar.Battle.Map
                     fairnessFailures++;
                     continue;
                 }
-                IReadOnlyList<HazardSpot> spots = _hazardPlacer.Place(size, stations, nodes, hazardSeed + attempt);
+                // Shortcut walls first, round hazards in the space they leave: a round zone is narrower than a lane
+                // and cannot stand in for a wall. On crowded Small maps a relay line no wall fits across stays open.
+                MainLineBlocker blocker = new MainLineBlocker(_settings);
+                List<FieldVolume> reserved = new List<FieldVolume>();
+                if (!size.IsArchetypeLayout &&
+                    !blocker.TryReserve(size, stations, nodes, lanes, Array.Empty<HazardShape>(), out reserved) &&
+                    !(mapSize == MapSize.Small && blocker.TryReserve(size, stations, nodes, lanes,
+                        Array.Empty<HazardShape>(), out reserved, true)))
+                {
+                    obstacleFailures++;
+                    continue;
+                }
+                IReadOnlyList<HazardSpot> spots = _hazardPlacer.Place(size, stations, nodes, reserved, hazardSeed + attempt);
                 // The placer may add one optional centre zone on top of the required count.
                 if (_settings.Hazards.Count > 0 && spots.Count < size.HazardCount)
                 {
@@ -166,10 +178,6 @@ namespace EmpireAtWar.Battle.Map
                 HazardShape[] hazards = new HazardShape[spots.Count];
                 for (int i = 0; i < hazards.Length; i++)
                     hazards[i] = new HazardShape(spots[i]);
-                MainLineBlocker blocker = new MainLineBlocker(_settings);
-                List<FieldVolume> reserved = new List<FieldVolume>();
-                if (!size.IsArchetypeLayout && !blocker.TryReserve(size, stations, nodes, lanes, hazards, out reserved))
-                    continue;
                 // Free pads join the nodes before fields grow, so fields, fills and decorations clear around them.
                 if (!_freeSatellitePlacer.TryPlace(size, stations, nodes, lanes, hazards, reserved, hazardSeed))
                 {

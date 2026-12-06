@@ -20,9 +20,11 @@ namespace EmpireAtWar.Battle.Map
             _settings = settings;
         }
 
+        /// <param name="leaveUnplaceableOpen">Leave a relay line open when neither a hazard nor a wall fits on it,
+        /// instead of failing. Last resort for crowded small maps.</param>
         public bool TryReserve(MapSizeSettings size, IReadOnlyList<MapStation> stations,
             IReadOnlyList<MapNode> nodes, List<MapLane> lanes, IReadOnlyList<HazardShape> hazards,
-            out List<FieldVolume> reserved)
+            out List<FieldVolume> reserved, bool leaveUnplaceableOpen = false)
         {
             reserved = new List<FieldVolume>();
             _reservedNodes.Clear();
@@ -66,7 +68,7 @@ namespace EmpireAtWar.Battle.Map
                     placed = true;
                     break;
                 }
-                if (!placed) return false;
+                if (!placed && !leaveUnplaceableOpen) return false;
             }
             return LaneObstacleRouter.TryRoute(size, lanes, reserved);
         }
