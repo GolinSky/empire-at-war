@@ -7,8 +7,9 @@ using Random = System.Random;
 namespace EmpireAtWar.Battle.Map
 {
     /// <summary>
-    /// Bakes the decorative cards of every asteroid field into one mesh: drifting pebbles and dust grains inside each
-    /// volume, a faint dust haze, and tilted pebble rings around compact fields. <c>AsteroidFieldAmbience.shader</c>
+    /// Bakes the decorative cards of every asteroid field into one mesh: drifting dust grains inside each volume,
+    /// a faint dust haze, and tilted dust rings around compact fields. No rock cards: they read as fast fake
+    /// asteroids in front of the real ones. <c>AsteroidFieldAmbience.shader</c>
     /// orbits, fades and shades the cards, so the whole layer is one draw call with no per-frame CPU work.
     /// </summary>
     public static class AsteroidFieldAmbienceMesh
@@ -19,13 +20,11 @@ namespace EmpireAtWar.Battle.Map
         // Kinds match AmbientCards.hlsl.
         private const float KIND_GRAIN = 0f;
         private const float KIND_HAZE = 1f;
-        private const float KIND_PEBBLE = 2f;
 
         // Cards per square world unit of volume footprint. Generated volumes are small (radius ~70–110),
-        // so this gives ~35–85 pebbles each.
-        private const float PEBBLE_DENSITY = 1f / 140f;
-        private const float GRAINS_PER_PEBBLE = 1.2f;
-        private const int MAX_PEBBLES_PER_VOLUME = 120;
+        // so this gives ~40–100 grains each.
+        private const float GRAIN_DENSITY = 1f / 120f;
+        private const int MAX_GRAINS_PER_VOLUME = 140;
         private const float HAZE_MIN_RADIUS = 50f;
         private const int MAX_HAZE_CARDS = 220;
         // Linear drift speed of the swirl, world units per second.
@@ -34,9 +33,6 @@ namespace EmpireAtWar.Battle.Map
         private const float MAX_SWARM_TILT = 15f;
         // Near the swarm centre the same drift speed would whirl; clamp the angular speed there.
         private const float MIN_ORBIT_RADIUS = 40f;
-        // Tumble, radians per second: one slow turn per ~50–300 s.
-        private const float PEBBLE_MIN_SPIN = 0.02f;
-        private const float PEBBLE_MAX_SPIN = 0.12f;
 
         // Single-cluster fields (extent ~70–90) get a ring too; they are about half of all fields.
         private const float RING_MIN_EXTENT = 60f;
@@ -45,7 +41,6 @@ namespace EmpireAtWar.Battle.Map
         private const float RING_CARDS_PER_UNIT = 0.4f;
         private const int MIN_RING_CARDS = 60;
         private const int MAX_RING_CARDS = 260;
-        private const float RING_PEBBLE_SHARE = 0.55f;
         private const int RING_HAZE_CARDS = 8;
         private const float RING_SPEED = 4f;
         private const float MIN_RING_TILT = 8f;
@@ -67,7 +62,7 @@ namespace EmpireAtWar.Battle.Map
                 }
             }
 
-            float pebbleScale = BudgetScale(fields, MAX_CARDS - MAX_HAZE_CARDS - cards.Count);
+            float grainScale = BudgetScale(fields, MAX_CARDS - MAX_HAZE_CARDS - cards.Count);
             int haze = 0;
             foreach (AsteroidField field in fields)
             {
@@ -79,15 +74,7 @@ namespace EmpireAtWar.Battle.Map
                     Vector3 axis = Quaternion.Euler(Range(random, -MAX_SWARM_TILT, MAX_SWARM_TILT), 0f,
                         Range(random, -MAX_SWARM_TILT, MAX_SWARM_TILT)) * Vector3.up;
                     // Round down: rounding up across ~160 volumes would overrun the budget and drop the haze.
-                    int pebbles = Mathf.FloorToInt(PebbleCount(volume.Radius) * pebbleScale);
-                    for (int i = 0; i < pebbles; i++)
-                    {
-                        AddSwarmCard(cards, random, center, axis, volume.Radius, halfHeight, KIND_PEBBLE,
-                            Mathf.Lerp(4f, 14f, Mathf.Pow(Next(random), 2f)), Spin(random, PEBBLE_MIN_SPIN, PEBBLE_MAX_SPIN),
-                            Gray(random, 190, 255, 215, 255));
-                    }
-
-                    int grains = Mathf.FloorToInt(pebbles * GRAINS_PER_PEBBLE);
+                    int grains = Mathf.FloorToInt(GrainCount(volume.Radius) * grainScale);
                     for (int i = 0; i < grains; i++)
                     {
                         AddSwarmCard(cards, random, center, axis, volume.Radius, halfHeight, KIND_GRAIN,
@@ -113,12 +100,12 @@ namespace EmpireAtWar.Battle.Map
             float wanted = 0f;
             foreach (AsteroidField field in fields)
             foreach (FieldVolume volume in field.Volumes)
-                wanted += PebbleCount(volume.Radius) * (1f + GRAINS_PER_PEBBLE);
+                wanted += GrainCount(volume.Radius);
             return wanted <= swarmBudget ? 1f : swarmBudget / wanted;
         }
 
-        private static float PebbleCount(float radius) =>
-            Mathf.Min(MAX_PEBBLES_PER_VOLUME, radius * radius * PEBBLE_DENSITY);
+        private static float GrainCount(float radius) =>
+            Mathf.Min(MAX_GRAINS_PER_VOLUME, radius * radius * GRAIN_DENSITY);
 
         private static bool TryGetRing(AsteroidField field, out Vector3 center, out float radius)
         {
@@ -165,12 +152,8 @@ namespace EmpireAtWar.Battle.Map
                 float distance = radius * Range(random, 0.94f, 1.06f);
                 Vector3 offset = plane * new Vector3(Mathf.Cos(angle) * distance,
                     Range(random, -1f, 1f) * radius * 0.015f, Mathf.Sin(angle) * distance);
-                bool pebble = Next(random) < RING_PEBBLE_SHARE;
-                cards.Add(center, offset, axis, omega,
-                    pebble ? Mathf.Lerp(4f, 12f, Mathf.Pow(Next(random), 2f)) : Range(random, 1.5f, 3f),
-                    pebble ? KIND_PEBBLE : KIND_GRAIN, Angle(random), pebble ? Spin(random, PEBBLE_MIN_SPIN, PEBBLE_MAX_SPIN) : 0f,
-                    pebble ? Gray(random, 190, 255, 215, 255) : Gray(random, 255, 255, 120, 230),
-                    Vector2.zero, Vector2.one);
+                cards.Add(center, offset, axis, omega, Range(random, 1.5f, 3f), KIND_GRAIN, Angle(random), 0f,
+                    Gray(random, 255, 255, 120, 230), Vector2.zero, Vector2.one);
             }
 
             // A faint dust band along the ring.
