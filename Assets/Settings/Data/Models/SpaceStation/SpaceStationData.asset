@@ -17,7 +17,7 @@ MonoBehaviour:
     <ShipClass>k__BackingField: 6
     <Hull>k__BackingField: 576000
     <Shields>k__BackingField: 192000
-    <ShieldRegenerateValue>k__BackingField: 720
+    <ShieldRegenerateValue>k__BackingField: 3600
     <ShieldRegenerateDelay>k__BackingField: 3
     useHullHardPointBudget: 1
     hardPointHealth: []

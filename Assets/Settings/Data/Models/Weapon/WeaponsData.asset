@@ -455,10 +455,10 @@ MonoBehaviour:
       frigate: 0.95
       cruiser: 1.1
       heavyCruiser: 1.175
-      capital: 1.25
-      battleCruiser: 1.35
-      dreadnought: 1.45
-      structure: 1.25
+      capital: 1.1
+      battleCruiser: 1.15
+      dreadnought: 1.2
+      structure: 0.75
       heroStrikecraft: 0.6
     accuracyBias:
       fighter: 0.6

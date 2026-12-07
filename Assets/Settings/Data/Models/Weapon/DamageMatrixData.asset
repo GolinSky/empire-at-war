@@ -118,7 +118,7 @@ MonoBehaviour:
       capital: 0.9
       battleCruiser: 0.8
       dreadnought: 0.7
-      structure: 1
+      structure: 0.6
       heroStrikecraft: 0.1
     accuracy:
       fighter: 0.25
