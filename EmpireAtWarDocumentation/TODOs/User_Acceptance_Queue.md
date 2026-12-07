@@ -20,6 +20,12 @@ created: "2026-10-29\r"
 
 - [ ] [[Review/Refactoring/Enemy_AI_Code_Cleanup]] — Skirmish vs AI: behaviour matches before the cleanup (team requests answered in order, ships land as before, zone forces and last stand unchanged).
 
+## Enemy AI Layers And Group States
+
+- [ ] [[Review/Refactoring/Enemy_AI_Layers_And_Group_States]] — Skirmish vs AI: team requests, landings, zone forces, last stand, production and hit-and-run behave as before the refactor.
+- [ ] [[Review/Refactoring/Enemy_AI_Layers_And_Group_States]] — Run one battle log through `Tools/BattleAudit`: every AI row still parses (telemetry moved into recorders; text compared in source only).
+- [ ] [[Review/Refactoring/Enemy_AI_Layers_And_Group_States]] — The next Jenkins player build compiles (code under editor-or-development-build guards checked by reading only).
+
 ## Enemy AI Hit And Run
 
 - [ ] [[Review/Features/Enemy_AI_Hit_And_Run]] — Skirmish: an AI group with 2+ anti-capital ships meets a stronger hostile capital → the strike ships attack, pull back together on low shields, recover and return; `strikeCycle` rows in `_ai.csv`. Other group ships keep fighting.

@@ -390,6 +390,16 @@ Code complete; only user acceptance left. Gates → [[TODOs/User_Acceptance_Queu
 
 ### Refactoring
 
+- [ ] **Enemy AI layers and group states (user review 2026-12-07)** → [[Review/Refactoring/Enemy_AI_Layers_And_Group_States|Enemy AI Layers and Group States]]; evidence [[Review/Refactoring/Enemy_AI_Layers_And_Group_States - Research|Research]]
+  - 2026-12-07: plan approved. 8 steps: folders by layer → strings to enums → split `EnemyTeamRequestPlanner` → group state classes → team answers → economy/battle shared models → purchase steps → telemetry and large classes.
+  - Run A (steps 1–3, `5e597702b`…`d551dc720`): layer folders, enums, 4 team answers. EnemyAi 1048/1048.
+  - Run B (step 4, `a0310b27c`…`86667cd07`): 11 state classes, `EnemyGroupStateMachine` only switches, state list per group kind.
+  - Run C (step 5, `c08018ae9`…`c40a3ed7a`): answers own their feature; a layer above the machine, not machine states (plan Decision).
+  - Runs D–E (steps 6–7, `30c037d35`…`616443ce6`): economy reads named facts; 7 purchase steps; strategy 997 → 716.
+  - Runs F–G (step 8, `4cd9aee93`…`592be95f1`): context builder 1792 → 1363 (`Build` 500 → 54); 9 telemetry recorders.
+  - Runs H–I (step 8, `7372e1c98`…`23f22cbcd`): planner 948 → 565, commander 794 → 522, strike orders 904 → 411, target finder 957 → 460, route safety 730 → 465, placement 989 → 743.
+  - 2026-12-08: code-complete. EnemyAi 1095/1095, DependencyDirectionTests 4/4, Composition 50/50, Economy 153/153, SuperWeaponTests 31/31, PlayerSaveTests 20/20. Next: user gates in [[TODOs/User_Acceptance_Queue#Enemy AI Layers And Group States]].
+
 - [ ] **Enemy AI code cleanup (user review 2026-12-07)** → [[Review/Refactoring/Enemy_AI_Code_Cleanup|Enemy AI Code Cleanup]]
   - 2026-12-07: request chain fix, group id, braces, alias, decision model, team requests, deployment, 5 class splits. Comment removal skipped.
   - 2026-12-07: `EnemyAi` 1,039 / 1,039 passed after 23 stale tests were fixed (`66595a394`).

@@ -47,6 +47,7 @@ Project C# rules with reasons and examples. Root `AGENTS.md` → `Code Rules` ho
   - Strict for `Core`, `Battle` rules and services. A MonoBehaviour that only Unity can create (root scope, scene objects) starts its plain C# work from `Awake` in one line.
   - Example: `ProjectScope.Awake` only creates `ProjectAssetBootstrap` and starts it; loading moved out of the MonoBehaviour (2026-12-04).
 - **Events:** C# events / `System.Action`; never `UnityEvent`. UniTask only for genuinely async work.
+- **VContainer picks the constructor with the most parameters, private ones included.** Never add a longer private constructor to a container-built class; share constructor wiring through a private method (`EnemyStrategicContextBuilder.WireCollaborators`, [[Review/Refactoring/Enemy_AI_Layers_And_Group_States]] 8a).
 
 ## Time
 
@@ -77,6 +78,7 @@ Project C# rules with reasons and examples. Root `AGENTS.md` → `Code Rules` ho
 - **The consumer owns the interface** (DIP ch. 11 + ISP ch. 10): the interface sits in the module that calls it and has only the members it needs; the provider implements it.
   - Example: `ISelectableMarker`, `ISelectableMarkers` live in `Battle/Orders/Selection`; `IBattleMarkerLayer` (create, attach, register) extends them in `Battle/Entities/Shared/Markers` (2026-12-04).
 - **Same actor → same feature folder (CCP, ch. 13); classes stay separate.** MVP's View/Presenter/Model and an entity's components answer to one actor but are not merged. Never merge look-alikes that serve different actors; name the actor before proposing a merge (SRP ch. 7).
+- **A state (or team answer) class owns its feature:** rules, gates, exit rule, orders and the facts other layers read. Other layers never compare the state enum; the machine only switches ([[Review/Refactoring/Enemy_AI_Layers_And_Group_States]] steps 4–5).
 - **Plain data leaves the battle.** Save files, network messages, telemetry, menu → battle setup carry primitives, enums, `long` entity ids and Unity value types. Never `IEntity`, models or components. Inside the battle `IEntity` + facades stay.
 - **Growing content lives in data.** Closed sets stay enums (`BattleState`, `HardPointType`). Lists that grow with content (ships, squadrons, factions) → ScriptableObject definitions for new code. Existing `ShipType` (81), `SquadronType` (41), `FactionType` move only inside [[TODOs/Refactoring/Faction_Scalability]] Phase 2/3: their ints are saved, their names are save folders and Addressables key parts → needs a save migration and a protocol bump.
 
