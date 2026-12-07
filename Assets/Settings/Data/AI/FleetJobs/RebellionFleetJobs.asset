@@ -102,7 +102,7 @@ MonoBehaviour:
     ship: 308
     squadron: 0
   - job: 5
-    grade: 2
+    grade: 1
     ship: 301
     squadron: 0
   - job: 6
