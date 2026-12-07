@@ -489,36 +489,89 @@ namespace EmpireAtWar.Battle.EnemyAi
             _group.GroupId = cycle.GroupId;
             _group.CommittedBody = cycle.CommittedBody;
             _group.PreferStrategicObjectives = preferStrategicObjectives;
-            PlayerId self = _owner.Id;
+            List<IShipEntity> ownShips = CollectOwnShips(ships);
+            _capture.ReservedCaptureObjectives = reservedCaptureObjectives;
+            MeasureOwnFleet(ownShips, out float fleetInvestment, out float assaultInvestment);
+            EnemyContextFocus focus = FindHomeAndFocus(ownShips, preferStrategicObjectives);
+            float now = BattleClock.CurrentElapsed;
+            _teamPicture.EnsureRefreshed(now);
+            _targets.FleetTarget = _targets.FindClosestKnownShip(focus.Origin, now);
+            IEntity enemyFleetTarget = _targets.FleetTarget;
+            int focusTeamShipCount = _targets.CountKnownShips(focus.FocusEnemy, now);
+            float hostileEconomyPressure = _group.GetHostileEconomyPressure(focus.FocusEnemy);
+            int ownedCapturableZoneCount = _reinforcementZonesSystem.GetOwnedCapturableZoneCount(_owner.Id);
+            BuildFleetForces(ships == null, focus.FocusEnemy, now);
+            IEntity defenseTarget = BuildBaseThreat(focus.OwnBase, now);
+            Vector3 localOrigin = FindLocalFightAndTargets(ownShips, focus.Origin, focus.OwnBase, now);
+            // Zones are rated for the force that would go: the main force counts allied strike strength.
+            _group.AssessedForce = ShareStrikeStrength(ownShips, focus, ships != null && preferStrategicObjectives, now);
+            _group.Home = focus.Home;
+            int teamHeldZones = _teamZones.CountTeamHeldZones(out bool hasZoneMajority);
+            _capture.BehindOnZones = _teamZones.IsBehindOnZones(teamHeldZones);
+            EnemyCaptureObjective captureObjective = SelectCaptureObjective(focus.Origin, now, unbuiltMinesOnly);
+            EnemyRetreatPlan retreat = PlanRetreat(ownShips, focus, now);
+            ReinforcementZone center = EnemyZoneGeometry.GetCenter(_zones.Zones);
+            bool securedCenter = center != null && !center.IsContested && _playerRoster.IsAllied(_owner.Id, center.Owner);
+            Vector3? guardPosition = FindGuardPosition(focus, captureObjective, center, securedCenter,
+                preferStrategicObjectives);
+            float baseThreatRatio = _baseThreat.ThreatForce.IsEmpty
+                ? 0f
+                : 1f / CombatMatchup.Advantage(_group.OwnForce, _baseThreat.ThreatForce);
+            EnemyContextRatings ratings = RateFleet(ownShips, focus, localOrigin, ships == null, fleetInvestment, now);
+            EnemyAssaultGateResult assault = RateAssaultGate(ownShips.Count, focus, ratings, assaultInvestment,
+                hasZoneMajority, center, securedCenter, preferStrategicObjectives);
+            bool canHunt = SampleAdvantageAndDecideHunt(ratings, enemyFleetTarget, securedCenter, assault.CanAssault,
+                focus.Origin, now, out Vector3? huntPoint);
+            IEntity assaultTarget = focus.EnemyBaseTarget == null
+                ? null : _targets.FindAssaultTarget(focus.EnemyBaseTarget, focus.Origin, now);
+            float strengthRatio = RateStrengthMark(ownShips, focus.FocusEnemy, now);
+            // G3: only the main force is sent; an own station under pressure keeps the normal defense rules.
+            bool mustSpend = preferStrategicObjectives && _faction.MustSpend && !_stationPressure.HasPressure;
+            AssaultGate += FormattableString.Invariant($";mark={strengthRatio:F2};mustSpend={mustSpend}");
+            EnemyStrategicSnapshot snapshot = CreateSnapshot(ownShips, focus, focusTeamShipCount, ownedCapturableZoneCount,
+                ratings, baseThreatRatio, captureObjective, retreat, guardPosition, center, securedCenter, assault, canHunt,
+                strengthRatio, mustSpend, preferStrategicObjectives);
+            CollectShipAndTargetForces(ownShips, enemyFleetTarget, focus.EnemyBaseTarget, assaultTarget, defenseTarget, now);
+            return AssembleContext(snapshot, ownShips, focus, captureObjective, guardPosition, enemyFleetTarget,
+                defenseTarget, retreat, ratings, hostileEconomyPressure, teamHeldZones, assaultTarget, huntPoint);
+        }
+
+        /// <summary>The group's living ships into <see cref="EnemyGroupForces.OwnShips"/>; every own ship without a group.</summary>
+        private List<IShipEntity> CollectOwnShips(IReadOnlyList<IShipEntity> ships)
+        {
             _group.GroupScoped = ships != null;
-            List<IShipEntity> ownShips;
             if (ships == null)
             {
-                ownShips = GetShips(self);
+                return GetShips(_owner.Id);
             }
-            else
+
+            _group.OwnShips.Clear();
+            for (int i = 0; i < ships.Count; i++)
             {
-                _group.OwnShips.Clear();
-                for (int i = 0; i < ships.Count; i++)
+                IShipEntity ship = ships[i];
+                if (_entityLocator.TryGetEntity(ship.EntityId, out IEntity entity) &&
+                    !entity.Status.IsDestroyed)
                 {
-                    IShipEntity ship = ships[i];
-                    if (_entityLocator.TryGetEntity(ship.EntityId, out IEntity entity) &&
-                        !entity.Status.IsDestroyed)
-                    {
-                        _group.OwnShips.Add(ship);
-                    }
+                    _group.OwnShips.Add(ship);
                 }
-                ownShips = _group.OwnShips;
             }
-            _capture.ReservedCaptureObjectives = reservedCaptureObjectives;
+            return _group.OwnShips;
+        }
+
+        /// <summary>
+        /// Ion risk, shield share, own ship ids and assault capitals of the group; what its fleet and its assault
+        /// capitals cost (from level 4; before that a flat sum per ship).
+        /// </summary>
+        private void MeasureOwnFleet(List<IShipEntity> ownShips, out float fleetInvestment, out float assaultInvestment)
+        {
             _group.IonRiskWeight = 1f;
             float groupShields = 0f;
             float groupDurability = 0f;
             _group.OwnShipIds.Clear();
             _assaultCapitals.Clear();
-            float assaultInvestment = 0f;
+            assaultInvestment = 0f;
             const float EARLY_FLEET_CREDITS_PER_SHIP = 1000f;
-            float fleetInvestment = _faction.CurrentLevel >= 4 ? 0f :
+            fleetInvestment = _faction.CurrentLevel >= 4 ? 0f :
                 ownShips.Count * EARLY_FLEET_CREDITS_PER_SHIP;
             foreach (IShipEntity ship in ownShips)
             {
@@ -555,6 +608,14 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _group.IonRiskWeight = Mathf.Max(_group.IonRiskWeight, 1f + capitalWeight * health.Shields / durability);
             }
             _group.ShieldShare = groupDurability > 0f ? groupShields / groupDurability : 0f;
+        }
+
+        /// <summary>
+        /// The group's center, own base and home, the focus enemy (S6: the allied assault's station owner, written to
+        /// the team cooperation) and its base target; sets <see cref="EnemyGroupForces.StrategicCenter"/>.
+        /// </summary>
+        private EnemyContextFocus FindHomeAndFocus(List<IShipEntity> ownShips, bool preferStrategicObjectives)
+        {
             Vector3 origin = ToVector(CalculateFleetCenter(ownShips));
             IEntity ownBase = _homeFinder.FindOwnBase(origin);
             Vector3 home = ownBase != null ? ownBase.GetFacade<IEntityTransformFacade>().Transform.position :
@@ -576,29 +637,37 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _targets.FindClosestEntity(SpaceStationRoles.IsPlayerBase, owner => owner == focusEnemy, origin);
             _group.StrategicCenter = enemyBaseTarget == null ? home :
                 (home + enemyBaseTarget.GetFacade<IEntityTransformFacade>().Transform.position) * 0.5f;
-            float now = BattleClock.CurrentElapsed;
-            _teamPicture.EnsureRefreshed(now);
-            _targets.FleetTarget = _targets.FindClosestKnownShip(origin, now);
-            IEntity enemyFleetTarget = _targets.FleetTarget;
-            int focusTeamShipCount = _targets.CountKnownShips(focusEnemy, now);
-            float hostileEconomyPressure = _group.GetHostileEconomyPressure(focusEnemy);
-            int ownedCapturableZoneCount = _reinforcementZonesSystem.GetOwnedCapturableZoneCount(self);
+            return new EnemyContextFocus(origin, ownBase, home, allyAssaultStation, focusEnemy, enemyBaseTarget);
+        }
+
+        /// <summary>
+        /// The group's own force, the team force (no group: the whole fleet) and the known force of the focus enemy's
+        /// team.
+        /// </summary>
+        private void BuildFleetForces(bool wholeFleet, PlayerId focusEnemy, float now)
+        {
+            PlayerId self = _owner.Id;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             using (FORCE_BUILDS_MARKER.Auto())
             {
 #endif
             _group.OwnForceValue = _forceBuilder.Build(_group.OwnForce, entity => entity.Owner == self &&
                 (!_group.GroupScoped || _group.OwnShipIds.Contains(entity.Id)));
-            if (ships == null)
-                {
-                    _forceBuilder.Build(_group.OwnTeamForce, entity => _playerRoster.IsAllied(self, entity.Owner));
-                }
+            if (wholeFleet)
+            {
+                _forceBuilder.Build(_group.OwnTeamForce, entity => _playerRoster.IsAllied(self, entity.Owner));
+            }
 
-                _forceBuilder.BuildKnown(_group.FocusTeamForce, _intel, now,
+            _forceBuilder.BuildKnown(_group.FocusTeamForce, _intel, now,
                 sighting => focusEnemy != PlayerId.None && _playerRoster.IsAllied(focusEnemy, sighting.Owner));
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             }
 #endif
+        }
+
+        /// <summary>Threats to the own base and team assets and their known force; the defense target, null when none.</summary>
+        private IEntity BuildBaseThreat(IEntity ownBase, float now)
+        {
             IEntity defenseTarget;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             using (BUILD_BASE_THREAT_MARKER.Auto())
@@ -609,6 +678,15 @@ namespace EmpireAtWar.Battle.EnemyAi
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             }
 #endif
+            return defenseTarget;
+        }
+
+        /// <summary>
+        /// The local fight's forces and center (shields off in an ion storm), then the siege flag, local threat and
+        /// raid target; the whole fleet also updates recovery. Returns the local fight's center.
+        /// </summary>
+        private Vector3 FindLocalFightAndTargets(List<IShipEntity> ownShips, Vector3 origin, IEntity ownBase, float now)
+        {
             Vector3 localOrigin;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             using (FORCE_BUILDS_MARKER.Auto())
@@ -643,32 +721,43 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _recoveryAssessor.Update(origin, ownBase, now);
             }
 
-            ForceComposition strikeForce = _group.OwnForce;
-            if (ships != null && preferStrategicObjectives)
-            {
-                // Allied main forces aimed at the same enemy attack together once their summed strength passes.
-                // P2: a force that pulls back or recovers is no help to allies; allies count it only where its
-                // slowest ship arrives within the reach window.
-                float slowest = float.PositiveInfinity;
-                for (int i = 0; i < ownShips.Count; i++)
-                {
-                    if (ownShips[i].NavigationSpeed > 0f)
-                    {
-                        slowest = Mathf.Min(slowest, ownShips[i].NavigationSpeed);
-                    }
-                }
+            return localOrigin;
+        }
 
-                _teamPicture.Cooperation.PublishStrike(self, _group.OwnForce, focusEnemy, origin,
-                    !_stationPressure.HasPressure && !_recovery.IsActive && !IsRetreating(ownShips), now, slowest);
-                _combinedStrikeForce.CopyFrom(_group.OwnForce);
-                _teamPicture.Cooperation.AddAlliedStrikeStrength(_combinedStrikeForce, self, focusEnemy, origin, now);
-                strikeForce = _combinedStrikeForce;
+        /// <summary>
+        /// The force a zone is rated for: a main force publishes its strike to allies and counts their strike strength;
+        /// every other group its own force.
+        /// </summary>
+        private ForceComposition ShareStrikeStrength(List<IShipEntity> ownShips, in EnemyContextFocus focus,
+            bool sharesStrike, float now)
+        {
+            if (!sharesStrike)
+            {
+                return _group.OwnForce;
             }
-            // Zones are rated for the force that would go: the main force counts allied strike strength.
-            _group.AssessedForce = strikeForce;
-            _group.Home = home;
-            int teamHeldZones = _teamZones.CountTeamHeldZones(out bool hasZoneMajority);
-            _capture.BehindOnZones = _teamZones.IsBehindOnZones(teamHeldZones);
+
+            // Allied main forces aimed at the same enemy attack together once their summed strength passes.
+            // P2: a force that pulls back or recovers is no help to allies; allies count it only where its
+            // slowest ship arrives within the reach window.
+            float slowest = float.PositiveInfinity;
+            for (int i = 0; i < ownShips.Count; i++)
+            {
+                if (ownShips[i].NavigationSpeed > 0f)
+                {
+                    slowest = Mathf.Min(slowest, ownShips[i].NavigationSpeed);
+                }
+            }
+
+            _teamPicture.Cooperation.PublishStrike(_owner.Id, _group.OwnForce, focus.FocusEnemy, focus.Origin,
+                !_stationPressure.HasPressure && !_recovery.IsActive && !IsRetreating(ownShips), now, slowest);
+            _combinedStrikeForce.CopyFrom(_group.OwnForce);
+            _teamPicture.Cooperation.AddAlliedStrikeStrength(_combinedStrikeForce, _owner.Id, focus.FocusEnemy,
+                focus.Origin, now);
+            return _combinedStrikeForce;
+        }
+
+        private EnemyCaptureObjective SelectCaptureObjective(Vector3 origin, float now, bool unbuiltMinesOnly)
+        {
             EnemyCaptureObjective captureObjective;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             using (SELECT_CAPTURE_OBJECTIVE_MARKER.Auto())
@@ -678,11 +767,20 @@ namespace EmpireAtWar.Battle.EnemyAi
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             }
 #endif
-            // An outmatched group away from held ground pulls back to its gathering point instead of dying in place.
+            return captureObjective;
+        }
+
+        /// <summary>
+        /// An outmatched group away from held ground pulls back to its gathering point instead of dying in place; a
+        /// group already retreating keeps its point (W49). Updates the kept retreat point.
+        /// </summary>
+        private EnemyRetreatPlan PlanRetreat(List<IShipEntity> ownShips, in EnemyContextFocus focus, float now)
+        {
+            Vector3 origin = focus.Origin;
             // The live local rating with this tick's loss exchange, as the decision rates it below.
             float liveLocal = ClampAdvantage(CombatMatchup.Advantage(_group.LocalOwnForce, _group.LocalThreatForce) *
-                GetTradeCorrection(focusEnemy, now));
-            Vector3? withdrawPoint = _routeSafety.FindWithdrawPoint(origin, home,
+                GetTradeCorrection(focus.FocusEnemy, now));
+            Vector3? withdrawPoint = _routeSafety.FindWithdrawPoint(origin, focus.Home,
                 EnemyStrategicDecisionModel.IsLosingFight(liveLocal, _localFight.FightStartRaw) ||
                 AssignedZoneId != null && !_group.LocalThreatForce.IsEmpty &&
                 EnemyStrategicDecisionModel.IsCaptureFightLost(liveLocal));
@@ -701,9 +799,19 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             bool reachedRetreatPoint = !retreating || !_retreatPoint.HasValue ||
                 EnemyZoneGeometry.PlanarDistance(origin, _retreatPoint.Value) <= FleetCohesion.RADIUS;
-            Vector3? retreatAnchor = withdrawPoint ?? _routeSafety.FindRetreatAnchor(origin, ownBase);
-            ReinforcementZone center = EnemyZoneGeometry.GetCenter(_zones.Zones);
-            bool securedCenter = center != null && !center.IsContested && _playerRoster.IsAllied(self, center.Owner);
+            Vector3? retreatAnchor = withdrawPoint ?? _routeSafety.FindRetreatAnchor(origin, focus.OwnBase);
+            return new EnemyRetreatPlan(withdrawPoint, retreatAnchor, reachedRetreatPoint);
+        }
+
+        /// <summary>
+        /// Where the group waits, gathers or guards, moved out of ion storms; null when it has no guard site (a zone force
+        /// with something to capture).
+        /// </summary>
+        private Vector3? FindGuardPosition(in EnemyContextFocus focus, EnemyCaptureObjective captureObjective,
+            ReinforcementZone center, bool securedCenter, bool preferStrategicObjectives)
+        {
+            Vector3 origin = focus.Origin;
+            Vector3 home = focus.Home;
             // Never guard a zone the team does not hold; a group too weak for every zone gathers at its staging point.
             Vector3? stagingPoint = _capture.AssembleArea >= 0 ? _capture.GetStagingPoint(_capture.AssembleArea, home) : (Vector3?)null;
             // A zone force whose zone has nothing left to take guards the zone's nearest own satellite.
@@ -725,14 +833,16 @@ namespace EmpireAtWar.Battle.EnemyAi
                 guardPosition = _routeSafety.MoveOutOfIonStorm(guardPosition.Value, home);
             }
 
-            string recoveryReason = withdrawPoint.HasValue ? "Outmatched away from held ground; pull back to the gathering point." :
-                retreatAnchor.HasValue
-                ? "Validated a nearby allied retreat anchor."
-                : "No safe local retreat anchor.";
-            float baseThreatRatio = _baseThreat.ThreatForce.IsEmpty
-                ? 0f
-                : 1f / CombatMatchup.Advantage(_group.OwnForce, _baseThreat.ThreatForce);
+            return guardPosition;
+        }
 
+        /// <summary>
+        /// The local and fleet ratings: the local fight, then what can reach the group's area (W63) with the unseen
+        /// fleet estimate, both corrected by the loss exchange (W67). Records the fight and notes the local rating.
+        /// </summary>
+        private EnemyContextRatings RateFleet(List<IShipEntity> ownShips, in EnemyContextFocus focus, Vector3 localOrigin,
+            bool wholeFleet, float fleetInvestment, float now)
+        {
             float localRaw = CombatMatchup.Advantage(_group.LocalOwnForce, _group.LocalThreatForce);
             if (_group.GroupScoped)
             {
@@ -749,16 +859,16 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             else
             {
-                foreach (AiWorldSnapshot.Entry entry in _worldSnapshot.GetOwnedUnits(self))
+                foreach (AiWorldSnapshot.Entry entry in _worldSnapshot.GetOwnedUnits(_owner.Id))
                 {
                     _group.ReachExcluded.Add(entry.Id);
                 }
             }
 
-            _group.CollectReach(_group.OwnForce, origin, ships == null);
+            _group.CollectReach(_group.OwnForce, focus.Origin, wholeFleet);
             float visibleAdvantage = EnemyFleetRating.Rate(_group.ReachOwnForce, _group.ReachHostileForce, _group.OwnForce, _group.OwnForceValue,
                 _group.OwnCredits, _group.HostileIncomeCredits, _group.RatedOwnForce, _group.RatedHostileForce);
-            float unseenInvestment = _unseenFleet.Estimate(focusEnemy, now, fleetInvestment);
+            float unseenInvestment = _unseenFleet.Estimate(focus.FocusEnemy, now, fleetInvestment);
             float fleetRaw = visibleAdvantage;
             // An unseen hostile fleet only ever lowers the rating (battle 20261207_152659: it raised 1.05 to 2.10).
             if (unseenInvestment > 0f)
@@ -771,25 +881,33 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             bool hasFleetThreat = !_group.ReachHostileForce.IsEmpty || unseenInvestment > 0f;
             // W67: both ratings carry the loss exchange seen against this enemy so far.
-            float tradeCorrection = GetTradeCorrection(focusEnemy, now);
+            float tradeCorrection = GetTradeCorrection(focus.FocusEnemy, now);
             localRaw = ClampAdvantage(localRaw * tradeCorrection);
             fleetRaw = ClampAdvantage(fleetRaw * tradeCorrection);
             _localFight.NoteRating(localRaw, localOrigin, now);
+            return new EnemyContextRatings(localRaw, fleetRaw, visibleAdvantage, unseenInvestment, hasFleetThreat,
+                tradeCorrection);
+        }
 
+        /// <summary>Whether a main force may assault the focus enemy's base; writes <see cref="AssaultGate"/> (W43).</summary>
+        private EnemyAssaultGateResult RateAssaultGate(int ownShipCount, in EnemyContextFocus focus,
+            in EnemyContextRatings ratings, float assaultInvestment, bool hasZoneMajority, ReinforcementZone center,
+            bool securedCenter, bool preferStrategicObjectives)
+        {
             // W63: an assault or a hunt is rated where it fights: what each side can bring to the target in the reach
             // window, not what stands around the group now.
             // The base's own guns, platforms and repairers count: the assault is rated against what defends it.
-            float assaultRaw = enemyBaseTarget == null ? fleetRaw : ClampAdvantage(tradeCorrection *
+            float assaultRaw = focus.EnemyBaseTarget == null ? ratings.FleetRaw : ClampAdvantage(ratings.TradeCorrection *
                 _group.RateAssaultAt(_group.OwnForce, _group.OwnForceValue,
-                    enemyBaseTarget.GetFacade<IEntityTransformFacade>().Transform.position));
+                    focus.EnemyBaseTarget.GetFacade<IEntityTransformFacade>().Transform.position));
             bool hasDecisiveSurplus = _faction.HasAssaultSurplus && assaultRaw >= 2f &&
-                assaultInvestment >= 2f * unseenInvestment;
+                assaultInvestment >= 2f * ratings.UnseenInvestment;
             // An assault under way is not dropped for a hostile force the fleet still outmatches 2 : 1 (W33).
             bool keepsAssault = _cycle.AssaultUnderWay &&assaultRaw >= ASSAULT_KEEP_ADVANTAGE;
             // S4: the end game skips the center and zone-majority terms; S6: so does joining an allied assault, which
             // also needs no capital strike group and no reinforcement wave (the allied ships are the strike).
             bool endGame = preferStrategicObjectives && EndGameSituation;
-            bool allyAssault = allyAssaultStation != null;
+            bool allyAssault = focus.AllyAssaultStation != null;
             bool skipsCenter = endGame || allyAssault;
             // S3: the gate counts capitals over the whole fleet; the strike itself still needs them in this group.
             // End game: finished capitals held in the queue count too. That assault sends the whole fleet, and at the
@@ -805,25 +923,36 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool pushes = assaultRaw >= PUSH_ADVANTAGE;
             bool canAssault = preferStrategicObjectives &&
                 (center == null || securedCenter || skipsCenter || pushes) &&
-                !_stationPressure.HasPressure && ownBase != null && _productionAccess.HasHostBase &&
+                !_stationPressure.HasPressure && focus.OwnBase != null && _productionAccess.HasHostBase &&
                 HasAssaultCapitals(gateCapitals, allyAssault, _faction.IsAssaultCapitalCapped, hasDecisiveSurplus,
                     endGame, assaultRaw) &&
                 (assaultPlanned || keepsAssault);
             AssaultGate = FormattableString.Invariant(
-                $"capitals={_assaultCapitals.Count};fleetCapitals={FleetAssaultCapitals};heldCapitals={_faction.HeldAssaultCapitals};capitalCapped={_faction.IsAssaultCapitalCapped};reinforcementPlan={_faction.HasAssaultReinforcementPlan};zoneMajority={hasZoneMajority};decisiveSurplus={hasDecisiveSurplus};keep={keepsAssault};assaultRaw={assaultRaw:F2};objective={_gameModel.VictoryCondition};securedCenter={securedCenter};stationPressure={_stationPressure.HasPressure};hostBase={_productionAccess.HasHostBase};reserveShips={ownShips.Count};press={PressSituation};endGame={endGame};allyAssault={allyAssault};canAssault={canAssault};reserveReady={_faction.ReserveReadyCapacity};{_humanAllyWatch.SiegeTelemetry}");
+                $"capitals={_assaultCapitals.Count};fleetCapitals={FleetAssaultCapitals};heldCapitals={_faction.HeldAssaultCapitals};capitalCapped={_faction.IsAssaultCapitalCapped};reinforcementPlan={_faction.HasAssaultReinforcementPlan};zoneMajority={hasZoneMajority};decisiveSurplus={hasDecisiveSurplus};keep={keepsAssault};assaultRaw={assaultRaw:F2};objective={_gameModel.VictoryCondition};securedCenter={securedCenter};stationPressure={_stationPressure.HasPressure};hostBase={_productionAccess.HasHostBase};reserveShips={ownShipCount};press={PressSituation};endGame={endGame};allyAssault={allyAssault};canAssault={canAssault};reserveReady={_faction.ReserveReadyCapacity};{_humanAllyWatch.SiegeTelemetry}");
+            return new EnemyAssaultGateResult(endGame, allyAssault, skipsCenter, canAssault);
+        }
+
+        /// <summary>
+        /// Samples the advantage smoother, then decides the hunt: a visible enemy fleet ship, else (P3) the remembered
+        /// fleet; a lost local fight turns the local threat into the last-stand target. Returns whether the group may hunt.
+        /// </summary>
+        private bool SampleAdvantageAndDecideHunt(in EnemyContextRatings ratings, IEntity enemyFleetTarget,
+            bool securedCenter, bool canAssault, Vector3 origin, float now, out Vector3? huntPoint)
+        {
             EnemyAiDifficultyProfile profile = EnemyAiDifficultyProfile.Get(_owner.Difficulty);
             float retreatLine = profile.RetreatAdvantage;
-            _advantageSmoother.Sample(localRaw, fleetRaw, now, !_group.LocalThreatForce.IsEmpty, hasFleetThreat, retreatLine);
+            _advantageSmoother.Sample(ratings.LocalRaw, ratings.FleetRaw, now, !_group.LocalThreatForce.IsEmpty,
+                ratings.HasFleetThreat, retreatLine);
             // A held center keeps the fleet home unless it may assault, or it clearly outmatches the enemy (the decision
             // model's press rule): 2026-11-27, 28 ships at 5-85x sat at the center for 10 minutes with no capitals.
             bool pressesAdvantage = _advantageSmoother.Fleet >=
                 profile.RequiredAttackRatio * EnemyStrategicDecisionModel.PRESS_ADVANTAGE_SCALE;
             bool canHunt = enemyFleetTarget != null && (!securedCenter || canAssault || pressesAdvantage) &&
                 !_targets.IsNearHostileBase(enemyFleetTarget.GetFacade<IEntityTransformFacade>().Transform.position) &&
-                RateAtTarget(enemyFleetTarget, tradeCorrection) >= profile.HuntAdvantage;
+                RateAtTarget(enemyFleetTarget, ratings.TradeCorrection) >= profile.HuntAdvantage;
             // P3: no visible fleet ship → hunt the remembered fleet at its last known center, rated by its strength
             // times the intel confidence there (an old sighting weighs less).
-            Vector3? huntPoint = null;
+            huntPoint = null;
             if (enemyFleetTarget == null && _group.GroupScoped &&
                 _targets.TryGetRememberedFleet(now, out HostileArmada rememberedFleet, out float fleetConfidence))
             {
@@ -832,7 +961,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 EnemyHuntMemoryOutcome outcome = !(!securedCenter || canAssault || pressesAdvantage)
                     ? EnemyHuntMemoryOutcome.HoldsCenter
                     : _targets.IsNearHostileBase(rememberedFleet.Center) ? EnemyHuntMemoryOutcome.NearHostileBase
-                    : ClampAdvantage(tradeCorrection * CombatMatchup.Advantage(_group.OwnForce, _rememberedFleetForce)) <
+                    : ClampAdvantage(ratings.TradeCorrection * CombatMatchup.Advantage(_group.OwnForce, _rememberedFleetForce)) <
                       profile.HuntAdvantage ? EnemyHuntMemoryOutcome.Outmatched : EnemyHuntMemoryOutcome.Go;
                 _targets.RecordHuntMemory(outcome, now);
                 if (outcome == EnemyHuntMemoryOutcome.Go)
@@ -846,22 +975,25 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _targets.LocalThreat = _targets.FindLastStandTarget(origin, now) ?? _targets.LocalThreat;
             }
 
-            IEntity assaultTarget = enemyBaseTarget == null ? null : _targets.FindAssaultTarget(enemyBaseTarget, origin, now);
-            float strengthRatio = RateStrengthMark(ownShips, focusEnemy, now);
-            // G3: only the main force is sent; an own station under pressure keeps the normal defense rules.
-            bool mustSpend = preferStrategicObjectives && _faction.MustSpend && !_stationPressure.HasPressure;
-            AssaultGate += FormattableString.Invariant($";mark={strengthRatio:F2};mustSpend={mustSpend}");
-            EnemyStrategicSnapshot snapshot = new EnemyStrategicSnapshot(
+            return canHunt;
+        }
+
+        private EnemyStrategicSnapshot CreateSnapshot(List<IShipEntity> ownShips, in EnemyContextFocus focus,
+            int focusTeamShipCount, int ownedCapturableZoneCount, in EnemyContextRatings ratings, float baseThreatRatio,
+            EnemyCaptureObjective captureObjective, in EnemyRetreatPlan retreat, Vector3? guardPosition,
+            ReinforcementZone center, bool securedCenter, in EnemyAssaultGateResult assault, bool canHunt,
+            float strengthRatio, bool mustSpend, bool preferStrategicObjectives) =>
+            new EnemyStrategicSnapshot(
                 victoryCondition: _gameModel.VictoryCondition,
                 difficulty: _owner.Difficulty,
                 ownShipCount: ownShips.Count,
                 enemyShipCount: focusTeamShipCount,
                 hasCaptureTarget: captureObjective != null,
-                hasEnemyBaseTarget: enemyBaseTarget != null,
-                hasOwnBase: ownBase != null,
+                hasEnemyBaseTarget: focus.EnemyBaseTarget != null,
+                hasOwnBase: focus.OwnBase != null,
                 ownedCapturableZoneCount: ownedCapturableZoneCount,
                 fleetAdvantage: _advantageSmoother.Fleet,
-                localRaw: localRaw, fleetRaw: fleetRaw,
+                localRaw: ratings.LocalRaw, fleetRaw: ratings.FleetRaw,
                 baseThreatRatio: baseThreatRatio,
                 hasThreatenedSite: captureObjective != null && captureObjective.IsThreatened,
                 localAdvantage: _advantageSmoother.Local,
@@ -869,31 +1001,39 @@ namespace EmpireAtWar.Battle.EnemyAi
                 hasRaidTarget: _targets.RaidTarget != null,
                 isRegrouped: IsRegrouped(ownShips),
                 hasStationPressure: _stationPressure.HasPressure,
-                hasSafeRetreat: retreatAnchor.HasValue,
+                hasSafeRetreat: retreat.RetreatAnchor.HasValue,
                 hasEconomyRaidTarget: _targets.RaidTarget != null && _targets.RaidTarget.TryGetFacade(out IMiningFacilityFacade _),
                 recoveryMode: _recovery.IsActive,
                 isStationCritical: _stationPressure.IsStationCritical,
                 hasGuardSite: guardPosition.HasValue,
-                isCenterGuardGoal: preferStrategicObjectives && center != null && !canAssault && !skipsCenter,
-                canAssaultBase: canAssault,
+                isCenterGuardGoal: preferStrategicObjectives && center != null && !assault.CanAssault && !assault.SkipsCenter,
+                canAssaultBase: assault.CanAssault,
                 // P3 step 3: a capturable zone no longer shuts the hunt off; the rule scores decide (CaptureZone 0.6
                 // beats the plain hunt 0.5, a clearly outmatched enemy fleet is pressed at 0.75).
                 canHuntFleet: canHunt,
                 hasSecuredCenter: preferStrategicObjectives && securedCenter,
-                canDisengage: withdrawPoint.HasValue,
+                canDisengage: retreat.WithdrawPoint.HasValue,
                 raidWhenBehind: preferStrategicObjectives && _capture.BehindOnZones && captureObjective == null,
                 // Sabotage (user 2026-12-06): nothing to capture, and the raid target stands in a hostile-held zone.
                 hasSabotageTarget: captureObjective == null && _targets.RaidTarget != null &&
                     _teamZones.IsInHostileZone(_targets.RaidTarget.GetFacade<IEntityTransformFacade>().Transform.position),
                 isLateGame: LateGameSituation,
-                hasReachedRetreatPoint: reachedRetreatPoint,
-                tradeCorrection: tradeCorrection,
-                isEndGame: endGame,
-                joinsAllyAssault: allyAssault,
+                hasReachedRetreatPoint: retreat.ReachedRetreatPoint,
+                tradeCorrection: ratings.TradeCorrection,
+                isEndGame: assault.EndGame,
+                joinsAllyAssault: assault.AllyAssault,
                 strengthRatio: strengthRatio,
                 mustSpend: mustSpend,
                 fightStartLocal: _localFight.FightStartRaw,
                 isLatePhase: EnemyStrategicDecisionModel.IsLatePhase(_faction.CurrentLevel, BattleClock.CurrentElapsed));
+
+        /// <summary>
+        /// Each ship's force (carriers with their guarding wings) for the order receivers, and the forces of the targets
+        /// the orders may pick.
+        /// </summary>
+        private void CollectShipAndTargetForces(List<IShipEntity> ownShips, IEntity enemyFleetTarget,
+            IEntity enemyBaseTarget, IEntity assaultTarget, IEntity defenseTarget, float now)
+        {
             _group.ResetLent();
             foreach (IShipEntity ship in ownShips)
             {
@@ -922,6 +1062,22 @@ namespace EmpireAtWar.Battle.EnemyAi
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             }
 #endif
+        }
+
+        /// <summary>
+        /// The context: the snapshot, the targets and forces, the capture site's blocking facility, and (X2) a hold point
+        /// for a zone force's idle ships that the decision does not see.
+        /// </summary>
+        private EnemyStrategicContext AssembleContext(EnemyStrategicSnapshot snapshot, List<IShipEntity> ownShips,
+            in EnemyContextFocus focus, EnemyCaptureObjective captureObjective, Vector3? guardPosition,
+            IEntity enemyFleetTarget, IEntity defenseTarget, in EnemyRetreatPlan retreat, in EnemyContextRatings ratings,
+            float hostileEconomyPressure, int teamHeldZones, IEntity assaultTarget, Vector3? huntPoint)
+        {
+            Vector3 origin = focus.Origin;
+            string recoveryReason = retreat.WithdrawPoint.HasValue ? "Outmatched away from held ground; pull back to the gathering point." :
+                retreat.RetreatAnchor.HasValue
+                ? "Validated a nearby allied retreat anchor."
+                : "No safe local retreat anchor.";
             IEntity blockingFacility = null;
             if (captureObjective?.BlockingFacilityId is long facilityId &&
                 _entityLocator.TryGetEntity(facilityId, out IEntity facility) && !facility.Status.IsDestroyed)
@@ -933,7 +1089,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (!guardPosition.HasValue && AssignedZoneId != null)
             {
                 int assignedArea = _capture.FindZoneArea(AssignedZoneId);
-                guardPosition = assignedArea >= 0 ? _capture.GetStagingPoint(assignedArea, home) : home;
+                guardPosition = assignedArea >= 0 ? _capture.GetStagingPoint(assignedArea, focus.Home) : focus.Home;
             }
             return new EnemyStrategicContext(
                 snapshot: snapshot,
@@ -942,8 +1098,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 guardPosition: guardPosition,
                 assaultCapitals: _assaultCapitals,
                 enemyFleetTarget: enemyFleetTarget,
-                enemyBaseTarget: enemyBaseTarget,
-                ownBase: ownBase,
+                enemyBaseTarget: focus.EnemyBaseTarget,
+                ownBase: focus.OwnBase,
                 receivers: _group.Receivers,
                 shipForces: _group.ShipForces,
                 targetForces: _group.TargetForces,
@@ -955,14 +1111,14 @@ namespace EmpireAtWar.Battle.EnemyAi
                 stationPressureReason: !_stationPressure.HasPressure ? "No recent station pressure." :
                     defenseTarget == null ? "Station losing durability; attacker not visible" :
                     "Visible hostile can reach the station footprint.",
-                retreatAnchor: retreatAnchor,
+                retreatAnchor: retreat.RetreatAnchor,
                 recoveryReason: recoveryReason + " " + _group.CaptureReason,
                 stationPressure: _stationPressure,
                 // Defense points stay out of ion storms: shields do not recover there.
                 isDefensePointClear: (point, radius) => _navigation.IsPositionClear(point, radius, includeReservations: false) &&
                     !_routeSafety.IsInIonStorm(point),
-                visibleAdvantage: visibleAdvantage,
-                unseenInvestment: unseenInvestment,
+                visibleAdvantage: ratings.VisibleAdvantage,
+                unseenInvestment: ratings.UnseenInvestment,
                 economyPressure: hostileEconomyPressure,
                 heldShips: _faction.HeldShips,
                 teamHeldZones: teamHeldZones)
