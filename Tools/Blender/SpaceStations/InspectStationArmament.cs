@@ -14,8 +14,21 @@ using UnityEngine.Rendering;
 public static class InspectStationArmament
 {
     private const string OUTPUT = "Temp/StationArmament/";
-    private static readonly int[] _counts = { 1, 2, 4, 6, 8 };
-    private static readonly Color[] _markers = { Color.red, Color.green, Color.yellow, Color.cyan, Color.magenta };
+    private static readonly int[] _levelFactor = { 1, 2, 4, 6, 8 };
+    // Same level 1 loadout as BuildStationArmament.
+    private static readonly (WeaponType Type, int Count)[] _levelOne =
+    {
+        (WeaponType.DualHeavyTurboLaser, 4), (WeaponType.DualMediumTurboLaser, 10),
+        (WeaponType.HeavyDualMissileLauncher, 2), (WeaponType.MediumMissileLauncher, 2),
+        (WeaponType.HeavyProtonTorpedo, 2), (WeaponType.MediumProtonTorpedo, 2),
+        (WeaponType.HeavyIonCannon, 4), (WeaponType.MediumDualIonCannon, 6),
+        (WeaponType.PointDefense, 2), (WeaponType.Laser, 2),
+    };
+    private static readonly Color[] _markers =
+    {
+        Color.red, Color.green, Color.yellow, Color.cyan, Color.magenta,
+        new Color(1f, .5f, 0f), new Color(.5f, 0f, 1f), new Color(0f, .5f, 1f), new Color(.6f, 1f, .3f), Color.gray,
+    };
 
     public static string Main(string faction)
     {
@@ -24,8 +37,10 @@ public static class InspectStationArmament
         var view = AssetDatabase.LoadAssetAtPath<GameObject>((string)config["view"]);
         var points = view.GetComponentsInChildren<HardPoint>(true).OrderBy(h => h.Id).ToArray();
         var weapons = points.OfType<WeaponHardPoint>().ToArray();
-        Require(points.Length == 41 && points.Select(h => h.Id).Distinct().Count() == 41, "41 unique hardpoints");
-        Require(weapons.Length == 40 && weapons.GroupBy(h => h.WeaponType).Count() == 5, "40 weapons across five types");
+        int weaponTotal = _levelOne.Sum(entry => entry.Count) * _levelFactor[_levelFactor.Length - 1];
+        Require(points.Length == weaponTotal + 1 && points.Select(h => h.Id).Distinct().Count() == weaponTotal + 1, weaponTotal + 1 + " unique hardpoints");
+        Require(weapons.Length == weaponTotal && weapons.GroupBy(h => h.WeaponType).Count() == _levelOne.Length,
+            weaponTotal + " weapons across " + _levelOne.Length + " types");
         var components = view.GetComponentsInChildren<MonoBehaviour>(true);
         RequireArray(components.Single(c => c.GetType().Name == "HealthComponent"), "<ShipUnits>k__BackingField", points);
         RequireArray(components.Single(c => c.GetType().Name == "WeaponComponent"), "hardPoints", weapons);
@@ -52,8 +67,9 @@ public static class InspectStationArmament
                 .GetArrayElementAtIndex(level - 1).objectReferenceValue;
             Require(linked.Mounts.Select(m => m.HardPointId).OrderBy(i => i).SequenceEqual(installed)
                 && linked.Mounts.All(m => m.Point != null), "nested view mounts at level " + level);
-            foreach (var group in weapons.GroupBy(h => h.WeaponType))
-                Require(group.Count(h => h.UnlockLevel <= level) == _counts[level - 1], group.Key + " count at level " + level);
+            foreach (var entry in _levelOne)
+                Require(weapons.Count(h => h.WeaponType == entry.Type && h.UnlockLevel <= level) == entry.Count * _levelFactor[level - 1],
+                    entry.Type + " count at level " + level);
             Transform generated = model.transform.Find("AdditionalWeaponMounts");
             var occluders = model.HullRenderers.OfType<MeshRenderer>().Where(r => r.enabled && !r.transform.IsChildOf(generated)).ToArray();
             var originalArt = model.Mounts.Where(m => m.HardPointId < 17 && m.Art != null && !m.Art.transform.IsChildOf(generated))
@@ -109,7 +125,7 @@ public static class InspectStationArmament
                 marker.transform.position = mount.Point.position;
                 marker.transform.localScale = Vector3.one * Mathf.Max(2f, radius * .022f);
                 var weapon = points.Single(h => h.Id == mount.HardPointId) as WeaponHardPoint;
-                marker.GetComponent<MeshRenderer>().sharedMaterial = materials[weapon == null ? 5 : Array.IndexOf(types, (int)weapon.WeaponType)];
+                marker.GetComponent<MeshRenderer>().sharedMaterial = materials[weapon == null ? _markers.Length : Array.IndexOf(types, (int)weapon.WeaponType)];
             }
             foreach (var renderer in root.GetComponentsInChildren<MeshRenderer>(true)) renderer.SetShaderUserValue(1);
             var cameraObject = new GameObject("StationArmamentCamera");

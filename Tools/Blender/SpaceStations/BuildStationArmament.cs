@@ -18,7 +18,24 @@ public static class BuildStationArmament
     // Matches the inspection's hull surface tolerance.
     private const float SURFACE_MATCH = .02f;
     private const int MAX_PLACEMENT_ATTEMPTS = 64;
-    private static readonly int[] _installedPerLevel = { 1, 2, 4, 6, 8 };
+    private const float MIN_SPACING = 1.5f;
+    private static readonly int[] _levelFactor = { 1, 2, 4, 6, 8 };
+    // Level 1 armament; level N installs this count times _levelFactor[N - 1] of every type.
+    private static readonly (WeaponType Type, int Count)[] _levelOne =
+    {
+        (WeaponType.DualHeavyTurboLaser, 4), (WeaponType.DualMediumTurboLaser, 10),
+        (WeaponType.HeavyDualMissileLauncher, 2), (WeaponType.MediumMissileLauncher, 2),
+        (WeaponType.HeavyProtonTorpedo, 2), (WeaponType.MediumProtonTorpedo, 2),
+        (WeaponType.HeavyIonCannon, 4), (WeaponType.MediumDualIonCannon, 6),
+        (WeaponType.PointDefense, 2), (WeaponType.Laser, 2),
+    };
+    // Source mounts keep their art class: each original type moves to the loadout type of the same class.
+    private static readonly (WeaponType From, WeaponType To)[] _originalRetype =
+    {
+        (WeaponType.ConcussionMissile, WeaponType.MediumMissileLauncher),
+        (WeaponType.ProtonTorpedo, WeaponType.MediumProtonTorpedo),
+        (WeaponType.IonCannon, WeaponType.MediumDualIonCannon),
+    };
 
     public static string Main(string faction)
     {
@@ -31,39 +48,64 @@ public static class BuildStationArmament
         try
         {
             var originals = view.GetComponentsInChildren<WeaponHardPoint>(true).Where(h => h.Id < 17).OrderBy(h => h.Id).ToArray();
+            foreach (var original in originals)
+            {
+                var retype = _originalRetype.Where(pair => pair.From == original.WeaponType).ToArray();
+                if (retype.Length == 1) SetWeaponType(original, retype[0].To);
+                else if (!_levelOne.Any(entry => entry.Type == original.WeaponType))
+                    throw new InvalidOperationException($"{faction}: source mount {original.Id} has unmapped {original.WeaponType}.");
+            }
             var weapons = new List<WeaponHardPoint>();
             int nextId = view.GetComponentsInChildren<HardPoint>(true).Max(h => h.Id) + 1;
             var authoredUnlocks = config["mounts"].ToDictionary(m => (int)m["hardPoint"],
                 m => ((JObject)m["anchors"]).Properties().Min(p => int.Parse(p.Name)));
-            foreach (var group in originals.GroupBy(h => h.WeaponType))
+            // Earlier clones are reused (same id) before new ones are made, so saved ids stay stable.
+            var spareClones = new Queue<WeaponHardPoint>(view.GetComponentsInChildren<WeaponHardPoint>(true).Where(h => h.Id >= 17).OrderBy(h => h.Id));
+            var byType = _levelOne.ToDictionary(entry => entry.Type, entry => originals.Where(h => h.WeaponType == entry.Type).ToList());
+            var takenClones = new HashSet<WeaponHardPoint>();
+            foreach (var entry in _levelOne)
+                foreach (var clone in spareClones.Where(h => h.WeaponType == entry.Type && !takenClones.Contains(h)).ToArray())
+                    if (byType[entry.Type].Count < entry.Count * _levelFactor[_levelFactor.Length - 1]) { byType[entry.Type].Add(clone); takenClones.Add(clone); }
+            spareClones = new Queue<WeaponHardPoint>(spareClones.Where(h => !takenClones.Contains(h)));
+            var template = originals.First(h => h.WeaponType == WeaponType.DualHeavyTurboLaser);
+            foreach (var entry in _levelOne)
             {
-                var existing = view.GetComponentsInChildren<WeaponHardPoint>(true).Where(h => h.WeaponType == group.Key).OrderBy(h => h.Id).ToList();
-                while (existing.Count < _installedPerLevel[_installedPerLevel.Length - 1])
+                var existing = byType[entry.Type];
+                while (existing.Count < entry.Count * _levelFactor[_levelFactor.Length - 1])
                 {
-                    var clone = UnityEngine.Object.Instantiate(group.First().gameObject, group.First().transform.parent);
-                    clone.name = group.Key + "_" + nextId;
-                    var hardPoint = clone.GetComponent<WeaponHardPoint>();
-                    var data = new SerializedObject(hardPoint);
-                    data.FindProperty("<Id>k__BackingField").intValue = nextId++;
-                    data.ApplyModifiedPropertiesWithoutUndo();
+                    WeaponHardPoint hardPoint;
+                    if (spareClones.Count > 0) hardPoint = spareClones.Dequeue();
+                    else
+                    {
+                        var clone = UnityEngine.Object.Instantiate(template.gameObject, template.transform.parent);
+                        hardPoint = clone.GetComponent<WeaponHardPoint>();
+                        var data = new SerializedObject(hardPoint);
+                        data.FindProperty("<Id>k__BackingField").intValue = nextId++;
+                        data.ApplyModifiedPropertiesWithoutUndo();
+                    }
+                    SetWeaponType(hardPoint, entry.Type);
+                    hardPoint.gameObject.name = entry.Type + "_" + hardPoint.Id;
                     existing.Add(hardPoint);
                 }
+                var group = existing.Where(h => h.Id < 17).ToArray();
                 // Originals unlock with their source anchor; clones fill each level up to the installed count.
                 foreach (var original in group) SetUnlockLevel(original, authoredUnlocks[original.Id]);
-                var clones = new Queue<WeaponHardPoint>(existing.Where(h => h.Id >= 17));
-                for (int level = 1; level <= _installedPerLevel.Length; level++)
+                var clones = new Queue<WeaponHardPoint>(existing.Where(h => h.Id >= 17).OrderBy(h => h.Id));
+                for (int level = 1; level <= _levelFactor.Length; level++)
                 {
-                    int missing = _installedPerLevel[level - 1] - group.Count(h => authoredUnlocks[h.Id] <= level)
+                    int missing = entry.Count * _levelFactor[level - 1] - group.Count(h => authoredUnlocks[h.Id] <= level)
                         - existing.Count(h => h.Id >= 17 && !clones.Contains(h));
-                    if (missing < 0) throw new InvalidOperationException($"{faction} authors more {group.Key} mounts than level {level} installs.");
+                    if (missing < 0) throw new InvalidOperationException($"{faction} authors more {entry.Type} mounts than level {level} installs.");
                     for (int index = 0; index < missing; index++) SetUnlockLevel(clones.Dequeue(), level);
                 }
                 weapons.AddRange(existing);
             }
+            if (spareClones.Count > 0) throw new InvalidOperationException($"{faction}: {spareClones.Count} earlier clones exceed the loadout.");
             var points = view.GetComponentsInChildren<HardPoint>(true).OrderBy(h => h.Id).ToArray();
             var weaponById = weapons.ToDictionary(h => h.Id);
             var donorModel = AssetDatabase.LoadAssetAtPath<GameObject>(levels[4]).GetComponent<StationLevelArt>();
             var donorMounts = donorModel.Mounts.Where(m => m.HardPointId > 0 && m.HardPointId < 17).ToArray();
+            string ArtClass(WeaponType type) => MountCode(type) == "PD" ? "LC" : MountCode(type);
             var placed = new Dictionary<int, Vector3>();
             // Every level is open at once: a new mount must sit on the hull of its unlock level and of every later level.
             var roots = levels.Select(PrefabUtility.LoadPrefabContents).ToArray();
@@ -106,19 +148,27 @@ public static class BuildStationArmament
                     foreach (var hardPoint in weapons.Where(h => h.UnlockLevel <= level).OrderBy(h => h.Id))
                     {
                         if (oldMounts.Any(m => m.HardPointId == hardPoint.Id)) continue;
-                        var nearby = oldMounts.Where(m => weaponById.ContainsKey(m.HardPointId) && weaponById[m.HardPointId].WeaponType == hardPoint.WeaponType).ToArray();
-                        var donor = donorMounts.First(m => weaponById[m.HardPointId].WeaponType == hardPoint.WeaponType);
+                        var nearby = oldMounts.Where(m => weaponById.ContainsKey(m.HardPointId) && ArtClass(weaponById[m.HardPointId].WeaponType) == ArtClass(hardPoint.WeaponType)).ToArray();
+                        var donor = donorMounts.First(m => ArtClass(weaponById[m.HardPointId].WeaponType) == ArtClass(hardPoint.WeaponType));
                         Vector3 preferred = nearby.Length > 0
                             ? root.transform.InverseTransformPoint(nearby[hardPoint.Id % nearby.Length].Point.position)
                             : donorModel.transform.InverseTransformPoint(donor.Point.position);
                         if (!placed.TryGetValue(hardPoint.Id, out Vector3 position))
                         {
                             var rejected = new List<Vector3>(occupied);
+                            float clearance = spacing;
                             for (int attempt = 0; ; attempt++)
                             {
                                 if (attempt == MAX_PLACEMENT_ATTEMPTS)
-                                    throw new InvalidOperationException($"{faction}: no hull surface for hardpoint {hardPoint.Id} from level {level} on.");
-                                position = StationHardPointSurface.Place(root.transform, plating, preferred, rejected, spacing, hull);
+                                {
+                                    // A crowded hull takes tighter mounts before giving up.
+                                    if (clearance <= MIN_SPACING)
+                                        throw new InvalidOperationException($"{faction}: no hull surface for hardpoint {hardPoint.Id} from level {level} on.");
+                                    clearance = Mathf.Max(MIN_SPACING, clearance * .75f);
+                                    rejected = new List<Vector3>(occupied);
+                                    attempt = 0;
+                                }
+                                position = StationHardPointSurface.Place(root.transform, plating, preferred, rejected, clearance, hull);
                                 if (OnLaterHulls(level, position)) break;
                                 rejected.Add(position);
                             }
@@ -194,7 +244,14 @@ public static class BuildStationArmament
         }
         finally { PrefabUtility.UnloadPrefabContents(view); }
         AssetDatabase.SaveAssets();
-        return faction + ": saved 1/2/4/6/8 of every weapon type; " + report;
+        return faction + ": saved level 1 loadout x1/x2/x4/x6/x8; " + report;
+    }
+
+    private static void SetWeaponType(WeaponHardPoint hardPoint, WeaponType type)
+    {
+        var data = new SerializedObject(hardPoint);
+        data.FindProperty("<WeaponType>k__BackingField").intValue = (int)type;
+        data.ApplyModifiedPropertiesWithoutUndo();
     }
 
     private static void SetUnlockLevel(HardPoint hardPoint, int level)
@@ -209,8 +266,9 @@ public static class BuildStationArmament
         string name = weapon.ToString();
         if (name.Contains("TurboLaser")) return "TBL";
         if (name.Contains("IonCannon")) return "IC";
-        if (weapon == WeaponType.ConcussionMissile) return "CM";
-        if (weapon == WeaponType.ProtonTorpedo) return "PRT";
+        if (name.Contains("PointDefense")) return "PD";
+        if (name.Contains("Missile")) return "MIS";
+        if (name.Contains("ProtonTorpedo")) return "PRT";
         return "LC";
     }
 

@@ -192,7 +192,7 @@ namespace EmpireAtWar.Tests.Editor
                     }
                     bool missileSubstitution = faction == "Separatist" && new[] {8, 10, 15}.Contains(mount.HardPointId);
                     hardPoints[mount.HardPointId].TryGetWeaponType(out WeaponType weapon);
-                    Assert.That(missileSubstitution ? mount.Point.name.Contains("_CCM_") && weapon == WeaponType.ProtonTorpedo
+                    Assert.That(missileSubstitution ? mount.Point.name.Contains("_CCM_") && weapon.ToString().Contains("ProtonTorpedo")
                         : MountTypeMatches(mount.Point.name, hardPoints[mount.HardPointId]), Is.True,
                         mount.Point.name + " mounts " + hardPoints[mount.HardPointId].name);
                 }
@@ -393,8 +393,9 @@ namespace EmpireAtWar.Tests.Editor
                 "SHG" or "SHIELD" => hardPoint.HardPointType == HardPointType.ShieldGenerator,
                 "TBL" or "TL" => name.Contains("TurboLaser"),
                 "LC" => name.EndsWith("Laser") && !name.Contains("TurboLaser"),
-                "CCM" or "CM" or "MIS" => weapon == WeaponType.ConcussionMissile,
-                "PRT" or "TRP" => weapon == WeaponType.ProtonTorpedo,
+                "CCM" or "CM" or "MIS" => name.Contains("Missile"),
+                "PRT" or "TRP" => name.Contains("ProtonTorpedo"),
+                "PD" => name.Contains("PointDefense"),
                 "IC" => name.Contains("IonCannon"),
                 _ => false
             };

@@ -9,7 +9,7 @@ New-Item -ItemType Directory -Force -Path 'Temp/StationArmament' | Out-Null
 $combined = ($usingLines -join "`n") + "`n" + ($bodies -join "`n")
 [System.IO.File]::WriteAllText((Join-Path (Get-Location) 'Temp/StationArmament/Build.cs'), $combined)
 $scriptArgs = ConvertTo-Json -Compress -InputObject @($Faction)
-$resultJson = unity command script run --file Temp/StationArmament/Build.cs --entry "$entryType.Main" --args $scriptArgs --timeout 120 --json
+$resultJson = unity command script run --file Temp/StationArmament/Build.cs --entry "$entryType.Main" --args $scriptArgs --timeout 600 --json
 $resultJson
 if ($LASTEXITCODE -ne 0) { throw "Station armament update failed for $Faction." }
 $result = $resultJson | ConvertFrom-Json

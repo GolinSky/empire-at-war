@@ -19,8 +19,11 @@ After `BuildStationLevels`, apply the expanded armament and inspect the saved pr
 ```
 
 - Repeat for `Rebellion`, `Republic`, and `Separatist`.
-- Every weapon type has `1 / 2 / 4 / 6 / 8` installed mounts at levels 1–5; shield generator remains one.
-- Original IDs, source art bindings and authored unlock levels remain; clones fill each level up to the installed count.
+- Level 1 loadout (`_levelOne` in both scripts): 4 Heavy Dual Turbolaser, 10 Medium Dual Turbolaser, 2 Heavy Dual Missile, 2 Medium Missile, 2 Heavy Proton Torpedo, 2 Medium Proton Torpedo, 4 Heavy Ion, 6 Medium Dual Ion, 2 Point Defense, 2 Light Laser = 36 weapons.
+- Level N installs the level 1 count × `1 / 2 / 4 / 6 / 8` of every type: 36 / 72 / 144 / 216 / 288 weapons; shield generator remains one.
+- Original IDs, source art bindings and authored unlock levels remain; source missile, torpedo and ion mounts become Medium Missile, Medium Proton Torpedo and Medium Dual Ion. Earlier clones keep their ids and are retyped first; new clones fill each level up to the installed count.
+- Generated anchor codes: `TBL` turbolaser, `LC` laser, `PD` point defense, `MIS` missile, `PRT` proton torpedo, `IC` ion. Point defense copies laser art.
+- A crowded hull lowers mount clearance by 25% steps down to `1.5` units before failing.
 - Additional mounts use exposed hull triangles near existing weapons, with `4–10` units of clearance. A mount is placed once at its unlock level on a point that is hull surface on every later level, then keeps that position; anchors are named `GPnn_TYPE_00`. Separate source weapon art is copied where available; Republic/CIS retain their embedded-art convention.
 - `BuildStationLevels` restores authored mounts; always run the armament step afterward. Both steps save assets automatically.
 - Inspection reloads saved assets, checks mount/unlock counts and health/weapon/injection bindings, measures new anchor distance to hull geometry, and renders top/side previews with colored hardpoint markers.
