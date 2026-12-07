@@ -11,7 +11,7 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// The main force answers an allied AI station under pressure: a Defend request at the station, released after an
     /// idle answer; a last-resort answer holds at the station's guns.
     /// </summary>
-    internal sealed class EnemyAllyDefenseAnswer : IEnemyTeamAnswer
+    internal sealed class EnemyAllyDefenseAnswer : EnemyTeamAnswer
     {
         private const string REASON = "Answering an allied station under pressure.";
 
@@ -37,17 +37,28 @@ namespace EmpireAtWar.Battle.EnemyAi
             _targets = targets;
         }
 
-        public EnemyTeamRequest Select(EnemyStrategicState planned, float now)
+        public override EnemyTeamRequest Select(EnemyStrategicContext context, EnemyStrategicState planned, float now)
         {
             TacticalMarker marker = SelectAllyDefenseRequest(now, out IEntity attacker);
-            return marker == null ? null : new EnemyTeamRequest(marker, REASON, attacker, true);
+            return marker == null ? null : new EnemyTeamRequest(this, marker, REASON, attacker);
         }
+
+        /// <summary>An allied station that faces at least the group's own local fight is answered anyway.</summary>
+        public override bool KeepsDespiteLocalFight(EnemyTeamRequest request) => IsThreatLarger(request.Marker.Sender);
+
+        /// <summary>An allied station is never left because the group loses a fight.</summary>
+        public override bool DefersForLostFight(EnemyTeamRequest request, in EnemyStrategicSnapshot snapshot) => false;
+
+        /// <summary>F3: the allied AI whose pressured station this main force defends.</summary>
+        public override PlayerId Requester(EnemyTeamRequest request) => request.Marker.Sender;
+
+        public override EnemyTeamAnswerKind Kind(EnemyTeamRequest request) => EnemyTeamAnswerKind.AllyDefense;
 
         /// <summary>
         /// The allied station of <paramref name="requester"/> faces at least the force this group fights where it
         /// stands: the group leaves its own fight to answer.
         /// </summary>
-        internal bool IsThreatLarger(PlayerId requester) =>
+        private bool IsThreatLarger(PlayerId requester) =>
             _teamPicture.Cooperation.IsDefenseThreatAtLeast(requester, _group.LocalThreatForce, BattleClock.CurrentElapsed);
 
         /// <summary>

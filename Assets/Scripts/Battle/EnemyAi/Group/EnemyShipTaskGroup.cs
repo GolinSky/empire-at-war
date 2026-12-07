@@ -69,7 +69,28 @@ namespace EmpireAtWar.Battle.EnemyAi
             _unbuiltMinesOnly = unbuiltMinesOnly;
         }
 
+        /// <summary>
+        /// One decision cycle, in layers: the group's own state, then a team answer that may take the group over, then
+        /// its role (turtle, last stand) that may veto; the result is acted on and reported.
+        /// </summary>
         public void Evaluate(ISet<string> reservedObjectives, float now, EnemyGroupRole role)
+        {
+            BuildContext(reservedObjectives, now, role);
+            EnemyStrategicDecision next = DecideOwnState(now);
+            EnemyTeamRequest request = VetoRequest(AnswerTeam(next.State));
+            RecordAnswer(request);
+            next = ApplyRole(next);
+            if (request != null)
+            {
+                next = request.Answer.Decide(request, Ships.Count);
+            }
+
+            bool execute = CommitDecision(next, request, now);
+            Act(request, execute, now);
+            ReportExecution(reservedObjectives, now);
+        }
+
+        private void BuildContext(ISet<string> reservedObjectives, float now, EnemyGroupRole role)
         {
             _role = role;
             EnemyGroupCycleInput cycle = new EnemyGroupCycleInput(_groupId, Executor.Body, StrikeCycle.Strikers,
@@ -86,34 +107,43 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 NoViableCaptureSince = now;
             }
+        }
 
-            EnemyStrategicDecision next = DecisionModel.Evaluate(Context.Snapshot, IsCaptureDetachment, now: now, commit: false);
-            if (IsMainForce && next.State == EnemyStrategicState.CaptureZone)
-            {
-                next = new EnemyStrategicDecision(next.Reason, next.State, Ships.Count);
-            }
+        /// <summary>The state machine's own decision: a dry run for the assembly gate, then the committed one.</summary>
+        private EnemyStrategicDecision DecideOwnState(float now)
+        {
+            EnemyStrategicDecision next = CommitCaptureShips(
+                DecisionModel.Evaluate(Context.Snapshot, IsCaptureDetachment, now: now, commit: false));
             // G1 (2026-11-30): no ship-count gate. Offense rules already need fleet strength from the damage matrix;
             // counting ships kept a 13-capital ally at the center for 30 min while its human ally sieged a base.
             bool canAssemble = Executor.CanAssemble(next, Context);
             Context.AssaultGate += $";canAssemble={canAssemble}";
             Context.AssaultGate += System.FormattableString.Invariant($";assaultRetryIn={DecisionModel.AssaultRetrySeconds(now):F0}");
-            next = DecisionModel.Evaluate(Context.Snapshot, IsCaptureDetachment, allowOffense: canAssemble, now: now);
-            if (IsMainForce && next.State == EnemyStrategicState.CaptureZone)
-            {
-                next = new EnemyStrategicDecision(next.Reason, next.State, Ships.Count);
-            }
-            AllyDefenseRequester = PlayerId.None;
-            EnemyTeamRequest teamRequest = SelectTeamRequest(next.State);
-            teamRequest = DeferTeamRequest(teamRequest, next.State);
-            teamRequest = ApplyStandingOrders(teamRequest);
-            TacticalMarker request = teamRequest == null ? null : teamRequest.Marker;
-            string requestReason = teamRequest == null ? null : teamRequest.Reason;
-            IsAnsweringTeam = teamRequest != null && teamRequest.Reason != null;
-            _answer = teamRequest == null ? EnemyTeamAnswerKind.None : teamRequest.AnswerKind;
-            if (IsAnsweringTeam && teamRequest.IsAllyDefense)
-            {
-                AllyDefenseRequester = request.Sender;
-            }
+            return CommitCaptureShips(
+                DecisionModel.Evaluate(Context.Snapshot, IsCaptureDetachment, allowOffense: canAssemble, now: now));
+        }
+
+        /// <summary>The main force takes a capture with every ship.</summary>
+        private EnemyStrategicDecision CommitCaptureShips(EnemyStrategicDecision decision) =>
+            IsMainForce && decision.State == EnemyStrategicState.CaptureZone
+                ? new EnemyStrategicDecision(decision.Reason, decision.State, Ships.Count)
+                : decision;
+
+        /// <summary>The first request of the group kind's answers, unless the group's own situation defers it.</summary>
+        private EnemyTeamRequest AnswerTeam(EnemyStrategicState planned) =>
+            DeferTeamRequest(SelectTeamRequest(planned), planned);
+
+        /// <summary>The facts other code reads while the group answers (allocator, rally, shipLost telemetry).</summary>
+        private void RecordAnswer(EnemyTeamRequest request)
+        {
+            IsAnsweringTeam = request != null && request.Answer.IsTeamAnswer;
+            _answer = request == null ? EnemyTeamAnswerKind.None : request.Answer.Kind(request);
+            AllyDefenseRequester = request == null ? PlayerId.None : request.Answer.Requester(request);
+        }
+
+        /// <summary>A turtle gathers at home; a last stand gathers at the team station.</summary>
+        private EnemyStrategicDecision ApplyRole(EnemyStrategicDecision next)
+        {
             if (_role.IsTurtle && !EnemyGroupStateList.Turtle.Allows(next.State))
             {
                 next = new EnemyStrategicDecision("Turtle: a station was lost; the fleet gathers at home.",
@@ -126,20 +156,22 @@ namespace EmpireAtWar.Battle.EnemyAi
                     EnemyStrategicState.GuardSite, Ships.Count);
             }
 
-            if (request != null)
-            {
-                next = new EnemyStrategicDecision(requestReason ?? $"Accepted allied {request.Type} request.",
-                    request.Type == TacticalMarkerType.Retreat ? EnemyStrategicState.RetreatValue :
-                    EnemyStrategicState.Hold, Ships.Count);
-            }
+            return next;
+        }
+
+        /// <summary>
+        /// Takes <paramref name="next"/> as the group's decision: marker facts, strike cycle stop, state-switch rows,
+        /// recovery stamps. True when the decision must be executed again.
+        /// </summary>
+        private bool CommitDecision(EnemyStrategicDecision next, EnemyTeamRequest request, float now)
+        {
             // X2: a steady Hold or Rebuild executes again when ships joined or left, so a new ship gets the hold order.
             bool execute = HasMarkerRequest || !_hasDecision || Decision.State != next.State ||
                 next.State != EnemyStrategicState.Hold && next.State != EnemyStrategicState.RebuildFleet ||
                 Ships.Count != _executedShipCount;
             HasMarkerRequest = request != null;
-            MarkerPoint = request != null ? request.Point : (Vector3?)null;
+            MarkerPoint = request != null ? request.Marker.Point : (Vector3?)null;
             Context.StateHeldSeconds = DecisionModel.StateHeldSeconds;
-            string group = _groupId.ToString();
             // An allied request, a rally, a turtle or any state that is no fight ends the cycle (G10, G13).
             if (StrikeCycle.IsActive && (request != null || !IsStrikeState(next.State)))
             {
@@ -147,17 +179,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 RecordStrikeCycle();
             }
             StrikeCycle.Apply(Context);
-            if (!_hasDecision || Decision.State != next.State)
-            {
-                ContextBuilder.RecordStabilityEvent("stateSwitch", System.FormattableString.Invariant(
-                    $"group={group}; from={(_hasDecision ? Decision.State.ToString() : "none")}; to={next.State}; localRaw={Context.Snapshot.LocalRaw:F3}; localSmoothed={Context.Snapshot.LocalAdvantage:F3}; heldSeconds={DecisionModel.StateHeldSeconds:F1}; bypass={EnemyStateBypassLabels.ToLabel(DecisionModel.Bypass)}; bestScore={DecisionModel.BestScore:F3}; runnerUp={DecisionModel.RunnerUpScore:F3}"));
-            }
-            else if (DecisionModel.SwitchHeld)
-            {
-                ContextBuilder.RecordStabilityEvent("stateSwitchHeld", System.FormattableString.Invariant(
-                    $"group={group}; current={Decision.State}; blocked={DecisionModel.BlockedState}; scoreGap={DecisionModel.BestScore - DecisionModel.RunnerUpScore:F3}; heldSeconds={DecisionModel.StateHeldSeconds:F1}"));
-            }
-
+            RecordStateSwitch(next);
             if (next.State == EnemyStrategicState.AssaultBase && (!_hasDecision || Decision.State != next.State))
             {
                 ContextBuilder.LocalFight.RestartFight();
@@ -174,6 +196,28 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 RecoveryStartedAt = -1f;
             }
+
+            return execute;
+        }
+
+        private void RecordStateSwitch(EnemyStrategicDecision next)
+        {
+            string group = _groupId.ToString();
+            if (!_hasDecision || Decision.State != next.State)
+            {
+                ContextBuilder.RecordStabilityEvent("stateSwitch", System.FormattableString.Invariant(
+                    $"group={group}; from={(_hasDecision ? Decision.State.ToString() : "none")}; to={next.State}; localRaw={Context.Snapshot.LocalRaw:F3}; localSmoothed={Context.Snapshot.LocalAdvantage:F3}; heldSeconds={DecisionModel.StateHeldSeconds:F1}; bypass={EnemyStateBypassLabels.ToLabel(DecisionModel.Bypass)}; bestScore={DecisionModel.BestScore:F3}; runnerUp={DecisionModel.RunnerUpScore:F3}"));
+            }
+            else if (DecisionModel.SwitchHeld)
+            {
+                ContextBuilder.RecordStabilityEvent("stateSwitchHeld", System.FormattableString.Invariant(
+                    $"group={group}; current={Decision.State}; blocked={DecisionModel.BlockedState}; scoreGap={DecisionModel.BestScore - DecisionModel.RunnerUpScore:F3}; heldSeconds={DecisionModel.StateHeldSeconds:F1}"));
+            }
+        }
+
+        /// <summary>Orders for the decision: the team assault plan, then the request, a rally or the state.</summary>
+        private void Act(EnemyTeamRequest request, bool execute, float now)
+        {
             // G5: the main force assaulting a station joins its team's assault plan; anything else leaves it.
             if (IsMainForce && request == null && Decision.State == EnemyStrategicState.AssaultBase)
             {
@@ -186,10 +230,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             if (request != null)
             {
-                Executor.ExecuteMarker(request,
-                    teamRequest.Target ?? (ContextBuilder.AlliedMarkers != null &&
-                    ContextBuilder.AlliedMarkers.TryGetAttackTarget(request, out var attackTarget) ? attackTarget : null),
-                    Context, requestReason);
+                request.Answer.Execute(Executor, request, Context);
             }
             else if (IsMainForce && Decision.State == EnemyStrategicState.Hold && !Context.Snapshot.IsRegrouped)
             {
@@ -204,7 +245,12 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 _executedShipCount = Ships.Count;
             }
+        }
 
+        /// <summary>Objective switch rows and the capture the group executed this cycle.</summary>
+        private void ReportExecution(ISet<string> reservedObjectives, float now)
+        {
+            string group = _groupId.ToString();
             foreach (string row in Executor.TargetSwitches)
             {
                 ContextBuilder.RecordStabilityEvent("objectiveSwitch", $"group={group}; " + row);
@@ -223,22 +269,12 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private EnemyTeamRequest SelectTeamRequest(EnemyStrategicState planned)
         {
-            TacticalMarker allied = ContextBuilder.AlliedMarkers == null ? null :
-                ContextBuilder.AlliedMarkers.SelectRequest(Context, Context.Snapshot.RecoveryMode);
-            if (allied != null && (allied.Type == TacticalMarkerType.Retreat || ContextBuilder.IsMarkerApproachSafe(allied.Point)))
-            {
-                return new EnemyTeamRequest(allied, null, null, false);
-            }
-            if (!IsMainForce)
-            {
-                return null;
-            }
-
-            // Ally defense, armada, allied zone strike, human push: the first request wins.
+            // Every group: an accepted allied marker. The main force then: ally defense, armada, allied zone strike,
+            // human push. The first request wins; later answers are not asked.
             float now = BattleClock.CurrentElapsed;
-            foreach (IEnemyTeamAnswer answer in ContextBuilder.TeamAnswers)
+            foreach (EnemyTeamAnswer answer in ContextBuilder.TeamAnswersFor(IsMainForce))
             {
-                EnemyTeamRequest request = answer.Select(planned, now);
+                EnemyTeamRequest request = answer.Select(Context, planned, now);
                 if (request != null)
                 {
                     return request;
@@ -247,17 +283,22 @@ namespace EmpireAtWar.Battle.EnemyAi
             return null;
         }
 
+        /// <summary>
+        /// The group's own situation defers a request, in this order: a local fight away from it (unless its answer
+        /// keeps it), the pause after a pull-back, a pull-back (pauses), a fight the answer drops (pauses). The pause
+        /// ends once the group reached its retreat point or its local fight is over.
+        /// </summary>
         private EnemyTeamRequest DeferTeamRequest(EnemyTeamRequest request, EnemyStrategicState planned)
         {
             if (_requestPaused && IsPullBackOver())
             {
                 _requestPaused = false;
             }
-            if (request == null || request.IsRetreat)
+            if (request == null || !request.Answer.CanDefer(request))
             {
                 return request;
             }
-            if (IsBusyWithLocalFight(request))
+            if (IsFightingElsewhere(request.Marker.Point) && !request.Answer.KeepsDespiteLocalFight(request))
             {
                 return Defer("localFight", pause: false);
             }
@@ -269,7 +310,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 return Defer("pullBack", pause: true);
             }
-            if (IsLosingInterceptFight(request))
+            if (request.Answer.DefersForLostFight(request, Context.Snapshot))
             {
                 return Defer("lostFight", pause: true);
             }
@@ -286,7 +327,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             return null;
         }
 
-        private EnemyTeamRequest ApplyStandingOrders(EnemyTeamRequest request)
+        /// <summary>The role vetoes requests: a last stand drops every request; a turtle drops all but a retreat.</summary>
+        private EnemyTeamRequest VetoRequest(EnemyTeamRequest request)
         {
             if (request == null || _role.IsLastStand)
             {
@@ -301,16 +343,6 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private bool IsPullBackOver() =>
             Context.Snapshot.HasReachedRetreatPoint || !Context.Snapshot.HasLocalThreat;
-
-        private bool IsBusyWithLocalFight(EnemyTeamRequest request) =>
-            IsFightingElsewhere(request.Marker.Point) && !DefendsAllyUnderLargerThreat(request);
-
-        private bool DefendsAllyUnderLargerThreat(EnemyTeamRequest request) =>
-            request.IsAllyDefense && ContextBuilder.AllyDefense.IsThreatLarger(request.Marker.Sender);
-
-        private bool IsLosingInterceptFight(EnemyTeamRequest request) =>
-            request.IsIntercept && !request.IsAllyDefense && Context.Snapshot.HasLocalThreat &&
-            EnemyStrategicDecisionModel.IsCaptureFightLost(Context.Snapshot.LocalRaw);
 
         /// <summary>
         /// N3: the group has a local threat that is not part of the request: farther from the request point than the

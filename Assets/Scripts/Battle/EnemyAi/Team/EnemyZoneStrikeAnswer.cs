@@ -12,7 +12,7 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// W47 AllyCombined, both sides: asks the team for a combined strike on a pool zone, and answers an allied
     /// player's combined zone strike with the main force.
     /// </summary>
-    internal sealed class EnemyZoneStrikeAnswer : IEnemyTeamAnswer
+    internal sealed class EnemyZoneStrikeAnswer : EnemyTeamAnswer
     {
         private const float LOCAL_ENGAGEMENT_RADIUS = EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS;
         private const long ZONE_STRIKE_MARKER_ID = -300L;
@@ -47,7 +47,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// strike (its staging point, then the zone once the ally attacks). Null in the opening, under own or team
         /// station pressure (the answer is released), while the main force defends or retreats, or with no request.
         /// </summary>
-        public EnemyTeamRequest Select(EnemyStrategicState planned, float now)
+        public override EnemyTeamRequest Select(EnemyStrategicContext context, EnemyStrategicState planned, float now)
         {
             if (_stationPressure.HasPressure || _fleet.TeamStationPressure)
             {
@@ -68,7 +68,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     now + TeamAiCooperation.STALE_SECONDS);
             }
 
-            return new EnemyTeamRequest(_zoneStrikeMarker, REASON, null, false);
+            return new EnemyTeamRequest(this, _zoneStrikeMarker, REASON, null);
         }
 
         /// <summary>W47 AllyCombined: asks the team for a combined strike on a pool zone (see <see cref="TeamAiCooperation.RequestZoneStrike"/>).</summary>

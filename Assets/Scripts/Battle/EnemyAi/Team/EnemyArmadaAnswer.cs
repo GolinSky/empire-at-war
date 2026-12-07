@@ -12,7 +12,7 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// hold at the asset or gather under the asset's platforms. One armada at a time through
     /// <see cref="EnemyTargetCommitment"/>; an answer stands for a hold time and outlives a short loss.
     /// </summary>
-    internal sealed class EnemyArmadaAnswer : IEnemyTeamAnswer
+    internal sealed class EnemyArmadaAnswer : EnemyTeamAnswer
     {
         private const long ARMADA_MARKER_ID = -200L;
         /// <summary>Shortest time an intercept or gather answer stands before it may flip (W37).</summary>
@@ -47,10 +47,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             _group = group;
         }
 
-        public EnemyTeamRequest Select(EnemyStrategicState planned, float now)
+        public override EnemyTeamRequest Select(EnemyStrategicContext context, EnemyStrategicState planned, float now)
         {
             TacticalMarker marker = SelectArmadaResponse(planned, now, out string reason);
-            return marker == null ? null : new EnemyTeamRequest(marker, reason, null, false);
+            return marker == null ? null : new EnemyTeamRequest(this, marker, reason, null);
         }
 
         /// <summary>

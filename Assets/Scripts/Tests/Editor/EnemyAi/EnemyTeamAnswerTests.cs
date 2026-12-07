@@ -247,6 +247,56 @@ namespace EmpireAtWar.Tests.Editor
                 "The +90° side is tried before -90°.");
         }
 
+        // Step 5: an intercept is dropped while the group loses the fight it stands in; ally defense never is.
+        [Test]
+        public void LostFight_DefersOnlyAnInterceptAndNeverAllyDefense()
+        {
+            Scene scene = CreateScene(TestPlayers.CreateTeamGame(), TestPlayers.Enemy);
+            EnemyTeamAnswer push = scene.Builder.HumanPush;
+            EnemyTeamAnswer allyDefense = scene.Builder.AllyDefense;
+            TacticalMarker intercept = Marker(TacticalMarkerType.Attack, scene.Owner.Team);
+            TacticalMarker defend = Marker(TacticalMarkerType.Defend, scene.Owner.Team);
+            const float LOST_LINE = EnemyStrategicDecisionModel.CAPTURE_PULL_BACK_ADVANTAGE;
+            EnemyStrategicSnapshot lost = FightSnapshot(LOST_LINE * 0.5f);
+            EnemyStrategicSnapshot won = FightSnapshot(LOST_LINE * 2f);
+
+            Assert.That(push.DefersForLostFight(new EnemyTeamRequest(push, intercept, "push", null), lost), Is.True);
+            Assert.That(push.DefersForLostFight(new EnemyTeamRequest(push, intercept, "push", null), won), Is.False);
+            Assert.That(push.DefersForLostFight(new EnemyTeamRequest(push, defend, "push", null), lost), Is.False,
+                "Only an intercept.");
+            Assert.That(allyDefense.DefersForLostFight(new EnemyTeamRequest(allyDefense, intercept, "ally", null), lost),
+                Is.False, "An allied station is never left for a lost fight.");
+        }
+
+        // Step 5: an allied retreat marker passes every deferral and turns the group to a retreat; other markers hold.
+        // Neither is a team answer, so the allocator still moves the group's ships.
+        [Test]
+        public void AlliedMarker_RetreatIsNeverDeferredAndRetreatsTheGroup()
+        {
+            // The rules read only the request; selection needs the marker source, not used here.
+            var answer = new EnemyAlliedMarkerAnswer(null, null, null, null);
+            var retreat = new EnemyTeamRequest(answer, Marker(TacticalMarkerType.Retreat, default), null, null);
+            var attack = new EnemyTeamRequest(answer, Marker(TacticalMarkerType.Attack, default), null, null);
+
+            Assert.That(answer.IsTeamAnswer, Is.False);
+            Assert.That(answer.CanDefer(retreat), Is.False);
+            Assert.That(answer.CanDefer(attack), Is.True);
+            EnemyStrategicDecision retreatDecision = answer.Decide(retreat, 3);
+            Assert.That(retreatDecision.State, Is.EqualTo(EnemyStrategicState.RetreatValue));
+            Assert.That(retreatDecision.Reason, Is.EqualTo("Accepted allied Retreat request."));
+            Assert.That(retreatDecision.CommittedShipCount, Is.EqualTo(3));
+            Assert.That(answer.Decide(attack, 3).State, Is.EqualTo(EnemyStrategicState.Hold));
+            Assert.That(answer.Kind(attack), Is.EqualTo(EnemyTeamAnswerKind.Intercept));
+            Assert.That(answer.Kind(retreat), Is.EqualTo(EnemyTeamAnswerKind.Hold));
+        }
+
+        private static TacticalMarker Marker(TacticalMarkerType type, TeamId team) =>
+            new TacticalMarker(-1L, type, TestPlayers.SecondEnemy, team, Vector3.zero, -1, 0f, 10f);
+
+        private static EnemyStrategicSnapshot FightSnapshot(float localRaw) =>
+            new EnemyStrategicSnapshot(BattleVictoryCondition.DestroyEnemyFleet, EnemyAiDifficulty.UltraHard, 1, 1, 0,
+                1f, 0f, false, false, true, hasLocalThreat: true, localRaw: localRaw);
+
         [Test]
         public void AnswerHold_HoldsFromItsStartAndGracesFromTheLastSighting()
         {
@@ -339,13 +389,14 @@ namespace EmpireAtWar.Tests.Editor
             }
 
             public TacticalMarker SelectAllyDefense(out GameEntity attacker) =>
-                MarkerOf(Builder.AllyDefense.Select(EnemyStrategicState.Hold, BattleClock.CurrentElapsed), out attacker);
+                MarkerOf(Builder.AllyDefense.Select(null, EnemyStrategicState.Hold, BattleClock.CurrentElapsed), out attacker);
 
+            // The main force's answers read no context; only the allied marker answer does.
             public TacticalMarker SelectArmada(EnemyStrategicState planned) =>
-                MarkerOf(Builder.ArmadaAnswer.Select(planned, BattleClock.CurrentElapsed), out _);
+                MarkerOf(Builder.ArmadaAnswer.Select(null, planned, BattleClock.CurrentElapsed), out _);
 
             public TacticalMarker SelectHumanPush(EnemyStrategicState planned, out GameEntity target) =>
-                MarkerOf(Builder.HumanPush.Select(planned, BattleClock.CurrentElapsed), out target);
+                MarkerOf(Builder.HumanPush.Select(null, planned, BattleClock.CurrentElapsed), out target);
 
             private static TacticalMarker MarkerOf(EnemyTeamRequest request, out GameEntity target)
             {

@@ -4409,7 +4409,7 @@ namespace EmpireAtWar.Tests.Editor
             builder.TeamCooperation.RequestZoneStrike(TestPlayers.SecondEnemy, "zone:1", Vector3.zero, staging,
                 new ForceComposition(), committed: false, now: now);
 
-            EnemyTeamRequest request = builder.ZoneStrike.Select(EnemyStrategicState.CaptureZone, now);
+            EnemyTeamRequest request = builder.ZoneStrike.Select(null, EnemyStrategicState.CaptureZone, now);
 
             Assert.That(request, Is.Not.Null, "The idle main force answers.");
             Assert.That(request.Marker.Type, Is.EqualTo(TacticalMarkerType.Defend), "It attack-moves there.");
@@ -4419,7 +4419,7 @@ namespace EmpireAtWar.Tests.Editor
             pressure.Update(1, 100f, 100f, 0f, visibleThreatId: 9);
             pressure.Update(1, 40f, 100f, 1f, visibleThreatId: 9);
             Assert.That(pressure.HasPressure, Is.True);
-            Assert.That(builder.ZoneStrike.Select(EnemyStrategicState.CaptureZone, BattleClock.CurrentElapsed), Is.Null,
+            Assert.That(builder.ZoneStrike.Select(null, EnemyStrategicState.CaptureZone, BattleClock.CurrentElapsed), Is.Null,
                 "Own station defence comes first.");
         }
 

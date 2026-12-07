@@ -15,7 +15,7 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// outlives a short lull (<see cref="EnemyArmadaAnswer.ARMADA_LOSS_GRACE_SECONDS"/>). Never while the own station is
     /// pressed or the fleet retreats.
     /// </summary>
-    internal sealed class EnemyHumanPushAnswer : IEnemyTeamAnswer
+    internal sealed class EnemyHumanPushAnswer : EnemyTeamAnswer
     {
         private const float LOCAL_ENGAGEMENT_RADIUS = EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS;
         private const long HUMAN_PUSH_MARKER_ID = -400L;
@@ -51,10 +51,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             _nearby = nearby;
         }
 
-        public EnemyTeamRequest Select(EnemyStrategicState planned, float now)
+        public override EnemyTeamRequest Select(EnemyStrategicContext context, EnemyStrategicState planned, float now)
         {
             TacticalMarker marker = SelectHumanAllyPush(planned, now, out IEntity target);
-            return marker == null ? null : new EnemyTeamRequest(marker, HUMAN_PUSH_REASON, target, false);
+            return marker == null ? null : new EnemyTeamRequest(this, marker, HUMAN_PUSH_REASON, target);
         }
 
         private TacticalMarker SelectHumanAllyPush(EnemyStrategicState planned, float now, out IEntity target)

@@ -110,7 +110,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyArmadaAnswer _armadaAnswer;
         private readonly EnemyZoneStrikeAnswer _zoneStrike;
         private readonly EnemyHumanPushAnswer _humanPush;
-        private readonly IEnemyTeamAnswer[] _teamAnswers;
+        // Answers per group kind: every group takes an accepted allied marker; the main force also answers the team.
+        private readonly EnemyTeamAnswer[] _groupAnswers;
+        private readonly EnemyTeamAnswer[] _mainForceAnswers;
         private readonly EnemyHumanAllyWatch _humanAllyWatch;
         private readonly EnemyTeamAssaultStaging _teamAssault;
         private readonly EnemyGroupForces _group;
@@ -320,7 +322,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             _zoneStrike = new EnemyZoneStrikeAnswer(owner, playerRoster, _teamPicture, forceBuilder, stationPressure,
                 _capture, _fleet);
             _humanPush = new EnemyHumanPushAnswer(owner, playerRoster, worldSnapshot, stationPressure, _group, _nearby);
-            _teamAnswers = new IEnemyTeamAnswer[] { _allyDefense, _armadaAnswer, _zoneStrike, _humanPush };
+            _groupAnswers = CreateGroupAnswers();
+            _mainForceAnswers = CreateMainForceAnswers(_groupAnswers);
             var humanAllies = new TeamHumanAllies();
             _humanAllyWatch = new EnemyHumanAllyWatch(owner, playerRoster, worldSnapshot, _teamPicture, forceBuilder,
                 _intel, _nearby, _targets, humanAllies);
@@ -379,7 +382,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             _zoneStrike = new EnemyZoneStrikeAnswer(_owner, _playerRoster, _teamPicture, _forceBuilder, _stationPressure,
                 _capture, _fleet);
             _humanPush = new EnemyHumanPushAnswer(_owner, _playerRoster, _worldSnapshot, _stationPressure, _group, _nearby);
-            _teamAnswers = new IEnemyTeamAnswer[] { _allyDefense, _armadaAnswer, _zoneStrike, _humanPush };
+            _groupAnswers = CreateGroupAnswers();
+            _mainForceAnswers = CreateMainForceAnswers(_groupAnswers);
             var humanAllies = new TeamHumanAllies();
             _humanAllyWatch = new EnemyHumanAllyWatch(_owner, _playerRoster, _worldSnapshot, _teamPicture, _forceBuilder,
                 _intel, _nearby, _targets, humanAllies);
@@ -428,8 +432,27 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         internal EnemyBaseThreatBuilder BaseThreat => _baseThreat;
 
-        /// <summary>The main force's team answers in the order <see cref="EnemyShipTaskGroup"/> asks them.</summary>
-        internal IReadOnlyList<IEnemyTeamAnswer> TeamAnswers => _teamAnswers;
+        /// <summary>
+        /// The answers of a group kind in the order <see cref="EnemyShipTaskGroup"/> asks them: every group takes an
+        /// accepted allied marker; the main force then answers ally defense, armada, allied zone strike, human push.
+        /// </summary>
+        internal IReadOnlyList<EnemyTeamAnswer> TeamAnswersFor(bool isMainForce) =>
+            isMainForce ? _mainForceAnswers : _groupAnswers;
+
+        // No allied marker source (no allied AI in the battle): no marker answer.
+        private EnemyTeamAnswer[] CreateGroupAnswers() => AlliedMarkers == null
+            ? Array.Empty<EnemyTeamAnswer>()
+            : new EnemyTeamAnswer[] { new EnemyAlliedMarkerAnswer(AlliedMarkers, _teamPicture, _routeSafety, _group) };
+
+        private EnemyTeamAnswer[] CreateMainForceAnswers(EnemyTeamAnswer[] groupAnswers)
+        {
+            var answers = new List<EnemyTeamAnswer>(groupAnswers);
+            answers.Add(_allyDefense);
+            answers.Add(_armadaAnswer);
+            answers.Add(_zoneStrike);
+            answers.Add(_humanPush);
+            return answers.ToArray();
+        }
 
         internal EnemyAllyDefenseAnswer AllyDefense => _allyDefense;
 
@@ -716,12 +739,6 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 _outmatchingArmada.CopyFrom(worst.Strength);
             }
-        }
-
-        public bool IsMarkerApproachSafe(Vector3 point)
-        {
-            _teamPicture.EnsureRefreshed(BattleClock.CurrentElapsed);
-            return _routeSafety.IsObjectiveSafe(ToVector(CalculateFleetCenter(_group.OwnShips)), point, AllyAiMarkerRange.REQUEST_RADIUS, false);
         }
 
         public bool AssessStation(IReadOnlyList<IShipEntity> ships)
