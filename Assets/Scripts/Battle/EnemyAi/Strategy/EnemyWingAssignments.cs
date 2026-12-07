@@ -51,9 +51,14 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal int OuterWingCount { get; set; } = 1;
         internal bool WingPatrolEnabled { get; set; }
 
-        /// <summary>A wing takes commander orders unless it is a hangar wing still guarding its carrier.</summary>
+        /// <summary>
+        /// A wing takes commander orders unless it is a hangar wing still guarding its carrier. Carrier bombers are
+        /// always free: they join group A's strikes and stay with the carrier only while they have nothing to strike
+        /// (battle 20261207_152659: carrier bombers stood beside their carriers the whole battle).
+        /// </summary>
         internal static bool IsFree(CommandedSquadron commanded) =>
-            !commanded.IsHangarLaunched || commanded.Orders.CurrentOrder != UnitOrderType.Guard;
+            !commanded.IsHangarLaunched || commanded.Orders.CurrentOrder != UnitOrderType.Guard ||
+            commanded.Profile.ShipClass == ShipClass.Bomber;
 
         internal bool IsGrouped(ISquadronFacade wing)
         {

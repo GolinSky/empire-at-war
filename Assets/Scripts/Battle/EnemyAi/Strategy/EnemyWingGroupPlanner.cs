@@ -4,6 +4,7 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Map;
+using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using System.Collections.Generic;
 using UnityEngine;
@@ -98,8 +99,9 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// Keeps the wing groups filled. A new free wing goes to the outer groups first: one wing to every outer zone,
-        /// then up to the outer wing count for the zone nearest home; every other wing joins group A. Bombers join the
-        /// outer group nearest home, the raid group. A lost wing's replacement fills the gap.
+        /// then up to the outer wing count for the zone nearest home; every other wing joins group A. Bombers, carrier
+        /// bombers included (<see cref="EnemyWingAssignments.IsFree"/>), join group A while the map has a center, else
+        /// the outer group nearest home. A lost wing's replacement fills the gap.
         /// </summary>
         internal void UpdateGroups()
         {
@@ -107,6 +109,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             List<EnemyWingGroup> outerGroups = _assignments.OuterGroups;
             Vector3 home = _assignments.GetHome(_worldSnapshot, _owner.Id);
             if (outerGroups.Count == 0) CreateOuterGroups(home);
+            ReinforcementZone center = EnemyZoneGeometry.GetCenter(_zones.Zones);
             centerGroup.Members.RemoveAll(_leftGroup);
             foreach (EnemyWingGroup group in outerGroups)
             {
@@ -118,13 +121,15 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (!EnemyWingAssignments.IsFree(pair.Value) || _assignments.IsGrouped(pair.Key) ||
                     pair.Key == _assignments.PatrolWing || pair.Key == _assignments.PathfinderWing) continue;
+                // Bombers work the center while the map has one (its mines and satellite field come first), else
+                // they raid with the outer group nearest home (battle 20261207_152659: center never had a bomber).
                 EnemyWingGroup group = pair.Value.Profile.ShipClass == ShipClass.Bomber
-                    ? outerGroups.Count > 0 ? outerGroups[0] : centerGroup
+                    ? center != null || outerGroups.Count == 0 ? centerGroup : outerGroups[0]
                     : SelectGroupWithRoom() ?? centerGroup;
                 group.Members.Add(pair.Key);
             }
             foreach (EnemyWingGroup group in outerGroups) group.Peak = Mathf.Max(group.Peak, CountCapturers(group));
-            centerGroup.Zone = EnemyZoneGeometry.GetCenter(_zones.Zones);
+            centerGroup.Zone = center;
             RefreshZoneSituation(centerGroup);
             foreach (EnemyWingGroup group in outerGroups) RefreshZoneSituation(group);
         }
@@ -254,6 +259,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (_assignments.Hunts.TryGetValue(wing, out HostileSighting prey))
                 return FormattableString.Invariant($"hunt{prey.EntityId}");
             if (_assignments.Escorts.Contains(wing)) return "carrierEscort";
+            if (IsGuardingCarrier(wing)) return "carrier";
             if (_assignments.BomberStrikes.ContainsKey(wing)) return "shipStrike";
             if (_assignments.BomberHolds.ContainsKey(wing)) return "hold";
             if (_assignments.CaptureAssignments.TryGetTarget(wing, out _)) return "capture";
@@ -495,6 +501,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 bool placed = _assignments.CaptureAssignments.TryGetTarget(wing, out _);
                 EnemyWingZoneJob job = placed ? EnemyWingZoneJob.Capture
                     : EnemyWingZoneMacro.PickJob(wingClass, false, 0, 0, hostileSquadrons, group.HasCaptureWork);
+                // A carrier's bomber with nothing to strike stays with its carrier instead of holding.
+                if (job == EnemyWingZoneJob.BomberHold && IsGuardingCarrier(wing)) continue;
                 if (job == EnemyWingZoneJob.BomberHold) _idleBombers.Add(wing);
                 else if (job == EnemyWingZoneJob.HuntSquadrons) _assignments.Hunts[wing] = group.ZoneSquadrons[0];
                 else _groupWings.Add(wing);
@@ -509,6 +517,12 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             _assignments.CaptureAssignments.AssignInZone(_groupWings, ToVector(ToPoint(zone.Center)), 2f * zone.Radius,
                 home, _raidPlanner.AddWingForceAction, spread: group == _assignments.CenterGroup);
+        }
+
+        private bool IsGuardingCarrier(ISquadronFacade wing)
+        {
+            CommandedSquadron commanded = _assignments.Squadrons[wing];
+            return commanded.IsHangarLaunched && commanded.Orders.CurrentOrder == UnitOrderType.Guard;
         }
 
         private void PrioritizeZone(ReinforcementZone zone)

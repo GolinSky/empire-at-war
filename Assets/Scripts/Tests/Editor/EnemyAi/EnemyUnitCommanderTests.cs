@@ -474,13 +474,14 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(raids.Values.Select(raid => raid.EntityId).Distinct().Count(), Is.EqualTo(expectedMines),
                 "A group's raiders go to one mine together; two groups never take the same mine.");
             List<EnemyWingGroup> outer = commander.Assignments.OuterGroups;
-            Assert.That(raids.Keys, Is.SubsetOf(outer.SelectMany(group => group.Members)), "Only outer groups raid.");
+            Assert.That(raids.Keys, Is.SubsetOf(outer.SelectMany(group => group.Members)
+                    .Concat(commander.Assignments.CenterGroup.Members)), "Only group wings raid.");
             EnemySquadronCaptureAssignments assignments = commander.Assignments.CaptureAssignments;
             Assert.That(raids.Keys.Count(squadron => assignments.TryGetTarget(squadron, out _)), Is.Zero);
         }
 
         [Test]
-        public void WingGroups_EveryOuterZoneGetsAWingFirst_TheNearerOneItsSecond_BombersRaid_TheRestGoToTheCenter()
+        public void WingGroups_EveryOuterZoneGetsAWingFirst_TheNearerOneItsSecond_BombersAndTheRestGoToTheCenter()
         {
             PlayerRoster roster = TestPlayers.CreateDuel();
             var locator = new EntityLocator();
@@ -511,9 +512,10 @@ namespace EmpireAtWar.Tests.Editor
             EnemyWingGroup center = commander.Assignments.CenterGroup;
             Assert.That(outer.Count, Is.EqualTo(2), "One group per outer zone.");
             Assert.That(outer[0].HomeZone, Is.SameAs(zones.Zones[1]), "The nearer outer zone is listed first.");
-            Assert.That(outer[0].Members, Is.EquivalentTo(new[] { wings[0], wings[2], wings[4] }));
+            Assert.That(outer[0].Members, Is.EquivalentTo(new[] { wings[0], wings[2] }));
             Assert.That(outer[1].Members, Is.EquivalentTo(new[] { wings[1] }));
-            Assert.That(center.Members, Is.EquivalentTo(new[] { wings[3] }));
+            Assert.That(center.Members, Is.EquivalentTo(new[] { wings[3], wings[4] }),
+                "Bombers work the center while the map has one (battle 20261207_152659).");
 
             tracked.Remove(wings[1]);
             var replacement = new FakeSquadron(6, TestPlayers.Enemy);
@@ -1076,12 +1078,12 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
-        // Zone macro: interceptors hunt hostile squadrons in their zone, those attacking own wings first; fighters keep
-        // capturing while the zone has something to take.
+        // Zone macro: wings capture the zone first, then hunt hostile squadrons there, those attacking own wings first
+        // (battle 20261207_152659 follow-up: "capture mining sites and satellites first, then engage").
         [Test]
-        public void ZoneMacro_InterceptorsHuntTheSquadronAttackingOwnWingsFirst_FightersKeepCapturing()
+        public void ZoneMacro_WingsCaptureFirst_ThenHuntTheSquadronAttackingOwnWingsFirst()
         {
-            Vector3 zoneCenter = Vector3.right * 500f;
+            Vector3 zoneCenter = Vector3.zero;
             PlayerRoster roster = TestPlayers.CreateDuel();
             PlayerSlot owner = roster.Get(TestPlayers.Enemy);
             var locator = new EntityLocator();
@@ -1106,11 +1108,12 @@ namespace EmpireAtWar.Tests.Editor
             var snapshot = new AiWorldSnapshot(locator);
             var forces = new ForceCompositionBuilder(locator, catalog, snapshot);
             var battleState = new ReplayNotifier<BattleState>(BattleState.Running);
+            // The center is the only zone: every wing works it as group A.
+            var zones = new ZoneSource(roster, 0, zoneCenter);
             var commander = new EnemySquadronCommander(Array.Empty<IEnemyCaptureObjectiveSource>(),
-                new ZoneSource(roster, -1, zoneCenter), locator, roster, forces, catalog, new ScoutPlacement(), intel,
+                zones, locator, roster, forces, catalog, new ScoutPlacement(), intel,
                 owner, null, null, battleState, snapshot, new EnemyAiScheduler(battleState),
                 new VisionService(roster, false, () => 0f), UnlimitedFocusFireSlots.Instance);
-            commander.SetOuterWingCount(2);
             Dictionary<ISquadronFacade, CommandedSquadron> tracked = commander.Assignments.Squadrons;
             var interceptor = new FakeSquadron(1, owner.Id);
             var fighter = new FakeSquadron(2, owner.Id);
@@ -1118,22 +1121,34 @@ namespace EmpireAtWar.Tests.Editor
             locator.AddEntity(fighter);
             tracked.Add(interceptor, new CommandedSquadron(Rated(ShipClass.Interceptor, 1000f, 100f), null));
             tracked.Add(fighter, new CommandedSquadron(Rated(ShipClass.Fighter, 1000f, 100f), null));
-
-            commander.GroupPlanner.CollectCaptureTargets();
-            commander.GroupPlanner.UpdateGroups();
-            commander.RaidPlanner.AssignRaiders();
-            commander.GroupPlanner.AssignCaptureTargets();
-
             EnemyWingAssignments assignments = commander.Assignments;
-            Assert.That(assignments.Hunts.Keys, Is.EquivalentTo(new[] { interceptor }));
-            Assert.That(assignments.Hunts[interceptor].EntityId, Is.EqualTo(attacker.Id),
-                "The squadron attacking own wings comes before the nearer one.");
+            void Decide()
+            {
+                commander.GroupPlanner.CollectCaptureTargets();
+                commander.GroupPlanner.UpdateGroups();
+                commander.RaidPlanner.AssignRaiders();
+                commander.GroupPlanner.AssignCaptureTargets();
+            }
+
+            Decide();
+            Assert.That(assignments.CenterGroup.Members, Is.EquivalentTo(new[] { interceptor, fighter }));
+            Assert.That(assignments.Hunts, Is.Empty, "While the center has a site to take, nobody hunts.");
+            Assert.That(assignments.CaptureAssignments.TryGetTarget(interceptor, out _), Is.True);
             Assert.That(assignments.CaptureAssignments.TryGetTarget(fighter, out _), Is.True);
+
+            zones.Zones[0].Restore(TestPlayers.Enemy, PlayerId.None, 0f, false);
+            Decide();
+            Assert.That(assignments.Hunts.Keys, Is.EquivalentTo(new[] { interceptor, fighter }),
+                "Once the zone is taken, interceptors and fighters engage.");
+            Assert.That(assignments.Hunts.Values.Select(prey => prey.EntityId), Is.All.EqualTo(attacker.Id),
+                "The squadron attacking own wings comes before the nearer one.");
         }
 
         [TestCase(ShipClass.Bomber, true, 0, 0, false, true, EnemyWingZoneJob.Strike)]
         [TestCase(ShipClass.Bomber, false, 0, 0, true, true, EnemyWingZoneJob.BomberHold)]
-        [TestCase(ShipClass.Interceptor, true, 0, 1, true, true, EnemyWingZoneJob.HuntSquadrons)]
+        [TestCase(ShipClass.Interceptor, false, 0, 0, true, false, EnemyWingZoneJob.HuntSquadrons)]
+        [TestCase(ShipClass.Interceptor, false, 0, 0, true, true, EnemyWingZoneJob.Capture)]
+        [TestCase(ShipClass.Interceptor, true, 0, 1, true, false, EnemyWingZoneJob.HuntSquadrons)]
         [TestCase(ShipClass.Interceptor, false, 0, 0, false, true, EnemyWingZoneJob.Capture)]
         [TestCase(ShipClass.Fighter, true, 0, 1, true, true, EnemyWingZoneJob.EscortBombers)]
         [TestCase(ShipClass.Fighter, true, 1, 1, false, true, EnemyWingZoneJob.Capture)]

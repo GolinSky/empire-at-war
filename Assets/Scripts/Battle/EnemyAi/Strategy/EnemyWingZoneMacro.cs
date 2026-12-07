@@ -21,14 +21,15 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// The zone macro (user 2026-12-07): the one template every AI wing group follows inside the zone it works,
     /// the center and the outer zones alike.
     /// <list type="number">
-    /// <item>Fighters and interceptors land on the zone's mining spots, nearest first (mines and satellites are
-    /// built by production, not here).</item>
+    /// <item>Fighters and interceptors land on the zone's mining spots and satellite pads, nearest first, before
+    /// they engage anything (mines and satellites are built by production, not here). Bombers sit in group A while
+    /// the map has a center, carrier bombers included.</item>
     /// <item>Bombers strike structures: anti-fighter satellites first (most damage to fighters), then the other
     /// structures, then mines.</item>
     /// <item>Fighters guard the striking bombers: in a zone one fighter wing per bomber wing, the rest keep
     /// capturing; a group raiding outside any zone sends every fighter with its bombers.</item>
-    /// <item>Interceptors hunt hostile squadrons in the zone; fighters join the hunt once the zone has nothing
-    /// left to take.</item>
+    /// <item>Once the zone has nothing left to take, interceptors and fighters hunt hostile squadrons there, those
+    /// attacking own squadrons first; before that, anti-strikecraft corvettes handle them.</item>
     /// </list>
     /// Anti-strikecraft corvettes and frigates follow the same priority in <c>ShipEngagement.SelectThreat</c>:
     /// squadrons first, those attacking own squadrons before the rest.
@@ -44,9 +45,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             if (wingClass == ShipClass.Bomber)
                 return bombersStrike ? EnemyWingZoneJob.Strike : EnemyWingZoneJob.BomberHold;
-            if (wingClass == ShipClass.Interceptor && hostileSquadronsInZone) return EnemyWingZoneJob.HuntSquadrons;
+            // Capture first, then engage: while the zone has a site to take, hostile squadrons are the corvettes' job.
+            bool hunts = hostileSquadronsInZone && !captureLeft;
+            if (wingClass == ShipClass.Interceptor && hunts) return EnemyWingZoneJob.HuntSquadrons;
             if (escortsGiven < escortsWanted) return EnemyWingZoneJob.EscortBombers;
-            return hostileSquadronsInZone && !captureLeft ? EnemyWingZoneJob.HuntSquadrons : EnemyWingZoneJob.Capture;
+            return hunts ? EnemyWingZoneJob.HuntSquadrons : EnemyWingZoneJob.Capture;
         }
 
         /// <summary>

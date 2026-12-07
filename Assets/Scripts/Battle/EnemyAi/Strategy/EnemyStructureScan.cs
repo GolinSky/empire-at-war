@@ -86,6 +86,19 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
         }
 
+        /// <summary>
+        /// A living armed hostile structure in sight, or seen once (<paramref name="intel"/> remembers it): a platform
+        /// cannot move, so a bomber strike plans on it out of sight too.
+        /// </summary>
+        public static bool IsKnownArmedHostileStructure(AiWorldSnapshot.Entry entry, IPlayerRoster roster,
+            IVisionService vision, HostileIntelModel intel, PlayerId owner)
+        {
+            if (!IsArmedHostileStructure(entry, roster, owner)) return false;
+            if (!vision.IsVisible(owner, entry.Entity)) return intel.IsStructureKnown(entry.Id);
+            intel.RememberStructure(entry.Id);
+            return true;
+        }
+
         /// <summary>A living, visible hostile satellite or defend platform.</summary>
         public static bool IsArmedHostileStructure(AiWorldSnapshot.Entry entry, IPlayerRoster roster,
             IVisionService vision, PlayerId owner) =>

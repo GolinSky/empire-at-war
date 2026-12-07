@@ -45,6 +45,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly ForceComposition _raidDefenders = new ForceComposition();
         private readonly List<ISquadronFacade> _raidWings = new List<ISquadronFacade>();
         private readonly Dictionary<EnemyWingGroup, string> _raidSkipReasons = new Dictionary<EnemyWingGroup, string>();
+        private readonly Dictionary<EnemyWingGroup, string> _strikeSkipReasons = new Dictionary<EnemyWingGroup, string>();
         private readonly HashSet<long> _reservedRaidTargets = new HashSet<long>();
         private readonly Predicate<HostileSighting> _includeTargetDefender;
         private Vector3 _ratedTarget;
@@ -85,8 +86,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>
         /// Zone macro (<see cref="EnemyWingZoneMacro"/>): a group's bombers first strike the structures of the zone it
         /// works, anti-fighter satellites first, then the other structures, then its mines; one fighter wing per
-        /// bomber wing guards them. Bombers with nothing to strike in their zone, and outer groups without a zone,
-        /// then raid known hostile mines: a group without a zone with all its wings, its fighters guarding its bombers.
+        /// bomber wing guards them. Bombers with nothing to strike in their zone (center or outer), and outer groups
+        /// without a zone, then raid known hostile mines: a group without a zone with all its wings, its fighters
+        /// guarding its bombers.
         /// A wing raids a mine only when it at least matches the units and armed structures there (the power rule);
         /// no blanket structure-near-route block applies. One wing per mine, best damage per distance first.
         /// </summary>
@@ -103,6 +105,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             // Zone macro rule 3: bombers strike inside their zone first (satellites before mines), then raid mines.
             AssignZoneStrike(_assignments.CenterGroup);
             foreach (EnemyWingGroup group in _assignments.OuterGroups) AssignZoneStrike(group);
+            // Center bombers with nothing to strike at the center raid mines like the outer groups' bombers.
+            AssignMineRaid(_assignments.CenterGroup);
             foreach (EnemyWingGroup group in _assignments.OuterGroups) AssignMineRaid(group);
         }
 
@@ -259,13 +263,14 @@ namespace EmpireAtWar.Battle.EnemyAi
                 AiWorldSnapshot.Entry entry = structures[i];
                 // Built and standing: a platform still without units is not worth a bomb run yet.
                 if (_reservedRaidTargets.Contains(entry.Id) || !entry.Entity.Status.HasUnits ||
-                    !EnemyStructureScan.IsArmedHostileStructure(entry, _playerRoster, _vision, _owner.Id) ||
-                    !EnemyZoneGeometry.IsInZone(zone, entry.Position)) continue;
+                    !EnemyZoneGeometry.IsInZone(zone, entry.Position) ||
+                    !EnemyStructureScan.IsKnownArmedHostileStructure(entry, _playerRoster, _vision, _intel, _owner.Id))
+                    continue;
                 UnitCombatProfile platform =
                     _profileCatalog.GetPlatform(entry.Entity.GetFacade<IDefendPlatformTypeFacade>().Type);
                 var sighting = new HostileSighting(entry.Id, default, entry.Owner, ToPoint(entry.Position),
                     entry.Entity.Health().Hull, entry.Entity.Health().Shields, 1f, BattleClock.CurrentElapsed);
-                _strikeTargets.Add(new StrikeTarget(sighting, false,
+                _strikeTargets.Add(new StrikeTarget(sighting, entry.Entity, false,
                     platform.HullDps(ShipClass.Fighter) + platform.PiercingDps(ShipClass.Fighter),
                     EnemyZoneGeometry.PlanarDistanceSquared(origin, entry.Position)));
             }
@@ -275,10 +280,14 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (_reservedRaidTargets.Contains(mine.EntityId) || !EnemyZoneGeometry.IsInZone(zone, position) ||
                     !_entityLocator.TryGetEntity(mine.EntityId, out IEntity target) ||
                     !_playerRoster.IsHostile(_owner.Id, target.Owner) || target.Status.IsDestroyed) continue;
-                _strikeTargets.Add(new StrikeTarget(mine, true, 0f,
+                _strikeTargets.Add(new StrikeTarget(mine, null, true, 0f,
                     EnemyZoneGeometry.PlanarDistanceSquared(origin, position)));
             }
-            if (_strikeTargets.Count == 0) return;
+            if (_strikeTargets.Count == 0)
+            {
+                RecordStrikeSkip(group, "noTarget");
+                return;
+            }
             _strikeTargets.Sort(_compareStrikeTargets);
 
             _raidForce.Clear();
@@ -286,11 +295,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (ISquadronFacade wing in _raidEscorts) AddWingForce(wing, _raidForce);
             foreach (StrikeTarget target in _strikeTargets)
             {
-                if (!WinsRaid(ToVector(target.Sighting.Position))) continue;
+                Vector3 position = ToVector(target.Sighting.Position);
+                if (target.Structure != null ? !WinsStrike(target.Structure, position) : !WinsRaid(position)) continue;
+                _strikeSkipReasons.Remove(group);
                 _reservedRaidTargets.Add(target.Sighting.EntityId);
                 AssignStrike(target.Sighting);
                 return;
             }
+            RecordStrikeSkip(group, "notWinnable");
         }
 
         /// <summary>
@@ -328,13 +340,17 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly struct StrikeTarget
         {
             public readonly HostileSighting Sighting;
+            /// <summary>The structure struck; null for a mine.</summary>
+            public readonly IEntity Structure;
             public readonly bool IsMine;
             public readonly float FighterDps;
             public readonly float Distance;
 
-            public StrikeTarget(HostileSighting sighting, bool isMine, float fighterDps, float distance)
+            public StrikeTarget(HostileSighting sighting, IEntity structure, bool isMine, float fighterDps,
+                float distance)
             {
                 Sighting = sighting;
+                Structure = structure;
                 IsMine = isMine;
                 FighterDps = fighterDps;
                 Distance = distance;
@@ -348,7 +364,37 @@ namespace EmpireAtWar.Battle.EnemyAi
             _raidSkipReasons[group] = reason;
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "raidSkip",
                 FormattableString.Invariant(
-                    $"reason={reason};group={_assignments.OuterGroups.IndexOf(group)};wings={group.Members.Count};knownMines={_intel.Mines.Count}"));
+                    $"reason={reason};group={GroupLabel(group)};wings={group.Members.Count};knownMines={_intel.Mines.Count}"));
+        }
+
+        /// <summary>Why a group's bombers struck nothing in their zone; one row each time the reason changes.</summary>
+        private void RecordStrikeSkip(EnemyWingGroup group, string reason)
+        {
+            if (_strikeSkipReasons.TryGetValue(group, out string last) && last == reason) return;
+            _strikeSkipReasons[group] = reason;
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "zoneStrikeSkip",
+                FormattableString.Invariant(
+                    $"reason={reason};group={GroupLabel(group)};bombers={_raidBombers.Count};escorts={_raidEscorts.Count};targets={_strikeTargets.Count}"));
+        }
+
+        // "A" for the center group, "B<index>" for an outer group, as in the wingJobs row.
+        private string GroupLabel(EnemyWingGroup group) => group == _assignments.CenterGroup
+            ? "A"
+            : FormattableString.Invariant($"B{_assignments.OuterGroups.IndexOf(group)}");
+
+        /// <summary>
+        /// The strikers in <see cref="_raidForce"/> at least match the structure itself and the known hostile units in
+        /// reach. Other platforms nearby are left out: rated against a whole satellite field (dozens at the center,
+        /// all within <see cref="EnemyZoneObjectiveCollector.DEFENDER_REACH"/>) no strike ever started (battle
+        /// 20261207_152659: 0 structure strikes); the anti-fighter-first order clears the worst cover first.
+        /// </summary>
+        private bool WinsStrike(IEntity structure, Vector3 position)
+        {
+            _raidDefenders.Clear();
+            _ratedTarget = position;
+            _forceBuilder.BuildKnown(_raidDefenders, _intel, BattleClock.CurrentElapsed, _includeTargetDefender);
+            _forceBuilder.AddStructure(_raidDefenders, structure);
+            return CombatMatchup.Advantage(_raidForce, _raidDefenders) >= EVEN_FIGHT;
         }
 
         // The raiders in _raidForce at least match the units and armed structures at the mine.
