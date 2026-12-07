@@ -16,6 +16,7 @@ using EmpireAtWar.Core;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using IShipEntity = EmpireAtWar.Battle.Entities.Ships.IShipEntity;
 
 namespace EmpireAtWar.Tests.Editor
 {
@@ -265,6 +266,8 @@ namespace EmpireAtWar.Tests.Editor
             BindingFlags.Instance | BindingFlags.NonPublic;
 
         private const int MAX_UNIT_CAPACITY = 60;
+        /// <summary>Longer than any production interval: one scheduler step runs one evaluation.</summary>
+        private const float TICK_SECONDS = 10f;
 
         [TestCase(EnemyAiDifficulty.Easy)]
         [TestCase(EnemyAiDifficulty.Medium)]
@@ -1180,7 +1183,7 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class IncomeRateStub : IIncomeRate
         {
-            public float IncomePerSecond => 0f;
+            public float IncomePerSecond { get; set; }
         }
 
         [TestCase(EnemyProductionStrategy.MAX_ACTIVE_COMBAT_RESEARCH - 1, true)]
@@ -1849,6 +1852,618 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        // Tick order, early returns and memory between ticks of one production evaluation (Enemy AI layers, step 7).
+
+        // A due patrol wing takes the tick (it runs before the heroes); the hero wing is bought on the next tick while
+        // the patrol wing waits for its retry.
+        [Test]
+        public void TickOrder_PatrolWingTakesTheTick_TheHeroWingFollowsOnTheNextTick()
+        {
+            var reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition = CopyDefinition(FactionType.Empire, ShipType.Tartan);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                factionModel.CurrentLevel = 5;
+                SquadronType hero = definition.Squadrons.Keys.FirstOrDefault(key =>
+                    key == SquadronType.DarthVaderTIEAdvanced || key == SquadronType.BobaFettSlaveI);
+                Assume.That(definition.Squadrons.ContainsKey(hero), "The Empire fields a hero wing.");
+                UnitCombatProfileCatalog catalog = UniformValueCatalog(definition);
+                var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
+                    .GetField("_profiles", PRIVATE_INSTANCE).GetValue(catalog);
+                profiles[UnitTypeId.Squadron(hero)] = new UnitCombatProfile(ShipClass.HeroStrikecraft, 100f, 0f,
+                    new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots],
+                    new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
+                var limits = new EnemyUnitLimitModel();
+                AdoptShips(limits, ShipType.Tartan, definition.Ships[ShipType.Tartan], 3);
+                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), MAX_UNIT_CAPACITY);
+                var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData,
+                    1000000f, purchases, new StructurePlacementServiceStub(), catalog, out _,
+                    squadrons: new PatrolWingCommander { NeedsPatrolWing = true });
+
+                scheduler.Step(TICK_SECONDS);
+                Assert.That(purchases.RequestCount, Is.EqualTo(1), PurchaseIds(purchases));
+                Assert.That(purchases.LastRequest, Is.TypeOf<SquadronUnitRequest>());
+                Assert.That(((SquadronUnitRequest)purchases.LastRequest).Key, Is.Not.EqualTo(hero),
+                    "The patrol wing, not the hero wing.");
+
+                scheduler.Step(TICK_SECONDS);
+                Assert.That(purchases.RequestCount, Is.EqualTo(2), PurchaseIds(purchases));
+                Assert.That(((SquadronUnitRequest)purchases.LastRequest).Key, Is.EqualTo(hero));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        // Heroes run before this tick's fleet plan pick, so they read the pick kept on the last tick: a kept line ship
+        // the money would no longer pay holds the hero ship back; without a kept pick the hero ship is bought.
+        [TestCase(true)]
+        [TestCase(false)]
+        public void TickOrder_HeroShipReadsTheFleetPlanPickKeptOnTheLastTick(bool pickKeptLastTick)
+        {
+            var reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition = CopyDefinition(FactionType.Empire, ShipType.VictoryI, ShipType.Devastator);
+            SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
+            try
+            {
+                FactionData victory = definition.Ships[ShipType.VictoryI];
+                FactionData devastator = definition.Ships[ShipType.Devastator];
+                Assume.That(devastator.IsHero, "Devastator is an Empire hero ship.");
+                // The money pays the hero; the line ship costs more than the money the hero would leave.
+                float money = 2f * devastator.Price;
+                SetBackingField(victory, nameof(FactionData.Price), 3 * devastator.Price);
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                factionModel.CurrentLevel = 5;
+                var limits = new EnemyUnitLimitModel();
+                ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
+                ReserveDefensePlatform(factionModel, limits);
+                ReserveCaptureWings(factionModel, limits);
+                AdoptShips(limits, ShipType.VictoryI, victory, 3);
+                var jobs = new TestFleetJobs { WaveSeconds = 100f }
+                    .Add(FleetJob.Line, FleetJobGrade.Cheap, UnitTypeId.Ship(ShipType.VictoryI))
+                    .Count(FleetBudgetTier.Poor, FleetJob.Line, 6);
+                // Income lifts the wave budget over the line ship's price, so the plan saves for it.
+                var income = new IncomeRateStub { IncomePerSecond = victory.Price / jobs.WaveSeconds };
+                var purchases = new RecordingPurchaseProcessor();
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, money,
+                    purchases, new StructurePlacementServiceStub(), UniformValueCatalog(definition), out _,
+                    fleetPlan: new EnemyFleetPlanModel(jobs), incomeRate: income);
+                if (pickKeptLastTick)
+                {
+                    // A waiting satellite holds the heroes back; the plan still picks and keeps its line ship.
+                    purchases.PriorityConstructionPending = true;
+                    scheduler.Step(TICK_SECONDS);
+                    purchases.PriorityConstructionPending = false;
+                }
+
+                scheduler.Step(TICK_SECONDS);
+
+                Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Any(ship => ship.Key == ShipType.Devastator),
+                    Is.EqualTo(!pickKeptLastTick), PurchaseIds(purchases));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        // The defense selection reads last tick's cap flag: after a tick at the unit cap the next tick skips the tier
+        // interval its own platform started and buys the same platform type again.
+        [Test]
+        public void CapFlag_TheTickAfterTheUnitCapSelectsTheSamePlatformTierAgain()
+        {
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition =
+                CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                factionModel.CurrentLevel = 5;
+                var limits = new EnemyUnitLimitModel();
+                ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
+                ReserveDefensePlatform(factionModel, limits);
+                ReserveCaptureWings(factionModel, limits);
+                FillToTheUnitCap(factionModel, limits, reinforcementData);
+                var purchases = new RecordingPurchaseProcessor();
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, 1e7f,
+                    purchases, new OpenDefensePlacement(), UniformValueCatalog(definition), out _);
+
+                scheduler.Step(TICK_SECONDS);
+                DefendPlatformUnitRequest[] first = purchases.Purchases.OfType<DefendPlatformUnitRequest>().ToArray();
+                Assert.That(first.Length, Is.EqualTo(1), PurchaseIds(purchases));
+                Assert.That(factionModel.IsAtUnitCap, Is.True);
+
+                scheduler.Step(TICK_SECONDS);
+                DefendPlatformUnitRequest[] both = purchases.Purchases.OfType<DefendPlatformUnitRequest>().ToArray();
+                Assert.That(both.Length, Is.EqualTo(2), PurchaseIds(purchases));
+                Assert.That(both[1].Key, Is.EqualTo(first[0].Key));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        // The ally-siege gate reads last tick's cap flag: with a platform in progress it stays shut on the first tick at
+        // the unit cap (the main path still buys a platform) and opens on the next tick.
+        [Test]
+        public void CapFlag_TheAllySiegeGateOpensOnTheTickAfterTheUnitCap()
+        {
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition =
+                CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                factionModel.CurrentLevel = 5;
+                var limits = new EnemyUnitLimitModel();
+                ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
+                ReserveDefensePlatform(factionModel, limits);
+                ReserveCaptureWings(factionModel, limits);
+                FillToTheUnitCap(factionModel, limits, reinforcementData);
+                var purchases = new RecordingPurchaseProcessor { HasPlatformInProgress = true };
+                var placement = new CountingPlacement { HasAllySiegePosition = true };
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, 1e7f,
+                    purchases, placement, UniformValueCatalog(definition), out _);
+
+                scheduler.Step(TICK_SECONDS);
+                Assert.That(placement.AllySiegeSearches, Is.Zero);
+                Assert.That(factionModel.IsAtUnitCap, Is.True);
+                Assert.That(purchases.Purchases.OfType<DefendPlatformUnitRequest>().Count(), Is.EqualTo(1),
+                    PurchaseIds(purchases));
+
+                scheduler.Step(TICK_SECONDS);
+                Assert.That(placement.AllySiegeSearches, Is.GreaterThan(0));
+                Assert.That(purchases.Purchases.OfType<DefendPlatformUnitRequest>().Count(), Is.EqualTo(2),
+                    PurchaseIds(purchases));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        // An early return (here the patrol wing) skips the faction outputs and the defense reserve: they keep last
+        // tick's values.
+        [Test]
+        public void EarlyReturn_KeepsLastTicksFactionOutputsAndDefenseReserve()
+        {
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition =
+                CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                factionModel.CurrentLevel = 5;
+                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
+                var limits = new EnemyUnitLimitModel();
+                ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
+                ReserveDefensePlatform(factionModel, limits);
+                ReserveCaptureWings(factionModel, limits);
+                AdoptShips(limits, ShipType.Munificent, factionModel.ShipFactionData[ShipType.Munificent], 10);
+                var purchases = new RecordingPurchaseProcessor();
+                var squadrons = new PatrolWingCommander();
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, 1e7f,
+                    purchases, new OpenDefensePlacement(), UniformValueCatalog(definition),
+                    out EnemyProductionStrategy strategy, squadrons: squadrons);
+
+                scheduler.Step(TICK_SECONDS);
+                Assert.That(purchases.RequestCount, Is.GreaterThan(0));
+                float reserve = strategy.DefenseReserve;
+                Assert.That(reserve, Is.GreaterThan(0f), "A full tick sets the reserve to its purchase.");
+                // Values no full tick of this setup writes.
+                bool atCap = !factionModel.IsAtUnitCap;
+                bool surplus = !factionModel.HasAssaultSurplus;
+                factionModel.IsAtUnitCap = atCap;
+                factionModel.HasAssaultSurplus = surplus;
+                factionModel.SavedShipRoomNeeded = 7;
+                factionModel.SavedShipCapacity = 9;
+                factionModel.SavedShipMoneyNeeded = 11f;
+                factionModel.SavedShipPrice = 13f;
+                int before = purchases.RequestCount;
+                squadrons.NeedsPatrolWing = true;
+
+                scheduler.Step(TICK_SECONDS);
+
+                Assert.That(purchases.RequestCount, Is.EqualTo(before + 1), PurchaseIds(purchases));
+                Assert.That(purchases.LastRequest, Is.TypeOf<SquadronUnitRequest>());
+                Assert.That(factionModel.IsAtUnitCap, Is.EqualTo(atCap));
+                Assert.That(factionModel.HasAssaultSurplus, Is.EqualTo(surplus));
+                Assert.That(factionModel.SavedShipRoomNeeded, Is.EqualTo(7));
+                Assert.That(factionModel.SavedShipCapacity, Is.EqualTo(9));
+                Assert.That(factionModel.SavedShipMoneyNeeded, Is.EqualTo(11f));
+                Assert.That(factionModel.SavedShipPrice, Is.EqualTo(13f));
+                Assert.That(strategy.DefenseReserve, Is.EqualTo(reserve));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        // A paid second station with a free point is the tick's only purchase: it returns before any ship.
+        [Test]
+        public void SecondStation_IsBoughtBeforeAShipAndEndsTheTick()
+        {
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition =
+                CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                factionModel.CurrentLevel = 5;
+                Assume.That(factionModel.HasSecondStationLevel, "Level 5 unlocks the second station.");
+                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
+                var limits = new EnemyUnitLimitModel();
+                ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
+                ReserveDefensePlatform(factionModel, limits);
+                ReserveCaptureWings(factionModel, limits);
+                AdoptShips(limits, ShipType.Munificent, factionModel.ShipFactionData[ShipType.Munificent], 3);
+                var purchases = new RecordingPurchaseProcessor();
+                var placement = new CountingPlacement { HasDefensePosition = false, HasSecondStationPosition = true };
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, 1e7f,
+                    purchases, placement, UniformValueCatalog(definition), out _);
+
+                scheduler.Step(TICK_SECONDS);
+
+                Assert.That(purchases.RequestCount, Is.EqualTo(1), PurchaseIds(purchases));
+                Assert.That(purchases.LastRequest, Is.TypeOf<SecondStationUnitRequest>());
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        // A due second-station upgrade is the tick's only purchase: it returns before the ship a small fleet needs.
+        [Test]
+        public void SecondStationLevel_IsBoughtBeforeAShipAndEndsTheTick()
+        {
+            var reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.PatrolFrigate, ShipType.C9979);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                factionModel.CurrentLevel = 3;
+                factionModel.AdditionalStationsBuilt = 1;
+                var unitLimits = new EnemyUnitLimitModel();
+                foreach (KeyValuePair<MiningFacilityType, FactionData> mining in factionModel.MiningFactions)
+                {
+                    for (int i = 0; i < mining.Value.MaxCount; i++)
+                    {
+                        unitLimits.Adopt(UnitLimitKey.For<MiningFacilityUnitRequest>(mining.Key.ToString()),
+                            mining.Value.UnitCapacity);
+                    }
+                }
+
+                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), MAX_UNIT_CAPACITY);
+                var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, unitLimits, reinforcementData,
+                    1000000f, purchases, new StructurePlacementServiceStub(), UniformValueCatalog(definition), out _,
+                    secondStation: new SecondStationLevelModel { IsBuilt = true, CurrentLevel = 1 });
+
+                scheduler.Step(TICK_SECONDS);
+
+                Assert.That(purchases.RequestCount, Is.EqualTo(1), PurchaseIds(purchases));
+                Assert.That(purchases.LastRequest, Is.TypeOf<SecondStationLevelUnitRequest>());
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        // The second station's price is held before a ship the money pays: the tick reserves it and buys nothing.
+        [Test]
+        public void SecondStationReserve_IsHeldBeforeAPayableShip()
+        {
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                factionModel.CurrentLevel = 5;
+                Assume.That(factionModel.HasSecondStationLevel, "Level 5 unlocks the second station.");
+                int stationPrice = factionModel.SecondStationData.Price;
+                Assume.That(stationPrice, Is.GreaterThanOrEqualTo(8));
+                FactionData munificent = factionModel.ShipFactionData[ShipType.Munificent];
+                SetBackingField(munificent, nameof(FactionData.Price), stationPrice / 4);
+                SetBackingField(munificent, nameof(FactionData.AvailableLevel), 5);
+                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
+                var limits = new EnemyUnitLimitModel();
+                ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
+                ReserveDefensePlatform(factionModel, limits);
+                ReserveCaptureWings(factionModel, limits);
+                AdoptShips(limits, ShipType.Munificent, munificent, 3);
+                var purchases = new RecordingPurchaseProcessor();
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData,
+                    stationPrice - 1f, purchases, new StructurePlacementServiceStub(), UniformValueCatalog(definition),
+                    out EnemyProductionStrategy strategy);
+
+                scheduler.Step(TICK_SECONDS);
+
+                Assert.That(purchases.Purchases, Is.Empty, PurchaseIds(purchases));
+                Assert.That(strategy.DefenseReserve, Is.EqualTo((float)stationPrice));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        // One build at a time while a satellite or mine waits: active production holds the platform the ladder chose.
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Throttle_ActiveProductionHoldsAPlatformWhileASatelliteWaits(bool activeProduction)
+        {
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition =
+                CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                factionModel.CurrentLevel = 5;
+                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
+                var limits = new EnemyUnitLimitModel();
+                ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
+                ReserveDefensePlatform(factionModel, limits);
+                ReserveCaptureWings(factionModel, limits);
+                AdoptShips(limits, ShipType.Munificent, factionModel.ShipFactionData[ShipType.Munificent], 10);
+                var purchases = new RecordingPurchaseProcessor
+                {
+                    PriorityConstructionPending = true,
+                    HasActiveProduction = activeProduction
+                };
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, 1e7f,
+                    purchases, new OpenDefensePlacement(), UniformValueCatalog(definition), out _);
+
+                scheduler.Step(TICK_SECONDS);
+
+                Assert.That(purchases.Purchases.OfType<DefendPlatformUnitRequest>().Any(), Is.EqualTo(!activeProduction),
+                    PurchaseIds(purchases));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        // From level 4 a ship buy outside the fleet plan becomes an assault capital only while the main force's state
+        // prefers assault capitals (Consolidate here; RebuildFleet does not).
+        [TestCase(EnemyStrategicState.Consolidate, true)]
+        [TestCase(EnemyStrategicState.RebuildFleet, false)]
+        public void LevelFourCapitalOverride_OnlyWhileTheStatePrefersAssaultCapitals(EnemyStrategicState state,
+            bool buysCapital)
+        {
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition =
+                CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            FactionData cruiser = definition.Ships[ShipType.Munificent];
+            FactionData capital = definition.Ships[ShipType.Recusant];
+            SetBackingField(cruiser, nameof(FactionData.AvailableLevel), 4);
+            SetBackingField(capital, nameof(FactionData.AvailableLevel), 5);
+            SetBackingField(cruiser, nameof(FactionData.BuildTime), 20);
+            SetBackingField(capital, nameof(FactionData.BuildTime), 30);
+            SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                factionModel.CurrentLevel = 5;
+                var limits = new EnemyUnitLimitModel();
+                ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
+                ReserveDefensePlatform(factionModel, limits);
+                ReserveCaptureWings(factionModel, limits);
+                // Three capitals already stand, so the balance choice is the cruiser.
+                AdoptShips(limits, ShipType.Recusant, capital, 3);
+                var purchases = new RecordingPurchaseProcessor();
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, 1e6f,
+                    purchases, new StructurePlacementServiceStub(), RoleCatalog(definition, UnitRole.None), out _,
+                    stateProvider: new StateProviderStub { CurrentState = state });
+
+                scheduler.Step(TICK_SECONDS);
+
+                ShipUnitRequest[] ships = purchases.Purchases.OfType<ShipUnitRequest>().ToArray();
+                if (buysCapital)
+                {
+                    Assert.That(ships.FirstOrDefault()?.Key, Is.EqualTo(ShipType.Recusant), PurchaseIds(purchases));
+                }
+                else
+                {
+                    Assert.That(ships.Any(ship => ship.Key == ShipType.Recusant), Is.False, PurchaseIds(purchases));
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        // Surplus money buys extra ships in the same tick; a purchase that spends nothing ends the loop (the money stub
+        // never drops), so money of four prices buys one extra ship and money of one and a half buys none.
+        [TestCase(4f, 2)]
+        [TestCase(1.5f, 1)]
+        public void SurplusShips_StopWhenAPurchaseSpendsNothing(float pricesOfMoney, int expectedShips)
+        {
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Recusant);
+            SetBackingField(definition.Ships[ShipType.Recusant], nameof(FactionData.AvailableLevel), 4);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                factionModel.CurrentLevel = 5;
+                Assume.That(factionModel.HasSurplusShipLevel, "Level 5 buys surplus ships.");
+                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
+                var limits = new EnemyUnitLimitModel();
+                ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
+                ReserveDefensePlatform(factionModel, limits);
+                ReserveCaptureWings(factionModel, limits);
+                var purchases = new RecordingPurchaseProcessor();
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData,
+                    definition.Ships[ShipType.Recusant].Price * pricesOfMoney, purchases,
+                    new StructurePlacementServiceStub(), UniformValueCatalog(definition, ShipClass.Capital), out _);
+
+                scheduler.Step(TICK_SECONDS);
+
+                Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Count(), Is.EqualTo(expectedShips),
+                    PurchaseIds(purchases));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        // The parallel interceptor pays only from the money left after the mandatory bill; a missing miner is part of it.
+        [TestCase(true)]
+        [TestCase(false)]
+        public void ParallelInterceptor_LeavesTheMissingMinersPrice(bool moneyForBoth)
+        {
+            var reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.PatrolFrigate, ShipType.C9979);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                // The two cheapest level-1 wings: the cheaper one is the fighter, the dearer one the interceptor.
+                List<KeyValuePair<SquadronType, FactionData>> wings = factionModel.SquadronFactionData
+                    .Where(wing => wing.Value.AvailableLevel <= 1).OrderBy(wing => wing.Value.Price).Take(2).ToList();
+                Assume.That(wings.Count, Is.EqualTo(2));
+                Assume.That(wings[1].Value.Price, Is.GreaterThan(wings[0].Value.Price));
+                UnitCombatProfileCatalog catalog = UniformValueCatalog(definition, ShipClass.Corvette);
+                var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
+                    .GetField("_profiles", PRIVATE_INSTANCE).GetValue(catalog);
+                foreach (SquadronType squadron in definition.Squadrons.Keys)
+                {
+                    ShipClass wingClass = squadron == wings[0].Key ? ShipClass.Fighter
+                        : squadron == wings[1].Key ? ShipClass.Interceptor : ShipClass.Bomber;
+                    profiles[UnitTypeId.Squadron(squadron)] = new UnitCombatProfile(wingClass, 100f, 0f,
+                        new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots],
+                        new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
+                }
+
+                // Every level-1 miner stands but one of the cheapest type.
+                List<KeyValuePair<MiningFacilityType, FactionData>> available = factionModel.MiningFactions
+                    .Where(mining => mining.Value.AvailableLevel <= factionModel.CurrentLevel).ToList();
+                KeyValuePair<MiningFacilityType, FactionData> missing = available.OrderBy(mining => mining.Value.Price).First();
+                var unitLimits = new EnemyUnitLimitModel();
+                foreach (KeyValuePair<MiningFacilityType, FactionData> mining in available)
+                {
+                    int standing = mining.Key == missing.Key ? mining.Value.MaxCount - 1 : mining.Value.MaxCount;
+                    for (int i = 0; i < standing; i++)
+                    {
+                        unitLimits.Adopt(UnitLimitKey.For<MiningFacilityUnitRequest>(mining.Key.ToString()),
+                            mining.Value.UnitCapacity);
+                    }
+                }
+
+                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), MAX_UNIT_CAPACITY);
+                // The station upgrade is already building, so the miner is the tick's purchase.
+                var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
+                float money = missing.Value.Price + wings[1].Value.Price - (moneyForBoth ? 0f : 1f);
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, unitLimits, reinforcementData,
+                    money, purchases, new StructurePlacementServiceStub(), catalog, out _);
+
+                scheduler.Step(TICK_SECONDS);
+
+                Assert.That(purchases.Purchases.OfType<MiningFacilityUnitRequest>().Any(), Is.True, PurchaseIds(purchases));
+                Assert.That(purchases.Purchases.OfType<SquadronUnitRequest>().Any(wing => wing.Key == wings[1].Key),
+                    Is.EqualTo(moneyForBoth), PurchaseIds(purchases));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        /// <summary>Builds and starts a strategy; each <c>scheduler.Step(TICK_SECONDS)</c> runs one evaluation.</summary>
+        private static EnemyAiScheduler StartStrategy(FactionDefinition definition, EnemyFactionModel factionModel,
+            EnemyUnitLimitModel limits, ReinforcementData reinforcementData, float money,
+            RecordingPurchaseProcessor purchases, IEnemyStructurePlacementService placement,
+            UnitCombatProfileCatalog catalog, out EnemyProductionStrategy strategy,
+            StateProviderStub stateProvider = null, IEnemySquadronCommander squadrons = null,
+            EnemyFleetPlanModel fleetPlan = null, IncomeRateStub incomeRate = null,
+            SecondStationLevelModel secondStation = null)
+        {
+            var entities = new EntityLocator();
+            var scheduler = new EnemyAiScheduler(new ReplayNotifier<BattleState>(BattleState.Running));
+            scheduler.Initialize();
+            strategy = new EnemyProductionStrategy(
+                factionModel: factionModel,
+                research: CreateCompletedResearch(definition),
+                purchaseProcessor: purchases,
+                requestFactory: new UnitRequestFactory(),
+                economyModel: new EconomyModelStub(money),
+                stateProvider: stateProvider ?? new StateProviderStub(),
+                decisionModel: new EnemyProductionDecisionModel(),
+                unitLimitModel: limits,
+                reinforcementData: reinforcementData,
+                enemyStructurePlacementService: placement,
+                productionAccess: new OperationalProductionAccess(),
+                // No hostile is known, so the fleet wins its matchup.
+                forceBuilder: new ForceCompositionBuilder(entities,
+                    new UnitCombatProfileCatalog(null, null, null, null), new AiWorldSnapshot(entities)),
+                profileCatalog: catalog,
+                counterModel: new EnemyCounterProductionModel(new NeutralShipClassMatchups()),
+                intelRegistry: new TeamIntelRegistry(),
+                owner: TestPlayers.CreateDuel(EnemyAiDifficulty.UltraHard).Get(TestPlayers.Enemy),
+                stationPressure: new EnemyStationPressureTracker(),
+                scheduler: scheduler,
+                squadrons: squadrons ?? new NoPatrolSquadronCommander(),
+                secondStation: secondStation ?? new SecondStationLevelModel(),
+                fleetPlan: fleetPlan ?? NoFleetPlan(),
+                incomeRate: incomeRate ?? new IncomeRateStub());
+            strategy.Start();
+            return scheduler;
+        }
+
+        /// <summary>
+        /// Ten Munificents, then a wing that closes the gap: the used capacity is exactly the purchase limit (the fleet
+        /// cap × the main and reserve fleets), so no ship or wing fits.
+        /// </summary>
+        private static void FillToTheUnitCap(EnemyFactionModel factionModel, EnemyUnitLimitModel limits,
+            ReinforcementData reinforcementData)
+        {
+            AdoptShips(limits, ShipType.Munificent, factionModel.ShipFactionData[ShipType.Munificent], 10);
+            const int FLEETS = 1 + EnemyPurchaseMath.RESERVE_FLEETS;
+            if (limits.CurrentUnitCapacity % FLEETS != 0)
+            {
+                int gap = FLEETS - limits.CurrentUnitCapacity % FLEETS;
+                KeyValuePair<SquadronType, FactionData> padding = factionModel.SquadronFactionData
+                    .FirstOrDefault(wing => wing.Value.UnitCapacity % FLEETS == gap % FLEETS);
+                Assert.That(padding.Value, Is.Not.Null, "A wing whose capacity closes the gap to the limit.");
+                limits.Adopt(UnitLimitKey.For<SquadronUnitRequest>(padding.Key.ToString()), padding.Value.UnitCapacity);
+            }
+
+            Assert.That(limits.CurrentUnitCapacity % FLEETS, Is.Zero);
+            SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity),
+                limits.CurrentUnitCapacity / FLEETS);
+        }
+
+        private static void AdoptShips(EnemyUnitLimitModel limits, ShipType ship, FactionData data, int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                limits.Adopt(UnitLimitKey.For<ShipUnitRequest>(ship.ToString()), data.UnitCapacity);
+            }
+        }
+
+        private static string PurchaseIds(RecordingPurchaseProcessor purchases) =>
+            string.Join(", ", purchases.Purchases.Select(purchase => purchase.Id));
+
         private static FactionDefinition CopyDefinition(FactionType factionType, params ShipType[] ships)
         {
             FactionDefinition definition =
@@ -1973,8 +2588,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             public int ActiveShipCount { get; set; } = 1;
             public bool HoldsZoneUnderAttack { get; set; }
-            public EnemyStrategicState CurrentState =>
-                EnemyStrategicState.RebuildFleet;
+            public EnemyStrategicState CurrentState { get; set; } = EnemyStrategicState.RebuildFleet;
 
             public bool TryGetReinforcementRally(out Vector3 rally, out bool defendHome)
             {
@@ -2054,6 +2668,92 @@ namespace EmpireAtWar.Tests.Editor
             public void Reset() { }
         }
 
+        /// <summary>Every structure search finds a point; the test switches defense, ally-siege and second-station points.</summary>
+        private sealed class CountingPlacement : IEnemyStructurePlacementService
+        {
+            public bool IsRecovering => false;
+            public bool HasDefensePosition { get; set; } = true;
+            public bool HasAllySiegePosition { get; set; }
+            public bool HasSecondStationPosition { get; set; }
+            public int AllySiegeSearches { get; private set; }
+
+            public bool TryGetDefensePosition(bool allowExtra, bool firstOnly, bool bigPlatform, out Vector3 position)
+            {
+                position = Vector3.zero;
+                return HasDefensePosition;
+            }
+
+            public bool TryGetAllySiegePlatformPosition(bool repair, out Vector3 position)
+            {
+                AllySiegeSearches++;
+                position = Vector3.zero;
+                return HasAllySiegePosition;
+            }
+
+            public bool TryGetSecondStationPosition(out Vector3 position)
+            {
+                position = Vector3.zero;
+                return HasSecondStationPosition;
+            }
+
+            public bool TryGetPosition(out Vector3 position)
+            {
+                position = Vector3.zero;
+                return true;
+            }
+
+            public bool TryGetScoutTarget(out Vector3 position)
+            {
+                position = default;
+                return false;
+            }
+
+            public void RecordPlacement(string request, Vector3 position) { }
+            public void RecordDeferred(string request, float refund) { }
+            public void RecordStationBuilt(Vector3 position) { }
+            public void RecordDestroyedPosition(Vector3 position) { }
+            public void Reset() { }
+        }
+
+        /// <summary>Wing commander stand-in that asks for a patrol wing while <see cref="NeedsPatrolWing"/> is set.</summary>
+        private sealed class PatrolWingCommander : IEnemySquadronCommander
+        {
+            public bool NeedsPatrolWing { get; set; }
+
+            public void SetStationDefense(Vector3? position) { }
+
+            public void SetZoneScoutTarget(Vector3? target) { }
+
+            public void Command(ISquadronFacade squadron, SquadronType squadronType) { }
+
+            public void SetOuterWingCount(int count) { }
+
+            public void SetWingPatrol(bool enabled) { }
+
+            public bool TryGetSpawnBeacon(out Vector3 position)
+            {
+                position = default;
+                return false;
+            }
+
+            public bool SetPathfinderTask(Vector3? task) => false;
+
+            public bool TryUsePathfinderShip(IShipEntity ship, out Vector3 staging)
+            {
+                staging = default;
+                return false;
+            }
+
+            public void ReleasePathfinderShip(string reason) { }
+
+            public bool TryGetPathfinder(out Vector3 position, out Vector3 task)
+            {
+                position = default;
+                task = default;
+                return false;
+            }
+        }
+
         private sealed class OperationalProductionAccess : IProductionAccess
         {
             public PlayerId ProductionHost => TestPlayers.Enemy;
@@ -2079,6 +2779,7 @@ namespace EmpireAtWar.Tests.Editor
             public bool IsUpgradingStation { get; set; }
             public bool PriorityConstructionPending { get; set; }
             public bool HasPlatformInProgress { get; set; }
+            public bool HasActiveProduction { get; set; }
 
             /// <summary>Request IDs reported as still in production.</summary>
             public HashSet<string> RunningBuilds { get; } = new HashSet<string>();
