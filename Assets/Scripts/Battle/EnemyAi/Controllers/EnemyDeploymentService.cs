@@ -59,6 +59,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private int _waveShips;
         private Vector3? _flankWavePoint;
         private Vector3 _flankEnemyCenter;
+        private readonly ForceComposition _flankWaveForce = new ForceComposition();
         // Ships placed this tick are anchors for the next ship before the world snapshot sees them.
         private readonly List<Vector3> _landedShips = new List<Vector3>();
         private readonly HashSet<ShipUnitRequest> _capacityHeld = new HashSet<ShipUnitRequest>();
@@ -137,13 +138,16 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>
-        /// Starts a deployment tick: no ship landed yet and no flank point chosen; <paramref name="readyShips"/> finished
-        /// ships may land in it (<see cref="TryFlankWave"/>).
+        /// Starts a deployment tick: no ship landed yet and no flank point chosen; <paramref name="readyShips"/> may land
+        /// in it and make up this tick's flank wave (<see cref="TryFlankWave"/>).
         /// </summary>
-        internal void BeginDeploymentTick(int readyShips)
+        internal void BeginDeploymentTick(IReadOnlyList<ShipUnitRequest> readyShips)
         {
             _landedShips.Clear();
-            _waveShips = readyShips;
+            _waveShips = readyShips.Count;
+            _flankWaveForce.Clear();
+            for (int i = 0; i < readyShips.Count; i++)
+                _flankWaveForce.AddNew(_profiles.Get(UnitTypeId.Ship(readyShips[i].Key)), true);
             _flankWavePoint = null;
         }
 
@@ -365,6 +369,24 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             // Tier A: full safety filter (rear ring search with IsSafe + CanSpawnShip, or normal rally/default).
             tier = "A";
+            // User 2026-12-07: anchors and line ships land in front of the besieged station, between it and the
+            // attackers; carriers, artillery and other weak ships land behind it, beside a repair source if one stands.
+            if (useRearAnchor)
+            {
+                bool backLine = IsBackLine(shipType);
+                if (!backLine && _shipSpawnPoints.TryGetFrontDefenseSpawnPosition(home, shipType, anchor,
+                        _defenseDeploymentThreats, out position))
+                {
+                    tier = "A-front";
+                    return true;
+                }
+                if (backLine && _shipSpawnPoints.TryGetRepairCoverSpawnPosition(home, shipType, anchor,
+                        _defenseDeploymentThreats, out position))
+                {
+                    tier = "A-repair";
+                    return true;
+                }
+            }
             bool found = useRearAnchor
                 ? _shipSpawnPoints.TryGetRearSpawnPosition(home, shipType, anchor, _defenseDeploymentThreats,
                     requireThreatSafety: true, out position)
@@ -446,9 +468,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>
         /// Flank landing (user 2026-12-07): with the team fighting near the task, new ships land on the enemy's side at
         /// the fighters' range. A flank is a small armada, not one ship behind the enemy: only a wave of
-        /// <see cref="EnemyDeploymentRules.FLANK_MIN_WAVE"/> ships landing this tick flanks, only while the local fight
-        /// is not lost (battle 20261207_125225: losing Rebels lost 10 of 16 single flank landings within 60 s), and
-        /// every later ship of the wave lands beside the first one's flank point.
+        /// at least <see cref="EnemyDeploymentRules.FLANK_MIN_WAVE"/> ships landing this tick that the hostiles there need
+        /// <see cref="EnemyDeploymentRules.FLANK_HOLD_SECONDS"/> to destroy flanks, only while the local fight is not
+        /// lost (battle 20261207_125225: losing Rebels lost 10 of 16 single flank landings within 60 s), and every later
+        /// ship of the wave lands beside the first one's flank point.
         /// </summary>
         private bool TryFlankWave(PlayerId home, ShipUnitRequest ship, Vector3 task, out Vector3 position)
         {
@@ -464,9 +487,19 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             else
             {
-                found = _forwardAnchors.CollectFlank(task, _flankFighters, out _flankEnemyCenter) &&
-                        _shipSpawnPoints.TryGetFlankSpawnPosition(home, ship.Key, _flankFighters, _flankEnemyCenter,
-                            out position);
+                if (!_forwardAnchors.CollectFlank(task, _flankFighters, out _flankEnemyCenter)) return false;
+                // User 2026-12-07: the wave is sized against the fleet it flanks, not by a fixed count: it must
+                // outlast the known hostiles there for FLANK_HOLD_SECONDS while the front engages them.
+                float hold = _aiState.GetFlankWaveHoldSeconds(_flankWaveForce, _flankEnemyCenter);
+                if (hold < EnemyDeploymentRules.FLANK_HOLD_SECONDS)
+                {
+                    _waveShips = 0;
+                    EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "flankRejected", FormattableString.Invariant(
+                        $"wave={_flankWaveForce.UnitCount};holdSeconds={hold:F1};enemyAt=({_flankEnemyCenter.x:F0} {_flankEnemyCenter.z:F0})"));
+                    return false;
+                }
+                found = _shipSpawnPoints.TryGetFlankSpawnPosition(home, ship.Key, _flankFighters, _flankEnemyCenter,
+                    out position);
                 if (found) _flankWavePoint = position;
             }
             if (!found) return false;
@@ -474,6 +507,12 @@ namespace EmpireAtWar.Battle.EnemyAi
                 $"unit={ship.Id};units={_flankFighters.Count};wave={_waveShips};found=True;anchor=flank;enemyAt=({_flankEnemyCenter.x:F0} {_flankEnemyCenter.z:F0})"));
             return true;
         }
+
+        private const UnitRole BACK_LINE_ROLES = UnitRole.Carrier | UnitRole.Artillery | UnitRole.Fragile | UnitRole.Support;
+
+        /// <summary>Carriers, artillery, fragile and support ships fight from behind a defended station.</summary>
+        private bool IsBackLine(ShipType shipType) =>
+            (_profiles.Get(UnitTypeId.Ship(shipType)).Roles & BACK_LINE_ROLES) != 0;
 
         // Assault capitals unlock at level 4; the class is read only for those.
         private bool IsAssaultCapital(ShipUnitRequest ship) => ship.FactionData.AvailableLevel >= 4 &&

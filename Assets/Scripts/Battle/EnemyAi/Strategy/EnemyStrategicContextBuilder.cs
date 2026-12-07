@@ -208,6 +208,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly ForceComposition _rememberedFleetForce = new ForceComposition();
         private readonly ForceComposition _baseThreatForce = new ForceComposition();
         private readonly ForceComposition _stationDefenders = new ForceComposition();
+        private readonly ForceComposition _flankHostiles = new ForceComposition();
         private readonly ForceComposition _fleetForce = new ForceComposition();
         private readonly ForceComposition _outmatchingArmada = new ForceComposition();
         private Predicate<HostileSighting> _includeStationThreat;
@@ -524,6 +525,17 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// Copies the armada that threatens a team asset and outmatches the whole own fleet with the available allied
         /// main forces, while no team station is under pressure; false when there is none. Production answers it.
         /// </summary>
+        /// <summary>
+        /// Seconds the known hostiles within <see cref="EnemyForwardSpawnAnchors.FLANK_FIGHT_RADIUS"/> of
+        /// <paramref name="enemyCenter"/> (ships, structures, stations) need to destroy <paramref name="wave"/>.
+        /// </summary>
+        public float GetFlankWaveHoldSeconds(ForceComposition wave, Vector3 enemyCenter)
+        {
+            _teamPicture.EnsureRefreshed(BattleClock.CurrentElapsed);
+            _nearby.BuildHostilesNear(_flankHostiles, enemyCenter, EnemyForwardSpawnAnchors.FLANK_FIGHT_RADIUS);
+            return _flankHostiles.IsEmpty ? float.PositiveInfinity : CombatMatchup.TimeToDestroy(_flankHostiles, wave);
+        }
+
         public bool TryCopyOutmatchingArmada(ForceComposition armada)
         {
             if (_outmatchingArmada.IsEmpty) return false;

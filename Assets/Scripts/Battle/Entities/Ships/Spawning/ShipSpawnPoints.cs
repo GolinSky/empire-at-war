@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Flow;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using UnityEngine;
@@ -18,6 +19,10 @@ namespace EmpireAtWar.Battle.Entities.Ships
         /// <summary>A forward landing blocks its point this long; the hyperspace jump lasts well under it.</summary>
         public const float FORWARD_LANDING_SECONDS = 2f;
         private static readonly float[] REAR_RING_SCALES = { 1f, 1.5f, 2f, 3f };
+        /// <summary>A front-line defense landing stands at most this share of the way from the station to the attackers.</summary>
+        private const float FRONT_MAX_SHARE = 0.45f;
+        /// <summary>Half the arc around the attackers' bearing a front-line defense landing may use (40°).</summary>
+        private const float FRONT_HALF_ARC = 40f * Mathf.Deg2Rad;
 
         private readonly IReinforcementZoneSource _zoneSource;
         private readonly IReinforcementZonesSystem _zones;
@@ -279,6 +284,88 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 if (found) return true;
             }
 
+            return false;
+        }
+
+
+        /// <summary>
+        /// Anchors and line ships of a besieged station land in front of it (user 2026-12-07: capitals spawned behind
+        /// the station lost time moving to the fight): within <see cref="FRONT_HALF_ARC"/> of the attackers' bearing,
+        /// at most <see cref="FRONT_MAX_SHARE"/> of the way to their center, so nearer the station than the attackers.
+        /// The normal spawn rule first, then the station-defense rule.
+        /// </summary>
+        public bool TryGetFrontDefenseSpawnPosition(PlayerId owner, ShipType shipType, Vector3 anchor,
+            PlacementThreatSnapshot threats, out Vector3 position)
+        {
+            position = default;
+            float maxRadius = _data.HomeAreaRadius * REAR_RING_SCALES[REAR_RING_SCALES.Length - 1];
+            var centroid = threats.GetLocalCentroid(anchor.x, anchor.z, maxRadius);
+            Vector2 towardThreat = new Vector2(centroid.X - anchor.x, centroid.Z - anchor.z);
+            float threatDistance = towardThreat.magnitude;
+            if (threatDistance < 1f) return false;
+            float threatAngle = Mathf.Atan2(towardThreat.y, towardThreat.x);
+            float maxFront = Mathf.Min(threatDistance * FRONT_MAX_SHARE, maxRadius);
+            float minFront = Mathf.Min(_data.HomeAreaRadius * 0.5f, maxFront);
+            Vector2 threat = new Vector2(centroid.X, centroid.Z);
+            Vector2 station = new Vector2(anchor.x, anchor.z);
+            for (int pass = 0; pass < 2; pass++)
+            {
+                for (int attempt = 0; attempt < REAR_SECTOR_ATTEMPTS * 2; attempt++)
+                {
+                    float distance = Random.Range(minFront, maxFront);
+                    float angle = threatAngle + Random.Range(-FRONT_HALF_ARC, FRONT_HALF_ARC);
+                    var candidate = new Vector3(anchor.x + Mathf.Cos(angle) * distance, 0f,
+                        anchor.z + Mathf.Sin(angle) * distance);
+                    Vector2 point = new Vector2(candidate.x, candidate.z);
+                    if ((point - threat).sqrMagnitude <= (point - station).sqrMagnitude) continue;
+                    if (pass == 0
+                            ? !_spawnRule.CanSpawnShip(owner, shipType, candidate)
+                            : !_spawnRule.CanLaunchStationDefenseShip(owner, shipType, candidate)) continue;
+                    position = candidate;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Carriers, artillery and other weak ships of a besieged station land behind it beside an allied repair source
+        /// (repair platform or satellite) that is farther from the attackers than the station, inside 80% of its repair
+        /// radius, on threat-safe points the normal spawn rule allows.
+        /// </summary>
+        public bool TryGetRepairCoverSpawnPosition(PlayerId owner, ShipType shipType, Vector3 anchor,
+            PlacementThreatSnapshot threats, out Vector3 position)
+        {
+            position = default;
+            float maxRadius = _data.HomeAreaRadius * REAR_RING_SCALES[REAR_RING_SCALES.Length - 1];
+            var centroid = threats.GetLocalCentroid(anchor.x, anchor.z, maxRadius);
+            Vector2 threat = new Vector2(centroid.X, centroid.Z);
+            Vector2 station = new Vector2(anchor.x, anchor.z);
+            bool hasThreat = (threat - station).sqrMagnitude > 1f;
+            float stationThreatSq = (threat - station).sqrMagnitude;
+            foreach (IEntity entity in _entities.Entities)
+            {
+                if (!_relations.IsAllied(entity.Owner, owner) || entity.Status.IsDestroyed ||
+                    !entity.TryGetFacade(out IRepairSourceFacade repair) || !repair.CanRepair) continue;
+                Vector2 source = new Vector2(repair.Position.x, repair.Position.z);
+                if ((source - station).sqrMagnitude > maxRadius * maxRadius ||
+                    hasThreat && (source - threat).sqrMagnitude < stationThreatSq) continue;
+                float reach = repair.Profile.Radius * 0.8f;
+                float away = hasThreat ? Mathf.Atan2(source.y - threat.y, source.x - threat.x) : 0f;
+                for (int attempt = 0; attempt < REAR_SECTOR_ATTEMPTS; attempt++)
+                {
+                    float distance = Mathf.Sqrt(Random.value) * reach;
+                    float angle = hasThreat
+                        ? away + Random.Range(-Mathf.PI * 0.5f, Mathf.PI * 0.5f)
+                        : Random.Range(-Mathf.PI, Mathf.PI);
+                    var candidate = new Vector3(source.x + Mathf.Cos(angle) * distance, 0f,
+                        source.y + Mathf.Sin(angle) * distance);
+                    if (!threats.IsSafe(candidate.x, candidate.z, 0f) ||
+                        !_spawnRule.CanSpawnShip(owner, shipType, candidate)) continue;
+                    position = candidate;
+                    return true;
+                }
+            }
             return false;
         }
 

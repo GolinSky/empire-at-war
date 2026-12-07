@@ -46,6 +46,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly Action<IReadOnlyList<UnitRequest>> _deployDefenseWave;
         private readonly HashSet<string> _busyPipelines = new HashSet<string>();
         private readonly List<ShipUnitRequest> _refundOrder = new List<ShipUnitRequest>();
+        private readonly List<ShipUnitRequest> _readyShips = new List<ShipUnitRequest>();
         private float _stationTelemetryAt;
         private float _reserveFullAt = float.NegativeInfinity;
         private float _assaultWavePlanUntil;
@@ -369,7 +370,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             int minimumGroup = EnemyDeploymentRules.GetMinimumGroup(holdReserve, landingOpeningFleet, defendHome);
             bool allowLoneUnit = assault || !defendHome &&
                                  _unitLimitModel.CurrentUnitCapacity >= _reinforcementData.MaxUnitCapacity;
-            _deployment.BeginDeploymentTick(CountShipsReadyBy(deltaTime));
+            _deployment.BeginDeploymentTick(CollectShipsReadyBy(deltaTime));
             _builds.Advance(deltaTime, _executeBuild, minimumGroup,
                 EnemyDeploymentRules.GetGroupWaitSeconds(allowLoneUnit),
                 batchDeploymentRetries: defendHome,
@@ -420,15 +421,15 @@ namespace EmpireAtWar.Battle.EnemyAi
                 $"needed={needed};freed={freed};ships={refunded};money={_economyModel.Money:F0}"));
         }
 
-        /// <summary>Finished ships that may land within <paramref name="deltaTime"/>: the size of this tick's wave.</summary>
-        private int CountShipsReadyBy(float deltaTime)
+        /// <summary>Finished ships that may land within <paramref name="deltaTime"/>: this tick's wave.</summary>
+        private List<ShipUnitRequest> CollectShipsReadyBy(float deltaTime)
         {
-            int ready = 0;
+            _readyShips.Clear();
             IReadOnlyList<EnemyPendingBuild> builds = _builds.Builds;
             for (int i = 0; i < builds.Count; i++)
-                if (builds[i].Request is ShipUnitRequest && builds[i].TimeLeft <= deltaTime &&
-                    builds[i].DeploymentRetryIn <= deltaTime) ready++;
-            return ready;
+                if (builds[i].Request is ShipUnitRequest ship && builds[i].TimeLeft <= deltaTime &&
+                    builds[i].DeploymentRetryIn <= deltaTime) _readyShips.Add(ship);
+            return _readyShips;
         }
 
         // Loops instead of LINQ: AdvanceBuilds runs every AI tick.

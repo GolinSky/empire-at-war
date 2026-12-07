@@ -35,6 +35,28 @@ namespace EmpireAtWar.Battle.Entities.Ships
             return false;
         }
 
+        /// <summary>
+        /// Station defense, front line (user 2026-12-07): a point between the besieged station
+        /// (<paramref name="anchor"/>) and the attackers' center, nearer the station than the attackers.
+        /// </summary>
+        bool TryGetFrontDefenseSpawnPosition(PlayerId owner, ShipType shipType, Vector3 anchor,
+            PlacementThreatSnapshot threats, out Vector3 position)
+        {
+            position = default;
+            return false;
+        }
+
+        /// <summary>
+        /// Station defense, back line (user 2026-12-07): a threat-safe point beside an allied repair platform or
+        /// satellite behind the besieged station (<paramref name="anchor"/>), inside its repair radius.
+        /// </summary>
+        bool TryGetRepairCoverSpawnPosition(PlayerId owner, ShipType shipType, Vector3 anchor,
+            PlacementThreatSnapshot threats, out Vector3 position)
+        {
+            position = default;
+            return false;
+        }
+
         /// <summary>Planar hull radius, for deploying small ships first.</summary>
         float GetHullRadius(ShipType shipType);
 

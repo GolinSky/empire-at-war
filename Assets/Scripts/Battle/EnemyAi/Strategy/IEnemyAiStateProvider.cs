@@ -23,6 +23,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         bool IsFightingUnequal => false;
         /// <summary>The main force's local fight rates below even: a flank wave lands behind own ships instead.</summary>
         bool IsLocalFightLost => false;
+        /// <summary>Seconds the known hostiles around <paramref name="enemyCenter"/> need to destroy a flank wave.</summary>
+        float GetFlankWaveHoldSeconds(ForceComposition wave, Vector3 enemyCenter) => 0f;
         /// <summary>
         /// Copies the hostile armada that threatens a team asset and outmatches the team's fleet while no team station is
         /// under pressure; false when there is none.

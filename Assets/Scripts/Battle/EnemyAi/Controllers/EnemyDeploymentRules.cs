@@ -11,8 +11,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal const float LONE_REINFORCEMENT_WAIT_SECONDS = 12f;
         internal const int MINIMUM_DEFENSE_WAVE = 2;
         internal const int MINIMUM_REINFORCEMENT_WAVE = 3;
-        /// <summary>Ships landing in one tick that make a flank wave (user 2026-12-07: a small armada, not one ship).</summary>
-        internal const int FLANK_MIN_WAVE = 3;
+        /// <summary>Fewest ships landing in one tick that may flank (user 2026-12-07: a small armada, not one ship).</summary>
+        internal const int FLANK_MIN_WAVE = 2;
+        /// <summary>
+        /// A flank wave lands only when the known hostiles near the fight need at least this long to destroy it: its
+        /// size and quality follow the fleet it flanks.
+        /// </summary>
+        internal const float FLANK_HOLD_SECONDS = 20f;
         internal const float ASSAULT_WAVE_INTERVAL = 30f;
         internal const float STATION_PLACEMENT_RETRY_SECONDS = 10f;
         internal const float STRUCTURE_PLACEMENT_RETRY_SECONDS = 5f;
