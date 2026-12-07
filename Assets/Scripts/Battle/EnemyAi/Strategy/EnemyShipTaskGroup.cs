@@ -28,6 +28,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private int _reportedOrders;
         // The team request answered last cycle (shipLost telemetry): none, allyDefense, intercept or hold.
         private string _answer = "none";
+        private EnemyGroupRole _role;
         /// <summary>Stable id of this group for its whole life, also across an empty cycle (W49, W57).</summary>
         public int Id => _groupId;
         public List<IShipEntity> Ships { get; } = new();
@@ -37,7 +38,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>Hit-and-run cycle of the group's strike ships against a hostile big ship.</summary>
         public EnemyStrikeCycleAssessor StrikeCycle { get; }
         public bool IsCaptureDetachment { get; }
-        public bool IsMainForce { get; set; }
+        public bool IsMainForce { get; }
         public EnemyStrategicContext Context { get; private set; }
         public EnemyStrategicDecision Decision { get; private set; }
         public bool HasMarkerRequest { get; private set; }
@@ -52,19 +53,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         public PlayerId AllyDefenseRequester { get; private set; }
         public float RecoveryStartedAt { get; private set; } = -1f;
         public float NoViableCaptureSince { get; internal set; } = -1f;
-        /// <summary>A station was lost: only defend or gather until the turtle time ends (no raid, capture or move out).</summary>
-        public bool Turtle { get; set; }
-        /// <summary>
-        /// W48 last stand: the whole fleet gathers at one team station and only defends it, guards it or fights what is
-        /// in front of it; no capture, raid, hunt, assault or answered request.
-        /// </summary>
-        public bool LastStand { get; set; }
-
         public EnemyShipTaskGroup(int id, EnemyStrategicContextBuilder contextBuilder,
             EnemyStrategicDecisionModel decisionModel, EnemyTaskForceExecutor executor,
-            EnemyStrikeCycleAssessor strikeCycle, bool isCaptureDetachment = false, bool unbuiltMinesOnly = false)
+            EnemyStrikeCycleAssessor strikeCycle, bool isCaptureDetachment = false, bool unbuiltMinesOnly = false,
+            bool isMainForce = false)
         {
             _groupId = id;
+            IsMainForce = isMainForce;
             StrikeCycle = strikeCycle;
             ContextBuilder = contextBuilder;
             DecisionModel = decisionModel;
@@ -73,8 +68,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             _unbuiltMinesOnly = unbuiltMinesOnly;
         }
 
-        public void Evaluate(ISet<string> reservedObjectives, float now)
+        public void Evaluate(ISet<string> reservedObjectives, float now, EnemyGroupRole role)
         {
+            _role = role;
             EnemyGroupCycleInput cycle = new EnemyGroupCycleInput(_groupId, Executor.Body, StrikeCycle.Strikers,
                 assaultUnderWay: _hasDecision && Decision.State == EnemyStrategicState.AssaultBase);
             Context = ContextBuilder.Build(Ships, reservedObjectives, preferStrategicObjectives: IsMainForce,
@@ -117,14 +113,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 AllyDefenseRequester = request.Sender;
             }
-            if (Turtle && next.State is not (EnemyStrategicState.DefendBase or EnemyStrategicState.Hold or
+            if (_role.IsTurtle && next.State is not (EnemyStrategicState.DefendBase or EnemyStrategicState.Hold or
                     EnemyStrategicState.RebuildFleet or EnemyStrategicState.RetreatValue))
             {
                 next = new EnemyStrategicDecision("Turtle: a station was lost; the fleet gathers at home.",
                     EnemyStrategicState.Hold, Ships.Count);
             }
 
-            if (LastStand && !IsLastStandState(next.State))
+            if (_role.IsLastStand && !IsLastStandState(next.State))
             {
                 next = new EnemyStrategicDecision("Last stand: the weak fleet gathers at the team station.",
                     EnemyStrategicState.GuardSite, Ships.Count);
@@ -298,11 +294,11 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private EnemyTeamRequest ApplyStandingOrders(EnemyTeamRequest request)
         {
-            if (request == null || LastStand)
+            if (request == null || _role.IsLastStand)
             {
                 return null;
             }
-            if (Turtle && !request.IsRetreat)
+            if (_role.IsTurtle && !request.IsRetreat)
             {
                 return null;
             }
@@ -350,7 +346,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyStrategicSnapshot snapshot = Context.Snapshot;
             bool outmatched = snapshot.OwnShipCount > 0 && snapshot.HasLocalThreat && snapshot.LocalAdvantage <=
                 EnemyAiDifficultyProfile.Get(snapshot.Difficulty).RetreatAdvantage;
-            bool inFight = !LastStand && !HasMarkerRequest &&
+            bool inFight = !_role.IsLastStand && !HasMarkerRequest &&
                 (_hasDecision && IsStrikeState(Decision.State) || outmatched);
             StrikeCycle.Update(Context, inFight, now);
             if (StrikeCycle.PhaseChanged)

@@ -4372,7 +4372,7 @@ namespace EmpireAtWar.Tests.Editor
             EnemyShipTaskGroup reserve = planner.Groups.Single();
             Assert.That(reserve.IsMainForce, Is.True);
             Assert.That(reserve.Ships, Is.EquivalentTo(ships), "Every force comes home.");
-            Assert.That(reserve.LastStand, Is.True, "No capture or raid: only defend, guard or fight locally.");
+            Assert.That(planner.GetRole(reserve).IsLastStand, Is.True, "No capture or raid: only defend, guard or fight locally.");
 
             planner.Reconcile(ships);
             planner.Allocate(ships, new HashSet<string>(), stationPressure: false, now: 2f + EnemyLastStandLatch.SECONDS);

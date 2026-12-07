@@ -485,7 +485,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             using (BUILD_GROUP_MARKER.Auto())
 #endif
-                group.Evaluate(_reservedCaptureObjectives, BattleClock.CurrentElapsed);
+                group.Evaluate(_reservedCaptureObjectives, BattleClock.CurrentElapsed, _taskGroups.GetRole(group));
             _contextBuilder.TeamCooperation.AddReservations(_owner.Id, _reservedCaptureObjectives);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             using (EXECUTOR_MARKER.Auto())

@@ -57,6 +57,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyLastStandLatch _lastStand = new EnemyLastStandLatch();
         private readonly EnemyZoneScoutGate _scoutGate = new EnemyZoneScoutGate();
         private int _lastGroupId;
+        private bool _reserveTurtle;
+        private bool _reserveLastStand;
         private int _stationCount = -1;
         private float _turtleUntil = float.NegativeInfinity;
         // A3: every zone a force retreated or stalled from, with the time it is blocked until.
@@ -80,6 +82,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         public const int SIEGE_RAID_MAX_SHIPS = 2;
 
         public IReadOnlyList<EnemyShipTaskGroup> Groups => _groups;
+
+        public EnemyGroupRole GetRole(EnemyShipTaskGroup group) =>
+            group == _reserve ? new EnemyGroupRole(_reserveTurtle, _reserveLastStand) : default;
         /// <summary>Where the reserve gathers; new ships are sent here. Null before the first allocation.</summary>
         public Vector3? GatherPoint { get; private set; }
         /// <summary>
@@ -113,7 +118,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _contextBuilder.IsReserve = true;
             _orders = orders;
             _reserve = new EnemyShipTaskGroup(++_lastGroupId, contextBuilder, decisionModel, executor,
-                new EnemyStrikeCycleAssessor(contextBuilder.StrikeSituation, focusFire, hitAndRun)) { IsMainForce = true };
+                new EnemyStrikeCycleAssessor(contextBuilder.StrikeSituation, focusFire, hitAndRun), isMainForce: true);
             _pool = contextBuilder.CreateGroupBuilder();
             _distance = GetDistance;
             _hasZoneForce = zoneId => FindZoneGroup(zoneId) != null;
@@ -344,7 +349,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
                 EligibleExpansionZoneCount = 0;
                 _zoneReservations.Clear();
-                _reserve.Turtle = turtle;
+                _reserveTurtle = turtle;
                 for (int zone = 0; zone < zones.Count; zone++)
                 {
                     ReinforcementZone presenter = _pool.PoolZones.GetPoolZone(zone);
@@ -482,7 +487,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             LastStandPoint = active && _contextBuilder.TeamRequests.TryGetLastStandPoint(GetCenter(ships), out Vector3 point)
                 ? point : (Vector3?)null;
             _contextBuilder.LastStandPoint = LastStandPoint;
-            _reserve.LastStand = active;
+            _reserveLastStand = active;
             return active;
         }
 
