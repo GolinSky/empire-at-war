@@ -18,9 +18,6 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// </summary>
     internal sealed class EnemyCapturePlanner
     {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        private const float CAPTURE_BLOCKED_REPORT_INTERVAL = 15f;
-#endif
         private const float CAPTURE_STALL_SECONDS = 20f;
         /// <summary>A hostile-strength dip must last this long before the current capture objective is dropped.</summary>
         private const float UNSAFE_GRACE_SECONDS = 3f;
@@ -62,14 +59,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly List<EnemyZoneAssessment> _zoneAssessments = new List<EnemyZoneAssessment>();
         private readonly List<EnemyCaptureObjective> _zoneCandidates = new List<EnemyCaptureObjective>();
         private readonly List<float> _zonePriorities = new List<float>();
-        private readonly Dictionary<string, EnemyZoneVerdict> _reportedVerdicts = new Dictionary<string, EnemyZoneVerdict>();
         private readonly List<EnemyCaptureObjective> _captureCandidates = new List<EnemyCaptureObjective>();
         private readonly List<RankedCapture> _rankedCaptures = new List<RankedCapture>();
         private readonly EnemyTargetCommitment _captureCommitment = new EnemyTargetCommitment();
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        private readonly Dictionary<string, int> _captureFilterCounts = new Dictionary<string, int>();
-        private float _nextCaptureBlockedReport;
-#endif
+        private readonly EnemyCaptureRecorder _recorder;
         private ISet<string> _reservedCaptureObjectives;
         // Area the group gathers for when no zone is a Go; -1 when it has a capture objective or nothing to take.
         private int _assembleArea = -1;
@@ -106,6 +99,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _group = group;
             _routeSafety = routeSafety;
             _targets = targets;
+            _recorder = new EnemyCaptureRecorder(owner, group);
         }
 
         internal bool CaptureReservedByOtherGroup { get; private set; }
@@ -197,12 +191,12 @@ namespace EmpireAtWar.Battle.EnemyAi
 
                 if (_targets.IsNearHostileBase(candidate.Position) && !candidate.IsThreatened)
                 {
-                    CountCaptureFilter("nearHostileBase");
+                    _recorder.CaptureFilter("nearHostileBase");
                     continue;
                 }
                 if (IsBesideAlliedAiBase(candidate))
                 {
-                    CountCaptureFilter("allyHome");
+                    _recorder.CaptureFilter("allyHome");
                     continue;
                 }
                 bool isCurrent = IsCurrentCapture(candidate);
@@ -214,7 +208,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                         invalidReason = "reserved";
                     }
 
-                    CountCaptureFilter("reservedByOtherGroup");
+                    _recorder.CaptureFilter("reservedByOtherGroup");
                     continue;
                 }
                 if (candidate.Id == _rejectedCaptureId && now < _captureRetryAt)
@@ -224,7 +218,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                         invalidReason = "stalled";
                     }
 
-                    CountCaptureFilter("stalledRetry");
+                    _recorder.CaptureFilter("stalledRetry");
                     continue;
                 }
                 float priority = -GetCaptureScore(origin, candidate);
@@ -274,7 +268,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 int area = _zoneObjectives.GetArea(candidate);
                 if (_group.AssignedZoneId != null && area != _selectedArea)
                 {
-                    CountCaptureFilter("otherZone");
+                    _recorder.CaptureFilter("otherZone");
                     continue;
                 }
                 EnemyZoneAssessment zone = _zoneAssessments[area];
@@ -313,7 +307,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
                 if (!viable)
                 {
-                    CountCaptureFilter(zone.Verdict == EnemyZoneVerdict.Go ? "otherZone" : "zone" + zone.Verdict);
+                    _recorder.CaptureFilter(zone.Verdict == EnemyZoneVerdict.Go ? "otherZone" : "zone" + zone.Verdict);
                     continue;
                 }
                 if (!_routeSafety.IsDestinationReachable(origin, candidate.Position, candidate.Radius))
@@ -324,7 +318,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     }
 
                     _group.AppendCaptureReason($"Rejected {candidate.Id}: {_routeSafety.ObjectiveSafetyReason}");
-                    CountCaptureFilter(GetSafetyReasonKey(_routeSafety.ObjectiveSafetyReason));
+                    _recorder.CaptureFilter(EnemyCaptureRecorder.GetSafetyReasonKey(_routeSafety.ObjectiveSafetyReason));
                     continue;
                 }
                 if (isCurrent)
@@ -375,8 +369,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyCaptureObjective next = retained != null && retained.Id == selected ? retained : best;
             if (_captureCommitment.Changed)
             {
-                RecordStabilityEvent("objectiveSwitch", FormattableString.Invariant(
-                    $"domain=capture; fromId={_captureCommitment.LastFromId ?? "none"}; toId={selected ?? "none"}; fromScore={retainedScore:F3}; toScore={_captureCommitment.LastToScore:F3}; margin={EnemyTargetCommitment.SWITCH_MARGIN:F2}; heldSeconds={_captureCommitment.LastHeldSeconds:F1}; cause={_captureCommitment.LastCause}"));
+                _recorder.CaptureSwitch(_captureCommitment, selected, retainedScore);
                 _captureStallSeconds = 0f;
                 _captureUnsafeSince = -1f;
                 _captureIsExecuting = false;
@@ -396,7 +389,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 ? FormattableString.Invariant(
                     $" Assemble for {_zoneObjectives.Objectives[_assembleArea].Id}: needs {_zoneAssessments[_assembleArea].RequiredScale:F2}x this force.")
                 : " NoViableObjective: no zone to take.";
-            RecordCaptureBlocked(next == null && _assembleArea < 0, now);
+            _recorder.CaptureBlocked(next == null && _assembleArea < 0, _captureCandidates.Count, _rankedCaptures.Count, now);
             return next;
         }
 
@@ -610,61 +603,15 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 EnemyZoneObjective zone = zones[i];
                 EnemyZoneAssessment assessment = _zoneAssessments[i];
-                if (_reportedVerdicts.TryGetValue(zone.Id, out EnemyZoneVerdict last) && last == assessment.Verdict)
+                if (!_recorder.TakeVerdictChange(zone.Id, assessment.Verdict))
                 {
                     continue;
                 }
 
-                _reportedVerdicts[zone.Id] = assessment.Verdict;
                 Vector3 staging = assessment.Verdict == EnemyZoneVerdict.Assemble
                     ? GetStagingPoint(i, _group.Home) : _zoneObjectives.GetCenter(i);
-                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "zoneEval", FormattableString.Invariant(
-                    $"group={_group.GroupId};zone={zone.Id};verdict={assessment.Verdict};selected={i == _selectedArea};required={assessment.RequiredScale:F2};advantage={assessment.Advantage:F2};assigned={_group.OwnShips.Count};defenders={zone.Defenders.UnitCount};statics={zone.StaticDefenders};eta={zone.TravelSeconds:F1};score={assessment.Score:F0};priority={zone.Priority:F0};staging=({staging.x:F0} {staging.z:F0});mainForce={_group.PreferStrategicObjectives};assignedZone={_group.AssignedZoneId ?? "none"};behind={_behindOnZones};reason={assessment.Reason};battleTime={BattleClock.CurrentElapsed:F1}"));
+                _recorder.ZoneEval(zone, assessment, i, _selectedArea, staging, _behindOnZones);
             }
-#endif
-        }
-
-        private void CountCaptureFilter(string reason)
-        {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            _captureFilterCounts.TryGetValue(reason, out int count);
-            _captureFilterCounts[reason] = count + 1;
-#endif
-        }
-
-        // Safety reasons embed the measured numbers; the text before the first digit names the rule.
-        private static string GetSafetyReasonKey(string reason)
-        {
-            int end = 0;
-            while (end < reason.Length && !char.IsDigit(reason[end]))
-            {
-                end++;
-            }
-
-            return reason.Substring(0, end).Trim();
-        }
-
-        /// <summary>
-        /// Every rule that removed a capture candidate from this group, with counts, when no objective is left.
-        /// The decision reason is cut at 512 characters and omits the silent filters.
-        /// </summary>
-        private void RecordCaptureBlocked(bool blocked, float now)
-        {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            if (blocked && _group.OwnShips.Count > 0 && now >= _nextCaptureBlockedReport)
-            {
-                _nextCaptureBlockedReport = now + CAPTURE_BLOCKED_REPORT_INTERVAL;
-                var text = new System.Text.StringBuilder();
-                text.Append(FormattableString.Invariant(
-                    $"ships={_group.OwnShips.Count};mainForce={_group.PreferStrategicObjectives};assignedZone={_group.AssignedZoneId ?? "none"};candidates={_captureCandidates.Count};ranked={_rankedCaptures.Count}"));
-                foreach (KeyValuePair<string, int> pair in _captureFilterCounts)
-                {
-                    text.Append(';').Append(pair.Key).Append('=').Append(pair.Value);
-                }
-
-                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "captureBlocked", text.ToString());
-            }
-            _captureFilterCounts.Clear();
 #endif
         }
 
@@ -683,10 +630,6 @@ namespace EmpireAtWar.Battle.EnemyAi
             int score = right.Score.CompareTo(left.Score);
             return score != 0 ? score : left.Index.CompareTo(right.Index);
         }
-
-        // W7: copy of EnemyStrategicContextBuilder.RecordStabilityEvent.
-        private void RecordStabilityEvent(string kind, string details) =>
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, kind, details);
 
         private bool IsCenterObjective(Vector3 position)
         {
