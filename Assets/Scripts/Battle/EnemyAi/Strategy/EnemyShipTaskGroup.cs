@@ -32,7 +32,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private string _answer = "none";
         /// <summary>Stable id of this group for its whole life, also across an empty cycle (W49, W57).</summary>
         public int Id => _groupId;
-        public List<IShipEntity> Ships { get; } = new List<IShipEntity>();
+        public List<IShipEntity> Ships { get; } = new();
         public EnemyStrategicContextBuilder ContextBuilder { get; }
         public EnemyStrategicDecisionModel DecisionModel { get; }
         public EnemyTaskForceExecutor Executor { get; }
@@ -97,85 +97,21 @@ namespace EmpireAtWar.Battle.EnemyAi
             Context.AssaultGate += System.FormattableString.Invariant($";assaultRetryIn={DecisionModel.AssaultRetrySeconds(now):F0}");
             next = DecisionModel.Evaluate(Context.Snapshot, IsCaptureDetachment, allowOffense: canAssemble, now: now);
             if (IsMainForce && next.State == EnemyStrategicState.CaptureZone)
+            {
                 next = new EnemyStrategicDecision(next.Reason, next.State, Ships.Count);
-            TacticalMarker request = ContextBuilder.AlliedMarkers == null ? null :
-                ContextBuilder.AlliedMarkers.SelectRequest(Context, Context.Snapshot.RecoveryMode);
-            if (request != null && request.Type != TacticalMarkerType.Retreat &&
-                !ContextBuilder.IsMarkerApproachSafe(request.Point)) request = null;
-            string requestReason = null;
-            GameEntity requestTarget = null;
+            }
             AllyDefenseRequester = PlayerId.None;
-            bool allyDefense = false;
-            if (request == null && IsMainForce)
+            EnemyTeamRequest teamRequest = SelectTeamRequest(next.State);
+            teamRequest = DeferTeamRequest(teamRequest, next.State);
+            teamRequest = ApplyStandingOrders(teamRequest);
+            TacticalMarker request = teamRequest == null ? null : teamRequest.Marker;
+            string requestReason = teamRequest == null ? null : teamRequest.Reason;
+            IsAnsweringTeam = teamRequest != null && teamRequest.Reason != null;
+            _answer = teamRequest == null ? "none" : teamRequest.AnswerLabel;
+            if (IsAnsweringTeam && teamRequest.IsAllyDefense)
             {
-                request = ContextBuilder.SelectAllyDefenseRequest(out requestTarget);
-                allyDefense = request != null;
-                if (allyDefense) requestReason = "Answering an allied station under pressure.";
+                AllyDefenseRequester = request.Sender;
             }
-            if (request == null && IsMainForce)
-                request = ContextBuilder.SelectArmadaResponse(next.State, out requestReason);
-            // W47 AllyCombined: a free main force joins an allied player's combined zone strike.
-            if (request == null && IsMainForce)
-                request = ContextBuilder.SelectAllyZoneStrike(next.State, out requestReason);
-            // User 2026-12-07: the fleet pushes with its human ally once the ally's fleet fights and the team wins there.
-            if (request == null && IsMainForce)
-                request = ContextBuilder.SelectHumanAllyPush(next.State, out requestReason, out requestTarget);
-            // N3 (2026-11-30 battle): a group that meets another armada on its way changes goal: it fights that force
-            // (or the decision pulls it back) and takes the request up again once the fight is over.
-            // User 2026-12-04: an allied station under the larger threat is not dropped for a smaller fight elsewhere
-            // (66 of 89 decisions deferred while 29-31 hostile ships sieged the human station).
-            if (request != null && request.Type != TacticalMarkerType.Retreat && IsFightingElsewhere(request.Point) &&
-                !(allyDefense && ContextBuilder.IsAllyDefenseThreatLarger(request.Sender)))
-            {
-                Context.AssaultGate += ";requestDeferred=localFight";
-                request = null;
-                requestReason = null;
-                requestTarget = null;
-                allyDefense = false;
-            }
-            // Battle 20261207_171735: a group defending its ally's station flipped Hold ↔ RetreatValue every 1–20 s
-            // (9 flips in 40 s), turning every ship each time. After a pull-back the request waits until the group
-            // reached its retreat point or its local fight is over.
-            if (_requestPaused && (Context.Snapshot.HasReachedRetreatPoint || !Context.Snapshot.HasLocalThreat))
-                _requestPaused = false;
-            if (request != null && request.Type != TacticalMarkerType.Retreat && _requestPaused)
-            {
-                Context.AssaultGate += ";requestDeferred=pullBackPause";
-                request = null;
-                requestReason = null;
-                requestTarget = null;
-                allyDefense = false;
-            }
-            // Spectator battle 20261205_182225: a group losing its fight took a team request and held (Hold) instead of
-            // pulling back. Its own pull-back goes first; only a retreat request is still taken.
-            if (request != null && request.Type != TacticalMarkerType.Retreat &&
-                IsPullingBack(next.State, DecisionModel.Bypass))
-            {
-                Context.AssaultGate += ";requestDeferred=pullBack";
-                _requestPaused = true;
-                request = null;
-                requestReason = null;
-                requestTarget = null;
-                allyDefense = false;
-            }
-            // Spectator 20261207_161230: 87 ships died holding an intercept ("the team's ships beat the armada") while
-            // their own local fight, allies there included, rated 0.5–1. A lost local fight drops an intercept like a
-            // capture fight; an ally's station defense keeps its own rule (user 2026-12-07: on hold).
-            if (request != null && request.Type == TacticalMarkerType.Attack && !allyDefense &&
-                Context.Snapshot.HasLocalThreat && EnemyStrategicDecisionModel.IsCaptureFightLost(Context.Snapshot.LocalRaw))
-            {
-                Context.AssaultGate += ";requestDeferred=lostFight";
-                _requestPaused = true;
-                request = null;
-                requestReason = null;
-                requestTarget = null;
-            }
-            if (Turtle && request != null && request.Type != TacticalMarkerType.Retreat) request = null;
-            if (LastStand) request = null;
-            IsAnsweringTeam = request != null && requestReason != null;
-            _answer = request == null ? "none" : allyDefense ? "allyDefense" :
-                request.Type == TacticalMarkerType.Attack ? "intercept" : "hold";
-            if (IsAnsweringTeam && allyDefense) AllyDefenseRequester = request.Sender;
             if (Turtle && next.State is not (EnemyStrategicState.DefendBase or EnemyStrategicState.Hold or
                     EnemyStrategicState.RebuildFleet or EnemyStrategicState.RetreatValue))
                 next = new EnemyStrategicDecision("Turtle: a station was lost; the fleet gathers at home.",
@@ -222,7 +158,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             else if (IsMainForce) ContextBuilder.LeaveTeamAssault();
             if (request != null)
                 Executor.ExecuteMarker(request,
-                    requestTarget ?? (ContextBuilder.AlliedMarkers != null &&
+                    teamRequest.Target ?? (ContextBuilder.AlliedMarkers != null &&
                     ContextBuilder.AlliedMarkers.TryGetAttackTarget(request, out var attackTarget) ? attackTarget : null),
                     Context, requestReason);
             else if (IsMainForce && Decision.State == EnemyStrategicState.Hold && !Context.Snapshot.IsRegrouped)
@@ -238,6 +174,103 @@ namespace EmpireAtWar.Battle.EnemyAi
             ContextBuilder.ReportCaptureExecution(Executor.IsAssemblingCapture ? null : executedObjective, now);
             if (executedObjective != null) reservedObjectives.Add(executedObjective.Id);
         }
+
+        private EnemyTeamRequest SelectTeamRequest(EnemyStrategicState planned)
+        {
+            TacticalMarker allied = ContextBuilder.AlliedMarkers == null ? null :
+                ContextBuilder.AlliedMarkers.SelectRequest(Context, Context.Snapshot.RecoveryMode);
+            if (allied != null && (allied.Type == TacticalMarkerType.Retreat || ContextBuilder.IsMarkerApproachSafe(allied.Point)))
+            {
+                return new EnemyTeamRequest(allied, null, null, false);
+            }
+            if (!IsMainForce)
+            {
+                return null;
+            }
+
+            TacticalMarker marker = ContextBuilder.SelectAllyDefenseRequest(out IEntity attacker);
+            if (marker != null)
+            {
+                return new EnemyTeamRequest(marker, "Answering an allied station under pressure.", attacker, true);
+            }
+            marker = ContextBuilder.SelectArmadaResponse(planned, out string reason);
+            if (marker != null)
+            {
+                return new EnemyTeamRequest(marker, reason, null, false);
+            }
+            marker = ContextBuilder.SelectAllyZoneStrike(planned, out reason);
+            if (marker != null)
+            {
+                return new EnemyTeamRequest(marker, reason, null, false);
+            }
+            marker = ContextBuilder.SelectHumanAllyPush(planned, out reason, out IEntity pushTarget);
+            return marker == null ? null : new EnemyTeamRequest(marker, reason, pushTarget, false);
+        }
+
+        private EnemyTeamRequest DeferTeamRequest(EnemyTeamRequest request, EnemyStrategicState planned)
+        {
+            if (_requestPaused && IsPullBackOver())
+            {
+                _requestPaused = false;
+            }
+            if (request == null || request.IsRetreat)
+            {
+                return request;
+            }
+            if (IsBusyWithLocalFight(request))
+            {
+                return Defer("localFight", pause: false);
+            }
+            if (_requestPaused)
+            {
+                return Defer("pullBackPause", pause: false);
+            }
+            if (IsPullingBack(planned, DecisionModel.Bypass))
+            {
+                return Defer("pullBack", pause: true);
+            }
+            if (IsLosingInterceptFight(request))
+            {
+                return Defer("lostFight", pause: true);
+            }
+            return request;
+        }
+
+        private EnemyTeamRequest Defer(string reason, bool pause)
+        {
+            Context.AssaultGate += ";requestDeferred=" + reason;
+            if (pause)
+            {
+                _requestPaused = true;
+            }
+            return null;
+        }
+
+        private EnemyTeamRequest ApplyStandingOrders(EnemyTeamRequest request)
+        {
+            if (request == null || LastStand)
+            {
+                return null;
+            }
+            if (Turtle && !request.IsRetreat)
+            {
+                return null;
+            }
+            return request;
+        }
+
+        private bool IsPullBackOver() =>
+            Context.Snapshot.HasReachedRetreatPoint || !Context.Snapshot.HasLocalThreat;
+
+        private bool IsBusyWithLocalFight(EnemyTeamRequest request) =>
+            IsFightingElsewhere(request.Marker.Point) && !DefendsAllyUnderLargerThreat(request);
+
+        private bool DefendsAllyUnderLargerThreat(EnemyTeamRequest request) =>
+            request.IsAllyDefense && ContextBuilder.IsAllyDefenseThreatLarger(request.Marker.Sender);
+
+        private bool IsLosingInterceptFight(EnemyTeamRequest request) =>
+            request.IsIntercept && !request.IsAllyDefense && Context.Snapshot.HasLocalThreat &&
+            EnemyStrategicDecisionModel.IsCaptureFightLost(Context.Snapshot.LocalRaw);
 
         /// <summary>
         /// N3: the group has a local threat that is not part of the request: farther from the request point than the

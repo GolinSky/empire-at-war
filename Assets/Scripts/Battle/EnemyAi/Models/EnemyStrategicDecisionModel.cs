@@ -208,7 +208,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             float assaultFailedAt = _assaultFailedAt;
             bool assaultRetryWait = !snapshot.MustSpend && AssaultRetrySeconds(now) > 0f;
             EnemyAiDifficultyProfile profile = EnemyAiDifficultyProfile.Get(snapshot.Difficulty);
-            EnemyStrategicRule best = _rules[_rules.Length - 1];
+            EnemyStrategicRule best = _rules[^1];
             float bestScore = 0f;
             float runnerUp = 0f;
             float lastStateScore = 0f;
