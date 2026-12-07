@@ -202,7 +202,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 bool press = _contextBuilder.PressSituation;
                 // User 2026-12-07: a rich AI buys ships rather than spreads them: zone forces keep only what they need.
                 bool rich = _contextBuilder.OwnBank >= RICH_BANK;
-                _allocator.LeanZones = _contextBuilder.LateGameSituation || press || rich;
+                // User 2026-12-07: a held center under attack is where the team fights: the other zone forces keep
+                // only what they need and the rest joins the main force (battle 20261207_171735: 5 Rebel ships held
+                // the center while zone forces sat at both outer zones).
+                _allocator.LeanZones = _contextBuilder.LateGameSituation || press || rich || IsCenterUnderAttack(zones);
                 _allocator.BlockedZoneIds = _blockedZoneIds;
                 _allocator.WeakTarget = SelectWeakTarget(zones);
                 _allocator.Allocate(zones, _poolForces, _current, _distance, behind, _assignment);
@@ -319,6 +322,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < _assignment.Count; i++)
                 if (_assignment[i] == zone) ships++;
             return ships <= SIEGE_RAID_MAX_SHIPS;
+        }
+
+
+        private static bool IsCenterUnderAttack(IReadOnlyList<EnemyZoneObjective> zones)
+        {
+            for (int zone = 0; zone < zones.Count; zone++)
+                if (zones[zone].IsCenter && zones[zone].IsHeldUnderAttack) return true;
+            return false;
         }
 
 
