@@ -29,7 +29,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyStationPressureTracker _stationPressure;
         private readonly EnemyRecoveryAnchor _recovery;
 
-        public Vector3? CenterPosition => EnemyZoneGeometry.GetCenter(_zones.Zones)?.Center;
+        public Vector3? CenterPosition => EnemyZoneGeometry.GetCenterPosition(_zones.Zones);
         /// <summary>Zone the allocator sent this group to; null for the reserve and for a group that picks freely.</summary>
         public string AssignedZoneId { get => _group.AssignedZoneId; set => _group.AssignedZoneId = value; }
         /// <summary>The reserve takes no zone itself: the allocator sends forces from it.</summary>
@@ -104,7 +104,15 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyZoneHoldAssessor _zoneHold;
         private readonly EnemyNearbyForces _nearby;
         private readonly EnemyPoolZoneBuilder _poolZones;
-        private readonly EnemyTeamRequestPlanner _teamRequests;
+        // Team answers of the main force (asked in this order by EnemyShipTaskGroup), the human-ally watch and the
+        // team assault staging.
+        private readonly EnemyAllyDefenseAnswer _allyDefense;
+        private readonly EnemyArmadaAnswer _armadaAnswer;
+        private readonly EnemyZoneStrikeAnswer _zoneStrike;
+        private readonly EnemyHumanPushAnswer _humanPush;
+        private readonly IEnemyTeamAnswer[] _teamAnswers;
+        private readonly EnemyHumanAllyWatch _humanAllyWatch;
+        private readonly EnemyTeamAssaultStaging _teamAssault;
         private readonly EnemyGroupForces _group;
         private readonly EnemyRouteSafety _routeSafety;
         private readonly EnemyTargetFinder _targets;
@@ -307,8 +315,16 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _routeSafety);
             _poolZones = new EnemyPoolZoneBuilder(owner, playerRoster, worldSnapshot, zones, _teamPicture, forceBuilder,
                 vision, _zoneObjectives, _zoneHold, _group, _targets, _capture, _fleet);
-            _teamRequests = new EnemyTeamRequestPlanner(owner, playerRoster, worldSnapshot, zones, _teamPicture,
-                forceBuilder, _intel, stationPressure, _group, _nearby, _targets, _capture, _fleet);
+            _allyDefense = new EnemyAllyDefenseAnswer(owner, _teamPicture, stationPressure, _group, _targets);
+            _armadaAnswer = new EnemyArmadaAnswer(owner, _teamPicture, stationPressure, _group);
+            _zoneStrike = new EnemyZoneStrikeAnswer(owner, playerRoster, _teamPicture, forceBuilder, stationPressure,
+                _capture, _fleet);
+            _humanPush = new EnemyHumanPushAnswer(owner, playerRoster, worldSnapshot, stationPressure, _group, _nearby);
+            _teamAnswers = new IEnemyTeamAnswer[] { _allyDefense, _armadaAnswer, _zoneStrike, _humanPush };
+            var humanAllies = new TeamHumanAllies();
+            _humanAllyWatch = new EnemyHumanAllyWatch(owner, playerRoster, worldSnapshot, _teamPicture, forceBuilder,
+                _intel, _nearby, _targets, humanAllies);
+            _teamAssault = new EnemyTeamAssaultStaging(owner, _teamPicture, zones, humanAllies);
             _baseThreat = new EnemyBaseThreatBuilder(owner, playerRoster, _intel, entityLocator, vision, worldSnapshot,
                 stationPressure);
         }
@@ -358,8 +374,16 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _nearby, _routeSafety);
             _poolZones = new EnemyPoolZoneBuilder(_owner, _playerRoster, _worldSnapshot, _zones, _teamPicture, _forceBuilder,
                 _vision, _zoneObjectives, _zoneHold, _group, _targets, _capture, _fleet);
-            _teamRequests = new EnemyTeamRequestPlanner(_owner, _playerRoster, _worldSnapshot, _zones, _teamPicture,
-                _forceBuilder, _intel, _stationPressure, _group, _nearby, _targets, _capture, _fleet);
+            _allyDefense = new EnemyAllyDefenseAnswer(_owner, _teamPicture, _stationPressure, _group, _targets);
+            _armadaAnswer = new EnemyArmadaAnswer(_owner, _teamPicture, _stationPressure, _group);
+            _zoneStrike = new EnemyZoneStrikeAnswer(_owner, _playerRoster, _teamPicture, _forceBuilder, _stationPressure,
+                _capture, _fleet);
+            _humanPush = new EnemyHumanPushAnswer(_owner, _playerRoster, _worldSnapshot, _stationPressure, _group, _nearby);
+            _teamAnswers = new IEnemyTeamAnswer[] { _allyDefense, _armadaAnswer, _zoneStrike, _humanPush };
+            var humanAllies = new TeamHumanAllies();
+            _humanAllyWatch = new EnemyHumanAllyWatch(_owner, _playerRoster, _worldSnapshot, _teamPicture, _forceBuilder,
+                _intel, _nearby, _targets, humanAllies);
+            _teamAssault = new EnemyTeamAssaultStaging(_owner, _teamPicture, _zones, humanAllies);
             _baseThreat = new EnemyBaseThreatBuilder(_owner, _playerRoster, _intel, _entityLocator, _vision,
                 _worldSnapshot, _stationPressure);
         }
@@ -404,7 +428,22 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         internal EnemyBaseThreatBuilder BaseThreat => _baseThreat;
 
-        internal EnemyTeamRequestPlanner TeamRequests => _teamRequests;
+        /// <summary>The main force's team answers in the order <see cref="EnemyShipTaskGroup"/> asks them.</summary>
+        internal IReadOnlyList<IEnemyTeamAnswer> TeamAnswers => _teamAnswers;
+
+        internal EnemyAllyDefenseAnswer AllyDefense => _allyDefense;
+
+        internal EnemyArmadaAnswer ArmadaAnswer => _armadaAnswer;
+
+        internal EnemyZoneStrikeAnswer ZoneStrike => _zoneStrike;
+
+        internal EnemyHumanPushAnswer HumanPush => _humanPush;
+
+        internal EnemyTeamAssaultStaging TeamAssault => _teamAssault;
+
+        /// <summary>Gather point and last-stand point picks of the fleet planner that owns this builder.</summary>
+        internal EnemyGatherPointPicker CreateGatherPointPicker() =>
+            new EnemyGatherPointPicker(this, _owner.Id, _playerRoster, _worldSnapshot, _zones);
 
         public IEnemyStrikeSituation StrikeSituation => _strike;
 
@@ -707,7 +746,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _stationPressure.DefenseAdvantage = float.PositiveInfinity;
                 _teamPicture.Cooperation.ClearDefense(_owner.Id);
             }
-            _teamRequests.AssessHumanAllyStations(now);
+            _humanAllyWatch.AssessHumanAllyStations(now);
             UpdateArmadaSituation(ships, origin, now);
             _group.GroupScoped = false;
             _group.OwnShips.Clear();
@@ -802,7 +841,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 GetHomeWithoutStation(origin);
             // S6: a main force joins allied human ships fighting at a hostile station; own station pressure wins.
             IEntity allyAssaultStation = preferStrategicObjectives && !_stationPressure.HasPressure
-                ? _teamRequests.FindAllyAssaultStation(origin, BattleClock.CurrentElapsed) : null;
+                ? _humanAllyWatch.FindAllyAssaultStation(origin, BattleClock.CurrentElapsed) : null;
             PlayerId focusEnemy;
             if (allyAssaultStation == null)
             {
@@ -1051,7 +1090,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     endGame, assaultRaw) &&
                 (assaultPlanned || keepsAssault);
             AssaultGate = FormattableString.Invariant(
-                $"capitals={_assaultCapitals.Count};fleetCapitals={FleetAssaultCapitals};heldCapitals={_faction.HeldAssaultCapitals};capitalCapped={_faction.IsAssaultCapitalCapped};reinforcementPlan={_faction.HasAssaultReinforcementPlan};zoneMajority={hasZoneMajority};decisiveSurplus={hasDecisiveSurplus};keep={keepsAssault};assaultRaw={assaultRaw:F2};objective={_gameModel.VictoryCondition};securedCenter={securedCenter};stationPressure={_stationPressure.HasPressure};hostBase={_productionAccess.HasHostBase};reserveShips={ownShips.Count};press={PressSituation};endGame={endGame};allyAssault={allyAssault};canAssault={canAssault};reserveReady={_faction.ReserveReadyCapacity};{_teamRequests.SiegeTelemetry}");
+                $"capitals={_assaultCapitals.Count};fleetCapitals={FleetAssaultCapitals};heldCapitals={_faction.HeldAssaultCapitals};capitalCapped={_faction.IsAssaultCapitalCapped};reinforcementPlan={_faction.HasAssaultReinforcementPlan};zoneMajority={hasZoneMajority};decisiveSurplus={hasDecisiveSurplus};keep={keepsAssault};assaultRaw={assaultRaw:F2};objective={_gameModel.VictoryCondition};securedCenter={securedCenter};stationPressure={_stationPressure.HasPressure};hostBase={_productionAccess.HasHostBase};reserveShips={ownShips.Count};press={PressSituation};endGame={endGame};allyAssault={allyAssault};canAssault={canAssault};reserveReady={_faction.ReserveReadyCapacity};{_humanAllyWatch.SiegeTelemetry}");
             EnemyAiDifficultyProfile profile = EnemyAiDifficultyProfile.Get(_owner.Difficulty);
             float retreatLine = profile.RetreatAdvantage;
             _advantageSmoother.Sample(localRaw, fleetRaw, now, !_group.LocalThreatForce.IsEmpty, hasFleetThreat, retreatLine);

@@ -22,6 +22,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             return null;
         }
 
+        /// <summary>Center of the main (center) zone; null on a map without one.</summary>
+        internal static Vector3? GetCenterPosition(IReadOnlyList<ReinforcementZone> zones) => GetCenter(zones)?.Center;
+
         internal static ReinforcementZone GetNeighbour(IReadOnlyList<ReinforcementZone> zones,
             Vector3 home, ReinforcementZone exclude = null)
         {

@@ -247,6 +247,25 @@ namespace EmpireAtWar.Tests.Editor
                 "The +90° side is tried before -90°.");
         }
 
+        [Test]
+        public void AnswerHold_HoldsFromItsStartAndGracesFromTheLastSighting()
+        {
+            var hold = new EnemyAnswerHold();
+            Assert.That(hold.IsHeld(0f, 10f), Is.False, "Never started: no hold.");
+            Assert.That(hold.InGrace(0f, 5f), Is.False, "Never seen: no grace.");
+
+            hold.Start(100f);
+            hold.See(104f);
+            Assert.That(hold.IsHeld(109f, 10f), Is.True);
+            Assert.That(hold.IsHeld(110f, 10f), Is.False);
+            Assert.That(hold.InGrace(108f, 5f), Is.True);
+            Assert.That(hold.InGrace(109f, 5f), Is.False);
+
+            hold.Stop();
+            Assert.That(hold.IsHeld(101f, 10f), Is.False, "Stopped: the next answer starts a new hold.");
+            Assert.That(hold.InGrace(108f, 5f), Is.True, "Stopping keeps the last sighting.");
+        }
+
         private static void AssertPlanar(Vector3 actual, Vector3 expected, string message)
         {
             Assert.That(actual.x, Is.EqualTo(expected.x).Within(0.5f), message);
@@ -320,20 +339,26 @@ namespace EmpireAtWar.Tests.Editor
             }
 
             public TacticalMarker SelectAllyDefense(out GameEntity attacker) =>
-                Builder.TeamRequests.SelectAllyDefenseRequest(out attacker);
+                MarkerOf(Builder.AllyDefense.Select(EnemyStrategicState.Hold, BattleClock.CurrentElapsed), out attacker);
 
             public TacticalMarker SelectArmada(EnemyStrategicState planned) =>
-                Builder.TeamRequests.SelectArmadaResponse(planned, out _);
+                MarkerOf(Builder.ArmadaAnswer.Select(planned, BattleClock.CurrentElapsed), out _);
 
             public TacticalMarker SelectHumanPush(EnemyStrategicState planned, out GameEntity target) =>
-                Builder.TeamRequests.SelectHumanAllyPush(planned, out _, out target);
+                MarkerOf(Builder.HumanPush.Select(planned, BattleClock.CurrentElapsed), out target);
+
+            private static TacticalMarker MarkerOf(EnemyTeamRequest request, out GameEntity target)
+            {
+                target = request == null ? null : request.Target;
+                return request == null ? null : request.Marker;
+            }
 
             /// <summary>Runs the team assault for an AI force at <paramref name="fleet"/> and returns its staging point.</summary>
             public Vector3 StageFlank(StubEntity station, Vector3 fleet, float now)
             {
                 var ships = new IShipEntity[] { new StubShip(1, Owner.Id, fleet) };
                 var context = new EnemyStrategicContext(ships, null, station, null, default, default, null, null);
-                Builder.TeamRequests.UpdateTeamAssault(context, now);
+                Builder.TeamAssault.Update(context, now);
                 Assert.That(context.AssaultStaging.HasValue, Is.True, "The flank holds at a staging point.");
                 return context.AssaultStaging.Value;
             }

@@ -122,7 +122,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _pool = contextBuilder.CreateGroupBuilder();
             _distance = GetDistance;
             _hasZoneForce = zoneId => FindZoneGroup(zoneId) != null;
-            _gather = new EnemyGatherPointPicker(contextBuilder);
+            _gather = contextBuilder.CreateGatherPointPicker();
             _groups.Add(_reserve);
         }
 
@@ -296,7 +296,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                         _assignment[i] = EnemyZoneAllocator.RESERVE;
                     }
 
-                    _pool.TeamRequests.ClearAllyZoneStrike();
+                    _pool.ZoneStrike.ClearRequest();
                 }
                 else
                 {
@@ -484,7 +484,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             // pressed or lost station starts it now; an armada near the station is the armada answer's job.
             bool threatened = turtle || _contextBuilder.TeamStationPressure;
             bool active = _lastStand.Update(GetMainFleetAdvantage(), threatened, now);
-            LastStandPoint = active && _contextBuilder.TeamRequests.TryGetLastStandPoint(GetCenter(ships), out Vector3 point)
+            LastStandPoint = active && _gather.TryGetLastStandPoint(GetCenter(ships), out Vector3 point)
                 ? point : (Vector3?)null;
             _contextBuilder.LastStandPoint = LastStandPoint;
             _reserveLastStand = active;
@@ -584,10 +584,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
 
                 Vector3 center = _pool.PoolZones.GetPoolZoneCenter(zone);
-                bool alliesNear = _pool.TeamRequests.CanAlliesReach(center);
+                bool alliesNear = _pool.ZoneStrike.CanAlliesReach(center);
                 if (!requested)
                 {
-                    _pool.TeamRequests.RequestAllyZoneStrike(zones[zone].Id, center, _pool.PoolZones.GetPoolHoldBackPoint(zone, home),
+                    _pool.ZoneStrike.RequestStrike(zones[zone].Id, center, _pool.PoolZones.GetPoolHoldBackPoint(zone, home),
                         zones[zone].Defenders, committed: alliesNear);
                     requested = true;
                 }
@@ -606,7 +606,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             if (!requested)
             {
-                _pool.TeamRequests.ClearAllyZoneStrike();
+                _pool.ZoneStrike.ClearRequest();
             }
         }
 

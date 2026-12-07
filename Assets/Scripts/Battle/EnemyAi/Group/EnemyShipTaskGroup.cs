@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using UnityEngine;
@@ -177,11 +178,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             // G5: the main force assaulting a station joins its team's assault plan; anything else leaves it.
             if (IsMainForce && request == null && Decision.State == EnemyStrategicState.AssaultBase)
             {
-                ContextBuilder.TeamRequests.UpdateTeamAssault(Context, now);
+                ContextBuilder.TeamAssault.Update(Context, now);
             }
             else if (IsMainForce)
             {
-                ContextBuilder.TeamRequests.LeaveTeamAssault();
+                ContextBuilder.TeamAssault.Leave();
             }
 
             if (request != null)
@@ -234,23 +235,17 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return null;
             }
 
-            TacticalMarker marker = ContextBuilder.TeamRequests.SelectAllyDefenseRequest(out IEntity attacker);
-            if (marker != null)
+            // Ally defense, armada, allied zone strike, human push: the first request wins.
+            float now = BattleClock.CurrentElapsed;
+            foreach (IEnemyTeamAnswer answer in ContextBuilder.TeamAnswers)
             {
-                return new EnemyTeamRequest(marker, "Answering an allied station under pressure.", attacker, true);
+                EnemyTeamRequest request = answer.Select(planned, now);
+                if (request != null)
+                {
+                    return request;
+                }
             }
-            marker = ContextBuilder.TeamRequests.SelectArmadaResponse(planned, out string reason);
-            if (marker != null)
-            {
-                return new EnemyTeamRequest(marker, reason, null, false);
-            }
-            marker = ContextBuilder.TeamRequests.SelectAllyZoneStrike(planned, out reason);
-            if (marker != null)
-            {
-                return new EnemyTeamRequest(marker, reason, null, false);
-            }
-            marker = ContextBuilder.TeamRequests.SelectHumanAllyPush(planned, out reason, out IEntity pushTarget);
-            return marker == null ? null : new EnemyTeamRequest(marker, reason, pushTarget, false);
+            return null;
         }
 
         private EnemyTeamRequest DeferTeamRequest(EnemyTeamRequest request, EnemyStrategicState planned)
@@ -312,7 +307,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             IsFightingElsewhere(request.Marker.Point) && !DefendsAllyUnderLargerThreat(request);
 
         private bool DefendsAllyUnderLargerThreat(EnemyTeamRequest request) =>
-            request.IsAllyDefense && ContextBuilder.TeamRequests.IsAllyDefenseThreatLarger(request.Marker.Sender);
+            request.IsAllyDefense && ContextBuilder.AllyDefense.IsThreatLarger(request.Marker.Sender);
 
         private bool IsLosingInterceptFight(EnemyTeamRequest request) =>
             request.IsIntercept && !request.IsAllyDefense && Context.Snapshot.HasLocalThreat &&

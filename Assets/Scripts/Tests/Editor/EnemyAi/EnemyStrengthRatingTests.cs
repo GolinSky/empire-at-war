@@ -366,9 +366,10 @@ namespace EmpireAtWar.Tests.Editor
                 clock.Restore(now);
                 scene.RefreshPicture(now);
 
-                TacticalMarker marker = scene.Builder.TeamRequests.SelectArmadaResponse(EnemyStrategicState.Hold, out _);
+                EnemyTeamRequest request = scene.Builder.ArmadaAnswer.Select(EnemyStrategicState.Hold, now);
 
-                Assert.That(marker, Is.Not.Null, $"Cycle {cycle}: an armada threatens an own station.");
+                Assert.That(request, Is.Not.Null, $"Cycle {cycle}: an armada threatens an own station.");
+                TacticalMarker marker = request.Marker;
                 side ??= Mathf.Sign(marker.Point.x);
                 Assert.That(Mathf.Sign(marker.Point.x), Is.EqualTo(side.Value), $"Cycle {cycle} at {now} s.");
             }

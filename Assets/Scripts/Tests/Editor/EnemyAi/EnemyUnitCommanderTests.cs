@@ -4409,17 +4409,17 @@ namespace EmpireAtWar.Tests.Editor
             builder.TeamCooperation.RequestZoneStrike(TestPlayers.SecondEnemy, "zone:1", Vector3.zero, staging,
                 new ForceComposition(), committed: false, now: now);
 
-            TacticalMarker marker = builder.TeamRequests.SelectAllyZoneStrike(EnemyStrategicState.CaptureZone, out string reason);
+            EnemyTeamRequest request = builder.ZoneStrike.Select(EnemyStrategicState.CaptureZone, now);
 
-            Assert.That(marker, Is.Not.Null, "The idle main force answers.");
-            Assert.That(marker.Type, Is.EqualTo(TacticalMarkerType.Defend), "It attack-moves there.");
-            Assert.That(marker.Point, Is.EqualTo(staging));
-            Assert.That(reason, Is.Not.Null, "Answering a team request keeps the force out of the zone pool.");
+            Assert.That(request, Is.Not.Null, "The idle main force answers.");
+            Assert.That(request.Marker.Type, Is.EqualTo(TacticalMarkerType.Defend), "It attack-moves there.");
+            Assert.That(request.Marker.Point, Is.EqualTo(staging));
+            Assert.That(request.Reason, Is.Not.Null, "Answering a team request keeps the force out of the zone pool.");
 
             pressure.Update(1, 100f, 100f, 0f, visibleThreatId: 9);
             pressure.Update(1, 40f, 100f, 1f, visibleThreatId: 9);
             Assert.That(pressure.HasPressure, Is.True);
-            Assert.That(builder.TeamRequests.SelectAllyZoneStrike(EnemyStrategicState.CaptureZone, out _), Is.Null,
+            Assert.That(builder.ZoneStrike.Select(EnemyStrategicState.CaptureZone, BattleClock.CurrentElapsed), Is.Null,
                 "Own station defence comes first.");
         }
 
