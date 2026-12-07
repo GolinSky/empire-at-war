@@ -102,6 +102,47 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(memory.DefenseAdvance, Is.EqualTo(0f));
         }
 
+        [Test]
+        public void GroupKindLists_AllowExactlyTheirStates()
+        {
+            foreach (EnemyStrategicState state in Enum.GetValues(typeof(EnemyStrategicState)))
+            {
+                Assert.That(EnemyGroupStateList.MainForce.Allows(state), Is.True, state.ToString());
+                Assert.That(EnemyGroupStateList.CaptureDetachment.Allows(state), Is.EqualTo(state is
+                    EnemyStrategicState.CaptureZone or EnemyStrategicState.EngageLocal or EnemyStrategicState.GuardSite or
+                    EnemyStrategicState.RebuildFleet or EnemyStrategicState.Hold), state.ToString());
+                Assert.That(EnemyGroupStateList.Turtle.Allows(state), Is.EqualTo(state is
+                    EnemyStrategicState.DefendBase or EnemyStrategicState.Hold or EnemyStrategicState.RebuildFleet or
+                    EnemyStrategicState.RetreatValue), state.ToString());
+                Assert.That(EnemyGroupStateList.LastStand.Allows(state), Is.EqualTo(state is
+                    EnemyStrategicState.DefendBase or EnemyStrategicState.GuardSite or EnemyStrategicState.EngageLocal or
+                    EnemyStrategicState.RebuildFleet), state.ToString());
+            }
+        }
+
+        [Test]
+        public void CaptureDetachment_NeverScoresAHunt_ButCanStillBeForcedToRetreat()
+        {
+            EnemyStrategicSnapshot huntable = new EnemyStrategicSnapshot(
+                BattleVictoryCondition.DestroyEnemyFleet, EnemyAiDifficulty.Hard,
+                ownShipCount: 6, enemyShipCount: 4, ownedCapturableZoneCount: 0,
+                fleetAdvantage: 5f, baseThreatRatio: 0f,
+                hasCaptureTarget: false, hasEnemyBaseTarget: false, hasOwnBase: false, canHuntFleet: true);
+            Assert.That(new EnemyStrategicDecisionModel().Evaluate(huntable).State, Is.EqualTo(EnemyStrategicState.HuntFleet));
+            Assert.That(new EnemyStrategicDecisionModel().Evaluate(huntable, captureDetachment: true).State,
+                Is.EqualTo(EnemyStrategicState.Hold));
+
+            EnemyAiDifficultyProfile profile = EnemyAiDifficultyProfile.Get(EnemyAiDifficulty.Hard);
+            EnemyStrategicSnapshot outmatched = new EnemyStrategicSnapshot(
+                BattleVictoryCondition.DestroyEnemyFleet, EnemyAiDifficulty.Hard,
+                ownShipCount: 6, enemyShipCount: 4, ownedCapturableZoneCount: 0,
+                fleetAdvantage: 1f, baseThreatRatio: 0f,
+                hasCaptureTarget: true, hasEnemyBaseTarget: false, hasOwnBase: false,
+                hasLocalThreat: true, localAdvantage: profile.RetreatAdvantage * 0.5f, canDisengage: true);
+            Assert.That(new EnemyStrategicDecisionModel().Evaluate(outmatched, captureDetachment: true).State,
+                Is.EqualTo(EnemyStrategicState.RetreatValue), "Forced entries are not limited by the scored list.");
+        }
+
         private static EnemyStrategicSnapshot Snapshot(bool hasReachedRetreatPoint = true, float baseThreatRatio = 0f) =>
             new EnemyStrategicSnapshot(BattleVictoryCondition.DestroyOpponentBase, EnemyAiDifficulty.Hard,
                 ownShipCount: 6, enemyShipCount: 4, ownedCapturableZoneCount: 1, fleetAdvantage: 1f,

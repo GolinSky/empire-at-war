@@ -114,14 +114,13 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 AllyDefenseRequester = request.Sender;
             }
-            if (_role.IsTurtle && next.State is not (EnemyStrategicState.DefendBase or EnemyStrategicState.Hold or
-                    EnemyStrategicState.RebuildFleet or EnemyStrategicState.RetreatValue))
+            if (_role.IsTurtle && !EnemyGroupStateList.Turtle.Allows(next.State))
             {
                 next = new EnemyStrategicDecision("Turtle: a station was lost; the fleet gathers at home.",
                     EnemyStrategicState.Hold, Ships.Count);
             }
 
-            if (_role.IsLastStand && !IsLastStandState(next.State))
+            if (_role.IsLastStand && !EnemyGroupStateList.LastStand.Allows(next.State))
             {
                 next = new EnemyStrategicDecision("Last stand: the weak fleet gathers at the team station.",
                     EnemyStrategicState.GuardSite, Ships.Count);
@@ -372,14 +371,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             state is EnemyStrategicState.DefendBase or EnemyStrategicState.EngageLocal or
                 EnemyStrategicState.HuntFleet or EnemyStrategicState.AssaultBase;
 
-        /// <summary>W48: under a last stand the fleet only defends the station, guards its gather point or fights locally.</summary>
         /// <summary>The decision pulls the group out of a fight it loses (disengage or a losing fight).</summary>
         internal static bool IsPullingBack(EnemyStrategicState state, EnemyStateBypass bypass) =>
             state == EnemyStrategicState.RetreatValue && bypass is EnemyStateBypass.Disengage or EnemyStateBypass.LosingFight;
-
-        internal static bool IsLastStandState(EnemyStrategicState state) =>
-            state is EnemyStrategicState.DefendBase or EnemyStrategicState.GuardSite or
-                EnemyStrategicState.EngageLocal or EnemyStrategicState.RebuildFleet;
 
         /// <summary>
         /// A strike ship lost in a hit-and-run cycle asks for one reinforcement drop at the safe point of the cycle, at

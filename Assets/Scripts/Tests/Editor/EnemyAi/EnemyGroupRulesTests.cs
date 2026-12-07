@@ -47,10 +47,10 @@ namespace EmpireAtWar.Tests.Editor
             {
                 bool allowed = state is EnemyStrategicState.DefendBase or EnemyStrategicState.GuardSite or
                     EnemyStrategicState.EngageLocal or EnemyStrategicState.RebuildFleet;
-                Assert.That(EnemyShipTaskGroup.IsLastStandState(state), Is.EqualTo(allowed), state.ToString());
+                Assert.That(EnemyGroupStateList.LastStand.Allows(state), Is.EqualTo(allowed), state.ToString());
             }
-            Assert.That(EnemyShipTaskGroup.IsLastStandState(EnemyStrategicState.CaptureZone), Is.False);
-            Assert.That(EnemyShipTaskGroup.IsLastStandState(EnemyStrategicState.RaidStructures), Is.False);
+            Assert.That(EnemyGroupStateList.LastStand.Allows(EnemyStrategicState.CaptureZone), Is.False);
+            Assert.That(EnemyGroupStateList.LastStand.Allows(EnemyStrategicState.RaidStructures), Is.False);
         }
 
         [Test]

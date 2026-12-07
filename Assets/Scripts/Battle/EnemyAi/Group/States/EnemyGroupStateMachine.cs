@@ -108,10 +108,12 @@ namespace EmpireAtWar.Battle.EnemyAi
             float lastStateScore = 0f;
             EnemyStrategicRule bestHunt = null;
             float bestHuntScore = 0f;
+            EnemyGroupStateList scored = captureDetachment
+                ? EnemyGroupStateList.CaptureDetachment : EnemyGroupStateList.MainForce;
             foreach (EnemyStrategicRule rule in _rules)
             {
                 EnemyGroupState owner = State(rule.State);
-                if (IsOutsideDetachmentTask(captureDetachment, rule.State) || !owner.Allows(input))
+                if (!scored.Allows(rule.State) || !owner.Allows(input))
                 {
                     continue;
                 }
@@ -239,11 +241,6 @@ namespace EmpireAtWar.Battle.EnemyAi
         private static bool PrefersHuntOverAssault(EnemyStrategicSnapshot snapshot) =>
             snapshot.VictoryCondition == BattleVictoryCondition.DestroyEnemyFleet && !snapshot.IsEndGame &&
             !snapshot.JoinsAllyAssault;
-
-        /// <summary>A capture detachment only captures, fights locally, guards, rebuilds or holds.</summary>
-        private static bool IsOutsideDetachmentTask(bool captureDetachment, EnemyStrategicState state) =>
-            captureDetachment && state is not (EnemyStrategicState.CaptureZone or EnemyStrategicState.EngageLocal or
-                EnemyStrategicState.GuardSite or EnemyStrategicState.RebuildFleet or EnemyStrategicState.Hold);
 
         private bool IsSwitchHeld(EnemyStrategicState state, EnemyStrategicSnapshot snapshot, float lastStateScore,
             float now)
