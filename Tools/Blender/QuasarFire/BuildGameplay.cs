@@ -13,8 +13,8 @@ public static class BuildQuasarFireGameplay
     const string GAMEPLAY = "Assets/Prefabs/Models/Ships/Rebellion/QuasarFireShipView.prefab";
     const string PREVIEW = "Assets/Prefabs/Ui/Reinforcement/QuasarFireReinforcementView.prefab";
     const string WRECK = "Assets/Prefabs/Models/Wrecks/QuasarFireWreckView.prefab";
-    const string DATA = "Assets/Settings/Data/Ship/Rebellion/QuasarFireShipData.asset";
-    const string WRECK_DATA = "Assets/Settings/Data/Models/Wrecks/Rebellion/QuasarFireWreckData.asset";
+    const string DATA = "Assets/Settings/Data/Ship/Empire/QuasarFireShipData.asset";
+    const string WRECK_DATA = "Assets/Settings/Data/Models/Wrecks/Empire/QuasarFireWreckData.asset";
 
     public static string Main()
     {
