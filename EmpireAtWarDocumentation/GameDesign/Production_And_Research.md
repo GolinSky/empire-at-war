@@ -99,7 +99,7 @@ verification: Inspected EnemyBuildQueue, PlayerFactionModel, FactionService, Ene
 - `Assets/Scripts/Battle/Economy/Production/ProductionService.cs` — `TryPurchaseUnit`, `BuildUnit`, `CancelBuilding`.
 - `Assets/Scripts/Ui/Hud/Economy/ProductionUiController.cs` — `IsUnitAvailable`.
 - `Assets/Scripts/Battle/Economy/Reinforcement/ReinforcementModel.cs`; `Assets/Scripts/Battle/Economy/Reinforcement/ReinforcementDragPlacement.cs`; `Assets/Scripts/Battle/Economy/Reinforcement/ReinforcementPlacementFactory.cs` — reserves and placement capacity.
-- `Assets/Scripts/Battle/EnemyAi/Controllers/EnemyDeploymentService.cs`; `Assets/Scripts/Battle/EnemyAi/Models/EnemyUnitLimitModel.cs`; `Assets/Scripts/Battle/EnemyAi/Models/EnemyBuildQueue.cs` — AI purchase/reservation/completion.
+- `Assets/Scripts/Battle/EnemyAi/Economy/Deployment/EnemyDeploymentService.cs`; `Assets/Scripts/Battle/EnemyAi/Economy/EnemyUnitLimitModel.cs`; `Assets/Scripts/Battle/EnemyAi/Economy/EnemyBuildQueue.cs` — AI purchase/reservation/completion.
 - `Assets/Scripts/Battle/Economy/SelfProductionAccess.cs`; `Assets/Scripts/Battle/Economy/HostedProductionAccess.cs`; `Assets/Scripts/Composition/HostedFactionLevel.cs` — production host rules.
 - `Assets/Scripts/Battle/Economy/Research/FactionResearchModel.cs`; `Assets/Scripts/Battle/Economy/Research/ResearchStat.cs`; `Assets/Scripts/Battle/Entities/Shared/ShipClass.cs` — effects and class mapping.
 - `Assets/Settings/Data/Reinforcement/ReinforcementData.asset` — population cap.

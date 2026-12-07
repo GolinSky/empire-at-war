@@ -201,8 +201,8 @@ verification: Fog exceptions and file paths re-read against source after the
 
 - Current policy and battle evidence → [[Done/Bugs/Enemy_AI_Active_Play_And_Ship_Combat]].
 
-- `Assets/Scripts/Battle/EnemyAi/Strategy/EnemyStrategicContextBuilder.cs`; `EnemyTaskForceExecutor.cs`; `EnemyCaptureObjective.cs`.
-- `Assets/Scripts/Battle/EnemyAi/Models/EnemyStrategicDecisionModel.cs`.
+- `Assets/Scripts/Battle/EnemyAi/Group/EnemyStrategicContextBuilder.cs`; `Orders/EnemyTaskForceExecutor.cs`; `Group/Capture/EnemyCaptureObjective.cs`.
+- `Assets/Scripts/Battle/EnemyAi/Group/EnemyStrategicDecisionModel.cs`.
 - `Assets/Scripts/Battle/Combat/Facades/IUnitCombatObserverFacade.cs`; ship/squadron installer bindings.
 - [[Done/Bugs/Enemy_AI_Defense_And_Zone_Recovery_Plan]]; [[Done/Bugs/Enemy_AI_Defense_And_Zone_Recovery_Plan - Research]].
 

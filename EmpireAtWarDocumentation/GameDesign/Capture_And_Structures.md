@@ -155,7 +155,7 @@ verification: Inspected capture-site data and binding, construction dispatch,
 - `Assets/Scripts/Battle/Map/Capture/CaptureStrengthBuilder.cs`; `Assets/Scripts/Battle/Entities/Ships/ShipService.cs`; `Assets/Scripts/Battle/Entities/Squadrons/SquadronRegistry.cs` — team/ship/squadron strength.
 - `Assets/Scripts/Battle/Map/CaptureSites/CaptureSitesSystem.cs` — update order, human/AI build selection, strength sampling.
 - `Assets/Scripts/Battle/Map/CaptureSites/CaptureSite.cs`; `Assets/Scripts/Battle/Map/CaptureSites/SiteFacilityBuilder.cs` — visibility, payer, owner, spawn/destruction.
-- `Assets/Scripts/Battle/Economy/Reinforcement/ReinforcementSpawnRule.cs`; `Assets/Scripts/Battle/Economy/Reinforcement/StructureSpawnClearance.cs`; `Assets/Scripts/Battle/EnemyAi/Strategy/EnemyStructurePlacementService.cs` — placement constraints.
+- `Assets/Scripts/Battle/Economy/Reinforcement/ReinforcementSpawnRule.cs`; `Assets/Scripts/Battle/Economy/Reinforcement/StructureSpawnClearance.cs`; `Assets/Scripts/Battle/EnemyAi/Economy/Structures/EnemyStructurePlacementService.cs` — placement constraints.
 - `Assets/Scripts/Battle/Economy/Reinforcement/MiningFacilityReinforcementPlacement.cs`; `Assets/Scripts/Battle/Economy/Reinforcement/DefendPlatformReinforcementPlacement.cs` — placement and slot release.
 - `Assets/Scripts/Battle/Entities/SpaceStations/SpaceStation.cs`; `Assets/Scripts/Battle/Map/BattleMapLoader.cs` — station level changes and map feature filtering.
 - `Assets/Prefabs/View/CaptureSites/CaptureSite.prefab`; `Assets/Prefabs/View/CaptureSites/SatelliteCaptureSite.prefab` — mining and satellite view bindings.

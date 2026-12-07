@@ -50,7 +50,7 @@ verification: Source and fixtures reviewed, Unity recompiled, two assets
 
 - `Assets/Scripts/Battle/Abilities/ShipAbilityService.cs`, `ShipAbilityRange.cs`, `ShipAbilitySettings.cs`
 - `Assets/Scripts/Battle/Abilities/ShipAbilitySlot.cs`, `Assets/Scripts/Battle/Entities/Squadrons/Hangar/HangarComponent.cs`
-- `Assets/Scripts/Battle/EnemyAi/Strategy/EnemyShipAbilityController.cs`, `Assets/Scripts/Battle/Abilities/AutoPower/AutoPowerCombatSnapshot.cs`, `Assets/Scripts/Battle/Entities/Squadrons/Squadron.cs`
+- `Assets/Scripts/Battle/EnemyAi/Orders/EnemyShipAbilityController.cs`, `Assets/Scripts/Battle/Abilities/AutoPower/AutoPowerCombatSnapshot.cs`, `Assets/Scripts/Battle/Entities/Squadrons/Squadron.cs`
 - `Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset`, `Assets/Settings/Data/Models/Weapon/WeaponsData.asset`
 
 ## Verification
