@@ -191,6 +191,13 @@ namespace EmpireAtWar.Battle.Combat
             Value = other.Value;
         }
 
+        /// <summary>Drops every unit's shields and shield regeneration: the force as it fights in an ion storm.</summary>
+        public void RemoveShields()
+        {
+            Array.Clear(_shields, 0, ClassSlots);
+            Array.Clear(_shieldRegen, 0, ClassSlots);
+        }
+
         public void Clear()
         {
             Array.Clear(_hull, 0, ClassSlots);

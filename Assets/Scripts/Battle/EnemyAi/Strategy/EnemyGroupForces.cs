@@ -71,6 +71,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>Zones are rated for the force that would go: the main force counts allied strike strength.</summary>
         internal ForceComposition AssessedForce { get; set; }
         internal float IonRiskWeight { get; set; } = 1f;
+        /// <summary>Shields ÷ (hull + shields) of the group's ships now: how much it relies on shields.</summary>
+        internal float ShieldShare { get; set; }
         internal Vector3 Home { get; set; }
         internal Vector3 StrategicCenter { get; set; }
         /// <summary>Task groups share the commander's fleet-wide decision to leave the forward station.</summary>

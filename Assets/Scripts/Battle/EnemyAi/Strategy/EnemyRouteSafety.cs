@@ -141,17 +141,63 @@ namespace EmpireAtWar.Battle.EnemyAi
             return !_objectiveThreat.IsEmpty && CombatMatchup.Advantage(_group.OwnForce, _objectiveThreat) < required;
         }
 
-        internal float GetIonCost(Vector3 position)
+        /// <summary>
+        /// The AI's own danger of an ion storm, per storm the point lies in. It was the storm's navigation path cost (8);
+        /// 2026-12-07 ships stopped routing around hazards (path cost 0), which silently turned every AI storm check off.
+        /// </summary>
+        public const float ION_RISK = 8f;
+        /// <summary>A rest point inside an ion storm moves out in steps of this length, at most <see cref="HAZARD_EXIT_STEPS"/>.</summary>
+        private const float HAZARD_EXIT_STEP = 150f;
+        private const int HAZARD_EXIT_STEPS = 40;
+
+        /// <summary><see cref="ION_RISK"/> per shield-disabling hazard (ion storm) at <paramref name="position"/>.</summary>
+        internal float GetIonRisk(Vector3 position)
         {
-            float cost = 0f;
+            float risk = 0f;
             IReadOnlyList<IHazardSource> hazards = _hazards.Sources;
             for (int i = 0; i < hazards.Count; i++)
             {
                 IHazardSource hazard = hazards[i];
-                if (hazard.Data.DisablesShields && hazard.Contains(position, 0f, false))
-                    cost += hazard.Data.PathCost;
+                if (hazard.Data.DisablesShields && hazard.Contains(position, 0f, false)) risk += ION_RISK;
             }
-            return cost;
+            return risk;
+        }
+
+        internal bool IsInIonStorm(Vector3 position) => GetIonRisk(position) > 0f;
+
+        /// <summary>Any hazard (nebula or ion storm) covers the point.</summary>
+        internal bool IsInHazard(Vector3 position)
+        {
+            IReadOnlyList<IHazardSource> hazards = _hazards.Sources;
+            for (int i = 0; i < hazards.Count; i++)
+                if (hazards[i].Contains(position, 0f, false)) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// User 2026-12-07: a fight in an ion storm strips both sides' shields. The group avoids one only when it relies
+        /// on shields more than the target does (<paramref name="targetShieldShare"/> = shields ÷ hull + shields).
+        /// </summary>
+        internal bool AvoidsIonFight(Vector3 position, float targetShieldShare) =>
+            IsInIonStorm(position) && _group.ShieldShare > targetShieldShare;
+
+        /// <summary>
+        /// A rest point (gather, hold, defense point) inside an ion storm moves toward <paramref name="toward"/> until it
+        /// leaves the storm: shields do not recover there. Unchanged when outside or when no exit is found.
+        /// </summary>
+        internal Vector3 MoveOutOfIonStorm(Vector3 point, Vector3 toward)
+        {
+            if (!IsInIonStorm(point)) return point;
+            Vector3 direction = toward - point;
+            direction.y = 0f;
+            if (direction.sqrMagnitude < 1f) return point;
+            direction.Normalize();
+            for (int step = 1; step <= HAZARD_EXIT_STEPS; step++)
+            {
+                Vector3 candidate = point + direction * (step * HAZARD_EXIT_STEP);
+                if (!IsInIonStorm(candidate)) return candidate;
+            }
+            return point;
         }
 
         internal bool IsObjectiveSafe(Vector3 origin, Vector3 destination, float radius, bool escaping,
@@ -198,9 +244,15 @@ namespace EmpireAtWar.Battle.EnemyAi
                     return false;
                 }
             }
-            if (GetIonCost(destination) > GetIonCost(origin))
+            if (GetIonRisk(destination) > GetIonRisk(origin))
             {
                 _objectiveSafetyReason = "destination ion cost exceeds the current position.";
+                return false;
+            }
+            // A retreat ends where reinforcements land and shields recover: never inside a nebula or ion storm.
+            if (escaping && IsInHazard(destination))
+            {
+                _objectiveSafetyReason = "retreat destination lies in a hazard.";
                 return false;
             }
             if (!escaping && objectiveId != null && EnemyZoneGeometry.PlanarDistance(origin, destination) <= Mathf.Epsilon)
@@ -212,8 +264,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>
-        /// Hard reachability only: a clear point in the objective fits the group and the destination is not deeper in
-        /// an ion field than the group already is. Hostile strength is the zone verdict's job.
+        /// Hard reachability only: a clear point in the objective fits the group. Hazards never block a capture.
+        /// Hostile strength is the zone verdict's job.
         /// </summary>
         internal bool IsDestinationReachable(Vector3 origin, Vector3 destination, float radius)
         {
@@ -245,11 +297,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                     return false;
                 }
             }
-            if (GetIonCost(destination) > GetIonCost(origin))
-            {
-                _objectiveSafetyReason = "destination ion cost exceeds the current position.";
-                return false;
-            }
+            // User 2026-12-07: captures stay as they are in hazards; no ion test here (it read 0 since hazards stopped
+            // costing path, so capture behaviour is unchanged).
             return true;
         }
 
@@ -289,6 +338,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (zone.IsContested || zone.Owner.IsNone || !_playerRoster.IsAllied(_owner.Id, zone.Owner)) continue;
                 if (EnemyZoneGeometry.IsInZone(zone, origin)) return null;
                 if (_zoneObjectives.HasHostileNear(zone.Center, zone.Radius)) continue;
+                // A withdrawal ends where reinforcements land and shields recover: not at a relay inside a hazard.
+                if (IsInHazard(zone.Center)) continue;
                 float distance = EnemyZoneGeometry.PlanarDistance(origin, zone.Center);
                 Vector3 point = ToVector(ToPoint(zone.Center));
                 float cost = GetWithdrawCost(point, distance);

@@ -125,7 +125,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 {
                     previousDrop = distance > KEEP_RADIUS_SQUARED ? "outOfFight" :
                         _intel.GetConfidence(sighting, now) <= 0f ? "noIntel" :
-                        _routeSafety.GetIonCost(ToVector(sighting.Position)) > 0f ? "ionStorm" : null;
+                        _routeSafety.AvoidsIonFight(ToVector(sighting.Position), ShieldShare(sighting)) ? "ionStorm" : null;
                     keepsPrevious = previousDrop == null;
                     previousIsShip = isShip;
                 }
@@ -263,7 +263,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (HostileReachesFirst(origin, position, now)) distance *= RAID_CONTESTED_SCORE_FACTOR;
                 if (isPrevious)
                 {
-                    previousInvalid = _routeSafety.GetIonCost(position) == 0f ? null : "ionStorm";
+                    // Structures rely on nothing the storm takes but shields: share 0 counts them as shieldless.
+                    previousInvalid = _routeSafety.AvoidsIonFight(position, 0f) ? "ionStorm" : null;
                     previousDistance = distance;
                 }
                 if (closest != null && (closestIsMine && !isMine ||
@@ -404,7 +405,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (isPrevious)
                 {
                     previousSeen = true;
-                    previousInvalid = invalid ?? (_routeSafety.GetIonCost(position) == 0f ? null : "ionStorm");
+                    previousInvalid = invalid ??
+                        (_routeSafety.AvoidsIonFight(position, ShieldShare(sighting)) ? "ionStorm" : null);
                 }
                 if (invalid != null) continue;
 
@@ -567,7 +569,13 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private float GetTargetScore(Vector3 origin, Vector3 position)
         {
-            return (position - origin).sqrMagnitude * (1f + _group.IonRiskWeight * _routeSafety.GetIonCost(position));
+            return (position - origin).sqrMagnitude * (1f + _group.IonRiskWeight * _routeSafety.GetIonRisk(position));
+        }
+
+        private static float ShieldShare(HostileSighting sighting)
+        {
+            float durability = sighting.Hull + sighting.Shields;
+            return durability > 0f ? sighting.Shields / durability : 0f;
         }
 
         /// <summary>

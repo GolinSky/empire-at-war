@@ -32,6 +32,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             new List<(Vector3, float, bool)>();
 
         private readonly List<Vector3> _anchors = new List<Vector3>();
+        private readonly List<Vector3> _openUnits = new List<Vector3>();
         // Forward points: bounds, hazard, vision and hostile block circle, then the hull; no reachability.
         private readonly Func<Vector3, bool> _isForwardOpen;
         private readonly Func<Vector3, bool> _isForwardClear;
@@ -111,7 +112,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _forwardRadius = _clearance.GetPlanarRadius(shipType);
             float now = _clock.Elapsed;
             _forwardLandings.RemoveAll(landing => landing.Until <= now);
-            if (!ForwardSpawnRing.TryFind(units, awayFrom, _isForwardOpen, _isForwardClear, out position,
+            if (!ForwardSpawnRing.TryFind(OpenUnits(units), awayFrom, _isForwardOpen, _isForwardClear, out position,
                     out attempt)) return false;
             _forwardLandings.Add((position, _forwardRadius, now + FORWARD_LANDING_SECONDS));
             return true;
@@ -125,10 +126,23 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _forwardRadius = _clearance.GetPlanarRadius(shipType);
             float now = _clock.Elapsed;
             _forwardLandings.RemoveAll(landing => landing.Until <= now);
-            if (!ForwardSpawnRing.TryFindFlank(units, enemyCenter, _isForwardOpen, _isForwardClear, out position))
+            if (!ForwardSpawnRing.TryFindFlank(OpenUnits(units), enemyCenter, _isForwardOpen, _isForwardClear,
+                    out position))
                 return false;
             _forwardLandings.Add((position, _forwardRadius, now + FORWARD_LANDING_SECONDS));
             return true;
+        }
+
+        /// <summary>
+        /// User 2026-12-07: units standing where nothing may land (a nebula, an ion storm, a hostile block circle) are
+        /// no anchors: their ring points nearly always fail and the ship fell back to the far rear.
+        /// </summary>
+        private IReadOnlyList<Vector3> OpenUnits(IReadOnlyList<Vector3> units)
+        {
+            _openUnits.Clear();
+            for (int i = 0; i < units.Count; i++)
+                if (_spawnRule.IsOpen(_forwardOwner, units[i])) _openUnits.Add(units[i]);
+            return _openUnits;
         }
 
         /// <summary>No ship of any height, standing or still landing, overlaps the point seen from above.</summary>

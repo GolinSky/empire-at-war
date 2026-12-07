@@ -735,6 +735,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             _capture.ReservedCaptureObjectives = reservedCaptureObjectives;
             _group.IonRiskWeight = 1f;
+            float groupShields = 0f;
+            float groupDurability = 0f;
             _group.OwnShipIds.Clear();
             _assaultCapitals.Clear();
             float assaultInvestment = 0f;
@@ -758,9 +760,12 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
                 float durability = health.Hull + health.Shields;
                 if (durability <= 0f) continue;
+                groupShields += health.Shields;
+                groupDurability += durability;
                 float capitalWeight = health.ShipClass is ShipClass.Capital or ShipClass.BattleCruiser or ShipClass.Dreadnought ? 2f : 1f;
                 _group.IonRiskWeight = Mathf.Max(_group.IonRiskWeight, 1f + capitalWeight * health.Shields / durability);
             }
+            _group.ShieldShare = groupDurability > 0f ? groupShields / groupDurability : 0f;
             Vector3 origin = ToVector(CalculateFleetCenter(ownShips));
             GameEntity ownBase = FindOwnBase(origin);
             Vector3 home = ownBase != null ? ownBase.GetFacade<IEntityTransformFacade>().Transform.position :
@@ -815,6 +820,13 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
 #endif
             localOrigin = _localFight.BuildLocalForces(ownShips, origin, now);
+            // User 2026-12-07: a fight in an ion storm is rated as it will be fought, without shields on either side
+            // (ships still flying in keep theirs until they enter).
+            if (_routeSafety.IsInIonStorm(localOrigin))
+            {
+                _group.LocalOwnForce.RemoveShields();
+                _group.LocalThreatForce.RemoveShields();
+            }
             _group.LocalOrigin = localOrigin;
             _group.BuiltOwnBase = ownBase;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -890,6 +902,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             // The reserve always gathers at one point: the held center, else the staging point of the next zone, else home.
             if (IsReserve) guardPosition = LastStandPoint ??
                 (securedCenter ? center.Center : ReserveStagingPoint ?? GetIdleGatherPoint(home));
+            // User 2026-12-07: a fleet waits, gathers and guards where its shields recover: a rest point inside an ion
+            // storm moves out toward home. Captures themselves are unchanged.
+            if (guardPosition.HasValue) guardPosition = _routeSafety.MoveOutOfIonStorm(guardPosition.Value, home);
             string recoveryReason = withdrawPoint.HasValue ? "Outmatched away from held ground; pull back to the gathering point." :
                 retreatAnchor.HasValue
                 ? "Validated a nearby allied retreat anchor."
@@ -1096,7 +1111,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                 retreatAnchor: retreatAnchor,
                 recoveryReason: recoveryReason + " " + _group.CaptureReason,
                 stationPressure: _stationPressure,
-                isDefensePointClear: (point, radius) => _navigation.IsPositionClear(point, radius, includeReservations: false),
+                // Defense points stay out of ion storms: shields do not recover there.
+                isDefensePointClear: (point, radius) => _navigation.IsPositionClear(point, radius, includeReservations: false) &&
+                    !_routeSafety.IsInIonStorm(point),
                 visibleAdvantage: visibleAdvantage,
                 unseenInvestment: unseenInvestment,
                 economyPressure: _hostileEconomyPressure,

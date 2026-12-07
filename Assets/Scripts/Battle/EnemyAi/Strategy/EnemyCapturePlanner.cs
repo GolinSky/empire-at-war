@@ -542,7 +542,9 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private float GetTravelCost(Vector3 origin, Vector3 position)
         {
-            return EnemyZoneGeometry.PlanarDistance(origin, position) * (1f + _group.IonRiskWeight * _routeSafety.GetIonCost(position));
+            // User 2026-12-07: captures stay as they are in hazards: plain travel distance (the ion term read 0 since
+            // hazards stopped costing path).
+            return EnemyZoneGeometry.PlanarDistance(origin, position);
         }
 
         private float CaptureDistance(EnemyCaptureObjective objective)
