@@ -17,7 +17,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private readonly EnemyPatrolService _patrol;
         private readonly EnemyPatrolSafety _safety;
-        private readonly EnemyFactionModel _faction;
+        private readonly IEnemyEconomyObserver _faction;
         private readonly IEntityLocator _entities;
         private readonly IUnitOrderService _orders;
         private readonly PlayerSlot _owner;
@@ -34,7 +34,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private Vector3? _pathfinderOrdered;
 
         public EnemyPatrolShipController(EnemyPatrolService patrol, EnemyPatrolSafety safety,
-            EnemyFactionModel faction, IEntityLocator entities, IUnitOrderService orders, PlayerSlot owner,
+            IEnemyEconomyObserver faction, IEntityLocator entities, IUnitOrderService orders, PlayerSlot owner,
             IEnemySquadronCommander squadrons, IEnemyForwardSpawnAnchors anchors)
         {
             _patrol = patrol;

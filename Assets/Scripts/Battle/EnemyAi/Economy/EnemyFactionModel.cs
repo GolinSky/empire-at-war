@@ -10,7 +10,7 @@ using EmpireAtWar.Core;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {
-    public class EnemyFactionModel : IModel, IFactionLevelObserver
+    public class EnemyFactionModel : IModel, IFactionLevelObserver, IEnemyEconomyObserver
     {
         public const int MINIMUM_ASSAULT_CAPITALS = 3;
 

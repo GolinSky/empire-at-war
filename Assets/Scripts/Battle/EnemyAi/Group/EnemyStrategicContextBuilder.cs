@@ -216,7 +216,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly List<float> _formationRadii = new List<float>();
 
         private readonly PlayerSlot _owner;
-        private readonly EnemyFactionModel _faction;
+        private readonly IEnemyEconomyObserver _faction;
         private readonly List<IShipEntity> _assaultCapitals = new List<IShipEntity>();
         private readonly IProductionAccess _productionAccess;
         private readonly AiWorldSnapshot _worldSnapshot;
@@ -265,7 +265,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyStationPressureTracker stationPressure,
             EnemyRecoveryAnchor recovery,
             AiWorldSnapshot worldSnapshot,
-            TeamAiPictureRegistry teamPictures, EnemyFactionModel faction, IPlayerRegistry playerRegistry)
+            TeamAiPictureRegistry teamPictures, IEnemyEconomyObserver faction, IPlayerRegistry playerRegistry)
         {
             _playerRegistry = playerRegistry;
             _vision = vision;

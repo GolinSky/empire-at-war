@@ -36,7 +36,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private readonly SuperWeaponModel _model;
         private readonly PlayerSlot _owner;
-        private readonly EnemyFactionModel _factionModel;
+        private readonly IEnemyEconomyObserver _factionModel;
         private readonly EconomyModel _economyModel;
         private readonly Dictionary<SuperWeaponType, float> _chargeTimeLeft =
             new Dictionary<SuperWeaponType, float>();
@@ -51,7 +51,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         public EnemySuperWeaponController(ISuperWeaponFireService superWeaponFireService, IEntityLocator entities,
             IVisionService vision,
-            IProductionAccess productionAccess, SuperWeaponModel model, EnemyFactionModel factionModel,
+            IProductionAccess productionAccess, SuperWeaponModel model, IEnemyEconomyObserver factionModel,
             EconomyModel economyModel,
             PlayerSlot owner, IEnemyPurchaseProcessor production, SuperWeaponData data,
             IPlayerRelations relations, EnemyStationPressureTracker stationPressure)
