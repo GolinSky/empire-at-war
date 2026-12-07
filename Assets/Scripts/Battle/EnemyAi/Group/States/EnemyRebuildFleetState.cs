@@ -10,6 +10,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             (s, p) => ResponseCurve.When(s.OwnShipCount == 0));
 
         public override EnemyStrategicState Id => EnemyStrategicState.RebuildFleet;
+        public override bool NeedsQuickShips => true;
 
         public override int CommittedShips(in EnemyGroupStateInput input) => 0;
 

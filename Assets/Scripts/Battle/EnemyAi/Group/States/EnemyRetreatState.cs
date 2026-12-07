@@ -10,6 +10,7 @@ namespace EmpireAtWar.Battle.EnemyAi
     internal sealed class EnemyRetreatState : EnemyGroupState
     {
         public override EnemyStrategicState Id => EnemyStrategicState.RetreatValue;
+        public override bool IsFighting => true;
 
         public override int CommittedShips(in EnemyGroupStateInput input) => FleetShare(input, keepOneBack: false);
 

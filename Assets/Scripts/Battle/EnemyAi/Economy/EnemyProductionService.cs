@@ -403,7 +403,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 FreeRoomForSavedShip();
                 FreeMoneyForSavedShip();
             }
-            bool assault = !defendHome && _aiState.CurrentState == EnemyStrategicState.AssaultBase;
+            bool assault = !defendHome && _aiState.AssaultsBase;
             if (Model.CurrentLevel >= 4)
             {
                 bool hasHeldReserve = HasHeldShipReserve();

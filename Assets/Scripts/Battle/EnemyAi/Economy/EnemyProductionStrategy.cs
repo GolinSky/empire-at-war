@@ -334,7 +334,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             // MC30s), 243 refunds in a loop and no Viscount. No refund while the fleet defends or a team station is pressed.
             bool savesForPlanShip = pickedByPlan && !critical && pickId.IsShip && !_rules.IsAffordable(shipChoice) &&
                                     _plan.SavedPickPrice > 0f && !_stateProvider.IsFightingUnequal && !buyNow &&
-                                    _stateProvider.CurrentState != EnemyStrategicState.DefendBase;
+                                    !_stateProvider.DefendsBase;
             _factionModel.SavedShipMoneyNeeded = savesForPlanShip ? shipChoice.Price - _economyModel.Money : 0f;
             _factionModel.SavedShipPrice = savesForPlanShip ? shipChoice.Price : 0f;
             // No platforms while a team station is under pressure and a ship can be bought.
@@ -409,7 +409,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool canResearchPriorityIncome = canResearchIncome &&
                 incomeResearch is ResearchType.IncreasedProduction or ResearchType.IncreasedStationIncome;
             // User 2026-12-06: orbital weapons come during a station assault, for the ion charge against its shields.
-            bool assaulting = _stateProvider.CurrentState == EnemyStrategicState.AssaultBase;
+            bool assaulting = _stateProvider.AssaultsBase;
             bool canResearchCombat = _researchPicker.TrySelectResearch(false, out ResearchType combatResearch,
                                          out ResearchTierData combatTier, preferOrbital: assaulting) &&
                                      _rules.IsAffordable(combatTier.FactionData) &&
@@ -475,7 +475,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             var snapshot = new EnemyProductionSnapshot(
-                _stateProvider.CurrentState,
+                _stateProvider.DefendsBase,
                 miningFacilityCount,
                 shipCount,
                 _unitLimitModel.ShipOrdersCount,
@@ -540,8 +540,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             // Fleet plan picks bypass the level-4 capital override: the plan's jobs already hold the capitals.
             if (category == EnemyProductionCategory.Ship && !pickedByPlan && _factionModel.CurrentLevel >= 4 &&
-                _stateProvider.CurrentState is (EnemyStrategicState.Consolidate or EnemyStrategicState.AssaultBase or
-                    EnemyStrategicState.RaidStructures) &&
+                _stateProvider.PrefersAssaultCapitals &&
                 _ships.TrySelectShip(shipCount, _capacityBlocked, out var capital, requireAffordable: true,
                     capitalOnly: true))
             {

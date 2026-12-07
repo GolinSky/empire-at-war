@@ -288,7 +288,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 // Saving for a ship that does not fit the free capacity stays allowed (dreadnoughts, battlecruisers
                 // are built for the future), at a lower priority than ships that fit (W34, user 2026-11-22; W46).
                 float priority = _decisionModel.CalculateShipPriority(
-                    _stateProvider.CurrentState,
+                    _stateProvider.NeedsQuickShips,
                     shipCount,
                     reservedCount,
                     option.Value.BuildTime,
@@ -487,9 +487,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         private bool IsFleetFighting(float lastShipLossAt) =>
             _stationPressure.HasPressure || _stateProvider.HasTeamStationPressure ||
-            _stateProvider.CurrentState is (EnemyStrategicState.EngageLocal or EnemyStrategicState.DefendBase or
-                EnemyStrategicState.HuntFleet or EnemyStrategicState.AssaultBase or
-                EnemyStrategicState.RaidStructures or EnemyStrategicState.RetreatValue) ||
+            _stateProvider.IsFighting ||
             BattleClock.CurrentElapsed - lastShipLossAt < EnemyProductionStrategy.RECENT_SHIP_LOSS_SECONDS;
 
         /// <summary>

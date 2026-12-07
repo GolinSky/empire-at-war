@@ -19,6 +19,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             (s, p) => ResponseCurve.When(s.HasCaptureTarget));
 
         public override EnemyStrategicState Id => EnemyStrategicState.CaptureZone;
+        public override bool NeedsQuickShips => true;
 
         public override bool Allows(in EnemyGroupStateInput input)
         {

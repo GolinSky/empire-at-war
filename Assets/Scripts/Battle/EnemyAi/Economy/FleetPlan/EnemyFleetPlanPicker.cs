@@ -124,7 +124,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             // Battle 20261206_193905: the Empire AI saved 20k for a Xyston, then an Allegiance, while it defended its
             // station at 7 ships against 17; the station only counted as pressed once damaged. A fleet that defends,
             // whose team station is pressed or that fights unequal saves only briefly.
-            bool urgent = _stateProvider.CurrentState == EnemyStrategicState.DefendBase ||
+            bool urgent = _stateProvider.DefendsBase ||
                 _stateProvider.HasTeamStationPressure || _stateProvider.IsFightingUnequal;
             float spendLimit = _stationPressure.HasPressure ? _economyModel.Money
                 : buyNow || urgent ? _economyModel.Money + _incomeRate.IncomePerSecond * PLAN_SHORT_SAVE_SECONDS

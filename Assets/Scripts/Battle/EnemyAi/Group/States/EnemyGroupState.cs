@@ -13,6 +13,21 @@ namespace EmpireAtWar.Battle.EnemyAi
     {
         public abstract EnemyStrategicState Id { get; }
 
+        /// <summary>Production weighs ships by build time, not size: the fleet needs ships soon.</summary>
+        public virtual bool NeedsQuickShips => false;
+
+        /// <summary>The fleet defends its own station: no level-up ahead of ships, no long saving for a plan ship.</summary>
+        public virtual bool DefendsBase => false;
+
+        /// <summary>The fleet assaults a hostile base: orbital research and assault capital waves.</summary>
+        public virtual bool AssaultsBase => false;
+
+        /// <summary>From level 4 a ship bought outside the fleet plan is an assault capital.</summary>
+        public virtual bool PrefersAssaultCapitals => false;
+
+        /// <summary>The fleet fights or retreats: production keeps a replacement paid (P6).</summary>
+        public virtual bool IsFighting => false;
+
         /// <summary>False forbids every rule of this state for this decision.</summary>
         public virtual bool Allows(in EnemyGroupStateInput input) => true;
 

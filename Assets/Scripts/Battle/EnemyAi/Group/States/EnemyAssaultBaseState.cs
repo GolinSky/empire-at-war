@@ -49,6 +49,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             (s, p) => ResponseCurve.When(!s.IsCenterGuardGoal && s.HasEnemyBaseTarget && s.EnemyShipCount == 0));
 
         public override EnemyStrategicState Id => EnemyStrategicState.AssaultBase;
+        public override bool AssaultsBase => true;
+        public override bool PrefersAssaultCapitals => true;
+        public override bool IsFighting => true;
 
         public override bool Allows(in EnemyGroupStateInput input)
         {

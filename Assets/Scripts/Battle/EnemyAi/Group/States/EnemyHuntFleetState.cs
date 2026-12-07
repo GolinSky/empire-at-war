@@ -35,6 +35,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                       ResponseCurve.AtLeast(s.FleetAdvantage, p.HuntAdvantage));
 
         public override EnemyStrategicState Id => EnemyStrategicState.HuntFleet;
+        public override bool IsFighting => true;
 
         public override bool Allows(in EnemyGroupStateInput input)
         {

@@ -20,6 +20,71 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
+        public void NeedsQuickShips_MatchesOldStateIsCaptureZoneOrRebuildFleet()
+        {
+            AssertFact(provider => provider.NeedsQuickShips,
+                state => state == EnemyStrategicState.CaptureZone || state == EnemyStrategicState.RebuildFleet,
+                "state == CaptureZone || state == RebuildFleet");
+        }
+
+        [Test]
+        public void DefendsBase_MatchesOldStateIsDefendBase()
+        {
+            AssertFact(provider => provider.DefendsBase, state => state == EnemyStrategicState.DefendBase,
+                "state == DefendBase");
+        }
+
+        [Test]
+        public void AssaultsBase_MatchesOldStateIsAssaultBase()
+        {
+            AssertFact(provider => provider.AssaultsBase, state => state == EnemyStrategicState.AssaultBase,
+                "state == AssaultBase");
+        }
+
+        [Test]
+        public void PrefersAssaultCapitals_MatchesOldStateIsConsolidateAssaultOrRaid()
+        {
+            AssertFact(provider => provider.PrefersAssaultCapitals,
+                state => state is EnemyStrategicState.Consolidate or EnemyStrategicState.AssaultBase or
+                    EnemyStrategicState.RaidStructures,
+                "state is Consolidate or AssaultBase or RaidStructures");
+        }
+
+        [Test]
+        public void IsFighting_MatchesOldStateIsACombatOrRetreatState()
+        {
+            AssertFact(provider => provider.IsFighting,
+                state => state is EnemyStrategicState.EngageLocal or EnemyStrategicState.DefendBase or
+                    EnemyStrategicState.HuntFleet or EnemyStrategicState.AssaultBase or
+                    EnemyStrategicState.RaidStructures or EnemyStrategicState.RetreatValue,
+                "state is EngageLocal or DefendBase or HuntFleet or AssaultBase or RaidStructures or RetreatValue");
+        }
+
+        [Test]
+        public void DirectCombatAi_AnswersAsAnAssault()
+        {
+            IEnemyAiStateProvider direct = new DirectCombatAiState(null, default);
+
+            Assert.That(direct.CurrentState, Is.EqualTo(EnemyStrategicState.AssaultBase));
+            Assert.That(direct.NeedsQuickShips, Is.False);
+            Assert.That(direct.DefendsBase, Is.False);
+            Assert.That(direct.AssaultsBase, Is.True);
+            Assert.That(direct.PrefersAssaultCapitals, Is.True);
+            Assert.That(direct.IsFighting, Is.True);
+        }
+
+        private static void AssertFact(Func<IEnemyAiStateProvider, bool> fact, Func<EnemyStrategicState, bool> old,
+            string oldExpression)
+        {
+            var provider = new FixedStateProvider();
+            foreach (EnemyStrategicState state in Enum.GetValues(typeof(EnemyStrategicState)))
+            {
+                provider.CurrentState = state;
+                Assert.That(fact(provider), Is.EqualTo(old(state)), $"{state}: {oldExpression}");
+            }
+        }
+
+        [Test]
         public void Rules_AreScoredByWeight_AssaultBeforeHuntOnEqualWeight()
         {
             IReadOnlyList<EnemyStrategicRule> rules = EnemyGroupStateMachine.Rules;
@@ -148,5 +213,18 @@ namespace EmpireAtWar.Tests.Editor
                 ownShipCount: 6, enemyShipCount: 4, ownedCapturableZoneCount: 1, fleetAdvantage: 1f,
                 baseThreatRatio: baseThreatRatio, hasCaptureTarget: true, hasEnemyBaseTarget: true, hasOwnBase: true,
                 hasReachedRetreatPoint: hasReachedRetreatPoint);
+
+        private sealed class FixedStateProvider : IEnemyAiStateProvider
+        {
+            public EnemyStrategicState CurrentState { get; set; }
+            public int ActiveShipCount => 0;
+
+            public bool TryGetReinforcementRally(out UnityEngine.Vector3 rally, out bool defendHome)
+            {
+                rally = default;
+                defendHome = false;
+                return false;
+            }
+        }
     }
 }

@@ -23,8 +23,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// are built for the future), at <see cref="NO_FIT_SAVING_PRIORITY_SCALE"/> × its balance priority, so a
         /// fitting ship ranks before it (W34, W46).
         /// </param>
+        /// <param name="fleetNeedsQuickShips">The main force's state needs ships soon (capture, rebuild).</param>
         public float CalculateShipPriority(
-            EnemyStrategicState state,
+            bool fleetNeedsQuickShips,
             int shipCount,
             int reservedCount,
             int buildTime,
@@ -32,9 +33,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             float combatValuePerCredit = 1f,
             bool fitsCapacity = true)
         {
-            bool needsQuickShips = shipCount < MINIMUM_FLEET_SIZE ||
-                state == EnemyStrategicState.CaptureZone ||
-                state == EnemyStrategicState.RebuildFleet;
+            bool needsQuickShips = shipCount < MINIMUM_FLEET_SIZE || fleetNeedsQuickShips;
             int weight = needsQuickShips
                 ? Math.Max(1, buildTime)
                 : Math.Max(1, unitCapacity);
@@ -119,7 +118,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool IsLevelDue(EnemyProductionSnapshot snapshot) =>
             snapshot.HasLevelUpOption &&
             (snapshot.CurrentFactionLevel == 1 ||
-             snapshot.StrategicState != EnemyStrategicState.DefendBase &&
+             !snapshot.FleetDefendsBase &&
              (!snapshot.CanOrderShips ||
               !NeedsMinimumFleet(snapshot.ShipCount) &&
               snapshot.ShipsOrdered >= snapshot.CurrentFactionLevel * SHIP_ORDERS_PER_LEVEL));

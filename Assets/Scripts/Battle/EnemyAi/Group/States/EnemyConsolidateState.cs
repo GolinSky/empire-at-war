@@ -9,6 +9,7 @@ namespace EmpireAtWar.Battle.EnemyAi
     internal sealed class EnemyConsolidateState : EnemyGroupState
     {
         public override EnemyStrategicState Id => EnemyStrategicState.Consolidate;
+        public override bool PrefersAssaultCapitals => true;
 
         public override int CommittedShips(in EnemyGroupStateInput input) => input.Snapshot.OwnShipCount;
 

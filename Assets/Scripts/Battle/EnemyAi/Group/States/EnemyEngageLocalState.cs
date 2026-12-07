@@ -12,6 +12,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                       ResponseCurve.AtLeast(s.LocalAdvantage, p.RetreatAdvantage));
 
         public override EnemyStrategicState Id => EnemyStrategicState.EngageLocal;
+        public override bool IsFighting => true;
 
         public override int CommittedShips(in EnemyGroupStateInput input) => FleetShare(input, keepOneBack: false);
 

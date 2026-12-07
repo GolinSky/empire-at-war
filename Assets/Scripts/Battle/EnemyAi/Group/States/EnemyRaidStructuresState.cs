@@ -25,6 +25,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 s.HasSecuredCenter && s.HasEconomyRaidTarget && s.OwnShipCount >= 6)));
 
         public override EnemyStrategicState Id => EnemyStrategicState.RaidStructures;
+        public override bool PrefersAssaultCapitals => true;
+        public override bool IsFighting => true;
 
         public override bool Allows(in EnemyGroupStateInput input)
         {

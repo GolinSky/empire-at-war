@@ -22,6 +22,9 @@ namespace EmpireAtWar.Tests.Editor
     [Category("EnemyAi")]
     public sealed class EnemyProductionDecisionModelTests
     {
+        /// <summary>A capture fleet needs quick ships (<see cref="IEnemyAiStateProvider.NeedsQuickShips"/>).</summary>
+        private const bool CAPTURE_NEEDS_QUICK_SHIPS = true;
+
         [TestCase(true, EnemyProductionCategory.Ship)]
         [TestCase(false, EnemyProductionCategory.None)]
         public void CriticalStation_OnlyBuysCombatUnitsThatCanArrive(bool canBuildShip, EnemyProductionCategory expected)
@@ -91,7 +94,7 @@ namespace EmpireAtWar.Tests.Editor
         public void DepletedFleet_RebuildsWhenEconomicFloorIsMetAndNoUpgradeDue()
         {
             EnemyProductionSnapshot snapshot = Snapshot(ships: 2, shipsOrdered: 2,
-                state: EnemyStrategicState.DefendBase, incomeResearch: true, platforms: 0);
+                fleetDefendsBase: true, incomeResearch: true, platforms: 0);
 
             Assert.That(new EnemyProductionDecisionModel().Evaluate(snapshot), Is.EqualTo(EnemyProductionCategory.Ship));
         }
@@ -175,7 +178,7 @@ namespace EmpireAtWar.Tests.Editor
         public void StableFleet_UsesSharedTechnologyAndDefensePriorities(bool incomeResearch, bool missingDefense,
             bool combatResearch, EnemyProductionCategory expected)
         {
-            EnemyProductionSnapshot snapshot = Snapshot(state: EnemyStrategicState.Hold, incomeResearch: incomeResearch,
+            EnemyProductionSnapshot snapshot = Snapshot(incomeResearch: incomeResearch,
                 combatResearch: combatResearch, platforms: missingDefense ? 0 : 1);
 
             Assert.That(new EnemyProductionDecisionModel().Evaluate(snapshot), Is.EqualTo(expected));
@@ -195,15 +198,15 @@ namespace EmpireAtWar.Tests.Editor
         {
             EnemyProductionDecisionModel model = new EnemyProductionDecisionModel();
             float firstLight = model.CalculateShipPriority(
-                EnemyStrategicState.CaptureZone, 3, 0, 5, 2);
+                CAPTURE_NEEDS_QUICK_SHIPS,3, 0, 5, 2);
             float firstMedium = model.CalculateShipPriority(
-                EnemyStrategicState.CaptureZone, 3, 0, 10, 4);
+                CAPTURE_NEEDS_QUICK_SHIPS,3, 0, 10, 4);
             float firstHeavy = model.CalculateShipPriority(
-                EnemyStrategicState.CaptureZone, 3, 0, 25, 6);
+                CAPTURE_NEEDS_QUICK_SHIPS,3, 0, 25, 6);
             float sixthLight = model.CalculateShipPriority(
-                EnemyStrategicState.CaptureZone, 7, 5, 5, 2);
+                CAPTURE_NEEDS_QUICK_SHIPS,7, 5, 5, 2);
             float thirdMedium = model.CalculateShipPriority(
-                EnemyStrategicState.CaptureZone, 7, 2, 10, 4);
+                CAPTURE_NEEDS_QUICK_SHIPS,7, 2, 10, 4);
 
             Assert.That(firstLight, Is.LessThan(firstMedium));
             Assert.That(firstMedium, Is.LessThan(firstHeavy));
@@ -217,9 +220,9 @@ namespace EmpireAtWar.Tests.Editor
             EnemyProductionDecisionModel model = new EnemyProductionDecisionModel();
             // A transport builds faster than a frigate but delivers a third of its value per credit.
             float transport = model.CalculateShipPriority(
-                EnemyStrategicState.CaptureZone, 3, 0, 20, 1, combatValuePerCredit: 0.1f);
+                CAPTURE_NEEDS_QUICK_SHIPS,3, 0, 20, 1, combatValuePerCredit: 0.1f);
             float frigate = model.CalculateShipPriority(
-                EnemyStrategicState.CaptureZone, 3, 0, 30, 3, combatValuePerCredit: 0.3f);
+                CAPTURE_NEEDS_QUICK_SHIPS,3, 0, 30, 3, combatValuePerCredit: 0.3f);
 
             Assert.That(frigate, Is.LessThan(transport));
         }
@@ -230,9 +233,9 @@ namespace EmpireAtWar.Tests.Editor
         public void ScarceBigShip_HasNoShortcut_AndRanksAfterItselfWhenItDoesNotFit()
         {
             EnemyProductionDecisionModel model = new EnemyProductionDecisionModel();
-            float light = model.CalculateShipPriority(EnemyStrategicState.CaptureZone, 3, 0, 5, 1);
-            float scarceBig = model.CalculateShipPriority(EnemyStrategicState.CaptureZone, 3, 0, 90, 5);
-            float scarceBigNoFit = model.CalculateShipPriority(EnemyStrategicState.CaptureZone, 3, 0, 90, 5,
+            float light = model.CalculateShipPriority(CAPTURE_NEEDS_QUICK_SHIPS,3, 0, 5, 1);
+            float scarceBig = model.CalculateShipPriority(CAPTURE_NEEDS_QUICK_SHIPS,3, 0, 90, 5);
+            float scarceBigNoFit = model.CalculateShipPriority(CAPTURE_NEEDS_QUICK_SHIPS,3, 0, 90, 5,
                 fitsCapacity: false);
 
             Assert.That(scarceBig, Is.GreaterThan(light));
@@ -240,13 +243,13 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         private static EnemyProductionSnapshot Snapshot(
-            EnemyStrategicState state = EnemyStrategicState.CaptureZone,
+            bool fleetDefendsBase = false,
             int mines = 5, int ships = 3, int shipsOrdered = 1, int platforms = 1, int level = 2,
             bool hasShipOption = true, bool canBuildShip = true, bool canBuildMining = true,
             bool hasLevelOption = true, bool canLevelUp = true, bool canBuildDefense = true,
             bool incomeResearch = false, bool combatResearch = false, bool canOrderShips = true,
             bool critical = false, bool miningResearch = false) =>
-            new EnemyProductionSnapshot(state, mines, ships, shipsOrdered, platforms, level, 5, 1,
+            new EnemyProductionSnapshot(fleetDefendsBase, mines, ships, shipsOrdered, platforms, level, 5, 1,
                 hasMiningOption: true, hasShipOption: hasShipOption, canBuildShip: canBuildShip,
                 canBuildMining: canBuildMining, canBuildDefense: canBuildDefense, hasLevelUpOption: hasLevelOption,
                 canLevelUp: canLevelUp, canResearchIncome: incomeResearch, canResearchCombat: combatResearch,

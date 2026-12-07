@@ -12,6 +12,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                           ResponseCurve.AtLeast(s.BaseThreatRatio, p.DefenseThreatRatio)));
 
         public override EnemyStrategicState Id => EnemyStrategicState.DefendBase;
+        public override bool DefendsBase => true;
+        public override bool IsFighting => true;
 
         public override int CommittedShips(in EnemyGroupStateInput input)
         {

@@ -2,7 +2,8 @@ namespace EmpireAtWar.Battle.EnemyAi
 {
     public readonly struct EnemyProductionSnapshot
     {
-        public EnemyStrategicState StrategicState { get; }
+        /// <summary>The main force defends its own station.</summary>
+        public bool FleetDefendsBase { get; }
         public int MiningFacilityCount { get; }
         public int ShipCount { get; }
         public int ShipsOrdered { get; }
@@ -31,7 +32,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool CanResearchPriorityIncome { get; }
 
         public EnemyProductionSnapshot(
-            EnemyStrategicState strategicState,
+            bool fleetDefendsBase,
             int miningFacilityCount,
             int shipCount,
             int shipsOrdered,
@@ -52,7 +53,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool isStationCritical = false,
             bool canResearchPriorityIncome = false)
         {
-            StrategicState = strategicState;
+            FleetDefendsBase = fleetDefendsBase;
             MiningFacilityCount = miningFacilityCount;
             ShipCount = shipCount;
             ShipsOrdered = shipsOrdered;

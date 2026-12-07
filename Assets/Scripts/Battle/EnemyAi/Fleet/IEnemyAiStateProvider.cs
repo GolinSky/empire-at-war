@@ -8,7 +8,18 @@ namespace EmpireAtWar.Battle.EnemyAi
 {
     public interface IEnemyAiStateProvider
     {
+        /// <summary>The main force's state, for telemetry and debug views; production reads the facts below.</summary>
         EnemyStrategicState CurrentState { get; }
+        /// <summary>The main force's state needs ships soon (<see cref="EnemyGroupState.NeedsQuickShips"/>).</summary>
+        bool NeedsQuickShips => EnemyGroupStateMachine.State(CurrentState).NeedsQuickShips;
+        /// <summary>The main force defends its station (<see cref="EnemyGroupState.DefendsBase"/>).</summary>
+        bool DefendsBase => EnemyGroupStateMachine.State(CurrentState).DefendsBase;
+        /// <summary>The main force assaults a hostile base (<see cref="EnemyGroupState.AssaultsBase"/>).</summary>
+        bool AssaultsBase => EnemyGroupStateMachine.State(CurrentState).AssaultsBase;
+        /// <summary>From level 4 ship buys are assault capitals (<see cref="EnemyGroupState.PrefersAssaultCapitals"/>).</summary>
+        bool PrefersAssaultCapitals => EnemyGroupStateMachine.State(CurrentState).PrefersAssaultCapitals;
+        /// <summary>The main force fights or retreats (<see cref="EnemyGroupState.IsFighting"/>).</summary>
+        bool IsFighting => EnemyGroupStateMachine.State(CurrentState).IsFighting;
         int ActiveShipCount { get; }
         bool HoldFinishedReinforcements => false;
         bool IsStationCritical => false;
