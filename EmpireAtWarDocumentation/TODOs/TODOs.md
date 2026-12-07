@@ -296,6 +296,10 @@
 - [ ] **Faction scalability (per-faction data, unit/faction definitions)** → [[TODOs/Refactoring/Faction_Scalability|Faction Scalability]]
   - **Remaining**: Phase 1 playtest; Phases 2–5.
 
+- [ ] **Enemy AI code cleanup (user review 2026-12-07)** → [[TODOs/Refactoring/Enemy_AI_Code_Cleanup|Enemy AI Code Cleanup]]
+  - 2026-12-07: 8 commits (request chain fix, group id, braces, alias, decision model, team requests, deployment). Comment removal skipped.
+  - Next: user OK on 5 proposed splits; `EnemyAi` tests not run.
+
 ### Tooling
 
 - [ ] **Battle hitch and GC attribution instruments (built-in markers + GC counters in hitch CSV, per-system alloc, hitch-triggered Profiler snapshot, allocation sweep, memory snapshots)** → [[TODOs/Tooling/Battle_Hitch_And_GC_Attribution_Instruments]]
