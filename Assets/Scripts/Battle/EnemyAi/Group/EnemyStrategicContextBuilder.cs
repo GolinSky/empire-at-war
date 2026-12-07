@@ -98,28 +98,29 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly IHazardService _hazards;
         private readonly IReinforcementZoneSource _zones;
         private readonly IShipNavigationService _navigation;
-        private readonly EnemyZoneObjectiveCollector _zoneObjectives;
         // W47: per-player zone memory and the hold/plan inputs of the pool zones; shared by every group builder.
         private readonly EnemyZoneCaution _zoneCaution;
         private readonly EnemyZoneHoldAssessor _zoneHold;
-        private readonly EnemyNearbyForces _nearby;
-        private readonly EnemyPoolZoneBuilder _poolZones;
+        // Per-builder collaborators: set once by WireCollaborators, called from each constructor.
+        private EnemyZoneObjectiveCollector _zoneObjectives;
+        private EnemyNearbyForces _nearby;
+        private EnemyPoolZoneBuilder _poolZones;
         // Team answers of the main force (asked in this order by EnemyShipTaskGroup), the human-ally watch and the
         // team assault staging.
-        private readonly EnemyAllyDefenseAnswer _allyDefense;
-        private readonly EnemyArmadaAnswer _armadaAnswer;
-        private readonly EnemyZoneStrikeAnswer _zoneStrike;
-        private readonly EnemyHumanPushAnswer _humanPush;
+        private EnemyAllyDefenseAnswer _allyDefense;
+        private EnemyArmadaAnswer _armadaAnswer;
+        private EnemyZoneStrikeAnswer _zoneStrike;
+        private EnemyHumanPushAnswer _humanPush;
         // Answers per group kind: every group takes an accepted allied marker; the main force also answers the team.
-        private readonly EnemyTeamAnswer[] _groupAnswers;
-        private readonly EnemyTeamAnswer[] _mainForceAnswers;
-        private readonly EnemyHumanAllyWatch _humanAllyWatch;
-        private readonly EnemyTeamAssaultStaging _teamAssault;
-        private readonly EnemyGroupForces _group;
-        private readonly EnemyRouteSafety _routeSafety;
-        private readonly EnemyTargetFinder _targets;
-        private readonly EnemyCapturePlanner _capture;
-        private readonly EnemyBaseThreatBuilder _baseThreat;
+        private EnemyTeamAnswer[] _groupAnswers;
+        private EnemyTeamAnswer[] _mainForceAnswers;
+        private EnemyHumanAllyWatch _humanAllyWatch;
+        private EnemyTeamAssaultStaging _teamAssault;
+        private EnemyGroupForces _group;
+        private EnemyRouteSafety _routeSafety;
+        private EnemyTargetFinder _targets;
+        private EnemyCapturePlanner _capture;
+        private EnemyBaseThreatBuilder _baseThreat;
         private EnemyGroupCycleInput _cycle;
         private readonly EnemyAdvantageSmoother _advantageSmoother = new EnemyAdvantageSmoother();
         public bool CaptureReservedByOtherGroup => _capture.CaptureReservedByOtherGroup;
@@ -241,11 +242,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         // Created by the player's main builder; group builders share its late-game flags, trade ledgers and
         // reinforcement budget.
         private readonly EnemyFleetSituation _fleet;
-        private readonly EnemyLocalFightBuilder _localFight;
+        private EnemyLocalFightBuilder _localFight;
         // W49: the gathering point a retreating group is heading for, kept until it is reached.
         private Vector3? _retreatPoint;
         private readonly IPlayerRegistry _playerRegistry;
-        private readonly EnemyStrikeSituation _strike;
+        private EnemyStrikeSituation _strike;
 
         public EnemyStrategicContextBuilder(
             IShipService shipService,
@@ -295,41 +296,12 @@ namespace EmpireAtWar.Battle.EnemyAi
             _recovery = recovery;
             _worldSnapshot = worldSnapshot;
             _teamPicture = teamPictures.GetOrCreate(owner);
-            _nearby = new EnemyNearbyForces(owner, playerRoster, forceBuilder, worldSnapshot, _teamPicture, vision, _intel);
-            _zoneObjectives = new EnemyZoneObjectiveCollector(zones, playerRoster, worldSnapshot, vision, _teamPicture,
-                forceBuilder, _intel, owner.Id);
+            // Player-wide: the group builders of this player share these three.
             _zoneCaution = new EnemyZoneCaution();
             _zoneHold = new EnemyZoneHoldAssessor(zones, playerRoster, worldSnapshot, _teamPicture, forceBuilder, owner.Id,
                 _zoneCaution);
-            _group = new EnemyGroupForces(owner, playerRoster, forceBuilder, worldSnapshot, _teamPicture, _intel, _nearby,
-                captureSources, vision);
-            _routeSafety = new EnemyRouteSafety(owner, playerRoster, worldSnapshot, zones, _teamPicture, vision, navigation,
-                hazards, _zoneObjectives, stationPressure, recovery, _intel, entityLocator, _group);
-            _targets = new EnemyTargetFinder(owner, playerRoster, worldSnapshot, _teamPicture, _intel, vision, entityLocator,
-                _group, _routeSafety, forceBuilder);
-            _capture = new EnemyCapturePlanner(owner, playerRoster, worldSnapshot, zones, _teamPicture, captureSources,
-                AlliedMarkers, _intel, vision, entityLocator, _zoneObjectives, _group, _routeSafety, _targets);
             _fleet = new EnemyFleetSituation();
-            _localFight = new EnemyLocalFightBuilder(owner, playerRoster, forceBuilder, _teamPicture, entityLocator, _group,
-                _nearby, _targets, _fleet.GetTradeLedger);
-            _strike = new EnemyStrikeSituation(owner, playerRoster, worldSnapshot, _teamPicture, _intel, vision,
-                entityLocator, forceBuilder, navigation, stationPressure, _zoneObjectives, playerRegistry, _group, _nearby,
-                _routeSafety);
-            _poolZones = new EnemyPoolZoneBuilder(owner, playerRoster, worldSnapshot, zones, _teamPicture, forceBuilder,
-                vision, _zoneObjectives, _zoneHold, _group, _targets, _capture, _fleet);
-            _allyDefense = new EnemyAllyDefenseAnswer(owner, _teamPicture, stationPressure, _group, _targets);
-            _armadaAnswer = new EnemyArmadaAnswer(owner, _teamPicture, stationPressure, _group);
-            _zoneStrike = new EnemyZoneStrikeAnswer(owner, playerRoster, _teamPicture, forceBuilder, stationPressure,
-                _capture, _fleet);
-            _humanPush = new EnemyHumanPushAnswer(owner, playerRoster, worldSnapshot, stationPressure, _group, _nearby);
-            _groupAnswers = CreateGroupAnswers();
-            _mainForceAnswers = CreateMainForceAnswers(_groupAnswers);
-            var humanAllies = new TeamHumanAllies();
-            _humanAllyWatch = new EnemyHumanAllyWatch(owner, playerRoster, worldSnapshot, _teamPicture, forceBuilder,
-                _intel, _nearby, _targets, humanAllies);
-            _teamAssault = new EnemyTeamAssaultStaging(owner, _teamPicture, zones, humanAllies);
-            _baseThreat = new EnemyBaseThreatBuilder(owner, playerRoster, _intel, entityLocator, vision, worldSnapshot,
-                stationPressure);
+            WireCollaborators();
         }
 
         private EnemyStrategicContextBuilder(EnemyStrategicContextBuilder source)
@@ -355,12 +327,22 @@ namespace EmpireAtWar.Battle.EnemyAi
             _recovery = source._recovery;
             _worldSnapshot = source._worldSnapshot;
             _teamPicture = source._teamPicture;
+            _zoneCaution = source._zoneCaution;
+            _zoneHold = source._zoneHold;
+            _fleet = source._fleet;
+            WireCollaborators();
+        }
+
+        /// <summary>
+        /// Creates this builder's own collaborators from the shared dependencies; both constructors call it once, after
+        /// those are set.
+        /// </summary>
+        private void WireCollaborators()
+        {
             _nearby = new EnemyNearbyForces(_owner, _playerRoster, _forceBuilder, _worldSnapshot, _teamPicture, _vision,
                 _intel);
             _zoneObjectives = new EnemyZoneObjectiveCollector(_zones, _playerRoster, _worldSnapshot, _vision, _teamPicture,
                 _forceBuilder, _intel, _owner.Id);
-            _zoneCaution = source._zoneCaution;
-            _zoneHold = source._zoneHold;
             _group = new EnemyGroupForces(_owner, _playerRoster, _forceBuilder, _worldSnapshot, _teamPicture, _intel,
                 _nearby, _captureSources, _vision);
             _routeSafety = new EnemyRouteSafety(_owner, _playerRoster, _worldSnapshot, _zones, _teamPicture, _vision,
@@ -369,7 +351,6 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _entityLocator, _group, _routeSafety, _forceBuilder);
             _capture = new EnemyCapturePlanner(_owner, _playerRoster, _worldSnapshot, _zones, _teamPicture, _captureSources,
                 AlliedMarkers, _intel, _vision, _entityLocator, _zoneObjectives, _group, _routeSafety, _targets);
-            _fleet = source._fleet;
             _localFight = new EnemyLocalFightBuilder(_owner, _playerRoster, _forceBuilder, _teamPicture, _entityLocator,
                 _group, _nearby, _targets, _fleet.GetTradeLedger);
             _strike = new EnemyStrikeSituation(_owner, _playerRoster, _worldSnapshot, _teamPicture, _intel, _vision,
