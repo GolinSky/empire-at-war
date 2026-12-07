@@ -16,7 +16,6 @@ namespace EmpireAtWar.Tests.Editor
 
         private static readonly ShipType[] RETIRED_SHIPS =
         {
-            ShipType.Procurator,
             ShipType.Peleset,
             ShipType.Recalcitrant
         };

@@ -504,13 +504,6 @@ MonoBehaviour:
         m_SubObjectType: 
         m_SubObjectGUID: 
         m_EditorAssetChanged: 0
-    - key: 18
-      value:
-        m_AssetGUID: 383912059b49f2a45a222bc1436acb86
-        m_SubObjectName: 
-        m_SubObjectType: 
-        m_SubObjectGUID: 
-        m_EditorAssetChanged: 0
     - key: 114
       value:
         m_AssetGUID: d56fd689206bed64f81740e9760c3bc5

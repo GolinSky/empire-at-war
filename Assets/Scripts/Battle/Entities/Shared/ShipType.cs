@@ -19,7 +19,6 @@ namespace EmpireAtWar.Battle.Entities
         Carrack = 15,
         Centax = 16,
         Secutor = 17,
-        Procurator = 18,
         Praetor = 19,
 
         //separatist
