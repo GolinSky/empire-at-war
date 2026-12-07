@@ -30,6 +30,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         private const float WING_ASSIGNMENT_REPORT_INTERVAL = 6f;
         private string _lastWingAssignment;
         private float _nextWingAssignmentReport;
+        private string _lastWingJobs;
+        private float _nextWingJobsReport;
 #endif
 
         private readonly EnemyWingAssignments _assignments;
@@ -46,6 +48,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly List<ISquadronFacade> _groupWings = new List<ISquadronFacade>();
         private readonly List<ISquadronFacade> _idleBombers = new List<ISquadronFacade>();
         private readonly Predicate<ISquadronFacade> _leftGroup;
+        private readonly IEntityLocator _entityLocator;
+        private readonly Comparison<HostileSighting> _compareHuntTargets;
+        private Vector3 _huntCenter;
 
         internal EnemyWingGroupPlanner(
             EnemyWingAssignments assignments,
@@ -54,10 +59,13 @@ namespace EmpireAtWar.Battle.EnemyAi
             PlayerSlot owner,
             IReadOnlyList<IEnemyCaptureObjectiveSource> captureSources,
             IReinforcementZoneSource zones,
+            IEntityLocator entityLocator,
             IPlayerRoster playerRoster,
             HostileIntelModel intel,
             AiWorldSnapshot worldSnapshot)
         {
+            _entityLocator = entityLocator;
+            _compareHuntTargets = CompareHuntTargets;
             _assignments = assignments;
             _raidPlanner = raidPlanner;
             _wingPatrol = wingPatrol;
@@ -117,6 +125,43 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             foreach (EnemyWingGroup group in outerGroups) group.Peak = Mathf.Max(group.Peak, CountCapturers(group));
             centerGroup.Zone = EnemyZoneGeometry.GetCenter(_zones.Zones);
+            RefreshZoneSituation(centerGroup);
+            foreach (EnemyWingGroup group in outerGroups) RefreshZoneSituation(group);
+        }
+
+        /// <summary>
+        /// What the zone macro reads about the zone a group works (its own, else the center): whether a site is still
+        /// to take, and the known hostile squadrons there in hunt order.
+        /// </summary>
+        private void RefreshZoneSituation(EnemyWingGroup group)
+        {
+            group.ZoneSquadrons.Clear();
+            ReinforcementZone zone = group.Zone ?? _assignments.CenterGroup.Zone;
+            group.HasCaptureWork = zone != null && HasTargetsIn(zone);
+            if (zone == null) return;
+            float now = BattleClock.CurrentElapsed;
+            foreach (HostileSighting sighting in _intel.Sightings)
+                if (sighting.UnitTypeId.IsSquadron && _playerRoster.IsHostile(_owner.Id, sighting.Owner) &&
+                    _intel.GetConfidence(sighting, now) > 0f &&
+                    EnemyZoneGeometry.IsInZone(zone, ToVector(sighting.Position)))
+                    group.ZoneSquadrons.Add(sighting);
+            _huntCenter = zone.Center;
+            group.ZoneSquadrons.Sort(_compareHuntTargets);
+        }
+
+        private int CompareHuntTargets(HostileSighting first, HostileSighting second) =>
+            EnemyWingZoneMacro.CompareHuntTargets(AttacksOwnSquadron(first),
+                EnemyZoneGeometry.PlanarDistanceSquared(ToVector(first.Position), _huntCenter),
+                AttacksOwnSquadron(second), EnemyZoneGeometry.PlanarDistanceSquared(ToVector(second.Position), _huntCenter));
+
+        /// <summary>The hostile squadron's current target is a living squadron of this team.</summary>
+        private bool AttacksOwnSquadron(HostileSighting sighting)
+        {
+            if (!_entityLocator.TryGetEntity(sighting.EntityId, out IEntity hostile) ||
+                !hostile.TryGetFacade(out IUnitCombatObserverFacade combat)) return false;
+            IEntity target = combat.Target;
+            return target != null && !target.Status.IsDestroyed && target.Status.ShipClass.IsStrikecraft() &&
+                   _playerRoster.IsAllied(_owner.Id, target.Owner);
         }
 
         internal void AssignCaptureTargets()
@@ -127,6 +172,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             captureSquadrons.Clear();
             _assignments.BomberHolds.Clear();
             _assignments.BomberStrikes.Clear();
+            _assignments.Hunts.Clear();
             Vector3 home = _assignments.GetHome(_worldSnapshot, _owner.Id);
             AssignHomeMine(home);
             AssignGroup(_assignments.CenterGroup, home);
@@ -162,8 +208,58 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _nextWingAssignmentReport = BattleClock.CurrentElapsed + WING_ASSIGNMENT_REPORT_INTERVAL;
                 EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "wingAssignment", assignment);
             }
+            // The zone macro's pick per wing: group, wing id and class, job.
+            string jobs = DescribeWingJobs();
+            if (jobs != _lastWingJobs && BattleClock.CurrentElapsed >= _nextWingJobsReport)
+            {
+                _lastWingJobs = jobs;
+                _nextWingJobsReport = BattleClock.CurrentElapsed + WING_ASSIGNMENT_REPORT_INTERVAL;
+                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "wingJobs", jobs);
+            }
 #endif
         }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        // "A:12/Fighter=capture 13/Bomber=strikeStructure B0:14/Fighter=escort13 free:15/Fighter=carrierEscort".
+        private string DescribeWingJobs()
+        {
+            var text = new System.Text.StringBuilder();
+            text.Append("A:");
+            foreach (ISquadronFacade wing in _assignments.CenterGroup.Members) AppendJob(text, wing);
+            List<EnemyWingGroup> outerGroups = _assignments.OuterGroups;
+            for (int i = 0; i < outerGroups.Count; i++)
+            {
+                text.Append(FormattableString.Invariant($"B{i}:"));
+                foreach (ISquadronFacade wing in outerGroups[i].Members) AppendJob(text, wing);
+            }
+            text.Append("free:");
+            foreach (ISquadronFacade wing in _assignments.Squadrons.Keys)
+                if (!_assignments.IsGrouped(wing)) AppendJob(text, wing);
+            return text.ToString();
+        }
+
+        private void AppendJob(System.Text.StringBuilder text, ISquadronFacade wing) =>
+            text.Append(FormattableString.Invariant(
+                $"{wing.EntityId}/{_assignments.Squadrons[wing].Profile.ShipClass}={DescribeJob(wing)} "));
+
+        private string DescribeJob(ISquadronFacade wing)
+        {
+            if (wing == _assignments.Scout) return "scout";
+            if (wing == _assignments.PatrolWing) return "patrol";
+            if (wing == _assignments.PathfinderWing) return "pathfinder";
+            if (_assignments.Raids.TryGetValue(wing, out HostileSighting raid))
+                return _intel.TryGetMine(raid.EntityId, out _) ? "strikeMine" : "strikeStructure";
+            if (_assignments.BomberEscorts.TryGetValue(wing, out ISquadronFacade bomber))
+                return FormattableString.Invariant($"escort{bomber.EntityId}");
+            if (_assignments.Hunts.TryGetValue(wing, out HostileSighting prey))
+                return FormattableString.Invariant($"hunt{prey.EntityId}");
+            if (_assignments.Escorts.Contains(wing)) return "carrierEscort";
+            if (_assignments.BomberStrikes.ContainsKey(wing)) return "shipStrike";
+            if (_assignments.BomberHolds.ContainsKey(wing)) return "hold";
+            if (_assignments.CaptureAssignments.TryGetTarget(wing, out _)) return "capture";
+            return "idle";
+        }
+#endif
 
         private void CreateOuterGroups(Vector3 home)
         {
@@ -216,6 +312,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (ISquadronFacade wing in group.Members)
             {
                 if (wing == exclude || _assignments.Raids.ContainsKey(wing) || _assignments.Escorts.Contains(wing) ||
+                    _assignments.BomberEscorts.ContainsKey(wing) ||
                     _assignments.Squadrons[wing].Profile.ShipClass == ShipClass.Bomber)
                 {
                     continue;
@@ -379,7 +476,8 @@ namespace EmpireAtWar.Battle.EnemyAi
 #endif
 
         /// <summary>
-        /// Assigns a group's wings inside its zone, onto its mining spots. Raiding wings and escorts are left out. A
+        /// Assigns a group's wings inside its zone, onto its mining spots. Raiding wings and escorts are left out; the
+        /// zone macro sends interceptors (and, with nothing left to take, fighters) after hostile squadrons there. A
         /// group without a zone and without a raid works group A's zone together with it; wings are never spread one
         /// per target. Only with no center on the map do they join the ungrouped spread.
         /// </summary>
@@ -387,10 +485,18 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             _groupWings.Clear();
             _idleBombers.Clear();
+            bool hostileSquadrons = group.ZoneSquadrons.Count > 0;
             foreach (ISquadronFacade wing in group.Members)
             {
-                if (_assignments.Raids.ContainsKey(wing) || _assignments.Escorts.Contains(wing)) continue;
-                if (_assignments.Squadrons[wing].Profile.ShipClass == ShipClass.Bomber) _idleBombers.Add(wing);
+                if (_assignments.Raids.ContainsKey(wing) || _assignments.Escorts.Contains(wing) ||
+                    _assignments.BomberEscorts.ContainsKey(wing)) continue;
+                ShipClass wingClass = _assignments.Squadrons[wing].Profile.ShipClass;
+                // The home mine's wing keeps it (AssignHomeMine runs first).
+                bool placed = _assignments.CaptureAssignments.TryGetTarget(wing, out _);
+                EnemyWingZoneJob job = placed ? EnemyWingZoneJob.Capture
+                    : EnemyWingZoneMacro.PickJob(wingClass, false, 0, 0, hostileSquadrons, group.HasCaptureWork);
+                if (job == EnemyWingZoneJob.BomberHold) _idleBombers.Add(wing);
+                else if (job == EnemyWingZoneJob.HuntSquadrons) _assignments.Hunts[wing] = group.ZoneSquadrons[0];
                 else _groupWings.Add(wing);
             }
             _raidPlanner.HoldIdleBombers(_idleBombers, home);

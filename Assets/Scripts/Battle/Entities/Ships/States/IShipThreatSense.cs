@@ -25,6 +25,9 @@ namespace EmpireAtWar.Battle.Entities.Ships
         /// <summary>The hostile's attack order targets a living station of this ship's team.</summary>
         bool IsAttackingTeamStation(IEntity hostile);
 
+        /// <summary>The hostile's current target is a living strikecraft of this ship's team.</summary>
+        bool IsAttackingTeamStrikecraft(IEntity hostile);
+
         /// <summary>Appends hostiles the team can see within <paramref name="radius"/> of the point.</summary>
         void FillTeamVisibleHostiles(Vector3 center, float radius, List<IEntity> results);
     }

@@ -24,6 +24,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>A zone a lone wing left after dying there twice; skipped until <see cref="AbandonedUntil"/>.</summary>
         public ReinforcementZone AbandonedZone { get; set; }
         public float AbandonedUntil { get; set; }
+        /// <summary>
+        /// Hostile squadrons known in the zone the group works (its own, else the center), in hunt order
+        /// (<see cref="EnemyWingZoneMacro.CompareHuntTargets"/>); refreshed each decision.
+        /// </summary>
+        public List<HostileSighting> ZoneSquadrons { get; } = new List<HostileSighting>();
+        /// <summary>The zone the group works still has a site to take; refreshed each decision.</summary>
+        public bool HasCaptureWork { get; set; }
 
         public EnemyWingGroup(EnemyWingRole role, ReinforcementZone homeZone = null)
         {

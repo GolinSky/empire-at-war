@@ -684,7 +684,7 @@ namespace EmpireAtWar.Tests.Editor
                 {
                     Assert.That(raids.Count, Is.EqualTo(bombers), "The bombers go in together.");
                     Assert.That(raids.Values.Select(raid => raid.EntityId), Is.All.EqualTo(mine.Id),
-                        "The mine comes before the satellite covering it.");
+                        "Outside the group's zone the bombers raid the known mine, the satellite only covers it.");
                 }
                 else Assert.That(raids, Is.Empty, "A lone bomber does not fly into the satellite guarding the mine.");
             }
@@ -998,6 +998,166 @@ namespace EmpireAtWar.Tests.Editor
                 else Assert.That(raids, Is.Empty, "Bombers do not fly into guns that beat them.");
             }
             finally { UnityEngine.Object.DestroyImmediate(view); }
+        }
+
+        // Zone macro (user 2026-12-07): bombers hit the anti-fighter satellite first, then other structures, then mines;
+        // one fighter wing guards them and the other keeps capturing.
+        [Test]
+        public void ZoneMacro_BombersStrikeTheAntiFighterSatelliteFirst_OneFighterGuardsThem_TheOtherCaptures()
+        {
+            GameObject quadView = new GameObject("Quad laser");
+            GameObject turbolaserView = new GameObject("Turbolaser");
+            GameObject mineView = new GameObject("Mine");
+            try
+            {
+                Vector3 zoneCenter = Vector3.right * 500f;
+                quadView.transform.position = zoneCenter + Vector3.right * 3f;
+                turbolaserView.transform.position = zoneCenter;
+                mineView.transform.position = zoneCenter + Vector3.forward * 3f;
+                PlayerRoster roster = TestPlayers.CreateDuel();
+                PlayerSlot owner = roster.Get(TestPlayers.Enemy);
+                var locator = new EntityLocator();
+                var quad = new FakeEntity(new FakeHealthModel(quadView.transform) { Hull = 10f }, TestPlayers.Human, 50)
+                    { IsUnit = false, IsDefendPlatform = true, Type = DefendPlatformType.QuadLaserSatellite };
+                var turbolaser = new FakeEntity(new FakeHealthModel(turbolaserView.transform) { Hull = 10f },
+                    TestPlayers.Human, 51) { IsUnit = false, IsDefendPlatform = true, Type = DefendPlatformType.TurbolaserSatellite };
+                var mine = new FakeEntity(new FakeHealthModel(mineView.transform), TestPlayers.Human, 52)
+                    { IsMine = true, IsUnit = false };
+                locator.AddEntity(quad);
+                locator.AddEntity(turbolaser);
+                locator.AddEntity(mine);
+                UnitCombatProfileCatalog catalog = PlatformCatalog();
+                var snapshot = new AiWorldSnapshot(locator);
+                var forces = new ForceCompositionBuilder(locator, catalog, snapshot);
+                var battleState = new ReplayNotifier<BattleState>(BattleState.Running);
+                var intel = new TeamIntelRegistry();
+                intel.Get(owner.Team).ReportMine(new HostileSighting(mine.Id, default, mine.Owner,
+                    new FormationPoint(mineView.transform.position.x, mineView.transform.position.z), 100f, 0f, 1f,
+                    BattleClock.CurrentElapsed));
+                var commander = new EnemySquadronCommander(Array.Empty<IEnemyCaptureObjectiveSource>(),
+                    new ZoneSource(roster, -1, zoneCenter), locator, roster, forces, catalog, new ScoutPlacement(), intel,
+                    owner, null, null, battleState, snapshot, new EnemyAiScheduler(battleState),
+                    new VisionService(roster, false, () => 0f), UnlimitedFocusFireSlots.Instance);
+                commander.SetOuterWingCount(2);
+                Dictionary<ISquadronFacade, CommandedSquadron> tracked = commander.Assignments.Squadrons;
+                var bomber = new FakeSquadron(1, owner.Id);
+                var fighters = new[] { new FakeSquadron(2, owner.Id), new FakeSquadron(3, owner.Id) };
+                locator.AddEntity(bomber);
+                tracked.Add(bomber, new CommandedSquadron(Rated(ShipClass.Bomber, 1000f, 100f), null));
+                foreach (FakeSquadron fighter in fighters)
+                {
+                    locator.AddEntity(fighter);
+                    tracked.Add(fighter, new CommandedSquadron(Rated(ShipClass.Fighter, 1000f, 100f), null));
+                }
+
+                commander.GroupPlanner.CollectCaptureTargets();
+                commander.GroupPlanner.UpdateGroups();
+                commander.RaidPlanner.AssignRaiders();
+                commander.GroupPlanner.AssignCaptureTargets();
+
+                EnemyWingAssignments assignments = commander.Assignments;
+                Assert.That(assignments.OuterGroups.Single().Members, Is.EquivalentTo(fighters.Append(bomber)));
+                Assert.That(assignments.Raids.Keys, Is.EquivalentTo(new[] { bomber }), "Only the bomber strikes.");
+                Assert.That(assignments.Raids[bomber].EntityId, Is.EqualTo(quad.Id),
+                    "The satellite hurting fighters most comes before the other satellite and the mine.");
+                Assert.That(assignments.BomberEscorts.Count, Is.EqualTo(1), "One fighter wing per bomber wing.");
+                ISquadronFacade escort = assignments.BomberEscorts.Keys.Single();
+                Assert.That(assignments.BomberEscorts[escort], Is.SameAs(bomber));
+                ISquadronFacade capturer = fighters.Single(fighter => fighter != escort);
+                Assert.That(assignments.CaptureAssignments.TryGetTarget(capturer, out _), Is.True,
+                    "The other fighter keeps taking the zone.");
+                Assert.That(assignments.CaptureAssignments.TryGetTarget(escort, out _), Is.False);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(quadView);
+                UnityEngine.Object.DestroyImmediate(turbolaserView);
+                UnityEngine.Object.DestroyImmediate(mineView);
+            }
+        }
+
+        // Zone macro: interceptors hunt hostile squadrons in their zone, those attacking own wings first; fighters keep
+        // capturing while the zone has something to take.
+        [Test]
+        public void ZoneMacro_InterceptorsHuntTheSquadronAttackingOwnWingsFirst_FightersKeepCapturing()
+        {
+            Vector3 zoneCenter = Vector3.right * 500f;
+            PlayerRoster roster = TestPlayers.CreateDuel();
+            PlayerSlot owner = roster.Get(TestPlayers.Enemy);
+            var locator = new EntityLocator();
+            var ownWing = new FakeEntity(new FakeHealthModel(null) { ShipClass = ShipClass.Fighter }, TestPlayers.Enemy, 70);
+            var nearHostile = new FakeEntity(new FakeHealthModel(null) { ShipClass = ShipClass.Fighter }, TestPlayers.Human, 60);
+            var attacker = new FakeEntity(new FakeHealthModel(null) { ShipClass = ShipClass.Fighter }, TestPlayers.Human, 61)
+                { Target = ownWing };
+            locator.AddEntity(ownWing);
+            locator.AddEntity(nearHostile);
+            locator.AddEntity(attacker);
+            var intel = new TeamIntelRegistry();
+            intel.Get(owner.Team).Report(new HostileSighting(nearHostile.Id, UnitTypeId.Squadron(SquadronType.Vulture),
+                TestPlayers.Human, new FormationPoint(zoneCenter.x, zoneCenter.z), 100f, 0f, 1f, BattleClock.CurrentElapsed));
+            intel.Get(owner.Team).Report(new HostileSighting(attacker.Id, UnitTypeId.Squadron(SquadronType.Vulture),
+                TestPlayers.Human, new FormationPoint(zoneCenter.x + 3f, zoneCenter.z), 100f, 0f, 1f,
+                BattleClock.CurrentElapsed));
+            UnitCombatProfileCatalog catalog = PlatformCatalog();
+            // The hostile wings are rated as defenders of the zone's site.
+            ((Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
+                .GetField("_profiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog))
+                .Add(UnitTypeId.Squadron(SquadronType.Vulture), Rated(ShipClass.Fighter, 1f, 1f));
+            var snapshot = new AiWorldSnapshot(locator);
+            var forces = new ForceCompositionBuilder(locator, catalog, snapshot);
+            var battleState = new ReplayNotifier<BattleState>(BattleState.Running);
+            var commander = new EnemySquadronCommander(Array.Empty<IEnemyCaptureObjectiveSource>(),
+                new ZoneSource(roster, -1, zoneCenter), locator, roster, forces, catalog, new ScoutPlacement(), intel,
+                owner, null, null, battleState, snapshot, new EnemyAiScheduler(battleState),
+                new VisionService(roster, false, () => 0f), UnlimitedFocusFireSlots.Instance);
+            commander.SetOuterWingCount(2);
+            Dictionary<ISquadronFacade, CommandedSquadron> tracked = commander.Assignments.Squadrons;
+            var interceptor = new FakeSquadron(1, owner.Id);
+            var fighter = new FakeSquadron(2, owner.Id);
+            locator.AddEntity(interceptor);
+            locator.AddEntity(fighter);
+            tracked.Add(interceptor, new CommandedSquadron(Rated(ShipClass.Interceptor, 1000f, 100f), null));
+            tracked.Add(fighter, new CommandedSquadron(Rated(ShipClass.Fighter, 1000f, 100f), null));
+
+            commander.GroupPlanner.CollectCaptureTargets();
+            commander.GroupPlanner.UpdateGroups();
+            commander.RaidPlanner.AssignRaiders();
+            commander.GroupPlanner.AssignCaptureTargets();
+
+            EnemyWingAssignments assignments = commander.Assignments;
+            Assert.That(assignments.Hunts.Keys, Is.EquivalentTo(new[] { interceptor }));
+            Assert.That(assignments.Hunts[interceptor].EntityId, Is.EqualTo(attacker.Id),
+                "The squadron attacking own wings comes before the nearer one.");
+            Assert.That(assignments.CaptureAssignments.TryGetTarget(fighter, out _), Is.True);
+        }
+
+        [TestCase(ShipClass.Bomber, true, 0, 0, false, true, EnemyWingZoneJob.Strike)]
+        [TestCase(ShipClass.Bomber, false, 0, 0, true, true, EnemyWingZoneJob.BomberHold)]
+        [TestCase(ShipClass.Interceptor, true, 0, 1, true, true, EnemyWingZoneJob.HuntSquadrons)]
+        [TestCase(ShipClass.Interceptor, false, 0, 0, false, true, EnemyWingZoneJob.Capture)]
+        [TestCase(ShipClass.Fighter, true, 0, 1, true, true, EnemyWingZoneJob.EscortBombers)]
+        [TestCase(ShipClass.Fighter, true, 1, 1, false, true, EnemyWingZoneJob.Capture)]
+        [TestCase(ShipClass.Fighter, false, 0, 0, true, true, EnemyWingZoneJob.Capture)]
+        [TestCase(ShipClass.Fighter, false, 0, 0, true, false, EnemyWingZoneJob.HuntSquadrons)]
+        public void ZoneMacro_PicksOneJobPerWing(ShipClass wingClass, bool bombersStrike, int escortsGiven,
+            int escortsWanted, bool hostileSquadrons, bool captureLeft, EnemyWingZoneJob expected)
+        {
+            Assert.That(EnemyWingZoneMacro.PickJob(wingClass, bombersStrike, escortsGiven, escortsWanted,
+                hostileSquadrons, captureLeft), Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void ZoneMacro_EscortsAndTargetOrder()
+        {
+            Assert.That(EnemyWingZoneMacro.EscortsWanted(0, true), Is.Zero);
+            Assert.That(EnemyWingZoneMacro.EscortsWanted(2, true), Is.EqualTo(2), "In a zone one escort per bomber.");
+            Assert.That(EnemyWingZoneMacro.EscortsWanted(1, false), Is.EqualTo(int.MaxValue),
+                "A raid outside any zone takes every fighter along.");
+            Assert.That(EnemyWingZoneMacro.CompareStrikeTargets(true, 0f, 1f, false, 0f, 100f), Is.Positive,
+                "A structure comes before a nearer mine.");
+            Assert.That(EnemyWingZoneMacro.CompareStrikeTargets(false, 50f, 100f, false, 5f, 1f), Is.Negative,
+                "More damage to fighters first, whatever the distance.");
+            Assert.That(EnemyWingZoneMacro.CompareHuntTargets(true, 100f, false, 1f), Is.Negative);
         }
 
         [Test]

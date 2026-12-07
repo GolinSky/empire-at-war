@@ -14,7 +14,10 @@ namespace EmpireAtWar.Tests.Editor
         public bool WasDamagedRecently { get; set; }
         public HashSet<IEntity> SelfAttackers { get; } = new HashSet<IEntity>();
         public HashSet<IEntity> StationAttackers { get; } = new HashSet<IEntity>();
+        public HashSet<IEntity> StrikecraftAttackers { get; } = new HashSet<IEntity>();
         public List<IEntity> TeamVisible { get; } = new List<IEntity>();
+
+        public bool IsAttackingTeamStrikecraft(IEntity hostile) => StrikecraftAttackers.Contains(hostile);
 
         public bool IsAttackingSelf(IEntity hostile) => SelfAttackers.Contains(hostile);
 

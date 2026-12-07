@@ -3,6 +3,7 @@ using EmpireAtWar.Battle.Health;
 using System;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
@@ -15,8 +16,9 @@ using static EmpireAtWar.Battle.Navigation.FormationConversion;
 namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
-    /// <see cref="EnemySquadronCommander"/>'s raids: outer groups raid known hostile mines, then the hostile
-    /// satellites of their zone; idle bombers strike the ship fight or hold. Also rates the hostile force at a target
+    /// <see cref="EnemySquadronCommander"/>'s raids: bombers strike their zone (anti-fighter satellites, other
+    /// structures, mines; <see cref="EnemyWingZoneMacro"/>) with fighters as guard, then outer groups raid known hostile
+    /// mines; idle bombers strike the ship fight or hold. Also rates the hostile force at a target
     /// and a wing's own strength for every wing planner.
     /// </summary>
     internal sealed class EnemyWingRaidPlanner
@@ -32,7 +34,14 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly HostileIntelModel _intel;
         private readonly AiWorldSnapshot _worldSnapshot;
         private readonly IVisionService _vision;
+        private readonly UnitCombatProfileCatalog _profileCatalog;
         private readonly ForceComposition _raidForce = new ForceComposition();
+        private readonly List<ISquadronFacade> _raidBombers = new List<ISquadronFacade>();
+        private readonly List<ISquadronFacade> _raidEscorts = new List<ISquadronFacade>();
+        private readonly List<StrikeTarget> _strikeTargets = new List<StrikeTarget>();
+        private readonly Comparison<StrikeTarget> _compareStrikeTargets = (first, second) =>
+            EnemyWingZoneMacro.CompareStrikeTargets(first.IsMine, first.FighterDps, first.Distance,
+                second.IsMine, second.FighterDps, second.Distance);
         private readonly ForceComposition _raidDefenders = new ForceComposition();
         private readonly List<ISquadronFacade> _raidWings = new List<ISquadronFacade>();
         private readonly Dictionary<EnemyWingGroup, string> _raidSkipReasons = new Dictionary<EnemyWingGroup, string>();
@@ -55,8 +64,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             ForceCompositionBuilder forceBuilder,
             HostileIntelModel intel,
             AiWorldSnapshot worldSnapshot,
-            IVisionService vision)
+            IVisionService vision,
+            UnitCombatProfileCatalog profileCatalog)
         {
+            _profileCatalog = profileCatalog;
             _assignments = assignments;
             _owner = owner;
             _zones = zones;
@@ -72,23 +83,27 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>
-        /// Outer groups raid known hostile mines: a group without a zone with all its wings, bombers at any time,
-        /// always together. Bombers left without a mine then hit the hostile satellites of their zone
-        /// (mine → satellites → relay).
+        /// Zone macro (<see cref="EnemyWingZoneMacro"/>): a group's bombers first strike the structures of the zone it
+        /// works, anti-fighter satellites first, then the other structures, then its mines; one fighter wing per
+        /// bomber wing guards them. Bombers with nothing to strike in their zone, and outer groups without a zone,
+        /// then raid known hostile mines: a group without a zone with all its wings, its fighters guarding its bombers.
         /// A wing raids a mine only when it at least matches the units and armed structures there (the power rule);
         /// no blanket structure-near-route block applies. One wing per mine, best damage per distance first.
         /// </summary>
         internal void AssignRaiders()
         {
             _assignments.Raids.Clear();
+            _assignments.BomberEscorts.Clear();
             _reservedRaidTargets.Clear();
             if (_assignments.StationDefense.HasValue)
             {
                 foreach (EnemyWingGroup group in _assignments.OuterGroups) RecordRaidSkip(group, "holding");
                 return;
             }
+            // Zone macro rule 3: bombers strike inside their zone first (satellites before mines), then raid mines.
+            AssignZoneStrike(_assignments.CenterGroup);
+            foreach (EnemyWingGroup group in _assignments.OuterGroups) AssignZoneStrike(group);
             foreach (EnemyWingGroup group in _assignments.OuterGroups) AssignMineRaid(group);
-            foreach (EnemyWingGroup group in _assignments.OuterGroups) AssignSatelliteRaid(group);
         }
 
         /// <summary>
@@ -163,8 +178,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>
         /// A group's raiders go together to the known hostile mine with the best damage per distance that they at least
         /// match together with whatever covers it: a group without a zone with all its wings, a group holding a zone
-        /// once it has a bomber, then with its fighters as escort. One group per mine. Bombers never go alone; a mine
-        /// the group cannot beat waits for the group.
+        /// once it has a bomber. With bombers along, the fighters guard them (zone macro rule 4). One group per mine.
+        /// Bombers never go alone; a mine the group cannot beat waits for the group.
         /// </summary>
         private void AssignMineRaid(EnemyWingGroup group)
         {
@@ -173,7 +188,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool hasBomber = false;
             foreach (ISquadronFacade wing in group.Members)
             {
-                if (_assignments.Raids.ContainsKey(wing)) continue;
+                if (_assignments.Raids.ContainsKey(wing) || _assignments.BomberEscorts.ContainsKey(wing)) continue;
                 UnitCombatProfile profile = _assignments.Squadrons[wing].Profile;
                 float structureDamage = profile.HullDps(ShipClass.Structure) + profile.PiercingDps(ShipClass.Structure);
                 hasBomber |= profile.ShipClass == ShipClass.Bomber && structureDamage > 0f;
@@ -185,6 +200,14 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _raidWings.Clear();
                 RecordRaidSkip(group, "noBombers");
                 return;
+            }
+            // Zone macro rule 4: with bombers along, the fighters fly as their guard, not onto the mine.
+            if (hasBomber)
+            {
+                CollectStrikeWings(group);
+                _raidWings.Clear();
+                _raidWings.AddRange(_raidBombers);
+                _raidWings.AddRange(_raidEscorts);
             }
 
             _raidForce.Clear();
@@ -212,50 +235,110 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             _raidSkipReasons.Remove(group);
             _reservedRaidTargets.Add(best.EntityId);
-            foreach (ISquadronFacade wing in _raidWings) _assignments.Raids.Add(wing, best);
+            if (hasBomber) AssignStrike(best);
+            else foreach (ISquadronFacade wing in _raidWings) _assignments.Raids.Add(wing, best);
         }
 
         /// <summary>
-        /// The group's idle bombers, escorted by its idle fighters, go together after the visible hostile satellite
-        /// nearest them (inside the group's zone while it has one) when together they at least match it and whatever
-        /// else covers it.
+        /// Zone macro rule 3: the group's idle bombers, guarded by its escort fighters, strike the first target of its
+        /// zone they at least match together with whatever covers it: built visible armed structures before known
+        /// mines, the most damage to fighters first (anti-fighter satellites), then the nearest.
         /// </summary>
-        private void AssignSatelliteRaid(EnemyWingGroup group)
+        private void AssignZoneStrike(EnemyWingGroup group)
         {
-            _raidWings.Clear();
-            bool hasBomber = false;
-            foreach (ISquadronFacade wing in group.Members)
-            {
-                if (_assignments.Raids.ContainsKey(wing)) continue;
-                hasBomber |= _assignments.Squadrons[wing].Profile.ShipClass == ShipClass.Bomber;
-                _raidWings.Add(wing);
-            }
-            if (!hasBomber) return;
+            ReinforcementZone zone = group.Zone;
+            if (zone == null) return;
+            CollectStrikeWings(group);
+            if (_raidBombers.Count == 0) return;
 
-            Vector3 origin = _raidWings[0].WorldPosition;
-            AiWorldSnapshot.Entry best = default;
-            float bestDistance = float.PositiveInfinity;
+            Vector3 origin = _raidBombers[0].WorldPosition;
+            _strikeTargets.Clear();
             IReadOnlyList<AiWorldSnapshot.Entry> structures = _worldSnapshot.RaidStructures;
             for (int i = 0; i < structures.Count; i++)
             {
                 AiWorldSnapshot.Entry entry = structures[i];
-                if (!EnemyStructureScan.IsArmedHostileStructure(entry, _playerRoster, _vision, _owner.Id) ||
-                    group.Zone != null && !EnemyZoneGeometry.IsInZone(group.Zone, entry.Position)) continue;
-                float distance = EnemyZoneGeometry.PlanarDistanceSquared(origin, entry.Position);
-                if (distance >= bestDistance) continue;
-                best = entry;
-                bestDistance = distance;
+                // Built and standing: a platform still without units is not worth a bomb run yet.
+                if (_reservedRaidTargets.Contains(entry.Id) || !entry.Entity.Status.HasUnits ||
+                    !EnemyStructureScan.IsArmedHostileStructure(entry, _playerRoster, _vision, _owner.Id) ||
+                    !EnemyZoneGeometry.IsInZone(zone, entry.Position)) continue;
+                UnitCombatProfile platform =
+                    _profileCatalog.GetPlatform(entry.Entity.GetFacade<IDefendPlatformTypeFacade>().Type);
+                var sighting = new HostileSighting(entry.Id, default, entry.Owner, ToPoint(entry.Position),
+                    entry.Entity.Health().Hull, entry.Entity.Health().Shields, 1f, BattleClock.CurrentElapsed);
+                _strikeTargets.Add(new StrikeTarget(sighting, false,
+                    platform.HullDps(ShipClass.Fighter) + platform.PiercingDps(ShipClass.Fighter),
+                    EnemyZoneGeometry.PlanarDistanceSquared(origin, entry.Position)));
             }
-            if (float.IsPositiveInfinity(bestDistance)) return;
+            foreach (HostileSighting mine in _intel.Mines)
+            {
+                Vector3 position = ToVector(mine.Position);
+                if (_reservedRaidTargets.Contains(mine.EntityId) || !EnemyZoneGeometry.IsInZone(zone, position) ||
+                    !_entityLocator.TryGetEntity(mine.EntityId, out IEntity target) ||
+                    !_playerRoster.IsHostile(_owner.Id, target.Owner) || target.Status.IsDestroyed) continue;
+                _strikeTargets.Add(new StrikeTarget(mine, true, 0f,
+                    EnemyZoneGeometry.PlanarDistanceSquared(origin, position)));
+            }
+            if (_strikeTargets.Count == 0) return;
+            _strikeTargets.Sort(_compareStrikeTargets);
 
             _raidForce.Clear();
-            foreach (ISquadronFacade wing in _raidWings) AddWingForce(wing, _raidForce);
-            _raidDefenders.Clear();
-            FillTargetDefenders(best.Position, _raidDefenders);
-            if (CombatMatchup.Advantage(_raidForce, _raidDefenders) < EVEN_FIGHT) return;
-            var sighting = new HostileSighting(best.Id, default, best.Owner, ToPoint(best.Position),
-                best.Entity.Health().Hull, best.Entity.Health().Shields, 1f, BattleClock.CurrentElapsed);
-            foreach (ISquadronFacade wing in _raidWings) _assignments.Raids.Add(wing, sighting);
+            foreach (ISquadronFacade wing in _raidBombers) AddWingForce(wing, _raidForce);
+            foreach (ISquadronFacade wing in _raidEscorts) AddWingForce(wing, _raidForce);
+            foreach (StrikeTarget target in _strikeTargets)
+            {
+                if (!WinsRaid(ToVector(target.Sighting.Position))) continue;
+                _reservedRaidTargets.Add(target.Sighting.EntityId);
+                AssignStrike(target.Sighting);
+                return;
+            }
+        }
+
+        /// <summary>
+        /// The group's bombers not yet on a raid into <see cref="_raidBombers"/>, and the fighter wings the zone macro
+        /// sends as their guard into <see cref="_raidEscorts"/>. Hangar wings never escort: a guard order would hand
+        /// them back to their carrier rules.
+        /// </summary>
+        private void CollectStrikeWings(EnemyWingGroup group)
+        {
+            _raidBombers.Clear();
+            _raidEscorts.Clear();
+            foreach (ISquadronFacade wing in group.Members)
+                if (!_assignments.Raids.ContainsKey(wing) &&
+                    _assignments.Squadrons[wing].Profile.ShipClass == ShipClass.Bomber) _raidBombers.Add(wing);
+            int wanted = EnemyWingZoneMacro.EscortsWanted(_raidBombers.Count, group.Zone != null);
+            foreach (ISquadronFacade wing in group.Members)
+            {
+                CommandedSquadron commanded = _assignments.Squadrons[wing];
+                if (commanded.Profile.ShipClass == ShipClass.Bomber || commanded.IsHangarLaunched ||
+                    _assignments.Raids.ContainsKey(wing) || _assignments.BomberEscorts.ContainsKey(wing)) continue;
+                if (EnemyWingZoneMacro.PickJob(commanded.Profile.ShipClass, true, _raidEscorts.Count, wanted,
+                        group.ZoneSquadrons.Count > 0, group.HasCaptureWork) == EnemyWingZoneJob.EscortBombers)
+                    _raidEscorts.Add(wing);
+            }
+        }
+
+        // The collected bombers strike the target; each escort guards one of them.
+        private void AssignStrike(HostileSighting target)
+        {
+            foreach (ISquadronFacade bomber in _raidBombers) _assignments.Raids.Add(bomber, target);
+            for (int i = 0; i < _raidEscorts.Count; i++)
+                _assignments.BomberEscorts.Add(_raidEscorts[i], _raidBombers[i % _raidBombers.Count]);
+        }
+
+        private readonly struct StrikeTarget
+        {
+            public readonly HostileSighting Sighting;
+            public readonly bool IsMine;
+            public readonly float FighterDps;
+            public readonly float Distance;
+
+            public StrikeTarget(HostileSighting sighting, bool isMine, float fighterDps, float distance)
+            {
+                Sighting = sighting;
+                IsMine = isMine;
+                FighterDps = fighterDps;
+                Distance = distance;
+            }
         }
 
         /// <summary>Why a group's mine raid did not start; one row each time the reason changes.</summary>

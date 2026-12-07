@@ -32,6 +32,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal Dictionary<ISquadronFacade, IEntity> BomberStrikes { get; } = new Dictionary<ISquadronFacade, IEntity>();
         // Bombers without a winnable mine hold at the center of the nearest own held zone.
         internal Dictionary<ISquadronFacade, Vector3> BomberHolds { get; } = new Dictionary<ISquadronFacade, Vector3>();
+        /// <summary>Zone macro: fighter wings guarding a striking bomber wing of their group; filled each raid pass.</summary>
+        internal Dictionary<ISquadronFacade, ISquadronFacade> BomberEscorts { get; } =
+            new Dictionary<ISquadronFacade, ISquadronFacade>();
+        /// <summary>Zone macro: wings hunting a hostile squadron in their zone; filled each capture pass.</summary>
+        internal Dictionary<ISquadronFacade, HostileSighting> Hunts { get; } =
+            new Dictionary<ISquadronFacade, HostileSighting>();
 
         /// <summary>Squadron revealing fog because no build space is visible; null when none is needed.</summary>
         internal ISquadronFacade Scout { get; set; }

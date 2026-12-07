@@ -102,6 +102,18 @@ namespace EmpireAtWar.Battle.Entities.Ships
             threats.IsAttackingSelf(enemy) ? SELF_ATTACKER_RANK : 0;
 
         /// <summary>
+        /// Zone macro rule 2 (user 2026-12-07): an anti-strikecraft escort (<see cref="IShipThreatSense.PicksStrikecraft"/>)
+        /// focuses squadrons first: 2 = a strikecraft attacking a team strikecraft, 1 = any other strikecraft, 0 = not
+        /// a strikecraft, or the ship does not pick them or its guns defer them (<see cref="DefersStrikecraft"/>).
+        /// </summary>
+        public static int StrikecraftFocus(IEntity enemy, IShipThreatSense threats, IWeaponComponent weapon)
+        {
+            if (!threats.PicksStrikecraft || !enemy.Status.ShipClass.IsStrikecraft() ||
+                DefersStrikecraft(enemy, weapon)) return 0;
+            return threats.IsAttackingTeamStrikecraft(enemy) ? 2 : 1;
+        }
+
+        /// <summary>
         /// A ship built for ships fights ships and structures before any strikecraft, whatever the threat: its heavy
         /// guns skip strikecraft while a ship is near, so lasers and point defense handle squadrons.
         /// </summary>
@@ -111,7 +123,9 @@ namespace EmpireAtWar.Battle.Entities.Ships
         /// <summary>
         /// Main-target choice for ships without an attack order: strikecraft only for ships that
         /// <see cref="IShipThreatSense.PicksStrikecraft"/>; an enemy with a free focus fire slot before a full one
-        /// (a full one only when nothing else is in reach); then for a ship built for ships any non-strikecraft enemy
+        /// (a full one only when nothing else is in reach); then the higher <see cref="StrikecraftFocus"/> (an
+        /// anti-strikecraft escort takes squadrons first, those attacking team squadrons before the rest); then for a
+        /// ship built for ships any non-strikecraft enemy
         /// (<see cref="DefersStrikecraft"/>); then one ahead of the hull (<see cref="IsAhead"/>) before one behind it;
         /// then attacker of a team station, then attacker of this ship, then what the loadout prefers, then the biggest
         /// hull class, then the nearest. Dead or cloaked candidates are skipped; null when none is left.
@@ -121,6 +135,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         {
             IEntity best = null;
             bool bestOpen = false;
+            int bestFocus = 0;
             int bestRank = -1;
             bool bestDeferred = false;
             bool bestAhead = false;
@@ -135,6 +150,10 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 bool open = focusFire.HasSlot(enemy);
                 if (best != null && bestOpen && !open) continue;
                 bool replacesFull = best != null && !bestOpen && open;
+                int focus = StrikecraftFocus(enemy, threats, weapon);
+                if (!replacesFull && best != null && focus < bestFocus) continue;
+                // A higher strikecraft focus replaces the pick whatever the later keys, as an open slot does.
+                replacesFull |= best != null && focus > bestFocus;
                 bool deferred = DefersStrikecraft(enemy, weapon);
                 if (!replacesFull && best != null && deferred && !bestDeferred) continue;
                 // An open enemy replaces a full pick, and a first non-deferred enemy a deferred pick, whatever the rank.
@@ -160,6 +179,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
                 best = enemy;
                 bestOpen = open;
+                bestFocus = focus;
                 bestRank = rank;
                 bestDeferred = deferred;
                 bestAhead = ahead;
@@ -172,13 +192,17 @@ namespace EmpireAtWar.Battle.Entities.Ships
         }
 
         /// <summary>
-        /// Whether a fresh <see cref="SelectThreat"/> pick should replace the held target: a ship over deferred
+        /// Whether a fresh <see cref="SelectThreat"/> pick should replace the held target: a higher
+        /// <see cref="StrikecraftFocus"/>, a ship over deferred
         /// strikecraft (<see cref="DefersStrikecraft"/>), a higher threat rank, or the same rank and a preferred enemy
         /// over one the loadout is not built for.
         /// </summary>
         public static bool Outranks(IEntity candidate, IEntity held, IWeaponComponent weapon,
             IShipThreatSense threats)
         {
+            int candidateFocus = StrikecraftFocus(candidate, threats, weapon);
+            int heldFocus = StrikecraftFocus(held, threats, weapon);
+            if (candidateFocus != heldFocus) return candidateFocus > heldFocus;
             bool candidateDeferred = DefersStrikecraft(candidate, weapon);
             bool heldDeferred = DefersStrikecraft(held, weapon);
             if (candidateDeferred != heldDeferred) return heldDeferred;

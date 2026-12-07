@@ -1631,6 +1631,46 @@ namespace EmpireAtWar.Tests.Movement
             finally { Object.DestroyImmediate(squadronObject); }
         }
 
+        // Zone macro (user 2026-12-07): an anti-strikecraft escort takes squadrons first, the one attacking team wings
+        // before the rest, even over a ship attacking it.
+        [Test]
+        public void SelectThreat_EscortTakesTheSquadronAttackingTeamWingsFirst()
+        {
+            GameObject bomberObject = new GameObject("Bombers");
+            GameObject fighterObject = new GameObject("Fighters");
+            try
+            {
+                bomberObject.transform.position = Vector3.forward * 30f;
+                fighterObject.transform.position = Vector3.forward * 60f;
+                Target bombers = new Target(bomberObject.transform) { Id = 2 };
+                bombers.Health.ShipClass = ShipClass.Bomber;
+                Target fighters = new Target(fighterObject.transform) { Id = 3 };
+                fighters.Health.ShipClass = ShipClass.Fighter;
+                _target.Transform.position = Vector3.forward * 20f;
+                _target.Health.ShipClass = ShipClass.Frigate;
+                _weapon.PreferredTarget = TargetPreference.Strikecraft;
+                FakeShipThreats threats = new FakeShipThreats();
+                threats.SelfAttackers.Add(_target);
+                IEntity[] candidates = { _target, bombers, fighters };
+
+                Assert.That(ShipEngagement.SelectThreat(candidates, _movement, _weapon, threats,
+                    FreeFocusFireClaim.Instance), Is.SameAs(bombers), "Squadrons first, the nearest of equal focus.");
+                threats.StrikecraftAttackers.Add(fighters);
+                Assert.That(ShipEngagement.SelectThreat(candidates, _movement, _weapon, threats,
+                    FreeFocusFireClaim.Instance), Is.SameAs(fighters), "The squadron attacking team wings first.");
+                Assert.That(ShipEngagement.Outranks(fighters, bombers, _weapon, threats), Is.True);
+                Assert.That(ShipEngagement.Outranks(_target, bombers, _weapon, threats), Is.False);
+                threats.PicksStrikecraft = false;
+                Assert.That(ShipEngagement.SelectThreat(candidates, _movement, _weapon, threats,
+                    FreeFocusFireClaim.Instance), Is.SameAs(_target), "Other ships leave squadrons to their guns.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(bomberObject);
+                Object.DestroyImmediate(fighterObject);
+            }
+        }
+
         // User 2026-12-01: only anti-strikecraft escorts pick squadrons; other ships leave them to their guns.
         [TestCase(UnitRole.AntiStrikecraft, ShipClass.Corvette, true)]
         [TestCase(UnitRole.AntiStrikecraft | UnitRole.Fast, ShipClass.Frigate, true)]
@@ -2196,7 +2236,7 @@ namespace EmpireAtWar.Tests.Movement
             public Vector3 HardPointApproach { get; set; }
             public int HardPointApproachCalls { get; private set; }
             public float AttackDistance => 100f;
-            public TargetPreference PreferredTarget => TargetPreference.Ships;
+            public TargetPreference PreferredTarget { get; set; } = TargetPreference.Ships;
             public float GetEngagementRange(ShipClass targetClass) => 100f;
             public bool HasEnoughRange(float distance, float contactDistance, ShipClass targetClass) =>
                 distance <= Mathf.Max(80f, contactDistance * 1.15f);

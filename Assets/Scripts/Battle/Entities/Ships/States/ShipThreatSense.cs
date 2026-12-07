@@ -68,6 +68,14 @@ namespace EmpireAtWar.Battle.Entities.Ships
                    (structure.Kind == StructureKind.SpaceStation || structure.Kind == StructureKind.SecondStation);
         }
 
+        public bool IsAttackingTeamStrikecraft(IEntity hostile)
+        {
+            if (!hostile.TryGetFacade(out IUnitCombatObserverFacade combat)) return false;
+            IEntity target = combat.Target;
+            return target != null && !target.Status.IsDestroyed && target.Status.ShipClass.IsStrikecraft() &&
+                   !_relations.IsHostile(_owner, target.Owner);
+        }
+
         public void FillTeamVisibleHostiles(Vector3 center, float radius, List<IEntity> results) =>
             _teamContacts.FillVisibleHostiles(_owner, center, radius, results);
 

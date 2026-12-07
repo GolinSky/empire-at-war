@@ -21,7 +21,8 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// group A takes and holds the center; one group B per outer zone takes that zone (2 wings to the nearer one
     /// when wings are cheap, 1 otherwise), then the next outer zone, then raids hostile mines. Groups land on mining
     /// spots, where the mine and the satellite pads in reach flip together, and keep their zone until it is taken
-    /// or they fall below half of their peak size.
+    /// or they fall below half of their peak size. Inside the zone a group works, every wing follows the zone macro
+    /// (<see cref="EnemyWingZoneMacro"/>): capture, bomber strike, bomber escort or squadron hunt.
     /// Carrier wings stay with their carrier and are the only wings used as escorts against hostile strikecraft.
     /// Wings without a group zone are spread over all capture targets; they hunt when nothing is left.
     /// </summary>
@@ -127,11 +128,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             _escortPlanner = new EnemyWingEscortPlanner(_assignments, owner, entityLocator, playerRoster, forceBuilder,
                 intel, worldSnapshot);
             _raidPlanner = new EnemyWingRaidPlanner(_assignments, owner, zones, entityLocator, playerRoster,
-                forceBuilder, intel, worldSnapshot, vision);
+                forceBuilder, intel, worldSnapshot, vision, profileCatalog);
             _wingPatrol = new EnemyWingPatrol(_assignments, owner, captureSources, zones, entityLocator, playerRoster,
                 structurePlacement, intel, patrol, patrolSafety, worldSnapshot);
             _groupPlanner = new EnemyWingGroupPlanner(_assignments, _raidPlanner, _wingPatrol, owner, captureSources,
-                zones, playerRoster, intel, worldSnapshot);
+                zones, entityLocator, playerRoster, intel, worldSnapshot);
         }
 
         public void Initialize()
@@ -340,6 +341,25 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return;
             }
 
+            // Zone macro rule 4: guard re-issued to the same bomber is ignored by the squadron.
+            if (_assignments.BomberEscorts.TryGetValue(squadron, out ISquadronFacade bomber) &&
+                _squadrons.ContainsKey(bomber))
+            {
+                squadron.Guard(_entityLocator.GetEntity(bomber.EntityId), Vector3.zero);
+                return;
+            }
+
+            // Zone macro rule 5: hunters attack the hostile squadron in their zone, chasing its last sighting unseen.
+            if (_assignments.Hunts.TryGetValue(squadron, out HostileSighting prey) &&
+                _entityLocator.TryGetEntity(prey.EntityId, out IEntity preyEntity) && !preyEntity.Status.IsDestroyed)
+            {
+                if (_vision.IsVisible(_owner.Id, preyEntity))
+                    AttackWithinCap(squadron, preyEntity);
+                else
+                    squadron.AttackMoveTo(ToVector(prey.Position));
+                return;
+            }
+
             if (_assignments.Escorts.Contains(squadron))
             {
                 // Guard re-issued to the same ship is ignored by the squadron; escorts spread across threatened ships.
@@ -403,6 +423,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (squadron == _assignments.PathfinderWing) _wingPatrol.ReleasePathfinder(EnemyWingPatrol.PATHFINDER_LOST);
             _assignments.BomberHolds.Remove(squadron);
             _assignments.BomberStrikes.Remove(squadron);
+            _assignments.BomberEscorts.Remove(squadron);
+            _assignments.Hunts.Remove(squadron);
             _reachedHolds.Remove(squadron);
             squadron.Released -= _squadrons[squadron].ReleaseHandler;
             _squadrons.Remove(squadron);

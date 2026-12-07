@@ -123,7 +123,10 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _hasEnemyInHeldReach = HasEnemyInHeldReach;
             _priority = enemy => AttackMoveRules.ShipFacingRank(
                 ShipEngagement.CanEngage(enemy, _movement, _weapon), ShipEngagement.IsAhead(enemy, _movement),
-                ShipEngagement.IsPreferred(enemy, _weapon), ShipEngagement.ThreatRank(enemy, threats));
+                ShipEngagement.IsPreferred(enemy, _weapon),
+                // Both 0–2: an anti-strikecraft escort faces squadrons attacking team squadrons first (zone macro).
+                Mathf.Max(ShipEngagement.ThreatRank(enemy, threats),
+                    ShipEngagement.StrikecraftFocus(enemy, threats, _weapon)));
             _mayPick = enemy => ShipEngagement.MayPick(enemy, _threats);
         }
 
