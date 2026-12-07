@@ -1,0 +1,83 @@
+using System;
+
+namespace EmpireAtWar.Battle.EnemyAi
+{
+    /// <summary>The group attacks the hostile base: the capital strike group, or the whole fleet in the end game.</summary>
+    internal sealed class EnemyAssaultBaseState : EnemyGroupState
+    {
+        // G3 (D2): a rich AI at the cap always attacks, one place then the next; the enemy fleet first, then a zone to
+        // take, then hostile income, then the base. Losses are accepted: the reserve and money turn into ships.
+        // L1: a joined allied assault already is the offensive task; must-spend never pulls the fleet off it.
+        // End game with the assault gate open: the base goes first. The losing side keeps landing a few ships at
+        // home, so a hunt or must-spend hunt always had a target and the base was never attacked (faction sweep
+        // 2026-12-05: loser station at full hull in 6 of 8 1v1 battles while the leader hunted with 100k+ banked).
+        public static readonly EnemyStrategicRule EndGame = new EnemyStrategicRule(EnemyStrategicState.AssaultBase, 0.885f,
+            "End game: the assault is ready and the fleet outmatches the enemy, so it destroys the base.",
+            (s, p) => ResponseCurve.When(s.IsEndGame && s.CanAssaultBase && s.HasEnemyBaseTarget &&
+                !s.JoinsAllyAssault) * ResponseCurve.AtLeast(s.FleetAdvantage, p.RequiredAttackRatio));
+
+        public static readonly EnemyStrategicRule MustSpend = new EnemyStrategicRule(EnemyStrategicState.AssaultBase, 0.85f,
+            "Must spend: the reserve is full, so the whole fleet assaults the enemy base.",
+            (s, p) => ResponseCurve.When(s.MustSpend && !s.JoinsAllyAssault && s.HasEnemyBaseTarget &&
+                s.FleetAdvantage >= EnemyStrategicDecisionModel.MUST_SPEND_HUNT_ADVANTAGE));
+
+        // Stations die in every mode: a station keeps building ships, so no victory condition switches assault off.
+        // End game and an allied assault skip the center (user rule 2026-11-25).
+        public static readonly EnemyStrategicRule StrikeGroupReady = new EnemyStrategicRule(EnemyStrategicState.AssaultBase, 0.76f,
+            "Capital strike group has zone control, fleet strength and reinforcement waves.",
+            (s, p) => ResponseCurve.When((s.HasSecuredCenter || s.IsEndGame || s.JoinsAllyAssault) &&
+                s.HasEnemyBaseTarget) *
+                ResponseCurve.AtLeast(s.FleetAdvantage, p.RequiredAttackRatio));
+
+        // A clearly stronger fleet ends the game instead of trading ships over capture sites.
+        public static readonly EnemyStrategicRule PressAdvantage = new EnemyStrategicRule(EnemyStrategicState.AssaultBase, 0.75f,
+            "The fleet clearly outmatches the enemy, so it presses the advantage against the base.",
+            (s, p) => ResponseCurve.When(s.HasEnemyBaseTarget) *
+                      ResponseCurve.When(!s.IsCenterGuardGoal ||
+                          s.FleetAdvantage >= p.RequiredAttackRatio * EnemyStrategicDecisionModel.PRESS_ADVANTAGE_SCALE) *
+                      ResponseCurve.AtLeast(s.FleetAdvantage,
+                          p.RequiredAttackRatio * EnemyStrategicDecisionModel.PRESS_ADVANTAGE_SCALE));
+
+        public static readonly EnemyStrategicRule OutmatchesDefenders = new EnemyStrategicRule(EnemyStrategicState.AssaultBase, 0.5f,
+            "The fleet outmatches the defenders of the hostile base.",
+            (s, p) => ResponseCurve.When(!s.IsCenterGuardGoal && s.HasEnemyBaseTarget) *
+                      ResponseCurve.AtLeast(s.FleetAdvantage, p.RequiredAttackRatio));
+
+        // Both objectives need the base destroyed: destroy-all also waits for every station and building.
+        public static readonly EnemyStrategicRule LastTarget = new EnemyStrategicRule(EnemyStrategicState.AssaultBase, 0.2f,
+            "No other target remains before the base objective.",
+            (s, p) => ResponseCurve.When(!s.IsCenterGuardGoal && s.HasEnemyBaseTarget && s.EnemyShipCount == 0));
+
+        public override EnemyStrategicState Id => EnemyStrategicState.AssaultBase;
+
+        public override bool Allows(in EnemyGroupStateInput input)
+        {
+            EnemyStrategicSnapshot snapshot = input.Snapshot;
+            // Waiting for a retry after a failed assault; below the strength gate (must-spend accepts losses); the
+            // offense is held back because no force can assemble.
+            return !input.AssaultRetryWait &&
+                (snapshot.MustSpend || snapshot.CanAssaultBase) &&
+                (input.AllowOffense || snapshot.MustSpend);
+        }
+
+        public override int CommittedShips(in EnemyGroupStateInput input)
+        {
+            EnemyStrategicSnapshot snapshot = input.Snapshot;
+            int ownShipCount = snapshot.OwnShipCount;
+            // G3: the whole fleet goes. S4: the end game sends the whole fleet against the base.
+            if (snapshot.MustSpend || snapshot.IsEndGame)
+            {
+                return ownShipCount;
+            }
+
+            if (snapshot.HasSecuredCenter)
+            {
+                return Math.Min(ownShipCount, Math.Max(EnemyFactionModel.MINIMUM_ASSAULT_CAPITALS, ownShipCount - 1));
+            }
+            return FleetShare(input, keepOneBack: true);
+        }
+
+        protected override float LatePhaseScale(in EnemyStrategicSnapshot snapshot) =>
+            EnemyStrategicDecisionModel.LATE_OFFENSE_SCALE;
+    }
+}

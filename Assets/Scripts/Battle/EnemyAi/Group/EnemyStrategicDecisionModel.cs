@@ -1,11 +1,12 @@
 using System;
+using System.Collections.Generic;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Core;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
-    /// Scores every <see cref="EnemyStrategicRule"/> and picks the highest. Strength checks use
+    /// Scores the rules of every allowed <see cref="EnemyGroupState"/> and picks the highest. Strength checks use
     /// <see cref="EnemyStrategicSnapshot.FleetAdvantage"/>, which comes from the damage matrix, not ship counts.
     /// </summary>
     public sealed class EnemyStrategicDecisionModel : Model
@@ -68,114 +69,6 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         public const float CAPTURE_PULL_BACK_ADVANTAGE = 0.8f;
 
-        private static readonly EnemyStrategicRule[] _rules =
-        {
-            new EnemyStrategicRule(EnemyStrategicState.RebuildFleet, 1f,
-                "No combat ships are available.",
-                (s, p) => ResponseCurve.When(s.OwnShipCount == 0)),
-            new EnemyStrategicRule(EnemyStrategicState.DefendBase, 0.9f,
-                "Known attackers threaten the station; intercept the visible threat.",
-                (s, p) => ResponseCurve.When(s.HasOwnBase) *
-                          (s.HasStationPressure ? 1f :
-                              ResponseCurve.AtLeast(s.BaseThreatRatio, p.DefenseThreatRatio))),
-            // G3 (D2): a rich AI at the cap always attacks, one place then the next; the enemy fleet first, then a zone to
-            // take, then hostile income, then the base. Losses are accepted: the reserve and money turn into ships.
-            // L1: a joined allied assault already is the offensive task; must-spend never pulls the fleet off it.
-            // End game with the assault gate open: the base goes first. The losing side keeps landing a few ships at
-            // home, so a hunt or must-spend hunt always had a target and the base was never attacked (faction sweep
-            // 2026-12-05: loser station at full hull in 6 of 8 1v1 battles while the leader hunted with 100k+ banked).
-            new EnemyStrategicRule(EnemyStrategicState.AssaultBase, 0.885f,
-                "End game: the assault is ready and the fleet outmatches the enemy, so it destroys the base.",
-                (s, p) => ResponseCurve.When(s.IsEndGame && s.CanAssaultBase && s.HasEnemyBaseTarget &&
-                    !s.JoinsAllyAssault) * ResponseCurve.AtLeast(s.FleetAdvantage, p.RequiredAttackRatio)),
-            new EnemyStrategicRule(EnemyStrategicState.HuntFleet, 0.88f,
-                "Must spend: the reserve is full, so the whole fleet attacks the enemy fleet.",
-                (s, p) => ResponseCurve.When(s.MustSpend && !s.JoinsAllyAssault && s.EnemyShipCount > 0 &&
-                    s.FleetAdvantage >= MUST_SPEND_HUNT_ADVANTAGE)),
-            new EnemyStrategicRule(EnemyStrategicState.CaptureZone, 0.87f,
-                "Must spend: the reserve is full, so the whole fleet takes a zone.",
-                (s, p) => ResponseCurve.When(s.MustSpend && !s.JoinsAllyAssault && s.HasCaptureTarget)),
-            new EnemyStrategicRule(EnemyStrategicState.RaidStructures, 0.86f,
-                "Must spend: the reserve is full, so the whole fleet raids hostile income.",
-                (s, p) => ResponseCurve.When(s.MustSpend && !s.JoinsAllyAssault && s.HasRaidTarget)),
-            new EnemyStrategicRule(EnemyStrategicState.AssaultBase, 0.85f,
-                "Must spend: the reserve is full, so the whole fleet assaults the enemy base.",
-                (s, p) => ResponseCurve.When(s.MustSpend && !s.JoinsAllyAssault && s.HasEnemyBaseTarget &&
-                    s.FleetAdvantage >= MUST_SPEND_HUNT_ADVANTAGE)),
-            new EnemyStrategicRule(EnemyStrategicState.HuntFleet, 0.845f,
-                "Must spend: nothing else is left to attack, so the whole fleet attacks the enemy fleet.",
-                (s, p) => ResponseCurve.When(s.MustSpend && !s.JoinsAllyAssault && s.EnemyShipCount > 0)),
-            // Stations die in every mode: a station keeps building ships, so no victory condition switches assault off.
-            // End game and an allied assault skip the center (user rule 2026-11-25).
-            new EnemyStrategicRule(EnemyStrategicState.AssaultBase, 0.76f,
-                "Capital strike group has zone control, fleet strength and reinforcement waves.",
-                (s, p) => ResponseCurve.When((s.HasSecuredCenter || s.IsEndGame || s.JoinsAllyAssault) &&
-                    s.HasEnemyBaseTarget) *
-                    ResponseCurve.AtLeast(s.FleetAdvantage, p.RequiredAttackRatio)),
-            // A clearly stronger fleet ends the game instead of trading ships over capture sites.
-            new EnemyStrategicRule(EnemyStrategicState.AssaultBase, 0.75f,
-                "The fleet clearly outmatches the enemy, so it presses the advantage against the base.",
-                (s, p) => ResponseCurve.When(s.HasEnemyBaseTarget) *
-                          ResponseCurve.When(!s.IsCenterGuardGoal ||
-                              s.FleetAdvantage >= p.RequiredAttackRatio * PRESS_ADVANTAGE_SCALE) *
-                          ResponseCurve.AtLeast(s.FleetAdvantage, p.RequiredAttackRatio * PRESS_ADVANTAGE_SCALE)),
-            new EnemyStrategicRule(EnemyStrategicState.HuntFleet, 0.75f,
-                "The fleet clearly outmatches the enemy fleet, so it presses the advantage and hunts it.",
-                (s, p) => ResponseCurve.When(s.VictoryCondition != BattleVictoryCondition.DestroyOpponentBase &&
-                                             s.EnemyShipCount > 0) *
-                          ResponseCurve.When(!s.IsCenterGuardGoal ||
-                              s.FleetAdvantage >= p.RequiredAttackRatio * PRESS_ADVANTAGE_SCALE) *
-                          ResponseCurve.AtLeast(s.FleetAdvantage, p.RequiredAttackRatio * PRESS_ADVANTAGE_SCALE)),
-            new EnemyStrategicRule(EnemyStrategicState.CaptureZone, 0.7f,
-                "Enemy ships are contesting an owned capture site.",
-                (s, p) => ResponseCurve.When(s.HasThreatenedSite)),
-            new EnemyStrategicRule(EnemyStrategicState.RaidStructures, 0.66f,
-                "Destroy exposed hostile income before expanding to another objective.",
-                (s, p) => ResponseCurve.When(s.HasRaidTarget && s.HasEconomyRaidTarget && !s.HasThreatenedSite &&
-                    (!s.IsCenterGuardGoal || s.RaidWhenBehind))),
-            // User 2026-12-06: a zone the fleet cannot capture still loses its exposed structures. Above plain
-            // expansion; below an exposed mine (0.66) and a contested own site (0.7).
-            new EnemyStrategicRule(EnemyStrategicState.RaidStructures, 0.62f,
-                "Sabotage: nothing can be captured, so the fleet destroys exposed structures in a hostile zone.",
-                (s, p) => ResponseCurve.When(s.HasSabotageTarget && s.HasRaidTarget && !s.HasThreatenedSite)),
-            new EnemyStrategicRule(EnemyStrategicState.CaptureZone, 0.6f,
-                "Expanding map control to the next closest relay or site.",
-                (s, p) => ResponseCurve.When(s.HasCaptureTarget)),
-            // Outmatched overall but not where the fleet is: fight what is in front of it instead of freezing.
-            new EnemyStrategicRule(EnemyStrategicState.EngageLocal, 0.55f,
-                "Hostiles near the fleet do not outmatch it, so the fleet engages them.",
-                (s, p) => ResponseCurve.When(s.HasLocalThreat) *
-                          ResponseCurve.AtLeast(s.LocalAdvantage, p.RetreatAdvantage)),
-            new EnemyStrategicRule(EnemyStrategicState.AssaultBase, 0.5f,
-                "The fleet outmatches the defenders of the hostile base.",
-                (s, p) => ResponseCurve.When(!s.IsCenterGuardGoal && s.HasEnemyBaseTarget) *
-                          ResponseCurve.AtLeast(s.FleetAdvantage, p.RequiredAttackRatio)),
-            new EnemyStrategicRule(EnemyStrategicState.HuntFleet, 0.5f,
-                "The objective is the enemy fleet and our team clearly outmatches it.",
-                (s, p) => ResponseCurve.When(!s.IsCenterGuardGoal && s.VictoryCondition != BattleVictoryCondition.DestroyOpponentBase &&
-                                             s.EnemyShipCount > 0) *
-                          ResponseCurve.AtLeast(s.FleetAdvantage, p.RequiredAttackRatio)),
-            new EnemyStrategicRule(EnemyStrategicState.HuntFleet, 0.3f,
-                "Nothing is left to capture, so the fleet hunts the enemy.",
-                (s, p) => ResponseCurve.When(!s.IsCenterGuardGoal && s.EnemyShipCount > 0) *
-                          ResponseCurve.AtLeast(s.FleetAdvantage, p.HuntAdvantage)),
-            // Both objectives need the base destroyed: destroy-all also waits for every station and building.
-            new EnemyStrategicRule(EnemyStrategicState.AssaultBase, 0.2f,
-                "No other target remains before the base objective.",
-                (s, p) => ResponseCurve.When(!s.IsCenterGuardGoal && s.HasEnemyBaseTarget && s.EnemyShipCount == 0)),
-            // Too weak to hunt and nothing to capture: hit structures the enemy left undefended.
-            new EnemyStrategicRule(EnemyStrategicState.RaidStructures, 0.1f,
-                "The enemy fleet is too strong, so the fleet raids an undefended structure.",
-                (s, p) => ResponseCurve.When(s.HasRaidTarget && (!s.IsCenterGuardGoal || s.RaidWhenBehind ||
-                    s.HasSecuredCenter && s.HasEconomyRaidTarget && s.OwnShipCount >= 6))),
-            new EnemyStrategicRule(EnemyStrategicState.GuardSite, 0.08f,
-                "Guard the center or nearby allied mining site.",
-                (s, p) => ResponseCurve.When(s.HasGuardSite)),
-            new EnemyStrategicRule(EnemyStrategicState.Hold, 0.05f,
-                "No valid strategic target is currently available.",
-                (s, p) => 1f)
-        };
-
         private EnemyStrategicState _lastState;
 
         private bool _hasLastState;
@@ -198,24 +91,27 @@ namespace EmpireAtWar.Battle.EnemyAi
             SwitchHeld = false;
             StateHeldSeconds = _hasLastState && !float.IsNaN(now) ? Math.Max(0f, now - _stateStartedAt) : 0f;
             Bypass = StartingBypass(snapshot);
-            EnemyStrategicRuleFilter filter = new EnemyStrategicRuleFilter(snapshot, profile, captureDetachment,
+            EnemyGroupStateInput input = new EnemyGroupStateInput(snapshot, profile, captureDetachment,
                 allowOffense, assaultRetryWait: !snapshot.MustSpend && AssaultRetrySeconds(now) > 0f,
                 wasCapturing: WasIn(EnemyStrategicState.CaptureZone));
 
-            EnemyStrategicRule best = _rules[^1];
+            IReadOnlyList<EnemyStrategicRule> rules = EnemyGroupStateMachine.Rules;
+            EnemyStrategicRule best = rules[rules.Count - 1];
             float bestScore = 0f;
             float runnerUp = 0f;
             float lastStateScore = 0f;
             EnemyStrategicRule bestHunt = null;
             float bestHuntScore = 0f;
-            foreach (EnemyStrategicRule rule in _rules)
+            for (int i = 0; i < rules.Count; i++)
             {
-                if (!filter.Allows(rule.State))
+                EnemyStrategicRule rule = rules[i];
+                EnemyGroupState owner = EnemyGroupStateMachine.State(rule.State);
+                if (IsOutsideDetachmentTask(captureDetachment, rule.State) || !owner.Allows(input))
                 {
                     continue;
                 }
 
-                float score = rule.Score(snapshot, profile) * PhaseScale(rule.State, snapshot);
+                float score = rule.Score(snapshot, profile) * owner.PhaseScale(snapshot);
                 if (ContinuesLastState(rule.State))
                 {
                     lastStateScore = Math.Max(lastStateScore, score);
@@ -318,7 +214,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             return new EnemyStrategicDecision(
                 state: state,
                 committedShipCount: wholeGroupFights
-                    ? snapshot.OwnShipCount : CalculateCommittedShipCount(state, snapshot, profile),
+                    ? snapshot.OwnShipCount : EnemyGroupStateMachine.State(state).CommittedShips(input),
                 reason: reason);
         }
 
@@ -414,31 +310,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>
-        /// P1c F-c: the group is in a local fight that started at <see cref="EnemyStrategicSnapshot.FightStartLocal"/>,
-        /// its live rating fell to that divided by <see cref="LOSING_FIGHT_DROP"/> or less, and it is below
-        /// <see cref="EVEN_FIGHT"/>. A steady even fight is not losing.
-        /// </summary>
-/// <summary>
         /// P5 (user 2026-12-06): the late game, short of the end game, fights for the enemy fleet and base over new
         /// zones: plain expansion weighs <see cref="LATE_CAPTURE_SCALE"/>, hunts and assaults
         /// <see cref="LATE_OFFENSE_SCALE"/>. Must-spend and the end game keep their own order.
         /// </summary>
-        public static float PhaseScale(EnemyStrategicState state, EnemyStrategicSnapshot snapshot)
-        {
-            // Review 2026-12-06: IsLateGame was never true in the 45-min runs (0 of ~1,800 decisions); it means station
-            // pressure, not a phase. The real phase: IsLatePhase.
-            if (!snapshot.IsLatePhase || snapshot.IsEndGame || snapshot.MustSpend)
-            {
-                return 1f;
-            }
-
-            return state switch
-            {
-                EnemyStrategicState.CaptureZone when !snapshot.HasThreatenedSite => LATE_CAPTURE_SCALE,
-                EnemyStrategicState.HuntFleet or EnemyStrategicState.AssaultBase => LATE_OFFENSE_SCALE,
-                _ => 1f
-            };
-        }
+        public static float PhaseScale(EnemyStrategicState state, EnemyStrategicSnapshot snapshot) =>
+            EnemyGroupStateMachine.State(state).PhaseScale(snapshot);
 
         /// <summary>Seconds until a failed assault may be tried again (<see cref="ASSAULT_RETRY_SECONDS"/>); 0 when free.</summary>
         public float AssaultRetrySeconds(float now) =>
@@ -451,6 +328,11 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         public static bool IsCaptureFightLost(float raw) => !float.IsNaN(raw) && raw < CAPTURE_PULL_BACK_ADVANTAGE;
 
+        /// <summary>
+        /// P1c F-c: the group is in a local fight that started at <see cref="EnemyStrategicSnapshot.FightStartLocal"/>,
+        /// its live rating fell to that divided by <see cref="LOSING_FIGHT_DROP"/> or less, and it is below
+        /// <see cref="EVEN_FIGHT"/>. A steady even fight is not losing.
+        /// </summary>
         public static bool IsLosingFight(EnemyStrategicSnapshot snapshot) =>
             snapshot.OwnShipCount > 0 && snapshot.HasLocalThreat &&
             IsLosingFight(snapshot.LocalRaw, snapshot.FightStartLocal);
@@ -462,63 +344,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         public static bool IsLosingFight(float raw, float startRaw) =>
             !float.IsNaN(startRaw) && raw < EVEN_FIGHT && raw * LOSING_FIGHT_DROP <= startRaw;
 
-        private static int CalculateCommittedShipCount(
-            EnemyStrategicState state,
-            EnemyStrategicSnapshot snapshot,
-            EnemyAiDifficultyProfile profile)
-        {
-            int ownShipCount = snapshot.OwnShipCount;
-            // G3: the whole fleet goes.
-            if (snapshot.MustSpend && state is EnemyStrategicState.HuntFleet or EnemyStrategicState.AssaultBase or
-                    EnemyStrategicState.RaidStructures or EnemyStrategicState.CaptureZone)
-            {
-                return ownShipCount;
-            }
-
-            if (state == EnemyStrategicState.DefendBase)
-            {
-                if (snapshot.IsStationCritical)
-                {
-                    return ownShipCount;
-                }
-                // A raid is answered with a detachment sized to it; the rest keeps its fight.
-                float share = Math.Min(1f, Math.Max(MIN_DEFENSE_SHARE, snapshot.BaseThreatRatio * DEFENSE_MARGIN));
-                return Math.Max(1, Math.Min(ownShipCount, (int)Math.Ceiling(ownShipCount * (decimal)share)));
-            }
-
-            if (state == EnemyStrategicState.RebuildFleet)
-            {
-                return 0;
-            }
-
-            if (state is EnemyStrategicState.GuardSite or EnemyStrategicState.Consolidate)
-            {
-                return ownShipCount;
-            }
-            // S4: the end game sends the whole fleet against the base.
-            if (state == EnemyStrategicState.AssaultBase && snapshot.IsEndGame)
-            {
-                return ownShipCount;
-            }
-
-            if (state == EnemyStrategicState.RaidStructures && snapshot.HasSecuredCenter)
-            {
-                return 2;
-            }
-
-            if (state == EnemyStrategicState.AssaultBase && snapshot.HasSecuredCenter)
-            {
-                return Math.Min(ownShipCount, Math.Max(EnemyFactionModel.MINIMUM_ASSAULT_CAPITALS, ownShipCount - 1));
-            }
-
-            int maxCommitment = ownShipCount;
-            if (ownShipCount >= 3 && state is EnemyStrategicState.AssaultBase or EnemyStrategicState.HuntFleet)
-            {
-                maxCommitment--;
-            }
-
-            return Math.Max(1, Math.Min(maxCommitment,
-                (int)Math.Ceiling(ownShipCount * (decimal)profile.CommittedFleetRatio)));
-        }
+        /// <summary>A capture detachment only captures, fights locally, guards, rebuilds or holds.</summary>
+        private static bool IsOutsideDetachmentTask(bool captureDetachment, EnemyStrategicState state) =>
+            captureDetachment && state is not (EnemyStrategicState.CaptureZone or EnemyStrategicState.EngageLocal or
+                EnemyStrategicState.GuardSite or EnemyStrategicState.RebuildFleet or EnemyStrategicState.Hold);
     }
 }
