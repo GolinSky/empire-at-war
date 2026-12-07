@@ -369,5 +369,60 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(pick.Unit, Is.EqualTo(Pelta), "Line is the only job that can be queued.");
             Assert.That(plan.Wave, Is.EqualTo(1));
         }
+
+        private static TestFleetJobs SharedShipJobs() => new TestFleetJobs()
+            .Add(FleetJob.CapitalCarrier, FleetJobGrade.Standard, Victory)
+            .Add(FleetJob.Artillery, FleetJobGrade.Standard, Victory)
+            .Add(FleetJob.Anchor, FleetJobGrade.Quality, Mandator)
+            .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+            .Count(FleetBudgetTier.Poor, FleetJob.CapitalCarrier, 1)
+            .Count(FleetBudgetTier.Poor, FleetJob.Artillery, 1)
+            .Count(FleetBudgetTier.Poor, FleetJob.Anchor, 1)
+            .Count(FleetBudgetTier.Poor, FleetJob.Line, 1);
+
+        [Test]
+        public void SharedShip_FillsEachOfItsJobs_AndItsSavedSlotGoesToAnchor()
+        {
+            TestFleetUnits units = Units().Own(Victory, 1).Own(Pelta, 1);
+            var plan = new EnemyFleetPlanModel(SharedShipJobs());
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(plan.GetFilled(FleetJob.CapitalCarrier), Is.EqualTo(1));
+            Assert.That(plan.GetFilled(FleetJob.Artillery), Is.EqualTo(1), "One ship fills both of its jobs.");
+            Assert.That(plan.GetTarget(FleetJob.Anchor), Is.EqualTo(2), "The slot it saved goes to Anchor.");
+            Assert.That(Select(plan, units, out FleetPlanPick pick), Is.True);
+            Assert.That(pick.Unit, Is.EqualTo(Mandator));
+        }
+
+        [Test]
+        public void SharedSlot_GoesToLine_WhileNoAnchorCanBeQueued()
+        {
+            TestFleetUnits units = Units().Own(Victory, 1).Own(Pelta, 1).Own(Mandator, 1).Busy(Mandator);
+            var plan = new EnemyFleetPlanModel(SharedShipJobs());
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(Select(plan, units, out FleetPlanPick pick), Is.True);
+            Assert.That(pick.Job, Is.EqualTo(FleetJob.Line), "Anchor is busy: Line takes the saved slot.");
+            Assert.That(pick.Unit, Is.EqualTo(Pelta));
+        }
+
+        [TestCase(2, ShipType.Pelta)]
+        [TestCase(3, ShipType.Victory)]
+        public void FullCarrierJob_BuysExtrasOnlyOnceLineIsFilledALot(int ownedLine, ShipType expected)
+        {
+            var jobs = new TestFleetJobs()
+                .Add(FleetJob.CapitalCarrier, FleetJobGrade.Standard, Victory)
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+                .Count(FleetBudgetTier.Poor, FleetJob.CapitalCarrier, 1)
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 2);
+            TestFleetUnits units = Units().Own(Victory, 1).Own(Pelta, ownedLine);
+            var plan = new EnemyFleetPlanModel(jobs);
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(ownedLine, Is.GreaterThanOrEqualTo(plan.GetTarget(FleetJob.Line)), "Both jobs are full.");
+            Assert.That(Select(plan, units, out FleetPlanPick pick), Is.True);
+            Assert.That(pick.Unit, Is.EqualTo(UnitTypeId.Ship(expected)),
+                $"Line {ownedLine}/2 against {EnemyFleetPlanModel.FIREPOWER_FILLED_SHARE}x: firepower first.");
+        }
     }
 }

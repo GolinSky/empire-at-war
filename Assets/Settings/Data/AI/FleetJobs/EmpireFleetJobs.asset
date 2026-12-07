@@ -90,6 +90,10 @@ MonoBehaviour:
     ship: 202
     squadron: 0
   - job: 4
+    grade: 1
+    ship: 216
+    squadron: 0
+  - job: 4
     grade: 3
     ship: 204
     squadron: 0

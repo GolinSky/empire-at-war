@@ -12,6 +12,9 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// the best score of need × counter weight × faction doctrine × hull strength, with the best grade that is
     /// unlocked, payable and fits; a full ship job stays buyable at a low need. A complete template starts the next wave. Nothing is stored between evaluations
     /// except the last result: a wiped fleet is a Poor fleet again as soon as its budget says so (D5, D8).
+    /// One ship may hold own grades in several jobs and counts in each (Gladiator: carrier and artillery); the slots it
+    /// saves go to Anchor, else Line, and full carrier and artillery jobs buy extras only once Anchor and Line are
+    /// filled a lot (user 2026-12-07).
     /// </summary>
     public sealed class EnemyFleetPlanModel : Model
     {
@@ -25,6 +28,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         public const float WING_HULL_FACTOR = 0.7f;
         /// <summary>Value-per-credit share inside which two job entries tie and the fewer-owned one is taken.</summary>
         public const float VALUE_TIE_SHARE = 0.1f;
+        /// <summary>
+        /// Anchor and Line count as filled a lot at this share of their target; until both are, a full carrier or
+        /// artillery job buys no extra ship (user 2026-12-07: firepower first, then carriers and artillery).
+        /// </summary>
+        public const float FIREPOWER_FILLED_SHARE = 1.5f;
 
         private static readonly FleetJob[] _jobs = (FleetJob[])Enum.GetValues(typeof(FleetJob));
         private static readonly FleetJobGrade[] _grades = (FleetJobGrade[])Enum.GetValues(typeof(FleetJobGrade));
@@ -37,6 +45,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly float[] _doctrine = new float[_jobs.Length];
         private readonly FleetJobEntry[] _jobEntries = new FleetJobEntry[_jobs.Length];
         private readonly float[] _jobNeeds = new float[_jobs.Length];
+        /// <summary>Per unit with own grades in two or more ship jobs: those jobs (user 2026-12-07: one ship, several jobs).</summary>
+        private readonly Dictionary<UnitTypeId, List<FleetJob>> _sharedJobs = new Dictionary<UnitTypeId, List<FleetJob>>();
+        /// <summary>Template slots the owned multi-job ships fill beyond one each; the firepower job buys them.</summary>
+        private int _sharedSlots;
+        /// <summary>Anchor while an Anchor ship is offered; else Line.</summary>
+        private FleetJob _sharedSlotJob = FleetJob.Anchor;
+        private bool _firepowerFilled;
 
         public static int JobCount => _jobs.Length;
 
@@ -52,18 +67,33 @@ namespace EmpireAtWar.Battle.EnemyAi
             _templates = jobs.Templates;
             foreach (FleetJob job in _jobs) _doctrine[(int)job] = jobs.GetDoctrine(job);
             _entries = new FleetJobEntry[jobs.Entries.Count];
+            var ownShipJobs = new Dictionary<UnitTypeId, List<FleetJob>>();
             for (int i = 0; i < _entries.Length; i++)
             {
                 _entries[i] = jobs.Entries[i];
-                if (_entries[i].Grade != FleetJobGrade.LastResort) _hasOwnJob.Add(_entries[i].Unit);
+                if (_entries[i].Grade == FleetJobGrade.LastResort) continue;
+                _hasOwnJob.Add(_entries[i].Unit);
+                if (_entries[i].Job.IsWing()) continue;
+                if (!ownShipJobs.TryGetValue(_entries[i].Unit, out List<FleetJob> unitJobs))
+                    ownShipJobs.Add(_entries[i].Unit, unitJobs = new List<FleetJob>());
+                unitJobs.Add(_entries[i].Job);
             }
+            foreach (KeyValuePair<UnitTypeId, List<FleetJob>> unit in ownShipJobs)
+                if (unit.Value.Count > 1) _sharedJobs.Add(unit.Key, unit.Value);
         }
 
         public float WaveSeconds => _templates.WaveSeconds;
 
-        /// <summary>Template count × wave; the <see cref="FleetJob.SuperHeavy"/> job joins once one full wave stands.</summary>
-        public int GetTarget(FleetJob job) =>
-            _templates.GetCount(Tier, job) * (job == FleetJob.SuperHeavy ? Wave - 1 : Wave);
+        /// <summary>The job's target after <see cref="Evaluate"/>, shared slots on Anchor (or Line) included.</summary>
+        public int GetTarget(FleetJob job) => GetTarget(job, _sharedSlotJob);
+
+        /// <summary>
+        /// Template count × wave, plus the <see cref="_sharedSlots"/> on <paramref name="sharedSlotJob"/>; the
+        /// <see cref="FleetJob.SuperHeavy"/> job joins once one full wave stands.
+        /// </summary>
+        private int GetTarget(FleetJob job, FleetJob sharedSlotJob) =>
+            _templates.GetCount(Tier, job) * (job == FleetJob.SuperHeavy ? Wave - 1 : Wave) +
+            (job == sharedSlotJob ? _sharedSlots : 0);
 
         public int GetFilled(FleetJob job) => _filled[(int)job];
 
@@ -135,7 +165,39 @@ namespace EmpireAtWar.Battle.EnemyAi
                 wave = Math.Min(wave, _filled[(int)job] / count + 1);
             }
             Wave = HasOpenJobs ? wave : 1;
+            _sharedSlots = CountSharedSlots(units);
+            _sharedSlotJob = IsOffered(FleetJob.Anchor, units) ? FleetJob.Anchor : FleetJob.Line;
+            _firepowerFilled = IsFilledALot(FleetJob.Anchor, units) && IsFilledALot(FleetJob.Line, units);
         }
+
+        /// <summary>
+        /// Each owned ship counts in every job it holds an own grade in; one with N such jobs of the tier fills N − 1
+        /// slots another ship would have filled. Those slots go to a firepower job, so the fleet does not shrink.
+        /// </summary>
+        private int CountSharedSlots(IFleetUnitStatus units)
+        {
+            int slots = 0;
+            foreach (KeyValuePair<UnitTypeId, List<FleetJob>> unit in _sharedJobs)
+            {
+                int owned = units.GetOwned(unit.Key);
+                if (owned == 0) continue;
+                int jobsInTier = 0;
+                foreach (FleetJob job in unit.Value)
+                    if (_templates.GetCount(Tier, job) > 0) jobsInTier++;
+                if (jobsInTier > 1) slots += owned * (jobsInTier - 1);
+            }
+            return slots;
+        }
+
+        private bool IsOffered(FleetJob job, IFleetUnitStatus units) =>
+            TryGetBestEntry(job, Tier, units, float.PositiveInfinity, int.MaxValue, false, out _);
+
+        /// <summary>
+        /// At least <see cref="FIREPOWER_FILLED_SHARE"/> of the target, or nothing of the job is offered (a locked
+        /// Anchor must not hold carriers and artillery back for ever).
+        /// </summary>
+        private bool IsFilledALot(FleetJob job, IFleetUnitStatus units) =>
+            GetFilled(job) >= (int)Math.Ceiling(GetTarget(job) * FIREPOWER_FILLED_SHARE) || !IsOffered(job, units);
 
         /// <summary>
         /// The next unit after <see cref="Evaluate"/>: the largest deficit share × <paramref name="jobWeights"/> whose
@@ -177,12 +239,16 @@ namespace EmpireAtWar.Battle.EnemyAi
             // Each job's best entry first: the hull factor compares a ship with the dearest ship payable now, so one
             // strong hull beats two weak ones at an equal need (user 2026-12-01: 1 ISD II over 2 Victory I).
             float dearestShip = 0f;
+            // Shared slots go to Anchor, or to Line while no Anchor ship is payable and can be queued now.
+            FleetJob sharedSlotJob = _sharedSlotJob == FleetJob.Anchor && _sharedSlots > 0 &&
+                                     !TryGetBestEntry(FleetJob.Anchor, Tier, units, spendLimit, capacityLimit, true, out _)
+                ? FleetJob.Line : _sharedSlotJob;
             foreach (FleetJob job in _jobs)
             {
                 int index = (int)job;
                 _jobNeeds[index] = 0f;
                 if (!IsAllowed(job, allowShips, allowWings)) continue;
-                float need = GetNeed(job) * jobWeights[index] * _doctrine[index];
+                float need = GetNeed(job, sharedSlotJob) * jobWeights[index] * _doctrine[index];
                 // A super-heavy unit that does not fit is saved for only once nothing else fits either.
                 int limit = job == FleetJob.SuperHeavy && capacityLimit == int.MaxValue
                     ? freeCapacity + largestOwnCapacity : capacityLimit;
@@ -214,17 +280,21 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>
         /// The open share of the job's target. A full ship job, or one the tier gives no count, keeps
         /// <see cref="FULL_JOB_NEED"/>, shrinking as it overfills. Wings, screens and super-heavy units are bought only
-        /// into a real gap.
+        /// into a real gap; carriers and artillery only once Anchor and Line are filled a lot.
         /// </summary>
-        private float GetNeed(FleetJob job)
+        private float GetNeed(FleetJob job, FleetJob sharedSlotJob)
         {
-            int target = GetTarget(job);
+            int target = GetTarget(job, sharedSlotJob);
             int filled = GetFilled(job);
             if (filled < target) return (target - filled) / (float)target;
             if (job.IsWing() || job == FleetJob.Screen || job == FleetJob.SuperHeavy) return 0f;
+            if (IsCarrierOrArtillery(job) && !_firepowerFilled) return 0f;
             int floor = Math.Max(target, 1);
             return FULL_JOB_NEED * floor / Math.Max(filled, floor);
         }
+
+        private static bool IsCarrierOrArtillery(FleetJob job) =>
+            job == FleetJob.CapitalCarrier || job == FleetJob.LightCarrier || job == FleetJob.Artillery;
 
         /// <summary>
         /// Raises every job <paramref name="unit"/> holds an own grade in (not last resort) to at least
@@ -300,7 +370,8 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// Owned units of the job's entries. A last-resort unit counts here only while last resort is open, unless it
-        /// has no job of its own; it always counts for its own job too. Wing jobs add the hangar wings (D4).
+        /// has no job of its own; it always counts for its own jobs too, every one of them. Wing jobs add the hangar
+        /// wings (D4).
         /// </summary>
         private int CountFilled(FleetJob job, FleetBudgetTier tier, IFleetUnitStatus units)
         {

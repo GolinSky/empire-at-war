@@ -73,20 +73,14 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        // A unit may hold own grades in several jobs (user 2026-12-07: Gladiator carrier and artillery), one entry each.
         [Test]
-        public void EveryUnit_HasAtMostOneOwnJob_AndOneEntryPerJob()
+        public void EveryUnit_HasOneEntryPerJob()
         {
             foreach (FactionDefinition faction in _factions)
-            {
-                IReadOnlyList<FleetJobEntry> entries = faction.FleetJobs.Entries;
-                foreach (IGrouping<UnitTypeId, FleetJobEntry> unit in entries.GroupBy(entry => entry.Unit))
-                {
-                    Assert.That(unit.Count(entry => entry.Grade != FleetJobGrade.LastResort), Is.LessThanOrEqualTo(1),
-                        $"{faction.FactionType}: {unit.Key}");
-                    Assert.That(unit.Select(entry => entry.Job).Distinct().Count(), Is.EqualTo(unit.Count()),
-                        $"{faction.FactionType}: {unit.Key}");
-                }
-            }
+            foreach (IGrouping<UnitTypeId, FleetJobEntry> unit in faction.FleetJobs.Entries.GroupBy(entry => entry.Unit))
+                Assert.That(unit.Select(entry => entry.Job).Distinct().Count(), Is.EqualTo(unit.Count()),
+                    $"{faction.FactionType}: {unit.Key}");
         }
 
         [Test]
@@ -135,6 +129,19 @@ namespace EmpireAtWar.Tests.Editor
                          entry.Job == FleetJob.Artillery && entry.Grade == FleetJobGrade.LastResort))
                 Assert.That(Ship(entry.Unit).Roles.HasFlag(UnitRole.Ordnance), Is.True,
                     $"{faction.FactionType}: {entry.Unit}");
+        }
+
+        // An artillery entry at any grade either stands off or carries the Ordnance stand-in tag (missile launcher).
+        [Test]
+        public void ArtilleryShips_StandOffOrCarryOrdnance()
+        {
+            foreach (FactionDefinition faction in _factions)
+            foreach (FleetJobEntry entry in faction.FleetJobs.Entries.Where(entry => entry.Job == FleetJob.Artillery))
+            {
+                UnitRole roles = Ship(entry.Unit).Roles;
+                Assert.That((roles & (UnitRole.Artillery | UnitRole.Ordnance)) != 0, Is.True,
+                    $"{faction.FactionType}: {entry.Unit} ({roles})");
+            }
         }
 
         [Test]
