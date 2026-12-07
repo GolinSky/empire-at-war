@@ -4373,8 +4373,7 @@ namespace EmpireAtWar.Tests.Editor
             planner.Allocate(ships, new HashSet<string>(), stationPressure: false, now: 1f);
             Assert.That(planner.Groups.Single().IsCaptureDetachment, Is.True, "Without a last stand a force goes out.");
 
-            var latch = (EnemyLastStandLatch)typeof(EnemyShipTaskGroupPlanner)
-                .GetField("_lastStand", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(planner);
+            EnemyLastStandLatch latch = planner.Fallback.LastStandLatch;
             latch.Update(EnemyLastStandLatch.ADVANTAGE * 0.5f, stationThreatened: true, now: 2f);
             planner.Reconcile(ships);
             planner.Allocate(ships, new HashSet<string>(), stationPressure: false, now: 3f);

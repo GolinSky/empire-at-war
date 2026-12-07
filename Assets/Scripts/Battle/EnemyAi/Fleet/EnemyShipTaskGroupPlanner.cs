@@ -1,6 +1,4 @@
-using System;
 using System.Collections.Generic;
-using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
@@ -19,15 +17,8 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// </summary>
     public sealed class EnemyShipTaskGroupPlanner
     {
-        /// <summary>
-        /// After a retreat or a stall the zone is blocked this long: no ship is sent there and the weak-phase attack
-        /// tries another zone. A held zone under attack is never blocked (A2).
-        /// </summary>
-        public const float WEAK_ZONE_SWITCH_SECONDS = 90f;
         /// <summary>After an own station is lost no new force leaves this long: ships gather at home in waves.</summary>
         public const float TURTLE_SECONDS = 180f;
-        /// <summary>The weak-phase attack needs the whole pool to reach this share of the target's defenders.</summary>
-        public const float WEAK_ATTACK_FLOOR = 0.6f;
 
         private readonly EnemyStrategicContextBuilder _contextBuilder;
         private readonly IUnitOrderService _orders;
@@ -39,34 +30,19 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyShipTaskGroup _reserve;
         private readonly EnemyStrategicContextBuilder _pool;
         private readonly EnemyZoneAllocator _allocator = new EnemyZoneAllocator();
-        private readonly List<IShipEntity> _poolShips = new List<IShipEntity>();
-        private readonly List<ForceComposition> _poolForces = new List<ForceComposition>();
-        private readonly List<ForceComposition> _forceCache = new List<ForceComposition>();
-        private readonly List<int> _current = new List<int>();
-        private readonly List<int> _assignment = new List<int>();
+        private readonly EnemyAllocationPool _allocationPool;
+        private readonly EnemyZoneAssignment _assignment = new EnemyZoneAssignment();
         private readonly List<string> _zoneReservations = new List<string>();
-        private readonly Func<int, int, float> _distance;
-        private readonly ForceComposition _poolTotal = new ForceComposition();
-        private readonly ForceComposition _groupForce = new ForceComposition();
-        private readonly EnemyZoneEvaluator _evaluator = new EnemyZoneEvaluator();
-        private readonly EnemySiegeWatch _siegeWatch = new EnemySiegeWatch();
-        private readonly Func<string, bool> _hasZoneForce;
+        private readonly EnemyZoneBlocks _blocks;
         private readonly EnemyGatherPointPicker _gather;
         // W49: a zone group emptied for a cycle keeps its builder, decision model and executor memory for its zone.
         private readonly Dictionary<string, EnemyShipTaskGroup> _idleZoneGroups = new Dictionary<string, EnemyShipTaskGroup>();
-        private readonly EnemyLastStandLatch _lastStand = new EnemyLastStandLatch();
+        private readonly EnemyFallbackRoles _fallback;
         private readonly EnemyZoneScoutGate _scoutGate = new EnemyZoneScoutGate();
         private int _lastGroupId;
         private bool _reserveTurtle;
-        private bool _reserveLastStand;
-        private int _stationCount = -1;
-        private float _turtleUntil = float.NegativeInfinity;
-        // A3: every zone a force retreated or stalled from, with the time it is blocked until.
-        private readonly Dictionary<string, float> _blockedUntil = new Dictionary<string, float>();
-        private readonly HashSet<string> _blockedZoneIds = new HashSet<string>();
         // Why the last allocation sent every zone force home (zoneAlloc telemetry); "none" when the allocator decided.
         private string _recall = "none";
-        private readonly List<string> _expiredBlocks = new List<string>();
         private readonly EnemyZoneAllocationRecorder _recorder;
         /// <summary>P1d (user 2026-12-05): a hostile station below this hull share keeps its siege.</summary>
         private const float SIEGE_COMMITTED_HULL = 0.5f;
@@ -74,13 +50,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         public const float RICH_BANK = 20000f;
         /// <summary>Below this money a station about to fall still sends ships to empty zones.</summary>
         public const float SIEGE_RAID_BANK = 2000f;
-        /// <summary>Most ships one siege raid takes.</summary>
-        public const int SIEGE_RAID_MAX_SHIPS = 2;
 
         public IReadOnlyList<EnemyShipTaskGroup> Groups => _groups;
 
         public EnemyGroupRole GetRole(EnemyShipTaskGroup group) =>
-            group == _reserve ? new EnemyGroupRole(_reserveTurtle, _reserveLastStand) : default;
+            group == _reserve ? new EnemyGroupRole(_reserveTurtle, _fallback.IsReserveLastStand) : default;
         /// <summary>Where the reserve gathers; new ships are sent here. Null before the first allocation.</summary>
         public Vector3? GatherPoint { get; private set; }
         /// <summary>
@@ -91,9 +65,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>Outer zones ships may take this cycle; production sizes capture wings from it.</summary>
         public int EligibleExpansionZoneCount { get; private set; }
         /// <summary>W48: the weak fleet gathers at one team station; every force is recalled and new ships land there.</summary>
-        public bool IsLastStand => _lastStand.IsActive;
+        public bool IsLastStand => _fallback.IsLastStand;
         /// <summary>W48: where the last stand gathers; null outside a last stand or with no living team station.</summary>
-        public Vector3? LastStandPoint { get; private set; }
+        public Vector3? LastStandPoint => _fallback.LastStandPoint;
+        /// <summary>Turtle after a station loss and the W48 last stand.</summary>
+        internal EnemyFallbackRoles Fallback => _fallback;
         /// <summary>A zone this AI holds has hostiles in it (last allocation): production buys now, not saving.</summary>
         public bool HoldsZoneUnderAttack { get; private set; }
         /// <summary>W68: center of a zone a force waits to attack until a scout has seen its defenders; null when none.</summary>
@@ -117,9 +93,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 new EnemyStrikeCycleAssessor(contextBuilder.StrikeSituation, focusFire, hitAndRun), isMainForce: true);
             _pool = contextBuilder.CreateGroupBuilder();
             _recorder = new EnemyZoneAllocationRecorder(_pool, contextBuilder);
-            _distance = GetDistance;
-            _hasZoneForce = zoneId => FindZoneGroup(zoneId) != null;
+            _allocationPool = new EnemyAllocationPool(_pool);
+            _blocks = new EnemyZoneBlocks(_recorder, zoneId => FindZoneGroup(zoneId) != null);
             _gather = contextBuilder.CreateGatherPointPicker();
+            _fallback = new EnemyFallbackRoles(contextBuilder, _gather);
             _groups.Add(_reserve);
         }
 
@@ -186,8 +163,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             // New forces pause only while the station is about to fall, or for a while after one was lost.
             stationPressure &= _contextBuilder.StationCritical;
-            bool turtle = NoteStationLoss(now);
-            bool lastStand = NoteLastStand(ships, turtle, now);
+            bool turtle = _fallback.NoteStationLoss(now);
+            bool lastStand = _fallback.NoteLastStand(ships, _groups, turtle, now);
             if (LastStandPoint.HasValue)
             {
                 GatherPoint = LastStandPoint;
@@ -196,12 +173,13 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool opening = !_contextBuilder.Capture.HoldsOuterZone();
             ScoutTarget = null;
             PlannedWaveTarget = null;
-            NoteRetreats(now);
-            PruneBlocks(now);
-            if (CollectPool(ships))
+            _blocks.NoteRetreats(_zoneGroups, now);
+            _blocks.Prune(now);
+            if (_allocationPool.Collect(ships, _reserve))
             {
-                Vector3 home = _pool.HomeFinder.GetHome(_poolShips[0].WorldPosition);
-                IReadOnlyList<EnemyZoneObjective> zones = _pool.PoolZones.CollectPoolZones(home, GetPoolSpeed(), GetPoolCenter());
+                Vector3 home = _pool.HomeFinder.GetHome(_allocationPool.Ships[0].WorldPosition);
+                IReadOnlyList<EnemyZoneObjective> zones = _pool.PoolZones.CollectPoolZones(home, _allocationPool.GetSpeed(),
+                    _allocationPool.GetCenter());
                 for (int zone = 0; zone < zones.Count; zone++)
                 {
                     if (_pool.PoolZones.IsPoolZoneVisible(zone))
@@ -210,165 +188,21 @@ namespace EmpireAtWar.Battle.EnemyAi
                     }
                 }
 
-                NoteStalledSieges(zones, now);
-                _current.Clear();
-                foreach (IShipEntity ship in _poolShips)
-                {
-                    EnemyShipTaskGroup group = FindZoneGroup(ship);
-                    // A retreating or stalled force is free again: the weak-phase loop sends it to another zone.
-                    _current.Add(group == null || _blockedZoneIds.Contains(group.ContextBuilder.AssignedZoneId)
-                        ? EnemyZoneAllocator.RESERVE : IndexOf(zones, group.ContextBuilder.AssignedZoneId));
-                }
+                _blocks.NoteStalledSieges(_zoneGroups, zones, _allocationPool, now);
+                NoteCurrentZones(zones);
                 bool behind = _pool.TeamZones.IsBehindOnZones();
-                _allocator.StrongEconomy = _pool.Capture.HasStrongEconomy();
-                // S3: a fleet that can press the hostile station keeps only what each zone needs out there.
-                bool press = _contextBuilder.PressSituation;
-                // User 2026-12-07: a rich AI buys ships rather than spreads them: zone forces keep only what they need.
-                bool rich = _contextBuilder.OwnBank >= RICH_BANK;
-                // User 2026-12-07: a held center under attack is where the team fights: the other zone forces keep
-                // only what they need and the rest joins the main force (battle 20261207_171735: 5 Rebel ships held
-                // the center while zone forces sat at both outer zones).
-                _allocator.LeanZones = _contextBuilder.LateGameSituation || press || rich || IsCenterUnderAttack(zones);
-                _allocator.BlockedZoneIds = _blockedZoneIds;
-                _allocator.WeakTarget = SelectWeakTarget(zones);
-                _allocator.Allocate(zones, _poolForces, _current, _distance, behind, _assignment);
-                _recall = "none";
-                // S4: in the end game the whole fleet strikes: every zone force returns to the main force. Only while
-                // that strike runs: 2026-11-27 the main force could not assault, sat at the center, and every relay was
-                // left with 0 ships and never retaken.
-                if (press && _contextBuilder.EndGameSituation &&
-                    _reserve.Decision.State is EnemyStrategicState.AssaultBase or EnemyStrategicState.HuntFleet)
-                {
-                    _recall = "endGameStrike";
-                    for (int i = 0; i < _assignment.Count; i++)
-                    {
-                        _assignment[i] = EnemyZoneAllocator.RESERVE;
-                    }
-                }
-                // 2026-11-29 F3: an allied station under pressure gets the whole fleet: every zone force that does not
-                // hold a zone under attack joins the answering main force (6 of 17 ships answered, the station fell).
-                if (!_reserve.AllyDefenseRequester.IsNone)
-                {
-                    _recall = "allyDefense";
-                    for (int i = 0; i < _assignment.Count; i++)
-                    {
-                        if (_assignment[i] != EnemyZoneAllocator.RESERVE && !zones[_assignment[i]].IsHeldUnderAttack)
-                        {
-                            _assignment[i] = EnemyZoneAllocator.RESERVE;
-                        }
-                    }
-                }
-                if (stationPressure)
-                {
-                    // User 2026-12-07: a broke AI under siege still sends a few ships to take empty or lightly held
-                    // zones (income it cannot buy, a diversion); a station with money keeps every ship at home.
-                    bool siegeRaid = _contextBuilder.OwnBank < SIEGE_RAID_BANK;
-                    for (int i = 0; i < _assignment.Count; i++)
-                    {
-                        if (_assignment[i] != _current[i] && !(siegeRaid && IsSiegeRaid(zones, _assignment[i])))
-                        {
-                            _assignment[i] = EnemyZoneAllocator.RESERVE;
-                        }
-                    }
-                }
-                // P1d (user 2026-12-05): a siege that has the hostile station below half hull, or still wins, goes on;
-                // a zone under attack gets new ships and zone forces, never the sieging main force.
-                if (IsSiegeCommitted())
-                {
-                    _recall = "siege";
-                    for (int i = 0; i < _assignment.Count; i++)
-                    {
-                        if (_current[i] == EnemyZoneAllocator.RESERVE && _reserve.Ships.Contains(_poolShips[i]))
-                        {
-                            _assignment[i] = EnemyZoneAllocator.RESERVE;
-                        }
-                    }
-                }
-                // A lost station or a last stand: every force comes home and the fleet gathers before it moves again.
-                if (turtle || lastStand)
-                {
-                    _recall = turtle ? "turtle" : "lastStand";
-                    for (int i = 0; i < _assignment.Count; i++)
-                    {
-                        _assignment[i] = EnemyZoneAllocator.RESERVE;
-                    }
-
-                    _pool.ZoneStrike.ClearRequest();
-                }
-                else
-                {
-                    ApplyZonePlans(zones, home, opening);
-                    if (!opening && !stationPressure)
-                    {
-                        ScoutBeforeCommit(zones, now);
-                    }
-                }
-                for (int i = 0; i < _poolShips.Count; i++)
-                {
-                    IShipEntity ship = _poolShips[i];
-                    EnemyShipTaskGroup target = _assignment[i] == EnemyZoneAllocator.RESERVE
-                        ? _reserve : GetOrCreateZoneGroup(zones[_assignment[i]].Id);
-                    if (target.Ships.Contains(ship))
-                    {
-                        continue;
-                    }
-
-                    _reserve.Ships.Remove(ship);
-                    foreach (EnemyShipTaskGroup group in _zoneGroups)
-                    {
-                        group.Ships.Remove(ship);
-                    }
-
-                    target.Ships.Add(ship);
-                }
+                RunAllocator(zones, behind, out bool press);
+                OverrideAllocator(zones, home, press, stationPressure, turtle, lastStand, opening, now);
+                MoveShips(zones);
                 ParkEmptyZoneGroups();
                 SetZoneGuardPoints(zones, home);
-                // Weak phase: reinforcements gather near the zone the pool attacks, through the same commitment
-                // (review 2026-12-06: the override skipped it).
-                int gather = SelectGatherZone(zones,
-                    _allocator.GatherZone == EnemyZoneAllocator.RESERVE && _assignment.Contains(_allocator.WeakTarget)
-                        ? _allocator.WeakTarget : _allocator.GatherZone, now);
-                _contextBuilder.ReserveStagingPoint = gather == EnemyZoneAllocator.RESERVE || turtle || lastStand
-                    ? (Vector3?)null : _pool.Capture.GetStagingPoint(gather, home);
-                GatherPoint = LastStandPoint ?? _contextBuilder.ReserveStagingPoint ?? _pool.GetIdleGatherPoint(home);
-                _gather.NoteSwitch(LastStandPoint.HasValue ? "lastStand" : _contextBuilder.ReserveStagingPoint.HasValue
-                    ? "zone:" + zones[gather].Id : "home", lastStand ? "invalid:lastStand" : turtle ? "invalid:stationLost" :
-                    // The commitment's own cause (served, held, ...); the row hard-coded "better" before.
-                    _gather.LastCause ?? "better", now);
-                int deploy = turtle || lastStand ? EnemyZoneAllocator.RESERVE : _allocator.DeployZone;
-                DeploymentPoint = deploy == EnemyZoneAllocator.RESERVE ? (Vector3?)null : _pool.PoolZones.GetPoolZoneCenter(deploy);
-                // W68: a rated zone still to be taken gets its reinforcements as one wave dropped beside it.
-                if (!opening && deploy != EnemyZoneAllocator.RESERVE && !zones[deploy].IsHeld &&
-                    _scoutGate.IsRated(zones[deploy].Id, false, now))
-                {
-                    PlannedWaveTarget = DeploymentPoint;
-                }
-
-                EligibleExpansionZoneCount = 0;
-                _zoneReservations.Clear();
+                SetGatherAndDeployment(zones, home, turtle, lastStand, opening, now);
                 _reserveTurtle = turtle;
-                for (int zone = 0; zone < zones.Count; zone++)
-                {
-                    ReinforcementZone presenter = _pool.PoolZones.GetPoolZone(zone);
-                    if (presenter == null)
-                    {
-                        continue;
-                    }
-
-                    if (!presenter.IsMain && !zones[zone].IsDenied)
-                    {
-                        EligibleExpansionZoneCount++;
-                    }
-
-                    if (_assignment.Contains(zone))
-                    {
-                        _zoneReservations.Add(_pool.PoolZones.GetExpansionReservationId(presenter));
-                    }
-                }
-                _recorder.Allocation(zones, behind, _poolShips.Count, _reserve.Ships.Count, _allocator.GatherZone,
+                CountExpansionZones(zones);
+                _recorder.Allocation(zones, behind, _allocationPool.Ships.Count, _reserve.Ships.Count, _allocator.GatherZone,
                     _contextBuilder.ReserveStagingPoint ?? home, IsLastStand, ScoutTarget, PlannedWaveTarget.HasValue,
-                    _recall, _assignment, _allocator, _blockedZoneIds);
-                _recorder.ZoneDefense(zones, ships, _assignment, _allocator, _reserve, now);
+                    _recall, _assignment.Target, _allocator, _blocks.ZoneIds);
+                _recorder.ZoneDefense(zones, ships, _assignment.Target, _allocator, _reserve, now);
                 HoldsZoneUnderAttack = false;
                 for (int zone = 0; zone < zones.Count; zone++)
                 {
@@ -387,30 +221,171 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
         }
 
-
-        /// <summary>
-        /// A zone a broke AI under siege may still send ships to: no armed hostile there, and at most
-        /// <see cref="SIEGE_RAID_MAX_SHIPS"/> ships allocated to it.
-        /// </summary>
-        private bool IsSiegeRaid(IReadOnlyList<EnemyZoneObjective> zones, int zone)
+        /// <summary>Per pooled ship, the zone its force holds now.</summary>
+        private void NoteCurrentZones(IReadOnlyList<EnemyZoneObjective> zones)
         {
-            if (zone == EnemyZoneAllocator.RESERVE || !EnemyZoneRules.HasNoArmedHostile(zones[zone]))
+            List<int> current = _assignment.Current;
+            current.Clear();
+            foreach (IShipEntity ship in _allocationPool.Ships)
             {
-                return false;
+                EnemyShipTaskGroup group = FindZoneGroup(ship);
+                // A retreating or stalled force is free again: the weak-phase loop sends it to another zone.
+                current.Add(group == null || _blocks.ZoneIds.Contains(group.ContextBuilder.AssignedZoneId)
+                    ? EnemyZoneAllocator.RESERVE : IndexOf(zones, group.ContextBuilder.AssignedZoneId));
             }
-
-            int ships = 0;
-            for (int i = 0; i < _assignment.Count; i++)
-            {
-                if (_assignment[i] == zone)
-                {
-                    ships++;
-                }
-            }
-
-            return ships <= SIEGE_RAID_MAX_SHIPS;
         }
 
+        /// <summary>Sets the allocator's rules for this cycle and lets it pick a zone per pooled ship.</summary>
+        /// <param name="press">S3 press situation, read once here and reused by the recall rules.</param>
+        private void RunAllocator(IReadOnlyList<EnemyZoneObjective> zones, bool behind, out bool press)
+        {
+            _allocator.StrongEconomy = _pool.Capture.HasStrongEconomy();
+            // S3: a fleet that can press the hostile station keeps only what each zone needs out there.
+            press = _contextBuilder.PressSituation;
+            // User 2026-12-07: a rich AI buys ships rather than spreads them: zone forces keep only what they need.
+            bool rich = _contextBuilder.OwnBank >= RICH_BANK;
+            // User 2026-12-07: a held center under attack is where the team fights: the other zone forces keep
+            // only what they need and the rest joins the main force (battle 20261207_171735: 5 Rebel ships held
+            // the center while zone forces sat at both outer zones).
+            _allocator.LeanZones = _contextBuilder.LateGameSituation || press || rich || IsCenterUnderAttack(zones);
+            _allocator.BlockedZoneIds = _blocks.ZoneIds;
+            _allocator.WeakTarget = _allocationPool.SelectWeakTarget(zones, _blocks.ZoneIds);
+            _allocator.Allocate(zones, _allocationPool.Forces, _assignment.Current, _allocationPool.Distance, behind,
+                _assignment.Target);
+        }
+
+        /// <summary>
+        /// The rules that override the allocator's pick, in order: end-game strike, allied station, station pressure,
+        /// committed siege, then turtle / last stand (everyone home) or the W47 zone plans and W68 scouting.
+        /// </summary>
+        private void OverrideAllocator(IReadOnlyList<EnemyZoneObjective> zones, Vector3 home, bool press,
+            bool stationPressure, bool turtle, bool lastStand, bool opening, float now)
+        {
+            _recall = "none";
+            // S4: in the end game the whole fleet strikes: every zone force returns to the main force. Only while
+            // that strike runs: 2026-11-27 the main force could not assault, sat at the center, and every relay was
+            // left with 0 ships and never retaken.
+            if (press && _contextBuilder.EndGameSituation &&
+                _reserve.Decision.State is EnemyStrategicState.AssaultBase or EnemyStrategicState.HuntFleet)
+            {
+                _recall = "endGameStrike";
+                _assignment.RecallAll();
+            }
+            // 2026-11-29 F3: an allied station under pressure gets the whole fleet: every zone force that does not
+            // hold a zone under attack joins the answering main force (6 of 17 ships answered, the station fell).
+            if (!_reserve.AllyDefenseRequester.IsNone)
+            {
+                _recall = "allyDefense";
+                _assignment.RecallUnlessHeldUnderAttack(zones);
+            }
+            if (stationPressure)
+            {
+                // User 2026-12-07: a broke AI under siege still sends a few ships to take empty or lightly held
+                // zones (income it cannot buy, a diversion); a station with money keeps every ship at home.
+                _assignment.HoldMoves(zones, siegeRaid: _contextBuilder.OwnBank < SIEGE_RAID_BANK);
+            }
+            // P1d (user 2026-12-05): a siege that has the hostile station below half hull, or still wins, goes on;
+            // a zone under attack gets new ships and zone forces, never the sieging main force.
+            if (IsSiegeCommitted())
+            {
+                _recall = "siege";
+                _assignment.KeepReserveShipsHome(_reserve, _allocationPool.Ships);
+            }
+            // A lost station or a last stand: every force comes home and the fleet gathers before it moves again.
+            if (turtle || lastStand)
+            {
+                _recall = turtle ? "turtle" : "lastStand";
+                _assignment.RecallAll();
+                _pool.ZoneStrike.ClearRequest();
+            }
+            else
+            {
+                _assignment.ApplyZonePlans(zones, home, opening, _allocator, _pool);
+                if (!opening && !stationPressure)
+                {
+                    ScoutTarget = _assignment.ScoutBeforeCommit(zones, _scoutGate, _allocationPool.Ships, _pool, now);
+                }
+            }
+        }
+
+        /// <summary>Moves every pooled ship into the group of its assigned zone, or the reserve.</summary>
+        private void MoveShips(IReadOnlyList<EnemyZoneObjective> zones)
+        {
+            List<IShipEntity> poolShips = _allocationPool.Ships;
+            List<int> assignment = _assignment.Target;
+            for (int i = 0; i < poolShips.Count; i++)
+            {
+                IShipEntity ship = poolShips[i];
+                EnemyShipTaskGroup target = assignment[i] == EnemyZoneAllocator.RESERVE
+                    ? _reserve : GetOrCreateZoneGroup(zones[assignment[i]].Id);
+                if (target.Ships.Contains(ship))
+                {
+                    continue;
+                }
+
+                _reserve.Ships.Remove(ship);
+                foreach (EnemyShipTaskGroup group in _zoneGroups)
+                {
+                    group.Ships.Remove(ship);
+                }
+
+                target.Ships.Add(ship);
+            }
+        }
+
+        /// <summary>
+        /// Where the reserve gathers (<see cref="GatherPoint"/>, the reserve staging point) and where new ships land
+        /// (<see cref="DeploymentPoint"/>, <see cref="PlannedWaveTarget"/>).
+        /// </summary>
+        private void SetGatherAndDeployment(IReadOnlyList<EnemyZoneObjective> zones, Vector3 home, bool turtle,
+            bool lastStand, bool opening, float now)
+        {
+            // Weak phase: reinforcements gather near the zone the pool attacks, through the same commitment
+            // (review 2026-12-06: the override skipped it).
+            int gather = SelectGatherZone(zones,
+                _allocator.GatherZone == EnemyZoneAllocator.RESERVE && _assignment.Target.Contains(_allocator.WeakTarget)
+                    ? _allocator.WeakTarget : _allocator.GatherZone, now);
+            _contextBuilder.ReserveStagingPoint = gather == EnemyZoneAllocator.RESERVE || turtle || lastStand
+                ? (Vector3?)null : _pool.Capture.GetStagingPoint(gather, home);
+            GatherPoint = LastStandPoint ?? _contextBuilder.ReserveStagingPoint ?? _pool.GetIdleGatherPoint(home);
+            _gather.NoteSwitch(LastStandPoint.HasValue ? "lastStand" : _contextBuilder.ReserveStagingPoint.HasValue
+                ? "zone:" + zones[gather].Id : "home", lastStand ? "invalid:lastStand" : turtle ? "invalid:stationLost" :
+                // The commitment's own cause (served, held, ...); the row hard-coded "better" before.
+                _gather.LastCause ?? "better", now);
+            int deploy = turtle || lastStand ? EnemyZoneAllocator.RESERVE : _allocator.DeployZone;
+            DeploymentPoint = deploy == EnemyZoneAllocator.RESERVE ? (Vector3?)null : _pool.PoolZones.GetPoolZoneCenter(deploy);
+            // W68: a rated zone still to be taken gets its reinforcements as one wave dropped beside it.
+            if (!opening && deploy != EnemyZoneAllocator.RESERVE && !zones[deploy].IsHeld &&
+                _scoutGate.IsRated(zones[deploy].Id, false, now))
+            {
+                PlannedWaveTarget = DeploymentPoint;
+            }
+        }
+
+        /// <summary>Counts the outer zones ships may take and reserves every zone a force goes to for allied AIs.</summary>
+        private void CountExpansionZones(IReadOnlyList<EnemyZoneObjective> zones)
+        {
+            EligibleExpansionZoneCount = 0;
+            _zoneReservations.Clear();
+            for (int zone = 0; zone < zones.Count; zone++)
+            {
+                ReinforcementZone presenter = _pool.PoolZones.GetPoolZone(zone);
+                if (presenter == null)
+                {
+                    continue;
+                }
+
+                if (!presenter.IsMain && !zones[zone].IsDenied)
+                {
+                    EligibleExpansionZoneCount++;
+                }
+
+                if (_assignment.Target.Contains(zone))
+                {
+                    _zoneReservations.Add(_pool.PoolZones.GetExpansionReservationId(presenter));
+                }
+            }
+        }
 
         private static bool IsCenterUnderAttack(IReadOnlyList<EnemyZoneObjective> zones)
         {
@@ -431,7 +406,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// still an unfilled, unheld, open zone; only then does the allocator's new pick take over.
         /// </summary>
         internal int SelectGatherZone(IReadOnlyList<EnemyZoneObjective> zones, int candidate, float now) =>
-            _gather.SelectZone(zones, candidate, _blockedZoneIds, _assignment, now);
+            _gather.SelectZone(zones, candidate, _blocks.ZoneIds, _assignment.Target, now);
 
         /// <summary>
         /// P1d: the main force assaults a hostile station that is below half its hull, or its assault gate still holds
@@ -454,58 +429,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             return station.Health().HullPercentage < SIEGE_COMMITTED_HULL || context.Snapshot.CanAssaultBase;
         }
 
-        /// <summary>
-        /// True for <see cref="TURTLE_SECONDS"/> after the count of own stations drops: the AI holds its fleet at home
-        /// instead of sending what is left out piece by piece.
-        /// </summary>
-        private bool NoteStationLoss(float now)
-        {
-            int stations = _contextBuilder.HomeFinder.CountOwnStations();
-            if (_stationCount >= 0 && stations < _stationCount)
-            {
-                _turtleUntil = now + TURTLE_SECONDS;
-            }
-
-            _stationCount = stations;
-            return now < _turtleUntil;
-        }
-
-        /// <summary>
-        /// W48: the main force's smoothed fleet advantage below <see cref="EnemyLastStandLatch.ADVANTAGE"/> while a team
-        /// station is pressed, an own station was lost (<paramref name="turtle"/>) or an armada threatens a team station
-        /// starts a last stand held at least <see cref="EnemyLastStandLatch.SECONDS"/>: every ship joins the reserve,
-        /// which gathers beside the team station with the most platforms.
-        /// </summary>
-        private bool NoteLastStand(IReadOnlyList<IShipEntity> ships, bool turtle, float now)
-        {
-            // User battle 2026-12-06 12:57: an armada predicted near the station (none attacking, no pressure in 102 of
-            // 102 checks) held a Rebel AI in last stand 43% of the battle; every outer-zone attack was recalled. Only a
-            // pressed or lost station starts it now; an armada near the station is the armada answer's job.
-            bool threatened = turtle || _contextBuilder.TeamStationPressure;
-            bool active = _lastStand.Update(GetMainFleetAdvantage(), threatened, now);
-            LastStandPoint = active && _gather.TryGetLastStandPoint(GetCenter(ships), out Vector3 point)
-                ? point : (Vector3?)null;
-            _contextBuilder.LastStandPoint = LastStandPoint;
-            _reserveLastStand = active;
-            return active;
-        }
-
-        /// <summary>Smoothed fleet advantage of the largest rated group, the reserve first on a tie; NaN before any rating.</summary>
-        private float GetMainFleetAdvantage()
-        {
-            EnemyShipTaskGroup main = null;
-            foreach (EnemyShipTaskGroup group in _groups)
-            {
-                if (group.Context != null && (main == null || group.Ships.Count > main.Ships.Count))
-                {
-                    main = group;
-                }
-            }
-
-            return main == null ? float.NaN : main.Context.Snapshot.FleetAdvantage;
-        }
-
-        private static Vector3 GetCenter(IReadOnlyList<IShipEntity> ships)
+        internal static Vector3 GetCenter(IReadOnlyList<IShipEntity> ships)
         {
             if (ships.Count == 0)
             {
@@ -519,94 +443,6 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             return sum / ships.Count;
-        }
-
-        /// <summary>
-        /// W68 scout first (<see cref="EnemyZoneScoutGate"/>): ships newly sent to a zone with stale defenders wait while
-        /// a scouting wing looks (<see cref="ScoutTarget"/>); after the wing head start the fastest of them goes alone as
-        /// the scout; once the zone is seen, or the wait ran out, the force commits.
-        /// </summary>
-        private void ScoutBeforeCommit(IReadOnlyList<EnemyZoneObjective> zones, float now)
-        {
-            for (int zone = 0; zone < zones.Count; zone++)
-            {
-                if (!IsNewlyAssigned(zone))
-                {
-                    _scoutGate.Release(zones[zone].Id);
-                    continue;
-                }
-                EnemyScoutStep step = _scoutGate.Step(zones[zone].Id, zones[zone].IsHeld, _current.Contains(zone), now);
-                if (step == EnemyScoutStep.Commit)
-                {
-                    continue;
-                }
-
-                ScoutTarget ??= _pool.PoolZones.GetPoolZoneCenter(zone);
-                int scout = step == EnemyScoutStep.ShipScouts ? FindFastestNewlyAssigned(zone) : EnemyZoneAllocator.RESERVE;
-                for (int i = 0; i < _assignment.Count; i++)
-                {
-                    if (_assignment[i] == zone && _current[i] != zone && i != scout)
-                    {
-                        _assignment[i] = _current[i];
-                    }
-                }
-            }
-        }
-
-        /// <summary>
-        /// W47 zone plans after the allocator: a RaidAndLeave zone that is taken and clear of armed hostiles lets every
-        /// ship go (no garrison). After the opening, the first AllyCombined zone with ships sent to it asks the team for
-        /// a combined strike (allies gather at its hold-back point); newly sent ships wait until allied ships can reach
-        /// the zone, then the request turns committed and both attack. No such zone clears the request.
-        /// </summary>
-        private void ApplyZonePlans(IReadOnlyList<EnemyZoneObjective> zones, Vector3 home, bool opening)
-        {
-            bool requested = false;
-            for (int zone = 0; zone < zones.Count; zone++)
-            {
-                EnemyZonePlan plan = _allocator.GetPlan(zone);
-                if (EnemyZoneTaskRules.LeavesZone(plan, zones[zone]))
-                {
-                    for (int i = 0; i < _assignment.Count; i++)
-                    {
-                        if (_assignment[i] == zone)
-                        {
-                            _assignment[i] = EnemyZoneAllocator.RESERVE;
-                        }
-                    }
-
-                    continue;
-                }
-                if (opening || plan != EnemyZonePlan.AllyCombined || zones[zone].IsOwned || !_assignment.Contains(zone))
-                {
-                    continue;
-                }
-
-                Vector3 center = _pool.PoolZones.GetPoolZoneCenter(zone);
-                bool alliesNear = _pool.ZoneStrike.CanAlliesReach(center);
-                if (!requested)
-                {
-                    _pool.ZoneStrike.RequestStrike(zones[zone].Id, center, _pool.PoolZones.GetPoolHoldBackPoint(zone, home),
-                        zones[zone].Defenders, committed: alliesNear);
-                    requested = true;
-                }
-                if (!EnemyZoneTaskRules.WaitsForAllies(plan, alliesNear))
-                {
-                    continue;
-                }
-
-                for (int i = 0; i < _assignment.Count; i++)
-                {
-                    if (_assignment[i] == zone && _current[i] != zone)
-                    {
-                        _assignment[i] = _current[i];
-                    }
-                }
-            }
-            if (!requested)
-            {
-                _pool.ZoneStrike.ClearRequest();
-            }
         }
 
         /// <summary>
@@ -631,226 +467,6 @@ namespace EmpireAtWar.Battle.EnemyAi
                 builder.ZoneGuardPoint = EnemyZoneTaskRules.GetGuardPoint(plan, zones[zone],
                     _pool.PoolZones.GetPoolZoneCenter(zone), _pool.PoolZones.GetPoolHoldBackPoint(zone, home));
             }
-        }
-
-        private bool IsNewlyAssigned(int zone)
-        {
-            for (int i = 0; i < _assignment.Count; i++)
-            {
-                if (_assignment[i] == zone && _current[i] != zone)
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        private int FindFastestNewlyAssigned(int zone)
-        {
-            int fastest = EnemyZoneAllocator.RESERVE;
-            for (int i = 0; i < _assignment.Count; i++)
-            {
-                if (_assignment[i] == zone && _current[i] != zone && (fastest == EnemyZoneAllocator.RESERVE ||
-                    _poolShips[i].NavigationSpeed > _poolShips[fastest].NavigationSpeed))
-                {
-                    fastest = i;
-                }
-            }
-
-            return fastest;
-        }
-
-        /// <summary>A zone force that retreats blocks its zone; the weak-phase attack switches to another one.</summary>
-        private void NoteRetreats(float now)
-        {
-            foreach (EnemyShipTaskGroup group in _zoneGroups)
-            {
-                if (group.Context == null || group.Decision.State != EnemyStrategicState.RetreatValue)
-                {
-                    continue;
-                }
-
-                Block(group.ContextBuilder.AssignedZoneId, now);
-            }
-        }
-
-        private void Block(string zoneId, float now)
-        {
-            _blockedUntil[zoneId] = now + WEAK_ZONE_SWITCH_SECONDS;
-            _blockedZoneIds.Add(zoneId);
-        }
-
-        /// <summary>A3: drops expired blocks and refreshes the set of blocked zone ids.</summary>
-        private void PruneBlocks(float now)
-        {
-            _expiredBlocks.Clear();
-            foreach (KeyValuePair<string, float> block in _blockedUntil)
-            {
-                if (now >= block.Value)
-                {
-                    _expiredBlocks.Add(block.Key);
-                }
-            }
-
-            foreach (string zoneId in _expiredBlocks)
-            {
-                _blockedUntil.Remove(zoneId);
-            }
-
-            _blockedZoneIds.Clear();
-            foreach (string zoneId in _blockedUntil.Keys)
-            {
-                _blockedZoneIds.Add(zoneId);
-            }
-        }
-
-        /// <summary>
-        /// A zone force whose verdict is not Go for <see cref="EnemySiegeWatch.STALLED_SIEGE_SECONDS"/> takes nothing and only waits to be
-        /// caught: its zone is blocked like a retreat, so the ships are free again and the weak-phase attack switches to
-        /// another zone. A1: the clock restarts whenever the force is a Go, the same line the late-game trim keeps.
-        /// </summary>
-        private void NoteStalledSieges(IReadOnlyList<EnemyZoneObjective> zones, float now)
-        {
-            _siegeWatch.ForgetZonesWithoutForce(_hasZoneForce);
-            foreach (EnemyShipTaskGroup group in _zoneGroups)
-            {
-                string zoneId = group.ContextBuilder.AssignedZoneId;
-                int zone = IndexOf(zones, zoneId);
-                if (zone == EnemyZoneAllocator.RESERVE || zones[zone].IsHeldUnderAttack)
-                {
-                    _siegeWatch.Forget(zoneId);
-                    continue;
-                }
-                if (_siegeWatch.IsStalledByResult(zoneId, zones[zone], now))
-                {
-                    _siegeWatch.Forget(zoneId);
-                    Block(zoneId, now);
-                    _recorder.StalledSiege(zoneId);
-                    continue;
-                }
-                if (_siegeWatch.IsBelowAttackLineTooLong(zoneId, IsZoneForceGo(group, zones[zone]), now))
-                {
-                    Block(zoneId, now);
-                }
-            }
-        }
-
-        private bool IsZoneForceGo(EnemyShipTaskGroup group, EnemyZoneObjective zone)
-        {
-            _groupForce.Clear();
-            for (int i = 0; i < _poolShips.Count; i++)
-            {
-                if (group.Ships.Contains(_poolShips[i]))
-                {
-                    _groupForce.Add(_poolForces[i]);
-                }
-            }
-            return _evaluator.Assess(zone, _groupForce, EnemyZoneEvaluator.COMMIT_ADVANTAGE).Verdict ==
-                EnemyZoneVerdict.Go;
-        }
-
-        private Vector3 GetPoolCenter()
-        {
-            Vector3 sum = Vector3.zero;
-            foreach (IShipEntity ship in _poolShips)
-            {
-                sum += ship.WorldPosition;
-            }
-
-            return sum / _poolShips.Count;
-        }
-
-        /// <summary>
-        /// Weak phase target: the outer zone the whole pool rates best against its defenders, never a blocked zone (a
-        /// force retreated or stalled there), and only while the pool reaches <see cref="WEAK_ATTACK_FLOOR"/>. The
-        /// center is never a weak-phase target.
-        /// </summary>
-        private int SelectWeakTarget(IReadOnlyList<EnemyZoneObjective> zones)
-        {
-            _poolTotal.Clear();
-            foreach (ForceComposition force in _poolForces)
-            {
-                _poolTotal.Add(force);
-            }
-
-            int best = EnemyZoneAllocator.RESERVE;
-            float bestAdvantage = float.NegativeInfinity;
-            for (int zone = 0; zone < zones.Count; zone++)
-            {
-                EnemyZoneObjective objective = zones[zone];
-                if (objective.IsDenied || objective.IsCenter || _blockedZoneIds.Contains(objective.Id))
-                {
-                    continue;
-                }
-
-                float advantage = objective.Defenders.IsEmpty ? float.PositiveInfinity :
-                    CombatMatchup.Advantage(_poolTotal, objective.Defenders);
-                if (advantage <= bestAdvantage)
-                {
-                    continue;
-                }
-
-                best = zone;
-                bestAdvantage = advantage;
-            }
-            // A pool far too weak for every zone gathers instead of feeding the attack.
-            return bestAdvantage >= WEAK_ATTACK_FLOOR ? best : EnemyZoneAllocator.RESERVE;
-        }
-
-        /// <summary>
-        /// Ships the allocator may move: every zone force, and the reserve unless it defends the station, assaults the
-        /// base or answers an allied station or a hostile armada. False when there is none.
-        /// </summary>
-        private bool CollectPool(IReadOnlyList<IShipEntity> ships)
-        {
-            _poolShips.Clear();
-            _poolForces.Clear();
-            bool reserveBusy = _reserve.Decision.State is EnemyStrategicState.AssaultBase or EnemyStrategicState.DefendBase ||
-                _reserve.IsAnsweringTeam;
-            foreach (IShipEntity ship in ships)
-            {
-                if (_reserve.Ships.Contains(ship) && (reserveBusy || ship.CurrentOrder == UnitOrderType.Retreat))
-                {
-                    continue;
-                }
-
-                if (_forceCache.Count == _poolForces.Count)
-                {
-                    _forceCache.Add(new ForceComposition());
-                }
-
-                ForceComposition force = _forceCache[_poolForces.Count];
-                if (!_pool.TryBuildShipForce(ship, force))
-                {
-                    continue;
-                }
-
-                _poolShips.Add(ship);
-                _poolForces.Add(force);
-            }
-            return _poolShips.Count > 0;
-        }
-
-        private float GetPoolSpeed()
-        {
-            float speed = float.PositiveInfinity;
-            foreach (IShipEntity ship in _poolShips)
-            {
-                if (ship.NavigationSpeed > 0f)
-                {
-                    speed = Mathf.Min(speed, ship.NavigationSpeed);
-                }
-            }
-
-            return float.IsPositiveInfinity(speed) ? 1f : speed;
-        }
-
-        private float GetDistance(int ship, int zone)
-        {
-            Vector3 offset = _poolShips[ship].WorldPosition - _pool.PoolZones.GetPoolZoneCenter(zone);
-            offset.y = 0f;
-            return offset.magnitude;
         }
 
         private EnemyShipTaskGroup FindZoneGroup(IShipEntity ship)
@@ -903,7 +519,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             return null;
         }
 
-        private static int IndexOf(IReadOnlyList<EnemyZoneObjective> zones, string zoneId)
+        /// <summary>Index of the zone with <paramref name="zoneId"/>, or <see cref="EnemyZoneAllocator.RESERVE"/>.</summary>
+        internal static int IndexOf(IReadOnlyList<EnemyZoneObjective> zones, string zoneId)
         {
             for (int i = 0; i < zones.Count; i++)
             {
