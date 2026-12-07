@@ -30,8 +30,8 @@ Material:
     m_Ints: []
     m_Floats:
     - _Distortion: 25
-    - _EdgeSoftness: 1.2
-    - _Intensity: 1
+    - _EdgeSoftness: 0.7
+    - _Intensity: 1.7
     - _Saturation: 0.35
     - _SpatialFrequency: 0.002
     - _TemporalFrequency: 0.12

@@ -86,7 +86,9 @@ namespace EmpireAtWar.Editor
             // Tints keep the two types apart at a glance: violet gas versus a cold, faster cyan storm.
             material.SetColor("_Tint", ion ? new Color(0.55f, 0.95f, 1.2f) : new Color(1f, 0.7f, 1.15f));
             material.SetFloat("_Saturation", ion ? 0.35f : 0.75f);
-            material.SetFloat("_Intensity", ion ? 1f : 1.5f);
+            material.SetFloat("_Intensity", ion ? 1.7f : 2.4f);
+            // Lower = the silhouette stays bright closer to the rim, so the zone edge reads at a glance.
+            material.SetFloat("_EdgeSoftness", 0.7f);
             material.SetVector("_ScrollRate", ion ? new Vector4(0.004f, 0.003f, 0f, 0f) : new Vector4(0.001f, 0.001f, 0f, 0f));
             material.SetFloat("_Distortion", 25f);
             material.SetFloat("_SpatialFrequency", 0.002f);
