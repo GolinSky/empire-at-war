@@ -60,16 +60,15 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyStructurePicker _structures;
         private readonly EnemyResearchPicker _researchPicker;
         private readonly EnemyFleetPlanPicker _plan;
+        private readonly EnemyPurchaseRecorder _recorder;
 
         private EnemyAiScheduler.WorkHandle _workHandle;
 
         private int _observedReleaseVersion;
         private float _nextCombatResearchTime;
         private float _nextStationPlacementCheck;
-        private string _savingUnit = "";
         /// <summary>The last evaluation's ship choice was affordable but blocked by the unit cap (W34 b).</summary>
         private bool _capacityBlocked;
-        private float _savingSince = -1f;
         private int _lastShipCount = -1;
         private float _lastShipLossAt = float.NegativeInfinity;
         private float _patrolWingRetryAt = float.NegativeInfinity;
@@ -147,6 +146,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _plan = new EnemyFleetPlanPicker(_rules, _ships, economyModel, stateProvider, factionModel, owner,
                 decisionModel, unitLimitModel, reinforcementData, forceBuilder, profileCatalog, counterModel, intel,
                 stationPressure, fleetPlan, incomeRate);
+            _recorder = new EnemyPurchaseRecorder(purchaseProcessor, economyModel, stateProvider, stationPressure, owner);
         }
 
         public void Start()
@@ -370,7 +370,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             if (shipBlockedByCapacity)
             {
-                RecordCapSpend(hasDefenseSelection, canBuildDefense);
+                _recorder.RecordCapSpend(hasDefenseSelection, canBuildDefense);
             }
 
             _capacityBlocked = shipBlockedByCapacity;
@@ -380,10 +380,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool savingForShip = !critical && hasShipOption && !canBuildShip;
             if (savingForShip)
             {
-                TrackSaving(combatChoice.ToString());
+                _recorder.TrackSaving(combatChoice.ToString());
             }
 
-            float savingForSeconds = GetSavingForSeconds();
+            float savingForSeconds = _recorder.GetSavingForSeconds();
             if (hasShipOption && !canBuildShip)
             {
                 string waitReason = !_rules.IsAffordable(shipChoice) ? "saving" : "capacity";
@@ -393,7 +393,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                         requireAffordable: true)
                     ? bestFitShip.Key.ToString() : "none";
                 EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "production-wait",
-                    FormattableString.Invariant($"unit={combatChoice};capacity={_unitLimitModel.CurrentUnitCapacity}/{_rules.PurchaseCapacityLimit};live={_unitLimitModel.DeployedUnitCapacity}/{_reinforcementData.MaxUnitCapacity};required={shipChoice.UnitCapacity};cost={shipChoice.Price};money={_economyModel.Money:F1};critical={_stationPressure.IsStationCritical};criticalCause={_stationPressure.CriticalCause};etaSeconds={_ships.GetArrivalSeconds(combatChoice, shipChoice):F1};timeToLoss={_stationPressure.EstimatedTimeToLossSeconds:F1};saving={_savingUnit};savingFor={savingForSeconds:F1};fits={choiceFits};bestFit={bestFit};reason={waitReason}"));
+                    FormattableString.Invariant($"unit={combatChoice};capacity={_unitLimitModel.CurrentUnitCapacity}/{_rules.PurchaseCapacityLimit};live={_unitLimitModel.DeployedUnitCapacity}/{_reinforcementData.MaxUnitCapacity};required={shipChoice.UnitCapacity};cost={shipChoice.Price};money={_economyModel.Money:F1};critical={_stationPressure.IsStationCritical};criticalCause={_stationPressure.CriticalCause};etaSeconds={_ships.GetArrivalSeconds(combatChoice, shipChoice):F1};timeToLoss={_stationPressure.EstimatedTimeToLossSeconds:F1};saving={_recorder.SavingUnit};savingFor={savingForSeconds:F1};fits={choiceFits};bestFit={bestFit};reason={waitReason}"));
             }
             FactionData levelData = CanUpgradeStation ? _factionModel.GetCurrentLevelFactionData() : null;
             if (levelData != null &&
@@ -528,14 +528,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (category == EnemyProductionCategory.None && _decisionModel.IsLevelDue(snapshot))
             {
                 DefenseReserve = levelData.Price;
-                TrackSaving($"Level{_factionModel.CurrentLevel + 1}");
+                _recorder.TrackSaving($"Level{_factionModel.CurrentLevel + 1}");
             }
             if (secondStationReserve > 0f && !_decisionModel.NeedsMinimumFleet(shipCount) &&
                 (category is EnemyProductionCategory.Ship or EnemyProductionCategory.Defense ||
                  category == EnemyProductionCategory.Research && !canResearchIncome))
             {
                 DefenseReserve = secondStationReserve;
-                TrackSaving(secondStationLevelDue ? $"SecondStationLevel{_secondStation.CurrentLevel + 1}" : "SecondStation");
+                _recorder.TrackSaving(secondStationLevelDue ? $"SecondStationLevel{_secondStation.CurrentLevel + 1}" : "SecondStation");
                 return;
             }
             // Fleet plan picks bypass the level-4 capital override: the plan's jobs already hold the capitals.
@@ -626,11 +626,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                     buildSquadron ? UnitTypeId.Squadron(squadron.Key) : combatChoice,
                     request.FactionData) : 0f,
                 _stationPressure.EstimatedTimeToLossSeconds,
-                _savingUnit, GetSavingForSeconds());
+                _recorder.SavingUnit, _recorder.GetSavingForSeconds());
             if (category is EnemyProductionCategory.Ship or EnemyProductionCategory.Level)
             {
-                _savingUnit = "";
-                _savingSince = -1f;
+                _recorder.ClearSaving();
             }
             float moneyBefore = _economyModel.Money;
             if (category == EnemyProductionCategory.Defense)
@@ -746,7 +745,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "surplusShip",
                     FormattableString.Invariant(
                         $"unit={request.Id};cost={request.FactionData.Price};money={_economyModel.Money:F1};plan={byPlan}"));
-                RecordExtraPurchase(request);
+                _recorder.RecordExtraPurchase(request);
                 float beforePurchase = _economyModel.Money;
                 _purchaseProcessor.Purchase(request);
                 if (_economyModel.Money >= beforePurchase)
@@ -788,20 +787,6 @@ namespace EmpireAtWar.Battle.EnemyAi
             return true;
         }
 
-        private void TrackSaving(string unit)
-        {
-            if (_savingUnit == unit)
-            {
-                return;
-            }
-
-            _savingUnit = unit;
-            _savingSince = BattleClock.CurrentElapsed;
-        }
-
-        private float GetSavingForSeconds() =>
-            _savingSince >= 0f ? Mathf.Max(0f, BattleClock.CurrentElapsed - _savingSince) : 0f;
-
         /// <summary>
         /// Mining has no visible place to go: one fighter is bought to scout the fog for build space.
         /// The squadron commander flies a squadron to the scout target.
@@ -826,17 +811,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 $"Cost={request.FactionData.Price}, Money={_economyModel.Money}");
             }
 
-            RecordExtraPurchase(request);
+            _recorder.RecordExtraPurchase(request);
             _purchaseProcessor.Purchase(request);
             return true;
         }
-
-        /// <summary>A purchase row for a unit bought outside the main choice (surplus ship, scout, patrol wing, interceptor).</summary>
-        private void RecordExtraPurchase(UnitRequest request) =>
-            EnemyAiTelemetry.RecordPurchase(_owner.Id, _owner.Faction, _stateProvider.CurrentState,
-                EnemyProductionCategory.Ship, false, request.Id, request.FactionData.Price, _economyModel.Money,
-                _stationPressure.IsStationCritical, 0f, _stationPressure.EstimatedTimeToLossSeconds,
-                _savingUnit, GetSavingForSeconds());
 
         /// <summary>
         /// From level 2 the patrol is a fighter or interceptor wing. When no wing can be spared, the cheapest one is
@@ -860,7 +838,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "patrolWingPurchase",
                 $"unit={cheapest.Key};price={cheapest.Value.Price}");
             UnitRequest request = _requestFactory.ConstructUnitRequest(cheapest.Value, cheapest.Key);
-            RecordExtraPurchase(request);
+            _recorder.RecordExtraPurchase(request);
             _purchaseProcessor.Purchase(request);
             return true;
         }
@@ -888,7 +866,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "allySiegePlatform",
                 FormattableString.Invariant($"unit={choice.Key};price={choice.Value.Price};money={_economyModel.Money:F1}"));
             UnitRequest request = _requestFactory.ConstructUnitRequest(choice.Value, choice.Key);
-            RecordExtraPurchase(request);
+            _recorder.RecordExtraPurchase(request);
             _purchaseProcessor.PurchaseAllySiegePlatform(request);
             return true;
         }
@@ -921,7 +899,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "heroPurchase",
                 FormattableString.Invariant($"unit={option.Key};price={option.Value.Price};money={_economyModel.Money:F1}"));
             UnitRequest request = _requestFactory.ConstructUnitRequest(option.Value, option.Key);
-            RecordExtraPurchase(request);
+            _recorder.RecordExtraPurchase(request);
             _purchaseProcessor.Purchase(request);
             return true;
         }
@@ -947,7 +925,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "heroShipPurchase",
                 FormattableString.Invariant($"unit={option.Key};price={option.Value.Price};money={_economyModel.Money:F1}"));
             UnitRequest request = _requestFactory.ConstructUnitRequest(option.Value, option.Key);
-            RecordExtraPurchase(request);
+            _recorder.RecordExtraPurchase(request);
             _purchaseProcessor.Purchase(request);
             return true;
         }
@@ -971,27 +949,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 FormattableString.Invariant(
                     $"unit={interceptor.Key};cost={interceptor.Value.Price};money={_economyModel.Money:F1};mandatory={mandatoryCosts:F1}"));
             UnitRequest request = _requestFactory.ConstructUnitRequest(interceptor.Value, interceptor.Key);
-            RecordExtraPurchase(request);
+            _recorder.RecordExtraPurchase(request);
             _purchaseProcessor.Purchase(request);
         }
-
-        // N5: at the unit cap money buys no ship, so the platform interval no longer holds it back
-        // (2026-11-26: an ally at 120/120 banked 67k → 256k in 530 s while placing three platforms).
-        /// <summary>N5: at the unit cap, why money is not going into platforms; one row per change.</summary>
-        private void RecordCapSpend(bool hasDefenseSelection, bool canBuildDefense)
-        {
-            string key = FormattableString.Invariant(
-                $"platformSelected={hasDefenseSelection};canBuild={canBuildDefense};inProgress={_purchaseProcessor.HasPlatformInProgress}");
-            if (key == _lastCapSpend)
-            {
-                return;
-            }
-
-            _lastCapSpend = key;
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "capSpend",
-                FormattableString.Invariant($"{key};money={_economyModel.Money:F0}"));
-        }
-
-        private string _lastCapSpend;
     }
 }
