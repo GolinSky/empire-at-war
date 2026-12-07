@@ -507,9 +507,9 @@ namespace EmpireAtWar.Tests.Editor
 
             Assert.That(_enemyStructurePlacementService.TryGetDefensePosition(false, out _), Is.False,
                 "A zone just taken gets no platform.");
-            new BattleClock(null).Restore(EnemyStructurePlacementService.PLATFORM_ZONE_HOLD_SECONDS * 0.5f);
+            new BattleClock(null).Restore(EnemyPlatformQuota.PLATFORM_ZONE_HOLD_SECONDS * 0.5f);
             Assert.That(_enemyStructurePlacementService.TryGetDefensePosition(false, out _), Is.False);
-            new BattleClock(null).Restore(EnemyStructurePlacementService.PLATFORM_ZONE_HOLD_SECONDS);
+            new BattleClock(null).Restore(EnemyPlatformQuota.PLATFORM_ZONE_HOLD_SECONDS);
             Assert.That(_enemyStructurePlacementService.TryGetDefensePosition(false, out _), Is.True);
         }
 
@@ -563,7 +563,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             float now = BattleClock.CurrentElapsed;
             _enemyStructurePlacementService.TryGetDefensePosition(false, out _);
-            new BattleClock(null).Restore(now + EnemyStructurePlacementService.PLATFORM_ZONE_HOLD_SECONDS);
+            new BattleClock(null).Restore(now + EnemyPlatformQuota.PLATFORM_ZONE_HOLD_SECONDS);
         }
 
         private ReinforcementZone AddZone(PlayerId owner, Vector3 center, bool isMain = false)
