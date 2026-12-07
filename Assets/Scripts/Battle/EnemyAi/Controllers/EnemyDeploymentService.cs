@@ -43,8 +43,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly IEnemyAiStateProvider _aiState;
         private readonly UnitCombatProfileCatalog _profiles;
         private readonly SecondStationLevelModel _secondStation;
-        private readonly IEnemyForwardSpawnAnchors _forwardAnchors;
-        private readonly PlacementThreatSnapshot _defenseDeploymentThreats = new PlacementThreatSnapshot();
+        private readonly EnemyShipLandingPicker _landing;
         private readonly Dictionary<ShipUnitRequest, (Vector3 Position, string Tier, bool Forced, bool Emergency)> _defenseLandings =
             new Dictionary<ShipUnitRequest, (Vector3, string, bool, bool)>();
         private readonly HashSet<long> _builtSquadrons = new HashSet<long>();
@@ -53,16 +52,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             new Dictionary<UnitRequest, (bool, bool)>();
         private readonly HashSet<UnitRequest> _allySiegeBuilds = new HashSet<UnitRequest>();
         private readonly HashSet<IEntity> _platforms = new HashSet<IEntity>();
-        private readonly List<ForwardSpawnAnchor> _anchors = new List<ForwardSpawnAnchor>();
-        private readonly List<Vector3> _anchorPositions = new List<Vector3>();
-        private readonly List<Vector3> _flankFighters = new List<Vector3>();
-        private int _waveShips;
-        private Vector3? _flankWavePoint;
-        private Vector3 _flankEnemyCenter;
-        private readonly ForceComposition _flankWaveForce = new ForceComposition();
         private readonly ForceComposition _defenseWaveForce = new ForceComposition();
-        // Ships placed this tick are anchors for the next ship before the world snapshot sees them.
-        private readonly List<Vector3> _landedShips = new List<Vector3>();
         private readonly HashSet<ShipUnitRequest> _capacityHeld = new HashSet<ShipUnitRequest>();
         // D3: while set, the ship being built lands beside a group ship fighting on its way.
         private Vector3? _dropPoint;
@@ -112,7 +102,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             _aiState = aiState;
             _profiles = profiles;
             _secondStation = secondStation;
-            _forwardAnchors = forwardAnchors;
+            _landing = new EnemyShipLandingPicker(model, shipSpawnPoints, productionAccess, aiState, profiles,
+                forwardAnchors, owner);
         }
 
         /// <summary>Living squadrons the AI paid for; hangar squadrons are free and never listed.</summary>
@@ -138,22 +129,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _allySiegeBuilds.Clear();
         }
 
-        /// <summary>
-        /// Starts a deployment tick: no ship landed yet and no flank point chosen; <paramref name="readyShips"/> may land
-        /// in it and make up this tick's flank wave (<see cref="TryFlankWave"/>).
-        /// </summary>
-        internal void BeginDeploymentTick(IReadOnlyList<ShipUnitRequest> readyShips)
-        {
-            _landedShips.Clear();
-            _waveShips = readyShips.Count;
-            _flankWaveForce.Clear();
-            for (int i = 0; i < readyShips.Count; i++)
-            {
-                _flankWaveForce.AddNew(_profiles.Get(UnitTypeId.Ship(readyShips[i].Key)), true);
-            }
-
-            _flankWavePoint = null;
-        }
+        internal void BeginDeploymentTick(IReadOnlyList<ShipUnitRequest> readyShips) => _landing.BeginTick(readyShips);
 
         /// <summary>
         /// D3: a group ship fights on its way and the group keeps going. A finished ship held off-map lands at the
@@ -208,7 +184,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             PlayerId home = GetDeploymentHost();
-            _aiState.FillDefenseDeploymentThreats(_defenseDeploymentThreats);
+            _landing.FillDefenseThreats();
             int squadronCount = 0;
             bool anyPastHoldLimit = false;
             try
@@ -229,7 +205,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
                     float heldSeconds = _builds.GetDeploymentBlockedSeconds(ship);
                     anyPastHoldLimit |= heldSeconds >= EnemyDeploymentRules.MAX_DEPLOYMENT_HOLD_SECONDS;
-                    bool found = TryFindShipSpawnPosition(home, ship.Key, hasRally: true, defendHome: true, rally,
+                    bool found = _landing.TryFindShipSpawnPosition(home, ship.Key, hasRally: true, defendHome: true, rally,
                         heldSeconds, out Vector3 position, out string tier,
                         out bool forced, out bool emergency);
                     if (!found)
@@ -387,229 +363,6 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
         }
 
-        private bool TryFindShipSpawnPosition(
-            PlayerId home,
-            ShipType shipType,
-            bool hasRally,
-            bool defendHome,
-            Vector3 rally,
-            float heldSeconds,
-            out Vector3 position,
-            out string tier,
-            out bool forced,
-            out bool emergency)
-        {
-            // Rear mode only for a defended station or one under pressure; otherwise the forward search ran first.
-            bool useRearAnchor = hasRally && defendHome;
-            Vector3 anchor = rally;
-            forced = false;
-            emergency = false;
-
-            if (heldSeconds >= EnemyDeploymentRules.DEPLOYMENT_EMERGENCY_SECONDS && _productionAccess.CanProduce)
-            {
-                tier = "D";
-                forced = true;
-                emergency = true;
-                if (TryTierDSpawn(home, shipType, out position))
-                {
-                    return true;
-                }
-                // No clear point anywhere on the map: retry next second rather than spawn into a hull or the enemy.
-                tier = "E";
-                forced = false;
-                emergency = false;
-                return false;
-            }
-
-            // Tier A: full safety filter (rear ring search with IsSafe + CanSpawnShip, or normal rally/default).
-            tier = "A";
-            // User 2026-12-07: anchors and line ships land in front of the besieged station, between it and the
-            // attackers; carriers, artillery and other weak ships land behind it, beside a repair source if one stands.
-            if (useRearAnchor)
-            {
-                bool backLine = IsBackLine(shipType);
-                if (!backLine && _shipSpawnPoints.TryGetFrontDefenseSpawnPosition(home, shipType, anchor,
-                        _defenseDeploymentThreats, out position))
-                {
-                    tier = "A-front";
-                    return true;
-                }
-                if (backLine && _shipSpawnPoints.TryGetRepairCoverSpawnPosition(home, shipType, anchor,
-                        _defenseDeploymentThreats, out position))
-                {
-                    tier = "A-repair";
-                    return true;
-                }
-            }
-            bool found = useRearAnchor
-                ? _shipSpawnPoints.TryGetRearSpawnPosition(home, shipType, anchor, _defenseDeploymentThreats,
-                    requireThreatSafety: true, out position)
-                : hasRally
-                    ? _shipSpawnPoints.TryGetSpawnPositionNear(home, shipType, rally, out position)
-                    : TryTierDSpawn(home, shipType, out position);
-            if (found)
-            {
-                return true;
-            }
-
-            // Tier B (after 4 s): ignore remembered threats, keep CanSpawnShip clearance on rear rings.
-            if (heldSeconds >= EnemyDeploymentRules.DEPLOYMENT_TIER_B_SECONDS && useRearAnchor)
-            {
-                tier = "B";
-                if (_shipSpawnPoints.TryGetRearSpawnPosition(home, shipType, anchor, _defenseDeploymentThreats,
-                        requireThreatSafety: false, out position))
-                {
-                    return true;
-                }
-            }
-
-            // Tier C (after 8 s): station-defense rule on the widest ring (or rally/default fallback).
-            if (heldSeconds >= EnemyDeploymentRules.MAX_DEPLOYMENT_HOLD_SECONDS && _productionAccess.CanProduce)
-            {
-                tier = "C";
-                forced = true;
-                found = useRearAnchor
-                    ? _shipSpawnPoints.TryGetWideDefenseSpawnPosition(home, shipType, anchor,
-                        _defenseDeploymentThreats, out position)
-                    : hasRally && _shipSpawnPoints.TryGetSpawnPositionNear(home, shipType, rally, out position) ||
-                      TryTierDSpawn(home, shipType, out position);
-                if (found)
-                {
-                    return true;
-                }
-            }
-
-            // Tier D (after 12 s): station -> home zone -> any held zone -> random fallback.
-            if (heldSeconds >= EnemyDeploymentRules.DEPLOYMENT_TIER_D_SECONDS && _productionAccess.CanProduce)
-            {
-                tier = "D";
-                forced = true;
-                if (TryTierDSpawn(home, shipType, out position))
-                {
-                    return true;
-                }
-            }
-
-            position = default;
-            forced = false;
-            return false;
-        }
-
-        /// <summary>
-        /// Forward mode: beside the spawn beacon, wings, ships or structures nearest the ship's task. A planned attack
-        /// wave (W68) uses <see cref="IEnemyForwardSpawnAnchors.CollectPlannedWave"/>: the human spawn rule, no escort filter.
-        /// </summary>
-        private bool TryForwardSpawn(PlayerId home, ShipUnitRequest ship, Vector3 task, bool plannedWave,
-            out Vector3 position, out string anchor)
-        {
-            position = default;
-            anchor = "none";
-            if (!plannedWave && TryFlankWave(home, ship, task, out position))
-            {
-                anchor = "flank";
-                return true;
-            }
-            Vector3 awayFrom;
-            bool collected = plannedWave
-                ? _forwardAnchors.CollectPlannedWave(task, _landedShips, _anchors, out awayFrom)
-                : _forwardAnchors.Collect(task, _landedShips, IsAssaultCapital(ship), _anchors, out awayFrom);
-            if (!collected)
-            {
-                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "spawnAttempt",
-                    $"unit={ship.Id};units=0;points=0;notOpen=0;notClear=0;found=False");
-                return false;
-            }
-            _anchorPositions.Clear();
-            foreach (ForwardSpawnAnchor candidate in _anchors)
-            {
-                _anchorPositions.Add(candidate.Position);
-            }
-
-            bool found = _shipSpawnPoints.TryGetSpawnPositionNearUnits(home, ship.Key, _anchorPositions, awayFrom,
-                out position, out ForwardSpawnAttempt attempt);
-            if (found)
-            {
-                anchor = _anchors[attempt.UnitIndex].Kind;
-            }
-
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "spawnAttempt",
-                $"unit={ship.Id};units={_anchors.Count};points={attempt.Points};notOpen={attempt.NotOpen};notClear={attempt.NotClear};found={found};anchor={anchor}");
-            return found;
-        }
-
-
-        /// <summary>
-        /// Flank landing (user 2026-12-07): with the team fighting near the task, new ships land on the enemy's side at
-        /// the fighters' range. A flank is a small armada, not one ship behind the enemy: only a wave of
-        /// at least <see cref="EnemyDeploymentRules.FLANK_MIN_WAVE"/> ships landing this tick that the hostiles there need
-        /// <see cref="EnemyDeploymentRules.FLANK_HOLD_SECONDS"/> to destroy flanks, only while the local fight is not
-        /// lost (battle 20261207_125225: losing Rebels lost 10 of 16 single flank landings within 60 s), and every later
-        /// ship of the wave lands beside the first one's flank point.
-        /// </summary>
-        private bool TryFlankWave(PlayerId home, ShipUnitRequest ship, Vector3 task, out Vector3 position)
-        {
-            position = default;
-            if (_waveShips < EnemyDeploymentRules.FLANK_MIN_WAVE || _aiState.IsLocalFightLost)
-            {
-                return false;
-            }
-
-            bool found;
-            if (_flankWavePoint is Vector3 first)
-            {
-                _anchorPositions.Clear();
-                _anchorPositions.Add(first);
-                found = _shipSpawnPoints.TryGetSpawnPositionNearUnits(home, ship.Key, _anchorPositions,
-                    _flankEnemyCenter, out position, out _);
-            }
-            else
-            {
-                if (!_forwardAnchors.CollectFlank(task, _flankFighters, out _flankEnemyCenter))
-                {
-                    return false;
-                }
-                // User 2026-12-07: the wave is sized against the fleet it flanks, not by a fixed count: it must
-                // outlast the known hostiles there for FLANK_HOLD_SECONDS while the front engages them.
-                float hold = _aiState.GetFlankWaveHoldSeconds(_flankWaveForce, _flankEnemyCenter);
-                if (hold < EnemyDeploymentRules.FLANK_HOLD_SECONDS)
-                {
-                    _waveShips = 0;
-                    EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "flankRejected", FormattableString.Invariant(
-                        $"wave={_flankWaveForce.UnitCount};holdSeconds={hold:F1};enemyAt=({_flankEnemyCenter.x:F0} {_flankEnemyCenter.z:F0})"));
-                    return false;
-                }
-                found = _shipSpawnPoints.TryGetFlankSpawnPosition(home, ship.Key, _flankFighters, _flankEnemyCenter,
-                    out position);
-                if (found)
-                {
-                    _flankWavePoint = position;
-                }
-            }
-            if (!found)
-            {
-                return false;
-            }
-
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "spawnAttempt", FormattableString.Invariant(
-                $"unit={ship.Id};units={_flankFighters.Count};wave={_waveShips};found=True;anchor=flank;enemyAt=({_flankEnemyCenter.x:F0} {_flankEnemyCenter.z:F0})"));
-            return true;
-        }
-
-        private const UnitRole BACK_LINE_ROLES = UnitRole.Carrier | UnitRole.Artillery | UnitRole.Fragile | UnitRole.Support;
-
-        /// <summary>Carriers, artillery, fragile and support ships fight from behind a defended station.</summary>
-        private bool IsBackLine(ShipType shipType) =>
-            (_profiles.Get(UnitTypeId.Ship(shipType)).Roles & BACK_LINE_ROLES) != 0;
-
-        // Assault capitals unlock at level 4; the class is read only for those.
-        private bool IsAssaultCapital(ShipUnitRequest ship) => ship.FactionData.AvailableLevel >= 4 &&
-            _model.IsAssaultCapital(ship.Key, _profiles.Get(UnitTypeId.Ship(ship.Key)).ShipClass);
-
-        private bool TryTierDSpawn(PlayerId home, ShipType shipType, out Vector3 position) =>
-            _shipSpawnPoints.TryGetStationSpawnPosition(home, shipType, out position) ||
-            _shipSpawnPoints.TryGetDefaultZoneSpawnPosition(home, shipType, out position) ||
-            _shipSpawnPoints.TryGetRandomSpawnPosition(home, shipType, out position);
-
         private PlayerId GetDeploymentHost() =>
             !_productionAccess.HasHostBase && _productionAccess.TryGetProductionBase(out var productionBase)
                 ? productionBase.Owner : _productionAccess.ProductionHost;
@@ -666,7 +419,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             rally = AimRally(rally);
             float heldSeconds = _builds.GetDeploymentBlockedSeconds(ship);
-            bool bodyOnlyCapital = !rally.DefendHome && !HasOwnLivingStation && IsAssaultCapital(ship);
+            bool bodyOnlyCapital = !rally.DefendHome && !HasOwnLivingStation && _landing.IsAssaultCapital(ship);
             EnemyShipLanding landing = ChooseLanding(ship, rally, bodyOnlyCapital, heldSeconds);
             if (landing.WaitsForBody && GivesUpBodyWait(heldSeconds))
             {
@@ -682,7 +435,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             RecordShipLanding(ship, rally, landing, heldSeconds);
             _builds.ClearDeploymentBlock(ship);
             Track(_shipFactory.Create(Owner, ship.Key, landing.Position), ship);
-            _landedShips.Add(landing.Position);
+            _landing.RecordLanded(landing.Position);
             return true;
         }
 
@@ -734,35 +487,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return new EnemyShipLanding(true, reserved.Position, reserved.Tier, "rear", reserved.Forced,
                     reserved.Emergency);
             }
-            if (rally.AllyDefenseLanding && TryFlankWave(rally.Home, ship, rally.Point, out Vector3 flank))
-            {
-                return EnemyShipLanding.At(flank, "F", "flank");
-            }
-            if ((rally.HasRally || bodyOnlyCapital) && !rally.DefendHome &&
-                TryForwardSpawn(rally.Home, ship, rally.Point, rally.PlannedWave, out Vector3 forward, out string anchor))
-            {
-                return EnemyShipLanding.At(forward, "F", anchor);
-            }
-            if (bodyOnlyCapital)
-            {
-                return EnemyShipLanding.BodyWait();
-            }
-            return FindRelayOrHomeLanding(ship, rally, heldSeconds);
-        }
-
-        private EnemyShipLanding FindRelayOrHomeLanding(ShipUnitRequest ship, EnemyShipRally rally, float heldSeconds)
-        {
-            if (rally.HasRally && rally.DefendHome)
-            {
-                _aiState.FillDefenseDeploymentThreats(_defenseDeploymentThreats);
-            }
-            bool contested = rally.HasRally && !rally.DefendHome && !_aiState.IsCapitalRallySafe(rally.Point);
-            bool capitalHome = contested && IsAssaultCapital(ship);
-            bool found = TryFindShipSpawnPosition(rally.Home, ship.Key, rally.HasRally && !capitalHome,
-                rally.DefendHome, rally.Point, heldSeconds, out Vector3 position, out string tier, out bool forced,
-                out bool emergency);
-            string anchor = rally.DefendHome ? "rear" : capitalHome ? "homeCapital" : "relayOrStation";
-            return new EnemyShipLanding(found, position, tier, anchor, forced, emergency, contested);
+            return _landing.Choose(ship, rally, bodyOnlyCapital, heldSeconds);
         }
 
         private bool GivesUpBodyWait(float heldSeconds) =>
