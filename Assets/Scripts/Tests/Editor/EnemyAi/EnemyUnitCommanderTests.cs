@@ -3404,7 +3404,7 @@ namespace EmpireAtWar.Tests.Editor
                 without: lost);
             assessor.Update(second, true, 1f);
 
-            var group = new EnemyShipTaskGroup(null, new EnemyStrategicDecisionModel(),
+            var group = new EnemyShipTaskGroup(1, null, new EnemyStrategicDecisionModel(),
                 new EnemyTaskForceExecutor(scene.Orders, UnlimitedFocusFireSlots.Instance), assessor);
             typeof(EnemyShipTaskGroup).GetField("<Context>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)
                 .SetValue(group, second);

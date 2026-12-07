@@ -15,8 +15,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>One order-count row per group this often (W57).</summary>
         public const float ORDER_REPORT_INTERVAL = 60f;
 
-        private static int _nextGroupId;
-        private readonly int _groupId = ++_nextGroupId;
+        private readonly int _groupId;
         private bool _hasDecision;
         private int _executedShipCount = -1;
         private readonly bool _unbuiltMinesOnly;
@@ -62,10 +61,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         public bool LastStand { get; set; }
 
-        public EnemyShipTaskGroup(EnemyStrategicContextBuilder contextBuilder,
+        public EnemyShipTaskGroup(int id, EnemyStrategicContextBuilder contextBuilder,
             EnemyStrategicDecisionModel decisionModel, EnemyTaskForceExecutor executor,
             EnemyStrikeCycleAssessor strikeCycle, bool isCaptureDetachment = false, bool unbuiltMinesOnly = false)
         {
+            _groupId = id;
             StrikeCycle = strikeCycle;
             ContextBuilder = contextBuilder;
             DecisionModel = decisionModel;

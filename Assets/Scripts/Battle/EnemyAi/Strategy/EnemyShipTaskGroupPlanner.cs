@@ -68,6 +68,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly Dictionary<string, EnemyShipTaskGroup> _idleZoneGroups = new Dictionary<string, EnemyShipTaskGroup>();
         private readonly EnemyLastStandLatch _lastStand = new EnemyLastStandLatch();
         private readonly EnemyZoneScoutGate _scoutGate = new EnemyZoneScoutGate();
+        private int _lastGroupId;
         private int _stationCount = -1;
         private float _turtleUntil = float.NegativeInfinity;
         // A3: every zone a force retreated or stalled from, with the time it is blocked until.
@@ -129,7 +130,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _contextBuilder = contextBuilder;
             _contextBuilder.IsReserve = true;
             _orders = orders;
-            _reserve = new EnemyShipTaskGroup(contextBuilder, decisionModel, executor,
+            _reserve = new EnemyShipTaskGroup(++_lastGroupId, contextBuilder, decisionModel, executor,
                 new EnemyStrikeCycleAssessor(contextBuilder, focusFire, hitAndRun)) { IsMainForce = true };
             _pool = contextBuilder.CreateGroupBuilder();
             _distance = GetDistance;
@@ -720,7 +721,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return parked;
             }
             EnemyStrategicContextBuilder builder = _contextBuilder.CreateGroupBuilder();
-            EnemyShipTaskGroup group = new EnemyShipTaskGroup(builder,
+            EnemyShipTaskGroup group = new EnemyShipTaskGroup(++_lastGroupId, builder,
                 new EnemyStrategicDecisionModel(), new EnemyTaskForceExecutor(_orders, _focusFire),
                 new EnemyStrikeCycleAssessor(builder, _focusFire, _hitAndRun), isCaptureDetachment: true);
             group.ContextBuilder.AssignedZoneId = zoneId;
