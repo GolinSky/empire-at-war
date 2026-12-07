@@ -616,231 +616,260 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private void Build(UnitRequest unitRequest)
         {
-            switch (unitRequest)
+            bool completed = unitRequest switch
             {
-                case LevelUnitRequest levelUnitRequest:
-                    _model.CompleteLevelUpgrade();
-                    // Frees the slot a restored upgrade adopted; a purchased upgrade holds none.
-                    ReleaseUnit(levelUnitRequest);
-                    break;
-                case ResearchUnitRequest researchUnitRequest:
-                    _research.Complete(researchUnitRequest.Key);
-                    ReleaseUnit(researchUnitRequest);
-                    break;
-                case SecondStationLevelUnitRequest secondLevelRequest:
-                    _secondStation.CompleteLevelUpgrade();
-                    // Frees the slot a restored upgrade adopted; a purchased upgrade holds none.
-                    ReleaseUnit(secondLevelRequest);
-                    break;
-                case ShipUnitRequest shipUnitRequest:
-                    bool hasRally = _aiState.TryGetReinforcementRally(out Vector3 rally, out bool defendHome);
-                    if (defendHome && !_productionAccess.CanProduce)
-                    {
-                        // The strategic snapshot can still name a defense rally after its station falls.
-                        hasRally = false;
-                        defendHome = false;
-                    }
-                    if (!CanDeployByCapacity(shipUnitRequest, defendHome))
-                    {
-                        _builds.HoldForCapacity(shipUnitRequest, EnemyDeploymentRules.DEPLOYMENT_RETRY_INTERVAL);
-                        return;
-                    }
-                    bool plannedWave = false;
-                    bool hasDropPoint = _dropPoint.HasValue;
-                    if (_dropPoint is Vector3 drop)
-                    {
-                        // D3: beside the group ship that fights on its way.
-                        rally = drop;
-                        hasRally = true;
-                        defendHome = false;
-                    }
-                    else if (!defendHome && _aiState.TryGetPlannedWave(out Vector3 wave))
-                    {
-                        // W68: the planned attack wave drops beside the scout or nearest own unit at the target.
-                        rally = wave;
-                        hasRally = true;
-                        plannedWave = true;
-                    }
-                    // Ships arrive at the home of whichever team base builds them, borrowed from an ally or not.
-                    PlayerId home = GetDeploymentHost();
-                    // D2 (2026-11-29 F3): answering an allied station, a finished ship lands on that ally's rear rings
-                    // instead of flying 3000+ from its own station.
-                    bool allyDefenseLanding = false;
-                    if (!defendHome && !hasDropPoint && !plannedWave && _productionAccess.CanProduce &&
-                        _aiState.TryGetAllyDefenseLanding(out PlayerId allyHost, out Vector3 allyStation))
-                    {
-                        home = allyHost;
-                        rally = allyStation;
-                        hasRally = true;
-                        defendHome = true;
-                        allyDefenseLanding = true;
-                    }
-                    float heldSeconds = _builds.GetDeploymentBlockedSeconds(shipUnitRequest);
-                    Vector3 position;
-                    bool foundPosition;
-                    string tier;
-                    bool forced;
-                    bool emergency;
-                    string anchor;
-                    bool anchorContested = false;
-                    // W56: with no living own station an assault capital lands beside the group body or not at all.
-                    bool bodyOnlyCapital = !defendHome && !HasOwnLivingStation && IsAssaultCapital(shipUnitRequest);
-                    if (_defenseLandings.Remove(shipUnitRequest, out var landing))
-                    {
-                        _shipSpawnPoints.ReleaseDefenseLanding(shipUnitRequest);
-                        position = landing.Position;
-                        tier = landing.Tier;
-                        forced = landing.Forced;
-                        emergency = landing.Emergency;
-                        foundPosition = true;
-                        anchor = "rear";
-                    }
-                    else if (allyDefenseLanding && TryFlankWave(home, shipUnitRequest, rally, out position))
-                    {
-                        // User 2026-12-07: a wave answering an allied station lands behind the armada that sieges it.
-                        tier = "F";
-                        anchor = "flank";
-                        forced = false;
-                        emergency = false;
-                        foundPosition = true;
-                    }
-                    else if ((hasRally || bodyOnlyCapital) && !defendHome &&
-                             TryForwardSpawn(home, shipUnitRequest, rally, plannedWave, out position, out anchor))
-                    {
-                        tier = "F";
-                        forced = false;
-                        emergency = false;
-                        foundPosition = true;
-                    }
-                    else if (bodyOnlyCapital)
-                    {
-                        // No escorted body to join: held, then refunded instead of landing alone at a relay or ally base.
-                        tier = "body";
-                        anchor = "none";
-                        forced = false;
-                        emergency = false;
-                        foundPosition = false;
-                        position = default;
-                        if (heldSeconds >= EnemyDeploymentRules.DEPLOYMENT_EMERGENCY_SECONDS || !_productionAccess.CanProduce)
-                        {
-                            RecordCapitalRefund(shipUnitRequest, heldSeconds);
-                            _builds.ClearDeploymentBlock(shipUnitRequest);
-                            _unitLimitModel.CancelShipOrder();
-                            ReleaseUnit(shipUnitRequest);
-                            _wallet.Refund(shipUnitRequest);
-                            return;
-                        }
-                    }
-                    else
-                    {
-                        if (hasRally && defendHome)
-                        {
-                            _aiState.FillDefenseDeploymentThreats(_defenseDeploymentThreats);
-                        }
-                        // No forward point: the held relay or station search runs in the same tick.
-                        // An assault capital lands at a relay only when it is held, uncontested and clear of hostile
-                        // ships; else at home (the forward search beside the body already ran) (W38).
-                        anchorContested = hasRally && !defendHome && !_aiState.IsCapitalRallySafe(rally);
-                        bool capitalHome = anchorContested && IsAssaultCapital(shipUnitRequest);
-                        foundPosition = TryFindShipSpawnPosition(home, shipUnitRequest.Key, hasRally && !capitalHome,
-                            defendHome, rally, heldSeconds, out position, out tier, out forced, out emergency);
-                        anchor = defendHome ? "rear" : capitalHome ? "homeCapital" : "relayOrStation";
-                    }
-                    if (!foundPosition)
-                    {
-                        if (_productionAccess.CanProduce)
-                        {
-                            // Keep the completed ship paid and reserved while its arrival area is blocked.
-                            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "deploymentBlocked",
-                                FormattableString.Invariant(
-                                    $"unit={shipUnitRequest.Id};homeDefense={defendHome};rally={rally};tier={tier};heldSeconds={heldSeconds:F1}"));
-                            _builds.RetryShipDeployment(shipUnitRequest, EnemyDeploymentRules.DEPLOYMENT_RETRY_INTERVAL);
-                            return;
-                        }
-
-                        // An impossible arrival must not keep a defeated faction alive indefinitely.
-                        throw new InvalidOperationException(
-                            $"No open enemy spawn position is available near a held relay or home for {shipUnitRequest.Key}.");
-                    }
-
-                    if (emergency)
-                    {
-                        EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "deploymentEmergency",
-                            FormattableString.Invariant(
-                                $"unit={shipUnitRequest.Id};rally={rally};spawn={position};tier={tier};heldSeconds={heldSeconds:F1}"));
-                    }
-                    else if (forced)
-                    {
-                        EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "deploymentForced",
-                            FormattableString.Invariant(
-                                $"unit={shipUnitRequest.Id};rally={rally};spawn={position};tier={tier};heldSeconds={heldSeconds:F1}"));
-                    }
-
-                    EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "deployment",
-                        FormattableString.Invariant(
-                            $"unit={shipUnitRequest.Id};homeDefense={defendHome};rally={rally};spawn={position};tier={tier};anchor={anchor};anchorContested={anchorContested};heldSeconds={heldSeconds:F1};plannedWave={plannedWave};drop={_dropPoint.HasValue}"));
-                    _builds.ClearDeploymentBlock(shipUnitRequest);
-                    Track(_shipFactory.Create(Owner, shipUnitRequest.Key, position), shipUnitRequest);
-                    _landedShips.Add(position);
-                    break;
-                case SquadronUnitRequest squadronUnitRequest:
-                    if (!CanDeployByCapacity(squadronUnitRequest, false))
-                    {
-                        _builds.HoldForCapacity(squadronUnitRequest, EnemyDeploymentRules.DEPLOYMENT_RETRY_INTERVAL);
-                        return;
-                    }
-                    if (!_squadronLauncher.TryLaunchFromStation(Owner, squadronUnitRequest.Key, out ISquadronFacade squadron))
-                    {
-                        // Every team base fell during the build, so nothing can launch the squadron.
-                        ReleaseUnit(squadronUnitRequest);
-                        _wallet.Refund(squadronUnitRequest);
-                        if (DiagnosticsSwitches.DetailedConsoleLogs)
-                        {
-                            Debug.Log(
-                            $"[EnemyAI:Production] {squadronUnitRequest.Id} not launched: " +
-                            "no living station. Purchase refunded.");
-                        }
-
-                        return;
-                    }
-
-                    EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "deployment",
-                        $"unit={squadronUnitRequest.Id};source=station");
-                    Track(squadron, squadronUnitRequest);
-                    break;
-                case SecondStationUnitRequest stationRequest:
-                    if (!_enemyStructurePlacementService.TryGetSecondStationPosition(out Vector3 stationPosition))
-                    {
-                        // The paid station waits for a point instead of a refund-and-rebuy loop.
-                        _enemyStructurePlacementService.RecordDeferred(stationRequest.Id, 0f);
-                        _builds.RetryStructurePlacement(stationRequest, EnemyDeploymentRules.STATION_PLACEMENT_RETRY_SECONDS);
-                        return;
-                    }
-                    Track(_stationFactory.CreateSecond(Owner, _owner.Faction, stationPosition), stationRequest);
-                    _model.AdditionalStationsBuilt++;
-                    _enemyStructurePlacementService.RecordPlacement(stationRequest.Id, stationPosition);
-                    break;
-                case MiningFacilityUnitRequest miningFacilityUnitRequest:
-                    if (!TryGetStructurePosition(unitRequest, out Vector3 minerPosition))
-                    {
-                        return;
-                    }
-
-                    Track(_miningFacilityFactory.Create(Owner, miningFacilityUnitRequest.Key, minerPosition),
-                        miningFacilityUnitRequest);
-                    break;
-                case DefendPlatformUnitRequest defendPlatformUnitRequest:
-                    if (!TryGetStructurePosition(unitRequest, out Vector3 platformPosition))
-                    {
-                        return;
-                    }
-
-                    _defenseFlags.Remove(unitRequest);
-                    Track(_defendPlatformFactory.Create(Owner, defendPlatformUnitRequest.Key, platformPosition),
-                        defendPlatformUnitRequest);
-                    break;
+                LevelUnitRequest level => CompleteLevel(level),
+                ResearchUnitRequest research => CompleteResearch(research),
+                SecondStationLevelUnitRequest secondLevel => CompleteSecondStationLevel(secondLevel),
+                ShipUnitRequest ship => DeployShip(ship),
+                SquadronUnitRequest squadron => LaunchSquadron(squadron),
+                SecondStationUnitRequest station => PlaceSecondStation(station),
+                MiningFacilityUnitRequest miner => PlaceMiningFacility(miner),
+                DefendPlatformUnitRequest platform => PlaceDefendPlatform(platform),
+                _ => true
+            };
+            if (completed)
+            {
+                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "buildCompleted", $"unit={unitRequest.Id}");
             }
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "buildCompleted", $"unit={unitRequest.Id}");
+        }
+
+        private bool CompleteLevel(LevelUnitRequest request)
+        {
+            _model.CompleteLevelUpgrade();
+            ReleaseUnit(request);
+            return true;
+        }
+
+        private bool CompleteResearch(ResearchUnitRequest request)
+        {
+            _research.Complete(request.Key);
+            ReleaseUnit(request);
+            return true;
+        }
+
+        private bool CompleteSecondStationLevel(SecondStationLevelUnitRequest request)
+        {
+            _secondStation.CompleteLevelUpgrade();
+            ReleaseUnit(request);
+            return true;
+        }
+
+        private bool DeployShip(ShipUnitRequest ship)
+        {
+            EnemyShipRally rally = ReadReinforcementRally();
+            if (!CanDeployByCapacity(ship, rally.DefendHome))
+            {
+                _builds.HoldForCapacity(ship, EnemyDeploymentRules.DEPLOYMENT_RETRY_INTERVAL);
+                return false;
+            }
+
+            rally = AimRally(rally);
+            float heldSeconds = _builds.GetDeploymentBlockedSeconds(ship);
+            bool bodyOnlyCapital = !rally.DefendHome && !HasOwnLivingStation && IsAssaultCapital(ship);
+            EnemyShipLanding landing = ChooseLanding(ship, rally, bodyOnlyCapital, heldSeconds);
+            if (landing.WaitsForBody && GivesUpBodyWait(heldSeconds))
+            {
+                RefundBodyOnlyCapital(ship, heldSeconds);
+                return false;
+            }
+            if (!landing.Found)
+            {
+                HoldBlockedShip(ship, rally, landing, heldSeconds);
+                return false;
+            }
+
+            RecordShipLanding(ship, rally, landing, heldSeconds);
+            _builds.ClearDeploymentBlock(ship);
+            Track(_shipFactory.Create(Owner, ship.Key, landing.Position), ship);
+            _landedShips.Add(landing.Position);
+            return true;
+        }
+
+        private EnemyShipRally ReadReinforcementRally()
+        {
+            bool hasRally = _aiState.TryGetReinforcementRally(out Vector3 point, out bool defendHome);
+            if (defendHome && !_productionAccess.CanProduce)
+            {
+                hasRally = false;
+                defendHome = false;
+            }
+            return new EnemyShipRally { Point = point, HasRally = hasRally, DefendHome = defendHome };
+        }
+
+        private EnemyShipRally AimRally(EnemyShipRally rally)
+        {
+            if (_dropPoint is Vector3 drop)
+            {
+                rally.Point = drop;
+                rally.HasRally = true;
+                rally.DefendHome = false;
+                rally.HasDropPoint = true;
+            }
+            else if (!rally.DefendHome && _aiState.TryGetPlannedWave(out Vector3 wave))
+            {
+                rally.Point = wave;
+                rally.HasRally = true;
+                rally.PlannedWave = true;
+            }
+            rally.Home = GetDeploymentHost();
+            if (!rally.DefendHome && !rally.HasDropPoint && !rally.PlannedWave && _productionAccess.CanProduce &&
+                _aiState.TryGetAllyDefenseLanding(out PlayerId allyHost, out Vector3 allyStation))
+            {
+                rally.Home = allyHost;
+                rally.Point = allyStation;
+                rally.HasRally = true;
+                rally.DefendHome = true;
+                rally.AllyDefenseLanding = true;
+            }
+            return rally;
+        }
+
+        private EnemyShipLanding ChooseLanding(ShipUnitRequest ship, EnemyShipRally rally, bool bodyOnlyCapital,
+            float heldSeconds)
+        {
+            if (_defenseLandings.Remove(ship, out var reserved))
+            {
+                _shipSpawnPoints.ReleaseDefenseLanding(ship);
+                return new EnemyShipLanding(true, reserved.Position, reserved.Tier, "rear", reserved.Forced,
+                    reserved.Emergency);
+            }
+            if (rally.AllyDefenseLanding && TryFlankWave(rally.Home, ship, rally.Point, out Vector3 flank))
+            {
+                return EnemyShipLanding.At(flank, "F", "flank");
+            }
+            if ((rally.HasRally || bodyOnlyCapital) && !rally.DefendHome &&
+                TryForwardSpawn(rally.Home, ship, rally.Point, rally.PlannedWave, out Vector3 forward, out string anchor))
+            {
+                return EnemyShipLanding.At(forward, "F", anchor);
+            }
+            if (bodyOnlyCapital)
+            {
+                return EnemyShipLanding.BodyWait();
+            }
+            return FindRelayOrHomeLanding(ship, rally, heldSeconds);
+        }
+
+        private EnemyShipLanding FindRelayOrHomeLanding(ShipUnitRequest ship, EnemyShipRally rally, float heldSeconds)
+        {
+            if (rally.HasRally && rally.DefendHome)
+            {
+                _aiState.FillDefenseDeploymentThreats(_defenseDeploymentThreats);
+            }
+            bool contested = rally.HasRally && !rally.DefendHome && !_aiState.IsCapitalRallySafe(rally.Point);
+            bool capitalHome = contested && IsAssaultCapital(ship);
+            bool found = TryFindShipSpawnPosition(rally.Home, ship.Key, rally.HasRally && !capitalHome,
+                rally.DefendHome, rally.Point, heldSeconds, out Vector3 position, out string tier, out bool forced,
+                out bool emergency);
+            string anchor = rally.DefendHome ? "rear" : capitalHome ? "homeCapital" : "relayOrStation";
+            return new EnemyShipLanding(found, position, tier, anchor, forced, emergency, contested);
+        }
+
+        private bool GivesUpBodyWait(float heldSeconds) =>
+            heldSeconds >= EnemyDeploymentRules.DEPLOYMENT_EMERGENCY_SECONDS || !_productionAccess.CanProduce;
+
+        private void RefundBodyOnlyCapital(ShipUnitRequest ship, float heldSeconds)
+        {
+            RecordCapitalRefund(ship, heldSeconds);
+            _builds.ClearDeploymentBlock(ship);
+            _unitLimitModel.CancelShipOrder();
+            ReleaseUnit(ship);
+            _wallet.Refund(ship);
+        }
+
+        private void HoldBlockedShip(ShipUnitRequest ship, EnemyShipRally rally, EnemyShipLanding landing,
+            float heldSeconds)
+        {
+            if (!_productionAccess.CanProduce)
+            {
+                throw new InvalidOperationException(
+                    $"No open enemy spawn position is available near a held relay or home for {ship.Key}.");
+            }
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "deploymentBlocked",
+                FormattableString.Invariant(
+                    $"unit={ship.Id};homeDefense={rally.DefendHome};rally={rally.Point};tier={landing.Tier};heldSeconds={heldSeconds:F1}"));
+            _builds.RetryShipDeployment(ship, EnemyDeploymentRules.DEPLOYMENT_RETRY_INTERVAL);
+        }
+
+        private void RecordShipLanding(ShipUnitRequest ship, EnemyShipRally rally, EnemyShipLanding landing,
+            float heldSeconds)
+        {
+            if (landing.Emergency)
+            {
+                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "deploymentEmergency",
+                    FormattableString.Invariant(
+                        $"unit={ship.Id};rally={rally.Point};spawn={landing.Position};tier={landing.Tier};heldSeconds={heldSeconds:F1}"));
+            }
+            else if (landing.Forced)
+            {
+                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "deploymentForced",
+                    FormattableString.Invariant(
+                        $"unit={ship.Id};rally={rally.Point};spawn={landing.Position};tier={landing.Tier};heldSeconds={heldSeconds:F1}"));
+            }
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "deployment",
+                FormattableString.Invariant(
+                    $"unit={ship.Id};homeDefense={rally.DefendHome};rally={rally.Point};spawn={landing.Position};tier={landing.Tier};anchor={landing.Anchor};anchorContested={landing.AnchorContested};heldSeconds={heldSeconds:F1};plannedWave={rally.PlannedWave};drop={_dropPoint.HasValue}"));
+        }
+
+        private bool LaunchSquadron(SquadronUnitRequest request)
+        {
+            if (!CanDeployByCapacity(request, false))
+            {
+                _builds.HoldForCapacity(request, EnemyDeploymentRules.DEPLOYMENT_RETRY_INTERVAL);
+                return false;
+            }
+            if (!_squadronLauncher.TryLaunchFromStation(Owner, request.Key, out ISquadronFacade squadron))
+            {
+                ReleaseUnit(request);
+                _wallet.Refund(request);
+                if (DiagnosticsSwitches.DetailedConsoleLogs)
+                {
+                    Debug.Log(
+                        $"[EnemyAI:Production] {request.Id} not launched: " +
+                        "no living station. Purchase refunded.");
+                }
+                return false;
+            }
+
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "deployment",
+                $"unit={request.Id};source=station");
+            Track(squadron, request);
+            return true;
+        }
+
+        private bool PlaceSecondStation(SecondStationUnitRequest request)
+        {
+            if (!_enemyStructurePlacementService.TryGetSecondStationPosition(out Vector3 position))
+            {
+                _enemyStructurePlacementService.RecordDeferred(request.Id, 0f);
+                _builds.RetryStructurePlacement(request, EnemyDeploymentRules.STATION_PLACEMENT_RETRY_SECONDS);
+                return false;
+            }
+            Track(_stationFactory.CreateSecond(Owner, _owner.Faction, position), request);
+            _model.AdditionalStationsBuilt++;
+            _enemyStructurePlacementService.RecordPlacement(request.Id, position);
+            return true;
+        }
+
+        private bool PlaceMiningFacility(MiningFacilityUnitRequest request)
+        {
+            if (!TryGetStructurePosition(request, out Vector3 position))
+            {
+                return false;
+            }
+            Track(_miningFacilityFactory.Create(Owner, request.Key, position), request);
+            return true;
+        }
+
+        private bool PlaceDefendPlatform(DefendPlatformUnitRequest request)
+        {
+            if (!TryGetStructurePosition(request, out Vector3 position))
+            {
+                return false;
+            }
+            _defenseFlags.Remove(request);
+            Track(_defendPlatformFactory.Create(Owner, request.Key, position), request);
+            return true;
         }
 
         /// <summary>
