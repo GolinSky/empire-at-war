@@ -436,6 +436,9 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 RemoveFullCandidates(_ownCandidates);
                 RemoveFullCandidates(_teamCandidates);
             }
+            // User 2026-12-07: an AI ship takes no full target after a kill (battle 20261207_125225: 14 ships on one
+            // fresh MC80b); it attack-moves to the fight, where its facing pick follows the slots too.
+            else if (_focusFire.AppliesToEveryPick) return null;
 
             IEntity own = ShipEngagement.FindNearestEnemy(_ownCandidates, _movement, _weapon, deadClass);
             if (own != null && own.Status.ShipClass == deadClass) return own;

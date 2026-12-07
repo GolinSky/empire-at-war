@@ -11,5 +11,11 @@ namespace EmpireAtWar.Battle.Orders
         bool TryClaim(IEntity target);
 
         void Release();
+
+        /// <summary>
+        /// User 2026-12-07: the unit's every pick follows the slots (attack-move facing, replacement after a kill), not
+        /// only its attack orders. True for AI-controlled units; a human's attack-move is unchanged.
+        /// </summary>
+        bool AppliesToEveryPick => false;
     }
 }

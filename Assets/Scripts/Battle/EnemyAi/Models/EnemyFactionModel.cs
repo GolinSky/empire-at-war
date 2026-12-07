@@ -43,6 +43,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         public int SavedShipRoomNeeded { get; set; }
         /// <summary>Unit capacity of that saved ship; only smaller waiting ships are refunded for it.</summary>
         public int SavedShipCapacity { get; set; }
+        /// <summary>
+        /// Credits the fleet plan's saved ship still lacks; 0 when none is saved for or it is paid. The controller
+        /// cancels queued cheap ships to cover it (<c>EnemyProductionService.FreeMoneyForSavedShip</c>).
+        /// </summary>
+        public float SavedShipMoneyNeeded { get; set; }
+        /// <summary>Price of the ship <see cref="SavedShipMoneyNeeded"/> is for.</summary>
+        public float SavedShipPrice { get; set; }
 
         /// <summary>The main station has no further level to buy.</summary>
         public bool IsAtTopLevel => GetCurrentLevelFactionData() == null;

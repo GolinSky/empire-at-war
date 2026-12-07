@@ -50,6 +50,9 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private readonly Func<IEntity, bool> _mayPick;
         private readonly IShipThreatSense _threats;
         private readonly BattleClock _clock;
+        // User 2026-12-07: an AI ship's attack-move facing uses the focus fire slots (null: no limit, tests).
+        private readonly IFocusFireClaim _focusFire;
+        private readonly Func<IEntity, bool> _mayPickOpen;
         private AttackMoveEngagement _nextEngagement;
         private AttackMoveEngagement _engagement;
         // The enemy the ship turns to on its slot; its guns pick their own targets.
@@ -111,8 +114,10 @@ namespace EmpireAtWar.Battle.Entities.Ships
         }
 
         public AttackMoveState(IShipMovement movement, IWeaponComponent weapon, IRadarComponent radar,
-            IShipThreatSense threats, BattleClock clock)
+            IShipThreatSense threats, BattleClock clock, IFocusFireClaim focusFire = null)
         {
+            _focusFire = focusFire;
+            _mayPickOpen = enemy => ShipEngagement.MayPick(enemy, _threats) && _focusFire.HasSlot(enemy);
             _movement = movement;
             _weapon = weapon;
             _radar = radar;
@@ -219,6 +224,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 if (!IsOnGoal())
                 {
                     _hasArrived = false;
+                    if (_facingTarget != null && IsFocusLimited()) _focusFire.Release();
                     _facingTarget = null;
                     _movement.MoveToPosition(_goal);
                     Note("move:closeIn");
@@ -233,9 +239,18 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 _hasSearched = true;
                 // Sticky: a facing target is kept until it dies or leaves the group's contacts; an in-reach one also
                 // until it leaves reach, an out-of-reach one until another enemy comes into reach.
+                // Battle 20261207_125225: AI attack-moves never asked the focus fire slots (11 ships on one MC80
+                // Justice). An AI ship takes an enemy with a free slot while one is in its contacts.
+                bool limited = IsFocusLimited() && HasOpenContact();
                 IEntity next = _engagement.KeepsFacing(_facingTarget, _isInHeldReach, _hasEnemyInHeldReach)
                     ? _facingTarget
-                    : _engagement.SelectTarget(_member, _rangeTo, NOT_PREFERRED, _mayPick, _priority);
+                    : _engagement.SelectTarget(_member, _rangeTo, NOT_PREFERRED, limited ? _mayPickOpen : _mayPick,
+                        _priority);
+                if (next != _facingTarget && IsFocusLimited())
+                {
+                    _focusFire.Release();
+                    if (next != null) _focusFire.TryClaim(next);
+                }
                 if (next == null && _facingTarget != null) _movement.CancelCombatHold();
                 if (next != _facingTarget)
                 {
@@ -417,8 +432,18 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _isStoppedShort = false;
             _isClosing = false;
             _engagement.Leave(_member);
+            if (_facingTarget != null && IsFocusLimited()) _focusFire.Release();
             _facingTarget = null;
             _weapon.SetSpreadFire(false);
+        }
+
+        private bool IsFocusLimited() => _focusFire != null && _focusFire.AppliesToEveryPick;
+
+        private bool HasOpenContact()
+        {
+            for (int i = 0; i < _radar.Enemies.Count; i++)
+                if (_mayPickOpen(_radar.Enemies[i])) return true;
+            return false;
         }
     }
 }

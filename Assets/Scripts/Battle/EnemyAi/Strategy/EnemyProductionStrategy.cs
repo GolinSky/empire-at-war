@@ -305,6 +305,12 @@ namespace EmpireAtWar.Battle.EnemyAi
                 ? shipChoice.UnitCapacity - (_rules.PurchaseCapacityLimit - _unitLimitModel.CurrentUnitCapacity)
                 : 0;
             _factionModel.SavedShipCapacity = _factionModel.SavedShipRoomNeeded > 0 ? shipChoice.UnitCapacity : 0;
+            // User 2026-12-07: Acclamators queued before a level-up hold the money and the queue a better plan ship needs:
+            // the controller cancels queued ships of at most half its price to pay for it.
+            bool savesForPlanShip = pickedByPlan && !critical && pickId.IsShip && !_rules.IsAffordable(shipChoice) &&
+                                    _plan.SavedPickPrice > 0f && !_stateProvider.IsFightingUnequal;
+            _factionModel.SavedShipMoneyNeeded = savesForPlanShip ? shipChoice.Price - _economyModel.Money : 0f;
+            _factionModel.SavedShipPrice = savesForPlanShip ? shipChoice.Price : 0f;
             // No platforms while a team station is under pressure and a ship can be bought.
             bool platformsBlockedByPressure = canBuildShip && _stateProvider.HasTeamStationPressure;
             // P5: ships that fit the free capacity come first while the fleet is below its minimum or the money cannot

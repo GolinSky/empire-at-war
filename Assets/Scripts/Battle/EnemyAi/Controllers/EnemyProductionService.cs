@@ -350,7 +350,11 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private void AdvanceBuilds(float deltaTime, bool defendHome)
         {
-            if (!defendHome) FreeRoomForSavedShip();
+            if (!defendHome)
+            {
+                FreeRoomForSavedShip();
+                FreeMoneyForSavedShip();
+            }
             bool assault = !defendHome && _aiState.CurrentState == EnemyStrategicState.AssaultBase;
             if (Model.CurrentLevel >= 4)
             {
@@ -419,6 +423,45 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "reserveRefund", FormattableString.Invariant(
                 $"needed={needed};freed={freed};ships={refunded};money={_economyModel.Money:F0}"));
+        }
+
+        /// <summary>
+        /// The fleet plan's saved ship lacks money (<see cref="EnemyFactionModel.SavedShipMoneyNeeded"/>): ships still
+        /// being built that cost at most half of it are cancelled, cheapest first, until the refunds cover the gap. Nothing
+        /// is cancelled when all of them together cannot; assault capitals are kept.
+        /// </summary>
+        private void FreeMoneyForSavedShip()
+        {
+            float needed = Model.SavedShipMoneyNeeded;
+            if (needed <= 0f) return;
+            Model.SavedShipMoneyNeeded = 0f;
+            _refundOrder.Clear();
+            float available = 0f;
+            IReadOnlyList<EnemyPendingBuild> builds = _builds.Builds;
+            for (int i = 0; i < builds.Count; i++)
+            {
+                if (builds[i].TimeLeft <= 0f || builds[i].Request is not ShipUnitRequest ship ||
+                    ship.FactionData.Price * 2f > Model.SavedShipPrice ||
+                    Model.IsAssaultCapital(ship.Key, _profiles.Get(UnitTypeId.Ship(ship.Key)).ShipClass)) continue;
+                _refundOrder.Add(ship);
+                available += ship.FactionData.Price;
+            }
+            if (available < needed) return;
+            _refundOrder.Sort((first, second) => first.FactionData.Price.CompareTo(second.FactionData.Price));
+            float freed = 0f;
+            int refunded = 0;
+            foreach (ShipUnitRequest ship in _refundOrder)
+            {
+                if (freed >= needed) break;
+                _builds.RemoveAll(request => ReferenceEquals(request, ship));
+                _unitLimitModel.CancelShipOrder();
+                _deployment.ReleaseUnit(ship);
+                _wallet.Refund(ship);
+                freed += ship.FactionData.Price;
+                refunded++;
+            }
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "queueRefund", FormattableString.Invariant(
+                $"needed={needed:F0};freed={freed:F0};ships={refunded};savedPrice={Model.SavedShipPrice:F0};money={_economyModel.Money:F0}"));
         }
 
         /// <summary>Finished ships that may land within <paramref name="deltaTime"/>: this tick's wave.</summary>
