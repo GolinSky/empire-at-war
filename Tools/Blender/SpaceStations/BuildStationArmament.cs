@@ -5,6 +5,7 @@ using System.Linq;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Health;
+using EmpireAtWar.Editor.Rendering;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEngine;
@@ -229,7 +230,9 @@ public static class BuildStationArmament
             var bindings = components.Single(c => c.GetType().Name == "EntityBindings");
             var bindingsData = new SerializedObject(bindings);
             var injectables = bindingsData.FindProperty("<Injectables>k__BackingField");
-            var retained = Enumerable.Range(0, injectables.arraySize).Select(i => injectables.GetArrayElementAtIndex(i).objectReferenceValue).Where(o => !(o is HardPoint));
+            var retained = Enumerable.Range(0, injectables.arraySize).Select(i => injectables.GetArrayElementAtIndex(i).objectReferenceValue)
+                // Deleted clones read back as null; they leave the list with the other hardpoints.
+                .Where(o => o != null && !(o is HardPoint));
             Assign(injectables, retained.Concat(points).ToArray());
             bindingsData.ApplyModifiedPropertiesWithoutUndo();
             // Reopen the view after model saves so nested instances include the newly saved mounts/art.
@@ -243,6 +246,10 @@ public static class BuildStationArmament
             var components = view.GetComponentsInChildren<MonoBehaviour>(true);
             SetArray(components.Single(c => c.GetType().Name == "UnitRenderStateComponent"), "meshRenderers", renderers);
             SetArray(components.Single(c => c.GetType().Name == "FogVisibilityComponent"), "renderers", renderers);
+            // Regenerated art copies replace the old ones: light overlays move from meshRenderers to lightRenderers again.
+            var lightProblems = new System.Text.StringBuilder();
+            UnitLightsSetup.AssignLightRenderers(view, lightProblems);
+            if (lightProblems.Length > 0) throw new InvalidOperationException(faction + " light renderers: " + lightProblems);
             view.GetComponent<StationLevelComponent>().ApplyLevel(1);
             PrefabUtility.SaveAsPrefabAsset(view, viewPath);
         }
