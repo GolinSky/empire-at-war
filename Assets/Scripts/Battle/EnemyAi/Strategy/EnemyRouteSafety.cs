@@ -11,7 +11,6 @@ using static EmpireAtWar.Battle.Navigation.FormationConversion;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {
@@ -347,7 +346,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             return true;
         }
 
-        internal Vector3? FindRetreatAnchor(Vector3 origin, GameEntity ownBase)
+        internal Vector3? FindRetreatAnchor(Vector3 origin, IEntity ownBase)
         {
             if (_group.OwnShips.Count == 0)
             {
@@ -711,7 +710,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 {
                     if (!sighting.UnitTypeId.IsShip || !_playerRoster.IsHostile(_owner.Id, sighting.Owner) ||
                         _intel.GetConfidence(sighting, now) <= 0f ||
-                        !_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity hostile) ||
+                        !_entityLocator.TryGetEntity(sighting.EntityId, out IEntity hostile) ||
                         hostile.Status.IsDestroyed ||
                         !hostile.TryGetFacade(out IUnitCombatObserverFacade combat) ||
                         EnemyZoneGeometry.PlanarDistance(ship.WorldPosition, ToVector(sighting.Position)) >

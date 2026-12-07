@@ -13,7 +13,6 @@ using System.Collections.Generic;
 using EmpireAtWar.Platform.Diagnostics;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
-using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using Unity.Profiling;
 #endif
@@ -179,9 +178,9 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             foreach (EnemyShipTaskGroup group in _taskGroups.Groups)
             {
-                GameEntity station = group.Context?.OwnBase;
+                IEntity station = group.Context?.OwnBase;
                 if (station == null || !group.Context.Snapshot.HasStationPressure ||
-                    !_entityLocator.TryGetEntity(station.Id, out GameEntity liveStation) ||
+                    !_entityLocator.TryGetEntity(station.Id, out IEntity liveStation) ||
                     liveStation.Status.IsDestroyed)
                 {
                     continue;
@@ -255,7 +254,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 rally = guard;
                 return true;
             }
-            GameEntity target = group.Decision.State switch
+            IEntity target = group.Decision.State switch
             {
                 EnemyStrategicState.RaidStructures => context.RaidTarget,
                 EnemyStrategicState.EngageLocal => context.LocalThreatTarget,
@@ -263,7 +262,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 EnemyStrategicState.HuntFleet => context.EnemyFleetTarget,
                 _ => null
             };
-            if (target == null || !_entityLocator.TryGetEntity(target.Id, out GameEntity liveTarget) ||
+            if (target == null || !_entityLocator.TryGetEntity(target.Id, out IEntity liveTarget) ||
                 liveTarget.Status.IsDestroyed)
             {
                 return false;
@@ -427,7 +426,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (IShipEntity ship in _shipService.Ships)
             {
                 if (ship.Owner == _owner.Id &&
-                    _entityLocator.TryGetEntity(ship.EntityId, out GameEntity entity) &&
+                    _entityLocator.TryGetEntity(ship.EntityId, out IEntity entity) &&
                     !entity.Status.IsDestroyed)
                 {
                     _ships.Add(ship);
@@ -628,7 +627,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 PruneDeadShips(_ships);
                 _taskGroups.Allocate(_ships, _reservedCaptureObjectives, _cycleHasPressure, BattleClock.CurrentElapsed);
             }
-            if (_contextBuilder.TryFindScuttleShip(_ships, out GameEntity scuttled))
+            if (_contextBuilder.TryFindScuttleShip(_ships, out IEntity scuttled))
             {
                 Scuttle(scuttled);
             }
@@ -641,7 +640,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>The patrol and pathfinder corvettes count as own ships again once the groups are allocated.</summary>
         private void AddBackIfAlive(IShipEntity ship)
         {
-            if (ship != null && _entityLocator.TryGetEntity(ship.EntityId, out GameEntity entity) &&
+            if (ship != null && _entityLocator.TryGetEntity(ship.EntityId, out IEntity entity) &&
                 !entity.Status.IsDestroyed)
             {
                 _ships.Add(ship);
@@ -649,7 +648,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>G3: a crippled, lonely ship is destroyed so its population lands a working one.</summary>
-        private void Scuttle(GameEntity ship)
+        private void Scuttle(IEntity ship)
         {
             IHealthModelObserver health = ship.Health();
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "scuttle",
@@ -671,18 +670,18 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         private bool IsEntityGone(long entityId) =>
-            !_entityLocator.TryGetEntity(entityId, out GameEntity entity) || entity.Status.IsDestroyed;
+            !_entityLocator.TryGetEntity(entityId, out IEntity entity) || entity.Status.IsDestroyed;
 
         private void MoveShipsOutOfDefaultZone(IReadOnlyList<IShipEntity> ships)
         {
             List<IShipEntity> unassignedShips = new List<IShipEntity>();
-            List<GameEntity> unassignedEntities = new List<GameEntity>();
+            List<IEntity> unassignedEntities = new List<IEntity>();
             List<FormationPoint> positions = new List<FormationPoint>();
             List<float> radii = new List<float>();
             float maximumRadius = 0f;
             foreach (IShipEntity ship in ships)
             {
-                if (!_entityLocator.TryGetEntity(ship.EntityId, out GameEntity shipEntity) ||
+                if (!_entityLocator.TryGetEntity(ship.EntityId, out IEntity shipEntity) ||
                     shipEntity.Status.IsDestroyed)
                 {
                     _zoneExitTargets.Remove(ship);

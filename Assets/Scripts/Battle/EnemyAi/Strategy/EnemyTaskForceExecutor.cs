@@ -6,7 +6,6 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Orders;
 using UnityEngine;
-using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {
@@ -39,7 +38,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         public string ActionReason => _memory.ActionReason;
         private long _markerId = -1;
         private Vector3 _markerPoint;
-        private GameEntity _markerTarget;
+        private IEntity _markerTarget;
         private readonly HashSet<IShipEntity> _markerShips = new HashSet<IShipEntity>();
         private Vector3? _lastOrderPoint;
 
@@ -90,7 +89,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return true;
             }
 
-            GameEntity target;
+            IEntity target;
             switch (decision.State)
             {
                 case EnemyStrategicState.HuntFleet: target = context.EnemyFleetTarget; break;
@@ -292,7 +291,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// battle): the point is fixed once per request, not per nearest attacker (it jumped 3000+ as the nearest
         /// attacker changed), and a force already fighting never starts or keeps flanking (21 of 24 ships died).
         /// </summary>
-        private bool NeedsRearApproach(EnemyStrategicContext context, TacticalMarker marker, GameEntity attacker,
+        private bool NeedsRearApproach(EnemyStrategicContext context, TacticalMarker marker, IEntity attacker,
             out Vector3 rear)
         {
             rear = default;
@@ -371,7 +370,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <param name="attackTarget">Hostile unit of an Attack marker; null attacks-moves to the point.</param>
         /// <param name="reason">Action reason; null for a marker an ally placed.</param>
         public void ExecuteMarker(TacticalMarker marker,
-            GameEntity attackTarget, EnemyStrategicContext context, string reason = null)
+            IEntity attackTarget, EnemyStrategicContext context, string reason = null)
         {
             // A unit target is chased by its own order, so its movement does not need fresh orders; a new target does.
             if (_markerId != marker.Id || !ReferenceEquals(_markerTarget, attackTarget) ||
@@ -390,7 +389,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 NeedsRearApproach(context, marker, attackTarget, out Vector3 rear))
             {
                 _markerShips.Clear();
-                var all = new List<GameEntity>(context.Ships.Count);
+                var all = new List<IEntity>(context.Ships.Count);
                 foreach (IShipEntity ship in context.Ships)
                 {
                     all.Add(context.Receivers[ship]);
@@ -405,7 +404,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
                 return;
             }
-            var receivers = new List<GameEntity>();
+            var receivers = new List<IEntity>();
             foreach (IShipEntity ship in context.Ships)
             {
                 if (marker.Type == TacticalMarkerType.Retreat &&
@@ -487,7 +486,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             bool anchorChanged = _retreatAnchor != context.RetreatAnchor;
             _retreatAnchor = context.RetreatAnchor;
-            List<GameEntity> receivers = new List<GameEntity>();
+            List<IEntity> receivers = new List<IEntity>();
             foreach (IShipEntity ship in context.Ships)
             {
                 bool arrived = _memory.AssignedShips.Contains(ship) && ship.CurrentOrder == UnitOrderType.None &&

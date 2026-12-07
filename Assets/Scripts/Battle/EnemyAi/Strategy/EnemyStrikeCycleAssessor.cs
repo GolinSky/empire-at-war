@@ -5,7 +5,6 @@ using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Orders;
 using UnityEngine;
-using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {
@@ -22,7 +21,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyStrikeCycleModel _model;
         private readonly EnemyStrikeGroupRules _rules = new EnemyStrikeGroupRules();
         private readonly List<IShipEntity> _strikers = new List<IShipEntity>();
-        private readonly Dictionary<IShipEntity, GameEntity> _strikerEntities = new Dictionary<IShipEntity, GameEntity>();
+        private readonly Dictionary<IShipEntity, IEntity> _strikerEntities = new Dictionary<IShipEntity, IEntity>();
         private readonly List<IShipEntity> _stateShips = new List<IShipEntity>();
         private readonly List<ForceComposition> _candidates = new List<ForceComposition>();
         private readonly List<UnitRole> _roles = new List<UnitRole>();
@@ -41,7 +40,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool IsActive => _model.IsActive;
         public string Reason => _model.Reason;
         /// <summary>The hostile big ship the cycle strikes; null while the cycle is idle.</summary>
-        public GameEntity Target { get; private set; }
+        public IEntity Target { get; private set; }
         public IReadOnlyList<IShipEntity> Strikers => _strikers;
         public Vector3? SafePoint { get; private set; }
         /// <summary>The last <see cref="Update"/> or <see cref="Stop"/> changed the phase.</summary>
@@ -63,7 +62,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyStrikePhase before = _model.Phase;
             bool frozen = before is EnemyStrikePhase.PullBack or EnemyStrikePhase.Recover;
             PruneStrikers(context);
-            GameEntity target = isInFight ? _situation.FindStrikeTarget(IsActive ? Target : null) : null;
+            IEntity target = isInFight ? _situation.FindStrikeTarget(IsActive ? Target : null) : null;
             EnemyStrikeCycleInput input = default;
             input.Now = now;
             input.IsInFight = isInFight;
@@ -177,7 +176,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
         }
 
-        private void SelectStrikers(EnemyStrategicContext context, GameEntity target, ForceComposition defenders)
+        private void SelectStrikers(EnemyStrategicContext context, IEntity target, ForceComposition defenders)
         {
             IReadOnlyList<IShipEntity> ships = context.Ships;
             _candidates.Clear();
@@ -205,7 +204,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
         }
 
-        private void Rate(EnemyStrategicContext context, GameEntity target, ForceComposition defenders, bool frozen,
+        private void Rate(EnemyStrategicContext context, IEntity target, ForceComposition defenders, bool frozen,
             ref EnemyStrikeCycleInput input)
         {
             IHealthModelObserver targetHealth = target.Health();
@@ -228,7 +227,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     continue;
                 }
                 _strikerForce.Add(context.ShipForces[ship]);
-                GameEntity entity = context.Receivers[ship];
+                IEntity entity = context.Receivers[ship];
                 IHealthModelObserver health = entity.Health();
                 UnitCombatProfile profile = _situation.GetProfile(entity);
                 float regen = UnitCombatScaling.GetShieldRegen(profile, health);

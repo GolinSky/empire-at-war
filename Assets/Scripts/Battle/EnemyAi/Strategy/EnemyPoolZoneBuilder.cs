@@ -9,7 +9,6 @@ using static EmpireAtWar.Battle.Navigation.FormationConversion;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {
@@ -39,7 +38,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly List<EnemyCaptureObjective> _zoneCandidates = new List<EnemyCaptureObjective>();
         private readonly List<float> _zonePriorities = new List<float>();
         // ForceCompositionBuilder consumes these predicates synchronously.
-        private readonly Predicate<GameEntity> _includeOwnUnit;
+        private readonly Predicate<IEntity> _includeOwnUnit;
         private readonly Predicate<HostileSighting> _includeRouteDefender;
         private readonly Func<Vector3, float> _rateZoneReach;
         private Vector3 _routeDefenderOrigin;
@@ -82,7 +81,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _capture.ReservedCaptureObjectives = null;
             _capture.CollectCaptureObjectives();
             PlayerId focusEnemy = _targets.FindFocusEnemy(home);
-            GameEntity enemyBase = _targets.FindClosestEntity(SpaceStationRoles.IsPlayerBase, owner => owner == focusEnemy, home);
+            IEntity enemyBase = _targets.FindClosestEntity(SpaceStationRoles.IsPlayerBase, owner => owner == focusEnemy, home);
             _group.StrategicCenter = enemyBase == null ? home :
                 (home + enemyBase.GetFacade<IEntityTransformFacade>().Transform.position) * 0.5f;
             _zoneCandidates.Clear();
@@ -156,7 +155,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 GetTradeCorrection(focusEnemy, now), _rateZoneReach);
         }
 
-        private bool IncludeOwnUnit(GameEntity entity) => entity.Owner == _owner.Id;
+        private bool IncludeOwnUnit(IEntity entity) => entity.Owner == _owner.Id;
 
         /// <summary>
         /// W47: a zone the team has taken stays a pool zone while this player's force sent to it is still there (its

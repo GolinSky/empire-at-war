@@ -10,7 +10,6 @@ using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Orders;
 using UnityEngine;
-using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 using BattleSlots = EmpireAtWar.Battle.EnemyAi.EnemyTaskForceMemory.BattleSlots;
 
 namespace EmpireAtWar.Battle.EnemyAi
@@ -34,9 +33,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly List<IShipEntity> _strikeOrder = new List<IShipEntity>();
         private readonly List<IShipEntity> _keptTargetShips = new List<IShipEntity>();
         private readonly List<IShipEntity> _focusPool = new List<IShipEntity>();
-        private readonly List<GameEntity> _focusReceivers = new List<GameEntity>();
-        private readonly Dictionary<string, (List<GameEntity> Receivers, List<Vector3> Offsets)> _retargetReceivers =
-            new Dictionary<string, (List<GameEntity>, List<Vector3>)>();
+        private readonly List<IEntity> _focusReceivers = new List<IEntity>();
+        private readonly Dictionary<string, (List<IEntity> Receivers, List<Vector3> Offsets)> _retargetReceivers =
+            new Dictionary<string, (List<IEntity>, List<Vector3>)>();
         // Hit-and-run strike ships keep their own battle slots, so a state strike on another target does not re-slot them.
         private readonly BattleSlots _cycleSlots = new BattleSlots();
         private readonly HashSet<IShipEntity> _cycleShips = new HashSet<IShipEntity>();
@@ -103,7 +102,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     break;
                 case EnemyStrikePhase.PullBack:
                     Vector3 point = context.StrikeFallbackPoint.Value;
-                    List<GameEntity> receivers = null;
+                    List<IEntity> receivers = null;
                     foreach (IShipEntity ship in context.Strikers)
                     {
                         if (_cycleRetreatPoints.TryGetValue(ship, out Vector3 previous) &&
@@ -115,7 +114,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                         _cycleRetreatPoints[ship] = point;
                         _memory.StrikeTargets.Remove(ship);
                         _memory.OverflowTargets.Remove(ship);
-                        (receivers ??= new List<GameEntity>()).Add(context.Receivers[ship]);
+                        (receivers ??= new List<IEntity>()).Add(context.Receivers[ship]);
                     }
                     if (receivers != null)
                     {
@@ -144,7 +143,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         internal void ExecuteLocalEngagement(EnemyStrategicDecision decision, EnemyStrategicContext context)
         {
-            GameEntity target = context.LocalThreatTarget;
+            IEntity target = context.LocalThreatTarget;
             if (target == null || context.Snapshot.LocalAdvantage >
                 EnemyAiDifficultyProfile.Get(context.Snapshot.Difficulty).RetreatAdvantage)
             {
@@ -161,8 +160,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         internal void IssueAttackOrHunt(EnemyStrategicContext context,
-            int committed, GameEntity target, bool allowHunt = true, bool assemble = true,
-            IReadOnlyList<IShipEntity> eligibleShips = null, bool keepTargets = false, GameEntity pushTarget = null,
+            int committed, IEntity target, bool allowHunt = true, bool assemble = true,
+            IReadOnlyList<IShipEntity> eligibleShips = null, bool keepTargets = false, IEntity pushTarget = null,
             bool attackNow = false)
         {
             int count = Math.Min(committed, context.Ships.Count);
@@ -256,7 +255,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
                 if (_memory.SupportShips.Count > 0)
                 {
-                    List<GameEntity> screens = new List<GameEntity>();
+                    List<IEntity> screens = new List<IEntity>();
                     foreach (IShipEntity ship in _memory.SupportShips)
                     {
                         if (!sameBattleTarget || ship.CurrentOrder != UnitOrderType.AttackMove)
@@ -361,7 +360,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         /// <param name="slots">Battle slots of this strike: the state's, or the hit-and-run cycle's.</param>
         /// <param name="path">Telemetry prefix of the orders, for example <c>path=strike;</c>.</param>
-        private void IssueStrikeAttack(EnemyStrategicContext context, GameEntity target, BattleSlots slots,
+        private void IssueStrikeAttack(EnemyStrategicContext context, IEntity target, BattleSlots slots,
             bool keepTargets = false, string path = "")
         {
             SplitStrikeOverflow(context, target, keepTargets);
@@ -377,7 +376,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < _strikeShips.Count; i++)
             {
                 IShipEntity ship = _strikeShips[i];
-                GameEntity previous = null;
+                IEntity previous = null;
                 bool attacking = ship.CurrentOrder == UnitOrderType.Attack &&
                                  _memory.StrikeTargets.TryGetValue(ship, out previous) && previous != null;
                 if (attacking && !rebuilt && previous == target)
@@ -395,14 +394,14 @@ namespace EmpireAtWar.Battle.EnemyAi
                 NoteSentTarget(ship, target, reason == "outOfReach");
                 if (!_retargetReceivers.TryGetValue(reason, out var group))
                 {
-                    _retargetReceivers[reason] = group = (new List<GameEntity>(), new List<Vector3>());
+                    _retargetReceivers[reason] = group = (new List<IEntity>(), new List<Vector3>());
                 }
 
                 group.Receivers.Add(context.Receivers[ship]);
                 group.Offsets.Add(offsets[i]);
             }
             // One order per reason, so each ai_orders row says why the ship changed target (W20).
-            foreach (KeyValuePair<string, (List<GameEntity> Receivers, List<Vector3> Offsets)> group in _retargetReceivers)
+            foreach (KeyValuePair<string, (List<IEntity> Receivers, List<Vector3> Offsets)> group in _retargetReceivers)
             {
                 using (ShipOrderTelemetry.Detail(path + "retarget=" + group.Key))
                 {
@@ -412,7 +411,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <inheritdoc cref="EnemyStrikeRules.GetStrikeLimit"/>
-        internal int StrikeLimit(EnemyStrategicContext context, GameEntity target, IReadOnlyList<IShipEntity> ships,
+        internal int StrikeLimit(EnemyStrategicContext context, IEntity target, IReadOnlyList<IShipEntity> ships,
             int count) => EnemyStrikeRules.GetStrikeLimit(_focusFire, context, target, ships, count);
 
         /// <summary>
@@ -421,7 +420,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// already holding a slot (no churn), then the most damage on the target, or the nearest when the task force is
         /// not assembled for it.
         /// </summary>
-        private void SplitStrikeOverflow(EnemyStrategicContext context, GameEntity target, bool keepTargets)
+        private void SplitStrikeOverflow(EnemyStrategicContext context, IEntity target, bool keepTargets)
         {
             _overflowShips.Clear();
             // A ship that keeps attacking its own target (keepTargets) adds no fire to this target and is never sent to
@@ -501,7 +500,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
         }
 
-        internal int StrikeRank(EnemyStrategicContext context, GameEntity target, IShipEntity ship) =>
+        internal int StrikeRank(EnemyStrategicContext context, IEntity target, IShipEntity ship) =>
             IsCarrier(context, ship) ? 0 : _focusFire.Holds(context.Receivers[ship], target) ? 1 : 2;
 
         // Same E9 rule as the screens: an overflow ship already attack-moving on this target is not sent again.
@@ -512,9 +511,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// 20261207_125225: 619 overflow attack-moves against 239 attack orders; the overflow's guns took the nearest
         /// hostile, spread over 3–9 targets or piled onto a full one.
         /// </summary>
-        private void IssueOverflowFocus(EnemyStrategicContext context, GameEntity target)
+        private void IssueOverflowFocus(EnemyStrategicContext context, IEntity target)
         {
-            IReadOnlyList<GameEntity> queue = context.LocalFocusQueue;
+            IReadOnlyList<IEntity> queue = context.LocalFocusQueue;
             if (_overflowShips.Count == 0 || queue.Count == 0)
             {
                 return;
@@ -529,7 +528,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
             }
 
-            foreach (GameEntity next in queue)
+            foreach (IEntity next in queue)
             {
                 if (_focusPool.Count == 0)
                 {
@@ -551,7 +550,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     IShipEntity ship = _focusPool[i];
                     _overflowShips.Remove(ship);
                     bool kept = ship.CurrentOrder == UnitOrderType.Attack &&
-                        _memory.OverflowTargets.TryGetValue(ship, out GameEntity previous) &&
+                        _memory.OverflowTargets.TryGetValue(ship, out IEntity previous) &&
                         (previous == next || HoldsSentTarget(ship, previous));
                     if (kept)
                     {
@@ -573,20 +572,20 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
         }
 
-        private void IssueOverflowAttackMove(EnemyStrategicContext context, GameEntity target)
+        private void IssueOverflowAttackMove(EnemyStrategicContext context, IEntity target)
         {
             if (_overflowShips.Count == 0)
             {
                 return;
             }
 
-            List<GameEntity> receivers = new List<GameEntity>();
+            List<IEntity> receivers = new List<IEntity>();
             foreach (IShipEntity ship in _overflowShips)
             {
                 // An overflow ship attack-moving on a live target it was sent to less than MIN_TARGET_SECONDS ago
                 // keeps it: the group target changing is no reason to turn every ship (strike early switches).
                 if (ship.CurrentOrder == UnitOrderType.AttackMove &&
-                    _memory.OverflowTargets.TryGetValue(ship, out GameEntity previous) &&
+                    _memory.OverflowTargets.TryGetValue(ship, out IEntity previous) &&
                     (previous == target || HoldsSentTarget(ship, previous)))
                 {
                     continue;
@@ -608,8 +607,8 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         // A marker attack fills the focus fire limit with slot holders first, then the nearest ships; the rest
         // attack-move to the target.
-        internal void IssueCappedMarkerAttack(EnemyStrategicContext context, List<GameEntity> receivers,
-            GameEntity target)
+        internal void IssueCappedMarkerAttack(EnemyStrategicContext context, List<IEntity> receivers,
+            IEntity target)
         {
             _strikeOrder.Clear();
             _overflowShips.Clear();
@@ -618,7 +617,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool strikecraft = target.Status.ShipClass.IsStrikecraft();
             foreach (IShipEntity ship in context.Ships)
             {
-                GameEntity receiver = context.Receivers[ship];
+                IEntity receiver = context.Receivers[ship];
                 if (!receivers.Contains(receiver))
                 {
                     continue;
@@ -647,7 +646,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return rank != 0 ? rank : EnemyZoneGeometry.PlanarDistance(first.WorldPosition, targetPosition)
                     .CompareTo(EnemyZoneGeometry.PlanarDistance(second.WorldPosition, targetPosition));
             });
-            List<GameEntity> attackers = new List<GameEntity>(Math.Min(limit, _strikeOrder.Count));
+            List<IEntity> attackers = new List<IEntity>(Math.Min(limit, _strikeOrder.Count));
             for (int i = 0; i < _strikeOrder.Count; i++)
             {
                 if (i < limit)
@@ -672,7 +671,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return;
             }
 
-            List<GameEntity> overflow = new List<GameEntity>(_overflowShips.Count);
+            List<IEntity> overflow = new List<IEntity>(_overflowShips.Count);
             foreach (IShipEntity ship in _overflowShips)
             {
                 overflow.Add(context.Receivers[ship]);
@@ -688,7 +687,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// dead | cloaked | outOfReach (the kept target was dropped), slot (same target, new formation), new (no target
         /// before, or the state does not keep targets).
         /// </summary>
-        private static string GetRetargetReason(GameEntity previous, GameEntity target, bool keepTargets)
+        private static string GetRetargetReason(IEntity previous, IEntity target, bool keepTargets)
         {
             if (previous == null)
             {
@@ -718,10 +717,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// P0 telemetry (2026-12-05): a strike or overflow ship sent at another target than its last one adds a
         /// <c>domain=strike</c> row. No score or commitment applies here yet, so those fields read <c>na</c>.
         /// </summary>
-        private void NoteSentTarget(IShipEntity ship, GameEntity target, bool outOfReach)
+        private void NoteSentTarget(IShipEntity ship, IEntity target, bool outOfReach)
         {
             float now = BattleClock.CurrentElapsed;
-            bool known = _memory.SentTargets.TryGetValue(ship, out (GameEntity Target, float Since) sent);
+            bool known = _memory.SentTargets.TryGetValue(ship, out (IEntity Target, float Since) sent);
             if (known && sent.Target == target)
             {
                 return;
@@ -744,8 +743,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// ago and that target still stands and is visible: the per-ship form of the group commitment (battles
         /// 2026-12-05: 39–444 strike switches within 10 s per AI, most when the group target changed).
         /// </summary>
-        private bool HoldsSentTarget(IShipEntity ship, GameEntity previous) =>
-            _memory.SentTargets.TryGetValue(ship, out (GameEntity Target, float Since) sent) && sent.Target == previous &&
+        private bool HoldsSentTarget(IShipEntity ship, IEntity previous) =>
+            _memory.SentTargets.TryGetValue(ship, out (IEntity Target, float Since) sent) && sent.Target == previous &&
             !previous.Status.IsDestroyed && !previous.IsCloaked() &&
             BattleClock.CurrentElapsed - sent.Since < EnemyTargetCommitment.MIN_TARGET_SECONDS;
 
@@ -754,9 +753,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// targets (<paramref name="keepTargets"/>) and whose target is in reach, or any ship sent at a live target less
         /// than <see cref="EnemyTargetCommitment.MIN_TARGET_SECONDS"/> ago (an attacker only while it still reaches it).
         /// </summary>
-        private bool KeepsOwnTarget(EnemyStrategicContext context, IShipEntity ship, GameEntity target, bool keepTargets)
+        private bool KeepsOwnTarget(EnemyStrategicContext context, IShipEntity ship, IEntity target, bool keepTargets)
         {
-            if (!_memory.SentTargets.TryGetValue(ship, out (GameEntity Target, float Since) sent) ||
+            if (!_memory.SentTargets.TryGetValue(ship, out (IEntity Target, float Since) sent) ||
                 sent.Target == null || sent.Target == target)
             {
                 return false;
@@ -775,7 +774,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// Carriers attack from the gun line's side of the target at their own weapon range, behind the gun ships,
         /// instead of a close battle-formation slot. The attack order keeps the target for their guarding bombers.
         /// </summary>
-        private void ApplyCarrierStandoff(EnemyStrategicContext context, GameEntity target, List<Vector3> offsets)
+        private void ApplyCarrierStandoff(EnemyStrategicContext context, IEntity target, List<Vector3> offsets)
         {
             Vector3 targetPosition = target.GetFacade<IEntityTransformFacade>().Transform.position;
             Vector3 gunLine = Vector3.zero;
@@ -818,7 +817,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
         }
 
-        private static bool KeepsTarget(EnemyStrategicContext context, IShipEntity ship, GameEntity target)
+        private static bool KeepsTarget(EnemyStrategicContext context, IShipEntity ship, IEntity target)
         {
             // A destroyed or cloaked target is dropped before its position is read.
             if (target.Status.IsDestroyed || target.IsCloaked())
@@ -839,10 +838,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             (airWing.CanLaunch || airWing.LaunchedCount > 0);
 
         internal List<Vector3> BattleOffsets(BattleSlots slots, IReadOnlyList<IShipEntity> ships,
-            int count, GameEntity target) => BattleOffsets(slots, ships, count, target, out _);
+            int count, IEntity target) => BattleOffsets(slots, ships, count, target, out _);
 
         private List<Vector3> BattleOffsets(BattleSlots slots, IReadOnlyList<IShipEntity> ships,
-            int count, GameEntity target, out bool rebuilt)
+            int count, IEntity target, out bool rebuilt)
         {
             Dictionary<IShipEntity, FormationPoint> battleOffsets = slots.Offsets;
             bool rebuild = slots.Target != target;
@@ -888,10 +887,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             return offsets;
         }
 
-        private static List<GameEntity> Resolve(EnemyStrategicContext context,
+        private static List<IEntity> Resolve(EnemyStrategicContext context,
             IReadOnlyList<IShipEntity> ships, int count)
         {
-            List<GameEntity> receivers = new List<GameEntity>(count);
+            List<IEntity> receivers = new List<IEntity>(count);
             for (int i = 0; i < count; i++)
             {
                 receivers.Add(context.Receivers[ships[i]]);

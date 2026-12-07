@@ -9,7 +9,6 @@ using EmpireAtWar.Battle.Vision;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 using System.Collections.Generic;
 using UnityEngine;
-using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {
@@ -68,16 +67,16 @@ namespace EmpireAtWar.Battle.EnemyAi
             _routeSafety = routeSafety;
         }
 
-        public GameEntity FindStrikeTarget(GameEntity previous)
+        public IEntity FindStrikeTarget(IEntity previous)
         {
             float now = BattleClock.CurrentElapsed;
-            GameEntity closest = null;
+            IEntity closest = null;
             float closestDistance = LOCAL_ENGAGEMENT_RADIUS;
             foreach (HostileSighting sighting in _intel.Sightings)
             {
                 if (!sighting.UnitTypeId.IsShip || !_playerRoster.IsHostile(_owner.Id, sighting.Owner) ||
                     _intel.GetConfidence(sighting, now) <= 0f ||
-                    !_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity entity) ||
+                    !_entityLocator.TryGetEntity(sighting.EntityId, out IEntity entity) ||
                     entity.Status.IsDestroyed || entity.IsCloaked() ||
                     !EnemyStrikeRules.IsStrikeTargetClass(entity.Status.ShipClass))
                 {
@@ -102,10 +101,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             return closest;
         }
 
-        public UnitCombatProfile GetProfile(GameEntity unit) =>
+        public UnitCombatProfile GetProfile(IEntity unit) =>
             _forceBuilder.GetProfile(unit.GetFacade<IUnitTypeFacade>().UnitTypeId);
 
-        public bool TryFindStrikeFallbackPoint(Vector3 origin, GameEntity target, float shipRadius, out Vector3 point,
+        public bool TryFindStrikeFallbackPoint(Vector3 origin, IEntity target, float shipRadius, out Vector3 point,
             out EnemyStrikeFallbackKind kind)
         {
             _fallbackCandidates.Clear();
@@ -130,14 +129,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             return selected >= 0;
         }
 
-        public bool CanTargetReach(GameEntity target, Vector3 point)
+        public bool CanTargetReach(IEntity target, Vector3 point)
         {
             float reach = target.GetFacade<IUnitCombatObserverFacade>().WeaponRange +
                 target.GetFacade<INavigationFootprintFacade>().NavigationRadius;
             return EnemyZoneGeometry.PlanarDistance(target.GetFacade<IEntityTransformFacade>().Transform.position, point) <= reach;
         }
 
-        public float GetHostileRepairPerSecond(GameEntity target)
+        public float GetHostileRepairPerSecond(IEntity target)
         {
             _strikeScratchForce.Clear();
             EnemyStructureScan.AddHostileRepairSources(_strikeScratchForce, _worldSnapshot, _playerRoster,
@@ -145,7 +144,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             return _strikeScratchForce.RepairFractionPerSecond * GetProfile(target).Hull;
         }
 
-        public bool IsUnderUnbeatableDefenses(GameEntity target, ForceComposition group)
+        public bool IsUnderUnbeatableDefenses(IEntity target, ForceComposition group)
         {
             Vector3 position = target.GetFacade<IEntityTransformFacade>().Transform.position;
             _strikeScratchForce.Clear();
@@ -167,7 +166,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             research.GetCompletedTiers(ResearchType.FieldRepairs) > 0;
 
         // The nearest working allied repairer whose surroundings are a valid point.
-        private void AddRepairerFallback(Vector3 origin, GameEntity target)
+        private void AddRepairerFallback(Vector3 origin, IEntity target)
         {
             bool found = false;
             Vector3 best = default;
@@ -211,7 +210,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         // Behind the own station as seen from the threat, at the first clear point on that side.
-        private void AddStationFallback(Vector3 origin, GameEntity target, float shipRadius)
+        private void AddStationFallback(Vector3 origin, IEntity target, float shipRadius)
         {
             if (_group.BuiltOwnBase == null || _group.BuiltOwnBase.Status.IsDestroyed)
             {
@@ -239,7 +238,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
         }
 
-        private void AddFallback(EnemyStrikeFallbackKind kind, Vector3 origin, Vector3 point, GameEntity target)
+        private void AddFallback(EnemyStrikeFallbackKind kind, Vector3 origin, Vector3 point, IEntity target)
         {
             _fallbackCandidates.Add(new EnemyStrikeFallbackCandidate(kind, _routeSafety.IsCutOff(origin, point),
                 IsInHostileReach(point, target)));
@@ -247,7 +246,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         // The weapons of the target, or any other known hostile ship within the common weapon range.
-        private bool IsInHostileReach(Vector3 point, GameEntity target)
+        private bool IsInHostileReach(Vector3 point, IEntity target)
         {
             if (CanTargetReach(target, point))
             {

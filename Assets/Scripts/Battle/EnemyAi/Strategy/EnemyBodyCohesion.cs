@@ -5,7 +5,6 @@ using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Orders;
 using UnityEngine;
-using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {
@@ -110,7 +109,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
             }
 
-            List<GameEntity> receivers = new List<GameEntity>();
+            List<IEntity> receivers = new List<IEntity>();
             foreach (IShipEntity ship in _memory.Stragglers)
             {
                 if (_memory.RallyAnchors.TryGetValue(ship, out IShipEntity current) && current == anchor &&
@@ -130,7 +129,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         internal void GuardSupport(EnemyStrategicContext context, IReadOnlyList<IShipEntity> ships, IShipEntity anchor)
         {
-            List<GameEntity> receivers = new List<GameEntity>();
+            List<IEntity> receivers = new List<IEntity>();
             foreach (IShipEntity ship in ships)
             {
                 if (_memory.RallyAnchors.TryGetValue(ship, out IShipEntity current) && current == anchor &&
@@ -220,7 +219,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal void HoldAtPoint(EnemyStrategicContext context, IReadOnlyList<IShipEntity> ships, int start, Vector3 point,
             string path = "path=hold")
         {
-            List<GameEntity> receivers = null;
+            List<IEntity> receivers = null;
             for (int i = start; i < ships.Count; i++)
             {
                 IShipEntity ship = ships[i];
@@ -237,7 +236,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
                 // The point a ship was last sent to stays its hold point until it is sent again.
                 _memory.HoldPoints[ship] = point;
-                (receivers ??= new List<GameEntity>()).Add(context.Receivers[ship]);
+                (receivers ??= new List<IEntity>()).Add(context.Receivers[ship]);
             }
             if (receivers != null)
             {
@@ -260,7 +259,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 HoldAtPoint(context, ships, start, context.GuardPosition.Value);
                 return;
             }
-            List<GameEntity> idleCandidates = new List<GameEntity>();
+            List<IEntity> idleCandidates = new List<IEntity>();
             for (int i = start; i < ships.Count; i++)
             {
                 if (ships[i].CurrentOrder != UnitOrderType.None)
@@ -280,7 +279,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// The first leg goes round known hostiles when the straight route is unsafe; the next order from the waypoint
         /// takes the rest of the way.
         /// </summary>
-        internal void IssueTransit(EnemyStrategicContext context, IReadOnlyList<GameEntity> receivers, Vector3 destination)
+        internal void IssueTransit(EnemyStrategicContext context, IReadOnlyList<IEntity> receivers, Vector3 destination)
         {
             if (receivers.Count == 0)
             {

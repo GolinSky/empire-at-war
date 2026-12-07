@@ -4,7 +4,6 @@ using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using UnityEngine;
-using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {
@@ -331,7 +330,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         private bool IsFightingElsewhere(Vector3 requestPoint)
         {
-            GameEntity threat = Context.LocalThreatTarget;
+            IEntity threat = Context.LocalThreatTarget;
             if (!Context.Snapshot.HasLocalThreat || threat == null || threat.Status.IsDestroyed ||
                 !threat.TryGetFacade(out IEntityTransformFacade transform))
             {

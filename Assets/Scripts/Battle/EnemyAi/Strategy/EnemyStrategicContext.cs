@@ -1,9 +1,9 @@
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {
@@ -19,21 +19,21 @@ namespace EmpireAtWar.Battle.EnemyAi
         public EnemyStrikePhase StrikePhase { get; private set; }
         /// <summary>Ships the hit-and-run cycle orders instead of the state; empty while the cycle is idle.</summary>
         public IReadOnlyList<IShipEntity> Strikers { get; private set; } = Array.Empty<IShipEntity>();
-        public GameEntity StrikeTarget { get; private set; }
+        public IEntity StrikeTarget { get; private set; }
         /// <summary>Where the strike ships pull back to and recover.</summary>
         public Vector3? StrikeFallbackPoint { get; private set; }
         public IReadOnlyList<IShipEntity> AssaultCapitals { get; }
         public Vector3 CaptureTarget { get; }
-        public GameEntity EnemyFleetTarget { get; private set; }
-        public GameEntity EnemyBaseTarget { get; private set; }
-        public GameEntity OwnBase { get; private set; }
+        public IEntity EnemyFleetTarget { get; private set; }
+        public IEntity EnemyBaseTarget { get; private set; }
+        public IEntity OwnBase { get; private set; }
         /// <summary>Closest known hostile near the fleet, ships before squadrons; null when none.</summary>
-        public GameEntity LocalThreatTarget { get; private set; }
+        public IEntity LocalThreatTarget { get; private set; }
         /// <summary>Closest known undefended hostile structure; null when none.</summary>
-        public GameEntity RaidTarget { get; private set; }
+        public IEntity RaidTarget { get; private set; }
         public EnemyCaptureObjective CaptureObjective { get; }
-        public GameEntity CaptureBlockingFacility { get; private set; }
-        public GameEntity DefenseTarget { get; private set; }
+        public IEntity CaptureBlockingFacility { get; private set; }
+        public IEntity DefenseTarget { get; private set; }
         public string StationPressureReason { get; }
         public EnemyStationPressureTracker StationPressure { get; }
         public Func<Vector3, float, bool> IsDefensePointClear { get; }
@@ -42,9 +42,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         public Vector3? RetreatAnchor { get; }
         public Vector3? GuardPosition { get; }
         public string RecoveryReason { get; }
-        public IReadOnlyDictionary<IShipEntity, GameEntity> Receivers { get; }
+        public IReadOnlyDictionary<IShipEntity, IEntity> Receivers { get; }
         public IReadOnlyDictionary<IShipEntity, ForceComposition> ShipForces { get; }
-        public IReadOnlyDictionary<GameEntity, ForceComposition> TargetForces { get; }
+        public IReadOnlyDictionary<IEntity, ForceComposition> TargetForces { get; }
         public float VisibleAdvantage { get; }
         public float UnseenInvestment { get; }
         public float EconomyPressure { get; }
@@ -56,22 +56,22 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// Zone macro for ships (user 2026-12-07): the known hostile squadron near a zone force's capture objective
         /// its anti-strikecraft escorts attack, one attacking team strikecraft first, else the nearest; null when none.
         /// </summary>
-        public GameEntity ZoneStrikecraftTarget { get; set; }
+        public IEntity ZoneStrikecraftTarget { get; set; }
         /// <summary>
         /// Multi-target focus fire: the local fight's next hostile ships after <see cref="LocalThreatTarget"/>, in pick
         /// order; ships past the first kill group take these before any attack-moves (<c>EnemyStrikeOrders</c>).
         /// </summary>
-        public IReadOnlyList<GameEntity> LocalFocusQueue { get; set; } = Array.Empty<GameEntity>();
+        public IReadOnlyList<IEntity> LocalFocusQueue { get; set; } = Array.Empty<IEntity>();
         /// <summary>
         /// What an assault attacks now (S1a, S1b): a hostile ship fighting near the fleet (on the way or at the base),
         /// else a known hostile ship at the base, else a visible armed platform there, else the station itself.
         /// </summary>
-        public GameEntity AssaultTarget { get; set; }
+        public IEntity AssaultTarget { get; set; }
         /// <summary>
         /// The allied station or platform the defense answers when only it, not the own station, is threatened
         /// (W53 threats); null when the own station is the one to defend.
         /// </summary>
-        public GameEntity DefendedAsset { get; set; }
+        public IEntity DefendedAsset { get; set; }
         /// <summary>
         /// P3: last known center of the enemy fleet the hunt goes for when none of its ships is visible
         /// (<see cref="EnemyFleetTarget"/> is null then). The group attack-moves there.
@@ -91,24 +91,24 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         public EnemyStrategicContext(
             IReadOnlyList<IShipEntity> ships,
-            GameEntity enemyFleetTarget,
-            GameEntity enemyBaseTarget,
-            GameEntity ownBase,
+            IEntity enemyFleetTarget,
+            IEntity enemyBaseTarget,
+            IEntity ownBase,
             EnemyStrategicSnapshot snapshot,
             Vector3 captureTarget,
             IReadOnlyDictionary<IShipEntity, ForceComposition> shipForces,
-            IReadOnlyDictionary<GameEntity, ForceComposition> targetForces,
-            IReadOnlyDictionary<IShipEntity, GameEntity> receivers = null,
-            GameEntity localThreatTarget = null,
-            GameEntity raidTarget = null,
+            IReadOnlyDictionary<IEntity, ForceComposition> targetForces,
+            IReadOnlyDictionary<IShipEntity, IEntity> receivers = null,
+            IEntity localThreatTarget = null,
+            IEntity raidTarget = null,
             EnemyCaptureObjective captureObjective = null,
-            GameEntity defenseTarget = null,
+            IEntity defenseTarget = null,
             string stationPressureReason = "",
             Vector3? retreatAnchor = null,
             string recoveryReason = "",
             EnemyStationPressureTracker stationPressure = null,
             Func<Vector3, float, bool> isDefensePointClear = null,
-            GameEntity captureBlockingFacility = null,
+            IEntity captureBlockingFacility = null,
             Vector3? guardPosition = null,
             IReadOnlyList<IShipEntity> assaultCapitals = null,
             float visibleAdvantage = 0f,
@@ -146,7 +146,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>Hands <paramref name="strikers"/> to the hit-and-run cycle; the state orders <paramref name="stateShips"/>.</summary>
-        public void SetStrikeCycle(EnemyStrikePhase phase, GameEntity target, IReadOnlyList<IShipEntity> strikers,
+        public void SetStrikeCycle(EnemyStrikePhase phase, IEntity target, IReadOnlyList<IShipEntity> strikers,
             Vector3? fallbackPoint, IReadOnlyList<IShipEntity> stateShips)
         {
             StrikePhase = phase;
@@ -201,7 +201,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             DefendedAsset = Live(DefendedAsset, isGone);
         }
 
-        private static GameEntity Live(GameEntity entity, Predicate<long> isGone) =>
+        private static IEntity Live(IEntity entity, Predicate<long> isGone) =>
             entity == null || isGone(entity.Id) ? null : entity;
     }
 }

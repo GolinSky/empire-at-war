@@ -8,7 +8,6 @@ using static EmpireAtWar.Battle.Navigation.FormationConversion;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {
@@ -376,7 +375,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (long id in _goneShipIds)
             {
                 // Counted once per team: a group that lost track of a ship (parked, moved) does not count it again.
-                if ((!_entityLocator.TryGetEntity(id, out GameEntity entity) || entity.Status.IsDestroyed) &&
+                if ((!_entityLocator.TryGetEntity(id, out IEntity entity) || entity.Status.IsDestroyed) &&
                     _teamPicture.ClaimLoss(id))
                 {
                     _lastDeathPosition = _lastShipPositions[id];
@@ -392,7 +391,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 IShipEntity ship = ownShips[i];
                 _lastShipPositions[ship.EntityId] = ship.WorldPosition;
                 if (!_groupShipTypes.ContainsKey(ship.EntityId) &&
-                    _entityLocator.TryGetEntity(ship.EntityId, out GameEntity entity))
+                    _entityLocator.TryGetEntity(ship.EntityId, out IEntity entity))
                 {
                     _groupShipTypes.Add(ship.EntityId, entity.GetFacade<IUnitTypeFacade>().UnitTypeId);
                 }
@@ -400,7 +399,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         private bool IsHostileGone(long entityId) =>
-            !_entityLocator.TryGetEntity(entityId, out GameEntity entity) || entity.Status.IsDestroyed;
+            !_entityLocator.TryGetEntity(entityId, out IEntity entity) || entity.Status.IsDestroyed;
 
     }
 }

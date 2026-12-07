@@ -1,8 +1,8 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Navigation;
 using UnityEngine;
-using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {
@@ -23,15 +23,15 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal HashSet<IShipEntity> CaptureEntered { get; } = new HashSet<IShipEntity>();
         internal Dictionary<IShipEntity, Vector3> CaptureEscortPoints { get; } = new Dictionary<IShipEntity, Vector3>();
         internal Dictionary<IShipEntity, Vector3> DefensePoints { get; } = new Dictionary<IShipEntity, Vector3>();
-        internal Dictionary<IShipEntity, GameEntity> DefenseTargets { get; } = new Dictionary<IShipEntity, GameEntity>();
-        internal Dictionary<IShipEntity, GameEntity> StrikeTargets { get; } = new Dictionary<IShipEntity, GameEntity>();
-        internal Dictionary<IShipEntity, GameEntity> OverflowTargets { get; } = new Dictionary<IShipEntity, GameEntity>();
+        internal Dictionary<IShipEntity, IEntity> DefenseTargets { get; } = new Dictionary<IShipEntity, IEntity>();
+        internal Dictionary<IShipEntity, IEntity> StrikeTargets { get; } = new Dictionary<IShipEntity, IEntity>();
+        internal Dictionary<IShipEntity, IEntity> OverflowTargets { get; } = new Dictionary<IShipEntity, IEntity>();
         /// <summary>
         /// P0 telemetry: the target each strike or overflow ship was last sent at, and since when. Survives state
         /// changes and <see cref="ForgetShip"/>; pruned only when the ship leaves the group.
         /// </summary>
-        internal Dictionary<IShipEntity, (GameEntity Target, float Since)> SentTargets { get; } =
-            new Dictionary<IShipEntity, (GameEntity, float)>();
+        internal Dictionary<IShipEntity, (IEntity Target, float Since)> SentTargets { get; } =
+            new Dictionary<IShipEntity, (IEntity, float)>();
         /// <summary>P0 telemetry: <c>objectiveSwitch</c> rows the owning group logs and clears after each run.</summary>
         internal List<string> TargetSwitches { get; } = new List<string>();
         internal EnemyAttackTaskForce AttackForce { get; } = new EnemyAttackTaskForce();
@@ -51,13 +51,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal bool IsAssemblingCapture { get; set; }
         internal EnemyStrategicState LastState { get; set; }
         internal bool HasCaptureTarget { get; set; }
-        internal GameEntity DefenseStation { get; set; }
+        internal IEntity DefenseStation { get; set; }
         internal float NoFiringSince { get; set; } = -1f;
         internal float DefenseAdvance { get; set; }
         // Kept across decisions so anchored guard/attack orders are not re-issued by a one-ship fluctuation.
         internal IShipEntity HeldAnchor { get; set; }
         internal bool WasReady { get; set; }
-        internal GameEntity ReadyTarget { get; set; }
+        internal IEntity ReadyTarget { get; set; }
 
         /// <summary>
         /// X4: drops every per-ship assignment, so the next state places the ship afresh instead of trusting an order
@@ -84,7 +84,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>Battle-formation slots of the ships striking one target; a new target re-slots everyone.</summary>
         internal sealed class BattleSlots
         {
-            public GameEntity Target { get; set; }
+            public IEntity Target { get; set; }
             public Dictionary<IShipEntity, FormationPoint> Offsets { get; } =
                 new Dictionary<IShipEntity, FormationPoint>();
 

@@ -8,7 +8,6 @@ using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Orders;
 using UnityEngine;
-using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {
@@ -64,7 +63,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return;
             }
             // Only an allied station or platform under threat: the defense forms around it, facing its attacker.
-            GameEntity station = context.DefendedAsset ?? context.OwnBase;
+            IEntity station = context.DefendedAsset ?? context.OwnBase;
             if (_memory.DefenseStation != station)
             {
                 _memory.DefenseStation = station;
@@ -77,7 +76,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             Vector3 center = station.GetFacade<IEntityTransformFacade>().Transform.position;
             float stationRadius = station.TryGetFacade(out INavigationFootprintFacade stationBody)
                 ? stationBody.NavigationRadius : 0f;
-            GameEntity target = context.DefenseTarget;
+            IEntity target = context.DefenseTarget;
             if (target != null && target.TryGetFacade(out IUnitCombatObserverFacade threatCombat))
             {
                 _defenseThreatRange = threatCombat.WeaponRange;
@@ -108,7 +107,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool firing = false;
             for (int i = 0; i < count; i++)
             {
-                GameEntity entity = context.Receivers[ships[i]];
+                IEntity entity = context.Receivers[ships[i]];
                 if (!entity.TryGetFacade(out IUnitCombatObserverFacade combat) || combat.Target == null)
                 {
                     continue;
@@ -166,7 +165,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 ? _memory.DefenseAdvance > 0f ? "Advance toward known threat: station damaged without defenders in range." :
                     "Threat-facing defense line from visible or last known intel."
                 : "No known threat bearing; defend four points around the station.";
-            var defenseReceivers = new List<GameEntity>();
+            var defenseReceivers = new List<IEntity>();
             var defensePoints = new List<Vector3>();
             List<IShipEntity> unplaced = null;
             bool changedDefense = false;
@@ -176,7 +175,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (intercept && _interceptors.Contains(ship))
                 {
                     // X6: an interceptor whose attack ended on the same target is sent again.
-                    if (!_memory.DefenseTargets.TryGetValue(ship, out GameEntity previous) || previous != target ||
+                    if (!_memory.DefenseTargets.TryGetValue(ship, out IEntity previous) || previous != target ||
                         ship.CurrentOrder != UnitOrderType.Attack)
                     {
                         _unitOrderService.IssueAttack(new[] { context.Receivers[ship] }, target,
@@ -261,7 +260,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// the holder still held the slot: the order service sent the newcomer onto an overflow attack-move, the holder
         /// fell back to a defense point, and the two swapped every decision (0.5–3 s in the 19:24 log).
         /// </summary>
-        private void SelectInterceptors(EnemyStrategicContext context, GameEntity target, IReadOnlyList<IShipEntity> ships,
+        private void SelectInterceptors(EnemyStrategicContext context, IEntity target, IReadOnlyList<IShipEntity> ships,
             int count)
         {
             _interceptors.Clear();
@@ -296,7 +295,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         // The ships that may intercept the target: all of them, or only the escorts against a squadron.
-        private IReadOnlyList<IShipEntity> Interceptable(EnemyStrategicContext context, GameEntity target)
+        private IReadOnlyList<IShipEntity> Interceptable(EnemyStrategicContext context, IEntity target)
         {
             if (!target.Status.ShipClass.IsStrikecraft())
             {
@@ -316,7 +315,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         // 0 carrier, 1 slot holder, 2 last cycle's interceptor of this target, 3 any other.
-        private int InterceptPass(EnemyStrategicContext context, GameEntity target, IShipEntity ship)
+        private int InterceptPass(EnemyStrategicContext context, IEntity target, IShipEntity ship)
         {
             int rank = _strike.StrikeRank(context, target, ship);
             if (rank < 2)
@@ -324,7 +323,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return rank;
             }
 
-            return _memory.DefenseTargets.TryGetValue(ship, out GameEntity previous) && previous == target ? 2 : 3;
+            return _memory.DefenseTargets.TryGetValue(ship, out IEntity previous) && previous == target ? 2 : 3;
         }
 
         // Ships outside the defense detachment keep a fight they are in (attack, attack-move, hunt). Former defenders,

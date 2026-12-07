@@ -9,7 +9,6 @@ using static EmpireAtWar.Battle.Navigation.FormationConversion;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {
@@ -30,7 +29,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly IVisionService _vision;
         private readonly HashSet<PlayerId> _livingAllies = new HashSet<PlayerId>();
         // ForceCompositionBuilder consumes these predicates synchronously.
-        private readonly Predicate<GameEntity> _includeReachableOwn;
+        private readonly Predicate<IEntity> _includeReachableOwn;
         private readonly Predicate<HostileSighting> _includeReachableHostile;
         private readonly List<ForceComposition> _forcePool = new List<ForceComposition>();
         private int _usedForces;
@@ -79,7 +78,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal bool PreferStrategicObjectives { get; set; }
         // Hit-and-run queries read the last build: where its local fight was rated and which station it defends.
         internal Vector3 LocalOrigin { get; set; }
-        internal GameEntity BuiltOwnBase { get; set; }
+        internal IEntity BuiltOwnBase { get; set; }
 
         // Set by the executor through the builder.
         internal string AssignedZoneId { get; set; }
@@ -104,11 +103,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal string CaptureReason { get; set; }
 
         // Lent by the context until the next Build.
-        internal Dictionary<IShipEntity, GameEntity> Receivers { get; } = new Dictionary<IShipEntity, GameEntity>();
+        internal Dictionary<IShipEntity, IEntity> Receivers { get; } = new Dictionary<IShipEntity, IEntity>();
         internal Dictionary<IShipEntity, ForceComposition> ShipForces { get; } =
             new Dictionary<IShipEntity, ForceComposition>();
-        internal Dictionary<GameEntity, ForceComposition> TargetForces { get; } =
-            new Dictionary<GameEntity, ForceComposition>();
+        internal Dictionary<IEntity, ForceComposition> TargetForces { get; } =
+            new Dictionary<IEntity, ForceComposition>();
 
         internal void AppendCaptureReason(string reason)
         {
@@ -137,7 +136,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             return _forcePool[_usedForces++];
         }
 
-        internal void AddTargetForce(GameEntity target, float now)
+        internal void AddTargetForce(IEntity target, float now)
         {
             if (target == null || TargetForces.ContainsKey(target))
             {
@@ -299,7 +298,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             return _livingAllies.Count;
         }
 
-        private bool IncludeReachableOwn(GameEntity entity) =>
+        private bool IncludeReachableOwn(IEntity entity) =>
             _playerRoster.IsAllied(_owner.Id, entity.Owner) && !ReachExcluded.Contains(entity.Id);
 
         private bool IncludeReachableHostile(HostileSighting sighting)

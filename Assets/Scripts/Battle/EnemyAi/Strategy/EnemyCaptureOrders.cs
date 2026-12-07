@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Abilities;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Orders;
 using UnityEngine;
-using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {
@@ -70,12 +70,12 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _memory.ActionReason = $"Assembling capture force: {_memory.Body.Count}/{count} ships in the body.";
                 return;
             }
-            if (context.CaptureBlockingFacility is GameEntity routed && !routed.Status.IsDestroyed &&
+            if (context.CaptureBlockingFacility is IEntity routed && !routed.Status.IsDestroyed &&
                 objective != null &&
                 (context.CaptureTarget - objective.Position).sqrMagnitude > CAPTURE_TARGET_EPSILON_SQUARED)
             {
                 // The straight line to the facility passes a hostile-held center: go round it first.
-                var movers = new List<GameEntity>();
+                var movers = new List<IEntity>();
                 foreach (IShipEntity ship in _memory.Body)
                 {
                     movers.Add(context.Receivers[ship]);
@@ -90,12 +90,12 @@ namespace EmpireAtWar.Battle.EnemyAi
                 FinishCaptureAssignments(context, anchor, count);
                 return;
             }
-            if (context.CaptureBlockingFacility is GameEntity facility && !facility.Status.IsDestroyed)
+            if (context.CaptureBlockingFacility is IEntity facility && !facility.Status.IsDestroyed)
             {
-                var attackers = new List<GameEntity>();
+                var attackers = new List<IEntity>();
                 foreach (IShipEntity ship in _memory.Body)
                 {
-                    GameEntity receiver = context.Receivers[ship];
+                    IEntity receiver = context.Receivers[ship];
                     if (!sameTarget || !_memory.AssignedShips.Contains(ship) || ship.CurrentOrder != UnitOrderType.Attack ||
                         receiver.GetFacade<IUnitOrderObserverFacade>().AttackTarget != facility)
                     {
@@ -111,7 +111,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 FinishCaptureAssignments(context, anchor, count);
                 return;
             }
-            var captureGroups = new Dictionary<Vector3, List<GameEntity>>();
+            var captureGroups = new Dictionary<Vector3, List<IEntity>>();
             var changedPoints = new HashSet<Vector3>();
             float radius = context.CaptureObjective == null ? 1f : context.CaptureObjective.Radius;
             // A satellite pad is captured by presence in its capture range, not by reaching its center: the force
@@ -127,12 +127,12 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
             }
             int escortIndex = 0;
-            GameEntity prey = context.ZoneStrikecraftTarget;
+            IEntity prey = context.ZoneStrikecraftTarget;
             foreach (IShipEntity ship in _memory.Body)
             {
                 // Zone macro (user 2026-12-07): anti-strikecraft corvettes and frigates take the zone's hostile
                 // squadrons first, those attacking own wings before the rest; the other ships capture.
-                GameEntity receiver = context.Receivers[ship];
+                IEntity receiver = context.Receivers[ship];
                 if (prey != null && receiver.TryGetFacade(out IAbilityCasterFacade caster) && caster.PicksStrikecraft)
                 {
                     if (ship.CurrentOrder != UnitOrderType.Attack ||
@@ -211,9 +211,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                         "Capture diversion exceeded its leash; return to the objective.";
                     continue;
                 }
-                if (!captureGroups.TryGetValue(capturePoint, out List<GameEntity> receivers))
+                if (!captureGroups.TryGetValue(capturePoint, out List<IEntity> receivers))
                 {
-                    receivers = new List<GameEntity>();
+                    receivers = new List<IEntity>();
                     captureGroups.Add(capturePoint, receivers);
                 }
                 receivers.Add(context.Receivers[ship]);

@@ -8,7 +8,6 @@ using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using UnityEngine;
-using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {
@@ -38,7 +37,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// main target: the focus fire ship cap scaled by difficulty (rounded up, at least 1), never more than the
         /// team's free slots plus the slots these ships already hold. <see cref="int.MaxValue"/> for unlimited targets.
         /// </summary>
-        public static int GetStrikeLimit(IFocusFireSlots focusFire, EnemyStrategicContext context, GameEntity target,
+        public static int GetStrikeLimit(IFocusFireSlots focusFire, EnemyStrategicContext context, IEntity target,
             IReadOnlyList<IShipEntity> ships, int count)
         {
             int cap = focusFire.GetCap(target, isSquadron: false);
@@ -76,7 +75,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// whose summed damage kills it within <see cref="KILL_SECONDS"/>; <paramref name="count"/> when even all of
         /// them need longer.
         /// </summary>
-        internal static int ShipsToKill(EnemyStrategicContext context, GameEntity target, IReadOnlyList<IShipEntity> ships,
+        internal static int ShipsToKill(EnemyStrategicContext context, IEntity target, IReadOnlyList<IShipEntity> ships,
             int count)
         {
             if (!target.TryGetFacade(out IEntityTransformFacade transform) ||

@@ -14,7 +14,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
-using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {
@@ -69,7 +68,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly ForceComposition _humanStationAttackers = new ForceComposition();
         private readonly ForceComposition _humanStationDefenders = new ForceComposition();
         private readonly EnemyAllySiegeLatch _siegeLatch = new EnemyAllySiegeLatch();
-        private readonly List<GameEntity> _allyHumanShips = new List<GameEntity>();
+        private readonly List<IEntity> _allyHumanShips = new List<IEntity>();
         private TacticalMarker _allyDefenseMarker;
         private float _allyDefenseIdleSince = float.NaN;
         private float _allyDefenseReleasedUntil = float.NegativeInfinity;
@@ -91,10 +90,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly ForceComposition _humanPushAllies = new ForceComposition();
         private readonly ForceComposition _humanPushHostiles = new ForceComposition();
         private TacticalMarker _humanPushMarker;
-        private GameEntity _humanPushTarget;
+        private IEntity _humanPushTarget;
         private float _humanPushSince = float.NegativeInfinity;
         private float _humanPushSeen = float.NegativeInfinity;
-        private Predicate<GameEntity> _includeAlliedUnit;
+        private Predicate<IEntity> _includeAlliedUnit;
         private Vector3 _humanStationCenter;
         private Predicate<HostileSighting> _includeHumanStationThreat;
 
@@ -127,7 +126,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private Vector3? CenterPosition => EnemyZoneGeometry.GetCenter(_zones.Zones)?.Center;
 
         /// <summary>See <see cref="EnemyStrategicContextBuilder.SelectAllyDefenseRequest"/>.</summary>
-        internal TacticalMarker SelectAllyDefenseRequest(out GameEntity attacker)
+        internal TacticalMarker SelectAllyDefenseRequest(out IEntity attacker)
         {
             attacker = null;
             float now = BattleClock.CurrentElapsed;
@@ -478,7 +477,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// outlives a short lull (<see cref="ARMADA_LOSS_GRACE_SECONDS"/>). Never while the own station is pressed or the
         /// fleet retreats.
         /// </summary>
-        internal TacticalMarker SelectHumanAllyPush(EnemyStrategicState planned, out string reason, out GameEntity target)
+        internal TacticalMarker SelectHumanAllyPush(EnemyStrategicState planned, out string reason, out IEntity target)
         {
             reason = null;
             target = null;
@@ -492,7 +491,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             int fighting = 0;
             Vector3 sum = default;
-            GameEntity hostile = null;
+            IEntity hostile = null;
             PlayerId human = PlayerId.None;
             IReadOnlyList<AiWorldSnapshot.Entry> units = _worldSnapshot.LivingUnits;
             for (int i = 0; i < units.Count; i++)
@@ -643,7 +642,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal void UpdateTeamAssault(EnemyStrategicContext context, float now)
         {
             context.AssaultStaging = null;
-            GameEntity station = context.EnemyBaseTarget;
+            IEntity station = context.EnemyBaseTarget;
             if (station == null || station.Status.IsDestroyed || context.Ships.Count == 0)
             {
                 LeaveTeamAssault();
@@ -736,7 +735,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
                 float maximum = (health.HullPercentage > 0f ? health.Hull / health.HullPercentage : 0f) +
                     (health.ShieldPercentage > 0f ? health.Shields / health.ShieldPercentage : 0f);
-                GameEntity attacker = _targets.FindStationAttacker(station.Position, now, out _);
+                IEntity attacker = _targets.FindStationAttacker(station.Position, now, out _);
                 pressure.Update(station.Id, health.Hull + health.Shields, Mathf.Max(maximum, 1f), now,
                     attacker == null ? 0L : attacker.Id);
                 // P2: no clear here. This tracker is one AI's view; clearing deleted the request another AI had just
@@ -760,7 +759,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// when none. Evidence: attack orders on the station, its platforms or its defenders; fire on the station or a
         /// platform; a sustained fight with defenders in front of it. Reach comes from weapon ranges, not a constant.
         /// </summary>
-        internal GameEntity FindAllyAssaultStation(Vector3 origin, float now)
+        internal IEntity FindAllyAssaultStation(Vector3 origin, float now)
         {
             _allyHumanShips.Clear();
             IReadOnlyList<AiWorldSnapshot.Entry> units = _worldSnapshot.LivingUnits;
@@ -773,7 +772,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     _allyHumanShips.Add(unit.Entity);
                 }
             }
-            GameEntity latched = null;
+            IEntity latched = null;
             IReadOnlyList<AiWorldSnapshot.Entry> bases = _worldSnapshot.Bases;
             for (int i = 0; i < bases.Count && _allyHumanShips.Count > 0; i++)
             {
@@ -813,7 +812,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         // S7: one allyDefense row per change of requester, target or release; idle seconds drift without a new row.
-        private void RecordAllyDefense(PlayerId requester, GameEntity attacker, float distance, float idleSeconds,
+        private void RecordAllyDefense(PlayerId requester, IEntity attacker, float distance, float idleSeconds,
             bool release, bool lastResort)
         {
             string key = FormattableString.Invariant(
@@ -852,7 +851,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "armadaResponse", details);
         }
 
-        private bool IncludeAlliedUnit(GameEntity entity) =>
+        private bool IncludeAlliedUnit(IEntity entity) =>
             entity.Owner != _owner.Id && _playerRoster.IsAllied(_owner.Id, entity.Owner);
 
         private int CountTeamPlatforms(Vector3 station)
@@ -901,7 +900,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             float stationReach = GetWeaponRange(station.Entity);
             for (int i = 0; i < _allyHumanShips.Count; i++)
             {
-                GameEntity human = _allyHumanShips[i];
+                IEntity human = _allyHumanShips[i];
                 AllySiegeEvidence shipEvidence = AllySiegeEvidence.None;
                 bool hasCombat = human.TryGetFacade(out IUnitCombatObserverFacade combat);
                 // L8 (2026-11-30 battle): an attack order counts only from a ship that sees the station's defense area
@@ -918,7 +917,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (hasCombat && combat.Target != null &&
                     IsStationSide(combat.Target, station, hullRadius, stationReach, out float targetDistance))
                 {
-                    GameEntity target = combat.Target;
+                    IEntity target = combat.Target;
                     bool structure = target == station.Entity || target.TryGetFacade(out IStructureKindFacade kind) &&
                         kind.Kind == StructureKind.DefendPlatform;
                     if (structure)
@@ -946,7 +945,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// The station itself, or a hostile unit of its owner's team inside its own or the station's weapon reach of the
         /// station hull (a platform or a defender).
         /// </summary>
-        private bool IsStationSide(GameEntity target, AiWorldSnapshot.Entry station, float hullRadius, float stationReach,
+        private bool IsStationSide(IEntity target, AiWorldSnapshot.Entry station, float hullRadius, float stationReach,
             out float distance)
         {
             distance = 0f;
@@ -966,7 +965,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             return distance <= hullRadius + Mathf.Max(stationReach, GetWeaponRange(target));
         }
 
-        private static float GetWeaponRange(GameEntity entity) =>
+        private static float GetWeaponRange(IEntity entity) =>
             entity.TryGetFacade(out IUnitCombatObserverFacade combat) ? combat.WeaponRange :
             entity.TryGetFacade(out IWeaponReachFacade reach) ? reach.WeaponRange : 0f;
 

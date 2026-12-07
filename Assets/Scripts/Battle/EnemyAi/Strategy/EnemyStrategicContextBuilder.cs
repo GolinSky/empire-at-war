@@ -18,7 +18,6 @@ using static EmpireAtWar.Battle.Navigation.FormationConversion;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using Unity.Profiling;
 #endif
@@ -129,7 +128,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyTargetFinder _targets;
         private readonly EnemyCapturePlanner _capture;
         private readonly HashSet<long> _stationThreats = new HashSet<long>();
-        private GameEntity _defendedAsset;
+        private IEntity _defendedAsset;
         private readonly List<AiWorldSnapshot.Entry> _teamAssets = new List<AiWorldSnapshot.Entry>();
         private readonly EnemyAdvantageSmoother _advantageSmoother = new EnemyAdvantageSmoother();
         public bool CaptureReservedByOtherGroup => _capture.CaptureReservedByOtherGroup;
@@ -199,7 +198,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             position = default;
             if (!_stationPressure.HasPressure ||
-                !_entityLocator.TryGetEntity(_stationPressure.StationId, out GameEntity station) ||
+                !_entityLocator.TryGetEntity(_stationPressure.StationId, out IEntity station) ||
                 station.Status.IsDestroyed)
             {
                 return false;
@@ -469,7 +468,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>Where this AI gathers: its primary station, else a station it still owns, else its home zone.</summary>
         public Vector3 GetHome(Vector3 fallback)
         {
-            GameEntity ownBase = FindOwnBase(fallback);
+            IEntity ownBase = FindOwnBase(fallback);
             return ownBase != null ? ownBase.GetFacade<IEntityTransformFacade>().Transform.position :
                 GetHomeWithoutStation(fallback);
         }
@@ -491,7 +490,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool TryBuildShipForce(IShipEntity ship, ForceComposition force)
         {
             force.Clear();
-            if (!_entityLocator.TryGetEntity(ship.EntityId, out GameEntity entity) ||
+            if (!_entityLocator.TryGetEntity(ship.EntityId, out IEntity entity) ||
                 entity.Status.IsDestroyed || !entity.Status.HasUnits)
             {
                 return false;
@@ -522,7 +521,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <see cref="ALLY_DEFENSE_IDLE_SECONDS"/> is released for <see cref="ALLY_DEFENSE_RELEASE_SECONDS"/>, so the
         /// normal decision (an assault as relief) runs.
         /// </remarks>
-        public TacticalMarker SelectAllyDefenseRequest(out GameEntity attacker) =>
+        public TacticalMarker SelectAllyDefenseRequest(out IEntity attacker) =>
             _teamRequests.SelectAllyDefenseRequest(out attacker);
 
         /// <summary>See <see cref="EnemyTeamRequestPlanner.IsAllyDefenseThreatLarger"/>.</summary>
@@ -649,7 +648,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _group.RateReachAt(own, ownValue, area, withStructures);
 
         /// <summary>W63 reach rating of this group at a hostile target, with the loss-exchange correction (W67).</summary>
-        private float RateAtTarget(GameEntity target, float tradeCorrection) => ClampAdvantage(tradeCorrection *
+        private float RateAtTarget(IEntity target, float tradeCorrection) => ClampAdvantage(tradeCorrection *
             RateReachAt(_group.OwnForce, _group.OwnForceValue, target.GetFacade<IEntityTransformFacade>().Transform.position, false));
 
         /// <summary>
@@ -695,7 +694,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _teamRequests.SelectAllyZoneStrike(planned, out reason);
 
         /// <summary>The main force joins a fight its human ally fights and the team wins (see the planner).</summary>
-        public TacticalMarker SelectHumanAllyPush(EnemyStrategicState planned, out string reason, out GameEntity target) =>
+        public TacticalMarker SelectHumanAllyPush(EnemyStrategicState planned, out string reason, out IEntity target) =>
             _teamRequests.SelectHumanAllyPush(planned, out reason, out target);
 
         /// <summary>W47 AllyCombined: ships of an allied player (not this one) can reach the area in the reach window.</summary>
@@ -729,7 +728,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _group.ReachExcluded.Clear();
             foreach (IShipEntity ship in ships)
             {
-                if (!_entityLocator.TryGetEntity(ship.EntityId, out GameEntity entity) || entity.Status.IsDestroyed ||
+                if (!_entityLocator.TryGetEntity(ship.EntityId, out IEntity entity) || entity.Status.IsDestroyed ||
                     !entity.Status.HasUnits)
                 {
                     continue;
@@ -752,7 +751,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             // S3 / S4: production has nothing left to spend on but the fleet; whether the fleet goes is its strength.
             bool spendsOnFleet = _faction.IsAtUnitCap || _faction.HasAssaultSurplus;
             EndGameSituation = spendsOnFleet && _faction.IsAtTopLevel;
-            GameEntity hostileBase = spendsOnFleet
+            IEntity hostileBase = spendsOnFleet
                 ? _targets.FindClosestEntity(SpaceStationRoles.IsPlayerBase, owner => owner == focusEnemy, origin) : null;
             PressSituation = hostileBase != null && !_fleetForce.IsEmpty &&
                 ClampAdvantage(GetTradeCorrection(focusEnemy, now) * RateReachAt(_fleetForce, fleetValue,
@@ -797,7 +796,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             float now = BattleClock.CurrentElapsed;
             _teamPicture.EnsureRefreshed(now);
             Vector3 origin = ToVector(CalculateFleetCenter(ships));
-            GameEntity ownBase = FindOwnBase(origin);
+            IEntity ownBase = FindOwnBase(origin);
             BuildBaseThreat(ownBase);
             // Allies are asked from the first station pressure on: stations fall too fast to wait until critical.
             if (ownBase != null && _stationPressure.HasPressure)
@@ -847,7 +846,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 for (int i = 0; i < ships.Count; i++)
                 {
                     IShipEntity ship = ships[i];
-                    if (_entityLocator.TryGetEntity(ship.EntityId, out GameEntity entity) &&
+                    if (_entityLocator.TryGetEntity(ship.EntityId, out IEntity entity) &&
                         !entity.Status.IsDestroyed)
                     {
                         _group.OwnShips.Add(ship);
@@ -872,7 +871,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     _group.OwnShipIds.Add(ship.EntityId);
                 }
 
-                if (!_entityLocator.TryGetEntity(ship.EntityId, out GameEntity shipEntity))
+                if (!_entityLocator.TryGetEntity(ship.EntityId, out IEntity shipEntity))
                 {
                     continue;
                 }
@@ -901,11 +900,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             _group.ShieldShare = groupDurability > 0f ? groupShields / groupDurability : 0f;
             Vector3 origin = ToVector(CalculateFleetCenter(ownShips));
-            GameEntity ownBase = FindOwnBase(origin);
+            IEntity ownBase = FindOwnBase(origin);
             Vector3 home = ownBase != null ? ownBase.GetFacade<IEntityTransformFacade>().Transform.position :
                 GetHomeWithoutStation(origin);
             // S6: a main force joins allied human ships fighting at a hostile station; own station pressure wins.
-            GameEntity allyAssaultStation = preferStrategicObjectives && !_stationPressure.HasPressure
+            IEntity allyAssaultStation = preferStrategicObjectives && !_stationPressure.HasPressure
                 ? _teamRequests.FindAllyAssaultStation(origin, BattleClock.CurrentElapsed) : null;
             PlayerId focusEnemy;
             if (allyAssaultStation == null)
@@ -917,14 +916,14 @@ namespace EmpireAtWar.Battle.EnemyAi
                 focusEnemy = allyAssaultStation.Owner;
                 _teamPicture.Cooperation.FocusEnemy = focusEnemy;
             }
-            GameEntity enemyBaseTarget = allyAssaultStation ??
+            IEntity enemyBaseTarget = allyAssaultStation ??
                 _targets.FindClosestEntity(SpaceStationRoles.IsPlayerBase, owner => owner == focusEnemy, origin);
             _group.StrategicCenter = enemyBaseTarget == null ? home :
                 (home + enemyBaseTarget.GetFacade<IEntityTransformFacade>().Transform.position) * 0.5f;
             float now = BattleClock.CurrentElapsed;
             _teamPicture.EnsureRefreshed(now);
             _targets.FleetTarget = _targets.FindClosestKnownShip(origin, now);
-            GameEntity enemyFleetTarget = _targets.FleetTarget;
+            IEntity enemyFleetTarget = _targets.FleetTarget;
             int focusTeamShipCount = _targets.CountKnownShips(focusEnemy, now);
             _hostileEconomyPressure = _group.GetHostileEconomyPressure(focusEnemy);
             int ownedCapturableZoneCount = _reinforcementZonesSystem.GetOwnedCapturableZoneCount(self);
@@ -944,7 +943,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             }
 #endif
-            GameEntity defenseTarget;
+            IEntity defenseTarget;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             using (BUILD_BASE_THREAT_MARKER.Auto())
             {
@@ -1190,7 +1189,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _targets.LocalThreat = _targets.FindLastStandTarget(origin, now) ?? _targets.LocalThreat;
             }
 
-            GameEntity assaultTarget = enemyBaseTarget == null ? null : _targets.FindAssaultTarget(enemyBaseTarget, origin, now);
+            IEntity assaultTarget = enemyBaseTarget == null ? null : _targets.FindAssaultTarget(enemyBaseTarget, origin, now);
             float strengthRatio = RateStrengthMark(ownShips, focusEnemy, now);
             // G3: only the main force is sent; an own station under pressure keeps the normal defense rules.
             bool mustSpend = preferStrategicObjectives && _faction.MustSpend && !_stationPressure.HasPressure;
@@ -1241,7 +1240,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _group.ResetLent();
             foreach (IShipEntity ship in ownShips)
             {
-                if (!_entityLocator.TryGetEntity(ship.EntityId, out GameEntity entity))
+                if (!_entityLocator.TryGetEntity(ship.EntityId, out IEntity entity))
                 {
                     continue;
                 }
@@ -1266,9 +1265,9 @@ namespace EmpireAtWar.Battle.EnemyAi
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             }
 #endif
-            GameEntity blockingFacility = null;
+            IEntity blockingFacility = null;
             if (captureObjective?.BlockingFacilityId is long facilityId &&
-                _entityLocator.TryGetEntity(facilityId, out GameEntity facility) && !facility.Status.IsDestroyed)
+                _entityLocator.TryGetEntity(facilityId, out IEntity facility) && !facility.Status.IsDestroyed)
             {
                 blockingFacility = facility;
             }
@@ -1314,7 +1313,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 RouteVia = _routeSafety.RouteVia,
                 IsZoneForce = AssignedZoneId != null,
                 LocalFocusQueue = _targets.LocalFocusQueue.Count == 0
-                    ? Array.Empty<GameEntity>() : new List<GameEntity>(_targets.LocalFocusQueue),
+                    ? Array.Empty<IEntity>() : new List<IEntity>(_targets.LocalFocusQueue),
                 ZoneStrikecraftTarget = AssignedZoneId != null && captureObjective != null
                     ? FindZoneStrikecraft(captureObjective.Position) : null,
                 AssaultTarget = assaultTarget,
@@ -1329,9 +1328,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// Zone macro for ships: the confidently known hostile squadron within <see cref="ZONE_STRIKECRAFT_RADIUS"/> of
         /// <paramref name="objective"/>, one whose target is a living team strikecraft first, else the nearest.
         /// </summary>
-        private GameEntity FindZoneStrikecraft(Vector3 objective)
+        private IEntity FindZoneStrikecraft(Vector3 objective)
         {
-            GameEntity best = null;
+            IEntity best = null;
             bool bestAttacksWings = false;
             float bestDistance = float.PositiveInfinity;
             foreach (HostileSighting sighting in _teamPicture.ConfidentSightings)
@@ -1343,7 +1342,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
                 float distance = EnemyZoneGeometry.PlanarDistance(ToVector(sighting.Position), objective);
                 if (distance > ZONE_STRIKECRAFT_RADIUS ||
-                    !_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity squadron) ||
+                    !_entityLocator.TryGetEntity(sighting.EntityId, out IEntity squadron) ||
                     squadron.Status.IsDestroyed)
                 {
                     continue;
@@ -1369,7 +1368,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// A carrier's strike value includes the launched squadrons still guarding it, at their current strength:
         /// guarding bombers attack whatever the carrier is ordered to attack.
         /// </summary>
-        private void AddEscortingAirWing(ForceComposition force, GameEntity carrier)
+        private void AddEscortingAirWing(ForceComposition force, IEntity carrier)
         {
             if (!carrier.TryGetFacade(out IHangarAirWingFacade airWing))
             {
@@ -1378,7 +1377,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             for (int i = 0; i < airWing.LaunchedCount; i++)
             {
-                if (!_entityLocator.TryGetEntity(airWing.GetLaunched(i).EntityId, out GameEntity squadron) ||
+                if (!_entityLocator.TryGetEntity(airWing.GetLaunched(i).EntityId, out IEntity squadron) ||
                     squadron.Status.IsDestroyed || !squadron.Status.HasUnits ||
                     squadron.GetFacade<IUnitOrderObserverFacade>().CurrentOrder != UnitOrderType.Guard)
                 {
@@ -1537,7 +1536,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             float own = 0f;
             for (int i = 0; i < ships.Count; i++)
             {
-                if (!_entityLocator.TryGetEntity(ships[i].EntityId, out GameEntity ship) ||
+                if (!_entityLocator.TryGetEntity(ships[i].EntityId, out IEntity ship) ||
                     !ship.TryGetFacade(out IUnitTypeFacade type))
                 {
                     continue;
@@ -1571,7 +1570,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// G3 scuttle: the first of <paramref name="ships"/> that <see cref="EnemyScuttleRule"/> allows to destroy, so its
         /// population lands a working ship; false when none.
         /// </summary>
-        public bool TryFindScuttleShip(IReadOnlyList<IShipEntity> ships, out GameEntity scuttled)
+        public bool TryFindScuttleShip(IReadOnlyList<IShipEntity> ships, out IEntity scuttled)
         {
             scuttled = null;
             bool populationNeeded = _stationPressure.HasPressure || _faction.ReserveReadyCapacity > 0;
@@ -1583,7 +1582,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             float now = BattleClock.CurrentElapsed;
             for (int i = 0; i < ships.Count; i++)
             {
-                if (!_entityLocator.TryGetEntity(ships[i].EntityId, out GameEntity ship) ||
+                if (!_entityLocator.TryGetEntity(ships[i].EntityId, out IEntity ship) ||
                     ship.Status.IsDestroyed || !ship.TryGetFacade(out IUnitTypeFacade type) ||
                     !type.UnitTypeId.IsShip ||
                     !_faction.ShipFactionData.TryGetValue(type.UnitTypeId.ShipType, out FactionData data))
@@ -1616,7 +1615,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             return false;
         }
 
-        private bool IsAloneAmongAllies(GameEntity ship, Vector3 position)
+        private bool IsAloneAmongAllies(IEntity ship, Vector3 position)
         {
             IReadOnlyList<AiWorldSnapshot.Entry> units = _worldSnapshot.LivingUnits;
             for (int i = 0; i < units.Count; i++)
@@ -1675,7 +1674,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         public void LeaveTeamAssault() => _teamRequests.LeaveTeamAssault();
 
-        private void UpdateRecovery(Vector3 origin, GameEntity ownBase, float now)
+        private void UpdateRecovery(Vector3 origin, IEntity ownBase, float now)
         {
             bool hasOwnStation = ownBase != null && ownBase.Owner == _owner.Id;
             bool inLocalFight = !_group.LocalThreatForce.IsEmpty;
@@ -1726,7 +1725,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 // Ships join the service before their entity is registered.
                 if (ship.Owner == owner &&
-                    _entityLocator.TryGetEntity(ship.EntityId, out GameEntity entity) &&
+                    _entityLocator.TryGetEntity(ship.EntityId, out IEntity entity) &&
                     !entity.Status.IsDestroyed)
                 {
                     _group.OwnShips.Add(ship);
@@ -1780,19 +1779,19 @@ namespace EmpireAtWar.Battle.EnemyAi
             return false;
         }
 
-        public GameEntity FindStrikeTarget(GameEntity previous) => _strike.FindStrikeTarget(previous);
+        public IEntity FindStrikeTarget(IEntity previous) => _strike.FindStrikeTarget(previous);
 
-        public UnitCombatProfile GetProfile(GameEntity unit) => _strike.GetProfile(unit);
+        public UnitCombatProfile GetProfile(IEntity unit) => _strike.GetProfile(unit);
 
-        public bool TryFindStrikeFallbackPoint(Vector3 origin, GameEntity target, float shipRadius, out Vector3 point,
+        public bool TryFindStrikeFallbackPoint(Vector3 origin, IEntity target, float shipRadius, out Vector3 point,
             out EnemyStrikeFallbackKind kind) =>
             _strike.TryFindStrikeFallbackPoint(origin, target, shipRadius, out point, out kind);
 
-        public bool CanTargetReach(GameEntity target, Vector3 point) => _strike.CanTargetReach(target, point);
+        public bool CanTargetReach(IEntity target, Vector3 point) => _strike.CanTargetReach(target, point);
 
-        public float GetHostileRepairPerSecond(GameEntity target) => _strike.GetHostileRepairPerSecond(target);
+        public float GetHostileRepairPerSecond(IEntity target) => _strike.GetHostileRepairPerSecond(target);
 
-        public bool IsUnderUnbeatableDefenses(GameEntity target, ForceComposition group) =>
+        public bool IsUnderUnbeatableDefenses(IEntity target, ForceComposition group) =>
             _strike.IsUnderUnbeatableDefenses(target, group);
 
         public bool IsRepairCovered(Vector3 point) => _strike.IsRepairCovered(point);
@@ -1827,11 +1826,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// Hostiles that threaten the team's other stations or the armed platforms around any team station count as
         /// well (W53); one of them is the defence target only while nothing threatens this station.
         /// </summary>
-        private GameEntity BuildBaseThreat(GameEntity ownBase)
+        private IEntity BuildBaseThreat(IEntity ownBase)
         {
             _stationThreats.Clear();
-            GameEntity target = null;
-            GameEntity kept = null;
+            IEntity target = null;
+            IEntity kept = null;
             int targetRank = int.MaxValue;
             int keptRank = int.MaxValue;
             float closest = float.MaxValue;
@@ -1850,7 +1849,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 {
                     if (!_playerRoster.IsHostile(_owner.Id, sighting.Owner) ||
                         _intel.GetConfidence(sighting, now) <= 0f ||
-                        !_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity hostile) ||
+                        !_entityLocator.TryGetEntity(sighting.EntityId, out IEntity hostile) ||
                         hostile.Status.IsDestroyed || !hostile.Status.HasUnits || hostile.IsCloaked() ||
                         !hostile.TryGetFacade(out IUnitCombatObserverFacade combat))
                     {
@@ -1898,8 +1897,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 target = kept;
             }
 
-            GameEntity stationTarget = target;
-            GameEntity assetTarget = AddTeamAssetThreats(ownBase, now, out GameEntity threatenedAsset);
+            IEntity stationTarget = target;
+            IEntity assetTarget = AddTeamAssetThreats(ownBase, now, out IEntity threatenedAsset);
             target ??= assetTarget;
             // Battle 20261206_193905: with only an ally's station under attack, the defense held four points around the
             // untouched own station 3,200 away and flipped with the ally answer. It now defends the threatened asset.
@@ -1932,7 +1931,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// threatens with a ship, else a ship attacking an asset, then the nearest ship, then the nearest wing.
         /// </summary>
         /// <param name="threatenedAsset">The asset nearest the returned hostile; null with no target.</param>
-        private GameEntity AddTeamAssetThreats(GameEntity ownBase, float now, out GameEntity threatenedAsset)
+        private IEntity AddTeamAssetThreats(IEntity ownBase, float now, out IEntity threatenedAsset)
         {
             threatenedAsset = null;
             _teamAssets.Clear();
@@ -1964,17 +1963,17 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return null;
             }
 
-            GameEntity target = null;
-            GameEntity kept = null;
-            GameEntity targetAsset = null;
-            GameEntity keptAsset = null;
+            IEntity target = null;
+            IEntity kept = null;
+            IEntity targetAsset = null;
+            IEntity keptAsset = null;
             int targetRank = int.MaxValue;
             int keptRank = int.MaxValue;
             float closest = float.MaxValue;
             foreach (HostileSighting sighting in _intel.Sightings)
             {
                 if (!_playerRoster.IsHostile(_owner.Id, sighting.Owner) || _intel.GetConfidence(sighting, now) <= 0f ||
-                    !_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity hostile) ||
+                    !_entityLocator.TryGetEntity(sighting.EntityId, out IEntity hostile) ||
                     hostile.Status.IsDestroyed || !hostile.Status.HasUnits || hostile.IsCloaked() ||
                     !_vision.IsVisible(_owner.Id, hostile) ||
                     !hostile.TryGetFacade(out IUnitCombatObserverFacade combat))
@@ -1987,7 +1986,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 bool threatens = false;
                 bool attacking = false;
                 float nearest = float.MaxValue;
-                GameEntity nearestAsset = null;
+                IEntity nearestAsset = null;
                 foreach (AiWorldSnapshot.Entry asset in _teamAssets)
                 {
                     float assetRadius = asset.Entity.TryGetFacade(out INavigationFootprintFacade footprint)
@@ -2053,7 +2052,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// Recent station damage proves its source exists: hostile units now attacking the station are reported to
         /// the team intel even when no scout or radar currently sees them.
         /// </summary>
-        private void RevealStationAttackers(GameEntity ownBase, float now)
+        private void RevealStationAttackers(IEntity ownBase, float now)
         {
             IReadOnlyList<AiWorldSnapshot.Entry> units = _worldSnapshot.LivingUnits;
             for (int i = 0; i < units.Count; i++)
@@ -2075,12 +2074,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         private long _defenseTargetId;
         private const float STATION_DAMAGED_FRACTION = 0.98f;
 
-        private GameEntity FindOwnBase(Vector3 origin)
+        private IEntity FindOwnBase(Vector3 origin)
         {
             PlayerId productionHost = _productionAccess.ProductionHost;
             // A station already under pressure stays tracked until it is quiet or lost; the tracker resets per station.
-            GameEntity tracked = null;
-            GameEntity mostDamaged = null;
+            IEntity tracked = null;
+            IEntity mostDamaged = null;
             float lowestFraction = STATION_DAMAGED_FRACTION;
             IReadOnlyList<AiWorldSnapshot.Entry> all = _worldSnapshot.AllLiving;
             for (int i = 0; i < all.Count; i++)
@@ -2116,7 +2115,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             return mostDamaged ?? _targets.FindClosestEntity(IsPrimaryStation, owner => owner == productionHost, origin);
         }
 
-        private static bool IsPrimaryStation(GameEntity entity) =>
+        private static bool IsPrimaryStation(IEntity entity) =>
             entity.IsPlayerBase() && !entity.TryGetFacade(out ISecondStationFacade _);
 
         internal static bool CanThreatenStation(float distance, float stationRadius, float hostileRadius, float weaponRange)

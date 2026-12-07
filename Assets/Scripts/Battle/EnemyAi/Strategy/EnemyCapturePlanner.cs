@@ -9,7 +9,6 @@ using EmpireAtWar.Battle.Vision;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {
@@ -568,7 +567,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>The facility is a working hostile repairer with another hostile armed structure inside its radius.</summary>
         private bool IsRepairerCoveringHostileStructure(long facilityId)
         {
-            if (!_entityLocator.TryGetEntity(facilityId, out GameEntity facility) ||
+            if (!_entityLocator.TryGetEntity(facilityId, out IEntity facility) ||
                 !facility.TryGetFacade(out IRepairSourceFacade repairer) || !repairer.CanRepair)
             {
                 return false;

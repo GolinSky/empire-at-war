@@ -6,7 +6,6 @@ using static EmpireAtWar.Battle.Navigation.FormationConversion;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {
@@ -24,7 +23,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly IVisionService _vision;
         private readonly HostileIntelModel _intel;
         // ForceCompositionBuilder consumes this predicate synchronously.
-        private readonly Predicate<GameEntity> _includeNearbyOwn;
+        private readonly Predicate<IEntity> _includeNearbyOwn;
         private Vector3 _nearbyCenter;
         private float _nearbyRadiusSquared;
 
@@ -128,7 +127,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
         }
 
-        private bool IncludeNearbyOwn(GameEntity entity)
+        private bool IncludeNearbyOwn(IEntity entity)
         {
             if (!_playerRoster.IsAllied(_owner.Id, entity.Owner))
             {

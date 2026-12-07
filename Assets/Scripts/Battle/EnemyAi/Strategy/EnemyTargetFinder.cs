@@ -12,7 +12,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
-using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {
@@ -60,10 +59,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyTargetCommitment _lastStandCommitment = new EnemyTargetCommitment();
         private readonly EnemyTargetCommitment _assaultCommitment = new EnemyTargetCommitment();
         // The ship last picked by FindLastStandTarget / FindAssaultTarget, kept by its commitment.
-        private GameEntity _lastStandShip;
+        private IEntity _lastStandShip;
         private long _localSwitchId;
         private float _localSwitchAt;
-        private GameEntity _assaultShip;
+        private IEntity _assaultShip;
 
         public EnemyTargetFinder(PlayerSlot owner, IPlayerRoster playerRoster, AiWorldSnapshot worldSnapshot,
             TeamAiPicture teamPicture, HostileIntelModel intel, IVisionService vision, IEntityLocator entityLocator,
@@ -84,20 +83,20 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         // Targets stay picked while still valid: a new pick re-orders every committed ship, and each order makes
         // the ship's weapons re-sort their candidates.
-        internal GameEntity LocalThreat { get; set; }
+        internal IEntity LocalThreat { get; set; }
 
         /// <summary>
         /// Multi-target focus fire (user 2026-12-07): the next visible hostile ships of the last
         /// <see cref="FindLocalThreat"/> in pick order (distance² ÷ priority²), the picked one left out; at most
         /// <see cref="LOCAL_FOCUS_QUEUE"/>.
         /// </summary>
-        internal IReadOnlyList<GameEntity> LocalFocusQueue => _focusQueue;
+        internal IReadOnlyList<IEntity> LocalFocusQueue => _focusQueue;
 
         internal const int LOCAL_FOCUS_QUEUE = 4;
-        private readonly List<GameEntity> _focusQueue = new List<GameEntity>();
-        private readonly List<(GameEntity Entity, float Score)> _focusCandidates = new List<(GameEntity, float)>();
-        internal GameEntity RaidTarget { get; set; }
-        internal GameEntity FleetTarget { get; set; }
+        private readonly List<IEntity> _focusQueue = new List<IEntity>();
+        private readonly List<(IEntity Entity, float Score)> _focusCandidates = new List<(IEntity, float)>();
+        internal IEntity RaidTarget { get; set; }
+        internal IEntity FleetTarget { get; set; }
 
         /// <summary>Cached <see cref="IsNearHostileBase"/> for the zone collector.</summary>
         internal Func<Vector3, bool> IsNearHostileBaseCheck { get; }
@@ -106,9 +105,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// The closest visible hostile within <see cref="LOCAL_ENGAGEMENT_RADIUS"/>; ships win over squadrons.
         /// The previous pick stays while visible in range and no ship replaces a squadron pick.
         /// </summary>
-        internal GameEntity FindLocalThreat(Vector3 origin, float now)
+        internal IEntity FindLocalThreat(Vector3 origin, float now)
         {
-            GameEntity closest = null;
+            IEntity closest = null;
             bool closestIsShip = false;
             bool keepsPrevious = false;
             bool previousIsShip = false;
@@ -155,7 +154,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     float priority = GetLocalPriority(sighting);
                     score /= priority * priority;
                 }
-                if (!_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity entity) ||
+                if (!_entityLocator.TryGetEntity(sighting.EntityId, out IEntity entity) ||
                     entity.Status.IsDestroyed || !entity.Status.HasUnits || entity.IsCloaked() ||
                     !_vision.IsVisible(_owner.Id, entity))
                 {
@@ -199,7 +198,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             // re-sent the whole group 68 / 75 times per battle).
             bool squadronHeld = keepsPrevious && !previousIsShip && closestIsShip &&
                                 now - _localSwitchAt < EnemyTargetCommitment.MIN_TARGET_SECONDS;
-            GameEntity picked = keepsPrevious && (previousIsShip || !closestIsShip || squadronHeld) ? LocalThreat : closest;
+            IEntity picked = keepsPrevious && (previousIsShip || !closestIsShip || squadronHeld) ? LocalThreat : closest;
             if (keepsPrevious && picked != LocalThreat)
             {
                 previousDrop = "shipOverSquadron";
@@ -207,7 +206,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             _focusCandidates.Sort((left, right) => left.Score.CompareTo(right.Score));
             _focusQueue.Clear();
-            foreach ((GameEntity entity, float _) in _focusCandidates)
+            foreach ((IEntity entity, float _) in _focusCandidates)
             {
                 if (_focusQueue.Count >= LOCAL_FOCUS_QUEUE)
                 {
@@ -226,7 +225,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         // Spectator battle 20261205_182225: strike targets still switched early (59–285 per AI) as whole groups; the
         // per-ship rows cannot tell a target that left vision from a better pick. One objectiveSwitch domain=local row
         // per change of the group's local target, with why the old one was dropped.
-        private void RecordLocalSwitch(GameEntity picked, string previousDrop, float now)
+        private void RecordLocalSwitch(IEntity picked, string previousDrop, float now)
         {
             long pickedId = picked == null ? 0L : picked.Id;
             if (pickedId == _localSwitchId)
@@ -244,9 +243,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             _localSwitchAt = now;
         }
 
-        internal GameEntity FindLastStandTarget(Vector3 origin, float now)
+        internal IEntity FindLastStandTarget(Vector3 origin, float now)
         {
-            GameEntity weakest = null;
+            IEntity weakest = null;
             float durability = float.PositiveInfinity;
             float previousDurability = 0f;
             string previousInvalid = _lastStandShip == null ? "none" : "removed";
@@ -255,7 +254,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (!sighting.UnitTypeId.IsShip || !_playerRoster.IsHostile(_owner.Id, sighting.Owner) ||
                     _intel.GetConfidence(sighting, now) <= 0f ||
                     EnemyZoneGeometry.PlanarDistance(origin, ToVector(sighting.Position)) > LOCAL_ENGAGEMENT_RADIUS ||
-                    !_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity entity) ||
+                    !_entityLocator.TryGetEntity(sighting.EntityId, out IEntity entity) ||
                     entity.Status.IsDestroyed || entity.IsCloaked() || !_vision.IsVisible(_owner.Id, entity))
                 {
                     continue;
@@ -291,7 +290,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return _lastStandShip;
             }
 
-            GameEntity mine = null;
+            IEntity mine = null;
             float distance = LOCAL_ENGAGEMENT_RADIUS;
             foreach (AiWorldSnapshot.Entry entry in _worldSnapshot.RaidStructures)
             {
@@ -317,10 +316,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// The closest visible hostile structure (not a base), with no known hostile ship within
         /// <see cref="LOCAL_ENGAGEMENT_RADIUS"/> of it.
         /// </summary>
-        internal GameEntity FindRaidTarget(Vector3 origin, float now)
+        internal IEntity FindRaidTarget(Vector3 origin, float now)
         {
             _teamPicture.EnsureRefreshed(now);
-            GameEntity closest = null;
+            IEntity closest = null;
             bool closestIsMine = false;
             float closestDistance = float.MaxValue;
             float previousDistance = 0f;
@@ -414,8 +413,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// distances (smaller is better); <see cref="EnemyTargetCommitment"/> takes utilities, so they are negated.
         /// <paramref name="currentInvalid"/> is null while <paramref name="current"/> may be kept.
         /// </summary>
-        private GameEntity Commit(string domain, EnemyTargetCommitment commitment, GameEntity candidate,
-            float candidateCost, GameEntity current, float currentCost, string currentInvalid, float now)
+        private IEntity Commit(string domain, EnemyTargetCommitment commitment, IEntity candidate,
+            float candidateCost, IEntity current, float currentCost, string currentInvalid, float now)
         {
             string currentId = current == null ? null : current.Id.ToString(CultureInfo.InvariantCulture);
             string selected = commitment.Select(
@@ -437,14 +436,14 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal PlayerId FindFocusEnemy(Vector3 home)
         {
             PlayerId self = _owner.Id;
-            GameEntity closestStation = FindClosestEntity(SpaceStationRoles.IsPlayerBase,
+            IEntity closestStation = FindClosestEntity(SpaceStationRoles.IsPlayerBase,
                 owner => _playerRoster.IsHostile(self, owner),
                 home);
             PlayerId focus;
             if (closestStation == null)
             {
                 // Not FindClosestKnownShip: this read from home must not move the hunt commitment.
-                GameEntity closestShip = ScanKnownShips(home, BattleClock.CurrentElapsed, out _, out _,
+                IEntity closestShip = ScanKnownShips(home, BattleClock.CurrentElapsed, out _, out _,
                     out string fleetTargetInvalid);
                 if (fleetTargetInvalid == null)
                 {
@@ -474,9 +473,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// The nearest visible, safe known ship through <see cref="EnemyTargetCommitment"/> (P1, 2026-12-05): a valid
         /// <see cref="FleetTarget"/> stays for the minimum time and yields only past the switch margin.
         /// </summary>
-        internal GameEntity FindClosestKnownShip(Vector3 origin, float now)
+        internal IEntity FindClosestKnownShip(Vector3 origin, float now)
         {
-            GameEntity closest = ScanKnownShips(origin, now, out float closestCost, out float previousCost,
+            IEntity closest = ScanKnownShips(origin, now, out float closestCost, out float previousCost,
                 out string previousInvalid);
             // P3 (review 2026-12-06): a hunted ship of the largest known fleet that left vision is followed to the
             // fleet's last known center (HuntPoint), not swapped for another visible ship (invalid:notVisible
@@ -490,7 +489,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>The ship's last sighting stands in the remembered (out-of-vision) largest fleet.</summary>
-        private bool IsInRememberedFleet(GameEntity ship, float now)
+        private bool IsInRememberedFleet(IEntity ship, float now)
         {
             if (!TryGetRememberedFleet(now, out HostileArmada fleet, out _))
             {
@@ -526,11 +525,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <paramref name="previousInvalid"/> is null while <see cref="FleetTarget"/> is visible and ion-safe,
         /// else why it is not.
         /// </summary>
-        private GameEntity ScanKnownShips(Vector3 origin, float now, out float closestCost, out float previousCost,
+        private IEntity ScanKnownShips(Vector3 origin, float now, out float closestCost, out float previousCost,
             out string previousInvalid)
         {
             _teamPicture.EnsureRefreshed(now);
-            GameEntity closest = null;
+            IEntity closest = null;
             closestCost = float.MaxValue;
             previousCost = 0f;
             previousInvalid = FleetTarget == null ? "none" : null;
@@ -539,7 +538,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (!sighting.UnitTypeId.IsShip ||
                     _intel.GetConfidence(sighting, now) <= 0f ||
-                    !_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity entity))
+                    !_entityLocator.TryGetEntity(sighting.EntityId, out IEntity entity))
                 {
                     continue;
                 }
@@ -574,7 +573,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             if (FleetTarget != null && !previousSeen)
             {
-                previousInvalid = _entityLocator.TryGetEntity(FleetTarget.Id, out GameEntity live) &&
+                previousInvalid = _entityLocator.TryGetEntity(FleetTarget.Id, out IEntity live) &&
                     ReferenceEquals(live, FleetTarget) ? "noIntel" : "removed";
             }
 
@@ -604,7 +603,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// known hostile ship inside <see cref="BASE_EXCLUSION_MARGIN"/> of <paramref name="station"/> nearest the fleet,
         /// else the visible armed platform there nearest the fleet, else the station.
         /// </summary>
-        internal GameEntity FindAssaultTarget(GameEntity station, Vector3 origin, float now)
+        internal IEntity FindAssaultTarget(IEntity station, Vector3 origin, float now)
         {
             Vector3 stationPosition = station.GetFacade<IEntityTransformFacade>().Transform.position;
             // N2: only a fight on the way: a threat farther from the station than the fleet pinned an ally
@@ -617,7 +616,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return LocalThreat;
             }
 
-            GameEntity best = null;
+            IEntity best = null;
             float bestDistance = float.PositiveInfinity;
             float previousDistance = 0f;
             string previousInvalid = _assaultShip == null ? "none" : "removed";
@@ -627,7 +626,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (!sighting.UnitTypeId.IsShip || !_playerRoster.IsHostile(_owner.Id, sighting.Owner) ||
                     EnemyZoneGeometry.PlanarDistance(position, stationPosition) > BASE_EXCLUSION_MARGIN ||
                     _intel.GetConfidence(sighting, now) <= 0f ||
-                    !_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity entity) ||
+                    !_entityLocator.TryGetEntity(sighting.EntityId, out IEntity entity) ||
                     entity.Status.IsDestroyed || entity.IsCloaked())
                 {
                     continue;
@@ -682,9 +681,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>The known, visible hostile ship within <see cref="LOCAL_ENGAGEMENT_RADIUS"/> of the station nearest it.</summary>
-        internal GameEntity FindStationAttacker(Vector3 station, float now, out float distance)
+        internal IEntity FindStationAttacker(Vector3 station, float now, out float distance)
         {
-            GameEntity nearest = null;
+            IEntity nearest = null;
             distance = float.PositiveInfinity;
             foreach (HostileSighting sighting in _intel.Sightings)
             {
@@ -696,7 +695,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
                 float candidate = EnemyZoneGeometry.PlanarDistance(station, ToVector(sighting.Position));
                 if (candidate > LOCAL_ENGAGEMENT_RADIUS || candidate >= distance ||
-                    !_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity entity) ||
+                    !_entityLocator.TryGetEntity(sighting.EntityId, out IEntity entity) ||
                     entity.Status.IsDestroyed || entity.IsCloaked() || !_vision.IsVisible(_owner.Id, entity))
                 {
                     continue;
@@ -724,9 +723,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             return false;
         }
 
-        internal GameEntity FindClosestEntity(Predicate<GameEntity> hasRole, Predicate<PlayerId> includeOwner, Vector3 origin)
+        internal IEntity FindClosestEntity(Predicate<IEntity> hasRole, Predicate<PlayerId> includeOwner, Vector3 origin)
         {
-            GameEntity closest = null;
+            IEntity closest = null;
             float closestDistance = float.MaxValue;
             IReadOnlyList<AiWorldSnapshot.Entry> all = _worldSnapshot.AllLiving;
             for (int i = 0; i < all.Count; i++)
@@ -929,7 +928,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     continue;
                 }
 
-                if (_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity entity) &&
+                if (_entityLocator.TryGetEntity(sighting.EntityId, out IEntity entity) &&
                     _vision.IsVisible(_owner.Id, entity))
                 {
                     // Seen again: the normal hunt takes it; a fleet dropped as empty counts again.
