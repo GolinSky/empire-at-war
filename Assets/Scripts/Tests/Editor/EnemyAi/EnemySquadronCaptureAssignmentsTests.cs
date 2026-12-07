@@ -282,6 +282,29 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+
+        // Zone macro (user 2026-12-07): wings arriving in a zone take the mining spot nearest them.
+        [Test]
+        public void AssignInZone_WingsInTheZoneTakeTheMiningSpotNearestThem()
+        {
+            var assignments = new EnemySquadronCaptureAssignments();
+            Vector3 home = new Vector3(-2000f, 0f, 0f);
+            Vector3 homeSideSpot = new Vector3(-270f, 0f, 0f);
+            Vector3 farSpot = new Vector3(270f, 0f, 0f);
+            assignments.AddMiningSpot(homeSideSpot, MINE_RADIUS);
+            assignments.AddMiningSpot(farSpot, MINE_RADIUS);
+            assignments.AddTarget(homeSideSpot, isMine: true);
+            assignments.AddTarget(farSpot, isMine: true);
+            assignments.RateTargets((target, defenders) => { });
+            var wings = new ISquadronFacade[] { new Squadron(new Vector3(300f, 0f, 50f)) };
+
+            assignments.BeginAssignment();
+            assignments.AssignInZone(wings, Vector3.zero, 1000f, home, AddWing);
+
+            Assert.That(assignments.TryGetTarget(wings[0], out Vector3 target), Is.True);
+            Assert.That(target, Is.EqualTo(farSpot));
+        }
+
         [Test]
         public void AssignInZone_OwnedMineSpotStillTakesThePadsInItsReach()
         {

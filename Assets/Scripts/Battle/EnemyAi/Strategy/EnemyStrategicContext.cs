@@ -53,6 +53,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>The group was sent to one zone by the allocator, which already sized it: it commits every ship.</summary>
         public bool IsZoneForce { get; set; }
         /// <summary>
+        /// Zone macro for ships (user 2026-12-07): the known hostile squadron near a zone force's capture objective
+        /// its anti-strikecraft escorts attack, one attacking team strikecraft first, else the nearest; null when none.
+        /// </summary>
+        public GameEntity ZoneStrikecraftTarget { get; set; }
+        /// <summary>
         /// What an assault attacks now (S1a, S1b): a hostile ship fighting near the fleet (on the way or at the base),
         /// else a known hostile ship at the base, else a visible armed platform there, else the station itself.
         /// </summary>

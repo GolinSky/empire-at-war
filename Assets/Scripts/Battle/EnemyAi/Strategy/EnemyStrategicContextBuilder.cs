@@ -85,6 +85,8 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>Hostiles this close to the fleet center can engage it soon: twice the common ship weapon range (500).</summary>
         internal const float LOCAL_ENGAGEMENT_RADIUS = 1000f;
+        /// <summary>Reach around a zone force's capture objective in which its anti-strikecraft escorts hunt squadrons.</summary>
+        internal const float ZONE_STRIKECRAFT_RADIUS = 1200f;
         /// <summary>
         /// P1c F-a (user 2026-12-05): a running local fight counts every known hostile within this radius, and a group
         /// death this close re-rates it (F-b); the local target stays while inside it.
@@ -1139,12 +1141,42 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 RouteVia = _routeSafety.RouteVia,
                 IsZoneForce = AssignedZoneId != null,
+                ZoneStrikecraftTarget = AssignedZoneId != null && captureObjective != null
+                    ? FindZoneStrikecraft(captureObjective.Position) : null,
                 AssaultTarget = assaultTarget,
                 HuntPoint = huntPoint,
                 AssaultGate = AssaultGate,
                 LocalOrigin = LocalOriginSource,
                 DefendedAsset = _defendedAsset
             };
+        }
+
+        /// <summary>
+        /// Zone macro for ships: the confidently known hostile squadron within <see cref="ZONE_STRIKECRAFT_RADIUS"/> of
+        /// <paramref name="objective"/>, one whose target is a living team strikecraft first, else the nearest.
+        /// </summary>
+        private GameEntity FindZoneStrikecraft(Vector3 objective)
+        {
+            GameEntity best = null;
+            bool bestAttacksWings = false;
+            float bestDistance = float.PositiveInfinity;
+            foreach (HostileSighting sighting in _teamPicture.ConfidentSightings)
+            {
+                if (!sighting.UnitTypeId.IsSquadron || !_playerRoster.IsHostile(_owner.Id, sighting.Owner)) continue;
+                float distance = EnemyZoneGeometry.PlanarDistance(ToVector(sighting.Position), objective);
+                if (distance > ZONE_STRIKECRAFT_RADIUS ||
+                    !_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity squadron) ||
+                    squadron.Status.IsDestroyed) continue;
+                bool attacksWings = squadron.TryGetFacade(out IUnitCombatObserverFacade combat) &&
+                    combat.Target != null && !combat.Target.Status.IsDestroyed &&
+                    combat.Target.Status.ShipClass.IsStrikecraft() && _playerRoster.IsAllied(_owner.Id, combat.Target.Owner);
+                if (best != null && (bestAttacksWings && !attacksWings ||
+                                     bestAttacksWings == attacksWings && distance >= bestDistance)) continue;
+                best = squadron;
+                bestAttacksWings = attacksWings;
+                bestDistance = distance;
+            }
+            return best;
         }
 
         /// <summary>

@@ -223,7 +223,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// Assigns one wing group inside its zone. The group lands on a mining spot that still has something to take
-        /// (its mine or a satellite pad in reach), base-side first; a group of <see cref="SPLIT_GROUP_WINGS"/> or more
+        /// (its mine or a satellite pad in reach), nearest the group's wings first; a group of <see cref="SPLIT_GROUP_WINGS"/> or more
         /// splits in half over the two best spots. An uncontested spot is held from inside its circle; a contested
         /// one is fought for when the wings at least match its defenders, else the next spot is tried. With no spot
         /// left the wings take the remaining site nearest home (free first, else they fight for it) and, with nothing
@@ -237,11 +237,15 @@ namespace EmpireAtWar.Battle.EnemyAi
             Action<ISquadronFacade, ForceComposition> addWing, bool spread = false)
         {
             if (wings.Count == 0) return;
-            _zoneHome = home;
+            // Zone macro (user 2026-12-07): wings arriving in a zone take the mining spots nearest them first.
+            Vector3 arrival = Vector3.zero;
+            foreach (ISquadronFacade wing in wings) arrival += wing.WorldPosition;
+            _zoneHome = arrival / wings.Count;
             _zoneSpots.Clear();
             foreach (Vector3 spot in _spots.Keys)
                 if (EnemyZoneGeometry.PlanarDistanceSquared(spot, center) <= reach * reach && HasWorkAt(spot)) _zoneSpots.Add(spot);
             _zoneSpots.Sort(_compareByHome);
+            _zoneHome = home;
             _zoneSites.Clear();
             foreach (Vector3 target in _targets.Keys)
                 if (EnemyZoneGeometry.PlanarDistanceSquared(target, center) <= reach * reach) _zoneSites.Add(target);

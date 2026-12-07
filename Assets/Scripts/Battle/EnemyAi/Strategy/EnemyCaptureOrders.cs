@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Orders;
 using UnityEngine;
@@ -112,8 +113,21 @@ namespace EmpireAtWar.Battle.EnemyAi
                     approachPoint = _captureTarget + fromPad.normalized * radius * PAD_ENTRY_FRACTION;
             }
             int escortIndex = 0;
+            GameEntity prey = context.ZoneStrikecraftTarget;
             foreach (IShipEntity ship in _memory.Body)
             {
+                // Zone macro (user 2026-12-07): anti-strikecraft corvettes and frigates take the zone's hostile
+                // squadrons first, those attacking own wings before the rest; the other ships capture.
+                GameEntity receiver = context.Receivers[ship];
+                if (prey != null && receiver.TryGetFacade(out IAbilityCasterFacade caster) && caster.PicksStrikecraft)
+                {
+                    if (ship.CurrentOrder != UnitOrderType.Attack ||
+                        receiver.GetFacade<IUnitOrderObserverFacade>().AttackTarget != prey)
+                        using (ShipOrderTelemetry.Detail("path=zoneHunt"))
+                            _unitOrderService.IssueAttack(new[] { receiver }, prey);
+                    _memory.CaptureEscortPoints.Remove(ship);
+                    continue;
+                }
                 Vector3 capturePoint = approachPoint;
                 bool fits = context.IsDefensePointClear(capturePoint, ship.NavigationRadius);
                 for (int sample = 0; !fits && sample < 4; sample++)
