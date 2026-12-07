@@ -1,5 +1,6 @@
 using System;
 using EmpireAtWar.Battle.Economy;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 using UnityEngine;
@@ -7,8 +8,8 @@ using UnityEngine;
 namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
-    /// <see cref="EnemyProductionStrategy"/>'s purchase telemetry: rows for units bought outside the main choice, the unit
-    /// being saved for and since when, and the N5 cap-spend row.
+    /// <see cref="EnemyProductionStrategy"/>'s purchase telemetry: the purchase row of the main choice and of units bought
+    /// outside it, the unit being saved for and since when, the N5 cap-spend row, fitting-ship and production-wait rows.
     /// </summary>
     internal sealed class EnemyPurchaseRecorder
     {
@@ -35,9 +36,6 @@ namespace EmpireAtWar.Battle.EnemyAi
             _stationPressure = stationPressure;
             _owner = owner;
         }
-
-        /// <summary>The unit being saved for; empty when none.</summary>
-        internal string SavingUnit => _savingUnit;
 
         internal void TrackSaving(string unit)
         {
@@ -83,5 +81,33 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "capSpend",
                 FormattableString.Invariant($"{key};money={_economyModel.Money:F0}"));
         }
+
+        /// <summary>The purchase row of the main choice.</summary>
+        internal void RecordPurchase(EnemyProductionCategory category, bool counter, UnitRequest request, float etaSeconds) =>
+            EnemyAiTelemetry.RecordPurchase(_owner.Id, _owner.Faction, _stateProvider.CurrentState, category,
+                counter, request.Id, request.FactionData.Price, _economyModel.Money,
+                _stationPressure.IsStationCritical,
+                etaSeconds,
+                _stationPressure.EstimatedTimeToLossSeconds,
+                _savingUnit, GetSavingForSeconds());
+
+        /// <summary>A cheaper ship that fits the free capacity is bought instead of the saved-for choice.</summary>
+        internal void RecordFittingShip(ShipType unit, int cost, UnitTypeId savedFor, int savingCost) =>
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "fittingShip",
+                FormattableString.Invariant(
+                    $"unit={unit};cost={cost};savingFor={savedFor};savingCost={savingCost};money={_economyModel.Money:F1}"));
+
+        /// <summary>The station is about to fall and no combat unit can be bought.</summary>
+        internal void RecordCriticalWait() =>
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "production-wait",
+                FormattableString.Invariant($"critical=True;etaSeconds=Infinity;timeToLoss={_stationPressure.EstimatedTimeToLossSeconds:F1};") +
+                "reason=no affordable combat unit can arrive before station loss");
+
+        /// <summary>The chosen ship cannot be built yet: money (saving) or capacity.</summary>
+        internal void RecordShipWait(UnitTypeId combatChoice, int capacity, int capacityLimit, int live, int maxLive,
+            FactionData shipChoice, float etaSeconds, float savingForSeconds, bool choiceFits, string bestFit,
+            string waitReason) =>
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "production-wait",
+                FormattableString.Invariant($"unit={combatChoice};capacity={capacity}/{capacityLimit};live={live}/{maxLive};required={shipChoice.UnitCapacity};cost={shipChoice.Price};money={_economyModel.Money:F1};critical={_stationPressure.IsStationCritical};criticalCause={_stationPressure.CriticalCause};etaSeconds={etaSeconds:F1};timeToLoss={_stationPressure.EstimatedTimeToLossSeconds:F1};saving={_savingUnit};savingFor={savingForSeconds:F1};fits={choiceFits};bestFit={bestFit};reason={waitReason}"));
     }
 }

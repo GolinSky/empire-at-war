@@ -308,9 +308,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 UnitTypeId savedFor = hasPick ? pickId : hasShip
                     ? UnitTypeId.Ship(ship.Key) : UnitTypeId.Squadron(squadron.Key);
-                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "fittingShip",
-                    FormattableString.Invariant(
-                        $"unit={fitting.Key};cost={fitting.Value.Price};savingFor={savedFor};savingCost={shipChoice.Price};money={_economyModel.Money:F1}"));
+                _recorder.RecordFittingShip(fitting.Key, fitting.Value.Price, savedFor, shipChoice.Price);
                 ship = fitting;
                 hasShip = true;
                 hasPick = false;
@@ -360,9 +358,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 ? UnitTypeId.Ship(ship.Key) : UnitTypeId.Squadron(squadron.Key);
             if (_stationPressure.IsStationCritical && !hasShipOption)
             {
-                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "production-wait",
-                    FormattableString.Invariant($"critical=True;etaSeconds=Infinity;timeToLoss={_stationPressure.EstimatedTimeToLossSeconds:F1};") +
-                    "reason=no affordable combat unit can arrive before station loss");
+                _recorder.RecordCriticalWait();
             }
             if (shipBlockedByCapacity)
             {
@@ -388,8 +384,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                     _ships.TrySelectShip(shipCount, _capacityBlocked, out KeyValuePair<ShipType, FactionData> bestFitShip,
                         requireAffordable: true)
                     ? bestFitShip.Key.ToString() : "none";
-                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "production-wait",
-                    FormattableString.Invariant($"unit={combatChoice};capacity={_unitLimitModel.CurrentUnitCapacity}/{_rules.PurchaseCapacityLimit};live={_unitLimitModel.DeployedUnitCapacity}/{_reinforcementData.MaxUnitCapacity};required={shipChoice.UnitCapacity};cost={shipChoice.Price};money={_economyModel.Money:F1};critical={_stationPressure.IsStationCritical};criticalCause={_stationPressure.CriticalCause};etaSeconds={_ships.GetArrivalSeconds(combatChoice, shipChoice):F1};timeToLoss={_stationPressure.EstimatedTimeToLossSeconds:F1};saving={_recorder.SavingUnit};savingFor={savingForSeconds:F1};fits={choiceFits};bestFit={bestFit};reason={waitReason}"));
+                _recorder.RecordShipWait(combatChoice, _unitLimitModel.CurrentUnitCapacity, _rules.PurchaseCapacityLimit,
+                    _unitLimitModel.DeployedUnitCapacity, _reinforcementData.MaxUnitCapacity, shipChoice,
+                    _ships.GetArrivalSeconds(combatChoice, shipChoice), savingForSeconds, choiceFits, bestFit, waitReason);
             }
             FactionData levelData = SelectLevelUpgrade();
             bool hasLevelUpOption = levelData != null;
@@ -588,14 +585,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 $"Money={_economyModel.Money}");
             }
 
-            EnemyAiTelemetry.RecordPurchase(_owner.Id, _owner.Faction, _stateProvider.CurrentState, category,
-                hasPick && !pickedByPlan, request.Id, request.FactionData.Price, _economyModel.Money,
-                _stationPressure.IsStationCritical,
+            _recorder.RecordPurchase(category, hasPick && !pickedByPlan, request,
                 category == EnemyProductionCategory.Ship ? _ships.GetArrivalSeconds(
                     buildSquadron ? UnitTypeId.Squadron(squadron.Key) : combatChoice,
-                    request.FactionData) : 0f,
-                _stationPressure.EstimatedTimeToLossSeconds,
-                _recorder.SavingUnit, _recorder.GetSavingForSeconds());
+                    request.FactionData) : 0f);
             if (category is EnemyProductionCategory.Ship or EnemyProductionCategory.Level)
             {
                 _recorder.ClearSaving();

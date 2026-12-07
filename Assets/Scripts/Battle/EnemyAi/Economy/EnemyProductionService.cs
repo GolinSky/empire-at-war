@@ -49,12 +49,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly List<ShipUnitRequest> _readyShips = new List<ShipUnitRequest>();
         /// <summary>Seconds between two queue refunds for a saved fleet-plan ship (a refund must not loop).</summary>
         private const float QUEUE_REFUND_COOLDOWN_SECONDS = 60f;
+        private readonly EnemyProductionRecorder _recorder;
         private float _nextQueueRefundAt;
-        private float _stationTelemetryAt;
         private float _reserveFullAt = float.NegativeInfinity;
         private float _assaultWavePlanUntil;
         private bool _outerWingCountSent;
-        private bool _hadStation;
         private bool _isInitialized;
 
         public EnemyProductionService(
@@ -91,6 +90,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _executeBuild = _deployment.Execute;
             _deployDefenseWave = _deployment.DeployDefenseWave;
             _owner = owner;
+            _recorder = new EnemyProductionRecorder(owner);
             _aiState = aiState;
             _profiles = profiles;
             _playerRegistry = playerRegistry;
@@ -192,8 +192,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 unitRequest is LevelUnitRequest &&
                 (_productionAccess.ProductionHost != Owner || !_productionAccess.HasHostBase))
             {
-                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "purchaseRejected",
-                    $"unit={unitRequest.Id};reason=queue or production unavailable");
+                _recorder.PurchaseUnavailable(unitRequest);
                 return;
             }
 
@@ -237,8 +236,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     return;
             }
 
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "purchaseAccepted",
-                $"unit={unitRequest.Id};population={_unitLimitModel.CurrentUnitCapacity}");
+            _recorder.PurchaseAccepted(unitRequest, _unitLimitModel.CurrentUnitCapacity);
             // Platforms and miners wait their queue build time like a human's, then are placed and built on site (W69).
             _builds.Add(unitRequest, unitRequest.FactionData.BuildTime);
         }
@@ -282,13 +280,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             bool hasStation = _productionAccess.TryGetProductionBase(out var station);
-            if (BattleClock.CurrentElapsed >= _stationTelemetryAt || hasStation != _hadStation)
-            {
-                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "station",
-                    hasStation ? FormattableString.Invariant($"entity={station.Id};hull={station.Health().Hull};shields={station.Health().Shields};defendHome={defendHome};secondLevel={(_secondStation.IsBuilt ? _secondStation.CurrentLevel : 0)}") : "No living production station.");
-                _stationTelemetryAt = BattleClock.CurrentElapsed + 15f;
-                _hadStation = hasStation;
-            }
+            _recorder.Station(hasStation, station, defendHome, _secondStation);
             AdvanceBuilds(Time.deltaTime, defendHome);
         }
 
@@ -487,8 +479,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 freed += ship.FactionData.UnitCapacity;
                 refunded++;
             }
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "reserveRefund", FormattableString.Invariant(
-                $"needed={needed};freed={freed};ships={refunded};money={_economyModel.Money:F0}"));
+            _recorder.ReserveRefund(needed, freed, refunded, _economyModel.Money);
         }
 
         /// <summary>
@@ -548,8 +539,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 refunded++;
             }
             _nextQueueRefundAt = BattleClock.CurrentElapsed + QUEUE_REFUND_COOLDOWN_SECONDS;
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "queueRefund", FormattableString.Invariant(
-                $"needed={needed:F0};freed={freed:F0};ships={refunded};savedPrice={Model.SavedShipPrice:F0};money={_economyModel.Money:F0}"));
+            _recorder.QueueRefund(needed, freed, refunded, Model.SavedShipPrice, _economyModel.Money);
         }
 
         /// <summary>Finished ships that may land within <paramref name="deltaTime"/>: this tick's wave.</summary>
@@ -622,8 +612,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (!_unitLimitModel.TryReserve(unitRequest,
                     EnemyPurchaseMath.GetPurchaseCapacityLimit(_reinforcementData.MaxUnitCapacity)))
             {
-                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "purchaseRejected",
-                    $"unit={unitRequest.Id};reason=capacity or unit limit;population={_unitLimitModel.CurrentUnitCapacity};required={factionData.UnitCapacity}");
+                _recorder.PurchaseOverCapacity(unitRequest, _unitLimitModel.CurrentUnitCapacity, factionData.UnitCapacity);
                 return false;
             }
 
@@ -632,8 +621,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return true;
             }
 
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "purchaseRejected",
-                $"unit={unitRequest.Id};reason=insufficient credits");
+            _recorder.PurchaseUnaffordable(unitRequest);
             _deployment.ReleaseUnit(unitRequest);
             return false;
         }
