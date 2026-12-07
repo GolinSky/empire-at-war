@@ -6451,10 +6451,11 @@ MonoBehaviour:
   bayHardPoints:
   - {fileID: 5982516700346901158}
   - {fileID: 5409011901623489600}
+  - {fileID: 5409011901623489600}
   bayLaunchPoints:
   - {fileID: 464641011028397336}
   - {fileID: 4012914564406932139}
-  isDestroyable: 1
+  - {fileID: 4012914564406932139}
 --- !u!1 &7463711239566902786
 GameObject:
   m_ObjectHideFlags: 0
