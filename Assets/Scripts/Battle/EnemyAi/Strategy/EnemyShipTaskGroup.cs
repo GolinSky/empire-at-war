@@ -21,6 +21,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         private int _executedShipCount = -1;
         private readonly bool _unbuiltMinesOnly;
         private float _nextDropRequestAt = float.NegativeInfinity;
+        /// <summary>A team request dropped for a pull-back or a lost fight is not taken up again for this long.</summary>
+        internal const float REQUEST_PULLBACK_PAUSE_SECONDS = 20f;
+        private float _requestPausedUntil = float.NegativeInfinity;
         private float _nextOrderReportAt = float.NegativeInfinity;
         private int _reportedOrders;
         // The team request answered last cycle (shipLost telemetry): none, allyDefense, intercept or hold.
@@ -128,12 +131,24 @@ namespace EmpireAtWar.Battle.EnemyAi
                 requestTarget = null;
                 allyDefense = false;
             }
+            // Battle 20261207_171735: a group defending its ally's station flipped Hold ↔ RetreatValue every 1–20 s
+            // (9 flips in 40 s), turning every ship each time. After a pull-back the request waits
+            // REQUEST_PULLBACK_PAUSE_SECONDS before it is taken up again.
+            if (request != null && request.Type != TacticalMarkerType.Retreat && now < _requestPausedUntil)
+            {
+                Context.AssaultGate += ";requestDeferred=pullBackPause";
+                request = null;
+                requestReason = null;
+                requestTarget = null;
+                allyDefense = false;
+            }
             // Spectator battle 20261205_182225: a group losing its fight took a team request and held (Hold) instead of
             // pulling back. Its own pull-back goes first; only a retreat request is still taken.
             if (request != null && request.Type != TacticalMarkerType.Retreat &&
                 IsPullingBack(next.State, DecisionModel.Bypass))
             {
                 Context.AssaultGate += ";requestDeferred=pullBack";
+                _requestPausedUntil = now + REQUEST_PULLBACK_PAUSE_SECONDS;
                 request = null;
                 requestReason = null;
                 requestTarget = null;
@@ -146,6 +161,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 Context.Snapshot.HasLocalThreat && EnemyStrategicDecisionModel.IsCaptureFightLost(Context.Snapshot.LocalRaw))
             {
                 Context.AssaultGate += ";requestDeferred=lostFight";
+                _requestPausedUntil = now + REQUEST_PULLBACK_PAUSE_SECONDS;
                 request = null;
                 requestReason = null;
                 requestTarget = null;

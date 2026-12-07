@@ -393,6 +393,25 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(orders.Issued, Is.EqualTo(new[] { "Retreat:1", "AttackMove:1" }));
         }
 
+
+        // Battle 20261207_171735: a moving retreat point re-sent the retreat within 2 s and turned the ships each time.
+        [Test]
+        public void RunningRetreat_NewPointWaitsForTheRepointTime()
+        {
+            var orders = new RecordingOrders();
+            float now = 0f;
+            var filter = new AiOrderDeduplicator(orders, () => now);
+            var ship = new OrderedEntity(UnitOrderType.Retreat);
+
+            filter.IssueRetreat(new IEntity[] { ship }, new Vector3(500f, 0f, 0f));
+            now = AiOrderDeduplicator.REPOINT_SECONDS - 1f;
+            filter.IssueRetreat(new IEntity[] { ship }, new Vector3(-500f, 0f, 0f));
+            now = AiOrderDeduplicator.REPOINT_SECONDS + 1f;
+            filter.IssueRetreat(new IEntity[] { ship }, new Vector3(-500f, 0f, 0f));
+
+            Assert.That(orders.Issued, Is.EqualTo(new[] { "Retreat:1", "Retreat:1" }));
+        }
+
         // 2026-11-30 turn-back fix N3: an order the ship got elsewhere (its own hand-off, another issuer, or this
         // filter before RetainOnly forgot it) also holds AI orders of another type or target for the dwell.
         [Test]

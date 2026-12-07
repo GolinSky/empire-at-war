@@ -50,6 +50,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             new Dictionary<IEntity, (UnitOrderType, IEntity, Vector3, float)>();
         private readonly List<IEntity> _receivers = new List<IEntity>();
         private readonly List<Vector3> _destinations = new List<Vector3>();
+        private readonly List<IEntity> _retreatReceivers = new List<IEntity>();
+        private readonly Dictionary<IEntity, float> _retreatSentAt = new Dictionary<IEntity, float>();
         private readonly HashSet<IEntity> _kept = new HashSet<IEntity>();
         private readonly Dictionary<IEntity, (UnitOrderType Type, IEntity Target, float At)> _dwell =
             new Dictionary<IEntity, (UnitOrderType, IEntity, float)>();
@@ -161,10 +163,23 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         public void IssueRetreat(IReadOnlyList<IEntity> receivers, Vector3 point)
         {
-            Forget(receivers);
-            StartDwell(receivers, UnitOrderType.Retreat);
-            PassedOrders += receivers.Count;
-            using (Tag()) _orders.IssueRetreat(receivers, point);
+            // Battle 20261207_171735: a moving retreat point re-sent the retreat within 2 s 59 times and turned the
+            // ships each time. A running retreat takes a new point at most every REPOINT_SECONDS.
+            float now = _clock();
+            _retreatReceivers.Clear();
+            foreach (IEntity receiver in receivers)
+            {
+                if (_retreatSentAt.TryGetValue(receiver, out float sentAt) && now - sentAt < REPOINT_SECONDS &&
+                    receiver.TryGetFacade(out IUnitOrderObserverFacade orders) &&
+                    orders.CurrentOrder == UnitOrderType.Retreat) continue;
+                _retreatReceivers.Add(receiver);
+                _retreatSentAt[receiver] = now;
+            }
+            if (_retreatReceivers.Count == 0) return;
+            Forget(_retreatReceivers);
+            StartDwell(_retreatReceivers, UnitOrderType.Retreat);
+            PassedOrders += _retreatReceivers.Count;
+            using (Tag()) _orders.IssueRetreat(_retreatReceivers.ToArray(), point);
         }
 
         // Rows of orders passed on are tagged; a same order resent after it ended is the filter's own repair.
