@@ -91,8 +91,6 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// death this close re-rates it (F-b); the local target stays while inside it.
         /// </summary>
         internal const float FIGHT_RATING_RADIUS = 2f * LOCAL_ENGAGEMENT_RADIUS;
-        /// <summary>Seconds after station damage during which its attackers are revealed to the team.</summary>
-        private const float DAMAGE_REVEAL_SECONDS = 5f;
 
         private readonly IShipService _shipService;
         private const float HOSTILE_INCOME_TO_FLEET_SHARE = 0.5f;
@@ -127,9 +125,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyRouteSafety _routeSafety;
         private readonly EnemyTargetFinder _targets;
         private readonly EnemyCapturePlanner _capture;
-        private readonly HashSet<long> _stationThreats = new HashSet<long>();
-        private IEntity _defendedAsset;
-        private readonly List<AiWorldSnapshot.Entry> _teamAssets = new List<AiWorldSnapshot.Entry>();
+        private readonly EnemyBaseThreatBuilder _baseThreat;
         private readonly EnemyAdvantageSmoother _advantageSmoother = new EnemyAdvantageSmoother();
         public bool CaptureReservedByOtherGroup => _capture.CaptureReservedByOtherGroup;
         public bool RecoveryActive => _recovery.IsActive;
@@ -328,6 +324,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 vision, _zoneObjectives, _zoneHold, _group, _targets, _capture, _fleet);
             _teamRequests = new EnemyTeamRequestPlanner(owner, playerRoster, worldSnapshot, zones, _teamPicture,
                 forceBuilder, _intel, stationPressure, _group, _nearby, _targets, _capture, _fleet);
+            _baseThreat = new EnemyBaseThreatBuilder(owner, playerRoster, _intel, entityLocator, vision, worldSnapshot,
+                stationPressure);
         }
 
         private EnemyStrategicContextBuilder(EnemyStrategicContextBuilder source)
@@ -377,6 +375,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _vision, _zoneObjectives, _zoneHold, _group, _targets, _capture, _fleet);
             _teamRequests = new EnemyTeamRequestPlanner(_owner, _playerRoster, _worldSnapshot, _zones, _teamPicture,
                 _forceBuilder, _intel, _stationPressure, _group, _nearby, _targets, _capture, _fleet);
+            _baseThreat = new EnemyBaseThreatBuilder(_owner, _playerRoster, _intel, _entityLocator, _vision,
+                _worldSnapshot, _stationPressure);
         }
 
         /// <summary>
@@ -704,12 +704,12 @@ namespace EmpireAtWar.Battle.EnemyAi
             _teamPicture.EnsureRefreshed(now);
             Vector3 origin = ToVector(CalculateFleetCenter(ships));
             IEntity ownBase = FindOwnBase(origin);
-            BuildBaseThreat(ownBase);
+            _baseThreat.Build(ownBase);
             // Allies are asked from the first station pressure on: stations fall too fast to wait until critical.
             if (ownBase != null && _stationPressure.HasPressure)
             {
                 Vector3 station = ownBase.GetFacade<IEntityTransformFacade>().Transform.position;
-                _includeStationThreat ??= sighting => _stationThreats.Contains(sighting.EntityId);
+                _includeStationThreat ??= sighting => _baseThreat.IsThreat(sighting.EntityId);
                 _forceBuilder.BuildKnown(_baseThreatForce, _intel, now, _includeStationThreat);
                 _nearby.BuildOwnNear(_stationDefenders, station, LOCAL_ENGAGEMENT_RADIUS);
                 _stationPressure.DefenseAdvantage = CombatMatchup.Advantage(_stationDefenders, _baseThreatForce);
@@ -855,8 +855,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             using (BUILD_BASE_THREAT_MARKER.Auto())
             {
 #endif
-            defenseTarget = BuildBaseThreat(ownBase);
-            _forceBuilder.BuildKnown(_baseThreatForce, _intel, now, sighting => _stationThreats.Contains(sighting.EntityId));
+            defenseTarget = _baseThreat.Build(ownBase);
+            _forceBuilder.BuildKnown(_baseThreatForce, _intel, now, sighting => _baseThreat.IsThreat(sighting.EntityId));
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             }
 #endif
@@ -1227,7 +1227,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 HuntPoint = huntPoint,
                 AssaultGate = AssaultGate,
                 LocalOrigin = LocalOriginSource,
-                DefendedAsset = _defendedAsset
+                DefendedAsset = _baseThreat.DefendedAsset
             };
         }
 
@@ -1695,259 +1695,6 @@ namespace EmpireAtWar.Battle.EnemyAi
             return new FormationPoint(x / ships.Count, z / ships.Count);
         }
 
-        /// <summary>
-        /// Visible or damage-revealed hostiles whose attack reach covers the station footprint. The defence target is
-        /// a ship attacking the station, else the nearest threatening ship; a wing only while no ship threatens. The
-        /// previous target is kept while it remains a threat of the same rank, so defenders do not switch every pass.
-        /// Hostiles that threaten the team's other stations or the armed platforms around any team station count as
-        /// well (W53); one of them is the defence target only while nothing threatens this station.
-        /// </summary>
-        private IEntity BuildBaseThreat(IEntity ownBase)
-        {
-            _stationThreats.Clear();
-            IEntity target = null;
-            IEntity kept = null;
-            int targetRank = int.MaxValue;
-            int keptRank = int.MaxValue;
-            float closest = float.MaxValue;
-            float now = BattleClock.CurrentElapsed;
-            if (ownBase != null)
-            {
-                bool recentlyDamaged = _stationPressure.WasDamagedRecently(ownBase.Id, now, DAMAGE_REVEAL_SECONDS);
-                if (recentlyDamaged)
-                {
-                    RevealStationAttackers(ownBase, now);
-                }
-
-                Vector3 center = ownBase.GetFacade<IEntityTransformFacade>().Transform.position;
-                float footprint = ownBase.GetFacade<INavigationFootprintFacade>().NavigationRadius;
-                foreach (HostileSighting sighting in _intel.Sightings)
-                {
-                    if (!_playerRoster.IsHostile(_owner.Id, sighting.Owner) ||
-                        _intel.GetConfidence(sighting, now) <= 0f ||
-                        !_entityLocator.TryGetEntity(sighting.EntityId, out IEntity hostile) ||
-                        hostile.Status.IsDestroyed || !hostile.Status.HasUnits || hostile.IsCloaked() ||
-                        !hostile.TryGetFacade(out IUnitCombatObserverFacade combat))
-                    {
-                        continue;
-                    }
-
-                    bool attackingBase = combat.IsAttacking(ownBase);
-                    if (!_vision.IsVisible(_owner.Id, hostile) && !(recentlyDamaged && attackingBase))
-                    {
-                        continue;
-                    }
-
-                    Vector3 position = hostile.GetFacade<IEntityTransformFacade>().Transform.position;
-                    float hostileRadius = hostile.TryGetFacade(out INavigationFootprintFacade body) ? body.NavigationRadius : 0f;
-                    float distance = EnemyZoneGeometry.PlanarDistance(position, center);
-                    if (!CanThreatenStation(distance, footprint, hostileRadius, combat.WeaponRange))
-                    {
-                        continue;
-                    }
-                    // Hull-edge reach requires a commanded or weapon-tracked station attack. Other contacts must be
-                    // close enough to engage from their center or at their navigation contact distance.
-                    if (!attackingBase && distance > Mathf.Max(combat.WeaponRange, footprint + hostileRadius))
-                    {
-                        continue;
-                    }
-
-                    _stationThreats.Add(hostile.Id);
-                    int rank = sighting.UnitTypeId.IsShip ? attackingBase ? 0 : 1 : 2;
-                    if (hostile.Id == _defenseTargetId)
-                    {
-                        kept = hostile;
-                        keptRank = rank;
-                    }
-                    if (rank < targetRank || rank == targetRank && distance < closest)
-                    {
-                        closest = distance;
-                        target = hostile;
-                        targetRank = rank;
-                    }
-                }
-            }
-            // Ships rank 0 and 1 count as one class for keeping: a defender stays on the ship it fights.
-            if (kept != null && (keptRank < 2 || targetRank == 2))
-            {
-                target = kept;
-            }
-
-            IEntity stationTarget = target;
-            IEntity assetTarget = AddTeamAssetThreats(ownBase, now, out IEntity threatenedAsset);
-            target ??= assetTarget;
-            // Battle 20261206_193905: with only an ally's station under attack, the defense held four points around the
-            // untouched own station 3,200 away and flipped with the ally answer. It now defends the threatened asset.
-            _defendedAsset = stationTarget == null && assetTarget != null && !_stationPressure.HasPressure
-                ? threatenedAsset : null;
-            _defenseTargetId = target == null ? 0 : target.Id;
-            if (ownBase == null)
-            {
-                _stationPressure.Reset();
-            }
-            else
-            {
-                IHealthModelObserver health = ownBase.Health();
-                float maximum = ownBase.GetFacade<IStationDurabilityFacade>().MaximumDurability;
-                _stationPressure.Update(ownBase.Id, health.Hull + health.Shields, maximum, now,
-                    stationTarget == null ? 0 : stationTarget.Id);
-                if (stationTarget != null)
-                {
-                    Vector3 knownPosition = stationTarget.GetFacade<IEntityTransformFacade>().Transform.position;
-                    _stationPressure.ObserveThreatPosition(knownPosition.x, knownPosition.y, knownPosition.z);
-                }
-            }
-            return target;
-        }
-
-        /// <summary>
-        /// W53: adds to the base threat the visible hostiles that reach a team station other than
-        /// <paramref name="ownBase"/> or an armed platform within <see cref="LOCAL_ENGAGEMENT_RADIUS"/> of any team
-        /// station (same reach rule as the station). Returns the one to defend against: the previous pick while it still
-        /// threatens with a ship, else a ship attacking an asset, then the nearest ship, then the nearest wing.
-        /// </summary>
-        /// <param name="threatenedAsset">The asset nearest the returned hostile; null with no target.</param>
-        private IEntity AddTeamAssetThreats(IEntity ownBase, float now, out IEntity threatenedAsset)
-        {
-            threatenedAsset = null;
-            _teamAssets.Clear();
-            IReadOnlyList<AiWorldSnapshot.Entry> bases = _worldSnapshot.Bases;
-            for (int i = 0; i < bases.Count; i++)
-            {
-                AiWorldSnapshot.Entry station = bases[i];
-                if (!_playerRoster.IsAllied(_owner.Id, station.Owner) || station.Entity.Status.IsDestroyed ||
-                    ReferenceEquals(station.Entity, ownBase))
-                {
-                    continue;
-                }
-
-                _teamAssets.Add(station);
-            }
-            IReadOnlyList<AiWorldSnapshot.Entry> structures = _worldSnapshot.RaidStructures;
-            for (int i = 0; i < structures.Count; i++)
-            {
-                AiWorldSnapshot.Entry platform = structures[i];
-                if (_playerRoster.IsAllied(_owner.Id, platform.Owner) && !platform.Entity.Status.IsDestroyed &&
-                    platform.Entity.TryGetFacade(out IStructureKindFacade structure) &&
-                    structure.Kind == StructureKind.DefendPlatform && IsNearTeamStation(platform.Position))
-                {
-                    _teamAssets.Add(platform);
-                }
-            }
-            if (_teamAssets.Count == 0)
-            {
-                return null;
-            }
-
-            IEntity target = null;
-            IEntity kept = null;
-            IEntity targetAsset = null;
-            IEntity keptAsset = null;
-            int targetRank = int.MaxValue;
-            int keptRank = int.MaxValue;
-            float closest = float.MaxValue;
-            foreach (HostileSighting sighting in _intel.Sightings)
-            {
-                if (!_playerRoster.IsHostile(_owner.Id, sighting.Owner) || _intel.GetConfidence(sighting, now) <= 0f ||
-                    !_entityLocator.TryGetEntity(sighting.EntityId, out IEntity hostile) ||
-                    hostile.Status.IsDestroyed || !hostile.Status.HasUnits || hostile.IsCloaked() ||
-                    !_vision.IsVisible(_owner.Id, hostile) ||
-                    !hostile.TryGetFacade(out IUnitCombatObserverFacade combat))
-                {
-                    continue;
-                }
-
-                Vector3 position = hostile.GetFacade<IEntityTransformFacade>().Transform.position;
-                float hostileRadius = hostile.TryGetFacade(out INavigationFootprintFacade body) ? body.NavigationRadius : 0f;
-                bool threatens = false;
-                bool attacking = false;
-                float nearest = float.MaxValue;
-                IEntity nearestAsset = null;
-                foreach (AiWorldSnapshot.Entry asset in _teamAssets)
-                {
-                    float assetRadius = asset.Entity.TryGetFacade(out INavigationFootprintFacade footprint)
-                        ? footprint.NavigationRadius : 0f;
-                    float distance = EnemyZoneGeometry.PlanarDistance(position, asset.Position);
-                    bool attackingAsset = combat.IsAttacking(asset.Entity);
-                    if (!CanThreatenStation(distance, assetRadius, hostileRadius, combat.WeaponRange) ||
-                        !attackingAsset && distance > Mathf.Max(combat.WeaponRange, assetRadius + hostileRadius))
-                    {
-                        continue;
-                    }
-
-                    threatens = true;
-                    attacking |= attackingAsset;
-                    if (distance < nearest)
-                    {
-                        nearest = distance;
-                        nearestAsset = asset.Entity;
-                    }
-                }
-                if (!threatens)
-                {
-                    continue;
-                }
-
-                _stationThreats.Add(hostile.Id);
-                int rank = sighting.UnitTypeId.IsShip ? attacking ? 0 : 1 : 2;
-                if (hostile.Id == _defenseTargetId)
-                {
-                    kept = hostile;
-                    keptRank = rank;
-                    keptAsset = nearestAsset;
-                }
-                if (rank < targetRank || rank == targetRank && nearest < closest)
-                {
-                    closest = nearest;
-                    target = hostile;
-                    targetRank = rank;
-                    targetAsset = nearestAsset;
-                }
-            }
-            bool keep = kept != null && (keptRank < 2 || targetRank == 2);
-            threatenedAsset = keep ? keptAsset : targetAsset;
-            return keep ? kept : target;
-        }
-
-        private bool IsNearTeamStation(Vector3 position)
-        {
-            IReadOnlyList<AiWorldSnapshot.Entry> bases = _worldSnapshot.Bases;
-            for (int i = 0; i < bases.Count; i++)
-            {
-                if (_playerRoster.IsAllied(_owner.Id, bases[i].Owner) &&
-                    EnemyZoneGeometry.PlanarDistance(position, bases[i].Position) <= LOCAL_ENGAGEMENT_RADIUS)
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        /// <summary>
-        /// Recent station damage proves its source exists: hostile units now attacking the station are reported to
-        /// the team intel even when no scout or radar currently sees them.
-        /// </summary>
-        private void RevealStationAttackers(IEntity ownBase, float now)
-        {
-            IReadOnlyList<AiWorldSnapshot.Entry> units = _worldSnapshot.LivingUnits;
-            for (int i = 0; i < units.Count; i++)
-            {
-                AiWorldSnapshot.Entry entry = units[i];
-                if (!entry.HasUnitType || !_playerRoster.IsHostile(_owner.Id, entry.Owner) ||
-                    entry.Entity.Status.IsDestroyed || entry.Entity.IsCloaked() ||
-                    !entry.Entity.TryGetFacade(out IUnitCombatObserverFacade combat) ||
-                    !combat.IsAttacking(ownBase))
-                {
-                    continue;
-                }
-
-                _intel.Report(new HostileSighting(entry.Id, entry.UnitTypeId, entry.Owner, ToPoint(entry.Position),
-                    entry.Hull, entry.Shields, entry.OffenseScale, now));
-            }
-        }
-
-        private long _defenseTargetId;
         private const float STATION_DAMAGED_FRACTION = 0.98f;
 
         private IEntity FindOwnBase(Vector3 origin)
@@ -1993,10 +1740,5 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private static bool IsPrimaryStation(IEntity entity) =>
             entity.IsPlayerBase() && !entity.TryGetFacade(out ISecondStationFacade _);
-
-        internal static bool CanThreatenStation(float distance, float stationRadius, float hostileRadius, float weaponRange)
-        {
-            return weaponRange > 0f && distance <= stationRadius + hostileRadius + weaponRange;
-        }
     }
 }

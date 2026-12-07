@@ -3070,7 +3070,7 @@ namespace EmpireAtWar.Tests.Editor
         public void StationPressure_UsesFootprintsAndWeaponReach(
             float distance, float stationRadius, float hostileRadius, float weaponRange, bool expected)
         {
-            Assert.That(EnemyStrategicContextBuilder.CanThreatenStation(
+            Assert.That(EnemyBaseThreatBuilder.CanThreatenStation(
                 distance, stationRadius, hostileRadius, weaponRange), Is.EqualTo(expected));
         }
 
