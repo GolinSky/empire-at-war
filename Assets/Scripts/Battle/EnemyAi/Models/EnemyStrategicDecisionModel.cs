@@ -193,107 +193,37 @@ namespace EmpireAtWar.Battle.EnemyAi
         public EnemyStrategicDecision Evaluate(EnemyStrategicSnapshot snapshot, bool captureDetachment = false,
             bool allowOffense = true, float now = float.NaN, bool commit = true)
         {
-            if (snapshot.OwnShipCount < 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(snapshot.OwnShipCount));
-            }
-
-            if (snapshot.EnemyShipCount < 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(snapshot.EnemyShipCount));
-            }
-
-            if (snapshot.OwnedCapturableZoneCount < 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(snapshot.OwnedCapturableZoneCount));
-            }
-
-            EnemyStrategicState previousState = _lastState;
-            bool hadState = _hasLastState;
-            bool hadBase = _hadBase;
-            bool holdEpisode = _holdEpisode;
-            float startedAt = _stateStartedAt;
-            float assaultFailedAt = _assaultFailedAt;
-            bool assaultRetryWait = !snapshot.MustSpend && AssaultRetrySeconds(now) > 0f;
+            ValidateCounts(snapshot);
             EnemyAiDifficultyProfile profile = EnemyAiDifficultyProfile.Get(snapshot.Difficulty);
+            SwitchHeld = false;
+            StateHeldSeconds = _hasLastState && !float.IsNaN(now) ? Math.Max(0f, now - _stateStartedAt) : 0f;
+            Bypass = StartingBypass(snapshot);
+            EnemyStrategicRuleFilter filter = new EnemyStrategicRuleFilter(snapshot, profile, captureDetachment,
+                allowOffense, assaultRetryWait: !snapshot.MustSpend && AssaultRetrySeconds(now) > 0f,
+                wasCapturing: WasIn(EnemyStrategicState.CaptureZone));
+
             EnemyStrategicRule best = _rules[^1];
             float bestScore = 0f;
             float runnerUp = 0f;
             float lastStateScore = 0f;
             EnemyStrategicRule bestHunt = null;
             float bestHuntScore = 0f;
-            SwitchHeld = false;
-            StateHeldSeconds = _hasLastState && !float.IsNaN(now) ? Math.Max(0f, now - _stateStartedAt) : 0f;
-            Bypass = snapshot.OwnShipCount == 0 ? "noShips" :
-                _hasLastState && _hadBase && !snapshot.HasOwnBase ? "stationLost" : "none";
             foreach (EnemyStrategicRule rule in _rules)
             {
-                bool mustSpendOffense = snapshot.MustSpend && rule.State is EnemyStrategicState.AssaultBase or
-                    EnemyStrategicState.HuntFleet or EnemyStrategicState.RaidStructures or EnemyStrategicState.CaptureZone;
-                // G3: a must-spend fleet skips the strength gates of offense and the idle states.
-                if (snapshot.MustSpend && rule.State is EnemyStrategicState.Hold or EnemyStrategicState.GuardSite)
-                {
-                    continue;
-                }
-
-                if (assaultRetryWait && rule.State == EnemyStrategicState.AssaultBase)
-                {
-                    continue;
-                }
-
-                if (!mustSpendOffense && (rule.State == EnemyStrategicState.AssaultBase && !snapshot.CanAssaultBase ||
-                    rule.State == EnemyStrategicState.HuntFleet && !snapshot.CanHuntFleet))
-                {
-                    continue;
-                }
-
-                if (snapshot.HasSecuredCenter && snapshot.HasCaptureTarget &&
-                    rule.State == EnemyStrategicState.RaidStructures)
-                {
-                    continue;
-                }
-
-                if (!allowOffense && !snapshot.MustSpend && (rule.State == EnemyStrategicState.HuntFleet ||
-                    rule.State == EnemyStrategicState.AssaultBase || rule.State == EnemyStrategicState.RaidStructures))
-                {
-                    continue;
-                }
-
-                if (captureDetachment &&
-                    rule.State != EnemyStrategicState.CaptureZone &&
-                    rule.State != EnemyStrategicState.EngageLocal &&
-                    rule.State != EnemyStrategicState.GuardSite &&
-                    rule.State != EnemyStrategicState.RebuildFleet &&
-                    rule.State != EnemyStrategicState.Hold)
-                {
-                    continue;
-                }
-                // W48: outside the opening a fleet below the retreat line gathers instead of capturing or raiding.
-                if (!mustSpendOffense && snapshot.IsLateGame && snapshot.FleetAdvantage < profile.RetreatAdvantage &&
-                    rule.State is EnemyStrategicState.CaptureZone or EnemyStrategicState.RaidStructures)
-                {
-                    continue;
-                }
-
-                if (!mustSpendOffense && rule.State == EnemyStrategicState.CaptureZone &&
-                    (!_hasLastState || _lastState != EnemyStrategicState.CaptureZone) && snapshot.HasLocalThreat &&
-                    snapshot.LocalAdvantage < profile.RetreatAdvantage * CAPTURE_LOCAL_MARGIN)
+                if (!filter.Allows(rule.State))
                 {
                     continue;
                 }
 
                 float score = rule.Score(snapshot, profile) * PhaseScale(rule.State, snapshot);
-                if (_hasLastState && (rule.State == _lastState || _lastState == EnemyStrategicState.Consolidate &&
-                        rule.State == EnemyStrategicState.GuardSite))
+                if (ContinuesLastState(rule.State))
                 {
                     lastStateScore = Math.Max(lastStateScore, score);
                 }
-
-                if (score > 0f && _hasLastState && rule.State == _lastState)
+                if (score > 0f && WasIn(rule.State))
                 {
                     score += HYSTERESIS;
                 }
-
                 if (rule.State == EnemyStrategicState.HuntFleet && score > bestHuntScore)
                 {
                     bestHunt = rule;
@@ -311,13 +241,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
             }
 
-            // S2: against the enemy fleet, a fleet away from its station is hunted first; the station is assaulted when
-            // no hunt target is left (hunt rules are skipped while CanHuntFleet is false). Not in the end game and not
-            // while joining an allied assault: there the next station is the target (L1, 20:43 log — the ally hunted
-            // while the second station still stood).
-            if (best.State == EnemyStrategicState.AssaultBase && bestHunt != null &&
-                snapshot.VictoryCondition == BattleVictoryCondition.DestroyEnemyFleet &&
-                !snapshot.IsEndGame && !snapshot.JoinsAllyAssault)
+            if (best.State == EnemyStrategicState.AssaultBase && bestHunt != null && PrefersHuntOverAssault(snapshot))
             {
                 runnerUp = Math.Max(runnerUp, bestScore);
                 best = bestHunt;
@@ -329,31 +253,19 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 reason = "Joining an allied assault.";
             }
-
             if (state == EnemyStrategicState.GuardSite && snapshot.HasSecuredCenter && !snapshot.MustSpend)
             {
                 state = EnemyStrategicState.Consolidate;
                 reason = "Hold the center while developing owned zones.";
             }
-            bool standAndFight = snapshot.OwnShipCount > 0 && snapshot.HasLocalThreat &&
-                snapshot.LocalAdvantage <= profile.RetreatAdvantage;
-            // A running hit-and-run cycle already pulls its strike ships back: the group keeps its fight.
-            // G3: a must-spend fleet accepts losses and never pulls back.
-            // L3: the live rating must agree; the smoothed one lags (2026-11-30: raw 1.13, smoothed 0.27 → 94 s retreat).
-            bool disengage = standAndFight && snapshot.CanDisengage && snapshot.StrikePhase == EnemyStrikePhase.Idle &&
-                !snapshot.MustSpend && snapshot.LocalRaw <= profile.RetreatAdvantage;
-            bool losingFight = !disengage &&
-                (IsLosingFight(snapshot) || captureDetachment && IsCaptureFightLost(snapshot)) && snapshot.CanDisengage &&
-                snapshot.StrikePhase == EnemyStrikePhase.Idle && !snapshot.MustSpend;
-            if ((disengage || losingFight) && _hasLastState && _lastState == EnemyStrategicState.AssaultBase &&
-                !float.IsNaN(now))
-            {
-                _assaultFailedAt = now;
-            }
 
+            bool standAndFight = IsOutmatchedLocally(snapshot, profile);
+            bool disengage = standAndFight && CanPullBack(snapshot) && snapshot.LocalRaw <= profile.RetreatAdvantage;
+            bool losingFight = !disengage && CanPullBack(snapshot) && IsLosingLocalFight(snapshot, captureDetachment);
+            bool assaultFailed = (disengage || losingFight) && WasIn(EnemyStrategicState.AssaultBase) &&
+                !float.IsNaN(now);
             if (disengage)
             {
-                // Pull back only as far as the gathering point; the state hold below stops a flip back.
                 state = EnemyStrategicState.RetreatValue;
                 reason = "Hostiles near the fleet outmatch it away from held ground; pull back to the gathering point.";
                 Bypass = "disengage";
@@ -373,15 +285,13 @@ namespace EmpireAtWar.Battle.EnemyAi
                     Bypass = "standAndFight";
                 }
             }
-            if (Bypass == "none" && state == EnemyStrategicState.DefendBase &&
-                snapshot.HasStationPressure && (!_hasLastState || _lastState != EnemyStrategicState.DefendBase))
+            if (Bypass == "none" && state == EnemyStrategicState.DefendBase && snapshot.HasStationPressure &&
+                !WasIn(EnemyStrategicState.DefendBase))
             {
                 Bypass = "defend";
             }
-            // W49: a retreat runs until the group reaches its gathering point; only urgent switches stop it.
-            bool retreatLatched = Bypass == "none" && _hasLastState && _lastState == EnemyStrategicState.RetreatValue &&
-                state != EnemyStrategicState.RetreatValue && !snapshot.HasReachedRetreatPoint && snapshot.OwnShipCount > 0 &&
-                !snapshot.MustSpend && !snapshot.JoinsAllyAssault && StateHeldSeconds < MAX_RETREAT_LATCH_SECONDS;
+
+            bool retreatLatched = IsRetreatLatched(state, snapshot);
             if (retreatLatched)
             {
                 state = EnemyStrategicState.RetreatValue;
@@ -389,24 +299,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             BestScore = bestScore;
             RunnerUpScore = runnerUp;
-            // W49: every non-urgent switch waits MIN_STATE_SECONDS while the current state still has its reason. Idle
-            // states (Hold, RebuildFleet) have nothing to keep: a new task starts at once.
-            // F6 (2026-11-29): EngageLocal ↔ GuardSite always waits the minimum time; a contact flickering at the
-            // local radius flipped 26 of 46 such switches within 10 s.
-            bool fightOrGuardPair = _lastState is EnemyStrategicState.EngageLocal or EnemyStrategicState.GuardSite &&
-                                    state is EnemyStrategicState.EngageLocal or EnemyStrategicState.GuardSite;
-            bool lastStillValid = fightOrGuardPair || _lastState switch
-            {
-                EnemyStrategicState.EngageLocal or EnemyStrategicState.RetreatValue => snapshot.HasLocalThreat,
-                EnemyStrategicState.Hold or EnemyStrategicState.RebuildFleet => false,
-                _ => lastStateScore > 0f
-            };
-            // Battle 20261206_193905: a defense answering a threat at the team's stations flipped with holds and zone
-            // answers every 1–8 s; it stays while the threat does.
-            float minSeconds = _lastState == EnemyStrategicState.DefendBase && snapshot.BaseThreatRatio > 0f
-                ? DEFENSE_COMMIT_SECONDS : MIN_STATE_SECONDS;
-            bool held = _hasLastState && state != _lastState && Bypass == "none" &&
-                !float.IsNaN(now) && StateHeldSeconds < minSeconds && lastStillValid;
+
+            bool held = IsSwitchHeld(state, snapshot, lastStateScore, now);
             if (held)
             {
                 BlockedState = state;
@@ -414,30 +308,109 @@ namespace EmpireAtWar.Battle.EnemyAi
                 state = _lastState;
                 reason = "Minimum strategic state commitment.";
             }
+            if (commit)
+            {
+                CommitState(state, held, snapshot.HasOwnBase, assaultFailed, now);
+            }
+
+            bool wholeGroupFights = (standAndFight || losingFight || retreatLatched) &&
+                state is EnemyStrategicState.EngageLocal or EnemyStrategicState.RetreatValue;
+            return new EnemyStrategicDecision(
+                state: state,
+                committedShipCount: wholeGroupFights
+                    ? snapshot.OwnShipCount : CalculateCommittedShipCount(state, snapshot, profile),
+                reason: reason);
+        }
+
+        private static void ValidateCounts(EnemyStrategicSnapshot snapshot)
+        {
+            if (snapshot.OwnShipCount < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(snapshot.OwnShipCount));
+            }
+            if (snapshot.EnemyShipCount < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(snapshot.EnemyShipCount));
+            }
+            if (snapshot.OwnedCapturableZoneCount < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(snapshot.OwnedCapturableZoneCount));
+            }
+        }
+
+        private string StartingBypass(EnemyStrategicSnapshot snapshot)
+        {
+            if (snapshot.OwnShipCount == 0)
+            {
+                return "noShips";
+            }
+            return _hasLastState && _hadBase && !snapshot.HasOwnBase ? "stationLost" : "none";
+        }
+
+        private bool WasIn(EnemyStrategicState state) => _hasLastState && _lastState == state;
+
+        private bool ContinuesLastState(EnemyStrategicState state) =>
+            WasIn(state) || WasIn(EnemyStrategicState.Consolidate) && state == EnemyStrategicState.GuardSite;
+
+        private static bool PrefersHuntOverAssault(EnemyStrategicSnapshot snapshot) =>
+            snapshot.VictoryCondition == BattleVictoryCondition.DestroyEnemyFleet && !snapshot.IsEndGame &&
+            !snapshot.JoinsAllyAssault;
+
+        private static bool IsOutmatchedLocally(EnemyStrategicSnapshot snapshot, EnemyAiDifficultyProfile profile) =>
+            snapshot.OwnShipCount > 0 && snapshot.HasLocalThreat && snapshot.LocalAdvantage <= profile.RetreatAdvantage;
+
+        private static bool CanPullBack(EnemyStrategicSnapshot snapshot) =>
+            snapshot.CanDisengage && snapshot.StrikePhase == EnemyStrikePhase.Idle && !snapshot.MustSpend;
+
+        private static bool IsLosingLocalFight(EnemyStrategicSnapshot snapshot, bool captureDetachment) =>
+            IsLosingFight(snapshot) || captureDetachment && IsCaptureFightLost(snapshot);
+
+        private bool IsRetreatLatched(EnemyStrategicState state, EnemyStrategicSnapshot snapshot) =>
+            Bypass == "none" && WasIn(EnemyStrategicState.RetreatValue) && state != EnemyStrategicState.RetreatValue &&
+            !snapshot.HasReachedRetreatPoint && snapshot.OwnShipCount > 0 && !snapshot.MustSpend &&
+            !snapshot.JoinsAllyAssault && StateHeldSeconds < MAX_RETREAT_LATCH_SECONDS;
+
+        private bool IsSwitchHeld(EnemyStrategicState state, EnemyStrategicSnapshot snapshot, float lastStateScore,
+            float now) =>
+            _hasLastState && state != _lastState && Bypass == "none" && !float.IsNaN(now) &&
+            StateHeldSeconds < MinStateSeconds(snapshot) && IsLastStateStillValid(state, snapshot, lastStateScore);
+
+        private float MinStateSeconds(EnemyStrategicSnapshot snapshot) =>
+            _lastState == EnemyStrategicState.DefendBase && snapshot.BaseThreatRatio > 0f
+                ? DEFENSE_COMMIT_SECONDS : MIN_STATE_SECONDS;
+
+        private bool IsLastStateStillValid(EnemyStrategicState state, EnemyStrategicSnapshot snapshot,
+            float lastStateScore)
+        {
+            if (IsFightOrGuard(_lastState) && IsFightOrGuard(state))
+            {
+                return true;
+            }
+            return _lastState switch
+            {
+                EnemyStrategicState.EngageLocal or EnemyStrategicState.RetreatValue => snapshot.HasLocalThreat,
+                EnemyStrategicState.Hold or EnemyStrategicState.RebuildFleet => false,
+                _ => lastStateScore > 0f
+            };
+        }
+
+        private static bool IsFightOrGuard(EnemyStrategicState state) =>
+            state is EnemyStrategicState.EngageLocal or EnemyStrategicState.GuardSite;
+
+        private void CommitState(EnemyStrategicState state, bool held, bool hasBase, bool assaultFailed, float now)
+        {
+            if (assaultFailed)
+            {
+                _assaultFailedAt = now;
+            }
             _holdEpisode = held;
-            if (!_hasLastState || _lastState != state)
+            if (!WasIn(state))
             {
                 _stateStartedAt = float.IsNaN(now) ? 0f : now;
             }
-
-            _hadBase = snapshot.HasOwnBase;
+            _hadBase = hasBase;
             _lastState = state;
             _hasLastState = true;
-            if (!commit)
-            {
-                _lastState = previousState;
-                _hasLastState = hadState;
-                _hadBase = hadBase;
-                _holdEpisode = holdEpisode;
-                _stateStartedAt = startedAt;
-                _assaultFailedAt = assaultFailedAt;
-            }
-            return new EnemyStrategicDecision(
-                state: state,
-                committedShipCount: (standAndFight || losingFight || retreatLatched) &&
-                    state is EnemyStrategicState.EngageLocal or EnemyStrategicState.RetreatValue
-                    ? snapshot.OwnShipCount : CalculateCommittedShipCount(state, snapshot, profile),
-                reason: reason);
         }
 
         /// <summary>
