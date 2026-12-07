@@ -329,6 +329,9 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             return _leaderPosition + _slotOffsets[rank];
         }
 
+        // Only a fighter behind its slot holds the leader back. Fighters turn faster than the leader and cut its corner, so
+        // after a turn they are ahead of their slots; counting them made the leader wait at a fraction of cruise speed
+        // while they pulled further ahead, for the rest of the trip (battle 2026-12-07).
         private float GetSlotLag()
         {
             float lag = 0f;
@@ -336,7 +339,9 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             for (int i = 0; i < _flight.Count; i++)
             {
                 if (!_flight.IsAlive(i)) continue;
-                lag = Mathf.Max(lag, Vector3.Distance(GetSlotPosition(rank++), _flight.GetPosition(i)));
+                Vector3 toSlot = GetSlotPosition(rank++) - _flight.GetPosition(i);
+                if (Vector3.Dot(toSlot, _leaderHeading) <= 0f) continue;
+                lag = Mathf.Max(lag, toSlot.magnitude);
             }
 
             return lag;
