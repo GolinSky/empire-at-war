@@ -4437,14 +4437,10 @@ namespace EmpireAtWar.Tests.Editor
                 new EntityLocator(), null, roster, null, new TeamIntelRegistry(), null,
                 roster.Get(TestPlayers.Enemy), null, new TestHazards(), zones, null,
                 new EnemyStationPressureTracker(), null);
-            object[] arguments = { TestPlayers.Enemy, false };
-
-            int teamHeld = (int)typeof(EnemyStrategicContextBuilder)
-                .GetMethod("CountTeamHeldZones", BindingFlags.Instance | BindingFlags.NonPublic)
-                .Invoke(builder, arguments);
+            int teamHeld = builder.TeamZones.CountTeamHeldZones(out bool hasZoneMajority);
 
             Assert.That(teamHeld, Is.EqualTo(3), "Zones of an allied AI count toward the gate.");
-            Assert.That((bool)arguments[1], Is.True, "Three of five zones held by the team is a majority.");
+            Assert.That(hasZoneMajority, Is.True, "Three of five zones held by the team is a majority.");
         }
 
         [Test]

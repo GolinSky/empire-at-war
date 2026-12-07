@@ -203,7 +203,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             PruneBlocks(now);
             if (CollectPool(ships))
             {
-                Vector3 home = _pool.GetHome(_poolShips[0].WorldPosition);
+                Vector3 home = _pool.HomeFinder.GetHome(_poolShips[0].WorldPosition);
                 IReadOnlyList<EnemyZoneObjective> zones = _pool.PoolZones.CollectPoolZones(home, GetPoolSpeed(), GetPoolCenter());
                 for (int zone = 0; zone < zones.Count; zone++)
                 {
@@ -222,7 +222,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     _current.Add(group == null || _blockedZoneIds.Contains(group.ContextBuilder.AssignedZoneId)
                         ? EnemyZoneAllocator.RESERVE : IndexOf(zones, group.ContextBuilder.AssignedZoneId));
                 }
-                bool behind = _pool.IsBehindOnZones();
+                bool behind = _pool.TeamZones.IsBehindOnZones();
                 _allocator.StrongEconomy = _pool.Capture.HasStrongEconomy();
                 // S3: a fleet that can press the hostile station keeps only what each zone needs out there.
                 bool press = _contextBuilder.PressSituation;
@@ -461,7 +461,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         private bool NoteStationLoss(float now)
         {
-            int stations = _contextBuilder.CountOwnStations();
+            int stations = _contextBuilder.HomeFinder.CountOwnStations();
             if (_stationCount >= 0 && stations < _stationCount)
             {
                 _turtleUntil = now + TURTLE_SECONDS;
