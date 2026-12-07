@@ -53,7 +53,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             TeamAiCooperation cooperation = _teamPicture.Cooperation;
             TeamAssaultRole role = cooperation.JoinAssault(_owner.Id, station.Id, stationPosition, approach,
                 humanSiegeFrom, now, out Vector3 bearing);
-            context.AssaultGate += $";teamAssault={role}";
+            EnemyAssaultGateText.TeamAssault(context, role);
             if (role == TeamAssaultRole.None)
             {
                 return;
@@ -73,7 +73,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 context.AssaultStaging = staging;
             }
 
-            context.AssaultGate += $";staged={staged};finalLeg={context.AssaultStaging == null}";
+            EnemyAssaultGateText.Staged(context, staged, context.AssaultStaging == null);
         }
 
         internal void Leave() => _teamPicture.Cooperation.LeaveAssault(_owner.Id);

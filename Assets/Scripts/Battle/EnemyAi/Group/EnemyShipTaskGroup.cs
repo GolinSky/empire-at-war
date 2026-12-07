@@ -119,8 +119,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             // G1 (2026-11-30): no ship-count gate. Offense rules already need fleet strength from the damage matrix;
             // counting ships kept a 13-capital ally at the center for 30 min while its human ally sieged a base.
             bool canAssemble = Executor.CanAssemble(next, Context);
-            Context.AssaultGate += $";canAssemble={canAssemble}";
-            Context.AssaultGate += System.FormattableString.Invariant($";assaultRetryIn={DecisionModel.AssaultRetrySeconds(now):F0}");
+            EnemyAssaultGateText.CanAssemble(Context, canAssemble);
+            EnemyAssaultGateText.AssaultRetry(Context, DecisionModel.AssaultRetrySeconds(now));
             return CommitCaptureShips(
                 DecisionModel.Evaluate(Context.Snapshot, IsCaptureDetachment, allowOffense: canAssemble, now: now));
         }
@@ -318,7 +318,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private EnemyTeamRequest Defer(string reason, bool pause)
         {
-            Context.AssaultGate += ";requestDeferred=" + reason;
+            EnemyAssaultGateText.RequestDeferred(Context, reason);
             if (pause)
             {
                 _requestPaused = true;

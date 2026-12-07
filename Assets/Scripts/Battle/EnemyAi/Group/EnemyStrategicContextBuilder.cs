@@ -529,7 +529,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             float strengthRatio = RateStrengthMark(ownShips, focus.FocusEnemy, now);
             // G3: only the main force is sent; an own station under pressure keeps the normal defense rules.
             bool mustSpend = preferStrategicObjectives && _faction.MustSpend && !_stationPressure.HasPressure;
-            AssaultGate += FormattableString.Invariant($";mark={strengthRatio:F2};mustSpend={mustSpend}");
+            AssaultGate += EnemyAssaultGateText.Mark(strengthRatio, mustSpend);
             EnemyStrategicSnapshot snapshot = CreateSnapshot(ownShips, focus, focusTeamShipCount, ownedCapturableZoneCount,
                 ratings, baseThreatRatio, captureObjective, retreat, guardPosition, center, securedCenter, assault, canHunt,
                 strengthRatio, mustSpend, preferStrategicObjectives);
