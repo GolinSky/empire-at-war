@@ -203,7 +203,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         private bool IsWingHeld(EnemyZoneObjective zone)
         {
-            if (!EnemyZoneRules.HasNoArmedHostile(zone) || !HasStrikecraft(zone.OwnSupport)) return false;
+            // Battle 20261207_125225: Rebel wings took the center at 58 s, so both first corvettes went to the far
+            // relays; the center fell 33 s later to three Empire corvettes. Wings never hold the center alone.
+            if (zone.IsCenter || !EnemyZoneRules.HasNoArmedHostile(zone) || !HasStrikecraft(zone.OwnSupport)) return false;
             _force.Clear();
             return IsGo(zone, _force);
         }

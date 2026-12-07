@@ -189,6 +189,18 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(unsent, Is.All.EqualTo(RESERVE));
         }
 
+        // Battle 20261207_125225: wings in the center sent the first corvettes to far relays; the center fell to ships.
+        [Test]
+        public void Allocate_WingsNeverHoldTheCenterAlone()
+        {
+            EnemyZoneObjective center = Zone("center", center: true);
+            AddWings(center.OwnSupport, 1);
+
+            List<int> assignment = Allocate(new EnemyZoneAllocator(), new[] { center }, ships: 1);
+
+            Assert.That(assignment.Single(), Is.EqualTo(0), "The center gets a ship even while own wings stand in it.");
+        }
+
         [Test]
         public void Allocate_LeanZones_ZoneForceKeepsTheSmallestWinningGroup()
         {

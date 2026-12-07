@@ -212,8 +212,10 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private bool IsInZoneReservedByAlly(Vector3 position)
         {
+            // Battle 20261207_125225: Player1's one-corvette group reserved the center and Player3 could send nothing
+            // there; Team0 took it 3 s after the Rebels lost it. The center is fought for by the whole team.
             foreach (ReinforcementZone zone in _zones.Zones)
-                if (EnemyZoneGeometry.IsInZone(zone, position) && IsExpansionZoneReservedByAlly(zone))
+                if (!zone.IsMain && EnemyZoneGeometry.IsInZone(zone, position) && IsExpansionZoneReservedByAlly(zone))
                     return true;
             return false;
         }
