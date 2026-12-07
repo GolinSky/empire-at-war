@@ -47,7 +47,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly Dictionary<int, List<float>> _padLosses = new Dictionary<int, List<float>>();
         private readonly Dictionary<int, float> _padWaitUntil = new Dictionary<int, float>();
         private readonly Predicate<int> _isPadWaitingNow;
-        private string _lastIdlePads;
+        private readonly EnemySiteBuildRecorder _recorder;
 
         public EnemySiteConstructionController(ICaptureSiteDirectory sites, ICaptureSitePresence presence,
             ICaptureSiteConstruction construction,
@@ -68,6 +68,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _production = production;
             _zones = zones;
             _isPadWaitingNow = IsPadWaitingNow;
+            _recorder = new EnemySiteBuildRecorder(owner);
         }
 
         public void Tick()
@@ -137,9 +138,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 SiteFacilityType type = spotFacility;
                 bool built = _construction.TryStartConstruction(mineSite, _owner.Id, type);
-                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "siteBuild",
-                    type == SiteFacilityType.Mining ? $"kind=mine;started={built}"
-                        : $"kind=battleAsteroid;started={built};reason={reason}");
+                _recorder.SpotBuild(type, built, reason);
                 return;
             }
             if (!mandatorySatellite && (_defense.TrySelectRepair(snapshot, out var optional) ||
@@ -150,7 +149,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             else if (!hasRequired)
             {
-                RecordIdlePads(snapshot, mandatorySatellite);
+                _recorder.IdlePads(snapshot, mandatorySatellite);
             }
         }
 
@@ -178,8 +177,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
 
                 bool built = _construction.TryStartConstruction(i, _owner.Id, SiteFacilityType.Mining);
-                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "siteBuild",
-                    $"kind=mine;started={built};reason=centerOpening");
+                _recorder.CenterOpeningMine(built);
                 if (built)
                 {
                     return;
@@ -195,8 +193,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             bool started = _construction.TryStartConstruction(choice.SiteIndex, _owner.Id, choice.Type);
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "siteBuild",
-                $"kind=satellite;started={started};site={choice.SiteIndex};reason=centerOpening");
+            _recorder.CenterOpeningSatellite(started, choice.SiteIndex);
         }
 
         /// <summary>Center sites this AI builds on or has built, and how many sites the center has.</summary>
@@ -220,32 +217,6 @@ namespace EmpireAtWar.Battle.EnemyAi
             return builds;
         }
 
-        /// <summary>
-        /// Owned empty pads but no satellite chosen: one row per change says how many pads have hostiles on them (no
-        /// construction possible there), so a held zone left empty can be explained from a release log (L3).
-        /// </summary>
-        private void RecordIdlePads(EnemyDefenseSnapshot snapshot, bool mandatorySatellite)
-        {
-            int hostilePads = 0;
-            foreach (EnemyDefensePad pad in snapshot.Pads)
-            {
-                if (pad.HasHostiles)
-                {
-                    hostilePads++;
-                }
-            }
-
-            string key = $"{snapshot.Pads.Count}/{hostilePads}/{mandatorySatellite}";
-            if (snapshot.Pads.Count == 0 || key == _lastIdlePads)
-            {
-                return;
-            }
-
-            _lastIdlePads = key;
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "siteBuild", FormattableString.Invariant(
-                $"kind=satellite;started=False;reason=noChoice;emptyPads={snapshot.Pads.Count};hostilePads={hostilePads};mandatory={mandatorySatellite};spare={snapshot.Money - snapshot.ProductionReserve:F0}"));
-        }
-
         private bool StartSatellite(EnemyDefenseSnapshot snapshot, EnemyDefenseChoice choice)
         {
             // One satellite under construction at a time: pads never outbid ships, and more pads (≈ 2.5 × after the
@@ -254,24 +225,21 @@ namespace EmpireAtWar.Battle.EnemyAi
             // time and lost the pads again still empty (L3, 21:20 log).
             if (HasSatelliteUnderConstruction() && choice.Cost > snapshot.Money - snapshot.ProductionReserve)
             {
-                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "siteBuild",
-                    $"kind=satellite;started=False;site={choice.SiteIndex};reason=oneWaiting");
+                _recorder.SatelliteWaiting(choice);
                 return false;
             }
             if (IsPadWaiting(choice.SiteIndex, BattleClock.CurrentElapsed))
             {
-                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "siteBuild",
-                    $"kind=satellite;started=False;site={choice.SiteIndex};reason=padChurnWait");
+                _recorder.SatellitePadChurnWait(choice);
                 return false;
             }
             if (_construction.TryStartConstruction(choice.SiteIndex, _owner.Id, choice.Type))
             {
-                EnemyAiTelemetry.RecordSatellite(_owner.Id, _owner.Faction, choice, snapshot.Money, _defense.TopChoices);
+                _recorder.SatelliteStarted(choice, snapshot.Money, _defense);
                 return true;
             }
 
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "siteBuild",
-                $"kind=satellite;started=False;site={choice.SiteIndex};type={choice.Type}");
+            _recorder.SatelliteNotStarted(choice);
             return false;
         }
 
