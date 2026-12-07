@@ -44,8 +44,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 second.IsMine, second.FighterDps, second.Distance);
         private readonly ForceComposition _raidDefenders = new ForceComposition();
         private readonly List<ISquadronFacade> _raidWings = new List<ISquadronFacade>();
-        private readonly Dictionary<EnemyWingGroup, string> _raidSkipReasons = new Dictionary<EnemyWingGroup, string>();
-        private readonly Dictionary<EnemyWingGroup, string> _strikeSkipReasons = new Dictionary<EnemyWingGroup, string>();
+        private readonly EnemyWingRecorder _recorder;
         private readonly HashSet<long> _reservedRaidTargets = new HashSet<long>();
         private readonly Predicate<HostileSighting> _includeTargetDefender;
         private Vector3 _ratedTarget;
@@ -78,6 +77,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _intel = intel;
             _worldSnapshot = worldSnapshot;
             _vision = vision;
+            _recorder = new EnemyWingRecorder(owner, assignments, intel);
             FillTargetDefendersAction = FillTargetDefenders;
             AddWingForceAction = AddWingForce;
             _includeTargetDefender = IncludeTargetDefender;
@@ -101,7 +101,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 foreach (EnemyWingGroup group in _assignments.OuterGroups)
                 {
-                    RecordRaidSkip(group, "holding");
+                    _recorder.RaidSkip(group, "holding");
                 }
 
                 return;
@@ -251,7 +251,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (damage <= 0f || group.Zone != null && !hasBomber)
             {
                 _raidWings.Clear();
-                RecordRaidSkip(group, "noBombers");
+                _recorder.RaidSkip(group, "noBombers");
                 return;
             }
             // Zone macro rule 4: with bombers along, the fighters fly as their guard, not onto the mine.
@@ -295,10 +295,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             if (bestScore <= 0f)
             {
-                RecordRaidSkip(group, anyMine ? "notWinnable" : "noKnownMine");
+                _recorder.RaidSkip(group, anyMine ? "notWinnable" : "noKnownMine");
                 return;
             }
-            _raidSkipReasons.Remove(group);
+            _recorder.RaidStarted(group);
             _reservedRaidTargets.Add(best.EntityId);
             if (hasBomber)
             {
@@ -369,7 +369,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             if (_strikeTargets.Count == 0)
             {
-                RecordStrikeSkip(group, "noTarget");
+                _recorder.StrikeSkip(group, "noTarget", _raidBombers.Count, _raidEscorts.Count, _strikeTargets.Count);
                 return;
             }
             _strikeTargets.Sort(_compareStrikeTargets);
@@ -393,12 +393,12 @@ namespace EmpireAtWar.Battle.EnemyAi
                     continue;
                 }
 
-                _strikeSkipReasons.Remove(group);
+                _recorder.StrikeStarted(group);
                 _reservedRaidTargets.Add(target.Sighting.EntityId);
                 AssignStrike(target.Sighting);
                 return;
             }
-            RecordStrikeSkip(group, "notWinnable");
+            _recorder.StrikeSkip(group, "notWinnable", _raidBombers.Count, _raidEscorts.Count, _strikeTargets.Count);
         }
 
         /// <summary>
@@ -471,38 +471,6 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
         }
 
-        /// <summary>Why a group's mine raid did not start; one row each time the reason changes.</summary>
-        private void RecordRaidSkip(EnemyWingGroup group, string reason)
-        {
-            if (_raidSkipReasons.TryGetValue(group, out string last) && last == reason)
-            {
-                return;
-            }
-
-            _raidSkipReasons[group] = reason;
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "raidSkip",
-                FormattableString.Invariant(
-                    $"reason={reason};group={GroupLabel(group)};wings={group.Members.Count};knownMines={_intel.Mines.Count}"));
-        }
-
-        /// <summary>Why a group's bombers struck nothing in their zone; one row each time the reason changes.</summary>
-        private void RecordStrikeSkip(EnemyWingGroup group, string reason)
-        {
-            if (_strikeSkipReasons.TryGetValue(group, out string last) && last == reason)
-            {
-                return;
-            }
-
-            _strikeSkipReasons[group] = reason;
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "zoneStrikeSkip",
-                FormattableString.Invariant(
-                    $"reason={reason};group={GroupLabel(group)};bombers={_raidBombers.Count};escorts={_raidEscorts.Count};targets={_strikeTargets.Count}"));
-        }
-
-        // "A" for the center group, "B<index>" for an outer group, as in the wingJobs row.
-        private string GroupLabel(EnemyWingGroup group) => group == _assignments.CenterGroup
-            ? "A"
-            : FormattableString.Invariant($"B{_assignments.OuterGroups.IndexOf(group)}");
 
         /// <summary>
         /// The strikers in <see cref="_raidForce"/> at least match the structure itself and the known hostile units in

@@ -46,6 +46,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly AiWorldSnapshot _worldSnapshot;
         private readonly List<ISquadronFacade> _scoutPool = new List<ISquadronFacade>();
         private readonly List<Vector3> _seenShips = new List<Vector3>();
+        private readonly EnemyWingRecorder _recorder;
         private Vector3? _beacon;
         private float _beaconUntil;
         // P6 pathfinder: the far task, the staging point held for it, and the corvette when no wing serves.
@@ -83,6 +84,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _patrol = patrol;
             _patrolSafety = patrolSafety;
             _worldSnapshot = worldSnapshot;
+            _recorder = new EnemyWingRecorder(owner, assignments, intel);
         }
 
         internal bool TryGetSpawnBeacon(out Vector3 position)
@@ -163,8 +165,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return;
             }
 
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "patrolWing",
-                $"wing={patrolWing.EntityId};action=released;reason={reason}");
+            _recorder.PatrolWingReleased(patrolWing, reason);
             _patrol.Release($"squadron:{patrolWing.EntityId}");
             _assignments.PatrolWing = null;
             _beacon = null;
@@ -346,15 +347,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         private static bool IsArrived(Vector3 position, Vector3 staging) =>
             EnemyZoneGeometry.PlanarDistanceSquared(position, staging) <= BEACON_ARRIVED_RADIUS * BEACON_ARRIVED_RADIUS;
 
-        private void RecordPathfinder(string action, long unit, string kind, string reason)
-        {
-            string point = _pathfinderStaging is Vector3 staging
-                ? FormattableString.Invariant($"({staging.x:F0} {staging.z:F0})") : "none";
-            Vector3 task = _pathfinderTask ?? default;
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "pathfinder", FormattableString.Invariant(
-                $"action={action};unit={unit};kind={kind};point={point};task=({task.x:F0} {task.z:F0})") +
-                (reason != null ? $";reason={reason}" : ""));
-        }
+        private void RecordPathfinder(string action, long unit, string kind, string reason) =>
+            _recorder.Pathfinder(action, unit, kind, reason, _pathfinderStaging, _pathfinderTask);
 
         /// <summary>
         /// The patrol wing visits stale map points. When it meets hostile ships it pulls back toward home to a spawn
@@ -375,8 +369,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 _beacon = beacon;
                 _beaconUntil = now + BEACON_HOLD_SECONDS;
-                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "spawnBeacon", FormattableString.Invariant(
-                    $"wing={wing.EntityId};beacon=({beacon.x:F0} {beacon.z:F0});ships={_seenShips.Count}"));
+                _recorder.SpawnBeacon(wing, beacon, _seenShips.Count);
             }
             if (_beacon is Vector3 point)
             {
@@ -490,8 +483,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             _assignments.PatrolWing = wing;
             _beacon = null;
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "patrolWing",
-                $"wing={wing.EntityId};action=assigned;source={source}");
+            _recorder.PatrolWingAssigned(wing, source);
         }
 
         private void CollectSeenShips(float now)

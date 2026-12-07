@@ -29,15 +29,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         private const float HOME_MINE_REACH = 1200f;
         /// <summary>Search reach around the home mine itself when its wing is assigned.</summary>
         private const float HOME_MINE_SPOT_REACH = 50f;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        private const float WING_ASSIGNMENT_REPORT_INTERVAL = 6f;
-        private string _lastWingAssignment;
-        private float _nextWingAssignmentReport;
-        private string _lastWingJobs;
-        private float _nextWingJobsReport;
-#endif
-
         private readonly EnemyWingAssignments _assignments;
+        private readonly EnemyWingRecorder _recorder;
         private readonly EnemyWingRaidPlanner _raidPlanner;
         private readonly EnemyWingPatrol _wingPatrol;
         private readonly PlayerSlot _owner;
@@ -78,6 +71,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _playerRoster = playerRoster;
             _intel = intel;
             _worldSnapshot = worldSnapshot;
+            _recorder = new EnemyWingRecorder(owner, assignments, intel);
             _leftGroup = wing => !_assignments.Squadrons.TryGetValue(wing, out CommandedSquadron commanded) ||
                                  !EnemyWingAssignments.IsFree(commanded);
         }
@@ -257,123 +251,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             captureAssignments.AssignRemaining(captureSquadrons, _raidPlanner.AddWingForceAction);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            // Which wings go where: the opening race for zones is decided here, before any ship exists.
-            string assignment = FormattableString.Invariant(
-                $"wings={_assignments.Squadrons.Count};groupA={_assignments.CenterGroup.Members.Count};groupB={DescribeOuterGroups()};captureWings={captureSquadrons.Count};openingBudget={captureWings};escorts={_assignments.Escorts.Count};raids={_assignments.Raids.Count};scout={(_assignments.Scout != null)};targets=") +
-                captureAssignments.Describe();
-            if (assignment != _lastWingAssignment && BattleClock.CurrentElapsed >= _nextWingAssignmentReport)
-            {
-                _lastWingAssignment = assignment;
-                _nextWingAssignmentReport = BattleClock.CurrentElapsed + WING_ASSIGNMENT_REPORT_INTERVAL;
-                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "wingAssignment", assignment);
-            }
-            // The zone macro's pick per wing: group, wing id and class, job.
-            string jobs = DescribeWingJobs();
-            if (jobs != _lastWingJobs && BattleClock.CurrentElapsed >= _nextWingJobsReport)
-            {
-                _lastWingJobs = jobs;
-                _nextWingJobsReport = BattleClock.CurrentElapsed + WING_ASSIGNMENT_REPORT_INTERVAL;
-                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "wingJobs", jobs);
-            }
+            _recorder.WingAssignment(captureSquadrons.Count, captureWings, captureAssignments);
 #endif
         }
-
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        // "A:12/Fighter=capture 13/Bomber=strikeStructure B0:14/Fighter=escort13 free:15/Fighter=carrierEscort".
-        private string DescribeWingJobs()
-        {
-            var text = new System.Text.StringBuilder();
-            text.Append("A:");
-            foreach (ISquadronFacade wing in _assignments.CenterGroup.Members)
-            {
-                AppendJob(text, wing);
-            }
-
-            List<EnemyWingGroup> outerGroups = _assignments.OuterGroups;
-            for (int i = 0; i < outerGroups.Count; i++)
-            {
-                text.Append(FormattableString.Invariant($"B{i}:"));
-                foreach (ISquadronFacade wing in outerGroups[i].Members)
-                {
-                    AppendJob(text, wing);
-                }
-            }
-            text.Append("free:");
-            foreach (ISquadronFacade wing in _assignments.Squadrons.Keys)
-            {
-                if (!_assignments.IsGrouped(wing))
-                {
-                    AppendJob(text, wing);
-                }
-            }
-
-            return text.ToString();
-        }
-
-        private void AppendJob(System.Text.StringBuilder text, ISquadronFacade wing) =>
-            text.Append(FormattableString.Invariant(
-                $"{wing.EntityId}/{_assignments.Squadrons[wing].Profile.ShipClass}={DescribeJob(wing)} "));
-
-        private string DescribeJob(ISquadronFacade wing)
-        {
-            if (wing == _assignments.Scout)
-            {
-                return "scout";
-            }
-
-            if (wing == _assignments.PatrolWing)
-            {
-                return "patrol";
-            }
-
-            if (wing == _assignments.PathfinderWing)
-            {
-                return "pathfinder";
-            }
-
-            if (_assignments.Raids.TryGetValue(wing, out HostileSighting raid))
-            {
-                return _intel.TryGetMine(raid.EntityId, out _) ? "strikeMine" : "strikeStructure";
-            }
-
-            if (_assignments.BomberEscorts.TryGetValue(wing, out ISquadronFacade bomber))
-            {
-                return FormattableString.Invariant($"escort{bomber.EntityId}");
-            }
-
-            if (_assignments.Hunts.TryGetValue(wing, out HostileSighting prey))
-            {
-                return FormattableString.Invariant($"hunt{prey.EntityId}");
-            }
-
-            if (_assignments.Escorts.Contains(wing))
-            {
-                return "carrierEscort";
-            }
-
-            if (IsGuardingCarrier(wing))
-            {
-                return "carrier";
-            }
-
-            if (_assignments.BomberStrikes.ContainsKey(wing))
-            {
-                return "shipStrike";
-            }
-
-            if (_assignments.BomberHolds.ContainsKey(wing))
-            {
-                return "hold";
-            }
-
-            if (_assignments.CaptureAssignments.TryGetTarget(wing, out _))
-            {
-                return "capture";
-            }
-
-            return "idle";
-        }
-#endif
 
         private void CreateOuterGroups(Vector3 home)
         {
@@ -463,8 +343,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 // A lone wing that keeps dying at its zone takes the next outer zone with targets, else raids.
                 group.AbandonedZone = group.Zone;
                 group.AbandonedUntil = now + LONE_WING_DEATH_WINDOW;
-                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "wingZoneLeft", FormattableString.Invariant(
-                    $"zone=({group.Zone.Center.x:F0} {group.Zone.Center.z:F0});deaths={group.ZoneDeaths.Count}"));
+                _recorder.WingZoneLeft(group);
                 SetZone(group, SelectNextOuterZone(group), capturers);
                 return;
             }
@@ -643,22 +522,6 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool HasTargetsIn(ReinforcementZone zone) =>
             _assignments.CaptureAssignments.HasTargetIn(ToVector(ToPoint(zone.Center)), 2f * zone.Radius);
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        // Per outer group: wings @ zone worked, or "raid" when it has no zone.
-        private string DescribeOuterGroups()
-        {
-            var text = new System.Text.StringBuilder();
-            foreach (EnemyWingGroup group in _assignments.OuterGroups)
-            {
-                text.Append(group.Zone != null
-                    ? FormattableString.Invariant($"{group.Members.Count}@({group.Zone.Center.x:F0} {group.Zone.Center.z:F0}) ")
-                    : $"{group.Members.Count}@raid ");
-            }
-
-            return text.ToString();
-        }
-#endif
-
         /// <summary>
         /// Assigns a group's wings inside its zone, onto its mining spots. Raiding wings and escorts are left out; the
         /// zone macro sends interceptors (and, with nothing left to take, fighters) after hostile squadrons there. A
@@ -684,7 +547,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 EnemyWingZoneJob job = placed ? EnemyWingZoneJob.Capture
                     : EnemyWingZoneMacro.PickJob(wingClass, false, 0, 0, hostileSquadrons, group.HasCaptureWork);
                 // A carrier's bomber with nothing to strike stays with its carrier instead of holding.
-                if (job == EnemyWingZoneJob.BomberHold && IsGuardingCarrier(wing))
+                if (job == EnemyWingZoneJob.BomberHold && _assignments.IsGuardingCarrier(wing))
                 {
                     continue;
                 }
@@ -712,12 +575,6 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             _assignments.CaptureAssignments.AssignInZone(_groupWings, ToVector(ToPoint(zone.Center)), 2f * zone.Radius,
                 home, _raidPlanner.AddWingForceAction, spread: group == _assignments.CenterGroup);
-        }
-
-        private bool IsGuardingCarrier(ISquadronFacade wing)
-        {
-            CommandedSquadron commanded = _assignments.Squadrons[wing];
-            return commanded.IsHangarLaunched && commanded.Orders.CurrentOrder == UnitOrderType.Guard;
         }
 
         private void PrioritizeZone(ReinforcementZone zone)

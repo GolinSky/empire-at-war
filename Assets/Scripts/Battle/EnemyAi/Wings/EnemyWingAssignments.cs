@@ -60,6 +60,13 @@ namespace EmpireAtWar.Battle.EnemyAi
             !commanded.IsHangarLaunched || commanded.Orders.CurrentOrder != UnitOrderType.Guard ||
             commanded.Profile.ShipClass == ShipClass.Bomber;
 
+        /// <summary>A hangar wing that still guards its carrier.</summary>
+        internal bool IsGuardingCarrier(ISquadronFacade wing)
+        {
+            CommandedSquadron commanded = Squadrons[wing];
+            return commanded.IsHangarLaunched && commanded.Orders.CurrentOrder == UnitOrderType.Guard;
+        }
+
         internal bool IsGrouped(ISquadronFacade wing)
         {
             if (CenterGroup.Members.Contains(wing))
