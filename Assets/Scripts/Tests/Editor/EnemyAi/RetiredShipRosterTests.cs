@@ -27,8 +27,12 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(catalog, Is.Not.Null, FACTION_CATALOG);
 
             foreach (FactionDefinition faction in catalog.Factions)
-            foreach (ShipType ship in RETIRED_SHIPS)
-                Assert.That(faction.Ships.ContainsKey(ship), Is.False, $"{faction.name} lists {ship}");
+            {
+                foreach (ShipType ship in RETIRED_SHIPS)
+                {
+                    Assert.That(faction.Ships.ContainsKey(ship), Is.False, $"{faction.name} lists {ship}");
+                }
+            }
         }
     }
 }

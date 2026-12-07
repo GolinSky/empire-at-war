@@ -29,7 +29,11 @@ namespace EmpireAtWar.Tests.Editor
                 new VisionService(roster, true, () => 0f), new OpenAreas(), entities, roster, new AiWorldSnapshot(entities));
             patrol.Memory.NextSampleTime = float.PositiveInfinity;
             patrol.Memory.Register("stalled", new FormationPoint(10f, 0f), "sector", 1f);
-            if (hasAlternative) patrol.Memory.Register("other", new FormationPoint(100f, 0f), "sector", 1f);
+            if (hasAlternative)
+            {
+                patrol.Memory.Register("other", new FormationPoint(100f, 0f), "sector", 1f);
+            }
+
             Assert.That(patrol.TryGetTarget("unit", Vector3.zero, _ => true, out var first), Is.True);
             Assert.That(first.x, Is.EqualTo(10f));
             var progress = (Dictionary<string, (float Distance, float At)>)typeof(EnemyPatrolService)
@@ -37,9 +41,16 @@ namespace EmpireAtWar.Tests.Editor
             progress["unit"] = (10f, BattleClock.CurrentElapsed - 31f);
 
             Assert.That(patrol.TryGetTarget("unit", Vector3.zero, _ => true, out var next), Is.EqualTo(hasAlternative));
-            if (hasAlternative) Assert.That(next.x, Is.EqualTo(100f));
+            if (hasAlternative)
+            {
+                Assert.That(next.x, Is.EqualTo(100f));
+            }
+
             Assert.That(patrol.TryGetTarget("unit", Vector3.zero, _ => true, out var retry), Is.EqualTo(hasAlternative));
-            if (hasAlternative) Assert.That(retry.x, Is.EqualTo(100f));
+            if (hasAlternative)
+            {
+                Assert.That(retry.x, Is.EqualTo(100f));
+            }
         }
 
         [Test]

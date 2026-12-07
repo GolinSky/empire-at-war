@@ -497,14 +497,20 @@ namespace EmpireAtWar.Tests.Editor
             }
 
             public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade
-            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TFacade healthFacade)) return healthFacade;
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TFacade healthFacade))
+                {
+                    return healthFacade;
+                }
 
                 TryGetFacade(out TFacade facade);
                 return facade;
             }
 
             public bool TryGetFacade<TFacade>(out TFacade facade) where TFacade : IEntityFacade
-            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out facade)) return true;
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out facade))
+                {
+                    return true;
+                }
 
                 if (this is TFacade self)
                 {
@@ -534,14 +540,20 @@ namespace EmpireAtWar.Tests.Editor
             }
 
             public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade
-            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TFacade healthFacade)) return healthFacade;
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TFacade healthFacade))
+                {
+                    return healthFacade;
+                }
 
                 TryGetFacade(out TFacade facade);
                 return facade;
             }
 
             public bool TryGetFacade<TFacade>(out TFacade facade) where TFacade : IEntityFacade
-            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out facade)) return true;
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out facade))
+                {
+                    return true;
+                }
 
                 if (this is TFacade self)
                 {
@@ -605,14 +617,20 @@ namespace EmpireAtWar.Tests.Editor
             public OrderedEntity(UnitOrderType currentOrder) => CurrentOrder = currentOrder;
 
             public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade
-            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TFacade healthFacade)) return healthFacade;
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TFacade healthFacade))
+                {
+                    return healthFacade;
+                }
 
                 TryGetFacade(out TFacade facade);
                 return facade;
             }
 
             public bool TryGetFacade<TFacade>(out TFacade facade) where TFacade : IEntityFacade
-            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out facade)) return true;
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out facade))
+                {
+                    return true;
+                }
 
                 if (this is TFacade self)
                 {

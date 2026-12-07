@@ -31,7 +31,11 @@ namespace EmpireAtWar.Tests.Editor
         [TearDown]
         public void TearDown()
         {
-            foreach (GameObject view in _views) UnityEngine.Object.DestroyImmediate(view);
+            foreach (GameObject view in _views)
+            {
+                UnityEngine.Object.DestroyImmediate(view);
+            }
+
             _views.Clear();
         }
 
@@ -86,8 +90,11 @@ namespace EmpireAtWar.Tests.Editor
             EnemyAiDifficulty[] order =
                 { EnemyAiDifficulty.Easy, EnemyAiDifficulty.Medium, EnemyAiDifficulty.Hard, EnemyAiDifficulty.UltraHard };
             for (int i = 1; i < order.Length; i++)
+            {
                 Assert.That(EnemyAiDifficultyProfile.Get(order[i]).RetreatAdvantage,
                     Is.LessThanOrEqualTo(EnemyAiDifficultyProfile.Get(order[i - 1]).RetreatAdvantage), order[i].ToString());
+            }
+
             Assert.That(EnemyAiDifficultyProfile.Get(EnemyAiDifficulty.UltraHard).RetreatAdvantage,
                 Is.LessThan(EnemyAiDifficultyProfile.Get(EnemyAiDifficulty.Hard).RetreatAdvantage));
         }
@@ -108,7 +115,11 @@ namespace EmpireAtWar.Tests.Editor
             float correction = ledger.GetCorrection(1f);
             Assert.That(correction, Is.GreaterThan(1f));
 
-            for (int i = 0; i < 100; i++) ledger.RecordLoss(false, 100000f, 1f);
+            for (int i = 0; i < 100; i++)
+            {
+                ledger.RecordLoss(false, 100000f, 1f);
+            }
+
             Assert.That(ledger.GetCorrection(1f), Is.GreaterThanOrEqualTo(correction)
                 .And.LessThanOrEqualTo(EnemyTradeLedger.MAX_CORRECTION));
         }
@@ -121,7 +132,11 @@ namespace EmpireAtWar.Tests.Editor
             ledger.RecordLoss(true, 4000f, 1f);
             Assert.That(ledger.GetCorrection(1f), Is.LessThan(1f));
 
-            for (int i = 0; i < 100; i++) ledger.RecordLoss(true, 100000f, 1f);
+            for (int i = 0; i < 100; i++)
+            {
+                ledger.RecordLoss(true, 100000f, 1f);
+            }
+
             Assert.That(ledger.GetCorrection(1f), Is.GreaterThanOrEqualTo(EnemyTradeLedger.MIN_CORRECTION));
         }
 
@@ -155,7 +170,11 @@ namespace EmpireAtWar.Tests.Editor
             var ledgers = new Dictionary<TeamId, EnemyTradeLedger>();
             EnemyTradeLedger Ledger(TeamId team)
             {
-                if (!ledgers.TryGetValue(team, out EnemyTradeLedger ledger)) ledgers.Add(team, ledger = new EnemyTradeLedger());
+                if (!ledgers.TryGetValue(team, out EnemyTradeLedger ledger))
+                {
+                    ledgers.Add(team, ledger = new EnemyTradeLedger());
+                }
+
                 return ledger;
             }
             var team = new TeamId(0);
@@ -334,8 +353,16 @@ namespace EmpireAtWar.Tests.Editor
                 // Each cycle the other armada is a little stronger: inside the switch margin.
                 float westHull = cycle % 2 == 0 ? 1000f : 950f;
                 float eastHull = cycle % 2 == 0 ? 950f : 1000f;
-                foreach (StubEntity ship in westShips) scene.Report(ship, west, westHull, now);
-                foreach (StubEntity ship in eastShips) scene.Report(ship, east, eastHull, now);
+                foreach (StubEntity ship in westShips)
+                {
+                    scene.Report(ship, west, westHull, now);
+                }
+
+                foreach (StubEntity ship in eastShips)
+                {
+                    scene.Report(ship, east, eastHull, now);
+                }
+
                 clock.Restore(now);
                 scene.RefreshPicture(now);
 
@@ -407,7 +434,11 @@ namespace EmpireAtWar.Tests.Editor
             {
                 builder.Group.GroupScoped = true;
                 builder.Group.OwnShipIds.Clear();
-                if (holdsShip) builder.Group.OwnShipIds.Add(1);
+                if (holdsShip)
+                {
+                    builder.Group.OwnShipIds.Add(1);
+                }
+
                 builder.LocalFight.BuildLocalForces(holdsShip ? shipList : Array.Empty<IShipEntity>(), Vector3.zero, 0f);
                 return builder.LocalFight.LostShips.Count;
             }
@@ -580,8 +611,11 @@ namespace EmpireAtWar.Tests.Editor
                 ship.HasUnitType = true;
                 ship.UnitTypeId = UnitTypeId.Ship(ShipType.Venator);
                 if (report && owner != TestPlayers.Enemy)
+                {
                     Intel.Get(Roster.Get(TestPlayers.Enemy).Team).Report(new HostileSighting(id, ship.UnitTypeId, owner,
                         ToPoint(position), hull, 0f, 1f, 0f));
+                }
+
                 return ship;
             }
 
@@ -659,7 +693,10 @@ namespace EmpireAtWar.Tests.Editor
             }
 
             public bool TryGetFacade<TFacade>(out TFacade facade) where TFacade : IEntityFacade
-            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out facade)) return true;
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out facade))
+                {
+                    return true;
+                }
 
                 if (!HasUnitType && typeof(TFacade) == typeof(IUnitTypeFacade) ||
                     !IsPlayerBase && typeof(TFacade) == typeof(IPlayerBaseFacade) || !(this is TFacade self))

@@ -174,7 +174,11 @@ namespace EmpireAtWar.Tests.Editor
             params (ShipClass Target, float Dps)[] damage)
         {
             float[] rates = new float[ForceComposition.ClassSlots];
-            foreach ((ShipClass target, float dps) in damage) rates[(int)target] = dps;
+            foreach ((ShipClass target, float dps) in damage)
+            {
+                rates[(int)target] = dps;
+            }
+
             var profile = new UnitCombatProfile(shipClass, hull, 0f, rates, rates,
                 new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
             var force = new ForceComposition();

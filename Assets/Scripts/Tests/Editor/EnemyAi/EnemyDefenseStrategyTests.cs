@@ -468,7 +468,11 @@ namespace EmpireAtWar.Tests.Editor
         private static string[] Describe(EnemyDefenseStrategy strategy)
         {
             var result = new string[strategy.TopChoices.Count];
-            for (int i = 0; i < result.Length; i++) result[i] = $"{strategy.TopChoices[i].Type}: {strategy.TopChoices[i].Score}";
+            for (int i = 0; i < result.Length; i++)
+            {
+                result[i] = $"{strategy.TopChoices[i].Type}: {strategy.TopChoices[i].Score}";
+            }
+
             return result;
         }
     }

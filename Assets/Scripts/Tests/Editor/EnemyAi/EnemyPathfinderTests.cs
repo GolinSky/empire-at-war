@@ -135,7 +135,11 @@ namespace EmpireAtWar.Tests.Editor
                     continue;
                 }
                 float first = faction.ShipFactionData[cheap].Price;
-                if (pair.Value.Price == first) continue;
+                if (pair.Value.Price == first)
+                {
+                    continue;
+                }
+
                 dear = pair.Value.Price > first ? pair.Key : cheap;
                 cheap = pair.Value.Price > first ? cheap : pair.Key;
                 return faction;
@@ -319,7 +323,10 @@ namespace EmpireAtWar.Tests.Editor
 
             public void IssueMove(IReadOnlyList<IEntity> receivers, Vector3 point, MovePace pace = MovePace.Formation)
             {
-                foreach (IEntity receiver in receivers) Moves.Add((receiver.Id, point));
+                foreach (IEntity receiver in receivers)
+                {
+                    Moves.Add((receiver.Id, point));
+                }
             }
 
             public void IssueMove(IReadOnlyList<IEntity> receivers, IReadOnlyList<Vector3> destinations) =>

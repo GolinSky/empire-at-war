@@ -84,7 +84,10 @@ namespace EmpireAtWar.Tests.Editor
 
             Assert.That(Select(capital: false), Is.False);
             for (int i = 0; i < EnemyForwardSpawnAnchors.DEEP_ESCORT_SHIPS; i++)
+            {
                 _picture.OwnShips.Add(deepWing + new Vector3(100f * i, 0f, 0f));
+            }
+
             Assert.That(Select(capital: false), Is.True);
         }
 
@@ -94,7 +97,9 @@ namespace EmpireAtWar.Tests.Editor
             Vector3 wing = new Vector3(0f, 0f, 1500f);
             _picture.Candidates.Add((wing, EnemyForwardSpawnAnchors.WING));
             for (int i = 0; i < EnemyForwardSpawnAnchors.CAPITAL_ESCORT_SHIPS - 1; i++)
+            {
                 _picture.OwnShips.Add(wing + new Vector3(100f * i, 0f, 0f));
+            }
 
             Assert.That(Select(capital: false), Is.True);
             Assert.That(Select(capital: true), Is.False);

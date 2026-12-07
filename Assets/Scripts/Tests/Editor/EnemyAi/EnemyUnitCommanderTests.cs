@@ -162,7 +162,11 @@ namespace EmpireAtWar.Tests.Editor
                 group.Ships.Add(new FakeShip(Vector3.right * 1000f, 3));
                 targetView.transform.position = Vector3.right * 200f;
                 FakeEntity target = new FakeEntity(new FakeHealthModel(targetView.transform), TestPlayers.Human, 4);
-                if (keepFleet) locator.AddEntity(target);
+                if (keepFleet)
+                {
+                    locator.AddEntity(target);
+                }
+
                 var snapshot = new EnemyStrategicSnapshot(BattleVictoryCondition.DestroyEnemyFleet,
                     EnemyAiDifficulty.UltraHard, 2, 1, 0, 1f, 1f, false, false, true,
                     hasStationPressure: true, recoveryMode: recovery);
@@ -178,7 +182,10 @@ namespace EmpireAtWar.Tests.Editor
                     locator.RemoveEntity(station);
                     UnityEngine.Object.DestroyImmediate(stationView);
                 }
-                if (!keepFleet) locator.RemoveEntity(survivor);
+                if (!keepFleet)
+                {
+                    locator.RemoveEntity(survivor);
+                }
 
                 bool hasRally = commander.TryGetReinforcementRally(out Vector3 rally, out bool defendHome);
 
@@ -191,7 +198,10 @@ namespace EmpireAtWar.Tests.Editor
             finally
             {
                 UnityEngine.Object.DestroyImmediate(targetView);
-                if (stationView != null) UnityEngine.Object.DestroyImmediate(stationView);
+                if (stationView != null)
+                {
+                    UnityEngine.Object.DestroyImmediate(stationView);
+                }
             }
         }
 
@@ -408,7 +418,11 @@ namespace EmpireAtWar.Tests.Editor
             int capturers = 0;
             foreach (ISquadronFacade squadron in tracked.Keys)
             {
-                if (!assignments.TryGetTarget(squadron, out Vector3 target)) continue;
+                if (!assignments.TryGetTarget(squadron, out Vector3 target))
+                {
+                    continue;
+                }
+
                 Assert.That(squadron, Is.Not.SameAs(scout));
                 Assert.That(target, Is.EqualTo(minePosition));
                 capturers++;
@@ -548,7 +562,11 @@ namespace EmpireAtWar.Tests.Editor
 
             assignments.AddTarget(far);
             assignments.AddTarget(near);
-            for (int pass = 0; pass < 3; pass++) commander.GroupPlanner.UpdateGroups();
+            for (int pass = 0; pass < 3; pass++)
+            {
+                commander.GroupPlanner.UpdateGroups();
+            }
+
             ReinforcementZone farZone = outer[1].Zone;
 
             assignments.ClearTargets();
@@ -575,7 +593,10 @@ namespace EmpireAtWar.Tests.Editor
                 locator.AddEntity(new FakeEntity(new FakeHealthModel(carrierNearer ? stationView.transform : null),
                     TestPlayers.Enemy, 10) { IsBase = true, IsUnit = false });
                 if (carrierNearer)
+                {
                     locator.AddEntity(new FakeEntity(new FakeHealthModel(null), TestPlayers.Enemy, 11));
+                }
+
                 var wing = new FakeSquadron(1, TestPlayers.Enemy) { CurrentOrder = UnitOrderType.Guard };
                 locator.AddEntity(wing);
                 var catalog = new UnitCombatProfileCatalog(null, null, null, null);
@@ -608,7 +629,11 @@ namespace EmpireAtWar.Tests.Editor
             var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                 .GetField("_profiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog);
             float[] rates = new float[ForceComposition.ClassSlots];
-            for (int i = 0; i < rates.Length; i++) rates[i] = 10f;
+            for (int i = 0; i < rates.Length; i++)
+            {
+                rates[i] = 10f;
+            }
+
             var fighter = new UnitCombatProfile(ShipClass.Fighter, 100f, 0f, rates, rates,
                 new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
             profiles.Add(UnitTypeId.Squadron(SquadronType.Vulture), fighter);
@@ -689,7 +714,10 @@ namespace EmpireAtWar.Tests.Editor
                     Assert.That(raids.Values.Select(raid => raid.EntityId), Is.All.EqualTo(mine.Id),
                         "Outside the group's zone the bombers raid the known mine, the satellite only covers it.");
                 }
-                else Assert.That(raids, Is.Empty, "A lone bomber does not fly into the satellite guarding the mine.");
+                else
+                {
+                    Assert.That(raids, Is.Empty, "A lone bomber does not fly into the satellite guarding the mine.");
+                }
             }
             finally
             {
@@ -758,8 +786,11 @@ namespace EmpireAtWar.Tests.Editor
                 var forces = new ForceCompositionBuilder(locator, catalog, snapshot);
                 var intel = new TeamIntelRegistry();
                 if (attacked)
+                {
                     intel.Get(owner.Team).Report(new HostileSighting(40, UnitTypeId.Ship(ShipType.Venator),
                         TestPlayers.Human, new FormationPoint(near.x, near.z), 100f, 0f, 1f, BattleClock.CurrentElapsed));
+                }
+
                 var zones = new ZoneSource(roster, -1, far, near);
                 var battleState = new ReplayNotifier<BattleState>(BattleState.Running);
                 var commander = new EnemySquadronCommander(Array.Empty<IEnemyCaptureObjectiveSource>(), zones,
@@ -778,9 +809,13 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(outer[0].HomeZone, Is.SameAs(zones.Zones[1]));
                 Assert.That(outer[1].Zone, Is.SameAs(zones.Zones[0]));
                 if (attacked)
+                {
                     Assert.That(outer[0].Zone, Is.SameAs(zones.Zones[1]), "A held zone under attack is defended.");
+                }
                 else
+                {
                     Assert.That(outer[0].Zone, Is.Null, "The far zone is worked by the other group: no sharing, raid.");
+                }
             }
             finally { UnityEngine.Object.DestroyImmediate(satelliteView); }
         }
@@ -1006,7 +1041,10 @@ namespace EmpireAtWar.Tests.Editor
                     Assert.That(raids.Keys, Is.EquivalentTo(wings), "The bombers go together.");
                     Assert.That(raids.Values.Select(raid => raid.EntityId), Is.All.EqualTo(satellite.Id));
                 }
-                else Assert.That(raids, Is.Empty, "Bombers do not fly into guns that beat them.");
+                else
+                {
+                    Assert.That(raids, Is.Empty, "Bombers do not fly into guns that beat them.");
+                }
             }
             finally { UnityEngine.Object.DestroyImmediate(view); }
         }
@@ -1290,7 +1328,10 @@ namespace EmpireAtWar.Tests.Editor
             public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade => EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TFacade healthFacade) ? healthFacade :
                 (TFacade)(object)this;
             public bool TryGetFacade<TFacade>(out TFacade facade) where TFacade : IEntityFacade
-            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out facade)) return true;
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out facade))
+                {
+                    return true;
+                }
 
                 if (this is TFacade found) { facade = found; return true; }
                 facade = default;
@@ -1421,8 +1462,14 @@ namespace EmpireAtWar.Tests.Editor
 
                 builder.Targets.FleetTarget = first;
                 if (change == "destroyed")
+                {
                     ((FakeHealthModel)first.Status).IsDestroyed = true;
-                else locator.RemoveEntity(first);
+                }
+                else
+                {
+                    locator.RemoveEntity(first);
+                }
+
                 if (change == "replaced")
                 {
                     FakeEntity replacement = new FakeEntity(new FakeHealthModel(view.transform), TestPlayers.Human, 1);
@@ -1430,7 +1477,9 @@ namespace EmpireAtWar.Tests.Editor
                     Assert.That(find.Invoke(builder.Targets, args), Is.SameAs(replacement));
                 }
                 else
+                {
                     Assert.That(find.Invoke(builder.Targets, args), Is.SameAs(second));
+                }
             }
             finally { UnityEngine.Object.DestroyImmediate(view); }
         }
@@ -1531,7 +1580,14 @@ namespace EmpireAtWar.Tests.Editor
                 float middle = 0.5f * (low + high);
                 own.Clear();
                 own.Add(profile, middle, 0f, 1f);
-                if (CombatMatchup.Advantage(own, threat) < target) low = middle; else high = middle;
+                if (CombatMatchup.Advantage(own, threat) < target)
+                {
+                    low = middle;
+                }
+                else
+                {
+                    high = middle;
+                }
             }
             builder.Group.OwnForce.Clear();
             builder.Group.OwnForce.Add(profile, high, 0f, 1f);
@@ -1564,7 +1620,10 @@ namespace EmpireAtWar.Tests.Editor
                 catalog, registry, new VisionService(roster, false, () => 0f),
                 owner, null, new TestHazards(), null, null, new EnemyStationPressureTracker(), CreateRecovery(roster));
             ForceComposition ownForce = builder.Group.OwnForce;
-            for (int i = 0; i < ownShipCount; i++) ownForce.AddNew(profile, false);
+            for (int i = 0; i < ownShipCount; i++)
+            {
+                ownForce.AddNew(profile, false);
+            }
 
             // Entity id 0 has no cached structure threat, so the defenders are read from intel at the position.
             Assert.That(builder.RouteSafety.IsDefended(0L, Vector3.zero, 0f), Is.EqualTo(expectedDefended));
@@ -1608,8 +1667,11 @@ namespace EmpireAtWar.Tests.Editor
                 var registry = new TeamIntelRegistry();
                 // Three hostiles midway: beyond the target's defense radius, on or off the raid route.
                 for (int i = 0; i < 3; i++)
+                {
                     registry.Get(owner.Team).Report(new HostileSighting(10 + i, UnitTypeId.Ship(ShipType.Venator),
                         TestPlayers.Human, new FormationPoint(1500f, hostileZ), 100f, 0f, 1f, 0f));
+                }
+
                 var builder = CreateContextBuilder(null, null, Array.Empty<IEnemyCaptureObjectiveSource>(), locator, null, roster,
                     catalog, registry, new VisionService(roster, false, () => 0f),
                     owner, null, new TestHazards(), null, null, new EnemyStationPressureTracker(), CreateRecovery(roster));
@@ -1653,7 +1715,9 @@ namespace EmpireAtWar.Tests.Editor
                 object[] args = { Vector3.zero, 0f };
                 Assert.That(find.Invoke(builder.Targets, args), Is.SameAs(structure));
                 if (cacheStructure)
+                {
                     builder.Targets.RaidTarget = structure;
+                }
 
                 locator.AddEntity(mine);
 
@@ -1691,8 +1755,11 @@ namespace EmpireAtWar.Tests.Editor
                 vision.Register(TestPlayers.Enemy, scoutView.transform, visible ? 200f : 20f);
                 var intel = new TeamIntelRegistry();
                 if (remembered)
+                {
                     intel.Get(roster.Get(TestPlayers.Enemy).Team).ReportMine(new HostileSighting(
                         mine.Id, default, mine.Owner, new FormationPoint(100f, 0f), 100f, 0f, 1f, 0f));
+                }
+
                 var builder = CreateContextBuilder(null, null, Array.Empty<IEnemyCaptureObjectiveSource>(), locator, null, roster,
                     null, intel, vision, roster.Get(TestPlayers.Enemy),
                     null, new TestHazards(), null, null, new EnemyStationPressureTracker(), CreateRecovery(roster));
@@ -1729,8 +1796,11 @@ namespace EmpireAtWar.Tests.Editor
                 locator.AddEntity(target);
                 TeamIntelRegistry registry = new TeamIntelRegistry();
                 if (target.IsUnit)
+                {
                     registry.Get(owner.Team).Report(new HostileSighting(1, UnitTypeId.Ship(ShipType.Venator),
                         TestPlayers.Human, new FormationPoint(10f, 0f), 1f, 0f, 1f, 0f));
+                }
+
                 VisionService vision = new VisionService(roster, true, () => 0f);
                 vision.Register(owner.Id, scoutView.transform, 20f);
                 EnemyStrategicContextBuilder builder = CreateContextBuilder(
@@ -1820,7 +1890,10 @@ namespace EmpireAtWar.Tests.Editor
         {
             var ships = new List<IShipEntity>();
             for (int i = 0; i < 6; i++)
+            {
                 ships.Add(new FakeShip(i < 4 ? Vector3.zero : Vector3.right * FleetCohesion.RADIUS * 3f, i + 1));
+            }
+
             var orders = new FakeOrderService();
             var executor = new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance);
             var decision = new EnemyStrategicDecision(state: EnemyStrategicState.CaptureZone,
@@ -1831,7 +1904,11 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(orders.Calls.Any(call => call.Action == UnitOrderAction.AttackMove), Is.False);
             Assert.That(executor.BodyCount, Is.EqualTo(4));
             Assert.That(executor.RallyingCount, Is.EqualTo(2));
-            foreach (FakeShip ship in ships) ship.WorldPosition = Vector3.zero;
+            foreach (FakeShip ship in ships)
+            {
+                ship.WorldPosition = Vector3.zero;
+            }
+
             orders.Calls.Clear();
             executor.Execute(decision, Context(ships));
             Assert.That(orders.Calls.Where(call => call.Action == UnitOrderAction.AttackMove)
@@ -2094,7 +2171,11 @@ namespace EmpireAtWar.Tests.Editor
                 {
                     EnemyStrategicContext context = Context(new IShipEntity[] { keeper, other },
                         localThreatTarget: target);
-                    foreach (FakeEntity receiver in context.Receivers.Values) receiver.WeaponRange = 500f;
+                    foreach (FakeEntity receiver in context.Receivers.Values)
+                    {
+                        receiver.WeaponRange = 500f;
+                    }
+
                     return context;
                 }
 
@@ -2382,7 +2463,11 @@ namespace EmpireAtWar.Tests.Editor
                 pressure.ObserveThreatPosition(0f, 0f, 2000f);
                 var orders = new FakeOrderService();
                 var context = Context(new IShipEntity[] { first, second }, ownBase: station, stationPressure: pressure);
-                foreach (FakeEntity receiver in context.Receivers.Values) receiver.WeaponRange = 500f;
+                foreach (FakeEntity receiver in context.Receivers.Values)
+                {
+                    receiver.WeaponRange = 500f;
+                }
+
                 new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance).Execute(
                     new EnemyStrategicDecision("test", EnemyStrategicState.DefendBase, 2),
                     context);
@@ -2420,13 +2505,20 @@ namespace EmpireAtWar.Tests.Editor
                 var decision = new EnemyStrategicDecision(state: EnemyStrategicState.DefendBase,
                     committedShipCount: ships.Length, reason: "test");
                 EnemyStrategicContext context = Context(ships, ownBase: station, stationPressure: pressure);
-                foreach (FakeEntity receiver in context.Receivers.Values) receiver.WeaponRange = 500f;
+                foreach (FakeEntity receiver in context.Receivers.Values)
+                {
+                    receiver.WeaponRange = 500f;
+                }
 
                 executor.Execute(decision, context);
                 Assert.That(orders.Calls.Single().Destinations.Count, Is.EqualTo(ships.Length));
 
                 // The defenders fly on: the nearest is now the farthest and the order by distance is reversed.
-                for (int i = 0; i < ships.Length; i++) ships[i].WorldPosition = Vector3.right * (900f - 100f * i);
+                for (int i = 0; i < ships.Length; i++)
+                {
+                    ships[i].WorldPosition = Vector3.right * (900f - 100f * i);
+                }
+
                 orders.Calls.Clear();
                 executor.Execute(decision, context);
 
@@ -2455,7 +2547,10 @@ namespace EmpireAtWar.Tests.Editor
                     committedShipCount: 1, reason: "test");
                 EnemyStrategicContext context = Context(new[] { defender, reserve }, ownBase: station,
                     stationPressure: pressure);
-                foreach (FakeEntity receiver in context.Receivers.Values) receiver.WeaponRange = 500f;
+                foreach (FakeEntity receiver in context.Receivers.Values)
+                {
+                    receiver.WeaponRange = 500f;
+                }
 
                 executor.Execute(decision, context);
                 OrderCall defend = orders.Calls.Single(call => call.Destinations != null);
@@ -2485,7 +2580,11 @@ namespace EmpireAtWar.Tests.Editor
                 var pressure = new EnemyStationPressureTracker();
                 pressure.Update(station.Id, 100f, 100f, BattleClock.CurrentElapsed);
                 pressure.Update(station.Id, 99f, 100f, BattleClock.CurrentElapsed, station.Id);
-                if (hasBearing) pressure.ObserveThreatPosition(-1000f, 0f, 4000f);
+                if (hasBearing)
+                {
+                    pressure.ObserveThreatPosition(-1000f, 0f, 4000f);
+                }
+
                 var orders = new FakeOrderService();
                 var executor = new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance);
                 var decision = new EnemyStrategicDecision(state: EnemyStrategicState.DefendBase,
@@ -2710,9 +2809,14 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(orders.Calls.Count, Is.EqualTo(1));
                 Assert.That(orders.Calls[0].Action, Is.EqualTo(action));
                 if (action == UnitOrderAction.Attack)
+                {
                     Assert.That(orders.Calls[0].Target, Is.SameAs(attacker));
+                }
                 else
+                {
                     Assert.That(orders.Calls[0].Point.magnitude, Is.LessThanOrEqualTo(station.NavigationRadius + 1500f));
+                }
+
                 Assert.That(orders.Calls[0].Receivers[0].Id, Is.EqualTo(defender.EntityId));
             }
             finally
@@ -3058,7 +3162,10 @@ namespace EmpireAtWar.Tests.Editor
             finally
             {
                 navigation.Dispose();
-                foreach (GameObject view in views) UnityEngine.Object.DestroyImmediate(view);
+                foreach (GameObject view in views)
+                {
+                    UnityEngine.Object.DestroyImmediate(view);
+                }
             }
         }
 
@@ -3077,7 +3184,10 @@ namespace EmpireAtWar.Tests.Editor
                 locator.AddEntity(station);
                 var zones = new ZoneSource(roster, Vector3.right * 300f, Vector3.right * 2600f);
                 foreach (ReinforcementZone zone in zones.Zones)
+                {
                     zone.Restore(owner.Id, PlayerId.None, 0f, false);
+                }
+
                 var pressure = new EnemyStationPressureTracker();
                 // Critical by time-to-loss (W36): a durability share alone no longer counts.
                 pressure.Update(station.Id, 100f, 100f, 0f, visibleThreatId: 99);
@@ -3250,7 +3360,11 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(retreat.Receivers.Select(entity => entity.Id), Is.EquivalentTo(scene.StrikerIds));
             Assert.That(retreat.Point, Is.EqualTo(scene.SafePoint));
 
-            foreach (FakeShip striker in scene.Strikers) striker.CurrentOrder = UnitOrderType.Retreat;
+            foreach (FakeShip striker in scene.Strikers)
+            {
+                striker.CurrentOrder = UnitOrderType.Retreat;
+            }
+
             scene.Orders.Calls.Clear();
             executor.Execute(scene.Decision(EnemyStrategicState.EngageLocal),
                 scene.Context(EnemyStrategicState.EngageLocal, EnemyStrikePhase.PullBack));
@@ -3584,13 +3698,20 @@ namespace EmpireAtWar.Tests.Editor
                 };
                 attacker.Modifiers.SetCloaked(condition == "cloaked");
                 EntityLocator locator = new EntityLocator();
-                if (condition != "lost") locator.AddEntity(attacker);
+                if (condition != "lost")
+                {
+                    locator.AddEntity(attacker);
+                }
+
                 TeamIntelRegistry registry = new TeamIntelRegistry();
                 bool damagedRecently = condition == "hidden-after-damage";
                 if (!damagedRecently)
+                {
                     registry.Get(owner.Team).Report(new HostileSighting(attacker.Id,
                         UnitTypeId.Ship(ShipType.Venator), attacker.Owner,
                         new FormationPoint(attackerView.transform.position.x, 0f), 1f, 1f, 1f, BattleClock.CurrentElapsed));
+                }
+
                 UnitCombatProfileCatalog catalog = new UnitCombatProfileCatalog(null, null, null, null);
                 Dictionary<UnitTypeId, UnitCombatProfile> profiles =
                     (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
@@ -3628,7 +3749,10 @@ namespace EmpireAtWar.Tests.Editor
                         .GetField("_stationPressure", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(newGroup),
                         Is.SameAs(pressure));
                 }
-                else Assert.That(target, Is.Null);
+                else
+                {
+                    Assert.That(target, Is.Null);
+                }
             }
             finally
             {
@@ -3649,8 +3773,11 @@ namespace EmpireAtWar.Tests.Editor
             IEnemyCaptureObjectiveSource source = SiteObjectives(sites, roster)[0];
             var intel = new HostileIntelModel();
             if (known)
+            {
                 intel.Report(new HostileSighting(1, UnitTypeId.Ship(ShipType.Venator), TestPlayers.Human,
                     default, 100f, 0f, 1f, BattleClock.CurrentElapsed));
+            }
+
             var strategic = new List<EnemyCaptureObjective>();
             var squadrons = new EnemySquadronCaptureAssignments();
 
@@ -3658,7 +3785,11 @@ namespace EmpireAtWar.Tests.Editor
             source.AddSquadronTargets(squadrons, new HostileIntelModel());
 
             Assert.That(strategic.Count, Is.EqualTo(known ? 1 : 0));
-            if (known) Assert.That(strategic[0].IsThreatened, Is.True);
+            if (known)
+            {
+                Assert.That(strategic[0].IsThreatened, Is.True);
+            }
+
             Assert.That(squadrons.HasTargets, Is.EqualTo(present));
         }
 
@@ -3737,7 +3868,9 @@ namespace EmpireAtWar.Tests.Editor
             defense.Objective = new EnemyCaptureObjective("owned-mine", EnemyCaptureObjectiveType.Facility,
                 TestPlayers.Enemy, Vector3.right * 1000f, 10f, 0f, true);
             if (reserved)
+            {
                 builder.Capture.ReservedCaptureObjectives = new HashSet<string> { "owned-mine" };
+            }
             else
             {
                 builder.Capture.RejectedCaptureId = "owned-mine";
@@ -3837,7 +3970,9 @@ namespace EmpireAtWar.Tests.Editor
             intel.Report(new HostileSighting(1, capital, TestPlayers.Human, new FormationPoint(3000f, 0f), 1f, 0f, 1f, 0f));
             intel.Report(new HostileSighting(2, frigate, TestPlayers.Human, new FormationPoint(3000f, 0f), 1000f, 0f, 1f, 0f));
             if (hasZoneFighter)
+            {
                 intel.Report(new HostileSighting(3, fighter, TestPlayers.Human, new FormationPoint(3000f, 0f), 1f, 0f, 1f, 0f));
+            }
 
             var builder = CreateContextBuilder(null, null, Array.Empty<IEnemyCaptureObjectiveSource>(),
                 new EntityLocator(), null, roster, catalog, registry, new VisionService(roster, false, () => 0f),
@@ -3849,7 +3984,10 @@ namespace EmpireAtWar.Tests.Editor
 
             // The zone fighter increases the killable hull share, lifting the advantage from below to above an even fight.
             EnemyCaptureObjective selected = SelectCapture(builder);
-            if (hasZoneFighter) Assert.That(selected?.Id, Is.EqualTo("zone:0"));
+            if (hasZoneFighter)
+            {
+                Assert.That(selected?.Id, Is.EqualTo("zone:0"));
+            }
             else
             {
                 Assert.That(selected, Is.Null);
@@ -4363,8 +4501,10 @@ namespace EmpireAtWar.Tests.Editor
             locator.AddEntity(new FakeEntity(new FakeHealthModel(null) { Hull = 10000f, Shields = 0f }, TestPlayers.Enemy, 3));
             var intel = new TeamIntelRegistry();
             if (defended)
+            {
                 intel.Get(roster.Get(TestPlayers.Enemy).Team).Report(new HostileSighting(4, type, TestPlayers.Human,
                     new FormationPoint(0f, 0f), 100f, 0f, 1f, BattleClock.CurrentElapsed));
+            }
             // Candidates are already inside the zone; no navigation, station, raid or retreat query is needed.
             // The planner also asks for the home station and zone, so its fixture has production and a zone system.
             var builder = CreateContextBuilder(new ShipService(), forPlanner ? new WithdrawalZones() : null, withMine
@@ -4788,9 +4928,12 @@ namespace EmpireAtWar.Tests.Editor
                     .Add(UnitTypeId.Squadron(SquadronType.Vulture), Rated(ShipClass.Fighter, 100f, 10f));
                 var intel = new TeamIntelRegistry();
                 if (knownDefender)
+                {
                     intel.Get(roster.Get(TestPlayers.Enemy).Team).Report(new HostileSighting(500,
                         UnitTypeId.Ship(ShipType.Venator), TestPlayers.Human, new FormationPoint(0f, 0f), 100f, 0f, 1f,
                         BattleClock.CurrentElapsed));
+                }
+
                 var builder = CreateContextBuilder(
                     new ShipService(), new WithdrawalZones(), Array.Empty<IEnemyCaptureObjectiveSource>(),
                     entities, gameData, roster, catalog,
@@ -4810,7 +4953,10 @@ namespace EmpireAtWar.Tests.Editor
             finally
             {
                 navigation.Dispose();
-                foreach (GameObject obj in objects) UnityEngine.Object.DestroyImmediate(obj);
+                foreach (GameObject obj in objects)
+                {
+                    UnityEngine.Object.DestroyImmediate(obj);
+                }
             }
         }
 
@@ -4826,9 +4972,15 @@ namespace EmpireAtWar.Tests.Editor
                 navigation, new EnemyStationPressureTracker(), CreateRecovery(roster, zones));
             List<IShipEntity> ships = builder.Group.OwnShips;
             foreach (ReinforcementZone zone in zones.Zones)
+            {
                 ships.Add(new FakeShip(zone.Center, ships.Count + 1));
+            }
+
             foreach (ICaptureSite site in sites.Sites)
+            {
                 ships.Add(new FakeShip(site.Center, ships.Count + 1));
+            }
+
             return builder;
         }
 
@@ -4928,7 +5080,13 @@ namespace EmpireAtWar.Tests.Editor
             }
             var defaultTargetForces = new Dictionary<IEntity, ForceComposition>();
             foreach (IEntity target in new[] { fleetTarget, defenseTarget, localThreatTarget, baseTarget })
-                if (target != null) defaultTargetForces[target] = new ForceComposition();
+            {
+                if (target != null)
+                {
+                    defaultTargetForces[target] = new ForceComposition();
+                }
+            }
+
             EnemyStrategicSnapshot snapshot = new EnemyStrategicSnapshot(
                 victoryCondition: BattleVictoryCondition.DestroyEnemyFleet, difficulty: EnemyAiDifficulty.UltraHard,
                 ownShipCount: ships.Count, enemyShipCount: 0, ownedCapturableZoneCount: 0,
@@ -4997,9 +5155,19 @@ namespace EmpireAtWar.Tests.Editor
             {
                 var ships = new List<IShipEntity>();
                 foreach (FakeShip striker in Strikers)
-                    if (striker != without) ships.Add(striker);
+                {
+                    if (striker != without)
+                    {
+                        ships.Add(striker);
+                    }
+                }
+
                 ships.Add(Rest);
-                if (joined != null) ships.Add(joined);
+                if (joined != null)
+                {
+                    ships.Add(joined);
+                }
+
                 var targetForces = new Dictionary<IEntity, ForceComposition>
                 {
                     [Capital] = CombatForce(1000f, 5f),
@@ -5008,7 +5176,10 @@ namespace EmpireAtWar.Tests.Editor
                 bool defends = state == EnemyStrategicState.DefendBase;
                 var shipForces = new Dictionary<IShipEntity, ForceComposition>();
                 foreach (IShipEntity ship in ships)
+                {
                     shipForces.Add(ship, ship == joined ? CombatForce(1000000f, 1000f) : CombatForce(100f, 10f));
+                }
+
                 EnemyStrategicContext context = EnemyUnitCommanderTests.Context(ships, shipForces: shipForces,
                     fleetTarget: state == EnemyStrategicState.HuntFleet ? Escort : null,
                     ownBase: defends ? Station : null, defenseTarget: defends ? Escort : null,
@@ -5019,10 +5190,20 @@ namespace EmpireAtWar.Tests.Editor
                     receiver.WeaponRange = 500f;
                     ((FakeHealthModel)receiver.Status).ShieldPercentage = ShieldFraction;
                 }
-                if (phase == EnemyStrikePhase.Idle) return context;
+                if (phase == EnemyStrikePhase.Idle)
+                {
+                    return context;
+                }
+
                 var rest = new List<IShipEntity>();
                 foreach (IShipEntity ship in ships)
-                    if (Array.IndexOf(Strikers, ship) < 0) rest.Add(ship);
+                {
+                    if (Array.IndexOf(Strikers, ship) < 0)
+                    {
+                        rest.Add(ship);
+                    }
+                }
+
                 context.SetStrikeCycle(phase, Capital, Strikers, SafePoint, rest);
                 return context;
             }
@@ -5093,9 +5274,12 @@ namespace EmpireAtWar.Tests.Editor
             {
                 List<ReinforcementZone> zones = new List<ReinforcementZone>();
                 for (int i = 0; i < centers.Length; i++)
+                {
                     zones.Add(new ReinforcementZone(new ZoneView(centers[i]),
                         TestPlayers.CreateLocalPlayer(roster),
                         new ReinforcementZoneModel(roster, owners[i], 10f, 1f, true), isMain: false));
+                }
+
                 Zones = zones;
             }
 
@@ -5103,9 +5287,12 @@ namespace EmpireAtWar.Tests.Editor
             {
                 List<ReinforcementZone> zones = new List<ReinforcementZone>();
                 for (int i = 0; i < centers.Length; i++)
+                {
                     zones.Add(new ReinforcementZone(new ZoneView(centers[i]),
                         TestPlayers.CreateLocalPlayer(roster),
                         new ReinforcementZoneModel(roster, PlayerId.None, 10f, 1f, true), isMain: i == mainIndex));
+                }
+
                 Zones = zones;
             }
         }
@@ -5166,7 +5353,10 @@ namespace EmpireAtWar.Tests.Editor
 
             public void AddStrategicObjectives(List<EnemyCaptureObjective> objectives, HostileIntelModel intel)
             {
-                if (Objective != null) objectives.Add(Objective);
+                if (Objective != null)
+                {
+                    objectives.Add(Objective);
+                }
             }
 
             public void AddSquadronTargets(EnemySquadronCaptureAssignments assignments, HostileIntelModel intel) { }
@@ -5433,12 +5623,19 @@ namespace EmpireAtWar.Tests.Editor
             { Id = id; Owner = side; Status = health; MaximumDurability = health.Hull + health.Shields; }
 
             public TCommand GetFacade<TCommand>() where TCommand : IEntityFacade
-            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TCommand healthFacade)) return healthFacade;
- TryGetFacade(out TCommand facade); return facade; }
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TCommand healthFacade))
+                {
+                    return healthFacade;
+                }
+
+                TryGetFacade(out TCommand facade); return facade; }
 
             public bool TryGetFacade<TCommand>(out TCommand command)
                 where TCommand : IEntityFacade
-            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out command)) return true;
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out command))
+                {
+                    return true;
+                }
 
                 if (!IsUnit && typeof(TCommand) == typeof(IUnitTypeFacade) ||
                     !IsMine && typeof(TCommand) == typeof(IMiningFacilityFacade) ||

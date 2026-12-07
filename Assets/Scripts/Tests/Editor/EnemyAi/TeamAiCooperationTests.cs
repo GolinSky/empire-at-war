@@ -388,7 +388,11 @@ namespace EmpireAtWar.Tests.Editor
             var profile = new UnitCombatProfile(ShipClass.Capital, 100f, 0f, damage, damage, damage,
                 Array.Empty<UnitCombatProfile>());
             var force = new ForceComposition();
-            for (int i = 0; i < units; i++) force.Add(profile, 100f, 0f, 1f);
+            for (int i = 0; i < units; i++)
+            {
+                force.Add(profile, 100f, 0f, 1f);
+            }
+
             return force;
         }
     }

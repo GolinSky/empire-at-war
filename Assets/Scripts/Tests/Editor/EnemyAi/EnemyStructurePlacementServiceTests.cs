@@ -139,8 +139,15 @@ namespace EmpireAtWar.Tests.Editor
             public void FillPlacementThreats(PlacementThreatSnapshot snapshot)
             {
                 snapshot.Clear();
-                if (!Safe) snapshot.Add(0f, 0f, 100000f);
-                if (Threat is Vector3 threat) snapshot.Add(threat.x, threat.z, 50f);
+                if (!Safe)
+                {
+                    snapshot.Add(0f, 0f, 100000f);
+                }
+
+                if (Threat is Vector3 threat)
+                {
+                    snapshot.Add(threat.x, threat.z, 50f);
+                }
             }
             public float GetNearestHostileDistance(Vector3 position) => float.PositiveInfinity;
             public void CopySafeAlliedZoneBounds(List<Bounds> bounds) => bounds.Clear();
@@ -161,7 +168,11 @@ namespace EmpireAtWar.Tests.Editor
         public void TearDown()
         {
             UnityEngine.Object.DestroyImmediate(_root);
-            foreach (RepairProfile profile in _repairProfiles) UnityEngine.Object.DestroyImmediate(profile);
+            foreach (RepairProfile profile in _repairProfiles)
+            {
+                UnityEngine.Object.DestroyImmediate(profile);
+            }
+
             _repairProfiles.Clear();
             new BattleClock(null);
         }
@@ -461,8 +472,14 @@ namespace EmpireAtWar.Tests.Editor
             while (_enemyStructurePlacementService.TryGetDefensePosition(true, out Vector3 position))
             {
                 AddPlatform(position);
-                if (position.magnitude < Vector3.Distance(position, relay)) atCenter++;
-                else atRelay++;
+                if (position.magnitude < Vector3.Distance(position, relay))
+                {
+                    atCenter++;
+                }
+                else
+                {
+                    atRelay++;
+                }
                 // No zone runs ahead of the other by more than one platform.
                 Assert.That(Mathf.Abs(atCenter - atRelay), Is.LessThanOrEqualTo(1));
                 Assert.That(atCenter + atRelay, Is.LessThanOrEqualTo(20), "Platform placement never stopped.");
@@ -651,7 +668,10 @@ namespace EmpireAtWar.Tests.Editor
             public IHardPointTarget[] GetShipUnits(HardPointType hardPointType) => Array.Empty<IHardPointTarget>();
 
             public bool TryGetFacade<TFacade>(out TFacade entityFacade) where TFacade : IEntityFacade
-            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out entityFacade)) return true;
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out entityFacade))
+                {
+                    return true;
+                }
 
                 if (this is TFacade facade)
                 {
@@ -663,9 +683,16 @@ namespace EmpireAtWar.Tests.Editor
             }
 
             public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade
-            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TFacade healthFacade)) return healthFacade;
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TFacade healthFacade))
+                {
+                    return healthFacade;
+                }
 
-                if (TryGetFacade(out TFacade facade)) return facade;
+                if (TryGetFacade(out TFacade facade))
+                {
+                    return facade;
+                }
+
                 throw new InvalidOperationException($"Entity {Id} has no {typeof(TFacade).Name}.");
             }
         }
@@ -749,7 +776,11 @@ namespace EmpireAtWar.Tests.Editor
             public bool TryGetProductionBase(out IEntity productionBase)
             {
                 productionBase = CanProduce ? Base : null;
-                if (CanProduce && FollowMap) Base.Transform.position = _map.Station;
+                if (CanProduce && FollowMap)
+                {
+                    Base.Transform.position = _map.Station;
+                }
+
                 return CanProduce;
             }
         }
@@ -784,7 +815,10 @@ namespace EmpireAtWar.Tests.Editor
             public IHardPointTarget[] GetShipUnits(HardPointType hardPointType) => Array.Empty<IHardPointTarget>();
 
             public bool TryGetFacade<TFacade>(out TFacade entityFacade) where TFacade : IEntityFacade
-            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out entityFacade)) return true;
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out entityFacade))
+                {
+                    return true;
+                }
 
                 if (this is TFacade facade)
                 {
@@ -796,9 +830,16 @@ namespace EmpireAtWar.Tests.Editor
             }
 
             public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade
-            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TFacade healthFacade)) return healthFacade;
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TFacade healthFacade))
+                {
+                    return healthFacade;
+                }
 
-                if (TryGetFacade(out TFacade facade)) return facade;
+                if (TryGetFacade(out TFacade facade))
+                {
+                    return facade;
+                }
+
                 throw new InvalidOperationException($"Entity {Id} has no {typeof(TFacade).Name}.");
             }
         }

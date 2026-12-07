@@ -14,7 +14,11 @@ namespace EmpireAtWar.Tests.Editor
         private static UnitCombatProfile Profile(float hull, float shields, float dps, float speed, float regen = 0f)
         {
             float[] hullDps = new float[ForceComposition.ClassSlots];
-            foreach (ShipClass target in ForceComposition.Classes) hullDps[(int)target] = dps;
+            foreach (ShipClass target in ForceComposition.Classes)
+            {
+                hullDps[(int)target] = dps;
+            }
+
             return new UnitCombatProfile(ShipClass.Capital, hull, shields, hullDps, new float[ForceComposition.ClassSlots],
                 new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>(), regen, speed);
         }

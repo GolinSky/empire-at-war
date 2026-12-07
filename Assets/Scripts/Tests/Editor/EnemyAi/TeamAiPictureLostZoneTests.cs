@@ -46,8 +46,11 @@ namespace EmpireAtWar.Tests.Editor
         private static ArmadaAssetKind KindAt(TeamAiPicture picture, HostileIntelModel intel, float now)
         {
             for (int id = 1; id <= 2; id++)
+            {
                 intel.Report(new HostileSighting(id, UnitTypeId.Ship(ShipType.Venator), TestPlayers.Human,
                     new FormationPoint(ZONE_CENTER.x + id * 50f, ZONE_CENTER.z), 100f, 0f, 1f, now));
+            }
+
             picture.Refresh(now);
             Assert.That(picture.Armadas.Count, Is.EqualTo(1));
             return picture.Armadas[0].AssetKind;

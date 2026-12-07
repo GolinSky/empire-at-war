@@ -57,7 +57,10 @@ namespace EmpireAtWar.Tests.Editor
         public void HostileWingsInTheHeldZone_NeedThreeForABattleAsteroid()
         {
             for (int i = 0; i < EnemySiteConstructionController.HELD_ATTACK_WINGS - 1; i++)
+            {
                 Report(UnitTypeId.Squadron(SquadronType.XWing));
+            }
+
             Assert.That(_controller.ChooseSpotFacility(_spot, out _), Is.EqualTo(SiteFacilityType.Mining));
 
             Report(UnitTypeId.Squadron(SquadronType.XWing));

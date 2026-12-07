@@ -349,7 +349,9 @@ namespace EmpireAtWar.Tests.Editor
                     int before = purchases.Purchases.Count;
                     scheduler.Step(10f);
                     if (purchases.Purchases.Count > before && purchases.LastRequest is SquadronUnitRequest wing)
+                    {
                         unitLimits.Adopt(UnitLimitKey.From(wing), wing.FactionData.UnitCapacity);
+                    }
                 }
                 int openingCap = EnemyWingPricing.HasCheapFighterWing(factionModel.SquadronFactionData, catalog)
                     ? EnemyWingPricing.CHEAP_OPENING_WING_CAP : EnemyWingPricing.OPENING_WING_CAP;
@@ -587,7 +589,10 @@ namespace EmpireAtWar.Tests.Editor
                         ((ShipUnitRequest)purchaseProcessor.LastRequest).Key,
                         Is.EqualTo(expectedShip.Value));
                     // The larger priority ship does not fit; the smaller one that fits is bought, not waited out.
-                    if (capacityBlocked) return;
+                    if (capacityBlocked)
+                    {
+                        return;
+                    }
 
                     strategy.Tick(0f);
                     scheduler.Step(0f);
@@ -730,7 +735,9 @@ namespace EmpireAtWar.Tests.Editor
                 ReserveCaptureWings(factionModel, limits);
                 // A fleet of 10 that beats what it knows may save; the big ship (fewer copies) is the choice.
                 for (int i = 0; i < 10; i++)
+                {
                     limits.Adopt(GetUnitId<ShipUnitRequest>(ShipType.Munificent.ToString()), small.UnitCapacity);
+                }
                 // Room for the small ship only, in the fleet and in the held reserve beyond it.
                 int maxUnitCapacity = limits.CurrentUnitCapacity + small.UnitCapacity;
                 SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), maxUnitCapacity);
@@ -746,11 +753,15 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Any(ship => ship.Key == ShipType.Recusant),
                     Is.False, "The ship that does not fit is never queued.");
                 if (moneyForBoth)
+                {
                     Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().FirstOrDefault()?.Key,
                         Is.EqualTo(ShipType.Munificent));
+                }
                 else
+                {
                     Assert.That(purchases.Purchases.OfType<ShipUnitRequest>(), Is.Empty,
                         "Money for the fitting ship alone keeps saving for the big one.");
+                }
             }
             finally
             {
@@ -823,7 +834,10 @@ namespace EmpireAtWar.Tests.Editor
                 ReserveCaptureWings(factionModel, limits);
                 FactionData cruiser = definition.Ships[ShipType.Munificent];
                 for (int i = 0; i < 3; i++)
+                {
                     limits.Adopt(UnitLimitKey.For<ShipUnitRequest>(ShipType.Munificent.ToString()), cruiser.UnitCapacity);
+                }
+
                 UnitCombatProfileCatalog catalog = UniformValueCatalog(definition);
                 // The plan reads its job list, not the wing class: any wing other than the capture wing stands in.
                 SquadronType captureWing = factionModel.SquadronFactionData.First().Key;
@@ -870,8 +884,13 @@ namespace EmpireAtWar.Tests.Editor
                 ReserveCaptureWings(factionModel, limits);
                 FactionData victory = definition.Ships[ShipType.VictoryI];
                 if (hasMinimumFleet)
+                {
                     for (int i = 0; i < 3; i++)
+                    {
                         limits.Adopt(UnitLimitKey.For<ShipUnitRequest>(ShipType.VictoryI.ToString()), victory.UnitCapacity);
+                    }
+                }
+
                 var purchases = new RecordingPurchaseProcessor();
 
                 RunOneEvaluation(definition, factionModel, limits, reinforcementData, 1000000f, purchases,
@@ -935,7 +954,10 @@ namespace EmpireAtWar.Tests.Editor
                 float[] rates = new float[ForceComposition.ClassSlots];
                 foreach (ShipClass target in new[] { ShipClass.Corvette, ShipClass.Frigate, ShipClass.Cruiser,
                              ShipClass.HeavyCruiser, ShipClass.Capital, ShipClass.BattleCruiser, ShipClass.Dreadnought })
+                {
                     rates[(int)target] = ship.Value.Price;
+                }
+
                 bool isCruiser = ship.Key == ShipType.Munificent;
                 profiles.Add(UnitTypeId.Ship(ship.Key), new UnitCombatProfile(
                     isCruiser ? ShipClass.Cruiser : ShipClass.Capital, ship.Value.Price, 0f, rates,
@@ -965,7 +987,10 @@ namespace EmpireAtWar.Tests.Editor
                 ReserveCaptureWings(factionModel, limits);
                 FactionData munificent = factionModel.ShipFactionData[ShipType.Munificent];
                 for (int i = 0; i < 10; i++)
+                {
                     limits.Adopt(GetUnitId<ShipUnitRequest>(ShipType.Munificent.ToString()), munificent.UnitCapacity);
+                }
+
                 var purchases = new RecordingPurchaseProcessor { HasPlatformInProgress = inProgress };
 
                 RunOneEvaluation(definition, factionModel, limits, reinforcementData, 1e7f, purchases,
@@ -998,7 +1023,10 @@ namespace EmpireAtWar.Tests.Editor
                 ReserveCaptureWings(factionModel, limits);
                 FactionData munificent = factionModel.ShipFactionData[ShipType.Munificent];
                 for (int i = 0; i < 10; i++)
+                {
                     limits.Adopt(GetUnitId<ShipUnitRequest>(ShipType.Munificent.ToString()), munificent.UnitCapacity);
+                }
+
                 SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), limits.CurrentUnitCapacity);
                 var purchases = new RecordingPurchaseProcessor { HasPlatformInProgress = true };
 
@@ -1033,7 +1061,10 @@ namespace EmpireAtWar.Tests.Editor
                 ReserveCaptureWings(factionModel, limits);
                 FactionData munificent = factionModel.ShipFactionData[ShipType.Munificent];
                 for (int i = 0; i < 10; i++)
+                {
                     limits.Adopt(GetUnitId<ShipUnitRequest>(ShipType.Munificent.ToString()), munificent.UnitCapacity);
+                }
+
                 float platformPrice = factionModel.DefendPlatforms.Values.Max(platform => platform.Price);
                 var placement = new OpenDefensePlacement();
 
@@ -1149,8 +1180,13 @@ namespace EmpireAtWar.Tests.Editor
                 factionModel.CurrentLevel = 5;
                 FactionResearchModel research = new FactionResearchModel(CreateRoster(definition));
                 foreach (ResearchType income in new[] { ResearchType.IncreasedProduction, ResearchType.IncreasedStationIncome })
+                {
                     while (research.TryGetNextTier(income, out _))
+                    {
                         research.Complete(income);
+                    }
+                }
+
                 SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), MAX_UNIT_CAPACITY);
                 EnemyUnitLimitModel unitLimitModel = new EnemyUnitLimitModel();
                 ReserveEconomicFloor(factionModel, unitLimitModel, factionModel.MiningFactions.First().Value.MaxCount);
@@ -1165,7 +1201,10 @@ namespace EmpireAtWar.Tests.Editor
                     .ToArray();
                 var purchaseProcessor = new RecordingPurchaseProcessor();
                 foreach (ResearchType line in combatLines.Take(running))
+                {
                     purchaseProcessor.RunningBuilds.Add(line.ToString());
+                }
+
                 research.TryGetNextTier(combatLines[running], out ResearchTierData nextTier);
 
                 // The money pays for the next tier only and stops short of a second station.
@@ -1205,7 +1244,9 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(bought.Length, Is.EqualTo(expectsResearch ? 1 : 0),
                     string.Join(", ", purchaseProcessor.Purchases.Select(purchase => purchase.Id)));
                 if (expectsResearch)
+                {
                     Assert.That(bought[0].Key, Is.EqualTo(combatLines[running]));
+                }
             }
             finally
             {
@@ -1359,10 +1400,14 @@ namespace EmpireAtWar.Tests.Editor
                 scheduler.Step(0f);
 
                 if (timely)
+                {
                     Assert.That(purchases.LastRequest, Is.TypeOf<SquadronUnitRequest>());
+                }
                 else
+                {
                     // 2026-11-29 F4: nothing arrives in time → the quickest paid ship still defends the station.
                     Assert.That(purchases.LastRequest, Is.TypeOf<ShipUnitRequest>());
+                }
             }
             finally
             {
@@ -1434,7 +1479,9 @@ namespace EmpireAtWar.Tests.Editor
                 ReserveCaptureWings(factionModel, limits);
                 FactionData c9979 = factionModel.ShipFactionData[ShipType.C9979];
                 for (int i = 0; i < reservedCorvettes; i++)
+                {
                     limits.Adopt(GetUnitId<ShipUnitRequest>(ShipType.C9979.ToString()), c9979.UnitCapacity);
+                }
 
                 var catalog = new UnitCombatProfileCatalog(null, null, null, null);
                 var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
@@ -1524,7 +1571,9 @@ namespace EmpireAtWar.Tests.Editor
         {
             var wing = model.SquadronFactionData.First();
             for (int i = 0; i < 3; i++)
+            {
                 limits.Adopt(UnitLimitKey.For<SquadronUnitRequest>(wing.Key.ToString()), wing.Value.UnitCapacity);
+            }
         }
 
         private static void ReserveDefensePlatform(
@@ -1585,9 +1634,14 @@ namespace EmpireAtWar.Tests.Editor
                 }
                 var unitLimits = new EnemyUnitLimitModel();
                 foreach (KeyValuePair<MiningFacilityType, FactionData> mining in factionModel.MiningFactions)
+                {
                     for (int i = 0; i < mining.Value.MaxCount; i++)
+                    {
                         unitLimits.Adopt(UnitLimitKey.For<MiningFacilityUnitRequest>(mining.Key.ToString()),
                             mining.Value.UnitCapacity);
+                    }
+                }
+
                 SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), MAX_UNIT_CAPACITY);
                 // The station upgrade is already building, so wings are the only purchase left.
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
@@ -1659,8 +1713,13 @@ namespace EmpireAtWar.Tests.Editor
                 var unitLimits = new EnemyUnitLimitModel();
                 FactionData tartan = definition.Ships[ShipType.Tartan];
                 if (hasMinimumFleet)
+                {
                     for (int i = 0; i < 3; i++)
+                    {
                         unitLimits.Adopt(UnitLimitKey.For<ShipUnitRequest>(ShipType.Tartan.ToString()), tartan.UnitCapacity);
+                    }
+                }
+
                 SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), MAX_UNIT_CAPACITY);
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
                 var entities = new EntityLocator();
@@ -1718,9 +1777,14 @@ namespace EmpireAtWar.Tests.Editor
                 var secondStation = new SecondStationLevelModel { IsBuilt = true, CurrentLevel = secondLevel };
                 var unitLimits = new EnemyUnitLimitModel();
                 foreach (KeyValuePair<MiningFacilityType, FactionData> mining in factionModel.MiningFactions)
+                {
                     for (int i = 0; i < mining.Value.MaxCount; i++)
+                    {
                         unitLimits.Adopt(UnitLimitKey.For<MiningFacilityUnitRequest>(mining.Key.ToString()),
                             mining.Value.UnitCapacity);
+                    }
+                }
+
                 SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), MAX_UNIT_CAPACITY);
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
                 UnitCombatProfileCatalog catalog = UniformValueCatalog(definition);
@@ -1757,7 +1821,10 @@ namespace EmpireAtWar.Tests.Editor
                 List<SecondStationLevelUnitRequest> upgrades =
                     purchases.Purchases.OfType<SecondStationLevelUnitRequest>().ToList();
                 Assert.That(upgrades.Count, Is.EqualTo(expectUpgrade ? 1 : 0));
-                if (expectUpgrade) Assert.That(upgrades[0].Level, Is.EqualTo(secondLevel), "The next level is bought.");
+                if (expectUpgrade)
+                {
+                    Assert.That(upgrades[0].Level, Is.EqualTo(secondLevel), "The next level is bought.");
+                }
             }
             finally
             {
@@ -1830,7 +1897,10 @@ namespace EmpireAtWar.Tests.Editor
                 float[] rates = new float[ForceComposition.ClassSlots];
                 foreach (ShipClass target in new[] { ShipClass.Corvette, ShipClass.Frigate, ShipClass.Cruiser,
                              ShipClass.HeavyCruiser, ShipClass.Capital, ShipClass.BattleCruiser, ShipClass.Dreadnought })
+                {
                     rates[(int)target] = ship.Value.Price;
+                }
+
                 profiles.Add(UnitTypeId.Ship(ship.Key), new UnitCombatProfile(shipClass, ship.Value.Price, 0f,
                     rates, new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots],
                     Array.Empty<UnitCombatProfile>()));
@@ -1846,9 +1916,12 @@ namespace EmpireAtWar.Tests.Editor
             var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                 .GetField("_profiles", PRIVATE_INSTANCE).GetValue(catalog);
             foreach (SquadronType squadron in definition.Squadrons.Keys)
+            {
                 profiles[UnitTypeId.Squadron(squadron)] = new UnitCombatProfile(ShipClass.Fighter, 100f, 0f,
                     new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots],
                     new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
+            }
+
             return catalog;
         }
 

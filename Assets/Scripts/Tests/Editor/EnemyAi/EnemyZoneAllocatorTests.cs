@@ -334,7 +334,11 @@ namespace EmpireAtWar.Tests.Editor
         {
             EnemyZoneObjective zone = Zone("defended", defenders: 10);
             var current = new List<int>();
-            for (int i = 0; i < 9; i++) current.Add(0);
+            for (int i = 0; i < 9; i++)
+            {
+                current.Add(0);
+            }
+
             current.Add(RESERVE);
 
             List<int> assignment = Allocate(new EnemyZoneAllocator(), new[] { zone }, ships: 10, currentPerShip: current);
@@ -505,7 +509,10 @@ namespace EmpireAtWar.Tests.Editor
                 var force = new ForceComposition();
                 AddShips(force, 1);
                 forces.Add(force);
-                if (currentPerShip == null) currentZones.Add(current);
+                if (currentPerShip == null)
+                {
+                    currentZones.Add(current);
+                }
             }
             var assignment = new List<int>();
             allocator.Allocate(zones, forces, currentZones, distance ?? ((ship, zone) => ship), behindOnZones, assignment);
@@ -537,20 +544,34 @@ namespace EmpireAtWar.Tests.Editor
         private static void AddWings(ForceComposition force, int wings)
         {
             float[] rates = new float[ForceComposition.ClassSlots];
-            for (int i = 0; i < rates.Length; i++) rates[i] = 10f;
+            for (int i = 0; i < rates.Length; i++)
+            {
+                rates[i] = 10f;
+            }
+
             var profile = new UnitCombatProfile(ShipClass.Fighter, 200f, 0f, rates, rates,
                 new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
-            for (int i = 0; i < wings; i++) force.AddNew(profile, false);
+            for (int i = 0; i < wings; i++)
+            {
+                force.AddNew(profile, false);
+            }
         }
 
         // Equal ships on both sides: N ships against M defenders is an N / M advantage.
         private static void AddShips(ForceComposition force, int ships, float hull = 1000f)
         {
             float[] rates = new float[ForceComposition.ClassSlots];
-            for (int i = 0; i < rates.Length; i++) rates[i] = 50f;
+            for (int i = 0; i < rates.Length; i++)
+            {
+                rates[i] = 50f;
+            }
+
             var profile = new UnitCombatProfile(ShipClass.Frigate, hull, 0f, rates, rates,
                 new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
-            for (int i = 0; i < ships; i++) force.AddNew(profile, false);
+            for (int i = 0; i < ships; i++)
+            {
+                force.AddNew(profile, false);
+            }
         }
     }
 }

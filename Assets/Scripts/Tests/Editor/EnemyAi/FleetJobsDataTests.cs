@@ -65,11 +65,13 @@ namespace EmpireAtWar.Tests.Editor
         public void EveryEntry_IsANonHeroUnitOfThatFactionsRoster()
         {
             foreach (FactionDefinition faction in _factions)
-            foreach (FleetJobEntry entry in faction.FleetJobs.Entries)
+            {
+                foreach (FleetJobEntry entry in faction.FleetJobs.Entries)
             {
                 FactionData data = Data(faction, entry.Unit);
                 Assert.That(data, Is.Not.Null, $"{faction.FactionType}: {entry.Unit} is not in the roster.");
                 Assert.That(data.IsHero, Is.False, $"{faction.FactionType}: {entry.Unit} is a hero (D7).");
+            }
             }
         }
 
@@ -78,33 +80,48 @@ namespace EmpireAtWar.Tests.Editor
         public void EveryUnit_HasOneEntryPerJob()
         {
             foreach (FactionDefinition faction in _factions)
-            foreach (IGrouping<UnitTypeId, FleetJobEntry> unit in faction.FleetJobs.Entries.GroupBy(entry => entry.Unit))
-                Assert.That(unit.Select(entry => entry.Job).Distinct().Count(), Is.EqualTo(unit.Count()),
+            {
+                foreach (IGrouping<UnitTypeId, FleetJobEntry> unit in faction.FleetJobs.Entries.GroupBy(entry => entry.Unit))
+                {
+                    Assert.That(unit.Select(entry => entry.Job).Distinct().Count(), Is.EqualTo(unit.Count()),
                     $"{faction.FactionType}: {unit.Key}");
+                }
+            }
         }
 
         [Test]
         public void EveryFaction_FillsLineScreenBombersAndFighters()
         {
             foreach (FactionDefinition faction in _factions)
-            foreach (FleetJob job in RequiredJobs)
-                Assert.That(faction.FleetJobs.Entries.Any(entry =>
+            {
+                foreach (FleetJob job in RequiredJobs)
+                {
+                    Assert.That(faction.FleetJobs.Entries.Any(entry =>
                         entry.Job == job && entry.Grade != FleetJobGrade.LastResort), Is.True,
                     $"{faction.FactionType}: {job}");
+                }
+            }
         }
 
         [Test]
         public void ShipJobs_HoldShips_AndWingJobs_HoldTheirWingClass()
         {
             foreach (FactionDefinition faction in _factions)
-            foreach (FleetJobEntry entry in faction.FleetJobs.Entries)
+            {
+                foreach (FleetJobEntry entry in faction.FleetJobs.Entries)
             {
                 string label = $"{faction.FactionType} {entry.Job}: {entry.Unit}";
                 Assert.That(entry.Unit.IsSquadron, Is.EqualTo(entry.Job.IsWing()), label);
                 if (entry.Job == FleetJob.BomberStrike)
-                    Assert.That(Squadron(entry.Unit).ShipClass, Is.EqualTo(ShipClass.Bomber), label);
-                if (entry.Job == FleetJob.FighterCover)
-                    Assert.That(Squadron(entry.Unit).ShipClass, Is.EqualTo(ShipClass.Fighter).Or.EqualTo(ShipClass.Interceptor), label);
+                    {
+                        Assert.That(Squadron(entry.Unit).ShipClass, Is.EqualTo(ShipClass.Bomber), label);
+                    }
+
+                    if (entry.Job == FleetJob.FighterCover)
+                    {
+                        Assert.That(Squadron(entry.Unit).ShipClass, Is.EqualTo(ShipClass.Fighter).Or.EqualTo(ShipClass.Interceptor), label);
+                    }
+                }
             }
         }
 
@@ -112,11 +129,13 @@ namespace EmpireAtWar.Tests.Editor
         public void ScreenShips_PickStrikecraft()
         {
             foreach (FactionDefinition faction in _factions)
-            foreach (FleetJobEntry entry in faction.FleetJobs.Entries.Where(entry => entry.Job == FleetJob.Screen))
+            {
+                foreach (FleetJobEntry entry in faction.FleetJobs.Entries.Where(entry => entry.Job == FleetJob.Screen))
             {
                 ShipData ship = Ship(entry.Unit);
                 Assert.That(ShipEngagement.PicksStrikecraft(ship.Roles, ship.ShipClass), Is.True,
                     $"{faction.FactionType}: {entry.Unit} ({ship.ShipClass}, {ship.Roles})");
+            }
             }
         }
 
@@ -125,10 +144,14 @@ namespace EmpireAtWar.Tests.Editor
         public void LastResortArtillery_CarriesOrdnance()
         {
             foreach (FactionDefinition faction in _factions)
-            foreach (FleetJobEntry entry in faction.FleetJobs.Entries.Where(entry =>
+            {
+                foreach (FleetJobEntry entry in faction.FleetJobs.Entries.Where(entry =>
                          entry.Job == FleetJob.Artillery && entry.Grade == FleetJobGrade.LastResort))
-                Assert.That(Ship(entry.Unit).Roles.HasFlag(UnitRole.Ordnance), Is.True,
+                {
+                    Assert.That(Ship(entry.Unit).Roles.HasFlag(UnitRole.Ordnance), Is.True,
                     $"{faction.FactionType}: {entry.Unit}");
+                }
+            }
         }
 
         // An artillery entry at any grade either stands off or carries the Ordnance stand-in tag (missile launcher).
@@ -136,11 +159,13 @@ namespace EmpireAtWar.Tests.Editor
         public void ArtilleryShips_StandOffOrCarryOrdnance()
         {
             foreach (FactionDefinition faction in _factions)
-            foreach (FleetJobEntry entry in faction.FleetJobs.Entries.Where(entry => entry.Job == FleetJob.Artillery))
+            {
+                foreach (FleetJobEntry entry in faction.FleetJobs.Entries.Where(entry => entry.Job == FleetJob.Artillery))
             {
                 UnitRole roles = Ship(entry.Unit).Roles;
                 Assert.That((roles & (UnitRole.Artillery | UnitRole.Ordnance)) != 0, Is.True,
                     $"{faction.FactionType}: {entry.Unit} ({roles})");
+            }
             }
         }
 
@@ -148,15 +173,20 @@ namespace EmpireAtWar.Tests.Editor
         public void EveryDoctrineWeight_IsPositive()
         {
             foreach (FactionDefinition faction in _factions)
-            foreach (FleetJob job in (FleetJob[])System.Enum.GetValues(typeof(FleetJob)))
-                Assert.That(faction.FleetJobs.GetDoctrine(job), Is.GreaterThan(0f), $"{faction.FactionType} {job}");
+            {
+                foreach (FleetJob job in (FleetJob[])System.Enum.GetValues(typeof(FleetJob)))
+                {
+                    Assert.That(faction.FleetJobs.GetDoctrine(job), Is.GreaterThan(0f), $"{faction.FactionType} {job}");
+                }
+            }
         }
 
         [Test]
         public void OwnGrades_FollowThePriceOrderWithinAJob()
         {
             foreach (FactionDefinition faction in _factions)
-            foreach (IGrouping<FleetJob, FleetJobEntry> job in faction.FleetJobs.Entries
+            {
+                foreach (IGrouping<FleetJob, FleetJobEntry> job in faction.FleetJobs.Entries
                          .Where(entry => entry.Grade != FleetJobGrade.LastResort).GroupBy(entry => entry.Job))
             {
                 var grades = job.GroupBy(entry => entry.Grade).OrderBy(grade => grade.Key).ToList();
@@ -167,6 +197,7 @@ namespace EmpireAtWar.Tests.Editor
                     Assert.That(dearestWorse, Is.LessThanOrEqualTo(cheapestBetter),
                         $"{faction.FactionType} {job.Key}: {grades[i].Key} costs more than {grades[i - 1].Key}");
                 }
+            }
             }
         }
     }

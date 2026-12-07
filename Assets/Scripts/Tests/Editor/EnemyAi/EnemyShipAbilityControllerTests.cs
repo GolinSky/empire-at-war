@@ -131,7 +131,9 @@ namespace EmpireAtWar.Tests.Editor
             controller.Tick();
             entities.RemoveEntity(casters[4].OwnEntity);
             if (replaceEntity)
+            {
                 entities.AddEntity(new FakeEntity(new FakeHealth(null, 1f), null, TestPlayers.Enemy, 5));
+            }
 
             Assert.DoesNotThrow(controller.Tick);
             Assert.That(casters[4].Slots[0].State, Is.EqualTo(ShipAbilityState.Ready));
@@ -372,13 +374,21 @@ namespace EmpireAtWar.Tests.Editor
             }
 
             public TCommand GetFacade<TCommand>() where TCommand : IEntityFacade
-            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TCommand healthFacade)) return healthFacade;
- TryGetFacade(out TCommand facade); return facade; }
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out TCommand healthFacade))
+                {
+                    return healthFacade;
+                }
+
+                TryGetFacade(out TCommand facade); return facade; }
 
             public bool TryGetFacade<TCommand>(out TCommand entityCommand)
                 where TCommand : IEntityFacade
-            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out entityCommand)) return true;
- if (Status is TCommand transformFacade) { entityCommand = transformFacade; return true; }
+            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out entityCommand))
+                {
+                    return true;
+                }
+
+                if (Status is TCommand transformFacade) { entityCommand = transformFacade; return true; }
                 if (_command is TCommand matching)
                 {
                     entityCommand = matching;

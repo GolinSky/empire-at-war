@@ -197,11 +197,19 @@ namespace EmpireAtWar.Tests.Editor
         private static ForceComposition PricedForce(int ships, float price)
         {
             float[] rates = new float[ForceComposition.ClassSlots];
-            for (int i = 0; i < rates.Length; i++) rates[i] = 50f;
+            for (int i = 0; i < rates.Length; i++)
+            {
+                rates[i] = 50f;
+            }
+
             var profile = new UnitCombatProfile(ShipClass.Frigate, 1000f, 0f, rates, rates,
                 new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>(), price: price);
             var force = new ForceComposition();
-            for (int i = 0; i < ships; i++) force.AddNew(profile, false);
+            for (int i = 0; i < ships; i++)
+            {
+                force.AddNew(profile, false);
+            }
+
             return force;
         }
 
@@ -222,13 +230,20 @@ namespace EmpireAtWar.Tests.Editor
 
         private static void AddShips(ForceComposition force, int ships)
         {
-            for (int i = 0; i < ships; i++) force.AddNew(Profile(ShipClass.Frigate, hull: 1000f, dps: 50f), false);
+            for (int i = 0; i < ships; i++)
+            {
+                force.AddNew(Profile(ShipClass.Frigate, hull: 1000f, dps: 50f), false);
+            }
         }
 
         private static UnitCombatProfile Profile(ShipClass shipClass, float hull, float dps)
         {
             float[] rates = new float[ForceComposition.ClassSlots];
-            for (int i = 0; i < rates.Length; i++) rates[i] = dps;
+            for (int i = 0; i < rates.Length; i++)
+            {
+                rates[i] = dps;
+            }
+
             return new UnitCombatProfile(shipClass, hull, 0f, rates, rates,
                 new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
         }

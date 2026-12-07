@@ -99,7 +99,9 @@ namespace EmpireAtWar.Tests.Editor
                 new SquadronUnitRequest(data, SquadronType.YWing)
             };
             foreach (UnitRequest request in reserve)
+            {
                 queue.Add(request, 5f);
+            }
 
             var arrived = new List<UnitRequest>();
             queue.Advance(60f, arrived.Add, minimumReadyCombatUnits: int.MaxValue);
@@ -162,7 +164,9 @@ namespace EmpireAtWar.Tests.Editor
             queue.Add(ship, 1f);
             queue.Advance(1f, arrived.Add, minimumReadyCombatUnits: 2);
             for (int i = 0; i < PurchaseLimits.MAX_ACTIVE_PIPELINES; i++)
+            {
                 queue.ReserveExternalPipeline(i.ToString());
+            }
 
             queue.Advance(1f, arrived.Add);
             Assert.That(arrived, Is.EqualTo(new UnitRequest[] { ship }));
@@ -309,7 +313,9 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(model.HeldShips, Is.EqualTo(2));
 
                 for (int second = 0; second < 15; second++)
+                {
                     controller.Advance(1f);
+                }
 
                 Assert.That(factory.Created, Is.EquivalentTo(new[] { ShipType.Venator, ShipType.Recusant }));
                 Assert.That(controller.PendingBuilds, Is.Empty);
@@ -353,7 +359,9 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(factory.Created, Is.Empty);
 
                 for (int second = 0; second < 8; second++)
+                {
                     controller.Advance(1f);
+                }
 
                 Assert.That(factory.Created, Does.Contain(ShipType.Recusant));
             }
@@ -463,7 +471,9 @@ namespace EmpireAtWar.Tests.Editor
                     secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
                 ShipType[] types = (ShipType[])Enum.GetValues(typeof(ShipType));
                 for (int i = 0; i < PurchaseLimits.MAX_ACTIVE_PIPELINES; i++)
+                {
                     controller.Purchase(new ShipUnitRequest(data, types[i]));
+                }
 
                 controller.Purchase(new ShipUnitRequest(data, types[PurchaseLimits.MAX_ACTIVE_PIPELINES]));
                 Assert.That(wallet.SpendCount, Is.EqualTo(7));
@@ -474,7 +484,10 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(PurchaseLimits.GetQueueLimit(new ShipUnitRequest(data, types[0])),
                     Is.GreaterThan(sameType), "MaxCount no longer limits a ship type.");
                 for (int i = 0; i < sameType; i++)
+                {
                     controller.Purchase(new ShipUnitRequest(data, types[0]));
+                }
+
                 int bought = PurchaseLimits.MAX_ACTIVE_PIPELINES + sameType;
                 Assert.That(wallet.SpendCount, Is.EqualTo(bought));
                 Assert.That(limits.CurrentUnitCapacity, Is.EqualTo(bought * data.UnitCapacity));
@@ -835,7 +848,10 @@ namespace EmpireAtWar.Tests.Editor
 
                 access.CanProduce = false;
                 if (!hosted)
+                {
                     LogAssert.Expect(LogType.Error, new Regex(@"^\[EnemyAI:Production\] Build failed for ShipUnitRequest"));
+                }
+
                 controller.Advance(1f);
 
                 Assert.That(controller.HasPendingReinforcement, Is.False);
@@ -1051,7 +1067,9 @@ namespace EmpireAtWar.Tests.Editor
                     secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
 
                 for (int i = 0; i < faction.MaxCount; i++)
+                {
                     controller.Purchase(new ShipUnitRequest(faction, ShipType.Venator));
+                }
 
                 Assert.That(controller.PendingBuilds, Has.Count.EqualTo(humanLimit));
                 controller.LateDispose();
@@ -1110,7 +1128,11 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(factory.Created, Is.Empty, "No relay or allied-base landing without a body.");
                 Assert.That(spawnPoints.Calls, Does.Not.Contain("near"));
                 Assert.That(wallet.RefundCount, Is.Zero, "Held while a body may still gather.");
-                for (int i = 0; i < 30 && wallet.RefundCount == 0; i++) controller.Advance(1f);
+                for (int i = 0; i < 30 && wallet.RefundCount == 0; i++)
+                {
+                    controller.Advance(1f);
+                }
+
                 Assert.That(wallet.RefundCount, Is.EqualTo(1), "A capital with nowhere to land is not bought.");
                 Assert.That(factory.Created, Is.Empty);
                 Assert.That(controller.PendingBuilds, Is.Empty);
@@ -1227,10 +1249,13 @@ namespace EmpireAtWar.Tests.Editor
             var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                 .GetField("_profiles", PRIVATE_INSTANCE).GetValue(catalog);
             foreach (ShipType ship in roster.Ships.Keys)
+            {
                 profiles.Add(UnitTypeId.Ship(ship), new UnitCombatProfile(
                     ship == capital ? ShipClass.Capital : ShipClass.Frigate, 1f, 0f,
                     new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots],
                     new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>()));
+            }
+
             return catalog;
         }
 
@@ -1721,7 +1746,11 @@ namespace EmpireAtWar.Tests.Editor
             public bool TryGetRandomSpawnPosition(PlayerId owner, ShipType shipType, out Vector3 position)
             {
                 position = Vector3.zero;
-                if (shipType != ShipType.Venator) return true;
+                if (shipType != ShipType.Venator)
+                {
+                    return true;
+                }
+
                 BlockedShipAttempts++;
                 return !IsBlocked;
             }

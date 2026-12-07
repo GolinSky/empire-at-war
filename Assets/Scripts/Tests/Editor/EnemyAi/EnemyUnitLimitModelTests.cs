@@ -148,8 +148,10 @@ namespace EmpireAtWar.Tests.Editor
             var model = new EnemyUnitLimitModel();
             FactionData ship = CreateData(maxCount: 1, unitCapacity: 1);
             for (int i = 0; i < ship.MaxCount + 2; i++)
+            {
                 Assert.That(model.TryReserve(new ShipUnitRequest(ship, ShipType.Venator), 100), Is.True,
                     "MaxCount does not limit a ship type.");
+            }
 
             FactionData hero = CreateData(maxCount: 1, unitCapacity: 1, isHero: true);
             var heroRequest = new ShipUnitRequest(hero, ShipType.Recusant);
@@ -166,7 +168,9 @@ namespace EmpireAtWar.Tests.Editor
             FactionData platform = CreateData(maxCount: 2, unitCapacity: 5);
             var request = new DefendPlatformUnitRequest(platform, DefendPlatformType.Xq6);
             for (int i = 0; i < platform.MaxCount; i++)
+            {
                 Assert.That(model.TryReserve(request, 0), Is.True);
+            }
 
             Assert.That(model.TryReserve(request, 100), Is.False);
             Assert.That(model.CurrentUnitCapacity, Is.Zero);

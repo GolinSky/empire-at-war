@@ -28,7 +28,9 @@ namespace EmpireAtWar.Tests.Editor
 
             Assert.That(tracker.Armadas.Count, Is.EqualTo(3));
             foreach (HostileArmada armada in tracker.Armadas)
+            {
                 Assert.That(armada.Strength.UnitCount, Is.EqualTo(armada.Ships));
+            }
         }
 
         [Test]
@@ -38,7 +40,10 @@ namespace EmpireAtWar.Tests.Editor
             capitals.Strength.Add(CreateProfile(ShipClass.Capital), 100f, 0f, 1f);
             capitals.Strength.Add(CreateProfile(ShipClass.Capital), 100f, 0f, 1f);
             var corvettes = new HostileArmada();
-            for (int i = 0; i < CLUSTER_SHIPS; i++) corvettes.Strength.Add(SHIP, 100f, 0f, 1f);
+            for (int i = 0; i < CLUSTER_SHIPS; i++)
+            {
+                corvettes.Strength.Add(SHIP, 100f, 0f, 1f);
+            }
 
             Assert.That(EnemyStrikeRules.IsArmada(capitals, EnemyStrikeRules.OUTMATCH_RATIO * 10f), Is.True);
             Assert.That(EnemyStrikeRules.IsArmada(corvettes, EnemyStrikeRules.OUTMATCH_RATIO * 2f), Is.False);
@@ -127,7 +132,10 @@ namespace EmpireAtWar.Tests.Editor
 
         private static void AddCluster(List<Vector3> ships, Vector3 center, int count)
         {
-            for (int i = 0; i < count; i++) ships.Add(center + new Vector3(i * 50f, 0f, 0f));
+            for (int i = 0; i < count; i++)
+            {
+                ships.Add(center + new Vector3(i * 50f, 0f, 0f));
+            }
         }
 
         private static void AddShip(int index, ForceComposition force) => force.Add(SHIP, 100f, 0f, 1f);
