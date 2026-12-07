@@ -3599,8 +3599,7 @@ namespace EmpireAtWar.Tests.Editor
                     new TeamIntelRegistry(), new VisionService(roster, false, () => 0f), owner,
                     null, new TestHazards(), null, null, tracker, CreateRecovery(roster));
 
-                typeof(EnemyStrategicContextBuilder).GetMethod("BuildBaseThreat",
-                    BindingFlags.Instance | BindingFlags.NonPublic).Invoke(builder, new object[] { station });
+                builder.BaseThreat.Build(station);
 
                 Assert.That(tracker.DurabilityFraction, Is.EqualTo(0.4f));
             }
@@ -3646,15 +3645,13 @@ namespace EmpireAtWar.Tests.Editor
                     null, null, Array.Empty<IEnemyCaptureObjectiveSource>(), locator, null, roster, null,
                     registry, new VisionService(roster, false, () => 0f), owner,
                     null, new TestHazards(), null, null, new EnemyStationPressureTracker(), CreateRecovery(roster));
-                MethodInfo buildThreat = typeof(EnemyStrategicContextBuilder)
-                    .GetMethod("BuildBaseThreat", BindingFlags.Instance | BindingFlags.NonPublic);
 
-                Assert.That(buildThreat.Invoke(builder, new object[] { station }), Is.SameAs(ship),
+                Assert.That(builder.BaseThreat.Build(station), Is.SameAs(ship),
                     "A threatening ship comes before a wing, even one attacking the station.");
 
                 locator.AddEntity(attacker);
                 Report(attacker);
-                Assert.That(buildThreat.Invoke(builder, new object[] { station }), Is.SameAs(ship),
+                Assert.That(builder.BaseThreat.Build(station), Is.SameAs(ship),
                     "The defenders keep the ship they fight while it remains a threat.");
             }
             finally
@@ -3731,18 +3728,14 @@ namespace EmpireAtWar.Tests.Editor
                     registry, new VisionService(roster, condition == "hidden" || damagedRecently, () => 0f), owner,
                     null, new TestHazards(), null, null, pressure, CreateRecovery(roster));
 
-                object target = typeof(EnemyStrategicContextBuilder)
-                    .GetMethod("BuildBaseThreat", BindingFlags.Instance | BindingFlags.NonPublic)
-                    .Invoke(builder, new object[] { station });
+                object target = builder.BaseThreat.Build(station);
 
                 if (expected)
                 {
                     Assert.That(target, Is.SameAs(attacker));
                     attacker.Modifiers.SetCloaked(true);
                     EnemyStrategicContextBuilder newGroup = builder.CreateGroupBuilder();
-                    object hiddenTarget = typeof(EnemyStrategicContextBuilder)
-                        .GetMethod("BuildBaseThreat", BindingFlags.Instance | BindingFlags.NonPublic)
-                        .Invoke(newGroup, new object[] { station });
+                    object hiddenTarget = newGroup.BaseThreat.Build(station);
                     Assert.That(hiddenTarget, Is.Null, "Hidden attackers supply no live target.");
                     Assert.That(pressure.HasPressure, Is.True, "A new group keeps player-wide pressure after contact loss.");
                     Assert.That(typeof(EnemyStrategicContextBuilder)

@@ -402,6 +402,8 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         internal EnemyPoolZoneBuilder PoolZones => _poolZones;
 
+        internal EnemyBaseThreatBuilder BaseThreat => _baseThreat;
+
         internal EnemyTeamRequestPlanner TeamRequests => _teamRequests;
 
         public IEnemyStrikeSituation StrikeSituation => _strike;
