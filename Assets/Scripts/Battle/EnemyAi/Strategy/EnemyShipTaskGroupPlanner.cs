@@ -88,6 +88,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyTargetCommitment _gatherCommitment = new EnemyTargetCommitment();
         /// <summary>P1d (user 2026-12-05): a hostile station below this hull share keeps its siege.</summary>
         private const float SIEGE_COMMITTED_HULL = 0.5f;
+        /// <summary>Money at or above which zone forces keep only what they need (user 2026-12-07: buy ships instead).</summary>
+        public const float RICH_BANK = 20000f;
+        /// <summary>Below this money a station about to fall still sends ships to empty zones.</summary>
+        public const float SIEGE_RAID_BANK = 2000f;
+        /// <summary>Most ships one siege raid takes.</summary>
+        public const int SIEGE_RAID_MAX_SHIPS = 2;
         private string _gatherZoneId;
 
         public IReadOnlyList<EnemyShipTaskGroup> Groups => _groups;
@@ -194,7 +200,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _allocator.StrongEconomy = _pool.HasStrongEconomy();
                 // S3: a fleet that can press the hostile station keeps only what each zone needs out there.
                 bool press = _contextBuilder.PressSituation;
-                _allocator.LeanZones = _contextBuilder.LateGameSituation || press;
+                // User 2026-12-07: a rich AI buys ships rather than spreads them: zone forces keep only what they need.
+                bool rich = _contextBuilder.OwnBank >= RICH_BANK;
+                _allocator.LeanZones = _contextBuilder.LateGameSituation || press || rich;
                 _allocator.BlockedZoneIds = _blockedZoneIds;
                 _allocator.WeakTarget = SelectWeakTarget(zones);
                 _allocator.Allocate(zones, _poolForces, _current, _distance, behind, _assignment);
@@ -218,8 +226,14 @@ namespace EmpireAtWar.Battle.EnemyAi
                             _assignment[i] = EnemyZoneAllocator.RESERVE;
                 }
                 if (stationPressure)
+                {
+                    // User 2026-12-07: a broke AI under siege still sends a few ships to take empty or lightly held
+                    // zones (income it cannot buy, a diversion); a station with money keeps every ship at home.
+                    bool siegeRaid = _contextBuilder.OwnBank < SIEGE_RAID_BANK;
                     for (int i = 0; i < _assignment.Count; i++)
-                        if (_assignment[i] != _current[i]) _assignment[i] = EnemyZoneAllocator.RESERVE;
+                        if (_assignment[i] != _current[i] && !(siegeRaid && IsSiegeRaid(zones, _assignment[i])))
+                            _assignment[i] = EnemyZoneAllocator.RESERVE;
+                }
                 // P1d (user 2026-12-05): a siege that has the hostile station below half hull, or still wins, goes on;
                 // a zone under attack gets new ships and zone forces, never the sieging main force.
                 if (IsSiegeCommitted())
@@ -291,6 +305,20 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             // Allied AIs see whole zones as taken, not only their individual sites.
             foreach (string reservation in _zoneReservations) reservedObjectives.Add(reservation);
+        }
+
+
+        /// <summary>
+        /// A zone a broke AI under siege may still send ships to: no armed hostile there, and at most
+        /// <see cref="SIEGE_RAID_MAX_SHIPS"/> ships allocated to it.
+        /// </summary>
+        private bool IsSiegeRaid(IReadOnlyList<EnemyZoneObjective> zones, int zone)
+        {
+            if (zone == EnemyZoneAllocator.RESERVE || !EnemyZoneRules.HasNoArmedHostile(zones[zone])) return false;
+            int ships = 0;
+            for (int i = 0; i < _assignment.Count; i++)
+                if (_assignment[i] == zone) ships++;
+            return ships <= SIEGE_RAID_MAX_SHIPS;
         }
 
 

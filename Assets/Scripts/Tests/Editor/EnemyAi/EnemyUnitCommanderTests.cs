@@ -4124,6 +4124,9 @@ namespace EmpireAtWar.Tests.Editor
             pressure.Update(1, 100f, 100f, 0f, visibleThreatId: 9);
             pressure.Update(1, 40f, 100f, 1f, visibleThreatId: 9);
             Assert.That(pressure.IsStationCritical, Is.True);
+            // With money the station buys defenders: no ship leaves.
+            builder.OwnReinforcement = new EnemyReinforcementBudget(EnemyShipTaskGroupPlanner.SIEGE_RAID_BANK,
+                float.PositiveInfinity, 0f);
             IShipEntity[] ships = { weak, strong };
             planner.Reconcile(ships, stationPressure: true);
 
@@ -4131,6 +4134,24 @@ namespace EmpireAtWar.Tests.Editor
 
             Assert.That(planner.Groups.Single().IsCaptureDetachment, Is.False);
             Assert.That(planner.Groups.Single().Ships, Is.EquivalentTo(ships));
+        }
+
+        // User 2026-12-07: under siege with no money, a few ships still take an empty zone.
+        [Test]
+        public void Allocation_BrokeAiUnderSiegeStillTakesAnEmptyZone()
+        {
+            var (planner, builder, _, weak, strong, _) = AllocationPlanner(defended: false);
+            var pressure = (EnemyStationPressureTracker)typeof(EnemyStrategicContextBuilder)
+                .GetField("_stationPressure", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(builder);
+            pressure.Update(1, 100f, 100f, 0f, visibleThreatId: 9);
+            pressure.Update(1, 40f, 100f, 1f, visibleThreatId: 9);
+            builder.OwnReinforcement = new EnemyReinforcementBudget(0f, float.PositiveInfinity, 0f);
+            IShipEntity[] ships = { weak, strong };
+            planner.Reconcile(ships, stationPressure: true);
+
+            planner.Allocate(ships, new HashSet<string>(), stationPressure: true);
+
+            Assert.That(planner.Groups.Any(group => group.IsCaptureDetachment), Is.True);
         }
 
         [Test]

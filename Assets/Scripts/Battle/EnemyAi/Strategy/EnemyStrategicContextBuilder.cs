@@ -511,6 +511,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// or an assault surplus is banked: zone forces keep only what their zone needs, the rest gathers to strike.
         /// Set by <see cref="AssessStation"/>.
         /// </summary>
+        /// <summary>This AI's money at the last reinforcement report.</summary>
+        public float OwnBank => OwnReinforcement.Bank;
+
         public bool PressSituation
         {
             get => _fleet.PressSituation;
