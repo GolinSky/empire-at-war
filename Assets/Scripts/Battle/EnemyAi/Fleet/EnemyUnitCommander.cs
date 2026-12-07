@@ -4,11 +4,8 @@ using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Map;
-using EmpireAtWar.Battle.Navigation;
-using static EmpireAtWar.Battle.Navigation.FormationConversion;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
-using System;
 using System.Collections.Generic;
 using EmpireAtWar.Platform.Diagnostics;
 using UnityEngine;
@@ -28,8 +25,6 @@ namespace EmpireAtWar.Battle.EnemyAi
         IEnemyAiStateProvider
     {
         private const float MINIMUM_WORLD_CHANGE_DECISION_GAP = 0.5f;
-        /// <summary>A reinforcement drop request (D3) lapses after this long without a held ship to drop.</summary>
-        private const float DROP_REQUEST_SECONDS = 15f;
 
         private readonly IShipService _shipService;
         private readonly IReinforcementZonesSystem _reinforcementZonesSystem;
@@ -50,8 +45,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyAiScheduler _scheduler;
         private readonly List<IShipEntity> _ships = new List<IShipEntity>();
         private readonly HashSet<string> _reservedCaptureObjectives = new HashSet<string>();
-        private readonly Dictionary<IShipEntity, Vector3> _zoneExitTargets =
-            new Dictionary<IShipEntity, Vector3>();
+        private readonly EnemyReinforcementRally _rally;
+        private readonly EnemyReinforcementDropRequest _dropRequests;
+        private readonly EnemyFleetLossWatch _fleetLoss;
+        private readonly EnemySpawnZoneExit _spawnZoneExit;
 
         private EnemyAiScheduler.WorkHandle _workHandle;
         private bool _cycleInProgress;
@@ -81,14 +78,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private float _recoveryStartedAt = -1f;
         private EnemyStrategicContext _lastContext;
         private string _actionReason;
-        private Vector3 _dropRequest;
-        private float _dropRequestUntil = float.NegativeInfinity;
         private readonly EnemyHitAndRunTuning _hitAndRun;
-        // Shortest time-to-loss among the groups of the last finished cycle, and where its reinforcements gather.
-        private float _fleetTimeToLoss = float.PositiveInfinity;
-        private Vector3 _fleetLossPoint;
-        private float _cycleFleetTimeToLoss = float.PositiveInfinity;
-        private Vector3 _cycleFleetLossPoint;
 
         public EnemyStrategicDecision LastDecision { get; private set; }
         public EnemyStrategicSnapshot LastSnapshot { get; private set; }
@@ -122,159 +112,19 @@ namespace EmpireAtWar.Battle.EnemyAi
         public void ReportReinforcementBudget(EnemyReinforcementBudget budget) =>
             _contextBuilder.OwnReinforcement = budget;
 
-        public bool TryTakeReinforcementDrop(out Vector3 point)
-        {
-            point = _dropRequest;
-            if (BattleClock.CurrentElapsed >= _dropRequestUntil)
-            {
-                return false;
-            }
+        public bool TryTakeReinforcementDrop(out Vector3 point) => _dropRequests.TryTake(out point);
 
-            _dropRequestUntil = float.NegativeInfinity;
-            return true;
-        }
-
-        public bool TryGetFleetEmergency(out float timeToLossSeconds, out Vector3 point)
-        {
-            timeToLossSeconds = _fleetTimeToLoss;
-            point = _fleetLossPoint;
-            return !_cycleHasPressure && _fleetTimeToLoss < _hitAndRun.FleetEmergencySeconds;
-        }
+        public bool TryGetFleetEmergency(out float timeToLossSeconds, out Vector3 point) =>
+            _fleetLoss.TryGet(_cycleHasPressure, out timeToLossSeconds, out point);
 
         public bool TryGetPlannedWave(out Vector3 target) =>
-            ResolveReinforcementRally(out target, out bool defendHome, out bool plannedWave) && !defendHome && plannedWave;
+            _rally.Resolve(_hasDecision, out target, out bool defendHome, out bool plannedWave) && !defendHome && plannedWave;
 
         public bool TryGetReinforcementRally(out Vector3 rally, out bool defendHome) =>
-            ResolveReinforcementRally(out rally, out defendHome, out _);
+            _rally.Resolve(_hasDecision, out rally, out defendHome, out _);
 
-        public bool TryGetAllyDefenseLanding(out PlayerId host, out Vector3 station)
-        {
-            foreach (EnemyShipTaskGroup group in _taskGroups.Groups)
-            {
-                if (!group.IsMainForce || group.AllyDefenseRequester.IsNone || !group.MarkerPoint.HasValue)
-                {
-                    continue;
-                }
-
-                host = group.AllyDefenseRequester;
-                station = group.MarkerPoint.Value;
-                return true;
-            }
-            host = PlayerId.None;
-            station = default;
-            return false;
-        }
-
-        private bool ResolveReinforcementRally(out Vector3 rally, out bool defendHome, out bool plannedWave)
-        {
-            rally = default;
-            plannedWave = false;
-            defendHome = _deploymentSafety.TryGetDefendedStation(out rally);
-            if (defendHome)
-            {
-                return true;
-            }
-
-            if (!_hasDecision)
-            {
-                return false;
-            }
-
-            foreach (EnemyShipTaskGroup group in _taskGroups.Groups)
-            {
-                IEntity station = group.Context?.OwnBase;
-                if (station == null || !group.Context.Snapshot.HasStationPressure ||
-                    !_entityLocator.TryGetEntity(station.Id, out IEntity liveStation) ||
-                    liveStation.Status.IsDestroyed)
-                {
-                    continue;
-                }
-
-                defendHome = true;
-                rally = liveStation.GetFacade<IEntityTransformFacade>().Transform.position;
-                return true;
-            }
-            // W48/W56: under a last stand every new ship lands at the gather point beside the team station.
-            if (_taskGroups.IsLastStand && _taskGroups.LastStandPoint is Vector3 lastStand)
-            {
-                rally = lastStand;
-                return true;
-            }
-            foreach (EnemyShipTaskGroup group in _taskGroups.Groups)
-            {
-                if (!group.IsMainForce || group.Context == null)
-                {
-                    continue;
-                }
-
-                if (TryGetTaskRally(group, out rally))
-                {
-                    return true;
-                }
-            }
-            // Every force is out at a zone: a new ship arrives at the held relay or station nearest the zone that needs
-            // ships most; without one it gathers for the next force instead of joining a fight alone. A rated zone
-            // still to be taken gets them as one planned wave (W68).
-            if ((_taskGroups.DeploymentPoint ?? _taskGroups.GatherPoint) is Vector3 gather)
-            {
-                rally = gather;
-                plannedWave = _taskGroups.PlannedWaveTarget.HasValue && _taskGroups.DeploymentPoint.HasValue;
-                return true;
-            }
-            foreach (EnemyShipTaskGroup group in _taskGroups.Groups)
-            {
-                if (TryGetTaskRally(group, out rally))
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        private bool TryGetTaskRally(EnemyShipTaskGroup group, out Vector3 rally)
-        {
-            rally = default;
-            EnemyStrategicContext context = group.Context;
-            if (context == null)
-            {
-                return false;
-            }
-
-            if (group.Decision.State == EnemyStrategicState.CaptureZone && context.CaptureObjective != null)
-            {
-                rally = context.CaptureTarget;
-                return true;
-            }
-            // A group holding for a request (armada intercept, defend, allied call) gets its reinforcements where it
-            // fights: 2026-11-27 they landed at a far mining site while the main force fought at the center.
-            if (group.Decision.State == EnemyStrategicState.Hold && group.MarkerPoint is Vector3 marker)
-            {
-                rally = marker;
-                return true;
-            }
-            if (group.Decision.State is (EnemyStrategicState.GuardSite or EnemyStrategicState.Consolidate) && context.GuardPosition is Vector3 guard)
-            {
-                rally = guard;
-                return true;
-            }
-            IEntity target = group.Decision.State switch
-            {
-                EnemyStrategicState.RaidStructures => context.RaidTarget,
-                EnemyStrategicState.EngageLocal => context.LocalThreatTarget,
-                EnemyStrategicState.AssaultBase => context.EnemyBaseTarget,
-                EnemyStrategicState.HuntFleet => context.EnemyFleetTarget,
-                _ => null
-            };
-            if (target == null || !_entityLocator.TryGetEntity(target.Id, out IEntity liveTarget) ||
-                liveTarget.Status.IsDestroyed)
-            {
-                return false;
-            }
-
-            rally = liveTarget.GetFacade<IEntityTransformFacade>().Transform.position;
-            return true;
-        }
+        public bool TryGetAllyDefenseLanding(out PlayerId host, out Vector3 station) =>
+            _rally.TryGetAllyDefenseLanding(out host, out station);
 
         public EnemyUnitCommander(
             IShipService shipService,
@@ -310,6 +160,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             _taskGroups = new EnemyShipTaskGroupPlanner(contextBuilder, decisionModel, taskForceExecutor, unitOrderService,
                 focusFire, _hitAndRun);
             _unitOrderService = unitOrderService;
+            _rally = new EnemyReinforcementRally(_taskGroups, _deploymentSafety, entityLocator);
+            _dropRequests = new EnemyReinforcementDropRequest(_recorder);
+            _fleetLoss = new EnemyFleetLossWatch(_hitAndRun);
+            _spawnZoneExit = new EnemySpawnZoneExit(reinforcementZonesSystem, entityLocator, unitOrderService, owner.Id);
         }
 
         public void Initialize()
@@ -339,7 +193,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _isRunning = false;
             _shipService.ShipAdded -= HandleShipChanged;
             _shipService.ShipRemoved -= HandleShipRemoved;
-            _zoneExitTargets.Clear();
+            _spawnZoneExit.Clear();
             _reinforcementZonesSystem.OwnershipChanged -= HandleWorldChanged;
             _contextBuilder.TeamCooperation.RemovePlayer(_owner.Id);
             if (_workHandle != null)
@@ -392,7 +246,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _cyclePathfinderShip = null;
             }
 
-            _zoneExitTargets.Remove(ship);
+            _spawnZoneExit.Forget(ship);
             HandleWorldChanged();
         }
 
@@ -449,7 +303,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 #endif
             {
                 // P6: a far reinforcement rally gets a pathfinder first; the patrol corvette is never taken for it.
-                Vector3? pathfinderRally = ResolveReinforcementRally(out Vector3 rally, out bool defendHome, out _) &&
+                Vector3? pathfinderRally = _rally.Resolve(_hasDecision, out Vector3 rally, out bool defendHome, out _) &&
                                            !defendHome ? (Vector3?)rally : null;
                 _cyclePathfinderShip = _patrolShips.SelectPathfinder(_ships, pathfinderRally);
                 if (_cyclePathfinderShip != null)
@@ -474,7 +328,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _cycleBodyCount = 0;
             _cycleRallyingCount = 0;
             _cycleGroupSummary = "";
-            _cycleFleetTimeToLoss = float.PositiveInfinity;
+            _fleetLoss.BeginCycle();
             _cycleInProgress = true;
         }
 
@@ -505,18 +359,18 @@ namespace EmpireAtWar.Battle.EnemyAi
                      group.Decision.State == EnemyStrategicState.Hold &&
                      (!group.IsMainForce || group.Context.Snapshot.IsRegrouped)))
                 {
-                    MoveShipsOutOfDefaultZone(group.Ships);
+                    _spawnZoneExit.MoveShipsOut(group.Ships);
                 }
                 else
                 {
                     foreach (IShipEntity ship in group.Ships)
                     {
-                        _zoneExitTargets.Remove(ship);
+                        _spawnZoneExit.Forget(ship);
                     }
                 }
             }
-            RequestReinforcementDrop(group);
-            NoteFleetTimeToLoss(group);
+            _dropRequests.Request(group, _taskGroups.IsLastStand);
+            _fleetLoss.Note(group);
             if (group.TryTakeOrderReport(BattleClock.CurrentElapsed, out int orders))
             {
                 _recorder.GroupOrders(group, orders);
@@ -536,52 +390,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             return _nextGroupIndex >= _taskGroups.Groups.Count;
         }
 
-        /// <summary>
-        /// D3: a group ship fighting on its way asks for one held reinforcement to drop beside it; the group keeps
-        /// going. One request per group per <see cref="EnemyShipTaskGroup.DROP_REQUEST_INTERVAL"/>.
-        /// </summary>
-        private void RequestReinforcementDrop(EnemyShipTaskGroup group)
-        {
-            // A last stand lands every ship at its gather point instead.
-            if (_taskGroups.IsLastStand || !group.TryRequestReinforcementDrop(BattleClock.CurrentElapsed, out Vector3 point))
-            {
-                return;
-            }
-
-            _dropRequest = point;
-            _dropRequestUntil = BattleClock.CurrentElapsed + DROP_REQUEST_SECONDS;
-            _recorder.ReinforcementDrop(group, point);
-        }
-
-        // The group that dies fastest sets the fleet emergency; its reinforcements head for its safe point or its ships.
-        private void NoteFleetTimeToLoss(EnemyShipTaskGroup group)
-        {
-            float timeToLoss = group.ContextBuilder.LocalTimeToLossSeconds;
-            if (group.Ships.Count == 0 || timeToLoss >= _cycleFleetTimeToLoss)
-            {
-                return;
-            }
-
-            _cycleFleetTimeToLoss = timeToLoss;
-            if (group.StrikeCycle.SafePoint is Vector3 safePoint)
-            {
-                _cycleFleetLossPoint = safePoint;
-                return;
-            }
-            Vector3 center = Vector3.zero;
-            foreach (IShipEntity ship in group.Ships)
-            {
-                center += ship.WorldPosition;
-            }
-
-            _cycleFleetLossPoint = center / group.Ships.Count;
-        }
-
         private void FinishDecisionCycle()
         {
             _cycleInProgress = false;
-            _fleetTimeToLoss = _cycleFleetTimeToLoss;
-            _fleetLossPoint = _cycleFleetLossPoint;
+            _fleetLoss.FinishCycle();
             if (_cyclePrimary == null)
             {
                 _contextBuilder.TeamCooperation.PublishReservations(_owner.Id, _reservedCaptureObjectives);
@@ -676,90 +488,6 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private bool IsEntityGone(long entityId) =>
             !_entityLocator.TryGetEntity(entityId, out IEntity entity) || entity.Status.IsDestroyed;
-
-        private void MoveShipsOutOfDefaultZone(IReadOnlyList<IShipEntity> ships)
-        {
-            List<IShipEntity> unassignedShips = new List<IShipEntity>();
-            List<IEntity> unassignedEntities = new List<IEntity>();
-            List<FormationPoint> positions = new List<FormationPoint>();
-            List<float> radii = new List<float>();
-            float maximumRadius = 0f;
-            foreach (IShipEntity ship in ships)
-            {
-                if (!_entityLocator.TryGetEntity(ship.EntityId, out IEntity shipEntity) ||
-                    shipEntity.Status.IsDestroyed)
-                {
-                    _zoneExitTargets.Remove(ship);
-                    continue;
-                }
-
-                if (_zoneExitTargets.TryGetValue(ship, out Vector3 target))
-                {
-                    if (_reinforcementZonesSystem.TryGetDefaultZoneExitPosition(
-                            _owner.Id, ship.WorldPosition, ship.NavigationRadius, out _))
-                    {
-                        using (ShipOrderTelemetry.Issue("commander"))
-                        {
-                            _unitOrderService.IssueMove(new[] { shipEntity }, new[] { target });
-                        }
-
-                        continue;
-                    }
-                    _zoneExitTargets.Remove(ship);
-                }
-
-                if (!_reinforcementZonesSystem.TryGetDefaultZoneExitPosition(
-                        _owner.Id,
-                        ship.WorldPosition,
-                        ship.NavigationRadius,
-                        out _))
-                {
-                    _zoneExitTargets.Remove(ship);
-                    if (ship.CurrentOrder != UnitOrderType.None)
-                    {
-                        using (ShipOrderTelemetry.Issue("commander"))
-                        {
-                            _unitOrderService.IssueStop(new[] { shipEntity });
-                        }
-                    }
-
-                    continue;
-                }
-
-                unassignedShips.Add(ship);
-                unassignedEntities.Add(shipEntity);
-                positions.Add(ToPoint(ship.WorldPosition));
-                radii.Add(ship.NavigationRadius);
-                maximumRadius = Mathf.Max(maximumRadius, ship.NavigationRadius);
-            }
-
-            if (unassignedShips.Count == 0)
-            {
-                return;
-            }
-
-            float formationClearance = maximumRadius *
-                (2f * Mathf.Ceil(Mathf.Sqrt(unassignedShips.Count)) + 1f);
-            if (!_reinforcementZonesSystem.TryGetDefaultZoneExitPosition(
-                    _owner.Id, unassignedShips[0].WorldPosition,
-                    formationClearance, out Vector3 exitPosition))
-            {
-                throw new InvalidOperationException("An exiting fleet requires its default zone.");
-            }
-
-            List<FormationPoint> destinations = new List<FormationPoint>();
-            FormationLayout.CalculateCompactDestinations(positions, radii,
-                ToPoint(exitPosition), destinations);
-            for (int i = 0; i < unassignedShips.Count; i++)
-            {
-                Vector3 target = ToVector(destinations[i]);
-                _zoneExitTargets.Add(unassignedShips[i], target);
-                using (ShipOrderTelemetry.Issue("commander"))
-                {
-                    _unitOrderService.IssueMove(new[] { unassignedEntities[i] }, new[] { target });
-                }
-            }
-        }
 
         private void PublishDecision(EnemyStrategicDecision decision, int bodyCount, int rallyingCount)
         {
