@@ -58,7 +58,7 @@ namespace EmpireAtWar.Tests.Editor
             "AssaultConcussion_MUZZLEA_02")]
         [TestCase("Rebellion/NebulonB", 150f,
             "Laser_BL|Laser_BR|Laser_BL2|Laser_BR2")]
-        [TestCase("Rebellion/QuasarFire", 150f,
+        [TestCase("Empire/QuasarFire", 150f,
             "PointDefenseLeft|PointDefenseRight")]
         [TestCase("Republic/Carrack", 150f,
             "DualLaser02|DualLaser04")]
