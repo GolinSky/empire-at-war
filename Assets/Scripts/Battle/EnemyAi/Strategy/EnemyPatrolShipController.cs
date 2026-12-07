@@ -66,9 +66,15 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
                 _ship = selected;
                 _hasIssuedTarget = false;
-                if (_ship != null) Log(_ship, "assigned", "cheapestCorvette");
+                if (_ship != null)
+                {
+                    Log(_ship, "assigned", "cheapestCorvette");
+                }
             }
-            if (_ship == null) return null;
+            if (_ship == null)
+            {
+                return null;
+            }
             // No safe point left: the patrol still goes out to the stalest reachable point, as intel and bait.
             if (!_patrol.TryGetTarget($"ship:{_ship.EntityId}", _ship.WorldPosition,
                     point => _safety.IsObjectiveSafe(_ship.EntityId, _ship.WorldPosition, point, _ship.NavigationRadius, true), out var target) &&
@@ -83,9 +89,15 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             // Re-issuing the same attack-move every decision rebuilt the route and braked the ship each time.
             if (_hasIssuedTarget && _issuedTarget == target && _ship.CurrentOrder == UnitOrderType.AttackMove)
+            {
                 return _ship;
+            }
+
             using (ShipOrderTelemetry.Issue("patrol"))
+            {
                 _orders.IssueAttackMove(new[] { _entities.GetEntity(_ship.EntityId) }, target);
+            }
+
             _issuedTarget = target;
             _hasIssuedTarget = true;
             return _ship;
@@ -127,16 +139,32 @@ namespace EmpireAtWar.Battle.EnemyAi
                 // The patrol corvette keeps patrolling.
                 _pathfinderCandidates.Clear();
                 foreach (IShipEntity ship in ships)
-                    if (ship != _ship) _pathfinderCandidates.Add(ship);
+                {
+                    if (ship != _ship)
+                    {
+                        _pathfinderCandidates.Add(ship);
+                    }
+                }
+
                 _pathfinder = FindCheapest(_pathfinderCandidates);
             }
-            if (_pathfinder == null) return null;
+            if (_pathfinder == null)
+            {
+                return null;
+            }
             // No safe staging point yet: the corvette waits where it is, out of the groups.
-            if (!_squadrons.TryUsePathfinderShip(_pathfinder, out Vector3 staging)) return _pathfinder;
+            if (!_squadrons.TryUsePathfinderShip(_pathfinder, out Vector3 staging))
+            {
+                return _pathfinder;
+            }
+
             if (_pathfinderOrdered != staging)
             {
                 using (ShipOrderTelemetry.Issue("pathfinder"))
+                {
                     _orders.IssueMove(new[] { _entities.GetEntity(_pathfinder.EntityId) }, staging);
+                }
+
                 _pathfinderOrdered = staging;
             }
             return _pathfinder;
@@ -144,9 +172,17 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private Vector3? SelectPathfinderTask(Vector3? rally)
         {
-            if (rally is not Vector3 point) return null;
+            if (rally is not Vector3 point)
+            {
+                return null;
+            }
+
             if (_pathfinderTask is Vector3 held && EnemyZoneGeometry.PlanarDistanceSquared(held, point) <=
-                EnemyForwardSpawnAnchors.BEACON_LEAD_RADIUS * EnemyForwardSpawnAnchors.BEACON_LEAD_RADIUS) return held;
+                EnemyForwardSpawnAnchors.BEACON_LEAD_RADIUS * EnemyForwardSpawnAnchors.BEACON_LEAD_RADIUS)
+            {
+                return held;
+            }
+
             return _anchors.IsFarTask(point) ? point : null;
         }
 
@@ -165,8 +201,16 @@ namespace EmpireAtWar.Battle.EnemyAi
                 IEntity entity = _entities.GetEntity(ship.EntityId);
                 if (entity.Status.ShipClass != ShipClass.Corvette ||
                     !_faction.ShipFactionData.TryGetValue(entity.GetFacade<IUnitTypeFacade>().UnitTypeId.ShipType, out var data) ||
-                    data.Price > cheapest) continue;
-                if (data.Price == cheapest && selected != null && ship != _ship) continue;
+                    data.Price > cheapest)
+                {
+                    continue;
+                }
+
+                if (data.Price == cheapest && selected != null && ship != _ship)
+                {
+                    continue;
+                }
+
                 cheapest = data.Price;
                 selected = ship;
             }

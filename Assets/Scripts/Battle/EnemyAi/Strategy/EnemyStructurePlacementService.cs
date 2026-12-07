@@ -162,9 +162,17 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             get
             {
-                if (_recovery.IsActive) return true;
+                if (_recovery.IsActive)
+                {
+                    return true;
+                }
+
                 if (!TryGetStationCenter(out Vector3 center) ||
-                    BattleClock.CurrentElapsed < _baseLostAt + EnemyShipTaskGroupPlanner.TURTLE_SECONDS) return false;
+                    BattleClock.CurrentElapsed < _baseLostAt + EnemyShipTaskGroupPlanner.TURTLE_SECONDS)
+                {
+                    return false;
+                }
+
                 PrepareSearch();
                 // User 2026-12-06: mines are easy money; a station under siege still rebuilds them where the safe
                 // placement search finds room (away from the attackers, an owned zone or free space).
@@ -210,11 +218,21 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 // The home station ring first, then every held zone gets its first platform before any zone gets another.
                 _placementSource = "stationRing";
-                if (TryGetStationRingPosition(firstOnly, allowExtra, out position)) return true;
+                if (TryGetStationRingPosition(firstOnly, allowExtra, out position))
+                {
+                    return true;
+                }
+
                 _placementSource = "heldZone";
                 int maxPlatforms = firstOnly ? 1 : MAX_ZONE_PLATFORMS;
                 for (int platforms = 0; platforms < maxPlatforms; platforms++)
-                    if (TryGetZonePosition(platforms, allowExtra, out position)) return true;
+                {
+                    if (TryGetZonePosition(platforms, allowExtra, out position))
+                    {
+                        return true;
+                    }
+                }
+
                 RecordDefenseBlocked(allowExtra);
                 position = default;
                 return false;
@@ -230,8 +248,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             float now = BattleClock.CurrentElapsed;
             foreach (ReinforcementZone zone in _zoneSource.Zones)
             {
-                if (zone.Owner != _owner.Id) _zoneHeldSince.Remove(zone);
-                else _zoneHeldSince.TryAdd(zone, now);
+                if (zone.Owner != _owner.Id)
+                {
+                    _zoneHeldSince.Remove(zone);
+                }
+                else
+                {
+                    _zoneHeldSince.TryAdd(zone, now);
+                }
             }
         }
 
@@ -249,14 +273,25 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool TryGetStationRingPosition(bool firstOnly, bool allowExtra, out Vector3 position)
         {
             position = default;
-            if (!_productionAccess.HasHostBase || _productionAccess.ProductionHost != _owner.Id) return false;
+            if (!_productionAccess.HasHostBase || _productionAccess.ProductionHost != _owner.Id)
+            {
+                return false;
+            }
+
             int level = _factionModel.CurrentLevel;
             int wanted = level < STATION_PLATFORM_LEVEL ? 0 : firstOnly ? 1 : Mathf.Max(1 + level / 2,
                 allowExtra && level >= STATION_SECOND_PLATFORM_LEVEL ? STATION_PLATFORMS_AT_CAP : 0);
-            if (!TryGetStationCenter(out Vector3 station)) return false;
+            if (!TryGetStationCenter(out Vector3 station))
+            {
+                return false;
+            }
+
             float radius = GetStationRadius();
             if (CountPlatforms(station, GetFirstRingRadius(radius) + RING_COUNT * RING_SPACING) >= wanted)
+            {
                 return false;
+            }
+
             return TryGetPositionNear(station, radius, out position);
         }
 
@@ -266,15 +301,28 @@ namespace EmpireAtWar.Battle.EnemyAi
             ReinforcementZone center = EnemyZoneGeometry.GetCenter(_zoneSource.Zones);
             if (center != null &&
                 TryGetHeldZonePosition(center, platforms, GetZoneLimit(center, center, allowExtra), out position))
+            {
                 return true;
+            }
+
             foreach (ReinforcementZone zone in _zoneSource.Zones)
+            {
                 if (zone != center && zone.IsCapturable &&
                     TryGetHeldZonePosition(zone, platforms, GetZoneLimit(zone, center, allowExtra), out position))
+                {
                     return true;
+                }
+            }
+
             foreach (ReinforcementZone zone in _zoneSource.Zones)
+            {
                 if (!zone.IsCapturable &&
                     TryGetHeldZonePosition(zone, platforms, GetZoneLimit(zone, center, allowExtra), out position))
+                {
                     return true;
+                }
+            }
+
             position = default;
             return false;
         }
@@ -294,7 +342,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             position = default;
             if (zone.Owner != _owner.Id || platforms >= limit || !IsSettledZone(zone) ||
-                CountZonePlatforms(zone) != platforms) return false;
+                CountZonePlatforms(zone) != platforms)
+            {
+                return false;
+            }
 
             // Place around the relay so the platform covers it without blocking the capture sites.
             return TryGetPositionNear(zone.Center, zone.Radius, out position);
@@ -314,8 +365,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             Vector2 center = new Vector2(anchor.x, anchor.z);
             int count = 0;
             foreach (AiWorldSnapshot.Entry structure in _world.Structures)
+            {
                 if (IsOwnArmedPlatform(structure) &&
-                    Vector2.Distance(center, new Vector2(structure.Position.x, structure.Position.z)) <= reach) count++;
+                    Vector2.Distance(center, new Vector2(structure.Position.x, structure.Position.z)) <= reach)
+                {
+                    count++;
+                }
+            }
+
             return count;
         }
 
@@ -335,8 +392,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             _world.EnsureCurrent();
             _placementSource = "repairPlatform";
             foreach (AiWorldSnapshot.Entry structure in _world.Structures)
+            {
                 if (IsOwnArmedPlatform(structure) && !IsCoveredByOwnRepairer(structure.Position) &&
-                    TryGetPositionNear(structure.Position, 0f, out position)) return true;
+                    TryGetPositionNear(structure.Position, 0f, out position))
+                {
+                    return true;
+                }
+            }
+
             position = default;
             return false;
         }
@@ -359,9 +422,17 @@ namespace EmpireAtWar.Battle.EnemyAi
                 // platform; every spot near it failed the hostile-reach safety check).
                 if (_relations.IsHostile(_owner.Id, station.Owner) ||
                     station.Entity.Status.IsDestroyed ||
-                    !_threats.HasThreatWithin(station.Position.x, station.Position.z, ALLY_SIEGE_RANGE)) continue;
+                    !_threats.HasThreatWithin(station.Position.x, station.Position.z, ALLY_SIEGE_RANGE))
+                {
+                    continue;
+                }
+
                 if (repair ? IsCoveredByOwnRepairer(station.Position)
-                        : CountPlatforms(station.Position, reach) >= ALLY_SIEGE_PLATFORMS) continue;
+                        : CountPlatforms(station.Position, reach) >= ALLY_SIEGE_PLATFORMS)
+                {
+                    continue;
+                }
+
                 var hostile = _threats.GetLocalCentroid(station.Position.x, station.Position.z, ALLY_SIEGE_RANGE);
                 _awayFrom = new Vector2(hostile.X - station.Position.x, hostile.Z - station.Position.z);
                 // A siege platform stands in the station's shadow, away from the attackers; it is placed although
@@ -370,7 +441,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 bool found = TryGetPositionNear(station.Position, stationRadius, out position);
                 _siegeSearch = false;
                 _awayFrom = null;
-                if (found) return true;
+                if (found)
+                {
+                    return true;
+                }
             }
             position = default;
             return false;
@@ -379,9 +453,14 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool IsCoveredByOwnRepairer(Vector3 position)
         {
             foreach (AiWorldSnapshot.Entry structure in _world.Structures)
+            {
                 if (structure.Owner == _owner.Id && structure.Entity.TryGetFacade(out IRepairSourceFacade repairer) &&
                     EnemyZoneGeometry.PlanarDistanceSquared(repairer.Position, position) <= repairer.Profile.Radius * repairer.Profile.Radius)
+                {
                     return true;
+                }
+            }
+
             return false;
         }
 
@@ -389,31 +468,64 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void RecordDefenseBlocked(bool allowExtra)
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            if (!Application.isPlaying || BattleClock.CurrentElapsed < _nextDefenseBlockedReport) return;
+            if (!Application.isPlaying || BattleClock.CurrentElapsed < _nextDefenseBlockedReport)
+            {
+                return;
+            }
+
             ReinforcementZone center = EnemyZoneGeometry.GetCenter(_zoneSource.Zones);
             foreach (ReinforcementZone zone in _zoneSource.Zones)
             {
-                if (zone.Owner != _owner.Id) continue;
+                if (zone.Owner != _owner.Id)
+                {
+                    continue;
+                }
+
                 int limit = GetZoneLimit(zone, center, allowExtra);
                 int platforms = CountZonePlatforms(zone);
-                if (platforms >= limit) continue;
+                if (platforms >= limit)
+                {
+                    continue;
+                }
+
                 int outOfBounds = 0, notVisible = 0, blocked = 0, excluded = 0, unsafePositions = 0, occupied = 0;
                 float firstRadius = GetFirstRingRadius(zone.Radius);
                 for (int ring = 0; ring < RING_COUNT; ring++)
-                for (int index = 0; index < POSITIONS_PER_RING; index++)
+                {
+                    for (int index = 0; index < POSITIONS_PER_RING; index++)
                 {
                     float angle = index * (2f * Mathf.PI / POSITIONS_PER_RING);
                     float radius = firstRadius + ring * RING_SPACING;
                     Vector3 candidate = new Vector3(zone.Center.x + Mathf.Cos(angle) * radius, 0f,
                         zone.Center.z + Mathf.Sin(angle) * radius);
-                    if (!InBounds(candidate, _mapModel.SizeRange)) outOfBounds++;
-                    else if (!_vision.IsVisible(_owner.Id, candidate)) notVisible++;
-                    else if (_areas.IsBlocked(_owner.Id, candidate)) blocked++;
-                    else if (IsNearRecentDestroyedPosition(candidate) ||
-                             !_spawnRule.IsOpenForStructure(_owner.Id, candidate)) excluded++;
-                    else if (!IsPlacementSafe(candidate)) unsafePositions++;
-                    else if (!IsClear(candidate)) occupied++;
+                    if (!InBounds(candidate, _mapModel.SizeRange))
+                        {
+                            outOfBounds++;
+                        }
+                        else if (!_vision.IsVisible(_owner.Id, candidate))
+                        {
+                            notVisible++;
+                        }
+                        else if (_areas.IsBlocked(_owner.Id, candidate))
+                        {
+                            blocked++;
+                        }
+                        else if (IsNearRecentDestroyedPosition(candidate) ||
+                             !_spawnRule.IsOpenForStructure(_owner.Id, candidate))
+                        {
+                            excluded++;
+                        }
+                        else if (!IsPlacementSafe(candidate))
+                        {
+                            unsafePositions++;
+                        }
+                        else if (!IsClear(candidate))
+                        {
+                            occupied++;
+                        }
+                    }
                 }
+
                 EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "defensePlacementBlocked",
                     FormattableString.Invariant($"zone=({zone.Center.x:F1} {zone.Center.z:F1});main={zone.IsMain};capturable={zone.IsCapturable};platforms={platforms};limit={limit};firstRing={firstRadius:F1};candidates={RING_COUNT * POSITIONS_PER_RING};outOfBounds={outOfBounds};notVisible={notVisible};blocked={blocked};excluded={excluded};unsafe={unsafePositions};occupied={occupied}"));
                 _nextDefenseBlockedReport = BattleClock.CurrentElapsed + DEFENSE_BLOCKED_REPORT_INTERVAL;
@@ -449,12 +561,23 @@ namespace EmpireAtWar.Battle.EnemyAi
                 {
                     float angle = index * (2f * Mathf.PI / count);
                     Vector2 offset = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
-                    if (Vector2.Dot(offset, corner) <= 0f) continue;
+                    if (Vector2.Dot(offset, corner) <= 0f)
+                    {
+                        continue;
+                    }
+
                     Vector3 candidate = new Vector3(home.x + offset.x, 0f, home.z + offset.y);
                     if (!InBounds(candidate, _mapModel.SizeRange) || !IsSecondStationPoint(candidate, home))
+                    {
                         continue;
+                    }
+
                     float hostileDistance = _recovery.GetNearestHostileDistance(candidate);
-                    if (hostileDistance <= bestDistance) continue;
+                    if (hostileDistance <= bestDistance)
+                    {
+                        continue;
+                    }
+
                     bestDistance = hostileDistance;
                     position = candidate;
                     found = true;
@@ -469,14 +592,22 @@ namespace EmpireAtWar.Battle.EnemyAi
             ReinforcementZone center = EnemyZoneGeometry.GetCenter(_zoneSource.Zones);
             ReinforcementZone nearest = null;
             foreach (ReinforcementZone zone in _zoneSource.Zones)
+            {
                 if (zone != center && zone.IsCapturable && zone.Owner == _owner.Id &&
                     (nearest == null || EnemyZoneGeometry.PlanarDistanceSquared(zone.Center, home) <
                         EnemyZoneGeometry.PlanarDistanceSquared(nearest.Center, home)))
+                {
                     nearest = zone;
+                }
+            }
+
             _placementSource = "heldZone";
             if (nearest != null && TryGetPositionNear(nearest.Center, nearest.Radius, out position) &&
                 !IsNearerHostileStation(position, home))
+            {
                 return true;
+            }
+
             position = default;
             return false;
         }
@@ -487,9 +618,14 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool IsNearerHostileStation(Vector3 candidate, Vector3 home)
         {
             foreach (AiWorldSnapshot.Entry station in _world.Bases)
+            {
                 if (_relations.IsHostile(_owner.Id, station.Owner) &&
                     EnemyZoneGeometry.PlanarDistanceSquared(candidate, station.Position) < EnemyZoneGeometry.PlanarDistanceSquared(home, station.Position))
+                {
                     return true;
+                }
+            }
+
             return false;
         }
 
@@ -531,19 +667,29 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             bool nearOrigin = TryGetPositionNear(origin, originRadius, out position);
             _awayFrom = null;
-            if (nearOrigin) return true;
+            if (nearOrigin)
+            {
+                return true;
+            }
 
             using (_zonesMarker.Auto())
             {
                 if (recovering)
+                {
                     _recovery.CopySafeAlliedZoneBounds(_capturedZoneBounds);
+                }
                 else
+                {
                     _zones.CopyOwnedCapturableZoneBounds(_owner.Id, _capturedZoneBounds);
+                }
 
                 _placementSource = recovering ? "allyZone" : "ownZone";
                 foreach (Bounds zone in _capturedZoneBounds)
                 {
-                    if (TryGetPositionNear(zone.center, zone.extents.x, out position)) return true;
+                    if (TryGetPositionNear(zone.center, zone.extents.x, out position))
+                    {
+                        return true;
+                    }
                 }
             }
 
@@ -562,7 +708,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             Vector3 origin;
-            if (_recovery.IsActive && _recovery.TryGetBuildAnchor(out Vector3 anchor)) origin = anchor;
+            if (_recovery.IsActive && _recovery.TryGetBuildAnchor(out Vector3 anchor))
+            {
+                origin = anchor;
+            }
             else if (!TryGetStationCenter(out origin))
             {
                 position = default;
@@ -582,7 +731,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             _candidatesTested = 0;
             _safetyChecks = 0;
-            if (!Application.isPlaying) _physicsFrame = -1;
+            if (!Application.isPlaying)
+            {
+                _physicsFrame = -1;
+            }
+
             using var sample = _snapshotMarker.Auto();
             _recovery.FillPlacementThreats(_threats);
         }
@@ -613,8 +766,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 ? FormattableString.Invariant($"({point.x:F1} {point.z:F1})") : "none";
             float destroyedDistance = float.PositiveInfinity;
             foreach (Vector3 destroyed in _recentDestroyedPositions)
+            {
                 destroyedDistance = Mathf.Min(destroyedDistance, Vector2.Distance(
                     new Vector2(position.x, position.z), new Vector2(destroyed.x, destroyed.z)));
+            }
+
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "placement",
                 FormattableString.Invariant($"request={request};pos=({position.x:F1} {position.z:F1});source={_placementSource};anchor={anchor};nearestHostile={_recovery.GetNearestHostileDistance(position):F1};nearestDestroyed={destroyedDistance:F1};recoveryMode={_recovery.IsActive}"));
         }
@@ -683,7 +839,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             float closed = GetStationRadius() + LOST_BASE_CLOSED_MARGIN;
             foreach (Vector3 lost in _lostBases)
-                if (EnemyZoneGeometry.PlanarDistanceSquared(candidate, lost) <= closed * closed) return true;
+            {
+                if (EnemyZoneGeometry.PlanarDistanceSquared(candidate, lost) <= closed * closed)
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 
@@ -760,7 +922,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void RecordWideSearch(string search, int rings, bool found)
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            if (rings <= RING_COUNT || !Application.isPlaying) return;
+            if (rings <= RING_COUNT || !Application.isPlaying)
+            {
+                return;
+            }
+
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "placement-search",
                 $"search={search};rings={rings};candidates={_candidatesTested};safetyChecks={_safetyChecks};source={(found ? "map" : "none")}");
 #endif
@@ -777,7 +943,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                     anchor.x + Mathf.Cos(angle) * radius,
                     0f,
                     anchor.z + Mathf.Sin(angle) * radius);
-                if (!InBounds(candidate, bounds) || !IsAwayFromHostiles(candidate, anchor)) continue;
+                if (!InBounds(candidate, bounds) || !IsAwayFromHostiles(candidate, anchor))
+                {
+                    continue;
+                }
+
                 _candidatesTested++;
                 if (!accept(candidate))
                 {

@@ -167,7 +167,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         public void Command(ISquadronFacade squadron, SquadronType squadronType)
         {
             Track(squadron, squadronType);
-            if (!_isRunning) return;
+            if (!_isRunning)
+            {
+                return;
+            }
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             LaunchDiagnostics.Record();
             using var marker = LaunchDiagnostics.Marker.Auto();
@@ -175,13 +178,18 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             Decide();
             foreach (ISquadronFacade wing in _squadrons.Keys)
+            {
                 IssueOrder(wing);
+            }
         }
 
         public void Tick()
         {
             // Player scopes tick while the asynchronous map load is still in progress.
-            if (!_isRunning) return;
+            if (!_isRunning)
+            {
+                return;
+            }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             PeriodicDiagnostics.Tick(Time.deltaTime);
@@ -227,12 +235,20 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 AiWorldSnapshot.Entry entry = owned[i];
                 if (!entry.UnitTypeId.IsSquadron ||
-                    !entry.Entity.TryGetFacade(out ISquadronFacade squadron) || _squadrons.ContainsKey(squadron)) continue;
+                    !entry.Entity.TryGetFacade(out ISquadronFacade squadron) || _squadrons.ContainsKey(squadron))
+                {
+                    continue;
+                }
+
                 if (IsBesideOwnStation(entry.Position))
+                {
                     Track(squadron, entry.UnitTypeId.SquadronType);
+                }
                 else
+                {
                     Track(squadron, entry.UnitTypeId.SquadronType,
                         entry.Entity.GetFacade<IUnitOrderObserverFacade>());
+                }
             }
         }
 
@@ -241,13 +257,28 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             float station = float.PositiveInfinity;
             foreach (AiWorldSnapshot.Entry entry in _worldSnapshot.Bases)
+            {
                 if (entry.Owner == _owner.Id)
+                {
                     station = Mathf.Min(station, EnemyZoneGeometry.PlanarDistanceSquared(entry.Position, position));
-            if (float.IsPositiveInfinity(station)) return false;
+                }
+            }
+
+            if (float.IsPositiveInfinity(station))
+            {
+                return false;
+            }
+
             IReadOnlyList<AiWorldSnapshot.Entry> owned = _worldSnapshot.GetOwnedUnits(_owner.Id);
             for (int i = 0; i < owned.Count; i++)
+            {
                 if (owned[i].UnitTypeId.IsShip && !owned[i].IsPlayerBase &&
-                    EnemyZoneGeometry.PlanarDistanceSquared(owned[i].Position, position) < station) return false;
+                    EnemyZoneGeometry.PlanarDistanceSquared(owned[i].Position, position) < station)
+                {
+                    return false;
+                }
+            }
+
             return true;
         }
 
@@ -286,8 +317,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             IEntity wing = _entityLocator.GetEntity(squadron.EntityId);
             if (_focusFire.HasSlotFor(wing, target))
+            {
                 wing.GetFacade<IAttackFacade>().Attack(target, Vector3.zero, null);
-            else squadron.AttackMoveTo(target.GetFacade<IEntityTransformFacade>().Transform.position);
+            }
+            else
+            {
+                squadron.AttackMoveTo(target.GetFacade<IEntityTransformFacade>().Transform.position);
+            }
         }
 
         internal void IssueOrder(ISquadronFacade squadron)
@@ -295,7 +331,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             Vector3? stationDefense = _assignments.StationDefense;
             if (stationDefense.HasValue && !_squadrons[squadron].IsHangarLaunched)
             {
-                if (KeepsFight(squadron, stationDefense.Value)) return;
+                if (KeepsFight(squadron, stationDefense.Value))
+                {
+                    return;
+                }
+
                 squadron.AttackMoveTo(stationDefense.Value);
                 return;
             }
@@ -326,7 +366,11 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             if (_assignments.BomberHolds.TryGetValue(squadron, out Vector3 bomberHold))
             {
-                if (KeepsFight(squadron, bomberHold)) return;
+                if (KeepsFight(squadron, bomberHold))
+                {
+                    return;
+                }
+
                 squadron.AttackMoveTo(bomberHold);
                 return;
             }
@@ -335,9 +379,14 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _entityLocator.TryGetEntity(raid.EntityId, out IEntity raidTarget))
             {
                 if (_vision.IsVisible(_owner.Id, raidTarget))
+                {
                     AttackWithinCap(squadron, raidTarget);
+                }
                 else
+                {
                     squadron.AttackMoveTo(ToVector(raid.Position));
+                }
+
                 return;
             }
 
@@ -354,9 +403,14 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _entityLocator.TryGetEntity(prey.EntityId, out IEntity preyEntity) && !preyEntity.Status.IsDestroyed)
             {
                 if (_vision.IsVisible(_owner.Id, preyEntity))
+                {
                     AttackWithinCap(squadron, preyEntity);
+                }
                 else
+                {
                     squadron.AttackMoveTo(ToVector(prey.Position));
+                }
+
                 return;
             }
 
@@ -385,20 +439,39 @@ namespace EmpireAtWar.Battle.EnemyAi
                 // A wing that reached the spot and was pulled away also comes back by a move.
                 bool hold = captureAssignments.TryGetHold(squadron, out float holdRadius);
                 if (!hold || !_reachedHolds.TryGetValue(squadron, out Vector3 reached) || reached != target)
+                {
                     _reachedHolds.Remove(squadron);
-                if (KeepsFight(squadron, target)) return;
+                }
+
+                if (KeepsFight(squadron, target))
+                {
+                    return;
+                }
+
                 float entry = hold ? HOLD_ENTRY_SCALE * holdRadius : 0f;
                 bool insideEntry = EnemyZoneGeometry.PlanarDistanceSquared(squadron.WorldPosition, target) <= entry * entry;
-                if (hold && insideEntry) _reachedHolds[squadron] = target;
+                if (hold && insideEntry)
+                {
+                    _reachedHolds[squadron] = target;
+                }
+
                 if (hold && EnemyWingOrderRules.ReturnsByMove(_reachedHolds.ContainsKey(squadron), insideEntry))
+                {
                     _entityLocator.GetEntity(squadron.EntityId).GetFacade<IMoveFacade>().MoveTo(target);
+                }
                 else
+                {
                     squadron.AttackMoveTo(target);
+                }
             }
             else if (captureAssignments.HasTargets)
             {
                 Vector3 home = EnemyZoneGeometry.GetOpeningHome(_worldSnapshot, _owner.Id, squadron.WorldPosition);
-                if (KeepsFight(squadron, home)) return;
+                if (KeepsFight(squadron, home))
+                {
+                    return;
+                }
+
                 squadron.AttackMoveTo(home);
             }
             else
@@ -416,11 +489,24 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             List<EnemyWingGroup> outerGroups = _assignments.OuterGroups;
             foreach (EnemyWingGroup group in outerGroups)
+            {
                 if (group.Zone != null && group.Members.Contains(squadron) &&
                     EnemyZoneGeometry.IsInZone(group.Zone, squadron.WorldPosition))
+                {
                     group.ZoneDeaths.Add(BattleClock.CurrentElapsed);
-            if (squadron == _assignments.PatrolWing) _wingPatrol.ReleasePatrolWing("lost");
-            if (squadron == _assignments.PathfinderWing) _wingPatrol.ReleasePathfinder(EnemyWingPatrol.PATHFINDER_LOST);
+                }
+            }
+
+            if (squadron == _assignments.PatrolWing)
+            {
+                _wingPatrol.ReleasePatrolWing("lost");
+            }
+
+            if (squadron == _assignments.PathfinderWing)
+            {
+                _wingPatrol.ReleasePathfinder(EnemyWingPatrol.PATHFINDER_LOST);
+            }
+
             _assignments.BomberHolds.Remove(squadron);
             _assignments.BomberStrikes.Remove(squadron);
             _assignments.BomberEscorts.Remove(squadron);
@@ -430,7 +516,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             _squadrons.Remove(squadron);
             _assignments.Escorts.Remove(squadron);
             _assignments.CenterGroup.Members.Remove(squadron);
-            foreach (EnemyWingGroup group in outerGroups) group.Members.Remove(squadron);
+            foreach (EnemyWingGroup group in outerGroups)
+            {
+                group.Members.Remove(squadron);
+            }
+
             _assignments.CaptureAssignments.Release(squadron);
             _assignments.Raids.Remove(squadron);
             if (_assignments.Scout == squadron)

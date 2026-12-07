@@ -18,7 +18,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>Starts saving for <paramref name="pick"/>; the clock keeps running while the unit stays the same.</summary>
         public void Track(FleetPlanPick pick, float now)
         {
-            if (_active && _pick.Unit.Equals(pick.Unit)) return;
+            if (_active && _pick.Unit.Equals(pick.Unit))
+            {
+                return;
+            }
+
             _pick = pick;
             _since = now;
             _active = true;
@@ -28,7 +32,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool TryGet(float now, out FleetPlanPick pick)
         {
             pick = _pick;
-            if (_active && now - _since >= TIMEOUT_SECONDS) _active = false;
+            if (_active && now - _since >= TIMEOUT_SECONDS)
+            {
+                _active = false;
+            }
+
             return _active;
         }
 

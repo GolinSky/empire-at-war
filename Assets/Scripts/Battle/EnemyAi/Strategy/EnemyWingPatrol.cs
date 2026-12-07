@@ -104,8 +104,15 @@ namespace EmpireAtWar.Battle.EnemyAi
                 ReleasePatrolWing("disabled");
                 return;
             }
-            if (_assignments.PatrolWing != null) return;
-            if (TryTakeFreeWing(out ISquadronFacade wing, out string source)) AssignPatrolWing(wing, source);
+            if (_assignments.PatrolWing != null)
+            {
+                return;
+            }
+
+            if (TryTakeFreeWing(out ISquadronFacade wing, out string source))
+            {
+                AssignPatrolWing(wing, source);
+            }
         }
 
         /// <summary>
@@ -116,6 +123,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             Dictionary<ISquadronFacade, CommandedSquadron> squadrons = _assignments.Squadrons;
             foreach (KeyValuePair<ISquadronFacade, CommandedSquadron> pair in squadrons)
+            {
                 if (EnemyWingAssignments.IsFree(pair.Value) && !pair.Value.IsHangarLaunched &&
                     !_assignments.IsGrouped(pair.Key) && IsPatrolClass(pair.Value.Profile.ShipClass) &&
                     pair.Key != _assignments.PatrolWing && pair.Key != _assignments.PathfinderWing)
@@ -124,13 +132,19 @@ namespace EmpireAtWar.Battle.EnemyAi
                     source = "free";
                     return true;
                 }
+            }
+
             EnemyWingGroup centerGroup = _assignments.CenterGroup;
             if (centerGroup.Members.Count > PATROL_SPARE_GROUP_WINGS)
             {
                 for (int i = centerGroup.Members.Count - 1; i >= 0; i--)
                 {
                     wing = centerGroup.Members[i];
-                    if (squadrons[wing].IsHangarLaunched || !IsPatrolClass(squadrons[wing].Profile.ShipClass)) continue;
+                    if (squadrons[wing].IsHangarLaunched || !IsPatrolClass(squadrons[wing].Profile.ShipClass))
+                    {
+                        continue;
+                    }
+
                     centerGroup.Members.RemoveAt(i);
                     source = "groupA";
                     return true;
@@ -144,7 +158,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal void ReleasePatrolWing(string reason)
         {
             ISquadronFacade patrolWing = _assignments.PatrolWing;
-            if (patrolWing == null) return;
+            if (patrolWing == null)
+            {
+                return;
+            }
+
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "patrolWing",
                 $"wing={patrolWing.EntityId};action=released;reason={reason}");
             _patrol.Release($"squadron:{patrolWing.EntityId}");
@@ -168,11 +186,18 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _pathfinderLost = false;
                 return false;
             }
-            if (_pathfinderTask != point) _pathfinderStaging = null;
+            if (_pathfinderTask != point)
+            {
+                _pathfinderStaging = null;
+            }
+
             _pathfinderTask = point;
             if (_assignments.PathfinderWing == null && _pathfinderShip == null &&
                 TryTakeFreeWing(out ISquadronFacade wing, out _))
+            {
                 _assignments.PathfinderWing = wing;
+            }
+
             return _assignments.PathfinderWing != null;
         }
 
@@ -180,14 +205,22 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal bool TryUsePathfinderShip(IShipEntity ship, out Vector3 staging)
         {
             staging = default;
-            if (_pathfinderTask == null || _assignments.PathfinderWing != null) return false;
+            if (_pathfinderTask == null || _assignments.PathfinderWing != null)
+            {
+                return false;
+            }
+
             if (ship != _pathfinderShip)
             {
                 _pathfinderShip = ship;
                 _pathfinderStaging = null;
             }
             if (!TryHoldStaging(ship.EntityId, ship.WorldPosition, ship.NavigationRadius, true, PATHFINDER_CORVETTE,
-                    out staging)) return false;
+                    out staging))
+            {
+                return false;
+            }
+
             NoteArrival(ship.EntityId, PATHFINDER_CORVETTE, ship.WorldPosition, staging);
             return true;
         }
@@ -195,7 +228,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>P6: the corvette pathfinder leaves the task (lost, last ship, taken elsewhere).</summary>
         internal void ReleasePathfinderShip(string reason)
         {
-            if (_pathfinderShip == null) return;
+            if (_pathfinderShip == null)
+            {
+                return;
+            }
+
             RecordPathfinder("released", _pathfinderShip.EntityId, PATHFINDER_CORVETTE, reason);
             _pathfinderShip = null;
             _pathfinderStaging = null;
@@ -235,11 +272,25 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             position = default;
             task = _pathfinderTask ?? default;
-            if (_pathfinderTask == null || _pathfinderStaging is not Vector3 staging) return false;
-            if (_assignments.PathfinderWing != null) position = _assignments.PathfinderWing.WorldPosition;
+            if (_pathfinderTask == null || _pathfinderStaging is not Vector3 staging)
+            {
+                return false;
+            }
+
+            if (_assignments.PathfinderWing != null)
+            {
+                position = _assignments.PathfinderWing.WorldPosition;
+            }
             else if (_pathfinderShip != null && _entityLocator.TryGetEntity(_pathfinderShip.EntityId, out IEntity ship) &&
-                     !ship.Status.IsDestroyed) position = _pathfinderShip.WorldPosition;
-            else return false;
+                     !ship.Status.IsDestroyed)
+            {
+                position = _pathfinderShip.WorldPosition;
+            }
+            else
+            {
+                return false;
+            }
+
             return IsArrived(position, staging);
         }
 
@@ -254,7 +305,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             float now = BattleClock.CurrentElapsed;
             CollectSeenShips(now);
             if (_pathfinderStaging is Vector3 held && (now >= _pathfinderStagingUntil || !IsBeaconSafe(held)))
+            {
                 _pathfinderStaging = null;
+            }
+
             if (_pathfinderStaging == null)
             {
                 if (!TryStepTowardHome(_pathfinderTask.Value, point => IsBeaconSafe(point) &&
@@ -280,7 +334,11 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private void NoteArrival(long unitId, string kind, Vector3 position, Vector3 staging)
         {
-            if (_pathfinderArrived || !IsArrived(position, staging)) return;
+            if (_pathfinderArrived || !IsArrived(position, staging))
+            {
+                return;
+            }
+
             _pathfinderArrived = true;
             RecordPathfinder("arrived", unitId, kind, null);
         }
@@ -307,7 +365,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             float now = BattleClock.CurrentElapsed;
             CollectSeenShips(now);
-            if (_beacon is Vector3 held && (now >= _beaconUntil || !IsBeaconSafe(held))) _beacon = null;
+            if (_beacon is Vector3 held && (now >= _beaconUntil || !IsBeaconSafe(held)))
+            {
+                _beacon = null;
+            }
+
             if (_beacon == null && SeesHostileShip(wing.WorldPosition) &&
                 TryFindBeacon(wing.WorldPosition, out Vector3 beacon))
             {
@@ -325,9 +387,13 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (_patrol.TryGetTarget($"squadron:{wing.EntityId}", origin,
                     target => _patrolSafety.IsObjectiveSafe(wing.EntityId, origin, target, 0f, false),
                     out Vector3 patrolTarget))
+            {
                 wing.AttackMoveTo(patrolTarget);
+            }
             else
+            {
                 wing.AttackMoveTo(_assignments.GetHome(_worldSnapshot, _owner.Id));
+            }
         }
 
         /// <summary>
@@ -350,21 +416,39 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _structurePlacement.TryGetScoutTarget(out _))
             {
                 foreach (ISquadronFacade wing in centerGroup.Members)
-                    if (!_assignments.Raids.ContainsKey(wing)) _scoutPool.Add(wing);
+                {
+                    if (!_assignments.Raids.ContainsKey(wing))
+                    {
+                        _scoutPool.Add(wing);
+                    }
+                }
+
                 keep = 1;
             }
             if (_assignments.ZoneScoutTarget.HasValue)
             {
                 if (_scoutPool.Count == 0)
+                {
                     foreach (ISquadronFacade wing in centerGroup.Members)
-                        if (!_assignments.Raids.ContainsKey(wing)) _scoutPool.Add(wing);
+                    {
+                        if (!_assignments.Raids.ContainsKey(wing))
+                        {
+                            _scoutPool.Add(wing);
+                        }
+                    }
+                }
+
                 keep = 0;
             }
             if (_scoutPool.Count == 0 ||
                 _assignments.CaptureAssignments.HasTargets && _scoutPool.Count <= keep ||
                 _assignments.StationDefense.HasValue)
             {
-                if (previous != null) _patrol.Release($"squadron:{previous.EntityId}");
+                if (previous != null)
+                {
+                    _patrol.Release($"squadron:{previous.EntityId}");
+                }
+
                 return;
             }
 
@@ -379,16 +463,24 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
             }
             if (previous != null && _scoutPool.Contains(previous) && !squadrons[previous].IsHangarLaunched)
+            {
                 _assignments.Scout = previous;
+            }
+
             ISquadronFacade candidate = _assignments.Scout;
             if (_assignments.Scout != null)
             {
                 bool found = TryGetScoutTarget(_assignments.Scout, out Vector3 scoutTarget);
                 _assignments.ScoutTarget = scoutTarget;
-                if (!found) _assignments.Scout = null;
+                if (!found)
+                {
+                    _assignments.Scout = null;
+                }
             }
             if (previous != null && previous != _assignments.Scout && previous != candidate)
+            {
                 _patrol.Release($"squadron:{previous.EntityId}");
+            }
         }
 
         private static bool IsPatrolClass(ShipClass shipClass) =>
@@ -406,15 +498,25 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             _seenShips.Clear();
             foreach (HostileSighting sighting in _intel.Sightings)
+            {
                 if (sighting.UnitTypeId.IsShip && _playerRoster.IsHostile(_owner.Id, sighting.Owner) &&
                     _intel.GetConfidence(sighting, now) > 0f)
+                {
                     _seenShips.Add(ToVector(sighting.Position));
+                }
+            }
         }
 
         private bool SeesHostileShip(Vector3 position)
         {
             foreach (Vector3 ship in _seenShips)
-                if (EnemyZoneGeometry.PlanarDistanceSquared(ship, position) <= PATROL_SIGHT_RADIUS * PATROL_SIGHT_RADIUS) return true;
+            {
+                if (EnemyZoneGeometry.PlanarDistanceSquared(ship, position) <= PATROL_SIGHT_RADIUS * PATROL_SIGHT_RADIUS)
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 
@@ -433,7 +535,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 point = origin + direction * travelled;
                 point.y = 0f;
-                if (isSafe(point)) return true;
+                if (isSafe(point))
+                {
+                    return true;
+                }
             }
             point = default;
             return false;
@@ -441,13 +546,28 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private bool IsBeaconSafe(Vector3 point)
         {
-            if (!_patrolSafety.IsOutsideHostileBlock(point)) return false;
+            if (!_patrolSafety.IsOutsideHostileBlock(point))
+            {
+                return false;
+            }
+
             foreach (ReinforcementZone zone in _zones.Zones)
+            {
                 if (_playerRoster.IsHostile(_owner.Id, zone.Owner) &&
                     EnemyZoneGeometry.PlanarDistanceSquared(zone.Center, point) < BEACON_RELAY_CLEARANCE * BEACON_RELAY_CLEARANCE)
+                {
                     return false;
+                }
+            }
+
             foreach (Vector3 ship in _seenShips)
-                if (EnemyZoneGeometry.PlanarDistanceSquared(ship, point) < BEACON_SHIP_CLEARANCE * BEACON_SHIP_CLEARANCE) return false;
+            {
+                if (EnemyZoneGeometry.PlanarDistanceSquared(ship, point) < BEACON_SHIP_CLEARANCE * BEACON_SHIP_CLEARANCE)
+                {
+                    return false;
+                }
+            }
+
             return true;
         }
 
@@ -460,8 +580,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             Vector3 origin = scout.WorldPosition;
             foreach (IEnemyCaptureObjectiveSource source in _captureSources)
+            {
                 if (source is AllyAiMarkerSource markers &&
-                    markers.TryGetScoutTarget(out target)) return true;
+                    markers.TryGetScoutTarget(out target))
+                {
+                    return true;
+                }
+            }
+
             if (!_structurePlacement.TryGetPosition(out _) &&
                 _structurePlacement.TryGetScoutTarget(out target))
             {

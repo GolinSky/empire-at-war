@@ -73,10 +73,17 @@ namespace EmpireAtWar.Battle.EnemyAi
         public void Tick()
         {
             AdvanceCharging(Time.deltaTime);
-            if (_hasFireDelay) _fireDelayLeft -= Time.deltaTime;
+            if (_hasFireDelay)
+            {
+                _fireDelayLeft -= Time.deltaTime;
+            }
 
             _decisionTimer -= Time.deltaTime;
-            if (_decisionTimer > 0f) return;
+            if (_decisionTimer > 0f)
+            {
+                return;
+            }
+
             _decisionTimer = DECISION_INTERVAL;
 
             foreach (KeyValuePair<SuperWeaponType, FactionData> option in _factionModel.SuperWeapons)
@@ -139,13 +146,19 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _economyModel.Money < data.Price * MONEY_RESERVE_MULTIPLIER ||
                 !IsWithinSpendShare(_spent, data.Price, _economyModel.TotalEarned, _factionModel.IsAtUnitCap) ||
                 !_economyModel.TrySpend(data.Price))
+            {
                 return false;
+            }
 
             _spent += data.Price;
             _model.StartCharging(type);
             _chargeTimeLeft[type] = data.BuildTime;
             _production.ReserveExternalPipeline(type.ToString());
-            if (DiagnosticsSwitches.DetailedConsoleLogs) Debug.Log($"[EnemyAI:SuperWeapon] BattleTime={BattleClock.CurrentElapsed:F1}, Player={_owner.Id}:{_owner.Faction}, Purchased {type}, Cost={data.Price}, Money={_economyModel.Money}, SpentShare={_spent / _economyModel.TotalEarned:F2}");
+            if (DiagnosticsSwitches.DetailedConsoleLogs)
+            {
+                Debug.Log($"[EnemyAI:SuperWeapon] BattleTime={BattleClock.CurrentElapsed:F1}, Player={_owner.Id}:{_owner.Faction}, Purchased {type}, Cost={data.Price}, Money={_economyModel.Money}, SpentShare={_spent / _economyModel.TotalEarned:F2}");
+            }
+
             return true;
         }
 
@@ -167,18 +180,29 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return;
             }
 
-            if (_fireDelayLeft > 0f || !TryFire(type)) return;
+            if (_fireDelayLeft > 0f || !TryFire(type))
+            {
+                return;
+            }
+
             _hasFireDelay = false;
         }
 
         private bool TryFire(SuperWeaponType type)
         {
             IEntity target = SelectTarget(type);
-            if (target == null) return false;
+            if (target == null)
+            {
+                return false;
+            }
 
             _model.Consume(type);
             _superWeaponFireService.Fire(_owner.Id, type, target);
-            if (DiagnosticsSwitches.DetailedConsoleLogs) Debug.Log($"[EnemyAI:SuperWeapon] BattleTime={BattleClock.CurrentElapsed:F1}, Player={_owner.Id}:{_owner.Faction}, Fired {type} at {target.Status.ShipClass} ({target.Id})");
+            if (DiagnosticsSwitches.DetailedConsoleLogs)
+            {
+                Debug.Log($"[EnemyAI:SuperWeapon] BattleTime={BattleClock.CurrentElapsed:F1}, Player={_owner.Id}:{_owner.Faction}, Fired {type} at {target.Status.ShipClass} ({target.Id})");
+            }
+
             return true;
         }
 
@@ -191,16 +215,28 @@ namespace EmpireAtWar.Battle.EnemyAi
             _targets.Clear();
             foreach (IEntity entity in _entities.Entities)
             {
-                if (!_superWeaponFireService.CanTarget(_owner.Id, entity)) continue;
+                if (!_superWeaponFireService.CanTarget(_owner.Id, entity))
+                {
+                    continue;
+                }
+
                 Vector3 position = entity.GetFacade<IEntityTransformFacade>().Transform.position;
-                if (!_vision.IsVisible(_owner.Id, entity)) continue;
+                if (!_vision.IsVisible(_owner.Id, entity))
+                {
+                    continue;
+                }
+
                 float score = type == SuperWeaponType.IonCannon
                     ? entity.Health().Shields
                     : entity.Health().Hull;
                 _targets.Add((entity, position, score));
             }
 
-            if (_targets.Count == 0) return null;
+            if (_targets.Count == 0)
+            {
+                return null;
+            }
+
             AddAreaScores(_data.GetProfile(type));
             _targets.Sort((a, b) => b.Score.CompareTo(a.Score));
             int choices = Mathf.Min(EnemyAiDifficultyProfile.Get(_owner.Difficulty).SuperWeaponTargetChoices,
@@ -210,14 +246,22 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private void AddAreaScores(SuperWeaponProfile profile)
         {
-            if (profile.AreaDamage <= 0f) return;
+            if (profile.AreaDamage <= 0f)
+            {
+                return;
+            }
+
             for (int i = 0; i < _targets.Count; i++)
             {
                 (IEntity entity, Vector3 position, float score) = _targets[i];
                 foreach ((IEntity other, Vector3 otherPosition, _) in _targets)
                 {
                     if (other == entity || !_relations.IsAllied(other.Owner, entity.Owner) ||
-                        PlanarGeometry.Distance(position, otherPosition) > profile.AreaRadius) continue;
+                        PlanarGeometry.Distance(position, otherPosition) > profile.AreaRadius)
+                    {
+                        continue;
+                    }
+
                     score += Mathf.Min(profile.AreaDamage, other.Health().Hull);
                 }
 

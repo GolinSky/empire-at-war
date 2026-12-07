@@ -62,9 +62,19 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         internal bool IsGrouped(ISquadronFacade wing)
         {
-            if (CenterGroup.Members.Contains(wing)) return true;
+            if (CenterGroup.Members.Contains(wing))
+            {
+                return true;
+            }
+
             foreach (EnemyWingGroup group in OuterGroups)
-                if (group.Members.Contains(wing)) return true;
+            {
+                if (group.Members.Contains(wing))
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 

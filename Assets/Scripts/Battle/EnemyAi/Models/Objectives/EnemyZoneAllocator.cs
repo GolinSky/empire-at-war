@@ -111,7 +111,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             IReadOnlyList<int> current, Func<int, int, float> distance, bool behindOnZones, List<int> assignment)
         {
             assignment.Clear();
-            for (int i = 0; i < ships.Count; i++) assignment.Add(RESERVE);
+            for (int i = 0; i < ships.Count; i++)
+            {
+                assignment.Add(RESERVE);
+            }
+
             GatherZone = RESERVE;
             _served.Clear();
             _plans.Clear();
@@ -123,35 +127,66 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _garrisons.Add(-1);
             }
             _poolTotal.Clear();
-            for (int ship = 0; ship < ships.Count; ship++) _poolTotal.Add(ships[ship]);
+            for (int ship = 0; ship < ships.Count; ship++)
+            {
+                _poolTotal.Add(ships[ship]);
+            }
 
             // A force already sent keeps its zone; its own local fight decides when it pulls back.
             for (int ship = 0; ship < ships.Count; ship++)
             {
                 int zone = current[ship];
-                if (zone == RESERVE || zones[zone].IsDenied) continue;
+                if (zone == RESERVE || zones[zone].IsDenied)
+                {
+                    continue;
+                }
+
                 assignment[ship] = zone;
                 _served[zone] = true;
             }
 
             // A cleared zone keeps its garrison, and every other zone in the late-game situation only the force it needs.
             for (int zone = 0; zone < zones.Count; zone++)
-                if (_served[zone]) _served[zone] = Trim(zone, zones, ships, distance, assignment);
+            {
+                if (_served[zone])
+                {
+                    _served[zone] = Trim(zone, zones, ships, distance, assignment);
+                }
+            }
 
             // A kept force below the commit line is topped up when the free ships can lift it back above.
             for (int zone = 0; zone < zones.Count; zone++)
             {
-                if (!_served[zone]) continue;
+                if (!_served[zone])
+                {
+                    continue;
+                }
+
                 _force.Clear();
                 for (int ship = 0; ship < ships.Count; ship++)
-                    if (assignment[ship] == zone) _force.Add(ships[ship]);
+                {
+                    if (assignment[ship] == zone)
+                    {
+                        _force.Add(ships[ship]);
+                    }
+                }
+
                 if (_evaluator.Assess(zones[zone], _force, EnemyZoneEvaluator.COMMIT_ADVANTAGE).Verdict !=
-                    EnemyZoneVerdict.Go) TryFill(zone, zones, ships, distance, assignment);
+                    EnemyZoneVerdict.Go)
+                {
+                    TryFill(zone, zones, ships, distance, assignment);
+                }
             }
 
             _force.Clear();
             for (int ship = 0; ship < ships.Count; ship++)
-                if (assignment[ship] == RESERVE) _force.Add(ships[ship]);
+            {
+                if (assignment[ship] == RESERVE)
+                {
+                    _force.Add(ships[ship]);
+                }
+            }
+
             _order.Clear();
             _tiers.Clear();
             _scores.Clear();
@@ -163,7 +198,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                     : EnemyZoneRules.GetTier(zones[zone], assessment.Verdict, behindOnZones, StrongEconomy));
                 _scores.Add(assessment.Score -
                     TRAVEL_COST_SCALE * NearestFreeDistance(zone, ships.Count, distance, assignment));
-                if (!_served[zone] && !zones[zone].IsDenied && !IsBlocked(zones[zone])) _order.Add(zone);
+                if (!_served[zone] && !zones[zone].IsDenied && !IsBlocked(zones[zone]))
+                {
+                    _order.Add(zone);
+                }
             }
             _order.Sort(_compareZones);
 
@@ -171,10 +209,20 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 // Own wings take a zone with no armed hostile; ships go only where no wing holds it. A cleared zone is
                 // taken: only the garrison rule keeps ships there, no new ship is sent.
-                if (IsWingHeld(zones[zone]) || EnemyZoneRules.IsCleared(zones[zone])) continue;
+                if (IsWingHeld(zones[zone]) || EnemyZoneRules.IsCleared(zones[zone]))
+                {
+                    continue;
+                }
+
                 _force.Clear();
-                if (TryFill(zone, zones, ships, distance, assignment)) _served[zone] = true;
-                else if (GatherZone == RESERVE) GatherZone = zone;
+                if (TryFill(zone, zones, ships, distance, assignment))
+                {
+                    _served[zone] = true;
+                }
+                else if (GatherZone == RESERVE)
+                {
+                    GatherZone = zone;
+                }
             }
 
             AssignLeftovers(zones, ships, distance, assignment);
@@ -189,8 +237,18 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             _force.Clear();
             for (int other = 0; other < ships.Count; other++)
-                if (assignment[other] == zone) _force.Add(ships[other]);
-            if (IsGo(zones[zone], _force)) return false;
+            {
+                if (assignment[other] == zone)
+                {
+                    _force.Add(ships[other]);
+                }
+            }
+
+            if (IsGo(zones[zone], _force))
+            {
+                return false;
+            }
+
             _force.Add(ships[ship]);
             return IsGo(zones[zone], _force);
         }
@@ -206,7 +264,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             // Battle 20261207_125225: Rebel wings took the center at 58 s, so both first corvettes went to the far
             // relays; the center fell 33 s later to three Empire corvettes. Wings never hold the center alone.
-            if (zone.IsCenter || !EnemyZoneRules.HasNoArmedHostile(zone) || !HasStrikecraft(zone.OwnSupport)) return false;
+            if (zone.IsCenter || !EnemyZoneRules.HasNoArmedHostile(zone) || !HasStrikecraft(zone.OwnSupport))
+            {
+                return false;
+            }
+
             _force.Clear();
             return IsGo(zone, _force);
         }
@@ -214,7 +276,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         private static bool HasStrikecraft(ForceComposition force)
         {
             foreach (ShipClass shipClass in ForceComposition.Classes)
-                if (shipClass.IsStrikecraft() && force.Hull(shipClass) > 0f) return true;
+            {
+                if (shipClass.IsStrikecraft() && force.Hull(shipClass) > 0f)
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 
@@ -232,9 +300,12 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (EnemyZoneRules.IsCleared(objective))
             {
                 if (!objective.IsHostileNear && objective.HeldSeconds >= GARRISON_DWELL_SECONDS)
+                {
                     KeepGarrison(zone, objective, ships, distance, assignment);
+                }
             }
             else if (LeanZones && !objective.IsHeldUnderAttack)
+            {
                 while (true)
                 {
                     int farthest = RESERVE;
@@ -242,23 +313,53 @@ namespace EmpireAtWar.Battle.EnemyAi
                     int kept = 0;
                     for (int ship = 0; ship < ships.Count; ship++)
                     {
-                        if (assignment[ship] != zone) continue;
+                        if (assignment[ship] != zone)
+                        {
+                            continue;
+                        }
+
                         kept++;
                         float candidate = distance(ship, zone);
-                        if (candidate <= farthestDistance) continue;
+                        if (candidate <= farthestDistance)
+                        {
+                            continue;
+                        }
+
                         farthest = ship;
                         farthestDistance = candidate;
                     }
-                    if (farthest == RESERVE) break;
+                    if (farthest == RESERVE)
+                    {
+                        break;
+                    }
+
                     _force.Clear();
                     for (int ship = 0; ship < ships.Count; ship++)
-                        if (assignment[ship] == zone && ship != farthest) _force.Add(ships[ship]);
+                    {
+                        if (assignment[ship] == zone && ship != farthest)
+                        {
+                            _force.Add(ships[ship]);
+                        }
+                    }
+
                     bool stillWins = kept > 1 ? IsGo(objective, _force) : IsWingHeld(objective);
-                    if (!stillWins) break;
+                    if (!stillWins)
+                    {
+                        break;
+                    }
+
                     assignment[farthest] = RESERVE;
                 }
+            }
+
             for (int ship = 0; ship < ships.Count; ship++)
-                if (assignment[ship] == zone) return true;
+            {
+                if (assignment[ship] == zone)
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 
@@ -274,11 +375,21 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             _picked.Clear();
             for (int ship = 0; ship < ships.Count; ship++)
-                if (assignment[ship] == zone) _picked.Add(ship);
+            {
+                if (assignment[ship] == zone)
+                {
+                    _picked.Add(ship);
+                }
+            }
             // Nearest first: the ships already standing in the zone stay.
             for (int i = 1; i < _picked.Count; i++)
+            {
                 for (int j = i; j > 0 && distance(_picked[j - 1], zone) > distance(_picked[j], zone); j--)
+                {
                     (_picked[j - 1], _picked[j]) = (_picked[j], _picked[j - 1]);
+                }
+            }
+
             int count = CountGarrison(objective, ships);
             if (count > 0 && !IsWorthGarrison(objective, ships, count))
             {
@@ -286,20 +397,34 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _plans[zone] = EnemyZonePlan.RaidAndLeave;
             }
             _garrisons[zone] = count;
-            for (int i = count; i < _picked.Count; i++) assignment[_picked[i]] = RESERVE;
+            for (int i = count; i < _picked.Count; i++)
+            {
+                assignment[_picked[i]] = RESERVE;
+            }
         }
 
         /// <summary>Fewest of <see cref="_picked"/> (in order) that outlast the threat; all of them when none suffice.</summary>
         private int CountGarrison(EnemyZoneObjective objective, IReadOnlyList<ForceComposition> ships)
         {
-            if (objective.Threat.IsEmpty) return 0;
+            if (objective.Threat.IsEmpty)
+            {
+                return 0;
+            }
+
             float needed = GARRISON_SURVIVAL_SCALE * objective.HelpSeconds;
             _force.CopyFrom(objective.OwnSupport);
-            if (CombatMatchup.TimeToDestroy(objective.Threat, _force) >= needed) return 0;
+            if (CombatMatchup.TimeToDestroy(objective.Threat, _force) >= needed)
+            {
+                return 0;
+            }
+
             for (int i = 0; i < _picked.Count; i++)
             {
                 _force.Add(ships[_picked[i]]);
-                if (CombatMatchup.TimeToDestroy(objective.Threat, _force) >= needed) return i + 1;
+                if (CombatMatchup.TimeToDestroy(objective.Threat, _force) >= needed)
+                {
+                    return i + 1;
+                }
             }
             return _picked.Count;
         }
@@ -308,7 +433,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool IsWorthGarrison(EnemyZoneObjective objective, IReadOnlyList<ForceComposition> ships, int count)
         {
             _force.Clear();
-            for (int i = 0; i < count; i++) _force.Add(ships[_picked[i]]);
+            for (int i = 0; i < count; i++)
+            {
+                _force.Add(ships[_picked[i]]);
+            }
+
             return Math.Min(1f, CombatMatchup.Advantage(_force, _poolTotal)) <= objective.WorthShare;
         }
 
@@ -317,7 +446,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             float nearest = float.PositiveInfinity;
             for (int ship = 0; ship < shipCount; ship++)
-                if (assignment[ship] == RESERVE) nearest = Math.Min(nearest, distance(ship, zone));
+            {
+                if (assignment[ship] == RESERVE)
+                {
+                    nearest = Math.Min(nearest, distance(ship, zone));
+                }
+            }
+
             return float.IsPositiveInfinity(nearest) ? 0f : nearest;
         }
 
@@ -328,19 +463,46 @@ namespace EmpireAtWar.Battle.EnemyAi
             // before field ships are pulled from their tasks for it.
             for (int zone = 0; zone < zones.Count; zone++)
             {
-                if (!zones[zone].IsHeldUnderAttack) continue;
+                if (!zones[zone].IsHeldUnderAttack)
+                {
+                    continue;
+                }
+
                 _force.Clear();
                 for (int ship = 0; ship < ships.Count; ship++)
-                    if (assignment[ship] == zone) _force.Add(ships[ship]);
-                if (IsGo(zones[zone], _force)) continue;
+                {
+                    if (assignment[ship] == zone)
+                    {
+                        _force.Add(ships[ship]);
+                    }
+                }
+
+                if (IsGo(zones[zone], _force))
+                {
+                    continue;
+                }
+
                 DeployZone = zone;
                 return;
             }
             DeployZone = GatherZone;
-            if (DeployZone != RESERVE) return;
+            if (DeployZone != RESERVE)
+            {
+                return;
+            }
+
             for (int zone = 0; zone < _served.Count; zone++)
-                if (_served[zone] && (DeployZone == RESERVE || CompareZones(zone, DeployZone) < 0)) DeployZone = zone;
-            if (DeployZone == RESERVE && WeakTarget != RESERVE && assignment.Contains(WeakTarget)) DeployZone = WeakTarget;
+            {
+                if (_served[zone] && (DeployZone == RESERVE || CompareZones(zone, DeployZone) < 0))
+                {
+                    DeployZone = zone;
+                }
+            }
+
+            if (DeployZone == RESERVE && WeakTarget != RESERVE && assignment.Contains(WeakTarget))
+            {
+                DeployZone = WeakTarget;
+            }
         }
 
         /// <summary>
@@ -356,7 +518,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 !IsBlocked(zones[WeakTarget]) ? WeakTarget : RESERVE;
             for (int ship = 0; ship < ships.Count; ship++)
             {
-                if (assignment[ship] != RESERVE) continue;
+                if (assignment[ship] != RESERVE)
+                {
+                    continue;
+                }
+
                 if (!anyServed)
                 {
                     assignment[ship] = weak;
@@ -366,9 +532,17 @@ namespace EmpireAtWar.Battle.EnemyAi
                 float nearestDistance = float.PositiveInfinity;
                 for (int zone = 0; zone < zones.Count; zone++)
                 {
-                    if (!_served[zone] || IsBlocked(zones[zone])) continue;
+                    if (!_served[zone] || IsBlocked(zones[zone]))
+                    {
+                        continue;
+                    }
+
                     float candidate = distance(ship, zone);
-                    if (candidate >= nearestDistance || !WinsWith(zone, ship, zones, ships, assignment)) continue;
+                    if (candidate >= nearestDistance || !WinsWith(zone, ship, zones, ships, assignment))
+                    {
+                        continue;
+                    }
+
                     nearest = zone;
                     nearestDistance = candidate;
                 }
@@ -395,15 +569,31 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (next == RESERVE)
                 {
                     if (!defendSatellites || _picked.Count == 0 || _evaluator.Assess(zones[zone], _force,
-                            EnemyZoneEvaluator.COMMIT_ADVANTAGE).Advantage < DEFEND_FLOOR) return false;
-                    foreach (int ship in _picked) assignment[ship] = zone;
+                            EnemyZoneEvaluator.COMMIT_ADVANTAGE).Advantage < DEFEND_FLOOR)
+                    {
+                        return false;
+                    }
+
+                    foreach (int ship in _picked)
+                    {
+                        assignment[ship] = zone;
+                    }
+
                     return true;
                 }
                 _picked.Add(next);
                 _force.Add(ships[next]);
                 if (_evaluator.Assess(zones[zone], _force, EnemyZoneEvaluator.COMMIT_ADVANTAGE).Verdict !=
-                    EnemyZoneVerdict.Go) continue;
-                foreach (int ship in _picked) assignment[ship] = zone;
+                    EnemyZoneVerdict.Go)
+                {
+                    continue;
+                }
+
+                foreach (int ship in _picked)
+                {
+                    assignment[ship] = zone;
+                }
+
                 return true;
             }
         }
@@ -414,9 +604,17 @@ namespace EmpireAtWar.Battle.EnemyAi
             float nearestDistance = float.PositiveInfinity;
             for (int ship = 0; ship < shipCount; ship++)
             {
-                if (assignment[ship] != RESERVE || _picked.Contains(ship)) continue;
+                if (assignment[ship] != RESERVE || _picked.Contains(ship))
+                {
+                    continue;
+                }
+
                 float candidate = distance(ship, zone);
-                if (candidate >= nearestDistance) continue;
+                if (candidate >= nearestDistance)
+                {
+                    continue;
+                }
+
                 nearest = ship;
                 nearestDistance = candidate;
             }
@@ -429,9 +627,17 @@ namespace EmpireAtWar.Battle.EnemyAi
             float best = float.NegativeInfinity;
             for (int ship = 0; ship < ships.Count; ship++)
             {
-                if (assignment[ship] != RESERVE || _picked.Contains(ship)) continue;
+                if (assignment[ship] != RESERVE || _picked.Contains(ship))
+                {
+                    continue;
+                }
+
                 float durability = Durability(ships[ship]);
-                if (durability <= best) continue;
+                if (durability <= best)
+                {
+                    continue;
+                }
+
                 strongest = ship;
                 best = durability;
             }
@@ -443,14 +649,21 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             float total = 0f;
             foreach (ShipClass shipClass in ForceComposition.Classes)
+            {
                 total += force.Hull(shipClass) + force.Shields(shipClass);
+            }
+
             return total;
         }
 
         private int CompareZones(int left, int right)
         {
             int tier = _tiers[left].CompareTo(_tiers[right]);
-            if (tier != 0) return tier;
+            if (tier != 0)
+            {
+                return tier;
+            }
+
             int score = _scores[right].CompareTo(_scores[left]);
             return score != 0 ? score : left.CompareTo(right);
         }

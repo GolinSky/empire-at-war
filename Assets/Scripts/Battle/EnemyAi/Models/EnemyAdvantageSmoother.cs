@@ -35,19 +35,37 @@ namespace EmpireAtWar.Battle.EnemyAi
         public void Sample(float local, float fleet, float now, bool hasLocalThreat = true, bool hasFleetThreat = true,
             float retreatLine = 0f)
         {
-            if (_initialized && now <= _lastTime) return;
+            if (_initialized && now <= _lastTime)
+            {
+                return;
+            }
 
             float blend = 1f - (float)Math.Exp(-(now - _lastTime) / ADVANTAGE_SMOOTHING_SECONDS);
-            if (hasLocalThreat) _lastLocalThreatAt = now;
+            if (hasLocalThreat)
+            {
+                _lastLocalThreatAt = now;
+            }
+
             bool bridged = !hasLocalThreat && _hadLocalThreat && now - _lastLocalThreatAt < LOCAL_THREAT_GRACE_SECONDS;
             hasLocalThreat |= bridged;
             bool freshContact = !hasLocalThreat || !_hadLocalThreat;
             float previousLocal = Local;
-            if (!bridged) Local = freshContact || local <= Local ? local : Local + (local - Local) * blend;
-            if (!hasLocalThreat || Local > retreatLine) _localBelowSince = float.NaN;
+            if (!bridged)
+            {
+                Local = freshContact || local <= Local ? local : Local + (local - Local) * blend;
+            }
+
+            if (!hasLocalThreat || Local > retreatLine)
+            {
+                _localBelowSince = float.NaN;
+            }
             else if (Local >= retreatLine * FAR_BELOW_SHARE && (freshContact || previousLocal > retreatLine))
             {
-                if (float.IsNaN(_localBelowSince)) _localBelowSince = now;
+                if (float.IsNaN(_localBelowSince))
+                {
+                    _localBelowSince = now;
+                }
+
                 if (now - _localBelowSince < RETREAT_CONFIRM_SECONDS)
                 {
                     float pending = retreatLine * PENDING_LINE_MARGIN;

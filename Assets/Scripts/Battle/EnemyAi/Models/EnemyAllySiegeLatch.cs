@@ -32,20 +32,38 @@ namespace EmpireAtWar.Battle.EnemyAi
         public void Observe(long stationId, AllySiegeEvidence evidence, int humanShips, float distance, float now)
         {
             _seen.Add(stationId);
-            if ((evidence & AllySiegeEvidence.Fight) == 0) _fightSince.Remove(stationId);
+            if ((evidence & AllySiegeEvidence.Fight) == 0)
+            {
+                _fightSince.Remove(stationId);
+            }
             else
             {
-                if (!_fightSince.TryGetValue(stationId, out float since)) _fightSince[stationId] = since = now;
-                if (now - since < SUSTAINED_FIGHT_SECONDS) evidence &= ~AllySiegeEvidence.Fight;
+                if (!_fightSince.TryGetValue(stationId, out float since))
+                {
+                    _fightSince[stationId] = since = now;
+                }
+
+                if (now - since < SUSTAINED_FIGHT_SECONDS)
+                {
+                    evidence &= ~AllySiegeEvidence.Fight;
+                }
             }
-            if (evidence == AllySiegeEvidence.None) return;
+            if (evidence == AllySiegeEvidence.None)
+            {
+                return;
+            }
+
             if (stationId == StationId)
             {
                 _lastEvidenceAt = now;
                 Evidence = evidence;
                 HumanShips = humanShips;
             }
-            if (distance >= _candidateDistance) return;
+            if (distance >= _candidateDistance)
+            {
+                return;
+            }
+
             _candidateId = stationId;
             _candidateDistance = distance;
             _candidateEvidence = evidence;
@@ -65,8 +83,18 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             _stale.Clear();
             foreach (long id in _fightSince.Keys)
-                if (!_seen.Contains(id)) _stale.Add(id);
-            foreach (long id in _stale) _fightSince.Remove(id);
+            {
+                if (!_seen.Contains(id))
+                {
+                    _stale.Add(id);
+                }
+            }
+
+            foreach (long id in _stale)
+            {
+                _fightSince.Remove(id);
+            }
+
             _seen.Clear();
             _candidateId = 0;
             _candidateDistance = float.PositiveInfinity;

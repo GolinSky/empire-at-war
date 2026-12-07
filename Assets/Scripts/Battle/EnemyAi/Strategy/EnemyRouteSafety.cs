@@ -98,23 +98,43 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             ReinforcementZone center = EnemyZoneGeometry.GetCenter(_zones.Zones);
             if (center == null || center.Owner.IsNone || !_playerRoster.IsHostile(_owner.Id, center.Owner) ||
-                EnemyZoneGeometry.IsInZone(center, target)) return target;
+                EnemyZoneGeometry.IsInZone(center, target))
+            {
+                return target;
+            }
+
             Vector3 middle = ToVector(ToPoint(center.Center));
             float keepOut = 2f * center.Radius + CENTER_ROUTE_MARGIN;
-            if (PlanarGeometry.Distance(origin, middle) <= keepOut) return target;
+            if (PlanarGeometry.Distance(origin, middle) <= keepOut)
+            {
+                return target;
+            }
+
             Vector3 line = target - origin;
             line.y = 0f;
             float length = line.magnitude;
-            if (length < 1f) return target;
+            if (length < 1f)
+            {
+                return target;
+            }
+
             Vector3 direction = line / length;
             Vector3 toMiddle = middle - origin;
             toMiddle.y = 0f;
             float along = Vector3.Dot(toMiddle, direction);
-            if (along <= 0f || along >= length) return target;
+            if (along <= 0f || along >= length)
+            {
+                return target;
+            }
+
             Vector3 closest = origin + direction * along;
             Vector3 side = closest - middle;
             side.y = 0f;
-            if (side.magnitude >= keepOut) return target;
+            if (side.magnitude >= keepOut)
+            {
+                return target;
+            }
+
             Vector3 normal = side.sqrMagnitude > 1f ? side.normalized : new Vector3(-direction.z, 0f, direction.x);
             return middle + normal * keepOut;
         }
@@ -126,7 +146,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal bool IsDefended(long entityId, Vector3 position, float now, bool kept = false)
         {
             if (_teamPicture.TryGetStructureThreat(entityId, out ForceComposition cachedThreat))
+            {
                 _objectiveThreat.CopyFrom(cachedThreat);
+            }
             else
             {
                 _teamPicture.EnsureRefreshed(now);
@@ -158,7 +180,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < hazards.Count; i++)
             {
                 IHazardSource hazard = hazards[i];
-                if (hazard.Data.DisablesShields && hazard.Contains(position, 0f, false)) risk += ION_RISK;
+                if (hazard.Data.DisablesShields && hazard.Contains(position, 0f, false))
+                {
+                    risk += ION_RISK;
+                }
             }
             return risk;
         }
@@ -170,7 +195,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             IReadOnlyList<IHazardSource> hazards = _hazards.Sources;
             for (int i = 0; i < hazards.Count; i++)
-                if (hazards[i].Contains(position, 0f, false)) return true;
+            {
+                if (hazards[i].Contains(position, 0f, false))
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 
@@ -187,15 +218,26 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         internal Vector3 MoveOutOfIonStorm(Vector3 point, Vector3 toward)
         {
-            if (!IsInIonStorm(point)) return point;
+            if (!IsInIonStorm(point))
+            {
+                return point;
+            }
+
             Vector3 direction = toward - point;
             direction.y = 0f;
-            if (direction.sqrMagnitude < 1f) return point;
+            if (direction.sqrMagnitude < 1f)
+            {
+                return point;
+            }
+
             direction.Normalize();
             for (int step = 1; step <= HAZARD_EXIT_STEPS; step++)
             {
                 Vector3 candidate = point + direction * (step * HAZARD_EXIT_STEP);
-                if (!IsInIonStorm(candidate)) return candidate;
+                if (!IsInIonStorm(candidate))
+                {
+                    return candidate;
+                }
             }
             return point;
         }
@@ -228,7 +270,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (!escaping && !alreadyInside &&
                 _navigation.IsPositionClear(destination, clearance, includeReservations: false) &&
                 !_navigation.IsPositionClear(destination, clearance, includeReservations: true))
+            {
                 _group.AppendCaptureReason("transientReservation: ship reservations, including own fleet, ignored for strategic fit.");
+            }
+
             if (!alreadyInside && !_navigation.IsPositionClear(destination, clearance, includeReservations: false))
             {
                 bool hasClearPoint = false;
@@ -304,7 +349,11 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         internal Vector3? FindRetreatAnchor(Vector3 origin, GameEntity ownBase)
         {
-            if (_group.OwnShips.Count == 0) return null;
+            if (_group.OwnShips.Count == 0)
+            {
+                return null;
+            }
+
             return _recovery.FindRetreatAnchor(origin, ownBase != null,
                 (position, radius) => IsObjectiveSafe(origin, position, radius, true));
         }
@@ -318,14 +367,26 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// it pulls back even under fire.</param>
         internal Vector3? FindWithdrawPoint(Vector3 origin, Vector3 home, bool losingFight = false)
         {
-            if (_group.OwnShips.Count == 0 || _group.LocalThreatForce.IsEmpty || _stationPressure.HasPressure) return null;
+            if (_group.OwnShips.Count == 0 || _group.LocalThreatForce.IsEmpty || _stationPressure.HasPressure)
+            {
+                return null;
+            }
             // N4 (2026-11-30 battle): a fleet already under the hostiles' guns dies on the way out (9 ships lost
             // retreating at 150 s); it fights where it stands instead. A fight already lost is left anyway (user
             // 2026-12-05: staying blocked every losing-fight pull-back, 19 of 32 in the spectator runs).
-            if (!losingFight && IsFleetUnderFire(BattleClock.CurrentElapsed)) return null;
+            if (!losingFight && IsFleetUnderFire(BattleClock.CurrentElapsed))
+            {
+                return null;
+            }
+
             foreach (AiWorldSnapshot.Entry station in _worldSnapshot.Bases)
+            {
                 if (_playerRoster.IsAllied(_owner.Id, station.Owner) &&
-                    EnemyZoneGeometry.PlanarDistance(origin, station.Position) <= LOCAL_ENGAGEMENT_RADIUS) return null;
+                    EnemyZoneGeometry.PlanarDistance(origin, station.Position) <= LOCAL_ENGAGEMENT_RADIUS)
+                {
+                    return null;
+                }
+            }
             // 2026-11-28: the nearest held zone in a straight line was often across the map, through the center and
             // the zones the enemy held; ~37 of ~130 Rebel losses died on the way. A point behind hostile ground is
             // skipped; with none left the group does not withdraw. P4: among the rest the cheapest wins, distance
@@ -335,21 +396,48 @@ namespace EmpireAtWar.Battle.EnemyAi
             float bestCost = best.HasValue ? GetWithdrawCost(home, bestDistance) : float.PositiveInfinity;
             foreach (ReinforcementZone zone in _zones.Zones)
             {
-                if (zone.IsContested || zone.Owner.IsNone || !_playerRoster.IsAllied(_owner.Id, zone.Owner)) continue;
-                if (EnemyZoneGeometry.IsInZone(zone, origin)) return null;
-                if (_zoneObjectives.HasHostileNear(zone.Center, zone.Radius)) continue;
+                if (zone.IsContested || zone.Owner.IsNone || !_playerRoster.IsAllied(_owner.Id, zone.Owner))
+                {
+                    continue;
+                }
+
+                if (EnemyZoneGeometry.IsInZone(zone, origin))
+                {
+                    return null;
+                }
+
+                if (_zoneObjectives.HasHostileNear(zone.Center, zone.Radius))
+                {
+                    continue;
+                }
                 // A withdrawal ends where reinforcements land and shields recover: not at a relay inside a hazard.
-                if (IsInHazard(zone.Center)) continue;
+                if (IsInHazard(zone.Center))
+                {
+                    continue;
+                }
+
                 float distance = EnemyZoneGeometry.PlanarDistance(origin, zone.Center);
                 Vector3 point = ToVector(ToPoint(zone.Center));
                 float cost = GetWithdrawCost(point, distance);
-                if (cost >= bestCost) continue;
-                if (CrossesHostileGround(origin, point)) continue;
+                if (cost >= bestCost)
+                {
+                    continue;
+                }
+
+                if (CrossesHostileGround(origin, point))
+                {
+                    continue;
+                }
+
                 best = point;
                 bestDistance = distance;
                 bestCost = cost;
             }
-            if (!best.HasValue || bestDistance <= FleetCohesion.RADIUS || IsCutOff(origin, best.Value)) return null;
+            if (!best.HasValue || bestDistance <= FleetCohesion.RADIUS || IsCutOff(origin, best.Value))
+            {
+                return null;
+            }
+
             return best;
         }
 
@@ -368,11 +456,23 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal bool CrossesHostileGround(Vector3 origin, Vector3 destination)
         {
             foreach (ReinforcementZone zone in _zones.Zones)
+            {
                 if (!zone.Owner.IsNone && _playerRoster.IsHostile(_owner.Id, zone.Owner) &&
-                    IsRouteThrough(origin, destination, zone.Center, zone.Radius)) return true;
+                    IsRouteThrough(origin, destination, zone.Center, zone.Radius))
+                {
+                    return true;
+                }
+            }
+
             foreach (AiWorldSnapshot.Entry station in _worldSnapshot.Bases)
+            {
                 if (_playerRoster.IsHostile(_owner.Id, station.Owner) &&
-                    IsRouteThrough(origin, destination, station.Position, LOCAL_ENGAGEMENT_RADIUS)) return true;
+                    IsRouteThrough(origin, destination, station.Position, LOCAL_ENGAGEMENT_RADIUS))
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 
@@ -382,7 +482,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         internal static bool IsRouteThrough(Vector3 origin, Vector3 destination, Vector3 center, float radius)
         {
-            if (EnemyZoneGeometry.PlanarDistance(origin, center) <= radius) return false;
+            if (EnemyZoneGeometry.PlanarDistance(origin, center) <= radius)
+            {
+                return false;
+            }
+
             Vector3 segment = destination - origin;
             segment.y = 0f;
             Vector3 offset = center - origin;
@@ -423,21 +527,34 @@ namespace EmpireAtWar.Battle.EnemyAi
             Vector3 segment = destination - origin;
             segment.y = 0f;
             float length = segment.magnitude;
-            if (length < 2f * LOCAL_ENGAGEMENT_RADIUS) return destination;
+            if (length < 2f * LOCAL_ENGAGEMENT_RADIUS)
+            {
+                return destination;
+            }
+
             string reason = _objectiveSafetyReason;
             try
             {
-                if (IsRouteSafe(origin, destination, 0f, false)) return destination;
+                if (IsRouteSafe(origin, destination, 0f, false))
+                {
+                    return destination;
+                }
+
                 Vector3 side = new Vector3(-segment.z, 0f, segment.x) / length;
                 Vector3 middle = origin + segment * 0.5f;
                 foreach (float offset in DETOUR_OFFSETS)
+                {
                     for (int sign = -1; sign <= 1; sign += 2)
                     {
                         Vector3 via = middle + side * (sign * offset * LOCAL_ENGAGEMENT_RADIUS);
                         if (_navigation.IsPositionClear(via, 0f, includeReservations: false) &&
                             IsRouteSafe(origin, via, 0f, false) && IsRouteSafe(via, destination, 0f, false))
+                        {
                             return via;
+                        }
                     }
+                }
+
                 return destination;
             }
             finally
@@ -485,46 +602,75 @@ namespace EmpireAtWar.Battle.EnemyAi
                 ReinforcementZone zone = zones[i];
                 if (zone.Owner.IsNone || !_playerRoster.IsHostile(_owner.Id, zone.Owner) ||
                     _playerRoster.Get(zone.Owner).IsAi ||
-                    EnemyZoneGeometry.PlanarDistance(destination, zone.Center) <= zone.Radius + radius) continue;
+                    EnemyZoneGeometry.PlanarDistance(destination, zone.Center) <= zone.Radius + radius)
+                {
+                    continue;
+                }
+
                 Vector3 offset = zone.Center - origin;
                 offset.y = 0f;
                 float t = lengthSquared > 0f ? Mathf.Clamp01(Vector3.Dot(offset, segment) / lengthSquared) : 0f;
-                if (EnemyZoneGeometry.PlanarDistance(zone.Center, origin + segment * t) <= zone.Radius + radius) return true;
+                if (EnemyZoneGeometry.PlanarDistance(zone.Center, origin + segment * t) <= zone.Radius + radius)
+                {
+                    return true;
+                }
             }
             for (int i = 0; i < structures.Count; i++)
             {
                 AiWorldSnapshot.Entry entry = structures[i];
                 if (!EnemyStructureScan.IsArmedHostileStructure(entry, _playerRoster, _vision, _owner.Id))
+                {
                     continue;
+                }
+
                 Vector3 offset = entry.Position - origin;
                 offset.y = 0f;
                 float t = lengthSquared > 0f ? Mathf.Clamp01(Vector3.Dot(offset, segment) / lengthSquared) : 0f;
                 if (EnemyZoneGeometry.PlanarDistance(entry.Position, origin + segment * t) <=
-                    EnemyZoneObjectiveCollector.STATIC_DEFENSE_REACH + radius) return true;
+                    EnemyZoneObjectiveCollector.STATIC_DEFENSE_REACH + radius)
+                {
+                    return true;
+                }
             }
             return false;
         }
 
         private bool IsThreatSafe(ForceComposition threat, float safetyScale, bool escaping)
         {
-            if (threat.IsEmpty) return true;
+            if (threat.IsEmpty)
+            {
+                return true;
+            }
+
             float advantage = CombatMatchup.Advantage(_group.GroupScoped ? _group.OwnForce : _group.LocalOwnForce, threat);
             float threshold = EnemyAiDifficultyProfile.Get(_owner.Difficulty).RetreatAdvantage * safetyScale;
-            if (advantage > threshold) return true;
+            if (advantage > threshold)
+            {
+                return true;
+            }
+
             _objectiveSafetyReason = $"hostile: known route/local force advantage {advantage:F2} <= safety threshold {threshold:F2}.";
             return false;
         }
 
         private bool IncludeRouteThreat(HostileSighting sighting)
         {
-            if (!_playerRoster.IsHostile(_owner.Id, sighting.Owner)) return false;
+            if (!_playerRoster.IsHostile(_owner.Id, sighting.Owner))
+            {
+                return false;
+            }
+
             Vector3 position = ToVector(sighting.Position);
             Vector3 offset = position - _routeOrigin;
             offset.y = 0f;
             float lengthSquared = _routeSegment.sqrMagnitude;
             float t = lengthSquared > 0f ? Mathf.Clamp01(Vector3.Dot(offset, _routeSegment) / lengthSquared) : 0f;
             // Hostiles behind a withdrawing fleet can be left behind; hostiles on its approach cannot.
-            if (_routeEscaping && Vector3.Dot(offset, _routeSegment) < 0f) return false;
+            if (_routeEscaping && Vector3.Dot(offset, _routeSegment) < 0f)
+            {
+                return false;
+            }
+
             bool nearDestination = EnemyZoneGeometry.PlanarDistance(position, _routeDestination) <= _routeDestinationRadius;
             bool alongRoute = EnemyZoneGeometry.PlanarDistance(position, _routeOrigin + _routeSegment * t) <= LOCAL_ENGAGEMENT_RADIUS;
             return nearDestination || alongRoute;
@@ -532,13 +678,21 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private bool IncludeWithdrawBlocker(HostileSighting sighting)
         {
-            if (!_playerRoster.IsHostile(_owner.Id, sighting.Owner)) return false;
+            if (!_playerRoster.IsHostile(_owner.Id, sighting.Owner))
+            {
+                return false;
+            }
+
             Vector3 position = ToVector(sighting.Position);
             Vector3 offset = position - _routeOrigin;
             offset.y = 0f;
             float length = _routeSegment.magnitude;
             float along = Vector3.Dot(offset, _routeSegment) / length;
-            if (along < WITHDRAW_BLOCK_REACH) return false;
+            if (along < WITHDRAW_BLOCK_REACH)
+            {
+                return false;
+            }
+
             return EnemyZoneGeometry.PlanarDistance(position, _routeOrigin + _routeSegment * Mathf.Clamp01(along / length)) <=
                 WITHDRAW_BLOCK_REACH;
         }
@@ -561,7 +715,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                         hostile.Status.IsDestroyed ||
                         !hostile.TryGetFacade(out IUnitCombatObserverFacade combat) ||
                         EnemyZoneGeometry.PlanarDistance(ship.WorldPosition, ToVector(sighting.Position)) >
-                        combat.WeaponRange + ship.NavigationRadius) continue;
+                        combat.WeaponRange + ship.NavigationRadius)
+                    {
+                        continue;
+                    }
+
                     underFire++;
                     break;
                 }

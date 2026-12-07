@@ -15,7 +15,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         public static bool KeepsTarget(bool isDestroyed, bool isCloaked, Vector3 shipPosition, Vector3 targetPosition,
             float reach)
         {
-            if (isDestroyed || isCloaked || reach <= 0f) return false;
+            if (isDestroyed || isCloaked || reach <= 0f)
+            {
+                return false;
+            }
+
             float x = shipPosition.x - targetPosition.x;
             float z = shipPosition.z - targetPosition.z;
             float keep = REACH_FACTOR * reach;

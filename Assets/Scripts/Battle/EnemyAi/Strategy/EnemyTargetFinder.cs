@@ -128,12 +128,20 @@ namespace EmpireAtWar.Battle.EnemyAi
                 // User 2026-12-07 (battle 20261207_171735): squadrons and heroes are never the group's target. 121 of
                 // 297 Rebel local switches went to squadrons (23 to Boba Fett): every non-escort ship attack-moved after
                 // a fast wing and turned with it. Anti-strikecraft escorts and wings deal with squadrons on their own.
-                if (sighting.UnitTypeId.IsSquadron) continue;
+                if (sighting.UnitTypeId.IsSquadron)
+                {
+                    continue;
+                }
+
                 Vector3 position = ToVector(sighting.Position);
                 bool isPrevious = LocalThreat != null && sighting.EntityId == LocalThreat.Id;
                 if (!insideHostileBase && IsNearHostileBase(position))
                 {
-                    if (isPrevious) previousDrop = "nearBase";
+                    if (isPrevious)
+                    {
+                        previousDrop = "nearBase";
+                    }
+
                     continue;
                 }
                 Vector3 offset = position - origin;
@@ -152,8 +160,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                     !_vision.IsVisible(_owner.Id, entity))
                 {
                     if (isPrevious)
+                    {
                         previousDrop = entity == null || entity.Status.IsDestroyed || !entity.Status.HasUnits ? "destroyed" :
                             entity.IsCloaked() ? "cloaked" : "notVisible";
+                    }
+
                     continue;
                 }
 
@@ -167,7 +178,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
 
                 if (isShip && distance <= radiusSquared && _intel.GetConfidence(sighting, now) > 0f)
+                {
                     _focusCandidates.Add((entity, score));
+                }
+
                 if (distance > radiusSquared ||
                     closestIsShip && !isShip ||
                     isShip == closestIsShip && score >= closestDistance ||
@@ -186,13 +200,24 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool squadronHeld = keepsPrevious && !previousIsShip && closestIsShip &&
                                 now - _localSwitchAt < EnemyTargetCommitment.MIN_TARGET_SECONDS;
             GameEntity picked = keepsPrevious && (previousIsShip || !closestIsShip || squadronHeld) ? LocalThreat : closest;
-            if (keepsPrevious && picked != LocalThreat) previousDrop = "shipOverSquadron";
+            if (keepsPrevious && picked != LocalThreat)
+            {
+                previousDrop = "shipOverSquadron";
+            }
+
             _focusCandidates.Sort((left, right) => left.Score.CompareTo(right.Score));
             _focusQueue.Clear();
             foreach ((GameEntity entity, float _) in _focusCandidates)
             {
-                if (_focusQueue.Count >= LOCAL_FOCUS_QUEUE) break;
-                if (!ReferenceEquals(entity, picked)) _focusQueue.Add(entity);
+                if (_focusQueue.Count >= LOCAL_FOCUS_QUEUE)
+                {
+                    break;
+                }
+
+                if (!ReferenceEquals(entity, picked))
+                {
+                    _focusQueue.Add(entity);
+                }
             }
             RecordLocalSwitch(picked, previousDrop, now);
             return picked;
@@ -204,10 +229,17 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void RecordLocalSwitch(GameEntity picked, string previousDrop, float now)
         {
             long pickedId = picked == null ? 0L : picked.Id;
-            if (pickedId == _localSwitchId) return;
+            if (pickedId == _localSwitchId)
+            {
+                return;
+            }
+
             if (_localSwitchId != 0L || pickedId != 0L)
+            {
                 EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "objectiveSwitch", FormattableString.Invariant(
                     $"group={_group.GroupId}; domain=local; fromId={(_localSwitchId == 0L ? "none" : _localSwitchId.ToString(CultureInfo.InvariantCulture))}; toId={(pickedId == 0L ? "none" : pickedId.ToString(CultureInfo.InvariantCulture))}; fromScore=na; toScore=na; margin=na; heldSeconds={now - _localSwitchAt:F1}; cause={(previousDrop == "none" ? "new" : previousDrop == null ? "overridden" : "invalid:" + previousDrop)}"));
+            }
+
             _localSwitchId = pickedId;
             _localSwitchAt = now;
         }
@@ -224,17 +256,29 @@ namespace EmpireAtWar.Battle.EnemyAi
                     _intel.GetConfidence(sighting, now) <= 0f ||
                     EnemyZoneGeometry.PlanarDistance(origin, ToVector(sighting.Position)) > LOCAL_ENGAGEMENT_RADIUS ||
                     !_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity entity) ||
-                    entity.Status.IsDestroyed || entity.IsCloaked() || !_vision.IsVisible(_owner.Id, entity)) continue;
+                    entity.Status.IsDestroyed || entity.IsCloaked() || !_vision.IsVisible(_owner.Id, entity))
+                {
+                    continue;
+                }
+
                 IHealthModelObserver health = entity.Health();
                 float remaining = health.Hull + health.Shields;
                 if (CombatMatchup.TimeToDestroyTarget(_group.LocalOwnForce, health.ShipClass, health.Hull, health.Shields,
-                        null) >= CombatMatchup.MAX_TIME) continue;
+                        null) >= CombatMatchup.MAX_TIME)
+                {
+                    continue;
+                }
+
                 if (ReferenceEquals(entity, _lastStandShip))
                 {
                     previousInvalid = null;
                     previousDurability = remaining;
                 }
-                if (remaining >= durability) continue;
+                if (remaining >= durability)
+                {
+                    continue;
+                }
+
                 durability = remaining;
                 weakest = entity;
             }
@@ -242,16 +286,27 @@ namespace EmpireAtWar.Battle.EnemyAi
             // ship until it dies or another is clearly weaker (battle 145834: losing fights retargeted every cycle).
             _lastStandShip = Commit("lastStand", _lastStandCommitment, weakest, durability, _lastStandShip,
                 previousDurability, previousInvalid, now);
-            if (_lastStandShip != null) return _lastStandShip;
+            if (_lastStandShip != null)
+            {
+                return _lastStandShip;
+            }
 
             GameEntity mine = null;
             float distance = LOCAL_ENGAGEMENT_RADIUS;
             foreach (AiWorldSnapshot.Entry entry in _worldSnapshot.RaidStructures)
             {
                 if (!entry.IsMiningFacility || !_playerRoster.IsHostile(_owner.Id, entry.Owner) ||
-                    entry.Entity.Status.IsDestroyed || !_vision.IsVisible(_owner.Id, entry.Entity)) continue;
+                    entry.Entity.Status.IsDestroyed || !_vision.IsVisible(_owner.Id, entry.Entity))
+                {
+                    continue;
+                }
+
                 float candidate = EnemyZoneGeometry.PlanarDistance(origin, entry.Position);
-                if (candidate > distance) continue;
+                if (candidate > distance)
+                {
+                    continue;
+                }
+
                 distance = candidate;
                 mine = entry.Entity;
             }
@@ -277,7 +332,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 bool isPrevious = ReferenceEquals(entry.Entity, RaidTarget);
                 if (!_playerRoster.IsHostile(_owner.Id, entry.Owner) || entry.Entity.Status.IsDestroyed)
                 {
-                    if (isPrevious) previousInvalid = entry.Entity.Status.IsDestroyed ? "destroyed" : "notHostile";
+                    if (isPrevious)
+                    {
+                        previousInvalid = entry.Entity.Status.IsDestroyed ? "destroyed" : "notHostile";
+                    }
+
                     continue;
                 }
 
@@ -288,24 +347,40 @@ namespace EmpireAtWar.Battle.EnemyAi
                     if (!isMine || !_intel.TryGetMine(entry.Id, out HostileSighting known) ||
                         known.Owner != entry.Owner)
                     {
-                        if (isPrevious) previousInvalid = "notVisible";
+                        if (isPrevious)
+                        {
+                            previousInvalid = "notVisible";
+                        }
+
                         continue;
                     }
                     position = ToVector(known.Position);
                 }
                 if (IsNearHostileBase(position))
                 {
-                    if (isPrevious) previousInvalid = "nearBase";
+                    if (isPrevious)
+                    {
+                        previousInvalid = "nearBase";
+                    }
+
                     continue;
                 }
                 if (_routeSafety.IsDefended(entry.Id, position, now, kept: isPrevious))
                 {
-                    if (isPrevious) previousInvalid = "defended";
+                    if (isPrevious)
+                    {
+                        previousInvalid = "defended";
+                    }
+
                     continue;
                 }
                 float distance = GetTargetScore(origin, position);
                 // A target the hostile fleet reaches before this one is a race the raid loses.
-                if (HostileReachesFirst(origin, position, now)) distance *= RAID_CONTESTED_SCORE_FACTOR;
+                if (HostileReachesFirst(origin, position, now))
+                {
+                    distance *= RAID_CONTESTED_SCORE_FACTOR;
+                }
+
                 if (isPrevious)
                 {
                     // Structures rely on nothing the storm takes but shields: share 0 counts them as shieldless.
@@ -325,7 +400,10 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             // P1 (2026-12-05): through EnemyTargetCommitment; a mining target still replaces any other raid at once.
             if (previousInvalid == null && closestIsMine && !RaidTarget.TryGetFacade(out IMiningFacilityFacade _))
+            {
                 previousInvalid = "mineAvailable";
+            }
+
             return Commit("raid", _raidCommitment, closest, closestDistance, RaidTarget, previousDistance,
                 previousInvalid, now);
         }
@@ -344,8 +422,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 candidate == null ? null : candidate.Id.ToString(CultureInfo.InvariantCulture), -candidateCost,
                 currentId, current == null ? 0f : -currentCost, currentInvalid == null, now, currentInvalid ?? "none");
             if (commitment.Changed)
+            {
                 EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "objectiveSwitch", FormattableString.Invariant(
                     $"group={_group.GroupId}; domain={domain}; fromId={commitment.LastFromId ?? "none"}; toId={selected ?? "none"}; fromScore={commitment.LastFromScore:F3}; toScore={commitment.LastToScore:F3}; margin={EnemyTargetCommitment.SWITCH_MARGIN:F2}; heldSeconds={commitment.LastHeldSeconds:F1}; cause={commitment.LastCause}"));
+            }
             // An invalid current target with the same id (a replaced entity) still yields the live candidate.
             return currentInvalid == null && selected == currentId ? current : candidate;
         }
@@ -366,7 +446,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 // Not FindClosestKnownShip: this read from home must not move the hunt commitment.
                 GameEntity closestShip = ScanKnownShips(home, BattleClock.CurrentElapsed, out _, out _,
                     out string fleetTargetInvalid);
-                if (fleetTargetInvalid == null) closestShip = FleetTarget;
+                if (fleetTargetInvalid == null)
+                {
+                    closestShip = FleetTarget;
+                }
+
                 focus = closestShip != null ? closestShip.Owner : PlayerId.None;
             }
             else
@@ -375,7 +459,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 PlayerId shared = _teamPicture.Cooperation.FocusEnemy;
                 if (!shared.IsNone && shared != closestStation.Owner && _playerRoster.IsHostile(self, shared) &&
                     FindClosestEntity(SpaceStationRoles.IsPlayerBase, owner => owner == shared, home) != null)
+                {
                     return shared;
+                }
+
                 focus = closestStation.Owner;
             }
 
@@ -405,16 +492,30 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>The ship's last sighting stands in the remembered (out-of-vision) largest fleet.</summary>
         private bool IsInRememberedFleet(GameEntity ship, float now)
         {
-            if (!TryGetRememberedFleet(now, out HostileArmada fleet, out _)) return false;
+            if (!TryGetRememberedFleet(now, out HostileArmada fleet, out _))
+            {
+                return false;
+            }
+
             foreach (HostileSighting sighting in _intel.Sightings)
-                if (sighting.EntityId == ship.Id) return IsFleetShip(fleet, ToVector(sighting.Position));
+            {
+                if (sighting.EntityId == ship.Id)
+                {
+                    return IsFleetShip(fleet, ToVector(sighting.Position));
+                }
+            }
+
             return false;
         }
 
         /// <summary>One <c>huntMemory</c> row per change of the out-of-vision hunt's outcome (go or why not).</summary>
         internal void RecordHuntMemory(string outcome, float now)
         {
-            if (outcome == _lastHuntMemory) return;
+            if (outcome == _lastHuntMemory)
+            {
+                return;
+            }
+
             _lastHuntMemory = outcome;
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "huntMemory",
                 FormattableString.Invariant($"group={_group.GroupId}; outcome={outcome}; battleTime={now:F1}"));
@@ -453,10 +554,17 @@ namespace EmpireAtWar.Battle.EnemyAi
                     previousInvalid = invalid ??
                         (_routeSafety.AvoidsIonFight(position, ShieldShare(sighting)) ? "ionStorm" : null);
                 }
-                if (invalid != null) continue;
+                if (invalid != null)
+                {
+                    continue;
+                }
 
                 float cost = GetTargetScore(origin, position) * GetFleetFocusScale(position);
-                if (isPrevious) previousCost = cost;
+                if (isPrevious)
+                {
+                    previousCost = cost;
+                }
+
                 if (cost < closestCost)
                 {
                     closest = entity;
@@ -465,8 +573,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             if (FleetTarget != null && !previousSeen)
+            {
                 previousInvalid = _entityLocator.TryGetEntity(FleetTarget.Id, out GameEntity live) &&
                     ReferenceEquals(live, FleetTarget) ? "noIntel" : "removed";
+            }
+
             return closest;
         }
 
@@ -501,7 +612,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (LocalThreat != null && LocalThreat.TryGetFacade(out IUnitTypeFacade threatType) &&
                 threatType.UnitTypeId.IsShip &&
                 EnemyZoneGeometry.PlanarDistance(LocalThreat.GetFacade<IEntityTransformFacade>().Transform.position, stationPosition) <=
-                EnemyZoneGeometry.PlanarDistance(origin, stationPosition)) return LocalThreat;
+                EnemyZoneGeometry.PlanarDistance(origin, stationPosition))
+            {
+                return LocalThreat;
+            }
+
             GameEntity best = null;
             float bestDistance = float.PositiveInfinity;
             float previousDistance = 0f;
@@ -513,7 +628,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                     EnemyZoneGeometry.PlanarDistance(position, stationPosition) > BASE_EXCLUSION_MARGIN ||
                     _intel.GetConfidence(sighting, now) <= 0f ||
                     !_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity entity) ||
-                    entity.Status.IsDestroyed || entity.IsCloaked()) continue;
+                    entity.Status.IsDestroyed || entity.IsCloaked())
+                {
+                    continue;
+                }
                 // User 2026-12-07: a siege focuses its heavy ships and artillery first; distance divides by the weight².
                 float weight = GetSiegeWeight(_forceBuilder.GetProfile(sighting.UnitTypeId));
                 float distance = EnemyZoneGeometry.PlanarDistance(origin, position) / (weight * weight);
@@ -522,7 +640,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                     previousInvalid = null;
                     previousDistance = distance;
                 }
-                if (distance >= bestDistance) continue;
+                if (distance >= bestDistance)
+                {
+                    continue;
+                }
+
                 best = entity;
                 bestDistance = distance;
             }
@@ -530,7 +652,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             // defender until it dies or leaves, or another is clearly nearer (battle 145834: 26 group retargets).
             _assaultShip = Commit("assault", _assaultCommitment, best, bestDistance, _assaultShip, previousDistance,
                 previousInvalid, now);
-            if (_assaultShip != null) return _assaultShip;
+            if (_assaultShip != null)
+            {
+                return _assaultShip;
+            }
+
             IReadOnlyList<AiWorldSnapshot.Entry> structures = _worldSnapshot.RaidStructures;
             for (int i = 0; i < structures.Count; i++)
             {
@@ -538,9 +664,17 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (!_playerRoster.IsHostile(_owner.Id, entry.Owner) || entry.Entity.Status.IsDestroyed ||
                     EnemyZoneGeometry.PlanarDistance(entry.Position, stationPosition) > BASE_EXCLUSION_MARGIN ||
                     !entry.Entity.TryGetFacade(out IStructureKindFacade structure) ||
-                    structure.Kind != StructureKind.DefendPlatform || !_vision.IsVisible(_owner.Id, entry.Entity)) continue;
+                    structure.Kind != StructureKind.DefendPlatform || !_vision.IsVisible(_owner.Id, entry.Entity))
+                {
+                    continue;
+                }
+
                 float distance = EnemyZoneGeometry.PlanarDistance(origin, entry.Position);
-                if (distance >= bestDistance) continue;
+                if (distance >= bestDistance)
+                {
+                    continue;
+                }
+
                 best = entry.Entity;
                 bestDistance = distance;
             }
@@ -555,11 +689,19 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (HostileSighting sighting in _intel.Sightings)
             {
                 if (!sighting.UnitTypeId.IsShip || !_playerRoster.IsHostile(_owner.Id, sighting.Owner) ||
-                    _intel.GetConfidence(sighting, now) <= 0f) continue;
+                    _intel.GetConfidence(sighting, now) <= 0f)
+                {
+                    continue;
+                }
+
                 float candidate = EnemyZoneGeometry.PlanarDistance(station, ToVector(sighting.Position));
                 if (candidate > LOCAL_ENGAGEMENT_RADIUS || candidate >= distance ||
                     !_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity entity) ||
-                    entity.Status.IsDestroyed || entity.IsCloaked() || !_vision.IsVisible(_owner.Id, entity)) continue;
+                    entity.Status.IsDestroyed || entity.IsCloaked() || !_vision.IsVisible(_owner.Id, entity))
+                {
+                    continue;
+                }
+
                 nearest = entity;
                 distance = candidate;
             }
@@ -571,9 +713,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             // Indexed: foreach over IReadOnlyList boxes an enumerator, and this runs per candidate point.
             IReadOnlyList<AiWorldSnapshot.Entry> bases = _worldSnapshot.Bases;
             for (int i = 0; i < bases.Count; i++)
+            {
                 if (_playerRoster.IsHostile(_owner.Id, bases[i].Owner) &&
                     EnemyZoneGeometry.PlanarDistance(position, bases[i].Position) <= BASE_EXCLUSION_MARGIN)
+                {
                     return true;
+                }
+            }
+
             return false;
         }
 
@@ -607,9 +754,15 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (HostileSighting sighting in _intel.Sightings)
             {
                 if (!_playerRoster.IsHostile(_owner.Id, sighting.Owner) || _intel.GetConfidence(sighting, now) <= 0f)
+                {
                     continue;
+                }
+
                 float distance = EnemyZoneGeometry.PlanarDistance(position, ToVector(sighting.Position));
-                if (distance <= RAID_CONTEST_RADIUS && distance < ownDistance) return true;
+                if (distance <= RAID_CONTEST_RADIUS && distance < ownDistance)
+                {
+                    return true;
+                }
             }
             return false;
         }
@@ -630,7 +783,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (ShipClass shipClass in ForceComposition.Classes)
             {
                 float hull = _group.LocalOwnForce.Hull(shipClass);
-                if (hull <= bestHull) continue;
+                if (hull <= bestHull)
+                {
+                    continue;
+                }
+
                 bestHull = hull;
                 _localOwnClass = shipClass;
             }
@@ -641,7 +798,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (!sighting.UnitTypeId.IsShip || !_playerRoster.IsHostile(_owner.Id, sighting.Owner) ||
                     _intel.GetConfidence(sighting, now) <= 0f ||
-                    EnemyZoneGeometry.PlanarDistance(origin, ToVector(sighting.Position)) > LOCAL_ENGAGEMENT_RADIUS) continue;
+                    EnemyZoneGeometry.PlanarDistance(origin, ToVector(sighting.Position)) > LOCAL_ENGAGEMENT_RADIUS)
+                {
+                    continue;
+                }
+
                 UnitCombatProfile profile = _forceBuilder.GetProfile(sighting.UnitTypeId);
                 dpsSum += GetDps(profile, sighting);
                 ships++;
@@ -662,7 +823,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 ? Mathf.Clamp(GetDps(profile, sighting) / _localMeanDps, MIN_DPS_RATIO, MAX_DPS_RATIO)
                 : 1f;
             float siege = SiegeFight ? GetSiegeWeight(profile) : 1f;
-            if (!_localFinishing) return dpsRatio * siege;
+            if (!_localFinishing)
+            {
+                return dpsRatio * siege;
+            }
+
             float share = GetDurabilityShare(profile, sighting);
             float finish = share <= DAMAGED_SHARE ? 1f + FINISH_WEIGHT * (1f - share) : 1f;
             return finish * Mathf.Sqrt(dpsRatio) * siege;
@@ -716,7 +881,13 @@ namespace EmpireAtWar.Battle.EnemyAi
             HostileArmada largest = null;
             IReadOnlyList<HostileArmada> armadas = _teamPicture.Armadas;
             for (int i = 0; i < armadas.Count; i++)
-                if (largest == null || armadas[i].Ships > largest.Ships) largest = armadas[i];
+            {
+                if (largest == null || armadas[i].Ships > largest.Ships)
+                {
+                    largest = armadas[i];
+                }
+            }
+
             return IsFleetShip(largest, position) ? HUNT_FLEET_COST_SCALE : 1f;
         }
 
@@ -736,15 +907,28 @@ namespace EmpireAtWar.Battle.EnemyAi
             confidence = 0f;
             IReadOnlyList<HostileArmada> armadas = _teamPicture.Armadas;
             for (int i = 0; i < armadas.Count; i++)
+            {
                 if (armadas[i].Ships >= HUNT_FLEET_MIN_SHIPS && !_emptyFleetIds.Contains(armadas[i].Id) &&
                     (fleet == null || armadas[i].Ships > fleet.Ships))
+                {
                     fleet = armadas[i];
-            if (fleet == null) return false;
+                }
+            }
+
+            if (fleet == null)
+            {
+                return false;
+            }
+
             float sum = 0f;
             int count = 0;
             foreach (HostileSighting sighting in _intel.Sightings)
             {
-                if (!sighting.UnitTypeId.IsShip || !IsFleetShip(fleet, ToVector(sighting.Position))) continue;
+                if (!sighting.UnitTypeId.IsShip || !IsFleetShip(fleet, ToVector(sighting.Position)))
+                {
+                    continue;
+                }
+
                 if (_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity entity) &&
                     _vision.IsVisible(_owner.Id, entity))
                 {
@@ -762,7 +946,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _emptyFleetIds.Add(fleet.Id);
                 return false;
             }
-            if (count == 0) return false;
+            if (count == 0)
+            {
+                return false;
+            }
+
             confidence = sum / count;
             return confidence > 0f;
         }

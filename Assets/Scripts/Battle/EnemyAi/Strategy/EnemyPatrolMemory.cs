@@ -50,7 +50,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (EnemyPatrolPoint point in _points.Values)
             {
                 float score = point.Score(origin, now);
-                if (score > 0f) _ranked.Add(new RankedPoint(point, score, index));
+                if (score > 0f)
+                {
+                    _ranked.Add(new RankedPoint(point, score, index));
+                }
+
                 index++;
             }
             _ranked.Sort(RANK_POINTS);
@@ -59,7 +63,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             runnerUp = 0f;
             foreach (RankedPoint ranked in _ranked)
             {
-                if (!eligible(ranked.Point)) continue;
+                if (!eligible(ranked.Point))
+                {
+                    continue;
+                }
+
                 if (best == null)
                 {
                     best = ranked.Point;

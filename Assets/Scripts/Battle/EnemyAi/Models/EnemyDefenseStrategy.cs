@@ -32,27 +32,50 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (EnemyDefensePad pad in snapshot.Pads)
             {
                 if (pad.HasHostiles || CountArmed(pad) >= ZONE_SATELLITES)
+                {
                     continue;
+                }
+
                 float bestFit = 0f;
                 foreach (EnemyDefenseOption option in snapshot.Options)
+                {
                     bestFit = Math.Max(bestFit, GetFit(snapshot, pad, option));
-                if (bestFit <= 0f) continue;
+                }
+
+                if (bestFit <= 0f)
+                {
+                    continue;
+                }
 
                 bool urgent = pad.IsThreatened || snapshot.Strategic.BaseThreatRatio >= 1f;
                 float spendable = snapshot.Money - (urgent ? 0f : snapshot.ProductionReserve);
                 foreach (EnemyDefenseOption option in snapshot.Options)
                 {
-                    if (option.Type == SiteFacilityType.RepairSatellite || option.Cost > spendable) continue;
+                    if (option.Type == SiteFacilityType.RepairSatellite || option.Cost > spendable)
+                    {
+                        continue;
+                    }
+
                     float affordability = 1f - option.Cost / Math.Max(1f, spendable + snapshot.IncomePerSecond * HORIZON);
                     int copies = 0;
                     foreach (SiteFacilityType existing in pad.Existing)
-                        if (existing == option.Type) copies++;
+                    {
+                        if (existing == option.Type)
+                        {
+                            copies++;
+                        }
+                    }
+
                     float score = GetPadValue(snapshot, pad) * GetFit(snapshot, pad, option) / bestFit *
                                   affordability * (float)Math.Pow(0.6, copies);
                     string reason = urgent ? "Threatened point" : pad.ProtectedMineShare > 0f ? "Protect mining income" : "Secure exposed point";
                     EnemyDefenseChoice candidate = new EnemyDefenseChoice(pad.SiteIndex, option.Type, score, option.Cost, reason);
                     RecordTop(candidate);
-                    if (score < 0.35f || found && score <= choice.Score) continue;
+                    if (score < 0.35f || found && score <= choice.Score)
+                    {
+                        continue;
+                    }
+
                     choice = candidate;
                     found = true;
                 }
@@ -70,10 +93,22 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool found = false;
             foreach (EnemyDefensePad pad in snapshot.Pads)
             {
-                if (!NeedsMandatorySatellite(pad)) continue;
-                if (!TryPickType(snapshot, pad, out EnemyDefenseOption option)) continue;
+                if (!NeedsMandatorySatellite(pad))
+                {
+                    continue;
+                }
+
+                if (!TryPickType(snapshot, pad, out EnemyDefenseOption option))
+                {
+                    continue;
+                }
+
                 float score = GetPointPriority(pad);
-                if (found && score <= choice.Score) continue;
+                if (found && score <= choice.Score)
+                {
+                    continue;
+                }
+
                 choice = new EnemyDefenseChoice(pad.SiteIndex, option.Type, score, option.Cost,
                     pad.IsZonePad ? "Hold the zone with satellites" : "Mandatory mining-point satellite");
                 found = true;
@@ -93,9 +128,17 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (EnemyDefensePad pad in snapshot.Pads)
             {
                 if (pad.HasHostiles || !TryPickType(snapshot, pad, out EnemyDefenseOption option) ||
-                    option.Cost > spendable) continue;
+                    option.Cost > spendable)
+                {
+                    continue;
+                }
+
                 float score = GetPointPriority(pad);
-                if (found && score <= choice.Score) continue;
+                if (found && score <= choice.Score)
+                {
+                    continue;
+                }
+
                 choice = new EnemyDefenseChoice(pad.SiteIndex, option.Type, score, option.Cost, "Fill owned pad");
                 found = true;
             }
@@ -111,13 +154,25 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             choice = default;
             if (!TryGetOption(snapshot, SiteFacilityType.RepairSatellite, out EnemyDefenseOption repair) ||
-                repair.Cost > snapshot.Money - snapshot.ProductionReserve) return false;
+                repair.Cost > snapshot.Money - snapshot.ProductionReserve)
+            {
+                return false;
+            }
+
             bool found = false;
             foreach (EnemyDefensePad pad in snapshot.Pads)
             {
-                if (!CanTakeRepairSatellite(pad)) continue;
+                if (!CanTakeRepairSatellite(pad))
+                {
+                    continue;
+                }
+
                 float score = GetPointPriority(pad);
-                if (found && score <= choice.Score) continue;
+                if (found && score <= choice.Score)
+                {
+                    continue;
+                }
+
                 choice = new EnemyDefenseChoice(pad.SiteIndex, repair.Type, score, repair.Cost,
                     "Repair satellite beside armed satellites");
                 found = true;
@@ -134,14 +189,26 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             int armed = 0;
             foreach (SiteFacilityType existing in pad.Existing)
-                if (existing != SiteFacilityType.RepairSatellite) armed++;
+            {
+                if (existing != SiteFacilityType.RepairSatellite)
+                {
+                    armed++;
+                }
+            }
+
             return armed;
         }
 
         private static bool Contains(IReadOnlyList<SiteFacilityType> types, SiteFacilityType type)
         {
             foreach (SiteFacilityType existing in types)
-                if (existing == type) return true;
+            {
+                if (existing == type)
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 
@@ -149,7 +216,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             foreach (EnemyDefenseOption option in snapshot.Options)
             {
-                if (option.Type != type) continue;
+                if (option.Type != type)
+                {
+                    continue;
+                }
+
                 found = option;
                 return true;
             }
@@ -166,7 +237,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool HasMandatoryPad(EnemyDefenseSnapshot snapshot, Predicate<int> isPadWaiting = null)
         {
             foreach (EnemyDefensePad pad in snapshot.Pads)
-                if (NeedsMandatorySatellite(pad) && (isPadWaiting == null || !isPadWaiting(pad.SiteIndex))) return true;
+            {
+                if (NeedsMandatorySatellite(pad) && (isPadWaiting == null || !isPadWaiting(pad.SiteIndex)))
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 
@@ -188,15 +265,31 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (option.Type == wanted) { picked = option; hasPicked = true; }
                 if (squadronShare >= SQUADRON_HEAVY_SHARE || option.Type != SiteFacilityType.MissileSatellite &&
-                    option.Type != SiteFacilityType.MassDriverSatellite) continue;
+                    option.Type != SiteFacilityType.MassDriverSatellite)
+                {
+                    continue;
+                }
+
                 float fit = GetFit(snapshot, pad, option);
-                if (fit <= heavyFit) continue;
+                if (fit <= heavyFit)
+                {
+                    continue;
+                }
+
                 heavy = option;
                 hasHeavy = true;
                 heavyFit = fit;
             }
-            if (!hasPicked) return false;
-            if (hasHeavy && snapshot.Money >= heavy.Cost * RICH_MONEY_FACTOR && pad.Existing.Count >= 1) picked = heavy;
+            if (!hasPicked)
+            {
+                return false;
+            }
+
+            if (hasHeavy && snapshot.Money >= heavy.Cost * RICH_MONEY_FACTOR && pad.Existing.Count >= 1)
+            {
+                picked = heavy;
+            }
+
             return picked.Cost <= snapshot.Money;
         }
 
@@ -209,7 +302,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                 float durability = hostile.Hull(target) + hostile.Shields(target);
                 total += durability;
                 if (target == ShipClass.Fighter || target == ShipClass.Bomber || target == ShipClass.Interceptor)
+                {
                     squadrons += durability;
+                }
             }
             return total > 0f ? squadrons / total : 0f;
         }
@@ -217,10 +312,21 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void RecordTop(EnemyDefenseChoice choice)
         {
             int index = 0;
-            while (index < _topChoices.Count && _topChoices[index].Score >= choice.Score) index++;
-            if (index >= 3) return;
+            while (index < _topChoices.Count && _topChoices[index].Score >= choice.Score)
+            {
+                index++;
+            }
+
+            if (index >= 3)
+            {
+                return;
+            }
+
             _topChoices.Insert(index, choice);
-            if (_topChoices.Count > 3) _topChoices.RemoveAt(3);
+            if (_topChoices.Count > 3)
+            {
+                _topChoices.RemoveAt(3);
+            }
         }
 
         private static float GetPadValue(EnemyDefenseSnapshot snapshot, EnemyDefensePad pad)
@@ -236,17 +342,28 @@ namespace EmpireAtWar.Battle.EnemyAi
         private static float GetFit(EnemyDefenseSnapshot snapshot, EnemyDefensePad pad, EnemyDefenseOption option)
         {
             // Until scouts provide composition, the generalist is the conservative default.
-            if (snapshot.Hostile.IsEmpty) return option.Type == SiteFacilityType.TurbolaserSatellite ? 1f : 0f;
+            if (snapshot.Hostile.IsEmpty)
+            {
+                return option.Type == SiteFacilityType.TurbolaserSatellite ? 1f : 0f;
+            }
+
             float total = 0f;
             foreach (ShipClass target in ForceComposition.Classes)
+            {
                 total += snapshot.Hostile.Hull(target) + snapshot.Hostile.Shields(target);
+            }
+
             float effect = 0f;
             foreach (ShipClass target in ForceComposition.Classes)
             {
                 float hull = snapshot.Hostile.Hull(target);
                 float shields = snapshot.Hostile.Shields(target);
                 float durability = hull + shields;
-                if (durability <= 0f) continue;
+                if (durability <= 0f)
+                {
+                    continue;
+                }
+
                 float regen = snapshot.Hostile.ShieldRegenPerUnit(target);
                 float repair = snapshot.Hostile.HullRepairPerUnit(target);
                 float ownTime = CombatMatchup.TimeToDestroyClass(hull, shields, snapshot.Own.HullDps(target),

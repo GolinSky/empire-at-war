@@ -51,8 +51,15 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool heldBySelf = _reservations.TryGetValue(player, out HashSet<string> own) && own.Contains(objectiveId);
             foreach (KeyValuePair<PlayerId, HashSet<string>> pair in _reservations)
             {
-                if (pair.Key == player || !pair.Value.Contains(objectiveId)) continue;
-                if (!heldBySelf || pair.Key.Index < player.Index) return true;
+                if (pair.Key == player || !pair.Value.Contains(objectiveId))
+                {
+                    continue;
+                }
+
+                if (!heldBySelf || pair.Key.Index < player.Index)
+                {
+                    return true;
+                }
             }
             return false;
         }
@@ -89,12 +96,20 @@ namespace EmpireAtWar.Battle.EnemyAi
         public void AddAlliedStrikeStrength(ForceComposition target, PlayerId player, PlayerId focusEnemy,
             Vector3 area, float now)
         {
-            if (focusEnemy.IsNone) return;
+            if (focusEnemy.IsNone)
+            {
+                return;
+            }
+
             foreach (KeyValuePair<PlayerId, Strike> pair in _strikes)
             {
                 Strike strike = pair.Value;
                 if (pair.Key == player || strike.FocusEnemy != focusEnemy || !IsAvailable(strike, now) ||
-                    !CanArrive(strike, area)) continue;
+                    !CanArrive(strike, area))
+                {
+                    continue;
+                }
+
                 target.Add(strike.Force);
             }
         }
@@ -106,8 +121,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         public void AddAvailableAlliedStrength(ForceComposition target, PlayerId player, Vector3 area, float now)
         {
             foreach (KeyValuePair<PlayerId, Strike> pair in _strikes)
+            {
                 if (pair.Key != player && IsAvailable(pair.Value, now) && CanArrive(pair.Value, area))
+                {
                     target.Add(pair.Value.Force);
+                }
+            }
         }
 
         /// <summary>
@@ -140,8 +159,15 @@ namespace EmpireAtWar.Battle.EnemyAi
             request.RequestedAt = now;
             request.Attackers.Clear();
             request.Defenders.Clear();
-            if (attackers != null) request.Attackers.CopyFrom(attackers);
-            if (defenders != null) request.Defenders.CopyFrom(defenders);
+            if (attackers != null)
+            {
+                request.Attackers.CopyFrom(attackers);
+            }
+
+            if (defenders != null)
+            {
+                request.Defenders.CopyFrom(defenders);
+            }
         }
 
         public void ClearDefense(PlayerId owner) => _defenseRequests.Remove(owner);
@@ -150,7 +176,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool HasDefenseRequest(float now)
         {
             foreach (KeyValuePair<PlayerId, DefenseRequest> request in _defenseRequests)
-                if (now - request.Value.RequestedAt <= STALE_SECONDS) return true;
+            {
+                if (now - request.Value.RequestedAt <= STALE_SECONDS)
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 
@@ -305,17 +337,28 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             if (_zoneStrikeAnswers.TryGetValue(responder, out PlayerId answered) &&
                 (!_zoneStrikes.TryGetValue(answered, out ZoneStrike held) || !IsLive(held, now)))
+            {
                 _zoneStrikeAnswers.Remove(responder);
+            }
+
             if (!_zoneStrikeAnswers.TryGetValue(responder, out requester))
             {
                 float oldest = float.PositiveInfinity;
                 foreach (KeyValuePair<PlayerId, ZoneStrike> pair in _zoneStrikes)
                 {
-                    if (pair.Key == responder || !IsLive(pair.Value, now) || pair.Value.RequestedAt >= oldest) continue;
+                    if (pair.Key == responder || !IsLive(pair.Value, now) || pair.Value.RequestedAt >= oldest)
+                    {
+                        continue;
+                    }
+
                     requester = pair.Key;
                     oldest = pair.Value.RequestedAt;
                 }
-                if (requester.IsNone) return false;
+                if (requester.IsNone)
+                {
+                    return false;
+                }
+
                 _zoneStrikeAnswers[responder] = requester;
             }
             ZoneStrike strike = _zoneStrikes[requester];
@@ -382,8 +425,16 @@ namespace EmpireAtWar.Battle.EnemyAi
                 assault.FinalLegStarted = false;
             }
             assault.Coordinated = coordinated;
-            if (assault.HumanLead) return TeamAssaultRole.Flank;
-            if (!coordinated) return TeamAssaultRole.None;
+            if (assault.HumanLead)
+            {
+                return TeamAssaultRole.Flank;
+            }
+
+            if (!coordinated)
+            {
+                return TeamAssaultRole.None;
+            }
+
             return assault.Lead == player ? TeamAssaultRole.Lead : TeamAssaultRole.Flank;
         }
 
@@ -404,7 +455,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         public void ReportStaged(PlayerId player, long stationId, bool staged)
         {
             if (!_assaults.TryGetValue(stationId, out TeamAssault assault) ||
-                !assault.Members.TryGetValue(player, out AssaultMember member)) return;
+                !assault.Members.TryGetValue(player, out AssaultMember member))
+            {
+                return;
+            }
+
             member.Staged = staged;
             assault.Members[player] = member;
         }
@@ -415,11 +470,25 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         public bool CanStartFinalLeg(long stationId, float now)
         {
-            if (!_assaults.TryGetValue(stationId, out TeamAssault assault)) return true;
-            if (assault.FinalLegStarted) return true;
+            if (!_assaults.TryGetValue(stationId, out TeamAssault assault))
+            {
+                return true;
+            }
+
+            if (assault.FinalLegStarted)
+            {
+                return true;
+            }
+
             bool allStaged = true;
             foreach (KeyValuePair<PlayerId, AssaultMember> member in assault.Members)
-                if (now - member.Value.PublishedAt <= STALE_SECONDS) allStaged &= member.Value.Staged;
+            {
+                if (now - member.Value.PublishedAt <= STALE_SECONDS)
+                {
+                    allStaged &= member.Value.Staged;
+                }
+            }
+
             assault.FinalLegStarted = allStaged || now - assault.StartedAt >= ASSAULT_STAGE_TIMEOUT_SECONDS;
             return assault.FinalLegStarted;
         }
@@ -431,9 +500,15 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (KeyValuePair<long, TeamAssault> pair in _assaults)
             {
                 pair.Value.Members.Remove(player);
-                if (pair.Value.Members.Count == 0) _staleAssaults.Add(pair.Key);
+                if (pair.Value.Members.Count == 0)
+                {
+                    _staleAssaults.Add(pair.Key);
+                }
             }
-            foreach (long id in _staleAssaults) _assaults.Remove(id);
+            foreach (long id in _staleAssaults)
+            {
+                _assaults.Remove(id);
+            }
         }
 
         private static bool IsStaged(TeamAssault assault, PlayerId player) =>
@@ -445,14 +520,27 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             _staleMembers.Clear();
             foreach (KeyValuePair<PlayerId, AssaultMember> member in assault.Members)
-                if (now - member.Value.PublishedAt > STALE_SECONDS) _staleMembers.Add(member.Key);
-            foreach (PlayerId player in _staleMembers) assault.Members.Remove(player);
+            {
+                if (now - member.Value.PublishedAt > STALE_SECONDS)
+                {
+                    _staleMembers.Add(member.Key);
+                }
+            }
+
+            foreach (PlayerId player in _staleMembers)
+            {
+                assault.Members.Remove(player);
+            }
         }
 
         private static Vector3 Planar(Vector3 direction, Vector3 fallback)
         {
             direction.y = 0f;
-            if (direction.sqrMagnitude > 1e-4f) return direction.normalized;
+            if (direction.sqrMagnitude > 1e-4f)
+            {
+                return direction.normalized;
+            }
+
             fallback.y = 0f;
             return fallback.sqrMagnitude > 1e-4f ? fallback.normalized : Vector3.forward;
         }
@@ -471,11 +559,20 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private bool CanWin(PlayerId requester, DefenseRequest request, float now, float minimumAdvantage)
         {
-            if (request.Attackers.IsEmpty) return true;
+            if (request.Attackers.IsEmpty)
+            {
+                return true;
+            }
+
             _combined.CopyFrom(request.Defenders);
             foreach (KeyValuePair<PlayerId, Strike> pair in _strikes)
+            {
                 if (pair.Key != requester && IsAvailable(pair.Value, now) && CanArrive(pair.Value, request.Station))
+                {
                     _combined.Add(pair.Value.Force);
+                }
+            }
+
             return CombatMatchup.Advantage(_combined, request.Attackers) >= minimumAdvantage;
         }
 

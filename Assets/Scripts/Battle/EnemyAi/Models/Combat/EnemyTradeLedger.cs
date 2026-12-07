@@ -55,8 +55,14 @@ namespace EmpireAtWar.Battle.EnemyAi
         public void RecordLoss(bool own, float value, float now)
         {
             Fade(now);
-            if (own) _actualOwn += value;
-            else _actualHostile += value;
+            if (own)
+            {
+                _actualOwn += value;
+            }
+            else
+            {
+                _actualHostile += value;
+            }
         }
 
         /// <summary>
@@ -73,7 +79,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             _predictedHostile *= keep;
             _actualOwn *= keep;
             _actualHostile *= keep;
-            if (float.IsNaN(_lastTime) || now > _lastTime) _lastTime = now;
+            if (float.IsNaN(_lastTime) || now > _lastTime)
+            {
+                _lastTime = now;
+            }
         }
 
         private float GetKeep(float now) => float.IsNaN(_lastTime) || now <= _lastTime ? 1f :

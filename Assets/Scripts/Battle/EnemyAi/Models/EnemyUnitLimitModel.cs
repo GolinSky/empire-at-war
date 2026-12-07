@@ -45,14 +45,22 @@ namespace EmpireAtWar.Battle.EnemyAi
         public void Release(UnitRequest request)
         {
             int capacity = EnemyPurchaseMath.GetCapacity(request.FactionData, IsCombatUnit(request));
-            if (_deployed.Remove(request)) DeployedUnitCapacity = System.Math.Max(0, DeployedUnitCapacity - capacity);
+            if (_deployed.Remove(request))
+            {
+                DeployedUnitCapacity = System.Math.Max(0, DeployedUnitCapacity - capacity);
+            }
+
             Release(UnitLimitKey.From(request), capacity);
         }
 
         /// <summary>The unit landed on the map: its population now counts against the live fleet cap.</summary>
         public void MarkDeployed(UnitRequest request)
         {
-            if (!_deployed.Add(request)) return;
+            if (!_deployed.Add(request))
+            {
+                return;
+            }
+
             DeployedUnitCapacity += EnemyPurchaseMath.GetCapacity(request.FactionData, IsCombatUnit(request));
         }
 

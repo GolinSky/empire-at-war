@@ -52,8 +52,14 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool HasMiningSite(ReinforcementZone zone)
         {
             foreach (ICaptureSite site in _sites.Sites)
+            {
                 if (site.Kind == CaptureSiteKind.Mining &&
-                    EnemyZoneGeometry.IsInZone(zone, site.Center)) return true;
+                    EnemyZoneGeometry.IsInZone(zone, site.Center))
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 
@@ -64,7 +70,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 ICaptureSite site = _sites.Sites[i];
                 // A free pad (a point of its own on a lane) is work for wings, never for the ship fleet.
-                if (IsFreePad(site)) continue;
+                if (IsFreePad(site))
+                {
+                    continue;
+                }
                 // Satellite pads are defended by their own guns and squadrons; they never pull the ship fleet.
                 bool threatened = site.Kind != CaptureSiteKind.Satellite && IsThreatened(i, site, intel, BattleClock.CurrentElapsed);
                 long? blockingFacilityId = null;
@@ -81,18 +90,28 @@ namespace EmpireAtWar.Battle.EnemyAi
                 {
                     if (!isMine || site.FacilityType != SiteFacilityType.Mining ||
                         !_players.IsHostile(_owner.Id, site.Owner) ||
-                        site.State != CaptureSiteState.Constructing && site.State != CaptureSiteState.Operational) continue;
+                        site.State != CaptureSiteState.Constructing && site.State != CaptureSiteState.Operational)
+                    {
+                        continue;
+                    }
+
                     foreach (HostileSighting mine in intel.Mines)
                     {
                         if (mine.Owner != site.Owner || PlanarGeometry.DistanceSquared(
                             ToVector(mine.Position), site.FacilityPosition) > FACILITY_POSITION_TOLERANCE_SQUARED)
+                        {
                             continue;
+                        }
+
                         blockingFacilityId = mine.EntityId;
                         // Damage to the facility is progress toward opening the site.
                         progress = mine.Hull + mine.Shields;
                         break;
                     }
-                    if (!blockingFacilityId.HasValue) continue;
+                    if (!blockingFacilityId.HasValue)
+                    {
+                        continue;
+                    }
                 }
                 objectives.Add(new EnemyCaptureObjective($"site:{i}", EnemyCaptureObjectiveType.Facility,
                     site.Owner, ToVector(ToPoint(site.Center)), _data.GetSettings(site.Kind).Radius,
@@ -121,16 +140,32 @@ namespace EmpireAtWar.Battle.EnemyAi
             id = 0;
             durability = 0f;
             if (site.Kind != CaptureSiteKind.Satellite || !_players.IsHostile(_owner.Id, site.Owner) ||
-                site.State != CaptureSiteState.Constructing && site.State != CaptureSiteState.Operational) return false;
+                site.State != CaptureSiteState.Constructing && site.State != CaptureSiteState.Operational)
+            {
+                return false;
+            }
+
             IReadOnlyList<AiWorldSnapshot.Entry> structures = _world.RaidStructures;
             for (int i = 0; i < structures.Count; i++)
             {
                 AiWorldSnapshot.Entry entry = structures[i];
                 if (entry.Owner != site.Owner || entry.Entity.Status.IsDestroyed ||
                     PlanarGeometry.DistanceSquared(entry.Position, site.FacilityPosition) >
-                    FACILITY_POSITION_TOLERANCE_SQUARED) continue;
-                if (_vision.IsVisible(_owner.Id, entry.Entity)) _knownSatellites.Add(entry.Id);
-                if (!_knownSatellites.Contains(entry.Id)) return false;
+                    FACILITY_POSITION_TOLERANCE_SQUARED)
+                {
+                    continue;
+                }
+
+                if (_vision.IsVisible(_owner.Id, entry.Entity))
+                {
+                    _knownSatellites.Add(entry.Id);
+                }
+
+                if (!_knownSatellites.Contains(entry.Id))
+                {
+                    return false;
+                }
+
                 id = entry.Id;
                 durability = entry.Entity.Health().Hull + entry.Entity.Health().Shields;
                 return true;
@@ -145,10 +180,17 @@ namespace EmpireAtWar.Battle.EnemyAi
                 Vector3 center = ToVector(ToPoint(site.Center));
                 float radius = _data.GetSettings(site.Kind).Radius;
                 // Wings land on mining spots whoever owns the mine: the satellite pads in reach flip from there.
-                if (site.Kind == CaptureSiteKind.Mining) assignments.AddMiningSpot(center, radius);
+                if (site.Kind == CaptureSiteKind.Mining)
+                {
+                    assignments.AddMiningSpot(center, radius);
+                }
+
                 var strength = _presence.GetTeamStrengths(site, _owner.Id);
                 bool threatened = site.Owner == _owner.Id && strength.Hostile > 0f;
-                if (!threatened && !IsCapturable(site)) continue;
+                if (!threatened && !IsCapturable(site))
+                {
+                    continue;
+                }
 
                 // Whether wings go in is decided by wing power against the defenders, not by this source.
                 assignments.AddTarget(center, threatened, isSatellitePad: site.Kind == CaptureSiteKind.Satellite,
@@ -162,12 +204,29 @@ namespace EmpireAtWar.Battle.EnemyAi
             int hostile = 0;
             foreach (ICaptureSite site in _sites.Sites)
             {
-                if (site.Kind != CaptureSiteKind.Mining) continue;
+                if (site.Kind != CaptureSiteKind.Mining)
+                {
+                    continue;
+                }
+
                 if (_players.IsAllied(_owner.Id, site.Owner) || vision.IsVisible(_owner.Id, site.Center))
+                {
                     _knownMineClaims[site] = site.Owner;
-                if (!_knownMineClaims.TryGetValue(site, out PlayerId known)) continue;
-                if (_players.IsAllied(_owner.Id, known)) allied++;
-                else if (!enemy.IsNone && _players.IsAllied(enemy, known)) hostile++;
+                }
+
+                if (!_knownMineClaims.TryGetValue(site, out PlayerId known))
+                {
+                    continue;
+                }
+
+                if (_players.IsAllied(_owner.Id, known))
+                {
+                    allied++;
+                }
+                else if (!enemy.IsNone && _players.IsAllied(enemy, known))
+                {
+                    hostile++;
+                }
             }
             return (allied, hostile);
         }
@@ -196,9 +255,14 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool HasKnownHostileInside(ICaptureSite site, HostileIntelModel intel)
         {
             foreach (HostileSighting sighting in intel.Sightings)
+            {
                 if (_players.IsHostile(_owner.Id, sighting.Owner) &&
                     intel.GetConfidence(sighting, BattleClock.CurrentElapsed) > 0f && site.Contains(ToVector(sighting.Position)))
+                {
                     return true;
+                }
+            }
+
             return false;
         }
     }

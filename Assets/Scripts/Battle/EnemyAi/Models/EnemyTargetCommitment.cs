@@ -28,7 +28,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 candidateScore - currentScore < Math.Max(0.001f, Math.Abs(currentScore) * SWITCH_MARGIN));
             string selected = keep ? currentId : candidateId;
             LastCause = currentValid ? "better" : "invalid:" + invalidReason;
-            if (selected == _target) return selected;
+            if (selected == _target)
+            {
+                return selected;
+            }
+
             Changed = true;
             LastFromId = _target;
             LastToId = selected;

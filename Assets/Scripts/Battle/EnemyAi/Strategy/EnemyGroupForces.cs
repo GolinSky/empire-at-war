@@ -112,7 +112,10 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         internal void AppendCaptureReason(string reason)
         {
-            if (CaptureReason.Length < 512) CaptureReason += " " + reason;
+            if (CaptureReason.Length < 512)
+            {
+                CaptureReason += " " + reason;
+            }
         }
 
         /// <summary>Clears the lent collections and returns every pooled force for reuse.</summary>
@@ -126,21 +129,36 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         internal ForceComposition NextForce()
         {
-            if (_usedForces == _forcePool.Count) _forcePool.Add(new ForceComposition());
+            if (_usedForces == _forcePool.Count)
+            {
+                _forcePool.Add(new ForceComposition());
+            }
+
             return _forcePool[_usedForces++];
         }
 
         internal void AddTargetForce(GameEntity target, float now)
         {
-            if (target == null || TargetForces.ContainsKey(target)) return;
+            if (target == null || TargetForces.ContainsKey(target))
+            {
+                return;
+            }
+
             Vector3 center = target.GetFacade<IEntityTransformFacade>().Transform.position;
             ForceComposition force = NextForce();
             _forceBuilder.BuildKnown(force, _intel, now, sighting =>
                 sighting.EntityId != target.Id && _playerRoster.IsHostile(_owner.Id, sighting.Owner) &&
                 EnemyZoneGeometry.PlanarDistance(center, ToVector(sighting.Position)) <= EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS);
-            if (target.IsUnit()) _forceBuilder.AddUnit(force, target);
+            if (target.IsUnit())
+            {
+                _forceBuilder.AddUnit(force, target);
+            }
             // W62: an assaulted station fights back with its own weapons; its hull is rated as the target itself.
-            else if (target.IsPlayerBase()) _forceBuilder.AddStationWeapons(force, target);
+            else if (target.IsPlayerBase())
+            {
+                _forceBuilder.AddStationWeapons(force, target);
+            }
+
             TargetForces.Add(target, force);
         }
 
@@ -224,20 +242,38 @@ namespace EmpireAtWar.Battle.EnemyAi
             const float UNDEVELOPED_MINE_VALUE = 2f;
             float alliedIncome = BASE_INCOME_ESTIMATE;
             foreach (AiWorldSnapshot.Entry structure in _worldSnapshot.RaidStructures)
+            {
                 if (structure.IsMiningFacility && _playerRoster.IsAllied(_owner.Id, structure.Owner) &&
                     !structure.Entity.Status.IsDestroyed)
+                {
                     alliedIncome += structure.Entity.GetFacade<IMiningFacilityFacade>().GrossIncome;
+                }
+            }
+
             int livingAllies = Mathf.Max(1, CountLivingAlliedPlayers());
             OwnIncome = alliedIncome / livingAllies;
             HostileIncome = 0f;
-            if (enemy.IsNone) return 1f;
+            if (enemy.IsNone)
+            {
+                return 1f;
+            }
 
             float hostileIncome = BASE_INCOME_ESTIMATE;
             foreach (HostileSighting mine in _intel.Mines)
-                if (_playerRoster.IsAllied(enemy, mine.Owner)) hostileIncome += mine.Income;
+            {
+                if (_playerRoster.IsAllied(enemy, mine.Owner))
+                {
+                    hostileIncome += mine.Income;
+                }
+            }
+
             foreach (IEnemyCaptureObjectiveSource source in _captureSources)
             {
-                if (source is not EnemySiteObjectives sites) continue;
+                if (source is not EnemySiteObjectives sites)
+                {
+                    continue;
+                }
+
                 var claims = sites.CountKnownMineClaims(enemy, _vision);
                 alliedIncome += claims.Allied * UNDEVELOPED_MINE_VALUE;
                 hostileIncome += claims.Hostile * UNDEVELOPED_MINE_VALUE;
@@ -253,8 +289,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             _livingAllies.Clear();
             foreach (AiWorldSnapshot.Entry station in _worldSnapshot.Bases)
+            {
                 if (_playerRoster.IsAllied(_owner.Id, station.Owner) && !station.Entity.Status.IsDestroyed)
+                {
                     _livingAllies.Add(station.Owner);
+                }
+            }
+
             return _livingAllies.Count;
         }
 
@@ -263,8 +304,16 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private bool IncludeReachableHostile(HostileSighting sighting)
         {
-            if (!_playerRoster.IsHostile(_owner.Id, sighting.Owner)) return false;
-            if (_reachUnlimited) return true;
+            if (!_playerRoster.IsHostile(_owner.Id, sighting.Owner))
+            {
+                return false;
+            }
+
+            if (_reachUnlimited)
+            {
+                return true;
+            }
+
             return CombatMatchup.CanReach(EnemyZoneGeometry.PlanarDistance(ToVector(sighting.Position), _reachArea),
                 EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS, _forceBuilder.GetProfile(sighting.UnitTypeId).Speed,
                 EnemyFleetRating.REACH_WINDOW_SECONDS);

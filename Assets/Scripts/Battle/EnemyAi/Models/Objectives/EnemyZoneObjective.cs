@@ -127,7 +127,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             Plan = plan;
             Caution = caution;
-            if (plan == EnemyZonePlan.Skip && DenyReason == null) DenyReason = "caution";
+            if (plan == EnemyZonePlan.Skip && DenyReason == null)
+            {
+                DenyReason = "caution";
+            }
         }
     }
 }

@@ -47,13 +47,24 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 _damage.Add(EffectiveDps(candidates[i], targetClass, targetHull, targetShields));
                 _roles.Add(roles[i]);
-                if (_damage[i] > 0f) _ranked.Add(i);
+                if (_damage[i] > 0f)
+                {
+                    _ranked.Add(i);
+                }
             }
             _ranked.Sort(_byDamage);
             foreach (int index in retained)
             {
-                if (selected.Count >= maximumCount) break;
-                if (index < 0 || index >= candidates.Count || _damage[index] <= 0f || selected.Contains(index)) continue;
+                if (selected.Count >= maximumCount)
+                {
+                    break;
+                }
+
+                if (index < 0 || index >= candidates.Count || _damage[index] <= 0f || selected.Contains(index))
+                {
+                    continue;
+                }
+
                 selected.Add(index);
                 _selectedForce.Add(candidates[index]);
             }
@@ -61,12 +72,24 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (selected.Count >= maximumCount || selected.Count >= MINIMUM_STRIKERS &&
                     EnemyStrikeRules.IsReady(_selectedForce, defenders, targetClass, targetHull,
-                        targetShields, requiredAdvantage)) break;
-                if (selected.Contains(index)) continue;
+                        targetShields, requiredAdvantage))
+                {
+                    break;
+                }
+
+                if (selected.Contains(index))
+                {
+                    continue;
+                }
+
                 selected.Add(index);
                 _selectedForce.Add(candidates[index]);
             }
-            if (selected.Count >= MINIMUM_STRIKERS) return true;
+            if (selected.Count >= MINIMUM_STRIKERS)
+            {
+                return true;
+            }
+
             selected.Clear();
             return false;
         }
@@ -82,7 +105,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         private int CompareByDamage(int first, int second)
         {
             int damage = _damage[second].CompareTo(_damage[first]);
-            if (damage != 0) return damage;
+            if (damage != 0)
+            {
+                return damage;
+            }
+
             int role = ((_roles[second] & STRIKE_ROLES) != 0).CompareTo((_roles[first] & STRIKE_ROLES) != 0);
             return role != 0 ? role : first.CompareTo(second);
         }

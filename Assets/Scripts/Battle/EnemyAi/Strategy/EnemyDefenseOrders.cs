@@ -79,7 +79,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 ? stationBody.NavigationRadius : 0f;
             GameEntity target = context.DefenseTarget;
             if (target != null && target.TryGetFacade(out IUnitCombatObserverFacade threatCombat))
+            {
                 _defenseThreatRange = threatCombat.WeaponRange;
+            }
+
             float leash = stationRadius + Mathf.Max(INTERCEPT_DISTANCE, _defenseThreatRange + 300f);
             EnemyStationPressureTracker pressure = context.StationPressure;
             bool alliedAsset = context.DefendedAsset != null;
@@ -90,7 +93,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             bearing.y = 0f;
             float gap = bearing.magnitude;
             bool hasBearing = (alliedAsset ? target != null : pressure.HasThreatPosition) && gap > 0f;
-            if (hasBearing) bearing /= gap;
+            if (hasBearing)
+            {
+                bearing /= gap;
+            }
             // The ships nearest the station answer first; the rest keep their current fight.
             List<IShipEntity> ships = _defenseShips;
             ships.Clear();
@@ -103,12 +109,22 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < count; i++)
             {
                 GameEntity entity = context.Receivers[ships[i]];
-                if (!entity.TryGetFacade(out IUnitCombatObserverFacade combat) || combat.Target == null) continue;
+                if (!entity.TryGetFacade(out IUnitCombatObserverFacade combat) || combat.Target == null)
+                {
+                    continue;
+                }
+
                 Vector3 targetPosition = combat.Target.GetFacade<IEntityTransformFacade>().Transform.position;
                 firing |= EnemyZoneGeometry.PlanarDistance(ships[i].WorldPosition, targetPosition) <= combat.WeaponRange;
             }
-            if (firing || BattleClock.CurrentElapsed - pressure.LastDamageTime > 5f || !hasBearing) _memory.NoFiringSince = -1f;
-            else if (_memory.NoFiringSince < 0f) _memory.NoFiringSince = BattleClock.CurrentElapsed;
+            if (firing || BattleClock.CurrentElapsed - pressure.LastDamageTime > 5f || !hasBearing)
+            {
+                _memory.NoFiringSince = -1f;
+            }
+            else if (_memory.NoFiringSince < 0f)
+            {
+                _memory.NoFiringSince = BattleClock.CurrentElapsed;
+            }
             else if (BattleClock.CurrentElapsed - _memory.NoFiringSince >= NO_FIRING_SECONDS)
             {
                 _memory.DefenseAdvance = leash;
@@ -123,11 +139,23 @@ namespace EmpireAtWar.Battle.EnemyAi
                 target.GetFacade<IEntityTransformFacade>().Transform.position) <= leash);
             // Against a squadron only escorts intercept, as in the strike (battle 2026-12-05: a Captor carrier cruiser
             // chased Mace Windu's Eta-2 for 52 s, retrying its approach 22 times); the rest hold defense points.
-            if (intercept) _memory.AttackForce.Assemble(context, target, count, Interceptable(context, target));
-            else _memory.AttackForce.Clear();
+            if (intercept)
+            {
+                _memory.AttackForce.Assemble(context, target, count, Interceptable(context, target));
+            }
+            else
+            {
+                _memory.AttackForce.Clear();
+            }
             // Interceptors past the focus fire limit take a defense point instead.
-            if (intercept) SelectInterceptors(context, target, ships, count);
-            else _interceptors.Clear();
+            if (intercept)
+            {
+                SelectInterceptors(context, target, ships, count);
+            }
+            else
+            {
+                _interceptors.Clear();
+            }
             // Defense slots follow entity id, not station distance: the distance order changes as ships move, and each
             // change swapped ships between the four points (battle 2026-12-01 19:07: 1,068 re-orders under 1 s apart
             // flipped destinations by > 200; Dispatchers circled the station turning back and forth).
@@ -150,8 +178,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                     // X6: an interceptor whose attack ended on the same target is sent again.
                     if (!_memory.DefenseTargets.TryGetValue(ship, out GameEntity previous) || previous != target ||
                         ship.CurrentOrder != UnitOrderType.Attack)
+                    {
                         _unitOrderService.IssueAttack(new[] { context.Receivers[ship] }, target,
                             new[] { interceptOffsets[i] });
+                    }
+
                     _memory.DefenseTargets[ship] = target;
                     _memory.DefensePoints.Remove(ship);
                     context.OrderDestination = target.GetFacade<IEntityTransformFacade>().Transform.position;
@@ -161,7 +192,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 float distance = Mathf.Min(leash, stationRadius + ship.NavigationRadius +
                     (hasBearing ? Mathf.Min(range, 0.6f * gap) : 200f));
                 if (hasBearing && _memory.DefenseAdvance > 0f)
+                {
                     distance = Mathf.Min(leash, Mathf.Max(distance, gap - range + ship.NavigationRadius));
+                }
+
                 float slotAngle = count <= 5 ? (i - (count - 1) * 0.5f) * 15f :
                     Mathf.Lerp(-30f, 30f, i / (float)(count - 1));
                 Vector3 direction = hasBearing ? Quaternion.Euler(0f, slotAngle, 0f) * bearing :
@@ -172,7 +206,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 {
                     float angle = (attempt % 2 == 0 ? 1f : -1f) * ((attempt + 1) / 2) * 15f;
                     point = center + Quaternion.Euler(0f, angle, 0f) * direction * distance;
-                    if (!context.IsDefensePointClear(point, ship.NavigationRadius)) continue;
+                    if (!context.IsDefensePointClear(point, ship.NavigationRadius))
+                    {
+                        continue;
+                    }
+
                     clear = true;
                     break;
                 }
@@ -181,7 +219,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                     // X2: no clear point on the arc: hold at the gather point instead of stopping where it is.
                     if (_memory.DefenseTargets.Remove(ship) | _memory.DefensePoints.Remove(ship) ||
                         ship.CurrentOrder == UnitOrderType.None)
+                    {
                         (unplaced ??= new List<IShipEntity>()).Add(ship);
+                    }
+
                     context.DefensePointReason = "No clear defense point on the threat-facing arc; hold at the gather point.";
                     continue;
                 }
@@ -197,9 +238,18 @@ namespace EmpireAtWar.Battle.EnemyAi
                 context.OrderDestination = _memory.DefensePoints[ship];
             }
             if (changedDefense)
+            {
                 using (ShipOrderTelemetry.Detail("path=defensePoint"))
+                {
                     _unitOrderService.IssueAttackMove(defenseReceivers, defensePoints);
-            if (unplaced != null) _cohesion.StopRemaining(context, unplaced, 0);
+                }
+            }
+
+            if (unplaced != null)
+            {
+                _cohesion.StopRemaining(context, unplaced, 0);
+            }
+
             ReleaseUncommittedDefenders(context, ships, count);
             _memory.ActionReason += "; " + context.DefensePointReason;
         }
@@ -217,26 +267,51 @@ namespace EmpireAtWar.Battle.EnemyAi
             _interceptors.Clear();
             _interceptOrder.Clear();
             for (int i = 0; i < count; i++)
+            {
                 if (_memory.AttackForce.Ships.Contains(ships[i]) && _memory.AttackForce.TargetDps(context, ships[i]) > 0f)
+                {
                     _interceptOrder.Add(ships[i]);
+                }
+            }
+
             int limit = Math.Min(_interceptOrder.Count, _strike.StrikeLimit(context, target, ships, count));
             // Passes keep the station-distance order inside each rank.
             for (int pass = 0; pass < 4 && _interceptors.Count < limit; pass++)
+            {
                 foreach (IShipEntity ship in _interceptOrder)
                 {
-                    if (_interceptors.Count >= limit) break;
-                    if (_interceptors.Contains(ship) || InterceptPass(context, target, ship) != pass) continue;
+                    if (_interceptors.Count >= limit)
+                    {
+                        break;
+                    }
+
+                    if (_interceptors.Contains(ship) || InterceptPass(context, target, ship) != pass)
+                    {
+                        continue;
+                    }
+
                     _interceptors.Add(ship);
                 }
+            }
         }
 
         // The ships that may intercept the target: all of them, or only the escorts against a squadron.
         private IReadOnlyList<IShipEntity> Interceptable(EnemyStrategicContext context, GameEntity target)
         {
-            if (!target.Status.ShipClass.IsStrikecraft()) return context.Ships;
+            if (!target.Status.ShipClass.IsStrikecraft())
+            {
+                return context.Ships;
+            }
+
             _escorts.Clear();
             foreach (IShipEntity ship in context.Ships)
-                if (context.Receivers[ship].GetFacade<IAbilityCasterFacade>().PicksStrikecraft) _escorts.Add(ship);
+            {
+                if (context.Receivers[ship].GetFacade<IAbilityCasterFacade>().PicksStrikecraft)
+                {
+                    _escorts.Add(ship);
+                }
+            }
+
             return _escorts;
         }
 
@@ -244,7 +319,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         private int InterceptPass(EnemyStrategicContext context, GameEntity target, IShipEntity ship)
         {
             int rank = _strike.StrikeRank(context, target, ship);
-            if (rank < 2) return rank;
+            if (rank < 2)
+            {
+                return rank;
+            }
+
             return _memory.DefenseTargets.TryGetValue(ship, out GameEntity previous) && previous == target ? 2 : 3;
         }
 
@@ -262,9 +341,15 @@ namespace EmpireAtWar.Battle.EnemyAi
                 UnitOrderType order = ship.CurrentOrder;
                 bool inFight = order == UnitOrderType.Attack || order == UnitOrderType.AttackMove ||
                                order == UnitOrderType.Hunt;
-                if (wasDefender || !inFight) (released ??= new List<IShipEntity>()).Add(ship);
+                if (wasDefender || !inFight)
+                {
+                    (released ??= new List<IShipEntity>()).Add(ship);
+                }
             }
-            if (released != null) _cohesion.StopRemaining(context, released, 0);
+            if (released != null)
+            {
+                _cohesion.StopRemaining(context, released, 0);
+            }
         }
 
         // Ships already defending answer first, then the nearest: by distance alone, ships passing each other at the

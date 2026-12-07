@@ -26,10 +26,24 @@ namespace EmpireAtWar.Battle.EnemyAi
         public void Observe(string zoneId, bool owned, bool ownShipsPresent, float now)
         {
             Record record = GetRecord(zoneId);
-            if (record.Observed && record.Owned && !owned) record.Retakes.Add(now);
-            if (owned && (!record.Observed || !record.Owned)) record.OwnedSince = now;
-            if (owned) record.Attempting = false;
-            else if (ownShipsPresent) record.Attempting = true;
+            if (record.Observed && record.Owned && !owned)
+            {
+                record.Retakes.Add(now);
+            }
+
+            if (owned && (!record.Observed || !record.Owned))
+            {
+                record.OwnedSince = now;
+            }
+
+            if (owned)
+            {
+                record.Attempting = false;
+            }
+            else if (ownShipsPresent)
+            {
+                record.Attempting = true;
+            }
             else if (record.Attempting)
             {
                 record.Attempting = false;
@@ -82,7 +96,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             int kept = 0;
             for (int i = 0; i < times.Count; i++)
-                if (now - times[i] <= MEMORY_SECONDS) times[kept++] = times[i];
+            {
+                if (now - times[i] <= MEMORY_SECONDS)
+                {
+                    times[kept++] = times[i];
+                }
+            }
+
             times.RemoveRange(kept, times.Count - kept);
             return kept;
         }

@@ -69,7 +69,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < owned.Count; i++)
             {
                 if (owned[i].UnitTypeId.IsShip)
+                {
                     _ownShipPositions.Add(owned[i].Position);
+                }
             }
 
             // Only strikecraft that can reach an own ship need escorts; distant wings are not a local threat.
@@ -148,7 +150,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool IsNearOwnShip(Vector3 position)
         {
             foreach (Vector3 ship in _ownShipPositions)
-                if (EnemyZoneGeometry.PlanarDistanceSquared(ship, position) <= ESCORT_THREAT_RADIUS * ESCORT_THREAT_RADIUS) return true;
+            {
+                if (EnemyZoneGeometry.PlanarDistanceSquared(ship, position) <= ESCORT_THREAT_RADIUS * ESCORT_THREAT_RADIUS)
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 
@@ -160,7 +168,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                     _intel.GetConfidence(sighting, now) > 0f &&
                     EnemyZoneGeometry.PlanarDistanceSquared(position, ToVector(sighting.Position)) <=
                     ESCORT_THREAT_RADIUS * ESCORT_THREAT_RADIUS)
+                {
                     return true;
+                }
             }
             return false;
         }

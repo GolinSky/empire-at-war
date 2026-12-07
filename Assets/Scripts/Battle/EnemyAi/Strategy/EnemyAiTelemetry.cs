@@ -46,7 +46,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             string group = "")
         {
             // Battles only: EditMode tests drive the AI without the play-mode file setup.
-            if (!Application.isPlaying) return;
+            if (!Application.isPlaying)
+            {
+                return;
+            }
+
             float now = Time.time;
             if (context != null && !_compact)
             {
@@ -57,7 +61,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _lastObjective[player] = objectiveKey;
             }
             bool sampleDue = !_nextSample.TryGetValue(player, out float next) || now >= next;
-            if (_compact ? !sampleDue : !changed && !sampleDue) return;
+            if (_compact ? !sampleDue : !changed && !sampleDue)
+            {
+                return;
+            }
+
             _nextSample[player] = now + (_compact ? COMPACT_INTERVAL : SAMPLE_INTERVAL);
             // P1c: rows of different groups interleave; the group id tells them apart.
             string details = group + decision.Reason + string.Format(CultureInfo.InvariantCulture,
@@ -69,7 +77,13 @@ namespace EmpireAtWar.Battle.EnemyAi
                 // Round 9 (W43): assault gate parts, critical cause, idle group ships, local rating origin.
                 int idleShips = 0;
                 foreach (var ship in context.Ships)
-                    if (ship.CurrentOrder == UnitOrderType.None) idleShips++;
+                {
+                    if (ship.CurrentOrder == UnitOrderType.None)
+                    {
+                        idleShips++;
+                    }
+                }
+
                 details += string.Format(CultureInfo.InvariantCulture,
                     "; {0}; critical={1}; idleShips={2}; localOrigin={3}", context.AssaultGate,
                     context.StationPressure == null ? "none" : context.StationPressure.CriticalCause, idleShips,
@@ -131,7 +145,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool critical = false, float etaSeconds = 0f, float timeToLoss = float.PositiveInfinity,
             string savingUnit = "", float savingFor = 0f)
         {
-            if (!Application.isPlaying) return;
+            if (!Application.isPlaying)
+            {
+                return;
+            }
+
             AiTelemetryLog.AppendLine(string.Format(CultureInfo.InvariantCulture,
                 "{0:F1},purchase,{1},{2},{3},,,,,,,,,,{4},{5},{6},{7},{8:F0},critical={9};etaSeconds={10:F1};timeToLoss={11:F1};saving={12};savingFor={13:F1}",
                 Time.time, player, faction, state, category, counter ? 1 : 0, unit, price, money,
@@ -141,14 +159,21 @@ namespace EmpireAtWar.Battle.EnemyAi
         public static void RecordSatellite(PlayerId player, FactionType faction, EnemyDefenseChoice choice,
             float money, IReadOnlyList<EnemyDefenseChoice> topChoices)
         {
-            if (!Application.isPlaying) return;
+            if (!Application.isPlaying)
+            {
+                return;
+            }
+
             var key = (player, choice.Type);
             _satelliteCounts.TryGetValue(key, out int count);
             _satelliteCounts[key] = ++count;
             StringBuilder reason = new StringBuilder(choice.Reason);
             reason.AppendFormat(CultureInfo.InvariantCulture, "; pad={0}; built={1}; top=", choice.SiteIndex, count);
             foreach (EnemyDefenseChoice candidate in topChoices)
+            {
                 reason.AppendFormat(CultureInfo.InvariantCulture, " {0}/{1}:{2:F3}", candidate.SiteIndex, candidate.Type, candidate.Score);
+            }
+
             AiTelemetryLog.AppendLine(string.Format(CultureInfo.InvariantCulture,
                 "{0:F1},satellite,{1},{2},,,,,,,,,,,Defense,,{3},{4:F0},{5:F0},\"{6}\"",
                 Time.time, player, faction, choice.Type, choice.Cost, money, reason));

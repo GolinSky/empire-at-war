@@ -160,14 +160,23 @@ namespace EmpireAtWar.Battle.EnemyAi
             _armadaSightings.Clear();
             for (int i = 0; i < _confidentSightings.Count; i++)
             {
-                if (!_confidentSightings[i].UnitTypeId.IsShip) continue;
+                if (!_confidentSightings[i].UnitTypeId.IsShip)
+                {
+                    continue;
+                }
+
                 _armadaShips.Add(ToVector(_confidentSightings[i].Position));
                 _armadaSightings.Add(i);
             }
             _armadaAssets.Clear();
             foreach (AiWorldSnapshot.Entry station in _worldSnapshot.Bases)
+            {
                 if (_roster.IsAllied(RepresentativePlayer, station.Owner))
+                {
                     _armadaAssets.Add(new ArmadaAsset(station.Position, STATION_ASSET_RADIUS, ArmadaAssetKind.Station));
+                }
+            }
+
             foreach (ReinforcementZone zone in _zones.Zones)
             {
                 if (!zone.Owner.IsNone && _roster.IsAllied(RepresentativePlayer, zone.Owner))
@@ -177,9 +186,15 @@ namespace EmpireAtWar.Battle.EnemyAi
                     _armadaAssets.Add(new ArmadaAsset(zone.Center, zone.Radius, ArmadaAssetKind.HeldZone));
                     continue;
                 }
-                if (_teamHeldZones.Remove(zone)) _zoneLostAt[zone] = now;
+                if (_teamHeldZones.Remove(zone))
+                {
+                    _zoneLostAt[zone] = now;
+                }
+
                 if (_zoneLostAt.TryGetValue(zone, out float lostAt) && now - lostAt < LOST_ZONE_RETAKE_SECONDS)
+                {
                     _armadaAssets.Add(new ArmadaAsset(zone.Center, zone.Radius, ArmadaAssetKind.LostZone));
+                }
             }
             _armadas.Update(_armadaShips, _addArmadaShip, _armadaAssets, now);
         }
@@ -226,7 +241,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             _centerFailures[ai] = failures;
             int total = 0;
-            foreach (int count in _centerFailures.Values) total += count;
+            foreach (int count in _centerFailures.Values)
+            {
+                total += count;
+            }
+
             return total;
         }
 

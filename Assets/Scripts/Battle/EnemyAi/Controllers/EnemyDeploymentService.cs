@@ -148,7 +148,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             _waveShips = readyShips.Count;
             _flankWaveForce.Clear();
             for (int i = 0; i < readyShips.Count; i++)
+            {
                 _flankWaveForce.AddNew(_profiles.Get(UnitTypeId.Ship(readyShips[i].Key)), true);
+            }
+
             _flankWavePoint = null;
         }
 
@@ -161,11 +164,19 @@ namespace EmpireAtWar.Battle.EnemyAi
             UnitRequest held = null;
             foreach (EnemyPendingBuild build in _builds.Builds)
             {
-                if (!build.IsReadyForDeployment || build.Request is not ShipUnitRequest) continue;
+                if (!build.IsReadyForDeployment || build.Request is not ShipUnitRequest)
+                {
+                    continue;
+                }
+
                 held = build.Request;
                 break;
             }
-            if (held == null || !_aiState.TryTakeReinforcementDrop(out Vector3 point)) return;
+            if (held == null || !_aiState.TryTakeReinforcementDrop(out Vector3 point))
+            {
+                return;
+            }
+
             _builds.RemoveAll(request => request == held);
             _dropPoint = point;
             try
@@ -188,7 +199,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (!_productionAccess.CanProduce || !_aiState.TryGetReinforcementRally(out Vector3 rally, out bool defense) ||
                 !defense)
             {
-                foreach (UnitRequest request in wave) Execute(request);
+                foreach (UnitRequest request in wave)
+                {
+                    Execute(request);
+                }
+
                 return;
             }
 
@@ -231,29 +246,46 @@ namespace EmpireAtWar.Battle.EnemyAi
 
                 _defenseWaveForce.Clear();
                 foreach (ShipUnitRequest landing in _defenseLandings.Keys)
+                {
                     _defenseWaveForce.AddNew(_profiles.Get(UnitTypeId.Ship(landing.Key)), true);
+                }
+
                 float rating = _aiState.RateStationDefenseWith(_defenseWaveForce);
                 bool canDeploy = EnemyDeploymentRules.CanDeployDefenseWave(_defenseLandings.Count, squadronCount,
                     anyPastHoldLimit, rating, _aiState.IsStationCritical);
                 if (!canDeploy && _defenseLandings.Count > 0)
+                {
                     EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "defenseWaveHeld", FormattableString.Invariant(
                         $"ships={_defenseLandings.Count};rating={rating:F2};critical={_aiState.IsStationCritical}"));
+                }
+
                 foreach (UnitRequest request in wave)
                 {
                     if (request is ShipUnitRequest held && _capacityHeld.Contains(held))
+                    {
                         _builds.HoldForCapacity(held, EnemyDeploymentRules.DEPLOYMENT_RETRY_INTERVAL);
+                    }
                     else if (request is ShipUnitRequest ship && (!canDeploy || !_defenseLandings.ContainsKey(ship)))
+                    {
                         _builds.RetryShipDeployment(ship, EnemyDeploymentRules.DEPLOYMENT_RETRY_INTERVAL);
+                    }
                     else if (request is SquadronUnitRequest squadron && !canDeploy)
+                    {
                         _builds.RetrySquadronDeployment(squadron, EnemyDeploymentRules.DEPLOYMENT_RETRY_INTERVAL);
+                    }
                     else
+                    {
                         Execute(request);
+                    }
                 }
             }
             finally
             {
                 foreach (ShipUnitRequest ship in _defenseLandings.Keys)
+                {
                     _shipSpawnPoints.ReleaseDefenseLanding(ship);
+                }
+
                 _defenseLandings.Clear();
                 _capacityHeld.Clear();
             }
@@ -288,7 +320,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             // A living second station in an older save establishes at least one completed build.
             if (_model.AdditionalStationsBuilt == 0)
+            {
                 _model.AdditionalStationsBuilt = 1;
+            }
+
             AdoptReservation(unitRequest);
             Track(station, unitRequest);
         }
@@ -298,7 +333,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal void ReleaseUnit(UnitRequest unitRequest)
         {
             // A refunded or cancelled waiter no longer holds freed capacity.
-            if (_capacityWaiter == unitRequest) _capacityWaiter = null;
+            if (_capacityWaiter == unitRequest)
+            {
+                _capacityWaiter = null;
+            }
+
             _unitLimitModel.Release(unitRequest);
         }
 
@@ -312,7 +351,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                     : !_productionAccess.CanProduce && _productionAccess.ProductionHost != Owner &&
                       unitRequest is not SecondStationUnitRequest))
             {
-                if (unitRequest is ShipUnitRequest) _unitLimitModel.CancelShipOrder();
+                if (unitRequest is ShipUnitRequest)
+                {
+                    _unitLimitModel.CancelShipOrder();
+                }
+
                 _defenseFlags.Remove(unitRequest);
                 ReleaseUnit(unitRequest);
                 _wallet.Refund(unitRequest);
@@ -367,7 +410,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 tier = "D";
                 forced = true;
                 emergency = true;
-                if (TryTierDSpawn(home, shipType, out position)) return true;
+                if (TryTierDSpawn(home, shipType, out position))
+                {
+                    return true;
+                }
                 // No clear point anywhere on the map: retry next second rather than spawn into a hull or the enemy.
                 tier = "E";
                 forced = false;
@@ -401,7 +447,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 : hasRally
                     ? _shipSpawnPoints.TryGetSpawnPositionNear(home, shipType, rally, out position)
                     : TryTierDSpawn(home, shipType, out position);
-            if (found) return true;
+            if (found)
+            {
+                return true;
+            }
 
             // Tier B (after 4 s): ignore remembered threats, keep CanSpawnShip clearance on rear rings.
             if (heldSeconds >= EnemyDeploymentRules.DEPLOYMENT_TIER_B_SECONDS && useRearAnchor)
@@ -409,7 +458,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                 tier = "B";
                 if (_shipSpawnPoints.TryGetRearSpawnPosition(home, shipType, anchor, _defenseDeploymentThreats,
                         requireThreatSafety: false, out position))
+                {
                     return true;
+                }
             }
 
             // Tier C (after 8 s): station-defense rule on the widest ring (or rally/default fallback).
@@ -422,7 +473,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                         _defenseDeploymentThreats, out position)
                     : hasRally && _shipSpawnPoints.TryGetSpawnPositionNear(home, shipType, rally, out position) ||
                       TryTierDSpawn(home, shipType, out position);
-                if (found) return true;
+                if (found)
+                {
+                    return true;
+                }
             }
 
             // Tier D (after 12 s): station -> home zone -> any held zone -> random fallback.
@@ -430,7 +484,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 tier = "D";
                 forced = true;
-                if (TryTierDSpawn(home, shipType, out position)) return true;
+                if (TryTierDSpawn(home, shipType, out position))
+                {
+                    return true;
+                }
             }
 
             position = default;
@@ -463,10 +520,18 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return false;
             }
             _anchorPositions.Clear();
-            foreach (ForwardSpawnAnchor candidate in _anchors) _anchorPositions.Add(candidate.Position);
+            foreach (ForwardSpawnAnchor candidate in _anchors)
+            {
+                _anchorPositions.Add(candidate.Position);
+            }
+
             bool found = _shipSpawnPoints.TryGetSpawnPositionNearUnits(home, ship.Key, _anchorPositions, awayFrom,
                 out position, out ForwardSpawnAttempt attempt);
-            if (found) anchor = _anchors[attempt.UnitIndex].Kind;
+            if (found)
+            {
+                anchor = _anchors[attempt.UnitIndex].Kind;
+            }
+
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "spawnAttempt",
                 $"unit={ship.Id};units={_anchors.Count};points={attempt.Points};notOpen={attempt.NotOpen};notClear={attempt.NotClear};found={found};anchor={anchor}");
             return found;
@@ -484,7 +549,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool TryFlankWave(PlayerId home, ShipUnitRequest ship, Vector3 task, out Vector3 position)
         {
             position = default;
-            if (_waveShips < EnemyDeploymentRules.FLANK_MIN_WAVE || _aiState.IsLocalFightLost) return false;
+            if (_waveShips < EnemyDeploymentRules.FLANK_MIN_WAVE || _aiState.IsLocalFightLost)
+            {
+                return false;
+            }
+
             bool found;
             if (_flankWavePoint is Vector3 first)
             {
@@ -495,7 +564,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             else
             {
-                if (!_forwardAnchors.CollectFlank(task, _flankFighters, out _flankEnemyCenter)) return false;
+                if (!_forwardAnchors.CollectFlank(task, _flankFighters, out _flankEnemyCenter))
+                {
+                    return false;
+                }
                 // User 2026-12-07: the wave is sized against the fleet it flanks, not by a fixed count: it must
                 // outlast the known hostiles there for FLANK_HOLD_SECONDS while the front engages them.
                 float hold = _aiState.GetFlankWaveHoldSeconds(_flankWaveForce, _flankEnemyCenter);
@@ -508,9 +580,16 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
                 found = _shipSpawnPoints.TryGetFlankSpawnPosition(home, ship.Key, _flankFighters, _flankEnemyCenter,
                     out position);
-                if (found) _flankWavePoint = position;
+                if (found)
+                {
+                    _flankWavePoint = position;
+                }
             }
-            if (!found) return false;
+            if (!found)
+            {
+                return false;
+            }
+
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "spawnAttempt", FormattableString.Invariant(
                 $"unit={ship.Id};units={_flankFighters.Count};wave={_waveShips};found=True;anchor=flank;enemyAt=({_flankEnemyCenter.x:F0} {_flankEnemyCenter.z:F0})"));
             return true;
@@ -655,7 +734,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                     else
                     {
                         if (hasRally && defendHome)
+                        {
                             _aiState.FillDefenseDeploymentThreats(_defenseDeploymentThreats);
+                        }
                         // No forward point: the held relay or station search runs in the same tick.
                         // An assault capital lands at a relay only when it is held, uncontested and clear of hostile
                         // ships; else at home (the forward search beside the body already ran) (W38).
@@ -683,13 +764,18 @@ namespace EmpireAtWar.Battle.EnemyAi
                     }
 
                     if (emergency)
+                    {
                         EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "deploymentEmergency",
                             FormattableString.Invariant(
                                 $"unit={shipUnitRequest.Id};rally={rally};spawn={position};tier={tier};heldSeconds={heldSeconds:F1}"));
+                    }
                     else if (forced)
+                    {
                         EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "deploymentForced",
                             FormattableString.Invariant(
                                 $"unit={shipUnitRequest.Id};rally={rally};spawn={position};tier={tier};heldSeconds={heldSeconds:F1}"));
+                    }
+
                     EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "deployment",
                         FormattableString.Invariant(
                             $"unit={shipUnitRequest.Id};homeDefense={defendHome};rally={rally};spawn={position};tier={tier};anchor={anchor};anchorContested={anchorContested};heldSeconds={heldSeconds:F1};plannedWave={plannedWave};drop={_dropPoint.HasValue}"));
@@ -708,9 +794,13 @@ namespace EmpireAtWar.Battle.EnemyAi
                         // Every team base fell during the build, so nothing can launch the squadron.
                         ReleaseUnit(squadronUnitRequest);
                         _wallet.Refund(squadronUnitRequest);
-                        if (DiagnosticsSwitches.DetailedConsoleLogs) Debug.Log(
+                        if (DiagnosticsSwitches.DetailedConsoleLogs)
+                        {
+                            Debug.Log(
                             $"[EnemyAI:Production] {squadronUnitRequest.Id} not launched: " +
                             "no living station. Purchase refunded.");
+                        }
+
                         return;
                     }
 
@@ -731,12 +821,20 @@ namespace EmpireAtWar.Battle.EnemyAi
                     _enemyStructurePlacementService.RecordPlacement(stationRequest.Id, stationPosition);
                     break;
                 case MiningFacilityUnitRequest miningFacilityUnitRequest:
-                    if (!TryGetStructurePosition(unitRequest, out Vector3 minerPosition)) return;
+                    if (!TryGetStructurePosition(unitRequest, out Vector3 minerPosition))
+                    {
+                        return;
+                    }
+
                     Track(_miningFacilityFactory.Create(Owner, miningFacilityUnitRequest.Key, minerPosition),
                         miningFacilityUnitRequest);
                     break;
                 case DefendPlatformUnitRequest defendPlatformUnitRequest:
-                    if (!TryGetStructurePosition(unitRequest, out Vector3 platformPosition)) return;
+                    if (!TryGetStructurePosition(unitRequest, out Vector3 platformPosition))
+                    {
+                        return;
+                    }
+
                     _defenseFlags.Remove(unitRequest);
                     Track(_defendPlatformFactory.Create(Owner, defendPlatformUnitRequest.Key, platformPosition),
                         defendPlatformUnitRequest);
@@ -779,7 +877,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void RecordCapitalRefund(ShipUnitRequest shipUnitRequest, float heldSeconds)
         {
             _capitalRefundsSinceReport++;
-            if (BattleClock.CurrentElapsed < _nextCapitalRefundReport) return;
+            if (BattleClock.CurrentElapsed < _nextCapitalRefundReport)
+            {
+                return;
+            }
+
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "capitalRefunded",
                 FormattableString.Invariant(
                     $"unit={shipUnitRequest.Id};reason=noStationNoBody;heldSeconds={heldSeconds:F1};refunds={_capitalRefundsSinceReport}"));
@@ -850,9 +952,13 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (request is DefendPlatformUnitRequest siegePlatform && _allySiegeBuilds.Remove(request) &&
                 _enemyStructurePlacementService.TryGetAllySiegePlatformPosition(
                     EnemyRepairPlatformRule.IsRepairPlatform(siegePlatform.Key), out position))
+            {
                 found = true;
+            }
             else if (request is DefendPlatformUnitRequest platform && EnemyRepairPlatformRule.IsRepairPlatform(platform.Key))
+            {
                 found = _enemyStructurePlacementService.TryGetRepairPlatformPosition(out position);
+            }
             else if (request is DefendPlatformUnitRequest)
             {
                 (bool allowExtra, bool firstOnly) = _defenseFlags.TryGetValue(request, out var flags) ? flags : (true, false);
@@ -860,7 +966,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                     EnemyPlatformTier.IsBig(request.FactionData), out position);
             }
             else
+            {
                 found = _enemyStructurePlacementService.TryGetPosition(out position);
+            }
+
             if (found)
             {
                 _enemyStructurePlacementService.RecordPlacement(request.Id, position);

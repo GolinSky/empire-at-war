@@ -12,7 +12,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal static ReinforcementZone GetCenter(IReadOnlyList<ReinforcementZone> zones)
         {
             foreach (ReinforcementZone zone in zones)
-                if (zone.IsMain) return zone;
+            {
+                if (zone.IsMain)
+                {
+                    return zone;
+                }
+            }
+
             return null;
         }
 
@@ -23,9 +29,17 @@ namespace EmpireAtWar.Battle.EnemyAi
             float distance = float.PositiveInfinity;
             foreach (ReinforcementZone zone in zones)
             {
-                if (!zone.IsCapturable || zone.IsMain || zone == exclude) continue;
+                if (!zone.IsCapturable || zone.IsMain || zone == exclude)
+                {
+                    continue;
+                }
+
                 float candidate = PlanarDistanceSquared(home, zone.Center);
-                if (candidate >= distance) continue;
+                if (candidate >= distance)
+                {
+                    continue;
+                }
+
                 closest = zone;
                 distance = candidate;
             }
@@ -38,7 +52,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal static Vector3 GetOpeningHome(AiWorldSnapshot world, PlayerId owner, Vector3 fallback)
         {
             foreach (AiWorldSnapshot.Entry station in world.Bases)
-                if (station.Owner == owner) return station.Position;
+            {
+                if (station.Owner == owner)
+                {
+                    return station.Position;
+                }
+            }
+
             return fallback;
         }
 

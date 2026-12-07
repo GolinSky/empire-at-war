@@ -65,21 +65,41 @@ namespace EmpireAtWar.Battle.EnemyAi
         public EnemyFleetPlanModel(IFleetJobs jobs)
         {
             _templates = jobs.Templates;
-            foreach (FleetJob job in _jobs) _doctrine[(int)job] = jobs.GetDoctrine(job);
+            foreach (FleetJob job in _jobs)
+            {
+                _doctrine[(int)job] = jobs.GetDoctrine(job);
+            }
+
             _entries = new FleetJobEntry[jobs.Entries.Count];
             var ownShipJobs = new Dictionary<UnitTypeId, List<FleetJob>>();
             for (int i = 0; i < _entries.Length; i++)
             {
                 _entries[i] = jobs.Entries[i];
-                if (_entries[i].Grade == FleetJobGrade.LastResort) continue;
+                if (_entries[i].Grade == FleetJobGrade.LastResort)
+                {
+                    continue;
+                }
+
                 _hasOwnJob.Add(_entries[i].Unit);
-                if (_entries[i].Job.IsWing()) continue;
+                if (_entries[i].Job.IsWing())
+                {
+                    continue;
+                }
+
                 if (!ownShipJobs.TryGetValue(_entries[i].Unit, out List<FleetJob> unitJobs))
+                {
                     ownShipJobs.Add(_entries[i].Unit, unitJobs = new List<FleetJob>());
+                }
+
                 unitJobs.Add(_entries[i].Job);
             }
             foreach (KeyValuePair<UnitTypeId, List<FleetJob>> unit in ownShipJobs)
-                if (unit.Value.Count > 1) _sharedJobs.Add(unit.Key, unit.Value);
+            {
+                if (unit.Value.Count > 1)
+                {
+                    _sharedJobs.Add(unit.Key, unit.Value);
+                }
+            }
         }
 
         public float WaveSeconds => _templates.WaveSeconds;
@@ -113,7 +133,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (FleetBudgetTier tier = FleetBudgetTier.Rich; tier > FleetBudgetTier.Poor; tier--)
             {
                 float bill = GetBill(tier, units);
-                if (bill > 0f && bill <= budget) return tier;
+                if (bill > 0f && bill <= budget)
+                {
+                    return tier;
+                }
             }
             return FleetBudgetTier.Poor;
         }
@@ -131,14 +154,26 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (FleetJob job in _jobs)
             {
                 int count = _templates.GetCount(tier, job);
-                if (job == FleetJob.SuperHeavy || count == 0) continue;
+                if (job == FleetJob.SuperHeavy || count == 0)
+                {
+                    continue;
+                }
+
                 bool lastResortOpen = IsLastResortOpen(job, tier, units);
                 float cheapest = float.PositiveInfinity;
                 foreach (FleetJobEntry entry in _entries)
+                {
                     if (entry.Job == job && (entry.Grade != FleetJobGrade.LastResort || lastResortOpen) &&
                         units.IsOffered(entry.Unit))
+                    {
                         cheapest = Math.Min(cheapest, units.GetPrice(entry.Unit));
-                if (!float.IsPositiveInfinity(cheapest)) bill += count * cheapest;
+                    }
+                }
+
+                if (!float.IsPositiveInfinity(cheapest))
+                {
+                    bill += count * cheapest;
+                }
             }
             return bill;
         }
@@ -160,7 +195,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 int count = _templates.GetCount(Tier, job);
                 if (job == FleetJob.SuperHeavy || count == 0 ||
                     !TryGetBestEntry(job, Tier, units, float.PositiveInfinity, int.MaxValue, false, out _))
+                {
                     continue;
+                }
+
                 HasOpenJobs = true;
                 wave = Math.Min(wave, _filled[(int)job] / count + 1);
             }
@@ -180,11 +218,24 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (KeyValuePair<UnitTypeId, List<FleetJob>> unit in _sharedJobs)
             {
                 int owned = units.GetOwned(unit.Key);
-                if (owned == 0) continue;
+                if (owned == 0)
+                {
+                    continue;
+                }
+
                 int jobsInTier = 0;
                 foreach (FleetJob job in unit.Value)
-                    if (_templates.GetCount(Tier, job) > 0) jobsInTier++;
-                if (jobsInTier > 1) slots += owned * (jobsInTier - 1);
+                {
+                    if (_templates.GetCount(Tier, job) > 0)
+                    {
+                        jobsInTier++;
+                    }
+                }
+
+                if (jobsInTier > 1)
+                {
+                    slots += owned * (jobsInTier - 1);
+                }
             }
             return slots;
         }
@@ -247,16 +298,26 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 int index = (int)job;
                 _jobNeeds[index] = 0f;
-                if (!IsAllowed(job, allowShips, allowWings)) continue;
+                if (!IsAllowed(job, allowShips, allowWings))
+                {
+                    continue;
+                }
+
                 float need = GetNeed(job, sharedSlotJob) * jobWeights[index] * _doctrine[index];
                 // A super-heavy unit that does not fit is saved for only once nothing else fits either.
                 int limit = job == FleetJob.SuperHeavy && capacityLimit == int.MaxValue
                     ? freeCapacity + largestOwnCapacity : capacityLimit;
                 if (need <= 0f || !TryGetBestEntry(job, Tier, units, spendLimit, limit, true, out FleetJobEntry entry))
+                {
                     continue;
+                }
+
                 _jobNeeds[index] = need;
                 _jobEntries[index] = entry;
-                if (!job.IsWing()) dearestShip = Math.Max(dearestShip, units.GetPrice(entry.Unit));
+                if (!job.IsWing())
+                {
+                    dearestShip = Math.Max(dearestShip, units.GetPrice(entry.Unit));
+                }
             }
 
             bool found = false;
@@ -264,12 +325,20 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (FleetJob job in _jobs)
             {
                 int index = (int)job;
-                if (_jobNeeds[index] <= 0f) continue;
+                if (_jobNeeds[index] <= 0f)
+                {
+                    continue;
+                }
+
                 FleetJobEntry entry = _jobEntries[index];
                 float hull = job.IsWing()
                     ? WING_HULL_FACTOR : (float)Math.Sqrt(units.GetPrice(entry.Unit) / dearestShip);
                 float score = _jobNeeds[index] * hull;
-                if (found && score <= bestScore) continue;
+                if (found && score <= bestScore)
+                {
+                    continue;
+                }
+
                 pick = new FleetPlanPick(job, entry.Grade, entry.Unit, units.GetCapacity(entry.Unit) <= freeCapacity);
                 bestScore = score;
                 found = true;
@@ -286,9 +355,21 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             int target = GetTarget(job, sharedSlotJob);
             int filled = GetFilled(job);
-            if (filled < target) return (target - filled) / (float)target;
-            if (job.IsWing() || job == FleetJob.Screen || job == FleetJob.SuperHeavy) return 0f;
-            if (IsCarrierOrArtillery(job) && !_firepowerFilled) return 0f;
+            if (filled < target)
+            {
+                return (target - filled) / (float)target;
+            }
+
+            if (job.IsWing() || job == FleetJob.Screen || job == FleetJob.SuperHeavy)
+            {
+                return 0f;
+            }
+
+            if (IsCarrierOrArtillery(job) && !_firepowerFilled)
+            {
+                return 0f;
+            }
+
             int floor = Math.Max(target, 1);
             return FULL_JOB_NEED * floor / Math.Max(filled, floor);
         }
@@ -303,8 +384,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         public void RaiseJobWeight(UnitTypeId unit, float weight, float[] jobWeights)
         {
             foreach (FleetJobEntry entry in _entries)
+            {
                 if (entry.Grade != FleetJobGrade.LastResort && entry.Unit.Equals(unit))
+                {
                     jobWeights[(int)entry.Job] = Math.Max(jobWeights[(int)entry.Job], weight);
+                }
+            }
         }
 
         private static bool IsAllowed(FleetJob job, bool allowShips, bool allowWings) =>
@@ -321,7 +406,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool lastResortOpen = IsLastResortOpen(job, tier, units);
             foreach (FleetJobGrade grade in _grades)
             {
-                if (grade == FleetJobGrade.LastResort && !lastResortOpen) return false;
+                if (grade == FleetJobGrade.LastResort && !lastResortOpen)
+                {
+                    return false;
+                }
                 // User battle 2026-12-06 12:57: the Rebel AI took the fewest-owned entry (CD273 at 0.25 value per credit,
                 // MC50 0.68) beside MC80 Justice (1.22). The best value per credit wins; fewest owned breaks a tie
                 // within VALUE_TIE_SHARE.
@@ -333,16 +421,26 @@ namespace EmpireAtWar.Battle.EnemyAi
                     if (entry.Job != job || entry.Grade != grade ||
                         !(orderableNow ? units.CanOrder(entry.Unit) : units.IsOffered(entry.Unit)) ||
                         units.GetPrice(entry.Unit) > spendLimit || units.GetCapacity(entry.Unit) > capacityLimit)
+                    {
                         continue;
+                    }
+
                     int owned = units.GetOwned(entry.Unit);
                     float value = units.GetCombatValue(entry.Unit) / Math.Max(1f, units.GetPrice(entry.Unit));
-                    if (found && !IsBetterEntry(value, owned, bestValue, bestOwned)) continue;
+                    if (found && !IsBetterEntry(value, owned, bestValue, bestOwned))
+                    {
+                        continue;
+                    }
+
                     best = entry;
                     bestOwned = owned;
                     bestValue = value;
                     found = true;
                 }
-                if (found) return true;
+                if (found)
+                {
+                    return true;
+                }
             }
             return false;
         }
@@ -353,18 +451,35 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         public static bool IsBetterEntry(float value, int owned, float bestValue, int bestOwned)
         {
-            if (value > bestValue * (1f + VALUE_TIE_SHARE)) return true;
-            if (value * (1f + VALUE_TIE_SHARE) < bestValue) return false;
+            if (value > bestValue * (1f + VALUE_TIE_SHARE))
+            {
+                return true;
+            }
+
+            if (value * (1f + VALUE_TIE_SHARE) < bestValue)
+            {
+                return false;
+            }
+
             return owned < bestOwned;
         }
 
         /// <summary>A Poor fleet, or a job with no unlocked entry of its own grades (D6), takes its last-resort units.</summary>
         private bool IsLastResortOpen(FleetJob job, FleetBudgetTier tier, IFleetUnitStatus units)
         {
-            if (tier == FleetBudgetTier.Poor) return true;
+            if (tier == FleetBudgetTier.Poor)
+            {
+                return true;
+            }
+
             foreach (FleetJobEntry entry in _entries)
+            {
                 if (entry.Job == job && entry.Grade != FleetJobGrade.LastResort && units.IsUnlocked(entry.Unit))
+                {
                     return false;
+                }
+            }
+
             return true;
         }
 
@@ -378,9 +493,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool lastResortOpen = IsLastResortOpen(job, tier, units);
             int filled = job.IsWing() ? units.GetHangarWings(job) : 0;
             foreach (FleetJobEntry entry in _entries)
+            {
                 if (entry.Job == job && (entry.Grade != FleetJobGrade.LastResort || lastResortOpen ||
                                          !_hasOwnJob.Contains(entry.Unit)))
+                {
                     filled += units.GetOwned(entry.Unit);
+                }
+            }
+
             return filled;
         }
     }

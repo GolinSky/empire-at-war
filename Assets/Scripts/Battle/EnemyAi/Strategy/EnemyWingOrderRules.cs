@@ -11,7 +11,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         public static bool KeepsFight(bool isEngaging, Vector3 wingPosition, Vector3 point, float idleLeash)
         {
-            if (!isEngaging) return false;
+            if (!isEngaging)
+            {
+                return false;
+            }
+
             float x = wingPosition.x - point.x;
             float z = wingPosition.z - point.z;
             return x * x + z * z <= idleLeash * idleLeash;

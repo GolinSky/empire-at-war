@@ -40,7 +40,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 Clear();
                 _target = target;
-                if (target.TryGetFacade(out IStructureKindFacade structure)) _targetKind = structure.Kind;
+                if (target.TryGetFacade(out IStructureKindFacade structure))
+                {
+                    _targetKind = structure.Kind;
+                }
             }
             _candidates.Clear();
             _retained.Clear();
@@ -49,21 +52,32 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 IShipEntity ship = ships[i];
                 _candidates.Add(context.ShipForces[ship]);
-                if (Ships.Contains(ship)) _retained.Add(i);
+                if (Ships.Contains(ship))
+                {
+                    _retained.Add(i);
+                }
             }
             IHealthModelObserver health = target.Health();
             bool ready = _selection.Select(_candidates, context.TargetForces[target], health.ShipClass,
                 health.Hull, health.Shields, EnemyAiDifficultyProfile.Get(context.Snapshot.Difficulty).RequiredAttackRatio,
                 _retained, maximumCount, _selected, _targetKind);
             Ships.Clear();
-            foreach (int index in _selected) Ships.Add(ships[index]);
+            foreach (int index in _selected)
+            {
+                Ships.Add(ships[index]);
+            }
+
             return ready;
         }
 
         public bool IsReady(EnemyStrategicContext context, IReadOnlyList<IShipEntity> body)
         {
             _bodyForce.Clear();
-            foreach (IShipEntity ship in body) _bodyForce.Add(context.ShipForces[ship]);
+            foreach (IShipEntity ship in body)
+            {
+                _bodyForce.Add(context.ShipForces[ship]);
+            }
+
             IHealthModelObserver health = _target.Health();
             return EnemyStrikeRules.IsReady(_bodyForce, context.TargetForces[_target],
                 health.ShipClass, health.Hull, health.Shields,
@@ -87,26 +101,47 @@ namespace EmpireAtWar.Battle.EnemyAi
                 float bestEfficiency = 1f;
                 foreach (IShipEntity ship in body)
                 {
-                    if (ship == strikeAnchor || _screens.Contains(ship)) continue;
+                    if (ship == strikeAnchor || _screens.Contains(ship))
+                    {
+                        continue;
+                    }
+
                     float targetDps = TargetDps(context, ship);
                     foreach (var shipClass in ForceComposition.Classes)
                     {
-                        if (defenders.Hull(shipClass) <= 0f) continue;
+                        if (defenders.Hull(shipClass) <= 0f)
+                        {
+                            continue;
+                        }
+
                         float defenderDps = EffectiveDps(context.ShipForces[ship], shipClass,
                             defenders.Hull(shipClass), defenders.Shields(shipClass));
                         float efficiency = defenderDps / System.Math.Max(targetDps, float.Epsilon);
-                        if (efficiency <= bestEfficiency) continue;
+                        if (efficiency <= bestEfficiency)
+                        {
+                            continue;
+                        }
+
                         best = ship;
                         bestEfficiency = efficiency;
                     }
                 }
-                if (best == null) break;
+                if (best == null)
+                {
+                    break;
+                }
+
                 _screens.Add(best);
                 _screenForce.Add(context.ShipForces[best]);
             }
             // Dedicated counters cannot attack the primary target, but can still engage its defenders.
             foreach (IShipEntity ship in body)
-                if (ship != strikeAnchor && TargetDps(context, ship) == 0f) _screens.Add(ship);
+            {
+                if (ship != strikeAnchor && TargetDps(context, ship) == 0f)
+                {
+                    _screens.Add(ship);
+                }
+            }
         }
 
         public bool IsScreen(IShipEntity ship) => _screens.Contains(ship);

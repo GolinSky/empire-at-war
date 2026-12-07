@@ -49,10 +49,18 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         public void Tick()
         {
-            if (_simulation != null && !_simulation.Setup.UseAbilities) return;
+            if (_simulation != null && !_simulation.Setup.UseAbilities)
+            {
+                return;
+            }
+
             _now += Time.deltaTime;
             _timeLeft -= Time.deltaTime;
-            if (_timeLeft <= 0f) StartDecision();
+            if (_timeLeft <= 0f)
+            {
+                StartDecision();
+            }
+
             UseNextCasters();
         }
 
@@ -70,9 +78,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             _casters.Clear();
             _nextCaster = 0;
             foreach (IEntity entity in _entities.Entities)
+            {
                 if (!entity.Status.IsDestroyed && entity.Owner == _owner.Id &&
                     entity.TryGetFacade(out IAbilityCasterFacade caster))
+                {
                     _casters.Add((entity, caster));
+                }
+            }
+
             _decider.Capture();
         }
 

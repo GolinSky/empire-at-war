@@ -32,13 +32,25 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool weak = underAttack && advantage < retreatAdvantage;
             _weakSince = weak ? (_weakSince < 0f ? now : _weakSince) : -1f;
             if (stationLost && !_hadStationLoss || !stationLost && !underAttack && !critical)
+            {
                 _replacementBuilt = false;
+            }
+
             _hadStationLoss = stationLost;
             if (!IsActive && !_replacementBuilt)
             {
-                if (stationLost && !_replacementBuilt) Enter("stationLost");
-                else if (critical) Enter("critical");
-                else if (weak && now - _weakSince >= WEAK_SECONDS) Enter("fleetWeak");
+                if (stationLost && !_replacementBuilt)
+                {
+                    Enter("stationLost");
+                }
+                else if (critical)
+                {
+                    Enter("critical");
+                }
+                else if (weak && now - _weakSince >= WEAK_SECONDS)
+                {
+                    Enter("fleetWeak");
+                }
             }
             bool recovered = !stationLost && advantage >= 1f && !underAttack && !critical;
             _recoveredSince = IsActive && recovered

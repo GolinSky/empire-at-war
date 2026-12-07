@@ -77,9 +77,15 @@ namespace EmpireAtWar.Battle.EnemyAi
                 // The straight line to the facility passes a hostile-held center: go round it first.
                 var movers = new List<GameEntity>();
                 foreach (IShipEntity ship in _memory.Body)
+                {
                     movers.Add(context.Receivers[ship]);
+                }
+
                 using (ShipOrderTelemetry.Detail("path=captureRoute"))
+                {
                     _cohesion.IssueTransit(context, movers, context.CaptureTarget);
+                }
+
                 _memory.ActionReason = "Route around the hostile-held center before attacking the blocking structure.";
                 FinishCaptureAssignments(context, anchor, count);
                 return;
@@ -92,9 +98,15 @@ namespace EmpireAtWar.Battle.EnemyAi
                     GameEntity receiver = context.Receivers[ship];
                     if (!sameTarget || !_memory.AssignedShips.Contains(ship) || ship.CurrentOrder != UnitOrderType.Attack ||
                         receiver.GetFacade<IUnitOrderObserverFacade>().AttackTarget != facility)
+                    {
                         attackers.Add(receiver);
+                    }
                 }
-                if (attackers.Count > 0) _unitOrderService.IssueAttack(attackers, facility);
+                if (attackers.Count > 0)
+                {
+                    _unitOrderService.IssueAttack(attackers, facility);
+                }
+
                 _memory.ActionReason = "Destroy the hostile mine or satellite before capturing the site.";
                 FinishCaptureAssignments(context, anchor, count);
                 return;
@@ -110,7 +122,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                 Vector3 fromPad = anchor.WorldPosition - _captureTarget;
                 fromPad.y = 0f;
                 if (fromPad.sqrMagnitude > Mathf.Epsilon)
+                {
                     approachPoint = _captureTarget + fromPad.normalized * radius * PAD_ENTRY_FRACTION;
+                }
             }
             int escortIndex = 0;
             GameEntity prey = context.ZoneStrikecraftTarget;
@@ -123,8 +137,13 @@ namespace EmpireAtWar.Battle.EnemyAi
                 {
                     if (ship.CurrentOrder != UnitOrderType.Attack ||
                         receiver.GetFacade<IUnitOrderObserverFacade>().AttackTarget != prey)
+                    {
                         using (ShipOrderTelemetry.Detail("path=zoneHunt"))
+                        {
                             _unitOrderService.IssueAttack(new[] { receiver }, prey);
+                        }
+                    }
+
                     _memory.CaptureEscortPoints.Remove(ship);
                     continue;
                 }
@@ -147,8 +166,13 @@ namespace EmpireAtWar.Battle.EnemyAi
                          ship.CurrentOrder == UnitOrderType.None && (ship.WorldPosition - point).sqrMagnitude <=
                          ship.NavigationRadius * ship.NavigationRadius);
                     if (!retain)
+                    {
                         using (ShipOrderTelemetry.Detail("path=captureEscort"))
+                        {
                             _unitOrderService.IssueAttackMove(new[] { context.Receivers[ship] }, point);
+                        }
+                    }
+
                     _memory.CaptureEscortPoints[ship] = point;
                     continue;
                 }
@@ -162,7 +186,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                     approach = (distance, now);
                     _memory.CaptureApproaches[ship] = approach;
                 }
-                if (distance <= radius) _memory.CaptureEntered.Add(ship);
+                if (distance <= radius)
+                {
+                    _memory.CaptureEntered.Add(ship);
+                }
+
                 float leash = Math.Max(FleetCohesion.RADIUS, radius + ship.NavigationRadius * 2f);
                 bool diverted = distance > approach.Distance + leash;
                 // Only a ship that never reached the circle is stalled; one that arrived and went out to fight is
@@ -174,8 +202,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                     // Stay in combat posture: an attack-move to the circle edge, never a Move that ignores hostiles.
                     Vector3 edgeDirection = offset.sqrMagnitude > Mathf.Epsilon ? offset.normalized : Vector3.right;
                     using (ShipOrderTelemetry.Detail("path=captureEdge"))
+                    {
                         _unitOrderService.IssueAttackMove(new[] { context.Receivers[ship] },
                             _captureTarget + edgeDirection * radius * CAPTURE_EDGE_FRACTION);
+                    }
+
                     _memory.ActionReason = stalled ? "Capture approach stalled outside the objective; move into the circle." :
                         "Capture diversion exceeded its leash; return to the objective.";
                     continue;
@@ -189,17 +220,30 @@ namespace EmpireAtWar.Battle.EnemyAi
                 bool arrived = ship.CurrentOrder == UnitOrderType.None && distance <= radius;
                 if (sameTarget && !wasEscort && _memory.AssignedShips.Contains(ship) &&
                     (arrived || ship.CurrentOrder == UnitOrderType.AttackMove))
+                {
                     continue;
+                }
+
                 changedPoints.Add(capturePoint);
             }
             foreach (Vector3 point in changedPoints)
+            {
                 using (ShipOrderTelemetry.Detail("path=capture"))
+                {
                     _cohesion.IssueTransit(context, captureGroups[point], point);
+                }
+            }
+
             if (changedPoints.Count > 0)
+            {
                 _memory.ActionReason = sameTarget ? "Recovering idle or newly available ships outside the capture area." :
                     "New capture objective; approach with a bounded combat diversion.";
+            }
             else if (_memory.ActionReason == decision.Reason)
+            {
                 _memory.ActionReason = "Retain capture assignment and active engagement; arrived ships remain in the circle.";
+            }
+
             FinishCaptureAssignments(context, anchor, count);
         }
 

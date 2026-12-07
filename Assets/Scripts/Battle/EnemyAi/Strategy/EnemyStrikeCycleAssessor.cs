@@ -73,9 +73,16 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 ForceComposition defenders = context.TargetForces[target];
                 _groupForce.Clear();
-                foreach (IShipEntity ship in context.Ships) _groupForce.Add(context.ShipForces[ship]);
+                foreach (IShipEntity ship in context.Ships)
+                {
+                    _groupForce.Add(context.ShipForces[ship]);
+                }
+
                 input.GroupAdvantage = CombatMatchup.Advantage(_groupForce, defenders);
-                if (!frozen) SelectStrikers(context, target, defenders);
+                if (!frozen)
+                {
+                    SelectStrikers(context, target, defenders);
+                }
                 // Too few strike ships, or an idle cycle a straight fight rules out: nothing further to rate.
                 bool fewStrikers = _strikers.Count < EnemyStrikeGroupRules.MINIMUM_STRIKERS;
                 if (fewStrikers || !IsActive && input.GroupAdvantage >= _tuning.StraightFightAdvantage)
@@ -103,10 +110,20 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         public void Apply(EnemyStrategicContext context)
         {
-            if (!IsActive) return;
+            if (!IsActive)
+            {
+                return;
+            }
+
             _stateShips.Clear();
             foreach (IShipEntity ship in context.Ships)
-                if (!_strikers.Contains(ship)) _stateShips.Add(ship);
+            {
+                if (!_strikers.Contains(ship))
+                {
+                    _stateShips.Add(ship);
+                }
+            }
+
             context.SetStrikeCycle(Phase, Target, _strikers, SafePoint, _stateShips);
         }
 
@@ -114,7 +131,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool TryTakeLostStriker(out Vector3 point)
         {
             point = _lastSafePoint;
-            if (_lostStrikers == 0) return false;
+            if (_lostStrikers == 0)
+            {
+                return false;
+            }
+
             _lostStrikers--;
             return true;
         }
@@ -123,7 +144,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             PhaseChanged = before != _model.Phase;
             _decisionsInPhase = PhaseChanged ? 1 : _decisionsInPhase + 1;
-            if (IsActive) return;
+            if (IsActive)
+            {
+                return;
+            }
+
             _strikers.Clear();
             _strikerEntities.Clear();
             _lostStrikers = 0;
@@ -137,8 +162,16 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = _strikers.Count - 1; i >= 0; i--)
             {
                 IShipEntity ship = _strikers[i];
-                if (context.Receivers.ContainsKey(ship)) continue;
-                if (IsActive && _strikerEntities[ship].Status.IsDestroyed) _lostStrikers++;
+                if (context.Receivers.ContainsKey(ship))
+                {
+                    continue;
+                }
+
+                if (IsActive && _strikerEntities[ship].Status.IsDestroyed)
+                {
+                    _lostStrikers++;
+                }
+
                 _strikerEntities.Remove(ship);
                 _strikers.RemoveAt(i);
             }
@@ -154,7 +187,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 _candidates.Add(context.ShipForces[ships[i]]);
                 _roles.Add(_situation.GetProfile(context.Receivers[ships[i]]).Roles);
-                if (_strikers.Contains(ships[i])) _retained.Add(i);
+                if (_strikers.Contains(ships[i]))
+                {
+                    _retained.Add(i);
+                }
             }
             IHealthModelObserver health = target.Health();
             _rules.Select(_candidates, _roles, defenders, health.ShipClass, health.Hull, health.Shields,

@@ -63,7 +63,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 ProductionCandidate candidate = candidates[i];
                 if (isEmergency && (float.IsPositiveInfinity(candidate.ArrivalSeconds) ||
-                    !(candidate.ArrivalSeconds <= timeToLossSeconds))) continue;
+                    !(candidate.ArrivalSeconds <= timeToLossSeconds)))
+                {
+                    continue;
+                }
+
                 double score = Score(own, hostile, candidate, baseline, availableCredits, availableCapacity, isEmergency);
                 if (score > bestScore)
                 {
@@ -88,20 +92,29 @@ namespace EmpireAtWar.Battle.EnemyAi
             StrikecraftCovered = StrikecraftClearSeconds(own, hostile) <= STRIKECRAFT_CLEAR_SECONDS;
             double baseline = hostile.IsEmpty ? 0.0 : Math.Log(CombatMatchup.Advantage(own, hostile));
             for (int i = 0; i < candidates.Count; i++)
+            {
                 scores.Add(hostile.IsEmpty ? 0.0
                     : Score(own, hostile, candidates[i], baseline, availableCredits, availableCapacity, false));
+            }
         }
 
         private double Score(ForceComposition own, ForceComposition hostile, ProductionCandidate candidate,
             double baseline, float availableCredits, int availableCapacity, bool isEmergency)
         {
-            if (StrikecraftCovered && candidate.Profile.IsStrikecraftSpecialist()) return 0.0;
+            if (StrikecraftCovered && candidate.Profile.IsStrikecraftSpecialist())
+            {
+                return 0.0;
+            }
+
             _candidateForce.CopyFrom(own);
             _candidateForce.AddNew(candidate.Profile, candidate.IncludeHangar);
             double gain = hostile.IsEmpty
                 ? candidate.Profile.GetCombatValue()
                 : Math.Log(CombatMatchup.Advantage(_candidateForce, hostile)) - baseline;
-            if (gain < MINIMUM_GAIN) return 0.0;
+            if (gain < MINIMUM_GAIN)
+            {
+                return 0.0;
+            }
 
             // Price scarce credits and scarce fleet slots together. A rich, nearly full fleet
             // should replace losses with effective combat power per slot, not cheap hulls.
@@ -120,7 +133,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             float time = 0f;
             foreach (ShipClass target in ForceComposition.Classes)
             {
-                if (!target.IsStrikecraft() || hostile.Hull(target) <= 0f) continue;
+                if (!target.IsStrikecraft() || hostile.Hull(target) <= 0f)
+                {
+                    continue;
+                }
+
                 time += CombatMatchup.TimeToDestroyClass(hostile.Hull(target), hostile.Shields(target),
                     own.HullDps(target), own.ShieldDps(target), own.PiercingDps(target),
                     hostile.ShieldRegenPerUnit(target), hostile.HullRepairPerUnit(target));

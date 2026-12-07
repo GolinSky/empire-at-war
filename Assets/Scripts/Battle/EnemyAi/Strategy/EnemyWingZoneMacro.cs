@@ -44,11 +44,21 @@ namespace EmpireAtWar.Battle.EnemyAi
             int escortsWanted, bool hostileSquadronsInZone, bool captureLeft)
         {
             if (wingClass == ShipClass.Bomber)
+            {
                 return bombersStrike ? EnemyWingZoneJob.Strike : EnemyWingZoneJob.BomberHold;
+            }
             // Capture first, then engage: while the zone has a site to take, hostile squadrons are the corvettes' job.
             bool hunts = hostileSquadronsInZone && !captureLeft;
-            if (wingClass == ShipClass.Interceptor && hunts) return EnemyWingZoneJob.HuntSquadrons;
-            if (escortsGiven < escortsWanted) return EnemyWingZoneJob.EscortBombers;
+            if (wingClass == ShipClass.Interceptor && hunts)
+            {
+                return EnemyWingZoneJob.HuntSquadrons;
+            }
+
+            if (escortsGiven < escortsWanted)
+            {
+                return EnemyWingZoneJob.EscortBombers;
+            }
+
             return hunts ? EnemyWingZoneJob.HuntSquadrons : EnemyWingZoneJob.Capture;
         }
 
@@ -66,7 +76,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         public static int CompareStrikeTargets(bool firstIsMine, float firstFighterDps, float firstDistance,
             bool secondIsMine, float secondFighterDps, float secondDistance)
         {
-            if (firstIsMine != secondIsMine) return firstIsMine ? 1 : -1;
+            if (firstIsMine != secondIsMine)
+            {
+                return firstIsMine ? 1 : -1;
+            }
+
             int byFighterDamage = secondFighterDps.CompareTo(firstFighterDps);
             return byFighterDamage != 0 ? byFighterDamage : firstDistance.CompareTo(secondDistance);
         }
@@ -75,7 +89,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         public static int CompareHuntTargets(bool firstAttacksOwnSquadron, float firstDistance,
             bool secondAttacksOwnSquadron, float secondDistance)
         {
-            if (firstAttacksOwnSquadron != secondAttacksOwnSquadron) return firstAttacksOwnSquadron ? -1 : 1;
+            if (firstAttacksOwnSquadron != secondAttacksOwnSquadron)
+            {
+                return firstAttacksOwnSquadron ? -1 : 1;
+            }
+
             return firstDistance.CompareTo(secondDistance);
         }
     }

@@ -32,13 +32,19 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>Remembers a hostile ship near the group while a fight runs, so its death counts for this group.</summary>
         public void TrackHostile(long entityId, TeamId team, float value)
         {
-            if (IsActive) _hostiles[entityId] = (team, value);
+            if (IsActive)
+            {
+                _hostiles[entityId] = (team, value);
+            }
         }
 
         /// <summary>One of the group's ships was lost; it counts only inside a fight.</summary>
         public void RecordOwnLoss(float value, float now)
         {
-            if (IsActive) _ledgers(_team).RecordLoss(true, value, now);
+            if (IsActive)
+            {
+                _ledgers(_team).RecordLoss(true, value, now);
+            }
         }
 
         /// <summary>
@@ -62,7 +68,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _lastContact = now;
                 return;
             }
-            if (!IsActive || now - _lastContact < FIGHT_END_SECONDS) return;
+            if (!IsActive || now - _lastContact < FIGHT_END_SECONDS)
+            {
+                return;
+            }
+
             IsActive = false;
             _hostiles.Clear();
         }
@@ -72,11 +82,18 @@ namespace EmpireAtWar.Battle.EnemyAi
             _resolved.Clear();
             foreach (KeyValuePair<long, (TeamId Team, float Value)> hostile in _hostiles)
             {
-                if (!isDestroyed(hostile.Key)) continue;
+                if (!isDestroyed(hostile.Key))
+                {
+                    continue;
+                }
+
                 _ledgers(hostile.Value.Team).RecordLoss(false, hostile.Value.Value, now);
                 _resolved.Add(hostile.Key);
             }
-            foreach (long id in _resolved) _hostiles.Remove(id);
+            foreach (long id in _resolved)
+            {
+                _hostiles.Remove(id);
+            }
         }
     }
 }

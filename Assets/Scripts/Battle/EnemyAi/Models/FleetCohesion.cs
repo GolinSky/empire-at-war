@@ -26,7 +26,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < positions.Count; i++)
             {
                 int neighbours = CountNeighbours(positions, hullRadii, i, radius);
-                if (neighbours <= bestNeighbours) continue;
+                if (neighbours <= bestNeighbours)
+                {
+                    continue;
+                }
+
                 bestNeighbours = neighbours;
                 anchor = i;
             }
@@ -46,7 +50,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             float radius, int heldIndex)
         {
             int best = FindAnchor(positions, hullRadii, radius);
-            if (heldIndex < 0 || heldIndex >= positions.Count || heldIndex == best) return best;
+            if (heldIndex < 0 || heldIndex >= positions.Count || heldIndex == best)
+            {
+                return best;
+            }
+
             return CountNeighbours(positions, hullRadii, best, radius) >=
                    CountNeighbours(positions, hullRadii, heldIndex, radius) + ANCHOR_SWITCH_MARGIN ? best : heldIndex;
         }
@@ -56,8 +64,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             int neighbours = 0;
             for (int j = 0; j < positions.Count; j++)
+            {
                 if (index != j && IsWithin(positions[index], hullRadii[index], positions[j], hullRadii[j], radius))
+                {
                     neighbours++;
+                }
+            }
+
             return neighbours;
         }
 
@@ -65,11 +78,20 @@ namespace EmpireAtWar.Battle.EnemyAi
         public static bool IsTogether(IReadOnlyList<FormationPoint> positions, IReadOnlyList<float> hullRadii,
             float radius)
         {
-            if (positions.Count == 0) return true;
+            if (positions.Count == 0)
+            {
+                return true;
+            }
+
             int anchor = FindAnchor(positions, hullRadii, radius);
             for (int i = 0; i < positions.Count; i++)
+            {
                 if (!IsInBody(positions[anchor], hullRadii[anchor], positions[i], hullRadii[i], radius, false))
+                {
                     return false;
+                }
+            }
+
             return true;
         }
 

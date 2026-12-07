@@ -194,11 +194,19 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool allowOffense = true, float now = float.NaN, bool commit = true)
         {
             if (snapshot.OwnShipCount < 0)
+            {
                 throw new ArgumentOutOfRangeException(nameof(snapshot.OwnShipCount));
+            }
+
             if (snapshot.EnemyShipCount < 0)
+            {
                 throw new ArgumentOutOfRangeException(nameof(snapshot.EnemyShipCount));
+            }
+
             if (snapshot.OwnedCapturableZoneCount < 0)
+            {
                 throw new ArgumentOutOfRangeException(nameof(snapshot.OwnedCapturableZoneCount));
+            }
 
             EnemyStrategicState previousState = _lastState;
             bool hadState = _hasLastState;
@@ -223,32 +231,69 @@ namespace EmpireAtWar.Battle.EnemyAi
                 bool mustSpendOffense = snapshot.MustSpend && rule.State is EnemyStrategicState.AssaultBase or
                     EnemyStrategicState.HuntFleet or EnemyStrategicState.RaidStructures or EnemyStrategicState.CaptureZone;
                 // G3: a must-spend fleet skips the strength gates of offense and the idle states.
-                if (snapshot.MustSpend && rule.State is EnemyStrategicState.Hold or EnemyStrategicState.GuardSite) continue;
-                if (assaultRetryWait && rule.State == EnemyStrategicState.AssaultBase) continue;
+                if (snapshot.MustSpend && rule.State is EnemyStrategicState.Hold or EnemyStrategicState.GuardSite)
+                {
+                    continue;
+                }
+
+                if (assaultRetryWait && rule.State == EnemyStrategicState.AssaultBase)
+                {
+                    continue;
+                }
+
                 if (!mustSpendOffense && (rule.State == EnemyStrategicState.AssaultBase && !snapshot.CanAssaultBase ||
-                    rule.State == EnemyStrategicState.HuntFleet && !snapshot.CanHuntFleet)) continue;
+                    rule.State == EnemyStrategicState.HuntFleet && !snapshot.CanHuntFleet))
+                {
+                    continue;
+                }
+
                 if (snapshot.HasSecuredCenter && snapshot.HasCaptureTarget &&
-                    rule.State == EnemyStrategicState.RaidStructures) continue;
+                    rule.State == EnemyStrategicState.RaidStructures)
+                {
+                    continue;
+                }
+
                 if (!allowOffense && !snapshot.MustSpend && (rule.State == EnemyStrategicState.HuntFleet ||
-                    rule.State == EnemyStrategicState.AssaultBase || rule.State == EnemyStrategicState.RaidStructures)) continue;
+                    rule.State == EnemyStrategicState.AssaultBase || rule.State == EnemyStrategicState.RaidStructures))
+                {
+                    continue;
+                }
+
                 if (captureDetachment &&
                     rule.State != EnemyStrategicState.CaptureZone &&
                     rule.State != EnemyStrategicState.EngageLocal &&
                     rule.State != EnemyStrategicState.GuardSite &&
                     rule.State != EnemyStrategicState.RebuildFleet &&
-                    rule.State != EnemyStrategicState.Hold) continue;
+                    rule.State != EnemyStrategicState.Hold)
+                {
+                    continue;
+                }
                 // W48: outside the opening a fleet below the retreat line gathers instead of capturing or raiding.
                 if (!mustSpendOffense && snapshot.IsLateGame && snapshot.FleetAdvantage < profile.RetreatAdvantage &&
-                    rule.State is EnemyStrategicState.CaptureZone or EnemyStrategicState.RaidStructures) continue;
+                    rule.State is EnemyStrategicState.CaptureZone or EnemyStrategicState.RaidStructures)
+                {
+                    continue;
+                }
+
                 if (!mustSpendOffense && rule.State == EnemyStrategicState.CaptureZone &&
                     (!_hasLastState || _lastState != EnemyStrategicState.CaptureZone) && snapshot.HasLocalThreat &&
-                    snapshot.LocalAdvantage < profile.RetreatAdvantage * CAPTURE_LOCAL_MARGIN) continue;
+                    snapshot.LocalAdvantage < profile.RetreatAdvantage * CAPTURE_LOCAL_MARGIN)
+                {
+                    continue;
+                }
+
                 float score = rule.Score(snapshot, profile) * PhaseScale(rule.State, snapshot);
                 if (_hasLastState && (rule.State == _lastState || _lastState == EnemyStrategicState.Consolidate &&
                         rule.State == EnemyStrategicState.GuardSite))
+                {
                     lastStateScore = Math.Max(lastStateScore, score);
+                }
+
                 if (score > 0f && _hasLastState && rule.State == _lastState)
+                {
                     score += HYSTERESIS;
+                }
+
                 if (rule.State == EnemyStrategicState.HuntFleet && score > bestHuntScore)
                 {
                     bestHunt = rule;
@@ -260,7 +305,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                     best = rule;
                     bestScore = score;
                 }
-                else runnerUp = Math.Max(runnerUp, score);
+                else
+                {
+                    runnerUp = Math.Max(runnerUp, score);
+                }
             }
 
             // S2: against the enemy fleet, a fleet away from its station is hunted first; the station is assaulted when
@@ -278,7 +326,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyStrategicState state = best.State;
             string reason = best.Reason;
             if (state == EnemyStrategicState.AssaultBase && snapshot.JoinsAllyAssault)
+            {
                 reason = "Joining an allied assault.";
+            }
+
             if (state == EnemyStrategicState.GuardSite && snapshot.HasSecuredCenter && !snapshot.MustSpend)
             {
                 state = EnemyStrategicState.Consolidate;
@@ -296,7 +347,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 snapshot.StrikePhase == EnemyStrikePhase.Idle && !snapshot.MustSpend;
             if ((disengage || losingFight) && _hasLastState && _lastState == EnemyStrategicState.AssaultBase &&
                 !float.IsNaN(now))
+            {
                 _assaultFailedAt = now;
+            }
+
             if (disengage)
             {
                 // Pull back only as far as the gathering point; the state hold below stops a flip back.
@@ -315,11 +369,15 @@ namespace EmpireAtWar.Battle.EnemyAi
                 state = EnemyStrategicState.EngageLocal;
                 reason = "Hostiles near the fleet outmatch it; focus fire and fight in place.";
                 if (snapshot.LocalAdvantage <= profile.RetreatAdvantage * URGENT_LOCAL_DISADVANTAGE_SCALE)
+                {
                     Bypass = "standAndFight";
+                }
             }
             if (Bypass == "none" && state == EnemyStrategicState.DefendBase &&
                 snapshot.HasStationPressure && (!_hasLastState || _lastState != EnemyStrategicState.DefendBase))
+            {
                 Bypass = "defend";
+            }
             // W49: a retreat runs until the group reaches its gathering point; only urgent switches stop it.
             bool retreatLatched = Bypass == "none" && _hasLastState && _lastState == EnemyStrategicState.RetreatValue &&
                 state != EnemyStrategicState.RetreatValue && !snapshot.HasReachedRetreatPoint && snapshot.OwnShipCount > 0 &&
@@ -358,7 +416,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             _holdEpisode = held;
             if (!_hasLastState || _lastState != state)
+            {
                 _stateStartedAt = float.IsNaN(now) ? 0f : now;
+            }
+
             _hadBase = snapshot.HasOwnBase;
             _lastState = state;
             _hasLastState = true;
@@ -393,7 +454,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             // Review 2026-12-06: IsLateGame was never true in the 45-min runs (0 of ~1,800 decisions); it means station
             // pressure, not a phase. The real phase: IsLatePhase.
-            if (!snapshot.IsLatePhase || snapshot.IsEndGame || snapshot.MustSpend) return 1f;
+            if (!snapshot.IsLatePhase || snapshot.IsEndGame || snapshot.MustSpend)
+            {
+                return 1f;
+            }
+
             return state switch
             {
                 EnemyStrategicState.CaptureZone when !snapshot.HasThreatenedSite => LATE_CAPTURE_SCALE,
@@ -433,10 +498,16 @@ namespace EmpireAtWar.Battle.EnemyAi
             // G3: the whole fleet goes.
             if (snapshot.MustSpend && state is EnemyStrategicState.HuntFleet or EnemyStrategicState.AssaultBase or
                     EnemyStrategicState.RaidStructures or EnemyStrategicState.CaptureZone)
+            {
                 return ownShipCount;
+            }
+
             if (state == EnemyStrategicState.DefendBase)
             {
-                if (snapshot.IsStationCritical) return ownShipCount;
+                if (snapshot.IsStationCritical)
+                {
+                    return ownShipCount;
+                }
                 // A raid is answered with a detachment sized to it; the rest keeps its fight.
                 float share = Math.Min(1f, Math.Max(MIN_DEFENSE_SHARE, snapshot.BaseThreatRatio * DEFENSE_MARGIN));
                 return Math.Max(1, Math.Min(ownShipCount, (int)Math.Ceiling(ownShipCount * (decimal)share)));
@@ -447,16 +518,32 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return 0;
             }
 
-            if (state is EnemyStrategicState.GuardSite or EnemyStrategicState.Consolidate) return ownShipCount;
+            if (state is EnemyStrategicState.GuardSite or EnemyStrategicState.Consolidate)
+            {
+                return ownShipCount;
+            }
             // S4: the end game sends the whole fleet against the base.
-            if (state == EnemyStrategicState.AssaultBase && snapshot.IsEndGame) return ownShipCount;
-            if (state == EnemyStrategicState.RaidStructures && snapshot.HasSecuredCenter) return 2;
+            if (state == EnemyStrategicState.AssaultBase && snapshot.IsEndGame)
+            {
+                return ownShipCount;
+            }
+
+            if (state == EnemyStrategicState.RaidStructures && snapshot.HasSecuredCenter)
+            {
+                return 2;
+            }
+
             if (state == EnemyStrategicState.AssaultBase && snapshot.HasSecuredCenter)
+            {
                 return Math.Min(ownShipCount, Math.Max(EnemyFactionModel.MINIMUM_ASSAULT_CAPITALS, ownShipCount - 1));
+            }
 
             int maxCommitment = ownShipCount;
             if (ownShipCount >= 3 && state is EnemyStrategicState.AssaultBase or EnemyStrategicState.HuntFleet)
+            {
                 maxCommitment--;
+            }
+
             return Math.Max(1, Math.Min(maxCommitment,
                 (int)Math.Ceiling(ownShipCount * (decimal)profile.CommittedFleetRatio)));
         }

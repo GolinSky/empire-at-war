@@ -168,16 +168,27 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (isGone(Ships[i].EntityId))
                 {
-                    if (live != null) continue;
+                    if (live != null)
+                    {
+                        continue;
+                    }
+
                     live = new List<IShipEntity>(Ships.Count);
-                    for (int j = 0; j < i; j++) live.Add(Ships[j]);
+                    for (int j = 0; j < i; j++)
+                    {
+                        live.Add(Ships[j]);
+                    }
                 }
                 else if (live != null)
                 {
                     live.Add(Ships[i]);
                 }
             }
-            if (live != null) Ships = live;
+            if (live != null)
+            {
+                Ships = live;
+            }
+
             StrikeTarget = Live(StrikeTarget, isGone);
             EnemyFleetTarget = Live(EnemyFleetTarget, isGone);
             EnemyBaseTarget = Live(EnemyBaseTarget, isGone);

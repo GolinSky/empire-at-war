@@ -102,7 +102,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         internal float GetShipReserve(bool hasShipOption, FactionData shipChoice, float lastShipLossAt)
         {
-            if (!hasShipOption) return 0f;
+            if (!hasShipOption)
+            {
+                return 0f;
+            }
+
             bool fits = _rules.FitsRemainingCapacity(shipChoice);
             bool fighting = !fits && IsFleetFighting(lastShipLossAt);
             return EnemyPurchaseMath.SelectShipReserve(shipChoice.Price, fits, fighting,
@@ -126,7 +130,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             // Counters answer what the team has seen of the enemy, not the whole hidden map; an armada that threatens a
             // team asset and outmatches the fleet is answered alone, so new ships are bought to beat it.
             if (!_stateProvider.TryCopyOutmatchingArmada(_hostileForce))
+            {
                 _forceBuilder.BuildKnown(_hostileForce, _intel, BattleClock.CurrentElapsed, sighting => true);
+            }
             // A fleet that dies fast with no station pressure buys like a critical station: what arrives in time.
             bool fleetEmergency = _stateProvider.TryGetFleetEmergency(out float fleetTimeToLoss, out _);
             bool emergency = _stationPressure.IsStationCritical || fleetEmergency;
@@ -134,7 +140,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 ? Math.Min(_stationPressure.EstimatedTimeToLossSeconds, fleetTimeToLoss)
                 : _stationPressure.EstimatedTimeToLossSeconds;
             if (_hostileForce.IsEmpty && !emergency)
+            {
                 return false;
+            }
+
             _forceBuilder.Build(_ownForce, entity => entity.Owner == self, _liveUnitCounts);
             _candidates.Clear();
             _candidateIds.Clear();
@@ -209,10 +218,17 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return;
             }
 
-            if (requireAffordable && !_rules.IsAffordable(data)) return;
+            if (requireAffordable && !_rules.IsAffordable(data))
+            {
+                return;
+            }
+
             if (_stationPressure.IsStationCritical && (!_rules.IsAffordable(data) ||
                 // A defender for a falling station must land now: it needs live fleet room, not reserve room.
-                _unitLimitModel.DeployedUnitCapacity + data.UnitCapacity > _reinforcementData.MaxUnitCapacity)) return;
+                _unitLimitModel.DeployedUnitCapacity + data.UnitCapacity > _reinforcementData.MaxUnitCapacity))
+            {
+                return;
+            }
 
             _candidates.Add(new ProductionCandidate(_profileCatalog.Get(unitTypeId), data.Price,
                 Math.Max(reservedCount, liveCount), hasSquadronRoom, data.UnitCapacity,
@@ -255,9 +271,14 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
 
                 if (requireAffordable && (!_rules.IsAffordable(option.Value) || !_rules.FitsRemainingCapacity(option.Value)))
+                {
                     continue;
+                }
+
                 if (capitalOnly && !_factionModel.IsAssaultCapital(option.Key, _profileCatalog.Get(unitType).ShipClass))
+                {
                     continue;
+                }
 
                 int reservedCount = _unitLimitModel.GetReservedCount<ShipUnitRequest>(
                     option.Key.ToString());
@@ -276,9 +297,17 @@ namespace EmpireAtWar.Battle.EnemyAi
                     fits);
                 if (_stationPressure.IsStationCritical)
                 {
-                    if (combatValuePerCredit <= 0f) continue;
+                    if (combatValuePerCredit <= 0f)
+                    {
+                        continue;
+                    }
+
                     float arrival = GetArrivalSeconds(unitType, option.Value);
-                    if (float.IsPositiveInfinity(arrival)) continue;
+                    if (float.IsPositiveInfinity(arrival))
+                    {
+                        continue;
+                    }
+
                     if (!(arrival <= _stationPressure.EstimatedTimeToLossSeconds))
                     {
                         if (arrival < lateArrival)
@@ -310,10 +339,16 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             if (_stationPressure.IsStationCritical)
             {
-                if (TrySelectCriticalShip(out selected)) return true;
+                if (TrySelectCriticalShip(out selected))
+                {
+                    return true;
+                }
                 // 2026-11-29 F4: nothing arrives before the estimated loss → the quickest paid defender still goes when
                 // asked; a late ship beats a lost station with the money banked (23k unspent while a Rebel station fell).
-                if (!allowLateDefender || !requireAffordable || float.IsPositiveInfinity(lateArrival)) return false;
+                if (!allowLateDefender || !requireAffordable || float.IsPositiveInfinity(lateArrival))
+                {
+                    return false;
+                }
                 // Battle 20261207_125225: 12 late defenders (38–56 s away, station lost in 0.5–34 s) each died alone
                 // against 25–40 attackers. Against a 3× stronger siege the money waits for a massed wave.
                 if (_stationPressure.DefenseAdvantage < LATE_DEFENDER_MIN_ADVANTAGE)
@@ -331,7 +366,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             // At the unit cap with money for the dearest candidate, a freed slot goes to the best value per slot (W34 b).
             if (found && capacityBlocked && bestSlotValue > 0f && _economyModel.Money >= dearest)
+            {
                 selected = bestPerSlot;
+            }
+
             return found;
         }
 
@@ -349,10 +387,17 @@ namespace EmpireAtWar.Battle.EnemyAi
                 // A unique type (hero, dreadnought) already queued or alive cannot be bought as a defender.
                 if (!_rules.IsAvailable(option.Value) || !_rules.FitsRemainingCapacity(option.Value) ||
                     !_rules.IsShipClassAllowed(unitType) || _profileCatalog.Get(unitType).GetCombatValue() <= 0f ||
-                    !_rules.CanReserve<ShipUnitRequest>(option.Key.ToString(), option.Value, true)) continue;
+                    !_rules.CanReserve<ShipUnitRequest>(option.Key.ToString(), option.Value, true))
+                {
+                    continue;
+                }
+
                 float arrival = GetArrivalSeconds(unitType, option.Value);
                 quickestUnpaid = Math.Min(quickestUnpaid, arrival);
-                if (_rules.IsAffordable(option.Value)) quickest = Math.Min(quickest, arrival);
+                if (_rules.IsAffordable(option.Value))
+                {
+                    quickest = Math.Min(quickest, arrival);
+                }
             }
             return float.IsPositiveInfinity(quickest) ? quickestUnpaid : quickest;
         }
@@ -365,7 +410,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 UnitTypeId unitType = UnitTypeId.Ship(option.Key);
                 if (_rules.IsAvailable(option.Value) && _rules.IsShipClassAllowed(unitType) &&
                     _rules.FitsRemainingCapacity(option.Value) &&
-                    _rules.CanReserve<ShipUnitRequest>(option.Key.ToString(), option.Value, true)) return true;
+                    _rules.CanReserve<ShipUnitRequest>(option.Key.ToString(), option.Value, true))
+                {
+                    return true;
+                }
             }
             return false;
         }
@@ -421,7 +469,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (!option.Value.IsHero || !_rules.IsAvailable(option.Value) || !_rules.IsAffordable(option.Value) ||
                     !_rules.FitsRemainingCapacity(option.Value) || !_rules.IsShipClassAllowed(UnitTypeId.Ship(option.Key)) ||
-                    !_rules.CanReserve<ShipUnitRequest>(option.Key.ToString(), option.Value)) continue;
+                    !_rules.CanReserve<ShipUnitRequest>(option.Key.ToString(), option.Value))
+                {
+                    continue;
+                }
+
                 selected = option;
                 return true;
             }
@@ -448,7 +500,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             int largestOwn = _rules.GetLargestOwnCapacity();
             int free = _rules.PurchaseCapacityLimit - _unitLimitModel.CurrentUnitCapacity;
-            if (EnemyPurchaseMath.FitsAfterOneLoss(shipChoice.UnitCapacity, free, largestOwn)) return shipChoice.Price;
+            if (EnemyPurchaseMath.FitsAfterOneLoss(shipChoice.UnitCapacity, free, largestOwn))
+            {
+                return shipChoice.Price;
+            }
+
             int dearest = 0;
             foreach (KeyValuePair<ShipType, FactionData> option in _factionModel.ShipFactionData)
             {
@@ -457,7 +513,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                     _rules.IsAvailable(option.Value) &&
                     _rules.IsShipClassAllowed(unitType) && IsShipTierAllowed(option.Value, unitType) &&
                     _rules.CanReserve<ShipUnitRequest>(option.Key.ToString(), option.Value, true))
+                {
                     dearest = Math.Max(dearest, option.Value.Price);
+                }
             }
             return dearest;
         }
@@ -470,24 +528,44 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool TrySelectCriticalShip(out KeyValuePair<ShipType, FactionData> selected)
         {
             selected = default;
-            if (_criticalShips.Count == 0) return false;
+            if (_criticalShips.Count == 0)
+            {
+                return false;
+            }
+
             int floor = GetShipTierFloor();
             bool anyInSpan = false;
             foreach (var candidate in _criticalShips)
+            {
                 anyInSpan |= candidate.Option.Value.AvailableLevel >= floor;
+            }
+
             int dearest = 0;
             foreach (var candidate in _criticalShips)
+            {
                 if (!anyInSpan || candidate.Option.Value.AvailableLevel >= floor)
+                {
                     dearest = Math.Max(dearest, candidate.Option.Value.Price);
+                }
+            }
+
             bool bySlot = _economyModel.Money >= dearest;
             float best = float.MaxValue;
             bool found = false;
             foreach (var candidate in _criticalShips)
             {
-                if (anyInSpan && candidate.Option.Value.AvailableLevel < floor) continue;
+                if (anyInSpan && candidate.Option.Value.AvailableLevel < floor)
+                {
+                    continue;
+                }
+
                 float priority = bySlot ? -candidate.PerSlot : Math.Max(1f, candidate.Arrival) / candidate.PerCredit;
                 if (found && (priority > best || priority == best &&
-                        candidate.Option.Value.Price >= selected.Value.Price)) continue;
+                        candidate.Option.Value.Price >= selected.Value.Price))
+                {
+                    continue;
+                }
+
                 selected = candidate.Option;
                 best = priority;
                 found = true;
@@ -505,7 +583,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (KeyValuePair<ShipType, FactionData> option in _factionModel.ShipFactionData)
             {
                 if (IsLevel1Corvette(option.Value, UnitTypeId.Ship(option.Key)))
+                {
                     count += _unitLimitModel.GetReservedCount<ShipUnitRequest>(option.Key.ToString());
+                }
             }
             return count;
         }
@@ -521,10 +601,17 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool IsShipTierAllowed(FactionData data, UnitTypeId id)
         {
             if (IsLevel1Corvette(data, id))
+            {
                 return _factionModel.CurrentLevel == 1 &&
                     BattleClock.CurrentElapsed >= EnemyProductionStrategy.OPENING_NO_CORVETTE_SECONDS &&
                     CountReservedLevel1Corvettes() < MAX_LEVEL1_CORVETTES;
-            if (_stationPressure.IsStationCritical) return true;
+            }
+
+            if (_stationPressure.IsStationCritical)
+            {
+                return true;
+            }
+
             int floor = GetShipTierFloor();
             return data.AvailableLevel >= floor || GetValuePerCredit(id, data) > GetBestSpanValuePerCredit(floor);
         }
@@ -536,8 +623,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             float best = 0f;
             foreach (KeyValuePair<ShipType, FactionData> option in _factionModel.ShipFactionData)
+            {
                 if (option.Value.AvailableLevel >= floor && _rules.IsAvailable(option.Value))
+                {
                     best = Math.Max(best, GetValuePerCredit(UnitTypeId.Ship(option.Key), option.Value));
+                }
+            }
+
             return best;
         }
 
@@ -546,9 +638,16 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             int level = _factionModel.CurrentLevel;
             for (int floor = level - SHIP_TIER_SPAN; floor > 1; floor--)
+            {
                 foreach (KeyValuePair<ShipType, FactionData> option in _factionModel.ShipFactionData)
+                {
                     if (option.Value.AvailableLevel >= floor && option.Value.AvailableLevel <= level)
+                    {
                         return floor;
+                    }
+                }
+            }
+
             return 1;
         }
 
@@ -560,7 +659,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool HasLiveShips()
         {
             foreach (KeyValuePair<UnitTypeId, int> pair in _liveUnitCounts)
-                if (pair.Key.IsShip && pair.Value > 0) return true;
+            {
+                if (pair.Key.IsShip && pair.Value > 0)
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
     }

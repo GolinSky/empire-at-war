@@ -54,15 +54,31 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool IsObjectiveSafe(long unitId, Vector3 origin, Vector3 destination, float clearance, bool ship,
             bool raiding = false)
         {
-            if (!raiding && _areas.IsBlocked(_owner.Id, destination)) return false;
+            if (!raiding && _areas.IsBlocked(_owner.Id, destination))
+            {
+                return false;
+            }
+
             if (ship && (!_navigation.IsPositionClear(destination, clearance, includeReservations: false) ||
-                !_navigation.IsReachable(origin, destination, clearance, ShipHullSpan.Unbounded, _map.SizeRange))) return false;
+                !_navigation.IsReachable(origin, destination, clearance, ShipHullSpan.Unbounded, _map.SizeRange)))
+            {
+                return false;
+            }
+
             _forces.BuildKnown(_threatForce, _intel, BattleClock.CurrentElapsed, sighting =>
             {
-                if (!_players.IsHostile(_owner.Id, sighting.Owner)) return false;
+                if (!_players.IsHostile(_owner.Id, sighting.Owner))
+                {
+                    return false;
+                }
+
                 float reach = UNKNOWN_REACH;
                 if (_entities.TryGetEntity(sighting.EntityId, out IEntity entity) &&
-                    entity.TryGetFacade(out IUnitCombatObserverFacade combat)) reach = combat.WeaponRange;
+                    entity.TryGetFacade(out IUnitCombatObserverFacade combat))
+                {
+                    reach = combat.WeaponRange;
+                }
+
                 return DistanceToSegment(ToVector(sighting.Position), origin, destination) < reach + REACH_MARGIN;
             });
             if (!_threatForce.IsEmpty)
@@ -70,25 +86,46 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _ownForce.Clear();
                 _forces.AddUnit(_ownForce, _entities.GetEntity(unitId));
                 if (CombatMatchup.Advantage(_ownForce, _threatForce) <=
-                    EnemyAiDifficultyProfile.Get(_owner.Difficulty).RetreatAdvantage) return false;
+                    EnemyAiDifficultyProfile.Get(_owner.Difficulty).RetreatAdvantage)
+                {
+                    return false;
+                }
             }
             foreach (EnemyPatrolPoint point in _memory.Entries)
             {
-                if (!point.Id.StartsWith("structure:")) continue;
+                if (!point.Id.StartsWith("structure:"))
+                {
+                    continue;
+                }
+
                 long id = long.Parse(point.Id.Substring("structure:".Length));
-                if (raiding && _intel.TryGetMine(id, out _)) continue;
+                if (raiding && _intel.TryGetMine(id, out _))
+                {
+                    continue;
+                }
+
                 float reach = _entities.TryGetEntity(id, out IEntity entity) &&
                     entity.TryGetFacade(out IUnitCombatObserverFacade combat) ? combat.WeaponRange : UNKNOWN_REACH;
-                if (DistanceToSegment(ToVector(point.Position), origin, destination) < reach + REACH_MARGIN) return false;
+                if (DistanceToSegment(ToVector(point.Position), origin, destination) < reach + REACH_MARGIN)
+                {
+                    return false;
+                }
             }
             // Station locations are public map knowledge, including under fog.
             foreach (IEntity entity in _entities.Entities)
             {
                 if (!entity.IsPlayerBase() || entity.Status.IsDestroyed ||
-                    !_players.IsHostile(_owner.Id, entity.Owner)) continue;
+                    !_players.IsHostile(_owner.Id, entity.Owner))
+                {
+                    continue;
+                }
+
                 float reach = entity.TryGetFacade(out IUnitCombatObserverFacade combat) ? combat.WeaponRange : UNKNOWN_REACH;
                 if (DistanceToSegment(entity.GetFacade<IEntityTransformFacade>().Transform.position,
-                        origin, destination) < reach + REACH_MARGIN) return false;
+                        origin, destination) < reach + REACH_MARGIN)
+                {
+                    return false;
+                }
             }
             return true;
         }

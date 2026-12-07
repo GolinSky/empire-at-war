@@ -48,41 +48,65 @@ namespace EmpireAtWar.Battle.EnemyAi
         public EnemyProductionCategory Evaluate(EnemyProductionSnapshot snapshot)
         {
             if (snapshot.MiningFacilityCount < 0)
+            {
                 throw new ArgumentOutOfRangeException(nameof(snapshot.MiningFacilityCount));
+            }
 
             bool needsMining = snapshot.MiningFacilityCount < snapshot.MiningFacilityTarget && snapshot.HasMiningOption;
             if (snapshot.CanResearchPriorityIncome && !snapshot.IsStationCritical)
+            {
                 return EnemyProductionCategory.Research;
+            }
 
             if (needsMining && (snapshot.CanBuildMining || !snapshot.IsStationCritical))
+            {
                 return snapshot.CanBuildMining ? EnemyProductionCategory.Mining : EnemyProductionCategory.None;
+            }
 
             if (snapshot.IsStationCritical)
+            {
                 return snapshot.CanBuildShip ? EnemyProductionCategory.Ship : EnemyProductionCategory.None;
+            }
 
             if (IsLevelDue(snapshot))
+            {
                 return snapshot.CanLevelUp ? EnemyProductionCategory.Level : EnemyProductionCategory.None;
+            }
 
             if (NeedsMinimumFleet(snapshot.ShipCount) && snapshot.CanOrderShips && snapshot.HasShipOption)
+            {
                 return snapshot.CanBuildShip ? EnemyProductionCategory.Ship : EnemyProductionCategory.None;
+            }
 
             if (snapshot.CanResearchIncome)
+            {
                 return EnemyProductionCategory.Research;
+            }
 
             if (snapshot.DefensePlatformCount < snapshot.DefensePlatformTarget && snapshot.CanBuildDefense)
+            {
                 return EnemyProductionCategory.Defense;
+            }
 
             if (snapshot.CanResearchCombat)
+            {
                 return EnemyProductionCategory.Research;
+            }
 
             if (snapshot.HasShipOption)
+            {
                 return snapshot.CanBuildShip ? EnemyProductionCategory.Ship : EnemyProductionCategory.None;
+            }
 
             if (snapshot.CanBuildDefense)
+            {
                 return EnemyProductionCategory.Defense;
+            }
 
             if (snapshot.CanLevelUp)
+            {
                 return EnemyProductionCategory.Level;
+            }
 
             return EnemyProductionCategory.None;
         }

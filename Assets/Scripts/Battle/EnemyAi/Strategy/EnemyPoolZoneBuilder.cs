@@ -91,7 +91,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (_targets.IsNearHostileBase(candidate.Position) && !candidate.IsThreatened ||
                     _capture.IsCaptureReserved(candidate.Id) || IsInZoneReservedByAlly(candidate.Position) ||
-                    _capture.IsBesideAlliedAiBase(candidate)) continue;
+                    _capture.IsBesideAlliedAiBase(candidate))
+                {
+                    continue;
+                }
+
                 _zoneCandidates.Add(candidate);
                 _zonePriorities.Add(EnemyZoneGeometry.PlanarDistance(home, candidate.Position) - _capture.GetCaptureScore(home, candidate));
             }
@@ -120,7 +124,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal string GetExpansionReservationId(ReinforcementZone zone)
         {
             for (int i = 0; i < _zones.Zones.Count; i++)
-                if (_zones.Zones[i] == zone) return $"expansion:{i}";
+            {
+                if (_zones.Zones[i] == zone)
+                {
+                    return $"expansion:{i}";
+                }
+            }
+
             throw new ArgumentException("The zone is not part of this battle.", nameof(zone));
         }
 
@@ -137,7 +147,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             _group.GetHostileEconomyPressure(focusEnemy);
             _group.UpdateReinforcementCredits(_fleet.OwnReinforcement);
             _group.ReachExcluded.Clear();
-            foreach (AiWorldSnapshot.Entry entry in _worldSnapshot.GetOwnedUnits(_owner.Id)) _group.ReachExcluded.Add(entry.Id);
+            foreach (AiWorldSnapshot.Entry entry in _worldSnapshot.GetOwnedUnits(_owner.Id))
+            {
+                _group.ReachExcluded.Add(entry.Id);
+            }
+
             _zoneHold.Apply(_zoneObjectives, now, speed, _zoneOwnFleet, _fleet.OwnReinforcement, _group.HostileIncome,
                 GetTradeCorrection(focusEnemy, now), _rateZoneReach);
         }
@@ -157,7 +171,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 ReinforcementZone zone = zones[i];
                 if (!zone.IsCapturable || zone.Owner.IsNone || !_playerRoster.IsAllied(_owner.Id, zone.Owner) ||
                     !_teamPicture.Cooperation.IsReservedBy(_owner.Id, GetExpansionReservationId(zone)) ||
-                    HasZoneCandidate(zone)) continue;
+                    HasZoneCandidate(zone))
+                {
+                    continue;
+                }
+
                 var kept = new EnemyCaptureObjective(_teamPicture.GetZoneId(i), EnemyCaptureObjectiveType.ReinforcementZone,
                     zone.Owner, zone.Center, zone.Radius, 1f);
                 _zoneCandidates.Add(kept);
@@ -168,7 +186,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool HasZoneCandidate(ReinforcementZone zone)
         {
             foreach (EnemyCaptureObjective candidate in _zoneCandidates)
-                if (EnemyZoneGeometry.IsInZone(zone, candidate.Position)) return true;
+            {
+                if (EnemyZoneGeometry.IsInZone(zone, candidate.Position))
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 
@@ -185,21 +209,36 @@ namespace EmpireAtWar.Battle.EnemyAi
             _routeDefenderOrigin = origin;
             for (int area = 0; area < zones.Count; area++)
             {
-                if (zones[area].IsDenied || zones[area].IsHeld) continue;
+                if (zones[area].IsDenied || zones[area].IsHeld)
+                {
+                    continue;
+                }
+
                 _routeDefenderEnd = _zoneObjectives.GetCenter(area);
                 ReinforcementZone zone = _zoneObjectives.GetZone(area);
                 // Ships near the zone are already its defenders.
                 _routeDefenderSkip = EnemyZoneObjectiveCollector.DEFENDER_REACH + (zone != null ? 2f * zone.Radius : 0f);
                 _teamPicture.BuildKnownFromConfident(_routeDefenders, _includeRouteDefender);
-                if (!_routeDefenders.IsEmpty) zones[area].Defenders.Add(_routeDefenders);
+                if (!_routeDefenders.IsEmpty)
+                {
+                    zones[area].Defenders.Add(_routeDefenders);
+                }
             }
         }
 
         private bool IncludeRouteDefender(HostileSighting sighting)
         {
-            if (!sighting.UnitTypeId.IsShip || !_playerRoster.IsHostile(_owner.Id, sighting.Owner)) return false;
+            if (!sighting.UnitTypeId.IsShip || !_playerRoster.IsHostile(_owner.Id, sighting.Owner))
+            {
+                return false;
+            }
+
             Vector3 position = ToVector(sighting.Position);
-            if (EnemyZoneGeometry.PlanarDistance(position, _routeDefenderEnd) <= _routeDefenderSkip) return false;
+            if (EnemyZoneGeometry.PlanarDistance(position, _routeDefenderEnd) <= _routeDefenderSkip)
+            {
+                return false;
+            }
+
             Vector3 segment = _routeDefenderEnd - _routeDefenderOrigin;
             segment.y = 0f;
             Vector3 offset = position - _routeDefenderOrigin;
@@ -215,8 +254,13 @@ namespace EmpireAtWar.Battle.EnemyAi
             // Battle 20261207_125225: Player1's one-corvette group reserved the center and Player3 could send nothing
             // there; Team0 took it 3 s after the Rebels lost it. The center is fought for by the whole team.
             foreach (ReinforcementZone zone in _zones.Zones)
+            {
                 if (!zone.IsMain && EnemyZoneGeometry.IsInZone(zone, position) && IsExpansionZoneReservedByAlly(zone))
+                {
                     return true;
+                }
+            }
+
             return false;
         }
 

@@ -51,7 +51,13 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             int heldIndex = -1;
             for (int i = 0; i < count; i++)
-                if (ships[i] == _memory.HeldAnchor) heldIndex = i;
+            {
+                if (ships[i] == _memory.HeldAnchor)
+                {
+                    heldIndex = i;
+                }
+            }
+
             int anchorIndex = FleetCohesion.FindAnchor(_cohesionPoints, _cohesionRadii, FleetCohesion.RADIUS, heldIndex);
             _memory.HeldAnchor = ships[anchorIndex];
             FormationPoint anchorPoint = _cohesionPoints[anchorIndex];
@@ -76,10 +82,19 @@ namespace EmpireAtWar.Battle.EnemyAi
                 HoldAtPoint(context, _anchorHold, 0, gatherPoint.Value);
             }
             else if (anchor.CurrentOrder != UnitOrderType.None)
+            {
                 _unitOrderService.IssueStop(new[] { context.Receivers[anchor] });
+            }
+
             _memory.SupportShips.Clear();
             foreach (IShipEntity ship in _memory.Body)
-                if (ship != anchor) _memory.SupportShips.Add(ship);
+            {
+                if (ship != anchor)
+                {
+                    _memory.SupportShips.Add(ship);
+                }
+            }
+
             GuardSupport(context, _memory.SupportShips, anchor);
             RallyStragglers(context, anchor, releaseBody: false);
         }
@@ -88,16 +103,29 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal void RallyStragglers(EnemyStrategicContext context, IShipEntity anchor, bool releaseBody = true)
         {
             if (releaseBody)
-                foreach (IShipEntity ship in _memory.Body) _memory.RallyAnchors.Remove(ship);
+            {
+                foreach (IShipEntity ship in _memory.Body)
+                {
+                    _memory.RallyAnchors.Remove(ship);
+                }
+            }
+
             List<GameEntity> receivers = new List<GameEntity>();
             foreach (IShipEntity ship in _memory.Stragglers)
             {
                 if (_memory.RallyAnchors.TryGetValue(ship, out IShipEntity current) && current == anchor &&
-                    ship.CurrentOrder == UnitOrderType.Guard) continue;
+                    ship.CurrentOrder == UnitOrderType.Guard)
+                {
+                    continue;
+                }
+
                 _memory.RallyAnchors[ship] = anchor;
                 receivers.Add(context.Receivers[ship]);
             }
-            if (receivers.Count > 0) _unitOrderService.IssueGuard(receivers, context.Receivers[anchor]);
+            if (receivers.Count > 0)
+            {
+                _unitOrderService.IssueGuard(receivers, context.Receivers[anchor]);
+            }
         }
 
         internal void GuardSupport(EnemyStrategicContext context, IReadOnlyList<IShipEntity> ships, IShipEntity anchor)
@@ -106,11 +134,18 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (IShipEntity ship in ships)
             {
                 if (_memory.RallyAnchors.TryGetValue(ship, out IShipEntity current) && current == anchor &&
-                    ship.CurrentOrder == UnitOrderType.Guard) continue;
+                    ship.CurrentOrder == UnitOrderType.Guard)
+                {
+                    continue;
+                }
+
                 _memory.RallyAnchors[ship] = anchor;
                 receivers.Add(context.Receivers[ship]);
             }
-            if (receivers.Count > 0) _unitOrderService.IssueGuard(receivers, context.Receivers[anchor]);
+            if (receivers.Count > 0)
+            {
+                _unitOrderService.IssueGuard(receivers, context.Receivers[anchor]);
+            }
         }
 
         // Guarding and holding share one bookkeeping: a ship sent to the point by Hold keeps it under GuardSite (W49).
@@ -119,7 +154,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             _guardShips.Clear();
             foreach (IShipEntity ship in context.Ships)
             {
-                if (excluded != null && excluded.Contains(ship)) continue;
+                if (excluded != null && excluded.Contains(ship))
+                {
+                    continue;
+                }
+
                 _memory.Body.Add(ship);
                 _guardShips.Add(ship);
             }
@@ -136,10 +175,28 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             _memory.LostShips.Clear();
             foreach (IShipEntity ship in _memory.HoldPoints.Keys)
-                if (!context.Receivers.ContainsKey(ship)) _memory.LostShips.Add(ship);
-            foreach (IShipEntity ship in _memory.LostShips) _memory.HoldPoints.Remove(ship);
-            for (int i = 0; i < start; i++) _memory.HoldPoints.Remove(ships[i]);
-            if (start >= ships.Count) return;
+            {
+                if (!context.Receivers.ContainsKey(ship))
+                {
+                    _memory.LostShips.Add(ship);
+                }
+            }
+
+            foreach (IShipEntity ship in _memory.LostShips)
+            {
+                _memory.HoldPoints.Remove(ship);
+            }
+
+            for (int i = 0; i < start; i++)
+            {
+                _memory.HoldPoints.Remove(ships[i]);
+            }
+
+            if (start >= ships.Count)
+            {
+                return;
+            }
+
             if (!context.GuardPosition.HasValue)
             {
                 _memory.SupportShips.Clear();
@@ -174,14 +231,21 @@ namespace EmpireAtWar.Battle.EnemyAi
                          UnitOrderType.AttackMove, previous, AiOrderDeduplicator.SAME_POINT_DISTANCE) ||
                      ship.CurrentOrder is UnitOrderType.None or UnitOrderType.Attack &&
                      EnemyZoneGeometry.PlanarDistance(ship.WorldPosition, point) <= FleetCohesion.RADIUS + ship.NavigationRadius);
-                if (holding) continue;
+                if (holding)
+                {
+                    continue;
+                }
                 // The point a ship was last sent to stays its hold point until it is sent again.
                 _memory.HoldPoints[ship] = point;
                 (receivers ??= new List<GameEntity>()).Add(context.Receivers[ship]);
             }
             if (receivers != null)
+            {
                 using (ShipOrderTelemetry.Detail(path))
+                {
                     _unitOrderService.IssueAttackMove(receivers, point, MovePace.Transit);
+                }
+            }
         }
 
         /// <summary>
@@ -198,9 +262,17 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             List<GameEntity> idleCandidates = new List<GameEntity>();
             for (int i = start; i < ships.Count; i++)
+            {
                 if (ships[i].CurrentOrder != UnitOrderType.None)
+                {
                     idleCandidates.Add(context.Receivers[ships[i]]);
-            if (idleCandidates.Count > 0) _unitOrderService.IssueStop(idleCandidates);
+                }
+            }
+
+            if (idleCandidates.Count > 0)
+            {
+                _unitOrderService.IssueStop(idleCandidates);
+            }
         }
 
         /// <summary>
@@ -210,12 +282,20 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         internal void IssueTransit(EnemyStrategicContext context, IReadOnlyList<GameEntity> receivers, Vector3 destination)
         {
-            if (receivers.Count == 0) return;
+            if (receivers.Count == 0)
+            {
+                return;
+            }
+
             Vector3 center = Vector3.zero;
             int located = 0;
             for (int i = 0; i < receivers.Count; i++)
             {
-                if (!receivers[i].TryGetFacade(out IEntityTransformFacade transform)) continue;
+                if (!receivers[i].TryGetFacade(out IEntityTransformFacade transform))
+                {
+                    continue;
+                }
+
                 center += transform.Transform.position;
                 located++;
             }

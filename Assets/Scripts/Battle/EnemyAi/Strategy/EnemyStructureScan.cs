@@ -28,9 +28,19 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 AiWorldSnapshot.Entry entry = structures[i];
                 if (EnemyZoneGeometry.PlanarDistance(entry.Position, center) > reach || !IsArmedHostileStructure(entry, roster, owner))
+                {
                     continue;
-                if (vision.IsVisible(owner, entry.Entity)) intel.RememberStructure(entry.Id);
-                else if (!intel.IsStructureKnown(entry.Id)) continue;
+                }
+
+                if (vision.IsVisible(owner, entry.Entity))
+                {
+                    intel.RememberStructure(entry.Id);
+                }
+                else if (!intel.IsStructureKnown(entry.Id))
+                {
+                    continue;
+                }
+
                 forces.AddStructure(defenders, entry.Entity);
                 count++;
             }
@@ -48,7 +58,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (!roster.IsAllied(owner, entry.Owner) || entry.Entity.Status.IsDestroyed ||
                     !entry.Entity.TryGetFacade(out IStructureKindFacade structure) ||
                     structure.Kind != StructureKind.DefendPlatform ||
-                    EnemyZoneGeometry.PlanarDistance(entry.Position, center) > reach) continue;
+                    EnemyZoneGeometry.PlanarDistance(entry.Position, center) > reach)
+                {
+                    continue;
+                }
+
                 forces.AddStructure(force, entry.Entity);
             }
         }
@@ -65,9 +79,19 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 AiWorldSnapshot.Entry entry = structures[i];
                 if (!roster.IsHostile(owner, entry.Owner) || !TryGetRepairerCovering(entry, center, out RepairProfile profile))
+                {
                     continue;
-                if (vision.IsVisible(owner, entry.Entity)) intel.RememberStructure(entry.Id);
-                else if (!intel.IsStructureKnown(entry.Id)) continue;
+                }
+
+                if (vision.IsVisible(owner, entry.Entity))
+                {
+                    intel.RememberStructure(entry.Id);
+                }
+                else if (!intel.IsStructureKnown(entry.Id))
+                {
+                    continue;
+                }
+
                 force.AddRepairSource(profile.FractionPerTick / profile.Interval, profile.MaxHealersPerTarget);
             }
         }
@@ -81,7 +105,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 AiWorldSnapshot.Entry entry = structures[i];
                 if (!roster.IsAllied(owner, entry.Owner) || !TryGetRepairerCovering(entry, center, out RepairProfile profile))
+                {
                     continue;
+                }
+
                 force.AddRepairSource(profile.FractionPerTick / profile.Interval, profile.MaxHealersPerTarget);
             }
         }
@@ -93,8 +120,16 @@ namespace EmpireAtWar.Battle.EnemyAi
         public static bool IsKnownArmedHostileStructure(AiWorldSnapshot.Entry entry, IPlayerRoster roster,
             IVisionService vision, HostileIntelModel intel, PlayerId owner)
         {
-            if (!IsArmedHostileStructure(entry, roster, owner)) return false;
-            if (!vision.IsVisible(owner, entry.Entity)) return intel.IsStructureKnown(entry.Id);
+            if (!IsArmedHostileStructure(entry, roster, owner))
+            {
+                return false;
+            }
+
+            if (!vision.IsVisible(owner, entry.Entity))
+            {
+                return intel.IsStructureKnown(entry.Id);
+            }
+
             intel.RememberStructure(entry.Id);
             return true;
         }
@@ -113,7 +148,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             profile = null;
             if (entry.Entity.Status.IsDestroyed || !entry.Entity.TryGetFacade(out IRepairSourceFacade source) ||
-                !source.CanRepair || EnemyZoneGeometry.PlanarDistance(entry.Position, center) > source.Profile.Radius) return false;
+                !source.CanRepair || EnemyZoneGeometry.PlanarDistance(entry.Position, center) > source.Profile.Radius)
+            {
+                return false;
+            }
+
             profile = source.Profile;
             return true;
         }

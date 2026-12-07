@@ -85,7 +85,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             // L2 (2026-11-30 battle): a joined allied siege needs no force that beats the station alone (the allied
             // ships are the strike), and a must-spend attack accepts losses. Both attack with what they have.
-            if (AttacksNow(decision.State, context)) return true;
+            if (AttacksNow(decision.State, context))
+            {
+                return true;
+            }
+
             GameEntity target;
             switch (decision.State)
             {
@@ -99,7 +103,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             // wait in the build queue at the field cap (2026-11-27 online match: 0 landed, offense stayed off).
             IReadOnlyList<IShipEntity> capitals = decision.State == EnemyStrategicState.AssaultBase &&
                 !IsWholeFleetAssault(context) ? context.AssaultCapitals : null;
-            if (target == null) return true;
+            if (target == null)
+            {
+                return true;
+            }
+
             return _memory.AttackForce.Assemble(context, target, decision.CommittedShipCount, capitals) &&
                 (capitals == null || _memory.AttackForce.Ships.Count >= EnemyFactionModel.MINIMUM_ASSAULT_CAPITALS);
         }
@@ -145,26 +153,69 @@ namespace EmpireAtWar.Battle.EnemyAi
             ForgetLostRallies(context);
             _memory.LostShips.Clear();
             foreach (IShipEntity ship in _memory.CaptureApproaches.Keys)
-                if (!context.Receivers.ContainsKey(ship)) _memory.LostShips.Add(ship);
-            foreach (IShipEntity ship in _memory.LostShips) _memory.CaptureApproaches.Remove(ship);
+            {
+                if (!context.Receivers.ContainsKey(ship))
+                {
+                    _memory.LostShips.Add(ship);
+                }
+            }
+
+            foreach (IShipEntity ship in _memory.LostShips)
+            {
+                _memory.CaptureApproaches.Remove(ship);
+            }
+
             _memory.CaptureEntered.RemoveWhere(ship => !context.Receivers.ContainsKey(ship));
             _memory.LostShips.Clear();
             foreach (IShipEntity ship in _memory.StrikeTargets.Keys)
-                if (!context.Receivers.ContainsKey(ship)) _memory.LostShips.Add(ship);
-            foreach (IShipEntity ship in _memory.LostShips) _memory.StrikeTargets.Remove(ship);
+            {
+                if (!context.Receivers.ContainsKey(ship))
+                {
+                    _memory.LostShips.Add(ship);
+                }
+            }
+
+            foreach (IShipEntity ship in _memory.LostShips)
+            {
+                _memory.StrikeTargets.Remove(ship);
+            }
+
             _memory.LostShips.Clear();
             foreach (IShipEntity ship in _memory.SentTargets.Keys)
-                if (!context.Receivers.ContainsKey(ship)) _memory.LostShips.Add(ship);
-            foreach (IShipEntity ship in _memory.LostShips) _memory.SentTargets.Remove(ship);
+            {
+                if (!context.Receivers.ContainsKey(ship))
+                {
+                    _memory.LostShips.Add(ship);
+                }
+            }
+
+            foreach (IShipEntity ship in _memory.LostShips)
+            {
+                _memory.SentTargets.Remove(ship);
+            }
+
             _memory.LostShips.Clear();
             foreach (IShipEntity ship in _memory.HoldPoints.Keys)
-                if (!context.Receivers.ContainsKey(ship)) _memory.LostShips.Add(ship);
-            foreach (IShipEntity ship in _memory.LostShips) _memory.HoldPoints.Remove(ship);
+            {
+                if (!context.Receivers.ContainsKey(ship))
+                {
+                    _memory.LostShips.Add(ship);
+                }
+            }
+
+            foreach (IShipEntity ship in _memory.LostShips)
+            {
+                _memory.HoldPoints.Remove(ship);
+            }
             // X5: a ship that left the group keeps no order memory: back in the group, its orders are not dropped.
             _orderFilter.RetainOnly(context.Receivers.Values);
             // The strike ships take their focus fire slots before the state orders the other ships.
             _strike.ApplyStrikeCycle(context);
-            if (context.Ships.Count == 0) return;
+            if (context.Ships.Count == 0)
+            {
+                return;
+            }
+
             switch (decision.State)
             {
                 case EnemyStrategicState.CaptureZone:
@@ -217,7 +268,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 case EnemyStrategicState.Hold:
                 case EnemyStrategicState.RebuildFleet:
                     _memory.HoldsAtGatherPoint = context.GuardPosition.HasValue;
-                    if (_memory.HoldsAtGatherPoint) context.OrderDestination = context.GuardPosition;
+                    if (_memory.HoldsAtGatherPoint)
+                    {
+                        context.OrderDestination = context.GuardPosition;
+                    }
+
                     _cohesion.StopRemaining(context, context.Ships, 0);
                     return;
                 default:
@@ -241,7 +296,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             out Vector3 rear)
         {
             rear = default;
-            if (context.Ships.Count == 0 || !attacker.TryGetFacade(out IEntityTransformFacade transform)) return false;
+            if (context.Ships.Count == 0 || !attacker.TryGetFacade(out IEntityTransformFacade transform))
+            {
+                return false;
+            }
+
             Vector3 attackerPosition = transform.Transform.position;
             float standOff = (attacker.TryGetFacade(out IUnitCombatObserverFacade combat) ? combat.WeaponRange : 0f) +
                 REAR_APPROACH_MARGIN;
@@ -251,17 +310,31 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _rearReached = context.Snapshot.HasLocalThreat;
                 Vector3 away = attackerPosition - marker.Point;
                 away.y = 0f;
-                if (away.sqrMagnitude < 1f) _rearReached = true;
-                else _rearPoint = attackerPosition + away.normalized * standOff;
+                if (away.sqrMagnitude < 1f)
+                {
+                    _rearReached = true;
+                }
+                else
+                {
+                    _rearPoint = attackerPosition + away.normalized * standOff;
+                }
             }
-            if (_rearReached) return false;
+            if (_rearReached)
+            {
+                return false;
+            }
+
             if (context.Snapshot.HasLocalThreat)
             {
                 _rearReached = true;
                 return false;
             }
             Vector3 center = Vector3.zero;
-            foreach (IShipEntity ship in context.Ships) center += ship.WorldPosition;
+            foreach (IShipEntity ship in context.Ships)
+            {
+                center += ship.WorldPosition;
+            }
+
             center /= context.Ships.Count;
             if (EnemyZoneGeometry.PlanarDistance(center, _rearPoint) <= FleetCohesion.RADIUS ||
                 EnemyZoneGeometry.PlanarDistance(center, attackerPosition) <= standOff)
@@ -303,7 +376,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             // A unit target is chased by its own order, so its movement does not need fresh orders; a new target does.
             if (_markerId != marker.Id || !ReferenceEquals(_markerTarget, attackTarget) ||
                 attackTarget == null && (_markerPoint - marker.Point).sqrMagnitude > 1f)
+            {
                 _markerShips.Clear();
+            }
+
             _markerId = marker.Id;
             _markerPoint = marker.Point;
             _markerTarget = attackTarget;
@@ -315,23 +391,42 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 _markerShips.Clear();
                 var all = new List<GameEntity>(context.Ships.Count);
-                foreach (IShipEntity ship in context.Ships) all.Add(context.Receivers[ship]);
+                foreach (IShipEntity ship in context.Ships)
+                {
+                    all.Add(context.Receivers[ship]);
+                }
+
                 _memory.ActionReason = "Ally defense: flanking the attackers' rear.";
                 context.OrderDestination = rear;
                 using (ShipOrderTelemetry.Detail("path=defenseRear"))
+                {
                     _cohesion.IssueTransit(context, all, rear);
+                }
+
                 return;
             }
             var receivers = new List<GameEntity>();
             foreach (IShipEntity ship in context.Ships)
             {
                 if (marker.Type == TacticalMarkerType.Retreat &&
-                    !AllyAiMarkerRange.Near(ship.WorldPosition, marker.Point)) continue;
-                if (!_markerShips.Add(ship)) continue;
+                    !AllyAiMarkerRange.Near(ship.WorldPosition, marker.Point))
+                {
+                    continue;
+                }
+
+                if (!_markerShips.Add(ship))
+                {
+                    continue;
+                }
+
                 _memory.ForgetShip(ship);
                 receivers.Add(context.Receivers[ship]);
             }
-            if (receivers.Count == 0) return;
+            if (receivers.Count == 0)
+            {
+                return;
+            }
+
             _memory.ActionReason = reason ?? $"Accepted allied {marker.Type} request.";
             context.OrderDestination = marker.Point;
             switch (marker.Type)
@@ -347,7 +442,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 case TacticalMarkerType.Attack:
                 case TacticalMarkerType.Defend:
                     using (ShipOrderTelemetry.Detail("path=marker"))
+                    {
                         _cohesion.IssueTransit(context, receivers, marker.Point);
+                    }
+
                     break;
                 default:
                     _unitOrderService.IssueMove(receivers, marker.Point);
@@ -364,8 +462,16 @@ namespace EmpireAtWar.Battle.EnemyAi
             _markerId = -1;
             _markerShips.Clear();
             _memory.HoldsAtGatherPoint = context.GuardPosition.HasValue;
-            if (context.Ships.Count == 0) return;
-            foreach (IShipEntity ship in context.Ships) _memory.ForgetShip(ship, keepGathering: true);
+            if (context.Ships.Count == 0)
+            {
+                return;
+            }
+
+            foreach (IShipEntity ship in context.Ships)
+            {
+                _memory.ForgetShip(ship, keepGathering: true);
+            }
+
             IShipEntity anchor = _cohesion.SplitBody(context.Ships, context.Ships.Count);
             _cohesion.RallyBody(context, anchor, context.GuardPosition);
             _memory.ActionReason = $"Assembling main force: {_memory.Body.Count}/{context.Ships.Count} ships in the body.";
@@ -388,16 +494,28 @@ namespace EmpireAtWar.Battle.EnemyAi
                     (!context.RetreatAnchor.HasValue ||
                      EnemyZoneGeometry.PlanarDistance(ship.WorldPosition, context.RetreatAnchor.Value) <=
                      FleetCohesion.RADIUS + ship.NavigationRadius);
-                if (!anchorChanged && (ship.CurrentOrder == UnitOrderType.Retreat || arrived)) continue;
+                if (!anchorChanged && (ship.CurrentOrder == UnitOrderType.Retreat || arrived))
+                {
+                    continue;
+                }
+
                 receivers.Add(context.Receivers[ship]);
             }
             if (receivers.Count > 0)
             {
                 if (context.RetreatAnchor.HasValue)
+                {
                     _unitOrderService.IssueRetreat(receivers, context.RetreatAnchor.Value);
-                else _unitOrderService.IssueRetreat(receivers);
+                }
+                else
+                {
+                    _unitOrderService.IssueRetreat(receivers);
+                }
             }
-            foreach (IShipEntity ship in context.Ships) _memory.AssignedShips.Add(ship);
+            foreach (IShipEntity ship in context.Ships)
+            {
+                _memory.AssignedShips.Add(ship);
+            }
         }
 
 
@@ -405,9 +523,17 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             _memory.LostShips.Clear();
             foreach (KeyValuePair<IShipEntity, IShipEntity> rally in _memory.RallyAnchors)
+            {
                 if (!context.Receivers.ContainsKey(rally.Key) || !context.Receivers.ContainsKey(rally.Value))
+                {
                     _memory.LostShips.Add(rally.Key);
-            foreach (IShipEntity ship in _memory.LostShips) _memory.RallyAnchors.Remove(ship);
+                }
+            }
+
+            foreach (IShipEntity ship in _memory.LostShips)
+            {
+                _memory.RallyAnchors.Remove(ship);
+            }
         }
     }
 }

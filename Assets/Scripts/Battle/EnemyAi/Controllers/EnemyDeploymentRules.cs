@@ -44,7 +44,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             float defenseRating = float.PositiveInfinity, bool stationCritical = false)
         {
             if (landings > 0 && !float.IsPositiveInfinity(defenseRating))
+            {
                 return defenseRating >= (stationCritical ? DEFENSE_WAVE_CRITICAL_ADVANTAGE : DEFENSE_WAVE_MIN_ADVANTAGE);
+            }
+
             return landings + squadronCount >= MINIMUM_DEFENSE_WAVE ||
                    anyPastHoldLimit && (landings > 0 || squadronCount > 0);
         }

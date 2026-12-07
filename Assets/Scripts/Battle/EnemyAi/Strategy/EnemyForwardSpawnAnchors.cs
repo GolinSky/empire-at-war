@@ -89,37 +89,64 @@ namespace EmpireAtWar.Battle.EnemyAi
             fighters.Clear();
             enemyCenter = default;
             CollectHostileShips(BattleClock.CurrentElapsed);
-            if (_hostileShips.Count == 0) return false;
+            if (_hostileShips.Count == 0)
+            {
+                return false;
+            }
+
             Vector3 fightSum = Vector3.zero;
             // User 2026-12-07: the team's fight counts, allied ships included; a besieged team station anchors the
             // fight like FLANK_MIN_SHIPS ships, so a wave can land behind the armada that sieges it.
             foreach (PlayerSlot player in _players.Players)
             {
-                if (player.Id != _owner.Id && !_players.IsAllied(player.Id, _owner.Id)) continue;
+                if (player.Id != _owner.Id && !_players.IsAllied(player.Id, _owner.Id))
+                {
+                    continue;
+                }
+
                 IReadOnlyList<AiWorldSnapshot.Entry> owned = _world.GetOwnedUnits(player.Id);
                 for (int i = 0; i < owned.Count; i++)
                 {
                     AiWorldSnapshot.Entry entry = owned[i];
                     if (!entry.UnitTypeId.IsShip && !entry.IsPlayerBase ||
                         EnemyZoneGeometry.PlanarDistanceSquared(entry.Position, task) > FLANK_TASK_RADIUS * FLANK_TASK_RADIUS ||
-                        !HasHostileShipWithin(entry.Position, FLANK_FIGHT_RADIUS)) continue;
+                        !HasHostileShipWithin(entry.Position, FLANK_FIGHT_RADIUS))
+                    {
+                        continue;
+                    }
+
                     int weight = entry.IsPlayerBase ? FLANK_MIN_SHIPS : 1;
-                    for (int w = 0; w < weight; w++) fighters.Add(entry.Position);
+                    for (int w = 0; w < weight; w++)
+                    {
+                        fighters.Add(entry.Position);
+                    }
+
                     fightSum += entry.Position * weight;
                 }
             }
-            if (fighters.Count < FLANK_MIN_SHIPS) return false;
+            if (fighters.Count < FLANK_MIN_SHIPS)
+            {
+                return false;
+            }
+
             Vector3 fight = fightSum / fighters.Count;
             Vector3 hostileSum = Vector3.zero;
             int hostiles = 0;
             foreach (Vector3 ship in _hostileShips)
             {
                 if (EnemyZoneGeometry.PlanarDistanceSquared(ship, fight) > 4f * FLANK_FIGHT_RADIUS * FLANK_FIGHT_RADIUS)
+                {
                     continue;
+                }
+
                 hostileSum += ship;
                 hostiles++;
             }
-            if (hostiles == 0) return false;
+            if (hostiles == 0)
+            {
+                return false;
+            }
+
             enemyCenter = hostileSum / hostiles;
             fighters.Sort((left, right) => EnemyZoneGeometry.PlanarDistanceSquared(left, task)
                 .CompareTo(EnemyZoneGeometry.PlanarDistanceSquared(right, task)));
@@ -129,7 +156,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool HasHostileShipWithin(Vector3 position, float radius)
         {
             foreach (Vector3 ship in _hostileShips)
-                if (EnemyZoneGeometry.PlanarDistanceSquared(ship, position) <= radius * radius) return true;
+            {
+                if (EnemyZoneGeometry.PlanarDistanceSquared(ship, position) <= radius * radius)
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 
@@ -154,9 +187,14 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal static bool IsFar(AnchorPicture picture, Vector3 task)
         {
             foreach ((Vector3 position, int kind) in picture.Candidates)
+            {
                 if (kind != PATHFINDER && !IsRejected(picture, position, kind, false, false) &&
                     EnemyZoneGeometry.PlanarDistanceSquared(position, task) <= BEACON_LEAD_RADIUS * BEACON_LEAD_RADIUS)
+                {
                     return false;
+                }
+            }
+
             return true;
         }
 
@@ -171,13 +209,23 @@ namespace EmpireAtWar.Battle.EnemyAi
             // P6: the pathfinder serves only the task it staged for.
             if (withPathfinder && _squadrons.TryGetPathfinder(out Vector3 pathfinder, out Vector3 pathfinderTask) &&
                 EnemyZoneGeometry.PlanarDistanceSquared(pathfinderTask, task) <= BEACON_LEAD_RADIUS * BEACON_LEAD_RADIUS)
+            {
                 _picture.Candidates.Add((pathfinder, PATHFINDER));
-            if (_squadrons.TryGetSpawnBeacon(out Vector3 beacon)) _picture.Candidates.Add((beacon, BEACON));
+            }
+
+            if (_squadrons.TryGetSpawnBeacon(out Vector3 beacon))
+            {
+                _picture.Candidates.Add((beacon, BEACON));
+            }
+
             IReadOnlyList<AiWorldSnapshot.Entry> owned = _world.GetOwnedUnits(_owner.Id);
             for (int i = 0; i < owned.Count; i++)
             {
                 AiWorldSnapshot.Entry entry = owned[i];
-                if (entry.UnitTypeId.IsSquadron) _picture.Candidates.Add((entry.Position, WING));
+                if (entry.UnitTypeId.IsSquadron)
+                {
+                    _picture.Candidates.Add((entry.Position, WING));
+                }
                 else if (entry.UnitTypeId.IsShip && !entry.IsPlayerBase)
                 {
                     _picture.Candidates.Add((entry.Position, SHIP));
@@ -191,7 +239,12 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             IReadOnlyList<AiWorldSnapshot.Entry> structures = _world.RaidStructures;
             for (int i = 0; i < structures.Count; i++)
-                if (structures[i].Owner == _owner.Id) _picture.Candidates.Add((structures[i].Position, STRUCTURE));
+            {
+                if (structures[i].Owner == _owner.Id)
+                {
+                    _picture.Candidates.Add((structures[i].Position, STRUCTURE));
+                }
+            }
         }
 
         /// <summary>The ranking and rejection rules on plain positions.</summary>
@@ -205,7 +258,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < picture.Candidates.Count; i++)
             {
                 (Vector3 position, int kind) = picture.Candidates[i];
-                if (IsRejected(picture, position, kind, capital, plannedWave)) continue;
+                if (IsRejected(picture, position, kind, capital, plannedWave))
+                {
+                    continue;
+                }
+
                 ranked.Add((position, kind, EnemyZoneGeometry.PlanarDistanceSquared(position, task)));
             }
 
@@ -214,14 +271,21 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 bool aLanded = a.Kind == LANDED;
                 bool bLanded = b.Kind == LANDED;
-                if (aLanded != bLanded) return aLanded ? -1 : 1;
+                if (aLanded != bLanded)
+                {
+                    return aLanded ? -1 : 1;
+                }
+
                 int byDistance = a.Distance.CompareTo(b.Distance);
                 return byDistance != 0 ? byDistance : a.Kind.CompareTo(b.Kind);
             });
             PromoteBeacon(ranked);
             PromotePathfinder(ranked);
             for (int i = 0; i < ranked.Count && anchors.Count < MAX_ANCHORS; i++)
+            {
                 anchors.Add(new ForwardSpawnAnchor(ranked[i].Position, KINDS[ranked[i].Kind]));
+            }
+
             return anchors.Count > 0;
         }
 
@@ -229,7 +293,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         private static void PromotePathfinder(List<(Vector3 Position, int Kind, float Distance)> ranked)
         {
             int pathfinder = ranked.FindIndex(entry => entry.Kind == PATHFINDER);
-            if (pathfinder <= 0) return;
+            if (pathfinder <= 0)
+            {
+                return;
+            }
+
             var entry = ranked[pathfinder];
             ranked.RemoveAt(pathfinder);
             ranked.Insert(0, entry);
@@ -239,10 +307,18 @@ namespace EmpireAtWar.Battle.EnemyAi
         private static void PromoteBeacon(List<(Vector3 Position, int Kind, float Distance)> ranked)
         {
             int beacon = ranked.FindIndex(entry => entry.Kind == BEACON);
-            if (beacon <= 0) return;
+            if (beacon <= 0)
+            {
+                return;
+            }
+
             int first = ranked[0].Kind == LANDED ? -1 : 0;
             if (first < 0 || EnemyZoneGeometry.PlanarDistanceSquared(ranked[beacon].Position, ranked[first].Position) >
-                BEACON_LEAD_RADIUS * BEACON_LEAD_RADIUS) return;
+                BEACON_LEAD_RADIUS * BEACON_LEAD_RADIUS)
+            {
+                return;
+            }
+
             var entry = ranked[beacon];
             ranked.RemoveAt(beacon);
             ranked.Insert(0, entry);
@@ -251,10 +327,24 @@ namespace EmpireAtWar.Battle.EnemyAi
         private static bool IsRejected(AnchorPicture picture, Vector3 position, int kind, bool capital, bool plannedWave)
         {
             foreach (Vector3 hostile in picture.Hostiles)
-                if (EnemyZoneGeometry.PlanarDistanceSquared(hostile, position) <= HOSTILE_CLEAR_RADIUS * HOSTILE_CLEAR_RADIUS) return true;
-            if (plannedWave) return false;
+            {
+                if (EnemyZoneGeometry.PlanarDistanceSquared(hostile, position) <= HOSTILE_CLEAR_RADIUS * HOSTILE_CLEAR_RADIUS)
+                {
+                    return true;
+                }
+            }
+
+            if (plannedWave)
+            {
+                return false;
+            }
+
             int escorts = CountWithin(picture.OwnShips, position, ESCORT_RADIUS);
-            if (capital && escorts < CAPITAL_ESCORT_SHIPS) return true;
+            if (capital && escorts < CAPITAL_ESCORT_SHIPS)
+            {
+                return true;
+            }
+
             return kind != PATHFINDER && IsDeep(picture, position) && escorts < DEEP_ESCORT_SHIPS;
         }
 
@@ -268,7 +358,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         private static float NearestSquared(List<Vector3> points, Vector3 position)
         {
             float nearest = float.PositiveInfinity;
-            foreach (Vector3 point in points) nearest = Mathf.Min(nearest, EnemyZoneGeometry.PlanarDistanceSquared(point, position));
+            foreach (Vector3 point in points)
+            {
+                nearest = Mathf.Min(nearest, EnemyZoneGeometry.PlanarDistanceSquared(point, position));
+            }
+
             return nearest;
         }
 
@@ -276,7 +370,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             int count = 0;
             foreach (Vector3 point in points)
-                if (EnemyZoneGeometry.PlanarDistanceSquared(point, position) <= radius * radius) count++;
+            {
+                if (EnemyZoneGeometry.PlanarDistanceSquared(point, position) <= radius * radius)
+                {
+                    count++;
+                }
+            }
+
             return count;
         }
 
@@ -284,9 +384,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             _hostileShips.Clear();
             foreach (HostileSighting sighting in _intel.Sightings)
+            {
                 if (sighting.UnitTypeId.IsShip && _players.IsHostile(_owner.Id, sighting.Owner) &&
                     _intel.GetConfidence(sighting, now) > 0f)
+                {
                     _hostileShips.Add(ToVector(sighting.Position));
+                }
+            }
         }
 
         /// <summary>Known hostile ships, armed structures seen or remembered, and every hostile station.</summary>
@@ -297,14 +401,30 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < structures.Count; i++)
             {
                 AiWorldSnapshot.Entry entry = structures[i];
-                if (entry.IsMiningFacility || !_players.IsHostile(_owner.Id, entry.Owner)) continue;
-                if (_vision.IsVisible(_owner.Id, entry.Entity)) _intel.RememberStructure(entry.Id);
-                else if (!_intel.IsStructureKnown(entry.Id)) continue;
+                if (entry.IsMiningFacility || !_players.IsHostile(_owner.Id, entry.Owner))
+                {
+                    continue;
+                }
+
+                if (_vision.IsVisible(_owner.Id, entry.Entity))
+                {
+                    _intel.RememberStructure(entry.Id);
+                }
+                else if (!_intel.IsStructureKnown(entry.Id))
+                {
+                    continue;
+                }
+
                 _picture.Hostiles.Add(entry.Position);
             }
             IReadOnlyList<AiWorldSnapshot.Entry> bases = _world.Bases;
             for (int i = 0; i < bases.Count; i++)
-                if (_players.IsHostile(_owner.Id, bases[i].Owner)) _picture.Hostiles.Add(bases[i].Position);
+            {
+                if (_players.IsHostile(_owner.Id, bases[i].Owner))
+                {
+                    _picture.Hostiles.Add(bases[i].Position);
+                }
+            }
         }
 
         private void CollectFronts()
@@ -312,13 +432,25 @@ namespace EmpireAtWar.Battle.EnemyAi
             IReadOnlyList<AiWorldSnapshot.Entry> bases = _world.Bases;
             for (int i = 0; i < bases.Count; i++)
             {
-                if (_players.IsAllied(_owner.Id, bases[i].Owner)) _picture.OwnFronts.Add(bases[i].Position);
-                else if (_players.IsHostile(_owner.Id, bases[i].Owner)) _picture.HostileFronts.Add(bases[i].Position);
+                if (_players.IsAllied(_owner.Id, bases[i].Owner))
+                {
+                    _picture.OwnFronts.Add(bases[i].Position);
+                }
+                else if (_players.IsHostile(_owner.Id, bases[i].Owner))
+                {
+                    _picture.HostileFronts.Add(bases[i].Position);
+                }
             }
             foreach (ReinforcementZone zone in _zones.Zones)
             {
-                if (_players.IsAllied(_owner.Id, zone.Owner)) _picture.OwnFronts.Add(zone.Center);
-                else if (_players.IsHostile(_owner.Id, zone.Owner)) _picture.HostileFronts.Add(zone.Center);
+                if (_players.IsAllied(_owner.Id, zone.Owner))
+                {
+                    _picture.OwnFronts.Add(zone.Center);
+                }
+                else if (_players.IsHostile(_owner.Id, zone.Owner))
+                {
+                    _picture.HostileFronts.Add(zone.Center);
+                }
             }
         }
 
@@ -330,7 +462,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return new Vector3(center.x, 0f, center.y);
             }
             Vector3 sum = Vector3.zero;
-            foreach (Vector3 ship in _hostileShips) sum += ship;
+            foreach (Vector3 ship in _hostileShips)
+            {
+                sum += ship;
+            }
+
             return sum / _hostileShips.Count;
         }
 

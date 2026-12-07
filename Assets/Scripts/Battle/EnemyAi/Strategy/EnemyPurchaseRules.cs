@@ -147,8 +147,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             int largest = 0;
             foreach (KeyValuePair<ShipType, FactionData> option in _factionModel.ShipFactionData)
+            {
                 if (_unitLimitModel.GetReservedCount<ShipUnitRequest>(option.Key.ToString()) > 0)
+                {
                     largest = Math.Max(largest, option.Value.UnitCapacity);
+                }
+            }
+
             return largest;
         }
 

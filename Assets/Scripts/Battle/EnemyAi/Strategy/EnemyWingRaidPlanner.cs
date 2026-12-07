@@ -99,15 +99,25 @@ namespace EmpireAtWar.Battle.EnemyAi
             _reservedRaidTargets.Clear();
             if (_assignments.StationDefense.HasValue)
             {
-                foreach (EnemyWingGroup group in _assignments.OuterGroups) RecordRaidSkip(group, "holding");
+                foreach (EnemyWingGroup group in _assignments.OuterGroups)
+                {
+                    RecordRaidSkip(group, "holding");
+                }
+
                 return;
             }
             // Zone macro rule 3: bombers strike inside their zone first (satellites before mines), then raid mines.
             AssignZoneStrike(_assignments.CenterGroup);
-            foreach (EnemyWingGroup group in _assignments.OuterGroups) AssignZoneStrike(group);
+            foreach (EnemyWingGroup group in _assignments.OuterGroups)
+            {
+                AssignZoneStrike(group);
+            }
             // Center bombers with nothing to strike at the center raid mines like the outer groups' bombers.
             AssignMineRaid(_assignments.CenterGroup);
-            foreach (EnemyWingGroup group in _assignments.OuterGroups) AssignMineRaid(group);
+            foreach (EnemyWingGroup group in _assignments.OuterGroups)
+            {
+                AssignMineRaid(group);
+            }
         }
 
         /// <summary>
@@ -117,26 +127,49 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         internal void HoldIdleBombers(List<ISquadronFacade> idleBombers, Vector3 home)
         {
-            if (idleBombers.Count == 0) return;
+            if (idleBombers.Count == 0)
+            {
+                return;
+            }
+
             for (int i = idleBombers.Count - 1; i >= 0; i--)
             {
                 ISquadronFacade bomber = idleBombers[i];
-                if (!TryFindShipFightTarget(bomber.WorldPosition, out IEntity target)) continue;
+                if (!TryFindShipFightTarget(bomber.WorldPosition, out IEntity target))
+                {
+                    continue;
+                }
+
                 _assignments.BomberStrikes[bomber] = target;
                 idleBombers.RemoveAt(i);
             }
-            if (idleBombers.Count == 0) return;
+            if (idleBombers.Count == 0)
+            {
+                return;
+            }
+
             Vector3 hold = home;
             float nearest = float.PositiveInfinity;
             foreach (ReinforcementZone zone in _zones.Zones)
             {
-                if (!zone.IsCapturable || !_playerRoster.IsAllied(zone.Owner, _owner.Id)) continue;
+                if (!zone.IsCapturable || !_playerRoster.IsAllied(zone.Owner, _owner.Id))
+                {
+                    continue;
+                }
+
                 float distance = EnemyZoneGeometry.PlanarDistanceSquared(zone.Center, idleBombers[0].WorldPosition);
-                if (distance >= nearest) continue;
+                if (distance >= nearest)
+                {
+                    continue;
+                }
+
                 nearest = distance;
                 hold = ToVector(ToPoint(zone.Center));
             }
-            foreach (ISquadronFacade bomber in idleBombers) _assignments.BomberHolds[bomber] = hold;
+            foreach (ISquadronFacade bomber in idleBombers)
+            {
+                _assignments.BomberHolds[bomber] = hold;
+            }
         }
 
         /// <summary>The visible hostile ship nearest <paramref name="origin"/> that an own ship has an attack order on.</summary>
@@ -148,15 +181,27 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < owned.Count; i++)
             {
                 AiWorldSnapshot.Entry entry = owned[i];
-                if (!entry.UnitTypeId.IsShip || entry.Entity.Status.IsDestroyed) continue;
+                if (!entry.UnitTypeId.IsShip || entry.Entity.Status.IsDestroyed)
+                {
+                    continue;
+                }
+
                 IUnitOrderObserverFacade orders = entry.Entity.GetFacade<IUnitOrderObserverFacade>();
                 IEntity attacked = orders.AttackTarget;
                 if (orders.CurrentOrder != UnitOrderType.Attack || attacked == null || attacked.Status.IsDestroyed ||
                     !_playerRoster.IsHostile(_owner.Id, attacked.Owner) ||
                     !attacked.TryGetFacade(out IUnitTypeFacade type) || !type.UnitTypeId.IsShip ||
-                    !_vision.IsVisible(_owner.Id, attacked)) continue;
+                    !_vision.IsVisible(_owner.Id, attacked))
+                {
+                    continue;
+                }
+
                 float distance = EnemyZoneGeometry.PlanarDistanceSquared(attacked.GetFacade<IEntityTransformFacade>().Transform.position, origin);
-                if (distance >= nearest) continue;
+                if (distance >= nearest)
+                {
+                    continue;
+                }
+
                 nearest = distance;
                 target = attacked;
             }
@@ -192,7 +237,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool hasBomber = false;
             foreach (ISquadronFacade wing in group.Members)
             {
-                if (_assignments.Raids.ContainsKey(wing) || _assignments.BomberEscorts.ContainsKey(wing)) continue;
+                if (_assignments.Raids.ContainsKey(wing) || _assignments.BomberEscorts.ContainsKey(wing))
+                {
+                    continue;
+                }
+
                 UnitCombatProfile profile = _assignments.Squadrons[wing].Profile;
                 float structureDamage = profile.HullDps(ShipClass.Structure) + profile.PiercingDps(ShipClass.Structure);
                 hasBomber |= profile.ShipClass == ShipClass.Bomber && structureDamage > 0f;
@@ -215,7 +264,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             _raidForce.Clear();
-            foreach (ISquadronFacade wing in _raidWings) AddWingForce(wing, _raidForce);
+            foreach (ISquadronFacade wing in _raidWings)
+            {
+                AddWingForce(wing, _raidForce);
+            }
+
             Vector3 origin = _raidWings[0].WorldPosition;
             HostileSighting best = default;
             float bestScore = 0f;
@@ -224,11 +277,19 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (_reservedRaidTargets.Contains(mine.EntityId) ||
                     !_entityLocator.TryGetEntity(mine.EntityId, out IEntity target) ||
-                    !_playerRoster.IsHostile(_owner.Id, target.Owner) || target.Status.IsDestroyed) continue;
+                    !_playerRoster.IsHostile(_owner.Id, target.Owner) || target.Status.IsDestroyed)
+                {
+                    continue;
+                }
+
                 anyMine = true;
                 Vector3 position = ToVector(mine.Position);
                 float score = damage / Mathf.Max(1f, Mathf.Sqrt(EnemyZoneGeometry.PlanarDistanceSquared(origin, position)));
-                if (score <= bestScore || !WinsRaid(position)) continue;
+                if (score <= bestScore || !WinsRaid(position))
+                {
+                    continue;
+                }
+
                 best = mine;
                 bestScore = score;
             }
@@ -239,8 +300,17 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             _raidSkipReasons.Remove(group);
             _reservedRaidTargets.Add(best.EntityId);
-            if (hasBomber) AssignStrike(best);
-            else foreach (ISquadronFacade wing in _raidWings) _assignments.Raids.Add(wing, best);
+            if (hasBomber)
+            {
+                AssignStrike(best);
+            }
+            else
+            {
+                foreach (ISquadronFacade wing in _raidWings)
+                {
+                    _assignments.Raids.Add(wing, best);
+                }
+            }
         }
 
         /// <summary>
@@ -251,9 +321,16 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void AssignZoneStrike(EnemyWingGroup group)
         {
             ReinforcementZone zone = group.Zone;
-            if (zone == null) return;
+            if (zone == null)
+            {
+                return;
+            }
+
             CollectStrikeWings(group);
-            if (_raidBombers.Count == 0) return;
+            if (_raidBombers.Count == 0)
+            {
+                return;
+            }
 
             Vector3 origin = _raidBombers[0].WorldPosition;
             _strikeTargets.Clear();
@@ -265,7 +342,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (_reservedRaidTargets.Contains(entry.Id) || !entry.Entity.Status.HasUnits ||
                     !EnemyZoneGeometry.IsInZone(zone, entry.Position) ||
                     !EnemyStructureScan.IsKnownArmedHostileStructure(entry, _playerRoster, _vision, _intel, _owner.Id))
+                {
                     continue;
+                }
+
                 UnitCombatProfile platform =
                     _profileCatalog.GetPlatform(entry.Entity.GetFacade<IDefendPlatformTypeFacade>().Type);
                 var sighting = new HostileSighting(entry.Id, default, entry.Owner, ToPoint(entry.Position),
@@ -279,7 +359,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 Vector3 position = ToVector(mine.Position);
                 if (_reservedRaidTargets.Contains(mine.EntityId) || !EnemyZoneGeometry.IsInZone(zone, position) ||
                     !_entityLocator.TryGetEntity(mine.EntityId, out IEntity target) ||
-                    !_playerRoster.IsHostile(_owner.Id, target.Owner) || target.Status.IsDestroyed) continue;
+                    !_playerRoster.IsHostile(_owner.Id, target.Owner) || target.Status.IsDestroyed)
+                {
+                    continue;
+                }
+
                 _strikeTargets.Add(new StrikeTarget(mine, null, true, 0f,
                     EnemyZoneGeometry.PlanarDistanceSquared(origin, position)));
             }
@@ -291,12 +375,24 @@ namespace EmpireAtWar.Battle.EnemyAi
             _strikeTargets.Sort(_compareStrikeTargets);
 
             _raidForce.Clear();
-            foreach (ISquadronFacade wing in _raidBombers) AddWingForce(wing, _raidForce);
-            foreach (ISquadronFacade wing in _raidEscorts) AddWingForce(wing, _raidForce);
+            foreach (ISquadronFacade wing in _raidBombers)
+            {
+                AddWingForce(wing, _raidForce);
+            }
+
+            foreach (ISquadronFacade wing in _raidEscorts)
+            {
+                AddWingForce(wing, _raidForce);
+            }
+
             foreach (StrikeTarget target in _strikeTargets)
             {
                 Vector3 position = ToVector(target.Sighting.Position);
-                if (target.Structure != null ? !WinsStrike(target.Structure, position) : !WinsRaid(position)) continue;
+                if (target.Structure != null ? !WinsStrike(target.Structure, position) : !WinsRaid(position))
+                {
+                    continue;
+                }
+
                 _strikeSkipReasons.Remove(group);
                 _reservedRaidTargets.Add(target.Sighting.EntityId);
                 AssignStrike(target.Sighting);
@@ -315,26 +411,44 @@ namespace EmpireAtWar.Battle.EnemyAi
             _raidBombers.Clear();
             _raidEscorts.Clear();
             foreach (ISquadronFacade wing in group.Members)
+            {
                 if (!_assignments.Raids.ContainsKey(wing) &&
-                    _assignments.Squadrons[wing].Profile.ShipClass == ShipClass.Bomber) _raidBombers.Add(wing);
+                    _assignments.Squadrons[wing].Profile.ShipClass == ShipClass.Bomber)
+                {
+                    _raidBombers.Add(wing);
+                }
+            }
+
             int wanted = EnemyWingZoneMacro.EscortsWanted(_raidBombers.Count, group.Zone != null);
             foreach (ISquadronFacade wing in group.Members)
             {
                 CommandedSquadron commanded = _assignments.Squadrons[wing];
                 if (commanded.Profile.ShipClass == ShipClass.Bomber || commanded.IsHangarLaunched ||
-                    _assignments.Raids.ContainsKey(wing) || _assignments.BomberEscorts.ContainsKey(wing)) continue;
+                    _assignments.Raids.ContainsKey(wing) || _assignments.BomberEscorts.ContainsKey(wing))
+                {
+                    continue;
+                }
+
                 if (EnemyWingZoneMacro.PickJob(commanded.Profile.ShipClass, true, _raidEscorts.Count, wanted,
                         group.ZoneSquadrons.Count > 0, group.HasCaptureWork) == EnemyWingZoneJob.EscortBombers)
+                {
                     _raidEscorts.Add(wing);
+                }
             }
         }
 
         // The collected bombers strike the target; each escort guards one of them.
         private void AssignStrike(HostileSighting target)
         {
-            foreach (ISquadronFacade bomber in _raidBombers) _assignments.Raids.Add(bomber, target);
+            foreach (ISquadronFacade bomber in _raidBombers)
+            {
+                _assignments.Raids.Add(bomber, target);
+            }
+
             for (int i = 0; i < _raidEscorts.Count; i++)
+            {
                 _assignments.BomberEscorts.Add(_raidEscorts[i], _raidBombers[i % _raidBombers.Count]);
+            }
         }
 
         private readonly struct StrikeTarget
@@ -360,7 +474,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>Why a group's mine raid did not start; one row each time the reason changes.</summary>
         private void RecordRaidSkip(EnemyWingGroup group, string reason)
         {
-            if (_raidSkipReasons.TryGetValue(group, out string last) && last == reason) return;
+            if (_raidSkipReasons.TryGetValue(group, out string last) && last == reason)
+            {
+                return;
+            }
+
             _raidSkipReasons[group] = reason;
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "raidSkip",
                 FormattableString.Invariant(
@@ -370,7 +488,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>Why a group's bombers struck nothing in their zone; one row each time the reason changes.</summary>
         private void RecordStrikeSkip(EnemyWingGroup group, string reason)
         {
-            if (_strikeSkipReasons.TryGetValue(group, out string last) && last == reason) return;
+            if (_strikeSkipReasons.TryGetValue(group, out string last) && last == reason)
+            {
+                return;
+            }
+
             _strikeSkipReasons[group] = reason;
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "zoneStrikeSkip",
                 FormattableString.Invariant(

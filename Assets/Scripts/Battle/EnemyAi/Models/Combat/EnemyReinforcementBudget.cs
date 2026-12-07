@@ -29,7 +29,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>Credits that reach the map within <paramref name="seconds"/> at <paramref name="incomePerSecond"/>.</summary>
         public float CreditsWithin(float incomePerSecond, float seconds)
         {
-            if (seconds <= ReadySeconds) return 0f;
+            if (seconds <= ReadySeconds)
+            {
+                return 0f;
+            }
+
             return Math.Min(CapacityCredits, Bank + incomePerSecond * (seconds - ReadySeconds));
         }
     }

@@ -84,17 +84,28 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             if (isSatellitePad && TryFindCoveringPad(target, captureRadius, out Vector3 covering))
             {
-                if (threatened) _threatened.Add(covering);
+                if (threatened)
+                {
+                    _threatened.Add(covering);
+                }
+
                 return;
             }
             _targets[target] = 0;
-            if (threatened) _threatened.Add(target);
+            if (threatened)
+            {
+                _threatened.Add(target);
+            }
+
             if (isSatellitePad)
             {
                 _satellitePads.Add(target);
                 _padRadius[target] = captureRadius;
             }
-            if (isMine) _mines.Add(target);
+            if (isMine)
+            {
+                _mines.Add(target);
+            }
         }
 
         private bool TryFindCoveringPad(Vector3 pad, float captureRadius, out Vector3 covering)
@@ -102,7 +113,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (Vector3 added in _satellitePads)
             {
                 float radius = Mathf.Min(captureRadius, _padRadius[added]);
-                if (EnemyZoneGeometry.PlanarDistanceSquared(added, pad) > radius * radius) continue;
+                if (EnemyZoneGeometry.PlanarDistanceSquared(added, pad) > radius * radius)
+                {
+                    continue;
+                }
+
                 covering = added;
                 return true;
             }
@@ -117,7 +132,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool HasTargetIn(Vector3 center, float reach)
         {
             foreach (Vector3 target in _targets.Keys)
-                if (EnemyZoneGeometry.PlanarDistanceSquared(target, center) <= reach * reach) return true;
+            {
+                if (EnemyZoneGeometry.PlanarDistanceSquared(target, center) <= reach * reach)
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 
@@ -158,14 +179,27 @@ namespace EmpireAtWar.Battle.EnemyAi
         public void RateTargets(Action<Vector3, ForceComposition> fillDefenders)
         {
             _defenders.Clear();
-            foreach (Vector3 target in _targets.Keys) Rate(target, fillDefenders);
+            foreach (Vector3 target in _targets.Keys)
+            {
+                Rate(target, fillDefenders);
+            }
+
             foreach (Vector3 spot in _spots.Keys)
-                if (!_defenders.ContainsKey(spot)) Rate(spot, fillDefenders);
+            {
+                if (!_defenders.ContainsKey(spot))
+                {
+                    Rate(spot, fillDefenders);
+                }
+            }
         }
 
         private void Rate(Vector3 point, Action<Vector3, ForceComposition> fillDefenders)
         {
-            if (_defenderCache.Count == _defenders.Count) _defenderCache.Add(new ForceComposition());
+            if (_defenderCache.Count == _defenders.Count)
+            {
+                _defenderCache.Add(new ForceComposition());
+            }
+
             ForceComposition defenders = _defenderCache[_defenders.Count];
             defenders.Clear();
             fillDefenders(point, defenders);
@@ -176,9 +210,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         public void DeprioritizeNear(Vector3 position, float radius)
         {
             foreach (Vector3 target in _targets.Keys)
+            {
                 if (!_threatened.Contains(target) && !_satellitePads.Contains(target) &&
                     (target - position).sqrMagnitude <= radius * radius)
+                {
                     _lowPriority.Add(target);
+                }
+            }
         }
 
         public void PrioritizeArea(Vector3 center, float radius)
@@ -189,19 +227,30 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (Vector3 target in _targets.Keys)
             {
                 float distance = (target - center).sqrMagnitude;
-                if (distance > radius * radius || _openingTargets.Contains(target)) continue;
+                if (distance > radius * radius || _openingTargets.Contains(target))
+                {
+                    continue;
+                }
+
                 if (distance < 0.01f)
                 {
                     _openingTargets.Add(target);
                     return;
                 }
                 bool isPad = _satellitePads.Contains(target);
-                if (bestIsPad && !isPad || bestIsPad == isPad && distance >= bestDistance) continue;
+                if (bestIsPad && !isPad || bestIsPad == isPad && distance >= bestDistance)
+                {
+                    continue;
+                }
+
                 bestPoint = target;
                 bestDistance = distance;
                 bestIsPad = isPad;
             }
-            if (!float.IsPositiveInfinity(bestDistance)) _openingTargets.Add(bestPoint);
+            if (!float.IsPositiveInfinity(bestDistance))
+            {
+                _openingTargets.Add(bestPoint);
+            }
         }
 
         /// <param name="addWing">Adds a wing at its current strength to a force; needed once a target is contested.</param>
@@ -216,7 +265,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             _previous.Clear();
             foreach (KeyValuePair<ISquadronFacade, Vector3> pair in _assignments)
+            {
                 _previous.Add(pair.Key, pair.Value);
+            }
+
             _assignments.Clear();
             _holds.Clear();
         }
@@ -236,19 +288,38 @@ namespace EmpireAtWar.Battle.EnemyAi
         public void AssignInZone(IReadOnlyList<ISquadronFacade> wings, Vector3 center, float reach, Vector3 home,
             Action<ISquadronFacade, ForceComposition> addWing, bool spread = false)
         {
-            if (wings.Count == 0) return;
+            if (wings.Count == 0)
+            {
+                return;
+            }
             // Zone macro (user 2026-12-07): wings arriving in a zone take the mining spots nearest them first.
             Vector3 arrival = Vector3.zero;
-            foreach (ISquadronFacade wing in wings) arrival += wing.WorldPosition;
+            foreach (ISquadronFacade wing in wings)
+            {
+                arrival += wing.WorldPosition;
+            }
+
             _zoneHome = arrival / wings.Count;
             _zoneSpots.Clear();
             foreach (Vector3 spot in _spots.Keys)
-                if (EnemyZoneGeometry.PlanarDistanceSquared(spot, center) <= reach * reach && HasWorkAt(spot)) _zoneSpots.Add(spot);
+            {
+                if (EnemyZoneGeometry.PlanarDistanceSquared(spot, center) <= reach * reach && HasWorkAt(spot))
+                {
+                    _zoneSpots.Add(spot);
+                }
+            }
+
             _zoneSpots.Sort(_compareByHome);
             _zoneHome = home;
             _zoneSites.Clear();
             foreach (Vector3 target in _targets.Keys)
-                if (EnemyZoneGeometry.PlanarDistanceSquared(target, center) <= reach * reach) _zoneSites.Add(target);
+            {
+                if (EnemyZoneGeometry.PlanarDistanceSquared(target, center) <= reach * reach)
+                {
+                    _zoneSites.Add(target);
+                }
+            }
+
             _zoneSites.Sort(_compareByHome);
 
             int parts = spread
@@ -261,7 +332,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 // Unassigned wings of an earlier part that won nothing are gathered again here.
                 int to = (part + 1) * wings.Count / parts;
                 Vector3? spot = AssignPart(wings, 0, to, center, addWing, fallback: last, parkOnContested: !spread);
-                if (spot.HasValue) _takenSpots.Add(spot.Value);
+                if (spot.HasValue)
+                {
+                    _takenSpots.Add(spot.Value);
+                }
             }
         }
 
@@ -271,23 +345,47 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             _part.Clear();
             for (int i = from; i < to; i++)
-                if (!_assignments.ContainsKey(wings[i])) _part.Add(wings[i]);
-            if (_part.Count == 0) return null;
+            {
+                if (!_assignments.ContainsKey(wings[i]))
+                {
+                    _part.Add(wings[i]);
+                }
+            }
+
+            if (_part.Count == 0)
+            {
+                return null;
+            }
 
             foreach (Vector3 spot in _zoneSpots)
             {
-                if (_takenSpots.Contains(spot)) continue;
+                if (_takenSpots.Contains(spot))
+                {
+                    continue;
+                }
+
                 bool contested = IsContested(spot);
-                if (contested && !Wins(spot, addWing)) continue;
+                if (contested && !Wins(spot, addWing))
+                {
+                    continue;
+                }
+
                 AssignPartTo(spot, contested ? (float?)null : _spots[spot]);
                 return spot;
             }
-            if (!fallback) return null;
+            if (!fallback)
+            {
+                return null;
+            }
 
             // No mining spot is left or winnable: the remaining site nearest home, free first, else fight for it.
             foreach (Vector3 site in _zoneSites)
             {
-                if (IsContested(site)) continue;
+                if (IsContested(site))
+                {
+                    continue;
+                }
+
                 AssignPartTo(site, null);
                 return null;
             }
@@ -300,26 +398,44 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (ISquadronFacade wing in _part)
             {
                 _assignments.Add(wing, target);
-                if (_targets.ContainsKey(target)) _targets[target]++;
-                if (holdRadius.HasValue) _holds.Add(wing, holdRadius.Value);
+                if (_targets.ContainsKey(target))
+                {
+                    _targets[target]++;
+                }
+
+                if (holdRadius.HasValue)
+                {
+                    _holds.Add(wing, holdRadius.Value);
+                }
             }
         }
 
         private bool Wins(Vector3 spot, Action<ISquadronFacade, ForceComposition> addWing)
         {
             _wingForce.Clear();
-            foreach (ISquadronFacade wing in _part) addWing(wing, _wingForce);
+            foreach (ISquadronFacade wing in _part)
+            {
+                addWing(wing, _wingForce);
+            }
+
             return CombatMatchup.Advantage(_wingForce, _defenders[spot]) >= EVEN_FIGHT;
         }
 
         /// <summary>The spot's mine or a satellite pad whose circle covers the spot can still be taken.</summary>
         private bool HasWorkAt(Vector3 spot)
         {
-            if (_targets.ContainsKey(spot)) return true;
+            if (_targets.ContainsKey(spot))
+            {
+                return true;
+            }
+
             foreach (Vector3 pad in _satellitePads)
             {
                 float radius = _padRadius[pad];
-                if (EnemyZoneGeometry.PlanarDistanceSquared(pad, spot) <= radius * radius) return true;
+                if (EnemyZoneGeometry.PlanarDistanceSquared(pad, spot) <= radius * radius)
+                {
+                    return true;
+                }
             }
             return false;
         }
@@ -333,30 +449,54 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
 
             foreach (Vector3 target in _threatened)
+            {
                 AssignForce(squadrons, target, addWing);
+            }
             // Opening: one wing per free zone before any zone gets a second, then contested zones a winning force.
             foreach (Vector3 target in _openingTargets)
-                if (!IsContested(target)) AssignForce(squadrons, target, addWing);
+            {
+                if (!IsContested(target))
+                {
+                    AssignForce(squadrons, target, addWing);
+                }
+            }
+
             foreach (Vector3 target in _openingTargets)
+            {
                 AssignForce(squadrons, target, addWing);
+            }
 
             // Fill uncovered sites before adding extra wings to any of them.
             foreach (ISquadronFacade squadron in squadrons)
             {
                 if (!_assignments.ContainsKey(squadron) &&
                     _previous.TryGetValue(squadron, out Vector3 target) && _targets.ContainsKey(target))
+                {
                     AssignForce(squadrons, target, addWing);
+                }
             }
 
             _contestedTargets.Clear();
             foreach (Vector3 target in _targets.Keys)
-                if (IsContested(target)) _contestedTargets.Add(target);
+            {
+                if (IsContested(target))
+                {
+                    _contestedTargets.Add(target);
+                }
+            }
+
             foreach (Vector3 target in _contestedTargets)
+            {
                 AssignForce(squadrons, target, addWing);
+            }
 
             foreach (ISquadronFacade squadron in squadrons)
             {
-                if (_assignments.ContainsKey(squadron)) continue;
+                if (_assignments.ContainsKey(squadron))
+                {
+                    continue;
+                }
+
                 bool found = false;
                 Vector3 best = default;
                 int fewest = int.MaxValue;
@@ -364,7 +504,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 foreach (KeyValuePair<Vector3, int> candidate in _targets)
                 {
                     // A contested target without a winning force stays empty: a lone extra wing would only die there.
-                    if (candidate.Value == 0 && IsContested(candidate.Key)) continue;
+                    if (candidate.Value == 0 && IsContested(candidate.Key))
+                    {
+                        continue;
+                    }
+
                     float distance = (candidate.Key - squadron.WorldPosition).sqrMagnitude;
                     bool threatened = _threatened.Contains(candidate.Key);
                     bool bestThreatened = _threatened.Contains(best);
@@ -380,7 +524,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                         closest = distance;
                     }
                 }
-                if (!found) continue;
+                if (!found)
+                {
+                    continue;
+                }
+
                 _assignments.Add(squadron, best);
                 _targets[best]++;
             }
@@ -396,18 +544,33 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void AssignForce(IReadOnlyList<ISquadronFacade> squadrons, Vector3 target,
             Action<ISquadronFacade, ForceComposition> addWing)
         {
-            if (_targets[target] != 0) return;
+            if (_targets[target] != 0)
+            {
+                return;
+            }
+
             bool contested = IsContested(target);
             _picked.Clear();
             _wingForce.Clear();
             while (true)
             {
                 ISquadronFacade closest = FindClosestFree(squadrons, target);
-                if (closest == null) return;
+                if (closest == null)
+                {
+                    return;
+                }
+
                 _picked.Add(closest);
-                if (!contested) break;
+                if (!contested)
+                {
+                    break;
+                }
+
                 addWing(closest, _wingForce);
-                if (CombatMatchup.Advantage(_wingForce, _defenders[target]) >= EVEN_FIGHT) break;
+                if (CombatMatchup.Advantage(_wingForce, _defenders[target]) >= EVEN_FIGHT)
+                {
+                    break;
+                }
             }
             foreach (ISquadronFacade squadron in _picked)
             {
@@ -422,11 +585,22 @@ namespace EmpireAtWar.Battle.EnemyAi
             float closestDistance = float.MaxValue;
             foreach (ISquadronFacade squadron in squadrons)
             {
-                if (_assignments.ContainsKey(squadron) || _picked.Contains(squadron)) continue;
+                if (_assignments.ContainsKey(squadron) || _picked.Contains(squadron))
+                {
+                    continue;
+                }
+
                 float distance = (target - squadron.WorldPosition).sqrMagnitude;
                 if (_previous.TryGetValue(squadron, out Vector3 previous) && previous == target)
+                {
                     distance = -1f;
-                if (distance >= closestDistance) continue;
+                }
+
+                if (distance >= closestDistance)
+                {
+                    continue;
+                }
+
                 closest = squadron;
                 closestDistance = distance;
             }
@@ -441,15 +615,27 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             var text = new System.Text.StringBuilder();
             foreach (KeyValuePair<Vector3, int> target in _targets)
+            {
                 text.Append(FormattableString.Invariant(
                     $"({target.Key.x:F0} {target.Key.z:F0}):got{target.Value}{(IsContested(target.Key) ? $":defenders{_defenders[target.Key].UnitCount}" : "")}{(_openingTargets.Contains(target.Key) ? ":opening" : "")}{(_threatened.Contains(target.Key) ? ":threatened" : "")}{(_satellitePads.Contains(target.Key) ? ":pad" : "")}{(_mines.Contains(target.Key) ? ":mine" : "")} "));
+            }
+
             text.Append("spots=");
             foreach (Vector3 spot in _spots.Keys)
             {
                 int landed = 0;
                 foreach (Vector3 assigned in _assignments.Values)
-                    if (assigned == spot) landed++;
-                if (landed > 0) text.Append(FormattableString.Invariant($"({spot.x:F0} {spot.z:F0}):wings{landed} "));
+                {
+                    if (assigned == spot)
+                    {
+                        landed++;
+                    }
+                }
+
+                if (landed > 0)
+                {
+                    text.Append(FormattableString.Invariant($"({spot.x:F0} {spot.z:F0}):wings{landed} "));
+                }
             }
             return text.ToString();
         }

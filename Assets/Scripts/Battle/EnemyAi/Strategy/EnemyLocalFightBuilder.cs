@@ -112,11 +112,20 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (_group.CommittedBody != null && _group.CommittedBody.Count > 0)
                 {
                     _committedBodySet.Clear();
-                    for (int i = 0; i < _group.CommittedBody.Count; i++) _committedBodySet.Add(_group.CommittedBody[i]);
+                    for (int i = 0; i < _group.CommittedBody.Count; i++)
+                    {
+                        _committedBodySet.Add(_group.CommittedBody[i]);
+                    }
+
                     _bodyPositions.Clear();
                     for (int i = 0; i < ownShips.Count; i++)
+                    {
                         if (_committedBodySet.Contains(ownShips[i]))
+                        {
                             _bodyPositions.Add(ToPoint(ownShips[i].WorldPosition));
+                        }
+                    }
+
                     if (_bodyPositions.Count > 0)
                     {
                         float x = 0f;
@@ -149,18 +158,33 @@ namespace EmpireAtWar.Battle.EnemyAi
             // FIGHT_RATING_RADIUS is in the fight. Battle 145834: a fleet just outside 1000 was not in the first rating
             // (4.96), and the group lost 20 of 22 ships in 30 s.
             if (!_group.LocalThreatForce.IsEmpty)
+            {
                 _nearby.BuildHostilesNear(_group.LocalThreatForce, origin, FIGHT_RATING_RADIUS + spread);
+            }
+
             _nearby.BuildOwnNear(_group.LocalOwnForce, origin, LOCAL_ENGAGEMENT_RADIUS + spread);
             float deathDistance = EnemyZoneGeometry.PlanarDistance(origin, _lastDeathPosition);
             // P1c F-b: a group ship dying within FIGHT_RATING_RADIUS of the body re-rates the fight; only a straggler
             // lost farther away leaves it alone (W61).
             if (!_group.GroupScoped || now - _lastDeathTime > DEATH_RERATE_SECONDS ||
-                deathDistance <= DEATH_RERATE_MIN_DISTANCE || deathDistance > FIGHT_RATING_RADIUS) return origin;
+                deathDistance <= DEATH_RERATE_MIN_DISTANCE || deathDistance > FIGHT_RATING_RADIUS)
+            {
+                return origin;
+            }
+
             _nearby.BuildHostilesNear(_deathThreatForce, _lastDeathPosition, LOCAL_ENGAGEMENT_RADIUS);
-            if (_deathThreatForce.IsEmpty) return origin;
+            if (_deathThreatForce.IsEmpty)
+            {
+                return origin;
+            }
+
             _nearby.BuildOwnNear(_deathOwnForce, _lastDeathPosition, LOCAL_ENGAGEMENT_RADIUS);
             if (!_group.LocalThreatForce.IsEmpty && CombatMatchup.Advantage(_deathOwnForce, _deathThreatForce) >=
-                CombatMatchup.Advantage(_group.LocalOwnForce, _group.LocalThreatForce)) return origin;
+                CombatMatchup.Advantage(_group.LocalOwnForce, _group.LocalThreatForce))
+            {
+                return origin;
+            }
+
             _group.LocalThreatForce.CopyFrom(_deathThreatForce);
             _group.LocalOwnForce.CopyFrom(_deathOwnForce);
             LocalOriginSource = "death";
@@ -175,7 +199,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             float farthest = 0f;
             for (int i = 0; i < ownShips.Count; i++)
+            {
                 farthest = Math.Max(farthest, EnemyZoneGeometry.PlanarDistance(ownShips[i].WorldPosition, origin));
+            }
+
             return Math.Min(farthest, MAX_SPREAD_EXTRA);
         }
 
@@ -189,9 +216,14 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             float ownValue = 0f;
             for (int i = 0; i < ownShips.Count; i++)
+            {
                 if (EnemyZoneGeometry.PlanarDistance(ownShips[i].WorldPosition, origin) <= LOCAL_ENGAGEMENT_RADIUS &&
                     _groupShipTypes.TryGetValue(ownShips[i].EntityId, out UnitTypeId type))
+                {
                     ownValue += _forceBuilder.GetProfile(type).Price;
+                }
+            }
+
             float hostileValue = 0f;
             PlayerId hostileOwner = PlayerId.None;
             IReadOnlyList<HostileSighting> sightings = _teamPicture.ConfidentSightings;
@@ -199,23 +231,41 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 HostileSighting sighting = sightings[i];
                 if (!sighting.UnitTypeId.IsShip || !_playerRoster.IsHostile(_owner.Id, sighting.Owner) ||
-                    EnemyZoneGeometry.PlanarDistance(ToVector(sighting.Position), origin) > LOCAL_ENGAGEMENT_RADIUS) continue;
+                    EnemyZoneGeometry.PlanarDistance(ToVector(sighting.Position), origin) > LOCAL_ENGAGEMENT_RADIUS)
+                {
+                    continue;
+                }
+
                 hostileValue += _forceBuilder.GetProfile(sighting.UnitTypeId).Price;
-                if (hostileOwner.IsNone) hostileOwner = sighting.Owner;
+                if (hostileOwner.IsNone)
+                {
+                    hostileOwner = sighting.Owner;
+                }
             }
             if (_targets.LocalThreat != null && _playerRoster.IsHostile(_owner.Id, _targets.LocalThreat.Owner))
+            {
                 hostileOwner = _targets.LocalThreat.Owner;
+            }
+
             _lastOwnValue = ownValue;
             _lastHostileValue = hostileValue;
             bool inFight = !hostileOwner.IsNone;
             _fight.Update(now, inFight, inFight ? _playerRoster.Get(hostileOwner).Team : default, advantage, ownValue,
                 hostileValue, _isHostileGone);
-            if (!_fight.IsActive) return;
+            if (!_fight.IsActive)
+            {
+                return;
+            }
+
             for (int i = 0; i < sightings.Count; i++)
             {
                 HostileSighting sighting = sightings[i];
                 if (!sighting.UnitTypeId.IsShip || !_playerRoster.IsHostile(_owner.Id, sighting.Owner) ||
-                    EnemyZoneGeometry.PlanarDistance(ToVector(sighting.Position), origin) > LOCAL_ENGAGEMENT_RADIUS) continue;
+                    EnemyZoneGeometry.PlanarDistance(ToVector(sighting.Position), origin) > LOCAL_ENGAGEMENT_RADIUS)
+                {
+                    continue;
+                }
+
                 _fight.TrackHostile(sighting.EntityId, _playerRoster.Get(sighting.Owner).Team,
                     _forceBuilder.GetProfile(sighting.UnitTypeId).Price);
             }
@@ -232,14 +282,22 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool inFight = _group.GroupScoped && !_group.LocalThreatForce.IsEmpty;
             if (!inFight)
             {
-                if (!float.IsNaN(FightStartRaw)) RecordRating("end", raw, origin, now);
+                if (!float.IsNaN(FightStartRaw))
+                {
+                    RecordRating("end", raw, origin, now);
+                }
+
                 FightStartRaw = float.NaN;
                 _fightStartedAt = float.NaN;
                 _lastReportedRaw = float.NaN;
                 _fightCenter = null;
                 return;
             }
-            if (!_fightCenter.HasValue) _fightCenter = origin;
+            if (!_fightCenter.HasValue)
+            {
+                _fightCenter = origin;
+            }
+
             if (float.IsNaN(FightStartRaw))
             {
                 FightStartRaw = raw;
@@ -249,7 +307,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return;
             }
             if (raw < _lastReportedRaw * EnemyStrategicDecisionModel.LOSING_FIGHT_DROP &&
-                raw * EnemyStrategicDecisionModel.LOSING_FIGHT_DROP > _lastReportedRaw) return;
+                raw * EnemyStrategicDecisionModel.LOSING_FIGHT_DROP > _lastReportedRaw)
+            {
+                return;
+            }
+
             _lastReportedRaw = raw;
             RecordRating("change", raw, origin, now);
         }
@@ -276,10 +338,20 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < sightings.Count; i++)
             {
                 HostileSighting sighting = sightings[i];
-                if (!sighting.UnitTypeId.IsShip || !_playerRoster.IsHostile(_owner.Id, sighting.Owner)) continue;
+                if (!sighting.UnitTypeId.IsShip || !_playerRoster.IsHostile(_owner.Id, sighting.Owner))
+                {
+                    continue;
+                }
+
                 float distance = EnemyZoneGeometry.PlanarDistance(ToVector(sighting.Position), origin);
-                if (distance <= FIGHT_RATING_RADIUS) oldest = Mathf.Max(oldest, now - sighting.SeenAt);
-                else if (distance <= searchRadius && (uncounted < 0f || distance < uncounted)) uncounted = distance;
+                if (distance <= FIGHT_RATING_RADIUS)
+                {
+                    oldest = Mathf.Max(oldest, now - sighting.SeenAt);
+                }
+                else if (distance <= searchRadius && (uncounted < 0f || distance < uncounted))
+                {
+                    uncounted = distance;
+                }
             }
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "localRating", FormattableString.Invariant(
                 $"group={_group.GroupId}; event={kind}; raw={raw:F3}; startRaw={FightStartRaw:F3}; own={_group.LocalOwnForce.UnitCount}/{_lastOwnValue:F0}; hostile={_group.LocalThreatForce.UnitCount}/{_lastHostileValue:F0}; origin={LocalOriginSource}; bodyCount={(_group.CommittedBody == null ? 0 : _group.CommittedBody.Count)}; at=({origin.x:F0} {origin.z:F0}); uncountedNearest={uncounted:F0}; oldestSightingAge={oldest:F1}; fightSeconds={(float.IsNaN(_fightStartedAt) ? 0f : now - _fightStartedAt):F1}"));
@@ -294,7 +366,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             _goneShipIds.Clear();
             foreach (long id in _lastShipPositions.Keys)
-                if (!_group.OwnShipIds.Contains(id)) _goneShipIds.Add(id);
+            {
+                if (!_group.OwnShipIds.Contains(id))
+                {
+                    _goneShipIds.Add(id);
+                }
+            }
+
             foreach (long id in _goneShipIds)
             {
                 // Counted once per team: a group that lost track of a ship (parked, moved) does not count it again.
@@ -315,7 +393,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _lastShipPositions[ship.EntityId] = ship.WorldPosition;
                 if (!_groupShipTypes.ContainsKey(ship.EntityId) &&
                     _entityLocator.TryGetEntity(ship.EntityId, out GameEntity entity))
+                {
                     _groupShipTypes.Add(ship.EntityId, entity.GetFacade<IUnitTypeFacade>().UnitTypeId);
+                }
             }
         }
 

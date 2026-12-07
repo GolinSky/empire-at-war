@@ -47,10 +47,20 @@ namespace EmpireAtWar.Battle.EnemyAi
             Group(ships);
             for (int start = 0; start < ships.Count; start++)
             {
-                if (_group[start] != start) continue;
+                if (_group[start] != start)
+                {
+                    continue;
+                }
+
                 _members.Clear();
                 for (int i = start; i < ships.Count; i++)
-                    if (_group[i] == start) _members.Add(i);
+                {
+                    if (_group[i] == start)
+                    {
+                        _members.Add(i);
+                    }
+                }
+
                 HostileArmada armada = NextArmada();
                 Vector3 sum = Vector3.zero;
                 foreach (int ship in _members)
@@ -71,11 +81,19 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void Group(IReadOnlyList<Vector3> ships)
         {
             _group.Clear();
-            for (int i = 0; i < ships.Count; i++) _group.Add(-1);
+            for (int i = 0; i < ships.Count; i++)
+            {
+                _group.Add(-1);
+            }
+
             const float LINK_SQUARED = LINK_RADIUS * LINK_RADIUS;
             for (int start = 0; start < ships.Count; start++)
             {
-                if (_group[start] >= 0) continue;
+                if (_group[start] >= 0)
+                {
+                    continue;
+                }
+
                 _group[start] = start;
                 _open.Push(start);
                 while (_open.Count > 0)
@@ -83,7 +101,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                     int ship = _open.Pop();
                     for (int other = 0; other < ships.Count; other++)
                     {
-                        if (_group[other] >= 0 || PlanarSquared(ships[ship], ships[other]) > LINK_SQUARED) continue;
+                        if (_group[other] >= 0 || PlanarSquared(ships[ship], ships[other]) > LINK_SQUARED)
+                        {
+                            continue;
+                        }
+
                         _group[other] = start;
                         _open.Push(other);
                     }
@@ -98,9 +120,17 @@ namespace EmpireAtWar.Battle.EnemyAi
             float best = MATCH_DISTANCE * MATCH_DISTANCE;
             foreach (HostileArmada old in _previous)
             {
-                if (_matched.Contains(old)) continue;
+                if (_matched.Contains(old))
+                {
+                    continue;
+                }
+
                 float distance = PlanarSquared(old.Center, armada.Center);
-                if (distance > best) continue;
+                if (distance > best)
+                {
+                    continue;
+                }
+
                 best = distance;
                 match = old;
             }
@@ -137,7 +167,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (ArmadaAsset asset in assets)
             {
                 float gap = Mathf.Sqrt(PlanarSquared(ahead, asset.Position)) - asset.Radius;
-                if (gap > best) continue;
+                if (gap > best)
+                {
+                    continue;
+                }
+
                 best = gap;
                 armada.AssetKind = asset.Kind;
                 armada.AssetPosition = asset.Position;
@@ -152,7 +186,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 armada = _spare[_spare.Count - 1];
                 _spare.RemoveAt(_spare.Count - 1);
             }
-            else armada = new HostileArmada();
+            else
+            {
+                armada = new HostileArmada();
+            }
+
             armada.Strength.Clear();
             return armada;
         }

@@ -84,7 +84,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             float now = BattleClock.CurrentElapsed;
             _forces.Build(_own, entity => entity.Owner == _owner.Id);
             _forces.BuildKnown(_hostile, _intel, now, sighting => _players.IsHostile(_owner.Id, sighting.Owner));
-            if (_options.Count == 0) LoadOptions();
+            if (_options.Count == 0)
+            {
+                LoadOptions();
+            }
+
             _pads.Clear();
             IReadOnlyList<ICaptureSite> sites = _sites.Sites;
             CapturePadPoints(sites);
@@ -97,17 +101,30 @@ namespace EmpireAtWar.Battle.EnemyAi
                 float lastSeen = float.PositiveInfinity;
                 foreach (HostileSighting sighting in _intel.Sightings)
                 {
-                    if (!_players.IsHostile(_owner.Id, sighting.Owner) || _intel.GetConfidence(sighting, now) <= 0f) continue;
+                    if (!_players.IsHostile(_owner.Id, sighting.Owner) || _intel.GetConfidence(sighting, now) <= 0f)
+                    {
+                        continue;
+                    }
+
                     if ((ToVector(sighting.Position) - site.Center).sqrMagnitude <= THREAT_RADIUS * THREAT_RADIUS)
+                    {
                         lastSeen = Mathf.Min(lastSeen, now - sighting.SeenAt);
+                    }
                 }
                 float ownDistance = float.PositiveInfinity;
                 float enemyDistance = float.PositiveInfinity;
                 foreach (var station in _bases)
                 {
                     float distance = Vector3.Distance(site.Center, station.Position);
-                    if (station.Own) ownDistance = Mathf.Min(ownDistance, distance);
-                    if (station.Hostile) enemyDistance = Mathf.Min(enemyDistance, distance);
+                    if (station.Own)
+                    {
+                        ownDistance = Mathf.Min(ownDistance, distance);
+                    }
+
+                    if (station.Hostile)
+                    {
+                        enemyDistance = Mathf.Min(enemyDistance, distance);
+                    }
                 }
                 float exposure = float.IsPositiveInfinity(enemyDistance) ? 0f : float.IsPositiveInfinity(ownDistance) ? 1f :
                     ownDistance / Mathf.Max(1f, ownDistance + enemyDistance);
@@ -128,10 +145,22 @@ namespace EmpireAtWar.Battle.EnemyAi
             float radiusSquared = radius * radius;
             IReadOnlyList<AiWorldSnapshot.Entry> structures = _worldSnapshot.RaidStructures;
             for (int i = 0; i < structures.Count; i++)
-                if (IsTeamStructureNear(structures[i], pad, radiusSquared)) return true;
+            {
+                if (IsTeamStructureNear(structures[i], pad, radiusSquared))
+                {
+                    return true;
+                }
+            }
+
             IReadOnlyList<AiWorldSnapshot.Entry> bases = _worldSnapshot.Bases;
             for (int i = 0; i < bases.Count; i++)
-                if (IsTeamStructureNear(bases[i], pad, radiusSquared)) return true;
+            {
+                if (IsTeamStructureNear(bases[i], pad, radiusSquared))
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 
@@ -156,28 +185,60 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 ICaptureSite site = sites[i];
                 if (site.Kind != CaptureSiteKind.Satellite || site.Owner != _owner.Id || site.State != CaptureSiteState.Owned)
+                {
                     continue;
+                }
+
                 _padIndices.Add(i);
                 if (!_sitesByPoint.ContainsKey(site.PointId))
+                {
                     _sitesByPoint.Add(site.PointId, (0, false, new List<SiteFacilityType>(), 0, 0));
+                }
             }
-            if (_padIndices.Count == 0) return;
+            if (_padIndices.Count == 0)
+            {
+                return;
+            }
 
             for (int i = 0; i < sites.Count; i++)
             {
                 ICaptureSite site = sites[i];
-                if (!_sitesByPoint.TryGetValue(site.PointId, out var point)) continue;
-                if (site.Kind == CaptureSiteKind.Mining) point.MineSites++;
-                if (site.Kind == CaptureSiteKind.Satellite) point.SatellitePads++;
+                if (!_sitesByPoint.TryGetValue(site.PointId, out var point))
+                {
+                    continue;
+                }
+
+                if (site.Kind == CaptureSiteKind.Mining)
+                {
+                    point.MineSites++;
+                }
+
+                if (site.Kind == CaptureSiteKind.Satellite)
+                {
+                    point.SatellitePads++;
+                }
+
                 if (site.Owner != _owner.Id)
                 {
                     _sitesByPoint[site.PointId] = point;
                     continue;
                 }
-                if (site.IsOperational && site.FacilityType == SiteFacilityType.Mining) point.ProtectedMines++;
+                if (site.IsOperational && site.FacilityType == SiteFacilityType.Mining)
+                {
+                    point.ProtectedMines++;
+                }
+
                 if (site.Kind == CaptureSiteKind.Satellite &&
-                    (site.State == CaptureSiteState.Constructing || site.IsOperational)) point.Existing.Add(site.FacilityType);
-                if (!point.Threatened) point.Threatened = _presence.HasHostileUnits(site, _owner.Id);
+                    (site.State == CaptureSiteState.Constructing || site.IsOperational))
+                {
+                    point.Existing.Add(site.FacilityType);
+                }
+
+                if (!point.Threatened)
+                {
+                    point.Threatened = _presence.HasHostileUnits(site, _owner.Id);
+                }
+
                 _sitesByPoint[site.PointId] = point;
             }
         }
@@ -185,7 +246,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void CaptureBases()
         {
             _bases.Clear();
-            if (_padIndices.Count == 0) return;
+            if (_padIndices.Count == 0)
+            {
+                return;
+            }
+
             IReadOnlyList<AiWorldSnapshot.Entry> bases = _worldSnapshot.Bases;
             for (int i = 0; i < bases.Count; i++)
             {
@@ -193,7 +258,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                 bool own = entry.Owner == _productionAccess.ProductionHost;
                 bool hostile = _players.IsHostile(_owner.Id, entry.Owner);
                 if (own || hostile)
+                {
                     _bases.Add((entry.Position, own, hostile));
+                }
             }
         }
 
@@ -203,12 +270,18 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 DefendPlatformData data = _assets.Load<DefendPlatformData>(DefendPlatformAssets.GetDataName(type.ToSatelliteType()));
                 EntityComponentData components = data.ComponentData;
-                if (type == SiteFacilityType.RepairSatellite) _repairRadius = data.RepairProfile.Radius;
+                if (type == SiteFacilityType.RepairSatellite)
+                {
+                    _repairRadius = data.RepairProfile.Radius;
+                }
+
                 UnitCombatProfile profile = UnitCombatProfileFactory.Create(components.ShipClass, components.Hull,
                     components.Shields, data.WeaponLoadout, _weapons, _damage, Array.Empty<UnitCombatProfile>());
                 float range = 0f;
                 foreach (WeaponLoadoutEntry entry in data.WeaponLoadout)
+                {
                     range = Mathf.Max(range, _weapons.GetProfile(entry.WeaponType).Range);
+                }
                 // Stations only engage what their radar detects, so reach past it is never used.
                 range = Mathf.Min(range, components.Range);
                 _options.Add(new EnemyDefenseOption(type, _siteData.GetCost(type).Price, profile, range));

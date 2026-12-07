@@ -27,13 +27,24 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool CanAdd(string requestId, int maxCount)
         {
             _pipelineIds.Clear();
-            foreach (string id in _externalPipelines) _pipelineIds.Add(id);
+            foreach (string id in _externalPipelines)
+            {
+                _pipelineIds.Add(id);
+            }
+
             int queuedCount = _externalPipelines.Contains(requestId) ? 1 : 0;
             foreach (EnemyPendingBuild build in _builds)
             {
-                if (build.TimeLeft <= 0f) continue;
+                if (build.TimeLeft <= 0f)
+                {
+                    continue;
+                }
+
                 _pipelineIds.Add(build.Request.Id);
-                if (build.Request.Id == requestId) queuedCount++;
+                if (build.Request.Id == requestId)
+                {
+                    queuedCount++;
+                }
             }
 
             return queuedCount < maxCount &&
@@ -79,7 +90,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < _builds.Count; i++)
             {
                 if (_builds[i].TimeLeft <= 0f && _builds[i].Request is ShipUnitRequest)
+                {
                     count++;
+                }
             }
             return count;
         }
@@ -92,7 +105,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 UnitRequest request = _builds[i].Request;
                 if (_builds[i].TimeLeft <= 0f && PurchaseLimits.UsesCapacity(request))
+                {
                     capacity += request.FactionData.UnitCapacity;
+                }
             }
             return capacity;
         }
@@ -101,7 +116,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             float remaining = 0f;
             foreach (EnemyPendingBuild build in _builds)
-                if (build.Request.Id == requestId) remaining += build.TimeLeft;
+            {
+                if (build.Request.Id == requestId)
+                {
+                    remaining += build.TimeLeft;
+                }
+            }
+
             return remaining;
         }
 
@@ -110,7 +131,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             int count = 0;
             foreach (EnemyPendingBuild build in _builds)
-                if (build.Request.Id == requestId && build.TimeLeft > 0f) count++;
+            {
+                if (build.Request.Id == requestId && build.TimeLeft > 0f)
+                {
+                    count++;
+                }
+            }
+
             return count;
         }
 
@@ -124,14 +151,21 @@ namespace EmpireAtWar.Battle.EnemyAi
             Action<IReadOnlyList<UnitRequest>> deployWave = null,
             float maxBlockedHoldSeconds = float.PositiveInfinity, Comparison<UnitRequest> shipDeployOrder = null)
         {
-            if (deltaTime < 0f) throw new ArgumentOutOfRangeException(nameof(deltaTime));
+            if (deltaTime < 0f)
+            {
+                throw new ArgumentOutOfRangeException(nameof(deltaTime));
+            }
 
             _finished.Clear();
             _wave.Clear();
             _remainingTime.Clear();
             int readyCombatUnits = 0;
             bool releaseReadyCombat = false;
-            foreach (string id in _externalPipelines) _remainingTime.Add(id, 0f);
+            foreach (string id in _externalPipelines)
+            {
+                _remainingTime.Add(id, 0f);
+            }
+
             for (int i = 0; i < _builds.Count;)
             {
                 EnemyPendingBuild build = _builds[i];
@@ -203,7 +237,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                         (deployWave == null ? _finished : _wave).Add(build.Request);
                         _builds.RemoveAt(i);
                     }
-                    else i++;
+                    else
+                    {
+                        i++;
+                    }
                 }
             }
 
@@ -212,8 +249,15 @@ namespace EmpireAtWar.Battle.EnemyAi
                 OrderShips(_finished, shipDeployOrder);
                 OrderShips(_wave, shipDeployOrder);
             }
-            for (int i = 0; i < _finished.Count; i++) complete(_finished[i]);
-            if (_wave.Count > 0) deployWave(_wave);
+            for (int i = 0; i < _finished.Count; i++)
+            {
+                complete(_finished[i]);
+            }
+
+            if (_wave.Count > 0)
+            {
+                deployWave(_wave);
+            }
         }
 
         /// <summary>Re-orders only the ship entries among themselves (stable); other requests keep their slots.</summary>
@@ -221,18 +265,37 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             _ships.Clear();
             foreach (UnitRequest request in requests)
-                if (request is ShipUnitRequest) _ships.Add(request);
-            if (_ships.Count < 2) return;
+            {
+                if (request is ShipUnitRequest)
+                {
+                    _ships.Add(request);
+                }
+            }
+
+            if (_ships.Count < 2)
+            {
+                return;
+            }
+
             for (int i = 1; i < _ships.Count; i++)
             {
                 UnitRequest ship = _ships[i];
                 int j = i - 1;
-                for (; j >= 0 && order(_ships[j], ship) > 0; j--) _ships[j + 1] = _ships[j];
+                for (; j >= 0 && order(_ships[j], ship) > 0; j--)
+                {
+                    _ships[j + 1] = _ships[j];
+                }
+
                 _ships[j + 1] = ship;
             }
             int next = 0;
             for (int i = 0; i < requests.Count; i++)
-                if (requests[i] is ShipUnitRequest) requests[i] = _ships[next++];
+            {
+                if (requests[i] is ShipUnitRequest)
+                {
+                    requests[i] = _ships[next++];
+                }
+            }
         }
 
         private static bool IsCombatUnit(UnitRequest request) =>

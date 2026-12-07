@@ -157,11 +157,15 @@ namespace EmpireAtWar.Battle.EnemyAi
                         now));
                 }
                 foreach (AiWorldSnapshot.Entry entry in structures)
+                {
                     if (entry.IsMiningFacility && _playerRoster.IsHostile(viewer, entry.Owner) &&
                         !entry.Entity.Status.IsDestroyed && _vision.IsVisible(viewer, entry.Entity))
+                    {
                         team.Intel.ReportMine(new HostileSighting(entry.Id, entry.UnitTypeId, entry.Owner,
                             ToPoint(entry.Position), entry.Hull, entry.Shields, entry.OffenseScale, now,
                             entry.Entity.GetFacade<IMiningFacilityFacade>().GrossIncome));
+                    }
+                }
             }
         }
 

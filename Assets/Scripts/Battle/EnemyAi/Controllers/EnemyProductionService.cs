@@ -167,11 +167,17 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool ForceUpgradeStation()
         {
             if (_productionAccess.ProductionHost != Owner ||
-                Model.GetCurrentLevelFactionData() == null || !_productionAccess.HasHostBase) return false;
+                Model.GetCurrentLevelFactionData() == null || !_productionAccess.HasHostBase)
+            {
+                return false;
+            }
 
             // Refund a building upgrade so its later completion cannot exceed the level limit.
             foreach (EnemyPendingBuild upgrade in _builds.Builds.Where(build => build.Request is LevelUnitRequest))
+            {
                 _wallet.Refund(upgrade.Request);
+            }
+
             _builds.RemoveAll(request => request is LevelUnitRequest);
             Model.CompleteLevelUpgrade();
             return true;
@@ -201,10 +207,18 @@ namespace EmpireAtWar.Battle.EnemyAi
 
                     break;
                 case SecondStationLevelUnitRequest:
-                    if (IsUpgradingSecondStation || !_wallet.TrySpend(unitRequest)) return;
+                    if (IsUpgradingSecondStation || !_wallet.TrySpend(unitRequest))
+                    {
+                        return;
+                    }
+
                     break;
                 case ShipUnitRequest:
-                    if (!TryReserveAndSpend(unitRequest)) return;
+                    if (!TryReserveAndSpend(unitRequest))
+                    {
+                        return;
+                    }
+
                     _unitLimitModel.RecordShipOrder();
                     break;
                 // A research reservation blocks a second purchase of the line until the tier completes.
@@ -213,7 +227,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 case SquadronUnitRequest:
                 case MiningFacilityUnitRequest:
                 case DefendPlatformUnitRequest:
-                    if (!TryReserveAndSpend(unitRequest)) return;
+                    if (!TryReserveAndSpend(unitRequest))
+                    {
+                        return;
+                    }
+
                     break;
                 default:
                     return;
@@ -229,14 +247,20 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             _deployment.RecordDefenseFlags(unitRequest, allowExtra, firstOnly);
             Purchase(unitRequest);
-            if (!_builds.Builds.Any(build => build.Request == unitRequest)) _deployment.ForgetDefenseFlags(unitRequest);
+            if (!_builds.Builds.Any(build => build.Request == unitRequest))
+            {
+                _deployment.ForgetDefenseFlags(unitRequest);
+            }
         }
 
         public void PurchaseAllySiegePlatform(UnitRequest unitRequest)
         {
             _deployment.AddAllySiegeBuild(unitRequest);
             Purchase(unitRequest);
-            if (!_builds.Builds.Any(build => build.Request == unitRequest)) _deployment.ForgetAllySiegeBuild(unitRequest);
+            if (!_builds.Builds.Any(build => build.Request == unitRequest))
+            {
+                _deployment.ForgetAllySiegeBuild(unitRequest);
+            }
         }
 
         public void Tick()
@@ -252,7 +276,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             _squadronCommander.SetStationDefense(hasRally && defendHome ? rally : (Vector3?)null);
             _squadronCommander.SetZoneScoutTarget(_aiState.ZoneScoutTarget);
             _aiState.ReportReinforcementBudget(GetReinforcementBudget());
-            if (!defendHome) _deployment.DropHeldReinforcement();
+            if (!defendHome)
+            {
+                _deployment.DropHeldReinforcement();
+            }
+
             bool hasStation = _productionAccess.TryGetProductionBase(out var station);
             if (BattleClock.CurrentElapsed >= _stationTelemetryAt || hasStation != _hadStation)
             {
@@ -306,7 +334,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             int types = 0;
             foreach (KeyValuePair<ShipType, FactionData> ship in Model.ShipFactionData)
             {
-                if (ship.Value.AvailableLevel > Model.CurrentLevel) continue;
+                if (ship.Value.AvailableLevel > Model.CurrentLevel)
+                {
+                    continue;
+                }
+
                 price += ship.Value.Price;
                 slots += ship.Value.UnitCapacity;
                 buildTime += ship.Value.BuildTime;
@@ -316,7 +348,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             float capacityCredits = slots > 0f ? free * price / slots : 0f;
             float readySeconds = (types > 0 ? buildTime / types : 0f) + GetPipelineWaitSeconds();
             float now = BattleClock.CurrentElapsed;
-            if (Model.IsAtUnitCap) _reserveFullAt = now;
+            if (Model.IsAtUnitCap)
+            {
+                _reserveFullAt = now;
+            }
+
             Model.MustSpend = EnemyMustSpendRule.MustSpend(
                 EnemyMustSpendRule.IsReserveFull(Model.IsAtUnitCap, now, _reserveFullAt), _economyModel.Money,
                 EnemyMustSpendRule.FleetReplacementCost(price, slots, _reinforcementData.MaxUnitCapacity));
@@ -332,7 +368,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < builds.Count; i++)
             {
                 EnemyPendingBuild build = builds[i];
-                if (build.TimeLeft <= 0f) continue;
+                if (build.TimeLeft <= 0f)
+                {
+                    continue;
+                }
+
                 _busyPipelines.Add(build.Request.Id);
                 shortest = Mathf.Min(shortest, build.TimeLeft);
             }
@@ -345,9 +385,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             int free = EnemyPurchaseMath.GetPurchaseCapacityLimit(_reinforcementData.MaxUnitCapacity) -
                        _unitLimitModel.CurrentUnitCapacity;
             foreach (KeyValuePair<ShipType, FactionData> ship in Model.ShipFactionData)
+            {
                 if (ship.Value.AvailableLevel <= Model.CurrentLevel && ship.Value.UnitCapacity <= free &&
                     Model.IsAssaultCapital(ship.Key, _profiles.Get(UnitTypeId.Ship(ship.Key)).ShipClass))
+                {
                     return true;
+                }
+            }
+
             return false;
         }
 
@@ -364,7 +409,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                 bool hasHeldReserve = HasHeldShipReserve();
                 bool hasCapitalBuilding = HasAssaultCapitalBuilding();
                 if (hasHeldReserve && hasCapitalBuilding)
+                {
                     _assaultWavePlanUntil = BattleClock.CurrentElapsed + EnemyDeploymentRules.ASSAULT_WAVE_INTERVAL;
+                }
                 // At the unit cap no assault capital fits, so there is nothing to wait for: the plan counts as met (W33).
                 Model.IsAssaultCapitalCapped = !AssaultCapitalFits();
                 Model.HasAssaultReinforcementPlan = Model.IsAssaultCapitalCapped || hasCapitalBuilding &&
@@ -397,7 +444,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void FreeRoomForSavedShip()
         {
             int needed = Model.SavedShipRoomNeeded;
-            if (needed <= 0) return;
+            if (needed <= 0)
+            {
+                return;
+            }
+
             Model.SavedShipRoomNeeded = 0;
             _refundOrder.Clear();
             int available = 0;
@@ -406,17 +457,29 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (builds[i].TimeLeft > 0f || builds[i].Request is not ShipUnitRequest ship ||
                     ship.FactionData.UnitCapacity * 2 > Model.SavedShipCapacity ||
-                    Model.IsAssaultCapital(ship.Key, _profiles.Get(UnitTypeId.Ship(ship.Key)).ShipClass)) continue;
+                    Model.IsAssaultCapital(ship.Key, _profiles.Get(UnitTypeId.Ship(ship.Key)).ShipClass))
+                {
+                    continue;
+                }
+
                 _refundOrder.Add(ship);
                 available += ship.FactionData.UnitCapacity;
             }
-            if (available < needed) return;
+            if (available < needed)
+            {
+                return;
+            }
+
             _refundOrder.Sort((first, second) => first.FactionData.Price.CompareTo(second.FactionData.Price));
             int freed = 0;
             int refunded = 0;
             foreach (ShipUnitRequest ship in _refundOrder)
             {
-                if (freed >= needed) break;
+                if (freed >= needed)
+                {
+                    break;
+                }
+
                 _builds.RemoveAll(request => ReferenceEquals(request, ship));
                 _unitLimitModel.CancelShipOrder();
                 _deployment.ReleaseUnit(ship);
@@ -436,9 +499,17 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void FreeMoneyForSavedShip()
         {
             float needed = Model.SavedShipMoneyNeeded;
-            if (needed <= 0f) return;
+            if (needed <= 0f)
+            {
+                return;
+            }
+
             Model.SavedShipMoneyNeeded = 0f;
-            if (BattleClock.CurrentElapsed < _nextQueueRefundAt) return;
+            if (BattleClock.CurrentElapsed < _nextQueueRefundAt)
+            {
+                return;
+            }
+
             _refundOrder.Clear();
             float available = 0f;
             IReadOnlyList<EnemyPendingBuild> builds = _builds.Builds;
@@ -446,17 +517,29 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (builds[i].TimeLeft <= 0f || builds[i].Request is not ShipUnitRequest ship ||
                     ship.FactionData.Price * 2f > Model.SavedShipPrice ||
-                    Model.IsAssaultCapital(ship.Key, _profiles.Get(UnitTypeId.Ship(ship.Key)).ShipClass)) continue;
+                    Model.IsAssaultCapital(ship.Key, _profiles.Get(UnitTypeId.Ship(ship.Key)).ShipClass))
+                {
+                    continue;
+                }
+
                 _refundOrder.Add(ship);
                 available += ship.FactionData.Price;
             }
-            if (available < needed) return;
+            if (available < needed)
+            {
+                return;
+            }
+
             _refundOrder.Sort((first, second) => first.FactionData.Price.CompareTo(second.FactionData.Price));
             float freed = 0f;
             int refunded = 0;
             foreach (ShipUnitRequest ship in _refundOrder)
             {
-                if (freed >= needed) break;
+                if (freed >= needed)
+                {
+                    break;
+                }
+
                 _builds.RemoveAll(request => ReferenceEquals(request, ship));
                 _unitLimitModel.CancelShipOrder();
                 _deployment.ReleaseUnit(ship);
@@ -475,8 +558,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             _readyShips.Clear();
             IReadOnlyList<EnemyPendingBuild> builds = _builds.Builds;
             for (int i = 0; i < builds.Count; i++)
+            {
                 if (builds[i].Request is ShipUnitRequest ship && builds[i].TimeLeft <= deltaTime &&
-                    builds[i].DeploymentRetryIn <= deltaTime) _readyShips.Add(ship);
+                    builds[i].DeploymentRetryIn <= deltaTime)
+                {
+                    _readyShips.Add(ship);
+                }
+            }
+
             return _readyShips;
         }
 
@@ -485,7 +574,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             IReadOnlyList<EnemyPendingBuild> builds = _builds.Builds;
             for (int i = 0; i < builds.Count; i++)
-                if (builds[i].IsReadyForDeployment && builds[i].Request is ShipUnitRequest) return true;
+            {
+                if (builds[i].IsReadyForDeployment && builds[i].Request is ShipUnitRequest)
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 
@@ -494,9 +589,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             int count = 0;
             IReadOnlyList<EnemyPendingBuild> builds = _builds.Builds;
             for (int i = 0; i < builds.Count; i++)
+            {
                 if (builds[i].TimeLeft <= 0f && builds[i].Request is ShipUnitRequest ship &&
                     Model.IsAssaultCapital(ship.Key, _profiles.Get(UnitTypeId.Ship(ship.Key)).ShipClass))
+                {
                     count++;
+                }
+            }
+
             return count;
         }
 
@@ -504,9 +604,14 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             IReadOnlyList<EnemyPendingBuild> builds = _builds.Builds;
             for (int i = 0; i < builds.Count; i++)
+            {
                 if (builds[i].TimeLeft > 0f && builds[i].Request is ShipUnitRequest ship &&
                     Model.IsAssaultCapital(ship.Key, _profiles.Get(UnitTypeId.Ship(ship.Key)).ShipClass))
+                {
                     return true;
+                }
+            }
+
             return false;
         }
 
@@ -538,7 +643,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void HandleSecondStationChanged(bool built)
         {
             // StationIncomeSource recalculates the income on the same event, before this handler.
-            if (built) return;
+            if (built)
+            {
+                return;
+            }
             // A lost second station takes its queued upgrade with it.
             foreach (EnemyPendingBuild upgrade in _builds.Builds.Where(build => build.Request is SecondStationLevelUnitRequest))
             {

@@ -31,14 +31,23 @@ namespace EmpireAtWar.Battle.EnemyAi
             hostileTotal.CopyFrom(hostile);
             if (referenceValue > 0f && !reference.IsEmpty)
             {
-                if (ownCredits > 0f) ownTotal.AddShare(reference, ownCredits / referenceValue);
+                if (ownCredits > 0f)
+                {
+                    ownTotal.AddShare(reference, ownCredits / referenceValue);
+                }
                 // Battle 20261207_152659: hostile credits bought copies of the own (Rebel) ships; their low shield
                 // regeneration averaged into the Empire classes, made them killable and raised the Rebel rating from
                 // 1.05 to 2.10 once the unseen fleet was added. Hostile credits buy more of the priced hostile force.
                 if (hostileCredits > 0f)
                 {
-                    if (hostile.Value > 0f) hostileTotal.AddShare(hostile, hostileCredits / hostile.Value);
-                    else hostileTotal.AddShare(reference, hostileCredits / referenceValue);
+                    if (hostile.Value > 0f)
+                    {
+                        hostileTotal.AddShare(hostile, hostileCredits / hostile.Value);
+                    }
+                    else
+                    {
+                        hostileTotal.AddShare(reference, hostileCredits / referenceValue);
+                    }
                 }
             }
             return CombatMatchup.Advantage(ownTotal, hostileTotal);

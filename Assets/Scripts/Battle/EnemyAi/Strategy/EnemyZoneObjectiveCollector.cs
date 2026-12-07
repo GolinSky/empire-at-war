@@ -113,9 +113,17 @@ namespace EmpireAtWar.Battle.EnemyAi
             Vector3 center = _centers[area];
             Vector3 direction = GetStagingPoint(area, home) - center;
             direction.y = 0f;
-            if (direction.sqrMagnitude < 1f) direction = home - center;
+            if (direction.sqrMagnitude < 1f)
+            {
+                direction = home - center;
+            }
+
             direction.y = 0f;
-            if (direction.sqrMagnitude < 1f) return center;
+            if (direction.sqrMagnitude < 1f)
+            {
+                return center;
+            }
+
             return center + direction.normalized * (_radii[area] + HOLD_BACK_MARGIN);
         }
 
@@ -152,18 +160,28 @@ namespace EmpireAtWar.Battle.EnemyAi
                     _unbuiltMines.Add(0);
                     _openMines.Add(0);
                     _areaZones.Add(zone);
-                    if (zone != null) _zoneArea.Add(zone, area);
+                    if (zone != null)
+                    {
+                        _zoneArea.Add(zone, area);
+                    }
                 }
                 _areaOf.Add(candidate, area);
                 _sitePositions.Add(candidate.Position);
                 _siteAreas.Add(area);
                 _priorities[area] = Mathf.Max(_priorities[area], priority);
                 _threatened[area] |= candidate.IsThreatened;
-                if (!_roster.IsAllied(_owner, candidate.Owner)) _openSites[area]++;
+                if (!_roster.IsAllied(_owner, candidate.Owner))
+                {
+                    _openSites[area]++;
+                }
+
                 if (candidate.IsMine && !candidate.BlockingFacilityId.HasValue)
                 {
                     _unbuiltMines[area]++;
-                    if (!_roster.IsAllied(_owner, candidate.Owner)) _openMines[area]++;
+                    if (!_roster.IsAllied(_owner, candidate.Owner))
+                    {
+                        _openMines[area]++;
+                    }
                 }
             }
 
@@ -171,7 +189,11 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             for (int area = 0; area < _centers.Count; area++)
             {
-                if (_pool.Count == area) _pool.Add(new EnemyZoneObjective());
+                if (_pool.Count == area)
+                {
+                    _pool.Add(new EnemyZoneObjective());
+                }
+
                 EnemyZoneObjective objective = _pool[area];
                 Vector3 center = _centers[area];
                 ReinforcementZone zone = _areaZones[area];
@@ -188,7 +210,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 bool isCenter = zone != null && zone.IsMain;
                 bool ownSide = IsOwnSide(center);
                 string deny = !_threatened[area] && isNearHostileBase(center) ? "hostileBase" : null;
-                if (deny == null && !ownSide && objective.Defenders.IsEmpty) AddUnscoutedShare(objective.Defenders, center);
+                if (deny == null && !ownSide && objective.Defenders.IsEmpty)
+                {
+                    AddUnscoutedShare(objective.Defenders, center);
+                }
+
                 objective.Reset(zone != null ? $"zone:{IndexOf(zone)}" : $"site:({center.x:F0} {center.z:F0})",
                     isCenter, ownSide, _priorities[area],
                     EnemyZoneGeometry.PlanarDistance(origin, center) / Mathf.Max(1f, speed), statics, deny, _threatened[area], held,
@@ -214,12 +240,23 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < structures.Count; i++)
             {
                 AiWorldSnapshot.Entry entry = structures[i];
-                if (!entry.IsMiningFacility || entry.Entity.Status.IsDestroyed) continue;
+                if (!entry.IsMiningFacility || entry.Entity.Status.IsDestroyed)
+                {
+                    continue;
+                }
+
                 float income = entry.Entity.GetFacade<IMiningFacilityFacade>().GrossIncome;
-                if (income <= 0f) continue;
+                if (income <= 0f)
+                {
+                    continue;
+                }
+
                 all += income;
                 running++;
-                if (_roster.IsAllied(_owner, entry.Owner)) team += income;
+                if (_roster.IsAllied(_owner, entry.Owner))
+                {
+                    team += income;
+                }
             }
             mineIncome = running > 0 ? all / running : TEAM_BASE_INCOME;
             return team;
@@ -236,7 +273,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 AiWorldSnapshot.Entry entry = structures[i];
                 if (!entry.IsMiningFacility || entry.Entity.Status.IsDestroyed ||
                     (zone != null ? !EnemyZoneGeometry.IsInZone(zone, entry.Position)
-                        : EnemyZoneGeometry.PlanarDistance(entry.Position, _centers[area]) > _radii[area])) continue;
+                        : EnemyZoneGeometry.PlanarDistance(entry.Position, _centers[area]) > _radii[area]))
+                {
+                    continue;
+                }
+
                 income += entry.Entity.GetFacade<IMiningFacilityFacade>().GrossIncome;
             }
             return income;
@@ -248,12 +289,26 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         private void AddUnscoutedShare(ForceComposition defenders, Vector3 center)
         {
-            if (BattleClock.CurrentElapsed < UNSCOUTED_GRACE_SECONDS) return;
+            if (BattleClock.CurrentElapsed < UNSCOUTED_GRACE_SECONDS)
+            {
+                return;
+            }
+
             _picture.BuildKnownFromConfident(_knownHostileForce, _includeHostile);
-            if (_knownHostileForce.IsEmpty || _vision.IsVisible(_owner, center)) return;
+            if (_knownHostileForce.IsEmpty || _vision.IsVisible(_owner, center))
+            {
+                return;
+            }
+
             int hostileZones = 0;
             foreach (ReinforcementZone zone in _zones.Zones)
-                if (!zone.Owner.IsNone && _roster.IsHostile(_owner, zone.Owner)) hostileZones++;
+            {
+                if (!zone.Owner.IsNone && _roster.IsHostile(_owner, zone.Owner))
+                {
+                    hostileZones++;
+                }
+            }
+
             defenders.AddShare(_knownHostileForce, 1f / Mathf.Max(1, hostileZones));
         }
 
@@ -270,9 +325,17 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (ReinforcementZone zone in _zones.Zones)
             {
                 if (zone == targetZone || zone.IsContested || zone.Owner.IsNone ||
-                    !_roster.IsAllied(_owner, zone.Owner) || HasHostileNear(zone.Center, zone.Radius)) continue;
+                    !_roster.IsAllied(_owner, zone.Owner) || HasHostileNear(zone.Center, zone.Radius))
+                {
+                    continue;
+                }
+
                 float distance = EnemyZoneGeometry.PlanarDistance(zone.Center, target);
-                if (distance >= bestDistance) continue;
+                if (distance >= bestDistance)
+                {
+                    continue;
+                }
+
                 best = ToVector(ToPoint(zone.Center));
                 bestDistance = distance;
             }
@@ -285,8 +348,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             float reach = DEFENDER_REACH + radius;
             IReadOnlyList<HostileSighting> sightings = _picture.ConfidentSightings;
             for (int i = 0; i < sightings.Count; i++)
+            {
                 if (_roster.IsHostile(_owner, sightings[i].Owner) &&
-                    EnemyZoneGeometry.PlanarDistance(ToVector(sightings[i].Position), center) <= reach) return true;
+                    EnemyZoneGeometry.PlanarDistance(ToVector(sightings[i].Position), center) <= reach)
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 
@@ -306,10 +375,17 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (entry.Owner != _owner || entry.Entity.Status.IsDestroyed ||
                     !entry.Entity.TryGetFacade(out IStructureKindFacade structure) ||
                     structure.Kind != StructureKind.DefendPlatform ||
-                    EnemyZoneGeometry.PlanarDistance(entry.Position, center) > reach) continue;
+                    EnemyZoneGeometry.PlanarDistance(entry.Position, center) > reach)
+                {
+                    continue;
+                }
+
                 _forceBuilder.AddStructure(support, entry.Entity);
                 count++;
-                if (EnemyZoneGeometry.PlanarDistance(entry.Position, center) <= radius) inside++;
+                if (EnemyZoneGeometry.PlanarDistance(entry.Position, center) <= radius)
+                {
+                    inside++;
+                }
             }
             return count;
         }
@@ -321,7 +397,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < owned.Count; i++)
             {
                 AiWorldSnapshot.Entry entry = owned[i];
-                if (!entry.UnitTypeId.IsSquadron || EnemyZoneGeometry.PlanarDistance(entry.Position, center) > reach) continue;
+                if (!entry.UnitTypeId.IsSquadron || EnemyZoneGeometry.PlanarDistance(entry.Position, center) > reach)
+                {
+                    continue;
+                }
+
                 _forceBuilder.AddUnit(support, entry.Entity);
             }
         }
@@ -347,29 +427,54 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private bool IncludeDefender(HostileSighting sighting)
         {
-            if (!_roster.IsHostile(_owner, sighting.Owner)) return false;
+            if (!_roster.IsHostile(_owner, sighting.Owner))
+            {
+                return false;
+            }
+
             Vector3 position = ToVector(sighting.Position);
             Vector3 offset = position - _defenderCenter;
             offset.y = 0f;
-            if (offset.sqrMagnitude <= _defenderRadiusSquared) return true;
+            if (offset.sqrMagnitude <= _defenderRadiusSquared)
+            {
+                return true;
+            }
             // R1: a hostile at an edge site of the zone defends it too.
             for (int i = 0; i < _sitePositions.Count; i++)
+            {
                 if (_siteAreas[i] == _defenderArea &&
-                    EnemyZoneGeometry.PlanarDistance(position, _sitePositions[i]) <= ZONE_DEFENDER_MARGIN) return true;
+                    EnemyZoneGeometry.PlanarDistance(position, _sitePositions[i]) <= ZONE_DEFENDER_MARGIN)
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 
         private ReinforcementZone FindZone(Vector3 position)
         {
             foreach (ReinforcementZone zone in _zones.Zones)
-                if (EnemyZoneGeometry.IsInZone(zone, position)) return zone;
+            {
+                if (EnemyZoneGeometry.IsInZone(zone, position))
+                {
+                    return zone;
+                }
+            }
+
             return null;
         }
 
         private int IndexOf(ReinforcementZone zone)
         {
             for (int i = 0; i < _zones.Zones.Count; i++)
-                if (_zones.Zones[i] == zone) return i;
+            {
+                if (_zones.Zones[i] == zone)
+                {
+                    return i;
+                }
+            }
+
             return -1;
         }
 
@@ -384,13 +489,26 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (AiWorldSnapshot.Entry station in _world.Bases)
             {
                 float distance = EnemyZoneGeometry.PlanarDistance(position, station.Position);
-                if (_roster.IsAllied(_owner, station.Owner)) allied = Mathf.Min(allied, distance);
-                else if (_roster.IsHostile(_owner, station.Owner)) hostile = Mathf.Min(hostile, distance);
+                if (_roster.IsAllied(_owner, station.Owner))
+                {
+                    allied = Mathf.Min(allied, distance);
+                }
+                else if (_roster.IsHostile(_owner, station.Owner))
+                {
+                    hostile = Mathf.Min(hostile, distance);
+                }
             }
             if (float.IsPositiveInfinity(allied))
+            {
                 foreach (ReinforcementZone zone in _zones.Zones)
+                {
                     if (!zone.IsCapturable && !zone.Owner.IsNone && _roster.IsAllied(_owner, zone.Owner))
+                    {
                         allied = Mathf.Min(allied, EnemyZoneGeometry.PlanarDistance(position, zone.Center));
+                    }
+                }
+            }
+
             return allied <= hostile;
         }
 

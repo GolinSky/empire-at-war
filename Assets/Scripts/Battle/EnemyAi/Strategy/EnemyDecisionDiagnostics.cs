@@ -25,7 +25,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         public void Tick(float deltaTime)
         {
             _elapsed += deltaTime;
-            if (_elapsed < 1f) return;
+            if (_elapsed < 1f)
+            {
+                return;
+            }
+
             PerSecond = _windowCount / _elapsed;
             _windowCount = 0;
             _elapsed = 0f;

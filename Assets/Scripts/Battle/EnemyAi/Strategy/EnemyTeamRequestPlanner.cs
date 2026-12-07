@@ -230,6 +230,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 EnemyStrategicState.HuntFleet or EnemyStrategicState.AssaultBase or EnemyStrategicState.DefendBase or
                 EnemyStrategicState.RetreatValue);
             if (canRespond)
+            {
                 foreach (HostileArmada candidate in _teamPicture.Armadas)
                 {
                     bool isCurrent = candidate.Id == _armadaId;
@@ -241,14 +242,22 @@ namespace EmpireAtWar.Battle.EnemyAi
                             profile.RequiredAttackRatio) ||
                         !EnemyStrikeRules.IsArmada(candidate, CombatMatchup.Advantage(_group.OwnForce, candidate.Strength)))
                     {
-                        if (isCurrent) currentInvalid = "noThreat";
+                        if (isCurrent)
+                        {
+                            currentInvalid = "noThreat";
+                        }
+
                         continue;
                     }
                     // P1c F-d (user 2026-12-05): an answer whose way passes a hostile fleet this group does not beat is
                     // not taken (battle 145834: the group flew through the player's fleet to an ally's lost zone).
                     if (IsArmadaRouteBlocked(candidate, profile))
                     {
-                        if (isCurrent) currentInvalid = "blocked";
+                        if (isCurrent)
+                        {
+                            currentInvalid = "blocked";
+                        }
+
                         continue;
                     }
                     float value = RateAgainstArmada(_group.OwnForce, _group.OwnForceValue, candidate, true);
@@ -258,10 +267,15 @@ namespace EmpireAtWar.Battle.EnemyAi
                         currentValue = value;
                         currentInvalid = null;
                     }
-                    if (value >= bestValue) continue;
+                    if (value >= bestValue)
+                    {
+                        continue;
+                    }
+
                     best = candidate;
                     bestValue = value;
                 }
+            }
             // P1b: one armada through EnemyTargetCommitment. The weakest-rated armada was picked every cycle once the
             // 15 s hold ran out, and the answer hopped between two armadas 3,300 apart (battle 132426). Lower rating =
             // more urgent, so the rating is the cost.
@@ -286,7 +300,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool intercept = EnemyStrikeRules.KeepsIntercept(wasIntercept, mobile, profile.RequiredAttackRatio);
             // A response is kept for ARMADA_RESPONSE_HOLD_SECONDS: gather and intercept flipped every 3–40 s (W37).
             if (_armadaMarker != null && now - _armadaResponseSince < ARMADA_RESPONSE_HOLD_SECONDS)
+            {
                 intercept = wasIntercept;
+            }
             // A lost zone is only retaken by an intercept the ships win alone: no own platform is left to hold under.
             if (!intercept && armada.AssetKind == ArmadaAssetKind.LostZone)
             {
@@ -301,7 +317,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return null;
             }
             TacticalMarkerType type = intercept ? TacticalMarkerType.Attack : TacticalMarkerType.Defend;
-            if (_armadaMarker == null || _armadaMarker.Type != type) _armadaResponseSince = now;
+            if (_armadaMarker == null || _armadaMarker.Type != type)
+            {
+                _armadaResponseSince = now;
+            }
+
             Vector3 point = intercept || !armada.ThreatensAsset ? armada.Center : armada.AssetPosition;
             bool holds = !intercept && advantage >= profile.RetreatAdvantage;
             string answer = intercept ? "intercept" : holds ? "hold" : "gather";
@@ -329,8 +349,14 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool IsNearGroup(HostileArmada armada)
         {
             for (int i = 0; i < _group.OwnShips.Count; i++)
+            {
                 if (EnemyZoneGeometry.PlanarDistance(_group.OwnShips[i].WorldPosition, armada.Center) <=
-                    EnemyStrategicContextBuilder.FIGHT_RATING_RADIUS) return true;
+                    EnemyStrategicContextBuilder.FIGHT_RATING_RADIUS)
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 
@@ -344,7 +370,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             string selected = _armadaCommitment.Select(best == null ? null : best.Id.ToString(CultureInfo.InvariantCulture),
                 -bestValue, current == null ? null : current.Id.ToString(CultureInfo.InvariantCulture), -currentValue,
                 currentInvalid == null, now, currentInvalid ?? "none");
-            if (_armadaCommitment.Changed) _armadaPickCause = _armadaCommitment.LastCause;
+            if (_armadaCommitment.Changed)
+            {
+                _armadaPickCause = _armadaCommitment.LastCause;
+            }
+
             HostileArmada armada = currentInvalid == null && current != null &&
                 selected == current.Id.ToString(CultureInfo.InvariantCulture) ? current : best;
             _armadaId = armada == null ? 0 : armada.Id;
@@ -361,9 +391,15 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (HostileArmada other in _teamPicture.Armadas)
             {
                 if (other == target || CombatMatchup.Advantage(_group.OwnForce, other.Strength) >=
-                    profile.RequiredAttackRatio) continue;
+                    profile.RequiredAttackRatio)
+                {
+                    continue;
+                }
+
                 if (EnemyStrikeRules.IsRouteBlocked(from, target.Center, other.Center, HostileArmadaTracker.LINK_RADIUS))
+                {
                     return true;
+                }
             }
             return false;
         }
@@ -385,7 +421,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void RecordArmadaPick(int armadaId, Vector3 point, string answer, float mobile, float advantage, float now)
         {
             string key = FormattableString.Invariant($"{armadaId}/{answer}");
-            if (key == _lastArmadaPick) return;
+            if (key == _lastArmadaPick)
+            {
+                return;
+            }
+
             bool armadaChanged = _lastArmadaPick == null || !_lastArmadaPick.StartsWith(armadaId + "/", StringComparison.Ordinal);
             string cause = _lastArmadaPick == null ? "new" : armadaChanged ? _armadaPickCause ?? "better" : "answer";
             float held = now - _armadaPickSince;
@@ -415,11 +455,18 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             if (!_capture.HoldsOuterZone() || planned is EnemyStrategicState.DefendBase or EnemyStrategicState.RetreatValue ||
                 !_teamPicture.Cooperation.TryGetZoneStrikeAssignment(_owner.Id, now, out PlayerId requester,
-                    out Vector3 point)) return null;
+                    out Vector3 point))
+            {
+                return null;
+            }
+
             long id = ZONE_STRIKE_MARKER_ID - requester.Index;
             if (_zoneStrikeMarker == null || _zoneStrikeMarker.Id != id || (_zoneStrikeMarker.Point - point).sqrMagnitude > 1f)
+            {
                 _zoneStrikeMarker = new TacticalMarker(id, TacticalMarkerType.Defend, requester, _owner.Team, point, -1, now,
                     now + TeamAiCooperation.STALE_SECONDS);
+            }
+
             reason = "Joining an allied combined zone strike.";
             return _zoneStrikeMarker;
         }
@@ -457,7 +504,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                     combat.Target.Status.IsDestroyed || !_playerRoster.IsHostile(_owner.Id, combat.Target.Owner) ||
                     !combat.Target.TryGetFacade(out IEntityTransformFacade targetTransform) ||
                     EnemyZoneGeometry.PlanarDistance(unit.Position, targetTransform.Transform.position) >
-                    combat.WeaponRange * HUMAN_PUSH_REACH_SCALE) continue;
+                    combat.WeaponRange * HUMAN_PUSH_REACH_SCALE)
+                {
+                    continue;
+                }
+
                 fighting++;
                 sum += unit.Position;
                 hostile ??= combat.Target;
@@ -487,7 +538,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 ClearHumanPush("outmatched");
                 return null;
             }
-            if (_humanPushMarker == null) _humanPushSince = now;
+            if (_humanPushMarker == null)
+            {
+                _humanPushSince = now;
+            }
+
             if (_humanPushMarker == null ||
                 EnemyZoneGeometry.PlanarDistance(_humanPushMarker.Point, center) > ARMADA_REPOINT_DISTANCE)
             {
@@ -496,7 +551,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "humanPush", FormattableString.Invariant(
                     $"event=push;human={human};humanShips={fighting};at=({center.x:F0} {center.z:F0});advantage={advantage:F2};target={(hostile == null ? 0 : hostile.Id)}"));
             }
-            if (_humanPushTarget == null || _humanPushTarget.Status.IsDestroyed) _humanPushTarget = hostile;
+            if (_humanPushTarget == null || _humanPushTarget.Status.IsDestroyed)
+            {
+                _humanPushTarget = hostile;
+            }
+
             _humanPushSeen = now;
             reason = HUMAN_PUSH_REASON;
             target = _humanPushTarget;
@@ -505,7 +564,11 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private void ClearHumanPush(string cause)
         {
-            if (_humanPushMarker == null) return;
+            if (_humanPushMarker == null)
+            {
+                return;
+            }
+
             _humanPushMarker = null;
             _humanPushTarget = null;
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "humanPush", "event=end;cause=" + cause);
@@ -524,7 +587,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal bool IsArmadaThreateningTeamStation()
         {
             foreach (HostileArmada armada in _teamPicture.Armadas)
-                if (armada.AssetKind == ArmadaAssetKind.Station) return true;
+            {
+                if (armada.AssetKind == ArmadaAssetKind.Station)
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 
@@ -539,15 +608,27 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < bases.Count; i++)
             {
                 AiWorldSnapshot.Entry station = bases[i];
-                if (!_playerRoster.IsAllied(_owner.Id, station.Owner) || station.Entity.Status.IsDestroyed) continue;
+                if (!_playerRoster.IsAllied(_owner.Id, station.Owner) || station.Entity.Status.IsDestroyed)
+                {
+                    continue;
+                }
+
                 int platforms = CountTeamPlatforms(station.Position);
                 float distance = EnemyZoneGeometry.PlanarDistance(station.Position, origin);
-                if (platforms < bestPlatforms || platforms == bestPlatforms && distance >= bestDistance) continue;
+                if (platforms < bestPlatforms || platforms == bestPlatforms && distance >= bestDistance)
+                {
+                    continue;
+                }
+
                 best = station;
                 bestPlatforms = platforms;
                 bestDistance = distance;
             }
-            if (bestPlatforms < 0) return false;
+            if (bestPlatforms < 0)
+            {
+                return false;
+            }
+
             Vector3 toCenter = (CenterPosition ?? origin) - best.Position;
             toCenter.y = 0f;
             float clearance = best.Entity.GetFacade<INavigationFootprintFacade>().NavigationRadius + LAST_STAND_HULL_GAP;
@@ -576,7 +657,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             TeamAssaultRole role = cooperation.JoinAssault(_owner.Id, station.Id, stationPosition, approach,
                 humanSiegeFrom, now, out Vector3 bearing);
             context.AssaultGate += $";teamAssault={role}";
-            if (role == TeamAssaultRole.None) return;
+            if (role == TeamAssaultRole.None)
+            {
+                return;
+            }
+
             float standOff = (station.TryGetFacade(out IStationHullFacade hull) ? hull.GetHullRadius(stationPosition) : 0f) +
                 GetWeaponRange(station) + ASSAULT_STAGE_MARGIN;
             Vector3 staging = role == TeamAssaultRole.Lead
@@ -586,7 +671,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool staged = EnemyZoneGeometry.PlanarDistance(approach, staging) <= FleetCohesion.RADIUS ||
                 EnemyZoneGeometry.PlanarDistance(approach, stationPosition) <= standOff;
             cooperation.ReportStaged(_owner.Id, station.Id, staged);
-            if (!cooperation.CanStartFinalLeg(station.Id, now)) context.AssaultStaging = staging;
+            if (!cooperation.CanStartFinalLeg(station.Id, now))
+            {
+                context.AssaultStaging = staging;
+            }
+
             context.AssaultGate += $";staged={staged};finalLeg={context.AssaultStaging == null}";
         }
 
@@ -598,12 +687,19 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         private Vector3 GetFlankStaging(Vector3 station, Vector3 bearing, float standOff)
         {
-            if (!(CenterPosition is Vector3 center)) return station - bearing * standOff;
+            if (!(CenterPosition is Vector3 center))
+            {
+                return station - bearing * standOff;
+            }
+
             float limit = EnemyZoneGeometry.PlanarDistance(station, center) + standOff * 0.5f;
             foreach (float angle in FLANK_STAGING_ANGLES)
             {
                 Vector3 staging = station + Quaternion.AngleAxis(angle, Vector3.up) * -bearing * standOff;
-                if (EnemyZoneGeometry.PlanarDistance(staging, center) <= limit) return staging;
+                if (EnemyZoneGeometry.PlanarDistance(staging, center) <= limit)
+                {
+                    return staging;
+                }
             }
             return station + bearing * standOff;
         }
@@ -622,7 +718,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 AiWorldSnapshot.Entry station = bases[i];
                 if (station.Owner == _owner.Id || !_playerRoster.IsAllied(_owner.Id, station.Owner) ||
-                    _playerRoster.Get(station.Owner).IsAi) continue;
+                    _playerRoster.Get(station.Owner).IsAi)
+                {
+                    continue;
+                }
+
                 IHealthModelObserver health = station.Entity.Health();
                 if (health.IsDestroyed)
                 {
@@ -630,7 +730,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                     continue;
                 }
                 if (!_humanStationPressure.TryGetValue(station.Owner, out EnemyStationPressureTracker pressure))
+                {
                     _humanStationPressure.Add(station.Owner, pressure = new EnemyStationPressureTracker());
+                }
+
                 float maximum = (health.HullPercentage > 0f ? health.Hull / health.HullPercentage : 0f) +
                     (health.ShieldPercentage > 0f ? health.Shields / health.ShieldPercentage : 0f);
                 GameEntity attacker = _targets.FindStationAttacker(station.Position, now, out _);
@@ -666,23 +769,46 @@ namespace EmpireAtWar.Battle.EnemyAi
                 AiWorldSnapshot.Entry unit = units[i];
                 if (unit.Owner != _owner.Id && unit.UnitTypeId.IsShip && _playerRoster.IsAllied(_owner.Id, unit.Owner) &&
                     !_playerRoster.Get(unit.Owner).IsAi)
+                {
                     _allyHumanShips.Add(unit.Entity);
+                }
             }
             GameEntity latched = null;
             IReadOnlyList<AiWorldSnapshot.Entry> bases = _worldSnapshot.Bases;
             for (int i = 0; i < bases.Count && _allyHumanShips.Count > 0; i++)
             {
                 AiWorldSnapshot.Entry station = bases[i];
-                if (!_playerRoster.IsHostile(_owner.Id, station.Owner) || station.Entity.Status.IsDestroyed) continue;
+                if (!_playerRoster.IsHostile(_owner.Id, station.Owner) || station.Entity.Status.IsDestroyed)
+                {
+                    continue;
+                }
+
                 AllySiegeEvidence evidence = GetSiegeEvidence(station, out int humanShips);
                 _siegeLatch.Observe(station.Id, evidence, humanShips, EnemyZoneGeometry.PlanarDistance(origin, station.Position), now);
-                if (station.Id == _siegeLatch.StationId) latched = station.Entity;
+                if (station.Id == _siegeLatch.StationId)
+                {
+                    latched = station.Entity;
+                }
             }
             long siegeId = _siegeLatch.Resolve(now);
-            if (siegeId == 0) return null;
-            if (latched != null && latched.Id == siegeId) return latched;
+            if (siegeId == 0)
+            {
+                return null;
+            }
+
+            if (latched != null && latched.Id == siegeId)
+            {
+                return latched;
+            }
+
             for (int i = 0; i < bases.Count; i++)
-                if (bases[i].Id == siegeId) return bases[i].Entity;
+            {
+                if (bases[i].Id == siegeId)
+                {
+                    return bases[i].Entity;
+                }
+            }
+
             return null;
         }
 
@@ -692,7 +818,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             string key = FormattableString.Invariant(
                 $"requester={requester};attacker={(attacker == null ? 0 : attacker.Id)};released={release};lastResort={lastResort}");
-            if (key == _lastAllyDefense) return;
+            if (key == _lastAllyDefense)
+            {
+                return;
+            }
+
             _lastAllyDefense = key;
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "allyDefense", FormattableString.Invariant(
                 $"responder={_owner.Id};{key};attackersKnown={attacker != null};nearestAttacker={(attacker == null ? -1f : distance):F0};idleSeconds={idleSeconds:F0}"));
@@ -707,10 +837,18 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             int cut = details.IndexOf(";armadaShips=", StringComparison.Ordinal);
             string key = cut < 0 ? details : details.Substring(0, cut);
-            if (key == _lastArmadaResponse) return;
+            if (key == _lastArmadaResponse)
+            {
+                return;
+            }
+
             bool first = _lastArmadaResponse == null;
             _lastArmadaResponse = key;
-            if (first && cut < 0) return;
+            if (first && cut < 0)
+            {
+                return;
+            }
+
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "armadaResponse", details);
         }
 
@@ -727,7 +865,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (_playerRoster.IsAllied(_owner.Id, entry.Owner) && !entry.Entity.Status.IsDestroyed &&
                     entry.Entity.TryGetFacade(out IStructureKindFacade structure) &&
                     structure.Kind == StructureKind.DefendPlatform &&
-                    EnemyZoneGeometry.PlanarDistance(entry.Position, station) <= LAST_STAND_PLATFORM_REACH) count++;
+                    EnemyZoneGeometry.PlanarDistance(entry.Position, station) <= LAST_STAND_PLATFORM_REACH)
+                {
+                    count++;
+                }
             }
             return count;
         }
@@ -740,7 +881,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < _allyHumanShips.Count; i++)
             {
                 Vector3 position = _allyHumanShips[i].GetFacade<IEntityTransformFacade>().Transform.position;
-                if (EnemyZoneGeometry.PlanarDistance(position, station) > 2f * LOCAL_ENGAGEMENT_RADIUS) continue;
+                if (EnemyZoneGeometry.PlanarDistance(position, station) > 2f * LOCAL_ENGAGEMENT_RADIUS)
+                {
+                    continue;
+                }
+
                 sum += position;
                 count++;
             }
@@ -766,19 +911,31 @@ namespace EmpireAtWar.Battle.EnemyAi
                     EnemyZoneGeometry.PlanarDistance(human.GetFacade<IEntityTransformFacade>().Transform.position, station.Position) <=
                     hullRadius + stationReach + combat.RadarRange &&
                     IsStationSide(orders.AttackTarget, station, hullRadius, stationReach, out _))
+                {
                     shipEvidence |= AllySiegeEvidence.Orders;
+                }
+
                 if (hasCombat && combat.Target != null &&
                     IsStationSide(combat.Target, station, hullRadius, stationReach, out float targetDistance))
                 {
                     GameEntity target = combat.Target;
                     bool structure = target == station.Entity || target.TryGetFacade(out IStructureKindFacade kind) &&
                         kind.Kind == StructureKind.DefendPlatform;
-                    if (structure) shipEvidence |= AllySiegeEvidence.Damage;
+                    if (structure)
+                    {
+                        shipEvidence |= AllySiegeEvidence.Damage;
+                    }
                     else if (EnemyZoneGeometry.PlanarDistance(human.GetFacade<IEntityTransformFacade>().Transform.position,
                                  station.Position) >= targetDistance)
+                    {
                         shipEvidence |= AllySiegeEvidence.Fight;
+                    }
                 }
-                if (shipEvidence == AllySiegeEvidence.None) continue;
+                if (shipEvidence == AllySiegeEvidence.None)
+                {
+                    continue;
+                }
+
                 evidence |= shipEvidence;
                 humanShips++;
             }
@@ -793,10 +950,18 @@ namespace EmpireAtWar.Battle.EnemyAi
             out float distance)
         {
             distance = 0f;
-            if (target == station.Entity) return true;
+            if (target == station.Entity)
+            {
+                return true;
+            }
+
             if (target.Status.IsDestroyed || !_playerRoster.IsHostile(_owner.Id, target.Owner) ||
                 !_playerRoster.IsAllied(station.Owner, target.Owner) ||
-                !target.TryGetFacade(out IEntityTransformFacade transform)) return false;
+                !target.TryGetFacade(out IEntityTransformFacade transform))
+            {
+                return false;
+            }
+
             distance = EnemyZoneGeometry.PlanarDistance(transform.Transform.position, station.Position);
             return distance <= hullRadius + Mathf.Max(stationReach, GetWeaponRange(target));
         }

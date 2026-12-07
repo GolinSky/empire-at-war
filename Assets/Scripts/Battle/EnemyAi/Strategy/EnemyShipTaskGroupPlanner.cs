@@ -140,28 +140,54 @@ namespace EmpireAtWar.Battle.EnemyAi
         public void Reconcile(IReadOnlyList<IShipEntity> ships, bool stationPressure = false)
         {
             _members.Clear();
-            foreach (IShipEntity ship in ships) _members.Add(ship);
+            foreach (IShipEntity ship in ships)
+            {
+                _members.Add(ship);
+            }
+
             _reserve.Ships.RemoveAll(ship => !_members.Contains(ship));
             foreach (EnemyShipTaskGroup group in _zoneGroups)
             {
                 group.Ships.RemoveAll(ship => !_members.Contains(ship));
                 // A station about to fall recalls every force.
-                if (!stationPressure || !_contextBuilder.StationCritical) continue;
+                if (!stationPressure || !_contextBuilder.StationCritical)
+                {
+                    continue;
+                }
+
                 _reserve.Ships.AddRange(group.Ships);
                 group.Ships.Clear();
             }
             ParkEmptyZoneGroups();
 
             _members.Clear();
-            foreach (IShipEntity ship in _reserve.Ships) _members.Add(ship);
+            foreach (IShipEntity ship in _reserve.Ships)
+            {
+                _members.Add(ship);
+            }
+
             foreach (EnemyShipTaskGroup group in _zoneGroups)
-                foreach (IShipEntity ship in group.Ships) _members.Add(ship);
+            {
+                foreach (IShipEntity ship in group.Ships)
+                {
+                    _members.Add(ship);
+                }
+            }
             // New ships join the reserve and gather with it; none flies to a fight alone.
             foreach (IShipEntity ship in ships)
-                if (!_members.Contains(ship)) _reserve.Ships.Add(ship);
+            {
+                if (!_members.Contains(ship))
+                {
+                    _reserve.Ships.Add(ship);
+                }
+            }
             // A zone force's strike group may pull back to the main fleet body.
             Vector3? mainBody = _reserve.Ships.Count > 0 ? GetCenter(_reserve.Ships) : (Vector3?)null;
-            foreach (EnemyShipTaskGroup group in _zoneGroups) group.ContextBuilder.MainBodyPoint = mainBody;
+            foreach (EnemyShipTaskGroup group in _zoneGroups)
+            {
+                group.ContextBuilder.MainBodyPoint = mainBody;
+            }
+
             RebuildGroups();
         }
 
@@ -176,7 +202,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             stationPressure &= _contextBuilder.StationCritical;
             bool turtle = NoteStationLoss(now);
             bool lastStand = NoteLastStand(ships, turtle, now);
-            if (LastStandPoint.HasValue) GatherPoint = LastStandPoint;
+            if (LastStandPoint.HasValue)
+            {
+                GatherPoint = LastStandPoint;
+            }
+
             bool opening = !_contextBuilder.HoldsOuterZone();
             ScoutTarget = null;
             PlannedWaveTarget = null;
@@ -187,7 +217,13 @@ namespace EmpireAtWar.Battle.EnemyAi
                 Vector3 home = _pool.GetHome(_poolShips[0].WorldPosition);
                 IReadOnlyList<EnemyZoneObjective> zones = _pool.CollectPoolZones(home, GetPoolSpeed(), GetPoolCenter());
                 for (int zone = 0; zone < zones.Count; zone++)
-                    if (_pool.IsPoolZoneVisible(zone)) _scoutGate.NoteSeen(zones[zone].Id, now);
+                {
+                    if (_pool.IsPoolZoneVisible(zone))
+                    {
+                        _scoutGate.NoteSeen(zones[zone].Id, now);
+                    }
+                }
+
                 NoteStalledSieges(zones, now);
                 _current.Clear();
                 foreach (IShipEntity ship in _poolShips)
@@ -218,7 +254,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                     _reserve.Decision.State is EnemyStrategicState.AssaultBase or EnemyStrategicState.HuntFleet)
                 {
                     _recall = "endGameStrike";
-                    for (int i = 0; i < _assignment.Count; i++) _assignment[i] = EnemyZoneAllocator.RESERVE;
+                    for (int i = 0; i < _assignment.Count; i++)
+                    {
+                        _assignment[i] = EnemyZoneAllocator.RESERVE;
+                    }
                 }
                 // 2026-11-29 F3: an allied station under pressure gets the whole fleet: every zone force that does not
                 // hold a zone under attack joins the answering main force (6 of 17 ships answered, the station fell).
@@ -226,8 +265,12 @@ namespace EmpireAtWar.Battle.EnemyAi
                 {
                     _recall = "allyDefense";
                     for (int i = 0; i < _assignment.Count; i++)
+                    {
                         if (_assignment[i] != EnemyZoneAllocator.RESERVE && !zones[_assignment[i]].IsHeldUnderAttack)
+                        {
                             _assignment[i] = EnemyZoneAllocator.RESERVE;
+                        }
+                    }
                 }
                 if (stationPressure)
                 {
@@ -235,8 +278,12 @@ namespace EmpireAtWar.Battle.EnemyAi
                     // zones (income it cannot buy, a diversion); a station with money keeps every ship at home.
                     bool siegeRaid = _contextBuilder.OwnBank < SIEGE_RAID_BANK;
                     for (int i = 0; i < _assignment.Count; i++)
+                    {
                         if (_assignment[i] != _current[i] && !(siegeRaid && IsSiegeRaid(zones, _assignment[i])))
+                        {
                             _assignment[i] = EnemyZoneAllocator.RESERVE;
+                        }
+                    }
                 }
                 // P1d (user 2026-12-05): a siege that has the hostile station below half hull, or still wins, goes on;
                 // a zone under attack gets new ships and zone forces, never the sieging main force.
@@ -244,29 +291,48 @@ namespace EmpireAtWar.Battle.EnemyAi
                 {
                     _recall = "siege";
                     for (int i = 0; i < _assignment.Count; i++)
+                    {
                         if (_current[i] == EnemyZoneAllocator.RESERVE && _reserve.Ships.Contains(_poolShips[i]))
+                        {
                             _assignment[i] = EnemyZoneAllocator.RESERVE;
+                        }
+                    }
                 }
                 // A lost station or a last stand: every force comes home and the fleet gathers before it moves again.
                 if (turtle || lastStand)
                 {
                     _recall = turtle ? "turtle" : "lastStand";
-                    for (int i = 0; i < _assignment.Count; i++) _assignment[i] = EnemyZoneAllocator.RESERVE;
+                    for (int i = 0; i < _assignment.Count; i++)
+                    {
+                        _assignment[i] = EnemyZoneAllocator.RESERVE;
+                    }
+
                     _pool.ClearAllyZoneStrike();
                 }
                 else
                 {
                     ApplyZonePlans(zones, home, opening);
-                    if (!opening && !stationPressure) ScoutBeforeCommit(zones, now);
+                    if (!opening && !stationPressure)
+                    {
+                        ScoutBeforeCommit(zones, now);
+                    }
                 }
                 for (int i = 0; i < _poolShips.Count; i++)
                 {
                     IShipEntity ship = _poolShips[i];
                     EnemyShipTaskGroup target = _assignment[i] == EnemyZoneAllocator.RESERVE
                         ? _reserve : GetOrCreateZoneGroup(zones[_assignment[i]].Id);
-                    if (target.Ships.Contains(ship)) continue;
+                    if (target.Ships.Contains(ship))
+                    {
+                        continue;
+                    }
+
                     _reserve.Ships.Remove(ship);
-                    foreach (EnemyShipTaskGroup group in _zoneGroups) group.Ships.Remove(ship);
+                    foreach (EnemyShipTaskGroup group in _zoneGroups)
+                    {
+                        group.Ships.Remove(ship);
+                    }
+
                     target.Ships.Add(ship);
                 }
                 ParkEmptyZoneGroups();
@@ -288,27 +354,49 @@ namespace EmpireAtWar.Battle.EnemyAi
                 // W68: a rated zone still to be taken gets its reinforcements as one wave dropped beside it.
                 if (!opening && deploy != EnemyZoneAllocator.RESERVE && !zones[deploy].IsHeld &&
                     _scoutGate.IsRated(zones[deploy].Id, false, now))
+                {
                     PlannedWaveTarget = DeploymentPoint;
+                }
+
                 EligibleExpansionZoneCount = 0;
                 _zoneReservations.Clear();
                 _reserve.Turtle = turtle;
                 for (int zone = 0; zone < zones.Count; zone++)
                 {
                     ReinforcementZone presenter = _pool.GetPoolZone(zone);
-                    if (presenter == null) continue;
-                    if (!presenter.IsMain && !zones[zone].IsDenied) EligibleExpansionZoneCount++;
+                    if (presenter == null)
+                    {
+                        continue;
+                    }
+
+                    if (!presenter.IsMain && !zones[zone].IsDenied)
+                    {
+                        EligibleExpansionZoneCount++;
+                    }
+
                     if (_assignment.Contains(zone))
+                    {
                         _zoneReservations.Add(_pool.GetExpansionReservationId(presenter));
+                    }
                 }
                 RecordAllocation(zones, home, behind);
                 RecordZoneDefense(zones, ships, now);
                 HoldsZoneUnderAttack = false;
                 for (int zone = 0; zone < zones.Count; zone++)
-                    if (zones[zone].IsHeldUnderAttack) HoldsZoneUnderAttack = true;
+                {
+                    if (zones[zone].IsHeldUnderAttack)
+                    {
+                        HoldsZoneUnderAttack = true;
+                    }
+                }
+
                 RebuildGroups();
             }
             // Allied AIs see whole zones as taken, not only their individual sites.
-            foreach (string reservation in _zoneReservations) reservedObjectives.Add(reservation);
+            foreach (string reservation in _zoneReservations)
+            {
+                reservedObjectives.Add(reservation);
+            }
         }
 
 
@@ -318,10 +406,20 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         private bool IsSiegeRaid(IReadOnlyList<EnemyZoneObjective> zones, int zone)
         {
-            if (zone == EnemyZoneAllocator.RESERVE || !EnemyZoneRules.HasNoArmedHostile(zones[zone])) return false;
+            if (zone == EnemyZoneAllocator.RESERVE || !EnemyZoneRules.HasNoArmedHostile(zones[zone]))
+            {
+                return false;
+            }
+
             int ships = 0;
             for (int i = 0; i < _assignment.Count; i++)
-                if (_assignment[i] == zone) ships++;
+            {
+                if (_assignment[i] == zone)
+                {
+                    ships++;
+                }
+            }
+
             return ships <= SIEGE_RAID_MAX_SHIPS;
         }
 
@@ -329,7 +427,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         private static bool IsCenterUnderAttack(IReadOnlyList<EnemyZoneObjective> zones)
         {
             for (int zone = 0; zone < zones.Count; zone++)
-                if (zones[zone].IsCenter && zones[zone].IsHeldUnderAttack) return true;
+            {
+                if (zones[zone].IsCenter && zones[zone].IsHeldUnderAttack)
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 
@@ -347,7 +451,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             int current = EnemyZoneAllocator.RESERVE;
             for (int zone = 0; zone < zones.Count; zone++)
-                if (zones[zone].Id == _gatherZoneId) current = zone;
+            {
+                if (zones[zone].Id == _gatherZoneId)
+                {
+                    current = zone;
+                }
+            }
+
             string invalid = _gatherZoneId == null ? "none" : current == EnemyZoneAllocator.RESERVE ? "gone" :
                 zones[current].IsHeld ? "held" : zones[current].IsDenied ? "denied" :
                 _blockedZoneIds.Contains(_gatherZoneId) ? "blocked" : _assignment.Contains(current) ? "served" : null;
@@ -367,18 +477,33 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool IsSiegeCommitted()
         {
             EnemyStrategicContext context = _reserve.Context;
-            if (context == null || _reserve.Decision.State != EnemyStrategicState.AssaultBase) return false;
+            if (context == null || _reserve.Decision.State != EnemyStrategicState.AssaultBase)
+            {
+                return false;
+            }
+
             GameEntity station = context.EnemyBaseTarget;
-            if (station == null || station.Status.IsDestroyed) return false;
+            if (station == null || station.Status.IsDestroyed)
+            {
+                return false;
+            }
+
             return station.Health().HullPercentage < SIEGE_COMMITTED_HULL || context.Snapshot.CanAssaultBase;
         }
 
         private void NoteGatherSwitch(string gatherId, string cause, float now)
         {
-            if (gatherId == _gatherId) return;
+            if (gatherId == _gatherId)
+            {
+                return;
+            }
+
             if (_gatherId != null)
+            {
                 _contextBuilder.RecordStabilityEvent("objectiveSwitch", FormattableString.Invariant(
                     $"domain=gather; fromId={_gatherId}; toId={gatherId}; fromScore=na; toScore=na; margin=na; heldSeconds={now - _gatherSince:F1}; cause={cause}"));
+            }
+
             _gatherId = gatherId;
             _gatherSince = now;
         }
@@ -390,7 +515,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool NoteStationLoss(float now)
         {
             int stations = _contextBuilder.CountOwnStations();
-            if (_stationCount >= 0 && stations < _stationCount) _turtleUntil = now + TURTLE_SECONDS;
+            if (_stationCount >= 0 && stations < _stationCount)
+            {
+                _turtleUntil = now + TURTLE_SECONDS;
+            }
+
             _stationCount = stations;
             return now < _turtleUntil;
         }
@@ -420,15 +549,29 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             EnemyShipTaskGroup main = null;
             foreach (EnemyShipTaskGroup group in _groups)
-                if (group.Context != null && (main == null || group.Ships.Count > main.Ships.Count)) main = group;
+            {
+                if (group.Context != null && (main == null || group.Ships.Count > main.Ships.Count))
+                {
+                    main = group;
+                }
+            }
+
             return main == null ? float.NaN : main.Context.Snapshot.FleetAdvantage;
         }
 
         private static Vector3 GetCenter(IReadOnlyList<IShipEntity> ships)
         {
-            if (ships.Count == 0) return Vector3.zero;
+            if (ships.Count == 0)
+            {
+                return Vector3.zero;
+            }
+
             Vector3 sum = Vector3.zero;
-            foreach (IShipEntity ship in ships) sum += ship.WorldPosition;
+            foreach (IShipEntity ship in ships)
+            {
+                sum += ship.WorldPosition;
+            }
+
             return sum / ships.Count;
         }
 
@@ -447,11 +590,20 @@ namespace EmpireAtWar.Battle.EnemyAi
                     continue;
                 }
                 EnemyScoutStep step = _scoutGate.Step(zones[zone].Id, zones[zone].IsHeld, _current.Contains(zone), now);
-                if (step == EnemyScoutStep.Commit) continue;
+                if (step == EnemyScoutStep.Commit)
+                {
+                    continue;
+                }
+
                 ScoutTarget ??= _pool.GetPoolZoneCenter(zone);
                 int scout = step == EnemyScoutStep.ShipScouts ? FindFastestNewlyAssigned(zone) : EnemyZoneAllocator.RESERVE;
                 for (int i = 0; i < _assignment.Count; i++)
-                    if (_assignment[i] == zone && _current[i] != zone && i != scout) _assignment[i] = _current[i];
+                {
+                    if (_assignment[i] == zone && _current[i] != zone && i != scout)
+                    {
+                        _assignment[i] = _current[i];
+                    }
+                }
             }
         }
 
@@ -470,11 +622,20 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (EnemyZoneTaskRules.LeavesZone(plan, zones[zone]))
                 {
                     for (int i = 0; i < _assignment.Count; i++)
-                        if (_assignment[i] == zone) _assignment[i] = EnemyZoneAllocator.RESERVE;
+                    {
+                        if (_assignment[i] == zone)
+                        {
+                            _assignment[i] = EnemyZoneAllocator.RESERVE;
+                        }
+                    }
+
                     continue;
                 }
                 if (opening || plan != EnemyZonePlan.AllyCombined || zones[zone].IsOwned || !_assignment.Contains(zone))
+                {
                     continue;
+                }
+
                 Vector3 center = _pool.GetPoolZoneCenter(zone);
                 bool alliesNear = _pool.CanAlliesReach(center);
                 if (!requested)
@@ -483,11 +644,23 @@ namespace EmpireAtWar.Battle.EnemyAi
                         zones[zone].Defenders, committed: alliesNear);
                     requested = true;
                 }
-                if (!EnemyZoneTaskRules.WaitsForAllies(plan, alliesNear)) continue;
+                if (!EnemyZoneTaskRules.WaitsForAllies(plan, alliesNear))
+                {
+                    continue;
+                }
+
                 for (int i = 0; i < _assignment.Count; i++)
-                    if (_assignment[i] == zone && _current[i] != zone) _assignment[i] = _current[i];
+                {
+                    if (_assignment[i] == zone && _current[i] != zone)
+                    {
+                        _assignment[i] = _current[i];
+                    }
+                }
             }
-            if (!requested) _pool.ClearAllyZoneStrike();
+            if (!requested)
+            {
+                _pool.ClearAllyZoneStrike();
+            }
         }
 
         /// <summary>
@@ -517,7 +690,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool IsNewlyAssigned(int zone)
         {
             for (int i = 0; i < _assignment.Count; i++)
-                if (_assignment[i] == zone && _current[i] != zone) return true;
+            {
+                if (_assignment[i] == zone && _current[i] != zone)
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 
@@ -525,8 +704,14 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             int fastest = EnemyZoneAllocator.RESERVE;
             for (int i = 0; i < _assignment.Count; i++)
+            {
                 if (_assignment[i] == zone && _current[i] != zone && (fastest == EnemyZoneAllocator.RESERVE ||
-                    _poolShips[i].NavigationSpeed > _poolShips[fastest].NavigationSpeed)) fastest = i;
+                    _poolShips[i].NavigationSpeed > _poolShips[fastest].NavigationSpeed))
+                {
+                    fastest = i;
+                }
+            }
+
             return fastest;
         }
 
@@ -535,7 +720,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             foreach (EnemyShipTaskGroup group in _zoneGroups)
             {
-                if (group.Context == null || group.Decision.State != EnemyStrategicState.RetreatValue) continue;
+                if (group.Context == null || group.Decision.State != EnemyStrategicState.RetreatValue)
+                {
+                    continue;
+                }
+
                 Block(group.ContextBuilder.AssignedZoneId, now);
             }
         }
@@ -551,10 +740,23 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             _expiredBlocks.Clear();
             foreach (KeyValuePair<string, float> block in _blockedUntil)
-                if (now >= block.Value) _expiredBlocks.Add(block.Key);
-            foreach (string zoneId in _expiredBlocks) _blockedUntil.Remove(zoneId);
+            {
+                if (now >= block.Value)
+                {
+                    _expiredBlocks.Add(block.Key);
+                }
+            }
+
+            foreach (string zoneId in _expiredBlocks)
+            {
+                _blockedUntil.Remove(zoneId);
+            }
+
             _blockedZoneIds.Clear();
-            foreach (string zoneId in _blockedUntil.Keys) _blockedZoneIds.Add(zoneId);
+            foreach (string zoneId in _blockedUntil.Keys)
+            {
+                _blockedZoneIds.Add(zoneId);
+            }
         }
 
         /// <summary>
@@ -567,12 +769,32 @@ namespace EmpireAtWar.Battle.EnemyAi
             // A zone no force holds starts its clock afresh when a force is sent again.
             _staleSieges.Clear();
             foreach (string zoneId in _belowEvenSince.Keys)
-                if (FindZoneGroup(zoneId) == null) _staleSieges.Add(zoneId);
-            foreach (string zoneId in _staleSieges) _belowEvenSince.Remove(zoneId);
+            {
+                if (FindZoneGroup(zoneId) == null)
+                {
+                    _staleSieges.Add(zoneId);
+                }
+            }
+
+            foreach (string zoneId in _staleSieges)
+            {
+                _belowEvenSince.Remove(zoneId);
+            }
+
             _staleSieges.Clear();
             foreach (string zoneId in _flipWatch.Keys)
-                if (FindZoneGroup(zoneId) == null) _staleSieges.Add(zoneId);
-            foreach (string zoneId in _staleSieges) _flipWatch.Remove(zoneId);
+            {
+                if (FindZoneGroup(zoneId) == null)
+                {
+                    _staleSieges.Add(zoneId);
+                }
+            }
+
+            foreach (string zoneId in _staleSieges)
+            {
+                _flipWatch.Remove(zoneId);
+            }
+
             foreach (EnemyShipTaskGroup group in _zoneGroups)
             {
                 string zoneId = group.ContextBuilder.AssignedZoneId;
@@ -594,7 +816,13 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
                 _groupForce.Clear();
                 for (int i = 0; i < _poolShips.Count; i++)
-                    if (group.Ships.Contains(_poolShips[i])) _groupForce.Add(_poolForces[i]);
+                {
+                    if (group.Ships.Contains(_poolShips[i]))
+                    {
+                        _groupForce.Add(_poolForces[i]);
+                    }
+                }
+
                 if (_evaluator.Assess(zones[zone], _groupForce, EnemyZoneEvaluator.COMMIT_ADVANTAGE).Verdict ==
                     EnemyZoneVerdict.Go)
                 {
@@ -606,7 +834,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                     _belowEvenSince[zoneId] = now;
                     continue;
                 }
-                if (now - since < STALLED_SIEGE_SECONDS) continue;
+                if (now - since < STALLED_SIEGE_SECONDS)
+                {
+                    continue;
+                }
+
                 _belowEvenSince.Remove(zoneId);
                 Block(zoneId, now);
             }
@@ -637,7 +869,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         private Vector3 GetPoolCenter()
         {
             Vector3 sum = Vector3.zero;
-            foreach (IShipEntity ship in _poolShips) sum += ship.WorldPosition;
+            foreach (IShipEntity ship in _poolShips)
+            {
+                sum += ship.WorldPosition;
+            }
+
             return sum / _poolShips.Count;
         }
 
@@ -649,16 +885,28 @@ namespace EmpireAtWar.Battle.EnemyAi
         private int SelectWeakTarget(IReadOnlyList<EnemyZoneObjective> zones)
         {
             _poolTotal.Clear();
-            foreach (ForceComposition force in _poolForces) _poolTotal.Add(force);
+            foreach (ForceComposition force in _poolForces)
+            {
+                _poolTotal.Add(force);
+            }
+
             int best = EnemyZoneAllocator.RESERVE;
             float bestAdvantage = float.NegativeInfinity;
             for (int zone = 0; zone < zones.Count; zone++)
             {
                 EnemyZoneObjective objective = zones[zone];
-                if (objective.IsDenied || objective.IsCenter || _blockedZoneIds.Contains(objective.Id)) continue;
+                if (objective.IsDenied || objective.IsCenter || _blockedZoneIds.Contains(objective.Id))
+                {
+                    continue;
+                }
+
                 float advantage = objective.Defenders.IsEmpty ? float.PositiveInfinity :
                     CombatMatchup.Advantage(_poolTotal, objective.Defenders);
-                if (advantage <= bestAdvantage) continue;
+                if (advantage <= bestAdvantage)
+                {
+                    continue;
+                }
+
                 best = zone;
                 bestAdvantage = advantage;
             }
@@ -679,10 +927,21 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (IShipEntity ship in ships)
             {
                 if (_reserve.Ships.Contains(ship) && (reserveBusy || ship.CurrentOrder == UnitOrderType.Retreat))
+                {
                     continue;
-                if (_forceCache.Count == _poolForces.Count) _forceCache.Add(new ForceComposition());
+                }
+
+                if (_forceCache.Count == _poolForces.Count)
+                {
+                    _forceCache.Add(new ForceComposition());
+                }
+
                 ForceComposition force = _forceCache[_poolForces.Count];
-                if (!_pool.TryBuildShipForce(ship, force)) continue;
+                if (!_pool.TryBuildShipForce(ship, force))
+                {
+                    continue;
+                }
+
                 _poolShips.Add(ship);
                 _poolForces.Add(force);
             }
@@ -693,7 +952,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             float speed = float.PositiveInfinity;
             foreach (IShipEntity ship in _poolShips)
-                if (ship.NavigationSpeed > 0f) speed = Mathf.Min(speed, ship.NavigationSpeed);
+            {
+                if (ship.NavigationSpeed > 0f)
+                {
+                    speed = Mathf.Min(speed, ship.NavigationSpeed);
+                }
+            }
+
             return float.IsPositiveInfinity(speed) ? 1f : speed;
         }
 
@@ -707,14 +972,26 @@ namespace EmpireAtWar.Battle.EnemyAi
         private EnemyShipTaskGroup FindZoneGroup(IShipEntity ship)
         {
             foreach (EnemyShipTaskGroup group in _zoneGroups)
-                if (group.Ships.Contains(ship)) return group;
+            {
+                if (group.Ships.Contains(ship))
+                {
+                    return group;
+                }
+            }
+
             return null;
         }
 
         private EnemyShipTaskGroup GetOrCreateZoneGroup(string zoneId)
         {
             foreach (EnemyShipTaskGroup existing in _zoneGroups)
-                if (existing.ContextBuilder.AssignedZoneId == zoneId) return existing;
+            {
+                if (existing.ContextBuilder.AssignedZoneId == zoneId)
+                {
+                    return existing;
+                }
+            }
+
             if (_idleZoneGroups.Remove(zoneId, out EnemyShipTaskGroup parked))
             {
                 _zoneGroups.Add(parked);
@@ -732,14 +1009,26 @@ namespace EmpireAtWar.Battle.EnemyAi
         private EnemyShipTaskGroup FindZoneGroup(string zoneId)
         {
             foreach (EnemyShipTaskGroup group in _zoneGroups)
-                if (group.ContextBuilder.AssignedZoneId == zoneId) return group;
+            {
+                if (group.ContextBuilder.AssignedZoneId == zoneId)
+                {
+                    return group;
+                }
+            }
+
             return null;
         }
 
         private static int IndexOf(IReadOnlyList<EnemyZoneObjective> zones, string zoneId)
         {
             for (int i = 0; i < zones.Count; i++)
-                if (zones[i].Id == zoneId) return i;
+            {
+                if (zones[i].Id == zoneId)
+                {
+                    return i;
+                }
+            }
+
             return EnemyZoneAllocator.RESERVE;
         }
 
@@ -750,7 +1039,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void ParkEmptyZoneGroups()
         {
             foreach (EnemyShipTaskGroup group in _zoneGroups)
-                if (group.Ships.Count == 0) _idleZoneGroups[group.ContextBuilder.AssignedZoneId] = group;
+            {
+                if (group.Ships.Count == 0)
+                {
+                    _idleZoneGroups[group.ContextBuilder.AssignedZoneId] = group;
+                }
+            }
+
             _zoneGroups.RemoveAll(group => group.Ships.Count == 0);
         }
 
@@ -758,7 +1053,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void RebuildGroups()
         {
             _groups.Clear();
-            if (_reserve.Ships.Count > 0 || _zoneGroups.Count == 0) _groups.Add(_reserve);
+            if (_reserve.Ships.Count > 0 || _zoneGroups.Count == 0)
+            {
+                _groups.Add(_reserve);
+            }
+
             _groups.AddRange(_zoneGroups);
         }
 
@@ -774,12 +1073,22 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 int assigned = 0;
                 foreach (int target in _assignment)
-                    if (target == zone) assigned++;
+                {
+                    if (target == zone)
+                    {
+                        assigned++;
+                    }
+                }
+
                 text.Append(FormattableString.Invariant(
                     $"{zones[zone].Id}:ships{assigned}:defenders{zones[zone].Defenders.UnitCount}:statics{zones[zone].StaticDefenders}:plan={_allocator.GetPlan(zone)}:garrison={_allocator.GetGarrison(zone)}{(zones[zone].IsDenied ? ":" + zones[zone].DenyReason : "")}{(_blockedZoneIds.Contains(zones[zone].Id) ? ":blocked" : "")} "));
             }
             string allocation = text.ToString();
-            if (allocation == _lastAllocation) return;
+            if (allocation == _lastAllocation)
+            {
+                return;
+            }
+
             _lastAllocation = allocation;
             _pool.RecordZoneAllocation(allocation);
         }
@@ -797,8 +1106,17 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 bool attacked = false;
                 foreach (EnemyZoneObjective zone in zones)
-                    if (zone.Id == id && zone.IsHeldUnderAttack) attacked = true;
-                if (!attacked) _endedDefenses.Add(id);
+                {
+                    if (zone.Id == id && zone.IsHeldUnderAttack)
+                    {
+                        attacked = true;
+                    }
+                }
+
+                if (!attacked)
+                {
+                    _endedDefenses.Add(id);
+                }
             }
             foreach (string id in _endedDefenses)
             {
@@ -807,15 +1125,31 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             for (int zone = 0; zone < zones.Count; zone++)
             {
-                if (!zones[zone].IsHeldUnderAttack) continue;
+                if (!zones[zone].IsHeldUnderAttack)
+                {
+                    continue;
+                }
+
                 Vector3 center = _pool.GetPoolZoneCenter(zone);
                 int present = 0;
                 foreach (IShipEntity ship in ships)
+                {
                     if (EnemyZoneGeometry.PlanarDistance(ship.WorldPosition, center) <=
-                        EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS) present++;
+                        EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS)
+                    {
+                        present++;
+                    }
+                }
+
                 int assigned = 0;
                 foreach (int target in _assignment)
-                    if (target == zone) assigned++;
+                {
+                    if (target == zone)
+                    {
+                        assigned++;
+                    }
+                }
+
                 string id = zones[zone].Id;
                 if (!_defendedZones.TryGetValue(id, out (float Since, int MostPresent) defense))
                 {
@@ -825,7 +1159,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                             $"; plan={_allocator.GetPlan(zone)}; denied={(zones[zone].IsDenied ? zones[zone].DenyReason : "none")}; reserveState={_reserve.Decision.State}"));
                     continue;
                 }
-                if (present <= defense.MostPresent) continue;
+                if (present <= defense.MostPresent)
+                {
+                    continue;
+                }
+
                 _defendedZones[id] = (defense.Since, present);
                 RecordDefenseRow(id, "arrive", present, assigned, zones[zone].Defenders.UnitCount, now - defense.Since);
             }

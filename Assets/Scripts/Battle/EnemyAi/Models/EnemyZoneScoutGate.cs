@@ -31,9 +31,17 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _waitingSince.Remove(zoneId);
                 return EnemyScoutStep.Commit;
             }
-            if (!_waitingSince.TryGetValue(zoneId, out float since)) _waitingSince[zoneId] = since = now;
+            if (!_waitingSince.TryGetValue(zoneId, out float since))
+            {
+                _waitingSince[zoneId] = since = now;
+            }
+
             float waited = now - since;
-            if (waited >= WAIT_SECONDS) return EnemyScoutStep.Commit;
+            if (waited >= WAIT_SECONDS)
+            {
+                return EnemyScoutStep.Commit;
+            }
+
             return waited >= WING_SECONDS && !shipOnTheWay ? EnemyScoutStep.ShipScouts : EnemyScoutStep.WaitForWing;
         }
 

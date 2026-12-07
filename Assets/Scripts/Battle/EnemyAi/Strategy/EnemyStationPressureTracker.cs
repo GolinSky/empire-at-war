@@ -85,7 +85,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 LastDamageTime = time;
             }
             while (_losses.Count > 0 && time - _losses.Peek().Time > DAMAGE_WINDOW_SECONDS)
+            {
                 _windowLoss -= _losses.Dequeue().Loss;
+            }
+
             bool sustainedDamage = loss > 0f && _losses.Count >= 2 &&
                 time - _losses.Peek().Time >= SUSTAINED_DAMAGE_SECONDS &&
                 _windowLoss >= _maximumDurability * DAMAGE_LATCH_FRACTION;

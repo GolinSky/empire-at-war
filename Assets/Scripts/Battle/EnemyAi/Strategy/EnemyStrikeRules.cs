@@ -42,7 +42,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             IReadOnlyList<IShipEntity> ships, int count)
         {
             int cap = focusFire.GetCap(target, isSquadron: false);
-            if (cap == FocusFireCaps.UNLIMITED || count == 0) return int.MaxValue;
+            if (cap == FocusFireCaps.UNLIMITED || count == 0)
+            {
+                return int.MaxValue;
+            }
+
             float scale = EnemyAiDifficultyProfile.Get(context.Snapshot.Difficulty).FocusFireScale;
             PlayerId team = ships[0].Owner;
             int free = focusFire.FreeSlots(team, target, isSquadron: false);
@@ -51,7 +55,12 @@ namespace EmpireAtWar.Battle.EnemyAi
             int scaled = Math.Max(1, Mathf.CeilToInt(teamCap * scale));
             int held = 0;
             for (int i = 0; i < count; i++)
-                if (focusFire.Holds(context.Receivers[ships[i]], target)) held++;
+            {
+                if (focusFire.Holds(context.Receivers[ships[i]], target))
+                {
+                    held++;
+                }
+            }
             // User 2026-12-07: never the whole fleet on one ship: only as many as kill it in KILL_SECONDS, nearest
             // first, within the caps; the rest attack-move on and take the next targets.
             return Math.Max(1, Math.Min(Math.Min(scaled, held + free), ShipsToKill(context, target, ships, count)));
@@ -71,20 +80,35 @@ namespace EmpireAtWar.Battle.EnemyAi
             int count)
         {
             if (!target.TryGetFacade(out IEntityTransformFacade transform) ||
-                !target.TryGetFacade(out IHealthObserverFacade healthFacade)) return count;
+                !target.TryGetFacade(out IHealthObserverFacade healthFacade))
+            {
+                return count;
+            }
+
             Vector3 position = transform.Transform.position;
             IHealthModelObserver health = healthFacade.Health;
             _byDistance.Clear();
-            for (int i = 0; i < count; i++) _byDistance.Add(ships[i]);
+            for (int i = 0; i < count; i++)
+            {
+                _byDistance.Add(ships[i]);
+            }
+
             _byDistance.Sort((first, second) => EnemyZoneGeometry.PlanarDistanceSquared(first.WorldPosition, position)
                 .CompareTo(EnemyZoneGeometry.PlanarDistanceSquared(second.WorldPosition, position)));
             _killForce.Clear();
             for (int i = 0; i < _byDistance.Count; i++)
             {
-                if (!context.ShipForces.TryGetValue(_byDistance[i], out ForceComposition force)) continue;
+                if (!context.ShipForces.TryGetValue(_byDistance[i], out ForceComposition force))
+                {
+                    continue;
+                }
+
                 _killForce.Add(force);
                 if (CombatMatchup.TimeToDestroyTarget(_killForce, health.ShipClass, health.Hull, health.Shields, null) <=
-                    KILL_SECONDS) return i + 1;
+                    KILL_SECONDS)
+                {
+                    return i + 1;
+                }
             }
             return count;
         }

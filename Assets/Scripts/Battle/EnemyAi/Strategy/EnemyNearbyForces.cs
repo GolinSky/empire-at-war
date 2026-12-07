@@ -93,7 +93,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                 AiWorldSnapshot.Entry station = bases[i];
                 if (_playerRoster.IsAllied(_owner.Id, station.Owner) && !station.Entity.Status.IsDestroyed &&
                     EnemyZoneGeometry.PlanarDistance(station.Position, center) <= radius)
+                {
                     _forceBuilder.AddStation(force, station.Entity, maxDurability);
+                }
             }
         }
 
@@ -108,16 +110,31 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 AiWorldSnapshot.Entry station = bases[i];
                 if (!_playerRoster.IsHostile(_owner.Id, station.Owner) || station.Entity.Status.IsDestroyed ||
-                    EnemyZoneGeometry.PlanarDistance(station.Position, center) > radius) continue;
-                if (_vision.IsVisible(_owner.Id, station.Entity)) _intel.RememberStructure(station.Id);
-                else if (!_intel.IsStructureKnown(station.Id)) continue;
+                    EnemyZoneGeometry.PlanarDistance(station.Position, center) > radius)
+                {
+                    continue;
+                }
+
+                if (_vision.IsVisible(_owner.Id, station.Entity))
+                {
+                    _intel.RememberStructure(station.Id);
+                }
+                else if (!_intel.IsStructureKnown(station.Id))
+                {
+                    continue;
+                }
+
                 _forceBuilder.AddStation(force, station.Entity);
             }
         }
 
         private bool IncludeNearbyOwn(GameEntity entity)
         {
-            if (!_playerRoster.IsAllied(_owner.Id, entity.Owner)) return false;
+            if (!_playerRoster.IsAllied(_owner.Id, entity.Owner))
+            {
+                return false;
+            }
+
             Vector3 offset = entity.GetFacade<IEntityTransformFacade>().Transform.position - _nearbyCenter;
             offset.y = 0f;
             return offset.sqrMagnitude <= _nearbyRadiusSquared;

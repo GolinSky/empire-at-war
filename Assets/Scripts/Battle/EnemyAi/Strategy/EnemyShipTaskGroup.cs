@@ -85,11 +85,19 @@ namespace EmpireAtWar.Battle.EnemyAi
             RecordLosses();
             UpdateStrikeCycle(now);
             if (Context.Snapshot.HasCaptureTarget)
+            {
                 NoViableCaptureSince = -1f;
-            else if (NoViableCaptureSince < 0f) NoViableCaptureSince = now;
+            }
+            else if (NoViableCaptureSince < 0f)
+            {
+                NoViableCaptureSince = now;
+            }
+
             EnemyStrategicDecision next = DecisionModel.Evaluate(Context.Snapshot, IsCaptureDetachment, now: now, commit: false);
             if (IsMainForce && next.State == EnemyStrategicState.CaptureZone)
+            {
                 next = new EnemyStrategicDecision(next.Reason, next.State, Ships.Count);
+            }
             // G1 (2026-11-30): no ship-count gate. Offense rules already need fleet strength from the damage matrix;
             // counting ships kept a 13-capital ally at the center for 30 min while its human ally sieged a base.
             bool canAssemble = Executor.CanAssemble(next, Context);
@@ -114,11 +122,17 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             if (Turtle && next.State is not (EnemyStrategicState.DefendBase or EnemyStrategicState.Hold or
                     EnemyStrategicState.RebuildFleet or EnemyStrategicState.RetreatValue))
+            {
                 next = new EnemyStrategicDecision("Turtle: a station was lost; the fleet gathers at home.",
                     EnemyStrategicState.Hold, Ships.Count);
+            }
+
             if (LastStand && !IsLastStandState(next.State))
+            {
                 next = new EnemyStrategicDecision("Last stand: the weak fleet gathers at the team station.",
                     EnemyStrategicState.GuardSite, Ships.Count);
+            }
+
             if (request != null)
             {
                 next = new EnemyStrategicDecision(requestReason ?? $"Accepted allied {request.Type} request.",
@@ -141,38 +155,77 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             StrikeCycle.Apply(Context);
             if (!_hasDecision || Decision.State != next.State)
+            {
                 ContextBuilder.RecordStabilityEvent("stateSwitch", System.FormattableString.Invariant(
                     $"group={group}; from={(_hasDecision ? Decision.State.ToString() : "none")}; to={next.State}; localRaw={Context.Snapshot.LocalRaw:F3}; localSmoothed={Context.Snapshot.LocalAdvantage:F3}; heldSeconds={DecisionModel.StateHeldSeconds:F1}; bypass={DecisionModel.Bypass}; bestScore={DecisionModel.BestScore:F3}; runnerUp={DecisionModel.RunnerUpScore:F3}"));
+            }
             else if (DecisionModel.SwitchHeld)
+            {
                 ContextBuilder.RecordStabilityEvent("stateSwitchHeld", System.FormattableString.Invariant(
                     $"group={group}; current={Decision.State}; blocked={DecisionModel.BlockedState}; scoreGap={DecisionModel.BestScore - DecisionModel.RunnerUpScore:F3}; heldSeconds={DecisionModel.StateHeldSeconds:F1}"));
+            }
+
             if (next.State == EnemyStrategicState.AssaultBase && (!_hasDecision || Decision.State != next.State))
+            {
                 ContextBuilder.LocalFight.RestartFight();
+            }
+
             Decision = next;
             _hasDecision = true;
-            if (Context.Snapshot.RecoveryMode && RecoveryStartedAt < 0f) RecoveryStartedAt = now;
-            if (!Context.Snapshot.RecoveryMode) RecoveryStartedAt = -1f;
+            if (Context.Snapshot.RecoveryMode && RecoveryStartedAt < 0f)
+            {
+                RecoveryStartedAt = now;
+            }
+
+            if (!Context.Snapshot.RecoveryMode)
+            {
+                RecoveryStartedAt = -1f;
+            }
             // G5: the main force assaulting a station joins its team's assault plan; anything else leaves it.
             if (IsMainForce && request == null && Decision.State == EnemyStrategicState.AssaultBase)
+            {
                 ContextBuilder.UpdateTeamAssault(Context, now);
-            else if (IsMainForce) ContextBuilder.LeaveTeamAssault();
+            }
+            else if (IsMainForce)
+            {
+                ContextBuilder.LeaveTeamAssault();
+            }
+
             if (request != null)
+            {
                 Executor.ExecuteMarker(request,
                     teamRequest.Target ?? (ContextBuilder.AlliedMarkers != null &&
                     ContextBuilder.AlliedMarkers.TryGetAttackTarget(request, out var attackTarget) ? attackTarget : null),
                     Context, requestReason);
+            }
             else if (IsMainForce && Decision.State == EnemyStrategicState.Hold && !Context.Snapshot.IsRegrouped)
+            {
                 Executor.Rally(Context);
-            else if (execute) Executor.Execute(Decision, Context, now);
-            if (request != null || execute) _executedShipCount = Ships.Count;
+            }
+            else if (execute)
+            {
+                Executor.Execute(Decision, Context, now);
+            }
+
+            if (request != null || execute)
+            {
+                _executedShipCount = Ships.Count;
+            }
+
             foreach (string row in Executor.TargetSwitches)
+            {
                 ContextBuilder.RecordStabilityEvent("objectiveSwitch", $"group={group}; " + row);
+            }
+
             Executor.TargetSwitches.Clear();
             EnemyCaptureObjective executedObjective = Decision.State == EnemyStrategicState.CaptureZone &&
                 Executor.BodyCount > 0 ? Context.CaptureObjective : null;
             // X9: a force holding while its body assembles is not stalled on its capture.
             ContextBuilder.ReportCaptureExecution(Executor.IsAssemblingCapture ? null : executedObjective, now);
-            if (executedObjective != null) reservedObjectives.Add(executedObjective.Id);
+            if (executedObjective != null)
+            {
+                reservedObjectives.Add(executedObjective.Id);
+            }
         }
 
         private EnemyTeamRequest SelectTeamRequest(EnemyStrategicState planned)
@@ -280,7 +333,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             GameEntity threat = Context.LocalThreatTarget;
             if (!Context.Snapshot.HasLocalThreat || threat == null || threat.Status.IsDestroyed ||
-                !threat.TryGetFacade(out IEntityTransformFacade transform)) return false;
+                !threat.TryGetFacade(out IEntityTransformFacade transform))
+            {
+                return false;
+            }
+
             Vector3 offset = transform.Transform.position - requestPoint;
             offset.y = 0f;
             return offset.magnitude > AllyAiMarkerRange.REQUEST_RADIUS + FleetCohesion.RADIUS;
@@ -299,7 +356,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool inFight = !LastStand && !HasMarkerRequest &&
                 (_hasDecision && IsStrikeState(Decision.State) || outmatched);
             StrikeCycle.Update(Context, inFight, now);
-            if (StrikeCycle.PhaseChanged) RecordStrikeCycle();
+            if (StrikeCycle.PhaseChanged)
+            {
+                RecordStrikeCycle();
+            }
+
             Context.Snapshot = snapshot.WithStrikePhase(StrikeCycle.Phase);
         }
 
@@ -308,8 +369,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             EnemyLocalFightBuilder fight = ContextBuilder.LocalFight;
             foreach ((long id, UnitTypeId type) in fight.LostShips)
+            {
                 ContextBuilder.RecordStabilityEvent("shipLost", System.FormattableString.Invariant(
                     $"group={_groupId}; ship={id}; type={type}; state={(_hasDecision ? Decision.State.ToString() : "none")}; answer={_answer}; inFight={Context.Snapshot.HasLocalThreat}; localRaw={Context.Snapshot.LocalRaw:F3}; startRaw={fight.FightStartRaw:F3}"));
+            }
         }
 
         private void RecordStrikeCycle() =>
@@ -339,7 +402,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             point = default;
             if (Context == null || now < _nextDropRequestAt ||
                 !StrikeCycle.TryTakeLostStriker(out point))
+            {
                 return false;
+            }
+
             _nextDropRequestAt = now + DROP_REQUEST_INTERVAL;
             return true;
         }
@@ -348,7 +414,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool TryTakeOrderReport(float now, out int orders)
         {
             orders = 0;
-            if (now < _nextOrderReportAt) return false;
+            if (now < _nextOrderReportAt)
+            {
+                return false;
+            }
+
             bool first = float.IsNegativeInfinity(_nextOrderReportAt);
             _nextOrderReportAt = now + ORDER_REPORT_INTERVAL;
             orders = Executor.IssuedOrderCount - _reportedOrders;

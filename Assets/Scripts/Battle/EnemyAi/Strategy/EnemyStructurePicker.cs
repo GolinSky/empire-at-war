@@ -62,7 +62,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             int target = 0;
             foreach (FactionData mining in _factionModel.MiningFactions.Values)
-                if (_rules.IsAvailable(mining)) target += mining.MaxCount;
+            {
+                if (_rules.IsAvailable(mining))
+                {
+                    target += mining.MaxCount;
+                }
+            }
+
             return target;
         }
 
@@ -156,8 +162,14 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal void DelayPlatformTier(FactionData data)
         {
             float until = BattleClock.CurrentElapsed + EnemyPlatformTier.GetPurchaseInterval(data);
-            if (EnemyPlatformTier.IsBig(data)) _nextBigPlatformTime = Math.Max(_nextBigPlatformTime, until);
-            else _nextSmallPlatformTime = Math.Max(_nextSmallPlatformTime, until);
+            if (EnemyPlatformTier.IsBig(data))
+            {
+                _nextBigPlatformTime = Math.Max(_nextBigPlatformTime, until);
+            }
+            else
+            {
+                _nextSmallPlatformTime = Math.Max(_nextSmallPlatformTime, until);
+            }
         }
 
         /// <summary>A platform type whose reserved count dropped since the last evaluation lost one: its tier waits.</summary>
@@ -167,7 +179,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 int count = _unitLimitModel.GetReservedCount<DefendPlatformUnitRequest>(option.Key.ToString());
                 if (_platformCounts.TryGetValue(option.Key, out int previous) && count < previous)
+                {
                     DelayPlatformTier(option.Value);
+                }
+
                 _platformCounts[option.Key] = count;
             }
         }
@@ -189,7 +204,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (!_rules.IsAvailable(option.Value) || !_rules.IsAffordable(option.Value) ||
                     !(ownSiege || _factionModel.MustSpend ||
                       _economyModel.Money >= ALLY_SIEGE_RICH_FACTOR * option.Value.Price) ||
-                    !_rules.CanReserve<DefendPlatformUnitRequest>(option.Key.ToString(), option.Value)) continue;
+                    !_rules.CanReserve<DefendPlatformUnitRequest>(option.Key.ToString(), option.Value))
+                {
+                    continue;
+                }
+
                 if (EnemyRepairPlatformRule.IsRepairPlatform(option.Key))
                 {
                     repair = option;
@@ -201,10 +220,19 @@ namespace EmpireAtWar.Battle.EnemyAi
                     hasArmed = true;
                 }
             }
-            if (hasRepair && _enemyStructurePlacementService.TryGetAllySiegePlatformPosition(true, out _)) choice = repair;
+            if (hasRepair && _enemyStructurePlacementService.TryGetAllySiegePlatformPosition(true, out _))
+            {
+                choice = repair;
+            }
             else if (hasArmed && _enemyStructurePlacementService.TryGetAllySiegePlatformPosition(false, out _))
+            {
                 choice = armed;
-            else return false;
+            }
+            else
+            {
+                return false;
+            }
+
             return true;
         }
 
@@ -217,7 +245,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (critical || !_factionModel.HasSecondStationLevel || _factionModel.AdditionalStationsBuilt != 0 ||
                 _productionAccess.ProductionHost != _owner.Id || !_productionAccess.HasHostBase ||
                 PriorityConstructionPending)
+            {
                 return 0f;
+            }
+
             FactionData data = _factionModel.SecondStationData;
             return _rules.IsAffordable(data) ||
                    !_rules.CanReserve<SecondStationUnitRequest>(SecondStationUnitRequest.REQUEST_ID, data) ? 0f : data.Price;
@@ -232,8 +263,15 @@ namespace EmpireAtWar.Battle.EnemyAi
             data = null;
             if (!_secondStation.IsBuilt || _secondStation.CurrentLevel >= _factionModel.CurrentLevel ||
                 _productionAccess.ProductionHost != _owner.Id || _purchaseProcessor.IsUpgradingSecondStation)
+            {
                 return false;
-            if ((critical || PriorityConstructionPending) && !IsSecondStationTheBase()) return false;
+            }
+
+            if ((critical || PriorityConstructionPending) && !IsSecondStationTheBase())
+            {
+                return false;
+            }
+
             data = _factionModel.GetSecondStationLevelFactionData(_secondStation.CurrentLevel);
             return data != null;
         }
@@ -247,8 +285,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             int armed = 0;
             foreach (DefendPlatformType type in _factionModel.DefendPlatforms.Keys)
+            {
                 if (!EnemyRepairPlatformRule.IsRepairPlatform(type))
+                {
                     armed += _unitLimitModel.GetReservedCount<DefendPlatformUnitRequest>(type.ToString());
+                }
+            }
+
             int repairers = _unitLimitModel.GetReservedCount<DefendPlatformUnitRequest>(repairType.ToString());
             return EnemyRepairPlatformRule.CanAdd(armed, repairers) &&
                    _enemyStructurePlacementService.TryGetRepairPlatformPosition(out _);

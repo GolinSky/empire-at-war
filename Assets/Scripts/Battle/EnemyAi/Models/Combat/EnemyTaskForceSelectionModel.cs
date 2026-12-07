@@ -19,9 +19,17 @@ namespace EmpireAtWar.Battle.EnemyAi
             _selectedForce.Clear();
             foreach (int index in retained)
             {
-                if (selected.Count >= maximumCount) break;
+                if (selected.Count >= maximumCount)
+                {
+                    break;
+                }
+
                 if (index < 0 || index >= candidates.Count || selected.Contains(index) ||
-                    !CanContribute(candidates[index], defenders, targetClass, targetShields)) continue;
+                    !CanContribute(candidates[index], defenders, targetClass, targetShields))
+                {
+                    continue;
+                }
+
                 selected.Add(index);
                 _selectedForce.Add(candidates[index]);
             }
@@ -41,7 +49,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 float bestScore = float.MinValue;
                 for (int i = 0; i < candidates.Count; i++)
                 {
-                    if (selected.Contains(i) || !CanContribute(candidates[i], defenders, targetClass, targetShields)) continue;
+                    if (selected.Contains(i) || !CanContribute(candidates[i], defenders, targetClass, targetShields))
+                    {
+                        continue;
+                    }
+
                     _candidateForce.CopyFrom(_selectedForce);
                     _candidateForce.Add(candidates[i]);
                     float clearTime = CombatMatchup.TimeToDestroyTarget(_candidateForce, targetClass, targetHull,
@@ -49,11 +61,19 @@ namespace EmpireAtWar.Battle.EnemyAi
                                       CombatMatchup.TimeToDestroy(_candidateForce, defenders);
                     float score = Math.Min(requiredAdvantage, CombatMatchup.Advantage(_candidateForce, defenders)) /
                                   Math.Max(float.Epsilon, clearTime);
-                    if (score <= bestScore) continue;
+                    if (score <= bestScore)
+                    {
+                        continue;
+                    }
+
                     best = i;
                     bestScore = score;
                 }
-                if (best < 0) break;
+                if (best < 0)
+                {
+                    break;
+                }
+
                 selected.Add(best);
                 _selectedForce.Add(candidates[best]);
             }

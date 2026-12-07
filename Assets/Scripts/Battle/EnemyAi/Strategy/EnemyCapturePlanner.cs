@@ -150,8 +150,17 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _captureCandidates.Add(cachedZones[i]);
             }
             foreach (IEnemyCaptureObjectiveSource source in _captureSources)
-                if (!(source is AllyAiMarkerSource)) source.AddStrategicObjectives(_captureCandidates, _intel);
-            if (_alliedMarkers != null) _alliedMarkers.AddStrategicObjectives(_captureCandidates, _intel);
+            {
+                if (!(source is AllyAiMarkerSource))
+                {
+                    source.AddStrategicObjectives(_captureCandidates, _intel);
+                }
+            }
+
+            if (_alliedMarkers != null)
+            {
+                _alliedMarkers.AddStrategicObjectives(_captureCandidates, _intel);
+            }
         }
 
         internal EnemyCaptureObjective SelectCaptureObjective(Vector3 origin, float now, bool unbuiltMinesOnly)
@@ -182,7 +191,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < _captureCandidates.Count; i++)
             {
                 EnemyCaptureObjective candidate = _captureCandidates[i];
-                if (unbuiltMinesOnly && (!candidate.IsMine || candidate.BlockingFacilityId.HasValue)) continue;
+                if (unbuiltMinesOnly && (!candidate.IsMine || candidate.BlockingFacilityId.HasValue))
+                {
+                    continue;
+                }
+
                 if (_targets.IsNearHostileBase(candidate.Position) && !candidate.IsThreatened)
                 {
                     CountCaptureFilter("nearHostileBase");
@@ -197,13 +210,21 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (IsCaptureReserved(candidate.Id))
                 {
                     CaptureReservedByOtherGroup = true;
-                    if (isCurrent) invalidReason = "reserved";
+                    if (isCurrent)
+                    {
+                        invalidReason = "reserved";
+                    }
+
                     CountCaptureFilter("reservedByOtherGroup");
                     continue;
                 }
                 if (candidate.Id == _rejectedCaptureId && now < _captureRetryAt)
                 {
-                    if (isCurrent) invalidReason = "stalled";
+                    if (isCurrent)
+                    {
+                        invalidReason = "stalled";
+                    }
+
                     CountCaptureFilter("stalledRetry");
                     continue;
                 }
@@ -232,7 +253,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             _selectedArea = _zoneEvaluator.Select(_zoneObjectives.Objectives, _group.AssessedForce, commit, _behindOnZones,
                 _zoneAssessments, strongEconomy);
             // A group the allocator sent takes sites only in its own zone.
-            if (_group.AssignedZoneId != null) _selectedArea = FindZoneArea(_group.AssignedZoneId);
+            if (_group.AssignedZoneId != null)
+            {
+                _selectedArea = FindZoneArea(_group.AssignedZoneId);
+            }
+
             RecordZoneEvaluations();
             int selectedTier = _selectedArea < 0 ? -1 : EnemyZoneRules.GetTier(
                 _zoneObjectives.Objectives[_selectedArea], _zoneAssessments[_selectedArea].Verdict, _behindOnZones,
@@ -242,7 +267,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 EnemyCaptureObjective candidate = ranked.Candidate;
                 bool isCurrent = IsCurrentCapture(candidate);
-                if (best != null && !isCurrent) continue;
+                if (best != null && !isCurrent)
+                {
+                    continue;
+                }
+
                 int area = _zoneObjectives.GetArea(candidate);
                 if (_group.AssignedZoneId != null && area != _selectedArea)
                 {
@@ -262,16 +291,27 @@ namespace EmpireAtWar.Battle.EnemyAi
                               zone.Advantage >= commit * EnemyZoneEvaluator.RETAIN_SCALE;
                 if (!viable && isCurrent && zone.Verdict == EnemyZoneVerdict.Assemble)
                 {
-                    if (_captureUnsafeSince < 0f) _captureUnsafeSince = now;
+                    if (_captureUnsafeSince < 0f)
+                    {
+                        _captureUnsafeSince = now;
+                    }
+
                     if (now - _captureUnsafeSince < UNSAFE_GRACE_SECONDS)
                     {
                         viable = true;
                         _group.AppendCaptureReason(FormattableString.Invariant(
                             $"Kept {candidate.Id} through unsafe grace: zone advantage {zone.Advantage:F2}."));
                     }
-                    else invalidReason = center ? "blockedApproach" : "unsafe";
+                    else
+                    {
+                        invalidReason = center ? "blockedApproach" : "unsafe";
+                    }
                 }
-                else if (viable && isCurrent) _captureUnsafeSince = -1f;
+                else if (viable && isCurrent)
+                {
+                    _captureUnsafeSince = -1f;
+                }
+
                 if (!viable)
                 {
                     CountCaptureFilter(zone.Verdict == EnemyZoneVerdict.Go ? "otherZone" : "zone" + zone.Verdict);
@@ -279,7 +319,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
                 if (!_routeSafety.IsDestinationReachable(origin, candidate.Position, candidate.Radius))
                 {
-                    if (isCurrent) invalidReason = "unreachable";
+                    if (isCurrent)
+                    {
+                        invalidReason = "unreachable";
+                    }
+
                     _group.AppendCaptureReason($"Rejected {candidate.Id}: {_routeSafety.ObjectiveSafetyReason}");
                     CountCaptureFilter(GetSafetyReasonKey(_routeSafety.ObjectiveSafetyReason));
                     continue;
@@ -287,7 +331,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (isCurrent)
                 {
                     float distance = CaptureDistance(candidate);
-                    if (_captureIsExecuting) _captureStallSeconds += Mathf.Max(0f, now - _captureEvaluatedAt);
+                    if (_captureIsExecuting)
+                    {
+                        _captureStallSeconds += Mathf.Max(0f, now - _captureEvaluatedAt);
+                    }
+
                     if (distance + 1f < _captureDistance || Mathf.Abs(candidate.Progress - _captureProgress) > 0.001f)
                     {
                         _captureDistance = distance;
@@ -312,7 +360,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             bool defensePreemptsCapture = best != null && best.IsThreatened &&
                 retained != null && !retained.IsThreatened;
-            if (defensePreemptsCapture) invalidReason = "threatenedSite";
+            if (defensePreemptsCapture)
+            {
+                invalidReason = "threatenedSite";
+            }
+
             if (retained != null && !defensePreemptsCapture && IsCenterObjective(retained.Position))
             {
                 best = retained;
@@ -361,7 +413,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             IReadOnlyList<EnemyZoneObjective> zones = _zoneObjectives.Objectives;
             for (int i = 0; i < zones.Count; i++)
-                if (zones[i].Id == zoneId) return i;
+            {
+                if (zones[i].Id == zoneId)
+                {
+                    return i;
+                }
+            }
+
             return -1;
         }
 
@@ -380,7 +438,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                         ? 2f * MINE_CAPTURE_VALUE : MINE_CAPTURE_VALUE
                     : 0f;
             if (IsLowPriorityAllyMine(candidate))
+            {
                 value -= ALLY_BASE_MINE_PENALTY;
+            }
+
             return GetTravelCost(origin, candidate.Position) - value - candidate.PriorityBonus;
         }
 
@@ -390,12 +451,21 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         internal bool IsBesideAlliedAiBase(EnemyCaptureObjective candidate)
         {
-            if (candidate.Kind != EnemyCaptureObjectiveType.Facility) return false;
+            if (candidate.Kind != EnemyCaptureObjectiveType.Facility)
+            {
+                return false;
+            }
+
             foreach (AiWorldSnapshot.Entry station in _worldSnapshot.Bases)
+            {
                 if (station.Owner != _owner.Id && _playerRoster.IsAllied(_owner.Id, station.Owner) &&
                     _playerRoster.Get(station.Owner).IsAi &&
                     EnemyZoneGeometry.PlanarDistance(station.Position, candidate.Position) <= EnemySquadronCommander.ALLIED_BASE_SITE_RADIUS)
+                {
                     return true;
+                }
+            }
+
             return false;
         }
 
@@ -404,28 +474,49 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool IsInHostileHome(Vector3 position)
         {
             foreach (ReinforcementZone zone in _zones.Zones)
+            {
                 if (!zone.IsMain && !zone.IsCapturable && !zone.Owner.IsNone &&
                     _playerRoster.IsHostile(_owner.Id, zone.Owner) && EnemyZoneGeometry.IsInZone(zone, position))
+                {
                     return true;
+                }
+            }
+
             return false;
         }
 
         internal bool HoldsOuterZone()
         {
             foreach (ReinforcementZone zone in _zones.Zones)
+            {
                 if (zone.IsCapturable && !zone.IsMain && !zone.IsContested && !zone.Owner.IsNone &&
-                    _playerRoster.IsAllied(_owner.Id, zone.Owner)) return true;
+                    _playerRoster.IsAllied(_owner.Id, zone.Owner))
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 
         /// <summary>Economy stands: an outer zone held and at least one own mine running.</summary>
         internal bool HasStrongEconomy()
         {
-            if (!HoldsOuterZone()) return false;
+            if (!HoldsOuterZone())
+            {
+                return false;
+            }
+
             IReadOnlyList<AiWorldSnapshot.Entry> structures = _worldSnapshot.RaidStructures;
             for (int i = 0; i < structures.Count; i++)
+            {
                 if (structures[i].IsMiningFacility && structures[i].Owner == _owner.Id &&
-                    !structures[i].Entity.Status.IsDestroyed) return true;
+                    !structures[i].Entity.Status.IsDestroyed)
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 
@@ -443,13 +534,20 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             Vector3 direction = target - home;
             direction.y = 0f;
-            if (direction.sqrMagnitude < 1f) return home;
+            if (direction.sqrMagnitude < 1f)
+            {
+                return home;
+            }
+
             direction.Normalize();
             Vector3 point = home;
             for (int step = 1; step <= HOME_GATHER_STEPS; step++)
             {
                 point = home + direction * (HOME_GATHER_STEP * step);
-                if (!IsInOwnDeploymentZone(point)) return point;
+                if (!IsInOwnDeploymentZone(point))
+                {
+                    return point;
+                }
             }
             return point;
         }
@@ -457,8 +555,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool IsInOwnDeploymentZone(Vector3 point)
         {
             foreach (ReinforcementZone zone in _zones.Zones)
+            {
                 if (!zone.IsCapturable && zone.Owner == _owner.Id && EnemyZoneGeometry.IsInZone(zone, point))
+                {
                     return true;
+                }
+            }
+
             return false;
         }
 
@@ -466,14 +569,21 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool IsRepairerCoveringHostileStructure(long facilityId)
         {
             if (!_entityLocator.TryGetEntity(facilityId, out GameEntity facility) ||
-                !facility.TryGetFacade(out IRepairSourceFacade repairer) || !repairer.CanRepair) return false;
+                !facility.TryGetFacade(out IRepairSourceFacade repairer) || !repairer.CanRepair)
+            {
+                return false;
+            }
+
             IReadOnlyList<AiWorldSnapshot.Entry> structures = _worldSnapshot.RaidStructures;
             for (int i = 0; i < structures.Count; i++)
             {
                 AiWorldSnapshot.Entry entry = structures[i];
                 if (entry.Id != facilityId &&
                     EnemyStructureScan.IsArmedHostileStructure(entry, _playerRoster, _vision, _owner.Id) &&
-                    EnemyZoneGeometry.PlanarDistance(entry.Position, repairer.Position) <= repairer.Profile.Radius) return true;
+                    EnemyZoneGeometry.PlanarDistance(entry.Position, repairer.Position) <= repairer.Profile.Radius)
+                {
+                    return true;
+                }
             }
             return false;
         }
@@ -482,7 +592,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             float speed = float.PositiveInfinity;
             foreach (IShipEntity ship in _group.OwnShips)
-                if (ship.NavigationSpeed > 0f) speed = Mathf.Min(speed, ship.NavigationSpeed);
+            {
+                if (ship.NavigationSpeed > 0f)
+                {
+                    speed = Mathf.Min(speed, ship.NavigationSpeed);
+                }
+            }
+
             return float.IsPositiveInfinity(speed) ? 1f : speed;
         }
 
@@ -496,7 +612,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 EnemyZoneObjective zone = zones[i];
                 EnemyZoneAssessment assessment = _zoneAssessments[i];
                 if (_reportedVerdicts.TryGetValue(zone.Id, out EnemyZoneVerdict last) && last == assessment.Verdict)
+                {
                     continue;
+                }
+
                 _reportedVerdicts[zone.Id] = assessment.Verdict;
                 Vector3 staging = assessment.Verdict == EnemyZoneVerdict.Assemble
                     ? GetStagingPoint(i, _group.Home) : _zoneObjectives.GetCenter(i);
@@ -518,7 +637,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         private static string GetSafetyReasonKey(string reason)
         {
             int end = 0;
-            while (end < reason.Length && !char.IsDigit(reason[end])) end++;
+            while (end < reason.Length && !char.IsDigit(reason[end]))
+            {
+                end++;
+            }
+
             return reason.Substring(0, end).Trim();
         }
 
@@ -536,7 +659,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 text.Append(FormattableString.Invariant(
                     $"ships={_group.OwnShips.Count};mainForce={_group.PreferStrategicObjectives};assignedZone={_group.AssignedZoneId ?? "none"};candidates={_captureCandidates.Count};ranked={_rankedCaptures.Count}"));
                 foreach (KeyValuePair<string, int> pair in _captureFilterCounts)
+                {
                     text.Append(';').Append(pair.Key).Append('=').Append(pair.Value);
+                }
+
                 EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "captureBlocked", text.ToString());
             }
             _captureFilterCounts.Clear();
@@ -551,7 +677,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         private static int CompareRankedCaptures(RankedCapture left, RankedCapture right)
         {
             if (left.Candidate.IsThreatened != right.Candidate.IsThreatened)
+            {
                 return left.Candidate.IsThreatened ? -1 : 1;
+            }
+
             int score = right.Score.CompareTo(left.Score);
             return score != 0 ? score : left.Index.CompareTo(right.Index);
         }
@@ -577,18 +706,30 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             float distance = float.MaxValue;
             foreach (IShipEntity ship in _group.OwnShips)
+            {
                 distance = Mathf.Min(distance, Mathf.Max(0f, EnemyZoneGeometry.PlanarDistance(ship.WorldPosition, objective.Position) - objective.Radius));
+            }
+
             return distance;
         }
 
         // Income is shared with allies, so a free mine beside an ally's station is taken after other free mines.
         private bool IsLowPriorityAllyMine(EnemyCaptureObjective candidate)
         {
-            if (!candidate.IsMine || candidate.IsThreatened || candidate.BlockingFacilityId.HasValue) return false;
+            if (!candidate.IsMine || candidate.IsThreatened || candidate.BlockingFacilityId.HasValue)
+            {
+                return false;
+            }
+
             foreach (AiWorldSnapshot.Entry station in _worldSnapshot.Bases)
+            {
                 if (station.Owner != _owner.Id && _playerRoster.IsAllied(_owner.Id, station.Owner) &&
                     EnemyZoneGeometry.PlanarDistance(candidate.Position, station.Position) <= LOCAL_ENGAGEMENT_RADIUS)
+                {
                     return true;
+                }
+            }
+
             return false;
         }
 

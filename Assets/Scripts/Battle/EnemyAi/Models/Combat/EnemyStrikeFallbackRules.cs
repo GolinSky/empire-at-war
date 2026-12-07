@@ -24,8 +24,15 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 EnemyStrikeFallbackCandidate candidate = candidates[i];
                 if (candidate.IsCutOff || candidate.IsInHostileReach ||
-                    defendingStation && candidate.Kind != EnemyStrikeFallbackKind.Station) continue;
-                if (best < 0 || candidate.Kind < candidates[best].Kind) best = i;
+                    defendingStation && candidate.Kind != EnemyStrikeFallbackKind.Station)
+                {
+                    continue;
+                }
+
+                if (best < 0 || candidate.Kind < candidates[best].Kind)
+                {
+                    best = i;
+                }
             }
             return best;
         }

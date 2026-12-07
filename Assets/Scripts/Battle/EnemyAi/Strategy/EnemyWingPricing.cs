@@ -25,7 +25,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 ShipClass wingClass = profiles.Get(UnitTypeId.Squadron(option.Key)).ShipClass;
                 if (wingClass is ShipClass.Fighter or ShipClass.Interceptor && option.Value.Price <= CHEAP_WING_PRICE)
+                {
                     return true;
+                }
             }
             return false;
         }

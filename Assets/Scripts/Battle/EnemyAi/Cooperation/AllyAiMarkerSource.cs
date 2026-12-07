@@ -87,19 +87,28 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         public void Tick()
         {
-            if (!_session.IsAuthority || _markers.Time < _nextEvaluation) return;
+            if (!_session.IsAuthority || _markers.Time < _nextEvaluation)
+            {
+                return;
+            }
+
             _nextEvaluation = _markers.Time + RECONSIDER_SECONDS;
             for (int i = 0; i < _markers.Markers.Count; i++)
             {
                 TacticalMarker marker = _markers.Markers[i];
                 if (_awaitingGroup.TryGetValue(marker.Id, out float since) &&
                     _markers.Time - since >= RECONSIDER_SECONDS)
+                {
                     Post(marker, TacticalMarkerReplyStatus.Delayed);
+                }
             }
             for (int i = 0; i < _markers.Markers.Count; i++)
             {
                 TacticalMarker marker = _markers.Markers[i];
-                if (IsRequest(marker)) Evaluate(marker);
+                if (IsRequest(marker))
+                {
+                    Evaluate(marker);
+                }
             }
         }
 
@@ -109,7 +118,10 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private void HandleAdded(TacticalMarker marker)
         {
-            if (IsRequest(marker)) Evaluate(marker);
+            if (IsRequest(marker))
+            {
+                Evaluate(marker);
+            }
         }
 
         private void HandleRemoved(TacticalMarker marker)
@@ -127,13 +139,21 @@ namespace EmpireAtWar.Battle.EnemyAi
             _availableShips.Clear();
             foreach (var ship in _ships.Ships)
             {
-                if (ship.Owner != _owner.Id) continue;
+                if (ship.Owner != _owner.Id)
+                {
+                    continue;
+                }
+
                 center += ship.WorldPosition;
                 count++;
                 _availableShips.Add(ship.EntityId);
                 local |= AllyAiMarkerRange.Near(ship.WorldPosition, marker.Point);
             }
-            if (count > 0) center /= count;
+            if (count > 0)
+            {
+                center /= count;
+            }
+
             _forces.Build(_ownForce, entity => _availableShips.Contains(entity.Id) &&
                 (marker.Type != TacticalMarkerType.Retreat || AllyAiMarkerRange.Near(entity.GetFacade<IEntityTransformFacade>().Transform.position, marker.Point)));
             BuildThreat(marker.Point);
@@ -146,9 +166,14 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _awaitingGroup.Remove(marker.Id);
                 Post(marker, result);
             }
-            else if (marker.Type == TacticalMarkerType.Look) Post(marker, result);
+            else if (marker.Type == TacticalMarkerType.Look)
+            {
+                Post(marker, result);
+            }
             else if (!_awaitingGroup.ContainsKey(marker.Id) && !IsPosted(marker, TacticalMarkerReplyStatus.Accepted))
+            {
                 _awaitingGroup.Add(marker.Id, _markers.Time);
+            }
         }
 
         private bool IsPosted(TacticalMarker marker, TacticalMarkerReplyStatus status) =>
@@ -157,7 +182,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void Post(TacticalMarker marker, TacticalMarkerReplyStatus status)
         {
             if (_posted.TryGetValue(marker.Id, out var posted) &&
-                (status != TacticalMarkerReplyStatus.Accepted || posted == TacticalMarkerReplyStatus.Accepted)) return;
+                (status != TacticalMarkerReplyStatus.Accepted || posted == TacticalMarkerReplyStatus.Accepted))
+            {
+                return;
+            }
+
             _posted[marker.Id] = status;
             _responses.Reply(marker, _owner.Id, status);
         }
@@ -185,7 +214,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             foreach (TacticalMarker marker in _markers.Markers)
             {
-                if (!Accepted(marker) || marker.Type != TacticalMarkerType.Capture && marker.Type != TacticalMarkerType.Defend) continue;
+                if (!Accepted(marker) || marker.Type != TacticalMarkerType.Capture && marker.Type != TacticalMarkerType.Defend)
+                {
+                    continue;
+                }
+
                 AllyAiMarkerObjective.Apply(objectives, marker, _owner.Id);
             }
         }
@@ -193,8 +226,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         public void AddSquadronTargets(EnemySquadronCaptureAssignments assignments, HostileIntelModel intel)
         {
             foreach (TacticalMarker marker in _markers.Markers)
+            {
                 if (Accepted(marker) && (marker.Type == TacticalMarkerType.Capture || marker.Type == TacticalMarkerType.Defend))
+                {
                     assignments.AddTarget(marker.Point, marker.Type == TacticalMarkerType.Defend);
+                }
+            }
         }
 
         public bool TryGetScoutTarget(out Vector3 point)
@@ -202,7 +239,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = _markers.Markers.Count - 1; i >= 0; i--)
             {
                 TacticalMarker marker = _markers.Markers[i];
-                if (!Accepted(marker) || marker.Type != TacticalMarkerType.Look) continue;
+                if (!Accepted(marker) || marker.Type != TacticalMarkerType.Look)
+                {
+                    continue;
+                }
+
                 point = marker.Point;
                 return true;
             }
@@ -215,26 +256,40 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = _markers.Markers.Count - 1; i >= 0; i--)
             {
                 TacticalMarker marker = _markers.Markers[i];
-                if (!Accepted(marker) || marker.Type == TacticalMarkerType.Look) continue;
+                if (!Accepted(marker) || marker.Type == TacticalMarkerType.Look)
+                {
+                    continue;
+                }
+
                 _ownForce.Clear();
                 bool local = false;
                 foreach (var ship in context.Ships)
                 {
                     bool near = AllyAiMarkerRange.Near(ship.WorldPosition, marker.Point);
                     local |= near;
-                    if (marker.Type != TacticalMarkerType.Retreat || near) _ownForce.Add(context.ShipForces[ship]);
+                    if (marker.Type != TacticalMarkerType.Retreat || near)
+                    {
+                        _ownForce.Add(context.ShipForces[ship]);
+                    }
                 }
                 BuildThreat(marker.Point);
                 float advantage = CombatMatchup.Advantage(_ownForce, _threat);
                 if (marker.Type == TacticalMarkerType.Retreat)
                 {
-                    if (local && advantage < 1f && context.Snapshot.HasSafeRetreat) return Take(marker);
+                    if (local && advantage < 1f && context.Snapshot.HasSafeRetreat)
+                    {
+                        return Take(marker);
+                    }
+
                     continue;
                 }
                 // Defending is still worth it while the home station is under pressure; going elsewhere is not.
                 bool homeAllows = marker.Type == TacticalMarkerType.Defend || !context.Snapshot.HasStationPressure;
                 if (!recovering && context.Ships.Count > 0 && homeAllows &&
-                    context.Snapshot.LocalAdvantage >= 1f && advantage >= 1f) return Take(marker);
+                    context.Snapshot.LocalAdvantage >= 1f && advantage >= 1f)
+                {
+                    return Take(marker);
+                }
             }
             return null;
         }

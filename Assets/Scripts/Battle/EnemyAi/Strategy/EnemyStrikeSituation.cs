@@ -79,7 +79,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                     _intel.GetConfidence(sighting, now) <= 0f ||
                     !_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity entity) ||
                     entity.Status.IsDestroyed || entity.IsCloaked() ||
-                    !EnemyStrikeRules.IsStrikeTargetClass(entity.Status.ShipClass)) continue;
+                    !EnemyStrikeRules.IsStrikeTargetClass(entity.Status.ShipClass))
+                {
+                    continue;
+                }
                 // The struck ship stays the target while it lives and is known, also out of sight and out of range.
                 if (ReferenceEquals(entity, previous))
                 {
@@ -87,7 +90,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                     break;
                 }
                 float distance = EnemyZoneGeometry.PlanarDistance(_group.LocalOrigin, ToVector(sighting.Position));
-                if (distance > closestDistance || !_vision.IsVisible(_owner.Id, entity)) continue;
+                if (distance > closestDistance || !_vision.IsVisible(_owner.Id, entity))
+                {
+                    continue;
+                }
+
                 closest = entity;
                 closestDistance = distance;
             }
@@ -105,7 +112,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             _fallbackPoints.Clear();
             AddRepairerFallback(origin, target);
             AddStationFallback(origin, target, shipRadius);
-            if (_group.MainBodyPoint is Vector3 mainBody) AddFallback(EnemyStrikeFallbackKind.MainBody, origin, mainBody, target);
+            if (_group.MainBodyPoint is Vector3 mainBody)
+            {
+                AddFallback(EnemyStrikeFallbackKind.MainBody, origin, mainBody, target);
+            }
             // FindWithdrawPoint already rejects a way back that is cut off.
             if (_routeSafety.FindWithdrawPoint(origin, _group.Home) is Vector3 heldZone)
             {
@@ -167,19 +177,35 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 AiWorldSnapshot.Entry entry = structures[i];
                 if (!_playerRoster.IsAllied(_owner.Id, entry.Owner) || entry.Entity.Status.IsDestroyed ||
-                    !entry.Entity.TryGetFacade(out IRepairSourceFacade source) || !source.CanRepair) continue;
+                    !entry.Entity.TryGetFacade(out IRepairSourceFacade source) || !source.CanRepair)
+                {
+                    continue;
+                }
+
                 float distance = EnemyZoneGeometry.PlanarDistance(origin, entry.Position);
-                if (distance >= bestDistance) continue;
+                if (distance >= bestDistance)
+                {
+                    continue;
+                }
+
                 Vector3 toOrigin = origin - entry.Position;
                 toOrigin.y = 0f;
                 Vector3 candidate = toOrigin.sqrMagnitude <= Mathf.Epsilon ? entry.Position : entry.Position +
                     toOrigin.normalized * Mathf.Min(distance, source.Profile.Radius * REPAIRER_STANDOFF_FRACTION);
-                if (IsInHostileReach(candidate, target) || _routeSafety.IsCutOff(origin, candidate)) continue;
+                if (IsInHostileReach(candidate, target) || _routeSafety.IsCutOff(origin, candidate))
+                {
+                    continue;
+                }
+
                 found = true;
                 best = candidate;
                 bestDistance = distance;
             }
-            if (!found) return;
+            if (!found)
+            {
+                return;
+            }
+
             _fallbackCandidates.Add(new EnemyStrikeFallbackCandidate(EnemyStrikeFallbackKind.Repairer, false, false));
             _fallbackPoints.Add(best);
         }
@@ -187,7 +213,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         // Behind the own station as seen from the threat, at the first clear point on that side.
         private void AddStationFallback(Vector3 origin, GameEntity target, float shipRadius)
         {
-            if (_group.BuiltOwnBase == null || _group.BuiltOwnBase.Status.IsDestroyed) return;
+            if (_group.BuiltOwnBase == null || _group.BuiltOwnBase.Status.IsDestroyed)
+            {
+                return;
+            }
+
             Vector3 station = _group.BuiltOwnBase.GetFacade<IEntityTransformFacade>().Transform.position;
             float stationRadius = _group.BuiltOwnBase.GetFacade<INavigationFootprintFacade>().NavigationRadius;
             Vector3 threat = _stationPressure.HasPressure && _stationPressure.HasThreatPosition
@@ -199,7 +229,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (float angle in STATION_COVER_ANGLES)
             {
                 Vector3 candidate = station + Quaternion.Euler(0f, angle, 0f) * cover;
-                if (!_navigation.IsPositionClear(candidate, shipRadius, includeReservations: false)) continue;
+                if (!_navigation.IsPositionClear(candidate, shipRadius, includeReservations: false))
+                {
+                    continue;
+                }
+
                 AddFallback(EnemyStrikeFallbackKind.Station, origin, candidate, target);
                 return;
             }
@@ -215,12 +249,22 @@ namespace EmpireAtWar.Battle.EnemyAi
         // The weapons of the target, or any other known hostile ship within the common weapon range.
         private bool IsInHostileReach(Vector3 point, GameEntity target)
         {
-            if (CanTargetReach(target, point)) return true;
+            if (CanTargetReach(target, point))
+            {
+                return true;
+            }
+
             IReadOnlyList<HostileSighting> sightings = _teamPicture.ConfidentSightings;
             for (int i = 0; i < sightings.Count; i++)
+            {
                 if (sightings[i].EntityId != target.Id && sightings[i].UnitTypeId.IsShip &&
                     _playerRoster.IsHostile(_owner.Id, sightings[i].Owner) &&
-                    EnemyZoneGeometry.PlanarDistance(ToVector(sightings[i].Position), point) <= FALLBACK_HOSTILE_REACH) return true;
+                    EnemyZoneGeometry.PlanarDistance(ToVector(sightings[i].Position), point) <= FALLBACK_HOSTILE_REACH)
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 

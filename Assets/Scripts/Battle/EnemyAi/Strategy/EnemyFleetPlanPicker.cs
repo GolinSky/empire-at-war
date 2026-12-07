@@ -143,7 +143,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 selectedData = _rules.GetData(kept.Unit);
                 if (!FleetPlanSaving.IsWaitedFor(_rules.IsAffordable(selectedData),
                         _rules.FitsRemainingCapacity(selectedData), selectedData.UnitCapacity,
-                        _rules.PurchaseCapacityLimit)) _planSaving.Clear();
+                        _rules.PurchaseCapacityLimit))
+                {
+                    _planSaving.Clear();
+                }
+
                 RecordFleetPlan(true, kept, spendLimit, false, true);
                 return true;
             }
@@ -156,12 +160,19 @@ namespace EmpireAtWar.Battle.EnemyAi
                              _jobWeights, true, allowWings, out pick);
             found |= ahead;
             RecordFleetPlan(found, pick, spendLimit, ahead, false);
-            if (!found) return false;
+            if (!found)
+            {
+                return false;
+            }
+
             selectedId = pick.Unit;
             selectedData = _rules.GetData(pick.Unit);
             if (!_stationPressure.HasPressure && FleetPlanSaving.IsWaitedFor(_rules.IsAffordable(selectedData),
                     pick.FitsCapacity, selectedData.UnitCapacity, _rules.PurchaseCapacityLimit))
+            {
                 _planSaving.Track(pick, BattleClock.CurrentElapsed);
+            }
+
             return true;
         }
 
@@ -185,27 +196,52 @@ namespace EmpireAtWar.Battle.EnemyAi
             List<ProductionCandidate> candidates = _ships.Candidates;
             List<UnitTypeId> candidateIds = _ships.CandidateIds;
             if (!_stateProvider.TryCopyOutmatchingArmada(hostileForce))
+            {
                 _forceBuilder.BuildKnown(hostileForce, _intel, BattleClock.CurrentElapsed, sighting => true);
-            if (hostileForce.IsEmpty) return;
+            }
+
+            if (hostileForce.IsEmpty)
+            {
+                return;
+            }
+
             PlayerId self = _owner.Id;
             _forceBuilder.Build(ownForce, entity => entity.Owner == self, _ships.LiveUnitCounts);
             candidates.Clear();
             candidateIds.Clear();
             _ships.CandidateData.Clear();
             foreach (KeyValuePair<ShipType, FactionData> option in _factionModel.ShipFactionData)
+            {
                 _ships.AddCounterOption<ShipUnitRequest>(UnitTypeId.Ship(option.Key), option.Key.ToString(), option.Value,
                     _rules.IsAvailable(option.Value), true, false);
+            }
+
             foreach (KeyValuePair<SquadronType, FactionData> option in _factionModel.SquadronFactionData)
+            {
                 _ships.AddCounterOption<SquadronUnitRequest>(UnitTypeId.Squadron(option.Key), option.Key.ToString(),
                     option.Value, _rules.IsAvailable(option.Value) && !option.Value.IsHero, true, false);
+            }
+
             _counterModel.ScoreAll(ownForce, hostileForce, candidates, _candidateScores, _economyModel.Money,
                 _reinforcementData.MaxUnitCapacity);
             double best = 0.0;
-            foreach (double score in _candidateScores) best = Math.Max(best, score);
-            if (best <= 0.0) return;
+            foreach (double score in _candidateScores)
+            {
+                best = Math.Max(best, score);
+            }
+
+            if (best <= 0.0)
+            {
+                return;
+            }
+
             for (int i = 0; i < _candidateScores.Count; i++)
+            {
                 if (_candidateScores[i] > 0.0)
+                {
                     _fleetPlan.RaiseJobWeight(candidateIds[i], 1f + (float)(_candidateScores[i] / best), _jobWeights);
+                }
+            }
         }
 
         /// <summary>One <c>fleetPlan</c> row per plan evaluation: tier, wave, the pick or the wait, and every job's fill.</summary>
@@ -215,8 +251,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             _fleetPlanText.Append(FormattableString.Invariant(
                 $"tier={_fleetPlan.Tier};wave={_fleetPlan.Wave};budget={_fleetPlan.Budget:F0};spend={spendLimit:F0};"));
             if (found)
+            {
                 _fleetPlanText.Append(
                     $"job={pick.Job};unit={pick.Unit};grade={pick.Grade};fits={pick.FitsCapacity};ahead={ahead};kept={kept};");
+            }
+
             _fleetPlanText.Append("deficits=");
             for (int i = 0; i < EnemyFleetPlanModel.JobCount; i++)
             {
@@ -252,9 +291,18 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (KeyValuePair<ShipType, FactionData> option in _factionModel.ShipFactionData)
             {
                 int owned = _unitLimitModel.GetReservedCount<ShipUnitRequest>(option.Key.ToString());
-                if (owned == 0) continue;
+                if (owned == 0)
+                {
+                    continue;
+                }
+
                 foreach (UnitCombatProfile wing in _profileCatalog.Get(UnitTypeId.Ship(option.Key)).Hangar)
-                    if (wing.ShipClass == ShipClass.Bomber == (job == FleetJob.BomberStrike)) count += owned;
+                {
+                    if (wing.ShipClass == ShipClass.Bomber == (job == FleetJob.BomberStrike))
+                    {
+                        count += owned;
+                    }
+                }
             }
             return count;
         }

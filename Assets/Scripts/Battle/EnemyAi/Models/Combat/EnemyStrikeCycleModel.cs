@@ -37,16 +37,30 @@ namespace EmpireAtWar.Battle.EnemyAi
         public EnemyStrikePhase Evaluate(in EnemyStrikeCycleInput input)
         {
             string failure = GetFailure(input);
-            if (failure != null) return Set(EnemyStrikePhase.Idle, failure, input.Now);
+            if (failure != null)
+            {
+                return Set(EnemyStrikePhase.Idle, failure, input.Now);
+            }
+
             bool straightFightBad = input.GroupAdvantage < _tuning.StraightFightAdvantage;
             bool leftBehindHolds = LeftBehindHolds(input);
             float held = input.Now - _phaseStartedAt;
             switch (Phase)
             {
                 case EnemyStrikePhase.Idle:
-                    if (!straightFightBad) Reason = "groupWins";
-                    else if (!leftBehindHolds) Reason = "leftBehind";
-                    else Set(EnemyStrikePhase.Strike, "start", input.Now);
+                    if (!straightFightBad)
+                    {
+                        Reason = "groupWins";
+                    }
+                    else if (!leftBehindHolds)
+                    {
+                        Reason = "leftBehind";
+                    }
+                    else
+                    {
+                        Set(EnemyStrikePhase.Strike, "start", input.Now);
+                    }
+
                     break;
                 case EnemyStrikePhase.Strike:
                     if (input.AverageShieldFraction >= _tuning.PullBackShieldFraction)
@@ -54,27 +68,65 @@ namespace EmpireAtWar.Battle.EnemyAi
                         _lowShieldsSince = float.NaN;
                         break;
                     }
-                    if (float.IsNaN(_lowShieldsSince)) _lowShieldsSince = input.Now;
-                    if (input.Now - _lowShieldsSince < _tuning.ReactionDelaySeconds || held < _tuning.MinPhaseSeconds) break;
+                    if (float.IsNaN(_lowShieldsSince))
+                    {
+                        _lowShieldsSince = input.Now;
+                    }
+
+                    if (input.Now - _lowShieldsSince < _tuning.ReactionDelaySeconds || held < _tuning.MinPhaseSeconds)
+                    {
+                        break;
+                    }
                     // The strikers stay when the ships left behind would not survive their absence.
-                    if (!leftBehindHolds) Set(EnemyStrikePhase.Idle, "leftBehind", input.Now);
-                    else Set(EnemyStrikePhase.PullBack, "lowShields", input.Now);
+                    if (!leftBehindHolds)
+                    {
+                        Set(EnemyStrikePhase.Idle, "leftBehind", input.Now);
+                    }
+                    else
+                    {
+                        Set(EnemyStrikePhase.PullBack, "lowShields", input.Now);
+                    }
+
                     break;
                 case EnemyStrikePhase.PullBack:
-                    if (!leftBehindHolds) Set(EnemyStrikePhase.Idle, "leftBehind", input.Now);
-                    else if (input.IsChased) Set(EnemyStrikePhase.Strike, "chased", input.Now);
-                    else if (input.HaveStrikersArrived) Set(EnemyStrikePhase.Recover, "arrived", input.Now);
-                    else if (held >= _tuning.MaxRecoverSeconds) Set(EnemyStrikePhase.Strike, "pullBackTimeout", input.Now);
+                    if (!leftBehindHolds)
+                    {
+                        Set(EnemyStrikePhase.Idle, "leftBehind", input.Now);
+                    }
+                    else if (input.IsChased)
+                    {
+                        Set(EnemyStrikePhase.Strike, "chased", input.Now);
+                    }
+                    else if (input.HaveStrikersArrived)
+                    {
+                        Set(EnemyStrikePhase.Recover, "arrived", input.Now);
+                    }
+                    else if (held >= _tuning.MaxRecoverSeconds)
+                    {
+                        Set(EnemyStrikePhase.Strike, "pullBackTimeout", input.Now);
+                    }
+
                     break;
                 case EnemyStrikePhase.Recover:
-                    if (!leftBehindHolds) Set(EnemyStrikePhase.Idle, "leftBehind", input.Now);
-                    else if (input.IsChased) Set(EnemyStrikePhase.Strike, "chased", input.Now);
+                    if (!leftBehindHolds)
+                    {
+                        Set(EnemyStrikePhase.Idle, "leftBehind", input.Now);
+                    }
+                    else if (input.IsChased)
+                    {
+                        Set(EnemyStrikePhase.Strike, "chased", input.Now);
+                    }
                     else if (held >= _tuning.MaxRecoverSeconds || held >= _tuning.MinPhaseSeconds && IsRecovered(input))
                     {
                         if (straightFightBad)
+                        {
                             Set(EnemyStrikePhase.Strike,
                                 held >= _tuning.MaxRecoverSeconds ? "recoverTimeout" : "recovered", input.Now);
-                        else Set(EnemyStrikePhase.Idle, "groupWins", input.Now);
+                        }
+                        else
+                        {
+                            Set(EnemyStrikePhase.Idle, "groupWins", input.Now);
+                        }
                     }
                     break;
                 default:
@@ -101,14 +153,21 @@ namespace EmpireAtWar.Battle.EnemyAi
                 Math.Max(input.TargetShields, input.TargetShieldRegen * awaySeconds));
             float netBreak = input.StrikerShieldDps - input.TargetShieldRegen;
             float breakSeconds = targetShields <= 0f ? 0f : netBreak <= 0f ? CombatMatchup.MAX_TIME : targetShields / netBreak;
-            if (strikeSeconds <= breakSeconds) return false;
+            if (strikeSeconds <= breakSeconds)
+            {
+                return false;
+            }
+
             float hullDamage = input.StrikerPiercingDps * breakSeconds +
                 (input.StrikerHullDps + input.StrikerPiercingDps) * (strikeSeconds - breakSeconds);
             float healed = input.HostileRepairPerSecond * awaySeconds;
             // Ships left at the fight keep the target under fire, so its Field Repairs never starts.
             if (input.TargetSelfRepairs && input.NonStrikerCount == 0)
+            {
                 healed += FIELD_REPAIR_FRACTION * input.TargetMaxHull *
                     Math.Max(0f, awaySeconds - FIELD_REPAIR_CALM_SECONDS);
+            }
+
             return hullDamage > healed;
         }
 
@@ -130,30 +189,69 @@ namespace EmpireAtWar.Battle.EnemyAi
         // Null when the tactic can run; else the first condition that fails.
         private string GetFailure(in EnemyStrikeCycleInput input)
         {
-            if (!input.IsInFight) return "noFight";
-            if (!input.HasTarget) return "noTarget";
-            if (input.StrikerCount < EnemyStrikeGroupRules.MINIMUM_STRIKERS) return "fewStrikers";
-            if (input.RegeneratingStrikerCount == 0) return "noShieldRegen";
-            if (!input.HasSafePoint) return "noSafePoint";
-            if (!CanBreakContact(input)) return "cannotBreakContact";
-            if (input.TargetUnderUnbeatableDefenses) return "targetCovered";
+            if (!input.IsInFight)
+            {
+                return "noFight";
+            }
+
+            if (!input.HasTarget)
+            {
+                return "noTarget";
+            }
+
+            if (input.StrikerCount < EnemyStrikeGroupRules.MINIMUM_STRIKERS)
+            {
+                return "fewStrikers";
+            }
+
+            if (input.RegeneratingStrikerCount == 0)
+            {
+                return "noShieldRegen";
+            }
+
+            if (!input.HasSafePoint)
+            {
+                return "noSafePoint";
+            }
+
+            if (!CanBreakContact(input))
+            {
+                return "cannotBreakContact";
+            }
+
+            if (input.TargetUnderUnbeatableDefenses)
+            {
+                return "targetCovered";
+            }
+
             return Pays(input) ? null : "strikeDoesNotPay";
         }
 
         private bool LeftBehindHolds(in EnemyStrikeCycleInput input)
         {
-            if (input.NonStrikerCount == 0) return true;
+            if (input.NonStrikerCount == 0)
+            {
+                return true;
+            }
+
             float away = GetAwaySeconds(input);
             // While the strikers are away only the rest of their absence counts, never less than the way back.
             if (Phase is EnemyStrikePhase.PullBack or EnemyStrikePhase.Recover)
+            {
                 away = Math.Max(input.TravelSeconds, away - (input.Now - _awayStartedAt));
+            }
+
             return input.LeftBehindSurvivalSeconds > away;
         }
 
         // Station under attack, or no hull repair at the safe point: shields only.
         private bool IsRecovered(in EnemyStrikeCycleInput input)
         {
-            if (input.AverageShieldFraction < _tuning.ResumeShieldFraction) return false;
+            if (input.AverageShieldFraction < _tuning.ResumeShieldFraction)
+            {
+                return false;
+            }
+
             bool waitsForHull = !input.HasStationPressure && input.IsHullRepairAvailable;
             return !waitsForHull || input.AverageHullFraction >= _tuning.ResumeHullFraction;
         }
@@ -161,8 +259,16 @@ namespace EmpireAtWar.Battle.EnemyAi
         private EnemyStrikePhase Set(EnemyStrikePhase phase, string reason, float now)
         {
             Reason = reason;
-            if (phase == Phase) return Phase;
-            if (phase == EnemyStrikePhase.PullBack) _awayStartedAt = now;
+            if (phase == Phase)
+            {
+                return Phase;
+            }
+
+            if (phase == EnemyStrikePhase.PullBack)
+            {
+                _awayStartedAt = now;
+            }
+
             Phase = phase;
             _phaseStartedAt = now;
             _lowShieldsSince = float.NaN;

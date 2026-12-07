@@ -122,7 +122,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool TryTakeReinforcementDrop(out Vector3 point)
         {
             point = _dropRequest;
-            if (BattleClock.CurrentElapsed >= _dropRequestUntil) return false;
+            if (BattleClock.CurrentElapsed >= _dropRequestUntil)
+            {
+                return false;
+            }
+
             _dropRequestUntil = float.NegativeInfinity;
             return true;
         }
@@ -144,7 +148,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             foreach (EnemyShipTaskGroup group in _taskGroups.Groups)
             {
-                if (!group.IsMainForce || group.AllyDefenseRequester.IsNone || !group.MarkerPoint.HasValue) continue;
+                if (!group.IsMainForce || group.AllyDefenseRequester.IsNone || !group.MarkerPoint.HasValue)
+                {
+                    continue;
+                }
+
                 host = group.AllyDefenseRequester;
                 station = group.MarkerPoint.Value;
                 return true;
@@ -159,14 +167,26 @@ namespace EmpireAtWar.Battle.EnemyAi
             rally = default;
             plannedWave = false;
             defendHome = _contextBuilder.TryGetDefendedStation(out rally);
-            if (defendHome) return true;
-            if (!_hasDecision) return false;
+            if (defendHome)
+            {
+                return true;
+            }
+
+            if (!_hasDecision)
+            {
+                return false;
+            }
+
             foreach (EnemyShipTaskGroup group in _taskGroups.Groups)
             {
                 GameEntity station = group.Context?.OwnBase;
                 if (station == null || !group.Context.Snapshot.HasStationPressure ||
                     !_entityLocator.TryGetEntity(station.Id, out GameEntity liveStation) ||
-                    liveStation.Status.IsDestroyed) continue;
+                    liveStation.Status.IsDestroyed)
+                {
+                    continue;
+                }
+
                 defendHome = true;
                 rally = liveStation.GetFacade<IEntityTransformFacade>().Transform.position;
                 return true;
@@ -179,8 +199,15 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             foreach (EnemyShipTaskGroup group in _taskGroups.Groups)
             {
-                if (!group.IsMainForce || group.Context == null) continue;
-                if (TryGetTaskRally(group, out rally)) return true;
+                if (!group.IsMainForce || group.Context == null)
+                {
+                    continue;
+                }
+
+                if (TryGetTaskRally(group, out rally))
+                {
+                    return true;
+                }
             }
             // Every force is out at a zone: a new ship arrives at the held relay or station nearest the zone that needs
             // ships most; without one it gathers for the next force instead of joining a fight alone. A rated zone
@@ -192,7 +219,13 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return true;
             }
             foreach (EnemyShipTaskGroup group in _taskGroups.Groups)
-                if (TryGetTaskRally(group, out rally)) return true;
+            {
+                if (TryGetTaskRally(group, out rally))
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 
@@ -200,7 +233,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             rally = default;
             EnemyStrategicContext context = group.Context;
-            if (context == null) return false;
+            if (context == null)
+            {
+                return false;
+            }
+
             if (group.Decision.State == EnemyStrategicState.CaptureZone && context.CaptureObjective != null)
             {
                 rally = context.CaptureTarget;
@@ -227,7 +264,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _ => null
             };
             if (target == null || !_entityLocator.TryGetEntity(target.Id, out GameEntity liveTarget) ||
-                liveTarget.Status.IsDestroyed) return false;
+                liveTarget.Status.IsDestroyed)
+            {
+                return false;
+            }
+
             rally = liveTarget.GetFacade<IEntityTransformFacade>().Transform.position;
             return true;
         }
@@ -308,7 +349,10 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         public void Tick()
         {
-            if (!_isRunning) return;
+            if (!_isRunning)
+            {
+                return;
+            }
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             DecisionDiagnostics.Tick(Time.deltaTime);
 #endif
@@ -317,15 +361,30 @@ namespace EmpireAtWar.Battle.EnemyAi
         // IShipService is battle-wide: it reports every player's ships.
         private void HandleShipChanged(IShipEntity ship)
         {
-            if (ship.Owner == _owner.Id) HandleWorldChanged();
+            if (ship.Owner == _owner.Id)
+            {
+                HandleWorldChanged();
+            }
         }
 
         private void HandleShipRemoved(IShipEntity ship)
         {
-            if (ship.Owner != _owner.Id) return;
+            if (ship.Owner != _owner.Id)
+            {
+                return;
+            }
+
             _ships.Remove(ship);
-            if (_cyclePatrolShip == ship) _cyclePatrolShip = null;
-            if (_cyclePathfinderShip == ship) _cyclePathfinderShip = null;
+            if (_cyclePatrolShip == ship)
+            {
+                _cyclePatrolShip = null;
+            }
+
+            if (_cyclePathfinderShip == ship)
+            {
+                _cyclePathfinderShip = null;
+            }
+
             _zoneExitTargets.Remove(ship);
             HandleWorldChanged();
         }
@@ -333,7 +392,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void HandleWorldChanged()
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            if (_isRunning) WorldChangeNotifications++;
+            if (_isRunning)
+            {
+                WorldChangeNotifications++;
+            }
 #endif
             _scheduler.MarkDirty(_workHandle, MINIMUM_WORLD_CHANGE_DECISION_GAP);
         }
@@ -363,10 +425,14 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _patrol.Sample(BattleClock.CurrentElapsed);
             _ships.Clear();
             foreach (IShipEntity ship in _shipService.Ships)
+            {
                 if (ship.Owner == _owner.Id &&
                     _entityLocator.TryGetEntity(ship.EntityId, out GameEntity entity) &&
                     !entity.Status.IsDestroyed)
+                {
                     _ships.Add(ship);
+                }
+            }
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             using (ASSESS_STATION_MARKER.Auto())
 #endif
@@ -379,11 +445,18 @@ namespace EmpireAtWar.Battle.EnemyAi
                 Vector3? pathfinderRally = ResolveReinforcementRally(out Vector3 rally, out bool defendHome, out _) &&
                                            !defendHome ? (Vector3?)rally : null;
                 _cyclePathfinderShip = _patrolShips.SelectPathfinder(_ships, pathfinderRally);
-                if (_cyclePathfinderShip != null) _ships.Remove(_cyclePathfinderShip);
+                if (_cyclePathfinderShip != null)
+                {
+                    _ships.Remove(_cyclePathfinderShip);
+                }
+
                 _cyclePatrolShip = _patrolShips.Select(_ships,
                     _contextBuilder.StationCritical);
             }
-            if (_cyclePatrolShip != null) _ships.Remove(_cyclePatrolShip);
+            if (_cyclePatrolShip != null)
+            {
+                _ships.Remove(_cyclePatrolShip);
+            }
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             using (RECONCILE_MARKER.Auto())
 #endif
@@ -424,20 +497,33 @@ namespace EmpireAtWar.Battle.EnemyAi
                     (group.Decision.State == EnemyStrategicState.RebuildFleet ||
                      group.Decision.State == EnemyStrategicState.Hold &&
                      (!group.IsMainForce || group.Context.Snapshot.IsRegrouped)))
+                {
                     MoveShipsOutOfDefaultZone(group.Ships);
+                }
                 else
-                    foreach (IShipEntity ship in group.Ships) _zoneExitTargets.Remove(ship);
+                {
+                    foreach (IShipEntity ship in group.Ships)
+                    {
+                        _zoneExitTargets.Remove(ship);
+                    }
+                }
             }
             RequestReinforcementDrop(group);
             NoteFleetTimeToLoss(group);
             if (group.TryTakeOrderReport(BattleClock.CurrentElapsed, out int orders))
+            {
                 EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "groupOrders", FormattableString.Invariant(
                     $"group={group.Id};orders={orders};ships={group.Ships.Count};state={group.Decision.State};seconds={EnemyShipTaskGroup.ORDER_REPORT_INTERVAL:F0}"));
+            }
+
             _cycleBodyCount += group.Executor.BodyCount;
             _cycleRallyingCount += group.Executor.RallyingCount;
             if (_cyclePrimary == null || _cyclePrimary.IsCaptureDetachment && !group.IsCaptureDetachment ||
                 _cyclePrimary.IsCaptureDetachment == group.IsCaptureDetachment && group.Ships.Count > _cyclePrimary.Ships.Count)
+            {
                 _cyclePrimary = group;
+            }
+
             _cycleGroupSummary += $" {(group.IsCaptureDetachment ? "Capture" : group.IsMainForce ? "Main" : "Combat")} group: " +
                 $"{group.Ships.Count} ships, {group.Decision.State}.";
 
@@ -451,7 +537,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void RequestReinforcementDrop(EnemyShipTaskGroup group)
         {
             // A last stand lands every ship at its gather point instead.
-            if (_taskGroups.IsLastStand || !group.TryRequestReinforcementDrop(BattleClock.CurrentElapsed, out Vector3 point)) return;
+            if (_taskGroups.IsLastStand || !group.TryRequestReinforcementDrop(BattleClock.CurrentElapsed, out Vector3 point))
+            {
+                return;
+            }
+
             _dropRequest = point;
             _dropRequestUntil = BattleClock.CurrentElapsed + DROP_REQUEST_SECONDS;
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "reinforcementDrop", FormattableString.Invariant(
@@ -462,7 +552,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void NoteFleetTimeToLoss(EnemyShipTaskGroup group)
         {
             float timeToLoss = group.ContextBuilder.LocalTimeToLossSeconds;
-            if (group.Ships.Count == 0 || timeToLoss >= _cycleFleetTimeToLoss) return;
+            if (group.Ships.Count == 0 || timeToLoss >= _cycleFleetTimeToLoss)
+            {
+                return;
+            }
+
             _cycleFleetTimeToLoss = timeToLoss;
             if (group.StrikeCycle.SafePoint is Vector3 safePoint)
             {
@@ -470,7 +564,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return;
             }
             Vector3 center = Vector3.zero;
-            foreach (IShipEntity ship in group.Ships) center += ship.WorldPosition;
+            foreach (IShipEntity ship in group.Ships)
+            {
+                center += ship.WorldPosition;
+            }
+
             _cycleFleetLossPoint = center / group.Ships.Count;
         }
 
@@ -482,8 +580,16 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (_cyclePrimary == null)
             {
                 _contextBuilder.TeamCooperation.PublishReservations(_owner.Id, _reservedCaptureObjectives);
-                if (_cyclePatrolShip != null) _ships.Add(_cyclePatrolShip);
-                if (_cyclePathfinderShip != null) _ships.Add(_cyclePathfinderShip);
+                if (_cyclePatrolShip != null)
+                {
+                    _ships.Add(_cyclePatrolShip);
+                }
+
+                if (_cyclePathfinderShip != null)
+                {
+                    _ships.Add(_cyclePathfinderShip);
+                }
+
                 return;
             }
 
@@ -511,7 +617,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 PublishDecision(_cyclePrimary.Decision, _cycleBodyCount, _cycleRallyingCount);
                 if (_contextBuilder.AlliedMarkers != null)
+                {
                     _contextBuilder.AlliedMarkers.Observe(_cyclePrimary.Context, _cyclePrimary.Decision);
+                }
             }
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             using (CAPTURE_PROBE_MARKER.Auto())
@@ -520,7 +628,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 PruneDeadShips(_ships);
                 _taskGroups.Allocate(_ships, _reservedCaptureObjectives, _cycleHasPressure, BattleClock.CurrentElapsed);
             }
-            if (_contextBuilder.TryFindScuttleShip(_ships, out GameEntity scuttled)) Scuttle(scuttled);
+            if (_contextBuilder.TryFindScuttleShip(_ships, out GameEntity scuttled))
+            {
+                Scuttle(scuttled);
+            }
+
             _contextBuilder.TeamCooperation.PublishReservations(_owner.Id, _reservedCaptureObjectives);
             AddBackIfAlive(_cyclePatrolShip);
             AddBackIfAlive(_cyclePathfinderShip);
@@ -583,7 +695,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                             _owner.Id, ship.WorldPosition, ship.NavigationRadius, out _))
                     {
                         using (ShipOrderTelemetry.Issue("commander"))
+                        {
                             _unitOrderService.IssueMove(new[] { shipEntity }, new[] { target });
+                        }
+
                         continue;
                     }
                     _zoneExitTargets.Remove(ship);
@@ -597,8 +712,13 @@ namespace EmpireAtWar.Battle.EnemyAi
                 {
                     _zoneExitTargets.Remove(ship);
                     if (ship.CurrentOrder != UnitOrderType.None)
+                    {
                         using (ShipOrderTelemetry.Issue("commander"))
+                        {
                             _unitOrderService.IssueStop(new[] { shipEntity });
+                        }
+                    }
+
                     continue;
                 }
 
@@ -631,7 +751,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                 Vector3 target = ToVector(destinations[i]);
                 _zoneExitTargets.Add(unassignedShips[i], target);
                 using (ShipOrderTelemetry.Issue("commander"))
+                {
                     _unitOrderService.IssueMove(new[] { unassignedEntities[i] }, new[] { target });
+                }
             }
         }
 
@@ -654,7 +776,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return;
             }
 
-            if (DiagnosticsSwitches.DetailedConsoleLogs) Debug.Log(
+            if (DiagnosticsSwitches.DetailedConsoleLogs)
+            {
+                Debug.Log(
                 $"[EnemyAI] BattleTime={BattleClock.CurrentElapsed:F1}, Player={_owner.Id}:{_owner.Faction}, Difficulty={_owner.Difficulty}, " +
                 $"Group={_cyclePrimary.Id}:{(_cyclePrimary.IsMainForce ? "main" : _cyclePrimary.ContextBuilder.AssignedZoneId)}, " +
                 $"Objective={_gameModel.VictoryCondition}, State={decision.State}, " +
@@ -664,6 +788,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 $"BaseThreat={LastSnapshot.BaseThreatRatio:F2}, LocalAdvantage={LastSnapshot.LocalAdvantage:F2}, " +
                 $"ControlledZones={LastSnapshot.OwnedCapturableZoneCount}, " +
                 $"Reason={decision.Reason}");
+            }
         }
     }
 }

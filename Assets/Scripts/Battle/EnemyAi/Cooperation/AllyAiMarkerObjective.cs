@@ -15,7 +15,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < objectives.Count; i++)
             {
                 float candidateDistance = (objectives[i].Position - marker.Point).sqrMagnitude;
-                if (candidateDistance >= distance) continue;
+                if (candidateDistance >= distance)
+                {
+                    continue;
+                }
+
                 nearest = i;
                 distance = candidateDistance;
             }

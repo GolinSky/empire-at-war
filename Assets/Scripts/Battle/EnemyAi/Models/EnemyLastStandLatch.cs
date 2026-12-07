@@ -19,7 +19,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <returns>Whether the last stand holds now.</returns>
         public bool Update(float fleetAdvantage, bool stationThreatened, float now)
         {
-            if (stationThreatened && fleetAdvantage < ADVANTAGE) _until = now + SECONDS;
+            if (stationThreatened && fleetAdvantage < ADVANTAGE)
+            {
+                _until = now + SECONDS;
+            }
+
             IsActive = now < _until;
             return IsActive;
         }

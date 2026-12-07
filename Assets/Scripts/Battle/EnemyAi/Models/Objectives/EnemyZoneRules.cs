@@ -53,10 +53,26 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool strongEconomy = false)
         {
             bool go = verdict == EnemyZoneVerdict.Go;
-            if (zone.IsHeldUnderAttack || zone.IsThreatened && go) return -1;
-            if (!behindOnZones) return go ? 0 : 1;
-            if (zone.IsOwnSide && !zone.IsCenter) return go ? 0 : 1;
-            if (zone.IsCenter && !go && !strongEconomy) return 4;
+            if (zone.IsHeldUnderAttack || zone.IsThreatened && go)
+            {
+                return -1;
+            }
+
+            if (!behindOnZones)
+            {
+                return go ? 0 : 1;
+            }
+
+            if (zone.IsOwnSide && !zone.IsCenter)
+            {
+                return go ? 0 : 1;
+            }
+
+            if (zone.IsCenter && !go && !strongEconomy)
+            {
+                return 4;
+            }
+
             return go ? 2 : 3;
         }
 
@@ -86,11 +102,26 @@ namespace EmpireAtWar.Battle.EnemyAi
             // P2b (battles 132426, 145834: the allied AIs attacked the center one after the other, never together): a
             // center the fleet alone cannot take but takes with an ally that can arrive goes with the ally at once,
             // without waiting for failures (each AI counted its own, so the joint plan never came in the same window).
-            if (!held && isCenter && soloAssembles && gainsWithAlly) return EnemyZonePlan.AllyCombined;
+            if (!held && isCenter && soloAssembles && gainsWithAlly)
+            {
+                return EnemyZonePlan.AllyCombined;
+            }
+
             if (!held && (failures >= SKIP_FAILURES || level >= SKIP_LEVEL || failures > 0 && !gainsWithAlly))
+            {
                 return EnemyZonePlan.Skip;
-            if (failures >= COMBINED_FAILURES && important) return EnemyZonePlan.AllyCombined;
-            if (retakes > 0 && hostileSpawnNear && level >= HOLD_BACK_LEVEL) return EnemyZonePlan.HoldBackAndCounter;
+            }
+
+            if (failures >= COMBINED_FAILURES && important)
+            {
+                return EnemyZonePlan.AllyCombined;
+            }
+
+            if (retakes > 0 && hostileSpawnNear && level >= HOLD_BACK_LEVEL)
+            {
+                return EnemyZonePlan.HoldBackAndCounter;
+            }
+
             return EnemyZonePlan.TakeAndHold;
         }
     }

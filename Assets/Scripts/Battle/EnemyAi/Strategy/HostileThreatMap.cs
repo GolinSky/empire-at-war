@@ -32,13 +32,23 @@ namespace EmpireAtWar.Battle.EnemyAi
             float radiusSquared = radius * radius;
             float sum = 0f;
             for (int x = center.X - reach; x <= center.X + reach; x++)
-            for (int z = center.Z - reach; z <= center.Z + reach; z++)
             {
-                if (!_cells.TryGetValue((x, z), out float value)) continue;
-                float dx = (x + 0.5f) * CELL_SIZE - point.x;
+                for (int z = center.Z - reach; z <= center.Z + reach; z++)
+            {
+                if (!_cells.TryGetValue((x, z), out float value))
+                    {
+                        continue;
+                    }
+
+                    float dx = (x + 0.5f) * CELL_SIZE - point.x;
                 float dz = (z + 0.5f) * CELL_SIZE - point.z;
-                if (dx * dx + dz * dz <= radiusSquared) sum += value;
+                if (dx * dx + dz * dz <= radiusSquared)
+                    {
+                        sum += value;
+                    }
+                }
             }
+
             return sum;
         }
 
