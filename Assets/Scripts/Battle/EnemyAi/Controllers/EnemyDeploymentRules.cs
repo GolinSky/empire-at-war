@@ -33,9 +33,25 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal static float GetGroupWaitSeconds(bool allowLoneUnit) =>
             allowLoneUnit ? LONE_REINFORCEMENT_WAIT_SECONDS : DEPLOYMENT_EMERGENCY_SECONDS;
 
-        /// <summary>A defense wave lands when it is big enough, or when a ship has waited past the hold limit.</summary>
-        internal static bool CanDeployDefenseWave(int landings, int squadronCount, bool anyPastHoldLimit) =>
-            landings + squadronCount >= MINIMUM_DEFENSE_WAVE ||
-            anyPastHoldLimit && (landings > 0 || squadronCount > 0);
+        /// <summary>
+        /// A defense wave lands when it is big enough, or when a ship has waited past the hold limit. Against a known
+        /// siege (<paramref name="defenseRating"/> finite) the size follows the siege instead (battle 20261207_125225:
+        /// pairs landed into a 36–43 ship siege, ~55 ships lost): ships land once the defenders with them rate
+        /// <see cref="DEFENSE_WAVE_MIN_ADVANTAGE"/>, a critical station takes them from
+        /// <see cref="DEFENSE_WAVE_CRITICAL_ADVANTAGE"/>, below that they wait for a massed wave.
+        /// </summary>
+        internal static bool CanDeployDefenseWave(int landings, int squadronCount, bool anyPastHoldLimit,
+            float defenseRating = float.PositiveInfinity, bool stationCritical = false)
+        {
+            if (landings > 0 && !float.IsPositiveInfinity(defenseRating))
+                return defenseRating >= (stationCritical ? DEFENSE_WAVE_CRITICAL_ADVANTAGE : DEFENSE_WAVE_MIN_ADVANTAGE);
+            return landings + squadronCount >= MINIMUM_DEFENSE_WAVE ||
+                   anyPastHoldLimit && (landings > 0 || squadronCount > 0);
+        }
+
+        /// <summary>A defense wave against a known siege lands once the defenders with it rate at least this.</summary>
+        internal const float DEFENSE_WAVE_MIN_ADVANTAGE = 0.5f;
+        /// <summary>The same for a critical station: one third, the late-defender line.</summary>
+        internal const float DEFENSE_WAVE_CRITICAL_ADVANTAGE = 1f / 3f;
     }
 }

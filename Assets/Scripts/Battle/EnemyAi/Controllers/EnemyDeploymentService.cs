@@ -60,6 +60,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private Vector3? _flankWavePoint;
         private Vector3 _flankEnemyCenter;
         private readonly ForceComposition _flankWaveForce = new ForceComposition();
+        private readonly ForceComposition _defenseWaveForce = new ForceComposition();
         // Ships placed this tick are anchors for the next ship before the world snapshot sees them.
         private readonly List<Vector3> _landedShips = new List<Vector3>();
         private readonly HashSet<ShipUnitRequest> _capacityHeld = new HashSet<ShipUnitRequest>();
@@ -228,8 +229,15 @@ namespace EmpireAtWar.Battle.EnemyAi
                     _defenseLandings.Add(ship, (position, tier, forced, emergency));
                 }
 
+                _defenseWaveForce.Clear();
+                foreach (ShipUnitRequest landing in _defenseLandings.Keys)
+                    _defenseWaveForce.AddNew(_profiles.Get(UnitTypeId.Ship(landing.Key)), true);
+                float rating = _aiState.RateStationDefenseWith(_defenseWaveForce);
                 bool canDeploy = EnemyDeploymentRules.CanDeployDefenseWave(_defenseLandings.Count, squadronCount,
-                    anyPastHoldLimit);
+                    anyPastHoldLimit, rating, _aiState.IsStationCritical);
+                if (!canDeploy && _defenseLandings.Count > 0)
+                    EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "defenseWaveHeld", FormattableString.Invariant(
+                        $"ships={_defenseLandings.Count};rating={rating:F2};critical={_aiState.IsStationCritical}"));
                 foreach (UnitRequest request in wave)
                 {
                     if (request is ShipUnitRequest held && _capacityHeld.Contains(held))

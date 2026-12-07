@@ -85,6 +85,17 @@ namespace EmpireAtWar.Battle.EnemyAi
         // Targets stay picked while still valid: a new pick re-orders every committed ship, and each order makes
         // the ship's weapons re-sort their candidates.
         internal GameEntity LocalThreat { get; set; }
+
+        /// <summary>
+        /// Multi-target focus fire (user 2026-12-07): the next visible hostile ships of the last
+        /// <see cref="FindLocalThreat"/> in pick order (distance² ÷ priority²), the picked one left out; at most
+        /// <see cref="LOCAL_FOCUS_QUEUE"/>.
+        /// </summary>
+        internal IReadOnlyList<GameEntity> LocalFocusQueue => _focusQueue;
+
+        internal const int LOCAL_FOCUS_QUEUE = 4;
+        private readonly List<GameEntity> _focusQueue = new List<GameEntity>();
+        private readonly List<(GameEntity Entity, float Score)> _focusCandidates = new List<(GameEntity, float)>();
         internal GameEntity RaidTarget { get; set; }
         internal GameEntity FleetTarget { get; set; }
 
@@ -111,6 +122,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             string previousDrop = LocalThreat == null ? "none" : "removed";
             bool insideHostileBase = IsNearHostileBase(origin);
             PrepareLocalPriority(origin, now);
+            _focusCandidates.Clear();
             foreach (HostileSighting sighting in _intel.Sightings)
             {
                 Vector3 position = ToVector(sighting.Position);
@@ -150,6 +162,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                     previousIsShip = isShip;
                 }
 
+                if (isShip && distance <= radiusSquared && _intel.GetConfidence(sighting, now) > 0f)
+                    _focusCandidates.Add((entity, score));
                 if (distance > radiusSquared ||
                     closestIsShip && !isShip ||
                     isShip == closestIsShip && score >= closestDistance ||
@@ -169,6 +183,13 @@ namespace EmpireAtWar.Battle.EnemyAi
                                 now - _localSwitchAt < EnemyTargetCommitment.MIN_TARGET_SECONDS;
             GameEntity picked = keepsPrevious && (previousIsShip || !closestIsShip || squadronHeld) ? LocalThreat : closest;
             if (keepsPrevious && picked != LocalThreat) previousDrop = "shipOverSquadron";
+            _focusCandidates.Sort((left, right) => left.Score.CompareTo(right.Score));
+            _focusQueue.Clear();
+            foreach ((GameEntity entity, float _) in _focusCandidates)
+            {
+                if (_focusQueue.Count >= LOCAL_FOCUS_QUEUE) break;
+                if (!ReferenceEquals(entity, picked)) _focusQueue.Add(entity);
+            }
             RecordLocalSwitch(picked, previousDrop, now);
             return picked;
         }

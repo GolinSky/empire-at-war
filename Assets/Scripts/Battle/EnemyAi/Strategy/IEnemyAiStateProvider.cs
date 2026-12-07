@@ -25,6 +25,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         bool IsLocalFightLost => false;
         /// <summary>Seconds the known hostiles around <paramref name="enemyCenter"/> need to destroy a flank wave.</summary>
         float GetFlankWaveHoldSeconds(ForceComposition wave, Vector3 enemyCenter) => 0f;
+        /// <summary>The pressured station's defense rating with <paramref name="wave"/> landed; infinity when not sieged.</summary>
+        float RateStationDefenseWith(ForceComposition wave) => float.PositiveInfinity;
         /// <summary>
         /// Copies the hostile armada that threatens a team asset and outmatches the team's fleet while no team station is
         /// under pressure; false when there is none.

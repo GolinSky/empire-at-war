@@ -10,7 +10,7 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// beat its defenders, or when it is held, under attack and has own satellites standing (the ships fight around
     /// them while force and support reach <see cref="DEFEND_FLOOR"/>); the center force is led by the strongest free
     /// ship. A force already sent keeps its zone: it leaves on its own lost local fight, not on a zone recount. Ships
-    /// that complete no new force join the nearest force out only where they keep or make it a winning fight; with
+    /// that complete no new force join the nearest force out only where they make it a winning fight; with
     /// no force out they attack <see cref="WeakTarget"/> together. Otherwise they gather in the reserve: no ship is
     /// fed alone into a losing fight. A captured zone with no armed hostile left (<see cref="IsCleared"/>) keeps its
     /// whole capturing force while hostiles approach and for <see cref="GARRISON_DWELL_SECONDS"/>, then only its
@@ -181,15 +181,16 @@ namespace EmpireAtWar.Battle.EnemyAi
             SelectDeployZone(zones, ships, assignment);
         }
 
-        // The zone's force with this ship added is a Go. A zone with no armed hostile, and every zone in the late-game
-        // situation, takes a leftover only when its force is not yet a Go.
+        // The zone's force is not yet a Go and becomes one with this ship. Battle 20261207_125225: "keeps it a Go" let
+        // every leftover join an armed zone that was already won: 27 Empire ships stood at the human-held center while
+        // the main group had 1–2. A won zone takes no leftover; the ship stays with the main force.
         private bool WinsWith(int zone, int ship, IReadOnlyList<EnemyZoneObjective> zones,
             IReadOnlyList<ForceComposition> ships, List<int> assignment)
         {
             _force.Clear();
             for (int other = 0; other < ships.Count; other++)
                 if (assignment[other] == zone) _force.Add(ships[other]);
-            if ((LeanZones || EnemyZoneRules.HasNoArmedHostile(zones[zone])) && IsGo(zones[zone], _force)) return false;
+            if (IsGo(zones[zone], _force)) return false;
             _force.Add(ships[ship]);
             return IsGo(zones[zone], _force);
         }
@@ -343,7 +344,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>
-        /// A ship that completed no force joins the nearest force out whose fight it keeps or makes a Go; a losing
+        /// A ship that completed no force joins the nearest force out whose fight it makes a Go; a losing
         /// force gets no single reinforcements. With no force out every leftover attacks the weak-phase target
         /// together. A ship with neither gathers in the reserve until a force can be formed.
         /// </summary>

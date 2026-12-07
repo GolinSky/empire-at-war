@@ -33,6 +33,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly List<IShipEntity> _overflowShips = new List<IShipEntity>();
         private readonly List<IShipEntity> _strikeOrder = new List<IShipEntity>();
         private readonly List<IShipEntity> _keptTargetShips = new List<IShipEntity>();
+        private readonly List<IShipEntity> _focusPool = new List<IShipEntity>();
+        private readonly List<GameEntity> _focusReceivers = new List<GameEntity>();
         private readonly Dictionary<string, (List<GameEntity> Receivers, List<Vector3> Offsets)> _retargetReceivers =
             new Dictionary<string, (List<GameEntity>, List<Vector3>)>();
         // Hit-and-run strike ships keep their own battle slots, so a state strike on another target does not re-slot them.
@@ -269,6 +271,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool keepTargets = false, string path = "")
         {
             SplitStrikeOverflow(context, target, keepTargets);
+            if (target == context.LocalThreatTarget) IssueOverflowFocus(context, target);
             IssueOverflowAttackMove(context, target);
             List<Vector3> offsets = BattleOffsets(slots, _strikeShips, _strikeShips.Count, target, out bool rebuilt);
             ApplyCarrierStandoff(context, target, offsets);
@@ -371,6 +374,48 @@ namespace EmpireAtWar.Battle.EnemyAi
             IsCarrier(context, ship) ? 0 : _focusFire.Holds(context.Receivers[ship], target) ? 1 : 2;
 
         // Same E9 rule as the screens: an overflow ship already attack-moving on this target is not sent again.
+/// <summary>
+        /// Multi-target focus fire (user 2026-12-07): the overflow ships of the local fight's strike take the next
+        /// targets of <see cref="EnemyStrategicContext.LocalFocusQueue"/> in order, each with as many of the nearest
+        /// ships as <see cref="StrikeLimit"/> allows; only the ships left after the queue attack-move. Battle
+        /// 20261207_125225: 619 overflow attack-moves against 239 attack orders; the overflow's guns took the nearest
+        /// hostile, spread over 3–9 targets or piled onto a full one.
+        /// </summary>
+        private void IssueOverflowFocus(EnemyStrategicContext context, GameEntity target)
+        {
+            IReadOnlyList<GameEntity> queue = context.LocalFocusQueue;
+            if (_overflowShips.Count == 0 || queue.Count == 0) return;
+            _focusPool.Clear();
+            foreach (IShipEntity ship in _overflowShips)
+                if (!IsCarrier(context, ship)) _focusPool.Add(ship);
+            foreach (GameEntity next in queue)
+            {
+                if (_focusPool.Count == 0) break;
+                if (next == target || next.Status.IsDestroyed) continue;
+                Vector3 at = next.GetFacade<IEntityTransformFacade>().Transform.position;
+                _focusPool.Sort((first, second) => EnemyZoneGeometry.PlanarDistance(first.WorldPosition, at)
+                    .CompareTo(EnemyZoneGeometry.PlanarDistance(second.WorldPosition, at)));
+                int take = Math.Min(StrikeLimit(context, next, _focusPool, _focusPool.Count), _focusPool.Count);
+                _focusReceivers.Clear();
+                for (int i = 0; i < take; i++)
+                {
+                    IShipEntity ship = _focusPool[i];
+                    _overflowShips.Remove(ship);
+                    bool kept = ship.CurrentOrder == UnitOrderType.Attack &&
+                        _memory.OverflowTargets.TryGetValue(ship, out GameEntity previous) &&
+                        (previous == next || HoldsSentTarget(ship, previous));
+                    if (kept) continue;
+                    NoteSentTarget(ship, next, false);
+                    _memory.OverflowTargets[ship] = next;
+                    _focusReceivers.Add(context.Receivers[ship]);
+                }
+                _focusPool.RemoveRange(0, take);
+                if (_focusReceivers.Count > 0)
+                    using (ShipOrderTelemetry.Detail("path=focusNext"))
+                        _unitOrderService.IssueAttack(_focusReceivers, next);
+            }
+        }
+
         private void IssueOverflowAttackMove(EnemyStrategicContext context, GameEntity target)
         {
             if (_overflowShips.Count == 0) return;

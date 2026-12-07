@@ -47,6 +47,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         private const float LAST_STAND_HULL_GAP = 300f;
         /// <summary>G5: staging stand-off beyond the station's own reach.</summary>
         private const float ASSAULT_STAGE_MARGIN = 400f;
+        /// <summary>Turns from the point opposite the lead a flank tries, in order (<see cref="GetFlankStaging"/>).</summary>
+        private static readonly float[] FLANK_STAGING_ANGLES = { 0f, 90f, -90f, 135f, -135f };
 
         private readonly PlayerSlot _owner;
         private readonly IPlayerRoster _playerRoster;
@@ -427,15 +429,16 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// human ships fight hostiles and this fleet together with the allies there beats the hostiles there (attack
         /// ratio), the main force joins that fight. The push is kept <see cref="HUMAN_PUSH_HOLD_SECONDS"/> once taken and
         /// outlives a short lull (<see cref="ARMADA_LOSS_GRACE_SECONDS"/>). Never while the own station is pressed or the
-        /// fleet defends, retreats or assaults.
+        /// fleet retreats.
         /// </summary>
         internal TacticalMarker SelectHumanAllyPush(EnemyStrategicState planned, out string reason, out GameEntity target)
         {
             reason = null;
             target = null;
             float now = BattleClock.CurrentElapsed;
-            if (_stationPressure.HasPressure || _group.OwnShips.Count == 0 || planned is EnemyStrategicState.DefendBase or
-                    EnemyStrategicState.RetreatValue or EnemyStrategicState.AssaultBase)
+            // Battle 20261207_125225: blocked in DefendBase and AssaultBase too, the push never fired during the human's
+            // 485–1011 s offensives. Only a pressed own station or a retreat keeps the fleet out now.
+            if (_stationPressure.HasPressure || _group.OwnShips.Count == 0 || planned == EnemyStrategicState.RetreatValue)
             {
                 ClearHumanPush("blocked");
                 return null;
@@ -576,13 +579,33 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (role == TeamAssaultRole.None) return;
             float standOff = (station.TryGetFacade(out IStationHullFacade hull) ? hull.GetHullRadius(stationPosition) : 0f) +
                 GetWeaponRange(station) + ASSAULT_STAGE_MARGIN;
-            Vector3 staging = stationPosition + (role == TeamAssaultRole.Lead ? bearing : -bearing) * standOff;
+            Vector3 staging = role == TeamAssaultRole.Lead
+                ? stationPosition + bearing * standOff
+                : GetFlankStaging(stationPosition, bearing, standOff);
             // L6: a force already inside the stand-off is in the fight; it is never pulled back out to stage.
             bool staged = EnemyZoneGeometry.PlanarDistance(approach, staging) <= FleetCohesion.RADIUS ||
                 EnemyZoneGeometry.PlanarDistance(approach, stationPosition) <= standOff;
             cooperation.ReportStaged(_owner.Id, station.Id, staged);
             if (!cooperation.CanStartFinalLeg(station.Id, now)) context.AssaultStaging = staging;
             context.AssaultGate += $";staged={staged};finalLeg={context.AssaultStaging == null}";
+        }
+
+        /// <summary>
+        /// The flank's staging point: opposite the lead's bearing, unless that lies outward of the station (farther from
+        /// the center zone than the station plus half the stand-off). Battle 20261207_125225: a station near the map edge
+        /// put the flank 500 outside the map; the ally waited out the 60 s timeout and attacked alone. Then the sides
+        /// (±90°), then ±45° from the lead's bearing; else beside the lead.
+        /// </summary>
+        private Vector3 GetFlankStaging(Vector3 station, Vector3 bearing, float standOff)
+        {
+            if (!(CenterPosition is Vector3 center)) return station - bearing * standOff;
+            float limit = EnemyZoneGeometry.PlanarDistance(station, center) + standOff * 0.5f;
+            foreach (float angle in FLANK_STAGING_ANGLES)
+            {
+                Vector3 staging = station + Quaternion.AngleAxis(angle, Vector3.up) * -bearing * standOff;
+                if (EnemyZoneGeometry.PlanarDistance(staging, center) <= limit) return staging;
+            }
+            return station + bearing * standOff;
         }
 
         internal void LeaveTeamAssault() => _teamPicture.Cooperation.LeaveAssault(_owner.Id);

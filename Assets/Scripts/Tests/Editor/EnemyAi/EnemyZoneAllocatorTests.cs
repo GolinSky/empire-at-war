@@ -465,6 +465,20 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(assignment[2], Is.EqualTo(RESERVE), "A free ship is not fed alone into a losing fight.");
         }
 
+
+        // Battle 20261207_125225: 27 leftover ships piled onto a center the zone force had already won.
+        [Test]
+        public void Allocate_ForceThatAlreadyWinsTakesNoLeftover()
+        {
+            EnemyZoneObjective armed = Zone("armed", defenders: 1);
+            var current = new List<int> { 0, 0, 0, 0, RESERVE };
+
+            List<int> assignment = Allocate(new EnemyZoneAllocator(), new[] { armed }, ships: 5, currentPerShip: current);
+
+            Assert.That(assignment[0], Is.EqualTo(0), "The winning force keeps its zone.");
+            Assert.That(assignment[4], Is.EqualTo(RESERVE), "The leftover stays with the main force.");
+        }
+
         [Test]
         public void Allocate_DeployZoneIsTheGatherZone_ElseTheBestServedZone()
         {

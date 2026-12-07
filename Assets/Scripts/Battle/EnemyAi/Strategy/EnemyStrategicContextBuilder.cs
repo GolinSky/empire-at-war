@@ -211,6 +211,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly ForceComposition _baseThreatForce = new ForceComposition();
         private readonly ForceComposition _stationDefenders = new ForceComposition();
         private readonly ForceComposition _flankHostiles = new ForceComposition();
+        private readonly ForceComposition _defenseWithWave = new ForceComposition();
         private readonly ForceComposition _fleetForce = new ForceComposition();
         private readonly ForceComposition _outmatchingArmada = new ForceComposition();
         private Predicate<HostileSighting> _includeStationThreat;
@@ -536,6 +537,18 @@ namespace EmpireAtWar.Battle.EnemyAi
             _teamPicture.EnsureRefreshed(BattleClock.CurrentElapsed);
             _nearby.BuildHostilesNear(_flankHostiles, enemyCenter, EnemyForwardSpawnAnchors.FLANK_FIGHT_RADIUS);
             return _flankHostiles.IsEmpty ? float.PositiveInfinity : CombatMatchup.TimeToDestroy(_flankHostiles, wave);
+        }
+
+        /// <summary>
+        /// The pressured station's defense with <paramref name="wave"/> added, against its known attackers (last
+        /// <see cref="AssessStation"/>); infinity without pressure or a known attacker.
+        /// </summary>
+        public float RateStationDefenseWith(ForceComposition wave)
+        {
+            if (!_stationPressure.HasPressure || _baseThreatForce.IsEmpty) return float.PositiveInfinity;
+            _defenseWithWave.CopyFrom(_stationDefenders);
+            _defenseWithWave.Add(wave);
+            return CombatMatchup.Advantage(_defenseWithWave, _baseThreatForce);
         }
 
         public bool TryCopyOutmatchingArmada(ForceComposition armada)
@@ -1141,6 +1154,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 RouteVia = _routeSafety.RouteVia,
                 IsZoneForce = AssignedZoneId != null,
+                LocalFocusQueue = _targets.LocalFocusQueue.Count == 0
+                    ? Array.Empty<GameEntity>() : new List<GameEntity>(_targets.LocalFocusQueue),
                 ZoneStrikecraftTarget = AssignedZoneId != null && captureObjective != null
                     ? FindZoneStrikecraft(captureObjective.Position) : null,
                 AssaultTarget = assaultTarget,

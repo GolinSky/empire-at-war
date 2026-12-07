@@ -58,6 +58,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         public GameEntity ZoneStrikecraftTarget { get; set; }
         /// <summary>
+        /// Multi-target focus fire: the local fight's next hostile ships after <see cref="LocalThreatTarget"/>, in pick
+        /// order; ships past the first kill group take these before any attack-moves (<c>EnemyStrikeOrders</c>).
+        /// </summary>
+        public IReadOnlyList<GameEntity> LocalFocusQueue { get; set; } = Array.Empty<GameEntity>();
+        /// <summary>
         /// What an assault attacks now (S1a, S1b): a hostile ship fighting near the fleet (on the way or at the base),
         /// else a known hostile ship at the base, else a visible armed platform there, else the station itself.
         /// </summary>

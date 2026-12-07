@@ -103,6 +103,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             HasDecision && LastSnapshot.OwnShipCount > 0 && (LastSnapshot.FleetAdvantage < 1f ||
                 LastSnapshot.StrengthRatio < 1f || LastSnapshot.MustSpend ||
                 LastSnapshot.HasLocalThreat && LastSnapshot.LocalAdvantage < 1f);
+        public float RateStationDefenseWith(ForceComposition wave) => _contextBuilder.RateStationDefenseWith(wave);
         public float GetFlankWaveHoldSeconds(ForceComposition wave, Vector3 enemyCenter) =>
             _contextBuilder.GetFlankWaveHoldSeconds(wave, enemyCenter);
         public bool IsLocalFightLost =>HasDecision && LastSnapshot.HasLocalThreat && LastSnapshot.LocalAdvantage < 1f;

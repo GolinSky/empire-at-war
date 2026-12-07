@@ -35,6 +35,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// Inside a hostile zone the relay is taken before its pads: about one zone hop of travel.
         /// </summary>
         private const float HOSTILE_RELAY_FIRST_BONUS = 1000f;
+        /// <summary>A mine's capture value in equivalent travel distance; a hostile mine counts twice.</summary>
+        private const float MINE_CAPTURE_VALUE = 300f;
         /// <summary>Hostile satellites come before the relay: order inside a hostile zone is satellites → relay → pads.</summary>
         private const float HOSTILE_SATELLITE_FIRST_BONUS = 2000f;
         /// <summary>A hostile repair satellite that heals other hostile structures falls before them.</summary>
@@ -361,9 +363,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal float GetCaptureScore(Vector3 origin, EnemyCaptureObjective candidate)
         {
             // Value is measured in equivalent travel distance. Relays open deployment lanes; mines fund production.
+            // User 2026-12-07: a hostile mine counts twice - taking it adds own income and cuts the enemy's.
             float value = candidate.Kind == EnemyCaptureObjectiveType.ReinforcementZone
                 ? Mathf.Max(0f, 400f - EnemyZoneGeometry.PlanarDistance(_group.StrategicCenter, candidate.Position) * 0.25f)
-                : candidate.IsMine ? 300f : 0f;
+                : candidate.IsMine
+                    ? !candidate.Owner.IsNone && _playerRoster.IsHostile(_owner.Id, candidate.Owner)
+                        ? 2f * MINE_CAPTURE_VALUE : MINE_CAPTURE_VALUE
+                    : 0f;
             if (IsLowPriorityAllyMine(candidate))
                 value -= ALLY_BASE_MINE_PENALTY;
             return GetTravelCost(origin, candidate.Position) - value - candidate.PriorityBonus;
