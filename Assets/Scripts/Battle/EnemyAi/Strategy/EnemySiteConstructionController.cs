@@ -21,6 +21,8 @@ namespace EmpireAtWar.Battle.EnemyAi
     {
         private const float DECISION_INTERVAL = 3f;
         public const float OPENING_SECONDS = 120f;
+        /// <summary>Until this battle time a center mine does not wait for the center's satellites.</summary>
+        public const float CENTER_RUSH_SECONDS = 240f;
         /// <summary>A pad lost this many times within <see cref="PAD_LOSS_WINDOW"/> waits <see cref="PAD_REBUY_WAIT"/>.</summary>
         public const int PAD_LOSSES = 2;
         public const float PAD_LOSS_WINDOW = 60f;
@@ -70,9 +72,20 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         public void Tick()
         {
-            if (_stationPressure.IsStationCritical || _production.OpeningMiningPending || _production.OpeningLevelReserve > 0f)
+            if (_stationPressure.IsStationCritical)
             {
                 _production.PriorityConstructionPending = false;
+                return;
+            }
+            if (_production.OpeningMiningPending || _production.OpeningLevelReserve > 0f)
+            {
+                // User 2026-12-07: by the time the human reaches the center, half of it already builds. Battle
+                // 20261207_152659: Rebel wings held 4 center pads and a mine from 44–66 s, but nothing was built there
+                // before 183 s (the opening switched construction off) and the human took the pads empty.
+                _production.PriorityConstructionPending = false;
+                if (!_decisionTimer.IsComplete) return;
+                _decisionTimer.StartTimer();
+                if (_snapshotBuilder.IsReady) BuildCenterOpening(EnemyZoneGeometry.GetCenter(_zones.Zones));
                 return;
             }
             if (!_decisionTimer.IsComplete) return;
@@ -115,6 +128,50 @@ namespace EmpireAtWar.Battle.EnemyAi
                                         _defense.TrySelectFill(snapshot, out optional)))
                 StartSatellite(snapshot, optional);
             else if (!hasRequired) RecordIdlePads(snapshot, mandatorySatellite);
+        }
+
+
+        /// <summary>
+        /// Opening center rush (user 2026-12-07): while the opening still buys its home mines or saves for the level,
+        /// owned center sites are built anyway, mines and satellites side by side, until this AI builds on half of the
+        /// center's sites. Money decides: a site starts only when its price can be paid now.
+        /// </summary>
+        private void BuildCenterOpening(ReinforcementZone center)
+        {
+            if (center == null || CountOwnCenterBuilds(center, out int centerSites) * 2 >= centerSites) return;
+            for (int i = 0; i < _sites.Sites.Count; i++)
+            {
+                ICaptureSite site = _sites.Sites[i];
+                if (site.Kind != CaptureSiteKind.Mining || site.Owner != _owner.Id ||
+                    site.State != CaptureSiteState.Owned || _presence.HasHostileUnits(site, _owner.Id) ||
+                    !EnemyZoneGeometry.IsInZone(center, site.Center)) continue;
+                bool built = _construction.TryStartConstruction(i, _owner.Id, SiteFacilityType.Mining);
+                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "siteBuild",
+                    $"kind=mine;started={built};reason=centerOpening");
+                if (built) return;
+                break;
+            }
+            EnemyDefenseSnapshot snapshot = _snapshotBuilder.Build();
+            if (!_defense.TrySelectMandatory(snapshot, out EnemyDefenseChoice choice) ||
+                !EnemyZoneGeometry.IsInZone(center, _sites.Sites[choice.SiteIndex].Center)) return;
+            bool started = _construction.TryStartConstruction(choice.SiteIndex, _owner.Id, choice.Type);
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "siteBuild",
+                $"kind=satellite;started={started};site={choice.SiteIndex};reason=centerOpening");
+        }
+
+        /// <summary>Center sites this AI builds on or has built, and how many sites the center has.</summary>
+        private int CountOwnCenterBuilds(ReinforcementZone center, out int centerSites)
+        {
+            centerSites = 0;
+            int builds = 0;
+            foreach (ICaptureSite site in _sites.Sites)
+            {
+                if (!EnemyZoneGeometry.IsInZone(center, site.Center)) continue;
+                centerSites++;
+                if (site.Owner == _owner.Id && site.State is CaptureSiteState.Constructing or CaptureSiteState.Operational)
+                    builds++;
+            }
+            return builds;
         }
 
         /// <summary>
@@ -272,7 +329,9 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private int FindMineSite(ReinforcementZone center)
         {
-            bool centerReady = center == null || IsCenterReadyForMines(center);
+            // User 2026-12-07: in the first CENTER_RUSH_SECONDS center mines go up beside the satellites, not after them.
+            bool centerReady = center == null || BattleClock.CurrentElapsed < CENTER_RUSH_SECONDS ||
+                               IsCenterReadyForMines(center);
             for (int i = 0; i < _sites.Sites.Count; i++)
             {
                 ICaptureSite site = _sites.Sites[i];
