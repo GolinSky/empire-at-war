@@ -21,6 +21,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly UnitCombatProfileCatalog _profiles;
         private readonly IEnemyForwardSpawnAnchors _forwardAnchors;
         private readonly PlayerSlot _owner;
+        private readonly EnemyDeploymentRecorder _recorder;
         private readonly PlacementThreatSnapshot _defenseDeploymentThreats = new PlacementThreatSnapshot();
         private readonly List<ForwardSpawnAnchor> _anchors = new List<ForwardSpawnAnchor>();
         private readonly List<Vector3> _anchorPositions = new List<Vector3>();
@@ -42,6 +43,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _profiles = profiles;
             _forwardAnchors = forwardAnchors;
             _owner = owner;
+            _recorder = new EnemyDeploymentRecorder(owner);
         }
 
         public void BeginTick(IReadOnlyList<ShipUnitRequest> readyShips)
@@ -214,8 +216,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 : _forwardAnchors.Collect(task, _landedShips, IsAssaultCapital(ship), _anchors, out awayFrom);
             if (!collected)
             {
-                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "spawnAttempt",
-                    $"unit={ship.Id};units=0;points=0;notOpen=0;notClear=0;found=False");
+                _recorder.NoForwardAnchor(ship);
                 return false;
             }
             _anchorPositions.Clear();
@@ -231,8 +232,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 anchor = _anchors[attempt.UnitIndex].Kind;
             }
 
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "spawnAttempt",
-                $"unit={ship.Id};units={_anchors.Count};points={attempt.Points};notOpen={attempt.NotOpen};notClear={attempt.NotClear};found={found};anchor={anchor}");
+            _recorder.ForwardSpawnAttempt(ship, _anchors.Count, attempt.Points, attempt.NotOpen, attempt.NotClear, found,
+                anchor);
             return found;
         }
 
@@ -262,8 +263,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (hold < EnemyDeploymentRules.FLANK_HOLD_SECONDS)
                 {
                     _waveShips = 0;
-                    EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "flankRejected", FormattableString.Invariant(
-                        $"wave={_flankWaveForce.UnitCount};holdSeconds={hold:F1};enemyAt=({_flankEnemyCenter.x:F0} {_flankEnemyCenter.z:F0})"));
+                    _recorder.FlankRejected(_flankWaveForce.UnitCount, hold, _flankEnemyCenter);
                     return false;
                 }
                 found = _shipSpawnPoints.TryGetFlankSpawnPosition(home, ship.Key, _flankFighters, _flankEnemyCenter,
@@ -278,8 +278,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return false;
             }
 
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "spawnAttempt", FormattableString.Invariant(
-                $"unit={ship.Id};units={_flankFighters.Count};wave={_waveShips};found=True;anchor=flank;enemyAt=({_flankEnemyCenter.x:F0} {_flankEnemyCenter.z:F0})"));
+            _recorder.FlankSpawn(ship, _flankFighters.Count, _waveShips, _flankEnemyCenter);
             return true;
         }
 

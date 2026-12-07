@@ -44,6 +44,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly UnitCombatProfileCatalog _profiles;
         private readonly SecondStationLevelModel _secondStation;
         private readonly EnemyShipLandingPicker _landing;
+        private readonly EnemyDeploymentRecorder _recorder;
         private readonly Dictionary<ShipUnitRequest, (Vector3 Position, string Tier, bool Forced, bool Emergency)> _defenseLandings =
             new Dictionary<ShipUnitRequest, (Vector3, string, bool, bool)>();
         private readonly HashSet<long> _builtSquadrons = new HashSet<long>();
@@ -56,10 +57,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly HashSet<ShipUnitRequest> _capacityHeld = new HashSet<ShipUnitRequest>();
         // D3: while set, the ship being built lands beside a group ship fighting on its way.
         private Vector3? _dropPoint;
-        private int _capitalRefundsSinceReport;
         /// <summary>The oldest completed unit waiting for live fleet capacity; freed slots are kept for it.</summary>
         private UnitRequest _capacityWaiter;
-        private float _nextCapitalRefundReport = float.NegativeInfinity;
 
         internal EnemyDeploymentService(
             EnemyFactionModel model,
@@ -104,6 +103,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _secondStation = secondStation;
             _landing = new EnemyShipLandingPicker(model, shipSpawnPoints, productionAccess, aiState, profiles,
                 forwardAnchors, owner);
+            _recorder = new EnemyDeploymentRecorder(owner);
         }
 
         /// <summary>Living squadrons the AI paid for; hangar squadrons are free and never listed.</summary>
@@ -210,9 +210,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                         out bool forced, out bool emergency);
                     if (!found)
                     {
-                        EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "deploymentBlocked",
-                            FormattableString.Invariant(
-                                $"unit={ship.Id};homeDefense=True;rally={rally};tier={tier};heldSeconds={heldSeconds:F1}"));
+                        _recorder.DefenseLandingBlocked(ship, rally, tier, heldSeconds);
                         continue;
                     }
 
@@ -231,8 +229,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     anyPastHoldLimit, rating, _aiState.IsStationCritical);
                 if (!canDeploy && _defenseLandings.Count > 0)
                 {
-                    EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "defenseWaveHeld", FormattableString.Invariant(
-                        $"ships={_defenseLandings.Count};rating={rating:F2};critical={_aiState.IsStationCritical}"));
+                    _recorder.DefenseWaveHeld(_defenseLandings.Count, rating, _aiState.IsStationCritical);
                 }
 
                 foreach (UnitRequest request in wave)
@@ -383,7 +380,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             };
             if (completed)
             {
-                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "buildCompleted", $"unit={unitRequest.Id}");
+                _recorder.BuildCompleted(unitRequest);
             }
         }
 
@@ -432,7 +429,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return false;
             }
 
-            RecordShipLanding(ship, rally, landing, heldSeconds);
+            _recorder.ShipLanded(ship, rally, landing, heldSeconds, _dropPoint.HasValue);
             _builds.ClearDeploymentBlock(ship);
             Track(_shipFactory.Create(Owner, ship.Key, landing.Position), ship);
             _landing.RecordLanded(landing.Position);
@@ -495,7 +492,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private void RefundBodyOnlyCapital(ShipUnitRequest ship, float heldSeconds)
         {
-            RecordCapitalRefund(ship, heldSeconds);
+            _recorder.CapitalRefunded(ship, heldSeconds);
             _builds.ClearDeploymentBlock(ship);
             _unitLimitModel.CancelShipOrder();
             ReleaseUnit(ship);
@@ -510,30 +507,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 throw new InvalidOperationException(
                     $"No open enemy spawn position is available near a held relay or home for {ship.Key}.");
             }
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "deploymentBlocked",
-                FormattableString.Invariant(
-                    $"unit={ship.Id};homeDefense={rally.DefendHome};rally={rally.Point};tier={landing.Tier};heldSeconds={heldSeconds:F1}"));
+            _recorder.LandingBlocked(ship, rally, landing, heldSeconds);
             _builds.RetryShipDeployment(ship, EnemyDeploymentRules.DEPLOYMENT_RETRY_INTERVAL);
-        }
-
-        private void RecordShipLanding(ShipUnitRequest ship, EnemyShipRally rally, EnemyShipLanding landing,
-            float heldSeconds)
-        {
-            if (landing.Emergency)
-            {
-                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "deploymentEmergency",
-                    FormattableString.Invariant(
-                        $"unit={ship.Id};rally={rally.Point};spawn={landing.Position};tier={landing.Tier};heldSeconds={heldSeconds:F1}"));
-            }
-            else if (landing.Forced)
-            {
-                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "deploymentForced",
-                    FormattableString.Invariant(
-                        $"unit={ship.Id};rally={rally.Point};spawn={landing.Position};tier={landing.Tier};heldSeconds={heldSeconds:F1}"));
-            }
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "deployment",
-                FormattableString.Invariant(
-                    $"unit={ship.Id};homeDefense={rally.DefendHome};rally={rally.Point};spawn={landing.Position};tier={landing.Tier};anchor={landing.Anchor};anchorContested={landing.AnchorContested};heldSeconds={heldSeconds:F1};plannedWave={rally.PlannedWave};drop={_dropPoint.HasValue}"));
         }
 
         private bool LaunchSquadron(SquadronUnitRequest request)
@@ -556,8 +531,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return false;
             }
 
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "deployment",
-                $"unit={request.Id};source=station");
+            _recorder.SquadronLaunched(request);
             Track(squadron, request);
             return true;
         }
@@ -621,26 +595,6 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             return _capacityWaiter == null || defendHome ||
                    live + capacity + _capacityWaiter.FactionData.UnitCapacity <= max;
-        }
-
-        /// <summary>
-        /// Reports stationless-capital refunds at most once per
-        /// <see cref="EnemyDeploymentRules.CAPITAL_REFUND_REPORT_SECONDS"/>; the row counts every refund since the
-        /// previous row.
-        /// </summary>
-        private void RecordCapitalRefund(ShipUnitRequest shipUnitRequest, float heldSeconds)
-        {
-            _capitalRefundsSinceReport++;
-            if (BattleClock.CurrentElapsed < _nextCapitalRefundReport)
-            {
-                return;
-            }
-
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "capitalRefunded",
-                FormattableString.Invariant(
-                    $"unit={shipUnitRequest.Id};reason=noStationNoBody;heldSeconds={heldSeconds:F1};refunds={_capitalRefundsSinceReport}"));
-            _capitalRefundsSinceReport = 0;
-            _nextCapitalRefundReport = BattleClock.CurrentElapsed + EnemyDeploymentRules.CAPITAL_REFUND_REPORT_SECONDS;
         }
 
         private void Track(IEntity ship, ShipUnitRequest unitRequest)
