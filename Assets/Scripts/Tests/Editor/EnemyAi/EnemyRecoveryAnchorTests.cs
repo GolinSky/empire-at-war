@@ -81,7 +81,7 @@ namespace EmpireAtWar.Tests.Editor
             zone.Restore(TestPlayers.Human, PlayerId.None, 0f, true);
             AddZone(PlayerId.None, Vector3.right * 400f);
             EnemyPatrolMemory memory = _intel.GetPatrol(_owner.Team);
-            memory.Register("sector:1,1", new FormationPoint(500f, 0f), "sector", 1f);
+            memory.Register("sector:1,1", new FormationPoint(500f, 0f), EnemyPatrolPointKind.Sector, 1f);
             memory.Observe("sector:1,1", BattleClock.CurrentElapsed);
 
             Update();
@@ -125,7 +125,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             AddZone(_owner.Id, new Vector3(-2000f, 0f, 0f));
             EnemyPatrolMemory memory = _intel.GetPatrol(_owner.Team);
-            memory.Register("sector:1,1", new FormationPoint(1500f, 500f), "sector", 1f);
+            memory.Register("sector:1,1", new FormationPoint(1500f, 500f), EnemyPatrolPointKind.Sector, 1f);
             Update();
             Assert.That(_recovery.TryGetBuildAnchor(out _), Is.False);
             Assert.That(_recovery.IsPlacementSafe(new Vector3(-2000f, 0f, 0f), 10f), Is.False);
@@ -155,7 +155,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void RememberedHostileStructureExcludesEmptySectorAfterItLeavesVision()
         {
-            _intel.GetPatrol(_owner.Team).Register("structure:123", new FormationPoint(1000f, 0f), "hostileStructure", 2f);
+            _intel.GetPatrol(_owner.Team).Register("structure:123", new FormationPoint(1000f, 0f), EnemyPatrolPointKind.HostileStructure, 2f);
             Assert.That(_recovery.IsPlacementSafe(Vector3.right * 500f, 0f), Is.False);
             Assert.That(_recovery.GetNearestHostileDistance(Vector3.right * 500f), Is.EqualTo(500f));
         }
@@ -172,7 +172,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             ReportHostile(new FormationPoint(1000f, 0f));
             _intel.GetPatrol(_owner.Team).Register("structure:456", new FormationPoint(1000f, 2000f),
-                "hostileStructure", 2f);
+                EnemyPatrolPointKind.HostileStructure, 2f);
             Update();
             var snapshot = new PlacementThreatSnapshot();
             _recovery.FillPlacementThreats(snapshot);

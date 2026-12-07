@@ -7,13 +7,13 @@ namespace EmpireAtWar.Battle.EnemyAi
     {
         public string Id { get; }
         public FormationPoint Position { get; internal set; }
-        public string Kind { get; internal set; }
+        public EnemyPatrolPointKind Kind { get; internal set; }
         public float Value { get; internal set; }
         public float LastSeenTime { get; internal set; } = -1f;
         public float LastVisitStaleness { get; internal set; }
-        public bool IsSector => Kind == "sector";
+        public bool IsSector => Kind == EnemyPatrolPointKind.Sector;
 
-        public EnemyPatrolPoint(string id, FormationPoint position, string kind, float value)
+        public EnemyPatrolPoint(string id, FormationPoint position, EnemyPatrolPointKind kind, float value)
         {
             Id = id;
             Position = position;

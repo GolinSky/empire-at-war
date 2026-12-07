@@ -913,7 +913,7 @@ namespace EmpireAtWar.Tests.Editor
 
             Assert.That(live, Is.GreaterThan(profile.RetreatAdvantage), "The live rating is above the retreat line.");
             Assert.That(decision.State, Is.EqualTo(EnemyStrategicState.RetreatValue));
-            Assert.That(model.Bypass, Is.EqualTo("losingFight"));
+            Assert.That(model.Bypass, Is.EqualTo(EnemyStateBypass.LosingFight));
             Assert.That(new EnemyStrategicDecisionModel().Evaluate(Snapshot(steady), now: 0f).State,
                 Is.Not.EqualTo(EnemyStrategicState.RetreatValue), "A fight that did not halve is not lost.");
             Assert.That(new EnemyStrategicDecisionModel().Evaluate(Snapshot(float.NaN), now: 0f).State,
@@ -994,11 +994,11 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void PullBack_OnlyALosingOrOutmatchedRetreatDefersATeamRequest()
         {
-            Assert.That(EnemyShipTaskGroup.IsPullingBack(EnemyStrategicState.RetreatValue, "losingFight"), Is.True);
-            Assert.That(EnemyShipTaskGroup.IsPullingBack(EnemyStrategicState.RetreatValue, "disengage"), Is.True);
-            Assert.That(EnemyShipTaskGroup.IsPullingBack(EnemyStrategicState.RetreatValue, "none"), Is.False,
+            Assert.That(EnemyShipTaskGroup.IsPullingBack(EnemyStrategicState.RetreatValue, EnemyStateBypass.LosingFight), Is.True);
+            Assert.That(EnemyShipTaskGroup.IsPullingBack(EnemyStrategicState.RetreatValue, EnemyStateBypass.Disengage), Is.True);
+            Assert.That(EnemyShipTaskGroup.IsPullingBack(EnemyStrategicState.RetreatValue, EnemyStateBypass.None), Is.False,
                 "A latched or planned retreat still answers the team.");
-            Assert.That(EnemyShipTaskGroup.IsPullingBack(EnemyStrategicState.EngageLocal, "standAndFight"), Is.False);
+            Assert.That(EnemyShipTaskGroup.IsPullingBack(EnemyStrategicState.EngageLocal, EnemyStateBypass.StandAndFight), Is.False);
         }
 
         [Test]

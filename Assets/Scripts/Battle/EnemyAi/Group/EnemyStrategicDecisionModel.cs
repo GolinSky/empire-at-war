@@ -185,7 +185,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private float _assaultFailedAt = float.NaN;
         public float StateHeldSeconds { get; private set; }
         public bool SwitchHeld { get; private set; }
-        public string Bypass { get; private set; } = "none";
+        public EnemyStateBypass Bypass { get; private set; } = EnemyStateBypass.None;
         public EnemyStrategicState BlockedState { get; private set; }
         public float BestScore { get; private set; }
         public float RunnerUpScore { get; private set; }
@@ -268,13 +268,13 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 state = EnemyStrategicState.RetreatValue;
                 reason = "Hostiles near the fleet outmatch it away from held ground; pull back to the gathering point.";
-                Bypass = "disengage";
+                Bypass = EnemyStateBypass.Disengage;
             }
             else if (losingFight)
             {
                 state = EnemyStrategicState.RetreatValue;
                 reason = "The local fight turned against the fleet since it began; pull back to the gathering point.";
-                Bypass = "losingFight";
+                Bypass = EnemyStateBypass.LosingFight;
             }
             else if (standAndFight)
             {
@@ -282,13 +282,13 @@ namespace EmpireAtWar.Battle.EnemyAi
                 reason = "Hostiles near the fleet outmatch it; focus fire and fight in place.";
                 if (snapshot.LocalAdvantage <= profile.RetreatAdvantage * URGENT_LOCAL_DISADVANTAGE_SCALE)
                 {
-                    Bypass = "standAndFight";
+                    Bypass = EnemyStateBypass.StandAndFight;
                 }
             }
-            if (Bypass == "none" && state == EnemyStrategicState.DefendBase && snapshot.HasStationPressure &&
+            if (Bypass == EnemyStateBypass.None && state == EnemyStrategicState.DefendBase && snapshot.HasStationPressure &&
                 !WasIn(EnemyStrategicState.DefendBase))
             {
-                Bypass = "defend";
+                Bypass = EnemyStateBypass.Defend;
             }
 
             bool retreatLatched = IsRetreatLatched(state, snapshot);
@@ -338,13 +338,13 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
         }
 
-        private string StartingBypass(EnemyStrategicSnapshot snapshot)
+        private EnemyStateBypass StartingBypass(EnemyStrategicSnapshot snapshot)
         {
             if (snapshot.OwnShipCount == 0)
             {
-                return "noShips";
+                return EnemyStateBypass.NoShips;
             }
-            return _hasLastState && _hadBase && !snapshot.HasOwnBase ? "stationLost" : "none";
+            return _hasLastState && _hadBase && !snapshot.HasOwnBase ? EnemyStateBypass.StationLost : EnemyStateBypass.None;
         }
 
         private bool WasIn(EnemyStrategicState state) => _hasLastState && _lastState == state;
@@ -366,13 +366,13 @@ namespace EmpireAtWar.Battle.EnemyAi
             IsLosingFight(snapshot) || captureDetachment && IsCaptureFightLost(snapshot);
 
         private bool IsRetreatLatched(EnemyStrategicState state, EnemyStrategicSnapshot snapshot) =>
-            Bypass == "none" && WasIn(EnemyStrategicState.RetreatValue) && state != EnemyStrategicState.RetreatValue &&
+            Bypass == EnemyStateBypass.None && WasIn(EnemyStrategicState.RetreatValue) && state != EnemyStrategicState.RetreatValue &&
             !snapshot.HasReachedRetreatPoint && snapshot.OwnShipCount > 0 && !snapshot.MustSpend &&
             !snapshot.JoinsAllyAssault && StateHeldSeconds < MAX_RETREAT_LATCH_SECONDS;
 
         private bool IsSwitchHeld(EnemyStrategicState state, EnemyStrategicSnapshot snapshot, float lastStateScore,
             float now) =>
-            _hasLastState && state != _lastState && Bypass == "none" && !float.IsNaN(now) &&
+            _hasLastState && state != _lastState && Bypass == EnemyStateBypass.None && !float.IsNaN(now) &&
             StateHeldSeconds < MinStateSeconds(snapshot) && IsLastStateStillValid(state, snapshot, lastStateScore);
 
         private float MinStateSeconds(EnemyStrategicSnapshot snapshot) =>

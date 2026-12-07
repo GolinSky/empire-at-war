@@ -38,7 +38,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly IVisionService _vision;
         // P3: armada ids whose last known center was seen empty; skipped by the out-of-vision hunt until resighted.
         private readonly HashSet<int> _emptyFleetIds = new HashSet<int>();
-        private string _lastHuntMemory = "";
+        private EnemyHuntMemoryOutcome? _lastHuntMemory;
         private readonly IEntityLocator _entityLocator;
         private readonly EnemyGroupForces _group;
         private readonly EnemyRouteSafety _routeSafety;
@@ -118,7 +118,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             const float KEEP_RADIUS_SQUARED = EnemyStrategicContextBuilder.FIGHT_RATING_RADIUS *
                 EnemyStrategicContextBuilder.FIGHT_RATING_RADIUS;
             // Telemetry: why the previous pick was not kept (domain=local rows).
-            string previousDrop = LocalThreat == null ? "none" : "removed";
+            EnemyTargetDropCause previousDrop = LocalThreat == null ? EnemyTargetDropCause.None : EnemyTargetDropCause.Removed;
             bool insideHostileBase = IsNearHostileBase(origin);
             PrepareLocalPriority(origin, now);
             _focusCandidates.Clear();
@@ -138,7 +138,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 {
                     if (isPrevious)
                     {
-                        previousDrop = "nearBase";
+                        previousDrop = EnemyTargetDropCause.NearBase;
                     }
 
                     continue;
@@ -160,8 +160,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                 {
                     if (isPrevious)
                     {
-                        previousDrop = entity == null || entity.Status.IsDestroyed || !entity.Status.HasUnits ? "destroyed" :
-                            entity.IsCloaked() ? "cloaked" : "notVisible";
+                        previousDrop = entity == null || entity.Status.IsDestroyed || !entity.Status.HasUnits
+                            ? EnemyTargetDropCause.Destroyed
+                            : entity.IsCloaked() ? EnemyTargetDropCause.Cloaked : EnemyTargetDropCause.NotVisible;
                     }
 
                     continue;
@@ -169,10 +170,11 @@ namespace EmpireAtWar.Battle.EnemyAi
 
                 if (ReferenceEquals(entity, LocalThreat))
                 {
-                    previousDrop = distance > KEEP_RADIUS_SQUARED ? "outOfFight" :
-                        _intel.GetConfidence(sighting, now) <= 0f ? "noIntel" :
-                        _routeSafety.AvoidsIonFight(ToVector(sighting.Position), ShieldShare(sighting)) ? "ionStorm" : null;
-                    keepsPrevious = previousDrop == null;
+                    previousDrop = distance > KEEP_RADIUS_SQUARED ? EnemyTargetDropCause.OutOfFight :
+                        _intel.GetConfidence(sighting, now) <= 0f ? EnemyTargetDropCause.NoIntel :
+                        _routeSafety.AvoidsIonFight(ToVector(sighting.Position), ShieldShare(sighting))
+                            ? EnemyTargetDropCause.IonStorm : EnemyTargetDropCause.Kept;
+                    keepsPrevious = previousDrop == EnemyTargetDropCause.Kept;
                     previousIsShip = isShip;
                 }
 
@@ -201,7 +203,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             IEntity picked = keepsPrevious && (previousIsShip || !closestIsShip || squadronHeld) ? LocalThreat : closest;
             if (keepsPrevious && picked != LocalThreat)
             {
-                previousDrop = "shipOverSquadron";
+                previousDrop = EnemyTargetDropCause.ShipOverSquadron;
             }
 
             _focusCandidates.Sort((left, right) => left.Score.CompareTo(right.Score));
@@ -225,7 +227,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         // Spectator battle 20261205_182225: strike targets still switched early (59–285 per AI) as whole groups; the
         // per-ship rows cannot tell a target that left vision from a better pick. One objectiveSwitch domain=local row
         // per change of the group's local target, with why the old one was dropped.
-        private void RecordLocalSwitch(IEntity picked, string previousDrop, float now)
+        private void RecordLocalSwitch(IEntity picked, EnemyTargetDropCause previousDrop, float now)
         {
             long pickedId = picked == null ? 0L : picked.Id;
             if (pickedId == _localSwitchId)
@@ -236,7 +238,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (_localSwitchId != 0L || pickedId != 0L)
             {
                 EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "objectiveSwitch", FormattableString.Invariant(
-                    $"group={_group.GroupId}; domain=local; fromId={(_localSwitchId == 0L ? "none" : _localSwitchId.ToString(CultureInfo.InvariantCulture))}; toId={(pickedId == 0L ? "none" : pickedId.ToString(CultureInfo.InvariantCulture))}; fromScore=na; toScore=na; margin=na; heldSeconds={now - _localSwitchAt:F1}; cause={(previousDrop == "none" ? "new" : previousDrop == null ? "overridden" : "invalid:" + previousDrop)}"));
+                    $"group={_group.GroupId}; domain=local; fromId={(_localSwitchId == 0L ? "none" : _localSwitchId.ToString(CultureInfo.InvariantCulture))}; toId={(pickedId == 0L ? "none" : pickedId.ToString(CultureInfo.InvariantCulture))}; fromScore=na; toScore=na; margin=na; heldSeconds={now - _localSwitchAt:F1}; cause={(previousDrop == EnemyTargetDropCause.None ? "new" : previousDrop == EnemyTargetDropCause.Kept ? "overridden" : "invalid:" + EnemyTargetDropCauseLabels.ToLabel(previousDrop))}"));
             }
 
             _localSwitchId = pickedId;
@@ -248,7 +250,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             IEntity weakest = null;
             float durability = float.PositiveInfinity;
             float previousDurability = 0f;
-            string previousInvalid = _lastStandShip == null ? "none" : "removed";
+            EnemyTargetDropCause previousInvalid = _lastStandShip == null ? EnemyTargetDropCause.None : EnemyTargetDropCause.Removed;
             foreach (HostileSighting sighting in _intel.Sightings)
             {
                 if (!sighting.UnitTypeId.IsShip || !_playerRoster.IsHostile(_owner.Id, sighting.Owner) ||
@@ -270,7 +272,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
                 if (ReferenceEquals(entity, _lastStandShip))
                 {
-                    previousInvalid = null;
+                    previousInvalid = EnemyTargetDropCause.Kept;
                     previousDurability = remaining;
                 }
                 if (remaining >= durability)
@@ -323,7 +325,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool closestIsMine = false;
             float closestDistance = float.MaxValue;
             float previousDistance = 0f;
-            string previousInvalid = RaidTarget == null ? "none" : "removed";
+            EnemyTargetDropCause previousInvalid = RaidTarget == null ? EnemyTargetDropCause.None : EnemyTargetDropCause.Removed;
             IReadOnlyList<AiWorldSnapshot.Entry> raidStructures = _worldSnapshot.RaidStructures;
             for (int i = 0; i < raidStructures.Count; i++)
             {
@@ -333,7 +335,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 {
                     if (isPrevious)
                     {
-                        previousInvalid = entry.Entity.Status.IsDestroyed ? "destroyed" : "notHostile";
+                        previousInvalid = entry.Entity.Status.IsDestroyed
+                            ? EnemyTargetDropCause.Destroyed : EnemyTargetDropCause.NotHostile;
                     }
 
                     continue;
@@ -348,7 +351,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     {
                         if (isPrevious)
                         {
-                            previousInvalid = "notVisible";
+                            previousInvalid = EnemyTargetDropCause.NotVisible;
                         }
 
                         continue;
@@ -359,7 +362,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 {
                     if (isPrevious)
                     {
-                        previousInvalid = "nearBase";
+                        previousInvalid = EnemyTargetDropCause.NearBase;
                     }
 
                     continue;
@@ -368,7 +371,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 {
                     if (isPrevious)
                     {
-                        previousInvalid = "defended";
+                        previousInvalid = EnemyTargetDropCause.Defended;
                     }
 
                     continue;
@@ -383,7 +386,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (isPrevious)
                 {
                     // Structures rely on nothing the storm takes but shields: share 0 counts them as shieldless.
-                    previousInvalid = _routeSafety.AvoidsIonFight(position, 0f) ? "ionStorm" : null;
+                    previousInvalid = _routeSafety.AvoidsIonFight(position, 0f)
+                        ? EnemyTargetDropCause.IonStorm : EnemyTargetDropCause.Kept;
                     previousDistance = distance;
                 }
                 if (closest != null && (closestIsMine && !isMine ||
@@ -398,9 +402,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             // P1 (2026-12-05): through EnemyTargetCommitment; a mining target still replaces any other raid at once.
-            if (previousInvalid == null && closestIsMine && !RaidTarget.TryGetFacade(out IMiningFacilityFacade _))
+            if (previousInvalid == EnemyTargetDropCause.Kept && closestIsMine &&
+                !RaidTarget.TryGetFacade(out IMiningFacilityFacade _))
             {
-                previousInvalid = "mineAvailable";
+                previousInvalid = EnemyTargetDropCause.MineAvailable;
             }
 
             return Commit("raid", _raidCommitment, closest, closestDistance, RaidTarget, previousDistance,
@@ -411,22 +416,24 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// Picks between <paramref name="current"/> and <paramref name="candidate"/> by <paramref name="commitment"/>
         /// and records an <c>objectiveSwitch</c> row when the pick changes (P0/P1, 2026-12-05). Costs are squared
         /// distances (smaller is better); <see cref="EnemyTargetCommitment"/> takes utilities, so they are negated.
-        /// <paramref name="currentInvalid"/> is null while <paramref name="current"/> may be kept.
+        /// <paramref name="currentInvalid"/> is <see cref="EnemyTargetDropCause.Kept"/> while <paramref name="current"/> may be kept.
         /// </summary>
         private IEntity Commit(string domain, EnemyTargetCommitment commitment, IEntity candidate,
-            float candidateCost, IEntity current, float currentCost, string currentInvalid, float now)
+            float candidateCost, IEntity current, float currentCost, EnemyTargetDropCause currentInvalid, float now)
         {
+            bool currentValid = currentInvalid == EnemyTargetDropCause.Kept;
             string currentId = current == null ? null : current.Id.ToString(CultureInfo.InvariantCulture);
             string selected = commitment.Select(
                 candidate == null ? null : candidate.Id.ToString(CultureInfo.InvariantCulture), -candidateCost,
-                currentId, current == null ? 0f : -currentCost, currentInvalid == null, now, currentInvalid ?? "none");
+                currentId, current == null ? 0f : -currentCost, currentValid, now,
+                EnemyTargetDropCauseLabels.ToLabel(currentInvalid));
             if (commitment.Changed)
             {
                 EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "objectiveSwitch", FormattableString.Invariant(
                     $"group={_group.GroupId}; domain={domain}; fromId={commitment.LastFromId ?? "none"}; toId={selected ?? "none"}; fromScore={commitment.LastFromScore:F3}; toScore={commitment.LastToScore:F3}; margin={EnemyTargetCommitment.SWITCH_MARGIN:F2}; heldSeconds={commitment.LastHeldSeconds:F1}; cause={commitment.LastCause}"));
             }
             // An invalid current target with the same id (a replaced entity) still yields the live candidate.
-            return currentInvalid == null && selected == currentId ? current : candidate;
+            return currentValid && selected == currentId ? current : candidate;
         }
 
         /// <summary>
@@ -444,8 +451,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 // Not FindClosestKnownShip: this read from home must not move the hunt commitment.
                 IEntity closestShip = ScanKnownShips(home, BattleClock.CurrentElapsed, out _, out _,
-                    out string fleetTargetInvalid);
-                if (fleetTargetInvalid == null)
+                    out EnemyTargetDropCause fleetTargetInvalid);
+                if (fleetTargetInvalid == EnemyTargetDropCause.Kept)
                 {
                     closestShip = FleetTarget;
                 }
@@ -476,14 +483,15 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal IEntity FindClosestKnownShip(Vector3 origin, float now)
         {
             IEntity closest = ScanKnownShips(origin, now, out float closestCost, out float previousCost,
-                out string previousInvalid);
+                out EnemyTargetDropCause previousInvalid);
             // P3 (review 2026-12-06): a hunted ship of the largest known fleet that left vision is followed to the
             // fleet's last known center (HuntPoint), not swapped for another visible ship (invalid:notVisible
             // 192 / 47 / 181 times; the memory hunt ran once in three battles).
-            if (previousInvalid == "notVisible" && FleetTarget != null && IsInRememberedFleet(FleetTarget, now))
+            if (previousInvalid == EnemyTargetDropCause.NotVisible && FleetTarget != null &&
+                IsInRememberedFleet(FleetTarget, now))
             {
                 closest = null;
-                RecordHuntMemory("targetLeftVision", now);
+                RecordHuntMemory(EnemyHuntMemoryOutcome.TargetLeftVision, now);
             }
             return Commit("hunt", _huntCommitment, closest, closestCost, FleetTarget, previousCost, previousInvalid, now);
         }
@@ -508,7 +516,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>One <c>huntMemory</c> row per change of the out-of-vision hunt's outcome (go or why not).</summary>
-        internal void RecordHuntMemory(string outcome, float now)
+        internal void RecordHuntMemory(EnemyHuntMemoryOutcome outcome, float now)
         {
             if (outcome == _lastHuntMemory)
             {
@@ -516,23 +524,23 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             _lastHuntMemory = outcome;
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "huntMemory",
-                FormattableString.Invariant($"group={_group.GroupId}; outcome={outcome}; battleTime={now:F1}"));
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "huntMemory", FormattableString.Invariant(
+                $"group={_group.GroupId}; outcome={EnemyHuntMemoryOutcomeLabels.ToLabel(outcome)}; battleTime={now:F1}"));
         }
 
         /// <summary>
         /// The nearest visible, uncloaked known ship by <see cref="GetTargetScore"/> (a cost: smaller is nearer).
-        /// <paramref name="previousInvalid"/> is null while <see cref="FleetTarget"/> is visible and ion-safe,
+        /// <paramref name="previousInvalid"/> is <see cref="EnemyTargetDropCause.Kept"/> while <see cref="FleetTarget"/> is visible and ion-safe,
         /// else why it is not.
         /// </summary>
         private IEntity ScanKnownShips(Vector3 origin, float now, out float closestCost, out float previousCost,
-            out string previousInvalid)
+            out EnemyTargetDropCause previousInvalid)
         {
             _teamPicture.EnsureRefreshed(now);
             IEntity closest = null;
             closestCost = float.MaxValue;
             previousCost = 0f;
-            previousInvalid = FleetTarget == null ? "none" : null;
+            previousInvalid = FleetTarget == null ? EnemyTargetDropCause.None : EnemyTargetDropCause.Kept;
             bool previousSeen = false;
             foreach (HostileSighting sighting in _intel.Sightings)
             {
@@ -544,16 +552,19 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
 
                 bool isPrevious = ReferenceEquals(entity, FleetTarget);
-                string invalid = entity.Status.IsDestroyed || !entity.Status.HasUnits ? "destroyed" :
-                    entity.IsCloaked() ? "cloaked" : !_vision.IsVisible(_owner.Id, entity) ? "notVisible" : null;
+                EnemyTargetDropCause invalid = entity.Status.IsDestroyed || !entity.Status.HasUnits
+                    ? EnemyTargetDropCause.Destroyed
+                    : entity.IsCloaked() ? EnemyTargetDropCause.Cloaked
+                    : !_vision.IsVisible(_owner.Id, entity) ? EnemyTargetDropCause.NotVisible : EnemyTargetDropCause.Kept;
                 Vector3 position = ToVector(sighting.Position);
                 if (isPrevious)
                 {
                     previousSeen = true;
-                    previousInvalid = invalid ??
-                        (_routeSafety.AvoidsIonFight(position, ShieldShare(sighting)) ? "ionStorm" : null);
+                    previousInvalid = invalid != EnemyTargetDropCause.Kept ? invalid
+                        : _routeSafety.AvoidsIonFight(position, ShieldShare(sighting)) ? EnemyTargetDropCause.IonStorm
+                        : EnemyTargetDropCause.Kept;
                 }
-                if (invalid != null)
+                if (invalid != EnemyTargetDropCause.Kept)
                 {
                     continue;
                 }
@@ -574,7 +585,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (FleetTarget != null && !previousSeen)
             {
                 previousInvalid = _entityLocator.TryGetEntity(FleetTarget.Id, out IEntity live) &&
-                    ReferenceEquals(live, FleetTarget) ? "noIntel" : "removed";
+                    ReferenceEquals(live, FleetTarget) ? EnemyTargetDropCause.NoIntel : EnemyTargetDropCause.Removed;
             }
 
             return closest;
@@ -619,7 +630,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             IEntity best = null;
             float bestDistance = float.PositiveInfinity;
             float previousDistance = 0f;
-            string previousInvalid = _assaultShip == null ? "none" : "removed";
+            EnemyTargetDropCause previousInvalid = _assaultShip == null ? EnemyTargetDropCause.None : EnemyTargetDropCause.Removed;
             foreach (HostileSighting sighting in _intel.Sightings)
             {
                 Vector3 position = ToVector(sighting.Position);
@@ -636,7 +647,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 float distance = EnemyZoneGeometry.PlanarDistance(origin, position) / (weight * weight);
                 if (ReferenceEquals(entity, _assaultShip))
                 {
-                    previousInvalid = null;
+                    previousInvalid = EnemyTargetDropCause.Kept;
                     previousDistance = distance;
                 }
                 if (distance >= bestDistance)

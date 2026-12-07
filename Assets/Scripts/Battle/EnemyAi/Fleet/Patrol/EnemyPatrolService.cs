@@ -68,7 +68,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 {
                     Memory.Register($"sector:{x},{z}", new FormationPoint(
                         Mathf.Lerp(min.x, max.x, (x + 0.5f) / SECTOR_COUNT),
-                        Mathf.Lerp(min.y, max.y, (z + 0.5f) / SECTOR_COUNT)), "sector", 1f);
+                        Mathf.Lerp(min.y, max.y, (z + 0.5f) / SECTOR_COUNT)), EnemyPatrolPointKind.Sector, 1f);
                 }
             }
 
@@ -77,7 +77,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 var zone = _zones.Zones[i];
                 if (zone.IsCapturable)
                 {
-                    Memory.Register($"relay:{i}", ToPoint(zone.Center), "relay", 3f);
+                    Memory.Register($"relay:{i}", ToPoint(zone.Center), EnemyPatrolPointKind.Relay, 3f);
                 }
             }
             int siteIndex = 0;
@@ -86,8 +86,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                 foreach (ICaptureSite site in directory.Sites)
                 {
                     bool alliedMine = site.Kind == CaptureSiteKind.Mining && _players.IsAllied(_owner.Id, site.Owner);
-                    Memory.Register($"site:{siteIndex++}", ToPoint(site.Center), alliedMine ? "alliedMine" :
-                        site.Kind == CaptureSiteKind.Mining ? "mine" : "satellite", alliedMine ? 5f : 3f);
+                    Memory.Register($"site:{siteIndex++}", ToPoint(site.Center), alliedMine ? EnemyPatrolPointKind.AlliedMine :
+                        site.Kind == CaptureSiteKind.Mining ? EnemyPatrolPointKind.Mine : EnemyPatrolPointKind.Satellite,
+                        alliedMine ? 5f : 3f);
                 }
             }
             _liveIntel.Clear();
@@ -104,7 +105,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _liveIntel.Add(id);
                 if (_vision.IsVisible(_owner.Id, entry.Entity) || entry.IsPlayerBase)
                 {
-                    Memory.Register(id, ToPoint(entry.Position), "hostileStructure", 2f);
+                    Memory.Register(id, ToPoint(entry.Position), EnemyPatrolPointKind.HostileStructure, 2f);
                 }
             }
             foreach (HostileSighting sighting in _intel.Sightings)
@@ -117,7 +118,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 bool structure = _entities.TryGetEntity(sighting.EntityId, out IEntity entity) &&
                     entity.Status.ShipClass == ShipClass.Structure;
                 EnemyPatrolPoint point = Memory.Register($"intel:{sighting.EntityId}", sighting.Position,
-                    structure ? "hostileStructure" : "intel", structure ? 2f : 1f);
+                    structure ? EnemyPatrolPointKind.HostileStructure : EnemyPatrolPointKind.Intel, structure ? 2f : 1f);
                 _liveIntel.Add(point.Id);
                 if (sighting.SeenAt > point.LastSeenTime)
                 {
@@ -231,7 +232,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             target = ToVector(chosen.Position);
             if (commitment.Changed)
             {
-                Log("patrolTarget", $"unit={unit};target={chosen.Id};poiKind={chosen.Kind};staleness={chosen.Staleness(now):F1};value={chosen.Value:F1};travel={chosen.Travel(start):F1};score={chosen.Score(start, now):F3};runnerUp={runnerUp:F3}");
+                Log("patrolTarget", $"unit={unit};target={chosen.Id};poiKind={EnemyPatrolPointKindLabels.ToLabel(chosen.Kind)};staleness={chosen.Staleness(now):F1};value={chosen.Value:F1};travel={chosen.Travel(start):F1};score={chosen.Score(start, now):F3};runnerUp={runnerUp:F3}");
             }
 
             return true;

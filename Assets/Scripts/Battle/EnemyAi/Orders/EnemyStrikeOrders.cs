@@ -34,8 +34,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly List<IShipEntity> _keptTargetShips = new List<IShipEntity>();
         private readonly List<IShipEntity> _focusPool = new List<IShipEntity>();
         private readonly List<IEntity> _focusReceivers = new List<IEntity>();
-        private readonly Dictionary<string, (List<IEntity> Receivers, List<Vector3> Offsets)> _retargetReceivers =
-            new Dictionary<string, (List<IEntity>, List<Vector3>)>();
+        private readonly Dictionary<EnemyRetargetReason, (List<IEntity> Receivers, List<Vector3> Offsets)>
+            _retargetReceivers = new Dictionary<EnemyRetargetReason, (List<IEntity>, List<Vector3>)>();
         // Hit-and-run strike ships keep their own battle slots, so a state strike on another target does not re-slot them.
         private readonly BattleSlots _cycleSlots = new BattleSlots();
         private readonly HashSet<IShipEntity> _cycleShips = new HashSet<IShipEntity>();
@@ -390,8 +390,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
 
                 _memory.StrikeTargets[ship] = target;
-                string reason = GetRetargetReason(attacking ? previous : null, target, keepTargets);
-                NoteSentTarget(ship, target, reason == "outOfReach");
+                EnemyRetargetReason reason = GetRetargetReason(attacking ? previous : null, target, keepTargets);
+                NoteSentTarget(ship, target, reason == EnemyRetargetReason.OutOfReach);
                 if (!_retargetReceivers.TryGetValue(reason, out var group))
                 {
                     _retargetReceivers[reason] = group = (new List<IEntity>(), new List<Vector3>());
@@ -401,9 +401,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 group.Offsets.Add(offsets[i]);
             }
             // One order per reason, so each ai_orders row says why the ship changed target (W20).
-            foreach (KeyValuePair<string, (List<IEntity> Receivers, List<Vector3> Offsets)> group in _retargetReceivers)
+            foreach (KeyValuePair<EnemyRetargetReason, (List<IEntity> Receivers, List<Vector3> Offsets)> group in
+                     _retargetReceivers)
             {
-                using (ShipOrderTelemetry.Detail(path + "retarget=" + group.Key))
+                using (ShipOrderTelemetry.Detail(path + "retarget=" + EnemyRetargetReasonLabels.ToLabel(group.Key)))
                 {
                     _unitOrderService.IssueAttack(group.Value.Receivers, target, group.Value.Offsets);
                 }
@@ -687,29 +688,29 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// dead | cloaked | outOfReach (the kept target was dropped), slot (same target, new formation), new (no target
         /// before, or the state does not keep targets).
         /// </summary>
-        private static string GetRetargetReason(IEntity previous, IEntity target, bool keepTargets)
+        private static EnemyRetargetReason GetRetargetReason(IEntity previous, IEntity target, bool keepTargets)
         {
             if (previous == null)
             {
-                return "new";
+                return EnemyRetargetReason.New;
             }
 
             if (previous == target)
             {
-                return "slot";
+                return EnemyRetargetReason.Slot;
             }
 
             if (previous.Status.IsDestroyed)
             {
-                return "dead";
+                return EnemyRetargetReason.Dead;
             }
 
             if (previous.IsCloaked())
             {
-                return "cloaked";
+                return EnemyRetargetReason.Cloaked;
             }
 
-            return keepTargets ? "outOfReach" : "new";
+            return keepTargets ? EnemyRetargetReason.OutOfReach : EnemyRetargetReason.New;
         }
 
 

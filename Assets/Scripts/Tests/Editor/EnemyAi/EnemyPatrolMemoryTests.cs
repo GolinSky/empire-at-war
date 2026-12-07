@@ -28,10 +28,10 @@ namespace EmpireAtWar.Tests.Editor
             var patrol = new EnemyPatrolService(registry, owner, null, null, Array.Empty<ICaptureSiteDirectory>(),
                 new VisionService(roster, true, () => 0f), new OpenAreas(), entities, roster, new AiWorldSnapshot(entities));
             patrol.Memory.NextSampleTime = float.PositiveInfinity;
-            patrol.Memory.Register("stalled", new FormationPoint(10f, 0f), "sector", 1f);
+            patrol.Memory.Register("stalled", new FormationPoint(10f, 0f), EnemyPatrolPointKind.Sector, 1f);
             if (hasAlternative)
             {
-                patrol.Memory.Register("other", new FormationPoint(100f, 0f), "sector", 1f);
+                patrol.Memory.Register("other", new FormationPoint(100f, 0f), EnemyPatrolPointKind.Sector, 1f);
             }
 
             Assert.That(patrol.TryGetTarget("unit", Vector3.zero, _ => true, out var first), Is.True);
@@ -57,8 +57,8 @@ namespace EmpireAtWar.Tests.Editor
         public void UnseenSectorBeatsRecentlyObservedSectorAtEqualDistance()
         {
             var memory = new EnemyPatrolMemory();
-            memory.Register("seen", new FormationPoint(10f, 0f), "sector", 1f);
-            memory.Register("unseen", new FormationPoint(-10f, 0f), "sector", 1f);
+            memory.Register("seen", new FormationPoint(10f, 0f), EnemyPatrolPointKind.Sector, 1f);
+            memory.Register("unseen", new FormationPoint(-10f, 0f), EnemyPatrolPointKind.Sector, 1f);
             memory.Observe("seen", 29f);
 
             Assert.That(memory.Select(default, 30f, _ => true, out _).Id, Is.EqualTo("unseen"));
@@ -68,8 +68,8 @@ namespace EmpireAtWar.Tests.Editor
         public void AlliedMineReturnsToTopAfterItBecomesStale()
         {
             var memory = new EnemyPatrolMemory();
-            memory.Register("mine", new FormationPoint(10f, 0f), "alliedMine", 5f);
-            memory.Register("sector", new FormationPoint(-10f, 0f), "sector", 1f);
+            memory.Register("mine", new FormationPoint(10f, 0f), EnemyPatrolPointKind.AlliedMine, 5f);
+            memory.Register("sector", new FormationPoint(-10f, 0f), EnemyPatrolPointKind.Sector, 1f);
             memory.Observe("mine", 30f);
             Assert.That(memory.Select(default, 30f, _ => true, out _).Id, Is.EqualTo("sector"));
 
@@ -81,9 +81,9 @@ namespace EmpireAtWar.Tests.Editor
         public void BlockedOrUnsafePointsAreExcludedEvenWhenMoreValuable()
         {
             var memory = new EnemyPatrolMemory();
-            memory.Register("blocked", new FormationPoint(1f, 0f), "alliedMine", 5f);
-            memory.Register("unsafe", new FormationPoint(2f, 0f), "mine", 3f);
-            memory.Register("safe", new FormationPoint(20f, 0f), "sector", 1f);
+            memory.Register("blocked", new FormationPoint(1f, 0f), EnemyPatrolPointKind.AlliedMine, 5f);
+            memory.Register("unsafe", new FormationPoint(2f, 0f), EnemyPatrolPointKind.Mine, 3f);
+            memory.Register("safe", new FormationPoint(20f, 0f), EnemyPatrolPointKind.Sector, 1f);
 
             Assert.That(memory.Select(default, 100f, point => point.Id == "safe", out _).Id, Is.EqualTo("safe"));
         }
@@ -92,8 +92,8 @@ namespace EmpireAtWar.Tests.Editor
         public void StalePatrolAndIntelUseTheSameScore()
         {
             var memory = new EnemyPatrolMemory();
-            memory.Register("sector", new FormationPoint(10f, 0f), "sector", 1f);
-            memory.Register("intel", new FormationPoint(-10f, 0f), "intel", 1f);
+            memory.Register("sector", new FormationPoint(10f, 0f), EnemyPatrolPointKind.Sector, 1f);
+            memory.Register("intel", new FormationPoint(-10f, 0f), EnemyPatrolPointKind.Intel, 1f);
             memory.Observe("intel", 90f);
             Assert.That(memory.Select(default, 100f, _ => true, out _).Id, Is.EqualTo("sector"));
 
@@ -105,9 +105,9 @@ namespace EmpireAtWar.Tests.Editor
         public void RefreshingPointMetadataPreservesVisitTimeAndExpiredIntelCanBeRemoved()
         {
             var memory = new EnemyPatrolMemory();
-            memory.Register("intel:1", default, "intel", 1f);
+            memory.Register("intel:1", default, EnemyPatrolPointKind.Intel, 1f);
             memory.Observe("intel:1", 12f);
-            var point = memory.Register("intel:1", new FormationPoint(5f, 4f), "hostileStructure", 2f);
+            var point = memory.Register("intel:1", new FormationPoint(5f, 4f), EnemyPatrolPointKind.HostileStructure, 2f);
             Assert.That(point.LastSeenTime, Is.EqualTo(12f));
             memory.Remove("intel:1");
             Assert.That(memory.Entries, Is.Empty);
@@ -117,10 +117,10 @@ namespace EmpireAtWar.Tests.Editor
         public void SelectReturnsBestEligibleAndStopsCheckingAfterRunnerUp()
         {
             var memory = new EnemyPatrolMemory();
-            memory.Register("far", new FormationPoint(400f, 0f), "sector", 1f);
-            memory.Register("nearest", new FormationPoint(10f, 0f), "sector", 1f);
-            memory.Register("near", new FormationPoint(100f, 0f), "sector", 1f);
-            memory.Register("mid", new FormationPoint(200f, 0f), "sector", 1f);
+            memory.Register("far", new FormationPoint(400f, 0f), EnemyPatrolPointKind.Sector, 1f);
+            memory.Register("nearest", new FormationPoint(10f, 0f), EnemyPatrolPointKind.Sector, 1f);
+            memory.Register("near", new FormationPoint(100f, 0f), EnemyPatrolPointKind.Sector, 1f);
+            memory.Register("mid", new FormationPoint(200f, 0f), EnemyPatrolPointKind.Sector, 1f);
             var checkedIds = new List<string>();
 
             EnemyPatrolPoint best = memory.Select(default, 0f, point =>

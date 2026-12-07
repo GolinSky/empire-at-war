@@ -121,7 +121,7 @@ namespace EmpireAtWar.Tests.Editor
             model.Evaluate(Snapshot(0.1f), now: 0f);
             Assert.That(model.Evaluate(Snapshot(0.1f, ships: 0), now: 1f).State,
                 Is.EqualTo(EnemyStrategicState.RebuildFleet));
-            Assert.That(model.Bypass, Is.EqualTo("noShips"));
+            Assert.That(model.Bypass, Is.EqualTo(EnemyStateBypass.NoShips));
         }
 
         [Test]

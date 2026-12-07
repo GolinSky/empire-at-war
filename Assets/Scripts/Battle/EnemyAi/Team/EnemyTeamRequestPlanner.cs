@@ -247,7 +247,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             float bestValue = float.PositiveInfinity;
             HostileArmada current = null;
             float currentValue = 0f;
-            string currentInvalid = _armadaId == 0 ? "none" : "gone";
+            EnemyTargetDropCause currentInvalid = _armadaId == 0 ? EnemyTargetDropCause.None : EnemyTargetDropCause.Gone;
             bool canRespond = CanRespondToArmada(planned);
             if (canRespond)
             {
@@ -258,7 +258,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     {
                         if (isCurrent)
                         {
-                            currentInvalid = "noThreat";
+                            currentInvalid = EnemyTargetDropCause.NoThreat;
                         }
 
                         continue;
@@ -269,7 +269,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     {
                         if (isCurrent)
                         {
-                            currentInvalid = "blocked";
+                            currentInvalid = EnemyTargetDropCause.Blocked;
                         }
 
                         continue;
@@ -279,7 +279,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     {
                         current = candidate;
                         currentValue = value;
-                        currentInvalid = null;
+                        currentInvalid = EnemyTargetDropCause.Kept;
                     }
                     if (value >= bestValue)
                     {
@@ -297,7 +297,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             // N4: an armada that drops below the armada test for a moment keeps its answer for a short grace;
             // the answer switched on and off every few seconds and flipped ships between orders (2026-11-26).
             if (armada == null && canRespond && _armadaMarker != null &&
-                now - _armadaLastSeen < ARMADA_LOSS_GRACE_SECONDS && currentInvalid != "blocked")
+                now - _armadaLastSeen < ARMADA_LOSS_GRACE_SECONDS && currentInvalid != EnemyTargetDropCause.Blocked)
             {
                 reason = _armadaReason;
                 return _armadaMarker;
@@ -338,7 +338,8 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             Vector3 point = intercept || !armada.ThreatensAsset ? armada.Center : armada.AssetPosition;
             bool holds = !intercept && advantage >= profile.RetreatAdvantage;
-            string answer = intercept ? "intercept" : holds ? "hold" : "gather";
+            EnemyArmadaAnswerMode answer = intercept ? EnemyArmadaAnswerMode.Intercept
+                : holds ? EnemyArmadaAnswerMode.Hold : EnemyArmadaAnswerMode.Gather;
             // Each new point re-orders every ship: keep it while the armada moves less than one weapon range.
             if (_armadaMarker == null || _armadaMarker.Type != type ||
                 EnemyZoneGeometry.PlanarDistance(_armadaMarker.Point, point) > ARMADA_REPOINT_DISTANCE)
@@ -355,7 +356,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     : "Gather: an armada stronger than the team threatens its " + armada.AssetKind + "; hold under its platforms.";
             _armadaReason = reason;
             RecordArmadaResponse(FormattableString.Invariant(
-                $"response={answer};asset={armada.AssetKind};assetAt=({armada.AssetPosition.x:F0} {armada.AssetPosition.z:F0});armadaShips={armada.Ships};advantage={advantage:F2};mobile={mobile:F2}"));
+                $"response={EnemyArmadaAnswerModeLabels.ToLabel(answer)};asset={armada.AssetKind};assetAt=({armada.AssetPosition.x:F0} {armada.AssetPosition.z:F0});armadaShips={armada.Ships};advantage={advantage:F2};mobile={mobile:F2}"));
             return _armadaMarker;
         }
 
@@ -392,17 +393,18 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <see cref="EnemyTargetCommitment"/>. Ratings are costs (lower = more urgent). Null when neither is left.
         /// </summary>
         private HostileArmada SelectArmada(HostileArmada best, float bestValue, HostileArmada current, float currentValue,
-            string currentInvalid, float now)
+            EnemyTargetDropCause currentInvalid, float now)
         {
+            bool currentValid = currentInvalid == EnemyTargetDropCause.Kept;
             string selected = _armadaCommitment.Select(best == null ? null : best.Id.ToString(CultureInfo.InvariantCulture),
                 -bestValue, current == null ? null : current.Id.ToString(CultureInfo.InvariantCulture), -currentValue,
-                currentInvalid == null, now, currentInvalid ?? "none");
+                currentValid, now, EnemyTargetDropCauseLabels.ToLabel(currentInvalid));
             if (_armadaCommitment.Changed)
             {
                 _armadaPickCause = _armadaCommitment.LastCause;
             }
 
-            HostileArmada armada = currentInvalid == null && current != null &&
+            HostileArmada armada = currentValid && current != null &&
                 selected == current.Id.ToString(CultureInfo.InvariantCulture) ? current : best;
             _armadaId = armada == null ? 0 : armada.Id;
             return armada;
@@ -438,15 +440,17 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (_armadaId != 0)
             {
                 _armadaCommitment.Select(null, 0f, null, 0f, false, now);
-                RecordArmadaPick(0, Vector3.zero, "none", 0f, 0f, now);
+                RecordArmadaPick(0, Vector3.zero, EnemyArmadaAnswerMode.None, 0f, 0f, now);
             }
             _armadaId = 0;
             RecordArmadaResponse(response);
         }
 
         // P1b telemetry: one armadaPick row per change of armada or answer.
-        private void RecordArmadaPick(int armadaId, Vector3 point, string answer, float mobile, float advantage, float now)
+        private void RecordArmadaPick(int armadaId, Vector3 point, EnemyArmadaAnswerMode mode, float mobile,
+            float advantage, float now)
         {
+            string answer = EnemyArmadaAnswerModeLabels.ToLabel(mode);
             string key = FormattableString.Invariant($"{armadaId}/{answer}");
             if (key == _lastArmadaPick)
             {

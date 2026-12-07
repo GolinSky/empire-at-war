@@ -192,7 +192,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             foreach (EnemyPatrolPoint point in _registry.GetPatrol(_owner.Team).Entries)
             {
-                if (point.Kind != "hostileStructure")
+                if (point.Kind != EnemyPatrolPointKind.HostileStructure)
                 {
                     continue;
                 }
@@ -246,7 +246,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             foreach (EnemyPatrolPoint point in _registry.GetPatrol(_owner.Team).Entries)
             {
-                if (point.Kind == "hostileStructure")
+                if (point.Kind == EnemyPatrolPointKind.HostileStructure)
                 {
                     nearest = Mathf.Min(nearest, Distance(position, ToVector(point.Position)));
                 }

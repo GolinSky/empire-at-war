@@ -13,7 +13,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool IsRetreat => Marker.Type == TacticalMarkerType.Retreat;
         public bool IsIntercept => Marker.Type == TacticalMarkerType.Attack;
 
-        public string AnswerLabel => IsAllyDefense ? "allyDefense" : IsIntercept ? "intercept" : "hold";
+        public EnemyTeamAnswerKind AnswerKind => IsAllyDefense ? EnemyTeamAnswerKind.AllyDefense :
+            IsIntercept ? EnemyTeamAnswerKind.Intercept : EnemyTeamAnswerKind.Hold;
 
         public EnemyTeamRequest(TacticalMarker marker, string reason, IEntity target, bool isAllyDefense)
         {

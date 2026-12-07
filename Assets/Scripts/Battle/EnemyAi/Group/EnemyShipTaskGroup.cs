@@ -27,7 +27,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private float _nextOrderReportAt = float.NegativeInfinity;
         private int _reportedOrders;
         // The team request answered last cycle (shipLost telemetry): none, allyDefense, intercept or hold.
-        private string _answer = "none";
+        private EnemyTeamAnswerKind _answer = EnemyTeamAnswerKind.None;
         private EnemyGroupRole _role;
         /// <summary>Stable id of this group for its whole life, also across an empty cycle (W49, W57).</summary>
         public int Id => _groupId;
@@ -108,7 +108,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             TacticalMarker request = teamRequest == null ? null : teamRequest.Marker;
             string requestReason = teamRequest == null ? null : teamRequest.Reason;
             IsAnsweringTeam = teamRequest != null && teamRequest.Reason != null;
-            _answer = teamRequest == null ? "none" : teamRequest.AnswerLabel;
+            _answer = teamRequest == null ? EnemyTeamAnswerKind.None : teamRequest.AnswerKind;
             if (IsAnsweringTeam && teamRequest.IsAllyDefense)
             {
                 AllyDefenseRequester = request.Sender;
@@ -150,7 +150,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (!_hasDecision || Decision.State != next.State)
             {
                 ContextBuilder.RecordStabilityEvent("stateSwitch", System.FormattableString.Invariant(
-                    $"group={group}; from={(_hasDecision ? Decision.State.ToString() : "none")}; to={next.State}; localRaw={Context.Snapshot.LocalRaw:F3}; localSmoothed={Context.Snapshot.LocalAdvantage:F3}; heldSeconds={DecisionModel.StateHeldSeconds:F1}; bypass={DecisionModel.Bypass}; bestScore={DecisionModel.BestScore:F3}; runnerUp={DecisionModel.RunnerUpScore:F3}"));
+                    $"group={group}; from={(_hasDecision ? Decision.State.ToString() : "none")}; to={next.State}; localRaw={Context.Snapshot.LocalRaw:F3}; localSmoothed={Context.Snapshot.LocalAdvantage:F3}; heldSeconds={DecisionModel.StateHeldSeconds:F1}; bypass={EnemyStateBypassLabels.ToLabel(DecisionModel.Bypass)}; bestScore={DecisionModel.BestScore:F3}; runnerUp={DecisionModel.RunnerUpScore:F3}"));
             }
             else if (DecisionModel.SwitchHeld)
             {
@@ -364,7 +364,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach ((long id, UnitTypeId type) in fight.LostShips)
             {
                 ContextBuilder.RecordStabilityEvent("shipLost", System.FormattableString.Invariant(
-                    $"group={_groupId}; ship={id}; type={type}; state={(_hasDecision ? Decision.State.ToString() : "none")}; answer={_answer}; inFight={Context.Snapshot.HasLocalThreat}; localRaw={Context.Snapshot.LocalRaw:F3}; startRaw={fight.FightStartRaw:F3}"));
+                    $"group={_groupId}; ship={id}; type={type}; state={(_hasDecision ? Decision.State.ToString() : "none")}; answer={EnemyTeamAnswerKindLabels.ToLabel(_answer)}; inFight={Context.Snapshot.HasLocalThreat}; localRaw={Context.Snapshot.LocalRaw:F3}; startRaw={fight.FightStartRaw:F3}"));
             }
         }
 
@@ -379,8 +379,8 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>W48: under a last stand the fleet only defends the station, guards its gather point or fights locally.</summary>
         /// <summary>The decision pulls the group out of a fight it loses (disengage or a losing fight).</summary>
-        internal static bool IsPullingBack(EnemyStrategicState state, string bypass) =>
-            state == EnemyStrategicState.RetreatValue && bypass is "disengage" or "losingFight";
+        internal static bool IsPullingBack(EnemyStrategicState state, EnemyStateBypass bypass) =>
+            state == EnemyStrategicState.RetreatValue && bypass is EnemyStateBypass.Disengage or EnemyStateBypass.LosingFight;
 
         internal static bool IsLastStandState(EnemyStrategicState state) =>
             state is EnemyStrategicState.DefendBase or EnemyStrategicState.GuardSite or

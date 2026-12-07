@@ -1070,12 +1070,13 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 _rememberedFleetForce.Clear();
                 _rememberedFleetForce.AddShare(rememberedFleet.Strength, fleetConfidence);
-                string outcome = !(!securedCenter || canAssault || pressesAdvantage) ? "rejected:holdsCenter"
-                    : _targets.IsNearHostileBase(rememberedFleet.Center) ? "rejected:nearHostileBase"
+                EnemyHuntMemoryOutcome outcome = !(!securedCenter || canAssault || pressesAdvantage)
+                    ? EnemyHuntMemoryOutcome.HoldsCenter
+                    : _targets.IsNearHostileBase(rememberedFleet.Center) ? EnemyHuntMemoryOutcome.NearHostileBase
                     : ClampAdvantage(tradeCorrection * CombatMatchup.Advantage(_group.OwnForce, _rememberedFleetForce)) <
-                      profile.HuntAdvantage ? "rejected:outmatched" : "go";
+                      profile.HuntAdvantage ? EnemyHuntMemoryOutcome.Outmatched : EnemyHuntMemoryOutcome.Go;
                 _targets.RecordHuntMemory(outcome, now);
-                if (outcome == "go")
+                if (outcome == EnemyHuntMemoryOutcome.Go)
                 {
                     canHunt = true;
                     huntPoint = rememberedFleet.Center;

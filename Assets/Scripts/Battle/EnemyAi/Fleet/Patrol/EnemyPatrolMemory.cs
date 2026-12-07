@@ -14,7 +14,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         public float NextSampleTime { get; set; }
         public float NextCoverageTime { get; set; }
 
-        public EnemyPatrolPoint Register(string id, FormationPoint position, string kind, float value)
+        public EnemyPatrolPoint Register(string id, FormationPoint position, EnemyPatrolPointKind kind, float value)
         {
             if (!_points.TryGetValue(id, out EnemyPatrolPoint point))
             {
