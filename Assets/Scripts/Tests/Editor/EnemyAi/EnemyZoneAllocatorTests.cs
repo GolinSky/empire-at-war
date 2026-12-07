@@ -25,15 +25,17 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(allocator.GatherZone, Is.EqualTo(0));
         }
 
+        // Battle 20261207_125225: a won zone takes no leftover ship (27 piled on the center); it stays with the main force.
         [Test]
-        public void Allocate_ShipsBeyondTheNeededForceJoinItInsteadOfWaiting()
+        public void Allocate_ShipsBeyondAWinningForceStayWithTheMainForce()
         {
             EnemyZoneObjective zone = Zone("defended", defenders: 3);
             var allocator = new EnemyZoneAllocator();
 
             List<int> assignment = Allocate(allocator, new[] { zone }, ships: 5);
 
-            Assert.That(assignment, Is.All.EqualTo(0), "No ship waits in an idle reserve.");
+            Assert.That(assignment, Does.Contain(0), "The zone gets a winning force.");
+            Assert.That(assignment, Does.Contain(RESERVE), "Ships beyond the winning force stay with the main force.");
             Assert.That(allocator.GatherZone, Is.EqualTo(RESERVE));
         }
 

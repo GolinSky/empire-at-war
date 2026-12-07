@@ -1027,7 +1027,20 @@ namespace EmpireAtWar.Tests.Editor
                     limits.Adopt(GetUnitId<ShipUnitRequest>(ShipType.Munificent.ToString()), munificent.UnitCapacity);
                 }
 
-                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), limits.CurrentUnitCapacity);
+                // The reserve fleets are full too: the used capacity is exactly the purchase limit
+                // (MaxUnitCapacity × the main and reserve fleets), so no ship or wing fits.
+                const int FLEETS = 1 + EnemyPurchaseMath.RESERVE_FLEETS;
+                if (limits.CurrentUnitCapacity % FLEETS != 0)
+                {
+                    int gap = FLEETS - limits.CurrentUnitCapacity % FLEETS;
+                    KeyValuePair<SquadronType, FactionData> padding = factionModel.SquadronFactionData
+                        .FirstOrDefault(wing => wing.Value.UnitCapacity % FLEETS == gap % FLEETS);
+                    Assert.That(padding.Value, Is.Not.Null, "A wing whose capacity closes the gap to the limit.");
+                    limits.Adopt(UnitLimitKey.For<SquadronUnitRequest>(padding.Key.ToString()), padding.Value.UnitCapacity);
+                }
+                Assert.That(limits.CurrentUnitCapacity % FLEETS, Is.Zero);
+                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity),
+                    limits.CurrentUnitCapacity / FLEETS);
                 var purchases = new RecordingPurchaseProcessor { HasPlatformInProgress = true };
 
                 RunOneEvaluation(definition, factionModel, limits, reinforcementData, 1e7f, purchases,

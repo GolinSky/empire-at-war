@@ -1076,6 +1076,10 @@ namespace EmpireAtWar.Tests.Editor
                 locator.AddEntity(turbolaser);
                 locator.AddEntity(mine);
                 UnitCombatProfileCatalog catalog = PlatformCatalog();
+                // The raid force rates each wing by its type (FakeSquadron reports a Vulture).
+                ((Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
+                    .GetField("_profiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog))
+                    .Add(UnitTypeId.Squadron(SquadronType.Vulture), Rated(ShipClass.Fighter, 1000f, 100f));
                 var snapshot = new AiWorldSnapshot(locator);
                 var forces = new ForceCompositionBuilder(locator, catalog, snapshot);
                 var battleState = new ReplayNotifier<BattleState>(BattleState.Running);
@@ -1091,6 +1095,11 @@ namespace EmpireAtWar.Tests.Editor
                 Dictionary<ISquadronFacade, CommandedSquadron> tracked = commander.Assignments.Squadrons;
                 var bomber = new FakeSquadron(1, owner.Id);
                 var fighters = new[] { new FakeSquadron(2, owner.Id), new FakeSquadron(3, owner.Id) };
+                // The wings stand at full strength: the raid force rates each by its current hull.
+                foreach (FakeSquadron wing in fighters.Append(bomber))
+                {
+                    ((FakeHealthModel)wing.Status).Hull = 1000f;
+                }
                 locator.AddEntity(bomber);
                 tracked.Add(bomber, new CommandedSquadron(Rated(ShipClass.Bomber, 1000f, 100f), null));
                 foreach (FakeSquadron fighter in fighters)
@@ -1158,7 +1167,7 @@ namespace EmpireAtWar.Tests.Editor
             // The center is the only zone: every wing works it as group A.
             var zones = new ZoneSource(roster, 0, zoneCenter);
             var commander = new EnemySquadronCommander(Array.Empty<IEnemyCaptureObjectiveSource>(),
-                zones, locator, roster, forces, catalog, new ScoutPlacement(), intel,
+                zones, locator, roster, forces, catalog, new ScoutPlacement(scouts: false), intel,
                 owner, null, null, battleState, snapshot, new EnemyAiScheduler(battleState),
                 new VisionService(roster, false, () => 0f), UnlimitedFocusFireSlots.Instance);
             Dictionary<ISquadronFacade, CommandedSquadron> tracked = commander.Assignments.Squadrons;
@@ -1295,9 +1304,11 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class ScoutPlacement : IEnemyStructurePlacementService
         {
+            private readonly bool _scouts;
+            public ScoutPlacement(bool scouts = true) => _scouts = scouts;
             public bool IsRecovering => false;
             public bool TryGetPosition(out Vector3 position) { position = default; return false; }
-            public bool TryGetScoutTarget(out Vector3 position) { position = Vector3.left * 100f; return true; }
+            public bool TryGetScoutTarget(out Vector3 position) { position = Vector3.left * 100f; return _scouts; }
             public void RecordPlacement(string request, Vector3 position) { }
             public void RecordDeferred(string request, float refund) { }
             public void RecordStationBuilt(Vector3 position) { }
@@ -4223,7 +4234,7 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void Allocation_PoolFarTooWeakGathers_ReinforcedPoolAttacksTogether()
+        public void Allocation_PoolFarTooWeakGathers_ReinforcedPoolSendsTheWinningShip()
         {
             var (planner, _, _, weak, strong, _) = AllocationPlanner(defended: true);
             planner.Reconcile(new IShipEntity[] { weak });
@@ -4236,10 +4247,10 @@ namespace EmpireAtWar.Tests.Editor
             planner.Reconcile(reinforced);
             planner.Allocate(reinforced, new HashSet<string>(), stationPressure: false);
 
-            // W65: one defender left is not cleared (cleared = no armed hostile and the zone owned), so no ship is
-            // trimmed away: the strong ship beats the zone alone and the weak one joins the winning force.
-            Assert.That(planner.Groups.Single(group => group.IsCaptureDetachment).Ships,
-                Is.EquivalentTo(new[] { strong, weak }));
+            // The strong ship beats the zone alone; a won zone takes no leftover (battle 20261207_125225), so the weak
+            // ship stays with the main force.
+            Assert.That(planner.Groups.Single(group => group.IsCaptureDetachment).Ships, Is.EquivalentTo(new[] { strong }));
+            Assert.That(planner.Groups.Single(group => group.IsMainForce).Ships, Does.Contain(weak));
         }
 
         [Test]

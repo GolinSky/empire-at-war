@@ -232,7 +232,7 @@ namespace EmpireAtWar.Tests.Editor
                     enemyStructurePlacementService: new UnavailableStructurePlacement(),
                     productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
                     squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
-                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: null,
+                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                     secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
                 var request = new ShipUnitRequest(faction, ShipType.Venator);
                 var escort = new ShipUnitRequest(faction, ShipType.Recusant);
@@ -303,7 +303,7 @@ namespace EmpireAtWar.Tests.Editor
                     reinforcementData: data, enemyStructurePlacementService: new UnavailableStructurePlacement(),
                     productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
                     squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
-                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: null,
+                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                     secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
 
                 controller.Purchase(new ShipUnitRequest(faction, ShipType.Venator));
@@ -350,7 +350,7 @@ namespace EmpireAtWar.Tests.Editor
                     reinforcementData: data, enemyStructurePlacementService: new UnavailableStructurePlacement(),
                     productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
                     squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
-                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: null,
+                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                     secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
 
                 controller.Purchase(new ShipUnitRequest(faction, ShipType.Venator));
@@ -410,7 +410,7 @@ namespace EmpireAtWar.Tests.Editor
                     squadronLauncher: null,
                     squadronCommander: null,
                     owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
-                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: null,
+                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                     secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
 
                 controller.Initialize();
@@ -467,7 +467,7 @@ namespace EmpireAtWar.Tests.Editor
                     squadronLauncher: null,
                     squadronCommander: null,
                     owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
-                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: null,
+                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                     secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
                 ShipType[] types = (ShipType[])Enum.GetValues(typeof(ShipType));
                 for (int i = 0; i < PurchaseLimits.MAX_ACTIVE_PIPELINES; i++)
@@ -537,7 +537,7 @@ namespace EmpireAtWar.Tests.Editor
                     squadronLauncher: null,
                     squadronCommander: null,
                     owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
-                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: null,
+                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                     secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
                 ShipUnitRequest request =
                     new ShipUnitRequest(factionData, ShipType.Venator);
@@ -600,7 +600,7 @@ namespace EmpireAtWar.Tests.Editor
                     enemyStructurePlacementService: new UnavailableStructurePlacement(),
                     productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
                     squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
-                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: null,
+                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                     secondStation: new SecondStationLevelModel(), forwardAnchors: anchors, economyModel: null);
 
                 controller.Purchase(new ShipUnitRequest(faction, ShipType.Venator));
@@ -658,7 +658,7 @@ namespace EmpireAtWar.Tests.Editor
                     enemyStructurePlacementService: new UnavailableStructurePlacement(),
                     productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
                     squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
-                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: null,
+                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                     secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
                 var lost = new ShipUnitRequest(bigData, ShipType.Recusant);
                 controller.Purchase(lost);
@@ -722,7 +722,7 @@ namespace EmpireAtWar.Tests.Editor
                     enemyStructurePlacementService: new UnavailableStructurePlacement(),
                     productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
                     squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
-                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: null,
+                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                     secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
                 controller.Purchase(new ShipUnitRequest(fillData, ShipType.Recusant));
                 controller.Advance(1f);
@@ -773,7 +773,7 @@ namespace EmpireAtWar.Tests.Editor
                     enemyStructurePlacementService: new UnavailableStructurePlacement(),
                     productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
                     squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
-                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: null,
+                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                     secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
                 var blocked = new ShipUnitRequest(faction, ShipType.Venator);
                 controller.Purchase(blocked);
@@ -840,7 +840,7 @@ namespace EmpireAtWar.Tests.Editor
                     shipSpawnPoints: new BlockedShipSpawnPoints(), unitLimitModel: limits, reinforcementData: data,
                     enemyStructurePlacementService: new UnavailableStructurePlacement(),
                     productionAccess: access, squadronLauncher: null, squadronCommander: null,
-                    owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy), playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: null,
+                    owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy), playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                     secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
                 controller.Purchase(new ShipUnitRequest(faction, ShipType.Venator));
                 controller.Advance(10f);
@@ -895,7 +895,7 @@ namespace EmpireAtWar.Tests.Editor
                     squadronLauncher: null,
                     squadronCommander: null,
                     owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
-                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: null,
+                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                     secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
                 ResearchUnitRequest request =
                     new ResearchUnitRequest(tier.FactionData, ResearchType.IncreasedProduction, 1);
@@ -941,7 +941,7 @@ namespace EmpireAtWar.Tests.Editor
                 squadronLauncher: null,
                 squadronCommander: null,
                 owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
-                playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: null,
+                playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                     secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
 
             controller.Initialize();
@@ -976,7 +976,7 @@ namespace EmpireAtWar.Tests.Editor
                     enemyStructurePlacementService: placement,
                     productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
                     squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
-                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: null,
+                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                     secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
                 UnitRequest request = platform
                     ? new DefendPlatformUnitRequest(faction, DefendPlatformType.Xq6)
@@ -1026,7 +1026,7 @@ namespace EmpireAtWar.Tests.Editor
                     enemyStructurePlacementService: new UnavailableStructurePlacement(),
                     productionAccess: access, squadronLauncher: null,
                     squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
-                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: null,
+                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                     secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
                 var platform = new DefendPlatformUnitRequest(faction, DefendPlatformType.Xq6);
                 controller.Purchase(platform);
@@ -1063,7 +1063,7 @@ namespace EmpireAtWar.Tests.Editor
                     enemyStructurePlacementService: new UnavailableStructurePlacement(),
                     productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
                     squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
-                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: null,
+                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                     secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
 
                 for (int i = 0; i < faction.MaxCount; i++)
@@ -1176,7 +1176,7 @@ namespace EmpireAtWar.Tests.Editor
                     productionAccess: new OperationalProductionAccess(),
                     squadronLauncher: null, squadronCommander: null,
                     owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
-                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: null,
+                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                     secondStation: new SecondStationLevelModel(), forwardAnchors: anchors, economyModel: null);
 
                 controller.Purchase(new ShipUnitRequest(ship.Value, ship.Key));
@@ -1271,6 +1271,22 @@ namespace EmpireAtWar.Tests.Editor
             return catalog;
         }
 
+        /// <summary>Every ship type rates as a plain frigate: for tests where unit ratings play no part.</summary>
+        private static UnitCombatProfileCatalog FrigateCatalog()
+        {
+            var catalog = new UnitCombatProfileCatalog(null, null, null, null);
+            var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
+                .GetField("_profiles", PRIVATE_INSTANCE).GetValue(catalog);
+            foreach (ShipType ship in Enum.GetValues(typeof(ShipType)))
+            {
+                profiles[UnitTypeId.Ship(ship)] = new UnitCombatProfile(ShipClass.Frigate, 1f, 0f,
+                    new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots],
+                    new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
+            }
+
+            return catalog;
+        }
+
         private static T LoadSharedData<T>() where T : ScriptableObject
         {
             T data = AssetDatabase.LoadAssetAtPath<T>(
@@ -1298,7 +1314,7 @@ namespace EmpireAtWar.Tests.Editor
                     economyProvider: new TrackingEconomyProvider(), wallet: wallet, shipSpawnPoints: null,
                     unitLimitModel: limits, reinforcementData: data, enemyStructurePlacementService: new UnavailableStructurePlacement(),
                     productionAccess: access, squadronLauncher: null, squadronCommander: null,
-                    owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy), playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: null,
+                    owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy), playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                     secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
                 controller.Purchase(new LevelUnitRequest(faction, 1));
                 Assert.That(wallet.SpendCount, Is.Zero);
@@ -1340,7 +1356,7 @@ namespace EmpireAtWar.Tests.Editor
                     enemyStructurePlacementService: new UnavailableStructurePlacement { IsRecovering = true },
                     productionAccess: new OperationalProductionAccess(),
                     squadronLauncher: null, squadronCommander: null,
-                    owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy), playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: null,
+                    owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy), playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                     secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
                 UnitRequest request = upgrade ? new SecondStationLevelUnitRequest(faction, 1) : new SecondStationUnitRequest(faction);
 
@@ -1399,7 +1415,7 @@ namespace EmpireAtWar.Tests.Editor
                     enemyStructurePlacementService: new UnavailableStructurePlacement(),
                     productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
                     squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
-                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: null,
+                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                     secondStation: secondStation, forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
                 controller.Initialize();
 
@@ -1448,7 +1464,7 @@ namespace EmpireAtWar.Tests.Editor
                     enemyStructurePlacementService: new UnavailableStructurePlacement(),
                     productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
                     squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
-                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: null,
+                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                     secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
 
                 controller.Purchase(new LevelUnitRequest(upgrade, 1));
