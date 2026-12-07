@@ -1,4 +1,3 @@
-using System;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Orders;
@@ -20,12 +19,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyStationPressureTracker _stationPressure;
         private readonly EnemyGroupForces _group;
         private readonly EnemyTargetFinder _targets;
+        private readonly EnemyTeamAnswerRecorder _recorder;
         private TacticalMarker _allyDefenseMarker;
         private float _allyDefenseIdleSince = float.NaN;
         private float _allyDefenseReleasedUntil = float.NegativeInfinity;
         // The allied station this main force answers; None while it answers none (F3 latch).
         private PlayerId _answeringRequester;
-        private string _lastAllyDefense;
 
         public EnemyAllyDefenseAnswer(PlayerSlot owner, TeamAiPicture teamPicture,
             EnemyStationPressureTracker stationPressure, EnemyGroupForces group, EnemyTargetFinder targets)
@@ -35,6 +34,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _stationPressure = stationPressure;
             _group = group;
             _targets = targets;
+            _recorder = new EnemyTeamAnswerRecorder(owner, group);
         }
 
         public override EnemyTeamRequest Select(EnemyStrategicContext context, EnemyStrategicState planned, float now)
@@ -134,7 +134,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             float idleSeconds = float.IsNaN(_allyDefenseIdleSince) ? 0f : now - _allyDefenseIdleSince;
             // A last-resort answer is never released: the next cycle would take it up again.
             bool release = !lastResort && idleSeconds >= EnemyStrategicContextBuilder.ALLY_DEFENSE_IDLE_SECONDS;
-            RecordAllyDefense(requester, attacker, attackerDistance, idleSeconds, release, lastResort);
+            _recorder.AllyDefense(requester, attacker, attackerDistance, idleSeconds, release, lastResort);
             if (!release)
             {
                 // A last-resort answer holds at the station under its guns; it does not flank the attackers' rear.
@@ -158,21 +158,5 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private bool CanAnswerRegularDefense(float now) =>
             now >= _allyDefenseReleasedUntil && !_stationPressure.HasPressure;
-
-        // S7: one allyDefense row per change of requester, target or release; idle seconds drift without a new row.
-        private void RecordAllyDefense(PlayerId requester, IEntity attacker, float distance, float idleSeconds,
-            bool release, bool lastResort)
-        {
-            string key = FormattableString.Invariant(
-                $"requester={requester};attacker={(attacker == null ? 0 : attacker.Id)};released={release};lastResort={lastResort}");
-            if (key == _lastAllyDefense)
-            {
-                return;
-            }
-
-            _lastAllyDefense = key;
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "allyDefense", FormattableString.Invariant(
-                $"responder={_owner.Id};{key};attackersKnown={attacker != null};nearestAttacker={(attacker == null ? -1f : distance):F0};idleSeconds={idleSeconds:F0}"));
-        }
     }
 }

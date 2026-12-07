@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
@@ -37,6 +36,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly ForceComposition _humanPushHostiles = new ForceComposition();
         // Started: when the push was taken (hold). LastSeen: when the human allies were last seen fighting (grace).
         private readonly EnemyAnswerHold _hold = new EnemyAnswerHold();
+        private readonly EnemyTeamAnswerRecorder _recorder;
         private TacticalMarker _humanPushMarker;
         private IEntity _humanPushTarget;
 
@@ -49,6 +49,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _stationPressure = stationPressure;
             _group = group;
             _nearby = nearby;
+            _recorder = new EnemyTeamAnswerRecorder(owner, group);
         }
 
         public override EnemyTeamRequest Select(EnemyStrategicContext context, EnemyStrategicState planned, float now)
@@ -123,8 +124,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 _humanPushMarker = new TacticalMarker(HUMAN_PUSH_MARKER_ID, TacticalMarkerType.Attack, human, _owner.Team,
                     center, -1, now, now + TeamAiCooperation.STALE_SECONDS);
-                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "humanPush", FormattableString.Invariant(
-                    $"event=push;human={human};humanShips={fighting};at=({center.x:F0} {center.z:F0});advantage={advantage:F2};target={(hostile == null ? 0 : hostile.Id)}"));
+                _recorder.HumanPush(human, fighting, center, advantage, hostile);
             }
             if (_humanPushTarget == null || _humanPushTarget.Status.IsDestroyed)
             {
@@ -149,7 +149,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             _humanPushMarker = null;
             _humanPushTarget = null;
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "humanPush", "event=end;cause=" + cause);
+            _recorder.HumanPushEnded(cause);
         }
     }
 }

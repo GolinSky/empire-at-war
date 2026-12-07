@@ -1,4 +1,3 @@
-using System;
 using System.Globalization;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Orders;
@@ -30,12 +29,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyTargetCommitment _armadaCommitment = new EnemyTargetCommitment();
         // Started: when the current response type began (W37 hold). LastSeen: when the armada was last answered (N4).
         private readonly EnemyAnswerHold _hold = new EnemyAnswerHold();
+        private readonly EnemyTeamAnswerRecorder _recorder;
         private TacticalMarker _armadaMarker;
-        private string _lastArmadaResponse;
         private int _armadaId;
-        private string _lastArmadaPick;
-        private string _armadaPickCause;
-        private float _armadaPickSince;
         private string _armadaReason;
 
         public EnemyArmadaAnswer(PlayerSlot owner, TeamAiPicture teamPicture, EnemyStationPressureTracker stationPressure,
@@ -45,6 +41,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _teamPicture = teamPicture;
             _stationPressure = stationPressure;
             _group = group;
+            _recorder = new EnemyTeamAnswerRecorder(owner, group);
         }
 
         public override EnemyTeamRequest Select(EnemyStrategicContext context, EnemyStrategicState planned, float now)
@@ -169,15 +166,14 @@ namespace EmpireAtWar.Battle.EnemyAi
                     now + TeamAiCooperation.STALE_SECONDS);
             }
             _hold.See(now);
-            RecordArmadaPick(armada.Id, _armadaMarker.Point, answer, mobile, advantage, now);
+            _recorder.ArmadaPick(armada.Id, _armadaMarker.Point, answer, mobile, advantage, now);
             reason = intercept
                 ? "Intercept: the team's ships beat the armada that threatens its " + armada.AssetKind + "."
                 : holds
                     ? "Hold: the team beats the armada that threatens its " + armada.AssetKind + " only under its platforms."
                     : "Gather: an armada stronger than the team threatens its " + armada.AssetKind + "; hold under its platforms.";
             _armadaReason = reason;
-            RecordArmadaResponse(FormattableString.Invariant(
-                $"response={EnemyArmadaAnswerModeLabels.ToLabel(answer)};asset={armada.AssetKind};assetAt=({armada.AssetPosition.x:F0} {armada.AssetPosition.z:F0});armadaShips={armada.Ships};advantage={advantage:F2};mobile={mobile:F2}"));
+            _recorder.ArmadaAnswered(answer, armada, advantage, mobile);
             return _armadaMarker;
         }
 
@@ -222,7 +218,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 currentValid, now, EnemyTargetDropCauseLabels.ToLabel(currentInvalid));
             if (_armadaCommitment.Changed)
             {
-                _armadaPickCause = _armadaCommitment.LastCause;
+                _recorder.ArmadaPickCause(_armadaCommitment.LastCause);
             }
 
             HostileArmada armada = currentValid && current != null &&
@@ -261,54 +257,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (_armadaId != 0)
             {
                 _armadaCommitment.Select(null, 0f, null, 0f, false, now);
-                RecordArmadaPick(0, Vector3.zero, EnemyArmadaAnswerMode.None, 0f, 0f, now);
+                _recorder.ArmadaPick(0, Vector3.zero, EnemyArmadaAnswerMode.None, 0f, 0f, now);
             }
             _armadaId = 0;
-            RecordArmadaResponse(response);
-        }
-
-        // P1b telemetry: one armadaPick row per change of armada or answer.
-        private void RecordArmadaPick(int armadaId, Vector3 point, EnemyArmadaAnswerMode mode, float mobile,
-            float advantage, float now)
-        {
-            string answer = EnemyArmadaAnswerModeLabels.ToLabel(mode);
-            string key = FormattableString.Invariant($"{armadaId}/{answer}");
-            if (key == _lastArmadaPick)
-            {
-                return;
-            }
-
-            bool armadaChanged = _lastArmadaPick == null || !_lastArmadaPick.StartsWith(armadaId + "/", StringComparison.Ordinal);
-            string cause = _lastArmadaPick == null ? "new" : armadaChanged ? _armadaPickCause ?? "better" : "answer";
-            float held = now - _armadaPickSince;
-            _lastArmadaPick = key;
-            _armadaPickSince = now;
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "armadaPick", FormattableString.Invariant(
-                $"group={_group.GroupId}; armada={(armadaId == 0 ? "none" : armadaId.ToString(CultureInfo.InvariantCulture))}; point=({point.x:F0} {point.z:F0}); answer={answer}; cause={cause}; heldSeconds={held:F1}; mobile={mobile:F2}; advantage={advantage:F2}"));
+            _recorder.ArmadaCleared(response);
         }
 
         // W7: same rating as EnemyFleetSituationAssessor.UpdateArmadaSituation uses at the armada's asset.
         private float RateAgainstArmada(ForceComposition own, float ownValue, HostileArmada armada, bool atAsset) =>
             _group.RateReachAt(own, ownValue, armada.ThreatensAsset ? armada.AssetPosition : armada.Center, atAsset);
-
-        // One armadaResponse row per change of response or asset; ship count and advantage drift without a new row.
-        private void RecordArmadaResponse(string details)
-        {
-            int cut = details.IndexOf(";armadaShips=", StringComparison.Ordinal);
-            string key = cut < 0 ? details : details.Substring(0, cut);
-            if (key == _lastArmadaResponse)
-            {
-                return;
-            }
-
-            bool first = _lastArmadaResponse == null;
-            _lastArmadaResponse = key;
-            if (first && cut < 0)
-            {
-                return;
-            }
-
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "armadaResponse", details);
-        }
     }
 }
