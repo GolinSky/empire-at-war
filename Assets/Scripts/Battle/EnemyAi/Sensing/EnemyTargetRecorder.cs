@@ -7,7 +7,8 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// <summary>
     /// <see cref="EnemyTargetFinder"/>'s telemetry: <c>objectiveSwitch</c> rows of committed targets and of the local
     /// target, and <c>huntMemory</c> rows (one per change of outcome). One per target finder; it owns the last hunt
-    /// memory outcome. The local target's switch time stays with the finder: its squadron hold reads it.
+    /// memory outcome. The local target's switch time stays with <see cref="EnemyLocalThreatPicker"/>: its squadron hold
+    /// reads it.
     /// </summary>
     internal sealed class EnemyTargetRecorder
     {

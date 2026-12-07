@@ -1,7 +1,6 @@
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Battle.Health;
@@ -16,19 +15,15 @@ using UnityEngine;
 namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
-    /// Target picks for one context builder: local threat, last-stand target, raid target, closest known ship, assault
-    /// target, station attacker and the focus enemy. Owns the sticky targets that stay picked while still valid.
+    /// Target picks for one context builder: last-stand target, assault target, station attacker and the focus enemy;
+    /// the local threat (<see cref="EnemyLocalThreatPicker"/>), the fleet hunt (<see cref="EnemyFleetHunt"/>) and the
+    /// raid target (<see cref="EnemyRaidTargetPicker"/>) live with their pickers and are reached through this class.
+    /// Shared by every pick: near a hostile base, target score and <see cref="Commit"/>.
     /// </summary>
     internal sealed class EnemyTargetFinder
     {
         private const float LOCAL_ENGAGEMENT_RADIUS = EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS;
         private const float BASE_EXCLUSION_MARGIN = 900f;
-        private const float RAID_CONTEST_RADIUS = 2500f;
-        private const float RAID_CONTESTED_SCORE_FACTOR = 4f;
-        /// <summary>P3: a fleet ship's squared-distance cost share (0.25 = a fleet twice as far ties with a lone ship).</summary>
-        internal const float HUNT_FLEET_COST_SCALE = 0.25f;
-        internal const float HUNT_FLEET_RADIUS = LOCAL_ENGAGEMENT_RADIUS;
-        internal const int HUNT_FLEET_MIN_SHIPS = 3;
 
         private readonly PlayerSlot _owner;
         private readonly IPlayerRoster _playerRoster;
@@ -36,32 +31,18 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly TeamAiPicture _teamPicture;
         private readonly HostileIntelModel _intel;
         private readonly IVisionService _vision;
-        // P3: armada ids whose last known center was seen empty; skipped by the out-of-vision hunt until resighted.
-        private readonly HashSet<int> _emptyFleetIds = new HashSet<int>();
         private readonly IEntityLocator _entityLocator;
         private readonly EnemyGroupForces _group;
         private readonly EnemyRouteSafety _routeSafety;
         private readonly ForceCompositionBuilder _forceBuilder;
         private readonly EnemyTargetRecorder _recorder;
-        /// <summary>A hostile ship at or below this share of its full hull + shields counts as damaged.</summary>
-        private const float DAMAGED_SHARE = 0.6f;
-        /// <summary>How much a damaged ship's missing durability raises its priority while finishing.</summary>
-        private const float FINISH_WEIGHT = 3f;
-        private const float MIN_DPS_RATIO = 0.25f;
-        private const float MAX_DPS_RATIO = 4f;
-        // Per FindLocalThreat call: mean damage of the local hostile ships against the group's main class, and
-        // whether one of them is damaged (then finishing damaged ships goes first).
-        private float _localMeanDps;
-        private bool _localFinishing;
-        private ShipClass _localOwnClass;
-        private readonly EnemyTargetCommitment _huntCommitment = new EnemyTargetCommitment();
-        private readonly EnemyTargetCommitment _raidCommitment = new EnemyTargetCommitment();
+        private readonly EnemyLocalThreatPicker _local;
+        private readonly EnemyFleetHunt _hunt;
+        private readonly EnemyRaidTargetPicker _raid;
         private readonly EnemyTargetCommitment _lastStandCommitment = new EnemyTargetCommitment();
         private readonly EnemyTargetCommitment _assaultCommitment = new EnemyTargetCommitment();
         // The ship last picked by FindLastStandTarget / FindAssaultTarget, kept by its commitment.
         private IEntity _lastStandShip;
-        private long _localSwitchId;
-        private float _localSwitchAt;
         private IEntity _assaultShip;
 
         public EnemyTargetFinder(PlayerSlot owner, IPlayerRoster playerRoster, AiWorldSnapshot worldSnapshot,
@@ -79,25 +60,43 @@ namespace EmpireAtWar.Battle.EnemyAi
             _group = group;
             _routeSafety = routeSafety;
             _recorder = new EnemyTargetRecorder(owner, group);
+            _local = new EnemyLocalThreatPicker(owner, playerRoster, intel, vision, entityLocator, group, routeSafety,
+                forceBuilder, _recorder, this);
+            _hunt = new EnemyFleetHunt(owner, teamPicture, intel, vision, entityLocator, routeSafety, _recorder, this);
+            _raid = new EnemyRaidTargetPicker(owner, playerRoster, worldSnapshot, teamPicture, intel, vision,
+                routeSafety, this);
             IsNearHostileBaseCheck = IsNearHostileBase;
         }
 
         // Targets stay picked while still valid: a new pick re-orders every committed ship, and each order makes
-        // the ship's weapons re-sort their candidates.
-        internal IEntity LocalThreat { get; set; }
+        // the ship's weapons re-sort their candidates. Each lives with its picker.
+        internal IEntity LocalThreat
+        {
+            get => _local.LocalThreat;
+            set => _local.LocalThreat = value;
+        }
 
-        /// <summary>
-        /// Multi-target focus fire (user 2026-12-07): the next visible hostile ships of the last
-        /// <see cref="FindLocalThreat"/> in pick order (distance² ÷ priority²), the picked one left out; at most
-        /// <see cref="LOCAL_FOCUS_QUEUE"/>.
-        /// </summary>
-        internal IReadOnlyList<IEntity> LocalFocusQueue => _focusQueue;
+        /// <inheritdoc cref="EnemyLocalThreatPicker.FocusQueue"/>
+        internal IReadOnlyList<IEntity> LocalFocusQueue => _local.FocusQueue;
 
-        internal const int LOCAL_FOCUS_QUEUE = 4;
-        private readonly List<IEntity> _focusQueue = new List<IEntity>();
-        private readonly List<(IEntity Entity, float Score)> _focusCandidates = new List<(IEntity, float)>();
-        internal IEntity RaidTarget { get; set; }
-        internal IEntity FleetTarget { get; set; }
+        internal IEntity RaidTarget
+        {
+            get => _raid.RaidTarget;
+            set => _raid.RaidTarget = value;
+        }
+
+        internal IEntity FleetTarget
+        {
+            get => _hunt.FleetTarget;
+            set => _hunt.FleetTarget = value;
+        }
+
+        /// <inheritdoc cref="EnemyLocalThreatPicker.SiegeFight"/>
+        internal bool SiegeFight
+        {
+            get => _local.SiegeFight;
+            set => _local.SiegeFight = value;
+        }
 
         /// <summary>Cached <see cref="IsNearHostileBase"/> for the zone collector.</summary>
         internal Func<Vector3, bool> IsNearHostileBaseCheck { get; }
@@ -106,144 +105,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// The closest visible hostile within <see cref="LOCAL_ENGAGEMENT_RADIUS"/>; ships win over squadrons.
         /// The previous pick stays while visible in range and no ship replaces a squadron pick.
         /// </summary>
-        internal IEntity FindLocalThreat(Vector3 origin, float now)
-        {
-            IEntity closest = null;
-            bool closestIsShip = false;
-            bool keepsPrevious = false;
-            bool previousIsShip = false;
-            float closestDistance = float.MaxValue;
-            float radiusSquared = LOCAL_ENGAGEMENT_RADIUS * LOCAL_ENGAGEMENT_RADIUS;
-            // P1c: the previous pick stays while it is inside the fight; the rating origin moving to a death spot and
-            // back re-picked the target every cycle (battle 145834: 110 group retargets in EngageLocal).
-            const float KEEP_RADIUS_SQUARED = EnemyStrategicContextBuilder.FIGHT_RATING_RADIUS *
-                EnemyStrategicContextBuilder.FIGHT_RATING_RADIUS;
-            // Telemetry: why the previous pick was not kept (domain=local rows).
-            EnemyTargetDropCause previousDrop = LocalThreat == null ? EnemyTargetDropCause.None : EnemyTargetDropCause.Removed;
-            bool insideHostileBase = IsNearHostileBase(origin);
-            PrepareLocalPriority(origin, now);
-            _focusCandidates.Clear();
-            foreach (HostileSighting sighting in _intel.Sightings)
-            {
-                // User 2026-12-07 (battle 20261207_171735): squadrons and heroes are never the group's target. 121 of
-                // 297 Rebel local switches went to squadrons (23 to Boba Fett): every non-escort ship attack-moved after
-                // a fast wing and turned with it. Anti-strikecraft escorts and wings deal with squadrons on their own.
-                if (sighting.UnitTypeId.IsSquadron)
-                {
-                    continue;
-                }
+        internal IEntity FindLocalThreat(Vector3 origin, float now) => _local.FindLocalThreat(origin, now);
 
-                Vector3 position = ToVector(sighting.Position);
-                bool isPrevious = LocalThreat != null && sighting.EntityId == LocalThreat.Id;
-                if (!insideHostileBase && IsNearHostileBase(position))
-                {
-                    if (isPrevious)
-                    {
-                        previousDrop = EnemyTargetDropCause.NearBase;
-                    }
-
-                    continue;
-                }
-                Vector3 offset = position - origin;
-                offset.y = 0f;
-                float distance = offset.sqrMagnitude;
-                bool isShip = sighting.UnitTypeId.IsShip;
-                float score = GetTargetScore(origin, ToVector(sighting.Position));
-                // User 2026-12-07: ships are picked by priority as well as distance (see GetLocalPriority).
-                if (isShip)
-                {
-                    float priority = GetLocalPriority(sighting);
-                    score /= priority * priority;
-                }
-                if (!_entityLocator.TryGetEntity(sighting.EntityId, out IEntity entity) ||
-                    entity.Status.IsDestroyed || !entity.Status.HasUnits || entity.IsCloaked() ||
-                    !_vision.IsVisible(_owner.Id, entity))
-                {
-                    if (isPrevious)
-                    {
-                        previousDrop = entity == null || entity.Status.IsDestroyed || !entity.Status.HasUnits
-                            ? EnemyTargetDropCause.Destroyed
-                            : entity.IsCloaked() ? EnemyTargetDropCause.Cloaked : EnemyTargetDropCause.NotVisible;
-                    }
-
-                    continue;
-                }
-
-                if (ReferenceEquals(entity, LocalThreat))
-                {
-                    previousDrop = distance > KEEP_RADIUS_SQUARED ? EnemyTargetDropCause.OutOfFight :
-                        _intel.GetConfidence(sighting, now) <= 0f ? EnemyTargetDropCause.NoIntel :
-                        _routeSafety.AvoidsIonFight(ToVector(sighting.Position), ShieldShare(sighting))
-                            ? EnemyTargetDropCause.IonStorm : EnemyTargetDropCause.Kept;
-                    keepsPrevious = previousDrop == EnemyTargetDropCause.Kept;
-                    previousIsShip = isShip;
-                }
-
-                if (isShip && distance <= radiusSquared && _intel.GetConfidence(sighting, now) > 0f)
-                {
-                    _focusCandidates.Add((entity, score));
-                }
-
-                if (distance > radiusSquared ||
-                    closestIsShip && !isShip ||
-                    isShip == closestIsShip && score >= closestDistance ||
-                    _intel.GetConfidence(sighting, now) <= 0f)
-                {
-                    continue;
-                }
-
-                closest = entity;
-                closestIsShip = isShip;
-                closestDistance = score;
-            }
-
-            // Review 2026-12-06: a kept squadron target yields to a ship only after the minimum hold (shipOverSquadron
-            // re-sent the whole group 68 / 75 times per battle).
-            bool squadronHeld = keepsPrevious && !previousIsShip && closestIsShip &&
-                                now - _localSwitchAt < EnemyTargetCommitment.MIN_TARGET_SECONDS;
-            IEntity picked = keepsPrevious && (previousIsShip || !closestIsShip || squadronHeld) ? LocalThreat : closest;
-            if (keepsPrevious && picked != LocalThreat)
-            {
-                previousDrop = EnemyTargetDropCause.ShipOverSquadron;
-            }
-
-            _focusCandidates.Sort((left, right) => left.Score.CompareTo(right.Score));
-            _focusQueue.Clear();
-            foreach ((IEntity entity, float _) in _focusCandidates)
-            {
-                if (_focusQueue.Count >= LOCAL_FOCUS_QUEUE)
-                {
-                    break;
-                }
-
-                if (!ReferenceEquals(entity, picked))
-                {
-                    _focusQueue.Add(entity);
-                }
-            }
-            RecordLocalSwitch(picked, previousDrop, now);
-            return picked;
-        }
-
-        // The local target's switch memory: its time also holds a squadron target (squadronHeld); a change writes
-        // the objectiveSwitch domain=local row.
-        private void RecordLocalSwitch(IEntity picked, EnemyTargetDropCause previousDrop, float now)
-        {
-            long pickedId = picked == null ? 0L : picked.Id;
-            if (pickedId == _localSwitchId)
-            {
-                return;
-            }
-
-            if (_localSwitchId != 0L || pickedId != 0L)
-            {
-                _recorder.LocalSwitch(_localSwitchId, pickedId, now - _localSwitchAt, previousDrop);
-            }
-
-            _localSwitchId = pickedId;
-            _localSwitchAt = now;
-        }
-
+        /// <summary>
+        /// The weakest visible hostile ship the group can destroy, kept through its commitment; else the nearest visible
+        /// hostile mine in reach.
+        /// </summary>
         internal IEntity FindLastStandTarget(Vector3 origin, float now)
         {
             IEntity weakest = null;
@@ -317,99 +184,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// The closest visible hostile structure (not a base), with no known hostile ship within
         /// <see cref="LOCAL_ENGAGEMENT_RADIUS"/> of it.
         /// </summary>
-        internal IEntity FindRaidTarget(Vector3 origin, float now)
-        {
-            _teamPicture.EnsureRefreshed(now);
-            IEntity closest = null;
-            bool closestIsMine = false;
-            float closestDistance = float.MaxValue;
-            float previousDistance = 0f;
-            EnemyTargetDropCause previousInvalid = RaidTarget == null ? EnemyTargetDropCause.None : EnemyTargetDropCause.Removed;
-            IReadOnlyList<AiWorldSnapshot.Entry> raidStructures = _worldSnapshot.RaidStructures;
-            for (int i = 0; i < raidStructures.Count; i++)
-            {
-                AiWorldSnapshot.Entry entry = raidStructures[i];
-                bool isPrevious = ReferenceEquals(entry.Entity, RaidTarget);
-                if (!_playerRoster.IsHostile(_owner.Id, entry.Owner) || entry.Entity.Status.IsDestroyed)
-                {
-                    if (isPrevious)
-                    {
-                        previousInvalid = entry.Entity.Status.IsDestroyed
-                            ? EnemyTargetDropCause.Destroyed : EnemyTargetDropCause.NotHostile;
-                    }
-
-                    continue;
-                }
-
-                Vector3 position = entry.Position;
-                bool isMine = entry.IsMiningFacility;
-                if (!_vision.IsVisible(_owner.Id, entry.Entity))
-                {
-                    if (!isMine || !_intel.TryGetMine(entry.Id, out HostileSighting known) ||
-                        known.Owner != entry.Owner)
-                    {
-                        if (isPrevious)
-                        {
-                            previousInvalid = EnemyTargetDropCause.NotVisible;
-                        }
-
-                        continue;
-                    }
-                    position = ToVector(known.Position);
-                }
-                if (IsNearHostileBase(position))
-                {
-                    if (isPrevious)
-                    {
-                        previousInvalid = EnemyTargetDropCause.NearBase;
-                    }
-
-                    continue;
-                }
-                if (_routeSafety.IsDefended(entry.Id, position, now, kept: isPrevious))
-                {
-                    if (isPrevious)
-                    {
-                        previousInvalid = EnemyTargetDropCause.Defended;
-                    }
-
-                    continue;
-                }
-                float distance = GetTargetScore(origin, position);
-                // A target the hostile fleet reaches before this one is a race the raid loses.
-                if (HostileReachesFirst(origin, position, now))
-                {
-                    distance *= RAID_CONTESTED_SCORE_FACTOR;
-                }
-
-                if (isPrevious)
-                {
-                    // Structures rely on nothing the storm takes but shields: share 0 counts them as shieldless.
-                    previousInvalid = _routeSafety.AvoidsIonFight(position, 0f)
-                        ? EnemyTargetDropCause.IonStorm : EnemyTargetDropCause.Kept;
-                    previousDistance = distance;
-                }
-                if (closest != null && (closestIsMine && !isMine ||
-                    closestIsMine == isMine && distance >= closestDistance))
-                {
-                    continue;
-                }
-
-                closest = entry.Entity;
-                closestIsMine = isMine;
-                closestDistance = distance;
-            }
-
-            // P1 (2026-12-05): through EnemyTargetCommitment; a mining target still replaces any other raid at once.
-            if (previousInvalid == EnemyTargetDropCause.Kept && closestIsMine &&
-                !RaidTarget.TryGetFacade(out IMiningFacilityFacade _))
-            {
-                previousInvalid = EnemyTargetDropCause.MineAvailable;
-            }
-
-            return Commit("raid", _raidCommitment, closest, closestDistance, RaidTarget, previousDistance,
-                previousInvalid, now);
-        }
+        internal IEntity FindRaidTarget(Vector3 origin, float now) => _raid.FindRaidTarget(origin, now);
 
         /// <summary>
         /// Picks between <paramref name="current"/> and <paramref name="candidate"/> by <paramref name="commitment"/>
@@ -417,7 +192,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// distances (smaller is better); <see cref="EnemyTargetCommitment"/> takes utilities, so they are negated.
         /// <paramref name="currentInvalid"/> is <see cref="EnemyTargetDropCause.Kept"/> while <paramref name="current"/> may be kept.
         /// </summary>
-        private IEntity Commit(string domain, EnemyTargetCommitment commitment, IEntity candidate,
+        internal IEntity Commit(string domain, EnemyTargetCommitment commitment, IEntity candidate,
             float candidateCost, IEntity current, float currentCost, EnemyTargetDropCause currentInvalid, float now)
         {
             bool currentValid = currentInvalid == EnemyTargetDropCause.Kept;
@@ -448,7 +223,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (closestStation == null)
             {
                 // Not FindClosestKnownShip: this read from home must not move the hunt commitment.
-                IEntity closestShip = ScanKnownShips(home, BattleClock.CurrentElapsed, out _, out _,
+                IEntity closestShip = _hunt.ScanKnownShips(home, BattleClock.CurrentElapsed, out _, out _,
                     out EnemyTargetDropCause fleetTargetInvalid);
                 if (fleetTargetInvalid == EnemyTargetDropCause.Kept)
                 {
@@ -478,106 +253,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// The nearest visible, safe known ship through <see cref="EnemyTargetCommitment"/> (P1, 2026-12-05): a valid
         /// <see cref="FleetTarget"/> stays for the minimum time and yields only past the switch margin.
         /// </summary>
-        internal IEntity FindClosestKnownShip(Vector3 origin, float now)
-        {
-            IEntity closest = ScanKnownShips(origin, now, out float closestCost, out float previousCost,
-                out EnemyTargetDropCause previousInvalid);
-            // P3 (review 2026-12-06): a hunted ship of the largest known fleet that left vision is followed to the
-            // fleet's last known center (HuntPoint), not swapped for another visible ship (invalid:notVisible
-            // 192 / 47 / 181 times; the memory hunt ran once in three battles).
-            if (previousInvalid == EnemyTargetDropCause.NotVisible && FleetTarget != null &&
-                IsInRememberedFleet(FleetTarget, now))
-            {
-                closest = null;
-                RecordHuntMemory(EnemyHuntMemoryOutcome.TargetLeftVision, now);
-            }
-            return Commit("hunt", _huntCommitment, closest, closestCost, FleetTarget, previousCost, previousInvalid, now);
-        }
-
-        /// <summary>The ship's last sighting stands in the remembered (out-of-vision) largest fleet.</summary>
-        private bool IsInRememberedFleet(IEntity ship, float now)
-        {
-            if (!TryGetRememberedFleet(now, out HostileArmada fleet, out _))
-            {
-                return false;
-            }
-
-            foreach (HostileSighting sighting in _intel.Sightings)
-            {
-                if (sighting.EntityId == ship.Id)
-                {
-                    return IsFleetShip(fleet, ToVector(sighting.Position));
-                }
-            }
-
-            return false;
-        }
+        internal IEntity FindClosestKnownShip(Vector3 origin, float now) => _hunt.FindClosestKnownShip(origin, now);
 
         /// <summary>One <c>huntMemory</c> row per change of the out-of-vision hunt's outcome (go or why not).</summary>
-        internal void RecordHuntMemory(EnemyHuntMemoryOutcome outcome, float now) => _recorder.HuntMemory(outcome, now);
-
-        /// <summary>
-        /// The nearest visible, uncloaked known ship by <see cref="GetTargetScore"/> (a cost: smaller is nearer).
-        /// <paramref name="previousInvalid"/> is <see cref="EnemyTargetDropCause.Kept"/> while <see cref="FleetTarget"/> is visible and ion-safe,
-        /// else why it is not.
-        /// </summary>
-        private IEntity ScanKnownShips(Vector3 origin, float now, out float closestCost, out float previousCost,
-            out EnemyTargetDropCause previousInvalid)
-        {
-            _teamPicture.EnsureRefreshed(now);
-            IEntity closest = null;
-            closestCost = float.MaxValue;
-            previousCost = 0f;
-            previousInvalid = FleetTarget == null ? EnemyTargetDropCause.None : EnemyTargetDropCause.Kept;
-            bool previousSeen = false;
-            foreach (HostileSighting sighting in _intel.Sightings)
-            {
-                if (!sighting.UnitTypeId.IsShip ||
-                    _intel.GetConfidence(sighting, now) <= 0f ||
-                    !_entityLocator.TryGetEntity(sighting.EntityId, out IEntity entity))
-                {
-                    continue;
-                }
-
-                bool isPrevious = ReferenceEquals(entity, FleetTarget);
-                EnemyTargetDropCause invalid = entity.Status.IsDestroyed || !entity.Status.HasUnits
-                    ? EnemyTargetDropCause.Destroyed
-                    : entity.IsCloaked() ? EnemyTargetDropCause.Cloaked
-                    : !_vision.IsVisible(_owner.Id, entity) ? EnemyTargetDropCause.NotVisible : EnemyTargetDropCause.Kept;
-                Vector3 position = ToVector(sighting.Position);
-                if (isPrevious)
-                {
-                    previousSeen = true;
-                    previousInvalid = invalid != EnemyTargetDropCause.Kept ? invalid
-                        : _routeSafety.AvoidsIonFight(position, ShieldShare(sighting)) ? EnemyTargetDropCause.IonStorm
-                        : EnemyTargetDropCause.Kept;
-                }
-                if (invalid != EnemyTargetDropCause.Kept)
-                {
-                    continue;
-                }
-
-                float cost = GetTargetScore(origin, position) * GetFleetFocusScale(position);
-                if (isPrevious)
-                {
-                    previousCost = cost;
-                }
-
-                if (cost < closestCost)
-                {
-                    closest = entity;
-                    closestCost = cost;
-                }
-            }
-
-            if (FleetTarget != null && !previousSeen)
-            {
-                previousInvalid = _entityLocator.TryGetEntity(FleetTarget.Id, out IEntity live) &&
-                    ReferenceEquals(live, FleetTarget) ? EnemyTargetDropCause.NoIntel : EnemyTargetDropCause.Removed;
-            }
-
-            return closest;
-        }
+        internal void RecordHuntMemory(EnemyHuntMemoryOutcome outcome, float now) => _hunt.RecordHuntMemory(outcome, now);
 
         internal int CountKnownShips(PlayerId focusEnemy, float now)
         {
@@ -746,96 +425,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             return closest;
         }
 
-        private bool HostileReachesFirst(Vector3 origin, Vector3 position, float now)
-        {
-            float ownDistance = EnemyZoneGeometry.PlanarDistance(origin, position);
-            foreach (HostileSighting sighting in _intel.Sightings)
-            {
-                if (!_playerRoster.IsHostile(_owner.Id, sighting.Owner) || _intel.GetConfidence(sighting, now) <= 0f)
-                {
-                    continue;
-                }
-
-                float distance = EnemyZoneGeometry.PlanarDistance(position, ToVector(sighting.Position));
-                if (distance <= RAID_CONTEST_RADIUS && distance < ownDistance)
-                {
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        private float GetTargetScore(Vector3 origin, Vector3 position)
+        /// <summary>Squared distance, raised by the ion-storm risk at <paramref name="position"/> (a cost: smaller is nearer).</summary>
+        internal float GetTargetScore(Vector3 origin, Vector3 position)
         {
             return (position - origin).sqrMagnitude * (1f + _group.IonRiskWeight * _routeSafety.GetIonRisk(position));
         }
-
-        /// <summary>
-        /// Reads the local hostile ships once per pick: the group's main class (most hull), the hostiles' mean damage
-        /// against it, and whether one of them is damaged (<see cref="DAMAGED_SHARE"/>).
-        /// </summary>
-        private void PrepareLocalPriority(Vector3 origin, float now)
-        {
-            _localOwnClass = ShipClass.Capital;
-            float bestHull = 0f;
-            foreach (ShipClass shipClass in ForceComposition.Classes)
-            {
-                float hull = _group.LocalOwnForce.Hull(shipClass);
-                if (hull <= bestHull)
-                {
-                    continue;
-                }
-
-                bestHull = hull;
-                _localOwnClass = shipClass;
-            }
-            float dpsSum = 0f;
-            int ships = 0;
-            _localFinishing = false;
-            foreach (HostileSighting sighting in _intel.Sightings)
-            {
-                if (!sighting.UnitTypeId.IsShip || !_playerRoster.IsHostile(_owner.Id, sighting.Owner) ||
-                    _intel.GetConfidence(sighting, now) <= 0f ||
-                    EnemyZoneGeometry.PlanarDistance(origin, ToVector(sighting.Position)) > LOCAL_ENGAGEMENT_RADIUS)
-                {
-                    continue;
-                }
-
-                UnitCombatProfile profile = _forceBuilder.GetProfile(sighting.UnitTypeId);
-                dpsSum += GetDps(profile, sighting);
-                ships++;
-                _localFinishing |= GetDurabilityShare(profile, sighting) <= DAMAGED_SHARE;
-            }
-            _localMeanDps = ships > 0 ? dpsSum / ships : 0f;
-        }
-
-        /// <summary>
-        /// User 2026-12-07. When a local hostile ship is damaged, the more it lacks the higher it ranks (finish it),
-        /// softened by its damage. When the fleets have just met, the ships dealing the most damage (anchors, line,
-        /// artillery) rank first. 1 = average; distance still counts (the score is divided by the square).
-        /// </summary>
-        private float GetLocalPriority(HostileSighting sighting)
-        {
-            UnitCombatProfile profile = _forceBuilder.GetProfile(sighting.UnitTypeId);
-            float dpsRatio = _localMeanDps > 0f
-                ? Mathf.Clamp(GetDps(profile, sighting) / _localMeanDps, MIN_DPS_RATIO, MAX_DPS_RATIO)
-                : 1f;
-            float siege = SiegeFight ? GetSiegeWeight(profile) : 1f;
-            if (!_localFinishing)
-            {
-                return dpsRatio * siege;
-            }
-
-            float share = GetDurabilityShare(profile, sighting);
-            float finish = share <= DAMAGED_SHARE ? 1f + FINISH_WEIGHT * (1f - share) : 1f;
-            return finish * Mathf.Sqrt(dpsRatio) * siege;
-        }
-
-        /// <summary>
-        /// The group fights at a station (its own or a team station under pressure, or a hostile base it assaults):
-        /// <see cref="GetSiegeWeight"/> raises the heavy ships. Set by the context builder before each local pick.
-        /// </summary>
-        internal bool SiegeFight { get; set; }
 
         /// <summary>
         /// User 2026-12-07: in a siege focus fire goes to dreadnoughts, battlecruisers, capitals and artillery first.
@@ -853,105 +447,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             return (profile.Roles & UnitRole.Artillery) != 0 ? weight * 1.5f : weight;
         }
 
-        private float GetDps(UnitCombatProfile profile, HostileSighting sighting) =>
-            (profile.HullDps(_localOwnClass) + profile.ShieldDps(_localOwnClass) + profile.PiercingDps(_localOwnClass)) *
-            sighting.OffenseScale;
-
-        private static float GetDurabilityShare(UnitCombatProfile profile, HostileSighting sighting)
-        {
-            float full = profile.Hull + profile.Shields;
-            return full > 0f ? Mathf.Clamp01((sighting.Hull + sighting.Shields) / full) : 1f;
-        }
-
-        private static float ShieldShare(HostileSighting sighting)
+        internal static float ShieldShare(HostileSighting sighting)
         {
             float durability = sighting.Hull + sighting.Shields;
             return durability > 0f ? sighting.Shields / durability : 0f;
         }
 
-        /// <summary>
-        /// P3 step 1: the hunt is for the enemy fleet, not the nearest ship. A ship inside the team's largest known
-        /// armada (most ships, within <see cref="HUNT_FLEET_RADIUS"/> of its center) costs <see cref="HUNT_FLEET_COST_SCALE"/>
-        /// of its distance cost, so a fresh spawn or a lone scout nearer the group no longer wins the hunt.
-        /// </summary>
-        private float GetFleetFocusScale(Vector3 position)
-        {
-            HostileArmada largest = null;
-            IReadOnlyList<HostileArmada> armadas = _teamPicture.Armadas;
-            for (int i = 0; i < armadas.Count; i++)
-            {
-                if (largest == null || armadas[i].Ships > largest.Ships)
-                {
-                    largest = armadas[i];
-                }
-            }
-
-            return IsFleetShip(largest, position) ? HUNT_FLEET_COST_SCALE : 1f;
-        }
-
-        /// <summary>The position stands in <paramref name="fleet"/>, a group of at least <see cref="HUNT_FLEET_MIN_SHIPS"/>.</summary>
-        internal static bool IsFleetShip(HostileArmada fleet, Vector3 position) =>
-            fleet != null && fleet.Ships >= HUNT_FLEET_MIN_SHIPS &&
-            EnemyZoneGeometry.PlanarDistance(position, fleet.Center) <= HUNT_FLEET_RADIUS;
-
-        /// <summary>
-        /// P3: the team's largest known armada when none of its ships is visible now: the hunt goes to its last known
-        /// center. <paramref name="confidence"/> is the mean intel confidence of the sightings there (0..1), so an old
-        /// sighting rates weaker (P3 step 2).
-        /// </summary>
-        internal bool TryGetRememberedFleet(float now, out HostileArmada fleet, out float confidence)
-        {
-            fleet = null;
-            confidence = 0f;
-            IReadOnlyList<HostileArmada> armadas = _teamPicture.Armadas;
-            for (int i = 0; i < armadas.Count; i++)
-            {
-                if (armadas[i].Ships >= HUNT_FLEET_MIN_SHIPS && !_emptyFleetIds.Contains(armadas[i].Id) &&
-                    (fleet == null || armadas[i].Ships > fleet.Ships))
-                {
-                    fleet = armadas[i];
-                }
-            }
-
-            if (fleet == null)
-            {
-                return false;
-            }
-
-            float sum = 0f;
-            int count = 0;
-            foreach (HostileSighting sighting in _intel.Sightings)
-            {
-                if (!sighting.UnitTypeId.IsShip || !IsFleetShip(fleet, ToVector(sighting.Position)))
-                {
-                    continue;
-                }
-
-                if (_entityLocator.TryGetEntity(sighting.EntityId, out IEntity entity) &&
-                    _vision.IsVisible(_owner.Id, entity))
-                {
-                    // Seen again: the normal hunt takes it; a fleet dropped as empty counts again.
-                    _emptyFleetIds.Remove(fleet.Id);
-                    return false;
-                }
-                sum += _intel.GetConfidence(sighting, now);
-                count++;
-            }
-            // P3: the team sees the last known center and none of the fleet's ships: it left; drop it instead of
-            // sending the hunt to an empty point again.
-            if (_vision.IsVisible(_owner.Id, fleet.Center))
-            {
-                _emptyFleetIds.Add(fleet.Id);
-                return false;
-            }
-            if (count == 0)
-            {
-                return false;
-            }
-
-            confidence = sum / count;
-            return confidence > 0f;
-        }
-
+        /// <inheritdoc cref="EnemyFleetHunt.TryGetRememberedFleet"/>
+        internal bool TryGetRememberedFleet(float now, out HostileArmada fleet, out float confidence) =>
+            _hunt.TryGetRememberedFleet(now, out fleet, out confidence);
     }
 }
