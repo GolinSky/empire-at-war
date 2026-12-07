@@ -38,11 +38,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly IVisionService _vision;
         // P3: armada ids whose last known center was seen empty; skipped by the out-of-vision hunt until resighted.
         private readonly HashSet<int> _emptyFleetIds = new HashSet<int>();
-        private EnemyHuntMemoryOutcome? _lastHuntMemory;
         private readonly IEntityLocator _entityLocator;
         private readonly EnemyGroupForces _group;
         private readonly EnemyRouteSafety _routeSafety;
         private readonly ForceCompositionBuilder _forceBuilder;
+        private readonly EnemyTargetRecorder _recorder;
         /// <summary>A hostile ship at or below this share of its full hull + shields counts as damaged.</summary>
         private const float DAMAGED_SHARE = 0.6f;
         /// <summary>How much a damaged ship's missing durability raises its priority while finishing.</summary>
@@ -78,6 +78,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _entityLocator = entityLocator;
             _group = group;
             _routeSafety = routeSafety;
+            _recorder = new EnemyTargetRecorder(owner, group);
             IsNearHostileBaseCheck = IsNearHostileBase;
         }
 
@@ -224,9 +225,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             return picked;
         }
 
-        // Spectator battle 20261205_182225: strike targets still switched early (59–285 per AI) as whole groups; the
-        // per-ship rows cannot tell a target that left vision from a better pick. One objectiveSwitch domain=local row
-        // per change of the group's local target, with why the old one was dropped.
+        // The local target's switch memory: its time also holds a squadron target (squadronHeld); a change writes
+        // the objectiveSwitch domain=local row.
         private void RecordLocalSwitch(IEntity picked, EnemyTargetDropCause previousDrop, float now)
         {
             long pickedId = picked == null ? 0L : picked.Id;
@@ -237,8 +237,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             if (_localSwitchId != 0L || pickedId != 0L)
             {
-                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "objectiveSwitch", FormattableString.Invariant(
-                    $"group={_group.GroupId}; domain=local; fromId={(_localSwitchId == 0L ? "none" : _localSwitchId.ToString(CultureInfo.InvariantCulture))}; toId={(pickedId == 0L ? "none" : pickedId.ToString(CultureInfo.InvariantCulture))}; fromScore=na; toScore=na; margin=na; heldSeconds={now - _localSwitchAt:F1}; cause={(previousDrop == EnemyTargetDropCause.None ? "new" : previousDrop == EnemyTargetDropCause.Kept ? "overridden" : "invalid:" + EnemyTargetDropCauseLabels.ToLabel(previousDrop))}"));
+                _recorder.LocalSwitch(_localSwitchId, pickedId, now - _localSwitchAt, previousDrop);
             }
 
             _localSwitchId = pickedId;
@@ -429,8 +428,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 EnemyTargetDropCauseLabels.ToLabel(currentInvalid));
             if (commitment.Changed)
             {
-                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "objectiveSwitch", FormattableString.Invariant(
-                    $"group={_group.GroupId}; domain={domain}; fromId={commitment.LastFromId ?? "none"}; toId={selected ?? "none"}; fromScore={commitment.LastFromScore:F3}; toScore={commitment.LastToScore:F3}; margin={EnemyTargetCommitment.SWITCH_MARGIN:F2}; heldSeconds={commitment.LastHeldSeconds:F1}; cause={commitment.LastCause}"));
+                _recorder.TargetSwitch(domain, commitment, selected);
             }
             // An invalid current target with the same id (a replaced entity) still yields the live candidate.
             return currentValid && selected == currentId ? current : candidate;
@@ -516,17 +514,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>One <c>huntMemory</c> row per change of the out-of-vision hunt's outcome (go or why not).</summary>
-        internal void RecordHuntMemory(EnemyHuntMemoryOutcome outcome, float now)
-        {
-            if (outcome == _lastHuntMemory)
-            {
-                return;
-            }
-
-            _lastHuntMemory = outcome;
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "huntMemory", FormattableString.Invariant(
-                $"group={_group.GroupId}; outcome={EnemyHuntMemoryOutcomeLabels.ToLabel(outcome)}; battleTime={now:F1}"));
-        }
+        internal void RecordHuntMemory(EnemyHuntMemoryOutcome outcome, float now) => _recorder.HuntMemory(outcome, now);
 
         /// <summary>
         /// The nearest visible, uncloaked known ship by <see cref="GetTargetScore"/> (a cost: smaller is nearer).
