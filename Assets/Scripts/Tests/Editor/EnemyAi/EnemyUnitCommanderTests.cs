@@ -1804,8 +1804,11 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         // Focus fire (approach 5): a marker attack fills the difficulty-scaled cap with the nearest ships.
-        [Test]
-        public void MarkerAttack_NearestShipsFillTheScaledCapAndTheRestAttackMoveToTheTarget()
+        // A tough target takes the difficulty-scaled cap; a weak one only the nearest ship, which kills it within
+        // EnemyStrikeRules.KILL_SECONDS (user 2026-12-07: no overkill). The rest attack-move on.
+        [TestCase(true)]
+        [TestCase(false)]
+        public void MarkerAttack_NearestShipsFillTheScaledCapAndTheRestAttackMoveToTheTarget(bool toughTarget)
         {
             const int CAP = 2;
             IShipEntity[] ships =
@@ -1816,7 +1819,10 @@ namespace EmpireAtWar.Tests.Editor
             GameObject view = new GameObject("Target");
             try
             {
-                var target = new FakeEntity(new FakeHealthModel(view.transform), TestPlayers.Human, 9);
+                var health = toughTarget
+                    ? new FakeHealthModel(view.transform) { Hull = 1e9f, Shields = 0f }
+                    : new FakeHealthModel(view.transform) { Hull = 1f, Shields = 0f };
+                var target = new FakeEntity(health, TestPlayers.Human, 9);
                 var marker = new TacticalMarker(-101L, TacticalMarkerType.Attack, TestPlayers.SecondEnemy,
                     default, Vector3.zero, -1, 0f, 10f);
                 var orders = new FakeOrderService();
@@ -1825,8 +1831,8 @@ namespace EmpireAtWar.Tests.Editor
                 new EnemyTaskForceExecutor(orders, new CappedFocusFireSlots(CAP)).ExecuteMarker(marker, target,
                     context, "test");
 
-                int limit = Math.Max(1, Mathf.CeilToInt(
-                    CAP * EnemyAiDifficultyProfile.Get(context.Snapshot.Difficulty).FocusFireScale));
+                int limit = toughTarget ? Math.Max(1, Mathf.CeilToInt(
+                    CAP * EnemyAiDifficultyProfile.Get(context.Snapshot.Difficulty).FocusFireScale)) : 1;
                 long[] byDistance = ships.OrderBy(ship => ship.WorldPosition.x).Select(ship => ship.EntityId).ToArray();
                 OrderCall attack = orders.Calls.Single(call => call.Action == UnitOrderAction.Attack);
                 Assert.That(attack.Receivers.Select(entity => entity.Id), Is.EquivalentTo(byDistance.Take(limit)));
