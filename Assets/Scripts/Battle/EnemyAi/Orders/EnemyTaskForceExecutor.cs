@@ -32,6 +32,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyTaskForceMemory _memory = new EnemyTaskForceMemory();
         private readonly EnemyBodyCohesion _cohesion;
         private readonly EnemyStrikeOrders _strike;
+        private readonly EnemyStrikeCycleOrders _strikeCycle;
         private readonly EnemyDefenseOrders _defense;
         private readonly EnemyCaptureOrders _capture;
         public string ActionReason => _memory.ActionReason;
@@ -49,6 +50,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _unitOrderService = _orderFilter;
             _cohesion = new EnemyBodyCohesion(_memory, _unitOrderService, _orderFilter);
             _strike = new EnemyStrikeOrders(_memory, _cohesion, _unitOrderService, focusFire);
+            _strikeCycle = new EnemyStrikeCycleOrders(_memory, _strike, _unitOrderService);
             _defense = new EnemyDefenseOrders(_memory, _cohesion, _strike, _unitOrderService);
             _capture = new EnemyCaptureOrders(_memory, _cohesion, _unitOrderService);
         }
@@ -212,7 +214,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             // X5: a ship that left the group keeps no order memory: back in the group, its orders are not dropped.
             _orderFilter.RetainOnly(context.Receivers.Values);
             // The strike ships take their focus fire slots before the state orders the other ships.
-            _strike.ApplyStrikeCycle(context);
+            _strikeCycle.Apply(context);
             if (context.Ships.Count == 0)
             {
                 return;
@@ -369,7 +371,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 // S5: an allied station's defence attacks the known attacker instead of parking at the station.
                 case TacticalMarkerType.Attack when attackTarget != null:
                 case TacticalMarkerType.Defend when attackTarget != null:
-                    _strike.IssueCappedMarkerAttack(context, receivers, attackTarget);
+                    _strike.FocusFire.IssueCappedMarkerAttack(context, receivers, attackTarget);
                     break;
                 case TacticalMarkerType.Attack:
                 case TacticalMarkerType.Defend:

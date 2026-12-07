@@ -160,7 +160,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             // flipped destinations by > 200; Dispatchers circled the station turning back and forth).
             ships.Sort(0, count, BY_ENTITY_ID);
             List<Vector3> interceptOffsets = intercept
-                ? _strike.BattleOffsets(_memory.StateSlots, ships, count, target) : null;
+                ? _strike.Formation.BattleOffsets(_memory.StateSlots, ships, count, target) : null;
             context.DefensePointReason = hasBearing
                 ? _memory.DefenseAdvance > 0f ? "Advance toward known threat: station damaged without defenders in range." :
                     "Threat-facing defense line from visible or last known intel."
@@ -255,7 +255,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// The defenders that attack <paramref name="target"/>: armed members of the intercept force, up to
-        /// <see cref="EnemyStrikeOrders.StrikeLimit"/>. Carriers and slot holders first, then last cycle's interceptors
+        /// <see cref="EnemyFocusFireOrders.StrikeLimit"/>. Carriers and slot holders first, then last cycle's interceptors
         /// of this target, then the nearest to the station. Picking nearest-first let a non-holder take the attack while
         /// the holder still held the slot: the order service sent the newcomer onto an overflow attack-move, the holder
         /// fell back to a defense point, and the two swapped every decision (0.5–3 s in the 19:24 log).
@@ -273,7 +273,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
             }
 
-            int limit = Math.Min(_interceptOrder.Count, _strike.StrikeLimit(context, target, ships, count));
+            int limit = Math.Min(_interceptOrder.Count, _strike.FocusFire.StrikeLimit(context, target, ships, count));
             // Passes keep the station-distance order inside each rank.
             for (int pass = 0; pass < 4 && _interceptors.Count < limit; pass++)
             {
@@ -317,7 +317,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         // 0 carrier, 1 slot holder, 2 last cycle's interceptor of this target, 3 any other.
         private int InterceptPass(EnemyStrategicContext context, IEntity target, IShipEntity ship)
         {
-            int rank = _strike.StrikeRank(context, target, ship);
+            int rank = _strike.FocusFire.StrikeRank(context, target, ship);
             if (rank < 2)
             {
                 return rank;
