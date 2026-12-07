@@ -39,6 +39,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly IUnitOrderService _unitOrderService;
 
         private readonly PlayerSlot _owner;
+        private readonly EnemyGroupRecorder _recorder;
         private readonly EnemyShipTaskGroupPlanner _taskGroups;
         private readonly EnemyStrategicContextBuilder _contextBuilder;
         private readonly EnemyFleetSituationAssessor _situation;
@@ -289,6 +290,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             IEnemyHitAndRunSettings hitAndRunSettings)
         {
             _owner = owner;
+            _recorder = new EnemyGroupRecorder(owner);
             _hitAndRun = hitAndRunSettings.Get(owner.Difficulty);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             DecisionDiagnostics = new EnemyDecisionDiagnostics("EnemyAI.Ship.Decision." + owner.Id);
@@ -517,8 +519,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             NoteFleetTimeToLoss(group);
             if (group.TryTakeOrderReport(BattleClock.CurrentElapsed, out int orders))
             {
-                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "groupOrders", FormattableString.Invariant(
-                    $"group={group.Id};orders={orders};ships={group.Ships.Count};state={group.Decision.State};seconds={EnemyShipTaskGroup.ORDER_REPORT_INTERVAL:F0}"));
+                _recorder.GroupOrders(group, orders);
             }
 
             _cycleBodyCount += group.Executor.BodyCount;
@@ -549,8 +550,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             _dropRequest = point;
             _dropRequestUntil = BattleClock.CurrentElapsed + DROP_REQUEST_SECONDS;
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "reinforcementDrop", FormattableString.Invariant(
-                $"group={group.Id};request=({point.x:F0} {point.z:F0})"));
+            _recorder.ReinforcementDrop(group, point);
         }
 
         // The group that dies fastest sets the fleet emergency; its reinforcements head for its safe point or its ships.
@@ -657,8 +657,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void Scuttle(IEntity ship)
         {
             IHealthModelObserver health = ship.Health();
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "scuttle",
-                FormattableString.Invariant($"entity={ship.Id};hull={health.Hull:F0}"));
+            _recorder.Scuttle(ship, health.Hull);
             // Precision strike goes straight to the hull; twice the remaining hull and shields ends the ship.
             ship.GetFacade<IDamageableFacade>().ApplyDamage(2f * (health.Hull + health.Shields) + 1f,
                 DamageType.PrecisionStrike, 0);
@@ -770,12 +769,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 LastDecision.Reason != decision.Reason;
             LastDecision = decision;
             _hasDecision = true;
-            EnemyAiTelemetry.RecordDecision(_owner.Id, _owner.Faction, hasChanged, decision, LastSnapshot,
-                bodyCount, rallyingCount, _lastContext,
-                _actionReason,
-                _recoveryStartedAt < 0f ? 0f : BattleClock.CurrentElapsed - _recoveryStartedAt,
-                _cyclePrimary == null ? "" : System.FormattableString.Invariant(
-                    $"group={_cyclePrimary.Id}; groupKind={(_cyclePrimary.IsMainForce ? "main" : "zone:" + _cyclePrimary.ContextBuilder.AssignedZoneId)}; "));
+            _recorder.Decision(hasChanged, decision, LastSnapshot, bodyCount, rallyingCount, _lastContext, _actionReason,
+                _recoveryStartedAt < 0f ? 0f : BattleClock.CurrentElapsed - _recoveryStartedAt, _cyclePrimary);
             if (!hasChanged)
             {
                 return;

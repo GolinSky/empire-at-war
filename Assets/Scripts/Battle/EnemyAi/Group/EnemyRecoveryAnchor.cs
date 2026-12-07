@@ -36,6 +36,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyAdvantageSmoother _smoother = new EnemyAdvantageSmoother();
         private readonly EnemyRecoveryLatch _latch = new EnemyRecoveryLatch();
         private readonly EnemyTargetCommitment _commitment = new EnemyTargetCommitment();
+        private readonly EnemyGroupRecorder _recorder;
         private readonly List<Candidate> _candidates = new List<Candidate>();
         private Candidate _anchor;
         private Vector3 _origin;
@@ -66,6 +67,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _owner = owner;
             _production = production;
             _pressure = pressure;
+            _recorder = new EnemyGroupRecorder(owner);
         }
 
         public void Update(Vector3 origin, float fleetAdvantage, bool underAttack, bool hasOwnStation,
@@ -349,12 +351,12 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return;
             }
 
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "objectiveSwitch",
-                FormattableString.Invariant($"domain=anchor;fromId={_commitment.LastFromId ?? "none"};toId={selected ?? "none"};fromScore={_commitment.LastFromScore:F2};toScore={_commitment.LastToScore:F2};margin=0.20;heldSeconds={_commitment.LastHeldSeconds:F1};cause={_commitment.LastCause}"));
+            _recorder.AnchorSwitch(_commitment, selected);
             if (_anchor != null)
             {
-                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "recoveryAnchor",
-                    FormattableString.Invariant($"kind={_anchor.Kind};id={_anchor.Id};pos=({_anchor.Position.x:F1} {_anchor.Position.z:F1});w={Weight():F2};threatDistance={GetNearestHostileDistance(_anchor.Position):F1};oldStationDistance={Distance(_anchor.Position, _map.GetStationPosition(_owner.Id)):F1};candidates={_candidates.Count};rejectedUnsafe={rejectedUnsafe}"));
+                _recorder.RecoveryAnchor(_anchor.Kind, _anchor.Id, _anchor.Position, Weight(),
+                    GetNearestHostileDistance(_anchor.Position), Distance(_anchor.Position, _map.GetStationPosition(_owner.Id)),
+                    _candidates.Count, rejectedUnsafe);
             }
         }
 
@@ -413,8 +415,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             return !_stationLost && !_pressure.HasPressure;
         }
-        private void RecordMode() => EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "recoveryMode",
-            FormattableString.Invariant($"on={IsActive};trigger={_latch.Trigger};fleetSmoothed={_advantage:F2};threat=({_pressure.ThreatX:F1} {_pressure.ThreatZ:F1})"));
+        private void RecordMode() => _recorder.RecoveryMode(IsActive, _latch.Trigger, _advantage, _pressure);
 
         private sealed class Candidate
         {

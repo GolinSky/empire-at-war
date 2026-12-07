@@ -1,0 +1,89 @@
+using System;
+using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Players;
+using UnityEngine;
+
+namespace EmpireAtWar.Battle.EnemyAi
+{
+    /// <summary>
+    /// Telemetry rows of a group's decision cycle: state switches, objective switches, lost ships and the strike cycle
+    /// (<see cref="EnemyShipTaskGroup"/>), the commander's per-group rows and decision row (<see cref="EnemyUnitCommander"/>)
+    /// and the recovery anchor (<see cref="EnemyRecoveryAnchor"/>). It holds no memory: every row is written when asked.
+    /// </summary>
+    internal sealed class EnemyGroupRecorder
+    {
+        private readonly PlayerSlot _owner;
+
+        internal EnemyGroupRecorder(PlayerSlot owner)
+        {
+            _owner = owner;
+        }
+
+        internal void StateSwitch(int groupId, bool hasDecision, EnemyStrategicState from, EnemyStrategicState to,
+            EnemyStrategicContext context, EnemyStrategicDecisionModel decisionModel)
+        {
+            string group = groupId.ToString();
+            Record("stateSwitch", FormattableString.Invariant(
+                $"group={group}; from={(hasDecision ? from.ToString() : "none")}; to={to}; localRaw={context.Snapshot.LocalRaw:F3}; localSmoothed={context.Snapshot.LocalAdvantage:F3}; heldSeconds={decisionModel.StateHeldSeconds:F1}; bypass={EnemyStateBypassLabels.ToLabel(decisionModel.Bypass)}; bestScore={decisionModel.BestScore:F3}; runnerUp={decisionModel.RunnerUpScore:F3}"));
+        }
+
+        internal void StateSwitchHeld(int groupId, EnemyStrategicState current, EnemyStrategicDecisionModel decisionModel)
+        {
+            string group = groupId.ToString();
+            Record("stateSwitchHeld", FormattableString.Invariant(
+                $"group={group}; current={current}; blocked={decisionModel.BlockedState}; scoreGap={decisionModel.BestScore - decisionModel.RunnerUpScore:F3}; heldSeconds={decisionModel.StateHeldSeconds:F1}"));
+        }
+
+        /// <summary>One objectiveSwitch row the executor collected this cycle.</summary>
+        internal void ObjectiveSwitch(string group, string row) =>
+            Record("objectiveSwitch", $"group={group}; " + row);
+
+        internal void ShipLost(int groupId, long id, UnitTypeId type, bool hasDecision, EnemyStrategicState state,
+            EnemyTeamAnswerKind answer, EnemyStrategicContext context, EnemyLocalFightBuilder fight) =>
+            Record("shipLost", FormattableString.Invariant(
+                $"group={groupId}; ship={id}; type={type}; state={(hasDecision ? state.ToString() : "none")}; answer={EnemyTeamAnswerKindLabels.ToLabel(answer)}; inFight={context.Snapshot.HasLocalThreat}; localRaw={context.Snapshot.LocalRaw:F3}; startRaw={fight.FightStartRaw:F3}"));
+
+        internal void StrikeCycle(int groupId, EnemyStrikeCycleAssessor strikeCycle) =>
+            Record("strikeCycle", FormattableString.Invariant(
+                $"group={groupId};phase={strikeCycle.Phase};strikers={strikeCycle.Strikers.Count};target={(strikeCycle.Target == null ? 0 : strikeCycle.Target.Id)};reason={strikeCycle.Reason}"));
+
+        internal void GroupOrders(EnemyShipTaskGroup group, int orders) =>
+            Record("groupOrders", FormattableString.Invariant(
+                $"group={group.Id};orders={orders};ships={group.Ships.Count};state={group.Decision.State};seconds={EnemyShipTaskGroup.ORDER_REPORT_INTERVAL:F0}"));
+
+        internal void ReinforcementDrop(EnemyShipTaskGroup group, Vector3 point) =>
+            Record("reinforcementDrop", FormattableString.Invariant(
+                $"group={group.Id};request=({point.x:F0} {point.z:F0})"));
+
+        internal void Scuttle(IEntity ship, float hull) =>
+            Record("scuttle", FormattableString.Invariant($"entity={ship.Id};hull={hull:F0}"));
+
+        /// <summary>The decision row (or sample) of the commander's primary group.</summary>
+        internal void Decision(bool hasChanged, EnemyStrategicDecision decision, EnemyStrategicSnapshot snapshot,
+            int bodyCount, int rallyingCount, EnemyStrategicContext context, string actionReason, float recoverySeconds,
+            EnemyShipTaskGroup primary) =>
+            EnemyAiTelemetry.RecordDecision(_owner.Id, _owner.Faction, hasChanged, decision, snapshot,
+                bodyCount, rallyingCount, context,
+                actionReason,
+                recoverySeconds,
+                primary == null ? "" : System.FormattableString.Invariant(
+                    $"group={primary.Id}; groupKind={(primary.IsMainForce ? "main" : "zone:" + primary.ContextBuilder.AssignedZoneId)}; "));
+
+        /// <summary>The recovery anchor changed (<paramref name="commitment"/> holds the switch facts).</summary>
+        internal void AnchorSwitch(EnemyTargetCommitment commitment, string selected) =>
+            Record("objectiveSwitch",
+                FormattableString.Invariant($"domain=anchor;fromId={commitment.LastFromId ?? "none"};toId={selected ?? "none"};fromScore={commitment.LastFromScore:F2};toScore={commitment.LastToScore:F2};margin=0.20;heldSeconds={commitment.LastHeldSeconds:F1};cause={commitment.LastCause}"));
+
+        internal void RecoveryAnchor(string kind, string id, Vector3 position, float weight, float threatDistance,
+            float oldStationDistance, int candidates, int rejectedUnsafe) =>
+            Record("recoveryAnchor",
+                FormattableString.Invariant($"kind={kind};id={id};pos=({position.x:F1} {position.z:F1});w={weight:F2};threatDistance={threatDistance:F1};oldStationDistance={oldStationDistance:F1};candidates={candidates};rejectedUnsafe={rejectedUnsafe}"));
+
+        internal void RecoveryMode(bool on, string trigger, float advantage, EnemyStationPressureTracker pressure) =>
+            Record("recoveryMode",
+                FormattableString.Invariant($"on={on};trigger={trigger};fleetSmoothed={advantage:F2};threat=({pressure.ThreatX:F1} {pressure.ThreatZ:F1})"));
+
+        private void Record(string kind, string details) =>
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, kind, details);
+    }
+}

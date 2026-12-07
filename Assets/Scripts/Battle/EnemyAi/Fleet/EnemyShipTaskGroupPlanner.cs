@@ -63,15 +63,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         private float _turtleUntil = float.NegativeInfinity;
         // A3: every zone a force retreated or stalled from, with the time it is blocked until.
         private readonly Dictionary<string, float> _blockedUntil = new Dictionary<string, float>();
-        // P1b telemetry: held zones under attack → when the attack began and the most own ships seen there since.
-        private readonly Dictionary<string, (float Since, int MostPresent)> _defendedZones =
-            new Dictionary<string, (float, int)>();
-        private readonly List<string> _endedDefenses = new List<string>();
         private readonly HashSet<string> _blockedZoneIds = new HashSet<string>();
         // Why the last allocation sent every zone force home (zoneAlloc telemetry); "none" when the allocator decided.
         private string _recall = "none";
         private readonly List<string> _expiredBlocks = new List<string>();
-        private string _lastAllocation;
+        private readonly EnemyZoneAllocationRecorder _recorder;
         /// <summary>P1d (user 2026-12-05): a hostile station below this hull share keeps its siege.</summary>
         private const float SIEGE_COMMITTED_HULL = 0.5f;
         /// <summary>Money at or above which zone forces keep only what they need (user 2026-12-07: buy ships instead).</summary>
@@ -120,6 +116,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _reserve = new EnemyShipTaskGroup(++_lastGroupId, contextBuilder, decisionModel, executor,
                 new EnemyStrikeCycleAssessor(contextBuilder.StrikeSituation, focusFire, hitAndRun), isMainForce: true);
             _pool = contextBuilder.CreateGroupBuilder();
+            _recorder = new EnemyZoneAllocationRecorder(_pool, contextBuilder);
             _distance = GetDistance;
             _hasZoneForce = zoneId => FindZoneGroup(zoneId) != null;
             _gather = contextBuilder.CreateGatherPointPicker();
@@ -368,8 +365,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                         _zoneReservations.Add(_pool.PoolZones.GetExpansionReservationId(presenter));
                     }
                 }
-                RecordAllocation(zones, home, behind);
-                RecordZoneDefense(zones, ships, now);
+                _recorder.Allocation(zones, behind, _poolShips.Count, _reserve.Ships.Count, _allocator.GatherZone,
+                    _contextBuilder.ReserveStagingPoint ?? home, IsLastStand, ScoutTarget, PlannedWaveTarget.HasValue,
+                    _recall, _assignment, _allocator, _blockedZoneIds);
+                _recorder.ZoneDefense(zones, ships, _assignment, _allocator, _reserve, now);
                 HoldsZoneUnderAttack = false;
                 for (int zone = 0; zone < zones.Count; zone++)
                 {
@@ -727,8 +726,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 {
                     _siegeWatch.Forget(zoneId);
                     Block(zoneId, now);
-                    _pool.RecordZoneAllocation(FormattableString.Invariant(
-                        $"stall=noFlip;zone={zoneId};seconds={EnemySiegeWatch.STALL_NO_FLIP_SECONDS:F0}"));
+                    _recorder.StalledSiege(zoneId);
                     continue;
                 }
                 if (_siegeWatch.IsBelowAttackLineTooLong(zoneId, IsZoneForceGo(group, zones[zone]), now))
@@ -946,119 +944,5 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             _groups.AddRange(_zoneGroups);
         }
-
-        /// <summary>One <c>zoneAlloc</c> row whenever the split of ships over zones changes.</summary>
-        private void RecordAllocation(IReadOnlyList<EnemyZoneObjective> zones, Vector3 home, bool behind)
-        {
-            var text = new System.Text.StringBuilder();
-            int gather = _allocator.GatherZone;
-            Vector3 staging = _contextBuilder.ReserveStagingPoint ?? home;
-            text.Append(FormattableString.Invariant(
-                $"pool={_poolShips.Count};reserve={_reserve.Ships.Count};gather={(gather == EnemyZoneAllocator.RESERVE ? "none" : zones[gather].Id)};staging=({staging.x:F0} {staging.z:F0});behind={behind};lastStand={IsLastStand};scout={(ScoutTarget.HasValue ? FormattableString.Invariant($"({ScoutTarget.Value.x:F0} {ScoutTarget.Value.z:F0})") : "none")};plannedWave={PlannedWaveTarget.HasValue};recall={_recall};zones="));
-            for (int zone = 0; zone < zones.Count; zone++)
-            {
-                int assigned = 0;
-                foreach (int target in _assignment)
-                {
-                    if (target == zone)
-                    {
-                        assigned++;
-                    }
-                }
-
-                text.Append(FormattableString.Invariant(
-                    $"{zones[zone].Id}:ships{assigned}:defenders{zones[zone].Defenders.UnitCount}:statics{zones[zone].StaticDefenders}:plan={_allocator.GetPlan(zone)}:garrison={_allocator.GetGarrison(zone)}{(zones[zone].IsDenied ? ":" + zones[zone].DenyReason : "")}{(_blockedZoneIds.Contains(zones[zone].Id) ? ":blocked" : "")} "));
-            }
-            string allocation = text.ToString();
-            if (allocation == _lastAllocation)
-            {
-                return;
-            }
-
-            _lastAllocation = allocation;
-            _pool.RecordZoneAllocation(allocation);
-        }
-
-        /// <summary>
-        /// P1b telemetry: one <c>zoneDefense</c> row when a held zone comes under attack (<c>start</c>), each time more
-        /// own ships stand within the engagement radius of its center than before (<c>arrive</c>), and when the attack
-        /// ends (<c>end</c>). Battle 132426: new ships never reached the center fight.
-        /// </summary>
-        private void RecordZoneDefense(IReadOnlyList<EnemyZoneObjective> zones, IReadOnlyList<IShipEntity> ships, float now)
-        {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            _endedDefenses.Clear();
-            foreach (string id in _defendedZones.Keys)
-            {
-                bool attacked = false;
-                foreach (EnemyZoneObjective zone in zones)
-                {
-                    if (zone.Id == id && zone.IsHeldUnderAttack)
-                    {
-                        attacked = true;
-                    }
-                }
-
-                if (!attacked)
-                {
-                    _endedDefenses.Add(id);
-                }
-            }
-            foreach (string id in _endedDefenses)
-            {
-                RecordDefenseRow(id, "end", _defendedZones[id].MostPresent, 0, 0, now - _defendedZones[id].Since);
-                _defendedZones.Remove(id);
-            }
-            for (int zone = 0; zone < zones.Count; zone++)
-            {
-                if (!zones[zone].IsHeldUnderAttack)
-                {
-                    continue;
-                }
-
-                Vector3 center = _pool.PoolZones.GetPoolZoneCenter(zone);
-                int present = 0;
-                foreach (IShipEntity ship in ships)
-                {
-                    if (EnemyZoneGeometry.PlanarDistance(ship.WorldPosition, center) <=
-                        EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS)
-                    {
-                        present++;
-                    }
-                }
-
-                int assigned = 0;
-                foreach (int target in _assignment)
-                {
-                    if (target == zone)
-                    {
-                        assigned++;
-                    }
-                }
-
-                string id = zones[zone].Id;
-                if (!_defendedZones.TryGetValue(id, out (float Since, int MostPresent) defense))
-                {
-                    _defendedZones[id] = (now, present);
-                    RecordDefenseRow(id, "start", present, assigned, zones[zone].Defenders.UnitCount, 0f,
-                        FormattableString.Invariant(
-                            $"; plan={_allocator.GetPlan(zone)}; denied={(zones[zone].IsDenied ? zones[zone].DenyReason : "none")}; reserveState={_reserve.Decision.State}"));
-                    continue;
-                }
-                if (present <= defense.MostPresent)
-                {
-                    continue;
-                }
-
-                _defendedZones[id] = (defense.Since, present);
-                RecordDefenseRow(id, "arrive", present, assigned, zones[zone].Defenders.UnitCount, now - defense.Since);
-            }
-#endif
-        }
-
-        private void RecordDefenseRow(string zone, string kind, int present, int assigned, int attackers, float seconds,
-            string detail = "") =>
-            _contextBuilder.RecordStabilityEvent("zoneDefense", FormattableString.Invariant(
-                $"zone={zone}; event={kind}; present={present}; assigned={assigned}; attackers={attackers}; seconds={seconds:F1}") + detail);
     }
 }

@@ -56,6 +56,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             ? float.PositiveInfinity : CombatMatchup.TimeToDestroy(_group.LocalThreatForce, _group.LocalOwnForce);
         /// <summary><c>canAssault</c> parts of the last build, for the decision row (W43).</summary>
         public string AssaultGate { get; private set; } = "";
+        /// <summary>The player this builder decides for; its group builders share it.</summary>
+        internal PlayerSlot Owner => _owner;
         /// <summary>Fleet advantage that keeps an assault under way when its opening conditions lapse (W33).</summary>
         public const float ASSAULT_KEEP_ADVANTAGE = 2f;
         /// <summary>
