@@ -44,4 +44,7 @@ created: 2026-12-07
 
 ## Verification
 - Every step: `unity recompile --json` 0 errors.
-- Unity tests: not run (`EnemyAi` category pending user request).
+- 2026-12-07 `EnemyAi` category (EditMode, explicit off): 1,039 tests, 1,016 passed, 23 failed.
+  - 18 × `EnemyFactionControllerLifecycleTests`: NRE in `BeginTick` → `_profiles.Get` with `profiles: null` in the fixture. Lookup added by `da162f1d2` (before this cleanup); the move kept the same line → pre-existing.
+  - `EnemyZoneAllocatorTests.Allocate_ShipsBeyondTheNeededForceJoinItInsteadOfWaiting`, `EnemyUnitCommanderTests.Allocation_PoolFarTooWeakGathers_ReinforcedPoolAttacksTogether`: allocator leaves ships in reserve; allocator untouched except formatting → likely pre-existing (`da26a164b` lean zone forces). Not verified against a baseline run.
+  - `ZoneMacro_BombersStrikeTheAntiFighterSatelliteFirst…` (NRE `UnitCombatProfileCatalog.CreateSquadron`), `ZoneMacro_WingsCaptureFirst…`, `EnemyProductionStrategyTests.PlatformInProgress_AtTheUnitCap…`: code untouched except formatting/alias → likely pre-existing. Not baseline-verified.
