@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
@@ -25,15 +26,23 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly IVisionService _vision;
         private readonly AiWorldSnapshot _worldSnapshot;
         private readonly EnemyStationPressureTracker _stationPressure;
+        private readonly ForceCompositionBuilder _forceBuilder;
         private readonly HashSet<long> _threats = new HashSet<long>();
         private readonly List<AiWorldSnapshot.Entry> _teamAssets = new List<AiWorldSnapshot.Entry>();
+        private readonly Predicate<HostileSighting> _isThreatSighting;
         private long _defenseTargetId;
 
         public IEntity DefendedAsset { get; private set; }
 
+        /// <summary>
+        /// The known hostile force of the threats the last <see cref="Build"/> found, from the last
+        /// <see cref="BuildThreatForce"/>.
+        /// </summary>
+        public ForceComposition ThreatForce { get; } = new ForceComposition();
+
         public EnemyBaseThreatBuilder(PlayerSlot owner, IPlayerRoster playerRoster, HostileIntelModel intel,
             IEntityLocator entityLocator, IVisionService vision, AiWorldSnapshot worldSnapshot,
-            EnemyStationPressureTracker stationPressure)
+            EnemyStationPressureTracker stationPressure, ForceCompositionBuilder forceBuilder)
         {
             _owner = owner;
             _playerRoster = playerRoster;
@@ -42,9 +51,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             _vision = vision;
             _worldSnapshot = worldSnapshot;
             _stationPressure = stationPressure;
+            _forceBuilder = forceBuilder;
+            _isThreatSighting = sighting => IsThreat(sighting.EntityId);
         }
 
         public bool IsThreat(long entityId) => _threats.Contains(entityId);
+
+        /// <summary>Fills <see cref="ThreatForce"/> with the known hostiles the last <see cref="Build"/> marked as threats.</summary>
+        public void BuildThreatForce(float now) => _forceBuilder.BuildKnown(ThreatForce, _intel, now, _isThreatSighting);
 
         public IEntity Build(IEntity ownBase)
         {

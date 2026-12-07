@@ -41,6 +41,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly PlayerSlot _owner;
         private readonly EnemyShipTaskGroupPlanner _taskGroups;
         private readonly EnemyStrategicContextBuilder _contextBuilder;
+        private readonly EnemyFleetSituationAssessor _situation;
         private readonly EnemyPatrolService _patrol;
         private readonly EnemyPatrolShipController _patrolShips;
         private readonly EnemyAiScheduler _scheduler;
@@ -102,11 +103,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             HasDecision && LastSnapshot.OwnShipCount > 0 && (LastSnapshot.FleetAdvantage < 1f ||
                 LastSnapshot.StrengthRatio < 1f || LastSnapshot.MustSpend ||
                 LastSnapshot.HasLocalThreat && LastSnapshot.LocalAdvantage < 1f);
-        public float RateStationDefenseWith(ForceComposition wave) => _contextBuilder.RateStationDefenseWith(wave);
+        public float RateStationDefenseWith(ForceComposition wave) => _situation.RateStationDefenseWith(wave);
         public float GetFlankWaveHoldSeconds(ForceComposition wave, Vector3 enemyCenter) =>
-            _contextBuilder.GetFlankWaveHoldSeconds(wave, enemyCenter);
+            _situation.GetFlankWaveHoldSeconds(wave, enemyCenter);
         public bool IsLocalFightLost =>HasDecision && LastSnapshot.HasLocalThreat && LastSnapshot.LocalAdvantage < 1f;
-        public bool TryCopyOutmatchingArmada(ForceComposition armada) => _contextBuilder.TryCopyOutmatchingArmada(armada);
+        public bool TryCopyOutmatchingArmada(ForceComposition armada) => _situation.TryCopyOutmatchingArmada(armada);
 
         public void FillDefenseDeploymentThreats(PlacementThreatSnapshot threats) =>
             _contextBuilder.FillDefenseDeploymentThreats(threats);
@@ -299,6 +300,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _gameModel = gameModel;
             _battleState = battleState;
             _contextBuilder = contextBuilder;
+            _situation = contextBuilder.FleetSituation;
             _taskGroups = new EnemyShipTaskGroupPlanner(contextBuilder, decisionModel, taskForceExecutor, unitOrderService,
                 focusFire, _hitAndRun);
             _unitOrderService = unitOrderService;
@@ -435,7 +437,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             using (ASSESS_STATION_MARKER.Auto())
 #endif
-                _cycleHasPressure = _contextBuilder.AssessStation(_ships);
+                _cycleHasPressure = _situation.AssessStation(_ships);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             using (PATROL_SELECT_MARKER.Auto())
 #endif

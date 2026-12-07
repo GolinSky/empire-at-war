@@ -79,7 +79,6 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly IShipService _shipService;
         /// <summary>Known hostile ships this close to the line from the pool to a zone count as its defenders.</summary>
         public const float ROUTE_DEFENDER_REACH = 800f;
-        private float _hostileEconomyPressure = 1f;
         private readonly IReinforcementZonesSystem _reinforcementZonesSystem;
         private readonly IReadOnlyList<IEnemyCaptureObjectiveSource> _captureSources;
         private readonly IEntityLocator _entityLocator;
@@ -118,6 +117,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private EnemyTeamZones _teamZones;
         private EnemyUnseenFleetEstimator _unseenFleet;
         private EnemyRecoveryAssessor _recoveryAssessor;
+        private EnemyFleetSituationAssessor _situation;
         private EnemyGroupCycleInput _cycle;
         private readonly EnemyAdvantageSmoother _advantageSmoother = new EnemyAdvantageSmoother();
         public bool CaptureReservedByOtherGroup => _capture.CaptureReservedByOtherGroup;
@@ -228,13 +228,6 @@ namespace EmpireAtWar.Battle.EnemyAi
 #endif
         private readonly ForceComposition _combinedStrikeForce = new ForceComposition();
         private readonly ForceComposition _rememberedFleetForce = new ForceComposition();
-        private readonly ForceComposition _baseThreatForce = new ForceComposition();
-        private readonly ForceComposition _stationDefenders = new ForceComposition();
-        private readonly ForceComposition _flankHostiles = new ForceComposition();
-        private readonly ForceComposition _defenseWithWave = new ForceComposition();
-        private readonly ForceComposition _fleetForce = new ForceComposition();
-        private readonly ForceComposition _outmatchingArmada = new ForceComposition();
-        private Predicate<HostileSighting> _includeStationThreat;
 
         // Created by the player's main builder; group builders share its late-game flags, trade ledgers and
         // reinforcement budget.
@@ -367,12 +360,15 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _intel, _nearby, _targets, humanAllies);
             _teamAssault = new EnemyTeamAssaultStaging(_owner, _teamPicture, _zones, humanAllies);
             _baseThreat = new EnemyBaseThreatBuilder(_owner, _playerRoster, _intel, _entityLocator, _vision,
-                _worldSnapshot, _stationPressure);
+                _worldSnapshot, _stationPressure, _forceBuilder);
             _homeFinder = new EnemyHomeFinder(_owner, _productionAccess, _worldSnapshot, _stationPressure,
                 _reinforcementZonesSystem, _targets);
             _teamZones = new EnemyTeamZones(_owner, _playerRoster, _zones);
             _unseenFleet = new EnemyUnseenFleetEstimator(_intel, _playerRoster, _group);
             _recoveryAssessor = new EnemyRecoveryAssessor(_owner, _group, _targets, _routeSafety, _recovery);
+            _situation = new EnemyFleetSituationAssessor(_owner, _playerRoster, _entityLocator, _forceBuilder, _intel,
+                _faction, _teamPicture, _stationPressure, _fleet, _group, _nearby, _targets, _baseThreat, _humanAllyWatch,
+                _homeFinder, _recoveryAssessor);
         }
 
         /// <summary>
@@ -392,7 +388,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         public EnemyTradeLedger GetTradeLedger(TeamId hostileTeam) => _fleet.GetTradeLedger(hostileTeam);
 
         private float GetTradeCorrection(PlayerId hostile, float now) =>
-            hostile.IsNone ? 1f : GetTradeLedger(_playerRoster.Get(hostile).Team).GetCorrection(now);
+            _fleet.GetTradeCorrection(hostile, _playerRoster, now);
 
         public EnemyStrategicContextBuilder CreateGroupBuilder() => new EnemyStrategicContextBuilder(this);
 
@@ -486,96 +482,45 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// A team station is under pressure, or a hostile armada threatens a team station or held zone. Zone forces then
-        /// keep only what they need and the rest stays with the main force. Set by <see cref="AssessStation"/>.
+        /// keep only what they need and the rest stays with the main force. Set by
+        /// <see cref="EnemyFleetSituationAssessor.AssessStation"/>.
         /// </summary>
-        public bool LateGameSituation
-        {
-            get => _fleet.LateGameSituation;
-            private set => _fleet.LateGameSituation = value;
-        }
+        public bool LateGameSituation => _fleet.LateGameSituation;
 
-        /// <summary>A station of this AI or of an allied AI is under pressure. Set by <see cref="AssessStation"/>.</summary>
-        public bool TeamStationPressure
-        {
-            get => _fleet.TeamStationPressure;
-            private set => _fleet.TeamStationPressure = value;
-        }
+        /// <summary>
+        /// A station of this AI or of an allied AI is under pressure. Set by
+        /// <see cref="EnemyFleetSituationAssessor.AssessStation"/>.
+        /// </summary>
+        public bool TeamStationPressure => _fleet.TeamStationPressure;
 
         /// <summary>
         /// S4 end game, by situation: the station is at its top level and the unit cap is full or an assault surplus is
-        /// banked. The center no longer holds the fleet; zone forces return to the main force. Set by <see cref="AssessStation"/>.
+        /// banked. The center no longer holds the fleet; zone forces return to the main force. Set by
+        /// <see cref="EnemyFleetSituationAssessor.AssessStation"/>.
         /// </summary>
-        public bool EndGameSituation
-        {
-            get => _fleet.EndGameSituation;
-            private set => _fleet.EndGameSituation = value;
-        }
+        public bool EndGameSituation => _fleet.EndGameSituation;
+
+        /// <summary>This AI's money at the last reinforcement report.</summary>
+        public float OwnBank => OwnReinforcement.Bank;
 
         /// <summary>
         /// S3: the whole fleet rates at least the attack ratio at the focused hostile station and the unit cap is full
         /// or an assault surplus is banked: zone forces keep only what their zone needs, the rest gathers to strike.
-        /// Set by <see cref="AssessStation"/>.
+        /// Set by <see cref="EnemyFleetSituationAssessor.AssessStation"/>.
         /// </summary>
-        /// <summary>This AI's money at the last reinforcement report.</summary>
-        public float OwnBank => OwnReinforcement.Bank;
-
-        public bool PressSituation
-        {
-            get => _fleet.PressSituation;
-            private set => _fleet.PressSituation = value;
-        }
-
-        /// <summary>S3: assault capitals over the whole fleet (every group). Set by <see cref="AssessStation"/>.</summary>
-        public int FleetAssaultCapitals
-        {
-            get => _fleet.FleetAssaultCapitals;
-            private set => _fleet.FleetAssaultCapitals = value;
-        }
+        public bool PressSituation => _fleet.PressSituation;
 
         /// <summary>
-        /// Copies the armada that threatens a team asset and outmatches the whole own fleet with the available allied
-        /// main forces, while no team station is under pressure; false when there is none. Production answers it.
+        /// S3: assault capitals over the whole fleet (every group). Set by
+        /// <see cref="EnemyFleetSituationAssessor.AssessStation"/>.
         /// </summary>
-        /// <summary>
-        /// Seconds the known hostiles within <see cref="EnemyForwardSpawnAnchors.FLANK_FIGHT_RADIUS"/> of
-        /// <paramref name="enemyCenter"/> (ships, structures, stations) need to destroy <paramref name="wave"/>.
-        /// </summary>
-        public float GetFlankWaveHoldSeconds(ForceComposition wave, Vector3 enemyCenter)
-        {
-            _teamPicture.EnsureRefreshed(BattleClock.CurrentElapsed);
-            _nearby.BuildHostilesNear(_flankHostiles, enemyCenter, EnemyForwardSpawnAnchors.FLANK_FIGHT_RADIUS);
-            return _flankHostiles.IsEmpty ? float.PositiveInfinity : CombatMatchup.TimeToDestroy(_flankHostiles, wave);
-        }
+        public int FleetAssaultCapitals => _fleet.FleetAssaultCapitals;
 
         /// <summary>
-        /// The pressured station's defense with <paramref name="wave"/> added, against its known attackers (last
-        /// <see cref="AssessStation"/>); infinity without pressure or a known attacker.
+        /// The player-wide station and fleet situation of the cycle start, and the deployment questions that read it
+        /// (main builder; the unit commander calls it).
         /// </summary>
-        public float RateStationDefenseWith(ForceComposition wave)
-        {
-            if (!_stationPressure.HasPressure || _baseThreatForce.IsEmpty)
-            {
-                return float.PositiveInfinity;
-            }
-
-            _defenseWithWave.CopyFrom(_stationDefenders);
-            _defenseWithWave.Add(wave);
-            return CombatMatchup.Advantage(_defenseWithWave, _baseThreatForce);
-        }
-
-        public bool TryCopyOutmatchingArmada(ForceComposition armada)
-        {
-            if (_outmatchingArmada.IsEmpty)
-            {
-                return false;
-            }
-
-            armada.CopyFrom(_outmatchingArmada);
-            return true;
-        }
-
-        private float RateAgainstArmada(ForceComposition own, float ownValue, HostileArmada armada, bool atAsset) =>
-            RateReachAt(own, ownValue, armada.AssetPosition, atAsset);
+        internal EnemyFleetSituationAssessor FleetSituation => _situation;
 
         /// <summary>
         /// W63 rating at <paramref name="area"/> on the fleet-advantage scale: <paramref name="own"/> (worth
@@ -603,113 +548,6 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool decisiveSurplus, bool endGame, float assaultRaw) =>
             allyAssault || capitals >= EnemyFactionModel.MINIMUM_ASSAULT_CAPITALS || assaultRaw >= PUSH_ADVANTAGE ||
             capitalCapped && (decisiveSurplus || endGame && assaultRaw >= ASSAULT_KEEP_ADVANTAGE);
-
-        /// <summary>
-        /// Late-game situation for this cycle: team station pressure, or an armada threatening a team asset. The
-        /// armada the whole own fleet and the team cannot hold at the asset is kept for production.
-        /// </summary>
-        private void UpdateArmadaSituation(IReadOnlyList<IShipEntity> ships, Vector3 origin, float now)
-        {
-            bool teamPressure = _stationPressure.HasPressure || _teamPicture.Cooperation.HasDefenseRequest(now);
-            TeamStationPressure = teamPressure;
-            _fleetForce.Clear();
-            float fleetValue = 0f;
-            int fleetCapitals = 0;
-            _group.ReachExcluded.Clear();
-            foreach (IShipEntity ship in ships)
-            {
-                if (!_entityLocator.TryGetEntity(ship.EntityId, out IEntity entity) || entity.Status.IsDestroyed ||
-                    !entity.Status.HasUnits)
-                {
-                    continue;
-                }
-
-                _forceBuilder.AddUnit(_fleetForce, entity);
-                UnitTypeId unitType = entity.GetFacade<IUnitTypeFacade>().UnitTypeId;
-                fleetValue += _forceBuilder.GetProfile(unitType).Price;
-                _group.ReachExcluded.Add(entity.Id);
-                if (_faction.CurrentLevel >= 4 && unitType.IsShip &&
-                    _faction.IsAssaultCapital(unitType.ShipType, entity.Status.ShipClass))
-                {
-                    fleetCapitals++;
-                }
-            }
-            FleetAssaultCapitals = fleetCapitals;
-            PlayerId focusEnemy = _targets.FindFocusEnemy(origin);
-            _hostileEconomyPressure = _group.GetHostileEconomyPressure(focusEnemy);
-            _group.UpdateReinforcementCredits(OwnReinforcement);
-            // S3 / S4: production has nothing left to spend on but the fleet; whether the fleet goes is its strength.
-            bool spendsOnFleet = _faction.IsAtUnitCap || _faction.HasAssaultSurplus;
-            EndGameSituation = spendsOnFleet && _faction.IsAtTopLevel;
-            IEntity hostileBase = spendsOnFleet
-                ? _targets.FindClosestEntity(SpaceStationRoles.IsPlayerBase, owner => owner == focusEnemy, origin) : null;
-            PressSituation = hostileBase != null && !_fleetForce.IsEmpty &&
-                ClampAdvantage(GetTradeCorrection(focusEnemy, now) * RateReachAt(_fleetForce, fleetValue,
-                    hostileBase.GetFacade<IEntityTransformFacade>().Transform.position, false)) >=
-                EnemyAiDifficultyProfile.Get(_owner.Difficulty).RequiredAttackRatio;
-            HostileArmada worst = null;
-            float advantage = float.PositiveInfinity;
-            foreach (HostileArmada armada in _teamPicture.Armadas)
-            {
-                if (!armada.ThreatensHeldAsset ||
-                    !EnemyStrikeRules.IsArmada(armada, CombatMatchup.Advantage(_fleetForce, armada.Strength)))
-                {
-                    continue;
-                }
-
-                float value = RateAgainstArmada(_fleetForce, fleetValue, armada, true);
-                if (value >= advantage)
-                {
-                    continue;
-                }
-
-                worst = armada;
-                advantage = value;
-            }
-            LateGameSituation = teamPressure || worst != null;
-            _outmatchingArmada.Clear();
-            if (!teamPressure && worst != null &&
-                advantage < EnemyAiDifficultyProfile.Get(_owner.Difficulty).RetreatAdvantage)
-            {
-                _outmatchingArmada.CopyFrom(worst.Strength);
-            }
-        }
-
-        public bool AssessStation(IReadOnlyList<IShipEntity> ships)
-        {
-            float now = BattleClock.CurrentElapsed;
-            _teamPicture.EnsureRefreshed(now);
-            Vector3 origin = ToVector(CalculateFleetCenter(ships));
-            IEntity ownBase = _homeFinder.FindOwnBase(origin);
-            _baseThreat.Build(ownBase);
-            // Allies are asked from the first station pressure on: stations fall too fast to wait until critical.
-            if (ownBase != null && _stationPressure.HasPressure)
-            {
-                Vector3 station = ownBase.GetFacade<IEntityTransformFacade>().Transform.position;
-                _includeStationThreat ??= sighting => _baseThreat.IsThreat(sighting.EntityId);
-                _forceBuilder.BuildKnown(_baseThreatForce, _intel, now, _includeStationThreat);
-                _nearby.BuildOwnNear(_stationDefenders, station, LOCAL_ENGAGEMENT_RADIUS);
-                _stationPressure.DefenseAdvantage = CombatMatchup.Advantage(_stationDefenders, _baseThreatForce);
-                _teamPicture.Cooperation.RequestDefense(_owner.Id, station, now, _baseThreatForce, _stationDefenders);
-            }
-            else
-            {
-                _stationPressure.DefenseAdvantage = float.PositiveInfinity;
-                _teamPicture.Cooperation.ClearDefense(_owner.Id);
-            }
-            _humanAllyWatch.AssessHumanAllyStations(now);
-            UpdateArmadaSituation(ships, origin, now);
-            _group.GroupScoped = false;
-            _group.OwnShips.Clear();
-            _group.OwnShips.AddRange(ships);
-            _forceBuilder.Build(_group.OwnTeamForce, entity => _playerRoster.IsAllied(_owner.Id, entity.Owner));
-            _forceBuilder.BuildKnown(_group.FocusTeamForce, _intel, BattleClock.CurrentElapsed,
-                sighting => _playerRoster.IsHostile(_owner.Id, sighting.Owner));
-            _nearby.BuildOwnNear(_group.LocalOwnForce, origin, LOCAL_ENGAGEMENT_RADIUS);
-            _nearby.BuildHostilesNear(_group.LocalThreatForce, origin, LOCAL_ENGAGEMENT_RADIUS);
-            _recoveryAssessor.Update(origin, ownBase, now);
-            return _stationPressure.HasPressure;
-        }
 
         /// <summary>The returned collections and their force compositions are borrowed until the next Build on this builder.</summary>
         public EnemyStrategicContext Build(IReadOnlyList<IShipEntity> ships = null,
@@ -812,7 +650,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _targets.FleetTarget = _targets.FindClosestKnownShip(origin, now);
             IEntity enemyFleetTarget = _targets.FleetTarget;
             int focusTeamShipCount = _targets.CountKnownShips(focusEnemy, now);
-            _hostileEconomyPressure = _group.GetHostileEconomyPressure(focusEnemy);
+            float hostileEconomyPressure = _group.GetHostileEconomyPressure(focusEnemy);
             int ownedCapturableZoneCount = _reinforcementZonesSystem.GetOwnedCapturableZoneCount(self);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             using (FORCE_BUILDS_MARKER.Auto())
@@ -836,7 +674,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
 #endif
             defenseTarget = _baseThreat.Build(ownBase);
-            _forceBuilder.BuildKnown(_baseThreatForce, _intel, now, sighting => _baseThreat.IsThreat(sighting.EntityId));
+            _baseThreat.BuildThreatForce(now);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             }
 #endif
@@ -960,9 +798,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                 retreatAnchor.HasValue
                 ? "Validated a nearby allied retreat anchor."
                 : "No safe local retreat anchor.";
-            float baseThreatRatio = _baseThreatForce.IsEmpty
+            float baseThreatRatio = _baseThreat.ThreatForce.IsEmpty
                 ? 0f
-                : 1f / CombatMatchup.Advantage(_group.OwnForce, _baseThreatForce);
+                : 1f / CombatMatchup.Advantage(_group.OwnForce, _baseThreat.ThreatForce);
 
             float localRaw = CombatMatchup.Advantage(_group.LocalOwnForce, _group.LocalThreatForce);
             if (_group.GroupScoped)
@@ -1194,7 +1032,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     !_routeSafety.IsInIonStorm(point),
                 visibleAdvantage: visibleAdvantage,
                 unseenInvestment: unseenInvestment,
-                economyPressure: _hostileEconomyPressure,
+                economyPressure: hostileEconomyPressure,
                 heldShips: _faction.HeldShips,
                 teamHeldZones: teamHeldZones)
             {
@@ -1513,7 +1351,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             return false;
         }
 
-        private static float ClampAdvantage(float advantage) =>
+        internal static float ClampAdvantage(float advantage) =>
             Mathf.Clamp(advantage, CombatMatchup.MIN_ADVANTAGE, CombatMatchup.MAX_ADVANTAGE);
 
         internal static FormationPoint CalculateFleetCenter(IReadOnlyList<IShipEntity> ships)

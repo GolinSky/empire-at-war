@@ -287,7 +287,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 $"group={_group.GroupId}; armada={(armadaId == 0 ? "none" : armadaId.ToString(CultureInfo.InvariantCulture))}; point=({point.x:F0} {point.z:F0}); answer={answer}; cause={cause}; heldSeconds={held:F1}; mobile={mobile:F2}; advantage={advantage:F2}"));
         }
 
-        // W7: copy of EnemyStrategicContextBuilder.RateAgainstArmada.
+        // W7: same rating as EnemyFleetSituationAssessor.UpdateArmadaSituation uses at the armada's asset.
         private float RateAgainstArmada(ForceComposition own, float ownValue, HostileArmada armada, bool atAsset) =>
             _group.RateReachAt(own, ownValue, armada.ThreatensAsset ? armada.AssetPosition : armada.Center, atAsset);
 

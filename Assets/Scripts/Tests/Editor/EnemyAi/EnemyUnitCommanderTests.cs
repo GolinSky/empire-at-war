@@ -3138,7 +3138,7 @@ namespace EmpireAtWar.Tests.Editor
                     locator, game, roster, catalog, intel,
                     new VisionService(roster, false, () => 0f), owner, production, hazards,
                     heldZones, navigation, pressure, recovery, snapshot);
-                Assert.That(builder.AssessStation(ships), Is.False);
+                Assert.That(builder.FleetSituation.AssessStation(ships), Is.False);
                 EnemyStrategicContext context = builder.CreateGroupBuilder().Build(ships);
                 Assert.That(context.OwnBase, Is.SameAs(primary));
                 Assert.That(context.RetreatAnchor, Is.Null);
