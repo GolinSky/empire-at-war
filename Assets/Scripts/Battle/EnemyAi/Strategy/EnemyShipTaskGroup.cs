@@ -139,6 +139,17 @@ namespace EmpireAtWar.Battle.EnemyAi
                 requestTarget = null;
                 allyDefense = false;
             }
+            // Spectator 20261207_161230: 87 ships died holding an intercept ("the team's ships beat the armada") while
+            // their own local fight, allies there included, rated 0.5–1. A lost local fight drops an intercept like a
+            // capture fight; an ally's station defense keeps its own rule (user 2026-12-07: on hold).
+            if (request != null && request.Type == TacticalMarkerType.Attack && !allyDefense &&
+                Context.Snapshot.HasLocalThreat && EnemyStrategicDecisionModel.IsCaptureFightLost(Context.Snapshot.LocalRaw))
+            {
+                Context.AssaultGate += ";requestDeferred=lostFight";
+                request = null;
+                requestReason = null;
+                requestTarget = null;
+            }
             if (Turtle && request != null && request.Type != TacticalMarkerType.Retreat) request = null;
             if (LastStand) request = null;
             IsAnsweringTeam = request != null && requestReason != null;
