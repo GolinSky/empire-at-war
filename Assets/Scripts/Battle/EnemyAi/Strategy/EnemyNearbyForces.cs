@@ -77,15 +77,23 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _owner.Id, center);
         }
 
-        /// <summary>W62: the team's stations within <paramref name="radius"/> fight in a local fight there.</summary>
+        /// <summary>
+        /// W62: the team's stations within <paramref name="radius"/> fight in a local fight there; each one's durability
+        /// counts up to what <paramref name="force"/> already holds.
+        /// </summary>
         internal void AddTeamStations(ForceComposition force, Vector3 center, float radius)
         {
+            // Battle 20261207_125225: a level-5 station (1.3M hull + 0.9M shields) rated 8 defenders 1.7–2.0× against
+            // 38 attackers, who killed ~55 defenders before the station. Attackers kill the fleet first: a station's
+            // guns count in full, its hull and shields only up to the ships' and platforms' own durability there.
+            float maxDurability = force.Durability;
             IReadOnlyList<AiWorldSnapshot.Entry> bases = _worldSnapshot.Bases;
             for (int i = 0; i < bases.Count; i++)
             {
                 AiWorldSnapshot.Entry station = bases[i];
                 if (_playerRoster.IsAllied(_owner.Id, station.Owner) && !station.Entity.Status.IsDestroyed &&
-                    EnemyZoneGeometry.PlanarDistance(station.Position, center) <= radius) _forceBuilder.AddStation(force, station.Entity);
+                    EnemyZoneGeometry.PlanarDistance(station.Position, center) <= radius)
+                    _forceBuilder.AddStation(force, station.Entity, maxDurability);
             }
         }
 

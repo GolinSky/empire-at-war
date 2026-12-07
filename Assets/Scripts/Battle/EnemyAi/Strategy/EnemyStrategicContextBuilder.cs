@@ -692,9 +692,14 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _includeStationThreat ??= sighting => _stationThreats.Contains(sighting.EntityId);
                 _forceBuilder.BuildKnown(_baseThreatForce, _intel, now, _includeStationThreat);
                 _nearby.BuildOwnNear(_stationDefenders, station, LOCAL_ENGAGEMENT_RADIUS);
+                _stationPressure.DefenseAdvantage = CombatMatchup.Advantage(_stationDefenders, _baseThreatForce);
                 _teamPicture.Cooperation.RequestDefense(_owner.Id, station, now, _baseThreatForce, _stationDefenders);
             }
-            else _teamPicture.Cooperation.ClearDefense(_owner.Id);
+            else
+            {
+                _stationPressure.DefenseAdvantage = float.PositiveInfinity;
+                _teamPicture.Cooperation.ClearDefense(_owner.Id);
+            }
             _teamRequests.AssessHumanAllyStations(now);
             UpdateArmadaSituation(ships, origin, now);
             _group.GroupScoped = false;

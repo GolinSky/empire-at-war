@@ -454,6 +454,23 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(scene.RateFight(Vector3.zero), Is.GreaterThan(without));
         }
 
+
+        // Battle 20261207_125225: 8 defenders at a level-5 station rated 1.7–2.0× against 38 attackers.
+        [Test]
+        public void OwnStationDurability_CountsAtMostTheDefendersOwn()
+        {
+            Scene small = CreateScene();
+            small.AddShip(1, TestPlayers.Enemy, Vector3.zero, 1000f);
+            small.AddShip(2, TestPlayers.Human, Vector3.right * 300f, 1000f);
+            small.AddStation(10, TestPlayers.Enemy, Vector3.left * 300f, 5000f);
+            Scene huge = CreateScene();
+            huge.AddShip(1, TestPlayers.Enemy, Vector3.zero, 1000f);
+            huge.AddShip(2, TestPlayers.Human, Vector3.right * 300f, 1000f);
+            huge.AddStation(10, TestPlayers.Enemy, Vector3.left * 300f, 500000f);
+
+            Assert.That(huge.RateFight(Vector3.zero), Is.EqualTo(small.RateFight(Vector3.zero)).Within(1e-4f));
+        }
+
         [Test]
         public void KnownHostileStationAtTheFight_LowersTheLocalRating()
         {

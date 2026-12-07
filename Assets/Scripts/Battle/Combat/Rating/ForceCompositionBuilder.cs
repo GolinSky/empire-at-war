@@ -107,6 +107,18 @@ namespace EmpireAtWar.Battle.Combat
         }
 
         /// <summary>
+        /// Adds a station's firing weapons with its hull and shields scaled down to at most
+        /// <paramref name="maxDurability"/>: the defence of a station whose fleet the attackers can kill first.
+        /// </summary>
+        public void AddStation(ForceComposition force, GameEntity station, float maxDurability)
+        {
+            IHealthModelObserver health = station.Health();
+            float durability = health.Hull + health.Shields;
+            float scale = durability <= maxDurability ? 1f : Math.Max(0f, maxDurability) / durability;
+            force.Add(GetStationProfile(station), health.Hull * scale, health.Shields * scale, 1f, 0f);
+        }
+
+        /// <summary>
         /// Adds only a station's firing weapons, without hull or shields: the defence of a station that is itself the
         /// attack target, whose durability the attack already rates as the target.
         /// </summary>

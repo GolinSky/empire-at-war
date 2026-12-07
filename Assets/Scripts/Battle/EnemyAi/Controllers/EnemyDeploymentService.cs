@@ -56,6 +56,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly List<ForwardSpawnAnchor> _anchors = new List<ForwardSpawnAnchor>();
         private readonly List<Vector3> _anchorPositions = new List<Vector3>();
         private readonly List<Vector3> _flankFighters = new List<Vector3>();
+        private int _waveShips;
+        private Vector3? _flankWavePoint;
+        private Vector3 _flankEnemyCenter;
         // Ships placed this tick are anchors for the next ship before the world snapshot sees them.
         private readonly List<Vector3> _landedShips = new List<Vector3>();
         private readonly HashSet<ShipUnitRequest> _capacityHeld = new HashSet<ShipUnitRequest>();
@@ -133,7 +136,16 @@ namespace EmpireAtWar.Battle.EnemyAi
             _allySiegeBuilds.Clear();
         }
 
-        internal void ClearLandedShips() => _landedShips.Clear();
+        /// <summary>
+        /// Starts a deployment tick: no ship landed yet and no flank point chosen; <paramref name="readyShips"/> finished
+        /// ships may land in it (<see cref="TryFlankWave"/>).
+        /// </summary>
+        internal void BeginDeploymentTick(int readyShips)
+        {
+            _landedShips.Clear();
+            _waveShips = readyShips;
+            _flankWavePoint = null;
+        }
 
         /// <summary>
         /// D3: a group ship fights on its way and the group keeps going. A finished ship held off-map lands at the
@@ -405,14 +417,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             position = default;
             anchor = "none";
-            // User 2026-12-07: with its ships fighting near the task, a new ship lands on the enemy's side at the
-            // fighters' range instead of in the rear.
-            if (!plannedWave && _forwardAnchors.CollectFlank(task, _flankFighters, out Vector3 enemyCenter) &&
-                _shipSpawnPoints.TryGetFlankSpawnPosition(home, ship.Key, _flankFighters, enemyCenter, out position))
+            if (!plannedWave && TryFlankWave(home, ship, task, out position))
             {
                 anchor = "flank";
-                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "spawnAttempt", FormattableString.Invariant(
-                    $"unit={ship.Id};units={_flankFighters.Count};found=True;anchor=flank;enemyAt=({enemyCenter.x:F0} {enemyCenter.z:F0})"));
                 return true;
             }
             Vector3 awayFrom;
@@ -433,6 +440,39 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "spawnAttempt",
                 $"unit={ship.Id};units={_anchors.Count};points={attempt.Points};notOpen={attempt.NotOpen};notClear={attempt.NotClear};found={found};anchor={anchor}");
             return found;
+        }
+
+
+        /// <summary>
+        /// Flank landing (user 2026-12-07): with the team fighting near the task, new ships land on the enemy's side at
+        /// the fighters' range. A flank is a small armada, not one ship behind the enemy: only a wave of
+        /// <see cref="EnemyDeploymentRules.FLANK_MIN_WAVE"/> ships landing this tick flanks, only while the local fight
+        /// is not lost (battle 20261207_125225: losing Rebels lost 10 of 16 single flank landings within 60 s), and
+        /// every later ship of the wave lands beside the first one's flank point.
+        /// </summary>
+        private bool TryFlankWave(PlayerId home, ShipUnitRequest ship, Vector3 task, out Vector3 position)
+        {
+            position = default;
+            if (_waveShips < EnemyDeploymentRules.FLANK_MIN_WAVE || _aiState.IsLocalFightLost) return false;
+            bool found;
+            if (_flankWavePoint is Vector3 first)
+            {
+                _anchorPositions.Clear();
+                _anchorPositions.Add(first);
+                found = _shipSpawnPoints.TryGetSpawnPositionNearUnits(home, ship.Key, _anchorPositions,
+                    _flankEnemyCenter, out position, out _);
+            }
+            else
+            {
+                found = _forwardAnchors.CollectFlank(task, _flankFighters, out _flankEnemyCenter) &&
+                        _shipSpawnPoints.TryGetFlankSpawnPosition(home, ship.Key, _flankFighters, _flankEnemyCenter,
+                            out position);
+                if (found) _flankWavePoint = position;
+            }
+            if (!found) return false;
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "spawnAttempt", FormattableString.Invariant(
+                $"unit={ship.Id};units={_flankFighters.Count};wave={_waveShips};found=True;anchor=flank;enemyAt=({_flankEnemyCenter.x:F0} {_flankEnemyCenter.z:F0})"));
+            return true;
         }
 
         // Assault capitals unlock at level 4; the class is read only for those.
@@ -499,6 +539,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     PlayerId home = GetDeploymentHost();
                     // D2 (2026-11-29 F3): answering an allied station, a finished ship lands on that ally's rear rings
                     // instead of flying 3000+ from its own station.
+                    bool allyDefenseLanding = false;
                     if (!defendHome && !hasDropPoint && !plannedWave && _productionAccess.CanProduce &&
                         _aiState.TryGetAllyDefenseLanding(out PlayerId allyHost, out Vector3 allyStation))
                     {
@@ -506,6 +547,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                         rally = allyStation;
                         hasRally = true;
                         defendHome = true;
+                        allyDefenseLanding = true;
                     }
                     float heldSeconds = _builds.GetDeploymentBlockedSeconds(shipUnitRequest);
                     Vector3 position;
@@ -526,6 +568,15 @@ namespace EmpireAtWar.Battle.EnemyAi
                         emergency = landing.Emergency;
                         foundPosition = true;
                         anchor = "rear";
+                    }
+                    else if (allyDefenseLanding && TryFlankWave(home, shipUnitRequest, rally, out position))
+                    {
+                        // User 2026-12-07: a wave answering an allied station lands behind the armada that sieges it.
+                        tier = "F";
+                        anchor = "flank";
+                        forced = false;
+                        emergency = false;
+                        foundPosition = true;
                     }
                     else if ((hasRally || bodyOnlyCapital) && !defendHome &&
                              TryForwardSpawn(home, shipUnitRequest, rally, plannedWave, out position, out anchor))

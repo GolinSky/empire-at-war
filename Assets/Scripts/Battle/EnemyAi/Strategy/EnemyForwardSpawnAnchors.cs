@@ -79,8 +79,9 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// Flank landing (user 2026-12-07: "never seen the AI spawn ships behind my armada that fights its front"):
-        /// own ships within <see cref="FLANK_TASK_RADIUS"/> of the task with a known hostile ship within
-        /// <see cref="FLANK_FIGHT_RADIUS"/>, nearest the task first; at least <see cref="FLANK_MIN_SHIPS"/>.
+        /// own and allied ships (a team station counts as <see cref="FLANK_MIN_SHIPS"/>) within
+        /// <see cref="FLANK_TASK_RADIUS"/> of the task with a known hostile ship within <see cref="FLANK_FIGHT_RADIUS"/>,
+        /// nearest the task first; at least <see cref="FLANK_MIN_SHIPS"/>.
         /// <paramref name="enemyCenter"/>: center of the hostile ships near those fighters.
         /// </summary>
         public bool CollectFlank(Vector3 task, List<Vector3> fighters, out Vector3 enemyCenter)
@@ -89,16 +90,23 @@ namespace EmpireAtWar.Battle.EnemyAi
             enemyCenter = default;
             CollectHostileShips(BattleClock.CurrentElapsed);
             if (_hostileShips.Count == 0) return false;
-            IReadOnlyList<AiWorldSnapshot.Entry> owned = _world.GetOwnedUnits(_owner.Id);
             Vector3 fightSum = Vector3.zero;
-            for (int i = 0; i < owned.Count; i++)
+            // User 2026-12-07: the team's fight counts, allied ships included; a besieged team station anchors the
+            // fight like FLANK_MIN_SHIPS ships, so a wave can land behind the armada that sieges it.
+            foreach (PlayerSlot player in _players.Players)
             {
-                AiWorldSnapshot.Entry entry = owned[i];
-                if (!entry.UnitTypeId.IsShip || entry.IsPlayerBase ||
-                    EnemyZoneGeometry.PlanarDistanceSquared(entry.Position, task) > FLANK_TASK_RADIUS * FLANK_TASK_RADIUS ||
-                    !HasHostileShipWithin(entry.Position, FLANK_FIGHT_RADIUS)) continue;
-                fighters.Add(entry.Position);
-                fightSum += entry.Position;
+                if (player.Id != _owner.Id && !_players.IsAllied(player.Id, _owner.Id)) continue;
+                IReadOnlyList<AiWorldSnapshot.Entry> owned = _world.GetOwnedUnits(player.Id);
+                for (int i = 0; i < owned.Count; i++)
+                {
+                    AiWorldSnapshot.Entry entry = owned[i];
+                    if (!entry.UnitTypeId.IsShip && !entry.IsPlayerBase ||
+                        EnemyZoneGeometry.PlanarDistanceSquared(entry.Position, task) > FLANK_TASK_RADIUS * FLANK_TASK_RADIUS ||
+                        !HasHostileShipWithin(entry.Position, FLANK_FIGHT_RADIUS)) continue;
+                    int weight = entry.IsPlayerBase ? FLANK_MIN_SHIPS : 1;
+                    for (int w = 0; w < weight; w++) fighters.Add(entry.Position);
+                    fightSum += entry.Position * weight;
+                }
             }
             if (fighters.Count < FLANK_MIN_SHIPS) return false;
             Vector3 fight = fightSum / fighters.Count;

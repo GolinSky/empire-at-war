@@ -369,7 +369,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             int minimumGroup = EnemyDeploymentRules.GetMinimumGroup(holdReserve, landingOpeningFleet, defendHome);
             bool allowLoneUnit = assault || !defendHome &&
                                  _unitLimitModel.CurrentUnitCapacity >= _reinforcementData.MaxUnitCapacity;
-            _deployment.ClearLandedShips();
+            _deployment.BeginDeploymentTick(CountShipsReadyBy(deltaTime));
             _builds.Advance(deltaTime, _executeBuild, minimumGroup,
                 EnemyDeploymentRules.GetGroupWaitSeconds(allowLoneUnit),
                 batchDeploymentRetries: defendHome,
@@ -418,6 +418,17 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "reserveRefund", FormattableString.Invariant(
                 $"needed={needed};freed={freed};ships={refunded};money={_economyModel.Money:F0}"));
+        }
+
+        /// <summary>Finished ships that may land within <paramref name="deltaTime"/>: the size of this tick's wave.</summary>
+        private int CountShipsReadyBy(float deltaTime)
+        {
+            int ready = 0;
+            IReadOnlyList<EnemyPendingBuild> builds = _builds.Builds;
+            for (int i = 0; i < builds.Count; i++)
+                if (builds[i].Request is ShipUnitRequest && builds[i].TimeLeft <= deltaTime &&
+                    builds[i].DeploymentRetryIn <= deltaTime) ready++;
+            return ready;
         }
 
         // Loops instead of LINQ: AdvanceBuilds runs every AI tick.

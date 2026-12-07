@@ -21,6 +21,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// local fight below even, or a fleet emergency. The whole fleet cap then lands.
         /// </summary>
         bool IsFightingUnequal => false;
+        /// <summary>The main force's local fight rates below even: a flank wave lands behind own ships instead.</summary>
+        bool IsLocalFightLost => false;
         /// <summary>
         /// Copies the hostile armada that threatens a team asset and outmatches the team's fleet while no team station is
         /// under pressure; false when there is none.

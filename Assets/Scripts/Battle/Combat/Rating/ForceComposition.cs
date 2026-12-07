@@ -43,6 +43,17 @@ namespace EmpireAtWar.Battle.Combat
         /// </summary>
         public float Value { get; private set; }
 
+        /// <summary>Current hull plus shields of every unit in the force.</summary>
+        public float Durability
+        {
+            get
+            {
+                float durability = 0f;
+                for (int i = 0; i < ClassSlots; i++) durability += _hull[i] + _shields[i];
+                return durability;
+            }
+        }
+
         /// <summary>Adds one unit at its current health.</summary>
         /// <param name="offenseScale">Share of the unit's weapons still firing (0..1).</param>
         public void Add(UnitCombatProfile profile, float hull, float shields, float offenseScale) =>

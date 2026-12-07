@@ -398,24 +398,32 @@ namespace EmpireAtWar.Battle.EnemyAi
             GameEntity target)
         {
             _strikeOrder.Clear();
+            List<GameEntity> overflow = new List<GameEntity>();
+            // Only anti-strikecraft escorts attack a squadron, as in the strike (battle 20261207_125225: a Venator,
+            // Procursator, ISD II and Gladiator were sent after the Millennium Falcon by a marker attack).
+            bool strikecraft = target.Status.ShipClass.IsStrikecraft();
             foreach (IShipEntity ship in context.Ships)
-                if (receivers.Contains(context.Receivers[ship])) _strikeOrder.Add(ship);
+            {
+                GameEntity receiver = context.Receivers[ship];
+                if (!receivers.Contains(receiver)) continue;
+                if (strikecraft && !receiver.GetFacade<IAbilityCasterFacade>().PicksStrikecraft) overflow.Add(receiver);
+                else _strikeOrder.Add(ship);
+            }
+            Vector3 targetPosition = target.GetFacade<IEntityTransformFacade>().Transform.position;
             int limit = StrikeLimit(context, target, _strikeOrder, _strikeOrder.Count);
-            if (_strikeOrder.Count <= limit)
+            if (_strikeOrder.Count <= limit && overflow.Count == 0)
             {
                 _unitOrderService.IssueAttack(receivers, target);
                 return;
             }
 
-            Vector3 targetPosition = target.GetFacade<IEntityTransformFacade>().Transform.position;
             _strikeOrder.Sort((first, second) =>
             {
                 int rank = StrikeRank(context, target, first).CompareTo(StrikeRank(context, target, second));
                 return rank != 0 ? rank : EnemyZoneGeometry.PlanarDistance(first.WorldPosition, targetPosition)
                     .CompareTo(EnemyZoneGeometry.PlanarDistance(second.WorldPosition, targetPosition));
             });
-            List<GameEntity> attackers = new List<GameEntity>(limit);
-            List<GameEntity> overflow = new List<GameEntity>();
+            List<GameEntity> attackers = new List<GameEntity>(Math.Min(limit, _strikeOrder.Count));
             for (int i = 0; i < _strikeOrder.Count; i++)
                 (i < limit ? attackers : overflow).Add(context.Receivers[_strikeOrder[i]]);
             if (attackers.Count > 0) _unitOrderService.IssueAttack(attackers, target);

@@ -19,6 +19,8 @@ namespace EmpireAtWar.Battle.EnemyAi
     {
         /// <summary>A fleet below this many ships counts as small for defense platform choices.</summary>
         internal const int SAVING_MIN_SHIPS = 10;
+        /// <summary>A late defender is bought only while the station's defense rates at least this (attackers below 3×).</summary>
+        internal const float LATE_DEFENDER_MIN_ADVANTAGE = 1f / 3f;
 
         private const int MAX_LEVEL1_CORVETTES = 2;
         /// <summary>Ships more than this many levels below the station level are no longer bought.</summary>
@@ -312,6 +314,15 @@ namespace EmpireAtWar.Battle.EnemyAi
                 // 2026-11-29 F4: nothing arrives before the estimated loss → the quickest paid defender still goes when
                 // asked; a late ship beats a lost station with the money banked (23k unspent while a Rebel station fell).
                 if (!allowLateDefender || !requireAffordable || float.IsPositiveInfinity(lateArrival)) return false;
+                // Battle 20261207_125225: 12 late defenders (38–56 s away, station lost in 0.5–34 s) each died alone
+                // against 25–40 attackers. Against a 3× stronger siege the money waits for a massed wave.
+                if (_stationPressure.DefenseAdvantage < LATE_DEFENDER_MIN_ADVANTAGE)
+                {
+                    EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "lateDefenderSkipped",
+                        FormattableString.Invariant(
+                            $"unit={lateDefender.Key};etaSeconds={lateArrival:F1};timeToLoss={_stationPressure.EstimatedTimeToLossSeconds:F1};defense={_stationPressure.DefenseAdvantage:F2}"));
+                    return false;
+                }
                 selected = lateDefender;
                 EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "criticalLateDefender",
                     FormattableString.Invariant(

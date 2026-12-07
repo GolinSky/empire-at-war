@@ -33,6 +33,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         public float DefenderArrivalSeconds { get; set; } = float.PositiveInfinity;
         /// <summary>
+        /// Rating of the defenders at the pressured station (ships, platforms, the station's guns and capped durability)
+        /// against its known attackers; infinity without pressure. Set by the context builder each assessment.
+        /// </summary>
+        public float DefenseAdvantage { get; set; } = float.PositiveInfinity;
+        /// <summary>
         /// The station is about to fall: its time-to-loss is below twice the arrival time of the quickest affordable
         /// defender (<see cref="FALLBACK_CRITICAL_SECONDS"/> while none is known). No durability share: stripped
         /// shields stay near 0 for a whole siege and made a slow siege read as critical for 19 min (W36).
@@ -115,6 +120,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             HasThreatPosition = false;
             LastDamageTime = float.NegativeInfinity;
             EstimatedTimeToLossSeconds = float.PositiveInfinity;
+            DefenseAdvantage = float.PositiveInfinity;
         }
     }
 }

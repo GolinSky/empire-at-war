@@ -133,8 +133,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             // A kept pick waits for room as well as money: dropping it when the free capacity was short bought a fitting
             // small ship that filled the cap again (battle 2026-12-05 23:03: Xyston/Allegiance picked 176 times, never
             // bought; 141 checks with fits=False).
+            // Battle 20261207_125225: an Allegiance kept for Anchor at 9/1 filled (the wave fell to 1 as line ships
+            // died) blocked every buy at the cap while 200k banked. A kept pick needs its job still open.
             if (!_stationPressure.HasPressure && _planSaving.TryGet(BattleClock.CurrentElapsed, out FleetPlanPick kept) &&
-                CanOrderForPlan(kept.Unit) && (!urgent || _rules.GetData(kept.Unit).Price <= spendLimit) &&
+                _fleetPlan.GetDeficit(kept.Job) > 0 && CanOrderForPlan(kept.Unit) && (!urgent || _rules.GetData(kept.Unit).Price <= spendLimit) &&
                 FleetPlanSaving.CanFitAtCap(_rules.GetData(kept.Unit).UnitCapacity, _rules.PurchaseCapacityLimit))
             {
                 selectedId = kept.Unit;
