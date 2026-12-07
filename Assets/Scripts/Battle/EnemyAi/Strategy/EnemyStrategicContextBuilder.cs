@@ -867,6 +867,8 @@ namespace EmpireAtWar.Battle.EnemyAi
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             }
 #endif
+            _targets.SiegeFight = _stationPressure.HasPressure || TeamStationPressure ||
+                                  _targets.IsNearHostileBase(localOrigin);
             _targets.LocalThreat = _targets.FindLocalThreat(localOrigin, now);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             using (FIND_RAID_TARGET_MARKER.Auto())
@@ -963,10 +965,12 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _group.OwnCredits, _group.HostileIncomeCredits, _group.RatedOwnForce, _group.RatedHostileForce);
             float unseenInvestment = EstimateUnseenFleetInvestment(focusEnemy, now, fleetInvestment);
             float fleetRaw = visibleAdvantage;
+            // An unseen hostile fleet only ever lowers the rating (battle 20261207_152659: it raised 1.05 to 2.10).
             if (unseenInvestment > 0f)
-                fleetRaw = Mathf.Max(EnemyFleetRating.Rate(_group.ReachOwnForce, _group.ReachHostileForce, _group.OwnForce,
-                        _group.OwnForceValue, _group.OwnCredits, _group.HostileIncomeCredits + unseenInvestment, _group.RatedOwnForce,
-                        _group.RatedHostileForce), visibleAdvantage * MAX_UNSEEN_INVESTMENT_SHARE);
+                fleetRaw = Mathf.Min(visibleAdvantage, Mathf.Max(EnemyFleetRating.Rate(_group.ReachOwnForce,
+                        _group.ReachHostileForce, _group.OwnForce, _group.OwnForceValue, _group.OwnCredits,
+                        _group.HostileIncomeCredits + unseenInvestment, _group.RatedOwnForce, _group.RatedHostileForce),
+                    visibleAdvantage * MAX_UNSEEN_INVESTMENT_SHARE));
             bool hasFleetThreat = !_group.ReachHostileForce.IsEmpty || unseenInvestment > 0f;
             // W67: both ratings carry the loss exchange seen against this enemy so far.
             float tradeCorrection = GetTradeCorrection(focusEnemy, now);

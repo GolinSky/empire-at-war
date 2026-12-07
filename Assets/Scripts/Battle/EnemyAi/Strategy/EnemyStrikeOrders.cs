@@ -443,7 +443,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             GameEntity target)
         {
             _strikeOrder.Clear();
-            List<GameEntity> overflow = new List<GameEntity>();
+            _overflowShips.Clear();
             // Only anti-strikecraft escorts attack a squadron, as in the strike (battle 20261207_125225: a Venator,
             // Procursator, ISD II and Gladiator were sent after the Millennium Falcon by a marker attack).
             bool strikecraft = target.Status.ShipClass.IsStrikecraft();
@@ -451,12 +451,12 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 GameEntity receiver = context.Receivers[ship];
                 if (!receivers.Contains(receiver)) continue;
-                if (strikecraft && !receiver.GetFacade<IAbilityCasterFacade>().PicksStrikecraft) overflow.Add(receiver);
+                if (strikecraft && !receiver.GetFacade<IAbilityCasterFacade>().PicksStrikecraft) _overflowShips.Add(ship);
                 else _strikeOrder.Add(ship);
             }
             Vector3 targetPosition = target.GetFacade<IEntityTransformFacade>().Transform.position;
             int limit = StrikeLimit(context, target, _strikeOrder, _strikeOrder.Count);
-            if (_strikeOrder.Count <= limit && overflow.Count == 0)
+            if (_strikeOrder.Count <= limit && _overflowShips.Count == 0)
             {
                 _unitOrderService.IssueAttack(receivers, target);
                 return;
@@ -470,8 +470,15 @@ namespace EmpireAtWar.Battle.EnemyAi
             });
             List<GameEntity> attackers = new List<GameEntity>(Math.Min(limit, _strikeOrder.Count));
             for (int i = 0; i < _strikeOrder.Count; i++)
-                (i < limit ? attackers : overflow).Add(context.Receivers[_strikeOrder[i]]);
+                if (i < limit) attackers.Add(context.Receivers[_strikeOrder[i]]);
+                else _overflowShips.Add(_strikeOrder[i]);
             if (attackers.Count > 0) _unitOrderService.IssueAttack(attackers, target);
+            // Battle 20261207_152659: the ally's marker attacks (pushing with the human) sent 533 overflow
+            // attack-moves; the overflow now takes the next local targets first, as in a local strike.
+            IssueOverflowFocus(context, target);
+            if (_overflowShips.Count == 0) return;
+            List<GameEntity> overflow = new List<GameEntity>(_overflowShips.Count);
+            foreach (IShipEntity ship in _overflowShips) overflow.Add(context.Receivers[ship]);
             using (ShipOrderTelemetry.Detail("path=markerOverflow"))
                 _unitOrderService.IssueAttackMove(overflow, targetPosition);
         }

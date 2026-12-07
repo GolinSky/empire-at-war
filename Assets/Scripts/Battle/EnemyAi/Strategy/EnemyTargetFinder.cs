@@ -510,7 +510,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                     _intel.GetConfidence(sighting, now) <= 0f ||
                     !_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity entity) ||
                     entity.Status.IsDestroyed || entity.IsCloaked()) continue;
-                float distance = EnemyZoneGeometry.PlanarDistance(origin, position);
+                // User 2026-12-07: a siege focuses its heavy ships and artillery first; distance divides by the weight².
+                float weight = GetSiegeWeight(_forceBuilder.GetProfile(sighting.UnitTypeId));
+                float distance = EnemyZoneGeometry.PlanarDistance(origin, position) / (weight * weight);
                 if (ReferenceEquals(entity, _assaultShip))
                 {
                     previousInvalid = null;
@@ -655,10 +657,33 @@ namespace EmpireAtWar.Battle.EnemyAi
             float dpsRatio = _localMeanDps > 0f
                 ? Mathf.Clamp(GetDps(profile, sighting) / _localMeanDps, MIN_DPS_RATIO, MAX_DPS_RATIO)
                 : 1f;
-            if (!_localFinishing) return dpsRatio;
+            float siege = SiegeFight ? GetSiegeWeight(profile) : 1f;
+            if (!_localFinishing) return dpsRatio * siege;
             float share = GetDurabilityShare(profile, sighting);
             float finish = share <= DAMAGED_SHARE ? 1f + FINISH_WEIGHT * (1f - share) : 1f;
-            return finish * Mathf.Sqrt(dpsRatio);
+            return finish * Mathf.Sqrt(dpsRatio) * siege;
+        }
+
+        /// <summary>
+        /// The group fights at a station (its own or a team station under pressure, or a hostile base it assaults):
+        /// <see cref="GetSiegeWeight"/> raises the heavy ships. Set by the context builder before each local pick.
+        /// </summary>
+        internal bool SiegeFight { get; set; }
+
+        /// <summary>
+        /// User 2026-12-07: in a siege focus fire goes to dreadnoughts, battlecruisers, capitals and artillery first.
+        /// </summary>
+        internal static float GetSiegeWeight(UnitCombatProfile profile)
+        {
+            float weight = profile.ShipClass switch
+            {
+                ShipClass.Dreadnought => 3f,
+                ShipClass.BattleCruiser => 2.5f,
+                ShipClass.Capital => 2f,
+                ShipClass.HeavyCruiser => 1.5f,
+                _ => 1f
+            };
+            return (profile.Roles & UnitRole.Artillery) != 0 ? weight * 1.5f : weight;
         }
 
         private float GetDps(UnitCombatProfile profile, HostileSighting sighting) =>

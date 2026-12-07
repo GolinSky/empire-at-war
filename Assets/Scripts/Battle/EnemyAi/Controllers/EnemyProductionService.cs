@@ -47,6 +47,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly HashSet<string> _busyPipelines = new HashSet<string>();
         private readonly List<ShipUnitRequest> _refundOrder = new List<ShipUnitRequest>();
         private readonly List<ShipUnitRequest> _readyShips = new List<ShipUnitRequest>();
+        /// <summary>Seconds between two queue refunds for a saved fleet-plan ship (a refund must not loop).</summary>
+        private const float QUEUE_REFUND_COOLDOWN_SECONDS = 60f;
+        private float _nextQueueRefundAt;
         private float _stationTelemetryAt;
         private float _reserveFullAt = float.NegativeInfinity;
         private float _assaultWavePlanUntil;
@@ -435,6 +438,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             float needed = Model.SavedShipMoneyNeeded;
             if (needed <= 0f) return;
             Model.SavedShipMoneyNeeded = 0f;
+            if (BattleClock.CurrentElapsed < _nextQueueRefundAt) return;
             _refundOrder.Clear();
             float available = 0f;
             IReadOnlyList<EnemyPendingBuild> builds = _builds.Builds;
@@ -460,6 +464,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 freed += ship.FactionData.Price;
                 refunded++;
             }
+            _nextQueueRefundAt = BattleClock.CurrentElapsed + QUEUE_REFUND_COOLDOWN_SECONDS;
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "queueRefund", FormattableString.Invariant(
                 $"needed={needed:F0};freed={freed:F0};ships={refunded};savedPrice={Model.SavedShipPrice:F0};money={_economyModel.Money:F0}"));
         }

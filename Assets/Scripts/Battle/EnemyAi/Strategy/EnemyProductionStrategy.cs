@@ -307,8 +307,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             _factionModel.SavedShipCapacity = _factionModel.SavedShipRoomNeeded > 0 ? shipChoice.UnitCapacity : 0;
             // User 2026-12-07: Acclamators queued before a level-up hold the money and the queue a better plan ship needs:
             // the controller cancels queued ships of at most half its price to pay for it.
+            // Battle 20261207_152659: in DefendBase the other buy paths spent the refund in the same tick (Bothans and
+            // MC30s), 243 refunds in a loop and no Viscount. No refund while the fleet defends or a team station is pressed.
             bool savesForPlanShip = pickedByPlan && !critical && pickId.IsShip && !_rules.IsAffordable(shipChoice) &&
-                                    _plan.SavedPickPrice > 0f && !_stateProvider.IsFightingUnequal;
+                                    _plan.SavedPickPrice > 0f && !_stateProvider.IsFightingUnequal && !buyNow &&
+                                    _stateProvider.CurrentState != EnemyStrategicState.DefendBase;
             _factionModel.SavedShipMoneyNeeded = savesForPlanShip ? shipChoice.Price - _economyModel.Money : 0f;
             _factionModel.SavedShipPrice = savesForPlanShip ? shipChoice.Price : 0f;
             // No platforms while a team station is under pressure and a ship can be bought.

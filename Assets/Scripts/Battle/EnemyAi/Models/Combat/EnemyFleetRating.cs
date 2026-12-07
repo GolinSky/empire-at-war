@@ -17,9 +17,9 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// <see cref="CombatMatchup.Advantage"/> of <paramref name="own"/> plus <paramref name="ownCredits"/> over
-        /// <paramref name="hostile"/> plus <paramref name="hostileCredits"/>. Credits buy more of
-        /// <paramref name="reference"/> (worth <paramref name="referenceValue"/>) on both sides: the hostile strength per
-        /// credit is not known, so a credit is worth the same to each side. Without a priced reference credits are left out.
+        /// <paramref name="hostile"/> plus <paramref name="hostileCredits"/>. Own credits buy more of
+        /// <paramref name="reference"/> (worth <paramref name="referenceValue"/>); hostile credits buy more of the hostile
+        /// force at its own price, else of the reference. Without a priced reference credits are left out.
         /// </summary>
         /// <param name="ownTotal">Scratch force; holds the own side afterwards.</param>
         /// <param name="hostileTotal">Scratch force; holds the hostile side afterwards.</param>
@@ -32,7 +32,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (referenceValue > 0f && !reference.IsEmpty)
             {
                 if (ownCredits > 0f) ownTotal.AddShare(reference, ownCredits / referenceValue);
-                if (hostileCredits > 0f) hostileTotal.AddShare(reference, hostileCredits / referenceValue);
+                // Battle 20261207_152659: hostile credits bought copies of the own (Rebel) ships; their low shield
+                // regeneration averaged into the Empire classes, made them killable and raised the Rebel rating from
+                // 1.05 to 2.10 once the unseen fleet was added. Hostile credits buy more of the priced hostile force.
+                if (hostileCredits > 0f)
+                {
+                    if (hostile.Value > 0f) hostileTotal.AddShare(hostile, hostileCredits / hostile.Value);
+                    else hostileTotal.AddShare(reference, hostileCredits / referenceValue);
+                }
             }
             return CombatMatchup.Advantage(ownTotal, hostileTotal);
         }
