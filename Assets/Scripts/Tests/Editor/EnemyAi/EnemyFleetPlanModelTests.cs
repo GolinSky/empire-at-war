@@ -378,7 +378,9 @@ namespace EmpireAtWar.Tests.Editor
             .Count(FleetBudgetTier.Poor, FleetJob.CapitalCarrier, 1)
             .Count(FleetBudgetTier.Poor, FleetJob.Artillery, 1)
             .Count(FleetBudgetTier.Poor, FleetJob.Anchor, 1)
-            .Count(FleetBudgetTier.Poor, FleetJob.Line, 1);
+            .Count(FleetBudgetTier.Poor, FleetJob.Line, 1)
+            .Add(FleetJob.Screen, FleetJobGrade.Quality, Carrack)
+            .Count(FleetBudgetTier.Poor, FleetJob.Screen, 1);
 
         [Test]
         public void SharedShip_FillsEachOfItsJobs_AndItsSavedSlotGoesToAnchor()
@@ -397,7 +399,8 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SharedSlot_GoesToLine_WhileNoAnchorCanBeQueued()
         {
-            TestFleetUnits units = Units().Own(Victory, 1).Own(Pelta, 1).Own(Mandator, 1).Busy(Mandator);
+            // The empty, busy screen job holds the wave at 1, so the full jobs stay full.
+            TestFleetUnits units = Units().Own(Victory, 1).Own(Pelta, 1).Own(Mandator, 1).Busy(Mandator).Busy(Carrack);
             var plan = new EnemyFleetPlanModel(SharedShipJobs());
             plan.Evaluate(0f, 0f, units);
 
@@ -414,8 +417,11 @@ namespace EmpireAtWar.Tests.Editor
                 .Add(FleetJob.CapitalCarrier, FleetJobGrade.Standard, Victory)
                 .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
                 .Count(FleetBudgetTier.Poor, FleetJob.CapitalCarrier, 1)
-                .Count(FleetBudgetTier.Poor, FleetJob.Line, 2);
-            TestFleetUnits units = Units().Own(Victory, 1).Own(Pelta, ownedLine);
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 2)
+                .Add(FleetJob.Screen, FleetJobGrade.Quality, Carrack)
+                .Count(FleetBudgetTier.Poor, FleetJob.Screen, 1);
+            // The empty, busy screen job holds the wave at 1, so the full jobs stay full.
+            TestFleetUnits units = Units().Own(Victory, 1).Own(Pelta, ownedLine).Busy(Carrack);
             var plan = new EnemyFleetPlanModel(jobs);
             plan.Evaluate(0f, 0f, units);
 
