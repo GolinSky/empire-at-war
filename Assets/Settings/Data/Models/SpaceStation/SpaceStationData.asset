@@ -19,8 +19,14 @@ MonoBehaviour:
     <Shields>k__BackingField: 192000
     <ShieldRegenerateValue>k__BackingField: 3600
     <ShieldRegenerateDelay>k__BackingField: 3
-    useHullHardPointBudget: 1
-    hardPointHealth: []
+    useHullHardPointBudget: 0
+    hardPointHealth:
+    - hardPointType: 2
+      health: 180000
+      hullDamageMultiplier: 1
+    - hardPointType: 0
+      health: 72000
+      hullDamageMultiplier: 1
     <Range>k__BackingField: 900
     <Delay>k__BackingField: 0.25
     <VisionRange>k__BackingField: 900

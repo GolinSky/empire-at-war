@@ -127,8 +127,9 @@ namespace EmpireAtWar.Battle.Entities.SpaceStations
                 explosionHullRenderers = levelView.CurrentModel.HullRenderers;
             }
             StationLevelStats stats = Data.GetLevelStats(level);
+            // Hardpoints take the top level's hull scale at every level, so new mounts never thin the old ones.
             _healthUpgrade.Upgrade(level, stats.HullMultiplier, stats.ShieldsMultiplier, stats.ShieldRegenerateMultiplier,
-                stats.HullMultiplier);
+                Data.MaxLevelStats.HullMultiplier);
         }
 
         private void Release(bool playDeathAnimation)

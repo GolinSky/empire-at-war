@@ -28,6 +28,8 @@ namespace EmpireAtWar.Battle.Entities.SpaceStations
 
         public StationLevelStats GetLevelStats(int level) => levelStats[level - 1];
 
+        public StationLevelStats MaxLevelStats => levelStats[levelStats.Length - 1];
+
         public bool TryGetWrecks(FactionType factionType, out StationLevelWrecks wrecks) =>
             levelWrecks.Dictionary.TryGetValue(factionType, out wrecks);
     }

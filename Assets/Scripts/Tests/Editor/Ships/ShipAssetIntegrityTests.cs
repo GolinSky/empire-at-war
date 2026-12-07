@@ -40,15 +40,13 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void SavedStationsAndDefendPlatforms_HardpointsTakeLargerHullShareThanShips()
+        public void SavedDefendPlatforms_HardpointsTakeLargerHullShareThanShips()
         {
             string settingsPath = AssetDatabase.GUIDToAssetPath(
                 AssetDatabase.FindAssets("t:HardPointHealthSettings").Single());
             HardPointHealthBudget budget = AssetDatabase.LoadAssetAtPath<HardPointHealthSettings>(settingsPath).CreateBudget();
-            EntityComponentData[] structures = AssetDatabase.FindAssets("t:SpaceStationData")
-                .Select(guid => AssetDatabase.LoadAssetAtPath<SpaceStationData>(AssetDatabase.GUIDToAssetPath(guid)).ComponentData)
-                .Concat(AssetDatabase.FindAssets("t:DefendPlatformData")
-                    .Select(guid => AssetDatabase.LoadAssetAtPath<DefendPlatformData>(AssetDatabase.GUIDToAssetPath(guid)).ComponentData))
+            EntityComponentData[] structures = AssetDatabase.FindAssets("t:DefendPlatformData")
+                .Select(guid => AssetDatabase.LoadAssetAtPath<DefendPlatformData>(AssetDatabase.GUIDToAssetPath(guid)).ComponentData)
                 .ToArray();
             Assert.That(structures, Is.Not.Empty);
             foreach (EntityComponentData data in structures)
@@ -63,6 +61,33 @@ namespace EmpireAtWar.Tests.Editor
             float shipTotal = budget.Calculate(10000f, ShipClass.Capital, mounts).Sum();
             Assert.That(structureTotal, Is.GreaterThan(shipTotal));
             Assert.That(structureTotal, Is.GreaterThan(10000f), "Hardpoints must not all fall before the hull.");
+        }
+
+        [Test]
+        public void SavedStations_EveryHardpointTypeHasFixedHealthAndTheShieldGeneratorOutlastsWeapons()
+        {
+            SpaceStationData station = AssetDatabase.FindAssets("t:SpaceStationData")
+                .Select(guid => AssetDatabase.LoadAssetAtPath<SpaceStationData>(AssetDatabase.GUIDToAssetPath(guid)))
+                .Single();
+            EntityComponentData data = station.ComponentData;
+            // Fixed per-type health scaled by the top level: new mounts at higher levels must not thin the old ones.
+            Assert.That(data.UsesHullHardPointBudget, Is.False);
+            HardPointHealth Entry(HardPointType type) => data.HardPointHealth.Single(health => health.HardPointType == type);
+
+            string[] prefabs = AssetDatabase.FindAssets("SpaceStationView t:Prefab").Select(AssetDatabase.GUIDToAssetPath).ToArray();
+            Assert.That(prefabs, Is.Not.Empty);
+            foreach (string path in prefabs)
+            {
+                HealthComponent health = AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentInChildren<HealthComponent>(true);
+                foreach (HardPoint point in health.ShipUnits)
+                {
+                    Assert.That(Entry(point.HardPointType).Health, Is.GreaterThan(0f), path + " / " + point.name);
+                    Assert.That(point.HealthOverride, Is.EqualTo(0f), path + " / " + point.name);
+                }
+            }
+
+            Assert.That(Entry(HardPointType.ShieldGenerator).Health, Is.GreaterThan(Entry(HardPointType.Weapon).Health));
+            Assert.That(station.MaxLevelStats.HullMultiplier, Is.GreaterThanOrEqualTo(station.GetLevelStats(1).HullMultiplier));
         }
 
         [Test]
