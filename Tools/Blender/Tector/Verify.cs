@@ -23,17 +23,17 @@ public static class VerifyTector
         var root=AssetDatabase.LoadAssetAtPath<GameObject>(VIEW);
         var targets=Objects(Config(root,"HealthComponent").FindProperty("<ShipUnits>k__BackingField")).Cast<HardPoint>().ToArray();
         var guns=Objects(Config(root,"WeaponComponent").FindProperty("hardPoints")).Cast<WeaponHardPoint>().ToArray();
-        Check(targets.Length==16 && targets.Select(p=>p.Id).OrderBy(i=>i).SequenceEqual(Enumerable.Range(0,16)),"16 ordered targets");
+        Check(targets.Length==31 && targets.Select(p=>p.Id).OrderBy(i=>i).SequenceEqual(Enumerable.Range(0,31)),"31 ordered targets");
         Check(guns.Length==25,"25 weapons");
         foreach(var expected in new[]{new{type=43,count=8},new{type=53,count=2},new{type=38,count=7},new{type=33,count=4},new{type=28,count=4}})
             Check(guns.Count(g=>(int)g.WeaponType==expected.type)==expected.count,"Weapon composition "+expected.type);
-        Check(targets.OfType<WeaponHardPoint>().Count()==10 && targets.OfType<WeaponHardPoint>().All(p=>(int)p.WeaponType==43||(int)p.WeaponType==53),"Only the 10 requested batteries targetable");
+        Check(guns.All(g=>targets.Contains(g)),"Every weapon targetable");
         Check(targets.Count(p=>(int)p.HardPointType==2)==2 && targets.Count(p=>(int)p.HardPointType==1)==3 && targets.Count(p=>(int)p.HardPointType==7)==1,"Six requested systems");
         Check(targets.All(p=>p.GetComponents<SphereCollider>().Length==1),"Target colliders");
         Check(root.GetComponentsInChildren<HardPoint>(true).Select(p=>p.Id).Distinct().Count()==31,"Unique IDs");
         var data=new SerializedObject(AssetDatabase.LoadAssetAtPath<ScriptableObject>(DATA));
         Check(Number(data,"Hull")==22000 && Number(data,"Shields")==16000 && Number(data,"Speed")==22,"Requested stats");
-        Check(data.FindProperty("hangarBays").arraySize==0 && !Config(root,"HangarComponent").FindProperty("isDestroyable").boolValue,"No hangar or complement");
+        Check(data.FindProperty("hangarBays").arraySize==0,"No hangar or complement");
         Check(Ints(data.FindProperty("abilities")).SequenceEqual(new[]{32,22}),"Weapon boost and tractor abilities");
         Check(AssetDatabase.GetAssetPath(data.FindProperty("<Wreck>k__BackingField").objectReferenceValue)=="Assets/Settings/Data/Models/Wrecks/Empire/TectorWreckData.asset","Own wreck data");
         var healthTypes=Enumerable.Range(0,data.FindProperty("hardPointHealth").arraySize).Select(i=>data.FindProperty("hardPointHealth").GetArrayElementAtIndex(i).FindPropertyRelative("hardPointType").intValue).ToArray();

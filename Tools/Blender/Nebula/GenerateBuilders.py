@@ -71,7 +71,7 @@ game = game[:start] + '''            var hangars=targetable.Where(h=>h.HardPoint
             so=new SerializedObject(hangarComponent);
             so.FindProperty("launchPoint").objectReferenceValue=launches[0];
             so.FindProperty("hangarHardPoint").objectReferenceValue=hangars[0];
-            so.FindProperty("isDestroyable").boolValue=true;so.ApplyModifiedPropertiesWithoutUndo();
+            so.ApplyModifiedPropertiesWithoutUndo();
             Assign(hangarComponent,"bayHardPoints",hangars);Assign(hangarComponent,"bayLaunchPoints",launches);
 ''' + game[end:]
 game = game.replace('Set(data,"Hull",14000); Set(data,"Shields",8000); Set(data,"Speed",25);', 'Set(data,"Hull",16000); Set(data,"Shields",15000); Set(data,"Speed",20);')

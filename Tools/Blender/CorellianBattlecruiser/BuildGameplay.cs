@@ -103,7 +103,6 @@ public static class BuildCorellianBattlecruiserGameplay
             so = new SerializedObject(hangar);
             so.FindProperty("launchPoint").objectReferenceValue=launch;
             so.FindProperty("hangarHardPoint").objectReferenceValue=bay;
-            so.FindProperty("isDestroyable").boolValue=true;
             so.FindProperty("bayHardPoints").arraySize=0;
             so.FindProperty("bayLaunchPoints").arraySize=0;
             so.ApplyModifiedPropertiesWithoutUndo();

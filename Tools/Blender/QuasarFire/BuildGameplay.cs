@@ -103,7 +103,7 @@ public static class BuildQuasarFireGameplay
             so=new SerializedObject(hangar);
             so.FindProperty("launchPoint").objectReferenceValue=launches[0];
             so.FindProperty("hangarHardPoint").objectReferenceValue=hangarTargets[0];
-            so.FindProperty("isDestroyable").boolValue=true; so.ApplyModifiedPropertiesWithoutUndo();
+            so.ApplyModifiedPropertiesWithoutUndo();
             Assign(hangar,"bayHardPoints",hangarTargets); Assign(hangar,"bayLaunchPoints",launches);
             foreach (var image in root.GetComponentsInChildren<RectTransform>(true).Where(t=>t.name=="SelectedImage")) image.sizeDelta=Vector2.one*82;
             var points = visual.GetComponentsInChildren<MeshRenderer>(true).Where(r=>r.enabled).SelectMany(r=>r.GetComponent<MeshFilter>().sharedMesh.vertices.Select(v=>root.transform.InverseTransformPoint(r.transform.TransformPoint(v)))).ToArray();

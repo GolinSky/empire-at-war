@@ -19,7 +19,7 @@ acceptance: pending-user
 - [x] Read [[AssetPipeline/Guides/ALO_MODEL_IMPORT_GUIDE]], placement/UI rules and source mapping; document missing `Temp/ALO_MODEL_MAP.txt` and verified catalog/XML fallback.
 - [x] Convert AOTR `RV_MC80_Independence.ALO` through isolated Blender MCP; verify geometry, UVs, 214 bones and unchanged source hashes.
 - [x] Create art/gameplay/data/shield/placement/wreck/icons and register Rebellion ship `305`.
-- [x] Configure supplied `30,000 / 40,000 / 17`, 20 targetable hardpoints, 22 non-targetable weapons and Power to Shields.
+- [x] Configure supplied `30,000 / 40,000 / 17`, 42 targetable hardpoints (all weapons, engines and hangars) and Power to Shields.
 - [x] Configure approved X-Wing/Y-Wing/A-Wing bays and independent hangar/engine destruction; preserve legacy carrier behavior.
 - [x] Correct helper/wreck assets: nine authored helpers absent from all four saved prefabs; eight wreck hull meshes, transforms and shared material properties match the live view; wreck-data reference, all registrations and saved references verified.
 - [x] Correct user-reported albedo/engine disappearance: restored four `Hull` slots and opaque meshes `1`/`3` from original binary material records; fixed shared-texture shader collisions, retained geometry/UVs, verified 20 ALO variants and all 38 visible meshes. Eight opaque meshes now bind to live/preview/wreck/team/explosion views; 1024px hull/aft/no-glow renders inspected. No automated tests rerun for this fix.

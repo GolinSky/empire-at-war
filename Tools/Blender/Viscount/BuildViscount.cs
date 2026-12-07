@@ -377,7 +377,6 @@ public static class ViscountBuilder
                 launchPoints.GetArrayElementAtIndex(i).objectReferenceValue = launches[i];
             }
             hangar.FindProperty("launchPoint").objectReferenceValue = launches[0];
-            hangar.FindProperty("isDestroyable").boolValue = true;
             Save(hangar);
 
             HardPoint[] all = weapons.Cast<HardPoint>().Concat(systems).ToArray();

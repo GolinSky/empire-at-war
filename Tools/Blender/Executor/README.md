@@ -11,9 +11,9 @@
 ## Implementation
 
 - Empire `ShipType.Executor = 207`; requested hull/shields `200000/200000`, speed `15`, Laser Beam and Tractor Beam.
-- `51` targetable weapons: `10` heavy long-range turbolasers, `23` heavy dual turbolasers, `8` heavy long-range dual turbo-ions, `10` artillery-rocket launchers. Dedicated weapon profiles `49..52` retain `2/2/2/8` salvo counts.
-- `123` integrated weapons: `69` medium long-range dual turbolasers, `40` heavy lasers, `14` repeating point-defense mounts. Profiles `53`, existing `28`, and `54` respectively. Medium salvo count overrides source `1` to requested `2`.
-- Integrated weapons are intentionally excluded from health targeting, as explicitly requested. `59` targets: `51` weapons, `4` shield generators, `2` engines, `2` hangars. All `182` hardpoint IDs are unique.
+- `51` primary weapons: `10` heavy long-range turbolasers, `23` heavy dual turbolasers, `8` heavy long-range dual turbo-ions, `10` artillery-rocket launchers. Dedicated weapon profiles `49..52` retain `2/2/2/8` salvo counts.
+- `123` secondary weapons: `69` medium long-range dual turbolasers, `40` heavy lasers, `14` repeating point-defense mounts. Profiles `53`, existing `28`, and `54` respectively. Medium salvo count overrides source `1` to requested `2`.
+- All `182` unique hardpoint IDs are health targets: `174` weapons, `4` shield generators, `2` engines, `2` hangars.
 - Split the source `20` dual heavy-laser and `7` dual point-defense pairs at their A/B fire bones to match the requested mount counts. Correct source `HP_EX_RPD_04` references `WTFP_8/9` to existing `WTFP_08/09` without editing the source XML.
 - Shield generators use `SG_01..04`. Added two engine targets at the left/right engine bounds; two hangars use `Spawn_00/01`. Separate exits sit `8` units below the banked hull bottom.
 - Two project fighter bays: TIE Fighter reserve `6`, TIE Bomber reserve `7`; each has `1` simultaneous slot, initial/launch interval `7.5 s`. The source provides one starting bomber plus six reserves; adding the fighter bay and counting all launches in each reserve are project choices.

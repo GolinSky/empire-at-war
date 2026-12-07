@@ -83,7 +83,7 @@ public static class VerifyBothanAssaultCruiser
         var hangarTargets=Refs(Component(ship,"HangarComponent"),"bayHardPoints").Cast<HardPoint>().ToArray();
         var launches=Refs(Component(ship,"HangarComponent"),"bayLaunchPoints").Cast<Transform>().ToArray();
         Check(hangarTargets.Length==2 && launches.Length==2 && hangarTargets.All(h=>health.Contains(h) && (int)h.HardPointType==4),"Independent hangars");
-        Check(hangar.FindProperty("hangarHardPoint").objectReferenceValue==hangarTargets[0] && hangar.FindProperty("launchPoint").objectReferenceValue==launches[0] && hangar.FindProperty("isDestroyable").boolValue,"Hangar dependencies");
+        Check(hangar.FindProperty("hangarHardPoint").objectReferenceValue==hangarTargets[0] && hangar.FindProperty("launchPoint").objectReferenceValue==launches[0],"Hangar dependencies");
         var collider=ship.GetComponent<BoxCollider>();
         Check(launches.All(l=>collider.center.y-collider.size.y/2-l.position.y>=7.99f),"Launch clearance");
         var bays=data.FindProperty("hangarBays"); int[] squadrons={300,3};

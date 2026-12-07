@@ -80,7 +80,6 @@ public static class BuildRecusantDreadnoughtShip
             launch.position = root.transform.TransformPoint(new Vector3(0, bounds.min.y - 4f, hangarPoint.transform.localPosition.z));
             launch.rotation = root.transform.rotation;
             launch.localScale = Vector3.one;
-            hangar.FindProperty("isDestroyable").boolValue = true;
             Save(hangar);
 
             HardPoint[] allPoints = weapons.Cast<HardPoint>().Concat(systems).ToArray();

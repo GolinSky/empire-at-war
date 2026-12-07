@@ -23,8 +23,8 @@ reviewed: 2026-10-20
 
 ## Implementation
 
-- Targetable hardpoints: 6 heavy 2-burst turbolasers; 2 heavy 2-burst turbo-ion; 2 medium turbo-ion; 2 shields; 2 engines; tractor; hangar. IDs 0..15.
-- Non-targetable: 3 medium 3-burst turbolasers, 4 light turbolasers, 4 lasers. IDs 16..26; 21 weapon bindings / 27 fog hardpoint bindings / 16 health bindings.
+- All IDs 0..26 are health targets. IDs 0..15: 6 heavy 2-burst turbolasers; 2 heavy 2-burst turbo-ion; 2 medium turbo-ion; 2 shields; 2 engines; tractor; hangar.
+- IDs 16..26: 3 medium 3-burst turbolasers, 4 light turbolasers, 4 lasers. 21 weapon bindings / 27 fog hardpoint bindings / 27 health bindings.
 - Shields fail only when both generators are destroyed. HP: weapon 750; shield/engine 1,000; hangar 2,000; tractor 1,500. Shield regeneration 20/s.
 - `ImperialBoostEnginePower=21`: speed ×2, weapon delay ×4, shield regeneration ×0; 20 s duration / 50 s recovery.
 - `TractorBeam=22`: enemy speed ×0.25; 25 s recovery. Targets only `TractorBeamSettings.targetClasses` (default Corvette, Frigate); ineligible clicks are rejected, caster does not fly to them. Stops on beam/caster/target loss, target removal, ion stun or leaving planar range; modifier removed on stop.

@@ -127,7 +127,6 @@ public static class BuildWavecrestShip
             hangarConfig.FindProperty("hangarHardPoint").objectReferenceValue = hardpoints[16];
             hangarConfig.FindProperty("bayHardPoints").arraySize = 0;
             hangarConfig.FindProperty("bayLaunchPoints").arraySize = 0;
-            hangarConfig.FindProperty("isDestroyable").boolValue = true;
             hangarConfig.ApplyModifiedPropertiesWithoutUndo();
             var bindings = Config(root, "EntityBindings"); bindings.FindProperty("<Hangar>k__BackingField").objectReferenceValue = hangar; bindings.ApplyModifiedPropertiesWithoutUndo();
             Assign(health, "<ShipUnits>k__BackingField", hardpoints);

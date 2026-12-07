@@ -58,7 +58,7 @@ public static class VerifyGladiator
         Require(targets.All(p => injections.Contains(p)), "Hardpoint injection bindings");
         var hangar = Config(view, "HangarComponent");
         Require(targets.Contains((HardPoint)hangar.FindProperty("hangarHardPoint").objectReferenceValue), "Hangar hardpoint");
-        Require(hangar.FindProperty("launchPoint").objectReferenceValue != null && hangar.FindProperty("isDestroyable").boolValue, "Destroyable launch bay");
+        Require(hangar.FindProperty("launchPoint").objectReferenceValue != null, "Destroyable launch bay");
         var bays = data.FindProperty("hangarBays"); Require(bays.arraySize == 6, "Six Empire hangar bays");
         for (int i = 0; i < 6; i++)
         {

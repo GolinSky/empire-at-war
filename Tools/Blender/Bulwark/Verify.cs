@@ -106,7 +106,7 @@ public static class VerifyBulwark
             Require(bay.FindPropertyRelative("maxActive").intValue == active && bay.FindPropertyRelative("reserve").intValue == active * 2, "Starting plus replacement pool " + type);
         }
         var hangar = Config(components, "HangarComponent");
-        Require(hangar.FindProperty("isDestroyable").boolValue && hangar.FindProperty("hangarHardPoint").objectReferenceValue == hardpoints.Single(p => (int)p.HardPointType == 4), "Destroyable hangar binding.");
+        Require(hangar.FindProperty("hangarHardPoint").objectReferenceValue == hardpoints.Single(p => (int)p.HardPointType == 4), "Destroyable hangar binding.");
         var launch = (Transform)hangar.FindProperty("launchPoint").objectReferenceValue;
         Require(launch != null && launch.IsChildOf(body), "Explicit banking hangar launch transform.");
         foreach (string field in new[] {"bayHardPoints", "bayLaunchPoints"}) Require(hangar.FindProperty(field).arraySize == 0 || hangar.FindProperty(field).arraySize == bays.Length, "Hangar profile binding count " + field);

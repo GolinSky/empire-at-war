@@ -30,9 +30,9 @@ reviewed: 2026-10-20
 
 - Commit `1b8e96a1`: Executor assets/registrations and shared multi-hangar/multi-engine damage support.
 - Empire `ShipType.Executor = 207`; hull `200000`, shields `200000`, speed `15`; Laser Beam + Tractor Beam.
-- Target weapons: `10` heavy 2-burst LR turbolasers; `23` heavy 2-burst dual turbolasers; `8` heavy 2-burst LR dual turbo-ions; `10` heavy 8-burst artillery rockets.
-- Integrated weapons: `69` medium 2-burst LR dual turbolasers, `40` heavy lasers, `14` repeating PD mounts. Explicit user request → non-targetable.
-- `174` weapons; `59` targets (`51` weapons + `4` generators + `2` engines + `2` hangars); `182` unique hardpoint IDs.
+- Primary weapons: `10` heavy 2-burst LR turbolasers; `23` heavy 2-burst dual turbolasers; `8` heavy 2-burst LR dual turbo-ions; `10` heavy 8-burst artillery rockets.
+- Secondary weapons: `69` medium 2-burst LR dual turbolasers, `40` heavy lasers, `14` repeating PD mounts.
+- `174` weapons; all `182` unique hardpoint IDs are health targets (`174` weapons + `4` generators + `2` engines + `2` hangars).
 - Weapon profiles `49..54` isolate required bursts from existing ships. Heavy lasers reuse `28`.
 - Split source dual laser/PD A/B bones to requested mount counts; repair mapping `WTFP_8/9 → WTFP_08/09` for `HP_EX_RPD_04`.
 - Generator positions `SG_01..04`; hangars `Spawn_00/01`; two engine targets placed across engine bounds.

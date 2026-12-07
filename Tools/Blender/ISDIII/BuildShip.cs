@@ -67,17 +67,17 @@ public static class BuildISDIIIShip
             }
             foreach(var hp in armed.Where(h=>(string)h["Is_Targetable"]=="No" && (string)h["Fire_Projectile_Type"]!="Proj_Composite_Beam_Orange"))
             {
-                var point=CreateSourceWeapon(body,visual,hp,id++);weapons.Add(point);mappings.Add(Mapping(hp,point,false));
+                var point=CreateSourceWeapon(body,visual,hp,id++);targets.Add(point);weapons.Add(point);mappings.Add(Mapping(hp,point,true));
             }
             var compositeHp=armed.Single(h=>(string)h["Fire_Projectile_Type"]=="Proj_Composite_Beam_Orange");
-            var composite=CreateSourceWeapon(body,visual,compositeHp,id++);mappings.Add(Mapping(compositeHp,composite,false));
+            var composite=CreateSourceWeapon(body,visual,compositeHp,id++);targets.Add(composite);mappings.Add(Mapping(compositeHp,composite,true));
             var ship=new SerializedObject(Component(root,"Ship"));ship.FindProperty("compositeBeamMuzzle").objectReferenceValue=composite.transform;ship.ApplyModifiedPropertiesWithoutUndo();
             var launch=new GameObject("ISDIIILaunchPoint").transform;launch.SetParent(body,false);
             launch.position=Bone(visual,"SPAWN_00").position;launch.localPosition=new Vector3(launch.localPosition.x,bottom-8,launch.localPosition.z);
             var hangarComponent=Component(root,"HangarComponent");var hangarConfig=new SerializedObject(hangarComponent);
             hangarConfig.FindProperty("hangarHardPoint").objectReferenceValue=hangar;
             hangarConfig.FindProperty("launchPoint").objectReferenceValue=launch;
-            hangarConfig.FindProperty("isDestroyable").boolValue=true;hangarConfig.ApplyModifiedPropertiesWithoutUndo();
+            hangarConfig.ApplyModifiedPropertiesWithoutUndo();
             Assign(health,"<ShipUnits>k__BackingField",targets.ToArray());
             weaponComponent.transform.SetParent(body,false);
             Assign(weaponComponent,"hardPoints",weapons.ToArray());
@@ -127,7 +127,7 @@ public static class BuildISDIIIShip
         finally{PrefabUtility.UnloadPrefabContents(root);}
         AssetDatabase.SaveAssets();
         File.WriteAllText("Temp/ISDIIIImport/GameplayBounds.json",JsonConvert.SerializeObject(new{size=new[]{bounds.size.x,bounds.size.y,bounds.size.z},bottom,top,radius},Formatting.Indented));
-        return "ISD III: 31 automatic weapons plus ability-only composite beam; 19 targets; 28000/18000/25; targetable hangar with Avengers and Punishers; own preview and wreck.";
+        return "ISD III: 31 automatic weapons plus ability-only composite beam; 39 targets; 28000/18000/25; targetable hangar with Avengers and Punishers; own preview and wreck.";
     }
     static void Copy(string source,string target){if(!File.Exists(target)&&!AssetDatabase.CopyAsset(source,target))throw new InvalidOperationException(target);}
     static MonoBehaviour Component(GameObject root,string name)=>root.GetComponentsInChildren<MonoBehaviour>(true).Single(m=>m.GetType().Name==name);

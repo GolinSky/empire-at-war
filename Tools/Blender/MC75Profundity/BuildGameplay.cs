@@ -76,8 +76,8 @@ public static class BuildMC75Gameplay
                 int type = name.Contains("_LTL_") ? 27 : name.Contains("_HLC_") ? 28 : 14;
                 Configure(weapon,id++,0,type,85);
                 var weaponSettings=new SerializedObject(weapon);weaponSettings.FindProperty("spawnDestroyedExplosion").boolValue=false;weaponSettings.ApplyModifiedPropertiesWithoutUndo();
-                weapons.Add(weapon);
-                records.Add(new JObject{["id"]=weapon.Id,["name"]=name,["muzzle"]=(string)source["Fire_Bone_A"],["targetable"]=false});
+                weapons.Add(weapon);targetable.Add(weapon);
+                records.Add(new JObject{["id"]=weapon.Id,["name"]=name,["muzzle"]=(string)source["Fire_Bone_A"],["targetable"]=true});
             }
             var opaque = visual.GetComponentsInChildren<MeshRenderer>(true).Where(r=>r.enabled && r.sharedMaterial.shader.name=="EmpireAtWar/Ship Lit").ToArray();
             var visible = visual.GetComponentsInChildren<MeshRenderer>(true).Where(r=>r.enabled).ToArray();
@@ -136,7 +136,7 @@ public static class BuildMC75Gameplay
         int[] squadrons={300,3};
         for(int i=0;i<2;i++){var bay=bays.GetArrayElementAtIndex(i);bay.FindPropertyRelative("squadronType").intValue=squadrons[i];bay.FindPropertyRelative("reserve").intValue=2;bay.FindPropertyRelative("maxActive").intValue=1;}
         Save(data);AssetDatabase.SaveAssets();
-        return "MC75 gameplay saved: 12 targetable hardpoints, 30 weapons, X-Wing/Y-Wing bays; bounds "+bounds.size+"; banked range "+bottom+" .. "+top;
+        return "MC75 gameplay saved: 34 targetable hardpoints, 30 weapons, X-Wing/Y-Wing bays; bounds "+bounds.size+"; banked range "+bottom+" .. "+top;
     }
 
     static void BuildVariant(string path,string donor,bool wreck,Bounds bounds)

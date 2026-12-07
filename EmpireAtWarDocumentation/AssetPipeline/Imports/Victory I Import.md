@@ -27,11 +27,10 @@ reviewed: 2026-10-20
 
 | Saved configuration | Value |
 | --- | --- |
-| Targetable weapons | 4 heavy artillery-rocket launchers, 4-shot bursts; 2 barrage-rocket launchers, 6-shot bursts |
-| Targetable systems | Shield generator ×1; engines ×2; tractor beam ×1 |
-| Other weapons | Light dual turbolasers ×6; heavy laser cannons ×4 |
-| Hangar | Non-targetable; TIE-Interceptor squadron `203`; two total launches, one active |
-| Hardpoints | 10 health targets; IDs `0–9`; 16 weapon emitters |
+| Weapons | 4 heavy artillery-rocket launchers, 4-shot bursts; 2 barrage-rocket launchers, 6-shot bursts; light dual turbolasers ×6; heavy laser cannons ×4 |
+| Systems | Shield generator ×1; engines ×2; tractor beam ×1 |
+| Hangar | Import: TIE-Interceptor squadron `203`; two total launches, one active. Live data (2026-12): no hangar bays |
+| Hardpoints | Every hardpoint is a health target; 16 weapon emitters; live prefab 20 health targets |
 | Full Salvo `19` | Ordnance delays ×0.33; other weapon delays ×3; active 20 s / recovery 60 s |
 | Tractor Beam `22` | Shared project ability: target speed ×0.4; up to 20 s; recovery 25 s; range 150 |
 | Visible hull | `67.5321 × 38.1539 × 110` project units; bow +Z; up +Y |
@@ -50,7 +49,6 @@ reviewed: 2026-10-20
 - Separate FBXs: hull and turret; cancel the turret FBX root's repeated coordinate rotation/scale when attaching beneath hull bones.
 - Lossless DDS → PNG albedo conversion; opaque Ship Lit materials and additive effects. Source Colorize alpha produced all-white hull/turret masks.
 - 2026-10-06: authored hull mask → four mirrored team stripes; neutral turrets; `_TeamRimStrength = 0` on hull/turrets and corresponding wrecks. `_TeamMaskStrength = 0` on turret materials; original albedo preserved. Red/blue top/angled Unity renders: team-colored surface `99.9% → 7.5%`; GUIDs/linear imports retained; no new import/serialization errors.
-- `HangarComponent.isDestroyable = false` permits the non-targetable hangar outside the health list. Existing hangars default to `true`.
 - New weapon profiles: `HeavyArtilleryRocket = 34`, `BarrageRocket = 35`, `LightDualTurbolaser = 36`; four heavy lasers reuse profile `28`.
 - Heavy artillery rockets reuse the shield-piercing MassDriver damage matrix. Barrage rockets reuse the laser matrix. Existing projectile effects/audio reused.
 

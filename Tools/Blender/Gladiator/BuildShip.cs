@@ -117,7 +117,6 @@ public static class BuildGladiatorShip
             hangarConfig.Update();
             hangarConfig.FindProperty("launchPoint").objectReferenceValue = launch;
             hangarConfig.FindProperty("hangarHardPoint").objectReferenceValue = hardpoints[types.Length + 1];
-            hangarConfig.FindProperty("isDestroyable").boolValue = true;
             hangarConfig.ApplyModifiedPropertiesWithoutUndo();
             Assign(health, "<ShipUnits>k__BackingField", hardpoints);
             Assign(weaponComponent, "hardPoints", hardpoints.OfType<WeaponHardPoint>().ToArray());

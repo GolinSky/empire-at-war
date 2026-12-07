@@ -21,13 +21,13 @@ public static class VerifyAcclamatorAssault
         var targets=References(health.FindProperty("<ShipUnits>k__BackingField")).Cast<HardPoint>().ToArray();
         var guns=References(Config(root,"WeaponComponent").FindProperty("hardPoints")).Cast<WeaponHardPoint>().ToArray();
         var defense=root.GetComponentsInChildren<MissileInterceptorHardPoint>(true);
-        Check(targets.Length==4 && targets.Select(p=>p.Id).SequenceEqual(Enumerable.Range(0,4)),"Four ordered health targets");
+        Check(targets.Length==15 && targets.Select(p=>p.Id).OrderBy(i=>i).SequenceEqual(Enumerable.Range(0,15)),"Fifteen health targets, IDs 0..14");
         Check(guns.Length==6 && guns.Count(g=>(int)g.WeaponType==63)==2 && guns.Count(g=>(int)g.WeaponType==28)==4,"Two assault launchers and four heavy lasers");
-        Check(targets.OfType<WeaponHardPoint>().Count()==2 && targets.OfType<WeaponHardPoint>().All(g=>(int)g.WeaponType==63),"Only missile launchers are targetable weapons");
+        Check(guns.All(g=>targets.Contains(g)),"Every weapon is a health target");
         Check(targets.Count(p=>(int)p.HardPointType==2)==1 && targets.Count(p=>(int)p.HardPointType==1)==1,"Shield generator and engine");
-        Check(defense.Length==6 && defense.All(p=>!targets.Contains(p)),"Six non-targetable missile interceptors");
-        Check(root.GetComponentsInChildren<HardPoint>(true).Length==14 && root.GetComponentsInChildren<HardPoint>(true).Select(p=>p.Id).Distinct().Count()==14,"Exactly 14 unique mounts");
-        Check(!root.GetComponentsInChildren<HardPoint>(true).Any(p=>(int)p.HardPointType==4),"No hangar hardpoint");
+        Check(defense.Length==6 && defense.All(p=>targets.Contains(p)),"Six targetable missile interceptors");
+        Check(root.GetComponentsInChildren<HardPoint>(true).Length==15 && root.GetComponentsInChildren<HardPoint>(true).Select(p=>p.Id).Distinct().Count()==15,"Exactly 15 unique mounts");
+        Check(root.GetComponentsInChildren<HardPoint>(true).Count(p=>(int)p.HardPointType==4)==1,"One hangar hardpoint");
         foreach(var p in defense)
         {
             var config=new SerializedObject(p);
@@ -35,7 +35,7 @@ public static class VerifyAcclamatorAssault
             Check(config.FindProperty("range").floatValue==40 && config.FindProperty("reload").floatValue==.6f && config.FindProperty("interceptChance").floatValue==.5f,"Existing interceptor tuning");
         }
         var hangar=Config(root,"HangarComponent");
-        Check(!hangar.FindProperty("isDestroyable").boolValue && hangar.FindProperty("hangarHardPoint").objectReferenceValue==null,"Non-destroyable bay without hardpoint");
+        Check(targets.Contains((HardPoint)hangar.FindProperty("hangarHardPoint").objectReferenceValue),"Targetable hangar");
         var launch=(Transform)hangar.FindProperty("launchPoint").objectReferenceValue;
         var data=new SerializedObject(AssetDatabase.LoadAssetAtPath<ScriptableObject>(DATA));
         Check(Number(data,"Hull")==5000 && Number(data,"Shields")==2500 && Number(data,"Speed")==40,"Requested stats");

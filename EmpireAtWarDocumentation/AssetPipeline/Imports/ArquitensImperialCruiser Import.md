@@ -21,7 +21,7 @@ reviewed: 2026-10-20
 
 - Original import hull/shields/speed: `1,300/1,200/30`; source raw speed `3.0`. Superseded by the user's `2026-10-06` core-stat/production tuning below.
 - Chosen: close to Republic durability, mobility and production, with slightly lower hull/speed for Imperial range and protected subsystems. Weapons, ability, hardpoints and model retained.
-- Eight weapons are non-targetable and non-destroyable; hull-only targeting, no independent shield/engine/hangar targets or fighter complement.
+- Every weapon is a destroyable health target; no fighter complement.
 - All eight source hardpoints have `Fire_Pulse_Count = 2`; the explanatory wiki prose's four-shot turbolaser claim does not match installed XML.
 - Separate Empire identity; preserve existing Republic `Arquitens` and other weapon/ability definitions.
 
@@ -33,7 +33,7 @@ reviewed: 2026-10-20
 - Quad mounts `HP_T01..HP_T04`; dual mounts `HP_01..HP_04`. Weapons use midpoint of source `MuzzleA_00/01`; source bone heading/fire-cone widths define yaw arcs.
 - Blender `3.6.23` + ALAMO, isolated MCP port `9882`. Binary-audited identity Root restored; original parents, bone positions, UVs and hidden flags retained.
 - FBX scale `0.02`; vertex welding/compression disabled. Centered visual/gameplay bounds `29.57915 × 15.74097 × 40` units; bow `+Z`, up `+Y`, root scale `1`.
-- Own hull-fitted shield, hull-only health, eight weapon/fog bindings, all `51` team renderer bindings, collision/ion volumes, selection, opaque-hull hologram and shader-breaking wreck.
+- Own hull-fitted shield, weapon health targets, eight weapon/fog bindings, all `51` team renderer bindings, collision/ion volumes, selection, opaque-hull hologram and shader-breaking wreck.
 - Team bindings include disabled source helper meshes; visibility stays disabled. Weapon and Boost activation/execution/end/recovery audio are registered.
 - Own model-derived transparent icon/silhouette, Empire roster, ship/data/view Addressables, reinforcement mapping, HUD/tooltip icons, matchups, weapon/audio definitions.
 
@@ -75,5 +75,5 @@ reviewed: 2026-10-20
 - [x] Verify saved registrations, abilities, weapons, dependencies and materials: zero missing scripts or broken serialized references.
 - [x] Render eight live/wreck palettes, placement, icon/silhouette and top/stern views; source hashes unchanged for all `21` audited files.
 - [x] Verify compilation/imports and clean `MainMenuScene`; all changed assets saved/imported.
-- [ ] Clean-skirmish acceptance: deployment, hull-only damage, eight weapons/arcs, Boost Weapon Power, shields, visibility/team colors and destruction.
+- [ ] Clean-skirmish acceptance: deployment, hull and weapon-hardpoint damage, eight weapons/arcs, Boost Weapon Power, shields, visibility/team colors and destruction.
 - [ ] Review provisional scale, movement, weapon timing/ranges, economy/matchups and documented source differences.

@@ -166,7 +166,7 @@ completed: 2026-10-13
 
 ### Review follow-up — 2026-10-13
 
-- **Decision:** non-targetable weapons removed from the game (user request; suspected battle issue). Weapons outside `HealthComponent.ShipUnits` were never damaged and fired all battle.
+- **Decision:** every weapon is a health target (user request; suspected battle issue). Weapons outside `HealthComponent.ShipUnits` were never damaged and fired all battle.
 - Gameplay data: **237** weapons added to health lists, `spawnDestroyedExplosion` on — Acclamator Assault 4, Executor 123, ISD III 19, Raider 10, Tector 15, Victory II 12, Victory I 10, MC75 Profundity 22, MC80 Independence 22. Raider `hardPointHealth` was empty → `Weapon: 160 × 1` (CR90/Thranta value).
 - Simulator: in-flight impacts on a subsystem destroyed meanwhile are dropped while others live (runtime `AttackData.CanTarget`); ion pulses use prefab `flightDuration`; bearing mounts chosen by seeded shuffle, out-of-arc mounts replace destroyed ones; Level removed (ships/squadrons never upgrade; only stations); draft read from `Library/BalanceEditor/draft.json` (no open window needed); window one statement per line.
 - Roster test now requires every unit to build: 65/65 (`RosterAudit_BuildsEveryUnit_WithEveryWeaponTargetable` passed).

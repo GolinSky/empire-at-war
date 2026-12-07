@@ -73,7 +73,7 @@ public static class RegisterRaiderCorvette
         var unit = Entry(faction.FindProperty("ships.keyValue"), 208);
         unit.FindPropertyRelative("<Name>k__BackingField").stringValue = "Raider Corvette";
         unit.FindPropertyRelative("role").stringValue = "Screener / Corvette";
-        unit.FindPropertyRelative("description").stringValue = "600 hull; 800 shields; speed 35. Four 2-burst laser cannons, two dual repeating point-defense mounts, two heavy 2-burst ion blasters and two heavy 5-burst concussion-missile launchers. No targetable hardpoints, hangar or fighter complement. Pursuit boosts speed, damage and fire rate for 15 s while stopping shield regeneration; recovers in 60 s.";
+        unit.FindPropertyRelative("description").stringValue = "600 hull; 800 shields; speed 35. Four 2-burst laser cannons, two dual repeating point-defense mounts, two heavy 2-burst ion blasters and two heavy 5-burst concussion-missile launchers. Every weapon is targetable. No hangar or fighter complement. Pursuit boosts speed, damage and fire rate for 15 s while stopping shield regeneration; recovers in 60 s.";
         unit.FindPropertyRelative("iconKey").stringValue = iconKey; unit.FindPropertyRelative("<Icon>k__BackingField").objectReferenceValue = icon;
         unit.FindPropertyRelative("matchups").objectReferenceValue = matchups.targetObject; unit.FindPropertyRelative("isHero").boolValue = false;
         foreach (var field in new[] {new {key = "MaxCount", value = 10}, new {key = "AvailableLevel", value = 3}, new {key = "Price", value = 2800}, new {key = "BuildTime", value = 56}, new {key = "UnitCapacity", value = 2}})

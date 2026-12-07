@@ -20,7 +20,7 @@ acceptance: pending-user
 - [x] Audit original hull, six turret sources, fighter, textures and bone hierarchy.
 - [x] Convert through Blender 3.6.23 MCP; preserve hidden state/UVs; validate FBX geometry, parents and attachment positions.
 - [x] Import materials/textures/FBX; save geometry, gameplay, shield/collision/selection/nav bounds, own wreck and preview.
-- [x] Configure `12,000 / 8,000 / 175`, 16 weapons and exactly 10 health targets; non-targetable hangar and TIE-Interceptor complement.
+- [x] Configure `12,000 / 8,000 / 175`, 16 weapons, every hardpoint a health target, and TIE-Interceptor complement (live data now has no hangar bays).
 - [x] Register ship `202`, Empire roster, Addressables, data/view/icon/tooltip/reinforcement mappings.
 - [x] Verify source hashes, Unity geometry/UVs/attachments, saved references, import/compile checks and icon/eight palette renders.
 - [x] 2026-10-07: remove the Advanced suffix; use `VictoryI` across code, assets, tooling, conversion archive and documentation; preserve ship ID `202` and current balance.

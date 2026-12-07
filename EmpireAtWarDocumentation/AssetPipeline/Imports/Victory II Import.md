@@ -26,11 +26,10 @@ reviewed: 2026-10-20
 
 | Saved configuration | Value |
 | --- | --- |
-| Targetable weapons | Medium dual turbo-ion ×4; medium turbo-ion ×2 |
-| Targetable systems | Shield generator ×1; engines ×2; tractor beam ×1 |
-| Other weapons | Medium 3-burst turbolasers ×6; heavy laser cannons ×6 |
-| Hangar | Non-targetable; TIE-Interceptor squadron `203`; two total launches, one active |
-| Hardpoints | Health targets IDs `0–9`; 18 weapon emitters; 23 fog-bound hardpoints |
+| Weapons | Medium dual turbo-ion ×4; medium turbo-ion ×2; medium 3-burst turbolasers ×6; heavy laser cannons ×6 |
+| Systems | Shield generator ×1; engines ×2; tractor beam ×1 |
+| Hangar | Import: TIE-Interceptor squadron `203`; two total launches, one active. Live data (2026-12): no hangar bays |
+| Hardpoints | Every hardpoint is a health target; 18 weapon emitters; 23 fog-bound hardpoints; live prefab 22 health targets |
 | Boost Weapon Power `12` | Fire delays ×0.5; speed ×0.5; shield regeneration ×0; 20 s active / 60 s recovery |
 | Tractor Beam `22` | Target speed ×0.4; up to 20 s; recovery 25 s; range 150 |
 | Visible bounds | `65.43347 × 42.26736 × 110` project units; bow +Z, up +Y |

@@ -26,8 +26,7 @@ reviewed: 2026-10-20
 
 ## Implementation
 
-- Targetable: eight medium dual turbolasers, six medium dual turbo-ion cannons, three engines and three hangars; 20 unique targets.
-- Non-targetable: eight light turbolasers, six light turbo-ion cannons and eight heavy laser cannons; 22 mounts. Total weapons: 36.
+- All 42 hardpoints are health targets: eight medium dual turbolasers, six medium dual turbo-ion cannons, three engines and three hangars (IDs 0..19); eight light turbolasers, six light turbo-ion cannons and eight heavy laser cannons (IDs 20..41). Total weapons: 36.
 - Medium turbo-ions use `HP_01/02/06/08/07/09_FP_01`; medium turbolasers use `HP_05/03/04/11/12/13/14/15_FP_01`. Light counterparts use `FP_02`.
 - Heavy lasers use `HP_04/03/06/08/10/12/14/15_FP_01`; hangars use `HP_HANGAR_01..03`; engines use `HP_Engines_M/L/R`.
 - Power to Shields `26`: shield regeneration ×8, speed ×0.8, weapon delays ×2, active 30 s; recovery 60 s after expiry. Source regeneration amount ×4 / interval ×0.5 maps to ×8.

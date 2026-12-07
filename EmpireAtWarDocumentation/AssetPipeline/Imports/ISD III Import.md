@@ -28,8 +28,8 @@ reviewed: 2026-10-20
 ## Important Values
 
 - Hull `28,000`; shields `18,000`; speed `25` (reduced 10× on `2026-10-06`); shield regeneration `22.5/s`.
-- Targetable: 10 heavy dual turbolasers, 2 heavy long-range 2-burst turbo-ions, 2 shield generators, 3 engines, 1 hangar, 1 tractor beam. IDs `0..18`.
-- Non-targetable: 5 medium 3-burst turbolasers, 4 medium turbolasers, 4 medium turbo-ions, 6 heavy lasers, 1 composite beam. IDs `19..38`.
+- All IDs `0..38` are health targets. IDs `0..18`: 10 heavy dual turbolasers, 2 heavy long-range 2-burst turbo-ions, 2 shield generators, 3 engines, 1 hangar, 1 tractor beam.
+- IDs `19..38`: 5 medium 3-burst turbolasers, 4 medium turbolasers, 4 medium turbo-ions, 6 heavy lasers, 1 composite beam.
 - Automatic weapons: `31`; composite weapon profile `45` is ability-only. New heavy dual profile `43`; long-range 2-burst turbo-ion profile `44`.
 - `Fire Composite Beam` ability `25`: `6 s`, recovery `45 s`, range `375`, raw damage `1,000`; hull coefficient `1`, shield coefficient `0.1`.
 - Composite targets: `Frigate`, `Cruiser`, `Capital`, `HeavyCapital`; excludes corvettes, strikecraft, and structures. Explicit `ICompositeBeamFacade` muzzle follows banking body.

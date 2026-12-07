@@ -78,10 +78,10 @@ public static class BuildExecutorShip
                         if(bone=="WTFP_9")bone="WTFP_09";
                         var point=CreateWeaponAt(body,(string)hp["name"]+"_"+key,Bone(visual,bone).position,
                             ((string)hp["name"]).StartsWith("HP_EX_HLC_")?28:54,id++,(float)hp["Fire_Cone_Width"]);
-                        weapons.Add(point);mappings.Add(new{name=point.name,bone,targetable=false,id=point.Id});
+                        targets.Add(point);weapons.Add(point);mappings.Add(new{name=point.name,bone,targetable=true,id=point.Id});
                     }
                 }
-                else {var point=CreateSourceWeapon(body,visual,hp,id++);weapons.Add(point);mappings.Add(Mapping(hp,point,false));}
+                else {var point=CreateSourceWeapon(body,visual,hp,id++);targets.Add(point);weapons.Add(point);mappings.Add(Mapping(hp,point,true));}
             }
             var launch=new GameObject("ExecutorLaunchPoint").transform;launch.SetParent(body,false);
             launch.position=Bone(visual,"Spawn_00").position;launch.localPosition=new Vector3(launch.localPosition.x,bottom-8,launch.localPosition.z);
@@ -97,7 +97,7 @@ public static class BuildExecutorShip
             bayPoints=hangarConfig.FindProperty("bayLaunchPoints");bayPoints.arraySize=2;
             bayPoints.GetArrayElementAtIndex(0).objectReferenceValue=launch;
             bayPoints.GetArrayElementAtIndex(1).objectReferenceValue=secondLaunch;
-            hangarConfig.FindProperty("isDestroyable").boolValue=true;hangarConfig.ApplyModifiedPropertiesWithoutUndo();
+            hangarConfig.ApplyModifiedPropertiesWithoutUndo();
             Assign(health,"<ShipUnits>k__BackingField",targets.ToArray());
             weaponComponent.transform.SetParent(body,false);
             Assign(weaponComponent,"hardPoints",weapons.ToArray());
@@ -147,7 +147,7 @@ public static class BuildExecutorShip
         finally{PrefabUtility.UnloadPrefabContents(root);}
         AssetDatabase.SaveAssets();
         File.WriteAllText("Temp/ExecutorImport/GameplayBounds.json",JsonConvert.SerializeObject(new{size=new[]{bounds.size.x,bounds.size.y,bounds.size.z},bottom,top,radius},Formatting.Indented));
-        return "Executor: 174 automatic weapons; 59 targets; 200000/200000/15; two engines and two hangars; Laser Beam + Tractor Beam; own preview and wreck.";
+        return "Executor: 174 automatic weapons; 182 targets; 200000/200000/15; two engines and two hangars; Laser Beam + Tractor Beam; own preview and wreck.";
     }
     static void Copy(string source,string target){if(!File.Exists(target)&&!AssetDatabase.CopyAsset(source,target))throw new InvalidOperationException(target);}
     static MonoBehaviour Component(GameObject root,string name)=>root.GetComponentsInChildren<MonoBehaviour>(true).Single(m=>m.GetType().Name==name);

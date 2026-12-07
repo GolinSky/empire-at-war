@@ -10,8 +10,8 @@
 ## Gameplay
 
 - Hull / shields / speed: **22,000 / 16,000 / 22**.
-- Targetable: eight heavy 2-burst turbolasers, two medium long-range dual turbolasers, two shield generators, three engines, one tractor beam. **16 targets** with IDs `0..15` and explicit colliders.
-- Non-targetable: seven medium 3-burst turbolasers, four light turbolasers, four heavy lasers. **25 automatic weapons**, **31 unique mount IDs** overall.
+- All **31 unique mount IDs** are health targets. IDs `0..15` (explicit colliders): eight heavy 2-burst turbolasers, two medium long-range dual turbolasers, two shield generators, three engines, one tractor beam.
+- IDs `16..30`: seven medium 3-burst turbolasers, four light turbolasers, four heavy lasers. **25 automatic weapons**.
 - User targetability takes precedence over the guide's default. Source dummy facing and extra hull hardpoints are excluded.
 - No hangar hardpoint or fighter bays. The shared hangar component has zero bays and is non-destroyable.
 - Shared weapon profiles: `43 / 53 / 38 / 33 / 28`; projectile tuning remains project balance rather than an exact AOTR recreation.

@@ -17,15 +17,15 @@ public static class VerifyVictoryII
         const string DATA="Assets/Settings/Data/Ship/Empire/VictoryIIShipData.asset";
         var root=AssetDatabase.LoadAssetAtPath<GameObject>(VIEW);
         var health=Config(root,"HealthComponent");var targets=References(health.FindProperty("<ShipUnits>k__BackingField")).Cast<HardPoint>().ToArray();
-        Check(targets.Length==10 && targets.Select(p=>p.Id).OrderBy(i=>i).SequenceEqual(Enumerable.Range(0,10)),"Ten ordered target IDs");
+        Check(targets.Length==23 && targets.Select(p=>p.Id).OrderBy(i=>i).SequenceEqual(Enumerable.Range(0,23)),"Every hardpoint is a target, IDs 0..22");
         var guns=References(Config(root,"WeaponComponent").FindProperty("hardPoints")).Cast<WeaponHardPoint>().ToArray();
         Check(guns.Length==18,"Eighteen weapons");
         foreach(var expected in new[]{new{type=37,count=4},new{type=32,count=2},new{type=38,count=6},new{type=28,count=6}})
             Check(guns.Count(g=>(int)g.WeaponType==expected.type)==expected.count,"Weapon count "+expected.type);
-        Check(targets.OfType<WeaponHardPoint>().Count()==6 && targets.OfType<WeaponHardPoint>().All(p=>(int)p.WeaponType==37||(int)p.WeaponType==32),"Only turbo-ions targetable");
+        Check(guns.All(g=>targets.Contains(g)),"Every weapon targetable");
         Check(targets.Count(p=>(int)p.HardPointType==2)==1 && targets.Count(p=>(int)p.HardPointType==1)==2 && targets.Count(p=>(int)p.HardPointType==7)==1,"Four targetable systems");
         var hangar=Config(root,"HangarComponent");var exit=(Transform)hangar.FindProperty("launchPoint").objectReferenceValue;
-        Check(!hangar.FindProperty("isDestroyable").boolValue && !targets.Contains((HardPoint)hangar.FindProperty("hangarHardPoint").objectReferenceValue),"Non-targetable hangar");
+        Check(targets.Contains((HardPoint)hangar.FindProperty("hangarHardPoint").objectReferenceValue),"Targetable hangar");
         var data=new SerializedObject(AssetDatabase.LoadAssetAtPath<ScriptableObject>(DATA));
         Check(Number(data,"Hull")==12000 && Number(data,"Shields")==10000 && Number(data,"Speed")==20,"Requested ship stats");
         Check(exit.localPosition.y<Number(data,"HullBottom"),"Hangar exit below banked hull");

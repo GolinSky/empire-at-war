@@ -37,7 +37,7 @@
 
 - `ShipType.ISDI = 201`; hull/shields/speed = **20,000 / 16,000 / 250**, exactly as requested. AOTR displays speed 250 but stores `Max_Speed=2.5`; this project stores the user's literal 250 units/s.
 - Visible hull/effects bounds: 102.61 × 68.56 × 180. Opaque collider, placement and wreck bounds: 100.89 × 53.10 × 180. Navigation radius 105; bank ±5°; banked hull Y range −18.816692 .. 34.578710.
-- Targetable IDs 0..15; health bindings 16. All IDs 0..26 are unique; weapon bindings 21, fog hardpoint bindings 27.
+- All IDs 0..26 are unique health targets; health bindings 27, weapon bindings 21, fog hardpoint bindings 27.
 
 | IDs | Count/type | Source position |
 | --- | --- | --- |
@@ -48,11 +48,11 @@
 | 12..13 | 2 engines | `HP_Engine_L`, `HP_Engine_R` |
 | 14 | Tractor beam | `HP_TRAC_BONE_00` |
 | 15 | Hangar | `SPAWN_00` |
-| 16..18 | 3 non-targetable medium 3-burst turbolasers | TLT01..03 `FP_01` |
-| 19..22 | 4 non-targetable light turbolasers | `TL_01..04_FP_01` |
-| 23..26 | 4 non-targetable laser cannons | `IC_01/02/05/06_FP_01` |
+| 16..18 | 3 medium 3-burst turbolasers | TLT01..03 `FP_01` |
+| 19..22 | 4 light turbolasers | `TL_01..04_FP_01` |
+| 23..26 | 4 laser cannons | `IC_01/02/05/06_FP_01` |
 
-- Source has three engine hardpoints; only the outer two are targetable to match the request. All source engine geometry remains visible.
+- Source has three engine hardpoints; only the outer two are engine hardpoints, to match the request. All source engine geometry remains visible.
 - Weapon/system HP: weapons 750, engines/shields 1,000, hangar 2,000, tractor 1,500; shield regeneration 20/s. Shields fail after **both** generators are destroyed; existing single-generator ships retain their behavior.
 - `ImperialBoostEnginePower=21`: speed ×2, weapon delay ×4, regeneration ×0 for 20 s; 50 s recovery. Multipliers/timing come from the source ability.
 - `TractorBeam=22`: target speed ×0.4; 25 s recovery. Live beam hardpoint required; ends on hardpoint/caster/target destruction, target removal, caster ion stun or leaving range. Uses a dedicated modifier, removed on stop, and the existing beam visual.

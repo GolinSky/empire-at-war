@@ -122,7 +122,6 @@ public static class BuildBulwarkShip
             hangar.FindProperty("hangarHardPoint").objectReferenceValue = systems[2];
             hangar.FindProperty("bayHardPoints").arraySize = 0;
             hangar.FindProperty("bayLaunchPoints").arraySize = 0;
-            hangar.FindProperty("isDestroyable").boolValue = true;
             Save(hangar);
             launch.localRotation = Quaternion.identity;
             launch.localScale = Vector3.one;

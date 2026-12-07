@@ -107,7 +107,7 @@ public static class BuildTitanGameplay
             so=new SerializedObject(hangarComponent);
             so.FindProperty("launchPoint").objectReferenceValue=launch;
             so.FindProperty("hangarHardPoint").objectReferenceValue=null;
-            so.FindProperty("isDestroyable").boolValue=false;so.ApplyModifiedPropertiesWithoutUndo();
+            so.ApplyModifiedPropertiesWithoutUndo();
             Assign(hangarComponent,"bayHardPoints",Array.Empty<UnityEngine.Object>());Assign(hangarComponent,"bayLaunchPoints",Array.Empty<UnityEngine.Object>());
             foreach (var image in root.GetComponentsInChildren<RectTransform>(true).Where(t=>t.name=="SelectedImage")) image.sizeDelta=Vector2.one*bounds.size.z;
             var points = visual.GetComponentsInChildren<MeshRenderer>(true).Where(r=>r.enabled).SelectMany(r=>r.GetComponent<MeshFilter>().sharedMesh.vertices.Select(v=>root.transform.InverseTransformPoint(r.transform.TransformPoint(v)))).ToArray();

@@ -88,10 +88,10 @@ public static class BuildRaiderCorvetteShip
                 weapons.Add(weapon);
                 mappings.Add(new {attachment, id = weapon.Id, weaponType = (int)weapon.WeaponType,
                     position = new[] {position.x, position.y, position.z}, yaw = weapon.transform.eulerAngles.y,
-                    muzzle = muzzle.name, targetable = false});
+                    muzzle = muzzle.name, targetable = true});
             }
-            // The user explicitly requests non-targetable weapons and hull-only health.
-            Assign(health, "<ShipUnits>k__BackingField", Array.Empty<UnityEngine.Object>());
+            // Every weapon is a health target.
+            Assign(health, "<ShipUnits>k__BackingField", weapons.ToArray());
             weaponsComponent.transform.SetParent(body, false);
             Assign(weaponsComponent, "hardPoints", weapons.ToArray());
             shield.transform.SetParent(body, true);
@@ -146,7 +146,7 @@ public static class BuildRaiderCorvetteShip
         finally { PrefabUtility.UnloadPrefabContents(root); }
         AssetDatabase.SaveAssets();
         File.WriteAllText(TASK + "GameplayBounds.json", JsonConvert.SerializeObject(new {size = new[] {bounds.size.x, bounds.size.y, bounds.size.z}, bottom, top, radius}, Formatting.Indented));
-        return "Saved ten non-targetable weapons, shield/fog/team/collision bindings, ship data, wreck and placement preview.";
+        return "Saved ten targetable weapons, shield/fog/team/collision bindings, ship data, wreck and placement preview.";
     }
     static void Copy(string source, string target) { if (!File.Exists(target) && !AssetDatabase.CopyAsset(source, target)) throw new InvalidOperationException(target); }
     static MonoBehaviour Component(GameObject root, string name) => root.GetComponentsInChildren<MonoBehaviour>(true).Single(m => m.GetType().Name == name);

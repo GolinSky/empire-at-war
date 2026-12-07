@@ -27,10 +27,10 @@ reviewed: 2026-10-20
 
 - Rebellion `ShipType.Liberator = 321`; `ShipAbilityId.LiberatorRapidDeployment = 51`. Existing enum IDs remain unchanged.
 - Hull `4,800`; shields `4,200`; speed `25`; cost `4,200`; build time `48 s`.
-- Weapons: `4× HeavyTurboLaser`, `2× DualMediumTurboLaser`, `4× MediumIonCannon`, `2× PointDefense`.
+- Current weapons: `4× HeavyTurboLaser` (2), `2× DualMediumTurboLaser`, `4× MediumDualIonCannon`, `2× PointDefense`.
 - `18` targetable hardpoints → `12` weapons, `2` engines, `1` shield generator, `2` hangars, `1` tractor. Tractor uses the existing tractor-beam ability.
-- X-Wing only → `3` active + `3` replacements. Port bay: `4` total launches / `2` active; starboard: `2` total launches / `1` active.
-- Rapid Deployment → up to `2` available reserve squadrons; cooldown `45 s`; preserves active limits, destroyed-bay shutdown and shared one-launch-per-frame budget.
+- Current hangar bays (launches / active): X-Wing `2/1`, Y-Wing `2/1`, T-Wing `1/1`; ship cap `1`.
+- Current abilities: Boost Weapon Power and Tractor Beam. Rapid Deployment (`51`) is no longer a Liberator ability.
 - Source DTL `01–04` → heavy weapons; `05–06` → dual medium weapons; `07–08` retain source art. DIC → ions; DLC → point defense. Muzzles use attached model bones.
 - Engine hardpoints derive symmetric offsets from `HP_Engines`; launch hardpoints use `HP_Spawn_00/01`. Mapping evidence: `Tools/Blender/Liberator/README.md` and archived `HardpointMapping.json`.
 
@@ -43,9 +43,9 @@ reviewed: 2026-10-20
 ## Edge Cases
 
 - Unity removes `16` verified zero-area triangles from `rebel_armor_neutral_2`; all other source mesh triangle counts match.
-- Zero-duration phased abilities finish through `IsComplete`; this lets Rapid Deployment wait for available frame slots. Timed phases keep their duration limit.
-- A full active complement, exhausted reserve or destroyed hangars → no deployment.
-- Decorative source X/Y-Wings remain in the hull art; launched squadrons are X-Wing only.
+- Zero-duration phased abilities finish through `IsComplete`; timed phases keep their duration limit.
+- A full active complement, exhausted reserve or destroyed hangars → no launch.
+- Decorative source X/Y-Wings remain in the hull art; launched squadrons are X-Wing, Y-Wing and T-Wing.
 
 ## Files
 

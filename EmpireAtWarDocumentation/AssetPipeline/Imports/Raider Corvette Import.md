@@ -15,7 +15,7 @@ reviewed: 2026-10-20
 
 ## Important Values
 
-- Empire `ShipType.RaiderCorvette = 208`; hull/shields/speed `600/800/35`; no targetable hardpoints or hangar.
+- Empire `ShipType.RaiderCorvette = 208`; hull/shields/speed `600/800/35`; every weapon is a health target; no hangar.
 - Four `BurstLaserCannon = 40` mounts, two shots each; two `DualRepeatingPointDefense = 62` mounts, six repeating shots each.
 - Two `HeavyBurstIonBlaster = 60` mounts, two shots each; two `HeavyBurstConcussionMissile = 61` mounts, five shots each.
 - `Pursuit = 30`: self activation, speed ×`2.5`, damage ×`2`, fire delay ×`0.5`, shield regeneration ×`0`; active/recovery `15/60 s`. Existing `BoostEnginePowerSettings` implements the stat lifecycle without an attack target.

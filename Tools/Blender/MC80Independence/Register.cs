@@ -28,7 +28,7 @@ public static class RegisterMC80Independence
         var faction=Load("Assets/Settings/Data/Factions/Rebellion/RebellionFaction.asset");
         var row=Upsert(faction.FindProperty("ships.keyValue"),SHIP_ID);var value=row.FindPropertyRelative("value");
         value.FindPropertyRelative("matchups").objectReferenceValue=matchups.targetObject;
-        value.FindPropertyRelative("description").stringValue="MC80 Independence dreadnought with eight medium dual turbolasers and six medium dual turbo-ion cannons. Three engines and three hangars are targetable. Eight light turbolasers, six light turbo-ions and eight heavy lasers remain operational until hull destruction. Power to Shields accelerates regeneration while reducing movement and firing rate. Carries X-Wing, Y-Wing and A-Wing squadrons.";
+        value.FindPropertyRelative("description").stringValue="MC80 Independence dreadnought with eight medium dual turbolasers and six medium dual turbo-ion cannons. Also eight light turbolasers, six light turbo-ions and eight heavy lasers, three engines and three hangars. Every hardpoint is targetable. Power to Shields accelerates regeneration while reducing movement and firing rate. Carries X-Wing, Y-Wing and A-Wing squadrons.";
         value.FindPropertyRelative("role").stringValue="Dreadnought / Fleet anchor";
         value.FindPropertyRelative("iconKey").stringValue=iconKey;value.FindPropertyRelative("isHero").boolValue=false;
         value.FindPropertyRelative("<Name>k__BackingField").stringValue="MC80 Independence";

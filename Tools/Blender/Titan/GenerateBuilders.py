@@ -45,7 +45,7 @@ game = game[:start] + '''            var launch=new GameObject("TitanDisabledLau
             so=new SerializedObject(hangarComponent);
             so.FindProperty("launchPoint").objectReferenceValue=launch;
             so.FindProperty("hangarHardPoint").objectReferenceValue=null;
-            so.FindProperty("isDestroyable").boolValue=false;so.ApplyModifiedPropertiesWithoutUndo();
+            so.ApplyModifiedPropertiesWithoutUndo();
             Assign(hangarComponent,"bayHardPoints",Array.Empty<UnityEngine.Object>());Assign(hangarComponent,"bayLaunchPoints",Array.Empty<UnityEngine.Object>());
 ''' + game[end:]
 game = game.replace('Vector2.one*160', 'Vector2.one*bounds.size.z')
@@ -91,7 +91,7 @@ verify=verify.replace('new{type=1,count=2},new{type=2,count=2},new{type=4,count=
 verify=verify.replace('floatValue==16000','floatValue==28000').replace('floatValue==15000','floatValue==18000').replace('floatValue==20','floatValue==16')
 start=verify.index('        Check(bays.arraySize==2')
 end=verify.index('        var source=',start)
-verify=verify[:start]+'''        Check(bays.arraySize==0 && bayTargets.Length==0 && launches.Length==0 && !hangar.FindProperty("isDestroyable").boolValue,"Squadrons disabled without stale hangar bindings");
+verify=verify[:start]+'''        Check(bays.arraySize==0 && bayTargets.Length==0 && launches.Length==0,"Squadrons disabled without stale hangar bindings");
         Check(!targets.Any(t=>(int)t.HardPointType==4),"No gameplay hangar targets");
         var collider=root.GetComponents<BoxCollider>().Single();
         Check(Mathf.Abs(collider.size.z-472.4936f)<.02f,"Length matches measured Venator ratio");

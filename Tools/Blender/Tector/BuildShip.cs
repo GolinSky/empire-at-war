@@ -67,13 +67,13 @@ public static class BuildTectorShip
             }
             foreach(var hp in armed.Where(h=>(string)h["Is_Targetable"]=="No" && (string)h["Fire_Projectile_Type"]!="Proj_Composite_Beam_Orange"))
             {
-                var point=CreateSourceWeapon(body,visual,hp,id++);weapons.Add(point);mappings.Add(Mapping(hp,point,false));
+                var point=CreateSourceWeapon(body,visual,hp,id++);targets.Add(point);weapons.Add(point);mappings.Add(Mapping(hp,point,true));
             }
             var hangarComponent=Component(root,"HangarComponent");var hangarConfig=new SerializedObject(hangarComponent);
             hangarConfig.FindProperty("hangarHardPoint").objectReferenceValue=null;
             hangarConfig.FindProperty("launchPoint").objectReferenceValue=body;
             hangarConfig.FindProperty("bayHardPoints").arraySize=0;hangarConfig.FindProperty("bayLaunchPoints").arraySize=0;
-            hangarConfig.FindProperty("isDestroyable").boolValue=false;hangarConfig.ApplyModifiedPropertiesWithoutUndo();
+            hangarConfig.ApplyModifiedPropertiesWithoutUndo();
             Assign(health,"<ShipUnits>k__BackingField",targets.ToArray());
             weaponComponent.transform.SetParent(body,false);
             Assign(weaponComponent,"hardPoints",weapons.ToArray());
@@ -129,7 +129,7 @@ public static class BuildTectorShip
         finally{PrefabUtility.UnloadPrefabContents(root);}
         AssetDatabase.SaveAssets();
         File.WriteAllText("Temp/TectorImport/GameplayBounds.json",JsonConvert.SerializeObject(new{size=new[]{bounds.size.x,bounds.size.y,bounds.size.z},bottom,top,radius},Formatting.Indented));
-        return "Tector: 25 weapons, 16 targetable hardpoints, 22000/16000/22, no fighters, dedicated preview and wreck.";
+        return "Tector: 25 weapons, 31 targetable hardpoints, 22000/16000/22, no fighters, dedicated preview and wreck.";
     }
     static void Copy(string source,string target){if(!File.Exists(target)&&!AssetDatabase.CopyAsset(source,target))throw new InvalidOperationException(target);}
     static MonoBehaviour Component(GameObject root,string name)=>root.GetComponentsInChildren<MonoBehaviour>(true).Single(m=>m.GetType().Name==name);

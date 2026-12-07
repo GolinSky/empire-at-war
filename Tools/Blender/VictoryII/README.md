@@ -13,7 +13,7 @@ Empire `ShipType.VictoryII = 203`; hull/shields/speed 12,000/10,000/20.
 - Execute `VerifyGeometry.py` through isolated Blender MCP; retain `SOURCE_GEOMETRY` JSON lines as `<name>SourceGeometry.json` and `GEOMETRY_JSON` as `GeometryReport.json`. Then execute `InspectVictoryIIGeometry.cs` and `VerifyVictoryII.cs` through Unity.
 - Saved assets use existing type-first Empire folders; Addressables entries stay within existing Data/View groups. Builders preserve existing GUIDs and upsert this ship's registrations.
 
-Ten targets: 4 medium dual turbo-ions, 2 medium turbo-ions, shield generator, 2 engines, tractor beam. Other systems: 6 medium 3-burst turbolasers, 6 heavy lasers, non-targetable hangar. Shared TIE-Interceptor: 2 total launches, 1 active; 4/30 s launch timing. Shared abilities: Victory Boost Weapon Power 12 and Tractor Beam 22.
+Every hardpoint is a health target: 4 medium dual turbo-ions, 2 medium turbo-ions, 6 medium 3-burst turbolasers, 6 heavy lasers, shield generator, 2 engines, tractor beam, hangar. Shared TIE-Interceptor: 2 total launches, 1 active; 4/30 s launch timing. Shared abilities: Victory Boost Weapon Power 12 and Tractor Beam 22.
 
 Six turrets follow T_01..06. Variant 01 is converted separately; 02..06 share a source hash. Cancel the nested turret **rig** rotation and scale when parenting; the preserved FBX wrapper is identity and must not be used for this compensation.
 

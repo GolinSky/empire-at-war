@@ -80,7 +80,7 @@ public static class InspectLiberator
         var bayPoints=References(Component(ship,"HangarComponent"),"bayHardPoints").Cast<HardPoint>().ToArray();
         Check(bayPoints.Length==2 && bayPoints.All(h=>hardpoints.Contains(h) && (int)h.HardPointType==4),"Two hangar bindings");
         foreach(var exit in References(Component(ship,"HangarComponent"),"bayLaunchPoints").Cast<Transform>()) Check(exit.position.y<bounds.min.y-7.99f,"Hangar clearance");
-        Check(hangar.FindProperty("isDestroyable").boolValue && hangar.FindProperty("hangarHardPoint").objectReferenceValue==bayPoints[0],"Hangar shutdown bindings");
+        Check(hangar.FindProperty("hangarHardPoint").objectReferenceValue==bayPoints[0],"Hangar shutdown bindings");
         Check(data.FindProperty("<Hull>k__BackingField").floatValue==4800 && data.FindProperty("<Shields>k__BackingField").floatValue==4200 && data.FindProperty("<Speed>k__BackingField").floatValue==25,"Requested balance");
         var hangarData=(IHangarData)data.targetObject;
         Check(hangarData.HangarBays.All(b=>(int)b.SquadronType==300) && hangarData.HangarBays.Sum(b=>b.MaxActive)==3 && hangarData.HangarBays.Sum(b=>b.Reserve)==6,"X-Wing capacity");

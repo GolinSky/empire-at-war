@@ -87,7 +87,7 @@ public static class InspectCorellianBattlecruiser
         foreach(var hardpoint in hardpoints)Check(Enumerable.Range(0,healthTypes.arraySize).Any(i=>healthTypes.GetArrayElementAtIndex(i).FindPropertyRelative("hardPointType").intValue==(int)hardpoint.HardPointType),"Hardpoint health type");
         var hangar=new SerializedObject(Component(ship,"HangarComponent"));
         Check(hangar.FindProperty("hangarHardPoint").objectReferenceValue==hardpoints.Single(h=>(int)h.HardPointType==4),"Single hangar target");
-        Check(hangar.FindProperty("isDestroyable").boolValue && hangar.FindProperty("bayHardPoints").arraySize==0 && hangar.FindProperty("bayLaunchPoints").arraySize==0,"Shared hangar shutdown");
+        Check(hangar.FindProperty("bayHardPoints").arraySize==0 && hangar.FindProperty("bayLaunchPoints").arraySize==0,"Shared hangar shutdown");
         var launch=(Transform)hangar.FindProperty("launchPoint").objectReferenceValue;
         var collider=ship.GetComponent<BoxCollider>(); float clearance=collider.center.y-collider.size.y/2-launch.position.y;
         Check(clearance>=7.99f,"Launch clearance");

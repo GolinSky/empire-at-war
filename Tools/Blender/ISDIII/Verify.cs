@@ -17,15 +17,15 @@ public static class VerifyISDIII
         const string DATA="Assets/Settings/Data/Ship/Empire/ISDIIIShipData.asset";
         var root=AssetDatabase.LoadAssetAtPath<GameObject>(VIEW);
         var health=Config(root,"HealthComponent");var targets=References(health.FindProperty("<ShipUnits>k__BackingField")).Cast<HardPoint>().ToArray();
-        Check(targets.Length==19 && targets.Select(p=>p.Id).OrderBy(i=>i).SequenceEqual(Enumerable.Range(0,19)),"Nineteen ordered target IDs");
+        Check(targets.Length==39 && targets.Select(p=>p.Id).OrderBy(i=>i).SequenceEqual(Enumerable.Range(0,39)),"Every hardpoint is a target, IDs 0..38");
         var guns=References(Config(root,"WeaponComponent").FindProperty("hardPoints")).Cast<WeaponHardPoint>().ToArray();
         Check(guns.Length==31,"Thirty-one automatic weapons");
         foreach(var expected in new[]{new{type=43,count=10},new{type=44,count=2},new{type=38,count=5},new{type=4,count=4},new{type=32,count=4},new{type=28,count=6}})
             Check(guns.Count(g=>(int)g.WeaponType==expected.type)==expected.count,"Weapon count "+expected.type);
-        Check(targets.OfType<WeaponHardPoint>().Count()==12 && targets.OfType<WeaponHardPoint>().All(p=>(int)p.WeaponType==43||(int)p.WeaponType==44),"Only heavy dual turbolasers and heavy long-range turbo-ions targetable");
+        Check(guns.All(g=>targets.Contains(g)),"Every weapon targetable");
         Check(targets.Count(p=>(int)p.HardPointType==2)==2 && targets.Count(p=>(int)p.HardPointType==1)==3 && targets.Count(p=>(int)p.HardPointType==7)==1 && targets.Count(p=>(int)p.HardPointType==4)==1,"Seven targetable systems");
         var hangar=Config(root,"HangarComponent");var exit=(Transform)hangar.FindProperty("launchPoint").objectReferenceValue;
-        Check(hangar.FindProperty("isDestroyable").boolValue && targets.Contains((HardPoint)hangar.FindProperty("hangarHardPoint").objectReferenceValue),"Targetable hangar");
+        Check(targets.Contains((HardPoint)hangar.FindProperty("hangarHardPoint").objectReferenceValue),"Targetable hangar");
         var data=new SerializedObject(AssetDatabase.LoadAssetAtPath<ScriptableObject>(DATA));
         Check(Number(data,"Hull")==28000 && Number(data,"Shields")==18000 && Number(data,"Speed")==25,"Requested ship stats");
         Check(exit.localPosition.y<Number(data,"HullBottom"),"Hangar exit below banked hull");

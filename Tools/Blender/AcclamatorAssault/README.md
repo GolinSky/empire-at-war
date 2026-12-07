@@ -8,12 +8,12 @@
 ## Gameplay
 
 - Empire `ShipType.AcclamatorAssault = 209`; hull/shields/speed `5,000 / 2,500 / 40` supplied by the user.
-- Exactly four health targets: missile launchers `PTL_00/01` (750 HP each), shield generator `SG` (500 HP), engine `ENG` (750 HP). Target IDs `0..3` match health order.
-- Four non-targetable shared `HeavyLaser` mounts: `MuzzleA_00..03`, IDs `4..7`.
-- Six non-targetable `MissileInterceptorHardPoint` mounts at `QTL_01..06_Turret/FB_02`, IDs `8..13`. Reuse the existing explicit beam bindings, range `40`, reload `0.6 s`, interception chance `50%`; no separate strikecraft weapon was added.
+- 15 health targets, IDs `0..14`; every hardpoint is targetable. IDs `0..3`: missile launchers `PTL_00/01` (750 HP each), shield generator `SG` (500 HP), engine `ENG` (750 HP).
+- Four shared `HeavyLaser` mounts: `MuzzleA_00..03`, IDs `4..7`.
+- Six `MissileInterceptorHardPoint` mounts at `QTL_01..06_Turret/FB_02`, IDs `8..13`. Reuse the existing explicit beam bindings, range `40`, reload `0.6 s`, interception chance `50%`; no separate strikecraft weapon was added.
 - `WeaponType.AssaultMissile = 63`: four shots, `1 s` spacing, `15 s` reload, damage `30`, range `250`; shared concussion missile projectile/audio/category. Projectile speed `35` and range conversion are project choices. The source projectile's defense debuff is outside this unit's requested loadout.
 - `ShipAbilityId.AcclamatorBoostWeaponPower = 31`: source duration/recovery `20 / 60 s`, fire delay ×`0.5`, speed ×`0.25`, shield regeneration ×`0`, incoming damage ×`1.5`. Independent settings; shared abilities remain unchanged.
-- TIE-Fighter: `3` total launches / `1` active; TIE-Bomber: `2` total / `1` active. Totals include the source's starting squadron and replacement reserves. `isDestroyable=false`; no hangar hardpoint or health entry.
+- TIE-Fighter: `3` total launches / `1` active; TIE-Bomber: `2` total / `1` active. Totals include the source's starting squadron and replacement reserves. Destroyable `Hangar` hardpoint, ID `14`, in health.
 - Launch delays `4 / 8 s`, turn/acceleration `30 / 30`, bank `20°`, height tier `4`, queue limit `10`, matchup hints and intact-geometry wreck remain project choices/donor tuning.
 - Source-backed roster cost/build/tech/population: `4,300 / 86 s / 3 / 4`. Shield regeneration `4.16/s` uses the source value; regeneration timing `1 s` is a project choice.
 

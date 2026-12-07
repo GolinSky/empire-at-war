@@ -64,22 +64,22 @@ public static class BuildVictoryIIShip
             foreach(var hp in audit["hardpoints"].Where(h=>((string)h["name"]).StartsWith("HP_Victory2_Weapon_")))
             {
                 var point=CreateWeapon(body,visual,(string)hp["name"],(string)hp["Fire_Bone_A"],28,id++,(float)hp["Fire_Cone_Width"]);
-                weapons.Add(point);mappings.Add(new{name=(string)hp["name"],bone=(string)hp["Fire_Bone_A"],targetable=false,id=point.Id});
+                targets.Add(point);weapons.Add(point);mappings.Add(new{name=(string)hp["name"],bone=(string)hp["Fire_Bone_A"],targetable=true,id=point.Id});
             }
             for(int i=1;i<=6;i++)
             {
                 var turret=visual.GetComponentsInChildren<Transform>(true).Single(t=>t.name=="MediumBurstTurbolaser"+i);
                 var muzzle=turret.GetComponentsInChildren<Transform>(true).Single(t=>t.name=="FP_01");
-                var point=CreateWeaponAt(body,"MediumBurstTurbolaser"+i,muzzle.position,38,id++,100f);weapons.Add(point);
-                mappings.Add(new{name=point.name,bone="T_0"+i+"/FP_01",targetable=false,id=point.Id});
+                var point=CreateWeaponAt(body,"MediumBurstTurbolaser"+i,muzzle.position,38,id++,100f);targets.Add(point);weapons.Add(point);
+                mappings.Add(new{name=point.name,bone="T_0"+i+"/FP_01",targetable=true,id=point.Id});
             }
-            var hangar=CreateSystem(body,visual,"Hangar","SPAWN_00",4,id++);
+            var hangar=CreateSystem(body,visual,"Hangar","SPAWN_00",4,id++);targets.Add(hangar);
             var launch=new GameObject("VictoryIILaunchPoint").transform;launch.SetParent(body,false);
             launch.position=Bone(visual,"SPAWN_00").position;launch.localPosition=new Vector3(launch.localPosition.x,bottom-8,launch.localPosition.z);
             var hangarComponent=Component(root,"HangarComponent");var hangarConfig=new SerializedObject(hangarComponent);
             hangarConfig.FindProperty("hangarHardPoint").objectReferenceValue=hangar;
             hangarConfig.FindProperty("launchPoint").objectReferenceValue=launch;
-            hangarConfig.FindProperty("isDestroyable").boolValue=false;hangarConfig.ApplyModifiedPropertiesWithoutUndo();
+            hangarConfig.ApplyModifiedPropertiesWithoutUndo();
             Assign(health,"<ShipUnits>k__BackingField",targets.ToArray());
             weaponComponent.transform.SetParent(body,false);
             Assign(weaponComponent,"hardPoints",weapons.ToArray());
@@ -128,7 +128,7 @@ public static class BuildVictoryIIShip
         finally{PrefabUtility.UnloadPrefabContents(root);}
         AssetDatabase.SaveAssets();
         File.WriteAllText("Temp/VictoryIIImport/GameplayBounds.json",JsonConvert.SerializeObject(new{size=new[]{bounds.size.x,bounds.size.y,bounds.size.z},bottom,top,radius},Formatting.Indented));
-        return "Victory II: 18 weapons, 10 targetable hardpoints, non-destroyable hangar, 12000/10000/20, Boost Weapon Power + Tractor Beam, two Interceptor launches / one active, own preview and wreck.";
+        return "Victory II: 18 weapons, 23 targetable hardpoints including hangar, 12000/10000/20, Boost Weapon Power + Tractor Beam, two Interceptor launches / one active, own preview and wreck.";
     }
     static void Copy(string source,string target){if(!File.Exists(target)&&!AssetDatabase.CopyAsset(source,target))throw new InvalidOperationException(target);}
     static MonoBehaviour Component(GameObject root,string name)=>root.GetComponentsInChildren<MonoBehaviour>(true).Single(m=>m.GetType().Name==name);

@@ -22,8 +22,8 @@ reviewed: 2026-10-20
 - Source: AOTR `E_Acclamator_Assault_Ship_Fighters` → `ev_acclamator.ALO`, plus six `T_DTL_Acc_01..06.ALO` turrets. `Temp/ALO_MODEL_MAP.txt` was missing; resolved through `output/aotr-empire-units/ship-catalog.csv` and live XML.
 - Read [[AssetPipeline/Guides/ALO_MODEL_IMPORT_GUIDE]] before conversion. Original seven ALO/seven DDS hashes unchanged.
 - Empire `ShipType.AcclamatorAssault = 209`; user values: hull `5,000`, shields `2,500`, speed `40`.
-- Four targetable hardpoints: two `PTL_00/01` assault launchers (`750 HP` each), `SG` shield generator (`500 HP`), `ENG` engine (`750 HP`). IDs `0..3` match health order.
-- Non-targetable: four shared `HeavyLaser` mounts at `MuzzleA_00..03`; six existing `MissileInterceptorHardPoint` systems at `QTL_01..06_Turret/FB_02`. No hangar hardpoint.
+- 15 health targets, IDs `0..14`; every hardpoint is targetable. IDs `0..3`: two `PTL_00/01` assault launchers (`750 HP` each), `SG` shield generator (`500 HP`), `ENG` engine (`750 HP`).
+- IDs `4..13`: four shared `HeavyLaser` mounts at `MuzzleA_00..03`; six existing `MissileInterceptorHardPoint` systems at `QTL_01..06_Turret/FB_02`. ID `14`: destroyable `Hangar` hardpoint.
 - `AssaultMissile = 63`: four shots / `1 s` spacing / `15 s` reload / damage `30` / range `250`; shared concussion projectile/audio. Projectile speed/category/range conversion are project choices; no source defense debuff added.
 - `AcclamatorBoostWeaponPower = 31`: active `20 s`, recovery `60 s`, fire delay ×`0.5`, speed ×`0.25`, shield regeneration ×`0`, damage taken ×`1.5`.
 - TIE-Fighters `3` total / `1` active; TIE-Bombers `2` total / `1` active. Total launches include starting squadrons. Non-destroyable launch bays; launch exit `8` units below banked hull.
@@ -48,7 +48,7 @@ reviewed: 2026-10-20
 
 ## Edge Cases
 
-- User targetability overrides the guide's general targetable-weapon rule. Only the two missile launchers, shield generator and engine enter `HealthComponent.ShipUnits`.
+- Every hardpoint, including all weapons and the hangar, is in `HealthComponent.ShipUnits`.
 - Remove donor hardpoints outside the banking pivot; unpack the donor model pivot → no old hangar/weapons or Republic model dependency.
 - Reset placement root position/rotation/scale → correct centered hologram geometry.
 - Upstream ALAMO helper cleanup scans other scenes; complete its specific `removeShadowDoubles` failure only on the new scene. Preserve installed add-on and unrelated scenes.

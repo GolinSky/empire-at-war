@@ -62,7 +62,7 @@ public static class RegisterTector
         var unit=Entry(faction.FindProperty("ships.keyValue"),210);
         unit.FindPropertyRelative("<Name>k__BackingField").stringValue="Tector Star Destroyer";
         unit.FindPropertyRelative("role").stringValue="Ship of the Line / Capital Ship";
-        unit.FindPropertyRelative("description").stringValue="22,000 hull; 16,000 shields; speed 22. Eight targetable heavy 2-burst turbolasers, two medium long-range dual turbolasers, two shield generators, three engines and tractor beam. Seven medium 3-burst turbolasers, four light turbolasers and four heavy laser cannons are not separately targetable. Boost Weapon Power increases firepower at the expense of defense and speed. Tractor Beam restricts enemy movement. No hangars or fighter complement.";
+        unit.FindPropertyRelative("description").stringValue="22,000 hull; 16,000 shields; speed 22. Eight heavy 2-burst turbolasers, two medium long-range dual turbolasers, seven medium 3-burst turbolasers, four light turbolasers, four heavy laser cannons, two shield generators, three engines and tractor beam; every hardpoint is targetable. Boost Weapon Power increases firepower at the expense of defense and speed. Tractor Beam restricts enemy movement. No hangars or fighter complement.";
         unit.FindPropertyRelative("iconKey").stringValue=iconKey;unit.FindPropertyRelative("<Icon>k__BackingField").objectReferenceValue=icon;
         unit.FindPropertyRelative("matchups").objectReferenceValue=matchups.targetObject;unit.FindPropertyRelative("isHero").boolValue=false;
         foreach(var field in new[]{new{key="MaxCount",value=3},new{key="AvailableLevel",value=3},new{key="Price",value=25000},new{key="BuildTime",value=500},new{key="UnitCapacity",value=8}})

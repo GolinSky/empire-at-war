@@ -142,14 +142,14 @@ public static class InspectMC80Independence
         report["registrations"]=registrationChecks;
         if(registrationChecks.Properties().Any(p=>!(bool)p.Value)) throw new InvalidOperationException("A ship registration failed: "+registrationChecks);
         File.WriteAllText(DIRECTORY+"UnityInspection.json",report.ToString());
-        if(targetable.Length!=20 || weapons.Length!=36 || all.Length!=42) throw new InvalidOperationException("Independence hardpoint counts differ from the request.");
+        if(targetable.Length!=42 || weapons.Length!=36 || all.Length!=42) throw new InvalidOperationException("Independence hardpoint counts differ from the request.");
         if(targetable.Count(h=>h.HardPointType==EmpireAtWar.Battle.Health.HardPointType.Engines)!=3 || targetable.Count(h=>h.HardPointType==EmpireAtWar.Battle.Health.HardPointType.Hangar)!=3) throw new InvalidOperationException("Independence systems are incomplete.");
         if(all.Select(h=>h.Id).Distinct().Count()!=42) throw new InvalidOperationException("Hardpoint IDs must be unique.");
         if(boneError>.00001f || parentMismatches.Count!=0) throw new InvalidOperationException("Unity bone conversion differs from source.");
         if(meshes.Any(m=>(int)m["triangles"]!=(int)m["sourceTriangles"] || (int)m["uvCount"]!=(int)m["vertices"])) throw new InvalidOperationException("Mesh triangles or UVs differ from the conversion.");
         if(mounts.Any(m=>(float)m["muzzleError"]>.00001f)) throw new InvalidOperationException("Muzzle or system attachment mapping is incorrect.");
         if(prefabs.Any(p=>(int)p["missingScripts"]!=0 || ((JArray)p["brokenReferences"]).Count!=0)) throw new InvalidOperationException("Saved prefab references are broken.");
-        return "Verified 20 targetable / 22 non-targetable hardpoints, 36 weapons, three engines/hangars, saved prefab references, geometry and Addressables. Evidence: "+DIRECTORY+"UnityInspection.json";
+        return "Verified 42 targetable hardpoints, 36 weapons, three engines/hangars, saved prefab references, geometry and Addressables. Evidence: "+DIRECTORY+"UnityInspection.json";
     }
 
     static MonoBehaviour Component(GameObject root,string name)=>root.GetComponentsInChildren<MonoBehaviour>(true).Single(c=>c.GetType().Name==name);

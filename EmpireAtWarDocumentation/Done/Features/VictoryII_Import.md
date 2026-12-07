@@ -20,7 +20,7 @@ acceptance: pending-user
 - [x] Audit hull, six turret files, fighter dependency, textures, bone hierarchy and source hashes.
 - [x] Convert hull and both distinct turret sources through isolated Blender 3.6.23 MCP; compare FBX geometry, UVs and parents.
 - [x] Save art, gameplay, collision/shield/ion/selection/navigation bounds, own wreck and opaque-hull placement.
-- [x] Configure `12,000 / 10,000 / 20`, 18 weapons, exactly 10 health targets, non-targetable hangar and TIE-Interceptors.
+- [x] Configure `12,000 / 10,000 / 20`, 18 weapons, every hardpoint a health target, and TIE-Interceptors (live data now has no hangar bays).
 - [x] Register ship `203`, Empire roster, view/data Addressables, three icon consumers and reinforcement preview.
 - [x] Rename ship identifiers, assets, embedded rig names, tools, evidence and vault links to `VictoryII`; retain ship ID `203`.
 - [x] Verify source hashes, Unity geometry, saved references, metadata, import/compile checks and eight palettes/placement/wreck/icon renders.

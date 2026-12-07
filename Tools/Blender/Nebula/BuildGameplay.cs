@@ -112,7 +112,7 @@ public static class BuildNebulaGameplay
             so=new SerializedObject(hangarComponent);
             so.FindProperty("launchPoint").objectReferenceValue=launches[0];
             so.FindProperty("hangarHardPoint").objectReferenceValue=hangars[0];
-            so.FindProperty("isDestroyable").boolValue=true;so.ApplyModifiedPropertiesWithoutUndo();
+            so.ApplyModifiedPropertiesWithoutUndo();
             Assign(hangarComponent,"bayHardPoints",hangars);Assign(hangarComponent,"bayLaunchPoints",launches);
             foreach (var image in root.GetComponentsInChildren<RectTransform>(true).Where(t=>t.name=="SelectedImage")) image.sizeDelta=Vector2.one*160;
             var points = visual.GetComponentsInChildren<MeshRenderer>(true).Where(r=>r.enabled).SelectMany(r=>r.GetComponent<MeshFilter>().sharedMesh.vertices.Select(v=>root.transform.InverseTransformPoint(r.transform.TransformPoint(v)))).ToArray();

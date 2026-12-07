@@ -41,7 +41,7 @@ public static class VerifyTitan
         var hangar=Config(root,"HangarComponent");var bays=data.FindProperty("hangarBays");
         var bayTargets=References(hangar.FindProperty("bayHardPoints")).Cast<HardPoint>().ToArray();
         var launches=References(hangar.FindProperty("bayLaunchPoints")).Cast<Transform>().ToArray();
-        Check(bays.arraySize==0 && bayTargets.Length==0 && launches.Length==0 && !hangar.FindProperty("isDestroyable").boolValue,"Squadrons disabled without stale hangar bindings");
+        Check(bays.arraySize==0 && bayTargets.Length==0 && launches.Length==0,"Squadrons disabled without stale hangar bindings");
         Check(!targets.Any(t=>(int)t.HardPointType==4),"No gameplay hangar targets");
         var collider=root.GetComponents<BoxCollider>().Single();
         Check(Mathf.Abs(collider.size.z-472.4936f)<.02f,"Length matches measured Venator ratio");

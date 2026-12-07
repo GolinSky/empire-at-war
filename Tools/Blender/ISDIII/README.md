@@ -30,8 +30,8 @@
 
 ## Gameplay
 
-- Targetable: 10 heavy dual turbolasers, 2 heavy long-range 2-burst turbo-ions, 2 shield generators, 3 engines, 1 hangar, 1 tractor beam. IDs 0..18.
-- Non-targetable: 5 medium 3-burst turbolasers, 4 medium turbolasers, 4 medium turbo-ions, 6 heavy lasers, 1 ability-only composite beam. IDs 19..38. Automatic weapon collection contains 31 guns.
+- All IDs 0..38 are health targets. IDs 0..18: 10 heavy dual turbolasers, 2 heavy long-range 2-burst turbo-ions, 2 shield generators, 3 engines, 1 hangar, 1 tractor beam.
+- IDs 19..38: 5 medium 3-burst turbolasers, 4 medium turbolasers, 4 medium turbo-ions, 6 heavy lasers, 1 ability-only composite beam. Automatic weapon collection contains 31 guns.
 - `Fire Composite Beam` ability 25: 6 seconds, 45-second recovery, range 375, 1,000 raw damage; hull armor coefficient 1, shield coefficient 0.1. Frigates, capitals, and heavy capitals qualify; corvettes, strikecraft, and structures do not.
 - Beam uses an explicitly serialized muzzle through `ICompositeBeamFacade`; it follows the banking body and stops on target destruction or caster ion disable/death. Shared Tractor Beam ability 22 supplies movement restriction.
 - User-selected complement: TIE Avengers (3 total launches, 1 active) and TIE Punishers (2 total launches, 1 active). Initial delay 4 seconds; launch interval 30 seconds. Punishers substitute for unavailable source Scimitars.

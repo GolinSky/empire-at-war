@@ -69,7 +69,7 @@ public static class BuildAcclamatorAssaultShip
                 config.FindProperty("yAxisRange.<Max>k__BackingField").floatValue=half;
                 config.ApplyModifiedPropertiesWithoutUndo(); weapons.Add(weapon); points.Add(weapon);
                 if(missile) targets.Add(weapon);
-                mappings.Add(new{name=weapon.name,bone=(string)hp["Fire_Bone_A"],id=weapon.Id,targetable=missile});
+                mappings.Add(new{name=weapon.name,bone=(string)hp["Fire_Bone_A"],id=weapon.Id,targetable=true});
             }
             foreach(var row in new[]{new{name="ShieldGenerator",bone="SG",type=2},new{name="Engine",bone="ENG",type=1}})
             {
@@ -90,14 +90,20 @@ public static class BuildAcclamatorAssaultShip
                 mount.transform.SetPositionAndRotation(Bone(turret.gameObject,"FB_02").position,body.rotation); mount.transform.localScale=Vector3.one;
                 var config=new SerializedObject(point); config.FindProperty("<Id>k__BackingField").intValue=id++;
                 config.FindProperty("spawnDestroyedExplosion").boolValue=false; config.ApplyModifiedPropertiesWithoutUndo();
-                points.Add(point); mappings.Add(new{name=mount.name,bone=turret.name+"/FB_02",id=point.Id,targetable=false});
+                points.Add(point); mappings.Add(new{name=mount.name,bone=turret.name+"/FB_02",id=point.Id,targetable=true});
             }
             var hangarConfig=new SerializedObject(Component(root,"HangarComponent"));
             var launch=new GameObject("AcclamatorAssaultLaunchPoint").transform; launch.SetParent(body,false);
             launch.position=Bone(visual,"Hangar").position; launch.localPosition=new Vector3(launch.localPosition.x,bottom-8,launch.localPosition.z);
             hangarConfig.FindProperty("launchPoint").objectReferenceValue=launch;
-            hangarConfig.FindProperty("hangarHardPoint").objectReferenceValue=null;
-            hangarConfig.FindProperty("isDestroyable").boolValue=false; hangarConfig.ApplyModifiedPropertiesWithoutUndo();
+            // Every hardpoint is a health target, including the hangar (ID 14).
+            var hangarPoint=new GameObject("Hangar").AddComponent<HardPoint>(); hangarPoint.gameObject.layer=weaponLayer;
+            hangarPoint.transform.SetParent(body,false); hangarPoint.transform.position=Bone(visual,"Hangar").position;
+            var hangarPointConfig=new SerializedObject(hangarPoint); hangarPointConfig.FindProperty("<HardPointType>k__BackingField").intValue=4;
+            hangarPointConfig.FindProperty("<Id>k__BackingField").intValue=id++; hangarPointConfig.ApplyModifiedPropertiesWithoutUndo();
+            points.Add(hangarPoint); mappings.Add(new{name=hangarPoint.name,bone="Hangar",id=hangarPoint.Id,targetable=true});
+            targets=points.OrderBy(p=>p.Id).ToList();
+            hangarConfig.FindProperty("hangarHardPoint").objectReferenceValue=hangarPoint; hangarConfig.ApplyModifiedPropertiesWithoutUndo();
             Assign(health,"<ShipUnits>k__BackingField",targets.ToArray());
             weaponComponent.transform.SetParent(body,false); Assign(weaponComponent,"hardPoints",weapons.ToArray());
             shield.transform.SetParent(body,true); ShieldHullBaker.Bake(root.transform,shield);

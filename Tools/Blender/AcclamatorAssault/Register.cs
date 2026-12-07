@@ -68,7 +68,7 @@ public static class RegisterAcclamatorAssault
         var unit = Entry(faction.FindProperty("ships.keyValue"), 209);
         unit.FindPropertyRelative("<Name>k__BackingField").stringValue = "AcclamatorAssault";
         unit.FindPropertyRelative("role").stringValue = "Battle Carrier / Cruiser";
-        unit.FindPropertyRelative("description").stringValue = "5,000 hull; 2,500 shields; speed 40. Two targetable 4-burst assault-missile launchers, shield generator and engine. Four non-targetable heavy lasers and six non-targetable missile-defense mounts. TIE-Fighters and TIE-Bombers; no hangar hardpoint. Boost Weapon Power doubles fire rate for 20 s, stops shield regeneration, reduces speed to 25% and increases incoming damage by 50%.";
+        unit.FindPropertyRelative("description").stringValue = "5,000 hull; 2,500 shields; speed 40. Two 4-burst assault-missile launchers, four heavy lasers, six missile-defense mounts, shield generator, engine and hangar; every hardpoint is targetable. TIE-Fighters and TIE-Bombers. Boost Weapon Power doubles fire rate for 20 s, stops shield regeneration, reduces speed to 25% and increases incoming damage by 50%.";
         unit.FindPropertyRelative("iconKey").stringValue = iconKey; unit.FindPropertyRelative("<Icon>k__BackingField").objectReferenceValue = icon;
         unit.FindPropertyRelative("matchups").objectReferenceValue = matchups.targetObject; unit.FindPropertyRelative("isHero").boolValue = false;
         foreach (var field in new[] {new {key = "MaxCount", value = 10}, new {key = "AvailableLevel", value = 3}, new {key = "Price", value = 4300}, new {key = "BuildTime", value = 86}, new {key = "UnitCapacity", value = 4}})

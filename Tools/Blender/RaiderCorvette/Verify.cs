@@ -38,7 +38,7 @@ public static class VerifyRaiderCorvette
         Check(team.arraySize == allMeshes.Length, "Team renderer count");
         var teamReferences = Enumerable.Range(0, team.arraySize).Select(i => team.GetArrayElementAtIndex(i).objectReferenceValue).ToArray();
         Check(allMeshes.All(teamReferences.Contains), "Every mesh has team ownership binding");
-        Check(Config(view, "HealthComponent").FindProperty("<ShipUnits>k__BackingField").arraySize == 0, "Hull-only health");
+        Check(Config(view, "HealthComponent").FindProperty("<ShipUnits>k__BackingField").arraySize == 10, "Every weapon is a health target");
         Check(Config(view, "WeaponComponent").FindProperty("hardPoints").arraySize == 10, "Weapon binding count");
         Check(Config(view, "FogVisibilityComponent").FindProperty("hardPoints").arraySize == 10, "Fog hardpoint binding count");
         var visible = visual.GetComponentsInChildren<Renderer>(true).Where(r => r.enabled).ToArray();
@@ -54,7 +54,7 @@ public static class VerifyRaiderCorvette
         var result = new JObject { ["meshes"] = 4, ["triangles"] = 10301, ["bones"] = 31,
             ["unityMaximumBoneError"] = error, ["visibleLength"] = bounds.size.z,
             ["teamRendererBindings"] = allMeshes.Length, ["weaponCount"] = 10,
-            ["targetableHardpoints"] = 0, ["savedBindings"] = true };
+            ["targetableHardpoints"] = 10, ["savedBindings"] = true };
         File.WriteAllText(TASK + "Verification.json", result.ToString());
         return result.ToString();
     }

@@ -36,7 +36,7 @@ Exports: `results.md`, `summary.csv`, `units.csv`, `timeline.csv`, `events.csv`.
 
 ## Data audit — 2026-10-13
 
-- First audit: **65 roster entries; 56 valid; 9 blocked** — weapons missing from `HealthComponent.ShipUnits` (non-targetable, never damaged, fired all battle).
+- First audit: **65 roster entries; 56 valid; 9 blocked** — weapons missing from `HealthComponent.ShipUnits` (never damaged, fired all battle). Fixed: every weapon is now a health target.
 - Fixed in gameplay data: all **237** such weapons added to their ship's health list, with `spawnDestroyedExplosion` enabled: Acclamator Assault 4, Executor 123, ISD III 19, Raider 10, Tector 15, Victory II 12, Victory I 10, MC75 Profundity 22, MC80 Independence 22.
 - Raider Corvette had no `hardPointHealth`; added `Weapon: 160 × 1` (CR90/Thranta corvette value).
 - Every roster unit must now build: `RosterAudit_BuildsEveryUnit_WithEveryWeaponTargetable`. A weapon outside the health bindings is a data error again.

@@ -81,7 +81,7 @@ public static class InspectDauntless
         var bays=data.FindProperty("hangarBays");Check(bays.arraySize==2,"Bays");
         for(int i=0;i<2;i++){var bay=bays.GetArrayElementAtIndex(i);Check(bay.FindPropertyRelative("squadronType").intValue==(i==0?300:3) && bay.FindPropertyRelative("reserve").intValue==2 && bay.FindPropertyRelative("maxActive").intValue==1,"Squadron capacity");}
         var hangar=new SerializedObject(Component(ship,"HangarComponent"));
-        Check(hangar.FindProperty("hangarHardPoint").objectReferenceValue==hp.Single(h=>(int)h.HardPointType==4) && hangar.FindProperty("isDestroyable").boolValue,"Hangar shutdown");
+        Check(hangar.FindProperty("hangarHardPoint").objectReferenceValue==hp.Single(h=>(int)h.HardPointType==4),"Hangar shutdown");
         var collider=ship.GetComponent<BoxCollider>();var launch=(Transform)hangar.FindProperty("launchPoint").objectReferenceValue;
         Check(collider.bounds.min.y-launch.position.y>=7.99f,"Hangar clearance");
         var spawn=Component(AssetDatabase.LoadAssetAtPath<GameObject>(PREVIEW),"UnitSpawnView");

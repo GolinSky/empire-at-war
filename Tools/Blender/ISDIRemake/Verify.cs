@@ -118,7 +118,7 @@ public static class VerifyISDIRemake
         var collider=root.GetComponents<BoxCollider>().Single();Check((collider.size-bounds.size).magnitude<.01f && Vector3.Distance(collider.center,bounds.center)<.01f,"Fitted hull collider");
         var ionBounds=Config(root,"HealthComponent").FindProperty("ionFieldBounds").boundsValue;Check((ionBounds.size-bounds.size).magnitude<.01f,"Fitted ion bounds");
         var hangar=Config(root,"HangarComponent");var exit=(Transform)hangar.FindProperty("launchPoint").objectReferenceValue;
-        Check(hangar.FindProperty("isDestroyable").boolValue && targets.Contains((HardPoint)hangar.FindProperty("hangarHardPoint").objectReferenceValue) && exit.position.y<bounds.min.y && exit.position.y<Number(data,"HullBottom"),"Targetable hangar with launch outside banked hull");
+        Check(targets.Contains((HardPoint)hangar.FindProperty("hangarHardPoint").objectReferenceValue) && exit.position.y<bounds.min.y && exit.position.y<Number(data,"HullBottom"),"Targetable hangar with launch outside banked hull");
         var owners=References(Config(root,"TeamColorView").FindProperty("meshRenderers"));var fog=References(Config(root,"FogVisibilityComponent").FindProperty("renderers"));
         Check(Visible(root).All(r=>owners.Contains(r) && fog.Contains(r)),"All visible meshes/effects have ownership and fog bindings");
         Check(opaque.All(r=>References(Config(root,"Ship").FindProperty("explosionHullRenderers")).Contains(r)),"Opaque explosion hull bindings");

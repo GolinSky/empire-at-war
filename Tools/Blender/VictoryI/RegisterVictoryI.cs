@@ -52,7 +52,7 @@ public static class RegisterVictoryI
         var unit=Entry(faction.FindProperty("ships.keyValue"),202);
         unit.FindPropertyRelative("<Name>k__BackingField").stringValue="Victory I Star Destroyer";
         unit.FindPropertyRelative("role").stringValue="Artillery / Cruiser";
-        unit.FindPropertyRelative("description").stringValue="12,000 hull; 8,000 shields; speed 175. Four heavy 4-burst artillery-rocket launchers and two 6-burst barrage-rocket launchers. Targetable shield generator, two engines and tractor beam. Six light dual turbolasers, four heavy laser cannons and hangar are not separately targetable. Full Salvo accelerates rockets and slows other weapons. Tractor Beam restricts enemy movement. TIE-Interceptor complement.";
+        unit.FindPropertyRelative("description").stringValue="12,000 hull; 8,000 shields; speed 175. Four heavy 4-burst artillery-rocket launchers and two 6-burst barrage-rocket launchers. Six light dual turbolasers, four heavy laser cannons, shield generator, two engines, tractor beam and hangar. Every hardpoint is targetable. Full Salvo accelerates rockets and slows other weapons. Tractor Beam restricts enemy movement. TIE-Interceptor complement.";
         unit.FindPropertyRelative("iconKey").stringValue=iconKey;unit.FindPropertyRelative("<Icon>k__BackingField").objectReferenceValue=icon;
         unit.FindPropertyRelative("matchups").objectReferenceValue=matchups.targetObject;unit.FindPropertyRelative("isHero").boolValue=false;
         foreach(var field in new[]{new{key="MaxCount",value=10},new{key="AvailableLevel",value=2},new{key="Price",value=12250},new{key="BuildTime",value=245},new{key="UnitCapacity",value=7}})

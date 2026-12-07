@@ -17,7 +17,7 @@ acceptance: pending-user
 ## Decision
 
 - Separate `ArquitensImperialCruiser = 204`; existing Republic Arquitens remains unchanged.
-- Current hull/shields/speed `2,600/1,400/48`; eight non-targetable weapons; no targetable systems or fighter complement.
+- Current hull/shields/speed `2,600/1,400/48`; every weapon is a health target; no fighter complement.
 - Installed XML specifies two shots for all eight weapons; raw speed `3.0`. Original import speed `30` was superseded by the `2026-10-06` Republic-aligned balance revision.
 - Import uses static checks only; no automated Unity tests or Play Mode requested/run by this task.
 
@@ -45,6 +45,6 @@ acceptance: pending-user
 - [x] Build visual/gameplay/fitted-shield/opaque-placement/wreck assets and actual-model icons.
 - [x] Register Empire roster, abilities, weapon/audio profiles, ship data, Addressables and UI/placement mappings.
 - [x] Verify saved geometry/references, team palettes and Unity import/compilation; retain credits/evidence and record source differences.
-- [ ] Clean-skirmish acceptance: deployment, hull-only targeting/damage, weapon arcs/bursts, ability/shields, visibility/team colors and destruction.
+- [ ] Clean-skirmish acceptance: deployment, hull and weapon-hardpoint targeting/damage, weapon arcs/bursts, ability/shields, visibility/team colors and destruction.
 - [x] Tune core stats and production toward Republic Arquitens; verify loaded and saved values.
 - [ ] Review remaining provisional balance, gameplay results and documented source-to-project differences.

@@ -110,7 +110,7 @@ public static class VerifyImperialVenator
         var selection = Config(root, "SelectionComponent"); var selectionCanvas = (Canvas)selection.FindProperty("selectedCanvas").objectReferenceValue;
         var selectionImage = (UnityEngine.UI.Image)selection.FindProperty("selectedImage").objectReferenceValue;
         Check(selectionCanvas.transform.localScale == Vector3.one && selectionImage.rectTransform.sizeDelta == new Vector2(144, 144) && selectionCanvas.transform.localPosition.y < Number(data, "HullBottom"), "Fitted selection ring without inherited scale");
-        Check(Config(root, "HangarComponent").FindProperty("bayHardPoints").arraySize == 0 && Config(root, "HangarComponent").FindProperty("bayLaunchPoints").arraySize == 0 && Config(root, "HangarComponent").FindProperty("isDestroyable").boolValue, "Two bays share one destroyable hangar and launch point");
+        Check(Config(root, "HangarComponent").FindProperty("bayHardPoints").arraySize == 0 && Config(root, "HangarComponent").FindProperty("bayLaunchPoints").arraySize == 0, "Two bays share one destroyable hangar and launch point");
         Check(Objects(Config(root, "TeamColorView").FindProperty("meshRenderers")).Length == root.GetComponentsInChildren<MeshRenderer>(true).Length, "Explicit team renderer ownership");
         var fog = Objects(Config(root, "FogVisibilityComponent").FindProperty("renderers")); Check(root.GetComponentsInChildren<Renderer>(true).Where(r => r.enabled).All(fog.Contains), "Fog bindings");
         Check(Objects(Config(root, "Ship").FindProperty("explosionHullRenderers")).SequenceEqual(solid), "Explosion hull bindings");

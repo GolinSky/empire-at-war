@@ -7,13 +7,13 @@ completed: 2026-10-07
 
 ## Goal
 
-- Add Empire Raider Corvette with hull/shields/speed `600/800/35`, ten non-targetable weapons, no fighters, and Pursuit.
+- Add Empire Raider Corvette with hull/shields/speed `600/800/35`, ten targetable weapons, no fighters, and Pursuit.
 - Run relevant Unity tests, fix related failures, and commit only task changes.
 
 ## Decision
 
 - Model: installed AOTR `E_Raider_Corvette` → `Raider_Corvette.ALO`; requested `Temp/ALO_MODEL_MAP.txt` is absent. Catalog and live XML agree.
-- User weapon targetability overrides import-guide defaults: hull-only targeting.
+- Every weapon is a health target, per the project-wide all-targetable rule.
 - Pursuit: reuse existing stat-modifier behavior after inspecting Assault; self activation must work without an enemy target.
 - Damage bonus is user-required; source XML lacks one. Use Assault damage ×2 provisionally; source speed ×2.5, firing delay ×0.5, regeneration ×0, active/recovery `15/60 s`. Keep incoming damage ×1 (no extra user-requested penalty).
 

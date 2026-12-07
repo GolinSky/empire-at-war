@@ -12,10 +12,10 @@ acceptance: pending-user
 
 - Empire `ShipType.Gladiator = 216`; `ShipClass.Capital`; shared capital shield regeneration tier: 180 per 1 s, delay 1 s.
 - User values: hull 6,000; shields 5,000; cost 4,000 credits; population 8; build 40 s; starbase level 4. Installed XML economy differs (5,000 / 9 / 25 s / level 2); user values take precedence.
-- User loadout override: 4× `DualMediumTurboLaser` (5), 2× `ConcussionMissile` (13), 2× `PointDefense` (14). Current ranges 517.5 / 550 / 200; radar 600. Shared firing patterns replace raw XML pulse/recharge values. Point-defense lasers target strikecraft; these are not separate missile-interceptor components.
-- Ten targetable hardpoints: six normal weapons + two point-defense lasers + shield generator + hangar. `healthOverride=0`, `healthWeight=1`; shared type weights 1 / 0.7 / 1.5 / 1.2. Hull budget 6,900 → normal weapon ≈683.168 HP, point defense ≈478.218 HP, shield ≈1,024.752 HP, hangar ≈819.802 HP.
+- Current loadout: 12× `DualMediumTurboLaser` (5), 8× `MediumLaser` (23), 4× `HeavyDualMissileLauncher` (128), 2× `PointDefense` (14) → 26 weapon mounts. Shared firing patterns replace raw XML pulse/recharge values. Point-defense lasers target strikecraft; these are not separate missile-interceptor components.
+- 29 health targets: 26 weapons + shield generator + hangar + engine; every hardpoint is targetable. `healthOverride=0`, `healthWeight=1`; hardpoint HP derives from the hull budget.
 - Point-defense sockets: mirrored source `DTL_02` / `DTL_05`; full 360° yaw. Prior `LC_01/02` and `TL_01/02` mounts now use dual medium turbolasers with their existing source-derived arcs.
-- User carrier expansion: all six current Empire squadron types — TIE Fighter (200), TIE Bomber (201), TIE Avenger (202), TIE Interceptor (203), TIE Brute (204), TIE Punisher (205). Each bay: one active, ten total carried; ship totals six active / sixty carried. After one launch per bay: nine reserve each, fifty-four reserve total. Initial/interval delays remain 4 / 8 s.
+- Current hangar bays: TIE Brute (204) and TIE Punisher (205); 6 launches each, 1 active per bay; ship cap 2. Initial/interval delays 4 / 1 s.
 - User confirmed existing Empire capital movement: speed 25 units/s, turn 7.5. Source 2.5 / 0.15 is not copied directly.
 - Gameplay length 90 units, opaque hull length ≈87.564; root identity. Source alpha is unusable for team paint → existing narrow worn ISDI-mask stripes, source albedo unchanged.
 

@@ -32,8 +32,8 @@ reviewed: 2026-10-20
 ## Important Values
 
 - Empire `ShipType.Tector = 210`; current hull `8,000`, shields `8,000`, speed `22`.
-- Targetable: `8` heavy 2-burst turbolasers + `2` medium long-range dual turbolasers + `2` shield generators + `3` engines + `1` tractor beam → `16` targets, IDs `0..15`.
-- Non-targetable: `7` medium 3-burst turbolasers + `4` light turbolasers + `4` heavy lasers → `25` weapons / `31` unique mount IDs overall.
+- All `31` unique mount IDs are health targets; `25` weapons.
+- IDs `0..15`: `8` heavy 2-burst turbolasers + `2` medium long-range dual turbolasers + `2` shield generators + `3` engines + `1` tractor beam. IDs `16..30`: `7` medium 3-burst turbolasers + `4` light turbolasers + `4` heavy lasers.
 - No hangar hardpoint or fighter bays. User targetability overrides the import guide's default.
 - Boost Weapon Power `32`: active `20 s`, recovery `60 s`; fire delay ×`0.5`, damage ×`1`, speed ×`0.25`, shield regeneration ×`0`, incoming damage ×`1.5`. Tractor Beam uses existing ability `22` and its target/range rules.
 - Provisional ISD II balance: cost `25,000`, build `500 s`, level `3`, population `8`, limit `3`, turn/acceleration `5`, shield regeneration `20/s`. Source cost/build: `22,000 / 440 s`.

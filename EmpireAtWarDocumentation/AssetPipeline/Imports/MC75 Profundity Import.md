@@ -22,8 +22,8 @@ reviewed: 2026-10-20
 - Full Salvo `19`: active `20 s`, recovery `60 s`; interceptable missile/rocket/torpedo shot intervals and reloads ×`0.33`, other weapons ×`3`. Stop restores both multipliers to `1`.
 
 ## Important Values
-- Targetable `12`: six `Med Lrg Proton TRP`, two medium ion torpedoes, two shield generators, one engine, one hangar. Health IDs `0..11`.
-- Non-targetable `22`: twelve light close-range turbolasers, four heavy lasers, six existing point-defense mounts. Weapons `30`; fog hardpoints `34`.
+- All `34` hardpoints are health targets. IDs `0..11`: six `Med Lrg Proton TRP`, two medium ion torpedoes, two shield generators, one engine, one hangar.
+- IDs `12..33`: twelve light close-range turbolasers, four heavy lasers, six existing point-defense mounts. Weapons `30`; fog hardpoints `34`.
 - Torpedo/ion damage `80/80`, reload `7.5/15 s`; light turbolaser damage `18`, three shots at `0.2 s`, reload `3.75 s`; heavy laser damage `17.5`, reload `2.25 s`.
 - Weapon profiles `25..28` are dedicated. Existing point defense `14` remains shared. Ion torpedoes use existing ion damage multipliers, without source 10-second stun.
 - Weapon/engine/shield/hangar health `750/3000/750/500`; shield regen `21.66/s`, delay `1 s`.

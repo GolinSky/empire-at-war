@@ -47,9 +47,9 @@ public static class BuildImperialShip
             AddSystem("ShieldGenerator2","HP_Shield_Fire_02",2);
             AddSystem("EngineLeft","HP_Engine_L",1);AddSystem("EngineRight","HP_Engine_R",1);
             AddSystem("TractorBeam","HP_TRAC_BONE_00",7);AddSystem("Hangar","SPAWN_00",4);
-            for(int i=1;i<=3;i++)AddWeapon("MediumTripleTurbolaser"+i,"ISDITLT"+i.ToString("00")+"/FP_01",4,false);
-            for(int i=1;i<=4;i++)AddWeapon("LightTurbolaser"+i,"TL_"+i.ToString("00")+"_FP_01",33,false);
-            foreach(string bone in new[]{"IC_01","IC_02","IC_05","IC_06"})AddWeapon("LaserCannon"+(weapons.Count-16),bone+"_FP_01",8,false);
+            for(int i=1;i<=3;i++)AddWeapon("MediumTripleTurbolaser"+i,"ISDITLT"+i.ToString("00")+"/FP_01",4,true);
+            for(int i=1;i<=4;i++)AddWeapon("LightTurbolaser"+i,"TL_"+i.ToString("00")+"_FP_01",33,true);
+            foreach(string bone in new[]{"IC_01","IC_02","IC_05","IC_06"})AddWeapon("LaserCannon"+(weapons.Count-16),bone+"_FP_01",8,true);
             Assign(Component(root,"WeaponComponent"),"hardPoints",weapons.ToArray());
             Assign(Component(root,"HealthComponent"),"<ShipUnits>k__BackingField",targets.ToArray());
             Assign(Component(root,"FogVisibilityComponent"),"hardPoints",targets.Concat(weapons.Where(w=>!targets.Contains(w))).ToArray());
@@ -60,7 +60,7 @@ public static class BuildImperialShip
             var hangar=new SerializedObject(Component(root,"HangarComponent"));
             var launch=new GameObject("HangarLaunchPoint");launch.transform.SetParent(body,false);launch.transform.position=Bone("SPAWN_00").position;launch.transform.rotation=root.transform.rotation;
             hangar.FindProperty("launchPoint").objectReferenceValue=launch.transform;
-            hangar.FindProperty("hangarHardPoint").objectReferenceValue=targets.Last();hangar.ApplyModifiedPropertiesWithoutUndo();
+            hangar.FindProperty("hangarHardPoint").objectReferenceValue=targets.Single(t=>(int)t.HardPointType==4);hangar.ApplyModifiedPropertiesWithoutUndo();
             var solidHull=hull.Where(r=>r.sharedMaterials.All(m=>m.shader.name=="EmpireAtWar/Ship Lit")).ToArray();
             bounds=BoundsOf(solidHull);
             var box=root.GetComponents<BoxCollider>().Single();box.center=bounds.center;box.size=bounds.size;
@@ -110,7 +110,7 @@ public static class BuildImperialShip
         var wreck=ShipWreckBuilder.Build(VIEW);const string wreckPath="Assets/Settings/Data/Models/Wrecks/Empire/ISDIWreckData.asset";
         Copy("Assets/Settings/Data/Models/Wrecks/Republic/ImperatorWreckData.asset",wreckPath);var wd=new SerializedObject(AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(wreckPath));wd.targetObject.name="ISDIWreckData";wd.FindProperty("<Prefab>k__BackingField").objectReferenceValue=wreck;Save(wd);
         data.FindProperty("<Wreck>k__BackingField").objectReferenceValue=wd.targetObject;Save(data);AssetDatabase.SaveAssets();
-        return "ISD I: 16 targetable hardpoints, 21 weapons, two hangar launches of each advanced squadron, shield shell and own wreck. Bounds "+bounds;
+        return "ISD I: 27 targetable hardpoints, 21 weapons, two hangar launches of each advanced squadron, shield shell and own wreck. Bounds "+bounds;
     }
     static MonoBehaviour Component(GameObject root,string name)=>root.GetComponentsInChildren<MonoBehaviour>(true).Single(m=>m.GetType().Name==name);
     static void Copy(string source,string target){if(!File.Exists(target))AssetDatabase.CopyAsset(source,target);}

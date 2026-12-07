@@ -51,7 +51,7 @@ public static class RegisterVictoryII
         var unit=Entry(faction.FindProperty("ships.keyValue"),203);
         unit.FindPropertyRelative("<Name>k__BackingField").stringValue="Victory II Star Destroyer";
         unit.FindPropertyRelative("role").stringValue="Ion Support / Cruiser";
-        unit.FindPropertyRelative("description").stringValue="12,000 hull; 10,000 shields; speed 20. Four medium dual turbo-ion cannons and two medium turbo-ion cannons. Targetable shield generator, two engines and tractor beam. Six medium 3-burst turbolasers, six heavy laser cannons and hangar are not separately targetable. Boost Weapon Power doubles fire rate, stops shield regeneration and halves speed for 20 s. Tractor Beam restricts enemy movement. TIE-Interceptor complement.";
+        unit.FindPropertyRelative("description").stringValue="12,000 hull; 10,000 shields; speed 20. Four medium dual turbo-ion cannons and two medium turbo-ion cannons. Six medium 3-burst turbolasers, six heavy laser cannons, shield generator, two engines, tractor beam and hangar. Every hardpoint is targetable. Boost Weapon Power doubles fire rate, stops shield regeneration and halves speed for 20 s. Tractor Beam restricts enemy movement. TIE-Interceptor complement.";
         unit.FindPropertyRelative("iconKey").stringValue=iconKey;unit.FindPropertyRelative("<Icon>k__BackingField").objectReferenceValue=icon;
         unit.FindPropertyRelative("matchups").objectReferenceValue=matchups.targetObject;unit.FindPropertyRelative("isHero").boolValue=false;
         foreach(var field in new[]{new{key="MaxCount",value=10},new{key="AvailableLevel",value=3},new{key="Price",value=13750},new{key="BuildTime",value=275},new{key="UnitCapacity",value=7}})
