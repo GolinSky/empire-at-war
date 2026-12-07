@@ -18,11 +18,9 @@ public static class InspectStationArmament
     // Same level 1 loadout as BuildStationArmament.
     private static readonly (WeaponType Type, int Count)[] _levelOne =
     {
-        (WeaponType.DualHeavyTurboLaser, 4), (WeaponType.DualMediumTurboLaser, 10),
-        (WeaponType.HeavyDualMissileLauncher, 2), (WeaponType.MediumMissileLauncher, 2),
-        (WeaponType.HeavyProtonTorpedo, 2), (WeaponType.MediumProtonTorpedo, 2),
-        (WeaponType.HeavyIonCannon, 4), (WeaponType.MediumDualIonCannon, 6),
-        (WeaponType.PointDefense, 2), (WeaponType.Laser, 2),
+        (WeaponType.StationHeavyQuadTurboLaser, 1), (WeaponType.StationMediumQuadTurboLaser, 1),
+        (WeaponType.StationHeavyMissileLauncher, 1), (WeaponType.StationMediumProtonTorpedo, 1),
+        (WeaponType.StationQuadIonCannon, 1), (WeaponType.StationPointDefense, 1), (WeaponType.StationLaser, 1),
     };
     private static readonly Color[] _markers =
     {

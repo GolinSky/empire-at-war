@@ -140,5 +140,12 @@ namespace EmpireAtWar.Battle.Combat
         BWingIonCannon = 194,
         BWingTorpedo = 195,
         UWingLaser = 196,
+        StationHeavyQuadTurboLaser = 197,
+        StationMediumQuadTurboLaser = 198,
+        StationHeavyMissileLauncher = 199,
+        StationMediumProtonTorpedo = 200,
+        StationQuadIonCannon = 201,
+        StationPointDefense = 202,
+        StationLaser = 203,
     }
 }

@@ -23,18 +23,21 @@ public static class BuildStationArmament
     // Level 1 armament; level N installs this count times _levelFactor[N - 1] of every type.
     private static readonly (WeaponType Type, int Count)[] _levelOne =
     {
-        (WeaponType.DualHeavyTurboLaser, 4), (WeaponType.DualMediumTurboLaser, 10),
-        (WeaponType.HeavyDualMissileLauncher, 2), (WeaponType.MediumMissileLauncher, 2),
-        (WeaponType.HeavyProtonTorpedo, 2), (WeaponType.MediumProtonTorpedo, 2),
-        (WeaponType.HeavyIonCannon, 4), (WeaponType.MediumDualIonCannon, 6),
-        (WeaponType.PointDefense, 2), (WeaponType.Laser, 2),
+        (WeaponType.StationHeavyQuadTurboLaser, 1), (WeaponType.StationMediumQuadTurboLaser, 1),
+        (WeaponType.StationHeavyMissileLauncher, 1), (WeaponType.StationMediumProtonTorpedo, 1),
+        (WeaponType.StationQuadIonCannon, 1), (WeaponType.StationPointDefense, 1), (WeaponType.StationLaser, 1),
     };
-    // Source mounts keep their art class: each original type moves to the loadout type of the same class.
+    // Source mounts keep their art class: each source (or earlier loadout) type moves to the station type of the same class.
     private static readonly (WeaponType From, WeaponType To)[] _originalRetype =
     {
-        (WeaponType.ConcussionMissile, WeaponType.MediumMissileLauncher),
-        (WeaponType.ProtonTorpedo, WeaponType.MediumProtonTorpedo),
-        (WeaponType.IonCannon, WeaponType.MediumDualIonCannon),
+        (WeaponType.DualHeavyTurboLaser, WeaponType.StationHeavyQuadTurboLaser),
+        (WeaponType.Laser, WeaponType.StationLaser),
+        (WeaponType.ConcussionMissile, WeaponType.StationHeavyMissileLauncher),
+        (WeaponType.MediumMissileLauncher, WeaponType.StationHeavyMissileLauncher),
+        (WeaponType.ProtonTorpedo, WeaponType.StationMediumProtonTorpedo),
+        (WeaponType.MediumProtonTorpedo, WeaponType.StationMediumProtonTorpedo),
+        (WeaponType.IonCannon, WeaponType.StationQuadIonCannon),
+        (WeaponType.MediumDualIonCannon, WeaponType.StationQuadIonCannon),
     };
 
     public static string Main(string faction)
@@ -67,7 +70,7 @@ public static class BuildStationArmament
                 foreach (var clone in spareClones.Where(h => h.WeaponType == entry.Type && !takenClones.Contains(h)).ToArray())
                     if (byType[entry.Type].Count < entry.Count * _levelFactor[_levelFactor.Length - 1]) { byType[entry.Type].Add(clone); takenClones.Add(clone); }
             spareClones = new Queue<WeaponHardPoint>(spareClones.Where(h => !takenClones.Contains(h)));
-            var template = originals.First(h => h.WeaponType == WeaponType.DualHeavyTurboLaser);
+            var template = originals.First(h => h.WeaponType == WeaponType.StationHeavyQuadTurboLaser);
             foreach (var entry in _levelOne)
             {
                 var existing = byType[entry.Type];
@@ -100,7 +103,8 @@ public static class BuildStationArmament
                 }
                 weapons.AddRange(existing);
             }
-            if (spareClones.Count > 0) throw new InvalidOperationException($"{faction}: {spareClones.Count} earlier clones exceed the loadout.");
+            // A smaller loadout drops the highest earlier clones; the kept ids stay contiguous from 0.
+            foreach (var extra in spareClones) UnityEngine.Object.DestroyImmediate(extra.gameObject);
             var points = view.GetComponentsInChildren<HardPoint>(true).OrderBy(h => h.Id).ToArray();
             var weaponById = weapons.ToDictionary(h => h.Id);
             var donorModel = AssetDatabase.LoadAssetAtPath<GameObject>(levels[4]).GetComponent<StationLevelArt>();

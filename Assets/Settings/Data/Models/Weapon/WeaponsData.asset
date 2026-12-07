@@ -3160,3 +3160,143 @@ MonoBehaviour:
     size: {x: 1, y: 1, z: 1}
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
+  - weaponType: 197
+    displayName: Station Heavy Quad Turbolaser
+    family: 1
+    caliber: 2
+    mount: 4
+    scope: 2
+    faction: 0
+    unit: SpaceStation
+    damageMultiplier: 4
+    reloadMultiplier: 1
+    rangeMultiplier: 1
+    reason: 'Space station battery (user 2026-12-08): x4 damage so 7 level-1 mounts
+      match the 36-weapon loadout (~1280 dps).'
+    overrideVisual: 0
+    shotPrefab: {fileID: 0}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 0
+    size: {x: 1, y: 1, z: 1}
+    overrideColor: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - weaponType: 198
+    displayName: Station Medium Quad Turbolaser
+    family: 1
+    caliber: 1
+    mount: 4
+    scope: 2
+    faction: 0
+    unit: SpaceStation
+    damageMultiplier: 4
+    reloadMultiplier: 1
+    rangeMultiplier: 1
+    reason: 'Space station battery (user 2026-12-08): x4 damage so 7 level-1 mounts
+      match the 36-weapon loadout (~1280 dps).'
+    overrideVisual: 0
+    shotPrefab: {fileID: 0}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 0
+    size: {x: 1, y: 1, z: 1}
+    overrideColor: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - weaponType: 199
+    displayName: Station Heavy Missile Launcher
+    family: 4
+    caliber: 2
+    mount: 1
+    scope: 2
+    faction: 0
+    unit: SpaceStation
+    damageMultiplier: 4
+    reloadMultiplier: 1
+    rangeMultiplier: 1
+    reason: 'Space station battery (user 2026-12-08): x4 damage so 7 level-1 mounts
+      match the 36-weapon loadout (~1280 dps).'
+    overrideVisual: 0
+    shotPrefab: {fileID: 0}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 0
+    size: {x: 1, y: 1, z: 1}
+    overrideColor: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - weaponType: 200
+    displayName: Station Medium Proton Torpedo Launcher
+    family: 5
+    caliber: 1
+    mount: 1
+    scope: 2
+    faction: 0
+    unit: SpaceStation
+    damageMultiplier: 4
+    reloadMultiplier: 1
+    rangeMultiplier: 1
+    reason: 'Space station battery (user 2026-12-08): x4 damage so 7 level-1 mounts
+      match the 36-weapon loadout (~1280 dps).'
+    overrideVisual: 0
+    shotPrefab: {fileID: 0}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 0
+    size: {x: 1, y: 1, z: 1}
+    overrideColor: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - weaponType: 201
+    displayName: Station Quad Ion Cannon
+    family: 2
+    caliber: 2
+    mount: 4
+    scope: 2
+    faction: 0
+    unit: SpaceStation
+    damageMultiplier: 4
+    reloadMultiplier: 1
+    rangeMultiplier: 1
+    reason: 'Space station battery (user 2026-12-08): x4 damage so 7 level-1 mounts
+      match the 36-weapon loadout (~1280 dps).'
+    overrideVisual: 0
+    shotPrefab: {fileID: 0}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 0
+    size: {x: 1, y: 1, z: 1}
+    overrideColor: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - weaponType: 202
+    displayName: Station Point Defense Laser
+    family: 7
+    caliber: 0
+    mount: 1
+    scope: 2
+    faction: 0
+    unit: SpaceStation
+    damageMultiplier: 4
+    reloadMultiplier: 1
+    rangeMultiplier: 1
+    reason: 'Space station battery (user 2026-12-08): x4 damage so 7 level-1 mounts
+      match the 36-weapon loadout (~1280 dps).'
+    overrideVisual: 0
+    shotPrefab: {fileID: 0}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 0
+    size: {x: 1, y: 1, z: 1}
+    overrideColor: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - weaponType: 203
+    displayName: Station Light Laser Cannon
+    family: 0
+    caliber: 0
+    mount: 1
+    scope: 2
+    faction: 0
+    unit: SpaceStation
+    damageMultiplier: 4
+    reloadMultiplier: 1
+    rangeMultiplier: 1
+    reason: 'Space station battery (user 2026-12-08): x4 damage so 7 level-1 mounts
+      match the 36-weapon loadout (~1280 dps).'
+    overrideVisual: 0
+    shotPrefab: {fileID: 0}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 0
+    size: {x: 1, y: 1, z: 1}
+    overrideColor: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
