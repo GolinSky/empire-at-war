@@ -30,7 +30,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         // The team request answered last cycle (shipLost telemetry): none, allyDefense, intercept or hold.
         private EnemyTeamAnswerKind _answer = EnemyTeamAnswerKind.None;
         private EnemyGroupRole _role;
-        private readonly EnemyGroupRecorder _recorder;
+        private EnemyGroupRecorder _recorder;
         /// <summary>Stable id of this group for its whole life, also across an empty cycle (W49, W57).</summary>
         public int Id => _groupId;
         public List<IShipEntity> Ships { get; } = new();
@@ -68,8 +68,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             Executor = executor;
             IsCaptureDetachment = isCaptureDetachment;
             _unbuiltMinesOnly = unbuiltMinesOnly;
-            _recorder = new EnemyGroupRecorder(contextBuilder.Owner);
         }
+
+        // Built on the first row, when the old rows first read ContextBuilder: a group that writes no row needs no builder.
+        private EnemyGroupRecorder Recorder => _recorder ??= new EnemyGroupRecorder(ContextBuilder.Owner);
 
         /// <summary>
         /// One decision cycle, in layers: the group's own state, then a team answer that may take the group over, then
@@ -206,11 +208,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             if (!_hasDecision || Decision.State != next.State)
             {
-                _recorder.StateSwitch(_groupId, _hasDecision, Decision.State, next.State, Context, DecisionModel);
+                Recorder.StateSwitch(_groupId, _hasDecision, Decision.State, next.State, Context, DecisionModel);
             }
             else if (DecisionModel.SwitchHeld)
             {
-                _recorder.StateSwitchHeld(_groupId, Decision.State, DecisionModel);
+                Recorder.StateSwitchHeld(_groupId, Decision.State, DecisionModel);
             }
         }
 
@@ -252,7 +254,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             string group = _groupId.ToString();
             foreach (string row in Executor.TargetSwitches)
             {
-                _recorder.ObjectiveSwitch(group, row);
+                Recorder.ObjectiveSwitch(group, row);
             }
 
             Executor.TargetSwitches.Clear();
@@ -388,11 +390,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyLocalFightBuilder fight = ContextBuilder.LocalFight;
             foreach ((long id, UnitTypeId type) in fight.LostShips)
             {
-                _recorder.ShipLost(_groupId, id, type, _hasDecision, Decision.State, _answer, Context, fight);
+                Recorder.ShipLost(_groupId, id, type, _hasDecision, Decision.State, _answer, Context, fight);
             }
         }
 
-        private void RecordStrikeCycle() => _recorder.StrikeCycle(_groupId, StrikeCycle);
+        private void RecordStrikeCycle() => Recorder.StrikeCycle(_groupId, StrikeCycle);
 
         /// <summary>States in which a group fights a hostile big ship: station defense, a local fight, a hunt or an assault.</summary>
         private static bool IsStrikeState(EnemyStrategicState state) =>
