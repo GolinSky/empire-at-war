@@ -374,7 +374,7 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void Hazards_SitOnAdditionalRelaysOrTheirMainLinesWhenThereIsRoom()
+        public void Hazards_NebulaCoversARelayAndIonStormSitsOnALane()
         {
             MapGenerationSettings settings = UnityEngine.Object.Instantiate(_settings);
             try
@@ -384,6 +384,7 @@ namespace EmpireAtWar.Tests.Editor
                     .FindPropertyRelative("value");
                 value.FindPropertyRelative("<HazardCount>k__BackingField").intValue = 2;
                 value.FindPropertyRelative("<HazardRadiusShare>k__BackingField").vector2Value = new Vector2(0.03f, 0.03f);
+                value.FindPropertyRelative("<NebulaRadiusShare>k__BackingField").vector2Value = new Vector2(0.07f, 0.07f);
                 serialized.ApplyModifiedPropertiesWithoutUndo();
                 MapNode[] nodes =
                 {
@@ -397,17 +398,19 @@ namespace EmpireAtWar.Tests.Editor
                 PlayerSlot[] players = CreateRoster(2, FactionType.Separatist, EnemyAiDifficulty.Medium);
                 MapSizeSettings size = settings.GetSize(MapSize.Large);
                 MapStation[] stations = new StationPlacer(settings, _radii).Place(size, players, new Random(11));
+                MapLane[] lanes = { new MapLane(new[] { Vector3.back * 3000f, Vector3.forward * 3000f }) };
                 HazardPlacer placer = new HazardPlacer(settings);
-                IReadOnlyList<HazardSpot> spots = placer.Place(size, stations, nodes, false, 11);
+                IReadOnlyList<HazardSpot> spots = placer.Place(size, stations, nodes, lanes, 11);
                 Assert.That(spots.Count, Is.EqualTo(2));
-                foreach (HazardSpot spot in spots)
-                {
-                    // On the relay itself, or along its line from the main relay (35–65 %).
-                    Assert.That(Mathf.Abs(spot.Center.z), Is.LessThan(TOLERANCE));
-                    float along = Mathf.Abs(spot.Center.x);
-                    Assert.That(Mathf.Abs(along - 3000f) < TOLERANCE || along >= 1050f && along <= 1950f, Is.True,
-                        $"Zone at {spot.Center}");
-                }
+                HazardSpot nebula = spots.Single(spot => spot.Data.HazardType == HazardType.Nebula);
+                HazardSpot storm = spots.Single(spot => spot.Data.HazardType == HazardType.IonStorm);
+                Assert.That(nodes.Any(node => (node.Center - nebula.Center).sqrMagnitude < TOLERANCE), Is.True,
+                    $"Nebula at {nebula.Center} must sit on a relay");
+                Assert.That(nebula.Lobes[0].Width, Is.GreaterThanOrEqualTo(_radii.Zone * 2f - TOLERANCE),
+                    "The nebula keeps open gas around its relay");
+                // The lane runs along z through x = 0; the storm sits in its middle stretch (30–70 %).
+                Assert.That(Mathf.Abs(storm.Center.x), Is.LessThan(TOLERANCE));
+                Assert.That(storm.Center.z, Is.InRange(-1200f - TOLERANCE, 1200f + TOLERANCE));
             }
             finally
             {
@@ -497,39 +500,21 @@ namespace EmpireAtWar.Tests.Editor
                     string context = $"{mapSize}, {playerCount} players, seed {seed}";
                     MapLayout layout = null;
                     Assert.DoesNotThrow(() => layout = GetLayout(mapSize, players, seed), context);
-                    // Mirrored pairs, plus at most one optional zone on the map centre (never on Small maps).
-                    Assert.That(layout.Hazards.Count, Is.InRange(size.HazardCount,
-                        size.HazardCount + (mapSize == MapSize.Small ? 0 : 1)), context);
-                    if (size.HazardCount == 2)
-                    {
-                        Assert.That(layout.Hazards[0].Data.HazardType, Is.Not.EqualTo(layout.Hazards[1].Data.HazardType), context);
-                        // A single pair sits on one line through the centre (relay line or team split).
-                        Vector3 axis = layout.Hazards[0].Spot.Center.normalized;
-                        Vector3 other = layout.Hazards[1].Spot.Center;
-                        Assert.That(Mathf.Abs(axis.x * other.z - axis.z * other.x), Is.LessThan(0.01f), context);
-                    }
+                    // Half the zones (rounded up) are nebulas, each centred on a relay; the rest are ion storms.
+                    Assert.That(layout.Hazards.Count, Is.EqualTo(size.HazardCount), context);
+                    Assert.That(layout.Hazards.Count(hazard => hazard.Data.HazardType == HazardType.Nebula),
+                        Is.EqualTo((size.HazardCount + 1) / 2), context);
                     for (int i = 0; i < layout.Hazards.Count; i++)
                     {
                         HazardShape band = layout.Hazards[i];
                         HazardSpot spot = band.Spot;
                         foreach (HazardLobe lobe in spot.Lobes)
                             Assert.That(lobe.Length, Is.EqualTo(lobe.Width), context + ": hazards are round");
-                        if (i >= size.HazardCount)
-                            Assert.That(spot.Center.sqrMagnitude, Is.LessThan(TOLERANCE), context + ": extra zone sits on the centre");
-                        else
-                        {
-                            HazardSpot mirror = layout.Hazards[i ^ 1].Spot;
-                            Assert.That(mirror.Lobes.Count, Is.EqualTo(spot.Lobes.Count), context);
-                            for (int p = 0; p < spot.Lobes.Count; p++)
-                            {
-                                Assert.That((spot.Lobes[p].Center + mirror.Lobes[p].Center).sqrMagnitude, Is.LessThan(TOLERANCE), context);
-                                Assert.That(spot.Lobes[p].Width, Is.EqualTo(mirror.Lobes[p].Width), context);
-                            }
-                        }
-                        Assert.That(band.Bounds.min.x, Is.GreaterThanOrEqualTo(size.Bounds.Min.x), context);
-                        Assert.That(band.Bounds.max.x, Is.LessThanOrEqualTo(size.Bounds.Max.x), context);
-                        Assert.That(band.Bounds.min.z, Is.GreaterThanOrEqualTo(size.Bounds.Min.y), context);
-                        Assert.That(band.Bounds.max.z, Is.LessThanOrEqualTo(size.Bounds.Max.y), context);
+                        if (spot.Data.HazardType == HazardType.Nebula)
+                            Assert.That(layout.Zones.Any(zone => (zone.Center - spot.Center).sqrMagnitude < TOLERANCE),
+                                Is.True, context + ": a nebula covers a relay");
+                        Assert.That(spot.Center.x, Is.InRange(size.Bounds.Min.x, size.Bounds.Max.x), context);
+                        Assert.That(spot.Center.z, Is.InRange(size.Bounds.Min.y, size.Bounds.Max.y), context);
                         for (int j = i + 1; j < layout.Hazards.Count; j++)
                             Assert.That(spot.GetClearance(layout.Hazards[j].Spot), Is.GreaterThan(0f), context);
                         // Zones may cover relays, sites and fields; only home stations stay clear.
@@ -549,7 +534,7 @@ namespace EmpireAtWar.Tests.Editor
             MapLayout layout = null;
             Assert.DoesNotThrow(() => layout = _generator.Generate(MapSize.Small,
                 CreateRoster(4, FactionType.Separatist, EnemyAiDifficulty.Medium), new Random(seed), seed));
-            Assert.That(layout.Hazards.Count, Is.GreaterThanOrEqualTo(_settings.GetSize(MapSize.Small).HazardCount));
+            Assert.That(layout.Hazards.Count, Is.EqualTo(_settings.GetSize(MapSize.Small).HazardCount));
             foreach (HazardShape hazard in layout.Hazards)
                 Assert.That(hazard.Spot.Lobes[0].Length, Is.EqualTo(hazard.Spot.Lobes[0].Width));
         }

@@ -57,8 +57,6 @@ namespace EmpireAtWar.Battle.Map
             // Hazards do not grow with the roster either; only explicit archetype or planet pairs add them.
             result.HazardCount = HazardCount +
                 (profile.Archetype.AdditionalHazardPairs + profile.AdditionalHazardPairs) * 2;
-            if (result.Archetype == MapArchetypeKind.OrbitalRing && result.HazardCount > 0)
-                result.HazardCount++;
             result.FieldThreshold = profile.Archetype.FieldThreshold;
             result.RidgeThreshold = profile.Archetype.RidgeThreshold;
             result.FieldFeatureSize *= profile.Archetype.FeatureSizeMultiplier;
@@ -66,7 +64,7 @@ namespace EmpireAtWar.Battle.Map
             result.ExtraLaneChanceMultiplier = profile.Archetype.ExtraLaneChanceMultiplier;
             result.LaneBendMultiplier = profile.Archetype.LaneBendMultiplier;
             result.MaximumFairnessRatio = profile.Archetype.MaximumFairnessRatio;
-            result.HazardRadiusShare = new Vector2(0.045f, 0.065f);
+            result.HazardRadiusShare = new Vector2(0.052f, 0.075f);
             return result;
         }
 
@@ -94,8 +92,10 @@ namespace EmpireAtWar.Battle.Map
         [field: SerializeField, Min(0), Tooltip("Even count of neutral satellite pads placed on lanes between relays.")]
         public int FreeSatelliteCount { get; private set; }
         [field: SerializeField, Min(0)] public int HazardCount { get; private set; } = 2;
-        [field: SerializeField, Tooltip("Round hazard radius range as a share of the shorter map side.")]
-        public Vector2 HazardRadiusShare { get; private set; } = new Vector2(0.06f, 0.09f);
+        [field: SerializeField, Tooltip("Ion storm radius range as a share of the shorter map side.")]
+        public Vector2 HazardRadiusShare { get; private set; } = new Vector2(0.07f, 0.1f);
+        [field: SerializeField, Tooltip("Nebula radius range as a share of the shorter map side; a nebula covers a relay.")]
+        public Vector2 NebulaRadiusShare { get; private set; } = new Vector2(0.13f, 0.17f);
         [field: SerializeField, Min(0f)] public float HazardFringeWidth { get; private set; } = 60f;
         [field: SerializeField, Min(0f)] public float EdgeMargin { get; private set; } = 1500f;
         [field: SerializeField, Min(0f), Tooltip("Minimum free gap between the asteroid pockets of two points of interest.")]

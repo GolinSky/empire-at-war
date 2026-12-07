@@ -56,7 +56,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(layout.SizeRange.Max.y, Is.LessThanOrEqualTo(NETWORK_POSITION_MAX));
             Assert.That(layout.Zones.Count(zone => zone.IsMain), Is.EqualTo(1));
             Assert.That(layout.Zones.Count, Is.EqualTo(players.Length + 1 + size.AdditionalZonePairCount * 2));
-            Assert.That(layout.Hazards.Count, Is.InRange(size.HazardCount, size.HazardCount + 1));
+            Assert.That(layout.Hazards.Count, Is.EqualTo(size.HazardCount));
             foreach (PlayerSlot player in players)
             {
                 Vector3 station = layout.GetStationPosition(player.Id);

@@ -200,6 +200,13 @@ Detailed art direction: [[TODOs/Features/Space_Hazards_Plan - Visuals|Space Haza
   - Ships: `PathCost` 0 on `Nebula.asset` (was 3) and `IonStorm.asset` (was 8) → no navigation detour (`NavigationHazardRaster`) and no enemy ion-storm avoidance (`EnemyRouteSafety.GetIonCost`). Effects (ability/shield suppression, reinforcement block) unchanged.
   - Sweeps (no tests run): sizes 270/270 — Small 2 zones, 0 centre, ~60 % of zones on outer relays; Medium centre 14–15/30, Large 8–11/30. Planets Small/Medium/Large 1539/1539, 241 centre zones.
   - Tests updated: `Hazards_AlwaysFitAndAvoidHomeStationsAcrossRosters` (was `…AvoidGameplayFeatures…`), `Hazards_SitOnAdditionalRelaysOrTheirMainLinesWhenThereIsRoom`.
+- 2026-12-07 roles and counts (user decision; supersedes pairs, mirroring, centre zone and the player-count rule above):
+  - Counts (`HazardCount`): Small 2, Medium 2, Large 4. Half rounded up are nebulas, the rest ion storms. Orbital Ring's central storm counts as one of its ion storms (no `+1`). Fairness/mirroring dropped on user request.
+  - Nebula: centred on a capturable relay (outer or main, shuffled), radius `NebulaRadiusShare` 0.13–0.17 of side → diameter 26–34 % of side (Small 1040–1360 m vs relay 270 m); shrinks to ≥ 2× relay radius only if it would hit a home station or another zone. May reach past the map edge.
+  - Ion storm: obstacle on a route, centred at 30–70 % along a random `MapLane`; radius `HazardRadiusShare` 0.07–0.10 (was 0.06–0.09; archetypes 0.052–0.075). Ships still path through (`PathCost` 0).
+  - `HazardPlacer.Fits`: centre on map, home stations clear (`ZoneClearance`), no zone overlap. Centre zone, `GetSplitAxis`, pair selection removed.
+  - Visuals: `_Intensity` nebula 1.5 → 2.4, ion 1.0 → 1.7; `_EdgeSoftness` 1.2 → 0.7.
+  - Sweep: sizes 270/270, exact counts; ~70 % of nebulas on outer relays (Large 52/60), rest on the main relay; storms Small 285–400 m, Medium 430–600 m, Large 630–900 m.
 - [ ] Move remaining `HazardType.IonStorm` branches (`HazardCloud`, `HazardEntryCue`, editor builders) onto data/material (from Shape Rework).
 - [ ] Measure SDF bake time per map; target `< 20 ms` total on Large (from Shape Rework step 8).
 - Decor ring frame time and 5-sheet overdraw → [[TODOs/Optimization/Battle_FPS_Recovery_Plan]].

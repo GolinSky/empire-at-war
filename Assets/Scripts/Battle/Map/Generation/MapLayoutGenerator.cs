@@ -168,11 +168,8 @@ namespace EmpireAtWar.Battle.Map
                     obstacleFailures++;
                     continue;
                 }
-                // Small maps keep one nebula and one ion storm; larger maps may add a zone over the main relay.
-                IReadOnlyList<HazardSpot> spots = _hazardPlacer.Place(size, stations, nodes, mapSize != MapSize.Small,
-                    hazardSeed + attempt);
-                // The placer may add one optional centre zone on top of the required count.
-                if (_settings.Hazards.Count > 0 && spots.Count < size.HazardCount)
+                IReadOnlyList<HazardSpot> spots = _hazardPlacer.Place(size, stations, nodes, lanes, hazardSeed + attempt);
+                if (_settings.Hazards.Count > 0 && spots.Count != size.HazardCount)
                 {
                     hazardFailures++;
                     continue;

@@ -28,8 +28,8 @@ MonoBehaviour:
         <SurvivalMiningSiteCount>k__BackingField: 6
         <FreeSatelliteCount>k__BackingField: 2
         <HazardCount>k__BackingField: 2
-        <HazardLengthShare>k__BackingField: {x: 0.35, y: 0.5}
-        <HazardHalfWidthShare>k__BackingField: {x: 0.03, y: 0.065}
+        <HazardRadiusShare>k__BackingField: {x: 0.07, y: 0.1}
+        <NebulaRadiusShare>k__BackingField: {x: 0.13, y: 0.17}
         <HazardFringeWidth>k__BackingField: 60
         <EdgeMargin>k__BackingField: 2100
         <PointSpacing>k__BackingField: 0
@@ -61,9 +61,9 @@ MonoBehaviour:
         <StationCornerJitter>k__BackingField: 240
         <SurvivalMiningSiteCount>k__BackingField: 8
         <FreeSatelliteCount>k__BackingField: 6
-        <HazardCount>k__BackingField: 4
-        <HazardLengthShare>k__BackingField: {x: 0.35, y: 0.5}
-        <HazardHalfWidthShare>k__BackingField: {x: 0.03, y: 0.065}
+        <HazardCount>k__BackingField: 2
+        <HazardRadiusShare>k__BackingField: {x: 0.07, y: 0.1}
+        <NebulaRadiusShare>k__BackingField: {x: 0.13, y: 0.17}
         <HazardFringeWidth>k__BackingField: 90
         <EdgeMargin>k__BackingField: 2380
         <PointSpacing>k__BackingField: 120
@@ -95,9 +95,9 @@ MonoBehaviour:
         <StationCornerJitter>k__BackingField: 360
         <SurvivalMiningSiteCount>k__BackingField: 12
         <FreeSatelliteCount>k__BackingField: 10
-        <HazardCount>k__BackingField: 6
-        <HazardLengthShare>k__BackingField: {x: 0.35, y: 0.5}
-        <HazardHalfWidthShare>k__BackingField: {x: 0.03, y: 0.065}
+        <HazardCount>k__BackingField: 4
+        <HazardRadiusShare>k__BackingField: {x: 0.07, y: 0.1}
+        <NebulaRadiusShare>k__BackingField: {x: 0.13, y: 0.17}
         <HazardFringeWidth>k__BackingField: 135
         <EdgeMargin>k__BackingField: 2800
         <PointSpacing>k__BackingField: 300
