@@ -46,20 +46,6 @@ namespace EmpireAtWar.Battle.EnemyAi
         public Vector3? ZoneGuardPoint { get; set; }
         /// <summary>W47 HoldBackAndCounter: the zone is owned and quiet; its force waits at <see cref="ZoneGuardPoint"/>.</summary>
         public bool ZoneHoldsBack { get; set; }
-        /// <summary>
-        /// Ships the group's executor committed with its body on the last order. The local fight is rated around
-        /// them, so idle or straggling group ships do not pull the rating away from the fight (W32).
-        /// </summary>
-        public IReadOnlyList<IShipEntity> CommittedBody
-        {
-            get => _group.CommittedBody;
-            set => _group.CommittedBody = value;
-        }
-        /// <summary>
-        /// Ships the hit-and-run cycle of the group orders. Their retreat order is a pull-back of the strike group,
-        /// not a retreat of the group: it keeps no retreat point (W49).
-        /// </summary>
-        public IReadOnlyList<IShipEntity> StrikeCycleShips { get; set; }
         /// <summary>Center of the main fleet body, set for zone forces: a strike group may pull back to it.</summary>
         public Vector3? MainBodyPoint { get => _group.MainBodyPoint; set => _group.MainBodyPoint = value; }
         /// <summary>
@@ -68,8 +54,6 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         public float LocalTimeToLossSeconds => _group.LocalThreatForce.IsEmpty
             ? float.PositiveInfinity : CombatMatchup.TimeToDestroy(_group.LocalThreatForce, _group.LocalOwnForce);
-        /// <summary>The group's last decision was <see cref="EnemyStrategicState.AssaultBase"/>.</summary>
-        public bool AssaultUnderWay { get; set; }
         /// <summary><c>canAssault</c> parts of the last build, for the decision row (W43).</summary>
         public string AssaultGate { get; private set; } = "";
         /// <summary>Fleet advantage that keeps an assault under way when its opening conditions lapse (W33).</summary>
@@ -126,6 +110,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyTargetFinder _targets;
         private readonly EnemyCapturePlanner _capture;
         private readonly EnemyBaseThreatBuilder _baseThreat;
+        private EnemyGroupCycleInput _cycle;
         private readonly EnemyAdvantageSmoother _advantageSmoother = new EnemyAdvantageSmoother();
         public bool CaptureReservedByOtherGroup => _capture.CaptureReservedByOtherGroup;
         public bool RecoveryActive => _recovery.IsActive;
@@ -737,8 +722,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>The returned collections and their force compositions are borrowed until the next Build on this builder.</summary>
         public EnemyStrategicContext Build(IReadOnlyList<IShipEntity> ships = null,
             ISet<string> reservedCaptureObjectives = null, bool preferStrategicObjectives = false,
-            bool unbuiltMinesOnly = false)
+            bool unbuiltMinesOnly = false, EnemyGroupCycleInput cycle = default)
         {
+            _cycle = cycle;
+            _group.GroupId = cycle.GroupId;
+            _group.CommittedBody = cycle.CommittedBody;
             _group.PreferStrategicObjectives = preferStrategicObjectives;
             PlayerId self = _owner.Id;
             _group.GroupScoped = ships != null;
@@ -1036,7 +1024,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool hasDecisiveSurplus = _faction.HasAssaultSurplus && assaultRaw >= 2f &&
                 assaultInvestment >= 2f * unseenInvestment;
             // An assault under way is not dropped for a hostile force the fleet still outmatches 2 : 1 (W33).
-            bool keepsAssault = AssaultUnderWay && assaultRaw >= ASSAULT_KEEP_ADVANTAGE;
+            bool keepsAssault = _cycle.AssaultUnderWay &&assaultRaw >= ASSAULT_KEEP_ADVANTAGE;
             // S4: the end game skips the center and zone-majority terms; S6: so does joining an allied assault, which
             // also needs no capital strike group and no reinforcement wave (the allied ships are the strike).
             bool endGame = preferStrategicObjectives && EndGameSituation;
@@ -1658,14 +1646,15 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private bool IsStrikeCycleShip(IShipEntity ship)
         {
-            if (StrikeCycleShips == null)
+            IReadOnlyList<IShipEntity> strikers = _cycle.StrikeCycleShips;
+            if (strikers == null)
             {
                 return false;
             }
 
-            for (int i = 0; i < StrikeCycleShips.Count; i++)
+            for (int i = 0; i < strikers.Count; i++)
             {
-                if (StrikeCycleShips[i] == ship)
+                if (strikers[i] == ship)
                 {
                     return true;
                 }

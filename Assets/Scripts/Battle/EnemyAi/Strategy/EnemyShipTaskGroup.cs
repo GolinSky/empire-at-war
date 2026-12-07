@@ -75,12 +75,10 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         public void Evaluate(ISet<string> reservedObjectives, float now)
         {
-            ContextBuilder.Group.GroupId = _groupId;
-            ContextBuilder.CommittedBody = Executor.Body;
-            ContextBuilder.AssaultUnderWay = _hasDecision && Decision.State == EnemyStrategicState.AssaultBase;
-            ContextBuilder.StrikeCycleShips = StrikeCycle.Strikers;
+            EnemyGroupCycleInput cycle = new EnemyGroupCycleInput(_groupId, Executor.Body, StrikeCycle.Strikers,
+                assaultUnderWay: _hasDecision && Decision.State == EnemyStrategicState.AssaultBase);
             Context = ContextBuilder.Build(Ships, reservedObjectives, preferStrategicObjectives: IsMainForce,
-                unbuiltMinesOnly: _unbuiltMinesOnly);
+                unbuiltMinesOnly: _unbuiltMinesOnly, cycle: cycle);
             RecordLosses();
             UpdateStrikeCycle(now);
             if (Context.Snapshot.HasCaptureTarget)
