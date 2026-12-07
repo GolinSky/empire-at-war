@@ -980,6 +980,40 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+
+        // User 2026-12-07: at the unit cap nothing else can be built, so a platform in progress blocks no other.
+        [Test]
+        public void PlatformInProgress_AtTheUnitCap_DoesNotBlockTheNextPlatform()
+        {
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition =
+                CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                factionModel.CurrentLevel = 5;
+                var limits = new EnemyUnitLimitModel();
+                ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
+                ReserveDefensePlatform(factionModel, limits);
+                ReserveCaptureWings(factionModel, limits);
+                FactionData munificent = factionModel.ShipFactionData[ShipType.Munificent];
+                for (int i = 0; i < 10; i++)
+                    limits.Adopt(GetUnitId<ShipUnitRequest>(ShipType.Munificent.ToString()), munificent.UnitCapacity);
+                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), limits.CurrentUnitCapacity);
+                var purchases = new RecordingPurchaseProcessor { HasPlatformInProgress = true };
+
+                RunOneEvaluation(definition, factionModel, limits, reinforcementData, 1e7f, purchases,
+                    new OpenDefensePlacement(), new OperationalProductionAccess(), UniformValueCatalog(definition));
+
+                Assert.That(purchases.Purchases.OfType<DefendPlatformUnitRequest>().Any(), Is.True);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
         // 2026-11-29 F2 (D1): platforms past the first ones while ships still fit, unless the money cannot pay both.
         [TestCase(true)]
         [TestCase(false)]

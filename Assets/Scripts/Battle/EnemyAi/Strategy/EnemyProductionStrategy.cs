@@ -324,8 +324,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             // One platform queued or under construction at a time; its tier interval already filtered the selection (W50).
             // A repair platform is never a first platform: it only joins armed ones (its position was checked at selection).
             bool isRepairPlatform = hasDefenseSelection && EnemyRepairPlatformRule.IsRepairPlatform(defense.Key);
-            // L5 (2026-11-30 battle: 118k banked at the cap): a must-spend AI builds platforms in parallel.
-            bool canBuildDefense = (!_purchaseProcessor.HasPlatformInProgress || _factionModel.MustSpend) &&
+            // L5 (2026-11-30 battle: 118k banked at the cap): a must-spend AI builds platforms in parallel. User
+            // 2026-12-07: so does any AI at the unit cap - with no ship to build, only the purchase queue and build time
+            // limit platforms, as for a player (battle 20261207_125225: 7.9k → 203k banked at 240/240).
+            bool canBuildDefense = (!_purchaseProcessor.HasPlatformInProgress || _factionModel.MustSpend ||
+                                    shipBlockedByCapacity) &&
                 !platformsBlockedByPressure && hasDefenseSelection && _rules.IsAffordable(defense.Value) &&
                 (isRepairPlatform
                     ? !firstPlatformsOnly
@@ -732,13 +735,14 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// G5.4 (D3, no money transfer): a rich AI builds platforms behind a besieged allied station, a repair platform
-        /// first, then the best armed platform it can pay for. One platform at a time; not under own station pressure.
+        /// first, then the best armed platform it can pay for. One platform at a time below the unit cap; not under own
+        /// station pressure.
         /// </summary>
         private bool TryBuyAllySiegePlatform()
         {
             // The own besieged station takes siege platforms too, from any money that pays one (user battle
             // 2026-12-06 12:57: the Rebel station fell with no platform; 7k of 600k went to defense).
-            if (PriorityConstructionPending || _purchaseProcessor.HasPlatformInProgress) return false;
+            if (PriorityConstructionPending || _purchaseProcessor.HasPlatformInProgress && !_capacityBlocked) return false;
             if (!_structures.TrySelectAllySiegePlatform(_stationPressure.HasPressure,
                     out KeyValuePair<DefendPlatformType, FactionData> choice))
                 return false;
