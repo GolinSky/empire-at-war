@@ -298,7 +298,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             // Online battle 20261206_205101: a Rebel AI sat at 240/240 with 80–135k for 15 minutes. A rich fleet (money
             // ≥ RICH_REFUND_PRICE_SCALE × the ship) also refunds for smaller plan ships; refunds only take waiting ships
             // at most half the new ship's size, so like-for-like swaps cannot loop.
-            bool richAtCap = _economyModel.Money >= RICH_REFUND_PRICE_SCALE * shipChoice.Price;
+            // No ship option → no choice to price (shipChoice is null).
+            bool richAtCap = hasShipOption && _economyModel.Money >= RICH_REFUND_PRICE_SCALE * shipChoice.Price;
             _factionModel.SavedShipRoomNeeded = pickedByPlan && !critical && shipBlockedByCapacity && pickId.IsShip &&
                 (richAtCap || _profileCatalog.Get(pickId).ShipClass is ShipClass.BattleCruiser or ShipClass.Dreadnought)
                 ? shipChoice.UnitCapacity - (_rules.PurchaseCapacityLimit - _unitLimitModel.CurrentUnitCapacity)
@@ -384,7 +385,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             // User 2026-12-06: combat research (shields, defenses, engines, weapons, structures) is good to have, not
             // mandatory: it only spends money left over after the next ship (battle 20261206_193905: shields,
             // defenses, a hero and station income research took the Victory II savings five times).
-            if (canResearchCombat && !orbitalForAssault && hasShipOption && !shipBlockedByCapacity && !critical &&
+            // Only a ship holds it back: a fallback wing is not the next ship.
+            bool nextIsShip = hasShip || hasPick && pickId.IsShip;
+            if (canResearchCombat && !orbitalForAssault && nextIsShip && !shipBlockedByCapacity && !critical &&
                 _economyModel.Money - combatTier.FactionData.Price < shipChoice.Price)
                 canResearchCombat = false;
             int miningFacilityTarget = _structures.GetMiningFacilityTarget();

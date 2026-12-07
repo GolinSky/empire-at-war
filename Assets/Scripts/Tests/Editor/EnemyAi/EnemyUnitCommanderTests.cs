@@ -231,6 +231,8 @@ namespace EmpireAtWar.Tests.Editor
                     new VisionService(roster, false, () => 0f), owner, null, hazards, null, null, new EnemyStationPressureTracker(), CreateRecovery(roster));
                 BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
                 builder.Targets.LocalThreat = hazardous;
+                // The storm matters only to a group that relies on shields more than its shieldless targets.
+                builder.Group.ShieldShare = 1f;
                 MethodInfo find = typeof(EnemyTargetFinder).GetMethod(selector, flags);
                 Assert.That(find.Invoke(builder.Targets, new object[] { Vector3.zero, 0f }), Is.SameAs(safe));
                 hazards.Sources = Array.Empty<IHazardSource>();
@@ -3705,9 +3707,10 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(objective.Id, Is.EqualTo("site:1"));
         }
 
+        // User 2026-12-07: captures have no hazard term; the nearest objective wins inside an ion storm too.
         [TestCase(false)]
         [TestCase(true)]
-        public void CaptureSelection_UnsafeNearestObjectiveAllowsSaferAlternative(bool nearestIsMine)
+        public void CaptureSelection_IgnoresIonStorms_NearestObjectiveWins(bool nearestIsMine)
         {
             PlayerRoster roster = TestPlayers.CreateDuel();
             ZoneSource zones = nearestIsMine
@@ -3733,8 +3736,9 @@ namespace EmpireAtWar.Tests.Editor
 
                 EnemyCaptureObjective objective = SelectCapture(builder);
 
-                Assert.That(objective.Kind, Is.EqualTo(EnemyCaptureObjectiveType.ReinforcementZone));
-                Assert.That(objective.Position, Is.EqualTo(Vector3.right * 200f));
+                Assert.That(objective.Kind, Is.EqualTo(nearestIsMine
+                    ? EnemyCaptureObjectiveType.Facility : EnemyCaptureObjectiveType.ReinforcementZone));
+                Assert.That(objective.Position, Is.EqualTo(Vector3.right * 100f));
             }
             finally { UnityEngine.Object.DestroyImmediate(data); }
         }
