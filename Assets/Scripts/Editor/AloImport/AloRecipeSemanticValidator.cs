@@ -86,10 +86,6 @@ namespace EmpireAtWar.Editor.AloImport
                 if ((string)hardpoint["kind"] == "weapon" && (hardpoint["profileGuid"].Type == JTokenType.Null || hardpoint["profileKey"] == null)) Fail("Weapon profile GUID and key required");
                 JToken anchor = hardpoint["anchor"];
                 if (anchor["piece"] != null && !ids.Contains((string)anchor["piece"])) Fail("Unknown hardpoint piece");
-                if ((string)hardpoint["kind"] == "weapon" && !(bool)hardpoint["targetable"] &&
-                    !recipe["exceptions"].Any(exception => (string)exception["ruleId"] == "targetable-weapon" &&
-                        exception["sourceIds"].Values<string>().Contains("hardpoint:" + hardpoint["id"]) &&
-                        exception["approval"] != null && !string.IsNullOrEmpty((string)exception["approval"]))) Fail("Untargetable weapon requires approved exception");
             }
             Unique((JArray)recipe["decisions"], "key");
             if (recipe["decisions"].Any(decision => (string)decision["status"] == "unresolved")) Fail("Unresolved recipe decisions");

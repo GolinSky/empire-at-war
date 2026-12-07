@@ -71,7 +71,7 @@ namespace EmpireAtWar.Tests.Editor
 
                 scout.transform.position = stationView.transform.position;
                 vision.Register(TestPlayers.Enemy, scout.transform, 20f);
-                // Previously seen stations must become untargetable when vision is lost.
+                // Previously seen stations drop out of the target list when vision is lost.
                 vision.Unregister(scout.transform);
                 tryFire.Invoke(controller, new object[] { type });
                 Assert.That(fireService.Target, Is.Null);

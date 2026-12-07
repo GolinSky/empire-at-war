@@ -21,30 +21,33 @@ namespace EmpireAtWar.Tests.Editor
         private const string SHIP_VIEW_SUFFIX = "ShipView";
 
         [Test]
-        public void EveryShip_EveryWeaponHardPointIsATargetableHealthUnit()
+        public void EveryUnitPrefab_EveryHardPointIsAHealthUnit()
         {
+            // Every hardpoint can be targeted and destroyed: weapons, engines, shields, hangars, all of them.
             var violations = new List<string>();
-            List<CatalogShip> ships = LoadCatalogShips();
-            foreach (CatalogShip ship in ships)
+            int checkedPrefabs = 0;
+            foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Prefabs" }))
             {
-                EntityBindings bindings = ship.View.Bindings;
-                var targetable = new HashSet<HardPoint>(bindings.Health
-                    .SelectMany(health => health.ShipUnits));
-                foreach (WeaponComponent weapon in bindings.Weapons)
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                GameObject root = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                HealthComponent[] health = root.GetComponentsInChildren<HealthComponent>(true);
+                if (health.Length == 0) continue;
+
+                checkedPrefabs++;
+                var units = new HashSet<HardPoint>(health.SelectMany(component => component.ShipUnits));
+                foreach (HardPoint point in root.GetComponentsInChildren<HardPoint>(true).Where(point => !units.Contains(point)))
+                    violations.Add($"{path}: {point.HardPointType} {point.name} is missing from HealthComponent.ShipUnits");
+                foreach (WeaponComponent weapon in root.GetComponentsInChildren<WeaponComponent>(true))
                 {
                     SerializedProperty mounts = new SerializedObject(weapon).FindProperty("hardPoints");
                     for (int i = 0; i < mounts.arraySize; i++)
-                    {
-                        var mount = (WeaponHardPoint)mounts.GetArrayElementAtIndex(i).objectReferenceValue;
-                        if (mount == null)
-                            violations.Add($"{ship.Type}: {weapon.name} mount {i} is empty");
-                        else if (!targetable.Contains(mount))
-                            violations.Add($"{ship.Type}: weapon {mount.name} is missing from HealthComponent.ShipUnits");
-                    }
+                        if (mounts.GetArrayElementAtIndex(i).objectReferenceValue == null)
+                            violations.Add($"{path}: {weapon.name} mount {i} is empty");
                 }
             }
 
-            TestContext.WriteLine($"Checked {ships.Count} ships.");
+            TestContext.WriteLine($"Checked {checkedPrefabs} unit prefabs.");
+            Assert.That(checkedPrefabs, Is.GreaterThan(0));
             Assert.That(violations, Is.Empty);
         }
 
@@ -74,8 +77,6 @@ namespace EmpireAtWar.Tests.Editor
                     violations.Add($"{ship.Type}: {launchPoints.Length} bay launch points for {bayCount} bays");
                 if (launchPoints.Any(point => point == null))
                     violations.Add($"{ship.Type}: a bay launch point is empty");
-                if (!serialized.FindProperty("isDestroyable").boolValue) continue;
-
                 var healthUnits = new HashSet<HardPoint>(ship.View.Bindings.Health
                     .SelectMany(health => health.ShipUnits));
                 var hangarHardPoint = (HardPoint)serialized.FindProperty("hangarHardPoint").objectReferenceValue;

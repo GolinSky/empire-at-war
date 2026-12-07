@@ -1533,7 +1533,6 @@ Transform:
   m_Children:
   - {fileID: 7588972606712175593}
   - {fileID: 7105114939867839791}
-  - {fileID: 4538204906596347602}
   - {fileID: 6761544600679457133}
   - {fileID: 2817905429297487526}
   - {fileID: 4978636647931186735}
@@ -3480,7 +3479,6 @@ Transform:
   - {fileID: 4168247190901623013}
   - {fileID: 3209686314290215958}
   - {fileID: 876958530588266346}
-  - {fileID: 7740645217263109903}
   - {fileID: 6499834040799470486}
   - {fileID: 8502052907716606600}
   m_Father: {fileID: 0}
@@ -4465,7 +4463,7 @@ MonoBehaviour:
   <FogVisibility>k__BackingField:
   - {fileID: 6698126527802799869}
   <ShipMove>k__BackingField: {fileID: 725234866686407512}
-  <Hangar>k__BackingField: {fileID: 7672579169363179303}
+  <Hangar>k__BackingField: {fileID: 0}
   <AudioShip>k__BackingField: {fileID: 2592584285315298879}
   <AudioDialog>k__BackingField: {fileID: 2995179423731630235}
   <SquadronHealth>k__BackingField: {fileID: 0}
@@ -5662,37 +5660,6 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!1 &6188336885855481859
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 4538204906596347602}
-  m_Layer: 0
-  m_Name: TitanDisabledLaunchPoint
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &4538204906596347602
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6188336885855481859}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -48.056156, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 876958530588266346}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6344070164044523854
 GameObject:
   m_ObjectHideFlags: 0
@@ -7622,55 +7589,6 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 1.5
   m_Center: {x: 0, y: 0, z: 0}
---- !u!1 &9130461819773229114
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 7740645217263109903}
-  - component: {fileID: 7672579169363179303}
-  m_Layer: 0
-  m_Name: Hangar
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &7740645217263109903
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9130461819773229114}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2.2165513, y: 2.2165513, z: 2.2165513}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 7755443596810481388}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &7672579169363179303
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9130461819773229114}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5bb836d356ec0424bbfdd93fd3278b6a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Components.Hangar.HangarComponent
-  launchPoint: {fileID: 4538204906596347602}
-  hangarHardPoint: {fileID: 0}
-  bayHardPoints: []
-  bayLaunchPoints: []
-  isDestroyable: 0
 --- !u!1001 &1545718542174955107
 PrefabInstance:
   m_ObjectHideFlags: 0

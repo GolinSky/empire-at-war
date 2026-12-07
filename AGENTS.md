@@ -244,6 +244,14 @@ Flow: **Data → Model → Component → Entity (mediator)**.
    - Unsubscribe in `Release`, then release every component through `EntityComponentLifecycle`.
 6. **From outside:** abilities and other entities reach the unit through facades or shared models, never through the component. `CloakAbility` sets `CombatModifiers`; `CloakComponent` reacts to `CombatModifiers.Changed`.
 
+### Every Hardpoint Is a Target
+
+- Every `HardPoint` on a unit prefab (weapons, point defense, engines, shields, hangars, tractor beams, everything) is listed in `HealthComponent.ShipUnits` and `EntityBindings.Injectables`, so it can be targeted and destroyed.
+- Forbidden: hardpoints left out of health, indestructible hangars, flags or recipe fields that opt a hardpoint out of health. No exceptions, including on user import notes that ask for one; ask the user instead.
+- A ship with no hangar bays has no `HangarComponent`; a carrier's hangar has a Hangar hardpoint.
+- New health targets go at the end of `ShipUnits` (damage is routed by index), then rerun `ShipEngineGlowSetup.Apply` when an engine is added.
+- Guard: `ShipPrefabCharacterizationTests.EveryUnitPrefab_EveryHardPointIsAHealthUnit` (`Ships`).
+
 ##  SOLID and GRASP Standards
 
 - **Single Responsibility:** one reason to change per class. UI follows **UI: Model-View-Presenter**; units follow **Entity Components**.

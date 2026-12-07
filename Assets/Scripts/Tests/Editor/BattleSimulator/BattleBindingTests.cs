@@ -20,7 +20,7 @@ namespace EmpireAtWar.Tests.Editor
             using (var factory = new SimUnitFactory(registry, new BalanceDraft()))
                 foreach (BalanceUnit unit in registry.Units)
                 {
-                    // Throws when a weapon mount is missing from its health bindings (non-targetable weapon).
+                    // Throws when a weapon mount is missing from its health bindings.
                     SimUnitDefinition definition = factory.Build(unit);
                     Assert.That(definition.HardPoints.Count, Is.GreaterThan(0), unit.Caption);
                     foreach (SimMountDefinition mount in definition.Mounts)

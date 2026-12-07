@@ -1811,6 +1811,7 @@ MonoBehaviour:
   - {fileID: 3835273640821540427}
   - {fileID: 1861585372253136918}
   - {fileID: 3889916359709988332}
+  - {fileID: 424466050358671683}
 --- !u!114 &1283754632722916796
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1931,6 +1932,7 @@ MonoBehaviour:
   - {fileID: 3835273640821540427}
   - {fileID: 1861585372253136918}
   - {fileID: 3889916359709988332}
+  - {fileID: 424466050358671683}
 --- !u!114 &8567407558044838695
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1945,21 +1947,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Components.Ship.EngineGlow.ShipEngineGlowComponent
   glows:
   - renderer: {fileID: 8488606569686503004}
-    engineHardPointIndex: -1
+    engineHardPointIndex: 28
   - renderer: {fileID: 5114974544966462458}
-    engineHardPointIndex: -1
+    engineHardPointIndex: 28
   - renderer: {fileID: 1711062990200726896}
-    engineHardPointIndex: -1
+    engineHardPointIndex: 28
   - renderer: {fileID: 8272645001524802598}
-    engineHardPointIndex: -1
+    engineHardPointIndex: 28
   - renderer: {fileID: 4246664244345171339}
-    engineHardPointIndex: -1
+    engineHardPointIndex: 28
   - renderer: {fileID: 3950354851772251250}
-    engineHardPointIndex: -1
+    engineHardPointIndex: 28
   - renderer: {fileID: 2874068312204873400}
-    engineHardPointIndex: -1
+    engineHardPointIndex: 28
   - renderer: {fileID: 317187651943992304}
-    engineHardPointIndex: -1
+    engineHardPointIndex: 28
 --- !u!1 &3968088492403123179
 GameObject:
   m_ObjectHideFlags: 0

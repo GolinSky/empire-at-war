@@ -175,11 +175,6 @@ def validate_recipe(recipe):
         anchor = hardpoint["anchor"]
         if "piece" in anchor and anchor["piece"] not in piece_ids:
             raise RecipeError(f"hardpoint {hardpoint['id']}: unknown piece {anchor['piece']}")
-        if hardpoint["kind"] == "weapon" and not hardpoint["targetable"]:
-            approved = any(exception["ruleId"] == "targetable-weapon" and f"hardpoint:{hardpoint['id']}" in exception["sourceIds"]
-                           and exception.get("approval") for exception in recipe["exceptions"])
-            if not approved:
-                raise RecipeError(f"hardpoint {hardpoint['id']}: untargetable weapon requires an approved exception")
     _unique(recipe["decisions"], "key", "decisions")
     if any(decision["status"] == "unresolved" for decision in recipe["decisions"]):
         raise RecipeError("decisions: unresolved choices prevent execution")

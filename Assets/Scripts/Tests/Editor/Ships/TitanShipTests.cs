@@ -112,16 +112,12 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void SavedHangar_HasNoSquadronsOrDestroyableBayBindings()
+        public void SavedShip_HasNoHangar()
         {
             var data = new SerializedObject(AssetDatabase.LoadAssetAtPath<ShipData>(DATA_PATH));
             Assert.That(data.FindProperty("hangarBays").arraySize, Is.Zero);
             var root = AssetDatabase.LoadAssetAtPath<GameObject>(VIEW_PATH);
-            var component = root.GetComponentsInChildren<MonoBehaviour>(true).Single(value => value.GetType().Name == "HangarComponent");
-            var hangar = new SerializedObject(component);
-            Assert.That(hangar.FindProperty("isDestroyable").boolValue, Is.False);
-            Assert.That(hangar.FindProperty("bayHardPoints").arraySize, Is.Zero);
-            Assert.That(hangar.FindProperty("bayLaunchPoints").arraySize, Is.Zero);
+            Assert.That(root.GetComponentsInChildren<MonoBehaviour>(true).Any(value => value.GetType().Name == "HangarComponent"), Is.False);
             Assert.That(root.GetComponentsInChildren<HardPoint>(true).Any(point => point.HardPointType == HardPointType.Hangar), Is.False);
         }
 

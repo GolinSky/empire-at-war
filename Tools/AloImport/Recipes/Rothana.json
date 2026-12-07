@@ -2822,7 +2822,6 @@
       ],
       "muzzles": [],
       "health": 400,
-      "targetable": true,
       "profileKey": 9
     },
     {
@@ -2851,7 +2850,6 @@
       ],
       "muzzles": [],
       "health": 400,
-      "targetable": true,
       "profileKey": 9
     },
     {
@@ -2880,7 +2878,6 @@
       ],
       "muzzles": [],
       "health": 400,
-      "targetable": true,
       "profileKey": 9
     },
     {
@@ -2909,7 +2906,6 @@
       ],
       "muzzles": [],
       "health": 400,
-      "targetable": true,
       "profileKey": 9
     },
     {
@@ -2938,7 +2934,6 @@
       ],
       "muzzles": [],
       "health": 400,
-      "targetable": true,
       "profileKey": 9
     },
     {
@@ -2967,7 +2962,6 @@
       ],
       "muzzles": [],
       "health": 400,
-      "targetable": true,
       "profileKey": 9
     },
     {
@@ -2996,7 +2990,6 @@
       ],
       "muzzles": [],
       "health": 400,
-      "targetable": true,
       "profileKey": 9
     },
     {
@@ -3025,7 +3018,6 @@
       ],
       "muzzles": [],
       "health": 400,
-      "targetable": true,
       "profileKey": 9
     },
     {
@@ -3054,7 +3046,6 @@
       ],
       "muzzles": [],
       "health": 400,
-      "targetable": true,
       "profileKey": 5
     },
     {
@@ -3083,7 +3074,6 @@
       ],
       "muzzles": [],
       "health": 400,
-      "targetable": true,
       "profileKey": 5
     },
     {
@@ -3112,7 +3102,6 @@
       ],
       "muzzles": [],
       "health": 400,
-      "targetable": true,
       "profileKey": 94
     },
     {
@@ -3141,7 +3130,6 @@
       ],
       "muzzles": [],
       "health": 400,
-      "targetable": true,
       "profileKey": 94
     },
     {
@@ -3170,7 +3158,6 @@
       ],
       "muzzles": [],
       "health": 400,
-      "targetable": true,
       "profileKey": 94
     },
     {
@@ -3199,7 +3186,6 @@
       ],
       "muzzles": [],
       "health": 400,
-      "targetable": true,
       "profileKey": 94
     },
     {
@@ -3228,7 +3214,6 @@
       ],
       "muzzles": [],
       "health": 400,
-      "targetable": true,
       "profileKey": 14
     },
     {
@@ -3257,7 +3242,6 @@
       ],
       "muzzles": [],
       "health": 400,
-      "targetable": true,
       "profileKey": 14
     },
     {
@@ -3286,7 +3270,6 @@
       ],
       "muzzles": [],
       "health": 400,
-      "targetable": true,
       "profileKey": 37
     },
     {
@@ -3315,7 +3298,6 @@
       ],
       "muzzles": [],
       "health": 400,
-      "targetable": true,
       "profileKey": 37
     },
     {
@@ -3343,8 +3325,7 @@
         0
       ],
       "muzzles": [],
-      "health": 600,
-      "targetable": true
+      "health": 600
     },
     {
       "id": 19,
@@ -3371,8 +3352,7 @@
         0
       ],
       "muzzles": [],
-      "health": 600,
-      "targetable": true
+      "health": 600
     },
     {
       "id": 20,
@@ -3399,8 +3379,7 @@
         0
       ],
       "muzzles": [],
-      "health": 400,
-      "targetable": true
+      "health": 400
     },
     {
       "id": 21,
@@ -3428,7 +3407,6 @@
       ],
       "muzzles": [],
       "health": 400,
-      "targetable": true,
       "profileKey": 121
     }
   ],

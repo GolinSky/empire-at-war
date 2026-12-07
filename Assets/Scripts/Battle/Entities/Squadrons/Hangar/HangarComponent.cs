@@ -28,7 +28,6 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         [SerializeField] private HardPoint hangarHardPoint;
         [SerializeField] private HardPoint[] bayHardPoints = Array.Empty<HardPoint>();
         [SerializeField] private Transform[] bayLaunchPoints = Array.Empty<Transform>();
-        [SerializeField] private bool isDestroyable = true;
         private HangarAirWing _airWing;
         private ISquadronSpawner _squadronSpawner;
         private ISquadronLaunchSlots _launchSlots;
@@ -62,10 +61,6 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             if (bayLaunchPoints.Length != 0 && bayLaunchPoints.Length != Model.BayCount)
             {
                 throw new InvalidOperationException($"{name}: launch points must match the bay count.");
-            }
-            if (!isDestroyable)
-            {
-                return;
             }
             if (bayHardPoints.Length != 0 && bayHardPoints.Length != Model.BayCount)
             {
@@ -140,14 +135,11 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
 
             _isReleased = true;
             RecordHangar("hangarReleased", -1);
-            if (isDestroyable)
+            foreach ((IHardPointTarget unit, Action handler) in _hangarUnits)
             {
-                foreach ((IHardPointTarget unit, Action handler) in _hangarUnits)
-                {
-                    unit.OnHardPointHealthChanged -= handler;
-                }
-                _hangarUnits.Clear();
+                unit.OnHardPointHealthChanged -= handler;
             }
+            _hangarUnits.Clear();
             Model.Shutdown();
             _airWing.Release();
         }

@@ -117,14 +117,6 @@ class RecipeTests(unittest.TestCase):
         with self.assertRaisesRegex(RecipeError, "contiguous"):
             validate_recipe(recipe)
 
-    def test_targetable_weapon_exception_requires_approval(self):
-        recipe = valid_recipe()
-        recipe["hardpoints"] = [{"id": 9, "kind": "weapon", "profileGuid": "a" * 32, "profileKey": 9, "anchor": {"piece": "hull", "boneIndex": 0}, "yawRangeDegrees": [-90, 90], "muzzles": [], "health": 20, "targetable": False}]
-        with self.assertRaisesRegex(RecipeError, "approved exception"):
-            validate_recipe(recipe)
-        recipe["exceptions"] = [{"ruleId": "targetable-weapon", "sourceIds": ["hardpoint:9"], "reason": "test", "evidence": ["test"], "approval": "test-user-approval"}]
-        validate_recipe(recipe)
-
     def test_internal_binding_identity_and_weapon_catalog_key(self):
         recipe = valid_recipe()
         recipe["integration"]["bindings"] = [{"component": {"role": "model", "fileId": 123}, "property": "launchPoint", "target": {"role": "model", "fileId": 456}}]
@@ -133,7 +125,7 @@ class RecipeTests(unittest.TestCase):
         with self.assertRaisesRegex(RecipeError, "unknown output role"):
             validate_recipe(recipe)
         recipe["integration"]["bindings"] = []
-        recipe["hardpoints"] = [{"id": 21, "kind": "weapon", "profileGuid": "a" * 32, "anchor": {"piece": "hull", "boneIndex": 0}, "yawRangeDegrees": [-175, 20], "muzzles": [], "health": 400, "targetable": True}]
+        recipe["hardpoints"] = [{"id": 21, "kind": "weapon", "profileGuid": "a" * 32, "anchor": {"piece": "hull", "boneIndex": 0}, "yawRangeDegrees": [-175, 20], "muzzles": [], "health": 400}]
         with self.assertRaisesRegex(RecipeError, "typed profileKey"):
             validate_recipe(recipe)
         recipe["hardpoints"][0]["profileKey"] = 121

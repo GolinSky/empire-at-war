@@ -8372,7 +8372,6 @@
       ],
       "muzzles": [],
       "health": 400,
-      "targetable": true,
       "profileKey": 85
     },
     {
@@ -8401,7 +8400,6 @@
       ],
       "muzzles": [],
       "health": 400,
-      "targetable": true,
       "profileKey": 85
     },
     {
@@ -8430,7 +8428,6 @@
       ],
       "muzzles": [],
       "health": 400,
-      "targetable": true,
       "profileKey": 85
     },
     {
@@ -8459,7 +8456,6 @@
       ],
       "muzzles": [],
       "health": 400,
-      "targetable": true,
       "profileKey": 85
     },
     {
@@ -8488,7 +8484,6 @@
       ],
       "muzzles": [],
       "health": 400,
-      "targetable": true,
       "profileKey": 11
     },
     {
@@ -8517,7 +8512,6 @@
       ],
       "muzzles": [],
       "health": 400,
-      "targetable": true,
       "profileKey": 11
     },
     {
@@ -8546,7 +8540,6 @@
       ],
       "muzzles": [],
       "health": 400,
-      "targetable": true,
       "profileKey": 14
     },
     {
@@ -8575,7 +8568,6 @@
       ],
       "muzzles": [],
       "health": 400,
-      "targetable": true,
       "profileKey": 14
     },
     {
@@ -8604,7 +8596,6 @@
       ],
       "muzzles": [],
       "health": 400,
-      "targetable": true,
       "profileKey": 14
     },
     {
@@ -8633,7 +8624,6 @@
       ],
       "muzzles": [],
       "health": 400,
-      "targetable": true,
       "profileKey": 14
     },
     {
@@ -8662,7 +8652,6 @@
       ],
       "muzzles": [],
       "health": 400,
-      "targetable": true,
       "profileKey": 14
     },
     {
@@ -8691,7 +8680,6 @@
       ],
       "muzzles": [],
       "health": 400,
-      "targetable": true,
       "profileKey": 14
     },
     {
@@ -8719,8 +8707,7 @@
         0
       ],
       "muzzles": [],
-      "health": 600,
-      "targetable": true
+      "health": 600
     },
     {
       "id": 13,
@@ -8747,8 +8734,7 @@
         0
       ],
       "muzzles": [],
-      "health": 600,
-      "targetable": true
+      "health": 600
     },
     {
       "id": 14,
@@ -8775,8 +8761,7 @@
         0
       ],
       "muzzles": [],
-      "health": 600,
-      "targetable": true
+      "health": 600
     },
     {
       "id": 15,
@@ -8803,8 +8788,7 @@
         0
       ],
       "muzzles": [],
-      "health": 400,
-      "targetable": true
+      "health": 400
     },
     {
       "id": 16,
@@ -8831,8 +8815,7 @@
         0
       ],
       "muzzles": [],
-      "health": 400,
-      "targetable": true
+      "health": 400
     },
     {
       "id": 17,
@@ -8859,8 +8842,7 @@
         0
       ],
       "muzzles": [],
-      "health": 500,
-      "targetable": true
+      "health": 500
     },
     {
       "id": 18,
@@ -8887,8 +8869,7 @@
         0
       ],
       "muzzles": [],
-      "health": 600,
-      "targetable": true
+      "health": 600
     },
     {
       "id": 19,
@@ -8915,8 +8896,7 @@
         0
       ],
       "muzzles": [],
-      "health": 600,
-      "targetable": true
+      "health": 600
     },
     {
       "id": 20,
@@ -8943,8 +8923,7 @@
         0
       ],
       "muzzles": [],
-      "health": 600,
-      "targetable": true
+      "health": 600
     },
     {
       "id": 21,
@@ -8971,8 +8950,7 @@
         0
       ],
       "muzzles": [],
-      "health": 600,
-      "targetable": true
+      "health": 600
     }
   ],
   "hangar": [

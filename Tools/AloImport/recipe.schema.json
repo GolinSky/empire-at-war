@@ -834,9 +834,6 @@
             "type": "number",
             "exclusiveMinimum": 0
           },
-          "targetable": {
-            "type": "boolean"
-          },
           "profileKey": {
             "type": "integer",
             "minimum": 0
@@ -874,7 +871,6 @@
           "anchor",
           "muzzles",
           "health",
-          "targetable",
           "yawRangeDegrees"
         ],
         "additionalProperties": false

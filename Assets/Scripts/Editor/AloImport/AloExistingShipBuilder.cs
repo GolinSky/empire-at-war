@@ -61,13 +61,10 @@ namespace EmpireAtWar.Editor.AloImport
                 if (point["component"] == null) throw new InvalidOperationException("Existing hardpoint requires canonical component role/fileId.");
                 var component = objects.Resolve(point["component"]) as HardPoint;
                 if (component == null || component.Id != (int)point["id"]) throw new InvalidOperationException("Hardpoint identity differs: " + point["id"]);
-                bool targetable = health.ShipUnits.Contains(component);
-                if (targetable != (bool)point["targetable"] || !bindings.Injectables.Contains(component)) throw new InvalidOperationException("Hardpoint targeting/injection differs: " + component.Id);
-                if (targetable)
-                {
-                    float expectedHealth = hardpointHealth[Array.IndexOf(points, component)];
-                    if (Mathf.Abs(expectedHealth - (float)point["health"]) > TRANSFORM_TOLERANCE) throw new InvalidOperationException("Hardpoint health differs: " + component.Id);
-                }
+                // Every hardpoint is a health unit: it can be targeted and destroyed.
+                if (!health.ShipUnits.Contains(component) || !bindings.Injectables.Contains(component)) throw new InvalidOperationException("Hardpoint health/injection binding missing: " + component.Id);
+                float expectedHealth = hardpointHealth[Array.IndexOf(points, component)];
+                if (Mathf.Abs(expectedHealth - (float)point["health"]) > TRANSFORM_TOLERANCE) throw new InvalidOperationException("Hardpoint health differs: " + component.Id);
                 if (point["anchor"]["localPosition"] == null) throw new InvalidOperationException("UNSUPPORTED_CAPABILITY: existing-assets-v1 requires authored local anchors.");
                 if (Vector3.Distance(component.transform.localPosition, Vector(point["anchor"]["localPosition"])) > TRANSFORM_TOLERANCE ||
                     Quaternion.Angle(component.transform.localRotation, Quaternion.Euler(Vector(point["anchor"]["localEulerDegrees"]))) > TRANSFORM_TOLERANCE)

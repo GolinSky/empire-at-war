@@ -61,7 +61,7 @@ namespace EmpireAtWar.Editor.Ship.HardPoints
             }
 
             foreach (WeaponHardPoint weapon in fired.Where(weapon => !units.Contains(weapon)))
-                issues.Add($"{weapon.name} fires but is not targetable (missing from ShipUnits).");
+                issues.Add($"{weapon.name} fires but is missing from HealthComponent.ShipUnits.");
 
             if (data == null)
             {
