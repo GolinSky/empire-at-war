@@ -3,7 +3,10 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// <summary>What a bought unit is for in the AI fleet. Hand-made per faction, never derived from roles.</summary>
     public enum FleetJob
     {
-        /// <summary>Takes the fire: the fattest hull.</summary>
+        /// <summary>
+        /// The fleet's core: ships with the best or very good hull and damage together (user 2026-12-07), not just
+        /// the fattest hull.
+        /// </summary>
         Anchor = 0,
         /// <summary>Capital with guns and a hangar.</summary>
         CapitalCarrier = 1,

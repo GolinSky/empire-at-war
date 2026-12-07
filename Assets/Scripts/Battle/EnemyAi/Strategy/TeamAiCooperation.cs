@@ -250,6 +250,15 @@ namespace EmpireAtWar.Battle.EnemyAi
             (other.IsEmpty || request.Attackers.IsEmpty || CombatMatchup.Advantage(request.Attackers, other) >= 1f);
 
         /// <summary>
+        /// <paramref name="force"/> beats the known attackers at <paramref name="requester"/>'s station by at least
+        /// <paramref name="ratio"/>. Unknown attackers or a missing or stale request: false.
+        /// </summary>
+        public bool OutmatchesDefenseThreat(PlayerId requester, ForceComposition force, float ratio, float now) =>
+            _defenseRequests.TryGetValue(requester, out DefenseRequest request) &&
+            now - request.RequestedAt <= STALE_SECONDS && !request.Attackers.IsEmpty && !force.IsEmpty &&
+            CombatMatchup.Advantage(force, request.Attackers) >= ratio;
+
+        /// <summary>
         /// W47 AllyCombined: <paramref name="requester"/> wants to take <paramref name="zoneId"/> only together with an
         /// ally. Its ships wait near the zone; an answering ally gathers at <paramref name="staging"/> and, once
         /// <paramref name="committed"/>, attacks the zone centre. Repeating the request for the same zone keeps its first

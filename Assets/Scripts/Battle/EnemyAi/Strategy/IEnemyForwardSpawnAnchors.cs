@@ -20,6 +20,14 @@ namespace EmpireAtWar.Battle.EnemyAi
         bool CollectPlannedWave(Vector3 task, IReadOnlyList<Vector3> landedShips,
             List<ForwardSpawnAnchor> anchors, out Vector3 awayFrom);
 
+        /// <summary>Own ships fighting near <paramref name="task"/> and the enemy centre they fight (flank landing).</summary>
+        bool CollectFlank(Vector3 task, List<Vector3> fighters, out Vector3 enemyCentre)
+        {
+            fighters.Clear();
+            enemyCentre = default;
+            return false;
+        }
+
         /// <summary>P6: no anchor a normal drop would accept stands near <paramref name="task"/>: a pathfinder goes ahead.</summary>
         bool IsFarTask(Vector3 task);
     }

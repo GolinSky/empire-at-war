@@ -112,6 +112,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             // W47 AllyCombined: a free main force joins an allied player's combined zone strike.
             if (request == null && IsMainForce)
                 request = ContextBuilder.SelectAllyZoneStrike(next.State, out requestReason);
+            // User 2026-12-07: the fleet pushes with its human ally once the ally's fleet fights and the team wins there.
+            if (request == null && IsMainForce)
+                request = ContextBuilder.SelectHumanAllyPush(next.State, out requestReason, out requestTarget);
             // N3 (2026-11-30 battle): a group that meets another armada on its way changes goal: it fights that force
             // (or the decision pulls it back) and takes the request up again once the fight is over.
             // User 2026-12-04: an allied station under the larger threat is not dropped for a smaller fight elsewhere

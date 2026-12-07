@@ -596,6 +596,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         public TacticalMarker SelectAllyZoneStrike(EnemyStrategicState planned, out string reason) =>
             _teamRequests.SelectAllyZoneStrike(planned, out reason);
 
+        /// <summary>The main force joins a fight its human ally fights and the team wins (see the planner).</summary>
+        public TacticalMarker SelectHumanAllyPush(EnemyStrategicState planned, out string reason, out GameEntity target) =>
+            _teamRequests.SelectHumanAllyPush(planned, out reason, out target);
+
         /// <summary>W47 AllyCombined: ships of an allied player (not this one) can reach the area in the reach window.</summary>
         public bool CanAlliesReach(Vector3 area) => _teamRequests.CanAlliesReach(area);
 

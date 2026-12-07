@@ -19,6 +19,14 @@ namespace EmpireAtWar.Battle.EnemyAi
     internal sealed class EnemyDefenseOrders
     {
         private const float INTERCEPT_DISTANCE = 1500f;
+        /// <summary>
+        /// Local advantage from which defenders leave their points and attack the station's attackers wherever they
+        /// stand (online battle 20261206_205101: defenders at 4–9× held while ranged ships took the station from 544k
+        /// to 165k hull). Also the ratio an allied last-resort answer needs to flank instead of holding.
+        /// </summary>
+        public const float PRESS_ADVANTAGE = 1.5f;
+        /// <summary>Station damage this recent counts as the station losing durability.</summary>
+        private const float RECENT_DAMAGE_SECONDS = 5f;
         private const float NO_FIRING_SECONDS = 8f;
         private const float DEFENSE_POINT_CHANGE_SQUARED = 200f * 200f;
 
@@ -106,8 +114,13 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _memory.DefenseAdvance = leash;
                 _memory.NoFiringSince = BattleClock.CurrentElapsed;
             }
-            bool intercept = target != null && EnemyZoneGeometry.PlanarDistance(center,
-                target.GetFacade<IEntityTransformFacade>().Transform.position) <= leash;
+            // The station loses durability (an allied asset counts as threatened) and the defenders clearly win
+            // locally: they go after the attacker, however far it stands.
+            bool losingDurability = alliedAsset ||
+                BattleClock.CurrentElapsed - pressure.LastDamageTime <= RECENT_DAMAGE_SECONDS;
+            bool press = target != null && losingDurability && context.Snapshot.LocalAdvantage >= PRESS_ADVANTAGE;
+            bool intercept = target != null && (press || EnemyZoneGeometry.PlanarDistance(center,
+                target.GetFacade<IEntityTransformFacade>().Transform.position) <= leash);
             // Against a squadron only escorts intercept, as in the strike (battle 2026-12-05: a Captor carrier cruiser
             // chased Mace Windu's Eta-2 for 52 s, retrying its approach 22 times); the rest hold defense points.
             if (intercept) _memory.AttackForce.Assemble(context, target, count, Interceptable(context, target));

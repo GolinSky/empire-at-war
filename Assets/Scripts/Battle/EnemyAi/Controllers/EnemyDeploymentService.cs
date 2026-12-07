@@ -55,6 +55,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly HashSet<IEntity> _platforms = new HashSet<IEntity>();
         private readonly List<ForwardSpawnAnchor> _anchors = new List<ForwardSpawnAnchor>();
         private readonly List<Vector3> _anchorPositions = new List<Vector3>();
+        private readonly List<Vector3> _flankFighters = new List<Vector3>();
         // Ships placed this tick are anchors for the next ship before the world snapshot sees them.
         private readonly List<Vector3> _landedShips = new List<Vector3>();
         private readonly HashSet<ShipUnitRequest> _capacityHeld = new HashSet<ShipUnitRequest>();
@@ -404,6 +405,16 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             position = default;
             anchor = "none";
+            // User 2026-12-07: with its ships fighting near the task, a new ship lands on the enemy's side at the
+            // fighters' range instead of in the rear.
+            if (!plannedWave && _forwardAnchors.CollectFlank(task, _flankFighters, out Vector3 enemyCentre) &&
+                _shipSpawnPoints.TryGetFlankSpawnPosition(home, ship.Key, _flankFighters, enemyCentre, out position))
+            {
+                anchor = "flank";
+                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "spawnAttempt", FormattableString.Invariant(
+                    $"unit={ship.Id};units={_flankFighters.Count};found=True;anchor=flank;enemyAt=({enemyCentre.x:F0} {enemyCentre.z:F0})"));
+                return true;
+            }
             Vector3 awayFrom;
             bool collected = plannedWave
                 ? _forwardAnchors.CollectPlannedWave(task, _landedShips, _anchors, out awayFrom)

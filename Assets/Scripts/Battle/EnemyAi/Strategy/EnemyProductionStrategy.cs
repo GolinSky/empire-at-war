@@ -28,6 +28,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>Wings capture the opening; the first corvette may be bought from this battle time.</summary>
         public const float OPENING_NO_CORVETTE_SECONDS = 30f;
         private const float NON_COMPETING_RESEARCH_SHARE = 0.25f;
+        /// <summary>Money, as a multiple of a capacity-blocked plan ship's price, from which any plan ship may refund room.</summary>
+        private const float RICH_REFUND_PRICE_SCALE = 5f;
         /// <summary>An own ship lost this recently means the fleet is fighting: a replacement is kept paid (P6).</summary>
         public const float RECENT_SHIP_LOSS_SECONDS = 60f;
         private const float PATROL_WING_RETRY_SECONDS = 60f;
@@ -293,8 +295,12 @@ namespace EmpireAtWar.Battle.EnemyAi
             // A paid fleet-plan battlecruiser or dreadnought short only of room asks the controller to free it from the
             // waiting reserve (spectator 2026-12-06 00:28: Resurgent saved for 946 checks at 240/240 capacity with 1M
             // banked). Smaller picks never refund: at 00:43 every Victory pick swapped waiting ships for new ones.
+            // Online battle 20261206_205101: a Rebel AI sat at 240/240 with 80–135k for 15 minutes. A rich fleet (money
+            // ≥ RICH_REFUND_PRICE_SCALE × the ship) also refunds for smaller plan ships; refunds only take waiting ships
+            // at most half the new ship's size, so like-for-like swaps cannot loop.
+            bool richAtCap = _economyModel.Money >= RICH_REFUND_PRICE_SCALE * shipChoice.Price;
             _factionModel.SavedShipRoomNeeded = pickedByPlan && !critical && shipBlockedByCapacity && pickId.IsShip &&
-                _profileCatalog.Get(pickId).ShipClass is ShipClass.BattleCruiser or ShipClass.Dreadnought
+                (richAtCap || _profileCatalog.Get(pickId).ShipClass is ShipClass.BattleCruiser or ShipClass.Dreadnought)
                 ? shipChoice.UnitCapacity - (_rules.PurchaseCapacityLimit - _unitLimitModel.CurrentUnitCapacity)
                 : 0;
             _factionModel.SavedShipCapacity = _factionModel.SavedShipRoomNeeded > 0 ? shipChoice.UnitCapacity : 0;
@@ -736,6 +742,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>
+        /// A hero waits while the fleet plan saves for a ship: it is bought only when the money left still pays for that
+        /// ship (battle 20261206_193905: Vader took the Victory II savings).
+        /// </summary>
+        private bool LeavesPlanSaving(float heroPrice) => _economyModel.Money - heroPrice >= _plan.SavedPickPrice;
+
+        /// <summary>
         /// G8 (2026-11-30): every available hero wing is bought once the money pays for it and rebought after its loss,
         /// outside the wing cap and the strikecraft-specialist skip of counter picks (heroes were never bought). Not
         /// before the minimum fleet and not while the station is critical or a priority build waits.
@@ -744,7 +756,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             if (_stationPressure.IsStationCritical || PriorityConstructionPending ||
                 _decisionModel.NeedsMinimumFleet(shipCount)) return false;
-            if (!_wings.TrySelectHeroWing(out KeyValuePair<SquadronType, FactionData> option)) return false;
+            if (!_wings.TrySelectHeroWing(out KeyValuePair<SquadronType, FactionData> option) ||
+                !LeavesPlanSaving(option.Value.Price)) return false;
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "heroPurchase",
                 FormattableString.Invariant($"unit={option.Key};price={option.Value.Price};money={_economyModel.Money:F1}"));
             UnitRequest request = _requestFactory.ConstructUnitRequest(option.Value, option.Key);
@@ -761,7 +774,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             if (_stationPressure.IsStationCritical || PriorityConstructionPending ||
                 _decisionModel.NeedsMinimumFleet(shipCount)) return false;
-            if (!_ships.TrySelectHeroShip(out KeyValuePair<ShipType, FactionData> option)) return false;
+            if (!_ships.TrySelectHeroShip(out KeyValuePair<ShipType, FactionData> option) ||
+                !LeavesPlanSaving(option.Value.Price)) return false;
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "heroShipPurchase",
                 FormattableString.Invariant($"unit={option.Key};price={option.Value.Price};money={_economyModel.Money:F1}"));
             UnitRequest request = _requestFactory.ConstructUnitRequest(option.Value, option.Key);

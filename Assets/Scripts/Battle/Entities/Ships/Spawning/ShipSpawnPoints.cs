@@ -117,6 +117,20 @@ namespace EmpireAtWar.Battle.Entities.Ships
             return true;
         }
 
+        public bool TryGetFlankSpawnPosition(PlayerId owner, ShipType shipType, IReadOnlyList<Vector3> units,
+            Vector3 enemyCentre, out Vector3 position)
+        {
+            _forwardOwner = owner;
+            _forwardShip = shipType;
+            _forwardRadius = _clearance.GetPlanarRadius(shipType);
+            float now = _clock.Elapsed;
+            _forwardLandings.RemoveAll(landing => landing.Until <= now);
+            if (!ForwardSpawnRing.TryFindFlank(units, enemyCentre, _isForwardOpen, _isForwardClear, out position))
+                return false;
+            _forwardLandings.Add((position, _forwardRadius, now + FORWARD_LANDING_SECONDS));
+            return true;
+        }
+
         /// <summary>No ship of any height, standing or still landing, overlaps the point seen from above.</summary>
         private bool IsPlanarFree(Vector3 point)
         {

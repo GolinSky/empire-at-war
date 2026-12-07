@@ -23,6 +23,18 @@ namespace EmpireAtWar.Battle.Entities.Ships
         bool TryGetSpawnPositionNearUnits(PlayerId owner, ShipType shipType, IReadOnlyList<Vector3> units,
             Vector3 awayFrom, out Vector3 position, out ForwardSpawnAttempt attempt);
 
+        /// <summary>
+        /// Flank arrival (user 2026-12-07): each of <paramref name="units"/> (own ships in a fight) turned around
+        /// <paramref name="enemyCentre"/> by <see cref="ForwardSpawnRing.FLANK_ANGLES"/>, so the ship lands on the
+        /// enemy's side at the same range. Same open and clear tests as the forward ring.
+        /// </summary>
+        bool TryGetFlankSpawnPosition(PlayerId owner, ShipType shipType, IReadOnlyList<Vector3> units,
+            Vector3 enemyCentre, out Vector3 position)
+        {
+            position = default;
+            return false;
+        }
+
         /// <summary>Planar hull radius, for deploying small ships first.</summary>
         float GetHullRadius(ShipType shipType);
 

@@ -29,6 +29,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         public const float ESCORT_RADIUS = 600f;
         public const int DEEP_ESCORT_SHIPS = 3;
         public const int CAPITAL_ESCORT_SHIPS = 4;
+        public const float FLANK_TASK_RADIUS = 2500f;
+        public const float FLANK_FIGHT_RADIUS = 1500f;
+        public const int FLANK_MIN_SHIPS = 3;
 
         public const int LANDED = 0;
         public const int BEACON = 1;
@@ -72,6 +75,54 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             FillPicture(landedShips, task, true, out awayFrom);
             return Select(_picture, task, capital, anchors);
+        }
+
+        /// <summary>
+        /// Flank landing (user 2026-12-07: "never seen the AI spawn ships behind my armada that fights its front"):
+        /// own ships within <see cref="FLANK_TASK_RADIUS"/> of the task with a known hostile ship within
+        /// <see cref="FLANK_FIGHT_RADIUS"/>, nearest the task first; at least <see cref="FLANK_MIN_SHIPS"/>.
+        /// <paramref name="enemyCentre"/>: centre of the hostile ships near those fighters.
+        /// </summary>
+        public bool CollectFlank(Vector3 task, List<Vector3> fighters, out Vector3 enemyCentre)
+        {
+            fighters.Clear();
+            enemyCentre = default;
+            CollectHostileShips(BattleClock.CurrentElapsed);
+            if (_hostileShips.Count == 0) return false;
+            IReadOnlyList<AiWorldSnapshot.Entry> owned = _world.GetOwnedUnits(_owner.Id);
+            Vector3 fightSum = Vector3.zero;
+            for (int i = 0; i < owned.Count; i++)
+            {
+                AiWorldSnapshot.Entry entry = owned[i];
+                if (!entry.UnitTypeId.IsShip || entry.IsPlayerBase ||
+                    EnemyZoneGeometry.PlanarDistanceSquared(entry.Position, task) > FLANK_TASK_RADIUS * FLANK_TASK_RADIUS ||
+                    !HasHostileShipWithin(entry.Position, FLANK_FIGHT_RADIUS)) continue;
+                fighters.Add(entry.Position);
+                fightSum += entry.Position;
+            }
+            if (fighters.Count < FLANK_MIN_SHIPS) return false;
+            Vector3 fight = fightSum / fighters.Count;
+            Vector3 hostileSum = Vector3.zero;
+            int hostiles = 0;
+            foreach (Vector3 ship in _hostileShips)
+            {
+                if (EnemyZoneGeometry.PlanarDistanceSquared(ship, fight) > 4f * FLANK_FIGHT_RADIUS * FLANK_FIGHT_RADIUS)
+                    continue;
+                hostileSum += ship;
+                hostiles++;
+            }
+            if (hostiles == 0) return false;
+            enemyCentre = hostileSum / hostiles;
+            fighters.Sort((left, right) => EnemyZoneGeometry.PlanarDistanceSquared(left, task)
+                .CompareTo(EnemyZoneGeometry.PlanarDistanceSquared(right, task)));
+            return true;
+        }
+
+        private bool HasHostileShipWithin(Vector3 position, float radius)
+        {
+            foreach (Vector3 ship in _hostileShips)
+                if (EnemyZoneGeometry.PlanarDistanceSquared(ship, position) <= radius * radius) return true;
+            return false;
         }
 
         public bool CollectPlannedWave(Vector3 task, IReadOnlyList<Vector3> landedShips,

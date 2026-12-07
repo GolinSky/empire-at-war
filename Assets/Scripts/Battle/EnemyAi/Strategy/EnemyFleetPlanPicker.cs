@@ -94,6 +94,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// capture wings and a fleet that dies fast keep their own paths (what arrives in time); level 1 keeps the
         /// opening rules (capture wings, at most two level-1 corvettes).
         /// </summary>
+        /// <summary>Price of the plan unit being saved for; 0 when nothing is saved for.</summary>
+        internal float SavedPickPrice => _planSaving.TryGet(BattleClock.CurrentElapsed, out FleetPlanPick kept)
+            ? _rules.GetData(kept.Unit).Price : 0f;
+
         internal bool UsesFleetPlan(bool critical, bool needsCaptureWings) =>
             _factionModel.HasFleetPlanLevel && !critical && !needsCaptureWings && _fleetPlan.HasOpenJobs &&
             !_stateProvider.TryGetFleetEmergency(out _, out _);

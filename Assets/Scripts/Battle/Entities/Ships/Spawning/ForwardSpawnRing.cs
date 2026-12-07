@@ -17,6 +17,33 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public const int POINTS = 8;
         public const int MAX_UNITS = 3;
         public const float WIDE_RADIUS = 2f * RADIUS;
+        /// <summary>Flank turns (degrees) around the enemy centre, both sides, nearest the fight first.</summary>
+        public static readonly float[] FLANK_ANGLES = { 50f, -50f, 70f, -70f, 90f, -90f };
+
+        /// <summary>
+        /// The first open and clear point among <paramref name="units"/> turned around <paramref name="enemyCentre"/>
+        /// by <see cref="FLANK_ANGLES"/>: the enemy's side, at the unit's range from it.
+        /// </summary>
+        public static bool TryFindFlank(IReadOnlyList<Vector3> units, Vector3 enemyCentre, Func<Vector3, bool> isOpen,
+            Func<Vector3, bool> isClear, out Vector3 position)
+        {
+            int count = Mathf.Min(units.Count, MAX_UNITS);
+            for (int unit = 0; unit < count; unit++)
+            {
+                Vector2 offset = new Vector2(units[unit].x - enemyCentre.x, units[unit].z - enemyCentre.z);
+                foreach (float degrees in FLANK_ANGLES)
+                {
+                    float radians = degrees * Mathf.Deg2Rad;
+                    float cos = Mathf.Cos(radians);
+                    float sin = Mathf.Sin(radians);
+                    position = new Vector3(enemyCentre.x + offset.x * cos - offset.y * sin, 0f,
+                        enemyCentre.z + offset.x * sin + offset.y * cos);
+                    if (isOpen(position) && isClear(position)) return true;
+                }
+            }
+            position = default;
+            return false;
+        }
 
         public static bool TryFind(IReadOnlyList<Vector3> units, Vector3 awayFrom, Func<Vector3, bool> isOpen,
             Func<Vector3, bool> isClear, out Vector3 position, out ForwardSpawnAttempt attempt)
