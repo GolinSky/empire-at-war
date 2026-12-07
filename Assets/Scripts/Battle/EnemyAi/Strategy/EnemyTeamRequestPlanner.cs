@@ -139,7 +139,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool assigned = false;
             if (!_stationPressure.IsStationCritical)
             {
-                assigned = now >= _allyDefenseReleasedUntil && !_stationPressure.HasPressure &&
+                assigned = CanAnswerRegularDefense(now) &&
                     cooperation.TryGetDefenseAssignment(_owner.Id, now,
                         EnemyAiDifficultyProfile.Get(_owner.Difficulty).RetreatAdvantage, out requester, out station,
                         _answeringRequester);
@@ -207,6 +207,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             return null;
         }
 
+        private bool CanAnswerRegularDefense(float now) =>
+            now >= _allyDefenseReleasedUntil && !_stationPressure.HasPressure;
+
         /// <summary>
         /// The allied station of <paramref name="requester"/> faces at least the force this group fights where it
         /// stands: the group leaves its own fight to answer.
@@ -225,21 +228,13 @@ namespace EmpireAtWar.Battle.EnemyAi
             HostileArmada current = null;
             float currentValue = 0f;
             string currentInvalid = _armadaId == 0 ? "none" : "gone";
-            bool canRespond = !_stationPressure.HasPressure && _group.OwnShips.Count > 0 && planned is not (
-                EnemyStrategicState.HuntFleet or EnemyStrategicState.AssaultBase or EnemyStrategicState.DefendBase or
-                EnemyStrategicState.RetreatValue);
+            bool canRespond = CanRespondToArmada(planned);
             if (canRespond)
             {
                 foreach (HostileArmada candidate in _teamPicture.Armadas)
                 {
                     bool isCurrent = candidate.Id == _armadaId;
-                    // P3 step 4: a fleet near the group is answered even when it threatens no asset.
-                    // Only one the group beats away from any platform: an outmatched one was picked, dropped as
-                    // noAssetOutmatched and picked again every few seconds (spectator 2026-12-06 14:12: 13 flips).
-                    if (!candidate.ThreatensAsset && !(IsNearGroup(candidate) &&
-                            RateAgainstArmada(_group.OwnForce, _group.OwnForceValue, candidate, false) >=
-                            profile.RequiredAttackRatio) ||
-                        !EnemyStrikeRules.IsArmada(candidate, CombatMatchup.Advantage(_group.OwnForce, candidate.Strength)))
+                    if (!IsAnswerableArmada(candidate, profile))
                     {
                         if (isCurrent)
                         {
@@ -345,6 +340,19 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>An own ship of the group stands within <see cref="EnemyStrategicContextBuilder.FIGHT_RATING_RADIUS"/> of the armada.</summary>
+        private bool CanRespondToArmada(EnemyStrategicState planned) =>
+            !_stationPressure.HasPressure && _group.OwnShips.Count > 0 && planned is not (
+                EnemyStrategicState.HuntFleet or EnemyStrategicState.AssaultBase or EnemyStrategicState.DefendBase or
+                EnemyStrategicState.RetreatValue);
+
+        private bool IsAnswerableArmada(HostileArmada candidate, EnemyAiDifficultyProfile profile) =>
+            (candidate.ThreatensAsset || BeatsNearbyArmada(candidate, profile)) &&
+            EnemyStrikeRules.IsArmada(candidate, CombatMatchup.Advantage(_group.OwnForce, candidate.Strength));
+
+        private bool BeatsNearbyArmada(HostileArmada candidate, EnemyAiDifficultyProfile profile) =>
+            IsNearGroup(candidate) &&
+            RateAgainstArmada(_group.OwnForce, _group.OwnForceValue, candidate, false) >= profile.RequiredAttackRatio;
+
         private bool IsNearGroup(HostileArmada armada)
         {
             for (int i = 0; i < _group.OwnShips.Count; i++)
@@ -516,8 +524,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool held = _humanPushMarker != null && now - _humanPushSince < HUMAN_PUSH_HOLD_SECONDS;
             if (fighting < HUMAN_PUSH_MIN_SHIPS)
             {
-                if (_humanPushMarker != null && (held || now - _humanPushSeen < ARMADA_LOSS_GRACE_SECONDS) &&
-                    _humanPushTarget != null && !_humanPushTarget.Status.IsDestroyed)
+                if (KeepsHumanPushWithoutFight(now, held))
                 {
                     reason = HUMAN_PUSH_REASON;
                     target = _humanPushTarget;
@@ -560,6 +567,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             target = _humanPushTarget;
             return _humanPushMarker;
         }
+
+        private bool KeepsHumanPushWithoutFight(float now, bool held) =>
+            _humanPushMarker != null && (held || now - _humanPushSeen < ARMADA_LOSS_GRACE_SECONDS) &&
+            _humanPushTarget != null && !_humanPushTarget.Status.IsDestroyed;
 
         private void ClearHumanPush(string cause)
         {
@@ -903,13 +914,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 IEntity human = _allyHumanShips[i];
                 AllySiegeEvidence shipEvidence = AllySiegeEvidence.None;
                 bool hasCombat = human.TryGetFacade(out IUnitCombatObserverFacade combat);
-                // L8 (2026-11-30 battle): an attack order counts only from a ship that sees the station's defense area
-                // (its radar reaches it); an order given across the map flagged a siege 250 s before any damage.
-                if (hasCombat && human.TryGetFacade(out IUnitOrderObserverFacade orders) &&
-                    orders.CurrentOrder == UnitOrderType.Attack && orders.AttackTarget != null &&
-                    EnemyZoneGeometry.PlanarDistance(human.GetFacade<IEntityTransformFacade>().Transform.position, station.Position) <=
-                    hullRadius + stationReach + combat.RadarRange &&
-                    IsStationSide(orders.AttackTarget, station, hullRadius, stationReach, out _))
+                if (hasCombat && HasStationAttackOrderInRadar(human, combat, station, hullRadius, stationReach))
                 {
                     shipEvidence |= AllySiegeEvidence.Orders;
                 }
@@ -917,10 +922,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (hasCombat && combat.Target != null &&
                     IsStationSide(combat.Target, station, hullRadius, stationReach, out float targetDistance))
                 {
-                    IEntity target = combat.Target;
-                    bool structure = target == station.Entity || target.TryGetFacade(out IStructureKindFacade kind) &&
-                        kind.Kind == StructureKind.DefendPlatform;
-                    if (structure)
+                    if (IsStationOrPlatform(combat.Target, station))
                     {
                         shipEvidence |= AllySiegeEvidence.Damage;
                     }
@@ -945,6 +947,24 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// The station itself, or a hostile unit of its owner's team inside its own or the station's weapon reach of the
         /// station hull (a platform or a defender).
         /// </summary>
+        private bool HasStationAttackOrderInRadar(IEntity human, IUnitCombatObserverFacade combat,
+            AiWorldSnapshot.Entry station, float hullRadius, float stationReach)
+        {
+            if (!human.TryGetFacade(out IUnitOrderObserverFacade orders) ||
+                orders.CurrentOrder != UnitOrderType.Attack || orders.AttackTarget == null)
+            {
+                return false;
+            }
+            float distance = EnemyZoneGeometry.PlanarDistance(
+                human.GetFacade<IEntityTransformFacade>().Transform.position, station.Position);
+            return distance <= hullRadius + stationReach + combat.RadarRange &&
+                IsStationSide(orders.AttackTarget, station, hullRadius, stationReach, out _);
+        }
+
+        private static bool IsStationOrPlatform(IEntity target, AiWorldSnapshot.Entry station) =>
+            target == station.Entity ||
+            target.TryGetFacade(out IStructureKindFacade kind) && kind.Kind == StructureKind.DefendPlatform;
+
         private bool IsStationSide(IEntity target, AiWorldSnapshot.Entry station, float hullRadius, float stationReach,
             out float distance)
         {
