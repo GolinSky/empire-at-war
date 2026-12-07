@@ -354,19 +354,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                                         _economyModel.Money >= shipChoice.Price + defense.Value.Price;
             bool firstPlatformsOnly = shipsCompeteForMoney &&
                                       (_decisionModel.NeedsMinimumFleet(shipCount) || !fundsShipAndPlatform);
-            // One platform queued or under construction at a time; its tier interval already filtered the selection (W50).
-            // A repair platform is never a first platform: it only joins armed ones (its position was checked at selection).
-            bool isRepairPlatform = hasDefenseSelection && EnemyRepairPlatformRule.IsRepairPlatform(defense.Key);
-            // L5 (2026-11-30 battle: 118k banked at the cap): a must-spend AI builds platforms in parallel. User
-            // 2026-12-07: so does any AI at the unit cap - with no ship to build, only the purchase queue and build time
-            // limit platforms, as for a player (battle 20261207_125225: 7.9k → 203k banked at 240/240).
-            bool canBuildDefense = (!_purchaseProcessor.HasPlatformInProgress || _factionModel.MustSpend ||
-                                    shipBlockedByCapacity) &&
-                !platformsBlockedByPressure && hasDefenseSelection && _rules.IsAffordable(defense.Value) &&
-                (isRepairPlatform
-                    ? !firstPlatformsOnly
-                    : _enemyStructurePlacementService.TryGetDefensePosition(shipBlockedByCapacity, firstPlatformsOnly,
-                        EnemyPlatformTier.IsBig(defense.Value), out _));
+            bool canBuildDefense = CanBuildDefense(hasDefenseSelection, defense, shipBlockedByCapacity,
+                platformsBlockedByPressure, firstPlatformsOnly);
             UnitTypeId combatChoice = hasPick ? pickId : hasShip
                 ? UnitTypeId.Ship(ship.Key) : UnitTypeId.Squadron(squadron.Key);
             if (_stationPressure.IsStationCritical && !hasShipOption)
@@ -402,12 +391,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "production-wait",
                     FormattableString.Invariant($"unit={combatChoice};capacity={_unitLimitModel.CurrentUnitCapacity}/{_rules.PurchaseCapacityLimit};live={_unitLimitModel.DeployedUnitCapacity}/{_reinforcementData.MaxUnitCapacity};required={shipChoice.UnitCapacity};cost={shipChoice.Price};money={_economyModel.Money:F1};critical={_stationPressure.IsStationCritical};criticalCause={_stationPressure.CriticalCause};etaSeconds={_ships.GetArrivalSeconds(combatChoice, shipChoice):F1};timeToLoss={_stationPressure.EstimatedTimeToLossSeconds:F1};saving={_recorder.SavingUnit};savingFor={savingForSeconds:F1};fits={choiceFits};bestFit={bestFit};reason={waitReason}"));
             }
-            FactionData levelData = CanUpgradeStation ? _factionModel.GetCurrentLevelFactionData() : null;
-            if (levelData != null &&
-                !_purchaseProcessor.CanQueue(_factionModel.CurrentLevel.ToString(), levelData.MaxCount))
-            {
-                levelData = null;
-            }
+            FactionData levelData = SelectLevelUpgrade();
             bool hasLevelUpOption = levelData != null;
             bool canLevelUp = levelData != null && levelData.Price <= _economyModel.Money;
             bool canResearchIncome = _researchPicker.TrySelectResearch(true, out ResearchType incomeResearch,
@@ -448,31 +432,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             int miningFacilityTarget = _structures.GetMiningFacilityTarget();
-
-            float cheapestCapital = float.PositiveInfinity;
-            if (_factionModel.CurrentLevel >= 4)
-            {
-                foreach (var option in _factionModel.ShipFactionData)
-                {
-                    if (_factionModel.IsAssaultCapital(option.Key, _profileCatalog.Get(UnitTypeId.Ship(option.Key)).ShipClass) &&
-                        _rules.IsAvailable(option.Value))
-                    {
-                        cheapestCapital = Mathf.Min(cheapestCapital, option.Value.Price);
-                    }
-                }
-            }
-
-            _factionModel.HasAssaultSurplus = _economyModel.Money >=
-                EnemyFactionModel.MINIMUM_ASSAULT_CAPITALS * cheapestCapital + (levelData?.Price ?? 0f) + (incomeTier?.FactionData.Price ?? 0f);
-
+            UpdateAssaultSurplus(levelData, incomeTier);
             bool secondStationLevelDue = _structures.IsSecondStationLevelDue(critical, out FactionData secondLevelData);
-            // From level 2 the second station's price is held before ships, like a due station level, so buying what
-            // fights now cannot starve it; after the main station falls the second station's upgrades are held the same way.
-            float secondStationReserve = _structures.GetSecondStationReserve(critical);
-            if (secondStationReserve <= 0f && secondStationLevelDue && _structures.IsSecondStationTheBase())
-            {
-                secondStationReserve = secondLevelData.Price;
-            }
+            float secondStationReserve = GetSecondStationReserve(critical, secondStationLevelDue, secondLevelData);
 
             if (!canResearchPriorityIncome && !_stationPressure.IsStationCritical && _scout.TryBuy(shipCount,
                     hasMiningSelection && miningFacilityCount < miningFacilityTarget,
@@ -679,6 +641,76 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             _lastShipCount = shipCount;
+        }
+
+        /// <summary>
+        /// One platform queued or under construction at a time; its tier interval already filtered the selection (W50).
+        /// A repair platform is never a first platform: it only joins armed ones (its position was checked at selection).
+        /// L5 (2026-11-30 battle: 118k banked at the cap): a must-spend AI builds platforms in parallel. User 2026-12-07:
+        /// so does any AI at the unit cap - with no ship to build, only the purchase queue and build time limit
+        /// platforms, as for a player (battle 20261207_125225: 7.9k → 203k banked at 240/240).
+        /// </summary>
+        private bool CanBuildDefense(bool hasDefenseSelection, KeyValuePair<DefendPlatformType, FactionData> defense,
+            bool shipBlockedByCapacity, bool platformsBlockedByPressure, bool firstPlatformsOnly)
+        {
+            bool isRepairPlatform = hasDefenseSelection && EnemyRepairPlatformRule.IsRepairPlatform(defense.Key);
+            return (!_purchaseProcessor.HasPlatformInProgress || _factionModel.MustSpend || shipBlockedByCapacity) &&
+                   !platformsBlockedByPressure && hasDefenseSelection && _rules.IsAffordable(defense.Value) &&
+                   (isRepairPlatform
+                       ? !firstPlatformsOnly
+                       : _enemyStructurePlacementService.TryGetDefensePosition(shipBlockedByCapacity, firstPlatformsOnly,
+                           EnemyPlatformTier.IsBig(defense.Value), out _));
+        }
+
+        /// <summary>The next main-station level, while this AI hosts production and the upgrade can be queued; else null.</summary>
+        private FactionData SelectLevelUpgrade()
+        {
+            FactionData levelData = CanUpgradeStation ? _factionModel.GetCurrentLevelFactionData() : null;
+            if (levelData != null &&
+                !_purchaseProcessor.CanQueue(_factionModel.CurrentLevel.ToString(), levelData.MaxCount))
+            {
+                levelData = null;
+            }
+
+            return levelData;
+        }
+
+        /// <summary>
+        /// The battle side's assault gate: money for <see cref="EnemyFactionModel.MINIMUM_ASSAULT_CAPITALS"/> of the
+        /// cheapest available assault capital (from level 4) plus the next level and income tier.
+        /// </summary>
+        private void UpdateAssaultSurplus(FactionData levelData, ResearchTierData incomeTier)
+        {
+            float cheapestCapital = float.PositiveInfinity;
+            if (_factionModel.CurrentLevel >= 4)
+            {
+                foreach (var option in _factionModel.ShipFactionData)
+                {
+                    if (_factionModel.IsAssaultCapital(option.Key, _profileCatalog.Get(UnitTypeId.Ship(option.Key)).ShipClass) &&
+                        _rules.IsAvailable(option.Value))
+                    {
+                        cheapestCapital = Mathf.Min(cheapestCapital, option.Value.Price);
+                    }
+                }
+            }
+
+            _factionModel.HasAssaultSurplus = _economyModel.Money >=
+                EnemyFactionModel.MINIMUM_ASSAULT_CAPITALS * cheapestCapital + (levelData?.Price ?? 0f) + (incomeTier?.FactionData.Price ?? 0f);
+        }
+
+        /// <summary>
+        /// From level 2 the second station's price is held before ships, like a due station level, so buying what fights
+        /// now cannot starve it; after the main station falls the second station's upgrades are held the same way.
+        /// </summary>
+        private float GetSecondStationReserve(bool critical, bool secondStationLevelDue, FactionData secondLevelData)
+        {
+            float reserve = _structures.GetSecondStationReserve(critical);
+            if (reserve <= 0f && secondStationLevelDue && _structures.IsSecondStationTheBase())
+            {
+                reserve = secondLevelData.Price;
+            }
+
+            return reserve;
         }
     }
 }
