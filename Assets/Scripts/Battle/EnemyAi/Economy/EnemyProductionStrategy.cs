@@ -24,7 +24,6 @@ namespace EmpireAtWar.Battle.EnemyAi
         private const float COMBAT_RESEARCH_INTERVAL = 30f;
         /// <summary>Combat research in production at once; the other pipelines stay free for ships and platforms.</summary>
         public const int MAX_ACTIVE_COMBAT_RESEARCH = 2;
-        private const float STATION_PLACEMENT_RETRY_SECONDS = 10f;
         /// <summary>Wings capture the opening; the first corvette may be bought from this battle time.</summary>
         public const float OPENING_NO_CORVETTE_SECONDS = 30f;
         private const float NON_COMPETING_RESEARCH_SHARE = 0.25f;
@@ -32,8 +31,6 @@ namespace EmpireAtWar.Battle.EnemyAi
         private const float RICH_REFUND_PRICE_SCALE = 5f;
         /// <summary>An own ship lost this recently means the fleet is fighting: a replacement is kept paid (P6).</summary>
         public const float RECENT_SHIP_LOSS_SECONDS = 60f;
-        private const float PATROL_WING_RETRY_SECONDS = 60f;
-        private const float SURPLUS_SHIP_FACTOR = 2f;
         private const float MINER_REBUY_INTERVAL = 10f;
 
         private readonly IEnemyPurchaseProcessor _purchaseProcessor;
@@ -51,7 +48,6 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly UnitCombatProfileCatalog _profileCatalog;
         private readonly EnemyStationPressureTracker _stationPressure;
         private readonly EnemyAiScheduler _scheduler;
-        private readonly IEnemySquadronCommander _squadrons;
         private readonly SecondStationLevelModel _secondStation;
 
         private readonly EnemyPurchaseRules _rules;
@@ -61,17 +57,21 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyResearchPicker _researchPicker;
         private readonly EnemyFleetPlanPicker _plan;
         private readonly EnemyPurchaseRecorder _recorder;
+        /// <summary>Buys before the main choice, in this order; the first that buys ends the tick.</summary>
+        private readonly IEnemyPurchaseStep[] _earlyPurchases;
+        private readonly EnemyScoutPurchase _scout;
+        private readonly EnemySecondStationPurchase _secondStationPurchase;
+        private readonly EnemySurplusPurchase _surplus;
+        private readonly EnemyParallelInterceptorPurchase _parallelInterceptor;
 
         private EnemyAiScheduler.WorkHandle _workHandle;
 
         private int _observedReleaseVersion;
         private float _nextCombatResearchTime;
-        private float _nextStationPlacementCheck;
         /// <summary>The last evaluation's ship choice was affordable but blocked by the unit cap (W34 b).</summary>
         private bool _capacityBlocked;
         private int _lastShipCount = -1;
         private float _lastShipLossAt = float.NegativeInfinity;
-        private float _patrolWingRetryAt = float.NegativeInfinity;
         private int _peakMiningCount;
         private float _nextMinerRebuyTime = float.NegativeInfinity;
 
@@ -117,7 +117,6 @@ namespace EmpireAtWar.Battle.EnemyAi
             IIncomeRate incomeRate)
         {
             _secondStation = secondStation;
-            _squadrons = squadrons;
             _scheduler = scheduler;
             _owner = owner;
             _stationPressure = stationPressure;
@@ -147,6 +146,24 @@ namespace EmpireAtWar.Battle.EnemyAi
                 decisionModel, unitLimitModel, reinforcementData, forceBuilder, profileCatalog, counterModel, intel,
                 stationPressure, fleetPlan, incomeRate);
             _recorder = new EnemyPurchaseRecorder(purchaseProcessor, economyModel, stateProvider, stationPressure, owner);
+            _earlyPurchases = new IEnemyPurchaseStep[]
+            {
+                new EnemyPatrolWingPurchase(_rules, _wings, squadrons, stationPressure, requestFactory, purchaseProcessor,
+                    _recorder, owner),
+                new EnemyHeroPurchase(_wings, _ships, _plan, decisionModel, economyModel, stationPressure, requestFactory,
+                    purchaseProcessor, _recorder, owner),
+                new EnemyAllySiegePlatformPurchase(_structures, economyModel, stationPressure, requestFactory,
+                    purchaseProcessor, _recorder, owner)
+            };
+            _scout = new EnemyScoutPurchase(_rules, _wings, enemyStructurePlacementService, economyModel, requestFactory,
+                purchaseProcessor, _recorder, owner);
+            _secondStationPurchase = new EnemySecondStationPurchase(_rules, factionModel, secondStation, productionAccess,
+                enemyStructurePlacementService, economyModel, stateProvider, stationPressure, requestFactory,
+                purchaseProcessor, owner);
+            _surplus = new EnemySurplusPurchase(_rules, _ships, _wings, _plan, factionModel, economyModel, stationPressure,
+                requestFactory, purchaseProcessor, _recorder, owner);
+            _parallelInterceptor = new EnemyParallelInterceptorPurchase(_wings, economyModel, stationPressure,
+                requestFactory, purchaseProcessor, _recorder, owner);
         }
 
         public void Start()
@@ -204,25 +221,15 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             using var sample = _evaluateMarker.Auto();
             _plan.Evaluate();
-            if (TryBuyPatrolWing())
-            {
-                return;
-            }
-
+            // A pure count: no early buy changes it before it returns.
             int shipCount = _rules.CountReservedShips();
-            if (TryBuyHeroWing(shipCount))
+            // Last tick's cap flag: it is rewritten after the main choice below.
+            foreach (IEnemyPurchaseStep purchase in _earlyPurchases)
             {
-                return;
-            }
-
-            if (TryBuyHeroShip(shipCount))
-            {
-                return;
-            }
-
-            if (TryBuyAllySiegePlatform())
-            {
-                return;
+                if (purchase.TryBuy(shipCount, _capacityBlocked))
+                {
+                    return;
+                }
             }
 
             int miningFacilityCount = _rules.CountReservedMiningFacilities();
@@ -467,7 +474,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 secondStationReserve = secondLevelData.Price;
             }
 
-            if (!canResearchPriorityIncome && !_stationPressure.IsStationCritical && TryBuyScout(shipCount,
+            if (!canResearchPriorityIncome && !_stationPressure.IsStationCritical && _scout.TryBuy(shipCount,
                     hasMiningSelection && miningFacilityCount < miningFacilityTarget,
                     canPlaceStructure))
             {
@@ -500,7 +507,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             // P7: the second station follows miners and a due station level, and is never bought while critical.
             bool minersMissing = snapshot.MiningFacilityCount < snapshot.MiningFacilityTarget && snapshot.HasMiningOption;
             if (category is not (EnemyProductionCategory.Mining or EnemyProductionCategory.Level) && !minersMissing &&
-                !_decisionModel.IsLevelDue(snapshot) && TryBuySecondStation(critical))
+                !_decisionModel.IsLevelDue(snapshot) && _secondStationPurchase.TryBuyStation(critical))
             {
                 return;
             }
@@ -510,7 +517,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 category is not (EnemyProductionCategory.Mining or EnemyProductionCategory.Level) &&
                 !(category == EnemyProductionCategory.Research && canResearchIncome) &&
                 !(category == EnemyProductionCategory.None && _decisionModel.IsLevelDue(snapshot)) &&
-                TryBuySecondStationLevel(secondLevelData, critical))
+                _secondStationPurchase.TryBuyLevel(secondLevelData, critical))
             {
                 return;
             }
@@ -599,7 +606,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (needsCaptureWings)
                 {
-                    TryBuyParallelInterceptor(shipCount, mandatoryCosts);
+                    _parallelInterceptor.TryBuy(shipCount, mandatoryCosts);
                 }
 
                 return;
@@ -645,7 +652,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             if (category == EnemyProductionCategory.Ship && (request is ShipUnitRequest || pickedByPlan))
             {
-                TryBuySurplusShip(moneyBefore, request.FactionData, pickedByPlan);
+                _surplus.TryBuy(moneyBefore, request.FactionData, pickedByPlan, _capacityBlocked);
             }
 
             if (category == EnemyProductionCategory.Mining && isMinerRebuy)
@@ -660,58 +667,8 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             if (needsCaptureWings)
             {
-                TryBuyParallelInterceptor(shipCount, mandatoryCosts);
+                _parallelInterceptor.TryBuy(shipCount, mandatoryCosts);
             }
-        }
-
-        /// <summary>
-        /// From level 2, once its price is paid and no mandatory satellite or mine waits. Never while the station is
-        /// critical (P7): that money buys defenders.
-        /// </summary>
-        private bool TryBuySecondStation(bool critical)
-        {
-            float now = BattleClock.CurrentElapsed;
-            if (critical || now < _nextStationPlacementCheck || !_factionModel.HasSecondStationLevel ||
-                _factionModel.AdditionalStationsBuilt != 0 || _productionAccess.ProductionHost != _owner.Id ||
-                !_productionAccess.HasHostBase || PriorityConstructionPending)
-            {
-                return false;
-            }
-
-            FactionData data = _factionModel.SecondStationData;
-            if (_economyModel.Money < data.Price ||
-                !_rules.CanReserve<SecondStationUnitRequest>(SecondStationUnitRequest.REQUEST_ID, data))
-            {
-                return false;
-            }
-
-            _nextStationPlacementCheck = now + STATION_PLACEMENT_RETRY_SECONDS;
-            if (!_enemyStructurePlacementService.TryGetSecondStationPosition(out _))
-            {
-                return false;
-            }
-
-            UnitRequest request = _requestFactory.ConstructSecondStationRequest(data);
-            _purchaseProcessor.Purchase(request);
-            EnemyAiTelemetry.RecordPurchase(_owner.Id, _owner.Faction, _stateProvider.CurrentState,
-                EnemyProductionCategory.SecondStation, false, request.Id, data.Price, _economyModel.Money,
-                critical, 0f, _stationPressure.EstimatedTimeToLossSeconds);
-            return true;
-        }
-
-        private bool TryBuySecondStationLevel(FactionData data, bool critical)
-        {
-            UnitRequest request = _requestFactory.ConstructSecondStationLevelRequest(data, _secondStation.CurrentLevel);
-            if (!_purchaseProcessor.CanQueue(request.Id, data.MaxCount))
-            {
-                return false;
-            }
-
-            _purchaseProcessor.Purchase(request);
-            EnemyAiTelemetry.RecordPurchase(_owner.Id, _owner.Faction, _stateProvider.CurrentState,
-                EnemyProductionCategory.SecondStationLevel, false, request.Id, data.Price, _economyModel.Money,
-                critical, 0f, _stationPressure.EstimatedTimeToLossSeconds);
-            return true;
         }
 
         private void NoteShipLosses(int shipCount)
@@ -722,235 +679,6 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             _lastShipCount = shipCount;
-        }
-
-        /// <summary>
-        /// While money stays at <see cref="SURPLUS_SHIP_FACTOR"/> times the price of the ship just bought, the best ship
-        /// that fits and is affordable with what is left is bought in the same cycle (W46). The 7 production pipelines
-        /// and one waiting build per type (W18) end the loop; so does a purchase that spends nothing. From level 2:
-        /// level-1 corvettes stay one at a time.
-        /// </summary>
-        /// <param name="byPlan">The first purchase filled a fleet plan job: the extra units fill the next short jobs.</param>
-        private void TryBuySurplusShip(float moneyBefore, FactionData bought, bool byPlan)
-        {
-            if (!_factionModel.HasSurplusShipLevel || _stationPressure.IsStationCritical)
-            {
-                return;
-            }
-
-            float money = moneyBefore;
-            float price = bought.Price;
-            while (money >= SURPLUS_SHIP_FACTOR * price && TrySelectSurplusUnit(byPlan, out UnitRequest request))
-            {
-                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "surplusShip",
-                    FormattableString.Invariant(
-                        $"unit={request.Id};cost={request.FactionData.Price};money={_economyModel.Money:F1};plan={byPlan}"));
-                _recorder.RecordExtraPurchase(request);
-                float beforePurchase = _economyModel.Money;
-                _purchaseProcessor.Purchase(request);
-                if (_economyModel.Money >= beforePurchase)
-                {
-                    return;
-                }
-
-                money = _economyModel.Money;
-                price = request.FactionData.Price;
-            }
-        }
-
-        /// <summary>A payable unit that fits now: the fleet plan's next pick, or the balance ship choice.</summary>
-        private bool TrySelectSurplusUnit(bool byPlan, out UnitRequest request)
-        {
-            request = null;
-            if (!byPlan)
-            {
-                if (!_ships.CanOrderAnyShip() || !_ships.TrySelectShip(_rules.CountReservedShips(), _capacityBlocked,
-                        out KeyValuePair<ShipType, FactionData> extra, requireAffordable: true))
-                {
-                    return false;
-                }
-
-                request = _requestFactory.ConstructUnitRequest(extra.Value, extra.Key);
-                return true;
-            }
-            int shipCount = _rules.CountReservedShips();
-            _plan.Evaluate();
-            if (!_plan.TrySelectPlanUnit(shipCount, _wings.HasSquadronRoom(shipCount), true,
-                    out UnitTypeId id, out FactionData data) || !_rules.FitsRemainingCapacity(data))
-            {
-                return false;
-            }
-
-            request = id.IsShip
-                ? _requestFactory.ConstructUnitRequest(data, id.ShipType)
-                : _requestFactory.ConstructUnitRequest(data, id.SquadronType);
-            return true;
-        }
-
-        /// <summary>
-        /// Mining has no visible place to go: one fighter is bought to scout the fog for build space.
-        /// The squadron commander flies a squadron to the scout target.
-        /// </summary>
-        private bool TryBuyScout(int shipCount, bool needsMining, bool canPlaceStructure)
-        {
-            if (!needsMining ||
-                canPlaceStructure ||
-                _rules.CountReservedSquadrons() > 0 ||
-                !_enemyStructurePlacementService.TryGetScoutTarget(out _) ||
-                !_wings.TrySelectSquadron(shipCount, out KeyValuePair<SquadronType, FactionData> scout, captureWing: true) ||
-                !_rules.IsAffordable(scout.Value))
-            {
-                return false;
-            }
-
-            UnitRequest request = _requestFactory.ConstructUnitRequest(scout.Value, scout.Key);
-            if (DiagnosticsSwitches.DetailedConsoleLogs)
-            {
-                Debug.Log(
-                $"[EnemyAI:Production] BattleTime={BattleClock.CurrentElapsed:F1}, Player={_owner.Id}:{_owner.Faction}, Category=Scout, Unit={request.Id}, " +
-                $"Cost={request.FactionData.Price}, Money={_economyModel.Money}");
-            }
-
-            _recorder.RecordExtraPurchase(request);
-            _purchaseProcessor.Purchase(request);
-            return true;
-        }
-
-        /// <summary>
-        /// From level 2 the patrol is a fighter or interceptor wing. When no wing can be spared, the cheapest one is
-        /// bought outside the wing cap; one order per <see cref="PATROL_WING_RETRY_SECONDS"/> while it builds.
-        /// </summary>
-        private bool TryBuyPatrolWing()
-        {
-            if (_stationPressure.HasPressure || !_squadrons.NeedsPatrolWing ||
-                BattleClock.CurrentElapsed < _patrolWingRetryAt)
-            {
-                return false;
-            }
-
-            if (!_wings.TrySelectPatrolWing(out KeyValuePair<SquadronType, FactionData> cheapest) ||
-                !_rules.IsAffordable(cheapest.Value))
-            {
-                return false;
-            }
-
-            _patrolWingRetryAt = BattleClock.CurrentElapsed + PATROL_WING_RETRY_SECONDS;
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "patrolWingPurchase",
-                $"unit={cheapest.Key};price={cheapest.Value.Price}");
-            UnitRequest request = _requestFactory.ConstructUnitRequest(cheapest.Value, cheapest.Key);
-            _recorder.RecordExtraPurchase(request);
-            _purchaseProcessor.Purchase(request);
-            return true;
-        }
-
-        /// <summary>
-        /// G5.4 (D3, no money transfer): a rich AI builds platforms behind a besieged allied station, a repair platform
-        /// first, then the best armed platform it can pay for. One platform at a time below the unit cap; not under own
-        /// station pressure.
-        /// </summary>
-        private bool TryBuyAllySiegePlatform()
-        {
-            // The own besieged station takes siege platforms too, from any money that pays one (user battle
-            // 2026-12-06 12:57: the Rebel station fell with no platform; 7k of 600k went to defense).
-            if (PriorityConstructionPending || _purchaseProcessor.HasPlatformInProgress && !_capacityBlocked)
-            {
-                return false;
-            }
-
-            if (!_structures.TrySelectAllySiegePlatform(_stationPressure.HasPressure,
-                    out KeyValuePair<DefendPlatformType, FactionData> choice))
-            {
-                return false;
-            }
-
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "allySiegePlatform",
-                FormattableString.Invariant($"unit={choice.Key};price={choice.Value.Price};money={_economyModel.Money:F1}"));
-            UnitRequest request = _requestFactory.ConstructUnitRequest(choice.Value, choice.Key);
-            _recorder.RecordExtraPurchase(request);
-            _purchaseProcessor.PurchaseAllySiegePlatform(request);
-            return true;
-        }
-
-        /// <summary>
-        /// A hero waits while the fleet plan saves for a ship: it is bought only when the money left still pays for that
-        /// ship (battle 20261206_193905: Vader took the Victory II savings).
-        /// </summary>
-        private bool LeavesPlanSaving(float heroPrice) => _economyModel.Money - heroPrice >= _plan.SavedPickPrice;
-
-        /// <summary>
-        /// G8 (2026-11-30): every available hero wing is bought once the money pays for it and rebought after its loss,
-        /// outside the wing cap and the strikecraft-specialist skip of counter picks (heroes were never bought). Not
-        /// before the minimum fleet and not while the station is critical or a priority build waits.
-        /// </summary>
-        private bool TryBuyHeroWing(int shipCount)
-        {
-            if (_stationPressure.IsStationCritical || PriorityConstructionPending ||
-                _decisionModel.NeedsMinimumFleet(shipCount))
-            {
-                return false;
-            }
-
-            if (!_wings.TrySelectHeroWing(out KeyValuePair<SquadronType, FactionData> option) ||
-                !LeavesPlanSaving(option.Value.Price))
-            {
-                return false;
-            }
-
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "heroPurchase",
-                FormattableString.Invariant($"unit={option.Key};price={option.Value.Price};money={_economyModel.Money:F1}"));
-            UnitRequest request = _requestFactory.ConstructUnitRequest(option.Value, option.Key);
-            _recorder.RecordExtraPurchase(request);
-            _purchaseProcessor.Purchase(request);
-            return true;
-        }
-
-        /// <summary>
-        /// D7 (user 2026-12-01): every available hero ship is bought once the money pays for it and rebought after its
-        /// loss, outside the fleet plan, under the hero wing guards; it must fit the free capacity and be able to land.
-        /// </summary>
-        private bool TryBuyHeroShip(int shipCount)
-        {
-            if (_stationPressure.IsStationCritical || PriorityConstructionPending ||
-                _decisionModel.NeedsMinimumFleet(shipCount))
-            {
-                return false;
-            }
-
-            if (!_ships.TrySelectHeroShip(out KeyValuePair<ShipType, FactionData> option) ||
-                !LeavesPlanSaving(option.Value.Price))
-            {
-                return false;
-            }
-
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "heroShipPurchase",
-                FormattableString.Invariant($"unit={option.Key};price={option.Value.Price};money={_economyModel.Money:F1}"));
-            UnitRequest request = _requestFactory.ConstructUnitRequest(option.Value, option.Key);
-            _recorder.RecordExtraPurchase(request);
-            _purchaseProcessor.Purchase(request);
-            return true;
-        }
-
-        /// <summary>
-        /// While capture wings are missing, one interceptor wing builds beside them on its own pipeline when the money
-        /// left after the mandatory bill (<paramref name="mandatoryCosts"/>) pays for it. Nothing is added while a
-        /// satellite or mine on a captured site waits.
-        /// </summary>
-        private void TryBuyParallelInterceptor(int shipCount, float mandatoryCosts)
-        {
-            if (PriorityConstructionPending || _stationPressure.IsStationCritical || !_wings.HasSquadronRoom(shipCount) ||
-                !_wings.TrySelectCheapestWing(ShipClass.Interceptor, out KeyValuePair<SquadronType, FactionData> interceptor) ||
-                _purchaseProcessor.GetQueueRemainingTime(interceptor.Key.ToString()) > 0f ||
-                _economyModel.Money - mandatoryCosts < interceptor.Value.Price)
-            {
-                return;
-            }
-
-            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "parallelInterceptor",
-                FormattableString.Invariant(
-                    $"unit={interceptor.Key};cost={interceptor.Value.Price};money={_economyModel.Money:F1};mandatory={mandatoryCosts:F1}"));
-            UnitRequest request = _requestFactory.ConstructUnitRequest(interceptor.Value, interceptor.Key);
-            _recorder.RecordExtraPurchase(request);
-            _purchaseProcessor.Purchase(request);
         }
     }
 }
