@@ -153,6 +153,8 @@ namespace EmpireAtWar.Tests.Editor
         public void TurtleAndLastStand_DropTheRequestAndKeepTheirOwnStates(bool turtle, bool lastStand)
         {
             Scene scene = CreateScene();
+            // As in EnemyShipTaskGroupPlanner: the main force is the reserve, and a last stand gathers at its point.
+            scene.ActAsReserve(lastStand ? HOME : (Vector3?)null);
 
             scene.Evaluate(0f, attackerHull: 0f, new EnemyGroupRole(turtle, lastStand));
 
@@ -232,6 +234,12 @@ namespace EmpireAtWar.Tests.Editor
                 _world.Initialize();
                 disposals.Add(_world.LateDispose);
                 disposals.Add(navigation.Dispose);
+            }
+
+            public void ActAsReserve(Vector3? lastStandPoint)
+            {
+                _builder.IsReserve = true;
+                _builder.LastStandPoint = lastStandPoint;
             }
 
             /// <summary>A hostile ship at <paramref name="position"/>; the owner's team sees it every cycle.</summary>
