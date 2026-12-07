@@ -29,16 +29,18 @@ created: 2026-12-07
 - Team requests: P3 step 4 nearby armada answered only when beaten (13 flips 2026-12-06 14:12); L8 siege order counts only within radar of the station (flagged 250 s early).
 - Deployment: D2 ally rear rings; D3 drop point; W38 capital relay landing; W56 body-only capital, refund after `DEPLOYMENT_EMERGENCY_SECONDS`; W68 planned wave; user 2026-12-07 flank landing behind a sieging armada.
 
-## TODO: proposed splits (need user OK)
-1. `EnemyStrategicContextBuilder` (2,126 lines, ~95 methods): god object.
-   - Callers use owned planners directly instead of ~19 one-line forwards (`SelectArmadaResponse`, `SelectAllyZoneStrike`, … → `EnemyTeamRequestPlanner`).
-   - Pool-zone queries (`CollectPoolZones` … `GetIdleGatherPoint`) → `EnemyPoolZoneQueries`.
-   - Base threat (`BuildBaseThreat`, `AddTeamAssetThreats`, `RevealStationAttackers`, `CanThreatenStation`) → `EnemyBaseThreatBuilder`.
-   - Strike targets (`FindStrikeTarget`, `TryFindStrikeFallbackPoint`, repair checks) → `EnemyStrikeSituation`.
-2. Per-cycle inputs set as properties before `Build` (`Group.GroupId`, `CommittedBody`, `AssaultUnderWay`, `StrikeCycleShips`, `IsReserve`) → one input value passed to `Build` (state vs behaviour mix).
-3. `EnemyDeploymentService` (1,023 lines): landing choice (`ChooseLanding`, `TryFindShipSpawnPosition`, `TryForwardSpawn`, `TryFlankWave`, anchors, flank/defense wave state) → `EnemyShipLandingPicker`; needs a composition change.
-4. `EnemyShipTaskGroupPlanner` (1,178 lines): zone allocation + turtle/last stand + gather point + siege watch → `EnemyGatherPointPicker`, `EnemySiegeWatch`.
-5. `EnemyShipTaskGroup`: planner writes `IsMainForce`, `Turtle`, `LastStand` as public setters → one role value per cycle.
+## Splits (user approved 2026-12-07, done)
+- [x] `f64a8d463` Context builder: 32 forwarding methods removed; callers use `PoolZones`, `TeamRequests`, `Capture`, `StrikeSituation` (pool-zone and strike search were already their own classes).
+- [x] `71c28129d` + `9c93d749e` Base threat → `EnemyBaseThreatBuilder` (one per group builder); tests call `builder.BaseThreat.Build` instead of reflection.
+- [x] `f202cc600` Per-cycle inputs → `EnemyGroupCycleInput` passed to `Build` (`IsReserve`, `AssignedZoneId`, `MainBodyPoint` stay: set once per group or by the planner).
+- [x] `a9b2ef9f9` Landing search → `EnemyShipLandingPicker`, built inside `EnemyDeploymentService` (no composition change needed).
+- [x] `29ecd7179` Planner → `EnemySiegeWatch` (stall clocks, `STALLED_SIEGE_SECONDS`, `STALL_NO_FLIP_SECONDS`) + `EnemyGatherPointPicker`.
+- [x] `7e4f6a70f` `IsMainForce` set once in the constructor; turtle/last stand → `EnemyGroupRole` passed to `Evaluate` (`planner.GetRole(group)`).
+- Sizes after: context builder 2,126 → ~1,750 lines; deployment service 1,023 → 748; planner 1,178 → ~1,060.
+
+## TODO
+- User: run `EnemyAi` tests; play one AI battle (behaviour should be unchanged).
+- Remaining size: `EnemyStrategicContextBuilder.Build` (~500 lines) is the next split candidate.
 
 ## Verification
 - Every step: `unity recompile --json` 0 errors.

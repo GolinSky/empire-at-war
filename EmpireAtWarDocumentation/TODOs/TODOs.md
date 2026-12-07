@@ -298,7 +298,8 @@
 
 - [ ] **Enemy AI code cleanup (user review 2026-12-07)** → [[TODOs/Refactoring/Enemy_AI_Code_Cleanup|Enemy AI Code Cleanup]]
   - 2026-12-07: 8 commits (request chain fix, group id, braces, alias, decision model, team requests, deployment). Comment removal skipped.
-  - Next: user OK on 5 proposed splits; `EnemyAi` tests not run.
+  - 2026-12-07: 5 approved splits done (context builder forwards + base threat, cycle input, landing picker, siege watch + gather picker, group role).
+  - Next: `EnemyAi` tests not run; in-game check by user.
 
 ### Tooling
 
