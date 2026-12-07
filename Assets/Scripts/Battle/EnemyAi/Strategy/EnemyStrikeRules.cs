@@ -4,6 +4,7 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Structures;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using UnityEngine;
@@ -51,7 +52,41 @@ namespace EmpireAtWar.Battle.EnemyAi
             int held = 0;
             for (int i = 0; i < count; i++)
                 if (focusFire.Holds(context.Receivers[ships[i]], target)) held++;
-            return Math.Min(scaled, held + free);
+            // User 2026-12-07: never the whole fleet on one ship: only as many as kill it in KILL_SECONDS, nearest
+            // first, within the caps; the rest attack-move on and take the next targets.
+            return Math.Max(1, Math.Min(Math.Min(scaled, held + free), ShipsToKill(context, target, ships, count)));
+        }
+
+        /// <summary>Seconds in which a target's attackers should kill it; more attackers than that only overkill.</summary>
+        public const float KILL_SECONDS = 25f;
+        private static readonly ForceComposition _killForce = new ForceComposition();
+        private static readonly List<IShipEntity> _byDistance = new List<IShipEntity>();
+
+        /// <summary>
+        /// The number of <paramref name="ships"/> (the first <paramref name="count"/>), nearest the target first,
+        /// whose summed damage kills it within <see cref="KILL_SECONDS"/>; <paramref name="count"/> when even all of
+        /// them need longer.
+        /// </summary>
+        internal static int ShipsToKill(EnemyStrategicContext context, GameEntity target, IReadOnlyList<IShipEntity> ships,
+            int count)
+        {
+            if (!target.TryGetFacade(out IEntityTransformFacade transform) ||
+                !target.TryGetFacade(out IHealthObserverFacade healthFacade)) return count;
+            Vector3 position = transform.Transform.position;
+            IHealthModelObserver health = healthFacade.Health;
+            _byDistance.Clear();
+            for (int i = 0; i < count; i++) _byDistance.Add(ships[i]);
+            _byDistance.Sort((first, second) => EnemyZoneGeometry.PlanarDistanceSquared(first.WorldPosition, position)
+                .CompareTo(EnemyZoneGeometry.PlanarDistanceSquared(second.WorldPosition, position)));
+            _killForce.Clear();
+            for (int i = 0; i < _byDistance.Count; i++)
+            {
+                if (!context.ShipForces.TryGetValue(_byDistance[i], out ForceComposition force)) continue;
+                _killForce.Add(force);
+                if (CombatMatchup.TimeToDestroyTarget(_killForce, health.ShipClass, health.Hull, health.Shields, null) <=
+                    KILL_SECONDS) return i + 1;
+            }
+            return count;
         }
 
         /// <summary>

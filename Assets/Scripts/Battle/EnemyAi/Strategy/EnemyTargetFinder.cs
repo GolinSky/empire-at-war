@@ -43,6 +43,18 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly IEntityLocator _entityLocator;
         private readonly EnemyGroupForces _group;
         private readonly EnemyRouteSafety _routeSafety;
+        private readonly ForceCompositionBuilder _forceBuilder;
+        /// <summary>A hostile ship at or below this share of its full hull + shields counts as damaged.</summary>
+        private const float DAMAGED_SHARE = 0.6f;
+        /// <summary>How much a damaged ship's missing durability raises its priority while finishing.</summary>
+        private const float FINISH_WEIGHT = 3f;
+        private const float MIN_DPS_RATIO = 0.25f;
+        private const float MAX_DPS_RATIO = 4f;
+        // Per FindLocalThreat call: mean damage of the local hostile ships against the group's main class, and
+        // whether one of them is damaged (then finishing damaged ships goes first).
+        private float _localMeanDps;
+        private bool _localFinishing;
+        private ShipClass _localOwnClass;
         private readonly EnemyTargetCommitment _huntCommitment = new EnemyTargetCommitment();
         private readonly EnemyTargetCommitment _raidCommitment = new EnemyTargetCommitment();
         private readonly EnemyTargetCommitment _lastStandCommitment = new EnemyTargetCommitment();
@@ -55,8 +67,9 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         public EnemyTargetFinder(PlayerSlot owner, IPlayerRoster playerRoster, AiWorldSnapshot worldSnapshot,
             TeamAiPicture teamPicture, HostileIntelModel intel, IVisionService vision, IEntityLocator entityLocator,
-            EnemyGroupForces group, EnemyRouteSafety routeSafety)
+            EnemyGroupForces group, EnemyRouteSafety routeSafety, ForceCompositionBuilder forceBuilder)
         {
+            _forceBuilder = forceBuilder;
             _owner = owner;
             _playerRoster = playerRoster;
             _worldSnapshot = worldSnapshot;
@@ -97,6 +110,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             // Telemetry: why the previous pick was not kept (domain=local rows).
             string previousDrop = LocalThreat == null ? "none" : "removed";
             bool insideHostileBase = IsNearHostileBase(origin);
+            PrepareLocalPriority(origin, now);
             foreach (HostileSighting sighting in _intel.Sightings)
             {
                 Vector3 position = ToVector(sighting.Position);
@@ -109,8 +123,14 @@ namespace EmpireAtWar.Battle.EnemyAi
                 Vector3 offset = position - origin;
                 offset.y = 0f;
                 float distance = offset.sqrMagnitude;
-                float score = GetTargetScore(origin, ToVector(sighting.Position));
                 bool isShip = sighting.UnitTypeId.IsShip;
+                float score = GetTargetScore(origin, ToVector(sighting.Position));
+                // User 2026-12-07: ships are picked by priority as well as distance (see GetLocalPriority).
+                if (isShip)
+                {
+                    float priority = GetLocalPriority(sighting);
+                    score /= priority * priority;
+                }
                 if (!_entityLocator.TryGetEntity(sighting.EntityId, out GameEntity entity) ||
                     entity.Status.IsDestroyed || !entity.Status.HasUnits || entity.IsCloaked() ||
                     !_vision.IsVisible(_owner.Id, entity))
@@ -570,6 +590,64 @@ namespace EmpireAtWar.Battle.EnemyAi
         private float GetTargetScore(Vector3 origin, Vector3 position)
         {
             return (position - origin).sqrMagnitude * (1f + _group.IonRiskWeight * _routeSafety.GetIonRisk(position));
+        }
+
+        /// <summary>
+        /// Reads the local hostile ships once per pick: the group's main class (most hull), the hostiles' mean damage
+        /// against it, and whether one of them is damaged (<see cref="DAMAGED_SHARE"/>).
+        /// </summary>
+        private void PrepareLocalPriority(Vector3 origin, float now)
+        {
+            _localOwnClass = ShipClass.Capital;
+            float bestHull = 0f;
+            foreach (ShipClass shipClass in ForceComposition.Classes)
+            {
+                float hull = _group.LocalOwnForce.Hull(shipClass);
+                if (hull <= bestHull) continue;
+                bestHull = hull;
+                _localOwnClass = shipClass;
+            }
+            float dpsSum = 0f;
+            int ships = 0;
+            _localFinishing = false;
+            foreach (HostileSighting sighting in _intel.Sightings)
+            {
+                if (!sighting.UnitTypeId.IsShip || !_playerRoster.IsHostile(_owner.Id, sighting.Owner) ||
+                    _intel.GetConfidence(sighting, now) <= 0f ||
+                    EnemyZoneGeometry.PlanarDistance(origin, ToVector(sighting.Position)) > LOCAL_ENGAGEMENT_RADIUS) continue;
+                UnitCombatProfile profile = _forceBuilder.GetProfile(sighting.UnitTypeId);
+                dpsSum += GetDps(profile, sighting);
+                ships++;
+                _localFinishing |= GetDurabilityShare(profile, sighting) <= DAMAGED_SHARE;
+            }
+            _localMeanDps = ships > 0 ? dpsSum / ships : 0f;
+        }
+
+        /// <summary>
+        /// User 2026-12-07. When a local hostile ship is damaged, the more it lacks the higher it ranks (finish it),
+        /// softened by its damage. When the fleets have just met, the ships dealing the most damage (anchors, line,
+        /// artillery) rank first. 1 = average; distance still counts (the score is divided by the square).
+        /// </summary>
+        private float GetLocalPriority(HostileSighting sighting)
+        {
+            UnitCombatProfile profile = _forceBuilder.GetProfile(sighting.UnitTypeId);
+            float dpsRatio = _localMeanDps > 0f
+                ? Mathf.Clamp(GetDps(profile, sighting) / _localMeanDps, MIN_DPS_RATIO, MAX_DPS_RATIO)
+                : 1f;
+            if (!_localFinishing) return dpsRatio;
+            float share = GetDurabilityShare(profile, sighting);
+            float finish = share <= DAMAGED_SHARE ? 1f + FINISH_WEIGHT * (1f - share) : 1f;
+            return finish * Mathf.Sqrt(dpsRatio);
+        }
+
+        private float GetDps(UnitCombatProfile profile, HostileSighting sighting) =>
+            (profile.HullDps(_localOwnClass) + profile.ShieldDps(_localOwnClass) + profile.PiercingDps(_localOwnClass)) *
+            sighting.OffenseScale;
+
+        private static float GetDurabilityShare(UnitCombatProfile profile, HostileSighting sighting)
+        {
+            float full = profile.Hull + profile.Shields;
+            return full > 0f ? Mathf.Clamp01((sighting.Hull + sighting.Shields) / full) : 1f;
         }
 
         private static float ShieldShare(HostileSighting sighting)

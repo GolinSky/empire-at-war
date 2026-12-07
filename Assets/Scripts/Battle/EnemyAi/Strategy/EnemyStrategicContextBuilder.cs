@@ -274,7 +274,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _routeSafety = new EnemyRouteSafety(owner, playerRoster, worldSnapshot, zones, _teamPicture, vision, navigation,
                 hazards, _zoneObjectives, stationPressure, recovery, _intel, entityLocator, _group);
             _targets = new EnemyTargetFinder(owner, playerRoster, worldSnapshot, _teamPicture, _intel, vision, entityLocator,
-                _group, _routeSafety);
+                _group, _routeSafety, forceBuilder);
             _capture = new EnemyCapturePlanner(owner, playerRoster, worldSnapshot, zones, _teamPicture, captureSources,
                 AlliedMarkers, _intel, vision, entityLocator, _zoneObjectives, _group, _routeSafety, _targets);
             _fleet = new EnemyFleetSituation();
@@ -323,7 +323,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _routeSafety = new EnemyRouteSafety(_owner, _playerRoster, _worldSnapshot, _zones, _teamPicture, _vision,
                 _navigation, _hazards, _zoneObjectives, _stationPressure, _recovery, _intel, _entityLocator, _group);
             _targets = new EnemyTargetFinder(_owner, _playerRoster, _worldSnapshot, _teamPicture, _intel, _vision,
-                _entityLocator, _group, _routeSafety);
+                _entityLocator, _group, _routeSafety, _forceBuilder);
             _capture = new EnemyCapturePlanner(_owner, _playerRoster, _worldSnapshot, _zones, _teamPicture, _captureSources,
                 AlliedMarkers, _intel, _vision, _entityLocator, _zoneObjectives, _group, _routeSafety, _targets);
             _fleet = source._fleet;
