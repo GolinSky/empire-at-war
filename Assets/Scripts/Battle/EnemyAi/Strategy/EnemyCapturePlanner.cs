@@ -39,8 +39,6 @@ namespace EmpireAtWar.Battle.EnemyAi
         private const float MINE_CAPTURE_VALUE = 300f;
         /// <summary>Zone-choice bonus (travel-distance units) of a site a hostile player holds.</summary>
         private const float HOSTILE_ZONE_BONUS = 2000f;
-        /// <summary>A hostile site this close to a hostile station is its home: no <see cref="HOSTILE_ZONE_BONUS"/>.</summary>
-        private const float HOSTILE_HOME_RADIUS = 1500f;
         /// <summary>Hostile satellites come before the relay: order inside a hostile zone is satellites → relay → pads.</summary>
         private const float HOSTILE_SATELLITE_FIRST_BONUS = 2000f;
         /// <summary>A hostile repair satellite that heals other hostile structures falls before them.</summary>
@@ -223,7 +221,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 // lost every time to nearer zones (travel 150–220 s against 100 s). Hostile income is a target: an
                 // enemy-held site gets HOSTILE_ZONE_BONUS in the zone choice; the evaluator still decides if it is won.
                 // Battle 20261207_171735: the bonus also sent 5–8 ships at a hostile AI's home relay (11 platforms) again
-                // and again. Sites beside a hostile base keep their plain priority.
+                // and again. Sites in a hostile home relay zone keep their plain priority.
                 bool hostileSite = !candidate.Owner.IsNone && _playerRoster.IsHostile(_owner.Id, candidate.Owner) &&
                                    !IsInHostileHome(candidate.Position);
                 _zonePriorities.Add(hostileSite ? priority + HOSTILE_ZONE_BONUS : priority);
@@ -402,12 +400,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
 
-        /// <summary>Within <see cref="HOSTILE_HOME_RADIUS"/> of a hostile station: its home relay and home sites.</summary>
+        /// <summary>Inside a hostile player's home relay zone (not the center, not capturable).</summary>
         private bool IsInHostileHome(Vector3 position)
         {
-            foreach (AiWorldSnapshot.Entry station in _worldSnapshot.Bases)
-                if (_playerRoster.IsHostile(_owner.Id, station.Owner) &&
-                    EnemyZoneGeometry.PlanarDistance(station.Position, position) <= HOSTILE_HOME_RADIUS) return true;
+            foreach (ReinforcementZone zone in _zones.Zones)
+                if (!zone.IsMain && !zone.IsCapturable && !zone.Owner.IsNone &&
+                    _playerRoster.IsHostile(_owner.Id, zone.Owner) && EnemyZoneGeometry.IsInZone(zone, position))
+                    return true;
             return false;
         }
 

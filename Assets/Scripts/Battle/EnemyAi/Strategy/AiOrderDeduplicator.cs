@@ -51,7 +51,6 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly List<IEntity> _receivers = new List<IEntity>();
         private readonly List<Vector3> _destinations = new List<Vector3>();
         private readonly List<IEntity> _retreatReceivers = new List<IEntity>();
-        private readonly Dictionary<IEntity, float> _retreatSentAt = new Dictionary<IEntity, float>();
         private readonly HashSet<IEntity> _kept = new HashSet<IEntity>();
         private readonly Dictionary<IEntity, (UnitOrderType Type, IEntity Target, float At)> _dwell =
             new Dictionary<IEntity, (UnitOrderType, IEntity, float)>();
@@ -164,19 +163,20 @@ namespace EmpireAtWar.Battle.EnemyAi
         public void IssueRetreat(IReadOnlyList<IEntity> receivers, Vector3 point)
         {
             // Battle 20261207_171735: a moving retreat point re-sent the retreat within 2 s 59 times and turned the
-            // ships each time. A running retreat takes a new point at most every REPOINT_SECONDS.
+            // ships each time. A running retreat keeps its point while the new one is the same retreat: inside the
+            // share of the ship's remaining way that a running move keeps (IsSameRunningPoint).
             float now = _clock();
             _retreatReceivers.Clear();
             foreach (IEntity receiver in receivers)
             {
-                if (_retreatSentAt.TryGetValue(receiver, out float sentAt) && now - sentAt < REPOINT_SECONDS &&
+                if (_issued.TryGetValue(receiver, out var last) && last.Type == UnitOrderType.Retreat &&
                     receiver.TryGetFacade(out IUnitOrderObserverFacade orders) &&
-                    orders.CurrentOrder == UnitOrderType.Retreat) continue;
+                    orders.CurrentOrder == UnitOrderType.Retreat && IsSameRunningPoint(receiver, last.Point, point)) continue;
                 _retreatReceivers.Add(receiver);
-                _retreatSentAt[receiver] = now;
             }
             if (_retreatReceivers.Count == 0) return;
             Forget(_retreatReceivers);
+            foreach (IEntity receiver in _retreatReceivers) _issued[receiver] = (UnitOrderType.Retreat, null, point, now);
             StartDwell(_retreatReceivers, UnitOrderType.Retreat);
             PassedOrders += _retreatReceivers.Count;
             using (Tag()) _orders.IssueRetreat(_retreatReceivers.ToArray(), point);
@@ -353,6 +353,22 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <param name="comparePoint">An attack also compares its formation offset (X6).</param>
+/// <summary>
+        /// <paramref name="next"/> is the same goal as the running <paramref name="last"/>: within
+        /// <see cref="RUNNING_POINT_SHARE"/> of the ship's remaining way to it (at least <see cref="SAME_POINT_DISTANCE"/>).
+        /// </summary>
+        private static bool IsSameRunningPoint(IEntity receiver, Vector3 last, Vector3 next)
+        {
+            float tolerance = SAME_POINT_DISTANCE;
+            if (receiver.TryGetFacade(out IEntityTransformFacade transform))
+            {
+                Vector3 position = transform.Transform.position;
+                tolerance = Mathf.Max(tolerance,
+                    new Vector2(last.x - position.x, last.z - position.z).magnitude * RUNNING_POINT_SHARE);
+            }
+            return new Vector2(last.x - next.x, last.z - next.z).sqrMagnitude <= tolerance * tolerance;
+        }
+
         private bool IsRepeat(IEntity receiver, UnitOrderType type, IEntity target, Vector3 point, float now,
             bool comparePoint = false)
         {

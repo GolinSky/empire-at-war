@@ -396,17 +396,15 @@ namespace EmpireAtWar.Tests.Editor
 
         // Battle 20261207_171735: a moving retreat point re-sent the retreat within 2 s and turned the ships each time.
         [Test]
-        public void RunningRetreat_NewPointWaitsForTheRepointTime()
+        public void RunningRetreat_KeepsItsPointUntilTheNewOneIsAnotherGoal()
         {
             var orders = new RecordingOrders();
-            float now = 0f;
-            var filter = new AiOrderDeduplicator(orders, () => now);
+            var filter = new AiOrderDeduplicator(orders, () => 0f);
             var ship = new OrderedEntity(UnitOrderType.Retreat);
 
             filter.IssueRetreat(new IEntity[] { ship }, new Vector3(500f, 0f, 0f));
-            now = AiOrderDeduplicator.REPOINT_SECONDS - 1f;
-            filter.IssueRetreat(new IEntity[] { ship }, new Vector3(-500f, 0f, 0f));
-            now = AiOrderDeduplicator.REPOINT_SECONDS + 1f;
+            filter.IssueRetreat(new IEntity[] { ship },
+                new Vector3(500f + AiOrderDeduplicator.SAME_POINT_DISTANCE * 0.5f, 0f, 0f));
             filter.IssueRetreat(new IEntity[] { ship }, new Vector3(-500f, 0f, 0f));
 
             Assert.That(orders.Issued, Is.EqualTo(new[] { "Retreat:1", "Retreat:1" }));

@@ -125,6 +125,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             _focusCandidates.Clear();
             foreach (HostileSighting sighting in _intel.Sightings)
             {
+                // User 2026-12-07 (battle 20261207_171735): squadrons and heroes are never the group's target. 121 of
+                // 297 Rebel local switches went to squadrons (23 to Boba Fett): every non-escort ship attack-moved after
+                // a fast wing and turned with it. Anti-strikecraft escorts and wings deal with squadrons on their own.
+                if (sighting.UnitTypeId.IsSquadron) continue;
                 Vector3 position = ToVector(sighting.Position);
                 bool isPrevious = LocalThreat != null && sighting.EntityId == LocalThreat.Id;
                 if (!insideHostileBase && IsNearHostileBase(position))

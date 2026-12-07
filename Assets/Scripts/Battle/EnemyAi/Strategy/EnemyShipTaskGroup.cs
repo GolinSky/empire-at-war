@@ -21,9 +21,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         private int _executedShipCount = -1;
         private readonly bool _unbuiltMinesOnly;
         private float _nextDropRequestAt = float.NegativeInfinity;
-        /// <summary>A team request dropped for a pull-back or a lost fight is not taken up again for this long.</summary>
-        internal const float REQUEST_PULLBACK_PAUSE_SECONDS = 20f;
-        private float _requestPausedUntil = float.NegativeInfinity;
+        /// <summary>
+        /// A team request was dropped for a pull-back or a lost fight; it is taken up again once the group reached its
+        /// retreat point or its local fight is over.
+        /// </summary>
+        private bool _requestPaused;
         private float _nextOrderReportAt = float.NegativeInfinity;
         private int _reportedOrders;
         // The team request answered last cycle (shipLost telemetry): none, allyDefense, intercept or hold.
@@ -132,9 +134,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 allyDefense = false;
             }
             // Battle 20261207_171735: a group defending its ally's station flipped Hold ↔ RetreatValue every 1–20 s
-            // (9 flips in 40 s), turning every ship each time. After a pull-back the request waits
-            // REQUEST_PULLBACK_PAUSE_SECONDS before it is taken up again.
-            if (request != null && request.Type != TacticalMarkerType.Retreat && now < _requestPausedUntil)
+            // (9 flips in 40 s), turning every ship each time. After a pull-back the request waits until the group
+            // reached its retreat point or its local fight is over.
+            if (_requestPaused && (Context.Snapshot.HasReachedRetreatPoint || !Context.Snapshot.HasLocalThreat))
+                _requestPaused = false;
+            if (request != null && request.Type != TacticalMarkerType.Retreat && _requestPaused)
             {
                 Context.AssaultGate += ";requestDeferred=pullBackPause";
                 request = null;
@@ -148,7 +152,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 IsPullingBack(next.State, DecisionModel.Bypass))
             {
                 Context.AssaultGate += ";requestDeferred=pullBack";
-                _requestPausedUntil = now + REQUEST_PULLBACK_PAUSE_SECONDS;
+                _requestPaused = true;
                 request = null;
                 requestReason = null;
                 requestTarget = null;
@@ -161,7 +165,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 Context.Snapshot.HasLocalThreat && EnemyStrategicDecisionModel.IsCaptureFightLost(Context.Snapshot.LocalRaw))
             {
                 Context.AssaultGate += ";requestDeferred=lostFight";
-                _requestPausedUntil = now + REQUEST_PULLBACK_PAUSE_SECONDS;
+                _requestPaused = true;
                 request = null;
                 requestReason = null;
                 requestTarget = null;
