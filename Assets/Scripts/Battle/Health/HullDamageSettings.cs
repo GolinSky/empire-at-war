@@ -32,7 +32,7 @@ namespace EmpireAtWar.Battle.Health
 
         [Header("Soot")]
         [SerializeField] private Color sootColor = new Color(0.015f, 0.013f, 0.012f, 1f);
-        [Tooltip("Middle-band opacity: each mark picks one between these two; most stay near the lowest. The centre is always fully opaque.")]
+        [Tooltip("Middle-band opacity: each mark picks one between these two; most stay near the lowest. The center is always fully opaque.")]
         [FormerlySerializedAs("sootOpacity")]
         [SerializeField, Range(0f, 1f)] private float sootOpacityMin = 0.7f;
         [SerializeField, Range(0f, 1f)] private float sootOpacityMax = 1f;
@@ -42,7 +42,7 @@ namespace EmpireAtWar.Battle.Health
         [Header("Burnt Paint")]
         [Tooltip("Burnt patch radius as a share of the mark radius.")]
         [SerializeField, Range(0f, 1f)] private float emberLength = 0.45f;
-        [Tooltip("How far a patch centre may sit from its mark's centre, as a share of the mark radius.")]
+        [Tooltip("How far a patch center may sit from its mark's center, as a share of the mark radius.")]
         [SerializeField, Range(0f, 0.6f)] private float burntOffset = 0.35f;
         [Tooltip("How sunken a patch looks: normal tilt on its wall. 0 = flat.")]
         [SerializeField, Range(0f, 2f)] private float burntDepth = 0.6f;

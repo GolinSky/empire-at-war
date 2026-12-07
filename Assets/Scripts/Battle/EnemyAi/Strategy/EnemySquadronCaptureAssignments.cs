@@ -114,10 +114,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         public void AddMiningSpot(Vector3 spot, float radius) => _spots[spot] = radius;
 
         /// <summary>The zone holds at least one target, free or contested.</summary>
-        public bool HasTargetIn(Vector3 centre, float reach)
+        public bool HasTargetIn(Vector3 center, float reach)
         {
             foreach (Vector3 target in _targets.Keys)
-                if (EnemyZoneGeometry.PlanarDistanceSquared(target, centre) <= reach * reach) return true;
+                if (EnemyZoneGeometry.PlanarDistanceSquared(target, center) <= reach * reach) return true;
             return false;
         }
 
@@ -181,14 +181,14 @@ namespace EmpireAtWar.Battle.EnemyAi
                     _lowPriority.Add(target);
         }
 
-        public void PrioritizeArea(Vector3 centre, float radius)
+        public void PrioritizeArea(Vector3 center, float radius)
         {
             Vector3 bestPoint = default;
             float bestDistance = float.PositiveInfinity;
             bool bestIsPad = false;
             foreach (Vector3 target in _targets.Keys)
             {
-                float distance = (target - centre).sqrMagnitude;
+                float distance = (target - center).sqrMagnitude;
                 if (distance > radius * radius || _openingTargets.Contains(target)) continue;
                 if (distance < 0.01f)
                 {
@@ -227,24 +227,24 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// splits in half over the two best spots. An uncontested spot is held from inside its circle; a contested
         /// one is fought for when the wings at least match its defenders, else the next spot is tried. With no spot
         /// left the wings take the remaining site nearest home (free first, else they fight for it) and, with nothing
-        /// left at all, hold the zone centre. A group is never left idle.
+        /// left at all, hold the zone center. A group is never left idle.
         /// A spreading group (group A) splits into parts of at least <see cref="MIN_SPOT_WINGS"/> wings, one per
         /// mining spot with work; a part that wins no spot joins the next part. It never parks on a contested site it
-        /// cannot win: with no free site left it holds the zone centre.
+        /// cannot win: with no free site left it holds the zone center.
         /// </summary>
         /// <param name="addWing">Adds a wing at its current strength to a force, to rate a contested spot.</param>
-        public void AssignInZone(IReadOnlyList<ISquadronFacade> wings, Vector3 centre, float reach, Vector3 home,
+        public void AssignInZone(IReadOnlyList<ISquadronFacade> wings, Vector3 center, float reach, Vector3 home,
             Action<ISquadronFacade, ForceComposition> addWing, bool spread = false)
         {
             if (wings.Count == 0) return;
             _zoneHome = home;
             _zoneSpots.Clear();
             foreach (Vector3 spot in _spots.Keys)
-                if (EnemyZoneGeometry.PlanarDistanceSquared(spot, centre) <= reach * reach && HasWorkAt(spot)) _zoneSpots.Add(spot);
+                if (EnemyZoneGeometry.PlanarDistanceSquared(spot, center) <= reach * reach && HasWorkAt(spot)) _zoneSpots.Add(spot);
             _zoneSpots.Sort(_compareByHome);
             _zoneSites.Clear();
             foreach (Vector3 target in _targets.Keys)
-                if (EnemyZoneGeometry.PlanarDistanceSquared(target, centre) <= reach * reach) _zoneSites.Add(target);
+                if (EnemyZoneGeometry.PlanarDistanceSquared(target, center) <= reach * reach) _zoneSites.Add(target);
             _zoneSites.Sort(_compareByHome);
 
             int parts = spread
@@ -256,13 +256,13 @@ namespace EmpireAtWar.Battle.EnemyAi
                 bool last = part == parts - 1;
                 // Unassigned wings of an earlier part that won nothing are gathered again here.
                 int to = (part + 1) * wings.Count / parts;
-                Vector3? spot = AssignPart(wings, 0, to, centre, addWing, fallback: last, parkOnContested: !spread);
+                Vector3? spot = AssignPart(wings, 0, to, center, addWing, fallback: last, parkOnContested: !spread);
                 if (spot.HasValue) _takenSpots.Add(spot.Value);
             }
         }
 
         /// <returns>The mining spot the part took, or null when it went elsewhere or (without fallback) nowhere.</returns>
-        private Vector3? AssignPart(IReadOnlyList<ISquadronFacade> wings, int from, int to, Vector3 centre,
+        private Vector3? AssignPart(IReadOnlyList<ISquadronFacade> wings, int from, int to, Vector3 center,
             Action<ISquadronFacade, ForceComposition> addWing, bool fallback, bool parkOnContested)
         {
             _part.Clear();
@@ -287,7 +287,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 AssignPartTo(site, null);
                 return null;
             }
-            AssignPartTo(parkOnContested && _zoneSites.Count > 0 ? _zoneSites[0] : centre, null);
+            AssignPartTo(parkOnContested && _zoneSites.Count > 0 ? _zoneSites[0] : center, null);
             return null;
         }
 

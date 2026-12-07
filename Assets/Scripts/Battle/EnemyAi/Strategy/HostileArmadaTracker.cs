@@ -8,7 +8,7 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// <summary>
     /// Groups known hostile ships: ships within <see cref="LINK_RADIUS"/> of another ship of the group belong to it.
     /// Whether a group is an armada depends on who looks at it (<see cref="IsArmada"/>). Its heading comes from the movement
-    /// of its centre between samples; the asset it threatens is the nearest team asset within
+    /// of its center between samples; the asset it threatens is the nearest team asset within
     /// <see cref="THREAT_REACH"/> of where it stands or will stand after <see cref="LOOKAHEAD_SECONDS"/>.
     /// </summary>
     public sealed class HostileArmadaTracker
@@ -20,7 +20,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         public const float LOOKAHEAD_SECONDS = 20f;
         /// <summary>The heading is measured over at least this long, so one frame's jitter does not steer it.</summary>
         public const float HEADING_SAMPLE_SECONDS = 2f;
-        /// <summary>A new armada centre this close to a previous one continues it (heading and sample carry over).</summary>
+        /// <summary>A new armada center this close to a previous one continues it (heading and sample carry over).</summary>
         public const float MATCH_DISTANCE = 1500f;
 
         private readonly List<HostileArmada> _armadas = new List<HostileArmada>();
@@ -59,7 +59,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     addShip(ship, armada.Strength);
                 }
                 armada.Ships = _members.Count;
-                armada.Centre = sum / _members.Count;
+                armada.Center = sum / _members.Count;
                 Continue(armada, now);
                 FindThreatenedAsset(armada, assets);
                 _armadas.Add(armada);
@@ -99,7 +99,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (HostileArmada old in _previous)
             {
                 if (_matched.Contains(old)) continue;
-                float distance = PlanarSquared(old.Centre, armada.Centre);
+                float distance = PlanarSquared(old.Center, armada.Center);
                 if (distance > best) continue;
                 best = distance;
                 match = old;
@@ -108,7 +108,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 armada.Id = ++_nextId;
                 armada.Velocity = Vector3.zero;
-                armada.SampleCentre = armada.Centre;
+                armada.SampleCenter = armada.Center;
                 armada.SampleTime = now;
                 return;
             }
@@ -117,21 +117,21 @@ namespace EmpireAtWar.Battle.EnemyAi
             float elapsed = now - match.SampleTime;
             if (elapsed >= HEADING_SAMPLE_SECONDS)
             {
-                Vector3 moved = armada.Centre - match.SampleCentre;
+                Vector3 moved = armada.Center - match.SampleCenter;
                 moved.y = 0f;
                 armada.Velocity = moved / elapsed;
-                armada.SampleCentre = armada.Centre;
+                armada.SampleCenter = armada.Center;
                 armada.SampleTime = now;
                 return;
             }
             armada.Velocity = match.Velocity;
-            armada.SampleCentre = match.SampleCentre;
+            armada.SampleCenter = match.SampleCenter;
             armada.SampleTime = match.SampleTime;
         }
 
         private static void FindThreatenedAsset(HostileArmada armada, IReadOnlyList<ArmadaAsset> assets)
         {
-            Vector3 ahead = armada.Centre + armada.Velocity * LOOKAHEAD_SECONDS;
+            Vector3 ahead = armada.Center + armada.Velocity * LOOKAHEAD_SECONDS;
             armada.AssetKind = ArmadaAssetKind.None;
             float best = THREAT_REACH;
             foreach (ArmadaAsset asset in assets)

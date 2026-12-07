@@ -80,7 +80,7 @@ namespace EmpireAtWar.Battle.Map
         [field: SerializeField] public Vector2Range Bounds { get; private set; }
         [field: SerializeField, Min(0)] public int AdditionalZonePairCount { get; private set; }
         [field: SerializeField, Min(0f)] public float AdditionalZoneMainDistance { get; private set; }
-        [field: SerializeField, Min(0f), Tooltip("Minimum centre distance between two outer relays, mirror partner included.")]
+        [field: SerializeField, Min(0f), Tooltip("Minimum center distance between two outer relays, mirror partner included.")]
         public float AdditionalZoneSpacing { get; private set; }
         [field: SerializeField, Min(0f)] public float AdditionalZoneEdgeBand { get; private set; } = 800f;
         [field: SerializeField, Min(0f)] public float AdditionalZoneStationDistance { get; private set; } = 1100f;

@@ -11,7 +11,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         public static bool IsAlive(IEntity entity) =>
             entity != null && !entity.Status.IsDestroyed && entity.Status.HasUnits;
 
-        /// <summary>Largest distance from the target's centre to any of its hardpoints.</summary>
+        /// <summary>Largest distance from the target's center to any of its hardpoints.</summary>
         public static float GetRadius(IEntity entity)
         {
             Vector3 center = entity.GetFacade<IEntityTransformFacade>().Transform.position;

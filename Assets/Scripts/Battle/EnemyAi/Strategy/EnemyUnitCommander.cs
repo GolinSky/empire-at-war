@@ -203,7 +203,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return true;
             }
             // A group holding for a request (armada intercept, defend, allied call) gets its reinforcements where it
-            // fights: 2026-11-27 they landed at a far mining site while the main force fought at the centre.
+            // fights: 2026-11-27 they landed at a far mining site while the main force fought at the center.
             if (group.Decision.State == EnemyStrategicState.Hold && group.MarkerPoint is Vector3 marker)
             {
                 rally = marker;
@@ -465,9 +465,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _cycleFleetLossPoint = safePoint;
                 return;
             }
-            Vector3 centre = Vector3.zero;
-            foreach (IShipEntity ship in group.Ships) centre += ship.WorldPosition;
-            _cycleFleetLossPoint = centre / group.Ships.Count;
+            Vector3 center = Vector3.zero;
+            foreach (IShipEntity ship in group.Ships) center += ship.WorldPosition;
+            _cycleFleetLossPoint = center / group.Ships.Count;
         }
 
         private void FinishDecisionCycle()
@@ -496,8 +496,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 snapshot.LocalAdvantage, snapshot.HasLocalThreat, snapshot.HasRaidTarget,
                 snapshot.IsRegrouped, snapshot.HasStationPressure, snapshot.HasSafeRetreat,
                 snapshot.HasEconomyRaidTarget, snapshot.LocalRaw, snapshot.FleetRaw,
-                snapshot.RecoveryMode, snapshot.IsStationCritical, snapshot.HasGuardSite, snapshot.IsCentreGuardGoal,
-                snapshot.CanAssaultBase, snapshot.CanHuntFleet, snapshot.HasSecuredCentre, snapshot.CanDisengage,
+                snapshot.RecoveryMode, snapshot.IsStationCritical, snapshot.HasGuardSite, snapshot.IsCenterGuardGoal,
+                snapshot.CanAssaultBase, snapshot.CanHuntFleet, snapshot.HasSecuredCenter, snapshot.CanDisengage,
                 snapshot.RaidWhenBehind);
             _recoveryStartedAt = _cyclePrimary.RecoveryStartedAt;
             _actionReason = _cyclePrimary.Executor.ActionReason + _cycleGroupSummary;

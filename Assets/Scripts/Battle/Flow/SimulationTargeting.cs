@@ -22,7 +22,7 @@ namespace EmpireAtWar.Battle.Flow
         public void Clear() { _targets.Clear(); _livingIds.Clear(); }
 
         /// <summary>
-        /// Units without an order attack-move together to the midpoint of both fleets' centres, so the two groups meet
+        /// Units without an order attack-move together to the midpoint of both fleets' centers, so the two groups meet
         /// in the middle: one group order, so the formation rows and slot hold are tested in isolation. A unit gets a
         /// new order once its attack-move ends.
         /// </summary>

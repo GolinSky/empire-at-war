@@ -18,7 +18,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// Orders AI wings. Station-launched and bought wings are free and form groups (<see cref="EnemyWingGroup"/>):
-    /// group A takes and holds the centre; one group B per outer zone takes that zone (2 wings to the nearer one
+    /// group A takes and holds the center; one group B per outer zone takes that zone (2 wings to the nearer one
     /// when wings are cheap, 1 otherwise), then the next outer zone, then raids hostile mines. Groups land on mining
     /// spots, where the mine and the satellite pads in reach flip together, and keep their zone until it is taken
     /// or they fall below half of their peak size.
@@ -407,7 +407,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             squadron.Released -= _squadrons[squadron].ReleaseHandler;
             _squadrons.Remove(squadron);
             _assignments.Escorts.Remove(squadron);
-            _assignments.CentreGroup.Members.Remove(squadron);
+            _assignments.CenterGroup.Members.Remove(squadron);
             foreach (EnemyWingGroup group in outerGroups) group.Members.Remove(squadron);
             _assignments.CaptureAssignments.Release(squadron);
             _assignments.Raids.Remove(squadron);

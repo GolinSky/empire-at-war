@@ -33,7 +33,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly HostileIntelModel _intel;
         private readonly List<HostileSighting> _confidentSightings = new List<HostileSighting>();
         private readonly HashSet<long> _countedLosses = new HashSet<long>();
-        private readonly Dictionary<PlayerId, int> _centreFailures = new Dictionary<PlayerId, int>();
+        private readonly Dictionary<PlayerId, int> _centerFailures = new Dictionary<PlayerId, int>();
         private readonly List<EnemyCaptureObjective> _baseCaptureObjectives = new List<EnemyCaptureObjective>();
         private readonly List<string> _zoneIds = new List<string>();
         private readonly Dictionary<long, ForceComposition> _structureThreats = new Dictionary<long, ForceComposition>();
@@ -218,15 +218,15 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool ClaimLoss(long entityId) => _countedLosses.Add(entityId);
 
         /// <summary>
-        /// P2b step 5: <paramref name="ai"/>'s own recent failures at the centre (its <see cref="EnemyZoneCaution"/>
-        /// count, already faded). Returns the team's total, the count every AI of the team plans the centre with, so one
+        /// P2b step 5: <paramref name="ai"/>'s own recent failures at the center (its <see cref="EnemyZoneCaution"/>
+        /// count, already faded). Returns the team's total, the count every AI of the team plans the center with, so one
         /// AI's failed attack raises the other's caution and both reach the joint plan in the same window.
         /// </summary>
-        public int ReportCentreFailures(PlayerId ai, int failures)
+        public int ReportCenterFailures(PlayerId ai, int failures)
         {
-            _centreFailures[ai] = failures;
+            _centerFailures[ai] = failures;
             int total = 0;
-            foreach (int count in _centreFailures.Values) total += count;
+            foreach (int count in _centerFailures.Values) total += count;
             return total;
         }
 

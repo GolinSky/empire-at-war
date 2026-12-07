@@ -15,8 +15,8 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// <see cref="BEACON_LEAD_RADIUS"/> of the nearest other candidate. Rejected: a unit with a known hostile ship,
     /// platform, satellite or station within <see cref="HOSTILE_CLEAR_RADIUS"/>; a deep unit (nearer a hostile station
     /// or relay than any own one) without <see cref="DEEP_ESCORT_SHIPS"/> own ships near; for a capital, any unit
-    /// without <see cref="CAPITAL_ESCORT_SHIPS"/> own ships near. Ships move away from the known hostile ships' centre,
-    /// else from the map centre. A planned attack wave (<see cref="CollectPlannedWave"/>, W68) skips both escort filters.
+    /// without <see cref="CAPITAL_ESCORT_SHIPS"/> own ships near. Ships move away from the known hostile ships' center,
+    /// else from the map center. A planned attack wave (<see cref="CollectPlannedWave"/>, W68) skips both escort filters.
     /// P6 (user 2026-12-05): a pathfinder holding its staging point for the same task (within
     /// <see cref="BEACON_LEAD_RADIUS"/>) leads every other anchor, landed ships included; it skips the deep escort filter
     /// (it stands there alone by design) but keeps the hostile clearance and the capital escort rule.
@@ -81,12 +81,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// Flank landing (user 2026-12-07: "never seen the AI spawn ships behind my armada that fights its front"):
         /// own ships within <see cref="FLANK_TASK_RADIUS"/> of the task with a known hostile ship within
         /// <see cref="FLANK_FIGHT_RADIUS"/>, nearest the task first; at least <see cref="FLANK_MIN_SHIPS"/>.
-        /// <paramref name="enemyCentre"/>: centre of the hostile ships near those fighters.
+        /// <paramref name="enemyCenter"/>: center of the hostile ships near those fighters.
         /// </summary>
-        public bool CollectFlank(Vector3 task, List<Vector3> fighters, out Vector3 enemyCentre)
+        public bool CollectFlank(Vector3 task, List<Vector3> fighters, out Vector3 enemyCenter)
         {
             fighters.Clear();
-            enemyCentre = default;
+            enemyCenter = default;
             CollectHostileShips(BattleClock.CurrentElapsed);
             if (_hostileShips.Count == 0) return false;
             IReadOnlyList<AiWorldSnapshot.Entry> owned = _world.GetOwnedUnits(_owner.Id);
@@ -112,7 +112,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 hostiles++;
             }
             if (hostiles == 0) return false;
-            enemyCentre = hostileSum / hostiles;
+            enemyCenter = hostileSum / hostiles;
             fighters.Sort((left, right) => EnemyZoneGeometry.PlanarDistanceSquared(left, task)
                 .CompareTo(EnemyZoneGeometry.PlanarDistanceSquared(right, task)));
             return true;
@@ -318,8 +318,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             if (_hostileShips.Count == 0)
             {
-                Vector2 centre = (_map.SizeRange.Min + _map.SizeRange.Max) * 0.5f;
-                return new Vector3(centre.x, 0f, centre.y);
+                Vector2 center = (_map.SizeRange.Min + _map.SizeRange.Max) * 0.5f;
+                return new Vector3(center.x, 0f, center.y);
             }
             Vector3 sum = Vector3.zero;
             foreach (Vector3 ship in _hostileShips) sum += ship;

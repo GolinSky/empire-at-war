@@ -424,7 +424,7 @@ namespace EmpireAtWar.Battle.Orders
         }
 
         // Slots are laid out in entity-id order: the same group gets the same slots whatever order the selection,
-        // the AI or the network listed it in (formation centres, greedy ties and pace clusters depend on order).
+        // the AI or the network listed it in (formation centers, greedy ties and pace clusters depend on order).
         private static List<IEntity> ById(IReadOnlyList<IEntity> receivers)
         {
             List<IEntity> sorted = new List<IEntity>(receivers);

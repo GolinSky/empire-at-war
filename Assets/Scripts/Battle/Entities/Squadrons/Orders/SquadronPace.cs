@@ -13,7 +13,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
     /// </summary>
     public sealed class SquadronPace
     {
-        // An escort holds the ship's flank this share of the ship's radius behind its centre, never ahead of it.
+        // An escort holds the ship's flank this share of the ship's radius behind its center, never ahead of it.
         private const float ESCORT_TRAIL_SHARE = 0.5f;
 
         private readonly UnitOrderModel _orders;

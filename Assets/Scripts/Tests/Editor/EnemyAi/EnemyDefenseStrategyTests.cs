@@ -149,7 +149,7 @@ namespace EmpireAtWar.Tests.Editor
             var construction = new ConstructionStub(true);
             var controller = new EnemySiteConstructionController(new PadDirectory(), null, construction,
                 TestPlayers.CreateDuel().Get(TestPlayers.Enemy), null, strategy, null, null, null, null, null);
-            var snapshot = Snapshot(new ForceComposition(), 5000f, 2000f, HeldCentrePad(5));
+            var snapshot = Snapshot(new ForceComposition(), 5000f, 2000f, HeldCenterPad(5));
 
             Assert.That(strategy.TrySelect(snapshot, out _), Is.False);
             controller.BuildNext(snapshot, mineSite: -1, mandatorySatellite: false);
@@ -161,14 +161,14 @@ namespace EmpireAtWar.Tests.Editor
         public void Fill_WaitsWhileMoneyIsReservedForProduction()
         {
             Assert.That(new EnemyDefenseStrategy().TrySelectFill(
-                Snapshot(new ForceComposition(), 2000f, 2200f, HeldCentrePad(5)), out _), Is.False);
+                Snapshot(new ForceComposition(), 2000f, 2200f, HeldCenterPad(5)), out _), Is.False);
         }
 
         [Test]
         public void Fill_SkipsAPadWithHostiles()
         {
             var contested = new EnemyDefensePad(5, 0f, 0.5f, 0f, true, true,
-                Array.Empty<SiteFacilityType>(), isCentrePad: true);
+                Array.Empty<SiteFacilityType>(), isCenterPad: true);
 
             Assert.That(new EnemyDefenseStrategy().TrySelectFill(
                 Snapshot(new ForceComposition(), 5000f, 0f, contested), out _), Is.False);
@@ -176,17 +176,17 @@ namespace EmpireAtWar.Tests.Editor
 
         [TestCase(true)]
         [TestCase(false)]
-        public void Construction_AttemptsCentreSatelliteBeforeMiningThenLeavesOptionalForLater(bool satelliteCanStart)
+        public void Construction_AttemptsCenterSatelliteBeforeMiningThenLeavesOptionalForLater(bool satelliteCanStart)
         {
             var strategy = new EnemyDefenseStrategy();
             var construction = new ConstructionStub(satelliteCanStart);
             var roster = TestPlayers.CreateDuel();
             var controller = new EnemySiteConstructionController(new PadDirectory(), null, construction,
                 roster.Get(TestPlayers.Enemy), null, strategy, null, null, null, null, null);
-            var centre = new EnemyDefensePad(2, 0f, 0.5f, float.PositiveInfinity, false, false,
-                Array.Empty<SiteFacilityType>(), isCentrePad: true);
+            var center = new EnemyDefensePad(2, 0f, 0.5f, float.PositiveInfinity, false, false,
+                Array.Empty<SiteFacilityType>(), isCenterPad: true);
             var snapshot = new EnemyDefenseSnapshot(2000f, 5f, 0f, default, new ForceComposition(),
-                new ForceComposition(), new[] { Pad(), centre }, _options);
+                new ForceComposition(), new[] { Pad(), center }, _options);
 
             controller.BuildNext(snapshot, mineSite: 3, mandatorySatellite: true);
 
@@ -332,7 +332,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             var free = new EnemyDefensePad(4, 0f, 0.5f, float.PositiveInfinity, false, false,
                 Array.Empty<SiteFacilityType>(), isFreePad: true);
-            var zone = HeldCentrePad(5);
+            var zone = HeldCenterPad(5);
             var home = new EnemyDefensePad(6, 0f, 0.1f, float.PositiveInfinity, false, false,
                 new[] { SiteFacilityType.TurbolaserSatellite }, pointPads: 4, isHomePad: true);
             var strategy = new EnemyDefenseStrategy();
@@ -360,7 +360,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(construction.Started, Is.Empty);
         }
 
-        // L3 (21:20 log): a rich AI filled a retaken centre one pad at a time; spare money starts the next one now.
+        // L3 (21:20 log): a rich AI filled a retaken center one pad at a time; spare money starts the next one now.
         [Test]
         public void Construction_SpareMoneyStartsASecondSatelliteWhileOneIsUnderConstruction()
         {
@@ -449,13 +449,13 @@ namespace EmpireAtWar.Tests.Editor
             SiteFacilityType[] existing = null) => new EnemyDefensePad(0, 1f, exposure, float.PositiveInfinity,
             hostiles, threatened, existing ?? Array.Empty<SiteFacilityType>());
 
-        // An empty owned centre pad whose zone already holds its three required satellites.
-        private static EnemyDefensePad HeldCentrePad(int siteIndex) => new EnemyDefensePad(siteIndex, 0f, 0.5f,
+        // An empty owned center pad whose zone already holds its three required satellites.
+        private static EnemyDefensePad HeldCenterPad(int siteIndex) => new EnemyDefensePad(siteIndex, 0f, 0.5f,
             float.PositiveInfinity, false, false, new[]
             {
                 SiteFacilityType.TurbolaserSatellite, SiteFacilityType.TurbolaserSatellite,
                 SiteFacilityType.TurbolaserSatellite
-            }, isCentrePad: true);
+            }, isCenterPad: true);
 
         private static ForceComposition Force(ShipClass shipClass, float hull, float shields)
         {

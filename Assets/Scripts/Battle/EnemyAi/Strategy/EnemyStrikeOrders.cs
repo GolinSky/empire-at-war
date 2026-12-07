@@ -227,7 +227,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _committedShips.Clear();
                 _committedShips.AddRange(_memory.AttackForce.Ships);
                 // N1: the eligible assault ships the strike does not need push on to the station, fighting on the way.
-                // Guarding the centre left the strike trading with the station's fresh spawns (2026-11-26: 450 s).
+                // Guarding the center left the strike trading with the station's fresh spawns (2026-11-26: 450 s).
                 if (ready && pushTarget != null && pushTarget != target)
                 {
                     _pushShips.Clear();
@@ -237,7 +237,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                         pushTarget.GetFacade<IEntityTransformFacade>().Transform.position, "path=assaultPush");
                     _committedShips.AddRange(_pushShips);
                 }
-                if (context.Snapshot.HasSecuredCentre && context.GuardPosition.HasValue &&
+                if (context.Snapshot.HasSecuredCenter && context.GuardPosition.HasValue &&
                     _memory.LastState is (EnemyStrategicState.AssaultBase or EnemyStrategicState.RaidStructures))
                     _cohesion.ExecuteSiteGuard(context, _committedShips);
                 else

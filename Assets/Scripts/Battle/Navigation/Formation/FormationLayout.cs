@@ -396,7 +396,7 @@ namespace EmpireAtWar.Battle.Navigation
         }
 
         /// <summary>
-        /// Centre distance two attack-move slots keep: both hulls plus a gap sized by the smaller one, so a huge hull
+        /// Center distance two attack-move slots keep: both hulls plus a gap sized by the smaller one, so a huge hull
         /// keeps its footprint without pushing neighbours back by a margin of its own size.
         /// </summary>
         public static float SlotGap(float radiusA, float radiusB) =>

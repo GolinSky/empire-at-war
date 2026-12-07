@@ -35,14 +35,14 @@ namespace EmpireAtWar.Battle.EnemyAi
         private const float DESTROYED_POSITION_EXCLUSION_RADIUS = 32f;
 
         private const int MAX_ZONE_PLATFORMS = 3;
-        private const int CENTRE_PLATFORMS = 2;
+        private const int CENTER_PLATFORMS = 2;
         private const int ZONE_PLATFORMS = 1;
         /// <summary>Station ring: one platform from level 2, two from level 4.</summary>
         private const int STATION_PLATFORM_LEVEL = 2;
         private const int STATION_SECOND_PLATFORM_LEVEL = 4;
         /// <summary>Station ring while ships wait on the unit limit: money the cap leaves unspent fills it (W34 a).</summary>
         private const int STATION_PLATFORMS_AT_CAP = 4;
-        /// <summary>Second station: a ring around the home station, on the half away from the map centre.</summary>
+        /// <summary>Second station: a ring around the home station, on the half away from the map center.</summary>
         private const float SECOND_STATION_MIN_DISTANCE = 400f;
         private const float SECOND_STATION_MAX_DISTANCE = 700f;
         private const float SECOND_STATION_RING_SPACING = 100f;
@@ -163,14 +163,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             get
             {
                 if (_recovery.IsActive) return true;
-                if (!TryGetStationCenter(out Vector3 centre) ||
+                if (!TryGetStationCenter(out Vector3 center) ||
                     BattleClock.CurrentElapsed < _baseLostAt + EnemyShipTaskGroupPlanner.TURTLE_SECONDS) return false;
                 PrepareSearch();
                 // User 2026-12-06: mines are easy money; a station under siege still rebuilds them where the safe
                 // placement search finds room (away from the attackers, an owned zone or free space).
-                return !_threats.HasThreatWithin(centre.x, centre.z, MINER_HOSTILE_RANGE) ||
+                return !_threats.HasThreatWithin(center.x, center.z, MINER_HOSTILE_RANGE) ||
                        TryGetPosition(out Vector3 safe) &&
-                       EnemyZoneGeometry.PlanarDistance(safe, centre) > MINER_HOSTILE_RANGE;
+                       EnemyZoneGeometry.PlanarDistance(safe, center) > MINER_HOSTILE_RANGE;
             }
         }
 
@@ -260,33 +260,33 @@ namespace EmpireAtWar.Battle.EnemyAi
             return TryGetPositionNear(station, radius, out position);
         }
 
-        /// <summary>Centre first, then captured relays, then home zones, among held zones with exactly <paramref name="platforms"/> platforms.</summary>
+        /// <summary>Center first, then captured relays, then home zones, among held zones with exactly <paramref name="platforms"/> platforms.</summary>
         private bool TryGetZonePosition(int platforms, bool allowExtra, out Vector3 position)
         {
-            ReinforcementZone centre = EnemyZoneGeometry.GetCentre(_zoneSource.Zones);
-            if (centre != null &&
-                TryGetHeldZonePosition(centre, platforms, GetZoneLimit(centre, centre, allowExtra), out position))
+            ReinforcementZone center = EnemyZoneGeometry.GetCenter(_zoneSource.Zones);
+            if (center != null &&
+                TryGetHeldZonePosition(center, platforms, GetZoneLimit(center, center, allowExtra), out position))
                 return true;
             foreach (ReinforcementZone zone in _zoneSource.Zones)
-                if (zone != centre && zone.IsCapturable &&
-                    TryGetHeldZonePosition(zone, platforms, GetZoneLimit(zone, centre, allowExtra), out position))
+                if (zone != center && zone.IsCapturable &&
+                    TryGetHeldZonePosition(zone, platforms, GetZoneLimit(zone, center, allowExtra), out position))
                     return true;
             foreach (ReinforcementZone zone in _zoneSource.Zones)
                 if (!zone.IsCapturable &&
-                    TryGetHeldZonePosition(zone, platforms, GetZoneLimit(zone, centre, allowExtra), out position))
+                    TryGetHeldZonePosition(zone, platforms, GetZoneLimit(zone, center, allowExtra), out position))
                     return true;
             position = default;
             return false;
         }
 
         /// <summary>
-        /// 2 at the centre, 1 elsewhere (2 from level 4); up to <see cref="MAX_ZONE_PLATFORMS"/> while ships wait on the
+        /// 2 at the center, 1 elsewhere (2 from level 4); up to <see cref="MAX_ZONE_PLATFORMS"/> while ships wait on the
         /// unit limit.
         /// </summary>
-        private int GetZoneLimit(ReinforcementZone zone, ReinforcementZone centre,
+        private int GetZoneLimit(ReinforcementZone zone, ReinforcementZone center,
             bool allowExtra) =>
-            allowExtra ? MAX_ZONE_PLATFORMS : zone == centre ? CENTRE_PLATFORMS :
-            _factionModel.CurrentLevel >= STATION_SECOND_PLATFORM_LEVEL ? CENTRE_PLATFORMS : ZONE_PLATFORMS;
+            allowExtra ? MAX_ZONE_PLATFORMS : zone == center ? CENTER_PLATFORMS :
+            _factionModel.CurrentLevel >= STATION_SECOND_PLATFORM_LEVEL ? CENTER_PLATFORMS : ZONE_PLATFORMS;
 
         // Only a settled zone (held long enough, uncontested) takes a platform (W50).
         private bool TryGetHeldZonePosition(ReinforcementZone zone, int platforms, int limit,
@@ -311,11 +311,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         private int CountPlatforms(Vector3 anchor, float reach)
         {
-            Vector2 centre = new Vector2(anchor.x, anchor.z);
+            Vector2 center = new Vector2(anchor.x, anchor.z);
             int count = 0;
             foreach (AiWorldSnapshot.Entry structure in _world.Structures)
                 if (IsOwnArmedPlatform(structure) &&
-                    Vector2.Distance(centre, new Vector2(structure.Position.x, structure.Position.z)) <= reach) count++;
+                    Vector2.Distance(center, new Vector2(structure.Position.x, structure.Position.z)) <= reach) count++;
             return count;
         }
 
@@ -390,11 +390,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (!Application.isPlaying || BattleClock.CurrentElapsed < _nextDefenseBlockedReport) return;
-            ReinforcementZone centre = EnemyZoneGeometry.GetCentre(_zoneSource.Zones);
+            ReinforcementZone center = EnemyZoneGeometry.GetCenter(_zoneSource.Zones);
             foreach (ReinforcementZone zone in _zoneSource.Zones)
             {
                 if (zone.Owner != _owner.Id) continue;
-                int limit = GetZoneLimit(zone, centre, allowExtra);
+                int limit = GetZoneLimit(zone, center, allowExtra);
                 int platforms = CountZonePlatforms(zone);
                 if (platforms >= limit) continue;
                 int outOfBounds = 0, notVisible = 0, blocked = 0, excluded = 0, unsafePositions = 0, occupied = 0;
@@ -423,7 +423,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// A ring of <see cref="SECOND_STATION_MIN_DISTANCE"/>–<see cref="SECOND_STATION_MAX_DISTANCE"/> around the
-        /// home station on the half away from the map centre (the corner side); the point farthest from known
+        /// home station on the half away from the map center (the corner side); the point farthest from known
         /// hostiles wins. None there → the own held outer zone nearest home. Never nearer a hostile station than the
         /// home station is.
         /// </summary>
@@ -436,8 +436,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 position = default;
                 return false;
             }
-            Vector2 mapCentre = (_mapModel.SizeRange.Min + _mapModel.SizeRange.Max) * 0.5f;
-            Vector2 corner = new Vector2(home.x - mapCentre.x, home.z - mapCentre.y);
+            Vector2 mapCenter = (_mapModel.SizeRange.Min + _mapModel.SizeRange.Max) * 0.5f;
+            Vector2 corner = new Vector2(home.x - mapCenter.x, home.z - mapCenter.y);
             bool found = false;
             float bestDistance = float.NegativeInfinity;
             position = default;
@@ -466,10 +466,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return true;
             }
 
-            ReinforcementZone centre = EnemyZoneGeometry.GetCentre(_zoneSource.Zones);
+            ReinforcementZone center = EnemyZoneGeometry.GetCenter(_zoneSource.Zones);
             ReinforcementZone nearest = null;
             foreach (ReinforcementZone zone in _zoneSource.Zones)
-                if (zone != centre && zone.IsCapturable && zone.Owner == _owner.Id &&
+                if (zone != center && zone.IsCapturable && zone.Owner == _owner.Id &&
                     (nearest == null || EnemyZoneGeometry.PlanarDistanceSquared(zone.Center, home) <
                         EnemyZoneGeometry.PlanarDistanceSquared(nearest.Center, home)))
                     nearest = zone;
@@ -652,10 +652,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>
-        /// Centre of the host's living production base (the station that builds now). A base seen here before and
+        /// Center of the host's living production base (the station that builds now). A base seen here before and
         /// destroyed since closes its area (<see cref="IsInLostBaseArea"/>) and starts the miner pause.
         /// </summary>
-        private bool TryGetStationCenter(out Vector3 centre)
+        private bool TryGetStationCenter(out Vector3 center)
         {
             bool hasBase = _productionAccess.TryGetProductionBase(out IEntity productionBase) &&
                            productionBase.Owner == _productionAccess.ProductionHost;
@@ -670,12 +670,12 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (!hasBase)
             {
                 _trackedBase = null;
-                centre = default;
+                center = default;
                 return false;
             }
-            centre = productionBase.GetFacade<IEntityTransformFacade>().Transform.position + _stationBounds.center;
+            center = productionBase.GetFacade<IEntityTransformFacade>().Transform.position + _stationBounds.center;
             _trackedBase = productionBase;
-            _trackedBaseCenter = centre;
+            _trackedBaseCenter = center;
             return true;
         }
 

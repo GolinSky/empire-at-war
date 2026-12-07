@@ -6,7 +6,7 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// <summary>
     /// Finds the main body of a task force so the AI commits ships together instead of one at a time.
     /// The anchor is the ship with the most fleet-mates around it; ships near the anchor form the body.
-    /// Distances are hull gaps: centre distance minus both hull radii (W55), so a Viscount
+    /// Distances are hull gaps: center distance minus both hull radii (W55), so a Viscount
     /// (NavigationRadius 895 &gt; <see cref="RADIUS"/>) still counts as beside its fleet.
     /// </summary>
     public static class FleetCohesion

@@ -93,7 +93,7 @@ namespace EmpireAtWar.Tests.Editor
             List<float> hulls = new List<float> { big, ESCORT, ESCORT };
 
             Assert.That(FleetCohesion.IsTogether(positions, PointHulls(positions.Count), RADIUS), Is.False,
-                "Measured centre to centre the escorts look like stragglers.");
+                "Measured center to center the escorts look like stragglers.");
             Assert.That(FleetCohesion.IsTogether(positions, hulls, RADIUS), Is.True);
 
             positions.Add(new FormationPoint(touching + big + RADIUS * 2f, 0f));

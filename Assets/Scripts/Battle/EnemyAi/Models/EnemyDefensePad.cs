@@ -14,9 +14,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool IsThreatened { get; }
         public IReadOnlyList<SiteFacilityType> Existing { get; }
 
-        /// <summary>The point has no mine sites: a relay or centre zone, held by satellites alone.</summary>
+        /// <summary>The point has no mine sites: a relay or center zone, held by satellites alone.</summary>
         public bool IsZonePad { get; }
-        public bool IsCentrePad { get; }
+        public bool IsCenterPad { get; }
 
         /// <summary>Satellite pads of the pad's point, whoever owns them.</summary>
         public int PointPads { get; }
@@ -32,15 +32,15 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         public EnemyDefensePad(int siteIndex, float protectedMineShare, float exposure, float secondsSinceHostile,
             bool hasHostiles, bool isThreatened, IReadOnlyList<SiteFacilityType> existing, bool isZonePad = false,
-            bool isCentrePad = false, int pointPads = 1, bool hasTeamStructureInRepairRange = false,
+            bool isCenterPad = false, int pointPads = 1, bool hasTeamStructureInRepairRange = false,
             bool isFreePad = false, bool isHomePad = false)
         {
             IsFreePad = isFreePad;
             IsHomePad = isHomePad;
             PointPads = pointPads;
             HasTeamStructureInRepairRange = hasTeamStructureInRepairRange;
-            IsZonePad = isZonePad || isCentrePad;
-            IsCentrePad = isCentrePad;
+            IsZonePad = isZonePad || isCenterPad;
+            IsCenterPad = isCenterPad;
             SiteIndex = siteIndex;
             ProtectedMineShare = protectedMineShare;
             Exposure = exposure;

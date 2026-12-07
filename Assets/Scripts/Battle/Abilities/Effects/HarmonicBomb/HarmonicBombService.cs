@@ -108,7 +108,7 @@ namespace EmpireAtWar.Battle.Abilities
             float bestDistance = float.MaxValue;
             for (int i = 0; i < _targets.Count; i++)
             {
-                // Centre on a fighter, then on the weighted middle of what that blast covers.
+                // Center on a fighter, then on the weighted middle of what that blast covers.
                 Vector3 candidate = ClampToRange(casterPosition, _targets[i].Position, dropRange);
                 Cover(candidate, radius, out Vector3 centroid, out _, out _);
                 candidate = ClampToRange(casterPosition, centroid, dropRange);
@@ -203,10 +203,10 @@ namespace EmpireAtWar.Battle.Abilities
                 }
                 else
                 {
-                    // The front reaches a ship when it touches the hull footprint, not the centre.
-                    float centreDistance = Vector3.Distance(
+                    // The front reaches a ship when it touches the hull footprint, not the center.
+                    float centerDistance = Vector3.Distance(
                         entity.GetFacade<IEntityTransformFacade>().Transform.position, bomb.Position);
-                    float hullDistance = Mathf.Max(0f, centreDistance - ShipAbilityRange.FootprintRadius(entity));
+                    float hullDistance = Mathf.Max(0f, centerDistance - ShipAbilityRange.FootprintRadius(entity));
                     if (!IsInBand(hullDistance, previous, front) || !bomb.Hit.Add((entity.Id, SHIP_MEMBER_ID, 0)))
                         continue;
                     IReadOnlyList<IReadOnlyHardPointModel> hardPoints = entity.Health().HardPointModels;

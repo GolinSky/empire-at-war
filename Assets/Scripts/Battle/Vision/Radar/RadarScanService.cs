@@ -16,7 +16,7 @@ namespace EmpireAtWar.Battle.Vision
     /// Runs every radar due this frame as one Burst batch over entity positions.
     /// Due radars are counted per fixed step (staggered so they never all scan together) but scanned once per frame in
     /// <see cref="Tick"/>, so a low frame rate does not rebuild the snapshot once per fixed step.
-    /// Detected = hostile, not destroyed, has units, not cloaked, planar centre within range.
+    /// Detected = hostile, not destroyed, has units, not cloaked, planar center within range.
     /// </summary>
     public sealed class RadarScanService : IInitializable, IFixedTickable, ITickable, IOrderedDisposable
     {

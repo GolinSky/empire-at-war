@@ -78,7 +78,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             }
 
             // Inside the loiter radius the pilot decides: an orbiting group's centroid sits up to one radius off
-            // its centre, and wedge depth and attack passes stay within it too.
+            // its center, and wedge depth and attack passes stay within it too.
             float excess = distance - _flight.Data.LoiterRadius;
             if (excess <= 0f) return;
             float step = Mathf.Min(excess * (1f - Mathf.Exp(-deltaTime / PULL_TIME)),

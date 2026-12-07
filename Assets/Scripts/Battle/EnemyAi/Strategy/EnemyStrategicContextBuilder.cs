@@ -30,7 +30,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyStationPressureTracker _stationPressure;
         private readonly EnemyRecoveryAnchor _recovery;
 
-        public Vector3? CentrePosition => EnemyZoneGeometry.GetCentre(_zones.Zones)?.Center;
+        public Vector3? CenterPosition => EnemyZoneGeometry.GetCenter(_zones.Zones)?.Center;
         /// <summary>Zone the allocator sent this group to; null for the reserve and for a group that picks freely.</summary>
         public string AssignedZoneId { get => _group.AssignedZoneId; set => _group.AssignedZoneId = value; }
         /// <summary>The reserve takes no zone itself: the allocator sends forces from it.</summary>
@@ -41,7 +41,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         public Vector3? LastStandPoint { get; set; }
         /// <summary>
         /// W47: where the planner keeps this zone force once its zone has no site left to take (garrison, dwell, whole
-        /// force while hostiles approach): the zone centre, or the hold-back point while <see cref="ZoneHoldsBack"/>.
+        /// force while hostiles approach): the zone center, or the hold-back point while <see cref="ZoneHoldsBack"/>.
         /// An own satellite in the zone is guarded first unless the force holds back.
         /// </summary>
         public Vector3? ZoneGuardPoint { get; set; }
@@ -61,7 +61,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// not a retreat of the group: it keeps no retreat point (W49).
         /// </summary>
         public IReadOnlyList<IShipEntity> StrikeCycleShips { get; set; }
-        /// <summary>Centre of the main fleet body, set for zone forces: a strike group may pull back to it.</summary>
+        /// <summary>Center of the main fleet body, set for zone forces: a strike group may pull back to it.</summary>
         public Vector3? MainBodyPoint { get => _group.MainBodyPoint; set => _group.MainBodyPoint = value; }
         /// <summary>
         /// Seconds the known hostiles in the local fight of the group need to destroy the own units there, from the
@@ -77,10 +77,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         public const float ASSAULT_KEEP_ADVANTAGE = 2f;
         /// <summary>
         /// Assault rating at the hostile base (its station, platforms and repairers counted) from which the fleet pushes
-        /// without the centre and without assault capitals.
+        /// without the center and without assault capitals.
         /// </summary>
         public const float PUSH_ADVANTAGE = 2.5f;
-        /// <summary>Where the last local rating was centred: <c>body</c>, <c>all</c> or <c>death</c> (telemetry).</summary>
+        /// <summary>Where the last local rating was centered: <c>body</c>, <c>all</c> or <c>death</c> (telemetry).</summary>
         public string LocalOriginSource => _localFight.LocalOriginSource;
 
         /// <summary>Hostiles this close to the fleet center can engage it soon: twice the common ship weapon range (500).</summary>
@@ -387,7 +387,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>The reinforcement zone of a pool zone; null for a lone site.</summary>
         public ReinforcementZone GetPoolZone(int area) => _poolZones.GetPoolZone(area);
 
-        public Vector3 GetPoolZoneCentre(int area) => _poolZones.GetPoolZoneCentre(area);
+        public Vector3 GetPoolZoneCenter(int area) => _poolZones.GetPoolZoneCenter(area);
 
         public Vector3 GetPoolStagingPoint(int area, Vector3 home) => _capture.GetStagingPoint(area, home);
 
@@ -397,13 +397,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         public Vector3 GetPoolHoldBackPoint(int area, Vector3 home) => _poolZones.GetPoolHoldBackPoint(area, home);
 
-        /// <summary>Where the reserve waits when no zone needs a force: ahead of home, toward the map centre.</summary>
-        public Vector3 GetIdleGatherPoint(Vector3 home) => _capture.GetHomeGatherPoint(home, CentrePosition ?? home);
+        /// <summary>Where the reserve waits when no zone needs a force: ahead of home, toward the map center.</summary>
+        public Vector3 GetIdleGatherPoint(Vector3 home) => _capture.GetHomeGatherPoint(home, CenterPosition ?? home);
 
         /// <summary>Some enemy team holds more uncontested zones than this AI's team.</summary>
         public bool IsBehindOnZones() => IsBehindOnZones(CountTeamHeldZones(_owner.Id, out _));
 
-        /// <summary>The team holds an uncontested outer (non-centre) zone.</summary>
+        /// <summary>The team holds an uncontested outer (non-center) zone.</summary>
         /// <summary>Living stations this AI owns.</summary>
         public int CountOwnStations()
         {
@@ -494,7 +494,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// S4 end game, by situation: the station is at its top level and the unit cap is full or an assault surplus is
-        /// banked. The centre no longer holds the fleet; zone forces return to the main force. Set by <see cref="AssessStation"/>.
+        /// banked. The center no longer holds the fleet; zone forces return to the main force. Set by <see cref="AssessStation"/>.
         /// </summary>
         public bool EndGameSituation
         {
@@ -571,7 +571,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             allyAssault || capitals >= EnemyFactionModel.MINIMUM_ASSAULT_CAPITALS || assaultRaw >= PUSH_ADVANTAGE ||
             capitalCapped && (decisiveSurplus || endGame && assaultRaw >= ASSAULT_KEEP_ADVANTAGE);
 
-        /// <summary>The point lies in a zone (outer or centre) a hostile team owns.</summary>
+        /// <summary>The point lies in a zone (outer or center) a hostile team owns.</summary>
         private bool IsInHostileZone(Vector3 position)
         {
             foreach (ReinforcementZone zone in _zones.Zones)
@@ -581,9 +581,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>W47 AllyCombined: asks the team for a combined strike on a pool zone (see <see cref="TeamAiCooperation.RequestZoneStrike"/>).</summary>
-        public void RequestAllyZoneStrike(string zoneId, Vector3 centre, Vector3 staging, ForceComposition needed,
+        public void RequestAllyZoneStrike(string zoneId, Vector3 center, Vector3 staging, ForceComposition needed,
             bool committed) =>
-            _teamRequests.RequestAllyZoneStrike(zoneId, centre, staging, needed, committed);
+            _teamRequests.RequestAllyZoneStrike(zoneId, center, staging, needed, committed);
 
         /// <summary>W47 AllyCombined: no zone of this player waits for an ally any more.</summary>
         public void ClearAllyZoneStrike() => _teamRequests.ClearAllyZoneStrike();
@@ -608,7 +608,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// W48: where a last stand gathers: beside the living team station with the most team platforms within
-        /// 2000 units (ties: the nearest to <paramref name="origin"/>), on its side toward the map centre and clear of its
+        /// 2000 units (ties: the nearest to <paramref name="origin"/>), on its side toward the map center and clear of its
         /// hull. False when the team has no living station.
         /// </summary>
         public bool TryGetLastStandPoint(Vector3 origin, out Vector3 point) =>
@@ -870,15 +870,15 @@ namespace EmpireAtWar.Battle.EnemyAi
             // W49: a group already retreating keeps the point it retreats to until it gets there.
             bool retreating = _group.GroupScoped && !_stationPressure.HasPressure && IsRetreating(ownShips);
             // A kept point whose route now crosses hostile ground is dropped for a new one (2026-11-28: retreats kept
-            // heading through the centre the enemy had taken).
+            // heading through the center the enemy had taken).
             if (retreating && _retreatPoint.HasValue && !_routeSafety.CrossesHostileGround(origin, _retreatPoint.Value))
                 withdrawPoint = _retreatPoint;
             else _retreatPoint = withdrawPoint;
             bool reachedRetreatPoint = !retreating || !_retreatPoint.HasValue ||
                 EnemyZoneGeometry.PlanarDistance(origin, _retreatPoint.Value) <= FleetCohesion.RADIUS;
             Vector3? retreatAnchor = withdrawPoint ?? _routeSafety.FindRetreatAnchor(origin, ownBase);
-            ReinforcementZone centre = EnemyZoneGeometry.GetCentre(_zones.Zones);
-            bool securedCentre = centre != null && !centre.IsContested && _playerRoster.IsAllied(self, centre.Owner);
+            ReinforcementZone center = EnemyZoneGeometry.GetCenter(_zones.Zones);
+            bool securedCenter = center != null && !center.IsContested && _playerRoster.IsAllied(self, center.Owner);
             // Never guard a zone the team does not hold; a group too weak for every zone gathers at its staging point.
             Vector3? stagingPoint = _capture.AssembleArea >= 0 ? _capture.GetStagingPoint(_capture.AssembleArea, home) : (Vector3?)null;
             // A zone force whose zone has nothing left to take guards the zone's nearest own satellite.
@@ -886,10 +886,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 ? captureObjective == null
                     ? ZoneHoldsBack ? ZoneGuardPoint : FindOwnSatelliteInAssignedZone(origin) ?? ZoneGuardPoint
                     : null
-                : (preferStrategicObjectives && securedCentre ? centre.Center : (Vector3?)null) ?? FindNearbyHeldZone(origin));
-            // The reserve always gathers at one point: the held centre, else the staging point of the next zone, else home.
+                : (preferStrategicObjectives && securedCenter ? center.Center : (Vector3?)null) ?? FindNearbyHeldZone(origin));
+            // The reserve always gathers at one point: the held center, else the staging point of the next zone, else home.
             if (IsReserve) guardPosition = LastStandPoint ??
-                (securedCentre ? centre.Center : ReserveStagingPoint ?? GetIdleGatherPoint(home));
+                (securedCenter ? center.Center : ReserveStagingPoint ?? GetIdleGatherPoint(home));
             string recoveryReason = withdrawPoint.HasValue ? "Outmatched away from held ground; pull back to the gathering point." :
                 retreatAnchor.HasValue
                 ? "Validated a nearby allied retreat anchor."
@@ -934,42 +934,42 @@ namespace EmpireAtWar.Battle.EnemyAi
                 assaultInvestment >= 2f * unseenInvestment;
             // An assault under way is not dropped for a hostile force the fleet still outmatches 2 : 1 (W33).
             bool keepsAssault = AssaultUnderWay && assaultRaw >= ASSAULT_KEEP_ADVANTAGE;
-            // S4: the end game skips the centre and zone-majority terms; S6: so does joining an allied assault, which
+            // S4: the end game skips the center and zone-majority terms; S6: so does joining an allied assault, which
             // also needs no capital strike group and no reinforcement wave (the allied ships are the strike).
             bool endGame = preferStrategicObjectives && EndGameSituation;
             bool allyAssault = allyAssaultStation != null;
-            bool skipsCentre = endGame || allyAssault;
+            bool skipsCenter = endGame || allyAssault;
             // S3: the gate counts capitals over the whole fleet; the strike itself still needs them in this group.
             // End game: finished capitals held in the queue count too. That assault sends the whole fleet, and at the
-            // field cap the capitals land only as ships die (2026-11-27 online match: 10 minutes at the centre with
+            // field cap the capitals land only as ships die (2026-11-27 online match: 10 minutes at the center with
             // 10+ waiting, capitals=0). A capital strike outside the end game needs them landed, so it does not count them.
             int gateCapitals = preferStrategicObjectives
                 ? Math.Max(_assaultCapitals.Count, FleetAssaultCapitals) + (endGame ? _faction.HeldAssaultCapitals : 0)
                 : _assaultCapitals.Count;
             bool assaultPlanned = assaultRaw >= 1f && (allyAssault || _faction.HasAssaultReinforcementPlan &&
                 (hasZoneMajority || hasDecisiveSurplus || endGame));
-            // User battle 2026-12-06 16:14: Rebels with zone majority and assaultRaw 2–3 never pushed (centre held by the
+            // User battle 2026-12-06 16:14: Rebels with zone majority and assaultRaw 2–3 never pushed (center held by the
             // enemy, 0 capitals). A fleet rated PUSH_ADVANTAGE at the base, its defenses included, pushes regardless.
             bool pushes = assaultRaw >= PUSH_ADVANTAGE;
             bool canAssault = preferStrategicObjectives &&
-                (centre == null || securedCentre || skipsCentre || pushes) &&
+                (center == null || securedCenter || skipsCenter || pushes) &&
                 !_stationPressure.HasPressure && ownBase != null && _productionAccess.HasHostBase &&
                 HasAssaultCapitals(gateCapitals, allyAssault, _faction.IsAssaultCapitalCapped, hasDecisiveSurplus,
                     endGame, assaultRaw) &&
                 (assaultPlanned || keepsAssault);
             AssaultGate = FormattableString.Invariant(
-                $"capitals={_assaultCapitals.Count};fleetCapitals={FleetAssaultCapitals};heldCapitals={_faction.HeldAssaultCapitals};capitalCapped={_faction.IsAssaultCapitalCapped};reinforcementPlan={_faction.HasAssaultReinforcementPlan};zoneMajority={hasZoneMajority};decisiveSurplus={hasDecisiveSurplus};keep={keepsAssault};assaultRaw={assaultRaw:F2};objective={_gameModel.VictoryCondition};securedCentre={securedCentre};stationPressure={_stationPressure.HasPressure};hostBase={_productionAccess.HasHostBase};reserveShips={ownShips.Count};press={PressSituation};endGame={endGame};allyAssault={allyAssault};canAssault={canAssault};reserveReady={_faction.ReserveReadyCapacity};{_teamRequests.SiegeTelemetry}");
+                $"capitals={_assaultCapitals.Count};fleetCapitals={FleetAssaultCapitals};heldCapitals={_faction.HeldAssaultCapitals};capitalCapped={_faction.IsAssaultCapitalCapped};reinforcementPlan={_faction.HasAssaultReinforcementPlan};zoneMajority={hasZoneMajority};decisiveSurplus={hasDecisiveSurplus};keep={keepsAssault};assaultRaw={assaultRaw:F2};objective={_gameModel.VictoryCondition};securedCenter={securedCenter};stationPressure={_stationPressure.HasPressure};hostBase={_productionAccess.HasHostBase};reserveShips={ownShips.Count};press={PressSituation};endGame={endGame};allyAssault={allyAssault};canAssault={canAssault};reserveReady={_faction.ReserveReadyCapacity};{_teamRequests.SiegeTelemetry}");
             EnemyAiDifficultyProfile profile = EnemyAiDifficultyProfile.Get(_owner.Difficulty);
             float retreatLine = profile.RetreatAdvantage;
             _advantageSmoother.Sample(localRaw, fleetRaw, now, !_group.LocalThreatForce.IsEmpty, hasFleetThreat, retreatLine);
-            // A held centre keeps the fleet home unless it may assault, or it clearly outmatches the enemy (the decision
-            // model's press rule): 2026-11-27, 28 ships at 5-85x sat at the centre for 10 minutes with no capitals.
+            // A held center keeps the fleet home unless it may assault, or it clearly outmatches the enemy (the decision
+            // model's press rule): 2026-11-27, 28 ships at 5-85x sat at the center for 10 minutes with no capitals.
             bool pressesAdvantage = _advantageSmoother.Fleet >=
                 profile.RequiredAttackRatio * EnemyStrategicDecisionModel.PRESS_ADVANTAGE_SCALE;
-            bool canHunt = enemyFleetTarget != null && (!securedCentre || canAssault || pressesAdvantage) &&
+            bool canHunt = enemyFleetTarget != null && (!securedCenter || canAssault || pressesAdvantage) &&
                 !_targets.IsNearHostileBase(enemyFleetTarget.GetFacade<IEntityTransformFacade>().Transform.position) &&
                 RateAtTarget(enemyFleetTarget, tradeCorrection) >= profile.HuntAdvantage;
-            // P3: no visible fleet ship → hunt the remembered fleet at its last known centre, rated by its strength
+            // P3: no visible fleet ship → hunt the remembered fleet at its last known center, rated by its strength
             // times the intel confidence there (an old sighting weighs less).
             Vector3? huntPoint = null;
             if (enemyFleetTarget == null && _group.GroupScoped &&
@@ -977,15 +977,15 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 _rememberedFleetForce.Clear();
                 _rememberedFleetForce.AddShare(rememberedFleet.Strength, fleetConfidence);
-                string outcome = !(!securedCentre || canAssault || pressesAdvantage) ? "rejected:holdsCentre"
-                    : _targets.IsNearHostileBase(rememberedFleet.Centre) ? "rejected:nearHostileBase"
+                string outcome = !(!securedCenter || canAssault || pressesAdvantage) ? "rejected:holdsCenter"
+                    : _targets.IsNearHostileBase(rememberedFleet.Center) ? "rejected:nearHostileBase"
                     : ClampAdvantage(tradeCorrection * CombatMatchup.Advantage(_group.OwnForce, _rememberedFleetForce)) <
                       profile.HuntAdvantage ? "rejected:outmatched" : "go";
                 _targets.RecordHuntMemory(outcome, now);
                 if (outcome == "go")
                 {
                     canHunt = true;
-                    huntPoint = rememberedFleet.Centre;
+                    huntPoint = rememberedFleet.Center;
                 }
             }
             if (_targets.LocalThreat != null && _advantageSmoother.Local <= retreatLine)
@@ -1018,12 +1018,12 @@ namespace EmpireAtWar.Battle.EnemyAi
                 recoveryMode: _recovery.IsActive,
                 isStationCritical: _stationPressure.IsStationCritical,
                 hasGuardSite: guardPosition.HasValue,
-                isCentreGuardGoal: preferStrategicObjectives && centre != null && !canAssault && !skipsCentre,
+                isCenterGuardGoal: preferStrategicObjectives && center != null && !canAssault && !skipsCenter,
                 canAssaultBase: canAssault,
                 // P3 step 3: a capturable zone no longer shuts the hunt off; the rule scores decide (CaptureZone 0.6
                 // beats the plain hunt 0.5, a clearly outmatched enemy fleet is pressed at 0.75).
                 canHuntFleet: canHunt,
-                hasSecuredCentre: preferStrategicObjectives && securedCentre,
+                hasSecuredCenter: preferStrategicObjectives && securedCenter,
                 canDisengage: withdrawPoint.HasValue,
                 raidWhenBehind: preferStrategicObjectives && _capture.BehindOnZones && captureObjective == null,
                 // Sabotage (user 2026-12-06): nothing to capture, and the raid target stands in a hostile-held zone.
@@ -1076,7 +1076,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             return new EnemyStrategicContext(
                 snapshot: snapshot,
                 ships: ownShips,
-                captureTarget: captureObjective != null ? _routeSafety.RouteAroundHostileCentre(origin, captureObjective.Position) : origin,
+                captureTarget: captureObjective != null ? _routeSafety.RouteAroundHostileCenter(origin, captureObjective.Position) : origin,
                 guardPosition: guardPosition,
                 assaultCapitals: _assaultCapitals,
                 enemyFleetTarget: enemyFleetTarget,
@@ -1467,7 +1467,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     float distance = EnemyZoneGeometry.PlanarDistance(position, center);
                     if (!CanThreatenStation(distance, footprint, hostileRadius, combat.WeaponRange)) continue;
                     // Hull-edge reach requires a commanded or weapon-tracked station attack. Other contacts must be
-                    // close enough to engage from their centre or at their navigation contact distance.
+                    // close enough to engage from their center or at their navigation contact distance.
                     if (!attackingBase && distance > Mathf.Max(combat.WeaponRange, footprint + hostileRadius)) continue;
                     _stationThreats.Add(hostile.Id);
                     int rank = sighting.UnitTypeId.IsShip ? attackingBase ? 0 : 1 : 2;

@@ -170,7 +170,7 @@ namespace EmpireAtWar.Battle.Map
                 {
                     RegisterRelay(_zoneViews[i], zone.Owner);
                     AiTelemetryLog.RecordZoneOwner(zone.Owner, $"zone:{i}", previousOwner, zone.Owner,
-                        zone.IsMain ? "Centre" : "Relay");
+                        zone.IsMain ? "Center" : "Relay");
                     OwnershipChanged?.Invoke();
                     if (zone.IsCapturable)
                         RelayOwnershipChanged?.Invoke(new RelayOwnershipChange(zone, previousOwner));
@@ -237,7 +237,7 @@ namespace EmpireAtWar.Battle.Map
                     continue;
                 }
 
-                // Leave towards the map centre.
+                // Leave towards the map center.
                 position = PlanarGeometry.GetPointTowards(home.Center, PlanarGeometry.GetCenter(_mapModel.SizeRange),
                     homeRadius + shipRadius + spawnEdgePadding, Vector3.right);
                 return true;
@@ -278,7 +278,7 @@ namespace EmpireAtWar.Battle.Map
             return true;
         }
 
-        // Each zone centre holds a relay: only its owner's team may spawn around it, and an owned relay gives vision.
+        // Each zone center holds a relay: only its owner's team may spawn around it, and an owned relay gives vision.
         private void RegisterRelay(ReinforcementZoneComponent view, PlayerId owner)
         {
             Transform relay = view.transform;

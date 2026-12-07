@@ -220,7 +220,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
         /// <summary>
         /// Hold-or-close-in test for a ship engaging <paramref name="enemy"/>: <see cref="CanEngage(IEntity, IShipMovement, IWeaponComponent, bool)"/>
-        /// and the forward main batteries reach it bow-on. Mains sit well aft of the hull centre, so a centre distance
+        /// and the forward main batteries reach it bow-on. Mains sit well aft of the hull center, so a center distance
         /// inside reach can leave them short; the ship then held and swung broadside to use one side only.
         /// A holding ship keeps holding while the mains in reach carry half of the bearing main weight, so one main
         /// dropping out at the range edge does not flip it between hold and approach.
@@ -297,7 +297,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         }
 
         /// <summary>
-        /// Closest centre distance navigation allows between the ship and the target.
+        /// Closest center distance navigation allows between the ship and the target.
         /// Targets without a footprint (squadrons, platforms) do not block hulls.
         /// </summary>
         public static float ContactDistance(IShipMovement movement, IEntity target)

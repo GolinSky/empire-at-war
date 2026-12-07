@@ -500,7 +500,7 @@ namespace EmpireAtWar.Tests.Editor
                     string context = $"{mapSize}, {playerCount} players, seed {seed}";
                     MapLayout layout = null;
                     Assert.DoesNotThrow(() => layout = GetLayout(mapSize, players, seed), context);
-                    // Half the zones (rounded up) are nebulas, each centred on a relay; the rest are ion storms.
+                    // Half the zones (rounded up) are nebulas, each centered on a relay; the rest are ion storms.
                     Assert.That(layout.Hazards.Count, Is.EqualTo(size.HazardCount), context);
                     Assert.That(layout.Hazards.Count(hazard => hazard.Data.HazardType == HazardType.Nebula),
                         Is.EqualTo((size.HazardCount + 1) / 2), context);

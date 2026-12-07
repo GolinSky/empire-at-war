@@ -89,7 +89,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             IReadOnlyList<ICaptureSite> sites = _sites.Sites;
             CapturePadPoints(sites);
             CaptureBases();
-            ReinforcementZone centre = EnemyZoneGeometry.GetCentre(_zones.Zones);
+            ReinforcementZone center = EnemyZoneGeometry.GetCenter(_zones.Zones);
             foreach (int index in _padIndices)
             {
                 ICaptureSite site = sites[index];
@@ -114,7 +114,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _pads.Add(new EnemyDefensePad(index, (float)point.ProtectedMines / PointOfInterestPlacer.SITES_PER_MINING_POINT,
                     exposure, lastSeen, _presence.HasHostileUnits(site, _owner.Id), point.Threatened || lastSeen <= 5f,
                     point.Existing, IsZonePoint(point.MineSites, point.SatellitePads),
-                    centre != null && EnemyZoneGeometry.IsInZone(centre, site.Center),
+                    center != null && EnemyZoneGeometry.IsInZone(center, site.Center),
                     point.SatellitePads, HasTeamStructureNear(site.Center, _repairRadius),
                     point.MineSites == 0 && point.SatellitePads == 1, ownDistance <= HOME_PAD_DISTANCE));
             }
@@ -143,7 +143,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                    !entry.Entity.Status.IsDestroyed;
         }
 
-        // A relay has no mines; the centre has more mine sites than an ordinary mining point. Both are held by satellites.
+        // A relay has no mines; the center has more mine sites than an ordinary mining point. Both are held by satellites.
         // A lone pad without mines is a free lane pad, not a zone.
         private static bool IsZonePoint(int mineSites, int satellitePads) =>
             mineSites == 0 && satellitePads > 1 || mineSites > PointOfInterestPlacer.SITES_PER_MINING_POINT;

@@ -63,7 +63,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         public GameEntity DefendedAsset { get; set; }
         /// <summary>
-        /// P3: last known centre of the enemy fleet the hunt goes for when none of its ships is visible
+        /// P3: last known center of the enemy fleet the hunt goes for when none of its ships is visible
         /// (<see cref="EnemyFleetTarget"/> is null then). The group attack-moves there.
         /// </summary>
         public Vector3? HuntPoint { get; set; }

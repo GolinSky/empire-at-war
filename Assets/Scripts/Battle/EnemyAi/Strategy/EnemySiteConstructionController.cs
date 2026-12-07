@@ -79,10 +79,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             _decisionTimer.StartTimer();
             if (!_snapshotBuilder.IsReady) return;
             EnemyDefenseSnapshot snapshot = _snapshotBuilder.Build();
-            ReinforcementZone centre = EnemyZoneGeometry.GetCentre(_zones.Zones);
+            ReinforcementZone center = EnemyZoneGeometry.GetCenter(_zones.Zones);
             TrackZoneLosses();
             TrackPadLosses(BattleClock.CurrentElapsed);
-            int mineSite = FindMineSite(centre);
+            int mineSite = FindMineSite(center);
             // P3: a pad in its churn wait asks for nothing, and a satellite already under construction is the one
             // allowed at a time: neither holds the ship money back.
             bool mandatorySatellite = _defense.HasMandatoryPad(snapshot, _isPadWaitingNow);
@@ -137,7 +137,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             // One satellite under construction at a time: pads never outbid ships, and more pads (≈ 2.5 × after the
             // pad expansion) would otherwise drain the money as soon as each is captured. A second one starts only
-            // from spare money (beyond the production reserve): a rich AI filled a retaken 5-pad centre one pad at a
+            // from spare money (beyond the production reserve): a rich AI filled a retaken 5-pad center one pad at a
             // time and lost the pads again still empty (L3, 21:20 log).
             if (HasSatelliteUnderConstruction() && choice.Cost > snapshot.Money - snapshot.ProductionReserve)
             {
@@ -270,33 +270,33 @@ namespace EmpireAtWar.Battle.EnemyAi
             return false;
         }
 
-        private int FindMineSite(ReinforcementZone centre)
+        private int FindMineSite(ReinforcementZone center)
         {
-            bool centreReady = centre == null || IsCentreReadyForMines(centre);
+            bool centerReady = center == null || IsCenterReadyForMines(center);
             for (int i = 0; i < _sites.Sites.Count; i++)
             {
                 ICaptureSite site = _sites.Sites[i];
                 if (site.Kind != CaptureSiteKind.Mining || site.Owner != _owner.Id ||
                     site.State != CaptureSiteState.Owned || _presence.HasHostileUnits(site, _owner.Id)) continue;
-                if (centreReady || !EnemyZoneGeometry.IsInZone(centre, site.Center))
+                if (centerReady || !EnemyZoneGeometry.IsInZone(center, site.Center))
                     return i;
             }
             return -1;
         }
 
         /// <summary>
-        /// Centre mines wait for the centre's satellites: <see cref="EnemyDefenseStrategy.ZONE_SATELLITES"/> standing
-        /// team satellites there, or no own empty centre pad left that could take one now (none owned, all built, or
-        /// hostiles on them). Waiting on a pad that cannot be built left an ally's three centre mines unbuilt for
+        /// Center mines wait for the center's satellites: <see cref="EnemyDefenseStrategy.ZONE_SATELLITES"/> standing
+        /// team satellites there, or no own empty center pad left that could take one now (none owned, all built, or
+        /// hostiles on them). Waiting on a pad that cannot be built left an ally's three center mines unbuilt for
         /// ≈ 900 s (L2, 21:20 log).
         /// </summary>
-        private bool IsCentreReadyForMines(ReinforcementZone centre)
+        private bool IsCenterReadyForMines(ReinforcementZone center)
         {
             int teamSatellites = 0;
             bool buildablePad = false;
             foreach (ICaptureSite site in _sites.Sites)
             {
-                if (site.Kind != CaptureSiteKind.Satellite || !EnemyZoneGeometry.IsInZone(centre, site.Center))
+                if (site.Kind != CaptureSiteKind.Satellite || !EnemyZoneGeometry.IsInZone(center, site.Center))
                     continue;
                 if (site.IsOperational && _relations.IsAllied(_owner.Id, site.Owner)) teamSatellites++;
                 else if (site.Owner == _owner.Id && site.State == CaptureSiteState.Owned &&

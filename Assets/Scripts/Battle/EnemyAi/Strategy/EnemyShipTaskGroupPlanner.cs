@@ -94,7 +94,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>Where the reserve gathers; new ships are sent here. Null before the first allocation.</summary>
         public Vector3? GatherPoint { get; private set; }
         /// <summary>
-        /// Centre of the zone new ships are needed at most (<see cref="EnemyZoneAllocator.DeployZone"/>); they arrive at
+        /// Center of the zone new ships are needed at most (<see cref="EnemyZoneAllocator.DeployZone"/>); they arrive at
         /// the held relay or station nearest it. Null before the first allocation or when no zone needs ships.
         /// </summary>
         public Vector3? DeploymentPoint { get; private set; }
@@ -106,7 +106,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         public Vector3? LastStandPoint { get; private set; }
         /// <summary>A zone this AI holds has hostiles in it (last allocation): production buys now, not saving.</summary>
         public bool HoldsZoneUnderAttack { get; private set; }
-        /// <summary>W68: centre of a zone a force waits to attack until a scout has seen its defenders; null when none.</summary>
+        /// <summary>W68: center of a zone a force waits to attack until a scout has seen its defenders; null when none.</summary>
         public Vector3? ScoutTarget { get; private set; }
         /// <summary>
         /// W68: <see cref="DeploymentPoint"/> when its zone is rated (<see cref="EnemyZoneScoutGate.IsRated"/>) and still
@@ -153,7 +153,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (IShipEntity ship in ships)
                 if (!_members.Contains(ship)) _reserve.Ships.Add(ship);
             // A zone force's strike group may pull back to the main fleet body.
-            Vector3? mainBody = _reserve.Ships.Count > 0 ? GetCentre(_reserve.Ships) : (Vector3?)null;
+            Vector3? mainBody = _reserve.Ships.Count > 0 ? GetCenter(_reserve.Ships) : (Vector3?)null;
             foreach (EnemyShipTaskGroup group in _zoneGroups) group.ContextBuilder.MainBodyPoint = mainBody;
             RebuildGroups();
         }
@@ -178,7 +178,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (CollectPool(ships))
             {
                 Vector3 home = _pool.GetHome(_poolShips[0].WorldPosition);
-                IReadOnlyList<EnemyZoneObjective> zones = _pool.CollectPoolZones(home, GetPoolSpeed(), GetPoolCentre());
+                IReadOnlyList<EnemyZoneObjective> zones = _pool.CollectPoolZones(home, GetPoolSpeed(), GetPoolCenter());
                 for (int zone = 0; zone < zones.Count; zone++)
                     if (_pool.IsPoolZoneVisible(zone)) _scoutGate.NoteSeen(zones[zone].Id, now);
                 NoteStalledSieges(zones, now);
@@ -200,7 +200,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _allocator.Allocate(zones, _poolForces, _current, _distance, behind, _assignment);
                 _recall = "none";
                 // S4: in the end game the whole fleet strikes: every zone force returns to the main force. Only while
-                // that strike runs: 2026-11-27 the main force could not assault, sat at the centre, and every relay was
+                // that strike runs: 2026-11-27 the main force could not assault, sat at the center, and every relay was
                 // left with 0 ships and never retaken.
                 if (press && _contextBuilder.EndGameSituation &&
                     _reserve.Decision.State is EnemyStrategicState.AssaultBase or EnemyStrategicState.HuntFleet)
@@ -266,7 +266,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     // The commitment's own cause (served, held, ...); the row hard-coded "better" before.
                     _gatherCommitment.LastCause ?? "better", now);
                 int deploy = turtle || lastStand ? EnemyZoneAllocator.RESERVE : _allocator.DeployZone;
-                DeploymentPoint = deploy == EnemyZoneAllocator.RESERVE ? (Vector3?)null : _pool.GetPoolZoneCentre(deploy);
+                DeploymentPoint = deploy == EnemyZoneAllocator.RESERVE ? (Vector3?)null : _pool.GetPoolZoneCenter(deploy);
                 // W68: a rated zone still to be taken gets its reinforcements as one wave dropped beside it.
                 if (!opening && deploy != EnemyZoneAllocator.RESERVE && !zones[deploy].IsHeld &&
                     _scoutGate.IsRated(zones[deploy].Id, false, now))
@@ -368,7 +368,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             // pressed or lost station starts it now; an armada near the station is the armada answer's job.
             bool threatened = turtle || _contextBuilder.TeamStationPressure;
             bool active = _lastStand.Update(GetMainFleetAdvantage(), threatened, now);
-            LastStandPoint = active && _contextBuilder.TryGetLastStandPoint(GetCentre(ships), out Vector3 point)
+            LastStandPoint = active && _contextBuilder.TryGetLastStandPoint(GetCenter(ships), out Vector3 point)
                 ? point : (Vector3?)null;
             _contextBuilder.LastStandPoint = LastStandPoint;
             _reserve.LastStand = active;
@@ -384,7 +384,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             return main == null ? float.NaN : main.Context.Snapshot.FleetAdvantage;
         }
 
-        private static Vector3 GetCentre(IReadOnlyList<IShipEntity> ships)
+        private static Vector3 GetCenter(IReadOnlyList<IShipEntity> ships)
         {
             if (ships.Count == 0) return Vector3.zero;
             Vector3 sum = Vector3.zero;
@@ -408,7 +408,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
                 EnemyScoutStep step = _scoutGate.Step(zones[zone].Id, zones[zone].IsHeld, _current.Contains(zone), now);
                 if (step == EnemyScoutStep.Commit) continue;
-                ScoutTarget ??= _pool.GetPoolZoneCentre(zone);
+                ScoutTarget ??= _pool.GetPoolZoneCenter(zone);
                 int scout = step == EnemyScoutStep.ShipScouts ? FindFastestNewlyAssigned(zone) : EnemyZoneAllocator.RESERVE;
                 for (int i = 0; i < _assignment.Count; i++)
                     if (_assignment[i] == zone && _current[i] != zone && i != scout) _assignment[i] = _current[i];
@@ -435,11 +435,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
                 if (opening || plan != EnemyZonePlan.AllyCombined || zones[zone].IsOwned || !_assignment.Contains(zone))
                     continue;
-                Vector3 centre = _pool.GetPoolZoneCentre(zone);
-                bool alliesNear = _pool.CanAlliesReach(centre);
+                Vector3 center = _pool.GetPoolZoneCenter(zone);
+                bool alliesNear = _pool.CanAlliesReach(center);
                 if (!requested)
                 {
-                    _pool.RequestAllyZoneStrike(zones[zone].Id, centre, _pool.GetPoolHoldBackPoint(zone, home),
+                    _pool.RequestAllyZoneStrike(zones[zone].Id, center, _pool.GetPoolHoldBackPoint(zone, home),
                         zones[zone].Defenders, committed: alliesNear);
                     requested = true;
                 }
@@ -451,7 +451,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>
-        /// W47: each zone force gets the point it keeps once its zone has no site left to take: the zone centre
+        /// W47: each zone force gets the point it keeps once its zone has no site left to take: the zone center
         /// (garrison, dwell, whole force while hostiles approach), or the hold-back point while a HoldBackAndCounter zone
         /// is owned and quiet.
         /// </summary>
@@ -470,7 +470,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 EnemyZonePlan plan = _allocator.GetPlan(zone);
                 builder.ZoneHoldsBack = EnemyZoneTaskRules.HoldsBack(plan, zones[zone]);
                 builder.ZoneGuardPoint = EnemyZoneTaskRules.GetGuardPoint(plan, zones[zone],
-                    _pool.GetPoolZoneCentre(zone), _pool.GetPoolHoldBackPoint(zone, home));
+                    _pool.GetPoolZoneCenter(zone), _pool.GetPoolHoldBackPoint(zone, home));
             }
         }
 
@@ -594,7 +594,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal static bool IsStallProgress(int previousOpenSites, bool previouslyHeld, int openSites, bool held) =>
             openSites < previousOpenSites || held && !previouslyHeld;
 
-        private Vector3 GetPoolCentre()
+        private Vector3 GetPoolCenter()
         {
             Vector3 sum = Vector3.zero;
             foreach (IShipEntity ship in _poolShips) sum += ship.WorldPosition;
@@ -604,7 +604,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>
         /// Weak phase target: the outer zone the whole pool rates best against its defenders, never a blocked zone (a
         /// force retreated or stalled there), and only while the pool reaches <see cref="WEAK_ATTACK_FLOOR"/>. The
-        /// centre is never a weak-phase target.
+        /// center is never a weak-phase target.
         /// </summary>
         private int SelectWeakTarget(IReadOnlyList<EnemyZoneObjective> zones)
         {
@@ -615,7 +615,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int zone = 0; zone < zones.Count; zone++)
             {
                 EnemyZoneObjective objective = zones[zone];
-                if (objective.IsDenied || objective.IsCentre || _blockedZoneIds.Contains(objective.Id)) continue;
+                if (objective.IsDenied || objective.IsCenter || _blockedZoneIds.Contains(objective.Id)) continue;
                 float advantage = objective.Defenders.IsEmpty ? float.PositiveInfinity :
                     CombatMatchup.Advantage(_poolTotal, objective.Defenders);
                 if (advantage <= bestAdvantage) continue;
@@ -659,7 +659,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private float GetDistance(int ship, int zone)
         {
-            Vector3 offset = _poolShips[ship].WorldPosition - _pool.GetPoolZoneCentre(zone);
+            Vector3 offset = _poolShips[ship].WorldPosition - _pool.GetPoolZoneCenter(zone);
             offset.y = 0f;
             return offset.magnitude;
         }
@@ -746,8 +746,8 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// P1b telemetry: one <c>zoneDefense</c> row when a held zone comes under attack (<c>start</c>), each time more
-        /// own ships stand within the engagement radius of its centre than before (<c>arrive</c>), and when the attack
-        /// ends (<c>end</c>). Battle 132426: new ships never reached the centre fight.
+        /// own ships stand within the engagement radius of its center than before (<c>arrive</c>), and when the attack
+        /// ends (<c>end</c>). Battle 132426: new ships never reached the center fight.
         /// </summary>
         private void RecordZoneDefense(IReadOnlyList<EnemyZoneObjective> zones, IReadOnlyList<IShipEntity> ships, float now)
         {
@@ -768,10 +768,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int zone = 0; zone < zones.Count; zone++)
             {
                 if (!zones[zone].IsHeldUnderAttack) continue;
-                Vector3 centre = _pool.GetPoolZoneCentre(zone);
+                Vector3 center = _pool.GetPoolZoneCenter(zone);
                 int present = 0;
                 foreach (IShipEntity ship in ships)
-                    if (EnemyZoneGeometry.PlanarDistance(ship.WorldPosition, centre) <=
+                    if (EnemyZoneGeometry.PlanarDistance(ship.WorldPosition, center) <=
                         EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS) present++;
                 int assigned = 0;
                 foreach (int target in _assignment)

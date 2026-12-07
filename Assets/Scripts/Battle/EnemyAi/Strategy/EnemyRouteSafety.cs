@@ -23,8 +23,8 @@ namespace EmpireAtWar.Battle.EnemyAi
     {
         /// <summary>A hostile this far ahead on the way back, and this close to it, blocks a pull-back: weapon range (500).</summary>
         private const float WITHDRAW_BLOCK_REACH = 500f;
-        /// <summary>Ships route this far outside twice the radius of a hostile-held centre: one common weapon range.</summary>
-        private const float CENTRE_ROUTE_MARGIN = 500f;
+        /// <summary>Ships route this far outside twice the radius of a hostile-held center: one common weapon range.</summary>
+        private const float CENTER_ROUTE_MARGIN = 500f;
         private const float LOCAL_ENGAGEMENT_RADIUS = EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS;
         /// <summary>G6.3: detour offsets from the route midpoint, in <see cref="LOCAL_ENGAGEMENT_RADIUS"/> units.</summary>
         private static readonly float[] DETOUR_OFFSETS = { 1.5f, 3f };
@@ -49,7 +49,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly Predicate<HostileSighting> _includeRouteThreat;
         private readonly Predicate<HostileSighting> _includeWithdrawBlocker;
         private Func<Vector3, Vector3, Vector3> _routeVia;
-        // IsDefended's centre for _includeDefender.
+        // IsDefended's center for _includeDefender.
         private Vector3 _defenderCenter;
         private Vector3 _routeOrigin;
         private Vector3 _routeDestination;
@@ -90,17 +90,17 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal Func<Vector3, Vector3, Vector3> RouteVia => _routeVia ??= GetRouteVia;
 
         /// <summary>
-        /// A capture move whose straight line passes a hostile-held centre goes first to a waypoint beside it:
-        /// <see cref="CENTRE_ROUTE_MARGIN"/> beyond twice the centre radius, on the side the group comes from. A
-        /// target inside the centre, or a group already inside its keep-out circle, keeps the direct line.
+        /// A capture move whose straight line passes a hostile-held center goes first to a waypoint beside it:
+        /// <see cref="CENTER_ROUTE_MARGIN"/> beyond twice the center radius, on the side the group comes from. A
+        /// target inside the center, or a group already inside its keep-out circle, keeps the direct line.
         /// </summary>
-        internal Vector3 RouteAroundHostileCentre(Vector3 origin, Vector3 target)
+        internal Vector3 RouteAroundHostileCenter(Vector3 origin, Vector3 target)
         {
-            ReinforcementZone centre = EnemyZoneGeometry.GetCentre(_zones.Zones);
-            if (centre == null || centre.Owner.IsNone || !_playerRoster.IsHostile(_owner.Id, centre.Owner) ||
-                EnemyZoneGeometry.IsInZone(centre, target)) return target;
-            Vector3 middle = ToVector(ToPoint(centre.Center));
-            float keepOut = 2f * centre.Radius + CENTRE_ROUTE_MARGIN;
+            ReinforcementZone center = EnemyZoneGeometry.GetCenter(_zones.Zones);
+            if (center == null || center.Owner.IsNone || !_playerRoster.IsHostile(_owner.Id, center.Owner) ||
+                EnemyZoneGeometry.IsInZone(center, target)) return target;
+            Vector3 middle = ToVector(ToPoint(center.Center));
+            float keepOut = 2f * center.Radius + CENTER_ROUTE_MARGIN;
             if (PlanarGeometry.Distance(origin, middle) <= keepOut) return target;
             Vector3 line = target - origin;
             line.y = 0f;
@@ -277,7 +277,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (AiWorldSnapshot.Entry station in _worldSnapshot.Bases)
                 if (_playerRoster.IsAllied(_owner.Id, station.Owner) &&
                     EnemyZoneGeometry.PlanarDistance(origin, station.Position) <= LOCAL_ENGAGEMENT_RADIUS) return null;
-            // 2026-11-28: the nearest held zone in a straight line was often across the map, through the centre and
+            // 2026-11-28: the nearest held zone in a straight line was often across the map, through the center and
             // the zones the enemy held; ~37 of ~130 Rebel losses died on the way. A point behind hostile ground is
             // skipped; with none left the group does not withdraw. P4: among the rest the cheapest wins, distance
             // weighted by the threat map's hostile value around the point (GetWithdrawCost).
@@ -327,18 +327,18 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// The planar segment from <paramref name="origin"/> to <paramref name="destination"/> comes within
-        /// <paramref name="radius"/> of <paramref name="centre"/>; false when the origin is already inside.
+        /// <paramref name="radius"/> of <paramref name="center"/>; false when the origin is already inside.
         /// </summary>
-        internal static bool IsRouteThrough(Vector3 origin, Vector3 destination, Vector3 centre, float radius)
+        internal static bool IsRouteThrough(Vector3 origin, Vector3 destination, Vector3 center, float radius)
         {
-            if (EnemyZoneGeometry.PlanarDistance(origin, centre) <= radius) return false;
+            if (EnemyZoneGeometry.PlanarDistance(origin, center) <= radius) return false;
             Vector3 segment = destination - origin;
             segment.y = 0f;
-            Vector3 offset = centre - origin;
+            Vector3 offset = center - origin;
             offset.y = 0f;
             float lengthSquared = segment.sqrMagnitude;
             float along = lengthSquared > 0f ? Mathf.Clamp01(Vector3.Dot(offset, segment) / lengthSquared) : 0f;
-            return EnemyZoneGeometry.PlanarDistance(origin + segment * along, centre) <= radius;
+            return EnemyZoneGeometry.PlanarDistance(origin + segment * along, center) <= radius;
         }
 
         /// <summary>

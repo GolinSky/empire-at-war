@@ -8,7 +8,7 @@ using GameEntity = EmpireAtWar.Battle.Entities.IEntity;
 namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
-    /// <see cref="EnemyTaskForceExecutor"/>'s capture orders: the body assembles, routes round a hostile-held centre,
+    /// <see cref="EnemyTaskForceExecutor"/>'s capture orders: the body assembles, routes round a hostile-held center,
     /// destroys a blocking structure, then enters the capture circle with a bounded combat diversion.
     /// </summary>
     internal sealed class EnemyCaptureOrders
@@ -73,13 +73,13 @@ namespace EmpireAtWar.Battle.EnemyAi
                 objective != null &&
                 (context.CaptureTarget - objective.Position).sqrMagnitude > CAPTURE_TARGET_EPSILON_SQUARED)
             {
-                // The straight line to the facility passes a hostile-held centre: go round it first.
+                // The straight line to the facility passes a hostile-held center: go round it first.
                 var movers = new List<GameEntity>();
                 foreach (IShipEntity ship in _memory.Body)
                     movers.Add(context.Receivers[ship]);
                 using (ShipOrderTelemetry.Detail("path=captureRoute"))
                     _cohesion.IssueTransit(context, movers, context.CaptureTarget);
-                _memory.ActionReason = "Route around the hostile-held centre before attacking the blocking structure.";
+                _memory.ActionReason = "Route around the hostile-held center before attacking the blocking structure.";
                 FinishCaptureAssignments(context, anchor, count);
                 return;
             }
@@ -101,7 +101,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             var captureGroups = new Dictionary<Vector3, List<GameEntity>>();
             var changedPoints = new HashSet<Vector3>();
             float radius = context.CaptureObjective == null ? 1f : context.CaptureObjective.Radius;
-            // A satellite pad is captured by presence in its capture range, not by reaching its centre: the force
+            // A satellite pad is captured by presence in its capture range, not by reaching its center: the force
             // stops just inside the circle on the side it arrives from, next to the pad's guns.
             Vector3 approachPoint = _captureTarget;
             if (objective != null && objective.Kind == EnemyCaptureObjectiveType.Facility && !objective.IsMine)

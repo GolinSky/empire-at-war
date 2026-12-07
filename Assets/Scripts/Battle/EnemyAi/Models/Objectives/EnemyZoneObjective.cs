@@ -38,7 +38,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         public ForceComposition RatedHostiles => IsHeldUnderAttack && Threat.Value > Defenders.Value ? Threat : Defenders;
 
         public string Id { get; private set; }
-        public bool IsCentre { get; private set; }
+        public bool IsCenter { get; private set; }
         /// <summary>The nearest station is allied: the zone lies on this team's side of the map.</summary>
         public bool IsOwnSide { get; private set; }
         /// <summary>
@@ -78,7 +78,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>Caution level from retakes, failed captures, losses, hostile spawn access, armadas and fleet rating.</summary>
         public float Caution { get; private set; }
 
-        public void Reset(string id, bool isCentre, bool isOwnSide, float priority, float travelSeconds,
+        public void Reset(string id, bool isCenter, bool isOwnSide, float priority, float travelSeconds,
             int staticDefenders, string denyReason, bool isThreatened = false, bool isHeld = false,
             int ownStructures = 0, int openSites = 0, int openMines = 0)
         {
@@ -87,7 +87,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             IsHeld = isHeld;
             OwnStructures = ownStructures;
             Id = id;
-            IsCentre = isCentre;
+            IsCenter = isCenter;
             IsOwnSide = isOwnSide;
             Priority = priority;
             TravelSeconds = travelSeconds;

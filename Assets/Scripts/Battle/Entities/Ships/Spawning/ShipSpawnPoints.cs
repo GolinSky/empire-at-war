@@ -118,14 +118,14 @@ namespace EmpireAtWar.Battle.Entities.Ships
         }
 
         public bool TryGetFlankSpawnPosition(PlayerId owner, ShipType shipType, IReadOnlyList<Vector3> units,
-            Vector3 enemyCentre, out Vector3 position)
+            Vector3 enemyCenter, out Vector3 position)
         {
             _forwardOwner = owner;
             _forwardShip = shipType;
             _forwardRadius = _clearance.GetPlanarRadius(shipType);
             float now = _clock.Elapsed;
             _forwardLandings.RemoveAll(landing => landing.Until <= now);
-            if (!ForwardSpawnRing.TryFindFlank(units, enemyCentre, _isForwardOpen, _isForwardClear, out position))
+            if (!ForwardSpawnRing.TryFindFlank(units, enemyCenter, _isForwardOpen, _isForwardClear, out position))
                 return false;
             _forwardLandings.Add((position, _forwardRadius, now + FORWARD_LANDING_SECONDS));
             return true;

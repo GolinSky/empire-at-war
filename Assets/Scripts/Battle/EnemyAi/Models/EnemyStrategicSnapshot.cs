@@ -39,10 +39,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         public float FleetRaw { get; }
         public bool RecoveryMode { get; }
         public bool HasGuardSite { get; }
-        public bool IsCentreGuardGoal { get; }
+        public bool IsCenterGuardGoal { get; }
         public bool CanAssaultBase { get; }
         public bool CanHuntFleet { get; }
-        public bool HasSecuredCentre { get; }
+        public bool HasSecuredCenter { get; }
 
         /// <summary>
         /// The group is away from the station and every held zone, a gathering point exists and nothing blocks the
@@ -55,7 +55,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// hostile income instead of waiting at its gathering point.
         /// </summary>
         public bool RaidWhenBehind { get; }
-        /// <summary>Nothing to capture, and the raid target stands in a hostile-held zone (outer or centre): sabotage.</summary>
+        /// <summary>Nothing to capture, and the raid target stands in a hostile-held zone (outer or center): sabotage.</summary>
         public bool HasSabotageTarget { get; }
 
         /// <summary>The station is losing hull fast enough that the whole fleet must defend it.</summary>
@@ -74,7 +74,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// End game by situation, never the clock: station at the top level and the unit cap full or an assault surplus
-        /// banked. The centre no longer holds the fleet back and the whole fleet assaults.
+        /// banked. The center no longer holds the fleet back and the whole fleet assaults.
         /// </summary>
         public bool IsEndGame { get; }
 
@@ -135,8 +135,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool hasSafeRetreat = true,
             bool hasEconomyRaidTarget = false,
             float localRaw = float.NaN, float fleetRaw = float.NaN, bool recoveryMode = false,
-            bool isStationCritical = false, bool hasGuardSite = false, bool isCentreGuardGoal = false,
-            bool canAssaultBase = false, bool canHuntFleet = false, bool hasSecuredCentre = false,
+            bool isStationCritical = false, bool hasGuardSite = false, bool isCenterGuardGoal = false,
+            bool canAssaultBase = false, bool canHuntFleet = false, bool hasSecuredCenter = false,
             bool canDisengage = false, bool raidWhenBehind = false, bool isLateGame = false,
             bool hasReachedRetreatPoint = true, float tradeCorrection = 1f, bool isEndGame = false,
             bool joinsAllyAssault = false, EnemyStrikePhase strikePhase = EnemyStrikePhase.Idle,
@@ -172,10 +172,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             FleetRaw = float.IsNaN(fleetRaw) ? fleetAdvantage : fleetRaw;
             RecoveryMode = recoveryMode;
             HasGuardSite = hasGuardSite;
-            IsCentreGuardGoal = isCentreGuardGoal;
+            IsCenterGuardGoal = isCenterGuardGoal;
             CanAssaultBase = canAssaultBase;
             CanHuntFleet = canHuntFleet;
-            HasSecuredCentre = hasSecuredCentre;
+            HasSecuredCenter = hasSecuredCenter;
             HasThreatenedSite = hasThreatenedSite;
             HasLocalThreat = hasLocalThreat;
             HasRaidTarget = hasRaidTarget;

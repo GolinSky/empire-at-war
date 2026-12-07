@@ -45,7 +45,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private Dictionary<long, (string Zone, float Price)> _nearNext = new Dictionary<long, (string, float)>();
         private readonly Predicate<HostileSighting> _includeHostileShip;
         private readonly Predicate<HostileSighting> _includeThreat;
-        private Vector3 _threatCentre;
+        private Vector3 _threatCenter;
         private float _threatRadius;
         private float _threatSeconds;
         private float _cheapestShip;
@@ -77,25 +77,25 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int area = 0; area < zones.Count; area++)
             {
                 EnemyZoneObjective zone = zones[area];
-                Vector3 centre = collector.GetCentre(area);
+                Vector3 center = collector.GetCenter(area);
                 float radius = collector.GetRadius(area);
-                float help = GetHelpSeconds(centre, radius, speed, budget);
-                BuildThreat(zone.Threat, centre, radius, help, speed, budget.ReadySeconds, hostileIncome);
-                bool hostileNear = collector.HasHostileNear(centre, radius) || IsArmadaHeadingFor(centre, radius);
+                float help = GetHelpSeconds(center, radius, speed, budget);
+                BuildThreat(zone.Threat, center, radius, help, speed, budget.ReadySeconds, hostileIncome);
+                bool hostileNear = collector.HasHostileNear(center, radius) || IsArmadaHeadingFor(center, radius);
                 zone.SetHold(zone.IsOwned ? _caution.GetHeldSeconds(zone.Id, now) : 0f, hostileNear, help, tradeCorrection);
 
                 int failures = _caution.CountFailures(zone.Id, now);
-                // P2b step 5: the centre is planned with the team's failures there, not only this AI's.
-                if (zone.IsCentre) failures = _picture.ReportCentreFailures(_owner, failures);
+                // P2b step 5: the center is planned with the team's failures there, not only this AI's.
+                if (zone.IsCenter) failures = _picture.ReportCenterFailures(_owner, failures);
                 int retakes = _caution.CountRetakes(zone.Id, now);
-                bool spawnNear = GetHostileSpawnDistance(centre) <= HOSTILE_SPAWN_NEAR_DISTANCE + radius;
+                bool spawnNear = GetHostileSpawnDistance(center) <= HOSTILE_SPAWN_NEAR_DISTANCE + radius;
                 float level = EnemyZoneRules.GetLevel(failures,
                     _caution.GetLosses(zone.Id, now) / Mathf.Max(1f, ownFleet.Value), spawnNear,
-                    GetArmadaDistance(centre), rateReach(centre));
-                bool important = zone.IsCentre || zone.WorthShare >= EnemyZoneCaution.IMPORTANT_WORTH_SHARE;
+                    GetArmadaDistance(center), rateReach(center));
+                bool important = zone.IsCenter || zone.WorthShare >= EnemyZoneCaution.IMPORTANT_WORTH_SHARE;
                 // P2: only allied forces that reach this zone in the reach window help here.
                 _allies.Clear();
-                _picture.Cooperation.AddAvailableAlliedStrength(_allies, _owner, centre, now);
+                _picture.Cooperation.AddAvailableAlliedStrength(_allies, _owner, center, now);
                 _withAllies.CopyFrom(ownFleet);
                 _withAllies.Add(_allies);
                 // P1d (user 2026-12-05): at a held zone under attack those allies fight beside the zone's support, so
@@ -105,12 +105,12 @@ namespace EmpireAtWar.Battle.EnemyAi
                     EnemyZoneEvaluator.COMMIT_ADVANTAGE).Verdict == EnemyZoneVerdict.Go;
                 bool soloAssembles = !zone.IsDenied && _evaluator.Assess(zone, ownFleet,
                     EnemyZoneEvaluator.COMMIT_ADVANTAGE).Verdict == EnemyZoneVerdict.Assemble;
-                // P2b: a skipped centre is tried again once an ally can make the attack a gain.
-                bool joint = zone.IsCentre && soloAssembles && gainsWithAlly;
+                // P2b: a skipped center is tried again once an ally can make the attack a gain.
+                bool joint = zone.IsCenter && soloAssembles && gainsWithAlly;
                 EnemyZonePlan plan = _caution.IsSkipped(zone.Id, now) && !zone.IsHeld && !joint
                     ? EnemyZonePlan.Skip
                     : EnemyZoneRules.SelectPlan(level, failures, retakes, zone.IsHeld, important, gainsWithAlly, spawnNear,
-                        zone.IsCentre, soloAssembles);
+                        zone.IsCenter, soloAssembles);
                 if (plan == EnemyZonePlan.Skip && !_caution.IsSkipped(zone.Id, now)) _caution.Skip(zone.Id, now);
                 zone.SetPlan(plan, level);
             }
@@ -168,7 +168,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// Seconds until <see cref="HELP_GROUP_SHIPS"/> own or allied ships from outside the zone arrive, or until a
         /// reinforcement dropped at a team drop point near the zone gets there; at most <see cref="MAX_HELP_SECONDS"/>.
         /// </summary>
-        private float GetHelpSeconds(Vector3 centre, float radius, float speed, EnemyReinforcementBudget budget)
+        private float GetHelpSeconds(Vector3 center, float radius, float speed, EnemyReinforcementBudget budget)
         {
             _arrivals.Clear();
             float outside = radius + EnemyZoneObjectiveCollector.ZONE_DEFENDER_MARGIN;
@@ -178,7 +178,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 AiWorldSnapshot.Entry entry = units[i];
                 if (!entry.UnitTypeId.IsShip || !_roster.IsAllied(_owner, entry.Owner) ||
                     entry.Entity.Status.IsDestroyed) continue;
-                float distance = EnemyZoneGeometry.PlanarDistance(entry.Position, centre);
+                float distance = EnemyZoneGeometry.PlanarDistance(entry.Position, center);
                 float shipSpeed = _forces.GetProfile(entry.UnitTypeId).Speed;
                 if (distance <= outside || shipSpeed <= 0f) continue;
                 _arrivals.Add((distance - radius) / shipSpeed);
@@ -189,7 +189,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _arrivals.Sort();
                 help = _arrivals[Mathf.Min(HELP_GROUP_SHIPS, _arrivals.Count) - 1];
             }
-            float drop = GetTeamSpawnDistance(centre);
+            float drop = GetTeamSpawnDistance(center);
             if (!float.IsPositiveInfinity(_cheapestShip) &&
                 Mathf.Min(budget.Bank, budget.CapacityCredits) >= _cheapestShip &&
                 drop <= SPAWN_NEAR_DISTANCE + radius)
@@ -201,15 +201,15 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// Known hostiles that can be inside the zone within <paramref name="seconds"/>, plus the hostile ships the
         /// hostile income buys in that time and drops at its nearest spawn point, rated like the known hostile fleet.
         /// </summary>
-        private void BuildThreat(ForceComposition threat, Vector3 centre, float radius, float seconds, float speed,
+        private void BuildThreat(ForceComposition threat, Vector3 center, float radius, float seconds, float speed,
             float readySeconds, float hostileIncome)
         {
-            _threatCentre = centre;
+            _threatCenter = center;
             _threatRadius = radius;
             _threatSeconds = seconds;
             _picture.BuildKnownFromConfident(threat, _includeThreat);
             if (_hostileReference.Value <= 0f) return;
-            float travel = Mathf.Max(0f, GetHostileSpawnDistance(centre) - radius) / Mathf.Max(1f, speed);
+            float travel = Mathf.Max(0f, GetHostileSpawnDistance(center) - radius) / Mathf.Max(1f, speed);
             float credits = hostileIncome * Mathf.Max(0f, seconds - readySeconds - travel);
             if (credits <= 0f) return;
             _reinforcement.Clear();
@@ -219,41 +219,41 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private bool IncludeThreat(HostileSighting sighting) =>
             _roster.IsHostile(_owner, sighting.Owner) && CombatMatchup.CanReach(
-                EnemyZoneGeometry.PlanarDistance(ToVector(sighting.Position), _threatCentre), _threatRadius,
+                EnemyZoneGeometry.PlanarDistance(ToVector(sighting.Position), _threatCenter), _threatRadius,
                 _forces.GetProfile(sighting.UnitTypeId).Speed, _threatSeconds);
 
-        private bool IsArmadaHeadingFor(Vector3 centre, float radius)
+        private bool IsArmadaHeadingFor(Vector3 center, float radius)
         {
             foreach (HostileArmada armada in _picture.Armadas)
-                if (armada.ThreatensHeldAsset && EnemyZoneGeometry.PlanarDistance(armada.AssetPosition, centre) <=
+                if (armada.ThreatensHeldAsset && EnemyZoneGeometry.PlanarDistance(armada.AssetPosition, center) <=
                     radius + EnemyZoneObjectiveCollector.ZONE_DEFENDER_MARGIN) return true;
             return false;
         }
 
-        private float GetArmadaDistance(Vector3 centre)
+        private float GetArmadaDistance(Vector3 center)
         {
             float nearest = float.PositiveInfinity;
             foreach (HostileArmada armada in _picture.Armadas)
-                nearest = Mathf.Min(nearest, EnemyZoneGeometry.PlanarDistance(armada.Centre, centre));
+                nearest = Mathf.Min(nearest, EnemyZoneGeometry.PlanarDistance(armada.Center, center));
             return nearest;
         }
 
         // Nearest relay or station the team can drop reinforcements at.
-        private float GetTeamSpawnDistance(Vector3 centre) => GetSpawnDistance(centre, hostile: false);
+        private float GetTeamSpawnDistance(Vector3 center) => GetSpawnDistance(center, hostile: false);
 
         // Nearest relay or station the hostiles can drop reinforcements at.
-        private float GetHostileSpawnDistance(Vector3 centre) => GetSpawnDistance(centre, hostile: true);
+        private float GetHostileSpawnDistance(Vector3 center) => GetSpawnDistance(center, hostile: true);
 
-        private float GetSpawnDistance(Vector3 centre, bool hostile)
+        private float GetSpawnDistance(Vector3 center, bool hostile)
         {
             float nearest = float.PositiveInfinity;
             foreach (ReinforcementZone zone in _zones.Zones)
                 if (!zone.Owner.IsNone && !zone.IsContested && IsSide(zone.Owner, hostile))
-                    nearest = Mathf.Min(nearest, EnemyZoneGeometry.PlanarDistance(zone.Center, centre));
+                    nearest = Mathf.Min(nearest, EnemyZoneGeometry.PlanarDistance(zone.Center, center));
             IReadOnlyList<AiWorldSnapshot.Entry> bases = _world.Bases;
             for (int i = 0; i < bases.Count; i++)
                 if (IsSide(bases[i].Owner, hostile) && !bases[i].Entity.Status.IsDestroyed)
-                    nearest = Mathf.Min(nearest, EnemyZoneGeometry.PlanarDistance(bases[i].Position, centre));
+                    nearest = Mathf.Min(nearest, EnemyZoneGeometry.PlanarDistance(bases[i].Position, center));
             return nearest;
         }
 

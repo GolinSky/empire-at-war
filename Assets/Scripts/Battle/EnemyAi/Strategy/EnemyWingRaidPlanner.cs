@@ -93,7 +93,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// Bombers without a raid (no known mine, holding, not winnable) attack the hostile ship nearest them that own
-        /// ships are attacking. With no such ship fight they hold at the centre of the nearest own held zone (home when
+        /// ships are attacking. With no such ship fight they hold at the center of the nearest own held zone (home when
         /// none is held) instead of joining a fight on a defended pad.
         /// </summary>
         internal void HoldIdleBombers(List<ISquadronFacade> idleBombers, Vector3 home)

@@ -105,7 +105,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>The reinforcement zone of a pool zone; null for a lone site.</summary>
         internal ReinforcementZone GetPoolZone(int area) => _zoneObjectives.GetZone(area);
 
-        internal Vector3 GetPoolZoneCentre(int area) => _zoneObjectives.GetCentre(area);
+        internal Vector3 GetPoolZoneCenter(int area) => _zoneObjectives.GetCenter(area);
 
         /// <summary>
         /// Where the ships of a pool zone with <see cref="EnemyZonePlan.HoldBackAndCounter"/> wait: just outside the zone
@@ -115,7 +115,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>W68: the team sees some part of the pool zone now, so its defenders are fresh.</summary>
         internal bool IsPoolZoneVisible(int area) =>
-            _vision.IsAreaVisible(_owner.Id, _zoneObjectives.GetCentre(area), _zoneObjectives.GetRadius(area));
+            _vision.IsAreaVisible(_owner.Id, _zoneObjectives.GetCenter(area), _zoneObjectives.GetRadius(area));
 
         internal string GetExpansionReservationId(ReinforcementZone zone)
         {
@@ -186,7 +186,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int area = 0; area < zones.Count; area++)
             {
                 if (zones[area].IsDenied || zones[area].IsHeld) continue;
-                _routeDefenderEnd = _zoneObjectives.GetCentre(area);
+                _routeDefenderEnd = _zoneObjectives.GetCenter(area);
                 ReinforcementZone zone = _zoneObjectives.GetZone(area);
                 // Ships near the zone are already its defenders.
                 _routeDefenderSkip = EnemyZoneObjectiveCollector.DEFENDER_REACH + (zone != null ? 2f * zone.Radius : 0f);

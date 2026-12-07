@@ -7,7 +7,7 @@ namespace EmpireAtWar.Battle.Map
     {
         private static readonly int FLASH = Shader.PropertyToID("_Flash");
         private static readonly int FLASH_TIMING = Shader.PropertyToID("_FlashTiming");
-        // Ships fly around this height; small spheres centre on it, large ones are clamped into the ship band.
+        // Ships fly around this height; small spheres center on it, large ones are clamped into the ship band.
         private const float SHIP_PLANE_HEIGHT = -60f;
         // NebulaHazardSphere.obj spans [-1, 1] on X/Z and ±MESH_HALF_HEIGHT on Y (vanilla GeoSphere flattening).
         private const float MESH_HALF_HEIGHT = 0.68f;

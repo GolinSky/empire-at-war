@@ -37,7 +37,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly TeamAiPicture _teamPicture;
         private readonly HostileIntelModel _intel;
         private readonly IVisionService _vision;
-        // P3: armada ids whose last known centre was seen empty; skipped by the out-of-vision hunt until resighted.
+        // P3: armada ids whose last known center was seen empty; skipped by the out-of-vision hunt until resighted.
         private readonly HashSet<int> _emptyFleetIds = new HashSet<int>();
         private string _lastHuntMemory = "";
         private readonly IEntityLocator _entityLocator;
@@ -346,7 +346,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             GameEntity closest = ScanKnownShips(origin, now, out float closestCost, out float previousCost,
                 out string previousInvalid);
             // P3 (review 2026-12-06): a hunted ship of the largest known fleet that left vision is followed to the
-            // fleet's last known centre (HuntPoint), not swapped for another visible ship (invalid:notVisible
+            // fleet's last known center (HuntPoint), not swapped for another visible ship (invalid:notVisible
             // 192 / 47 / 181 times; the memory hunt ran once in three battles).
             if (previousInvalid == "notVisible" && FleetTarget != null && IsInRememberedFleet(FleetTarget, now))
             {
@@ -572,7 +572,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// P3 step 1: the hunt is for the enemy fleet, not the nearest ship. A ship inside the team's largest known
-        /// armada (most ships, within <see cref="HUNT_FLEET_RADIUS"/> of its centre) costs <see cref="HUNT_FLEET_COST_SCALE"/>
+        /// armada (most ships, within <see cref="HUNT_FLEET_RADIUS"/> of its center) costs <see cref="HUNT_FLEET_COST_SCALE"/>
         /// of its distance cost, so a fresh spawn or a lone scout nearer the group no longer wins the hunt.
         /// </summary>
         private float GetFleetFocusScale(Vector3 position)
@@ -587,11 +587,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>The position stands in <paramref name="fleet"/>, a group of at least <see cref="HUNT_FLEET_MIN_SHIPS"/>.</summary>
         internal static bool IsFleetShip(HostileArmada fleet, Vector3 position) =>
             fleet != null && fleet.Ships >= HUNT_FLEET_MIN_SHIPS &&
-            EnemyZoneGeometry.PlanarDistance(position, fleet.Centre) <= HUNT_FLEET_RADIUS;
+            EnemyZoneGeometry.PlanarDistance(position, fleet.Center) <= HUNT_FLEET_RADIUS;
 
         /// <summary>
         /// P3: the team's largest known armada when none of its ships is visible now: the hunt goes to its last known
-        /// centre. <paramref name="confidence"/> is the mean intel confidence of the sightings there (0..1), so an old
+        /// center. <paramref name="confidence"/> is the mean intel confidence of the sightings there (0..1), so an old
         /// sighting rates weaker (P3 step 2).
         /// </summary>
         internal bool TryGetRememberedFleet(float now, out HostileArmada fleet, out float confidence)
@@ -619,9 +619,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                 sum += _intel.GetConfidence(sighting, now);
                 count++;
             }
-            // P3: the team sees the last known centre and none of the fleet's ships: it left; drop it instead of
+            // P3: the team sees the last known center and none of the fleet's ships: it left; drop it instead of
             // sending the hunt to an empty point again.
-            if (_vision.IsVisible(_owner.Id, fleet.Centre))
+            if (_vision.IsVisible(_owner.Id, fleet.Center))
             {
                 _emptyFleetIds.Add(fleet.Id);
                 return false;

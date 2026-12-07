@@ -21,12 +21,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         private const float LOCAL_ENGAGEMENT_RADIUS = EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS;
         /// <summary>A group ship death re-rates the local fight at its position for this long (W32).</summary>
         private const float DEATH_RERATE_SECONDS = 10f;
-        /// <summary>Death this close to the body centre is already inside its local rating.</summary>
+        /// <summary>Death this close to the body center is already inside its local rating.</summary>
         private const float DEATH_RERATE_MIN_DISTANCE = 200f;
         private const float FIGHT_RATING_RADIUS = EnemyStrategicContextBuilder.FIGHT_RATING_RADIUS;
         /// <summary>P4: most the group's spread widens the local fight radii.</summary>
         internal const float MAX_SPREAD_EXTRA = LOCAL_ENGAGEMENT_RADIUS;
-        /// <summary>Most a running fight's centre moves per rating (about one ship's travel per second).</summary>
+        /// <summary>Most a running fight's center moves per rating (about one ship's travel per second).</summary>
         internal const float FIGHT_CENTER_STEP = 150f;
 
         private readonly PlayerSlot _owner;
@@ -51,8 +51,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         private Vector3 _lastDeathPosition;
         private float _lastDeathTime = float.NegativeInfinity;
         private float _fightStartedAt = float.NaN;
-        // Centre of the running fight; null between fights (see BuildLocalForces).
-        private Vector3? _fightCentre;
+        // Center of the running fight; null between fights (see BuildLocalForces).
+        private Vector3? _fightCenter;
         private float _lastReportedRaw = float.NaN;
         private float _lastOwnValue;
         private float _lastHostileValue;
@@ -73,7 +73,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _isHostileGone = IsHostileGone;
         }
 
-        /// <summary>Where the last local rating was centred: <c>body</c>, <c>all</c> or <c>death</c> (telemetry).</summary>
+        /// <summary>Where the last local rating was centered: <c>body</c>, <c>all</c> or <c>death</c> (telemetry).</summary>
         internal string LocalOriginSource { get; private set; } = "all";
 
         /// <summary>P1c F-c: the live local rating when the running fight began; NaN outside a fight.</summary>
@@ -97,7 +97,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>
         /// Rates the local fight around the committed body (fallback: every group ship). A group ship that died in the
         /// last <see cref="DEATH_RERATE_SECONDS"/> inside that fight (between <see cref="DEATH_RERATE_MIN_DISTANCE"/> and
-        /// <see cref="LOCAL_ENGAGEMENT_RADIUS"/> from the centre) re-rates it at its last position; the worse rating wins,
+        /// <see cref="LOCAL_ENGAGEMENT_RADIUS"/> from the center) re-rates it at its last position; the worse rating wins,
         /// so a group losing ships never reads as having no local threat (W32). A straggler lost farther away is not the
         /// group's fight and leaves the rating alone (W61).
         /// </summary>
@@ -131,18 +131,18 @@ namespace EmpireAtWar.Battle.EnemyAi
                     }
                 }
             }
-            // Review 2026-12-06: while a fight runs its centre moves at most FIGHT_CENTER_STEP per rating toward the
+            // Review 2026-12-06: while a fight runs its center moves at most FIGHT_CENTER_STEP per rating toward the
             // body/all/death pick. The pick hopped ~600 between two clusters every 1–2 s (spectator 150246: 0.35 ↔ 1.14,
             // 217 of 483 rating changes were 2× jumps) and drove most failed pull-backs.
-            if (_fightCentre.HasValue)
+            if (_fightCenter.HasValue)
             {
-                origin = Vector3.MoveTowards(_fightCentre.Value, origin, FIGHT_CENTER_STEP);
-                _fightCentre = origin;
+                origin = Vector3.MoveTowards(_fightCenter.Value, origin, FIGHT_CENTER_STEP);
+                _fightCenter = origin;
                 LocalOriginSource = "fight";
             }
             // P4 (user 2026-12-06): the radii grow with the group's own spread, so a fleet strung out over the map counts
-            // the hostiles at its far ships too (fixed 1000/2000 around the centre missed them). Measured from the
-            // stable fight centre.
+            // the hostiles at its far ships too (fixed 1000/2000 around the center missed them). Measured from the
+            // stable fight center.
             float spread = GetSpreadExtra(ownShips, origin);
             _nearby.BuildHostilesNear(_group.LocalThreatForce, origin, LOCAL_ENGAGEMENT_RADIUS + spread);
             // P1c F-a (user 2026-12-05): once hostiles stand within the engagement radius, every known hostile within
@@ -236,10 +236,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 FightStartRaw = float.NaN;
                 _fightStartedAt = float.NaN;
                 _lastReportedRaw = float.NaN;
-                _fightCentre = null;
+                _fightCenter = null;
                 return;
             }
-            if (!_fightCentre.HasValue) _fightCentre = origin;
+            if (!_fightCenter.HasValue) _fightCenter = origin;
             if (float.IsNaN(FightStartRaw))
             {
                 FightStartRaw = raw;

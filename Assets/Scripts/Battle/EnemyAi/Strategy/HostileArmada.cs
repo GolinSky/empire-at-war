@@ -16,8 +16,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         public int Id { get; internal set; }
         public ForceComposition Strength { get; } = new ForceComposition();
-        public Vector3 Centre { get; internal set; }
-        /// <summary>Movement of the centre in units per second, measured between samples.</summary>
+        public Vector3 Center { get; internal set; }
+        /// <summary>Movement of the center in units per second, measured between samples.</summary>
         public Vector3 Velocity { get; internal set; }
         public int Ships { get; internal set; }
         /// <summary>The team asset the armada threatens; <see cref="ArmadaAssetKind.None"/> when it threatens none.</summary>
@@ -30,7 +30,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         public float CapitalShips => Strength.Units(ShipClass.Capital) + Strength.Units(ShipClass.BattleCruiser) +
             Strength.Units(ShipClass.Dreadnought);
 
-        internal Vector3 SampleCentre { get; set; }
+        internal Vector3 SampleCenter { get; set; }
         internal float SampleTime { get; set; }
     }
 }

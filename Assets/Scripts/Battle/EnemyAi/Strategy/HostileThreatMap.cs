@@ -24,15 +24,15 @@ namespace EmpireAtWar.Battle.EnemyAi
             _cells[key] = current + value;
         }
 
-        /// <summary>Hostile value in the cells whose centre lies within <paramref name="radius"/> of <paramref name="point"/>.</summary>
+        /// <summary>Hostile value in the cells whose center lies within <paramref name="radius"/> of <paramref name="point"/>.</summary>
         public float StrengthNear(Vector3 point, float radius)
         {
-            (int X, int Z) centre = Cell(point);
+            (int X, int Z) center = Cell(point);
             int reach = Mathf.CeilToInt(radius / CELL_SIZE);
             float radiusSquared = radius * radius;
             float sum = 0f;
-            for (int x = centre.X - reach; x <= centre.X + reach; x++)
-            for (int z = centre.Z - reach; z <= centre.Z + reach; z++)
+            for (int x = center.X - reach; x <= center.X + reach; x++)
+            for (int z = center.Z - reach; z <= center.Z + reach; z++)
             {
                 if (!_cells.TryGetValue((x, z), out float value)) continue;
                 float dx = (x + 0.5f) * CELL_SIZE - point.x;

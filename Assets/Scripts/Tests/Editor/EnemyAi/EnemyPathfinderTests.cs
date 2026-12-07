@@ -40,7 +40,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(commander.SetPathfinderTask(TASK), Is.True);
             ISquadronFacade first = commander.Assignments.PathfinderWing;
             Assert.That(first, Is.Not.Null);
-            Assert.That(commander.Assignments.CentreGroup.Members, Has.No.Member(first),
+            Assert.That(commander.Assignments.CenterGroup.Members, Has.No.Member(first),
                 "The pathfinder leaves group A.");
 
             ((Wing)first).Kill();
@@ -59,7 +59,7 @@ namespace EmpireAtWar.Tests.Editor
 
             Assert.That(wings.Commander.SetPathfinderTask(TASK), Is.False);
             Assert.That(wings.Commander.Assignments.PathfinderWing, Is.Null);
-            Assert.That(wings.Commander.Assignments.CentreGroup.Members.Count, Is.EqualTo(4));
+            Assert.That(wings.Commander.Assignments.CenterGroup.Members.Count, Is.EqualTo(4));
         }
 
         [Test]
@@ -175,7 +175,7 @@ namespace EmpireAtWar.Tests.Editor
                     var wing = new Wing(i);
                     locator.AddEntity(wing);
                     Commander.Track(wing, SquadronType.Vulture);
-                    Commander.Assignments.CentreGroup.Members.Add(wing);
+                    Commander.Assignments.CenterGroup.Members.Add(wing);
                 }
             }
 

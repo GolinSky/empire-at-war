@@ -83,20 +83,20 @@ namespace EmpireAtWar.Tests.Editor
                 Zone(owned: true, staticDefenders: 1)), Is.False, "Hostile structures are destroyed first.");
         }
 
-        // W47: a garrison stands at the zone centre; a HoldBackAndCounter force waits outside while the zone is quiet and
+        // W47: a garrison stands at the zone center; a HoldBackAndCounter force waits outside while the zone is quiet and
         // goes back in on a retake.
         [Test]
-        public void ZoneGuardPoint_GarrisonAtTheCentre_HoldBackOutsideUntilARetake()
+        public void ZoneGuardPoint_GarrisonAtTheCenter_HoldBackOutsideUntilARetake()
         {
-            Vector3 centre = Vector3.zero;
+            Vector3 center = Vector3.zero;
             Vector3 holdBack = Vector3.right * 1500f;
 
-            Assert.That(EnemyZoneTaskRules.GetGuardPoint(EnemyZonePlan.TakeAndHold, Zone(owned: true), centre, holdBack),
-                Is.EqualTo(centre));
-            Assert.That(EnemyZoneTaskRules.GetGuardPoint(EnemyZonePlan.HoldBackAndCounter, Zone(owned: true), centre,
+            Assert.That(EnemyZoneTaskRules.GetGuardPoint(EnemyZonePlan.TakeAndHold, Zone(owned: true), center, holdBack),
+                Is.EqualTo(center));
+            Assert.That(EnemyZoneTaskRules.GetGuardPoint(EnemyZonePlan.HoldBackAndCounter, Zone(owned: true), center,
                 holdBack), Is.EqualTo(holdBack));
             Assert.That(EnemyZoneTaskRules.GetGuardPoint(EnemyZonePlan.HoldBackAndCounter,
-                Zone(owned: true, hostileNear: true), centre, holdBack), Is.EqualTo(centre), "A retake is hit at once.");
+                Zone(owned: true, hostileNear: true), center, holdBack), Is.EqualTo(center), "A retake is hit at once.");
             Assert.That(EnemyZoneTaskRules.HoldsBack(EnemyZonePlan.HoldBackAndCounter, Zone(owned: false)), Is.False,
                 "A zone not owned is captured as usual.");
         }
@@ -112,7 +112,7 @@ namespace EmpireAtWar.Tests.Editor
         private static EnemyZoneObjective Zone(bool owned, bool hostileNear = false, int staticDefenders = 0)
         {
             var zone = new EnemyZoneObjective();
-            zone.Reset(ZONE, isCentre: false, isOwnSide: true, priority: 0f, travelSeconds: 0f,
+            zone.Reset(ZONE, isCenter: false, isOwnSide: true, priority: 0f, travelSeconds: 0f,
                 staticDefenders: staticDefenders, denyReason: null);
             zone.SetWorth(owned, 0f, 0f);
             zone.SetHold(0f, hostileNear, 0f, 1f);

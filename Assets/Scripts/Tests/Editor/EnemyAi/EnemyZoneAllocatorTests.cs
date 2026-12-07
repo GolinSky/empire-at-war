@@ -269,9 +269,9 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void Allocate_CentreForceIsLedByTheStrongestFreeShip()
+        public void Allocate_CenterForceIsLedByTheStrongestFreeShip()
         {
-            EnemyZoneObjective[] zones = { Zone("outer"), Zone("centre", centre: true) };
+            EnemyZoneObjective[] zones = { Zone("outer"), Zone("center", center: true) };
             var forces = new List<ForceComposition>();
             for (int i = 0; i < 3; i++)
             {
@@ -281,7 +281,7 @@ namespace EmpireAtWar.Tests.Editor
             }
             var assignment = new List<int>();
 
-            // Ship 0 is nearest everywhere; the strongest (ship 2) must still lead the centre.
+            // Ship 0 is nearest everywhere; the strongest (ship 2) must still lead the center.
             new EnemyZoneAllocator().Allocate(zones, forces, new[] { RESERVE, RESERVE, RESERVE },
                 (ship, zone) => ship, false, assignment);
 
@@ -289,16 +289,16 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void Tier_CentreIsNeverExcludedAndRisesWithAStrongEconomy()
+        public void Tier_CenterIsNeverExcludedAndRisesWithAStrongEconomy()
         {
-            EnemyZoneObjective centre = Zone("centre", centre: true);
+            EnemyZoneObjective center = Zone("center", center: true);
 
-            Assert.That(EnemyZoneRules.GetTier(centre, EnemyZoneVerdict.Assemble, behindOnZones: true),
-                Is.EqualTo(4), "Weak: the centre is the last target, but still a target.");
-            Assert.That(EnemyZoneRules.GetTier(centre, EnemyZoneVerdict.Assemble, true, strongEconomy: true),
+            Assert.That(EnemyZoneRules.GetTier(center, EnemyZoneVerdict.Assemble, behindOnZones: true),
+                Is.EqualTo(4), "Weak: the center is the last target, but still a target.");
+            Assert.That(EnemyZoneRules.GetTier(center, EnemyZoneVerdict.Assemble, true, strongEconomy: true),
                 Is.LessThan(4));
-            Assert.That(EnemyZoneRules.GetTier(centre, EnemyZoneVerdict.Go, behindOnZones: true),
-                Is.LessThan(4), "A centre the force beats (its defenders left) is taken.");
+            Assert.That(EnemyZoneRules.GetTier(center, EnemyZoneVerdict.Go, behindOnZones: true),
+                Is.LessThan(4), "A center the force beats (its defenders left) is taken.");
         }
 
         [Test]
@@ -376,16 +376,16 @@ namespace EmpireAtWar.Tests.Editor
         }
 
 
-        // Battle 2026-12-05 13:24: the AI's wings held two centre satellites while a hostile scout stood there, so the
-        // first warship defended the centre and the free home mine waited 2 minutes. A free own-side mine comes first.
+        // Battle 2026-12-05 13:24: the AI's wings held two center satellites while a hostile scout stood there, so the
+        // first warship defended the center and the free home mine waited 2 minutes. A free own-side mine comes first.
         [Test]
-        public void FreeOwnSideMine_OnlyAnUndefendedOwnSideMineOutsideTheCentre()
+        public void FreeOwnSideMine_OnlyAnUndefendedOwnSideMineOutsideTheCenter()
         {
             Assert.That(EnemyZoneRules.IsFreeOwnSideMine(Zone("home", ownSide: true, openMines: 1)), Is.True);
             Assert.That(EnemyZoneRules.IsFreeOwnSideMine(Zone("defended", defenders: 1, ownSide: true, openMines: 1)),
                 Is.False);
             Assert.That(EnemyZoneRules.IsFreeOwnSideMine(Zone("enemySide", openMines: 1)), Is.False);
-            Assert.That(EnemyZoneRules.IsFreeOwnSideMine(Zone("centre", ownSide: true, centre: true, openMines: 1)),
+            Assert.That(EnemyZoneRules.IsFreeOwnSideMine(Zone("center", ownSide: true, center: true, openMines: 1)),
                 Is.False);
             Assert.That(EnemyZoneRules.IsFreeOwnSideMine(Zone("built", ownSide: true)), Is.False);
         }
@@ -393,14 +393,14 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Allocate_FreeOwnSideMineIsServedBeforeAHeldZoneUnderAttack()
         {
-            EnemyZoneObjective centre = Zone("centre", defenders: 1, priority: 0f, centre: true, held: true,
+            EnemyZoneObjective center = Zone("center", defenders: 1, priority: 0f, center: true, held: true,
                 ownStructures: 2);
             EnemyZoneObjective builtHome = Zone("builtHome", priority: -500f, ownSide: true);
             EnemyZoneObjective homeMine = Zone("homeMine", priority: -500f, ownSide: true, openMines: 1);
 
-            Assert.That(Allocate(new EnemyZoneAllocator(), new[] { centre, builtHome }, ships: 1).Single(),
-                Is.EqualTo(0), "Without an open mine the held centre under attack comes first.");
-            Assert.That(Allocate(new EnemyZoneAllocator(), new[] { centre, homeMine }, ships: 1).Single(),
+            Assert.That(Allocate(new EnemyZoneAllocator(), new[] { center, builtHome }, ships: 1).Single(),
+                Is.EqualTo(0), "Without an open mine the held center under attack comes first.");
+            Assert.That(Allocate(new EnemyZoneAllocator(), new[] { center, homeMine }, ships: 1).Single(),
                 Is.EqualTo(1));
         }
 
@@ -421,7 +421,7 @@ namespace EmpireAtWar.Tests.Editor
                 "Far below the defend floor the ships gather instead of dying one by one.");
         }
 
-        // P1d spawn first (user 2026-12-05; battle 132426: 18 ships fed one by one into the attacked centre).
+        // P1d spawn first (user 2026-12-05; battle 132426: 18 ships fed one by one into the attacked center).
         [Test]
         public void Allocate_NewShipsGoFirstToAHeldZoneUnderAttackItsForceDoesNotWin()
         {
@@ -487,11 +487,11 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         private static EnemyZoneObjective Zone(string id, int defenders = 0, float priority = 500f,
-            string denyReason = null, bool threatened = false, bool ownSide = false, bool centre = false,
+            string denyReason = null, bool threatened = false, bool ownSide = false, bool center = false,
             bool held = false, int ownStructures = 0, int openMines = 0)
         {
             var zone = new EnemyZoneObjective();
-            zone.Reset(id, centre, ownSide, priority, 30f, 0, denyReason, threatened, held, ownStructures,
+            zone.Reset(id, center, ownSide, priority, 30f, 0, denyReason, threatened, held, ownStructures,
                 openMines: openMines);
             AddShips(zone.Defenders, defenders);
             return zone;

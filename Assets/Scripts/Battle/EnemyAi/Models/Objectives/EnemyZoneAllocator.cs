@@ -8,7 +8,7 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// <summary>
     /// Pools every available ship and sends forces to zones in rank order. A zone gets ships only when together they
     /// beat its defenders, or when it is held, under attack and has own satellites standing (the ships fight around
-    /// them while force and support reach <see cref="DEFEND_FLOOR"/>); the centre force is led by the strongest free
+    /// them while force and support reach <see cref="DEFEND_FLOOR"/>); the center force is led by the strongest free
     /// ship. A force already sent keeps its zone: it leaves on its own lost local fight, not on a zone recount. Ships
     /// that complete no new force join the nearest force out only where they keep or make it a winning fight; with
     /// no force out they attack <see cref="WeakTarget"/> together. Otherwise they gather in the reserve: no ship is
@@ -70,7 +70,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         public int WeakTarget { get; set; } = RESERVE;
 
-        /// <summary>An outer zone and the home mine are held: the centre is no longer the last choice when behind.</summary>
+        /// <summary>An outer zone and the home mine are held: the center is no longer the last choice when behind.</summary>
         public bool StrongEconomy { get; set; }
 
         /// <summary>
@@ -375,7 +375,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// Adds free ships to <see cref="_force"/> until it is a Go for the zone, then assigns them: the nearest
-        /// first, except that the centre force is led by the strongest free ship. Assigns nothing when the free ships
+        /// first, except that the center force is led by the strongest free ship. Assigns nothing when the free ships
         /// together are not enough, except at a held zone under attack with own satellites standing: every free ship
         /// goes to fight around them while together with the zone's support they reach <see cref="DEFEND_FLOOR"/>.
         /// </summary>
@@ -386,7 +386,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool defendSatellites = zones[zone].IsHeldUnderAttack && zones[zone].OwnStructures > 0;
             while (true)
             {
-                int next = _picked.Count == 0 && zones[zone].IsCentre
+                int next = _picked.Count == 0 && zones[zone].IsCenter
                     ? FindStrongestFree(ships, assignment)
                     : FindNearestFree(zone, ships.Count, distance, assignment);
                 if (next == RESERVE)

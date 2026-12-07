@@ -13,9 +13,9 @@ namespace EmpireAtWar.Battle.EnemyAi
     {
         public EnemyWingRole Role { get; }
         public List<ISquadronFacade> Members { get; } = new List<ISquadronFacade>();
-        /// <summary>The zone the group works; null when it has none (no centre on the map, or no outer zone left).</summary>
+        /// <summary>The zone the group works; null when it has none (no center on the map, or no outer zone left).</summary>
         public ReinforcementZone Zone { get; set; }
-        /// <summary>The outer zone the group was formed for; it fills the group's quota. Null for the centre group.</summary>
+        /// <summary>The outer zone the group was formed for; it fills the group's quota. Null for the center group.</summary>
         public ReinforcementZone HomeZone { get; }
         /// <summary>Most capturing (non-bomber) wings the group held since it last chose its zone.</summary>
         public int Peak { get; set; }

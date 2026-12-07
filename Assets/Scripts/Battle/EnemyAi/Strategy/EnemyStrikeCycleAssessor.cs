@@ -177,7 +177,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             Vector3 targetPosition = target.GetFacade<IEntityTransformFacade>().Transform.position;
             _strikerForce.Clear();
             _restForce.Clear();
-            Vector3 centre = Vector3.zero;
+            Vector3 center = Vector3.zero;
             float shipRadius = 0f;
             float slowest = float.PositiveInfinity;
             float hostileDps = 0f;
@@ -205,13 +205,13 @@ namespace EmpireAtWar.Battle.EnemyAi
                     hullFractions += health.HullPercentage;
                 }
                 hostileDps += defenders.ShieldDps(health.ShipClass);
-                centre += ship.WorldPosition;
+                center += ship.WorldPosition;
                 shipRadius = Mathf.Max(shipRadius, ship.NavigationRadius);
                 slowest = Mathf.Min(slowest, ship.NavigationSpeed);
                 anyRetreating |= ship.CurrentOrder == UnitOrderType.Retreat;
             }
             int strikers = _strikers.Count;
-            centre /= strikers;
+            center /= strikers;
             input.StrikerCount = strikers;
             input.NonStrikerCount = context.Ships.Count - strikers;
             // The hostiles focus one class at a time: their shield damage averaged over the strikers they shoot.
@@ -236,13 +236,13 @@ namespace EmpireAtWar.Battle.EnemyAi
             input.LeftBehindSurvivalSeconds = CombatMatchup.TimeToDestroy(defenders, _restForce);
             if (!frozen)
             {
-                bool found = _situation.TryFindStrikeFallbackPoint(centre, target, shipRadius, out Vector3 point,
+                bool found = _situation.TryFindStrikeFallbackPoint(center, target, shipRadius, out Vector3 point,
                     out _safePointKind);
                 SafePoint = found ? point : (Vector3?)null;
                 if (found)
                 {
                     _lastSafePoint = point;
-                    _safePointDistance = EnemyZoneGeometry.PlanarDistance(centre, point);
+                    _safePointDistance = EnemyZoneGeometry.PlanarDistance(center, point);
                 }
             }
             input.HasSafePoint = SafePoint.HasValue;

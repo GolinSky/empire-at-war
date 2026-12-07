@@ -95,11 +95,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         internal void UpdateGroups()
         {
-            EnemyWingGroup centreGroup = _assignments.CentreGroup;
+            EnemyWingGroup centerGroup = _assignments.CenterGroup;
             List<EnemyWingGroup> outerGroups = _assignments.OuterGroups;
             Vector3 home = _assignments.GetHome(_worldSnapshot, _owner.Id);
             if (outerGroups.Count == 0) CreateOuterGroups(home);
-            centreGroup.Members.RemoveAll(_leftGroup);
+            centerGroup.Members.RemoveAll(_leftGroup);
             foreach (EnemyWingGroup group in outerGroups)
             {
                 group.Members.RemoveAll(_leftGroup);
@@ -111,12 +111,12 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (!EnemyWingAssignments.IsFree(pair.Value) || _assignments.IsGrouped(pair.Key) ||
                     pair.Key == _assignments.PatrolWing || pair.Key == _assignments.PathfinderWing) continue;
                 EnemyWingGroup group = pair.Value.Profile.ShipClass == ShipClass.Bomber
-                    ? outerGroups.Count > 0 ? outerGroups[0] : centreGroup
-                    : SelectGroupWithRoom() ?? centreGroup;
+                    ? outerGroups.Count > 0 ? outerGroups[0] : centerGroup
+                    : SelectGroupWithRoom() ?? centerGroup;
                 group.Members.Add(pair.Key);
             }
             foreach (EnemyWingGroup group in outerGroups) group.Peak = Mathf.Max(group.Peak, CountCapturers(group));
-            centreGroup.Zone = EnemyZoneGeometry.GetCentre(_zones.Zones);
+            centerGroup.Zone = EnemyZoneGeometry.GetCenter(_zones.Zones);
         }
 
         internal void AssignCaptureTargets()
@@ -129,18 +129,18 @@ namespace EmpireAtWar.Battle.EnemyAi
             _assignments.BomberStrikes.Clear();
             Vector3 home = _assignments.GetHome(_worldSnapshot, _owner.Id);
             AssignHomeMine(home);
-            AssignGroup(_assignments.CentreGroup, home);
+            AssignGroup(_assignments.CenterGroup, home);
             foreach (EnemyWingGroup group in _assignments.OuterGroups) AssignGroup(group, home);
-            ReinforcementZone centre = EnemyZoneGeometry.GetCentre(_zones.Zones);
+            ReinforcementZone center = EnemyZoneGeometry.GetCenter(_zones.Zones);
             if (captureSquadrons.Count > 0)
             {
                 ReinforcementZone neighbour = EnemyZoneGeometry.GetNeighbour(_zones.Zones, home);
-                PrioritizeZone(centre);
+                PrioritizeZone(center);
                 PrioritizeZone(neighbour);
                 foreach (ReinforcementZone zone in _zones.Zones)
-                    if (zone.IsCapturable && zone != centre && zone != neighbour) PrioritizeZone(zone);
+                    if (zone.IsCapturable && zone != center && zone != neighbour) PrioritizeZone(zone);
             }
-            int captureWings = Mathf.Max(centre != null ? OPENING_CAPTURE_WINGS : 1,
+            int captureWings = Mathf.Max(center != null ? OPENING_CAPTURE_WINGS : 1,
                 captureAssignments.GetOpeningWingBudget(captureSquadrons.Count));
             _wingPatrol.AssignScout(captureWings);
             if (_assignments.Scout != null) captureSquadrons.Remove(_assignments.Scout);
@@ -154,7 +154,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             // Which wings go where: the opening race for zones is decided here, before any ship exists.
             string assignment = FormattableString.Invariant(
-                $"wings={_assignments.Squadrons.Count};groupA={_assignments.CentreGroup.Members.Count};groupB={DescribeOuterGroups()};captureWings={captureSquadrons.Count};openingBudget={captureWings};escorts={_assignments.Escorts.Count};raids={_assignments.Raids.Count};scout={(_assignments.Scout != null)};targets=") +
+                $"wings={_assignments.Squadrons.Count};groupA={_assignments.CenterGroup.Members.Count};groupB={DescribeOuterGroups()};captureWings={captureSquadrons.Count};openingBudget={captureWings};escorts={_assignments.Escorts.Count};raids={_assignments.Raids.Count};scout={(_assignments.Scout != null)};targets=") +
                 captureAssignments.Describe();
             if (assignment != _lastWingAssignment && BattleClock.CurrentElapsed >= _nextWingAssignmentReport)
             {
@@ -177,7 +177,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>
         /// User 2026-12-05: the free mine beside the own station is the opening income and is taken first. One fighter
         /// wing, group A's first or else an outer group's, lands on it before the groups work their zones. Battle
-        /// 13:24: the ally's home mine got no wing for 168 s while 13 wings stood on a centre mine.
+        /// 13:24: the ally's home mine got no wing for 168 s while 13 wings stood on a center mine.
         /// </summary>
         private void AssignHomeMine(Vector3 home, ISquadronFacade exclude = null)
         {
@@ -188,7 +188,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             _groupWings.Clear();
-            AddFirstCapturer(_assignments.CentreGroup, exclude);
+            AddFirstCapturer(_assignments.CenterGroup, exclude);
             foreach (EnemyWingGroup group in _assignments.OuterGroups)
             {
                 AddFirstCapturer(group, exclude);
@@ -381,7 +381,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>
         /// Assigns a group's wings inside its zone, onto its mining spots. Raiding wings and escorts are left out. A
         /// group without a zone and without a raid works group A's zone together with it; wings are never spread one
-        /// per target. Only with no centre on the map do they join the ungrouped spread.
+        /// per target. Only with no center on the map do they join the ungrouped spread.
         /// </summary>
         private void AssignGroup(EnemyWingGroup group, Vector3 home)
         {
@@ -394,15 +394,15 @@ namespace EmpireAtWar.Battle.EnemyAi
                 else _groupWings.Add(wing);
             }
             _raidPlanner.HoldIdleBombers(_idleBombers, home);
-            // The centre fallback (D5) is for fighters and interceptors only.
-            ReinforcementZone zone = group.Zone ?? _assignments.CentreGroup.Zone;
+            // The center fallback (D5) is for fighters and interceptors only.
+            ReinforcementZone zone = group.Zone ?? _assignments.CenterGroup.Zone;
             if (zone == null)
             {
                 _assignments.CaptureSquadrons.AddRange(_groupWings);
                 return;
             }
             _assignments.CaptureAssignments.AssignInZone(_groupWings, ToVector(ToPoint(zone.Center)), 2f * zone.Radius,
-                home, _raidPlanner.AddWingForceAction, spread: group == _assignments.CentreGroup);
+                home, _raidPlanner.AddWingForceAction, spread: group == _assignments.CenterGroup);
         }
 
         private void PrioritizeZone(ReinforcementZone zone)

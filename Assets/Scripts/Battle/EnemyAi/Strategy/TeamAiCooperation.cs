@@ -261,11 +261,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>
         /// W47 AllyCombined: <paramref name="requester"/> wants to take <paramref name="zoneId"/> only together with an
         /// ally. Its ships wait near the zone; an answering ally gathers at <paramref name="staging"/> and, once
-        /// <paramref name="committed"/>, attacks the zone centre. Repeating the request for the same zone keeps its first
+        /// <paramref name="committed"/>, attacks the zone center. Repeating the request for the same zone keeps its first
         /// time, so it lapses <see cref="ZONE_STRIKE_SECONDS"/> after it was first made.
         /// </summary>
         /// <param name="needed">The zone's known defenders: what the combined force must beat.</param>
-        public void RequestZoneStrike(PlayerId requester, string zoneId, Vector3 centre, Vector3 staging,
+        public void RequestZoneStrike(PlayerId requester, string zoneId, Vector3 center, Vector3 staging,
             ForceComposition needed, bool committed, float now)
         {
             if (!_zoneStrikes.TryGetValue(requester, out ZoneStrike strike))
@@ -278,7 +278,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 strike.ZoneId = zoneId;
                 strike.RequestedAt = now;
             }
-            strike.Centre = centre;
+            strike.Center = center;
             strike.Staging = staging;
             strike.Committed = committed;
             strike.Needed.CopyFrom(needed);
@@ -291,7 +291,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// The live zone strike <paramref name="responder"/> answers: the one it already answers, else the oldest live
         /// request of another player. Only a responder whose main force is fresh and available (no own station
         /// pressure) answers, and only one request at a time. <paramref name="point"/> is the staging point until the
-        /// requester commits, then the zone centre.
+        /// requester commits, then the zone center.
         /// </summary>
         public bool TryGetZoneStrikeAssignment(PlayerId responder, float now, out PlayerId requester,
             out Vector3 point)
@@ -319,7 +319,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _zoneStrikeAnswers[responder] = requester;
             }
             ZoneStrike strike = _zoneStrikes[requester];
-            point = strike.Committed ? strike.Centre : strike.Staging;
+            point = strike.Committed ? strike.Center : strike.Staging;
             return true;
         }
 
@@ -525,7 +525,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             public readonly ForceComposition Needed = new ForceComposition();
             public string ZoneId;
-            public Vector3 Centre;
+            public Vector3 Center;
             public Vector3 Staging;
             public bool Committed;
             public float RequestedAt;

@@ -4,7 +4,7 @@ namespace EmpireAtWar.Battle.Vision
 {
     internal readonly struct RadarQuery
     {
-        // Planar (x, z) centre: radar ranges ignore height tiers.
+        // Planar (x, z) center: radar ranges ignore height tiers.
         public readonly float2 Center;
         public readonly float RangeSquared;
         public readonly int OwnerSlot;

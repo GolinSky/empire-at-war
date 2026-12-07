@@ -258,7 +258,7 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void ShipIsHitWhenTheFrontReachesItsHullNotItsCentre()
+        public void ShipIsHitWhenTheFrontReachesItsHullNotItsCenter()
         {
             (ShipAbilityDefinition definition, HarmonicBombSettings settings) = CreateBombService();
             const float FOOTPRINT = 120f;

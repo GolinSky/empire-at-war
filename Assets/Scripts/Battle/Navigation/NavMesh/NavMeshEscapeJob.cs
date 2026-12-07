@@ -93,7 +93,7 @@ namespace EmpireAtWar.Battle.Navigation
             Consider(id, candidate, regionSizes);
         }
 
-        // A disk centred on the origin (a station's own keep-out) makes every direction legal and many exits
+        // A disk centered on the origin (a station's own keep-out) makes every direction legal and many exits
         // nearly equidistant. Within one clearance of the nearest exit, the larger region wins, so a sliver
         // pocket the inflated disk cuts off at a map corner never becomes the origin's region.
         private void Consider(int id, float2 candidate, NativeArray<int> regionSizes)

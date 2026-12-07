@@ -81,13 +81,13 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(skipped, Is.EqualTo(EnemyZonePlan.Skip));
         }
 
-        // P2b (battles 132426, 145834): the allied AIs attacked the centre one after the other, never together.
+        // P2b (battles 132426, 145834): the allied AIs attacked the center one after the other, never together.
         [Test]
-        public void Plan_CentreTheFleetCannotTakeAloneGoesWithTheAllyAtOnce()
+        public void Plan_CenterTheFleetCannotTakeAloneGoesWithTheAllyAtOnce()
         {
-            EnemyZonePlan Plan(bool centre, bool soloAssembles, bool gainsWithAlly, bool held = false) =>
+            EnemyZonePlan Plan(bool center, bool soloAssembles, bool gainsWithAlly, bool held = false) =>
                 EnemyZoneRules.SelectPlan(0f, 0, 0, held, important: true, gainsWithAlly, hostileSpawnNear: false,
-                    isCentre: centre, soloAssembles: soloAssembles);
+                    isCenter: center, soloAssembles: soloAssembles);
 
             Assert.That(Plan(true, true, true), Is.EqualTo(EnemyZonePlan.AllyCombined));
             Assert.That(Plan(true, false, true), Is.EqualTo(EnemyZonePlan.TakeAndHold), "The fleet takes it alone.");
@@ -95,8 +95,8 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(Plan(false, true, true), Is.EqualTo(EnemyZonePlan.TakeAndHold), "Other zones keep today's rule.");
             Assert.That(Plan(true, true, true, held: true), Is.Not.EqualTo(EnemyZonePlan.AllyCombined));
             Assert.That(EnemyZoneRules.SelectPlan(1f, EnemyZoneRules.SKIP_FAILURES, 0, false, true, true, false,
-                isCentre: true, soloAssembles: true), Is.EqualTo(EnemyZonePlan.AllyCombined),
-                "Past failures do not skip a centre the team takes together.");
+                isCenter: true, soloAssembles: true), Is.EqualTo(EnemyZonePlan.AllyCombined),
+                "Past failures do not skip a center the team takes together.");
         }
 
         [Test]

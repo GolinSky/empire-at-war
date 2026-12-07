@@ -20,7 +20,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal EnemySquadronCaptureAssignments CaptureAssignments { get; } = new EnemySquadronCaptureAssignments();
         /// <summary>Wings spread over the capture targets outside their group zone; filled each capture pass.</summary>
         internal List<ISquadronFacade> CaptureSquadrons { get; } = new List<ISquadronFacade>();
-        internal EnemyWingGroup CentreGroup { get; } = new EnemyWingGroup(EnemyWingRole.Centre);
+        internal EnemyWingGroup CenterGroup { get; } = new EnemyWingGroup(EnemyWingRole.Center);
         // One group per outer zone, nearest home first.
         internal List<EnemyWingGroup> OuterGroups { get; } = new List<EnemyWingGroup>();
         internal HashSet<ISquadronFacade> Escorts { get; } = new HashSet<ISquadronFacade>();
@@ -30,7 +30,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             new Dictionary<ISquadronFacade, HostileSighting>();
         // Bombers without a raid attack the ship their team's ships are fighting.
         internal Dictionary<ISquadronFacade, IEntity> BomberStrikes { get; } = new Dictionary<ISquadronFacade, IEntity>();
-        // Bombers without a winnable mine hold at the centre of the nearest own held zone.
+        // Bombers without a winnable mine hold at the center of the nearest own held zone.
         internal Dictionary<ISquadronFacade, Vector3> BomberHolds { get; } = new Dictionary<ISquadronFacade, Vector3>();
 
         /// <summary>Squadron revealing fog because no build space is visible; null when none is needed.</summary>
@@ -51,7 +51,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         internal bool IsGrouped(ISquadronFacade wing)
         {
-            if (CentreGroup.Members.Contains(wing)) return true;
+            if (CenterGroup.Members.Contains(wing)) return true;
             foreach (EnemyWingGroup group in OuterGroups)
                 if (group.Members.Contains(wing)) return true;
             return false;

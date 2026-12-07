@@ -132,21 +132,21 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void Select_BehindOnZones_DefendedCentreComesLastButAnUndefendedCentreIsTaken()
+        public void Select_BehindOnZones_DefendedCenterComesLastButAnUndefendedCenterIsTaken()
         {
-            EnemyZoneObjective centre = Zone("centre", centre: true, priority: 5000f);
+            EnemyZoneObjective center = Zone("center", center: true, priority: 5000f);
             EnemyZoneObjective outer = Zone("outer", priority: 100f);
             AddShips(outer.Defenders, 8);
             var evaluator = new EnemyZoneEvaluator();
 
-            Assert.That(evaluator.Select(new List<EnemyZoneObjective> { centre, outer }, Force(1), COMMIT, true,
-                new List<EnemyZoneAssessment>()), Is.EqualTo(0), "The enemy left the centre: take it.");
+            Assert.That(evaluator.Select(new List<EnemyZoneObjective> { center, outer }, Force(1), COMMIT, true,
+                new List<EnemyZoneAssessment>()), Is.EqualTo(0), "The enemy left the center: take it.");
 
-            AddShips(centre.Defenders, 8);
-            Assert.That(evaluator.Select(new List<EnemyZoneObjective> { centre, outer }, Force(1), COMMIT, true,
+            AddShips(center.Defenders, 8);
+            Assert.That(evaluator.Select(new List<EnemyZoneObjective> { center, outer }, Force(1), COMMIT, true,
                 new List<EnemyZoneAssessment>()), Is.EqualTo(1));
-            Assert.That(evaluator.Select(new List<EnemyZoneObjective> { centre }, Force(1), COMMIT, true,
-                new List<EnemyZoneAssessment>()), Is.EqualTo(0), "The centre is never excluded.");
+            Assert.That(evaluator.Select(new List<EnemyZoneObjective> { center }, Force(1), COMMIT, true,
+                new List<EnemyZoneAssessment>()), Is.EqualTo(0), "The center is never excluded.");
         }
 
         [Test]
@@ -205,11 +205,11 @@ namespace EmpireAtWar.Tests.Editor
             return force;
         }
 
-        private static EnemyZoneObjective Zone(string id, bool centre = false, bool ownSide = false,
+        private static EnemyZoneObjective Zone(string id, bool center = false, bool ownSide = false,
             float priority = 500f, string denyReason = null)
         {
             var zone = new EnemyZoneObjective();
-            zone.Reset(id, centre, ownSide, priority, 30f, 0, denyReason);
+            zone.Reset(id, center, ownSide, priority, 30f, 0, denyReason);
             return zone;
         }
 

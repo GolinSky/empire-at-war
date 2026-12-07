@@ -14,7 +14,7 @@ namespace EmpireAtWar.Tests.Camera
         [TestCase(500f, 30f, 0f)]
         [TestCase(940f, 30f, 0f)]
         [TestCase(940f, 60f, 90f)]
-        public void MoveTo_CentresMinimapTargetsAndClampsOutsideTargetsToOverscrolledEdges(float height, float pitch, float yaw)
+        public void MoveTo_CentersMinimapTargetsAndClampsOutsideTargetsToOverscrolledEdges(float height, float pitch, float yaw)
         {
             GameObject cameraObject = new GameObject("Navigation test camera");
             try

@@ -58,10 +58,10 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 if (_cells[index] == OPEN && !reachable[index]) _cells[index] = BLOCKED;
         }
 
-        /// <summary>Opens every hidden cell whose centre lies inside the circle.</summary>
+        /// <summary>Opens every hidden cell whose center lies inside the circle.</summary>
         public void Reveal(float x, float z, float radius) => Stamp(x, z, radius, HIDDEN, OPEN);
 
-        /// <summary>Closes every open cell whose centre lies inside the circle.</summary>
+        /// <summary>Closes every open cell whose center lies inside the circle.</summary>
         public void Block(float x, float z, float radius) => Stamp(x, z, radius, OPEN, BLOCKED);
 
         public void BlockWhere(float minX, float minZ, float maxX, float maxZ, Func<float, float, bool> isBlocked)

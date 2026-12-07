@@ -43,7 +43,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private const string HUMAN_PUSH_REASON = "Push: joining the human ally's fight; together the team beats it.";
         /// <summary>Team platforms this close to a station make it a last-stand station (W48).</summary>
         private const float LAST_STAND_PLATFORM_REACH = 2000f;
-        /// <summary>The last-stand gather point keeps this gap from the station hull, toward the map centre.</summary>
+        /// <summary>The last-stand gather point keeps this gap from the station hull, toward the map center.</summary>
         private const float LAST_STAND_HULL_GAP = 300f;
         /// <summary>G5: staging stand-off beyond the station's own reach.</summary>
         private const float ASSAULT_STAGE_MARGIN = 400f;
@@ -121,8 +121,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             FormattableString.Invariant(
                 $"siege={_siegeLatch.Evidence.ToString().Replace(", ", "|").ToLowerInvariant()};humanShips={_siegeLatch.HumanShips};siegeStation={_siegeLatch.StationId}");
 
-        // W7: copy of EnemyStrategicContextBuilder.CentrePosition.
-        private Vector3? CentrePosition => EnemyZoneGeometry.GetCentre(_zones.Zones)?.Center;
+        // W7: copy of EnemyStrategicContextBuilder.CenterPosition.
+        private Vector3? CenterPosition => EnemyZoneGeometry.GetCenter(_zones.Zones)?.Center;
 
         /// <summary>See <see cref="EnemyStrategicContextBuilder.SelectAllyDefenseRequest"/>.</summary>
         internal TacticalMarker SelectAllyDefenseRequest(out GameEntity attacker)
@@ -300,7 +300,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             TacticalMarkerType type = intercept ? TacticalMarkerType.Attack : TacticalMarkerType.Defend;
             if (_armadaMarker == null || _armadaMarker.Type != type) _armadaResponseSince = now;
-            Vector3 point = intercept || !armada.ThreatensAsset ? armada.Centre : armada.AssetPosition;
+            Vector3 point = intercept || !armada.ThreatensAsset ? armada.Center : armada.AssetPosition;
             bool holds = !intercept && advantage >= profile.RetreatAdvantage;
             string answer = intercept ? "intercept" : holds ? "hold" : "gather";
             // Each new point re-orders every ship: keep it while the armada moves less than one weapon range.
@@ -327,7 +327,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool IsNearGroup(HostileArmada armada)
         {
             for (int i = 0; i < _group.OwnShips.Count; i++)
-                if (EnemyZoneGeometry.PlanarDistance(_group.OwnShips[i].WorldPosition, armada.Centre) <=
+                if (EnemyZoneGeometry.PlanarDistance(_group.OwnShips[i].WorldPosition, armada.Center) <=
                     EnemyStrategicContextBuilder.FIGHT_RATING_RADIUS) return true;
             return false;
         }
@@ -360,7 +360,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (other == target || CombatMatchup.Advantage(_group.OwnForce, other.Strength) >=
                     profile.RequiredAttackRatio) continue;
-                if (EnemyStrikeRules.IsRouteBlocked(from, target.Centre, other.Centre, HostileArmadaTracker.LINK_RADIUS))
+                if (EnemyStrikeRules.IsRouteBlocked(from, target.Center, other.Center, HostileArmadaTracker.LINK_RADIUS))
                     return true;
             }
             return false;
@@ -394,9 +394,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>W47 AllyCombined: asks the team for a combined strike on a pool zone (see <see cref="TeamAiCooperation.RequestZoneStrike"/>).</summary>
-        internal void RequestAllyZoneStrike(string zoneId, Vector3 centre, Vector3 staging, ForceComposition needed,
+        internal void RequestAllyZoneStrike(string zoneId, Vector3 center, Vector3 staging, ForceComposition needed,
             bool committed) =>
-            _teamPicture.Cooperation.RequestZoneStrike(_owner.Id, zoneId, centre, staging, needed, committed, BattleClock.CurrentElapsed);
+            _teamPicture.Cooperation.RequestZoneStrike(_owner.Id, zoneId, center, staging, needed, committed, BattleClock.CurrentElapsed);
 
         /// <summary>W47 AllyCombined: no zone of this player waits for an ally any more.</summary>
         internal void ClearAllyZoneStrike() => _teamPicture.Cooperation.ClearZoneStrike(_owner.Id);
@@ -545,10 +545,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 bestDistance = distance;
             }
             if (bestPlatforms < 0) return false;
-            Vector3 toCentre = (CentrePosition ?? origin) - best.Position;
-            toCentre.y = 0f;
+            Vector3 toCenter = (CenterPosition ?? origin) - best.Position;
+            toCenter.y = 0f;
             float clearance = best.Entity.GetFacade<INavigationFootprintFacade>().NavigationRadius + LAST_STAND_HULL_GAP;
-            point = toCentre.sqrMagnitude < 1f ? best.Position : best.Position + toCentre.normalized * clearance;
+            point = toCenter.sqrMagnitude < 1f ? best.Position : best.Position + toCenter.normalized * clearance;
             return true;
         }
 
@@ -568,7 +568,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             Vector3 stationPosition = station.GetFacade<IEntityTransformFacade>().Transform.position;
             Vector3 approach = ToVector(EnemyStrategicContextBuilder.CalculateFleetCenter(context.Ships));
             Vector3? humanSiegeFrom = context.Snapshot.JoinsAllyAssault && _siegeLatch.StationId == station.Id
-                ? GetAlliedHumanCentre(stationPosition) : null;
+                ? GetAlliedHumanCenter(stationPosition) : null;
             TeamAiCooperation cooperation = _teamPicture.Cooperation;
             TeamAssaultRole role = cooperation.JoinAssault(_owner.Id, station.Id, stationPosition, approach,
                 humanSiegeFrom, now, out Vector3 bearing);
@@ -677,7 +677,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         // W7: copy of EnemyStrategicContextBuilder.RateAgainstArmada.
         private float RateAgainstArmada(ForceComposition own, float ownValue, HostileArmada armada, bool atAsset) =>
-            _group.RateReachAt(own, ownValue, armada.ThreatensAsset ? armada.AssetPosition : armada.Centre, atAsset);
+            _group.RateReachAt(own, ownValue, armada.ThreatensAsset ? armada.AssetPosition : armada.Center, atAsset);
 
         // One armadaResponse row per change of response or asset; ship count and advantage drift without a new row.
         private void RecordArmadaResponse(string details)
@@ -709,8 +709,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             return count;
         }
 
-        /// <summary>Centre of the allied human ships within two engagement radii of the station; null when none.</summary>
-        private Vector3? GetAlliedHumanCentre(Vector3 station)
+        /// <summary>Center of the allied human ships within two engagement radii of the station; null when none.</summary>
+        private Vector3? GetAlliedHumanCenter(Vector3 station)
         {
             Vector3 sum = Vector3.zero;
             int count = 0;

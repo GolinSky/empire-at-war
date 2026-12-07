@@ -19,10 +19,10 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// Where a zone force with no site left to take stands: the hold-back point while <see cref="HoldsBack"/>, else
-        /// the zone centre (a garrison, or the whole force while hostiles approach).
+        /// the zone center (a garrison, or the whole force while hostiles approach).
         /// </summary>
-        public static Vector3 GetGuardPoint(EnemyZonePlan plan, EnemyZoneObjective zone, Vector3 centre,
-            Vector3 holdBack) => HoldsBack(plan, zone) ? holdBack : centre;
+        public static Vector3 GetGuardPoint(EnemyZonePlan plan, EnemyZoneObjective zone, Vector3 center,
+            Vector3 holdBack) => HoldsBack(plan, zone) ? holdBack : center;
 
         /// <summary>AllyCombined: ships are sent only while allied ships can reach the zone with them.</summary>
         public static bool WaitsForAllies(EnemyZonePlan plan, bool alliesCanReach) =>

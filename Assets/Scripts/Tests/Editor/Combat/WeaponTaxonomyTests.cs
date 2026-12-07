@@ -347,7 +347,7 @@ namespace EmpireAtWar.Tests.Editor
         // Warhead rebalance (8ab5e40f0): heavy rocket baseline damage reduced from 93.75 to 75.
         // Projectile visual reduction (2026-11-19): missiles fire 1 shot per doubled reload with the salvo's damage,
         // so the baseline is held as sustained damage per second, not as shots and reload.
-        // Executor range x1.5 -> x2.5 (2026-11-27): its navigation radius holds targets ~1150 from its centre,
+        // Executor range x1.5 -> x2.5 (2026-11-27): its navigation radius holds targets ~1150 from its center,
         // so x1.5 guns left about 1 in 4 mounts in reach.
         [TestCase(WeaponType.HeavyArtilleryRocket, 75f, 1.2f, HEAVY_CALIBER_RAISE, 4, 10f, 1072.5f)]
         [TestCase(WeaponType.ExecutorHeavyTurbolaser, 37.5f, 1.2f, HEAVY_CALIBER_RAISE, 3, 8f, 1462.5f)]
@@ -368,7 +368,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(profile.Range, Is.EqualTo(range).Within(0.01f));
         }
 
-        // The Viscount's navigation radius keeps targets far from its centre: its guns keep stock damage and reload but
+        // The Viscount's navigation radius keeps targets far from its center: its guns keep stock damage and reload but
         // must outrange the stock guns so most mounts reach.
         [TestCase(WeaponType.ViscountHeavyDualTurbolaser, WeaponType.DualHeavyTurboLaser)]
         [TestCase(WeaponType.ViscountMediumDualTurbolaser, WeaponType.DualMediumTurboLaser)]

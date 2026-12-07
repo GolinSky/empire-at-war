@@ -62,7 +62,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// Every owned pad's point gets its required satellites before any scored choice: three at a mine-less zone
-        /// (relay or centre), one at a mining point. Money reserved for production does not apply.
+        /// (relay or center), one at a mining point. Money reserved for production does not apply.
         /// </summary>
         public bool TrySelectMandatory(EnemyDefenseSnapshot snapshot, out EnemyDefenseChoice choice)
         {
@@ -82,7 +82,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>
-        /// Money beyond the production reserve fills every remaining empty owned pad, centre first, so no captured
+        /// Money beyond the production reserve fills every remaining empty owned pad, center first, so no captured
         /// pad stays empty while credits pile up.
         /// </summary>
         public bool TrySelectFill(EnemyDefenseSnapshot snapshot, out EnemyDefenseChoice choice)
@@ -157,10 +157,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             return false;
         }
 
-        /// <summary>Threatened point → home → held zone (centre first) → mining point → free pad.</summary>
+        /// <summary>Threatened point → home → held zone (center first) → mining point → free pad.</summary>
         private static float GetPointPriority(EnemyDefensePad pad) =>
             (pad.IsThreatened ? 1000f : 0f) + (pad.IsHomePad ? 100f : 0f) +
-            (pad.IsCentrePad ? 20f : pad.IsZonePad ? 10f : 0f) + pad.ProtectedMineShare - (pad.IsFreePad ? 1f : 0f);
+            (pad.IsCenterPad ? 20f : pad.IsZonePad ? 10f : 0f) + pad.ProtectedMineShare - (pad.IsFreePad ? 1f : 0f);
 
         /// <param name="isPadWaiting">Pads that may get no satellite now (lost twice within a minute); null skips none.</param>
         public bool HasMandatoryPad(EnemyDefenseSnapshot snapshot, Predicate<int> isPadWaiting = null)

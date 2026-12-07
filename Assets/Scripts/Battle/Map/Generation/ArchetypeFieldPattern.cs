@@ -35,7 +35,7 @@ namespace EmpireAtWar.Battle.Map
             switch (size.Archetype)
             {
                 case MapArchetypeKind.AsteroidBelt:
-                    // Three stable crossings: centre and two flanks.
+                    // Three stable crossings: center and two flanks.
                     if (z < half * 0.22f) return true;
                     return noise > size.FieldThreshold + 0.12f;
                 case MapArchetypeKind.TwinPass:

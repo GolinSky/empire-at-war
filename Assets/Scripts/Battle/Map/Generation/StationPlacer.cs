@@ -91,7 +91,7 @@ namespace EmpireAtWar.Battle.Map
         }
 
         // Allied corners that share an edge slide toward each other until every enemy is clearly farther away.
-        // A station only moves toward the centre along its shared edge, so its outward home-site room is kept.
+        // A station only moves toward the center along its shared edge, so its outward home-site room is kept.
         // A station with allies on both of its edges (3v1) keeps the whole layout: no pull keeps the mirrored relay pairs valid.
         private static void PullAlliedCorners(Vector2 center, int[] corners, IReadOnlyList<PlayerSlot> teamOrder,
             Vector2[] positions)

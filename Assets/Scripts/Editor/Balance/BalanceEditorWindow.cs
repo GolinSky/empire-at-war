@@ -115,14 +115,14 @@ namespace EmpireAtWar.Editor.Balance
 
         private void Workspace(VisualElement body)
         {
-            VisualElement centre = new VisualElement();
-            centre.AddToClassList("balance-content");
+            VisualElement center = new VisualElement();
+            center.AddToClassList("balance-content");
             _details = null;
             if (ShowsDetails())
             {
                 TwoPaneSplitView inner = new TwoPaneSplitView(1, state.RightWidth, TwoPaneSplitViewOrientation.Horizontal) { viewDataKey = "balance-details" };
                 body.Add(inner);
-                inner.Add(centre);
+                inner.Add(center);
                 ScrollView details = new ScrollView { viewDataKey = "balance-field-inspector" };
                 details.AddToClassList("balance-inspector");
                 details.style.minWidth = 250;
@@ -131,27 +131,27 @@ namespace EmpireAtWar.Editor.Balance
                 details.RegisterCallback<GeometryChangedEvent>(evt => state.RightWidth = evt.newRect.width);
                 if (_registry.Fields.TryGetValue(state.SelectedField, out BalanceField selected)) Details(selected);
             }
-            else body.Add(centre);
+            else body.Add(center);
 
             switch (state.Tab)
             {
                 case BalanceTab.Units:
-                    BalanceUnitView.Build(centre, _registry, _controller);
+                    BalanceUnitView.Build(center, _registry, _controller);
                     break;
                 case BalanceTab.Combat:
-                    BalanceCombatView.Build(centre, _registry, _controller);
+                    BalanceCombatView.Build(center, _registry, _controller);
                     break;
                 case BalanceTab.Compare:
-                    BalanceCompareView.Build(centre, _registry, _controller, false);
+                    BalanceCompareView.Build(center, _registry, _controller, false);
                     break;
                 case BalanceTab.Squadrons:
-                    BalanceSquadronView.Build(centre, _registry, _controller, ChangeBays);
+                    BalanceSquadronView.Build(center, _registry, _controller, ChangeBays);
                     break;
                 case BalanceTab.Changes:
-                    BalanceChangesView.Build(centre, _registry, _controller, Apply, RestorePrevious);
+                    BalanceChangesView.Build(center, _registry, _controller, Apply, RestorePrevious);
                     break;
                 default:
-                    Tool(centre);
+                    Tool(center);
                     break;
             }
         }
@@ -161,18 +161,18 @@ namespace EmpireAtWar.Editor.Balance
             && (state.Tab != BalanceTab.Units || state.UnitDetailsOpen)
             && !(state.Tab == BalanceTab.Combat && state.CombatTab == BalanceCombatTab.Hardpoints);
 
-        private void Tool(VisualElement centre)
+        private void Tool(VisualElement center)
         {
             Label title = new Label(ObjectNames.NicifyVariableName(state.Tab.ToString()));
             title.AddToClassList("balance-unit-name");
-            centre.Add(title);
+            center.Add(title);
             BalanceDraftUsage usage = new BalanceDraftUsage(_registry, state.Draft);
-            if (state.Tab == BalanceTab.GlobalData) BalanceShieldRegenTiersView.Build(centre, _registry, _controller, usage);
+            if (state.Tab == BalanceTab.GlobalData) BalanceShieldRegenTiersView.Build(center, _registry, _controller, usage);
             var fields = _registry.Fields.Values.Where(field => !field.SharedMountSource && (state.Tab == BalanceTab.AbilityCatalog
                 ? field.Group == BalanceFieldGroup.Abilities
                 : field.Group == BalanceFieldGroup.GlobalData && !field.Stat.StartsWith("matrix/") && field.Stat != "missSpread"
                     && !BalanceShieldRegenTiersView.Contains(field)));
-            BalanceUnitView.Fields(centre, fields, _controller, "tools-" + state.Tab, usage);
+            BalanceUnitView.Fields(center, fields, _controller, "tools-" + state.Tab, usage);
         }
 
         private void Apply() => Run(() =>

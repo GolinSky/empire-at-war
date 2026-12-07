@@ -28,7 +28,7 @@ namespace EmpireAtWar.Editor.CaptureSites
         private const float HULL = 2500f;
         private const float SHIELDS = 1200f;
 
-        // Recentres the model's XZ footprint on the site pivot; shared by the site's rocks and scaffold.
+        // Recenters the model's XZ footprint on the site pivot; shared by the site's rocks and scaffold.
         public static readonly Vector3 MODEL_OFFSET = new Vector3(-7f, 0f, -3.5f);
 
         [MenuItem("Tools/Empire At War/World/Capture Sites/Build Asteroid Mine Assets")]

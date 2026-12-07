@@ -14,7 +14,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         public const float MEMORY_SECONDS = 300f;
         /// <summary>How long a skipped zone stays "not now".</summary>
         public const float SKIP_SECONDS = 180f;
-        /// <summary>A zone worth this share of the team income (or the centre) is important enough for an ally.</summary>
+        /// <summary>A zone worth this share of the team income (or the center) is important enough for an ally.</summary>
         public const float IMPORTANT_WORTH_SHARE = 0.25f;
 
         private readonly Dictionary<string, Record> _records = new Dictionary<string, Record>();

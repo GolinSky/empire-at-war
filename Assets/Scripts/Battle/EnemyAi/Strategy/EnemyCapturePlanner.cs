@@ -239,7 +239,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     continue;
                 }
                 EnemyZoneAssessment zone = _zoneAssessments[area];
-                bool centre = IsCentreObjective(candidate.Position);
+                bool center = IsCenterObjective(candidate.Position);
                 // A site is taken only in a Go zone of the chosen tier (the chosen zone first by rank, the next when
                 // its sites are unreachable), as a threatened own site or as the kept objective. The kept objective
                 // survives a short dip and a margin below the commit line.
@@ -258,7 +258,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                         _group.AppendCaptureReason(FormattableString.Invariant(
                             $"Kept {candidate.Id} through unsafe grace: zone advantage {zone.Advantage:F2}."));
                     }
-                    else invalidReason = centre ? "blockedApproach" : "unsafe";
+                    else invalidReason = center ? "blockedApproach" : "unsafe";
                 }
                 else if (viable && isCurrent) _captureUnsafeSince = -1f;
                 if (!viable)
@@ -302,7 +302,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool defensePreemptsCapture = best != null && best.IsThreatened &&
                 retained != null && !retained.IsThreatened;
             if (defensePreemptsCapture) invalidReason = "threatenedSite";
-            if (retained != null && !defensePreemptsCapture && IsCentreObjective(retained.Position))
+            if (retained != null && !defensePreemptsCapture && IsCenterObjective(retained.Position))
             {
                 best = retained;
                 bestScore = retainedScore;
@@ -410,7 +410,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal Vector3 GetStagingPoint(int area, Vector3 home)
         {
             Vector3 staging = _zoneObjectives.GetStagingPoint(area, home);
-            return staging == home ? GetHomeGatherPoint(home, _zoneObjectives.GetCentre(area)) : staging;
+            return staging == home ? GetHomeGatherPoint(home, _zoneObjectives.GetCenter(area)) : staging;
         }
 
         internal Vector3 GetHomeGatherPoint(Vector3 home, Vector3 target)
@@ -473,7 +473,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     continue;
                 _reportedVerdicts[zone.Id] = assessment.Verdict;
                 Vector3 staging = assessment.Verdict == EnemyZoneVerdict.Assemble
-                    ? GetStagingPoint(i, _group.Home) : _zoneObjectives.GetCentre(i);
+                    ? GetStagingPoint(i, _group.Home) : _zoneObjectives.GetCenter(i);
                 EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "zoneEval", FormattableString.Invariant(
                     $"group={_group.GroupId};zone={zone.Id};verdict={assessment.Verdict};selected={i == _selectedArea};required={assessment.RequiredScale:F2};advantage={assessment.Advantage:F2};assigned={_group.OwnShips.Count};defenders={zone.Defenders.UnitCount};statics={zone.StaticDefenders};eta={zone.TravelSeconds:F1};score={assessment.Score:F0};priority={zone.Priority:F0};staging=({staging.x:F0} {staging.z:F0});mainForce={_group.PreferStrategicObjectives};assignedZone={_group.AssignedZoneId ?? "none"};behind={_behindOnZones};reason={assessment.Reason};battleTime={BattleClock.CurrentElapsed:F1}"));
             }
@@ -534,10 +534,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void RecordStabilityEvent(string kind, string details) =>
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, kind, details);
 
-        private bool IsCentreObjective(Vector3 position)
+        private bool IsCenterObjective(Vector3 position)
         {
-            ReinforcementZone centre = EnemyZoneGeometry.GetCentre(_zones.Zones);
-            return centre != null && EnemyZoneGeometry.IsInZone(centre, position);
+            ReinforcementZone center = EnemyZoneGeometry.GetCenter(_zones.Zones);
+            return center != null && EnemyZoneGeometry.IsInZone(center, position);
         }
 
         private float GetTravelCost(Vector3 origin, Vector3 position)

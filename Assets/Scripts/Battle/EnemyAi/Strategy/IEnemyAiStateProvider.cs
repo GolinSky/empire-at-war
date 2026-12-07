@@ -68,7 +68,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             return false;
         }
 
-        /// <summary>W68: centre of a zone a scouting wing should look at before the force commits; null when none.</summary>
+        /// <summary>W68: center of a zone a scouting wing should look at before the force commits; null when none.</summary>
         Vector3? ZoneScoutTarget => null;
 
         /// <summary>

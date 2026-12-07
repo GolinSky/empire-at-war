@@ -151,11 +151,11 @@ namespace EmpireAtWar.Tests.Editor
             Vector3 home = Vector3.zero;
             Vector3 homeMine = Vector3.right * 500f;
             Vector3 contestedMine = Vector3.right * 200f;
-            Vector3 centreMine = Vector3.right * 3000f;
+            Vector3 centerMine = Vector3.right * 3000f;
             Vector3 pad = Vector3.right * 100f;
             assignments.AddTarget(homeMine, isMine: true);
             assignments.AddTarget(contestedMine, isMine: true);
-            assignments.AddTarget(centreMine, isMine: true);
+            assignments.AddTarget(centerMine, isMine: true);
             assignments.AddTarget(pad, isSatellitePad: true, captureRadius: 10f);
             assignments.RateTargets((target, defenders) => { if (target == contestedMine) AddWings(defenders, 3); });
 
@@ -182,7 +182,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(1)]
         [TestCase(2)]
         [TestCase(3)]
-        public void Assign_OpeningWingsFillNeighbourThenCentreThenOuter(int count)
+        public void Assign_OpeningWingsFillNeighbourThenCenterThenOuter(int count)
         {
             var assignments = new EnemySquadronCaptureAssignments();
             Vector3[] lanes = { Vector3.right * 100f, Vector3.forward * 200f, Vector3.left * 300f };
@@ -238,12 +238,12 @@ namespace EmpireAtWar.Tests.Editor
         {
             var assignments = new EnemySquadronCaptureAssignments();
             var squadron = new Squadron(Vector3.zero);
-            Vector3 centre = Vector3.right * 100f;
-            Vector3 nearestPad = centre + Vector3.right * 10f;
-            assignments.AddTarget(centre + Vector3.up);
-            assignments.AddTarget(centre + Vector3.forward * 15f, isSatellitePad: true);
+            Vector3 center = Vector3.right * 100f;
+            Vector3 nearestPad = center + Vector3.right * 10f;
+            assignments.AddTarget(center + Vector3.up);
+            assignments.AddTarget(center + Vector3.forward * 15f, isSatellitePad: true);
             assignments.AddTarget(nearestPad, isSatellitePad: true);
-            assignments.PrioritizeArea(centre, 20f);
+            assignments.PrioritizeArea(center, 20f);
 
             assignments.Assign(new[] { squadron });
 
@@ -453,7 +453,7 @@ namespace EmpireAtWar.Tests.Editor
             foreach (ISquadronFacade wing in wings)
             {
                 Assert.That(assignments.TryGetTarget(wing, out Vector3 target), Is.True);
-                Assert.That(target, Is.EqualTo(Vector3.zero), "Group A holds the zone centre instead.");
+                Assert.That(target, Is.EqualTo(Vector3.zero), "Group A holds the zone center instead.");
             }
         }
 

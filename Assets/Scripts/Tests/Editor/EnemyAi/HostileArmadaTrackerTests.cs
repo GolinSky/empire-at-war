@@ -125,9 +125,9 @@ namespace EmpireAtWar.Tests.Editor
                 "A fleet behind the group does not.");
         }
 
-        private static void AddCluster(List<Vector3> ships, Vector3 centre, int count)
+        private static void AddCluster(List<Vector3> ships, Vector3 center, int count)
         {
-            for (int i = 0; i < count; i++) ships.Add(centre + new Vector3(i * 50f, 0f, 0f));
+            for (int i = 0; i < count; i++) ships.Add(center + new Vector3(i * 50f, 0f, 0f));
         }
 
         private static void AddShip(int index, ForceComposition force) => force.Add(SHIP, 100f, 0f, 1f);

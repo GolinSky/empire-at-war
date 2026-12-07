@@ -337,7 +337,7 @@ namespace EmpireAtWar.Tests.Editor
             AddZone(TestPlayers.Enemy, Vector3.zero, isMain: true);
             Vector3 relay = new Vector3(400f, 0f, 0f);
             AddZone(TestPlayers.Enemy, relay);
-            // The centre takes two platforms, every other held zone one.
+            // The center takes two platforms, every other held zone one.
             AddPlatform(new Vector3(70f, 0f, 0f));
             AddPlatform(new Vector3(-70f, 0f, 0f));
             AddPlatform(relay + new Vector3(70f, 0f, 0f));
@@ -358,7 +358,7 @@ namespace EmpireAtWar.Tests.Editor
 
             SettleHeldZones();
             Assert.That(_enemyStructurePlacementService.TryGetDefensePosition(false, out _), Is.True,
-                "The centre takes a second platform when ships do not compete.");
+                "The center takes a second platform when ships do not compete.");
             Assert.That(_enemyStructurePlacementService.TryGetDefensePosition(false, true, out _), Is.False,
                 "While a ship can be bought only first platforms are placed.");
         }
@@ -416,7 +416,7 @@ namespace EmpireAtWar.Tests.Editor
 
             SettleHeldZones();
             Assert.That(_enemyStructurePlacementService.TryGetDefensePosition(false, out _), Is.True,
-                "The centre still takes its second armed platform.");
+                "The center still takes its second armed platform.");
         }
 
         [Test]
@@ -445,7 +445,7 @@ namespace EmpireAtWar.Tests.Editor
             fromStation.y = 0f;
             Assert.That(fromStation.magnitude, Is.InRange(380f, 720f));
             Assert.That(Vector3.Dot(fromStation, new Vector3(_map.Station.x, 0f, _map.Station.z)), Is.GreaterThan(0f),
-                "The second station stands on the half away from the map centre.");
+                "The second station stands on the half away from the map center.");
         }
 
         [Test]
@@ -455,21 +455,21 @@ namespace EmpireAtWar.Tests.Editor
             AddZone(TestPlayers.Enemy, Vector3.zero, isMain: true);
             Vector3 relay = new Vector3(400f, 0f, 0f);
             AddZone(TestPlayers.Enemy, relay);
-            int atCentre = 0;
+            int atCenter = 0;
             int atRelay = 0;
             SettleHeldZones();
             while (_enemyStructurePlacementService.TryGetDefensePosition(true, out Vector3 position))
             {
                 AddPlatform(position);
-                if (position.magnitude < Vector3.Distance(position, relay)) atCentre++;
+                if (position.magnitude < Vector3.Distance(position, relay)) atCenter++;
                 else atRelay++;
                 // No zone runs ahead of the other by more than one platform.
-                Assert.That(Mathf.Abs(atCentre - atRelay), Is.LessThanOrEqualTo(1));
-                Assert.That(atCentre + atRelay, Is.LessThanOrEqualTo(20), "Platform placement never stopped.");
+                Assert.That(Mathf.Abs(atCenter - atRelay), Is.LessThanOrEqualTo(1));
+                Assert.That(atCenter + atRelay, Is.LessThanOrEqualTo(20), "Platform placement never stopped.");
             }
 
-            Assert.That(atCentre, Is.EqualTo(atRelay));
-            Assert.That(atCentre, Is.GreaterThan(1));
+            Assert.That(atCenter, Is.EqualTo(atRelay));
+            Assert.That(atCenter, Is.GreaterThan(1));
         }
 
         [Test]

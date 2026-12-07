@@ -18,7 +18,7 @@ namespace EmpireAtWar.Battle.Combat
         /// </summary>
         string DescribeLastFacingSolve();
 
-        /// <summary>True while the guns reach a target of this class at this centre distance.</summary>
+        /// <summary>True while the guns reach a target of this class at this center distance.</summary>
         bool IsWithinReach(float distance, float contactDistance, ShipClass targetClass);
     }
 }

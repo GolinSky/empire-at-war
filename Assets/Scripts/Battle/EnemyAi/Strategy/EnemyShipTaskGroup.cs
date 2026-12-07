@@ -86,7 +86,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (IsMainForce && next.State == EnemyStrategicState.CaptureZone)
                 next = new EnemyStrategicDecision(next.Reason, next.State, Ships.Count);
             // G1 (2026-11-30): no ship-count gate. Offense rules already need fleet strength from the damage matrix;
-            // counting ships kept a 13-capital ally at the centre for 30 min while its human ally sieged a base.
+            // counting ships kept a 13-capital ally at the center for 30 min while its human ally sieged a base.
             bool canAssemble = Executor.CanAssemble(next, Context);
             Context.AssaultGate += $";canAssemble={canAssemble}";
             Context.AssaultGate += System.FormattableString.Invariant($";assaultRetryIn={DecisionModel.AssaultRetrySeconds(now):F0}");

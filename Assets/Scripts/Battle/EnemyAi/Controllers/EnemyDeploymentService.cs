@@ -407,12 +407,12 @@ namespace EmpireAtWar.Battle.EnemyAi
             anchor = "none";
             // User 2026-12-07: with its ships fighting near the task, a new ship lands on the enemy's side at the
             // fighters' range instead of in the rear.
-            if (!plannedWave && _forwardAnchors.CollectFlank(task, _flankFighters, out Vector3 enemyCentre) &&
-                _shipSpawnPoints.TryGetFlankSpawnPosition(home, ship.Key, _flankFighters, enemyCentre, out position))
+            if (!plannedWave && _forwardAnchors.CollectFlank(task, _flankFighters, out Vector3 enemyCenter) &&
+                _shipSpawnPoints.TryGetFlankSpawnPosition(home, ship.Key, _flankFighters, enemyCenter, out position))
             {
                 anchor = "flank";
                 EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "spawnAttempt", FormattableString.Invariant(
-                    $"unit={ship.Id};units={_flankFighters.Count};found=True;anchor=flank;enemyAt=({enemyCentre.x:F0} {enemyCentre.z:F0})"));
+                    $"unit={ship.Id};units={_flankFighters.Count};found=True;anchor=flank;enemyAt=({enemyCenter.x:F0} {enemyCenter.z:F0})"));
                 return true;
             }
             Vector3 awayFrom;

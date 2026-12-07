@@ -142,12 +142,12 @@ namespace EmpireAtWar.Editor.Ship
             return component;
         }
 
-        /// <summary>The solid hull cell nearest the centre line, walking aft from the bow station until one exists.</summary>
+        /// <summary>The solid hull cell nearest the center line, walking aft from the bow station until one exists.</summary>
         private static Vector3 BowPoint(HullTopView hull)
         {
             for (int row = hull.RowAt(hull.ZMax - BOW_FRACTION * hull.Length); row >= 0; row--)
             {
-                int column = hull.SolidColumnNearestCentre(row);
+                int column = hull.SolidColumnNearestCenter(row);
                 if (column >= 0) return hull.Surface(column, row);
             }
 
@@ -261,7 +261,7 @@ namespace EmpireAtWar.Editor.Ship
 
             public int RowAt(float z) => Mathf.Clamp(Mathf.RoundToInt((z - _zMin) / _cell), 0, _solid.GetLength(1) - 1);
 
-            public int SolidColumnNearestCentre(int row)
+            public int SolidColumnNearestCenter(int row)
             {
                 int best = -1;
                 for (int c = 0; c < _solid.GetLength(0); c++)

@@ -7,7 +7,7 @@ namespace EmpireAtWar.Battle.Vision
 {
     /// <summary>
     /// One radar per index. Writes a bitset over targets: bit i set → target i is a hostile,
-    /// detectable entity whose planar centre lies within the radar range.
+    /// detectable entity whose planar center lies within the radar range.
     /// </summary>
     [BurstCompile]
     internal struct RadarDetectionJob : IJobParallelFor

@@ -35,7 +35,7 @@ namespace EmpireAtWar.Tests.Editor
             for (float time = 0f; time < 10f; time += DELTA_TIME)
             {
                 Fly(flight, pilot, anchor, hostRoot);
-                // Settling: the jump lands the fighters on the orbit centre; they fly out to the ring and swing wide
+                // Settling: the jump lands the fighters on the orbit center; they fly out to the ring and swing wide
                 // once, and the pull back is deliberately gradual (see Drift_BeyondTheLoiterRadius_...).
                 if (time > 2f) maxDrift = Mathf.Max(maxDrift, Drift(flight, hostRoot));
             }

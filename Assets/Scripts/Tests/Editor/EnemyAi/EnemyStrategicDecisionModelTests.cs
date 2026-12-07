@@ -324,11 +324,11 @@ namespace EmpireAtWar.Tests.Editor
 
         [TestCase(1.2f, EnemyStrategicState.GuardSite)]
         [TestCase(3f, EnemyStrategicState.AssaultBase)]
-        public void CentreGuard_YieldsOnlyToDecisiveAssault(float fleetAdvantage, EnemyStrategicState expected)
+        public void CenterGuard_YieldsOnlyToDecisiveAssault(float fleetAdvantage, EnemyStrategicState expected)
         {
             var snapshot = new EnemyStrategicSnapshot(BattleVictoryCondition.DestroyOpponentBase,
                 EnemyAiDifficulty.UltraHard, 8, 5, 2, fleetAdvantage, 0f, false, true, true,
-                hasRaidTarget: true, hasEconomyRaidTarget: true, hasGuardSite: true, isCentreGuardGoal: true, canAssaultBase: true);
+                hasRaidTarget: true, hasEconomyRaidTarget: true, hasGuardSite: true, isCenterGuardGoal: true, canAssaultBase: true);
 
             Assert.That(new EnemyStrategicDecisionModel().Evaluate(snapshot).State, Is.EqualTo(expected));
         }
@@ -705,37 +705,37 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void SecuredCentre_ConsolidatesUntilTheAssaultGateOpens_AndReturnsWhenItCloses()
+        public void SecuredCenter_ConsolidatesUntilTheAssaultGateOpens_AndReturnsWhenItCloses()
         {
             var model = new EnemyStrategicDecisionModel();
             EnemyStrategicSnapshot held = CreateSnapshot(BattleVictoryCondition.DestroyOpponentBase,
                 EnemyAiDifficulty.UltraHard, 8, 0, 3, 10f, hasCaptureTarget: false,
-                canAssaultBase: false, canHuntFleet: false, hasSecuredCentre: true);
+                canAssaultBase: false, canHuntFleet: false, hasSecuredCenter: true);
             Assert.That(model.Evaluate(held).State, Is.EqualTo(EnemyStrategicState.Consolidate));
 
             EnemyStrategicSnapshot attack = CreateSnapshot(BattleVictoryCondition.DestroyOpponentBase,
                 EnemyAiDifficulty.UltraHard, 8, 0, 3, 10f, hasCaptureTarget: false,
-                canAssaultBase: true, canHuntFleet: false, hasSecuredCentre: true);
+                canAssaultBase: true, canHuntFleet: false, hasSecuredCenter: true);
             Assert.That(model.Evaluate(attack).State, Is.EqualTo(EnemyStrategicState.AssaultBase));
             Assert.That(model.Evaluate(held).State, Is.EqualTo(EnemyStrategicState.Consolidate));
         }
 
-        // 2026-11-27: a held centre with no assault gate hunts only when the fleet clearly outmatches the enemy (the
-        // context builder then opens CanHuntFleet); a fleet that is only stronger keeps the centre.
+        // 2026-11-27: a held center with no assault gate hunts only when the fleet clearly outmatches the enemy (the
+        // context builder then opens CanHuntFleet); a fleet that is only stronger keeps the center.
         [Test]
-        public void SecuredCentre_WithoutAssault_HuntsOnlyAtThePressAdvantage()
+        public void SecuredCenter_WithoutAssault_HuntsOnlyAtThePressAdvantage()
         {
             EnemyAiDifficultyProfile profile = EnemyAiDifficultyProfile.Get(EnemyAiDifficulty.Medium);
             float press = profile.RequiredAttackRatio * EnemyStrategicDecisionModel.PRESS_ADVANTAGE_SCALE;
             EnemyStrategicSnapshot clearly = CreateSnapshot(BattleVictoryCondition.DestroyEnemyFleet,
                 EnemyAiDifficulty.Medium, 28, 10, 3, press * 2f, hasCaptureTarget: false,
-                canAssaultBase: false, canHuntFleet: true, hasSecuredCentre: true);
+                canAssaultBase: false, canHuntFleet: true, hasSecuredCenter: true);
             Assert.That(new EnemyStrategicDecisionModel().Evaluate(clearly).State,
                 Is.EqualTo(EnemyStrategicState.HuntFleet));
 
             EnemyStrategicSnapshot onlyStronger = CreateSnapshot(BattleVictoryCondition.DestroyEnemyFleet,
                 EnemyAiDifficulty.Medium, 28, 10, 3, (profile.RequiredAttackRatio + press) / 2f,
-                hasCaptureTarget: false, canAssaultBase: false, canHuntFleet: true, hasSecuredCentre: true);
+                hasCaptureTarget: false, canAssaultBase: false, canHuntFleet: true, hasSecuredCenter: true);
             Assert.That(new EnemyStrategicDecisionModel().Evaluate(onlyStronger).State,
                 Is.EqualTo(EnemyStrategicState.Consolidate));
         }
@@ -757,9 +757,9 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(decision.State, Is.EqualTo(expected));
         }
 
-        // S4: in the end game the whole fleet assaults without the centre and before further expansion.
+        // S4: in the end game the whole fleet assaults without the center and before further expansion.
         [Test]
-        public void EndGame_WholeFleetAssaultsWithoutTheCentre()
+        public void EndGame_WholeFleetAssaultsWithoutTheCenter()
         {
             EnemyStrategicDecision decision = new EnemyStrategicDecisionModel().Evaluate(
                 CreateSnapshot(BattleVictoryCondition.DestroyEnemyFleet, EnemyAiDifficulty.UltraHard,
@@ -786,17 +786,17 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(decision.State, Is.EqualTo(expected));
         }
 
-        // User battle 2026-12-06 16:14: 0 raids in 30 min while the centre and outer zones could not be taken.
+        // User battle 2026-12-06 16:14: 0 raids in 30 min while the center and outer zones could not be taken.
         [TestCase(true, EnemyStrategicState.RaidStructures)]
         [TestCase(false, EnemyStrategicState.GuardSite)]
         public void Sabotage_ANonCapturableHostileZoneLosesItsExposedStructures(bool sabotage,
             EnemyStrategicState expected)
         {
-            // A centre-guard fleet: without a sabotage target no raid rule applies, so it guards.
+            // A center-guard fleet: without a sabotage target no raid rule applies, so it guards.
             var snapshot = new EnemyStrategicSnapshot(BattleVictoryCondition.DestroyEnemyFleet,
                 EnemyAiDifficulty.UltraHard, ownShipCount: 10, enemyShipCount: 10, ownedCapturableZoneCount: 2,
                 fleetAdvantage: 1f, baseThreatRatio: 0f, hasCaptureTarget: false, hasEnemyBaseTarget: true,
-                hasOwnBase: true, hasRaidTarget: true, hasGuardSite: true, isCentreGuardGoal: true,
+                hasOwnBase: true, hasRaidTarget: true, hasGuardSite: true, isCenterGuardGoal: true,
                 canAssaultBase: false, canHuntFleet: false, hasSabotageTarget: sabotage);
 
             Assert.That(new EnemyStrategicDecisionModel().Evaluate(snapshot).State, Is.EqualTo(expected));
@@ -1102,7 +1102,7 @@ namespace EmpireAtWar.Tests.Editor
             bool hasSafeRetreat = true,
             bool hasEconomyRaidTarget = false,
             bool isStationCritical = false, bool canAssaultBase = true, bool canHuntFleet = true,
-            bool hasSecuredCentre = false, bool isEndGame = false, bool joinsAllyAssault = false,
+            bool hasSecuredCenter = false, bool isEndGame = false, bool joinsAllyAssault = false,
             bool mustSpend = false)
         {
             return new EnemyStrategicSnapshot(
@@ -1126,8 +1126,8 @@ namespace EmpireAtWar.Tests.Editor
                 hasSafeRetreat: hasSafeRetreat,
                 hasEconomyRaidTarget: hasEconomyRaidTarget,
                 canAssaultBase: canAssaultBase, canHuntFleet: canHuntFleet,
-                hasSecuredCentre: hasSecuredCentre, hasGuardSite: hasSecuredCentre,
-                isCentreGuardGoal: hasSecuredCentre && !canAssaultBase,
+                hasSecuredCenter: hasSecuredCenter, hasGuardSite: hasSecuredCenter,
+                isCenterGuardGoal: hasSecuredCenter && !canAssaultBase,
                 isEndGame: isEndGame, joinsAllyAssault: joinsAllyAssault, mustSpend: mustSpend);
         }
     }

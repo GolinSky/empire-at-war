@@ -122,7 +122,7 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(orders.AttackMoves.Count, Is.EqualTo(1), "One group order for the side.");
                 Assert.That(orders.AttackMoves[0].Receivers, Is.EquivalentTo(new long[] { 1, 2 }),
                     "A unit still on its attack-move keeps it.");
-                // Own centre x = 5 (all living units, busy included), enemy centre x = 200 → midpoint 102.5.
+                // Own center x = 5 (all living units, busy included), enemy center x = 200 → midpoint 102.5.
                 Assert.That(orders.AttackMoves[0].Point, Is.EqualTo(new Vector3(102.5f, 0f, 0f)));
                 Assert.That(orders.Calls, Is.Zero, "No direct attacks in attack-move mode.");
             }

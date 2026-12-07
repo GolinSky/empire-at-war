@@ -250,9 +250,9 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void StationCentredOriginNearCornerResolvesToMainRegionNotCornerPocket()
+        public void StationCenteredOriginNearCornerResolvesToMainRegionNotCornerPocket()
         {
-            // A station's keep-out disk is centred on the spawn origin. Inflated, it cuts off a corner pocket
+            // A station's keep-out disk is centered on the spawn origin. Inflated, it cuts off a corner pocket
             // whose nearest exit ties with the open map's; reachability must still flood the open map.
             var station = new ObstacleContact(new Vector3(-60f, HEIGHT, -60f), 39f, false);
             var origin = new Vector3(-60f, HEIGHT, -60f);

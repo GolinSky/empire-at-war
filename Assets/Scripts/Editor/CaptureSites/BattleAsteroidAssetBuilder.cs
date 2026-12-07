@@ -72,7 +72,7 @@ namespace EmpireAtWar.Editor.CaptureSites
             return facility;
         }
 
-        /// <summary>Mounts the turbolasers on the site rocks, each facing away from the site centre.</summary>
+        /// <summary>Mounts the turbolasers on the site rocks, each facing away from the site center.</summary>
         public static GameObject InstantiateCannons(Transform parent, string name)
         {
             GameObject group = new GameObject(name);

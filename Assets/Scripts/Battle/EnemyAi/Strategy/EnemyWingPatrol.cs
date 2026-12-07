@@ -124,14 +124,14 @@ namespace EmpireAtWar.Battle.EnemyAi
                     source = "free";
                     return true;
                 }
-            EnemyWingGroup centreGroup = _assignments.CentreGroup;
-            if (centreGroup.Members.Count > PATROL_SPARE_GROUP_WINGS)
+            EnemyWingGroup centerGroup = _assignments.CenterGroup;
+            if (centerGroup.Members.Count > PATROL_SPARE_GROUP_WINGS)
             {
-                for (int i = centreGroup.Members.Count - 1; i >= 0; i--)
+                for (int i = centerGroup.Members.Count - 1; i >= 0; i--)
                 {
-                    wing = centreGroup.Members[i];
+                    wing = centerGroup.Members[i];
                     if (squadrons[wing].IsHangarLaunched || !IsPatrolClass(squadrons[wing].Profile.ShipClass)) continue;
-                    centreGroup.Members.RemoveAt(i);
+                    centerGroup.Members.RemoveAt(i);
                     source = "groupA";
                     return true;
                 }
@@ -339,7 +339,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             ISquadronFacade previous = _assignments.Scout;
             _assignments.Scout = null;
-            EnemyWingGroup centreGroup = _assignments.CentreGroup;
+            EnemyWingGroup centerGroup = _assignments.CenterGroup;
             Dictionary<ISquadronFacade, CommandedSquadron> squadrons = _assignments.Squadrons;
             // Ungrouped wings scout when they are surplus. Group wings scout only for build space, while group A
             // keeps at least one wing capturing.
@@ -349,14 +349,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (_scoutPool.Count == 0 && !_structurePlacement.TryGetPosition(out _) &&
                 _structurePlacement.TryGetScoutTarget(out _))
             {
-                foreach (ISquadronFacade wing in centreGroup.Members)
+                foreach (ISquadronFacade wing in centerGroup.Members)
                     if (!_assignments.Raids.ContainsKey(wing)) _scoutPool.Add(wing);
                 keep = 1;
             }
             if (_assignments.ZoneScoutTarget.HasValue)
             {
                 if (_scoutPool.Count == 0)
-                    foreach (ISquadronFacade wing in centreGroup.Members)
+                    foreach (ISquadronFacade wing in centerGroup.Members)
                         if (!_assignments.Raids.ContainsKey(wing)) _scoutPool.Add(wing);
                 keep = 0;
             }

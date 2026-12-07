@@ -54,7 +54,7 @@ namespace EmpireAtWar.Battle.Map
                 stormCount--;
             }
 
-            // Nebula targets: every capturable relay, shuffled; the main relay only when the centre is free.
+            // Nebula targets: every capturable relay, shuffled; the main relay only when the center is free.
             List<MapNode> relays = new List<MapNode>();
             foreach (MapNode node in nodes)
                 if (node.Kind == MapNodeKind.CapturableZone && !(node.IsMain && centralStorm))
@@ -123,7 +123,7 @@ namespace EmpireAtWar.Battle.Map
             return points[points.Count - 1];
         }
 
-        // Zones keep their centre on the map, stay off home stations and never overlap each other; relays, sites,
+        // Zones keep their center on the map, stay off home stations and never overlap each other; relays, sites,
         // fields and the planet do not stop them, and a big nebula may reach past the map edge.
         private bool Fits(HazardSpot spot, MapSizeSettings size, IReadOnlyList<MapStation> stations,
             IReadOnlyList<HazardSpot> placed)

@@ -142,16 +142,16 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             foreach (ICaptureSite site in _sites.Sites)
             {
-                Vector3 centre = ToVector(ToPoint(site.Center));
+                Vector3 center = ToVector(ToPoint(site.Center));
                 float radius = _data.GetSettings(site.Kind).Radius;
                 // Wings land on mining spots whoever owns the mine: the satellite pads in reach flip from there.
-                if (site.Kind == CaptureSiteKind.Mining) assignments.AddMiningSpot(centre, radius);
+                if (site.Kind == CaptureSiteKind.Mining) assignments.AddMiningSpot(center, radius);
                 var strength = _presence.GetTeamStrengths(site, _owner.Id);
                 bool threatened = site.Owner == _owner.Id && strength.Hostile > 0f;
                 if (!threatened && !IsCapturable(site)) continue;
 
                 // Whether wings go in is decided by wing power against the defenders, not by this source.
-                assignments.AddTarget(centre, threatened, isSatellitePad: site.Kind == CaptureSiteKind.Satellite,
+                assignments.AddTarget(center, threatened, isSatellitePad: site.Kind == CaptureSiteKind.Satellite,
                     isMine: site.Kind == CaptureSiteKind.Mining, captureRadius: radius);
             }
         }

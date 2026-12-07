@@ -150,7 +150,7 @@ namespace EmpireAtWar.Battle.Navigation
             _reachabilityResults.CopyTo(reachable);
         }
 
-        // Positions are the overlay's immutable cell-centre array; graph identity captures topology.
+        // Positions are the overlay's immutable cell-center array; graph identity captures topology.
         public bool TryFillReachability(Vector3[] positions, bool[] reachable, bool forceRefresh)
         {
             if (forceRefresh)

@@ -9,7 +9,7 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// <summary>Zone lookups the AI planners share: the main zone, the nearest neighbour, zone membership, opening home.</summary>
     internal static class EnemyZoneGeometry
     {
-        internal static ReinforcementZone GetCentre(IReadOnlyList<ReinforcementZone> zones)
+        internal static ReinforcementZone GetCenter(IReadOnlyList<ReinforcementZone> zones)
         {
             foreach (ReinforcementZone zone in zones)
                 if (zone.IsMain) return zone;

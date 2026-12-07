@@ -12,7 +12,7 @@ using EmpireAtWar.Lifecycle;
 namespace EmpireAtWar.Battle.Economy
 {
     /// <summary>
-    /// Samples the selected reinforcement's restrictions at fog-grid cell centres.
+    /// Samples the selected reinforcement's restrictions at fog-grid cell centers.
     /// </summary>
     public sealed class SpawnAreaOverlay : MonoBehaviour, ISpawnAreaOverlay, IInitializable, ILateDisposable,
         IObserver<BattleMap>

@@ -31,7 +31,7 @@ namespace EmpireAtWar.Battle.Map
         private const float MIN_DRIFT_SPEED = 1f;
         private const float MAX_DRIFT_SPEED = 4f;
         private const float MAX_SWARM_TILT = 15f;
-        // Near the swarm centre the same drift speed would whirl; clamp the angular speed there.
+        // Near the swarm center the same drift speed would whirl; clamp the angular speed there.
         private const float MIN_ORBIT_RADIUS = 40f;
 
         // Single-cluster fields (extent ~70–90) get a ring too; they are about half of all fields.

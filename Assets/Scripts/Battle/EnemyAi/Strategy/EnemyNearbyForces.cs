@@ -12,7 +12,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// Own and known hostile forces around a point for one context builder: units, armed structures, stations and
-    /// repairers. An instance: its cached predicate reads the centre scratch below.
+    /// repairers. An instance: its cached predicate reads the center scratch below.
     /// </summary>
     internal sealed class EnemyNearbyForces
     {
@@ -43,7 +43,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// Allied ships, squadrons, armed structures and stations within <paramref name="radius"/> of
-        /// <paramref name="center"/> (ground plane), healed by the allied repairers covering the centre.
+        /// <paramref name="center"/> (ground plane), healed by the allied repairers covering the center.
         /// </summary>
         internal void BuildOwnNear(ForceComposition force, Vector3 center, float radius)
         {
@@ -58,7 +58,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// Known hostile ships, squadrons, armed structures and stations within <paramref name="radius"/> of
-        /// <paramref name="center"/> (ground plane), healed by the known hostile repairers covering the centre. Without
+        /// <paramref name="center"/> (ground plane), healed by the known hostile repairers covering the center. Without
         /// the structures a fight under hostile platforms reads as even.
         /// </summary>
         internal void BuildHostilesNear(ForceComposition force, Vector3 center, float radius)

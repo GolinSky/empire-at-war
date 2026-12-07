@@ -314,13 +314,13 @@ namespace EmpireAtWar.Platform.Camera
                 return;
             }
 
-            // Moving along the view ray keeps the ground point under the screen centre fixed, as in EaW.
+            // Moving along the view ray keeps the ground point under the screen center fixed, as in EaW.
             SetPosition(ClampPosition(CameraPosition - CameraForward * (heightDelta / PitchSine)));
         }
 
         private Vector3 ClampPosition(Vector3 position)
         {
-            // Bound the point under the screen centre, not the elevated camera transform.
+            // Bound the point under the screen center, not the elevated camera transform.
             Vector3 groundOffset = CameraForward * (position.y / PitchSine);
             Vector2 groundPoint = new Vector2(position.x + groundOffset.x, position.z + groundOffset.z);
             // The view may pass the map edges; the HUD hides the bottom of the screen, so that edge gets more room.

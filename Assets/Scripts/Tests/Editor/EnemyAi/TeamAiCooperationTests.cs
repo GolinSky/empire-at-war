@@ -236,11 +236,11 @@ namespace EmpireAtWar.Tests.Editor
         public void ZoneStrike_IdleAllyGoesToTheStagingPointThenTheZone()
         {
             var cooperation = new TeamAiCooperation();
-            Vector3 centre = Vector3.right * 3000f;
+            Vector3 center = Vector3.right * 3000f;
             Vector3 staging = Vector3.right * 2500f;
             cooperation.PublishStrike(HIGH, Force(2), FOCUS, Vector3.zero, true, 0f);
             cooperation.PublishStrike(LOW, Force(1), FOCUS, Vector3.zero, true, 0f);
-            cooperation.RequestZoneStrike(LOW, "zone:1", centre, staging, Force(3), committed: false, now: 0f);
+            cooperation.RequestZoneStrike(LOW, "zone:1", center, staging, Force(3), committed: false, now: 0f);
 
             Assert.That(cooperation.TryGetZoneStrikeAssignment(HIGH, 1f, out PlayerId requester, out Vector3 point), Is.True);
             Assert.That(requester, Is.EqualTo(LOW));
@@ -248,9 +248,9 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(cooperation.TryGetZoneStrikeAssignment(LOW, 1f, out _, out _), Is.False,
                 "The requester does not answer its own request.");
 
-            cooperation.RequestZoneStrike(LOW, "zone:1", centre, staging, Force(3), committed: true, now: 2f);
+            cooperation.RequestZoneStrike(LOW, "zone:1", center, staging, Force(3), committed: true, now: 2f);
             cooperation.TryGetZoneStrikeAssignment(HIGH, 2f, out _, out point);
-            Assert.That(point, Is.EqualTo(centre), "Both attack together once the requester commits.");
+            Assert.That(point, Is.EqualTo(center), "Both attack together once the requester commits.");
         }
 
         [Test]

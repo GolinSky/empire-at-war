@@ -17,7 +17,7 @@ namespace EmpireAtWar.Tests.Editor
     [Category("EnemyAi")]
     public sealed class TeamAiPictureLostZoneTests
     {
-        private static readonly Vector3 ZONE_CENTRE = new Vector3(2000f, 0f, 0f);
+        private static readonly Vector3 ZONE_CENTER = new Vector3(2000f, 0f, 0f);
 
         [Test]
         public void LostZone_StaysAnArmadaAssetForTheRetakeWindow()
@@ -26,7 +26,7 @@ namespace EmpireAtWar.Tests.Editor
             PlayerSlot ai = roster.Get(TestPlayers.Enemy);
             var intel = new HostileIntelModel();
             var zones = new ZoneSource();
-            ReinforcementZone zone = new ReinforcementZone(new ZoneView(ZONE_CENTRE),
+            ReinforcementZone zone = new ReinforcementZone(new ZoneView(ZONE_CENTER),
                 TestPlayers.CreateLocalPlayer(roster), new ReinforcementZoneModel(roster, TestPlayers.Enemy, 10f, 1f, true));
             zones.Items.Add(zone);
             var picture = new TeamAiPicture(ai.Team, TestPlayers.Enemy, intel, roster, zones, ShipCatalog(),
@@ -47,7 +47,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             for (int id = 1; id <= 2; id++)
                 intel.Report(new HostileSighting(id, UnitTypeId.Ship(ShipType.Venator), TestPlayers.Human,
-                    new FormationPoint(ZONE_CENTRE.x + id * 50f, ZONE_CENTRE.z), 100f, 0f, 1f, now));
+                    new FormationPoint(ZONE_CENTER.x + id * 50f, ZONE_CENTER.z), 100f, 0f, 1f, now));
             picture.Refresh(now);
             Assert.That(picture.Armadas.Count, Is.EqualTo(1));
             return picture.Armadas[0].AssetKind;

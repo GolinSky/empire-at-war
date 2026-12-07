@@ -445,11 +445,11 @@ namespace EmpireAtWar.Tests.Editor
                 forces, catalog, new ScoutPlacement(), intel, owner, null,
                 new EnemyPatrolSafety(intel, locator, roster, owner, null, null, null, forces), battleState,
                 snapshot, new EnemyAiScheduler(battleState), null, UnlimitedFocusFireSlots.Instance);
-            var centreMine = new FakeEntity(new FakeHealthModel(null), TestPlayers.Human, 20) { IsMine = true, IsUnit = false };
+            var centerMine = new FakeEntity(new FakeHealthModel(null), TestPlayers.Human, 20) { IsMine = true, IsUnit = false };
             var outerMine = new FakeEntity(new FakeHealthModel(null), TestPlayers.Human, 21) { IsMine = true, IsUnit = false };
-            locator.AddEntity(centreMine);
+            locator.AddEntity(centerMine);
             locator.AddEntity(outerMine);
-            intel.Get(owner.Team).ReportMine(new HostileSighting(centreMine.Id, default, centreMine.Owner,
+            intel.Get(owner.Team).ReportMine(new HostileSighting(centerMine.Id, default, centerMine.Owner,
                 new FormationPoint(0f, 200f), 100f, 0f, 1f, BattleClock.CurrentElapsed));
             intel.Get(owner.Team).ReportMine(new HostileSighting(outerMine.Id, default, outerMine.Owner,
                 new FormationPoint(0f, 300f), 100f, 0f, 1f, BattleClock.CurrentElapsed));
@@ -478,7 +478,7 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void WingGroups_EveryOuterZoneGetsAWingFirst_TheNearerOneItsSecond_BombersRaid_TheRestGoToTheCentre()
+        public void WingGroups_EveryOuterZoneGetsAWingFirst_TheNearerOneItsSecond_BombersRaid_TheRestGoToTheCenter()
         {
             PlayerRoster roster = TestPlayers.CreateDuel();
             var locator = new EntityLocator();
@@ -506,12 +506,12 @@ namespace EmpireAtWar.Tests.Editor
             commander.GroupPlanner.UpdateGroups();
 
             List<EnemyWingGroup> outer = commander.Assignments.OuterGroups;
-            EnemyWingGroup centre = commander.Assignments.CentreGroup;
+            EnemyWingGroup center = commander.Assignments.CenterGroup;
             Assert.That(outer.Count, Is.EqualTo(2), "One group per outer zone.");
             Assert.That(outer[0].HomeZone, Is.SameAs(zones.Zones[1]), "The nearer outer zone is listed first.");
             Assert.That(outer[0].Members, Is.EquivalentTo(new[] { wings[0], wings[2], wings[4] }));
             Assert.That(outer[1].Members, Is.EquivalentTo(new[] { wings[1] }));
-            Assert.That(centre.Members, Is.EquivalentTo(new[] { wings[3] }));
+            Assert.That(center.Members, Is.EquivalentTo(new[] { wings[3] }));
 
             tracked.Remove(wings[1]);
             var replacement = new FakeSquadron(6, TestPlayers.Enemy);
@@ -636,7 +636,7 @@ namespace EmpireAtWar.Tests.Editor
             GameObject satelliteView = new GameObject("Satellite");
             try
             {
-                Vector3 zoneCentre = Vector3.right * 2000f;
+                Vector3 zoneCenter = Vector3.right * 2000f;
                 mineView.transform.position = Vector3.forward * 300f;
                 satelliteView.transform.position = Vector3.forward * 300f;
                 PlayerRoster roster = TestPlayers.CreateDuel();
@@ -662,7 +662,7 @@ namespace EmpireAtWar.Tests.Editor
                 intel.Get(owner.Team).ReportMine(new HostileSighting(mine.Id, default, mine.Owner,
                     new FormationPoint(0f, 300f), 100f, 0f, 1f, BattleClock.CurrentElapsed));
                 var commander = new EnemySquadronCommander(Array.Empty<IEnemyCaptureObjectiveSource>(),
-                    new ZoneSource(roster, -1, zoneCentre), locator, roster, forces, catalog, new ScoutPlacement(), intel,
+                    new ZoneSource(roster, -1, zoneCenter), locator, roster, forces, catalog, new ScoutPlacement(), intel,
                     owner, null, null, battleState, snapshot, new EnemyAiScheduler(battleState),
                     new VisionService(roster, false, () => 0f), UnlimitedFocusFireSlots.Instance);
                 Dictionary<ISquadronFacade, CommandedSquadron> tracked = commander.Assignments.Squadrons;
@@ -849,7 +849,7 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void WingGroups_ZonelessGroupWithoutARaidWorksTheCentreTogether()
+        public void WingGroups_ZonelessGroupWithoutARaidWorksTheCenterTogether()
         {
             PlayerRoster roster = TestPlayers.CreateDuel();
             var locator = new EntityLocator();
@@ -860,7 +860,7 @@ namespace EmpireAtWar.Tests.Editor
                 .Add(UnitTypeId.Squadron(SquadronType.Vulture), fighter);
             var snapshot = new AiWorldSnapshot(locator);
             var forces = new ForceCompositionBuilder(locator, catalog, snapshot);
-            // The outer zone is already the AI's; the centre still has its relay to take.
+            // The outer zone is already the AI's; the center still has its relay to take.
             var zones = new ZoneSource(roster, 0, Vector3.zero, Vector3.right * 1500f);
             zones.Zones[1].Restore(TestPlayers.Enemy, PlayerId.None, 0f, false);
             var battleState = new ReplayNotifier<BattleState>(BattleState.Running);
@@ -884,11 +884,11 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(outer.Single().Members, Does.Contain(wing));
             Assert.That(outer.Single().Zone, Is.Null);
             Assert.That(assignments.TryGetTarget(wing, out Vector3 target), Is.True);
-            Assert.That(target, Is.EqualTo(Vector3.zero), "Without a raid the wing joins the centre, not a lone target.");
+            Assert.That(target, Is.EqualTo(Vector3.zero), "Without a raid the wing joins the center, not a lone target.");
         }
 
         [Test]
-        public void CaptureRoute_PassesAHostileCentreByAWaypoint()
+        public void CaptureRoute_PassesAHostileCenterByAWaypoint()
         {
             PlayerRoster roster = TestPlayers.CreateDuel();
             var zones = new ZoneSource(roster, 0, Vector3.zero);
@@ -901,16 +901,16 @@ namespace EmpireAtWar.Tests.Editor
             Vector3 origin = new Vector3(-2000f, 0f, 0f);
             Vector3 target = new Vector3(2000f, 0f, 100f);
 
-            Vector3 waypoint = route.RouteAroundHostileCentre(origin, target);
-            Vector3 inCentre = route.RouteAroundHostileCentre(origin, Vector3.right * 5f);
+            Vector3 waypoint = route.RouteAroundHostileCenter(origin, target);
+            Vector3 inCenter = route.RouteAroundHostileCenter(origin, Vector3.right * 5f);
             zones.Zones[0].Restore(TestPlayers.Enemy, PlayerId.None, 0f, false);
-            Vector3 ownCentre = route.RouteAroundHostileCentre(origin, target);
+            Vector3 ownCenter = route.RouteAroundHostileCenter(origin, target);
 
             Assert.That(waypoint, Is.Not.EqualTo(target));
             Assert.That(new Vector2(waypoint.x, waypoint.z).magnitude, Is.GreaterThan(2f * zones.Zones[0].Radius),
-                "The waypoint lies outside the hostile centre.");
-            Assert.That(inCentre, Is.EqualTo(Vector3.right * 5f), "A target in the centre is approached directly.");
-            Assert.That(ownCentre, Is.EqualTo(target), "An own centre is crossed directly.");
+                "The waypoint lies outside the hostile center.");
+            Assert.That(inCenter, Is.EqualTo(Vector3.right * 5f), "A target in the center is approached directly.");
+            Assert.That(ownCenter, Is.EqualTo(target), "An own center is crossed directly.");
         }
 
         [Test]
@@ -954,8 +954,8 @@ namespace EmpireAtWar.Tests.Editor
             GameObject view = new GameObject("Satellite");
             try
             {
-                Vector3 zoneCentre = Vector3.right * 500f;
-                view.transform.position = zoneCentre;
+                Vector3 zoneCenter = Vector3.right * 500f;
+                view.transform.position = zoneCenter;
                 PlayerRoster roster = TestPlayers.CreateDuel();
                 PlayerSlot owner = roster.Get(TestPlayers.Enemy);
                 var locator = new EntityLocator();
@@ -972,7 +972,7 @@ namespace EmpireAtWar.Tests.Editor
                 var battleState = new ReplayNotifier<BattleState>(BattleState.Running);
                 var intel = new TeamIntelRegistry();
                 var commander = new EnemySquadronCommander(Array.Empty<IEnemyCaptureObjectiveSource>(),
-                    new ZoneSource(roster, -1, zoneCentre), locator, roster, forces, catalog, new ScoutPlacement(), intel,
+                    new ZoneSource(roster, -1, zoneCenter), locator, roster, forces, catalog, new ScoutPlacement(), intel,
                     owner, null, null, battleState, snapshot, new EnemyAiScheduler(battleState),
                     new VisionService(roster, false, () => 0f), UnlimitedFocusFireSlots.Instance);
                 Dictionary<ISquadronFacade, CommandedSquadron> tracked = commander.Assignments.Squadrons;
@@ -1681,7 +1681,7 @@ namespace EmpireAtWar.Tests.Editor
             finally { UnityEngine.Object.DestroyImmediate(view); }
         }
 
-        // X1, X8: without a secured centre the assault force is the capitals; every other ship still gets an order.
+        // X1, X8: without a secured center the assault force is the capitals; every other ship still gets an order.
         [Test]
         public void AssaultBase_ShipsOutsideTheCapitalForceHoldAtTheGatherPoint()
         {
@@ -3222,15 +3222,15 @@ namespace EmpireAtWar.Tests.Editor
                 "One drop per lost striker.");
         }
 
-        // W47: a garrison kept on an owned zone with no site left guards the zone centre: attack-move there, never
+        // W47: a garrison kept on an owned zone with no site left guards the zone center: attack-move there, never
         // order None away from it, and arrived ships stay.
         [Test]
         public void Garrison_GuardsTheOwnedZoneAndNeverGetsOrderNone()
         {
             var kept = new FakeShip(Vector3.right * (FleetCohesion.RADIUS * 3f), 1) { CurrentOrder = UnitOrderType.Move };
             var arrived = new FakeShip(Vector3.zero, 2);
-            Vector3 centre = Vector3.zero;
-            EnemyStrategicContext context = Context(new IShipEntity[] { kept, arrived }, guardPosition: centre);
+            Vector3 center = Vector3.zero;
+            EnemyStrategicContext context = Context(new IShipEntity[] { kept, arrived }, guardPosition: center);
             context.IsZoneForce = true;
             var orders = new FakeOrderService();
             var executor = new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance);
@@ -3239,7 +3239,7 @@ namespace EmpireAtWar.Tests.Editor
             executor.Execute(guard, context);
             Assert.That(orders.Calls.Any(call => call.Action == UnitOrderAction.Stop), Is.False);
             Assert.That(orders.Calls.Single().Action, Is.EqualTo(UnitOrderAction.AttackMove));
-            Assert.That(orders.Calls.Single().Point, Is.EqualTo(centre));
+            Assert.That(orders.Calls.Single().Point, Is.EqualTo(center));
 
             kept.CurrentOrder = UnitOrderType.AttackMove;
             orders.Calls.Clear();
@@ -3253,7 +3253,7 @@ namespace EmpireAtWar.Tests.Editor
         public void HoldBack_WaitsOutsideAndAttacksTheRetake()
         {
             var ship = new FakeShip(Vector3.zero, 1);
-            Vector3 centre = Vector3.zero;
+            Vector3 center = Vector3.zero;
             Vector3 holdBack = Vector3.right * (FleetCohesion.RADIUS * 3f);
             var zone = new EnemyZoneObjective();
             zone.Reset("zone:0", false, true, 0f, 0f, 0, null);
@@ -3263,17 +3263,17 @@ namespace EmpireAtWar.Tests.Editor
             var executor = new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance);
             var guard = new EnemyStrategicDecision("test", EnemyStrategicState.GuardSite, 1);
 
-            Vector3 quiet = EnemyZoneTaskRules.GetGuardPoint(EnemyZonePlan.HoldBackAndCounter, zone, centre, holdBack);
+            Vector3 quiet = EnemyZoneTaskRules.GetGuardPoint(EnemyZonePlan.HoldBackAndCounter, zone, center, holdBack);
             executor.Execute(guard, Context(new IShipEntity[] { ship }, guardPosition: quiet));
             Assert.That(orders.Calls.Single().Point, Is.EqualTo(holdBack), "Quiet zone: the force waits outside.");
             ship.WorldPosition = holdBack;
             orders.Calls.Clear();
 
             zone.SetHold(0f, true, 0f, 1f);
-            Vector3 retake = EnemyZoneTaskRules.GetGuardPoint(EnemyZonePlan.HoldBackAndCounter, zone, centre, holdBack);
+            Vector3 retake = EnemyZoneTaskRules.GetGuardPoint(EnemyZonePlan.HoldBackAndCounter, zone, center, holdBack);
             executor.Execute(guard, Context(new IShipEntity[] { ship }, guardPosition: retake));
             Assert.That(orders.Calls.Single().Action, Is.EqualTo(UnitOrderAction.AttackMove));
-            Assert.That(orders.Calls.Single().Point, Is.EqualTo(centre), "Hostiles near: the force hits the retake.");
+            Assert.That(orders.Calls.Single().Point, Is.EqualTo(center), "Hostiles near: the force hits the retake.");
         }
 
         [Test]
@@ -4117,9 +4117,9 @@ namespace EmpireAtWar.Tests.Editor
 
         [TestCase(false)]
         [TestCase(true)]
-        public void CaptureSelection_RejectsAnOutmatchedApproachForCentreAndOrdinaryRelay(bool isCentre)
+        public void CaptureSelection_RejectsAnOutmatchedApproachForCenterAndOrdinaryRelay(bool isCenter)
         {
-            var (builder, weak, _, _) = CaptureProbeBuilder(isCentre: isCentre);
+            var (builder, weak, _, _) = CaptureProbeBuilder(isCenter: isCenter);
             (builder.Group.OwnShips)
                 .Add(weak);
             Assert.That(builder.TryBuildShipForce(weak, builder.Group.OwnForce), Is.True);
@@ -4130,7 +4130,7 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         private static (EnemyStrategicContextBuilder Builder, FakeShip Weak, FakeShip Strong, FakeShip Slower)
-            CaptureProbeBuilder(bool withMine = false, bool isCentre = false, float hostileStrength = 0f,
+            CaptureProbeBuilder(bool withMine = false, bool isCenter = false, float hostileStrength = 0f,
                 bool defended = true, bool forPlanner = false)
         {
             PlayerRoster roster = TestPlayers.CreateDuel();
@@ -4157,7 +4157,7 @@ namespace EmpireAtWar.Tests.Editor
                     : Array.Empty<IEnemyCaptureObjectiveSource>(),
                 locator, null, roster, catalog, intel, forPlanner ? new VisionService(roster, false, () => 0f) : null,
                 roster.Get(TestPlayers.Enemy), forPlanner ? new WithdrawalProduction() : null, new TestHazards(),
-                new ZoneSource(roster, isCentre ? 0 : -1, Vector3.zero) { HostileStrength = hostileStrength },
+                new ZoneSource(roster, isCenter ? 0 : -1, Vector3.zero) { HostileStrength = hostileStrength },
                 null, new EnemyStationPressureTracker(), null);
             return (builder, new FakeShip(Vector3.zero, 1) { NavigationSpeed = 3f },
                 new FakeShip(Vector3.zero, 2) { NavigationSpeed = 2f },
@@ -4327,7 +4327,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             var scout = new FakeShip(Vector3.zero, 1) { NavigationRadius = 5f };
             var capital = new FakeShip(Vector3.zero, 2) { NavigationRadius = 100f };
-            var objective = new EnemyCaptureObjective("centre", EnemyCaptureObjectiveType.ReinforcementZone,
+            var objective = new EnemyCaptureObjective("center", EnemyCaptureObjectiveType.ReinforcementZone,
                 PlayerId.None, Vector3.right * 500f, 50f, 0f);
             var orders = new FakeOrderService();
             var executor = new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance);
@@ -4348,7 +4348,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             var scout = new FakeShip(Vector3.zero, 1) { NavigationRadius = 5f };
             var capital = new FakeShip(Vector3.zero, 2) { NavigationRadius = 100f };
-            var objective = new EnemyCaptureObjective("centre", EnemyCaptureObjectiveType.ReinforcementZone,
+            var objective = new EnemyCaptureObjective("center", EnemyCaptureObjectiveType.ReinforcementZone,
                 PlayerId.None, Vector3.right * 500f, 50f, 0f);
             var orders = new FakeOrderService();
             var executor = new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance);
@@ -4524,12 +4524,12 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
-        // Capture-presence counts no longer gate the centre; known defenders the group cannot beat make it gather
-        // (Assemble) and call reinforcements instead of dropping the centre.
+        // Capture-presence counts no longer gate the center; known defenders the group cannot beat make it gather
+        // (Assemble) and call reinforcements instead of dropping the center.
         [TestCase(2, 0, 1.0f, false)]
         [TestCase(1, 2, 1.5f, false)]
         [TestCase(1, 0, 1.5f, true)]
-        public void CentreCapture_ReinforcesWhenKnownDefendersOutmatchTheGroup(
+        public void CenterCapture_ReinforcesWhenKnownDefendersOutmatchTheGroup(
             int ownShipsCount, int ownSquadronsCount, float hostileStrength, bool knownDefender)
         {
             var objects = new List<GameObject>();
@@ -4541,22 +4541,22 @@ namespace EmpireAtWar.Tests.Editor
             {
                 PlayerRoster roster = TestPlayers.CreateDuel(EnemyAiDifficulty.UltraHard);
                 var entities = new EntityLocator();
-                Vector3 centre = new Vector3(0f, 0f, 0f);
-                var zones = new ZoneSource(roster, mainIndex: 0, centre) { HostileStrength = hostileStrength };
+                Vector3 center = new Vector3(0f, 0f, 0f);
+                var zones = new ZoneSource(roster, mainIndex: 0, center) { HostileStrength = hostileStrength };
                 var ships = new List<IShipEntity>();
                 for (int i = 0; i < ownShipsCount; i++)
                 {
                     var shipObj = new GameObject($"AI Ship {i}");
-                    shipObj.transform.position = centre;
+                    shipObj.transform.position = center;
                     objects.Add(shipObj);
                     var shipEntity = new FakeEntity(new FakeHealthModel(shipObj.transform), TestPlayers.Enemy, i + 1);
                     entities.AddEntity(shipEntity);
-                    ships.Add(new FakeShip(centre, shipEntity.Id));
+                    ships.Add(new FakeShip(center, shipEntity.Id));
                 }
                 for (int i = 0; i < ownSquadronsCount; i++)
                 {
                     var wingObj = new GameObject($"AI Wing {i}");
-                    wingObj.transform.position = centre;
+                    wingObj.transform.position = center;
                     objects.Add(wingObj);
                     var wingEntity = new FakeEntity(new FakeHealthModel(wingObj.transform) { ShipClass = ShipClass.Fighter },
                         TestPlayers.Enemy, 100 + i)
@@ -4588,9 +4588,9 @@ namespace EmpireAtWar.Tests.Editor
                 EnemyCaptureObjective selected = SelectCapture(builder, BattleClock.CurrentElapsed);
 
                 Assert.That(selected == null, Is.EqualTo(knownDefender),
-                    "Presence alone never blocks the centre; an outmatching defender makes the group gather.");
+                    "Presence alone never blocks the center; an outmatching defender makes the group gather.");
                 Assert.That(builder.Capture.AssembleArea,
-                    Is.EqualTo(knownDefender ? 0 : -1), "A centre the group cannot beat is its assembly target.");
+                    Is.EqualTo(knownDefender ? 0 : -1), "A center the group cannot beat is its assembly target.");
             }
             finally
             {
@@ -4873,7 +4873,7 @@ namespace EmpireAtWar.Tests.Editor
 
             public ZoneSource(PlayerRoster roster, params Vector3[] centers) : this(roster, -1, centers) { }
 
-            /// <summary>Capturable zones that start owned by <paramref name="owners"/>, one per centre.</summary>
+            /// <summary>Capturable zones that start owned by <paramref name="owners"/>, one per center.</summary>
             public ZoneSource(PlayerRoster roster, PlayerId[] owners, params Vector3[] centers)
             {
                 List<ReinforcementZone> zones = new List<ReinforcementZone>();

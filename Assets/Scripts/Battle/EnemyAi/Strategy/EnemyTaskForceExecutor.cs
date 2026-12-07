@@ -171,7 +171,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     _capture.ExecuteCapture(decision, context, now ?? BattleClock.CurrentElapsed);
                     return;
                 case EnemyStrategicState.HuntFleet when context.EnemyFleetTarget == null && context.HuntPoint.HasValue:
-                    // P3: the enemy fleet is out of sight; the group attack-moves to its last known centre.
+                    // P3: the enemy fleet is out of sight; the group attack-moves to its last known center.
                     _cohesion.HoldAtPoint(context, context.Ships, 0, context.HuntPoint.Value, "path=huntMemory");
                     context.OrderDestination = context.HuntPoint;
                     _memory.ActionReason = "Hunting the enemy fleet at its last known position.";

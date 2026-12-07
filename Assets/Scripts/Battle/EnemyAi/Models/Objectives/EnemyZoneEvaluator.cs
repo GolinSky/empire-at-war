@@ -85,7 +85,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// Fills <paramref name="results"/> with one assessment per zone (same order) and returns the chosen index,
-        /// or -1 when every zone is denied. Behind on zones: own-side zones come first and the centre is only an
+        /// or -1 when every zone is denied. Behind on zones: own-side zones come first and the center is only an
         /// assembly target until nothing else remains or the economy stands (<paramref name="strongEconomy"/>, A7: the
         /// same tiers as the allocator).
         /// </summary>

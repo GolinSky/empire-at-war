@@ -95,7 +95,7 @@ namespace EmpireAtWar.Tests.Editor
                 // A canvas per marker rebuilds one batch per squadron every frame; the shared layer owns the canvas.
                 Assert.That(marker.GetComponentsInChildren<Canvas>(true), Is.Empty, path);
                 Assert.That(marker.gameObject.layer, Is.EqualTo(LayerMask.NameToLayer("WorldUi")), path);
-                // The frame shader reads centre offsets from UV1: batched into the shared canvas, vertices are screen positions.
+                // The frame shader reads center offsets from UV1: batched into the shared canvas, vertices are screen positions.
                 Graphic frame = (Graphic)new SerializedObject(icon).FindProperty("frameImage").objectReferenceValue;
                 if (frame.material.shader.name == FRAME_SHADER)
                     Assert.That(frame.GetComponent<SquadronFrameMeshEffect>(), Is.Not.Null, path);
