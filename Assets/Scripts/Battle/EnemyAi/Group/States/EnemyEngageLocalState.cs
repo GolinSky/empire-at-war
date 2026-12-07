@@ -39,5 +39,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         public override bool IsStillValid(EnemyStrategicState next, in EnemyStrategicSnapshot snapshot,
             float lastStateScore) =>
             next is EnemyStrategicState.EngageLocal or EnemyStrategicState.GuardSite || snapshot.HasLocalThreat;
+
+        public override void Execute(EnemyTaskForceExecutor executor, EnemyStrategicDecision decision,
+            EnemyStrategicContext context, float? now) =>
+            executor.Strike.ExecuteLocalEngagement(decision, context);
     }
 }

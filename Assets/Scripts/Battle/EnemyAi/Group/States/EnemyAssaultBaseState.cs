@@ -86,6 +86,27 @@ namespace EmpireAtWar.Battle.EnemyAi
             return Id;
         }
 
+        public override void Execute(EnemyTaskForceExecutor executor, EnemyStrategicDecision decision,
+            EnemyStrategicContext context, float? now)
+        {
+            // G5: a team assault gathers each side at its staging point; the final leg starts together.
+            if (context.AssaultStaging.HasValue)
+            {
+                executor.Cohesion.HoldAtPoint(context, context.Ships, 0, context.AssaultStaging.Value, "path=assaultStage");
+                context.OrderDestination = context.AssaultStaging;
+                executor.Memory.ActionReason = "Team assault: staging until the other side is in place.";
+                return;
+            }
+            // S1a / S1b: clear the station's surroundings and fight on the way; S4 / S6: the end game and an
+            // allied assault send every ship, not only the capitals.
+            executor.Strike.IssueAttackOrHunt(context, decision.CommittedShipCount,
+                context.AssaultTarget ?? context.EnemyBaseTarget,
+                allowHunt: false,
+                eligibleShips: EnemyTaskForceExecutor.IsWholeFleetAssault(context) ? null : context.AssaultCapitals,
+                keepTargets: true, pushTarget: context.EnemyBaseTarget,
+                attackNow: EnemyTaskForceExecutor.AttacksNow(Id, context));
+        }
+
         protected override float LatePhaseScale(in EnemyStrategicSnapshot snapshot) =>
             EnemyStrategicDecisionModel.LATE_OFFENSE_SCALE;
     }

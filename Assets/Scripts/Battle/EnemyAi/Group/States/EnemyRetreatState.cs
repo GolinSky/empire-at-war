@@ -1,3 +1,9 @@
+using System.Collections.Generic;
+using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Orders;
+using UnityEngine;
+
 namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>The group pulls back to its gathering point. It has no scored rule: it is only ever forced.</summary>
@@ -45,6 +51,55 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         public override bool IsStillValid(EnemyStrategicState next, in EnemyStrategicSnapshot snapshot,
             float lastStateScore) => snapshot.HasLocalThreat;
+
+        public override Vector3? OrderPoint(EnemyStrategicContext context) => context.RetreatAnchor;
+
+        /// <summary>
+        /// Ships already retreating or arrived at the anchor are not re-ordered, so their slots stay stable; a new
+        /// anchor re-orders everyone.
+        /// </summary>
+        public override void Execute(EnemyTaskForceExecutor executor, EnemyStrategicDecision decision,
+            EnemyStrategicContext context, float? now)
+        {
+            EnemyTaskForceMemory memory = executor.Memory;
+            memory.ActionReason = context.RecoveryReason;
+            if (!context.Snapshot.HasSafeRetreat)
+            {
+                executor.Cohesion.StopRemaining(context, context.Ships, 0);
+                return;
+            }
+            bool anchorChanged = memory.RetreatAnchor != context.RetreatAnchor;
+            memory.RetreatAnchor = context.RetreatAnchor;
+            List<IEntity> receivers = new List<IEntity>();
+            foreach (IShipEntity ship in context.Ships)
+            {
+                bool arrived = memory.AssignedShips.Contains(ship) && ship.CurrentOrder == UnitOrderType.None &&
+                    (!context.RetreatAnchor.HasValue ||
+                     EnemyZoneGeometry.PlanarDistance(ship.WorldPosition, context.RetreatAnchor.Value) <=
+                     FleetCohesion.RADIUS + ship.NavigationRadius);
+                if (!anchorChanged && (ship.CurrentOrder == UnitOrderType.Retreat || arrived))
+                {
+                    continue;
+                }
+
+                receivers.Add(context.Receivers[ship]);
+            }
+            if (receivers.Count > 0)
+            {
+                if (context.RetreatAnchor.HasValue)
+                {
+                    executor.UnitOrders.IssueRetreat(receivers, context.RetreatAnchor.Value);
+                }
+                else
+                {
+                    executor.UnitOrders.IssueRetreat(receivers);
+                }
+            }
+            foreach (IShipEntity ship in context.Ships)
+            {
+                memory.AssignedShips.Add(ship);
+            }
+        }
 
         private static bool CanPullBack(EnemyStrategicSnapshot snapshot) =>
             snapshot.CanDisengage && snapshot.StrikePhase == EnemyStrikePhase.Idle && !snapshot.MustSpend;

@@ -48,6 +48,21 @@ namespace EmpireAtWar.Battle.EnemyAi
             // G3: the whole fleet goes.
             input.Snapshot.MustSpend ? input.Snapshot.OwnShipCount : FleetShare(input, keepOneBack: true);
 
+        public override void Execute(EnemyTaskForceExecutor executor, EnemyStrategicDecision decision,
+            EnemyStrategicContext context, float? now)
+        {
+            if (context.EnemyFleetTarget == null && context.HuntPoint.HasValue)
+            {
+                // P3: the enemy fleet is out of sight; the group attack-moves to its last known center.
+                executor.Cohesion.HoldAtPoint(context, context.Ships, 0, context.HuntPoint.Value, "path=huntMemory");
+                context.OrderDestination = context.HuntPoint;
+                executor.Memory.ActionReason = "Hunting the enemy fleet at its last known position.";
+                return;
+            }
+            executor.Strike.IssueAttackOrHunt(context, decision.CommittedShipCount, context.EnemyFleetTarget,
+                attackNow: EnemyTaskForceExecutor.AttacksNow(Id, context));
+        }
+
         protected override float LatePhaseScale(in EnemyStrategicSnapshot snapshot) =>
             EnemyStrategicDecisionModel.LATE_OFFENSE_SCALE;
     }

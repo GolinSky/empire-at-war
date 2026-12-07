@@ -34,7 +34,6 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyStrikeOrders _strike;
         private readonly EnemyDefenseOrders _defense;
         private readonly EnemyCaptureOrders _capture;
-        private Vector3? _retreatAnchor;
         public string ActionReason => _memory.ActionReason;
         private long _markerId = -1;
         private Vector3 _markerPoint;
@@ -53,6 +52,15 @@ namespace EmpireAtWar.Battle.EnemyAi
             _defense = new EnemyDefenseOrders(_memory, _cohesion, _strike, _unitOrderService);
             _capture = new EnemyCaptureOrders(_memory, _cohesion, _unitOrderService);
         }
+
+        // The order pieces a group state's Execute orders the ships through.
+        internal EnemyTaskForceMemory Memory => _memory;
+        internal EnemyBodyCohesion Cohesion => _cohesion;
+        internal EnemyStrikeOrders Strike => _strike;
+        internal EnemyDefenseOrders Defense => _defense;
+        internal EnemyCaptureOrders CaptureOrders => _capture;
+        /// <summary>Orders through the deduplicating filter (E9, W66).</summary>
+        internal IUnitOrderService UnitOrders => _unitOrderService;
 
         /// <summary>P0 telemetry: strike target switches since the owning group last logged and cleared them.</summary>
         internal List<string> TargetSwitches => _memory.TargetSwitches;
@@ -117,8 +125,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             _markerShips.Clear();
             _memory.HoldsAtGatherPoint = false;
             _memory.IsAssemblingCapture = false;
+            EnemyGroupState state = EnemyGroupStateMachine.State(decision.State);
             // W49: a new state that sends the ships to the point they already hold or head for keeps their assignments.
-            Vector3? orderPoint = GetOrderPoint(decision.State, context);
+            Vector3? orderPoint = state.OrderPoint(context);
             bool samePoint = orderPoint.HasValue && _lastOrderPoint.HasValue &&
                 EnemyZoneGeometry.PlanarDistance(orderPoint.Value, _lastOrderPoint.Value) <= ORDER_POINT_KEEP_DISTANCE;
             _lastOrderPoint = orderPoint;
@@ -215,68 +224,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return;
             }
 
-            switch (decision.State)
-            {
-                case EnemyStrategicState.CaptureZone:
-                    _capture.ExecuteCapture(decision, context, now ?? BattleClock.CurrentElapsed);
-                    return;
-                case EnemyStrategicState.HuntFleet when context.EnemyFleetTarget == null && context.HuntPoint.HasValue:
-                    // P3: the enemy fleet is out of sight; the group attack-moves to its last known center.
-                    _cohesion.HoldAtPoint(context, context.Ships, 0, context.HuntPoint.Value, "path=huntMemory");
-                    context.OrderDestination = context.HuntPoint;
-                    _memory.ActionReason = "Hunting the enemy fleet at its last known position.";
-                    return;
-                case EnemyStrategicState.HuntFleet:
-                    _strike.IssueAttackOrHunt(context, decision.CommittedShipCount, context.EnemyFleetTarget,
-                        attackNow: AttacksNow(decision.State, context));
-                    return;
-                case EnemyStrategicState.AssaultBase:
-                    // G5: a team assault gathers each side at its staging point; the final leg starts together.
-                    if (context.AssaultStaging.HasValue)
-                    {
-                        _cohesion.HoldAtPoint(context, context.Ships, 0, context.AssaultStaging.Value, "path=assaultStage");
-                        context.OrderDestination = context.AssaultStaging;
-                        _memory.ActionReason = "Team assault: staging until the other side is in place.";
-                        return;
-                    }
-                    // S1a / S1b: clear the station's surroundings and fight on the way; S4 / S6: the end game and an
-                    // allied assault send every ship, not only the capitals.
-                    _strike.IssueAttackOrHunt(context, decision.CommittedShipCount,
-                        context.AssaultTarget ?? context.EnemyBaseTarget,
-                        allowHunt: false, eligibleShips: IsWholeFleetAssault(context) ? null : context.AssaultCapitals,
-                        keepTargets: true, pushTarget: context.EnemyBaseTarget,
-                        attackNow: AttacksNow(decision.State, context));
-                    return;
-                case EnemyStrategicState.EngageLocal:
-                    _strike.ExecuteLocalEngagement(decision, context);
-                    return;
-                case EnemyStrategicState.GuardSite:
-                case EnemyStrategicState.Consolidate:
-                    _cohesion.ExecuteSiteGuard(context);
-                    return;
-                case EnemyStrategicState.RaidStructures:
-                    _strike.IssueAttackOrHunt(context, decision.CommittedShipCount, context.RaidTarget, allowHunt: false,
-                        attackNow: AttacksNow(decision.State, context));
-                    return;
-                case EnemyStrategicState.DefendBase:
-                    _defense.ExecuteDefense(decision, context);
-                    return;
-                case EnemyStrategicState.RetreatValue:
-                    ExecuteRetreat(context);
-                    return;
-                case EnemyStrategicState.Hold:
-                case EnemyStrategicState.RebuildFleet:
-                    _memory.HoldsAtGatherPoint = context.GuardPosition.HasValue;
-                    if (_memory.HoldsAtGatherPoint)
-                    {
-                        context.OrderDestination = context.GuardPosition;
-                    }
-
-                    _cohesion.StopRemaining(context, context.Ships, 0);
-                    return;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(decision.State));
-            }
+            state.Execute(this, decision, context, now);
         }
 
         /// <summary>G5.3: the rear point lies this far beyond the attacker's own weapon reach.</summary>
@@ -346,27 +294,18 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>L2 / L7: a joined allied siege or a must-spend offense attacks without the solo-strength gate.</summary>
-        private static bool AttacksNow(EnemyStrategicState state, EnemyStrategicContext context) =>
+        internal static bool AttacksNow(EnemyStrategicState state, EnemyStrategicContext context) =>
             state == EnemyStrategicState.AssaultBase && context.Snapshot.JoinsAllyAssault ||
             context.Snapshot.MustSpend && state is EnemyStrategicState.AssaultBase or EnemyStrategicState.HuntFleet or
                 EnemyStrategicState.RaidStructures;
 
-        private static bool IsWholeFleetAssault(EnemyStrategicContext context) =>
+        internal static bool IsWholeFleetAssault(EnemyStrategicContext context) =>
             context.Snapshot.IsEndGame || context.Snapshot.JoinsAllyAssault || context.Snapshot.MustSpend;
 
         /// <summary>
         /// Where a point-based state sends the ships: the capture target, the gather or guard point, or the retreat
         /// anchor. Target-based states (attack, hunt, defense, engage) have none.
         /// </summary>
-        private static Vector3? GetOrderPoint(EnemyStrategicState state, EnemyStrategicContext context) => state switch
-        {
-            EnemyStrategicState.CaptureZone => context.CaptureTarget,
-            EnemyStrategicState.GuardSite or EnemyStrategicState.Consolidate or EnemyStrategicState.Hold or
-                EnemyStrategicState.RebuildFleet => context.GuardPosition,
-            EnemyStrategicState.RetreatValue => context.RetreatAnchor,
-            _ => null
-        };
-
         /// <param name="attackTarget">Hostile unit of an Attack marker; null attacks-moves to the point.</param>
         /// <param name="reason">Action reason; null for a marker an ally placed.</param>
         public void ExecuteMarker(TacticalMarker marker,
@@ -475,48 +414,6 @@ namespace EmpireAtWar.Battle.EnemyAi
             _cohesion.RallyBody(context, anchor, context.GuardPosition);
             _memory.ActionReason = $"Assembling main force: {_memory.Body.Count}/{context.Ships.Count} ships in the body.";
         }
-
-        private void ExecuteRetreat(EnemyStrategicContext context)
-        {
-            _memory.ActionReason = context.RecoveryReason;
-            if (!context.Snapshot.HasSafeRetreat)
-            {
-                _cohesion.StopRemaining(context, context.Ships, 0);
-                return;
-            }
-            bool anchorChanged = _retreatAnchor != context.RetreatAnchor;
-            _retreatAnchor = context.RetreatAnchor;
-            List<IEntity> receivers = new List<IEntity>();
-            foreach (IShipEntity ship in context.Ships)
-            {
-                bool arrived = _memory.AssignedShips.Contains(ship) && ship.CurrentOrder == UnitOrderType.None &&
-                    (!context.RetreatAnchor.HasValue ||
-                     EnemyZoneGeometry.PlanarDistance(ship.WorldPosition, context.RetreatAnchor.Value) <=
-                     FleetCohesion.RADIUS + ship.NavigationRadius);
-                if (!anchorChanged && (ship.CurrentOrder == UnitOrderType.Retreat || arrived))
-                {
-                    continue;
-                }
-
-                receivers.Add(context.Receivers[ship]);
-            }
-            if (receivers.Count > 0)
-            {
-                if (context.RetreatAnchor.HasValue)
-                {
-                    _unitOrderService.IssueRetreat(receivers, context.RetreatAnchor.Value);
-                }
-                else
-                {
-                    _unitOrderService.IssueRetreat(receivers);
-                }
-            }
-            foreach (IShipEntity ship in context.Ships)
-            {
-                _memory.AssignedShips.Add(ship);
-            }
-        }
-
 
         private void ForgetLostRallies(EnemyStrategicContext context)
         {

@@ -1,10 +1,11 @@
 using System;
+using UnityEngine;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// One thing a group can do (<see cref="EnemyStrategicState"/>). The state owns its gates, its late-phase weight,
-    /// the ships it commits, its forced entry, its exit rule and minimum hold; its scored rules are static fields of the
+    /// the ships it commits, its forced entry, its exit rule and minimum hold, and its orders; its scored rules are static fields of the
     /// state class, walked in one global order by <see cref="EnemyGroupStateMachine"/>. States are stateless and shared
     /// by every group; they never switch themselves.
     /// </summary>
@@ -71,6 +72,19 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>Rules of <paramref name="ruleState"/> count as this state's own score for its minimum hold.</summary>
         public virtual bool ContinuesWith(EnemyStrategicState ruleState) => ruleState == Id;
 
+        /// <summary>
+        /// Where a point-based state sends the ships (W49: a new state with the same point keeps their assignments);
+        /// target-based states (attack, hunt, defense, engage) have none.
+        /// </summary>
+        public virtual Vector3? OrderPoint(EnemyStrategicContext context) => null;
+
+        /// <summary>
+        /// Orders the group's ships through <paramref name="executor"/>'s order pieces. The executor has already pruned
+        /// its memory and applied the strike cycle; the group has ships.
+        /// </summary>
+        public abstract void Execute(EnemyTaskForceExecutor executor, EnemyStrategicDecision decision,
+            EnemyStrategicContext context, float? now);
+
         /// <summary>Hostiles near the group outmatch it.</summary>
         protected static bool IsOutmatchedLocally(in EnemyGroupStateInput input) =>
             input.Snapshot.OwnShipCount > 0 && input.Snapshot.HasLocalThreat &&
@@ -94,6 +108,18 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             return Math.Max(1, Math.Min(maxCommitment,
                 (int)Math.Ceiling(ownShipCount * (decimal)input.Profile.CommittedFleetRatio)));
+        }
+
+        /// <summary>Hold and RebuildFleet: the ships stop at the group's gather point, if it has one (W55).</summary>
+        protected static void HoldAtGatherPoint(EnemyTaskForceExecutor executor, EnemyStrategicContext context)
+        {
+            executor.Memory.HoldsAtGatherPoint = context.GuardPosition.HasValue;
+            if (executor.Memory.HoldsAtGatherPoint)
+            {
+                context.OrderDestination = context.GuardPosition;
+            }
+
+            executor.Cohesion.StopRemaining(context, context.Ships, 0);
         }
     }
 }

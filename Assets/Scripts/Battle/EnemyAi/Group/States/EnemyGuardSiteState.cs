@@ -1,3 +1,5 @@
+using UnityEngine;
+
 namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>The whole group guards the center or a nearby allied mining site.</summary>
@@ -29,5 +31,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         public override bool IsStillValid(EnemyStrategicState next, in EnemyStrategicSnapshot snapshot,
             float lastStateScore) =>
             next is EnemyStrategicState.EngageLocal or EnemyStrategicState.GuardSite || lastStateScore > 0f;
+
+        public override Vector3? OrderPoint(EnemyStrategicContext context) => context.GuardPosition;
+
+        public override void Execute(EnemyTaskForceExecutor executor, EnemyStrategicDecision decision,
+            EnemyStrategicContext context, float? now) =>
+            executor.Cohesion.ExecuteSiteGuard(context);
     }
 }

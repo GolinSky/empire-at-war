@@ -35,5 +35,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         public override float MinSeconds(in EnemyStrategicSnapshot snapshot) =>
             snapshot.BaseThreatRatio > 0f
                 ? EnemyStrategicDecisionModel.DEFENSE_COMMIT_SECONDS : EnemyStrategicDecisionModel.MIN_STATE_SECONDS;
+
+        public override void Execute(EnemyTaskForceExecutor executor, EnemyStrategicDecision decision,
+            EnemyStrategicContext context, float? now) =>
+            executor.Defense.ExecuteDefense(decision, context);
     }
 }

@@ -1,3 +1,5 @@
+using UnityEngine;
+
 namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
@@ -13,5 +15,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>Consolidating continues the guard: the GuardSite rule keeps it held.</summary>
         public override bool ContinuesWith(EnemyStrategicState ruleState) =>
             ruleState is EnemyStrategicState.Consolidate or EnemyStrategicState.GuardSite;
+
+        public override Vector3? OrderPoint(EnemyStrategicContext context) => context.GuardPosition;
+
+        public override void Execute(EnemyTaskForceExecutor executor, EnemyStrategicDecision decision,
+            EnemyStrategicContext context, float? now) =>
+            executor.Cohesion.ExecuteSiteGuard(context);
     }
 }

@@ -58,6 +58,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal IShipEntity HeldAnchor { get; set; }
         internal bool WasReady { get; set; }
         internal IEntity ReadyTarget { get; set; }
+        /// <summary>Retreat anchor of the last retreat order; a new anchor re-orders every ship. Never reset.</summary>
+        internal Vector3? RetreatAnchor { get; set; }
 
         /// <summary>
         /// X4: drops every per-ship assignment, so the next state places the ship afresh instead of trusting an order

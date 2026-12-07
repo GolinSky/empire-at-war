@@ -1,3 +1,6 @@
+using EmpireAtWar.Battle.Flow;
+using UnityEngine;
+
 namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>The group takes, or holds against attackers, a relay or capture site.</summary>
@@ -38,6 +41,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         public override int CommittedShips(in EnemyGroupStateInput input) =>
             // G3: the whole fleet goes.
             input.Snapshot.MustSpend ? input.Snapshot.OwnShipCount : FleetShare(input, keepOneBack: false);
+
+        public override Vector3? OrderPoint(EnemyStrategicContext context) => context.CaptureTarget;
+
+        public override void Execute(EnemyTaskForceExecutor executor, EnemyStrategicDecision decision,
+            EnemyStrategicContext context, float? now) =>
+            executor.CaptureOrders.ExecuteCapture(decision, context, now ?? BattleClock.CurrentElapsed);
 
         protected override float LatePhaseScale(in EnemyStrategicSnapshot snapshot) =>
             snapshot.HasThreatenedSite ? 1f : EnemyStrategicDecisionModel.LATE_CAPTURE_SCALE;

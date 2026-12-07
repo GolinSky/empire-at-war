@@ -1,3 +1,5 @@
+using UnityEngine;
+
 namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>No combat ships: the group waits at its gather point for new ones.</summary>
@@ -14,5 +16,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>Waiting for ships is never worth keeping against a real task.</summary>
         public override bool IsStillValid(EnemyStrategicState next, in EnemyStrategicSnapshot snapshot,
             float lastStateScore) => false;
+
+        public override Vector3? OrderPoint(EnemyStrategicContext context) => context.GuardPosition;
+
+        public override void Execute(EnemyTaskForceExecutor executor, EnemyStrategicDecision decision,
+            EnemyStrategicContext context, float? now) =>
+            HoldAtGatherPoint(executor, context);
     }
 }

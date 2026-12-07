@@ -53,5 +53,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             return snapshot.HasSecuredCenter ? 2 : FleetShare(input, keepOneBack: false);
         }
+
+        public override void Execute(EnemyTaskForceExecutor executor, EnemyStrategicDecision decision,
+            EnemyStrategicContext context, float? now) =>
+            executor.Strike.IssueAttackOrHunt(context, decision.CommittedShipCount, context.RaidTarget, allowHunt: false,
+                attackNow: EnemyTaskForceExecutor.AttacksNow(Id, context));
     }
 }
