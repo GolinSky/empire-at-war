@@ -25530,6 +25530,7 @@ MonoBehaviour:
   - {fileID: 8775495410685567937}
   - {fileID: 3458926971183299352}
   - {fileID: 8057247703811586494}
+  - {fileID: 8111612268598111083}
   revealRadius: 105
   staysRevealedOnceSeen: 0
 --- !u!114 &7532020912885601778
@@ -25591,6 +25592,7 @@ MonoBehaviour:
   - {fileID: 4407592939546757081}
   - {fileID: 6160839895470268643}
   - {fileID: 7590144111555724961}
+  - {fileID: 8111612268598111083}
   lightRenderers:
   - {fileID: 2498016851757632669}
   - {fileID: 6457476534539755731}
@@ -49122,6 +49124,12 @@ MeshRenderer:
 --- !u!23 &8057247703811586494 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 2110400614931978701, guid: b00e173fa2add824b93dde17c25ef505,
+    type: 3}
+  m_PrefabInstance: {fileID: 8257559053770432627}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &8111612268598111083 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 147073239136439064, guid: b00e173fa2add824b93dde17c25ef505,
     type: 3}
   m_PrefabInstance: {fileID: 8257559053770432627}
   m_PrefabAsset: {fileID: 0}
