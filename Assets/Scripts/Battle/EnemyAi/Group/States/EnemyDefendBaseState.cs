@@ -26,5 +26,14 @@ namespace EmpireAtWar.Battle.EnemyAi
                 snapshot.BaseThreatRatio * EnemyStrategicDecisionModel.DEFENSE_MARGIN));
             return Math.Max(1, Math.Min(ownShipCount, (int)Math.Ceiling(ownShipCount * (decimal)share)));
         }
+
+        /// <summary>A station under pressure is defended at once, whatever the current state's minimum hold.</summary>
+        public override EnemyStateBypass EntryBypass(in EnemyStrategicSnapshot snapshot) =>
+            snapshot.HasStationPressure ? EnemyStateBypass.Defend : EnemyStateBypass.None;
+
+        /// <summary>A defense is kept <see cref="EnemyStrategicDecisionModel.DEFENSE_COMMIT_SECONDS"/> while a threat remains.</summary>
+        public override float MinSeconds(in EnemyStrategicSnapshot snapshot) =>
+            snapshot.BaseThreatRatio > 0f
+                ? EnemyStrategicDecisionModel.DEFENSE_COMMIT_SECONDS : EnemyStrategicDecisionModel.MIN_STATE_SECONDS;
     }
 }

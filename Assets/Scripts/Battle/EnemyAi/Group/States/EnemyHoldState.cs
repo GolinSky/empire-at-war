@@ -13,5 +13,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         public override bool Allows(in EnemyGroupStateInput input) => !input.Snapshot.MustSpend;
 
         public override int CommittedShips(in EnemyGroupStateInput input) => FleetShare(input, keepOneBack: false);
+
+        /// <summary>Holding is never worth keeping against a real task.</summary>
+        public override bool IsStillValid(EnemyStrategicState next, in EnemyStrategicSnapshot snapshot,
+            float lastStateScore) => false;
     }
 }

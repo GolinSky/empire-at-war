@@ -13,5 +13,21 @@ namespace EmpireAtWar.Battle.EnemyAi
         public override bool Allows(in EnemyGroupStateInput input) => !input.Snapshot.MustSpend;
 
         public override int CommittedShips(in EnemyGroupStateInput input) => input.Snapshot.OwnShipCount;
+
+        /// <summary>A secured center that need not spend consolidates instead of guarding.</summary>
+        public override EnemyStrategicState Winner(in EnemyGroupStateInput input, ref string reason)
+        {
+            if (input.Snapshot.HasSecuredCenter && !input.Snapshot.MustSpend)
+            {
+                reason = "Hold the center while developing owned zones.";
+                return EnemyStrategicState.Consolidate;
+            }
+            return Id;
+        }
+
+        /// <summary>A guard holds against a local fight or another guard, otherwise while its rule still scores.</summary>
+        public override bool IsStillValid(EnemyStrategicState next, in EnemyStrategicSnapshot snapshot,
+            float lastStateScore) =>
+            next is EnemyStrategicState.EngageLocal or EnemyStrategicState.GuardSite || lastStateScore > 0f;
     }
 }

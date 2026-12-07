@@ -9,5 +9,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         public override EnemyStrategicState Id => EnemyStrategicState.Consolidate;
 
         public override int CommittedShips(in EnemyGroupStateInput input) => input.Snapshot.OwnShipCount;
+
+        /// <summary>Consolidating continues the guard: the GuardSite rule keeps it held.</summary>
+        public override bool ContinuesWith(EnemyStrategicState ruleState) =>
+            ruleState is EnemyStrategicState.Consolidate or EnemyStrategicState.GuardSite;
     }
 }

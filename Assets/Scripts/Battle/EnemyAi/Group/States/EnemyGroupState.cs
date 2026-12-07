@@ -3,10 +3,10 @@ using System;
 namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
-    /// One thing a group can do (<see cref="EnemyStrategicState"/>). The state owns its gates, its late-phase weight and
-    /// the ships it commits; its scored rules are static fields of the state class, walked in one global order by
-    /// <see cref="EnemyGroupStateMachine"/>. States are stateless and shared by every group; they never switch
-    /// themselves.
+    /// One thing a group can do (<see cref="EnemyStrategicState"/>). The state owns its gates, its late-phase weight,
+    /// the ships it commits, its forced entry, its exit rule and minimum hold; its scored rules are static fields of the
+    /// state class, walked in one global order by <see cref="EnemyGroupStateMachine"/>. States are stateless and shared
+    /// by every group; they never switch themselves.
     /// </summary>
     internal abstract class EnemyGroupState
     {
@@ -32,6 +32,49 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>Ships this state sends of the group.</summary>
         public abstract int CommittedShips(in EnemyGroupStateInput input);
+
+        /// <summary>
+        /// The state this state's best rule turns into, and its reason; <paramref name="reason"/> starts as the rule's.
+        /// </summary>
+        public virtual EnemyStrategicState Winner(in EnemyGroupStateInput input, ref string reason) => Id;
+
+        /// <summary>
+        /// The group must enter this state whatever the scores (pull back, fight in place). <paramref name="bypass"/>
+        /// skips the minimum hold of the current state; <see cref="EnemyStateBypass.None"/> keeps it.
+        /// </summary>
+        public virtual bool MustEnter(in EnemyGroupStateInput input, out EnemyStateBypass bypass, out string reason)
+        {
+            bypass = EnemyStateBypass.None;
+            reason = null;
+            return false;
+        }
+
+        /// <summary>Entering this state from another one skips the current state's minimum hold.</summary>
+        public virtual EnemyStateBypass EntryBypass(in EnemyStrategicSnapshot snapshot) => EnemyStateBypass.None;
+
+        /// <summary>False keeps the group in this state although another one won (a latch).</summary>
+        public virtual bool CanExit(in EnemyStrategicSnapshot snapshot, float heldSeconds) => true;
+
+        /// <summary>Reason of a decision that stays in this state because <see cref="CanExit"/> refused.</summary>
+        public virtual string StayReason => "";
+
+        /// <summary>The group stays at least this long in this state while <see cref="IsStillValid"/> holds.</summary>
+        public virtual float MinSeconds(in EnemyStrategicSnapshot snapshot) => EnemyStrategicDecisionModel.MIN_STATE_SECONDS;
+
+        /// <summary>
+        /// This state, the current one, still holds against <paramref name="next"/>; <paramref name="lastStateScore"/>
+        /// is the best score of the rules this state continues with (<see cref="ContinuesWith"/>).
+        /// </summary>
+        public virtual bool IsStillValid(EnemyStrategicState next, in EnemyStrategicSnapshot snapshot,
+            float lastStateScore) => lastStateScore > 0f;
+
+        /// <summary>Rules of <paramref name="ruleState"/> count as this state's own score for its minimum hold.</summary>
+        public virtual bool ContinuesWith(EnemyStrategicState ruleState) => ruleState == Id;
+
+        /// <summary>Hostiles near the group outmatch it.</summary>
+        protected static bool IsOutmatchedLocally(in EnemyGroupStateInput input) =>
+            input.Snapshot.OwnShipCount > 0 && input.Snapshot.HasLocalThreat &&
+            input.Snapshot.LocalAdvantage <= input.Profile.RetreatAdvantage;
 
         /// <summary>Weight of this state's rules in the late phase (<see cref="PhaseScale"/>).</summary>
         protected virtual float LatePhaseScale(in EnemyStrategicSnapshot snapshot) => 1f;

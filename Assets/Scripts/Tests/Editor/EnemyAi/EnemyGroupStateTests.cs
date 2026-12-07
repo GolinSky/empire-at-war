@@ -53,5 +53,42 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(model.BestScore, Is.EqualTo(EnemyHuntFleetState.MustSpend.Weight));
             Assert.That(model.RunnerUpScore, Is.EqualTo(EnemyHuntFleetState.MustSpendLastResort.Weight));
         }
+
+        [Test]
+        public void OnlyTheRetreat_RefusesToExit_UntilTheGatheringPointOrTheLatchTime()
+        {
+            EnemyStrategicSnapshot away = Snapshot(hasReachedRetreatPoint: false);
+            EnemyGroupState retreat = EnemyGroupStateMachine.State(EnemyStrategicState.RetreatValue);
+
+            Assert.That(retreat.CanExit(away, 0f), Is.False);
+            Assert.That(retreat.CanExit(away, EnemyStrategicDecisionModel.MAX_RETREAT_LATCH_SECONDS), Is.True);
+            Assert.That(retreat.CanExit(Snapshot(hasReachedRetreatPoint: true), 0f), Is.True);
+            foreach (EnemyStrategicState state in Enum.GetValues(typeof(EnemyStrategicState)))
+            {
+                if (state != EnemyStrategicState.RetreatValue)
+                {
+                    Assert.That(EnemyGroupStateMachine.State(state).CanExit(away, 0f), Is.True, state.ToString());
+                }
+            }
+        }
+
+        [Test]
+        public void DefendBase_HoldsLongerWhileTheStationIsThreatened()
+        {
+            EnemyGroupState defend = EnemyGroupStateMachine.State(EnemyStrategicState.DefendBase);
+
+            Assert.That(defend.MinSeconds(Snapshot(baseThreatRatio: 0.5f)),
+                Is.EqualTo(EnemyStrategicDecisionModel.DEFENSE_COMMIT_SECONDS));
+            Assert.That(defend.MinSeconds(Snapshot(baseThreatRatio: 0f)),
+                Is.EqualTo(EnemyStrategicDecisionModel.MIN_STATE_SECONDS));
+            Assert.That(EnemyGroupStateMachine.State(EnemyStrategicState.CaptureZone).MinSeconds(Snapshot(baseThreatRatio: 0.5f)),
+                Is.EqualTo(EnemyStrategicDecisionModel.MIN_STATE_SECONDS));
+        }
+
+        private static EnemyStrategicSnapshot Snapshot(bool hasReachedRetreatPoint = true, float baseThreatRatio = 0f) =>
+            new EnemyStrategicSnapshot(BattleVictoryCondition.DestroyOpponentBase, EnemyAiDifficulty.Hard,
+                ownShipCount: 6, enemyShipCount: 4, ownedCapturableZoneCount: 1, fleetAdvantage: 1f,
+                baseThreatRatio: baseThreatRatio, hasCaptureTarget: true, hasEnemyBaseTarget: true, hasOwnBase: true,
+                hasReachedRetreatPoint: hasReachedRetreatPoint);
     }
 }

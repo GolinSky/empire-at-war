@@ -10,5 +10,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         public override EnemyStrategicState Id => EnemyStrategicState.RebuildFleet;
 
         public override int CommittedShips(in EnemyGroupStateInput input) => 0;
+
+        /// <summary>Waiting for ships is never worth keeping against a real task.</summary>
+        public override bool IsStillValid(EnemyStrategicState next, in EnemyStrategicSnapshot snapshot,
+            float lastStateScore) => false;
     }
 }

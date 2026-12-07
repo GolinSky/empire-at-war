@@ -77,6 +77,15 @@ namespace EmpireAtWar.Battle.EnemyAi
             return FleetShare(input, keepOneBack: true);
         }
 
+        public override EnemyStrategicState Winner(in EnemyGroupStateInput input, ref string reason)
+        {
+            if (input.Snapshot.JoinsAllyAssault)
+            {
+                reason = "Joining an allied assault.";
+            }
+            return Id;
+        }
+
         protected override float LatePhaseScale(in EnemyStrategicSnapshot snapshot) =>
             EnemyStrategicDecisionModel.LATE_OFFENSE_SCALE;
     }
