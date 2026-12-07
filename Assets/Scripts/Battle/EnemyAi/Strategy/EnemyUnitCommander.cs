@@ -94,7 +94,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         public int ActiveShipCount => _ships.Count;
         public bool HoldFinishedReinforcements => true;
         public int EligibleExpansionZoneCount => _taskGroups.EligibleExpansionZoneCount;
-        public bool HoldsOuterZone => _contextBuilder.HoldsOuterZone();
+        public bool HoldsOuterZone => _contextBuilder.Capture.HoldsOuterZone();
         public bool IsStationCritical => _contextBuilder.StationCritical;
         public bool HasTeamStationPressure => _contextBuilder.TeamStationPressure;
         public bool HoldsZoneUnderAttack => _taskGroups.HoldsZoneUnderAttack;

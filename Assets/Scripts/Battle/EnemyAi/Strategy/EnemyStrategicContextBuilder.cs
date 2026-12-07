@@ -24,7 +24,7 @@ using Unity.Profiling;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {
-    public sealed class EnemyStrategicContextBuilder : IEnemyStrikeSituation
+    public sealed class EnemyStrategicContextBuilder
     {
         private readonly EnemyStationPressureTracker _stationPressure;
         private readonly EnemyRecoveryAnchor _recovery;
@@ -415,28 +415,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>Local fight rating and group deaths of this builder (tests).</summary>
         internal EnemyLocalFightBuilder LocalFight => _localFight;
 
-        /// <summary>
-        /// Rates every zone for the whole ship pool as seen from <paramref name="home"/>: the allocator's input.
-        /// Zones an allied AI reserved are left out. Borrowed until the next call on this builder. Priorities carry no
-        /// travel from home: the allocator charges the travel of its nearest free ship (W49). Each zone gets its hold
-        /// inputs and plan (W47, <see cref="EnemyZoneHoldAssessor"/>).
-        /// </summary>
-        /// <param name="origin">Where the pool stands; ships on the way from it to a zone defend that zone.</param>
-        public IReadOnlyList<EnemyZoneObjective> CollectPoolZones(Vector3 home, float speed, Vector3? origin = null) =>
-            _poolZones.CollectPoolZones(home, speed, origin);
+        internal EnemyPoolZoneBuilder PoolZones => _poolZones;
 
-        /// <summary>The reinforcement zone of a pool zone; null for a lone site.</summary>
-        public ReinforcementZone GetPoolZone(int area) => _poolZones.GetPoolZone(area);
+        internal EnemyTeamRequestPlanner TeamRequests => _teamRequests;
 
-        public Vector3 GetPoolZoneCenter(int area) => _poolZones.GetPoolZoneCenter(area);
-
-        public Vector3 GetPoolStagingPoint(int area, Vector3 home) => _capture.GetStagingPoint(area, home);
-
-        /// <summary>
-        /// Where the ships of a pool zone with <see cref="EnemyZonePlan.HoldBackAndCounter"/> wait: just outside the zone
-        /// edge toward its staging point, ready to hit the retake.
-        /// </summary>
-        public Vector3 GetPoolHoldBackPoint(int area, Vector3 home) => _poolZones.GetPoolHoldBackPoint(area, home);
+        public IEnemyStrikeSituation StrikeSituation => _strike;
 
         /// <summary>Where the reserve waits when no zone needs a force: ahead of home, toward the map center.</summary>
         public Vector3 GetIdleGatherPoint(Vector3 home) => _capture.GetHomeGatherPoint(home, CenterPosition ?? home);
@@ -459,11 +442,6 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             return count;
         }
-
-        public bool HoldsOuterZone() => _capture.HoldsOuterZone();
-
-        /// <summary>Economy stands: an outer zone held and at least one own mine running.</summary>
-        public bool HasStrongEconomy() => _capture.HasStrongEconomy();
 
         /// <summary>Where this AI gathers: its primary station, else a station it still owns, else its home zone.</summary>
         public Vector3 GetHome(Vector3 fallback)
@@ -502,30 +480,6 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         public void RecordZoneAllocation(string details) =>
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "zoneAlloc", details);
-
-        public string GetExpansionReservationId(ReinforcementZone zone) => _poolZones.GetExpansionReservationId(zone);
-
-        public bool IsExpansionZoneReservedByAlly(ReinforcementZone zone) => _poolZones.IsExpansionZoneReservedByAlly(zone);
-
-        /// <summary>
-        /// A Defend request for an allied AI station under pressure when this player's main force is free (no station
-        /// pressure of its own) and every answering allied main force together with the station's defenders beats the
-        /// attackers (<see cref="TeamAiCooperation.TryGetDefenseAssignment"/>); recovery does not block it. Null otherwise.
-        /// User 2026-12-04: a lost fight, or a fleet pressed at home while the allied station faces the larger threat,
-        /// still answers as a last resort (<see cref="TeamAiCooperation.TryGetLastResortDefense"/>) and holds at the
-        /// station; only an own station about to fall keeps the fleet.
-        /// </summary>
-        /// <remarks>
-        /// S5: <paramref name="attacker"/> is the known hostile ship nearest the station (the answer attacks it); null
-        /// attack-moves to the station. An answer with no known attacker and no hostile near the group for
-        /// <see cref="ALLY_DEFENSE_IDLE_SECONDS"/> is released for <see cref="ALLY_DEFENSE_RELEASE_SECONDS"/>, so the
-        /// normal decision (an assault as relief) runs.
-        /// </remarks>
-        public TacticalMarker SelectAllyDefenseRequest(out IEntity attacker) =>
-            _teamRequests.SelectAllyDefenseRequest(out attacker);
-
-        /// <summary>See <see cref="EnemyTeamRequestPlanner.IsAllyDefenseThreatLarger"/>.</summary>
-        public bool IsAllyDefenseThreatLarger(PlayerId requester) => _teamRequests.IsAllyDefenseThreatLarger(requester);
 
         /// <summary>S5: an ally-defence answer with nothing to fight this long is released.</summary>
         public const float ALLY_DEFENSE_IDLE_SECONDS = 30f;
@@ -622,16 +576,6 @@ namespace EmpireAtWar.Battle.EnemyAi
             return true;
         }
 
-        /// <summary>
-        /// The main force's answer to the most dangerous armada that threatens a team station or held zone (W53), rated
-        /// like the fleet (W63): what each side can bring to the asset within the reach window, plus reinforcements.
-        /// An Attack toward the armada only when the team's ships alone beat it by the attack ratio; else a Defend at
-        /// the asset, where its platforms and stations fight too. Null under own station pressure, while hunting,
-        /// assaulting, defending or retreating, or with no such armada; a null answer resets the response hold (W49).
-        /// </summary>
-        public TacticalMarker SelectArmadaResponse(EnemyStrategicState planned, out string reason) =>
-            _teamRequests.SelectArmadaResponse(planned, out reason);
-
         private float RateAgainstArmada(ForceComposition own, float ownValue, HostileArmada armada, bool atAsset) =>
             RateReachAt(own, ownValue, armada.AssetPosition, atAsset);
 
@@ -644,7 +588,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// fight too (a fight held there). Call it on a group builder after its Build: the group's own ships are the ones
         /// left out of the team's units.
         /// </summary>
-        public float RateReachAt(ForceComposition own, float ownValue, Vector3 area, bool withStructures) =>
+        private float RateReachAt(ForceComposition own, float ownValue, Vector3 area, bool withStructures) =>
             _group.RateReachAt(own, ownValue, area, withStructures);
 
         /// <summary>W63 reach rating of this group at a hostile target, with the loss-exchange correction (W67).</summary>
@@ -676,43 +620,6 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             return false;
         }
-
-        /// <summary>W47 AllyCombined: asks the team for a combined strike on a pool zone (see <see cref="TeamAiCooperation.RequestZoneStrike"/>).</summary>
-        public void RequestAllyZoneStrike(string zoneId, Vector3 center, Vector3 staging, ForceComposition needed,
-            bool committed) =>
-            _teamRequests.RequestAllyZoneStrike(zoneId, center, staging, needed, committed);
-
-        /// <summary>W47 AllyCombined: no zone of this player waits for an ally any more.</summary>
-        public void ClearAllyZoneStrike() => _teamRequests.ClearAllyZoneStrike();
-
-        /// <summary>
-        /// W47 AllyCombined, answering side: a Defend marker for the main force at an allied player's combined zone
-        /// strike (its staging point, then the zone once the ally attacks). Null in the opening, under own or team
-        /// station pressure (the answer is released), while the main force defends or retreats, or with no request.
-        /// </summary>
-        public TacticalMarker SelectAllyZoneStrike(EnemyStrategicState planned, out string reason) =>
-            _teamRequests.SelectAllyZoneStrike(planned, out reason);
-
-        /// <summary>The main force joins a fight its human ally fights and the team wins (see the planner).</summary>
-        public TacticalMarker SelectHumanAllyPush(EnemyStrategicState planned, out string reason, out IEntity target) =>
-            _teamRequests.SelectHumanAllyPush(planned, out reason, out target);
-
-        /// <summary>W47 AllyCombined: ships of an allied player (not this one) can reach the area in the reach window.</summary>
-        public bool CanAlliesReach(Vector3 area) => _teamRequests.CanAlliesReach(area);
-
-        /// <summary>W48: a known hostile armada threatens a team station.</summary>
-        public bool IsArmadaThreateningTeamStation() => _teamRequests.IsArmadaThreateningTeamStation();
-
-        /// <summary>
-        /// W48: where a last stand gathers: beside the living team station with the most team platforms within
-        /// 2000 units (ties: the nearest to <paramref name="origin"/>), on its side toward the map center and clear of its
-        /// hull. False when the team has no living station.
-        /// </summary>
-        public bool TryGetLastStandPoint(Vector3 origin, out Vector3 point) =>
-            _teamRequests.TryGetLastStandPoint(origin, out point);
-
-        /// <summary>W68: the team sees some part of the pool zone now, so its defenders are fresh.</summary>
-        public bool IsPoolZoneVisible(int area) => _poolZones.IsPoolZoneVisible(area);
 
         /// <summary>
         /// Late-game situation for this cycle: team station pressure, or an armada threatening a team asset. The
@@ -1425,9 +1332,6 @@ namespace EmpireAtWar.Battle.EnemyAi
         public void RecordStabilityEvent(string kind, string details) =>
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, kind, details);
 
-        public void ReportCaptureExecution(EnemyCaptureObjective objective, float now) =>
-            _capture.ReportCaptureExecution(objective, now);
-
         private float EstimateUnseenFleetInvestment(PlayerId enemy, float now, float ownFleetInvestment)
         {
             if (enemy.IsNone || BattleClock.CurrentElapsed <= 0f)
@@ -1665,15 +1569,6 @@ namespace EmpireAtWar.Battle.EnemyAi
             return false;
         }
 
-        /// <summary>
-        /// G5: joins the team assault on the context's hostile station. The lead stages on its own bearing, a flank on the
-        /// opposite side (of the lead AI or of a sieging human); both hold there until the joint final leg starts.
-        /// </summary>
-        public void UpdateTeamAssault(EnemyStrategicContext context, float now) =>
-            _teamRequests.UpdateTeamAssault(context, now);
-
-        public void LeaveTeamAssault() => _teamRequests.LeaveTeamAssault();
-
         private void UpdateRecovery(Vector3 origin, IEntity ownBase, float now)
         {
             bool hasOwnStation = ownBase != null && ownBase.Owner == _owner.Id;
@@ -1778,25 +1673,6 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             return false;
         }
-
-        public IEntity FindStrikeTarget(IEntity previous) => _strike.FindStrikeTarget(previous);
-
-        public UnitCombatProfile GetProfile(IEntity unit) => _strike.GetProfile(unit);
-
-        public bool TryFindStrikeFallbackPoint(Vector3 origin, IEntity target, float shipRadius, out Vector3 point,
-            out EnemyStrikeFallbackKind kind) =>
-            _strike.TryFindStrikeFallbackPoint(origin, target, shipRadius, out point, out kind);
-
-        public bool CanTargetReach(IEntity target, Vector3 point) => _strike.CanTargetReach(target, point);
-
-        public float GetHostileRepairPerSecond(IEntity target) => _strike.GetHostileRepairPerSecond(target);
-
-        public bool IsUnderUnbeatableDefenses(IEntity target, ForceComposition group) =>
-            _strike.IsUnderUnbeatableDefenses(target, group);
-
-        public bool IsRepairCovered(Vector3 point) => _strike.IsRepairCovered(point);
-
-        public bool HasFieldRepairs(PlayerId player) => _strike.HasFieldRepairs(player);
 
         private static float ClampAdvantage(float advantage) =>
             Mathf.Clamp(advantage, CombatMatchup.MIN_ADVANTAGE, CombatMatchup.MAX_ADVANTAGE);

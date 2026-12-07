@@ -4156,15 +4156,15 @@ namespace EmpireAtWar.Tests.Editor
             ZoneSource zones = new ZoneSource(roster, Vector3.right * 100f);
             EnemyStrategicContextBuilder builder = CaptureBuilder(roster, zones, new SiteSource(), new TestHazards());
             EnemyCaptureObjective first = SelectCapture(builder, 0f);
-            builder.ReportCaptureExecution(null, 0f);
+            builder.Capture.ReportCaptureExecution(null, 0f);
 
             EnemyCaptureObjective afterDefense = SelectCapture(builder, 30f);
             Assert.That(afterDefense.Id, Is.EqualTo(first.Id));
-            builder.ReportCaptureExecution(null, 30f);
+            builder.Capture.ReportCaptureExecution(null, 30f);
 
             EnemyCaptureObjective afterRetreat = SelectCapture(builder, 60f);
             Assert.That(afterRetreat.Id, Is.EqualTo(first.Id));
-            builder.ReportCaptureExecution(afterRetreat, 60f);
+            builder.Capture.ReportCaptureExecution(afterRetreat, 60f);
 
             Assert.That(SelectCapture(builder, 79f).Id, Is.EqualTo(first.Id));
             Assert.That(SelectCapture(builder, 80f), Is.Null);
@@ -4177,16 +4177,16 @@ namespace EmpireAtWar.Tests.Editor
             ZoneSource zones = new ZoneSource(roster, Vector3.right * 100f);
             EnemyStrategicContextBuilder builder = CaptureBuilder(roster, zones, new SiteSource(), new TestHazards());
             EnemyCaptureObjective first = SelectCapture(builder, 0f);
-            builder.ReportCaptureExecution(first, 0f);
+            builder.Capture.ReportCaptureExecution(first, 0f);
             Assert.That(SelectCapture(builder, 8f).Id, Is.EqualTo(first.Id));
-            builder.ReportCaptureExecution(null, 8f);
+            builder.Capture.ReportCaptureExecution(null, 8f);
 
             EnemyCaptureObjective afterDefense = SelectCapture(builder, 40f);
             Assert.That(afterDefense.Id, Is.EqualTo(first.Id));
-            builder.ReportCaptureExecution(null, 40f);
+            builder.Capture.ReportCaptureExecution(null, 40f);
             EnemyCaptureObjective afterRetreat = SelectCapture(builder, 70f);
             Assert.That(afterRetreat.Id, Is.EqualTo(first.Id));
-            builder.ReportCaptureExecution(afterRetreat, 70f);
+            builder.Capture.ReportCaptureExecution(afterRetreat, 70f);
 
             Assert.That(SelectCapture(builder, 81f).Id, Is.EqualTo(first.Id));
             Assert.That(SelectCapture(builder, 82f), Is.Null);
@@ -4199,11 +4199,11 @@ namespace EmpireAtWar.Tests.Editor
             ZoneSource zones = new ZoneSource(roster, Vector3.right * 100f, Vector3.right * 200f);
             EnemyStrategicContextBuilder builder = CaptureBuilder(roster, zones, new SiteSource(), new TestHazards());
             EnemyCaptureObjective first = SelectCapture(builder, 0f);
-            builder.ReportCaptureExecution(first, 0f);
+            builder.Capture.ReportCaptureExecution(first, 0f);
 
             EnemyCaptureObjective alternative = SelectCapture(builder, 20f);
             Assert.That(alternative.Id, Is.Not.EqualTo(first.Id));
-            builder.ReportCaptureExecution(null, 20f);
+            builder.Capture.ReportCaptureExecution(null, 20f);
             zones.Zones[1].Restore(TestPlayers.Enemy, PlayerId.None, 0f, false);
 
             Assert.That(SelectCapture(builder, 39f), Is.Null);
@@ -4405,7 +4405,7 @@ namespace EmpireAtWar.Tests.Editor
             builder.TeamCooperation.RequestZoneStrike(TestPlayers.SecondEnemy, "zone:1", Vector3.zero, staging,
                 new ForceComposition(), committed: false, now: now);
 
-            TacticalMarker marker = builder.SelectAllyZoneStrike(EnemyStrategicState.CaptureZone, out string reason);
+            TacticalMarker marker = builder.TeamRequests.SelectAllyZoneStrike(EnemyStrategicState.CaptureZone, out string reason);
 
             Assert.That(marker, Is.Not.Null, "The idle main force answers.");
             Assert.That(marker.Type, Is.EqualTo(TacticalMarkerType.Defend), "It attack-moves there.");
@@ -4415,7 +4415,7 @@ namespace EmpireAtWar.Tests.Editor
             pressure.Update(1, 100f, 100f, 0f, visibleThreatId: 9);
             pressure.Update(1, 40f, 100f, 1f, visibleThreatId: 9);
             Assert.That(pressure.HasPressure, Is.True);
-            Assert.That(builder.SelectAllyZoneStrike(EnemyStrategicState.CaptureZone, out _), Is.Null,
+            Assert.That(builder.TeamRequests.SelectAllyZoneStrike(EnemyStrategicState.CaptureZone, out _), Is.Null,
                 "Own station defence comes first.");
         }
 

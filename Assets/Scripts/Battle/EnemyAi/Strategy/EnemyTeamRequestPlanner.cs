@@ -125,7 +125,21 @@ namespace EmpireAtWar.Battle.EnemyAi
         // W7: copy of EnemyStrategicContextBuilder.CenterPosition.
         private Vector3? CenterPosition => EnemyZoneGeometry.GetCenter(_zones.Zones)?.Center;
 
-        /// <summary>See <see cref="EnemyStrategicContextBuilder.SelectAllyDefenseRequest"/>.</summary>
+        /// <summary>
+        /// A Defend request for an allied AI station under pressure when this player's main force is free (no station
+        /// pressure of its own) and every answering allied main force together with the station's defenders beats the
+        /// attackers (<see cref="TeamAiCooperation.TryGetDefenseAssignment"/>); recovery does not block it. Null otherwise.
+        /// User 2026-12-04: a lost fight, or a fleet pressed at home while the allied station faces the larger threat,
+        /// still answers as a last resort (<see cref="TeamAiCooperation.TryGetLastResortDefense"/>) and holds at the
+        /// station; only an own station about to fall keeps the fleet.
+        /// </summary>
+        /// <remarks>
+        /// S5: <paramref name="attacker"/> is the known hostile ship nearest the station (the answer attacks it); null
+        /// attack-moves to the station. An answer with no known attacker and no hostile near the group for
+        /// <see cref="EnemyStrategicContextBuilder.ALLY_DEFENSE_IDLE_SECONDS"/> is released for
+        /// <see cref="EnemyStrategicContextBuilder.ALLY_DEFENSE_RELEASE_SECONDS"/>, so the normal decision (an assault as
+        /// relief) runs.
+        /// </remarks>
         internal TacticalMarker SelectAllyDefenseRequest(out IEntity attacker)
         {
             attacker = null;
@@ -217,7 +231,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal bool IsAllyDefenseThreatLarger(PlayerId requester) =>
             _teamPicture.Cooperation.IsDefenseThreatAtLeast(requester, _group.LocalThreatForce, BattleClock.CurrentElapsed);
 
-        /// <summary>See <see cref="EnemyStrategicContextBuilder.SelectArmadaResponse"/>.</summary>
+        /// <summary>
+        /// The main force's answer to the most dangerous armada that threatens a team station or held zone (W53), rated
+        /// like the fleet (W63): what each side can bring to the asset within the reach window, plus reinforcements.
+        /// An Attack toward the armada only when the team's ships alone beat it by the attack ratio; else a Defend at
+        /// the asset, where its platforms and stations fight too. Null under own station pressure, while hunting,
+        /// assaulting, defending or retreating, or with no such armada; a null answer resets the response hold (W49).
+        /// </summary>
         internal TacticalMarker SelectArmadaResponse(EnemyStrategicState planned, out string reason)
         {
             reason = null;
@@ -450,7 +470,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>W47 AllyCombined: no zone of this player waits for an ally any more.</summary>
         internal void ClearAllyZoneStrike() => _teamPicture.Cooperation.ClearZoneStrike(_owner.Id);
 
-        /// <summary>See <see cref="EnemyStrategicContextBuilder.SelectAllyZoneStrike"/>.</summary>
+        /// <summary>
+        /// W47 AllyCombined, answering side: a Defend marker for the main force at an allied player's combined zone
+        /// strike (its staging point, then the zone once the ally attacks). Null in the opening, under own or team
+        /// station pressure (the answer is released), while the main force defends or retreats, or with no request.
+        /// </summary>
         internal TacticalMarker SelectAllyZoneStrike(EnemyStrategicState planned, out string reason)
         {
             reason = null;
@@ -607,7 +631,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             return false;
         }
 
-        /// <summary>See <see cref="EnemyStrategicContextBuilder.TryGetLastStandPoint"/>.</summary>
+        /// <summary>
+        /// W48: where a last stand gathers: beside the living team station with the most team platforms within
+        /// 2000 units (ties: the nearest to <paramref name="origin"/>), on its side toward the map center and clear of its
+        /// hull. False when the team has no living station.
+        /// </summary>
         internal bool TryGetLastStandPoint(Vector3 origin, out Vector3 point)
         {
             point = default;
