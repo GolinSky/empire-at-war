@@ -481,7 +481,7 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void WingGroups_EveryOuterZoneGetsAWingFirst_TheNearerOneItsSecond_BombersAndTheRestGoToTheCenter()
+        public void WingGroups_CenterTakesItsWingsFirst_ThenEveryOuterZoneOne_TheNearerOneItsSecond_BombersToTheCenter()
         {
             PlayerRoster roster = TestPlayers.CreateDuel();
             var locator = new EntityLocator();
@@ -497,12 +497,13 @@ namespace EmpireAtWar.Tests.Editor
                     new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
             var bomber = new UnitCombatProfile(ShipClass.Bomber, 1f, 0f, new float[ForceComposition.ClassSlots],
                 new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
+            int centerFirst = EnemyWingGroupPlanner.CENTER_FIRST_WINGS;
             var wings = new List<FakeSquadron>();
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < centerFirst + 4; i++)
             {
                 var wing = new FakeSquadron(i + 1, TestPlayers.Enemy);
                 wings.Add(wing);
-                tracked.Add(wing, new CommandedSquadron(i == 4 ? bomber : fighter, null));
+                tracked.Add(wing, new CommandedSquadron(i == centerFirst + 3 ? bomber : fighter, null));
             }
             commander.SetOuterWingCount(2);
 
@@ -512,13 +513,13 @@ namespace EmpireAtWar.Tests.Editor
             EnemyWingGroup center = commander.Assignments.CenterGroup;
             Assert.That(outer.Count, Is.EqualTo(2), "One group per outer zone.");
             Assert.That(outer[0].HomeZone, Is.SameAs(zones.Zones[1]), "The nearer outer zone is listed first.");
-            Assert.That(outer[0].Members, Is.EquivalentTo(new[] { wings[0], wings[2] }));
-            Assert.That(outer[1].Members, Is.EquivalentTo(new[] { wings[1] }));
-            Assert.That(center.Members, Is.EquivalentTo(new[] { wings[3], wings[4] }),
-                "Bombers work the center while the map has one (battle 20261207_152659).");
+            Assert.That(center.Members, Is.EquivalentTo(wings.Take(centerFirst).Append(wings[centerFirst + 3])),
+                "User 2026-12-07: the center takes its capturing wings first; bombers work the center.");
+            Assert.That(outer[0].Members, Is.EquivalentTo(new[] { wings[centerFirst], wings[centerFirst + 2] }));
+            Assert.That(outer[1].Members, Is.EquivalentTo(new[] { wings[centerFirst + 1] }));
 
-            tracked.Remove(wings[1]);
-            var replacement = new FakeSquadron(6, TestPlayers.Enemy);
+            tracked.Remove(wings[centerFirst + 1]);
+            var replacement = new FakeSquadron(centerFirst + 10, TestPlayers.Enemy);
             tracked.Add(replacement, new CommandedSquadron(fighter, null));
             commander.GroupPlanner.UpdateGroups();
             Assert.That(outer[1].Members, Does.Contain(replacement), "A rebought wing rejoins the group that lost one.");
@@ -874,6 +875,14 @@ namespace EmpireAtWar.Tests.Editor
                 roster, forces, catalog, new ScoutPlacement(), intel, owner, null, null, battleState, snapshot,
                 new EnemyAiScheduler(battleState), new VisionService(roster, false, () => 0f), UnlimitedFocusFireSlots.Instance);
             Dictionary<ISquadronFacade, CommandedSquadron> tracked = commander.Assignments.Squadrons;
+            // The center takes its first wings itself (CENTER_FIRST_WINGS); the next one joins the outer group.
+            for (int i = 0; i < EnemyWingGroupPlanner.CENTER_FIRST_WINGS; i++)
+            {
+                var centerWing = new FakeSquadron(10 + i, owner.Id);
+                locator.AddEntity(centerWing);
+                tracked.Add(centerWing, new CommandedSquadron(fighter, null));
+            }
+            commander.GroupPlanner.UpdateGroups();
             var wing = new FakeSquadron(1, owner.Id);
             locator.AddEntity(wing);
             tracked.Add(wing, new CommandedSquadron(fighter, null));

@@ -20,6 +20,8 @@ namespace EmpireAtWar.Battle.EnemyAi
     {
         private const float EVEN_FIGHT = 1f;
         private const int OPENING_CAPTURE_WINGS = 3;
+        /// <summary>Capturing wings group A takes before any outer group gets one: two center mining spots.</summary>
+        internal const int CENTER_FIRST_WINGS = 2 * EnemySquadronCaptureAssignments.MIN_SPOT_WINGS;
         /// <summary>A lone outer wing that died twice at its zone within this window leaves the zone for as long.</summary>
         private const float LONE_WING_DEATH_WINDOW = 180f;
         private const int LONE_WING_DEATHS = 2;
@@ -98,8 +100,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>
-        /// Keeps the wing groups filled. A new free wing goes to the outer groups first: one wing to every outer zone,
-        /// then up to the outer wing count for the zone nearest home; every other wing joins group A. Bombers, carrier
+        /// Keeps the wing groups filled. While the map has a center, group A first takes
+        /// <see cref="CENTER_FIRST_WINGS"/> capturing wings; then a new free wing goes to the outer groups: one wing to
+        /// every outer zone, then up to the outer wing count for the zone nearest home; every other wing joins group A. Bombers, carrier
         /// bombers included (<see cref="EnemyWingAssignments.IsFree"/>), join group A while the map has a center, else
         /// the outer group nearest home. A lost wing's replacement fills the gap.
         /// </summary>
@@ -123,9 +126,12 @@ namespace EmpireAtWar.Battle.EnemyAi
                     pair.Key == _assignments.PatrolWing || pair.Key == _assignments.PathfinderWing) continue;
                 // Bombers work the center while the map has one (its mines and satellite field come first), else
                 // they raid with the outer group nearest home (battle 20261207_152659: center never had a bomber).
+                // User 2026-12-07: the center first - half of its mining spots (two spots × MIN_SPOT_WINGS) before
+                // the outer zones get a wing (spectator 20261207_161230: one center wing, center mines taken at 151 s+).
                 EnemyWingGroup group = pair.Value.Profile.ShipClass == ShipClass.Bomber
                     ? center != null || outerGroups.Count == 0 ? centerGroup : outerGroups[0]
-                    : SelectGroupWithRoom() ?? centerGroup;
+                    : center != null && CountCapturers(centerGroup) < CENTER_FIRST_WINGS
+                        ? centerGroup : SelectGroupWithRoom() ?? centerGroup;
                 group.Members.Add(pair.Key);
             }
             foreach (EnemyWingGroup group in outerGroups) group.Peak = Mathf.Max(group.Peak, CountCapturers(group));
