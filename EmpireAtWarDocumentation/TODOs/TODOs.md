@@ -296,11 +296,6 @@
 - [ ] **Faction scalability (per-faction data, unit/faction definitions)** → [[TODOs/Refactoring/Faction_Scalability|Faction Scalability]]
   - **Remaining**: Phase 1 playtest; Phases 2–5.
 
-- [ ] **Enemy AI code cleanup (user review 2026-12-07)** → [[TODOs/Refactoring/Enemy_AI_Code_Cleanup|Enemy AI Code Cleanup]]
-  - 2026-12-07: 8 commits (request chain fix, group id, braces, alias, decision model, team requests, deployment). Comment removal skipped.
-  - 2026-12-07: 5 approved splits done (context builder forwards + base threat, cycle input, landing picker, siege watch + gather picker, group role).
-  - Next: `EnemyAi` tests not run; in-game check by user.
-
 ### Tooling
 
 - [ ] **Battle hitch and GC attribution instruments (built-in markers + GC counters in hitch CSV, per-system alloc, hitch-triggered Profiler snapshot, allocation sweep, memory snapshots)** → [[TODOs/Tooling/Battle_Hitch_And_GC_Attribution_Instruments]]
@@ -394,6 +389,11 @@ Code complete; only user acceptance left. Gates → [[TODOs/User_Acceptance_Queu
   - 2026-11-26 implementation: all 4 phases done; due job replaced by a collected pass after microbenchmark; compile clean; `Combat`, `Capture`, `Navigation`, `Audio`, `Core` passed. Gates: Phase 1 worker-overlap capture, in-battle combat check.
 
 ### Refactoring
+
+- [ ] **Enemy AI code cleanup (user review 2026-12-07)** → [[Review/Refactoring/Enemy_AI_Code_Cleanup|Enemy AI Code Cleanup]]
+  - 2026-12-07: request chain fix, group id, braces, alias, decision model, team requests, deployment, 5 class splits. Comment removal skipped.
+  - 2026-12-07: `EnemyAi` 1,039 / 1,039 passed after 23 stale tests were fixed (`66595a394`).
+  - Next: user in-game check (one skirmish vs AI).
 
 - [ ] **Derive hardpoint HP from hull HP (budget ratio, type weights, per-class minimum)** → [[Review/Refactoring/Hardpoint_Health_From_Hull_Plan|Hardpoint Health From Hull]]; [[Review/Refactoring/Hardpoint_Health_From_Hull_Plan - Research|Current Σ HP / hull table]]
   - Status: implemented 2026-10-29 (`R = 1.15`, 62 data / 61 prefabs migrated); tests not run.

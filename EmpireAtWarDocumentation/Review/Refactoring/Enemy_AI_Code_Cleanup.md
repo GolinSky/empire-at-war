@@ -1,7 +1,8 @@
 ---
 category: Refactoring
-status: in-progress
+status: review
 created: 2026-12-07
+acceptance: pending-user
 ---
 # Enemy AI Code Cleanup
 
@@ -38,13 +39,23 @@ created: 2026-12-07
 - [x] `7e4f6a70f` `IsMainForce` set once in the constructor; turtle/last stand → `EnemyGroupRole` passed to `Evaluate` (`planner.GetRole(group)`).
 - Sizes after: context builder 2,126 → ~1,750 lines; deployment service 1,023 → 748; planner 1,178 → ~1,060.
 
-## TODO
-- User: run `EnemyAi` tests; play one AI battle (behaviour should be unchanged).
-- Remaining size: `EnemyStrategicContextBuilder.Build` (~500 lines) is the next split candidate.
+## Acceptance
+- User: play one skirmish vs AI; behaviour should match before the cleanup (team requests, landings, zone forces, last stand).
+
+## Follow-up (not in scope)
+- `EnemyStrategicContextBuilder.Build` (~500 lines) is the next split candidate.
+
+## Reusable guidance
+- No reusable guidance: refactor rules already live in `Rules/CODE_RULES`.
 
 ## Verification
 - Every step: `unity recompile --json` 0 errors.
-- 2026-12-07 `EnemyAi` category (EditMode, explicit off): 1,039 tests, 1,016 passed, 23 failed.
+- 2026-12-07 rerun after `66595a394` (test fixes only): `EnemyAi` 1,039 / 1,039 passed. The 23 earlier failures were stale tests:
+  - Lifecycle fixture passed `profiles: null` → `FrigateCatalog()` (every ship rates as a frigate).
+  - Allocator tests asserted the old leftover rule → follow `64cb7c773` (won zone takes no leftover).
+  - Zone macro tests: wings rated by type via the catalog (`Vulture` profile added), fake wings at full hull (hull 1 lost to the satellite), no scout target (it pulled a center wing).
+  - Platform-at-cap test set `MaxUnitCapacity` = used capacity, but the purchase limit is `Max × (1 + RESERVE_FLEETS)` → test fills exactly to the limit (above it even zero-capacity platforms fail `CanReserve`).
+- Earlier run, before the fixes: 1,039 tests, 1,016 passed, 23 failed.
   - 18 × `EnemyFactionControllerLifecycleTests`: NRE in `BeginTick` → `_profiles.Get` with `profiles: null` in the fixture. Lookup added by `da162f1d2` (before this cleanup); the move kept the same line → pre-existing.
   - `EnemyZoneAllocatorTests.Allocate_ShipsBeyondTheNeededForceJoinItInsteadOfWaiting`, `EnemyUnitCommanderTests.Allocation_PoolFarTooWeakGathers_ReinforcedPoolAttacksTogether`: allocator leaves ships in reserve; allocator untouched except formatting → likely pre-existing (`da26a164b` lean zone forces). Not verified against a baseline run.
   - `ZoneMacro_BombersStrikeTheAntiFighterSatelliteFirst…` (NRE `UnitCombatProfileCatalog.CreateSquadron`), `ZoneMacro_WingsCaptureFirst…`, `EnemyProductionStrategyTests.PlatformInProgress_AtTheUnitCap…`: code untouched except formatting/alias → likely pre-existing. Not baseline-verified.
