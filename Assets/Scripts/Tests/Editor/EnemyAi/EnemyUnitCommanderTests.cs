@@ -841,7 +841,7 @@ namespace EmpireAtWar.Tests.Editor
 
             planner.Reconcile(ships);
             planner.Allocate(ships, new HashSet<string>(),
-                stationPressure: false, now: 10f + EnemyShipTaskGroupPlanner.STALLED_SIEGE_SECONDS);
+                stationPressure: false, now: 10f + EnemySiegeWatch.STALLED_SIEGE_SECONDS);
 
             Assert.That(planner.Groups.Any(group => group.IsCaptureDetachment &&
                 group.ContextBuilder.AssignedZoneId == "zone:0"), Is.False,

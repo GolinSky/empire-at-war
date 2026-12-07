@@ -24,20 +24,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// tries another zone. A held zone under attack is never blocked (A2).
         /// </summary>
         public const float WEAK_ZONE_SWITCH_SECONDS = 90f;
-        /// <summary>
-        /// A zone force kept below its attack line (its verdict is not Go) this long is a stalled siege: it is released
-        /// and its zone blocked like a retreat. A held zone under attack is never released this way.
-        /// </summary>
-        public const float STALLED_SIEGE_SECONDS = 90f;
         /// <summary>After an own station is lost no new force leaves this long: ships gather at home in waves.</summary>
         public const float TURTLE_SECONDS = 180f;
         /// <summary>The weak-phase attack needs the whole pool to reach this share of the target's defenders.</summary>
         public const float WEAK_ATTACK_FLOOR = 0.6f;
-        /// <summary>
-        /// A zone force at a zone where no site changed hands this long is stalled by result. A cleared zone or one with
-        /// no open site has nothing left to take: its garrison is never released this way (A5).
-        /// </summary>
-        public const float STALL_NO_FLIP_SECONDS = 120f;
 
         private readonly EnemyStrategicContextBuilder _contextBuilder;
         private readonly IUnitOrderService _orders;
@@ -59,11 +49,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly ForceComposition _poolTotal = new ForceComposition();
         private readonly ForceComposition _groupForce = new ForceComposition();
         private readonly EnemyZoneEvaluator _evaluator = new EnemyZoneEvaluator();
-        private readonly Dictionary<string, float> _belowEvenSince = new Dictionary<string, float>();
-        private readonly List<string> _staleSieges = new List<string>();
-        // Per zone with a force: its open sites and hold at the last check, and since when no site turned to the team.
-        private readonly Dictionary<string, (int OpenSites, bool Held, float Since)> _flipWatch =
-            new Dictionary<string, (int, bool, float)>();
+        private readonly EnemySiegeWatch _siegeWatch = new EnemySiegeWatch();
+        private readonly Func<string, bool> _hasZoneForce;
+        private readonly EnemyGatherPointPicker _gather;
         // W49: a zone group emptied for a cycle keeps its builder, decision model and executor memory for its zone.
         private readonly Dictionary<string, EnemyShipTaskGroup> _idleZoneGroups = new Dictionary<string, EnemyShipTaskGroup>();
         private readonly EnemyLastStandLatch _lastStand = new EnemyLastStandLatch();
@@ -82,11 +70,6 @@ namespace EmpireAtWar.Battle.EnemyAi
         private string _recall = "none";
         private readonly List<string> _expiredBlocks = new List<string>();
         private string _lastAllocation;
-        // P0 telemetry: the gather point's source (lastStand, zone:<id>, home) and since when.
-        private string _gatherId;
-        private float _gatherSince;
-        // P1: the zone reinforcements gather for, held through its commitment (battle 145834: 43/40/78 early switches).
-        private readonly EnemyTargetCommitment _gatherCommitment = new EnemyTargetCommitment();
         /// <summary>P1d (user 2026-12-05): a hostile station below this hull share keeps its siege.</summary>
         private const float SIEGE_COMMITTED_HULL = 0.5f;
         /// <summary>Money at or above which zone forces keep only what they need (user 2026-12-07: buy ships instead).</summary>
@@ -95,7 +78,6 @@ namespace EmpireAtWar.Battle.EnemyAi
         public const float SIEGE_RAID_BANK = 2000f;
         /// <summary>Most ships one siege raid takes.</summary>
         public const int SIEGE_RAID_MAX_SHIPS = 2;
-        private string _gatherZoneId;
 
         public IReadOnlyList<EnemyShipTaskGroup> Groups => _groups;
         /// <summary>Where the reserve gathers; new ships are sent here. Null before the first allocation.</summary>
@@ -134,6 +116,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 new EnemyStrikeCycleAssessor(contextBuilder.StrikeSituation, focusFire, hitAndRun)) { IsMainForce = true };
             _pool = contextBuilder.CreateGroupBuilder();
             _distance = GetDistance;
+            _hasZoneForce = zoneId => FindZoneGroup(zoneId) != null;
+            _gather = new EnemyGatherPointPicker(contextBuilder);
             _groups.Add(_reserve);
         }
 
@@ -345,10 +329,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _contextBuilder.ReserveStagingPoint = gather == EnemyZoneAllocator.RESERVE || turtle || lastStand
                     ? (Vector3?)null : _pool.Capture.GetStagingPoint(gather, home);
                 GatherPoint = LastStandPoint ?? _contextBuilder.ReserveStagingPoint ?? _pool.GetIdleGatherPoint(home);
-                NoteGatherSwitch(LastStandPoint.HasValue ? "lastStand" : _contextBuilder.ReserveStagingPoint.HasValue
+                _gather.NoteSwitch(LastStandPoint.HasValue ? "lastStand" : _contextBuilder.ReserveStagingPoint.HasValue
                     ? "zone:" + zones[gather].Id : "home", lastStand ? "invalid:lastStand" : turtle ? "invalid:stationLost" :
                     // The commitment's own cause (served, held, ...); the row hard-coded "better" before.
-                    _gatherCommitment.LastCause ?? "better", now);
+                    _gather.LastCause ?? "better", now);
                 int deploy = turtle || lastStand ? EnemyZoneAllocator.RESERVE : _allocator.DeployZone;
                 DeploymentPoint = deploy == EnemyZoneAllocator.RESERVE ? (Vector3?)null : _pool.PoolZones.GetPoolZoneCenter(deploy);
                 // W68: a rated zone still to be taken gets its reinforcements as one wave dropped beside it.
@@ -437,38 +421,13 @@ namespace EmpireAtWar.Battle.EnemyAi
             return false;
         }
 
-
-        /// <summary>
-        /// P0 telemetry (2026-12-05): a new gather source adds a <c>domain=gather</c> row. No score or commitment
-        /// applies here yet, so those fields read <c>na</c>.
-        /// </summary>
         /// <summary>
         /// P1 (battle 145834: gather switched early 43/40/78 times per AI): the allocator's gather zone, the first zone
         /// it cannot fill this cycle, through <see cref="EnemyTargetCommitment"/>. The kept zone stays while it is
         /// still an unfilled, unheld, open zone; only then does the allocator's new pick take over.
         /// </summary>
-        internal int SelectGatherZone(IReadOnlyList<EnemyZoneObjective> zones, int candidate, float now)
-        {
-            int current = EnemyZoneAllocator.RESERVE;
-            for (int zone = 0; zone < zones.Count; zone++)
-            {
-                if (zones[zone].Id == _gatherZoneId)
-                {
-                    current = zone;
-                }
-            }
-
-            string invalid = _gatherZoneId == null ? "none" : current == EnemyZoneAllocator.RESERVE ? "gone" :
-                zones[current].IsHeld ? "held" : zones[current].IsDenied ? "denied" :
-                _blockedZoneIds.Contains(_gatherZoneId) ? "blocked" : _assignment.Contains(current) ? "served" : null;
-            // Equal scores: the allocator's order is no score, so a valid kept zone is never "beaten".
-            string selected = _gatherCommitment.Select(
-                candidate == EnemyZoneAllocator.RESERVE ? null : zones[candidate].Id, 0f,
-                _gatherZoneId, 0f, invalid == null, now, invalid ?? "none");
-            _gatherZoneId = selected;
-            return selected == null ? EnemyZoneAllocator.RESERVE :
-                invalid == null && selected == zones[current].Id ? current : candidate;
-        }
+        internal int SelectGatherZone(IReadOnlyList<EnemyZoneObjective> zones, int candidate, float now) =>
+            _gather.SelectZone(zones, candidate, _blockedZoneIds, _assignment, now);
 
         /// <summary>
         /// P1d: the main force assaults a hostile station that is below half its hull, or its assault gate still holds
@@ -489,23 +448,6 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             return station.Health().HullPercentage < SIEGE_COMMITTED_HULL || context.Snapshot.CanAssaultBase;
-        }
-
-        private void NoteGatherSwitch(string gatherId, string cause, float now)
-        {
-            if (gatherId == _gatherId)
-            {
-                return;
-            }
-
-            if (_gatherId != null)
-            {
-                _contextBuilder.RecordStabilityEvent("objectiveSwitch", FormattableString.Invariant(
-                    $"domain=gather; fromId={_gatherId}; toId={gatherId}; fromScore=na; toScore=na; margin=na; heldSeconds={now - _gatherSince:F1}; cause={cause}"));
-            }
-
-            _gatherId = gatherId;
-            _gatherSince = now;
         }
 
         /// <summary>
@@ -760,111 +702,50 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>
-        /// A zone force whose verdict is not Go for <see cref="STALLED_SIEGE_SECONDS"/> takes nothing and only waits to be
+        /// A zone force whose verdict is not Go for <see cref="EnemySiegeWatch.STALLED_SIEGE_SECONDS"/> takes nothing and only waits to be
         /// caught: its zone is blocked like a retreat, so the ships are free again and the weak-phase attack switches to
         /// another zone. A1: the clock restarts whenever the force is a Go, the same line the late-game trim keeps.
         /// </summary>
         private void NoteStalledSieges(IReadOnlyList<EnemyZoneObjective> zones, float now)
         {
-            // A zone no force holds starts its clock afresh when a force is sent again.
-            _staleSieges.Clear();
-            foreach (string zoneId in _belowEvenSince.Keys)
-            {
-                if (FindZoneGroup(zoneId) == null)
-                {
-                    _staleSieges.Add(zoneId);
-                }
-            }
-
-            foreach (string zoneId in _staleSieges)
-            {
-                _belowEvenSince.Remove(zoneId);
-            }
-
-            _staleSieges.Clear();
-            foreach (string zoneId in _flipWatch.Keys)
-            {
-                if (FindZoneGroup(zoneId) == null)
-                {
-                    _staleSieges.Add(zoneId);
-                }
-            }
-
-            foreach (string zoneId in _staleSieges)
-            {
-                _flipWatch.Remove(zoneId);
-            }
-
+            _siegeWatch.ForgetZonesWithoutForce(_hasZoneForce);
             foreach (EnemyShipTaskGroup group in _zoneGroups)
             {
                 string zoneId = group.ContextBuilder.AssignedZoneId;
                 int zone = IndexOf(zones, zoneId);
                 if (zone == EnemyZoneAllocator.RESERVE || zones[zone].IsHeldUnderAttack)
                 {
-                    _belowEvenSince.Remove(zoneId);
-                    _flipWatch.Remove(zoneId);
+                    _siegeWatch.Forget(zoneId);
                     continue;
                 }
-                if (IsStalledByResult(zoneId, zones[zone], now))
+                if (_siegeWatch.IsStalledByResult(zoneId, zones[zone], now))
                 {
-                    _belowEvenSince.Remove(zoneId);
-                    _flipWatch.Remove(zoneId);
+                    _siegeWatch.Forget(zoneId);
                     Block(zoneId, now);
                     _pool.RecordZoneAllocation(FormattableString.Invariant(
-                        $"stall=noFlip;zone={zoneId};seconds={STALL_NO_FLIP_SECONDS:F0}"));
+                        $"stall=noFlip;zone={zoneId};seconds={EnemySiegeWatch.STALL_NO_FLIP_SECONDS:F0}"));
                     continue;
                 }
-                _groupForce.Clear();
-                for (int i = 0; i < _poolShips.Count; i++)
+                if (_siegeWatch.IsBelowAttackLineTooLong(zoneId, IsZoneForceGo(group, zones[zone]), now))
                 {
-                    if (group.Ships.Contains(_poolShips[i]))
-                    {
-                        _groupForce.Add(_poolForces[i]);
-                    }
+                    Block(zoneId, now);
                 }
-
-                if (_evaluator.Assess(zones[zone], _groupForce, EnemyZoneEvaluator.COMMIT_ADVANTAGE).Verdict ==
-                    EnemyZoneVerdict.Go)
-                {
-                    _belowEvenSince.Remove(zoneId);
-                    continue;
-                }
-                if (!_belowEvenSince.TryGetValue(zoneId, out float since))
-                {
-                    _belowEvenSince[zoneId] = now;
-                    continue;
-                }
-                if (now - since < STALLED_SIEGE_SECONDS)
-                {
-                    continue;
-                }
-
-                _belowEvenSince.Remove(zoneId);
-                Block(zoneId, now);
             }
         }
 
-        /// <summary>
-        /// A zone force stalls by result when no site in its zone turned to the team for
-        /// <see cref="STALL_NO_FLIP_SECONDS"/>. Destroyed or rebuilt structures are no progress. A cleared zone or one
-        /// with no open site has nothing to take: its garrison never stalls this way (A5).
-        /// </summary>
-        private bool IsStalledByResult(string zoneId, EnemyZoneObjective zone, float now)
+        private bool IsZoneForceGo(EnemyShipTaskGroup group, EnemyZoneObjective zone)
         {
-            if (EnemyZoneRules.IsCleared(zone) || zone.OpenSites == 0)
+            _groupForce.Clear();
+            for (int i = 0; i < _poolShips.Count; i++)
             {
-                _flipWatch.Remove(zoneId);
-                return false;
+                if (group.Ships.Contains(_poolShips[i]))
+                {
+                    _groupForce.Add(_poolForces[i]);
+                }
             }
-            bool watched = _flipWatch.TryGetValue(zoneId, out var watch);
-            bool progress = !watched || IsStallProgress(watch.OpenSites, watch.Held, zone.OpenSites, zone.IsHeld);
-            _flipWatch[zoneId] = (zone.OpenSites, zone.IsHeld, progress ? now : watch.Since);
-            return !progress && now - watch.Since >= STALL_NO_FLIP_SECONDS;
+            return _evaluator.Assess(zone, _groupForce, EnemyZoneEvaluator.COMMIT_ADVANTAGE).Verdict ==
+                EnemyZoneVerdict.Go;
         }
-
-        /// <summary>A site turned to the team since the last check: fewer open sites, or the zone newly held.</summary>
-        internal static bool IsStallProgress(int previousOpenSites, bool previouslyHeld, int openSites, bool held) =>
-            openSites < previousOpenSites || held && !previouslyHeld;
 
         private Vector3 GetPoolCenter()
         {

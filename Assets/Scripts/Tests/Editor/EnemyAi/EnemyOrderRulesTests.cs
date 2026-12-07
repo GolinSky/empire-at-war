@@ -51,11 +51,11 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void OnlyASiteTurningToTheTeam_IsStallProgress()
         {
-            Assert.That(EnemyShipTaskGroupPlanner.IsStallProgress(3, false, 2, false), Is.True, "A site was taken.");
-            Assert.That(EnemyShipTaskGroupPlanner.IsStallProgress(3, false, 3, true), Is.True, "The zone is now held.");
-            Assert.That(EnemyShipTaskGroupPlanner.IsStallProgress(3, true, 3, true), Is.False,
+            Assert.That(EnemySiegeWatch.IsStallProgress(3, false, 2, false), Is.True, "A site was taken.");
+            Assert.That(EnemySiegeWatch.IsStallProgress(3, false, 3, true), Is.True, "The zone is now held.");
+            Assert.That(EnemySiegeWatch.IsStallProgress(3, true, 3, true), Is.False,
                 "Destroyed or rebuilt structures change no site.");
-            Assert.That(EnemyShipTaskGroupPlanner.IsStallProgress(2, true, 3, true), Is.False, "Losing a site is no progress.");
+            Assert.That(EnemySiegeWatch.IsStallProgress(2, true, 3, true), Is.False, "Losing a site is no progress.");
         }
     }
 }
