@@ -48,6 +48,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyStrategicContext context, float? now) =>
             executor.CaptureOrders.ExecuteCapture(decision, context, now ?? BattleClock.CurrentElapsed);
 
+        /// <summary>Forgets each ship's approach progress, who entered the circle and the capture target.</summary>
+        public override void Exit(EnemyTaskForceMemory memory)
+        {
+            memory.CaptureApproaches.Clear();
+            memory.CaptureEntered.Clear();
+            memory.HasCaptureTarget = false;
+        }
+
         protected override float LatePhaseScale(in EnemyStrategicSnapshot snapshot) =>
             snapshot.HasThreatenedSite ? 1f : EnemyStrategicDecisionModel.LATE_CAPTURE_SCALE;
     }

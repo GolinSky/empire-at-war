@@ -133,17 +133,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             _lastOrderPoint = orderPoint;
             if (_memory.LastState != decision.State && !samePoint)
             {
+                ExitEnteredStates();
                 _memory.AssignedShips.Clear();
                 _memory.RallyAnchors.Clear();
-                _memory.CaptureApproaches.Clear();
-                _memory.CaptureEntered.Clear();
                 _memory.HoldPoints.Clear();
-                _memory.HasCaptureTarget = false;
-                _memory.DefenseStation = null;
-                _memory.DefensePoints.Clear();
-                _memory.DefenseTargets.Clear();
-                _memory.NoFiringSince = -1f;
-                _memory.DefenseAdvance = 0f;
                 _memory.AttackForce.Clear();
                 _memory.StrikeTargets.Clear();
                 // X3: a strike that ended keeps no readiness, anchor or battle slots for the next one.
@@ -153,6 +146,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _memory.StateSlots.Clear();
             }
             _memory.LastState = decision.State;
+            _memory.EnteredStates |= 1 << (int)decision.State;
             _memory.ActionReason = decision.Reason;
             _memory.Body.Clear();
             _memory.Stragglers.Clear();
@@ -430,6 +424,20 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 _memory.RallyAnchors.Remove(ship);
             }
+        }
+
+        /// <summary>Every state entered since the last change of order point clears its own memory (W49 defers exits).</summary>
+        private void ExitEnteredStates()
+        {
+            IReadOnlyList<EnemyGroupState> states = EnemyGroupStateMachine.States;
+            for (int i = 0; i < states.Count; i++)
+            {
+                if ((_memory.EnteredStates & (1 << i)) != 0)
+                {
+                    states[i].Exit(_memory);
+                }
+            }
+            _memory.EnteredStates = 0;
         }
     }
 }

@@ -39,5 +39,15 @@ namespace EmpireAtWar.Battle.EnemyAi
         public override void Execute(EnemyTaskForceExecutor executor, EnemyStrategicDecision decision,
             EnemyStrategicContext context, float? now) =>
             executor.Defense.ExecuteDefense(decision, context);
+
+        /// <summary>Forgets the defended station, each defender's point and target, and the firing and advance clocks.</summary>
+        public override void Exit(EnemyTaskForceMemory memory)
+        {
+            memory.DefenseStation = null;
+            memory.DefensePoints.Clear();
+            memory.DefenseTargets.Clear();
+            memory.NoFiringSince = -1f;
+            memory.DefenseAdvance = 0f;
+        }
     }
 }

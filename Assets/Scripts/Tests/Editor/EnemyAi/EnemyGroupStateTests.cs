@@ -85,6 +85,23 @@ namespace EmpireAtWar.Tests.Editor
                 Is.EqualTo(EnemyStrategicDecisionModel.MIN_STATE_SECONDS));
         }
 
+        [Test]
+        public void Exit_ClearsOnlyTheStatesOwnMemory()
+        {
+            var memory = new EnemyTaskForceMemory();
+            memory.HasCaptureTarget = true;
+            memory.NoFiringSince = 5f;
+            memory.DefenseAdvance = 3f;
+
+            EnemyGroupStateMachine.State(EnemyStrategicState.CaptureZone).Exit(memory);
+            Assert.That(memory.HasCaptureTarget, Is.False);
+            Assert.That(memory.NoFiringSince, Is.EqualTo(5f), "Capture leaves the defense memory alone.");
+
+            EnemyGroupStateMachine.State(EnemyStrategicState.DefendBase).Exit(memory);
+            Assert.That(memory.NoFiringSince, Is.EqualTo(-1f));
+            Assert.That(memory.DefenseAdvance, Is.EqualTo(0f));
+        }
+
         private static EnemyStrategicSnapshot Snapshot(bool hasReachedRetreatPoint = true, float baseThreatRatio = 0f) =>
             new EnemyStrategicSnapshot(BattleVictoryCondition.DestroyOpponentBase, EnemyAiDifficulty.Hard,
                 ownShipCount: 6, enemyShipCount: 4, ownedCapturableZoneCount: 1, fleetAdvantage: 1f,

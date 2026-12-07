@@ -8,8 +8,11 @@ namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// <see cref="EnemyTaskForceExecutor"/>'s memory shared by its order pieces: the per-ship assignments and per-state
-    /// fields that <see cref="EnemyTaskForceExecutor.Execute"/> resets on a state change or prunes for ships that left
-    /// the group, the main body of the last order and the action reason.
+    /// fields that a change of state and order point resets or that <see cref="EnemyTaskForceExecutor.Execute"/> prunes
+    /// for ships that left the group, the main body of the last order and the action reason. Fields one state owns are
+    /// cleared by that state's <see cref="EnemyGroupState.Exit"/> (capture, defense); fields several states use are
+    /// cleared by the executor. Storage stays here because the states are shared, stateless objects: this memory is
+    /// the group's.
     /// </summary>
     internal sealed class EnemyTaskForceMemory
     {
@@ -50,7 +53,14 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <inheritdoc cref="EnemyTaskForceExecutor.IsAssemblingCapture"/>
         internal bool IsAssemblingCapture { get; set; }
         internal EnemyStrategicState LastState { get; set; }
+        /// <summary>
+        /// Bit per <see cref="EnemyStrategicState"/> int: states executed since the last change of order point, whose
+        /// <see cref="EnemyGroupState.Exit"/> runs at the next one.
+        /// </summary>
+        internal int EnteredStates { get; set; }
+        // Owned by EnemyCaptureZoneState (with CaptureApproaches, CaptureEntered).
         internal bool HasCaptureTarget { get; set; }
+        // Owned by EnemyDefendBaseState (with DefensePoints, DefenseTargets).
         internal IEntity DefenseStation { get; set; }
         internal float NoFiringSince { get; set; } = -1f;
         internal float DefenseAdvance { get; set; }

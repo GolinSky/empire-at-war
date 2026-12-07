@@ -77,6 +77,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>Every scored rule in decision order; the last one (Hold) wins when nothing scores.</summary>
         internal static IReadOnlyList<EnemyStrategicRule> Rules => _rules;
 
+        /// <summary>Every state, indexed by its <see cref="EnemyStrategicState"/> int.</summary>
+        internal static IReadOnlyList<EnemyGroupState> States => _states;
+
         public float StateHeldSeconds { get; private set; }
         public bool SwitchHeld { get; private set; }
         public EnemyStateBypass Bypass { get; private set; } = EnemyStateBypass.None;

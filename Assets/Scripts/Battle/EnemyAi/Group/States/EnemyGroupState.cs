@@ -85,6 +85,15 @@ namespace EmpireAtWar.Battle.EnemyAi
         public abstract void Execute(EnemyTaskForceExecutor executor, EnemyStrategicDecision decision,
             EnemyStrategicContext context, float? now);
 
+        /// <summary>
+        /// Clears this state's own memory when the group leaves it for another order point. A switch to the same order
+        /// point (W49) keeps every assignment, so the exit of each state entered since then runs at the next switch
+        /// that changes the point. Memory several states use (body, assignments, strike targets) the executor clears.
+        /// </summary>
+        public virtual void Exit(EnemyTaskForceMemory memory)
+        {
+        }
+
         /// <summary>Hostiles near the group outmatch it.</summary>
         protected static bool IsOutmatchedLocally(in EnemyGroupStateInput input) =>
             input.Snapshot.OwnShipCount > 0 && input.Snapshot.HasLocalThreat &&
