@@ -42,6 +42,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyShipTaskGroupPlanner _taskGroups;
         private readonly EnemyStrategicContextBuilder _contextBuilder;
         private readonly EnemyFleetSituationAssessor _situation;
+        private readonly EnemyDeploymentSafety _deploymentSafety;
+        private readonly EnemyScuttlePicker _scuttle;
         private readonly EnemyPatrolService _patrol;
         private readonly EnemyPatrolShipController _patrolShips;
         private readonly EnemyAiScheduler _scheduler;
@@ -110,9 +112,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool TryCopyOutmatchingArmada(ForceComposition armada) => _situation.TryCopyOutmatchingArmada(armada);
 
         public void FillDefenseDeploymentThreats(PlacementThreatSnapshot threats) =>
-            _contextBuilder.FillDefenseDeploymentThreats(threats);
+            _deploymentSafety.FillDefenseDeploymentThreats(threats);
 
-        public bool IsCapitalRallySafe(Vector3 rally) => _contextBuilder.IsCapitalRallySafe(rally);
+        public bool IsCapitalRallySafe(Vector3 rally) => _deploymentSafety.IsCapitalRallySafe(rally);
 
         public Vector3? ZoneScoutTarget => _taskGroups.ScoutTarget;
 
@@ -166,7 +168,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             rally = default;
             plannedWave = false;
-            defendHome = _contextBuilder.TryGetDefendedStation(out rally);
+            defendHome = _deploymentSafety.TryGetDefendedStation(out rally);
             if (defendHome)
             {
                 return true;
@@ -301,6 +303,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             _battleState = battleState;
             _contextBuilder = contextBuilder;
             _situation = contextBuilder.FleetSituation;
+            _deploymentSafety = contextBuilder.DeploymentSafety;
+            _scuttle = contextBuilder.Scuttle;
             _taskGroups = new EnemyShipTaskGroupPlanner(contextBuilder, decisionModel, taskForceExecutor, unitOrderService,
                 focusFire, _hitAndRun);
             _unitOrderService = unitOrderService;
@@ -629,7 +633,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 PruneDeadShips(_ships);
                 _taskGroups.Allocate(_ships, _reservedCaptureObjectives, _cycleHasPressure, BattleClock.CurrentElapsed);
             }
-            if (_contextBuilder.TryFindScuttleShip(_ships, out IEntity scuttled))
+            if (_scuttle.TryFindScuttleShip(_ships, out IEntity scuttled))
             {
                 Scuttle(scuttled);
             }

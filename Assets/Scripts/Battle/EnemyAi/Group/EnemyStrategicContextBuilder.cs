@@ -93,6 +93,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         // W47: per-player zone memory and the hold/plan inputs of the pool zones; shared by every group builder.
         private readonly EnemyZoneCaution _zoneCaution;
         private readonly EnemyZoneHoldAssessor _zoneHold;
+        // Player-wide, no per-group state: created by the main builder, shared by its group builders.
+        private readonly EnemyDeploymentSafety _deploymentSafety;
+        private readonly EnemyScuttlePicker _scuttle;
         // Per-builder collaborators: set once by WireCollaborators, called from each constructor.
         private EnemyZoneObjectiveCollector _zoneObjectives;
         private EnemyNearbyForces _nearby;
@@ -123,90 +126,6 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool CaptureReservedByOtherGroup => _capture.CaptureReservedByOtherGroup;
         public bool RecoveryActive => _recovery.IsActive;
         public bool StationCritical => _stationPressure.IsStationCritical;
-
-        /// <summary>A known hostile ship this close to a relay makes it no landing point for a capital (W38).</summary>
-        public const float CAPITAL_LANDING_SAFE_RADIUS = 1000f;
-
-        /// <summary>
-        /// The allied relay nearest <paramref name="rally"/> (the one a rally landing picks unless a station is nearer)
-        /// takes a capital only when it is held by the team, uncontested and no known hostile ship stands within
-        /// <see cref="CAPITAL_LANDING_SAFE_RADIUS"/> of it. Executor 1 landed alone at a relay being lost (W38).
-        /// </summary>
-        public bool IsCapitalRallySafe(Vector3 rally)
-        {
-            float nearest = float.MaxValue;
-            ReinforcementZone relay = null;
-            foreach (ReinforcementZone zone in _zones.Zones)
-            {
-                if (zone.Owner.IsNone || !_playerRoster.IsAllied(_owner.Id, zone.Owner))
-                {
-                    continue;
-                }
-
-                float distance = EnemyZoneGeometry.PlanarDistance(zone.Center, rally);
-                if (distance >= nearest)
-                {
-                    continue;
-                }
-
-                nearest = distance;
-                relay = zone;
-            }
-            if (relay == null)
-            {
-                return true;
-            }
-
-            foreach (AiWorldSnapshot.Entry station in _worldSnapshot.Bases)
-            {
-                if (_playerRoster.IsAllied(_owner.Id, station.Owner) && EnemyZoneGeometry.PlanarDistance(station.Position, rally) <= nearest)
-                {
-                    return true;
-                }
-            }
-
-            if (relay.IsContested)
-            {
-                return false;
-            }
-
-            _teamPicture.EnsureRefreshed(BattleClock.CurrentElapsed);
-            foreach (HostileSighting sighting in _teamPicture.ConfidentSightings)
-            {
-                if (sighting.UnitTypeId.IsShip &&
-                    EnemyZoneGeometry.PlanarDistance(ToVector(sighting.Position), relay.Center) <= CAPITAL_LANDING_SAFE_RADIUS)
-                {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
-        public bool TryGetDefendedStation(out Vector3 position)
-        {
-            position = default;
-            if (!_stationPressure.HasPressure ||
-                !_entityLocator.TryGetEntity(_stationPressure.StationId, out IEntity station) ||
-                station.Status.IsDestroyed)
-            {
-                return false;
-            }
-
-            position = station.GetFacade<IEntityTransformFacade>().Transform.position;
-            return true;
-        }
-
-        /// <summary>Remembered threats around the defended station; the station attacker sets the rear direction
-        /// when no threat is near the station itself.</summary>
-        public void FillDefenseDeploymentThreats(PlacementThreatSnapshot threats)
-        {
-            _recovery.FillPlacementThreats(threats);
-            if (_stationPressure.HasThreatPosition)
-            {
-                threats.SetApproach(_stationPressure.ThreatX, _stationPressure.ThreatZ);
-            }
-        }
 
         public AllyAiMarkerSource AlliedMarkers { get; }
         public TeamAiCooperation TeamCooperation => _teamPicture.Cooperation;
@@ -291,6 +210,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             _zoneHold = new EnemyZoneHoldAssessor(zones, playerRoster, worldSnapshot, _teamPicture, forceBuilder, owner.Id,
                 _zoneCaution);
             _fleet = new EnemyFleetSituation();
+            _deploymentSafety = new EnemyDeploymentSafety(owner, playerRoster, entityLocator, worldSnapshot, zones,
+                _teamPicture, stationPressure, recovery);
+            _scuttle = new EnemyScuttlePicker(owner, playerRoster, entityLocator, worldSnapshot, _intel, faction,
+                stationPressure);
             WireCollaborators();
         }
 
@@ -320,6 +243,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             _zoneCaution = source._zoneCaution;
             _zoneHold = source._zoneHold;
             _fleet = source._fleet;
+            _deploymentSafety = source._deploymentSafety;
+            _scuttle = source._scuttle;
             WireCollaborators();
         }
 
@@ -521,6 +446,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// (main builder; the unit commander calls it).
         /// </summary>
         internal EnemyFleetSituationAssessor FleetSituation => _situation;
+
+        /// <summary>Landing safety questions of production (the unit commander answers them).</summary>
+        internal EnemyDeploymentSafety DeploymentSafety => _deploymentSafety;
+
+        /// <summary>G3 scuttle pick of the unit commander.</summary>
+        internal EnemyScuttlePicker Scuttle => _scuttle;
 
         /// <summary>
         /// W63 rating at <paramref name="area"/> on the fleet-advantage scale: <paramref name="own"/> (worth
@@ -1188,105 +1119,6 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             return hostile <= 0f ? CombatMatchup.MAX_ADVANTAGE : Mathf.Min(CombatMatchup.MAX_ADVANTAGE, own / hostile);
-        }
-
-        /// <summary>
-        /// G3 scuttle: the first of <paramref name="ships"/> that <see cref="EnemyScuttleRule"/> allows to destroy, so its
-        /// population lands a working ship; false when none.
-        /// </summary>
-        public bool TryFindScuttleShip(IReadOnlyList<IShipEntity> ships, out IEntity scuttled)
-        {
-            scuttled = null;
-            bool populationNeeded = _stationPressure.HasPressure || _faction.ReserveReadyCapacity > 0;
-            if (!populationNeeded)
-            {
-                return false;
-            }
-
-            float now = BattleClock.CurrentElapsed;
-            for (int i = 0; i < ships.Count; i++)
-            {
-                if (!_entityLocator.TryGetEntity(ships[i].EntityId, out IEntity ship) ||
-                    ship.Status.IsDestroyed || !ship.TryGetFacade(out IUnitTypeFacade type) ||
-                    !type.UnitTypeId.IsShip ||
-                    !_faction.ShipFactionData.TryGetValue(type.UnitTypeId.ShipType, out FactionData data))
-                {
-                    continue;
-                }
-
-                IHardPointTarget[] engines = ship.Health().GetShipUnits(HardPointType.Engines);
-                bool enginesDestroyed = engines.Length > 0;
-                for (int e = 0; e < engines.Length && enginesDestroyed; e++)
-                {
-                    enginesDestroyed = engines[e].IsDestroyed;
-                }
-
-                if (!enginesDestroyed)
-                {
-                    continue;
-                }
-
-                Vector3 position = ship.GetFacade<IEntityTransformFacade>().Transform.position;
-                if (!EnemyScuttleRule.ShouldScuttle(true, data.IsUnique, true, IsAloneAmongAllies(ship, position),
-                        IsNearFightOrAsset(position, now)))
-                {
-                    continue;
-                }
-
-                scuttled = ship;
-                return true;
-            }
-            return false;
-        }
-
-        private bool IsAloneAmongAllies(IEntity ship, Vector3 position)
-        {
-            IReadOnlyList<AiWorldSnapshot.Entry> units = _worldSnapshot.LivingUnits;
-            for (int i = 0; i < units.Count; i++)
-            {
-                if (units[i].Id != ship.Id && units[i].UnitTypeId.IsShip &&
-                    _playerRoster.IsAllied(_owner.Id, units[i].Owner) &&
-                    EnemyZoneGeometry.PlanarDistance(units[i].Position, position) <= FleetCohesion.RADIUS)
-                {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
-        private bool IsNearFightOrAsset(Vector3 position, float now)
-        {
-            foreach (HostileSighting sighting in _intel.Sightings)
-            {
-                if (_intel.GetConfidence(sighting, now) > 0f &&
-                    EnemyZoneGeometry.PlanarDistance(ToVector(sighting.Position), position) <= LOCAL_ENGAGEMENT_RADIUS)
-                {
-                    return true;
-                }
-            }
-
-            IReadOnlyList<AiWorldSnapshot.Entry> structures = _worldSnapshot.Structures;
-            for (int i = 0; i < structures.Count; i++)
-            {
-                if (_playerRoster.IsAllied(_owner.Id, structures[i].Owner) &&
-                    EnemyZoneGeometry.PlanarDistance(structures[i].Position, position) <= LOCAL_ENGAGEMENT_RADIUS)
-                {
-                    return true;
-                }
-            }
-
-            IReadOnlyList<AiWorldSnapshot.Entry> bases = _worldSnapshot.Bases;
-            for (int i = 0; i < bases.Count; i++)
-            {
-                if (_playerRoster.IsAllied(_owner.Id, bases[i].Owner) &&
-                    EnemyZoneGeometry.PlanarDistance(bases[i].Position, position) <= LOCAL_ENGAGEMENT_RADIUS)
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
 
         private List<IShipEntity> GetShips(PlayerId owner)
