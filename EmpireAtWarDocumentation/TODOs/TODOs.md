@@ -60,6 +60,9 @@
 
 ### Bugs
 
+- [ ] **Enemy AI: weak ships in mid game, spawn facing, stuck platforms (battle review 2026-12-08)** → [[TODOs/Bugs/Enemy_AI_Fleet_Quality_Spawn_Facing_And_Platforms|Enemy AI Fleet Quality, Spawn Facing and Platform Placement]]; rules [[Rules/ENEMY_AI_CHANGE_RULES]]
+  - 2026-12-08: logs read (build-exe battle `103424`, `015149`). Unit cap full of early cheap ships from minute 10; reserve lands smallest hull first; all AI spawns face station → map center; paid platforms retry every 5 s with no refund.
+  - Next: user decides D1–D5 (SuperHeavy count, Medium template, landing order, fallback pick, platform refund). 7 steps, none started.
 - [ ] **Enemy AI: decision churn, hostile fleet ignored, ally coordination edge cases, fixed late-game limits** → [[TODOs/Bugs/Enemy_AI_Decision_Churn_And_Fleet_Focus]] ([[TODOs/Bugs/Enemy_AI_Decision_Churn_And_Fleet_Focus - Research]])
   - 2026-12-05 faction sweep (12 spectator battles: 8× 1v1, 3× 2v2, 1 FFA; 0 errors): Empire/Rebellion ahead 6/8 each, Republic 3/8, Separatist 0/8. Leader cannot finish: loser station at full hull in 6/8 1v1 while the leader banks 100k–1.18M credits. Kept dwell 6–14 in 1v1 (planner disagreement on one ship), 2.1–4.0 in 4-AI. Station `hull=` row is culture-formatted. Open: N4 decision, finishing sieges, per-ship strike churn.
   - 2026-12-05 P2b proposal added (not implemented): joint attack on the center. Battle 14:58 confirms it: both hostile AIs' ships at the center at once 0 s (Player1 834 s, Player3 383 s alone).

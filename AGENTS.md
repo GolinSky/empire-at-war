@@ -27,6 +27,7 @@ Apply project guidance in this order:
 - Before rendering, VFX, quality or profiling changes, read `Rules/BATTLE_PERFORMANCE_GUIDELINES` through `empire-vault`.
 - Before writing or changing tests, read `Rules/TEST_GUIDELINES` through `empire-vault`.
 - Before writing or reviewing C#, read `Rules/CODE_RULES` through `empire-vault`.
+- Before tuning or changing enemy AI behaviour (`Battle/EnemyAi`, AI data in `Assets/Settings/Data/AI`), read `Rules/ENEMY_AI_CHANGE_RULES` through `empire-vault`.
 - Verify relevant guidance against live source, serialized assets and current output before applying it. Notes preserve dated evidence and scoped exceptions; the authority order above still applies.
 - Attention flags and discovery: read `Rules/NOTE_FLAGS` and `Rules/DOCUMENTATION_ORGANIZATION`. Use vault `manage_tags` for tag changes; discover literal flags with `search_notes` and `searchFrontmatter: true`, then inspect actual tags.
 
