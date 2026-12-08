@@ -38,7 +38,7 @@ namespace EmpireAtWar.Battle.Economy
 
         public UnitSpawnView CreatePreview() => _previewFactory.Create(_previewPrefab);
 
-        public Quaternion GetAutoFacing(Vector3 position) => _previewFactory.GetEnemyFacing(position);
+        public Quaternion GetAutoFacing(Vector3 position) => _previewFactory.GetLandingFacing(position);
 
         public bool IsPositionValid(Vector3 position, Quaternion rotation) => _spawnRule.IsOpen(_owner, position);
 

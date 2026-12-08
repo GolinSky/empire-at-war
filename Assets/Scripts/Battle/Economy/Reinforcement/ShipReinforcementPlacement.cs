@@ -49,7 +49,7 @@ namespace EmpireAtWar.Battle.Economy
             return preview;
         }
 
-        public Quaternion GetAutoFacing(Vector3 position) => _previewFactory.GetEnemyFacing(position);
+        public Quaternion GetAutoFacing(Vector3 position) => _previewFactory.GetLandingFacing(position);
 
         // The complete hull is checked at the chosen heading, not just its center.
         public bool IsPositionValid(Vector3 position, Quaternion rotation) =>
