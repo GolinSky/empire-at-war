@@ -993,7 +993,7 @@ namespace EmpireAtWar.Tests.Editor
                     }
                     else if (entries.All(entry => !entry.Unit.Equals(UnitTypeId.Ship(ship))))
                     {
-                        Assert.That(label, Is.EqualTo("none"), ship.ToString());
+                        Assert.That(label, Is.EqualTo("unlisted"), ship.ToString());
                     }
                 }
 

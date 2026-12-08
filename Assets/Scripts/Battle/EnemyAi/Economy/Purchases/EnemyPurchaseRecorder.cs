@@ -82,15 +82,15 @@ namespace EmpireAtWar.Battle.EnemyAi
                 FormattableString.Invariant($"{key};money={_economyModel.Money:F0}"));
         }
 
-        /// <summary>The purchase row of the main choice.</summary>
+        /// <summary>The purchase row of the main choice; <paramref name="planOff"/> says why the fleet plan was not used.</summary>
         internal void RecordPurchase(EnemyProductionCategory category, bool counter, UnitRequest request, float etaSeconds,
-            string path) =>
+            string path, string planOff) =>
             EnemyAiTelemetry.RecordPurchase(_owner.Id, _owner.Faction, _stateProvider.CurrentState, category,
                 counter, request.Id, request.FactionData.Price, _economyModel.Money,
                 _stationPressure.IsStationCritical,
                 etaSeconds,
                 _stationPressure.EstimatedTimeToLossSeconds,
-                _savingUnit, GetSavingForSeconds(), path);
+                _savingUnit, GetSavingForSeconds(), path, planOff);
 
         /// <summary>A cheaper ship that fits the free capacity is bought instead of the saved-for choice.</summary>
         internal void RecordFittingShip(ShipType unit, int cost, UnitTypeId savedFor, int savingCost) =>

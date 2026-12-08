@@ -15,6 +15,8 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// </summary>
     internal sealed class EnemyFleetPlanPicker
     {
+        /// <summary>Plan-off reason of a tick that uses the fleet plan (purchase row <c>planOff</c>).</summary>
+        internal const string PLAN_ON = "none";
         /// <summary>
         /// A small or losing fleet without station pressure may save this long for a fleet plan unit, so its income
         /// reaches cruisers and capitals instead of the cheapest ship it can pay for now.
@@ -89,18 +91,24 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal void Evaluate() =>
             _fleetPlan.Evaluate(_economyModel.Money, _incomeRate.IncomePerSecond, _unitStatus);
 
-        /// <summary>
-        /// The fleet plan buys from level 2 while a job of its template can be ordered. A critical station, missing
-        /// capture wings and a fleet that dies fast keep their own paths (what arrives in time); level 1 keeps the
-        /// opening rules (capture wings, at most two level-1 corvettes).
-        /// </summary>
         /// <summary>Price of the plan unit being saved for; 0 when nothing is saved for.</summary>
         internal float SavedPickPrice => _planSaving.TryGet(BattleClock.CurrentElapsed, out FleetPlanPick kept)
             ? _rules.GetData(kept.Unit).Price : 0f;
 
-        internal bool UsesFleetPlan(bool critical, bool needsCaptureWings) =>
-            _factionModel.HasFleetPlanLevel && !critical && !needsCaptureWings && _fleetPlan.HasOpenJobs &&
-            !_stateProvider.TryGetFleetEmergency(out _, out _);
+        /// <summary>
+        /// Why this tick does not use the fleet plan; <see cref="PLAN_ON"/> when it does. The plan buys from its level
+        /// while a job of its template can be ordered. A critical station, missing capture wings and a fleet that dies
+        /// fast (<c>emergency</c>) keep their own paths (what arrives in time); below the plan level (<c>level1</c>) the
+        /// opening rules hold (capture wings, at most two level-1 corvettes); <c>noJobs</c>: no template job has an
+        /// offered unit.
+        /// </summary>
+        internal string GetPlanOffReason(bool critical, bool needsCaptureWings) =>
+            !_factionModel.HasFleetPlanLevel ? "level1"
+            : critical ? "critical"
+            : needsCaptureWings ? "captureWings"
+            : !_fleetPlan.HasOpenJobs ? "noJobs"
+            : _stateProvider.TryGetFleetEmergency(out _, out _) ? "emergency"
+            : PLAN_ON;
 
         /// <summary>
         /// The fleet plan's next unit. Under station pressure only the money counts; a fleet that must buy now

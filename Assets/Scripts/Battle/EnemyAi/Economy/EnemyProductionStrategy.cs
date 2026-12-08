@@ -271,7 +271,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                           _stateProvider.HoldsZoneUnderAttack;
             // Normal buying fills the fleet plan's jobs; a critical station, missing capture wings, a dying fleet and the
             // level-1 opening keep their own paths. With open jobs and nothing payable the plan waits (no round-robin).
-            bool usePlan = _plan.UsesFleetPlan(critical, needsCaptureWings);
+            string planOff = _plan.GetPlanOffReason(critical, needsCaptureWings);
+            bool usePlan = planOff == EnemyFleetPlanPicker.PLAN_ON;
             UnitTypeId pickId = default;
             FactionData pickData = null;
             bool pickedByPlan = usePlan && _plan.TrySelectPlanUnit(shipCount, hasSquadronRoom, buyNow,
@@ -593,7 +594,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 category == EnemyProductionCategory.Ship ? _ships.GetArrivalSeconds(
                     buildSquadron ? UnitTypeId.Squadron(squadron.Key) : combatChoice,
                     request.FactionData) : 0f,
-                GetPurchasePath(category, pickedByPlan, boughtCapital, buysFittingShip, hasPick, critical));
+                GetPurchasePath(category, pickedByPlan, boughtCapital, buysFittingShip, hasPick, critical), planOff);
             if (category is EnemyProductionCategory.Ship or EnemyProductionCategory.Level)
             {
                 _recorder.ClearSaving();

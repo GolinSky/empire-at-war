@@ -13,8 +13,8 @@ namespace EmpireAtWar.Battle.EnemyAi
     public class EnemyFactionModel : IModel, IFactionLevelObserver, IEnemyEconomyObserver
     {
         public const int MINIMUM_ASSAULT_CAPITALS = 3;
-        /// <summary>Fleet job label of a ship the faction's job list does not name.</summary>
-        private const string NO_FLEET_JOB = "none";
+        /// <summary>Fleet job label of a ship the faction's job list does not name (not a missing label).</summary>
+        private const string NO_FLEET_JOB = "unlisted";
 
         private readonly StationLevelData _stationLevels;
         private readonly FactionRoster _roster;
