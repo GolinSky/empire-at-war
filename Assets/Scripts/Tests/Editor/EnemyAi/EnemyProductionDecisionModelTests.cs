@@ -871,9 +871,10 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
-        // D4 (user 2026-12-08): a pick outside the fleet plan (level 1 here) skips a ship whose job holds 1.5 × its
-        // target and buys the next candidate; under the limit, or with every candidate over it, the old choice stands.
-        // The balance pick prefers the Munificent (Line): the Recusant (Anchor) is worth a hundredth per credit.
+        // D4 (user 2026-12-08): a pick outside the fleet plan (a fleet emergency here, nothing arrives in time for the
+        // counter pick) skips a ship whose job holds 1.5 × its target and buys the next candidate; under the limit, or
+        // with every candidate over it, the old choice stands. The balance pick prefers the Munificent (Line): the
+        // Recusant (Anchor) is worth a hundredth per credit.
         [TestCase(2, 0, ShipType.Munificent, TestName = "FallbackPick_JobBelowItsLimit_KeepsTheBalanceChoice")]
         [TestCase(3, 0, ShipType.Recusant, TestName = "FallbackPick_JobAtItsLimit_BuysTheNextCandidate")]
         [TestCase(3, 2, ShipType.Munificent, TestName = "FallbackPick_EveryJobAtItsLimit_KeepsTheBalanceChoice")]
@@ -887,12 +888,11 @@ namespace EmpireAtWar.Tests.Editor
                 var limits = new EnemyUnitLimitModel();
                 EnemyFleetPlanModel fleetPlan = JobLimitFleetPlan(definition, factionModel, limits, reinforcementData,
                     lineOwned, anchorOwned);
-                Assume.That(factionModel.HasFleetPlanLevel, Is.False, "Level 1 buys outside the fleet plan.");
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
 
                 RunOneEvaluation(definition, factionModel, limits, reinforcementData, 50000f, purchases,
                     new StructurePlacementServiceStub(), new OperationalProductionAccess(), JobLimitCatalog(definition),
-                    fleetPlan: fleetPlan);
+                    new StateProviderStub { FleetEmergency = true }, fleetPlan);
 
                 Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Select(ship => ship.Key).FirstOrDefault(),
                     Is.EqualTo(expected), PurchaseIds(purchases));
@@ -916,6 +916,10 @@ namespace EmpireAtWar.Tests.Editor
                 var limits = new EnemyUnitLimitModel();
                 EnemyFleetPlanModel fleetPlan = JobLimitFleetPlan(definition, factionModel, limits, reinforcementData,
                     3, 0);
+                // No defender arrives before the loss (the station stays critical); the quicker Munificent goes as the
+                // late defender although Line is full.
+                SetBackingField(definition.Ships[ShipType.Munificent], nameof(FactionData.BuildTime), 500);
+                SetBackingField(definition.Ships[ShipType.Recusant], nameof(FactionData.BuildTime), 1000);
                 var pressure = new EnemyStationPressureTracker();
                 pressure.Update(1, 1000f, 1000f, 0f);
                 pressure.Update(1, 499f, 1000f, 1f);
@@ -955,6 +959,7 @@ namespace EmpireAtWar.Tests.Editor
                 strategy.Tick(0f);
                 scheduler.Step(0f);
 
+                Assert.That(pressure.IsStationCritical, Is.True);
                 Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Select(ship => ship.Key).FirstOrDefault(),
                     Is.EqualTo(ShipType.Munificent), PurchaseIds(purchases));
             }
@@ -1001,7 +1006,7 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         /// <summary>
-        /// Munificent (Line, count 2) and Recusant (Anchor, count 1), both level 1, same price, build time and
+        /// Level 5. Munificent (Line, count 2) and Recusant (Anchor, count 1), both level 5, same price, build time and
         /// capacity; a bomber job of one wing holds the wave at 1. Owns the economic floor, capture wings and the given
         /// ships. The template counts are this test's own data.
         /// </summary>
@@ -1012,7 +1017,7 @@ namespace EmpireAtWar.Tests.Editor
             FactionData anchor = definition.Ships[ShipType.Recusant];
             foreach (FactionData ship in new[] { line, anchor })
             {
-                SetBackingField(ship, nameof(FactionData.AvailableLevel), 1);
+                SetBackingField(ship, nameof(FactionData.AvailableLevel), 5);
                 SetBackingField(ship, nameof(FactionData.Price), 3000);
                 SetBackingField(ship, nameof(FactionData.BuildTime), 1);
                 SetBackingField(ship, nameof(FactionData.UnitCapacity), line.UnitCapacity);
@@ -1020,6 +1025,7 @@ namespace EmpireAtWar.Tests.Editor
             }
 
             SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
+            factionModel.CurrentLevel = 5;
             ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
             ReserveDefensePlatform(factionModel, limits);
             ReserveCaptureWings(factionModel, limits);
@@ -2776,12 +2782,21 @@ namespace EmpireAtWar.Tests.Editor
             public int ActiveShipCount { get; set; } = 1;
             public bool HoldsZoneUnderAttack { get; set; }
             public EnemyStrategicState CurrentState { get; set; } = EnemyStrategicState.RebuildFleet;
+            /// <summary>A group dies at once: production leaves the fleet plan and no unit arrives in time.</summary>
+            public bool FleetEmergency { get; set; }
 
             public bool TryGetReinforcementRally(out Vector3 rally, out bool defendHome)
             {
                 rally = default;
                 defendHome = false;
                 return false;
+            }
+
+            public bool TryGetFleetEmergency(out float timeToLossSeconds, out Vector3 point)
+            {
+                timeToLossSeconds = FleetEmergency ? 0f : float.PositiveInfinity;
+                point = default;
+                return FleetEmergency;
             }
         }
 
