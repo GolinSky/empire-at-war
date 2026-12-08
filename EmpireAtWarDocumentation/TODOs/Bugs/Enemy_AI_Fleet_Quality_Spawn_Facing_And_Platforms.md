@@ -26,7 +26,12 @@ Rules for every step: [[Rules/ENEMY_AI_CHANGE_RULES]]. Structure: [[Review/Refac
 
 ### F1 — Template (user request: Rich = Anchor 3, CapitalCarrier 4, LightCarrier 2, Line 4, Artillery 2, Screen 1, Bombers 10, Fighters 4, SuperHeavy 2)
 - Numbers are counts per wave, not ratios: target = count × wave (`EnemyFleetPlanModel.GetTarget`). The shares still act as a ratio.
-- `SuperHeavy` target = count × (wave − 1) → 0 in wave 1. With a bigger wave, wave 2 comes later → the new count buys nothing without a rule change.
+- Was: `SuperHeavy` target = count × (wave − 1) → 0 in wave 1.
+- Run 2 (2026-12-08, `37a7d35ce`): `GetSuperHeavyTarget` = 0 until Anchor and CapitalCarrier stand at their current-wave targets (`IsTargetReached`: filled ≥ target, or nothing of the job offered); then min(count × wave, owned + offered super-heavy types). Wave count, `HasOpenJobs`, `GetBill` still skip SuperHeavy; the fits-after-one-loss rule (`TrySelect`: limit = free + largest own capacity) unchanged.
+  - Count 2 with one buyable type (Empire, Executor `MaxCount` 1): target 1 before purchase, = owned after (type blocked) → deficit 0, never picked, no saving, no wave held.
+  - The gate closes again when the wave advances (Anchor target grows) and opens when the new anchors are bought.
+- Template asset `Assets/Settings/Data/AI/FleetTemplatesData.asset` (`90a83cd2f`, read back from disk): Rich anchor 3, capitalCarrier 4, lightCarrier 2, line 4, artillery 2, screen 1, bomberStrike 10, fighterCover 4, superHeavy 2; Medium anchor 2, capitalCarrier 2, lightCarrier 0, line 2, artillery 1, screen 0, bomberStrike 5, fighterCover 2, superHeavy 0; Poor and `waveSeconds` 120 unchanged.
+- 50-capacity ship, read from code: offered while 50 ≤ purchase limit 480. Picked only when free purchase capacity + largest own ship capacity ≥ 50; with the purchase capacity full (236–240/240 in both logs) it is not picked. Landing: flagship (≥ `FLAGSHIP_CAPACITY` 20) may field the whole 120 cap; needs live ≤ 70; as capacity waiter it holds freed room for `STRONGEST_SHIP_HOLD_SECONDS` 180 s, one smaller ship lands per hold. Not verified in a battle.
 - `MaxCount`: Executor 1, Viscount 1 (ViscountPrototype 3). Empire can never own 2 SuperHeavy.
 - Executor: 70,000 credits, capacity 50 of 120 live, level 5. Viscount: 80,500, capacity 50.
 - Rich bill at cheapest grades (decides the tier): Empire 53,100 → 66,900; Rebellion 57,900 → 74,550. Rebellion AIs had ~50k wave budget in `015149` → they stay Medium (Anchor 1, CapitalCarrier 1) and see no change.
@@ -61,6 +66,12 @@ Rules for every step: [[Rules/ENEMY_AI_CHANGE_RULES]]. Structure: [[Review/Refac
 - Player: preview auto-yaw = `ISpawnFacing.GetEnemyFacing(owner, position)` = toward the hostile station nearest the owner's own, chosen once and never switched (`SpawnFacingService`). Manual drag or turn keys override it (`ReinforcementFacing`). It ignores where the fight is: the "works bad" part.
 - Flank landings (26): median 31° off the enemy, worst 141°. Home-defense landings: 42 of 179 more than 90° off the rally point.
 - `ShipFactory.Create(owner, type, position, rotation)` and `IReinforcementSpawnRule.CanSpawnShip(owner, type, position, rotation)` exist. `ShipSpawnClearance.GetFootprint` tests the footprint with `GetRotation(owner)` → must use the same rotation the ship gets.
+- Run 2 verified in code and fixed (2026-12-08):
+  - Shared rule `ISpawnFacing.GetLandingFacing` (`9030894c5`): toward the center of visible hostile ships within `SpawnFacingService.LANDING_FACING_RADIUS` 1000 (count-weighted, ships only, from `ITeamContacts`: team vision, cloak excluded); none, or center within `MIN_FACING_DISTANCE` 1 → old `GetEnemyFacing`. Player auto preview heading (`ReinforcementPreviewFactory.GetEnemyFacing` → ships, squadrons, platforms) uses it; manual turn unchanged.
+  - AI (`bcc7f3e11`): `ShipLandingFacing` per landing, resolved at each candidate; `ShipSpawnPoints` tests hull clearance with it (`CanSpawnShip`/new `CanLaunchStationDefenseShip` rotation overload/forward ring) and `GetLandingRotation` returns the same heading for `ShipFactory.Create(..., rotation)`. Flank → `Toward(enemy center)`; rally, planned wave, home/ally defense, defense wave → `HostilesOr(rally)`; drop and no rally → `LandingRule`. `deployment` row + `facing` (yaw °, 0 = +Z) + `faceAt=(x z)|none`.
+  - Squadrons launch from the station hangar (`TryLaunchFromStation`): no landing heading, not this bug. AI platforms and miners: `Create(owner, type, position)` → identity rotation (+Z), not the station heading; left as is.
+  - Online: clients create an arriving host ship with `ShipSpawnPose.Hyperspace` (`PlayerFactoryLookup.SpawnArrivingShip`, station heading) for player and AI ships alike; the host heading reaches them through replicated keyframes (`EntityKeyframe.Heading`). Saves: `ShipSaveFacade.Capture` stores the view rotation → `ShipSpawnPose.Restored`. Same path as a player-placed rotation; no message changed.
+  - `start` rows heading 0: `Ship.Initialize` writes them (`ShipOrderRunner.Start`) before `ShipMoveComponent.Initialize` applies the pose (view registered first in `DynamicEntityInstaller.Install`; transform still identity). Not a one-line fix; open.
 
 ### F5 — Early fallback fills the cap (found in the logs, not in the user's list)
 - `usePlan = _plan.UsesFleetPlan(critical, needsCaptureWings)`; while false the counter and `TrySelectShip` paths buy with no job targets.
@@ -90,11 +101,13 @@ Rules for every step: [[Rules/ENEMY_AI_CHANGE_RULES]]. Structure: [[Review/Refac
 - [ ] Find why release builds drop `fleetPlan` and stability rows; record the reason here before changing it.
 
 ### Step 2 — Spawn facing (F4)
-- [ ] `ISpawnFacing.GetLandingFacing(owner, position)`: toward the strength-weighted center of visible hostile ships within one engagement radius of the position; none → today's `GetEnemyFacing`. Hostile positions come from a Battle-owned source (vision or team contacts), not from `EnemyAi` (dependency rule R3).
-- [ ] Player preview auto-yaw calls it; manual turn still wins.
-- [ ] AI landing passes a rotation to `ShipFactory.Create`: flank → the enemy point; drop → the threat; rally landing → the rally point; else `GetLandingFacing`.
-- [ ] Landing point search tests clearance with that same rotation.
+- [x] `ISpawnFacing.GetLandingFacing(owner, position)` + `TryGetHostileCenter`: toward the center of visible hostile ships (count-weighted, not strength) within `LANDING_FACING_RADIUS` 1000; none or center on the point → `GetEnemyFacing`. Source `ITeamContacts` (Battle/Vision) (`9030894c5`).
+- [x] Player preview auto-yaw calls it; manual turn still wins (`9030894c5`).
+- [x] AI landing passes a rotation to `ShipFactory.Create`: flank → the enemy point; drop → shared rule (the threat beside it); rally, planned wave, defense → hostiles near the point, else the rally point; else `GetLandingFacing` (`bcc7f3e11`).
+- [x] Landing point search tests clearance with that same rotation (`ShipLandingFacing`, `bcc7f3e11`).
 - Tests: `Navigation` (facing), `Economy` (player placement), `EnemyAi` (landing).
+- Run 2 verification 2026-12-08: `unity recompile` 0 errors after each code commit (the `bcc7f3e11` compile showed 4 errors only in another session's `MenuFactionAudioTests`/`PopupServiceTests`, fixed by that session). Tests (TestResults.xml read): `EnemyAi` 1107/1107, `DependencyDirectionTests` 4/4, `Navigation` 469/469, `Economy` 153/153, `Composition` 50/50, `Balance` 79/79, `ShipSpawnPointsTests` 11/11, `ForwardLandingTests` 2/2, `CheatServiceTests` 6/6. New: `SpawnFacingServiceTests` ×4, `ForwardLandingTests.HullIsTestedWithTheHeadingTheShipLandsWith`, `EnemyFactionControllerLifecycleTests.FlankLanding_FacesTheEnemyItFlanks`, `EnemyFleetPlanModelTests` ×2 (3 cases).
+- [ ] Before/after on a new battle: `deployment` `facing`/`faceAt` against the flank enemy and rally (user battle).
 
 ### Step 3 — Platform placement (F3)
 - [x] `defensePlacementBlocked` splits `excluded` into `destroyed`, `hazard`, `exclusionArea` (`06a9e9bc7`).
@@ -106,11 +119,11 @@ Rules for every step: [[Rules/ENEMY_AI_CHANGE_RULES]]. Structure: [[Review/Refac
 - Tests: `EnemyAi`, `Economy`.
 
 ### Step 4 — Template data (F1; rule 1: data only)
-- [ ] `FleetTemplatesData` asset (guid `e290fbe7493f47f4f9c9a9fc754d186e`): Rich = Anchor 3, CapitalCarrier 4, LightCarrier 2, Line 4, Artillery 2, Screen 1, BomberStrike 10, FighterCover 4, SuperHeavy per D1; Medium per D2. Edit through the Unity API, `SetDirty` + `SaveAssets`.
+- [x] `FleetTemplatesData` asset (guid `e290fbe7493f47f4f9c9a9fc754d186e`): Rich = Anchor 3, CapitalCarrier 4, LightCarrier 2, Line 4, Artillery 2, Screen 1, BomberStrike 10, FighterCover 4, SuperHeavy 2; Medium Anchor 2, CapitalCarrier 2. `SerializedObject` + `SetDirty` + `SaveAssetIfDirty` (only this asset) (`90a83cd2f`).
 - Tests: `EnemyAi`, `Balance`. No tuned number pinned in a test.
 
 ### Step 5 — SuperHeavy joins wave 1 (D1)
-- [ ] `EnemyFleetPlanModel.GetTarget`: SuperHeavy counts from wave 1 once Anchor and CapitalCarrier reach their targets. The capacity-fit rule stays.
+- [x] `EnemyFleetPlanModel.GetTarget`: SuperHeavy counts from wave 1 once Anchor and CapitalCarrier reach their targets, capped at owned + offered types. The capacity-fit rule stays (`37a7d35ce`).
 - Tests: `EnemyAi` (`EnemyFleetPlanModel` fixture).
 
 ### Step 6 — Reserve 480 and landing order (F2, D3)
@@ -133,7 +146,7 @@ Rules for every step: [[Rules/ENEMY_AI_CHANGE_RULES]]. Structure: [[Review/Refac
 | Run | Steps | State |
 |---|---|---|
 | 1 | Step 3 (platform placement, cause fixed, no refund scheme) + step 6 (reserve 480, landing order) | running |
-| 2 | Step 2 (spawn facing) + step 4 (template data) + step 5 (SuperHeavy from wave 1) | after run 1 is checked |
+| 2 | Step 2 (spawn facing) + step 4 (template data) + step 5 (SuperHeavy from wave 1) | done 2026-12-08 (`9030894c5` `bcc7f3e11` `90a83cd2f` `37a7d35ce`) |
 | 3 | Step 7 (fallback respects job targets) + step 1 (`fleet_report.py`, `groupRoster` row, release-build rows) | after run 2 is checked |
 
 - One run at a time: one Editor, one git index.

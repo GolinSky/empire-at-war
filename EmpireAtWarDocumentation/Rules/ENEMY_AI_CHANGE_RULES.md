@@ -42,7 +42,7 @@ How to tune, modify and extend the enemy AI (`Assets/Scripts/Battle/EnemyAi`) wi
 
 ## Facts to know before tuning
 
-- Template numbers are **counts per wave**, not ratios: target of a job = count × wave. `SuperHeavy` target = count × (wave − 1).
+- Template numbers are **counts per wave**, not ratios: target of a job = count × wave. `SuperHeavy` target = 0 until Anchor and CapitalCarrier stand at their targets, then min(count × wave, owned + offered super-heavy types) (2026-12-08).
 - The tier (Poor, Medium, Rich) is the richest template whose bill at the **cheapest** offered grades fits money + income × `waveSeconds`. A bigger template needs a bigger budget.
 - `MaxCount` in faction data caps a unit whatever the template wants (Executor 1, Titan 1, Tector 3).
 - Purchase cap = live cap × (1 + `EnemyPurchaseMath.RESERVE_FLEETS`). Bought ships above the live cap wait off-map.
