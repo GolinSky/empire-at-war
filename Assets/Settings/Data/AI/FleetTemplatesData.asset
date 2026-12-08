@@ -24,8 +24,8 @@ MonoBehaviour:
     fighterCover: 0
     superHeavy: 0
   medium:
-    anchor: 1
-    capitalCarrier: 1
+    anchor: 2
+    capitalCarrier: 2
     lightCarrier: 0
     line: 2
     artillery: 1
@@ -34,12 +34,12 @@ MonoBehaviour:
     fighterCover: 2
     superHeavy: 0
   rich:
-    anchor: 1
-    capitalCarrier: 2
+    anchor: 3
+    capitalCarrier: 4
     lightCarrier: 2
     line: 4
-    artillery: 3
-    screen: 2
+    artillery: 2
+    screen: 1
     bomberStrike: 10
     fighterCover: 4
-    superHeavy: 1
+    superHeavy: 2
