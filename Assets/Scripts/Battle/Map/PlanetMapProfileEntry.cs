@@ -15,7 +15,7 @@ namespace EmpireAtWar.Battle.Map
         [field: SerializeField] public int PlanetSeed { get; private set; }
         [field: SerializeField, Min(0)] public int AdditionalRelayPairs { get; private set; }
         [field: SerializeField, Min(0)] public int AdditionalHazardPairs { get; private set; }
-        [field: SerializeField, Tooltip("A nebula may cover this planet's main relay on a rare roll; otherwise nebulas stay on outer relays.")]
+        [field: SerializeField, Tooltip("A nebula may cover this planet's main relay (1 in 4 of the player's battles here, CenterNebulaBag); otherwise nebulas stay on outer relays.")]
         public bool NebulaOnMainRelay { get; private set; }
 
         public int GetSeed() => OverrideSeed ? PlanetSeed : MapPlanetSeed.FromPlanet(Planet);

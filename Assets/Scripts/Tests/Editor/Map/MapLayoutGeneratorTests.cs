@@ -395,22 +395,18 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void Hazards_FlaggedPlanetCoversTheMainRelaySometimesNotAlways()
+        public void Hazards_CenterNebulaFlagPutsTheNebulaOnTheMainRelay()
         {
-            const int seeds = 40;
-            int onMain = 0;
-            for (int seed = 0; seed < seeds; seed++)
+            for (int seed = 0; seed < 20; seed++)
             {
                 HazardSpot nebula = PlaceRelayTestHazards(true, seed)
                     .Single(spot => spot.Data.HazardType == HazardType.Nebula);
-                if (nebula.Center.sqrMagnitude < TOLERANCE) onMain++;
+                Assert.That(nebula.Center.sqrMagnitude, Is.LessThan(TOLERANCE), $"seed {seed}");
             }
-            Assert.That(onMain, Is.GreaterThan(0), "A flagged planet must sometimes cover the main relay");
-            Assert.That(onMain, Is.LessThan(seeds / 2), "Covering the main relay stays the rare case");
         }
 
         // Main relay at the origin, outer relays at x = ±3000, one lane along z through the origin; Large map.
-        private IReadOnlyList<HazardSpot> PlaceRelayTestHazards(bool mayCoverMainRelay, int seed)
+        private IReadOnlyList<HazardSpot> PlaceRelayTestHazards(bool centerNebula, int seed)
         {
             MapGenerationSettings settings = UnityEngine.Object.Instantiate(_settings);
             try
@@ -435,7 +431,7 @@ namespace EmpireAtWar.Tests.Editor
                 MapSizeSettings size = settings.GetSize(MapSize.Large);
                 MapStation[] stations = new StationPlacer(settings, _radii).Place(size, players, new Random(11));
                 MapLane[] lanes = { new MapLane(new[] { Vector3.back * 3000f, Vector3.forward * 3000f }) };
-                return new HazardPlacer(settings).Place(size, stations, nodes, lanes, mayCoverMainRelay, seed);
+                return new HazardPlacer(settings).Place(size, stations, nodes, lanes, centerNebula, seed);
             }
             finally
             {
@@ -989,16 +985,16 @@ namespace EmpireAtWar.Tests.Editor
         // Medium/Large team-game baselines include allied corners pulled together along their shared edge.
         // Baselines include 4 home pads per station, 8 main pads, 4 pads per outer relay and free lane pads.
         // Baselines include the reduced outer relay pairs and their spacing from each other and the main relay.
-        [TestCase(MapSize.Small, 0, "0AC30BC27BB75615F3FF79FFBAD45594060ABAEC82B7CC126BB2D75FDCE0C9A8")]
-        // Baselines include round hazards: nebulas on outer relays (Coruscant may roll the main relay), ion storms on lanes.
-        [TestCase(MapSize.Small, 7, "46D940B9BD614196A7E6B0DF62B2DBCEAB88E1A162AD1C09C2073A41869E340C")]
+        // Baselines include round hazards: nebulas on outer relays (no center nebula flag), ion storms on lanes.
+        [TestCase(MapSize.Small, 0, "EBFA36DEEEF7F82EABC1686C70CAA5DC2A1C356216A3AF129F7A3DFA08741800")]
+        [TestCase(MapSize.Small, 7, "DC993F895E9B533C7D141C9C66AC953227B4BAB606DB70C9FEB6A4A4B7DB69AC")]
         [TestCase(MapSize.Small, 19, "84654A3684E46F669F63CF43AA051A7F451BBFAE515B1EE52E3399F319577689")]
-        [TestCase(MapSize.Medium, 0, "293F9D665E718FE293BBC6AD84D3BE686F75F3D5BA8CF0EA6DBC2104C63A9524")]
-        [TestCase(MapSize.Medium, 7, "22D4CD531E27678365B90FA28EAD36866FDED2F26CAABB8FB35DF04E87E15BF2")]
-        [TestCase(MapSize.Medium, 19, "6E33B7A307D2AED9A152DF56C54626F4CD7B05E8C48544144167EC887AD8051E")]
-        [TestCase(MapSize.Large, 0, "7D5858FDF6FB1967386A51CD4CE8AA7454CBB8D63988E050589E144669EC0EB8")]
-        [TestCase(MapSize.Large, 7, "C470D627AF83EC8DC27388BFB2F5CCE96CF84FAE291C5C6576A0DC9C92F185E5")]
-        [TestCase(MapSize.Large, 19, "C2F3902B79D1C55076EE4A58D69B9EA8052B23C50551F0509326631CC446DB67")]
+        [TestCase(MapSize.Medium, 0, "748C8ECE9577B9E5D06FDD621B8093B83BCC3BB3145523EFD47DEC2BC6146A11")]
+        [TestCase(MapSize.Medium, 7, "4AE4FAAC10EFBD762C572C9C8D2DE9C8402A5017160B22A9ACF52B6095B0B84C")]
+        [TestCase(MapSize.Medium, 19, "0B3D2C43E43CDD84CA4805E4971B4D3C0DDDB87CCEB90B586FE436F734FF24C5")]
+        [TestCase(MapSize.Large, 0, "A54E91D8A3C9D59A18015D31B43E1C4837801163B7C6B788008FFEA814497400")]
+        [TestCase(MapSize.Large, 7, "9C6096ECE2E2E0849163437FB0F5EB1082F88F4CE0A95D12C9825F81D04CC698")]
+        [TestCase(MapSize.Large, 19, "C7A3E71C2E0E9AAC793392B0826DCB07D6CA02037A28CD9C9030617CCE5CE6A7")]
         public void OpenField_MatchesGeometryBaseline(MapSize mapSize, int seed, string expected)
         {
             MapLayout layout = _generator.Generate(mapSize, TestPlayers.CreateTeamGame().Players,

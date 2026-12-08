@@ -17,8 +17,6 @@ namespace EmpireAtWar.Battle.Map
         private const float STORM_SHRINK_FLOOR = 0.6f;
         // Orbital Ring's central ion storm radius as a share of the map side; it wraps the central planet.
         private const float CENTRAL_STORM_SHARE = 0.13f;
-        // Chance a flagged planet's first nebula covers the main relay; unflagged planets never do.
-        private const float MAIN_RELAY_NEBULA_CHANCE = 0.25f;
         // Distance-grid resolution as a share of the map side, clamped in metres.
         private const float CELL_SHARE = 1f / 400f;
         private const float MIN_CELL_SIZE = 8f;
@@ -32,9 +30,9 @@ namespace EmpireAtWar.Battle.Map
 
         /// <summary>Nebulas cover an outer relay with wide gas around it; ion storms sit across lanes as obstacles.
         /// Half the zones (rounded up) are nebulas.</summary>
-        /// <param name="mayCoverMainRelay">The planet allows a nebula on the main relay (rare roll).</param>
+        /// <param name="centerNebula">The first nebula covers the main relay (decided by <see cref="CenterNebulaPicker"/>).</param>
         public IReadOnlyList<HazardSpot> Place(MapSizeSettings size, IReadOnlyList<MapStation> stations,
-            IReadOnlyList<MapNode> nodes, IReadOnlyList<MapLane> lanes, bool mayCoverMainRelay, int seed)
+            IReadOnlyList<MapNode> nodes, IReadOnlyList<MapLane> lanes, bool centerNebula, int seed)
         {
             List<HazardSpot> result = new List<HazardSpot>();
             if (_settings.Hazards.Count == 0 || size.HazardCount == 0)
@@ -57,9 +55,9 @@ namespace EmpireAtWar.Battle.Map
                 stormCount--;
             }
 
-            // Nebula targets: the outer relays, shuffled. A flagged planet may, on a rare roll, put its first nebula
-            // on the main relay instead, when the center is free.
-            bool onMainRelay = mayCoverMainRelay && !centralStorm && random.NextDouble() < MAIN_RELAY_NEBULA_CHANCE;
+            // Nebula targets: the outer relays, shuffled. A center-nebula map puts its first nebula on the main relay
+            // instead, when the center is free.
+            bool onMainRelay = centerNebula && !centralStorm;
             List<MapNode> relays = new List<MapNode>();
             foreach (MapNode node in nodes)
                 if (node.Kind == MapNodeKind.CapturableZone && !node.IsMain)

@@ -61,7 +61,7 @@ namespace EmpireAtWar.Battle.Map
                 ? survivalGenerator.Generate(_battle, useLegacyMiningLayout)
                 : _battle.Map.Type == MapType.Empty ? simulationLayout
                 : generator.Generate(mapSize, players, new Random(_battle.Map.Seed), _battle.Map.Seed,
-                    _battle.Map.Planet);
+                    _battle.Map.Planet, _battle.Map.CenterNebula);
             layout = new MapLayout(players.ToDictionary(player => player.Id, player => layout.GetStationPosition(player.Id)),
                 layout.Zones, layout.Sites.Where(site => _battle.HasFeature(BattleFeatures.CaptureSites) &&
                     _battle.HasFeature(BattleFeatures.MiningSites)).ToArray(),

@@ -45,8 +45,9 @@ namespace EmpireAtWar.Battle.Map
             return GenerateLayout(mapSize, _settings.GetSize(mapSize), players, random, hazardSeed);
         }
 
+        /// <param name="centerNebula">The map setup's <c>CenterNebula</c>: the first nebula covers the main relay.</param>
         public MapLayout Generate(MapSize mapSize, IReadOnlyList<PlayerSlot> players, Random random,
-            int hazardSeed, PlanetType planet)
+            int hazardSeed, PlanetType planet, bool centerNebula = false)
         {
             if (ReferenceEquals(_settings.Profiles, null))
                 throw new InvalidOperationException("Map generation requires a planet profile table.");
@@ -61,7 +62,7 @@ namespace EmpireAtWar.Battle.Map
                 throw new InvalidOperationException($"{planet} requires {size.HazardCount} hazards, but no hazard presets are configured.");
             size.ConfigureStructuralFields(_radii.MainZone, _settings.ZoneClearance);
             return GenerateLayout(mapSize, size, players, random, hazardSeed, profile.Decorations, profile.GetSeed(),
-                profile.NebulaOnMainRelay);
+                centerNebula);
         }
 
         private static bool HasUnevenTeams(IReadOnlyList<PlayerSlot> players)
@@ -83,7 +84,7 @@ namespace EmpireAtWar.Battle.Map
 
         private MapLayout GenerateLayout(MapSize mapSize, MapSizeSettings size,
             IReadOnlyList<PlayerSlot> players, Random random, int hazardSeed,
-            PlanetDecorationSet decorations = null, int planetSeed = 0, bool nebulaOnMainRelay = false)
+            PlanetDecorationSet decorations = null, int planetSeed = 0, bool centerNebula = false)
         {
             List<MapNode> nodes = new List<MapNode>();
             string fairnessDetail = string.Empty;
@@ -169,7 +170,7 @@ namespace EmpireAtWar.Battle.Map
                     obstacleFailures++;
                     continue;
                 }
-                IReadOnlyList<HazardSpot> spots = _hazardPlacer.Place(size, stations, nodes, lanes, nebulaOnMainRelay,
+                IReadOnlyList<HazardSpot> spots = _hazardPlacer.Place(size, stations, nodes, lanes, centerNebula,
                     hazardSeed + attempt);
                 if (_settings.Hazards.Count > 0 && spots.Count != size.HazardCount)
                 {

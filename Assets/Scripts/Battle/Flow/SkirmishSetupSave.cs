@@ -17,6 +17,8 @@ namespace EmpireAtWar.Battle.Flow
         [SerializeField] private float startingMoney;
         [SerializeField] private bool superWeapons;
         [SerializeField] private int mapSeed;
+        // Absent in saves from before the center nebula bag: they load as false.
+        [SerializeField] private bool centerNebula;
 
         public static SkirmishSetupSave From(BattleDefinition battle) => new SkirmishSetupSave
         {
@@ -26,10 +28,11 @@ namespace EmpireAtWar.Battle.Flow
             victoryCondition = battle.VictoryCondition,
             startingMoney = battle.StartingMoney,
             superWeapons = battle.HasFeature(BattleFeatures.SuperWeapons),
-            mapSeed = battle.Map.Seed
+            mapSeed = battle.Map.Seed,
+            centerNebula = battle.Map.CenterNebula
         };
 
         public BattleDefinition Rebuild() => SkirmishPreset.Create(players.Select(player => player.ToSlot()).ToArray(),
-            planet, mapSize, victoryCondition, startingMoney, superWeapons, mapSeed).Build();
+            planet, mapSize, victoryCondition, startingMoney, superWeapons, mapSeed, centerNebula).Build();
     }
 }

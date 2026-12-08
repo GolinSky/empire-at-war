@@ -105,6 +105,9 @@ namespace EmpireAtWar.Composition
                 .WithParameter(Application.persistentDataPath);
             builder.Register<JsonHintProgressRepository>(Lifetime.Singleton)
                 .AsImplementedInterfaces().WithParameter(Application.persistentDataPath);
+            builder.Register<JsonCenterNebulaBagRepository>(Lifetime.Singleton)
+                .AsImplementedInterfaces().WithParameter(Application.persistentDataPath);
+            builder.Register<CenterNebulaPicker>(Lifetime.Singleton).WithParameter(mapGenerationSettings);
             builder.Register<DisplaySettingsApplier>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<GraphicsSettingsApplier>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<AudioSettingsApplier>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();

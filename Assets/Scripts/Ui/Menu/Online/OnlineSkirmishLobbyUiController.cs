@@ -32,6 +32,7 @@ namespace EmpireAtWar.Ui.Menu.Online
         private readonly ISteamPopupService _steamPopups;
         private readonly IConfirmPopupService _confirmPopups;
         private readonly ISettingsService _settings;
+        private readonly CenterNebulaPicker _centerNebula;
         private readonly SkirmishPlanetPicker _planetPicker;
         private TooltipHoverSubscription _tooltipHover;
         // The lobby keeps its own setup so the offline Skirmish screen is untouched.
@@ -46,11 +47,13 @@ namespace EmpireAtWar.Ui.Menu.Online
         public OnlineSkirmishLobbyUiController(IUiService uiService, IUiCancelRouter cancelRouter,
             OnlineMatchService online, TeamColorPalette palette, IMenuFactionSfxService factionAudio,
             ITooltipService tooltipService, ISteamPopupService steamPopups, IPopupService popups,
-            IConfirmPopupService confirmPopups, ISettingsService settings, IStartingMoneyData startingMoney)
+            IConfirmPopupService confirmPopups, ISettingsService settings, IStartingMoneyData startingMoney,
+            CenterNebulaPicker centerNebula)
             : base(uiService, cancelRouter)
         {
             _model = new SkirmishModel(startingMoney);
             _settings = settings;
+            _centerNebula = centerNebula;
             _confirmPopups = confirmPopups;
             _tooltips = new TooltipRequests(tooltipService);
             _online = online;
@@ -172,7 +175,8 @@ namespace EmpireAtWar.Ui.Menu.Online
             {
                 _planetPicker.Close();
                 CloseInvitePicker();
-                _online.StartSkirmish(_model.CreateBattle(), _model.CreateMemberSlots());
+                // Only the host draws; clients receive the result inside the battle setup.
+                _online.StartSkirmish(_model.CreateBattle(_centerNebula.Draw(_model.Planet)), _model.CreateMemberSlots());
             }
         }
 

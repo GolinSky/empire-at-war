@@ -8,11 +8,12 @@ namespace EmpireAtWar.Battle.Flow
     public static class SkirmishPreset
     {
         public static BattleDefinitionBuilder Create(IReadOnlyList<PlayerSlot> players, PlanetType planet,
-            MapSize size, BattleVictoryCondition victoryCondition, float startingMoney, bool superWeapons, int mapSeed)
+            MapSize size, BattleVictoryCondition victoryCondition, float startingMoney, bool superWeapons, int mapSeed,
+            bool centerNebula = false)
         {
             BattleDefinitionBuilder builder = new BattleDefinitionBuilder
             {
-                Map = new MapSpec(MapType.Full, planet, size, mapSeed),
+                Map = new MapSpec(MapType.Full, planet, size, mapSeed, centerNebula),
                 VictoryCondition = victoryCondition,
                 StartingMoney = startingMoney,
                 Features = superWeapons ? BattleFeatures.All : BattleFeatures.All & ~BattleFeatures.SuperWeapons
