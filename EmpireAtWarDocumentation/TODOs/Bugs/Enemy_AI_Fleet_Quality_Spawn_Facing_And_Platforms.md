@@ -202,5 +202,21 @@ Rules for every step: [[Rules/ENEMY_AI_CHANGE_RULES]]. Structure: [[Review/Refac
 - Before/after: `fleet_report.py` on one battle per step that changes behaviour (steps 2–7).
 - Acceptance (user): one skirmish vs Empire AI. Strong ships land by minute 20–30; flank landings face the fight; no platform stuck for minutes.
 
+## Spectator check 2 (battle `20261208_144937`, same setup, after the job-limit fix)
+- Job limit: works. `fallbackJobFull` 221 → 90 rows; bought within 2 s after a rejection 104 → 0. `shipBuyHeld` 0 → 82 rows, longest 89 s. No AI stalled (no gap over 3 min).
+- Reserve and money: Rebellion purchase room peaks 289 and 367 of 480 (was stuck at 478–480); Rebellion bank max 17k–19k (was 80k–134k unspent). Empire bank max 32k and 69k (was ~20k).
+- Ships alive at min 10 / 30, all AIs: 138 / 206 (first battle 192 / 201).
+- No regression: `placementDeferred` 0; spawn facing worst 0.5° over 312 landings; no spawn inside the nebula; landing wait median 2.1–4.4 min in min 20–30.
+- Churn: `objectiveSwitch` 28–36 per minute, peaks 13–16 per second (was 36–56 and 23–25).
+
+### Open after check 2
+- [ ] Dreadnought still not fielded. P2 reached 70,556 credits at min 15.57 with the Executor picked; the plan was off that tick (`planOff=emergency`) → research, a fallback ISDII and 3 surplus ships spent it (bank → 40k). `EnemySurplusPurchase.TryBuy` never checks `SavedPickPrice`. Verified in source.
+- [ ] Fleet emergency turns the plan off for 26–66% of purchase rows per 10-min window; longest stretch 6.8 min. It fires when any group, even one zone ship, dies within 30–75 s; no hold (rule 8).
+- [ ] Ships not in the job list are never "full": 16 InterdictorStarDestroyer bought by one AI, 15 never landed (`IsFallbackJobFull` → false for unlisted units).
+- [ ] ViscountPrototype: `MaxCount` 3 in `RebellionFaction.asset`; one AI bought 3 (user: a dreadnought is bought once per type). None completed or landed by min 30.9 (live room 118–120 of 120).
+- [ ] One Empire AI holds 8 Cheap-grade ships of 20 at min 30 (first battle 0–2).
+- [ ] `fleetPlan` `deficits` log `GetTarget(job)`, but `GetNeed` uses a target with shared slots moved to Line, and ahead picks use the next wave's target → the log shows over-limit picks that are not.
+- [ ] `battle_gates.py`: state switches fail for both Empire AIs (4.53, 5.03 per AI-minute); engage-then-lose fails for every AI.
+
 ## Reusable guidance
 - [[Rules/ENEMY_AI_CHANGE_RULES]] written 2026-12-08 from this review (10 rules + tuning facts).
