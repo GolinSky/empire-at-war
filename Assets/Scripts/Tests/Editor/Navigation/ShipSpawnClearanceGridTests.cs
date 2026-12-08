@@ -141,7 +141,10 @@ namespace EmpireAtWar.Tests.Editor
                 return Quaternion.Euler(0f, 90f, 0f);
             }
 
-            public Quaternion GetEnemyFacing(PlayerId owner, Vector3 position) => throw new System.NotSupportedException();
+            public Quaternion GetLandingFacing(PlayerId owner, Vector3 position) => throw new System.NotSupportedException();
+
+            public bool TryGetHostileCenter(PlayerId owner, Vector3 position, out Vector3 center) =>
+                throw new System.NotSupportedException();
         }
     }
 }

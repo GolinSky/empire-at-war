@@ -28,6 +28,7 @@ namespace EmpireAtWar.Battle.Economy
             return preview;
         }
 
-        public Quaternion GetEnemyFacing(Vector3 position) => _stationFacingService.GetEnemyFacing(_owner.Id, position);
+        /// <summary>The automatic preview heading: the shared landing rule (<see cref="ISpawnFacing.GetLandingFacing"/>).</summary>
+        public Quaternion GetEnemyFacing(Vector3 position) => _stationFacingService.GetLandingFacing(_owner.Id, position);
     }
 }
