@@ -17,6 +17,8 @@ namespace EmpireAtWar.Editor.Versioning
     public sealed class BuildInfoWriter : IPreprocessBuildWithReport, IPostprocessBuildWithReport
     {
         private const string BUILD_NUMBER_VARIABLE = "BUILD_NUMBER";
+        // Commits since bundleVersion last changed; set by Jenkins (Invoke-BuildPhase.ps1). Empty → local build keeps the configured version.
+        private const string VERSION_PATCH_VARIABLE = "EAW_VERSION_PATCH";
         private const string COMMIT_VARIABLE = "EAW_BUILD_COMMIT";
         private const string LOCAL_BUILD = "local";
 
@@ -24,17 +26,17 @@ namespace EmpireAtWar.Editor.Versioning
 
         public void OnPreprocessBuild(BuildReport report)
         {
-            string build = Environment.GetEnvironmentVariable(BUILD_NUMBER_VARIABLE);
-            if (string.IsNullOrEmpty(build)) return;
+            string patch = Environment.GetEnvironmentVariable(VERSION_PATCH_VARIABLE);
+            if (string.IsNullOrEmpty(patch)) return;
 
             string version = PlayerSettings.bundleVersion;
             Match parts = Regex.Match(version, @"^(?<prefix>[0-9]+\.[0-9]+\.)[0-9]+(?<suffix>[-+].*)?$");
-            if (!parts.Success || !Regex.IsMatch(build, @"^[1-9][0-9]*$"))
+            if (!parts.Success || !Regex.IsMatch(patch, @"^(0|[1-9][0-9]*)$"))
             {
-                throw new BuildFailedException($"Cannot version Jenkins build '{build}' from bundle version '{version}'.");
+                throw new BuildFailedException($"Cannot version patch '{patch}' from bundle version '{version}'.");
             }
 
-            PlayerSettings.bundleVersion = parts.Groups["prefix"].Value + build + parts.Groups["suffix"].Value;
+            PlayerSettings.bundleVersion = parts.Groups["prefix"].Value + patch + parts.Groups["suffix"].Value;
         }
 
         public void OnPostprocessBuild(BuildReport report)

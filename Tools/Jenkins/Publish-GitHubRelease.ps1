@@ -79,7 +79,7 @@ try {
     }
     $buildInfo = Get-Content -LiteralPath "$artifacts\build-info.json" -Raw | ConvertFrom-Json
     if ($buildInfo.commit -ine $sha -or $buildInfo.build -cne $sourceBuild) { throw 'Archived build-info.json does not match the archived commit and source build.' }
-    # The tag is the build's embedded version (PlayerSettings.bundleVersion MAJOR.MINOR + Jenkins build number).
+    # The tag is the build's embedded version (PlayerSettings.bundleVersion MAJOR.MINOR + commits since that version was set).
     $tag = "v$($buildInfo.version)"
     if ($tag -cnotmatch '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$') { throw "Build version $tag is not vMAJOR.MINOR.PATCH; fix PlayerSettings.bundleVersion and rebuild." }
     $report.Tag = $tag

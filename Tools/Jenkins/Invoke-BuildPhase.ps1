@@ -30,6 +30,12 @@ try {
         @{Commit=$sha;Build=$env:BUILD_NUMBER;State='BuildStarted'} | ConvertTo-Json | Set-Content -LiteralPath "$env:WORKSPACE\archive-pending.json"
         # BuildInfoWriter stamps this and BUILD_NUMBER into the player's build-info.json.
         $env:EAW_BUILD_COMMIT = $sha
+        # Patch = commits since bundleVersion last changed, so it restarts at 0 after a version bump (SemVer).
+        $bump = (& git -C $ci log -1 --format=%H -G '^  bundleVersion:' -- ProjectSettings/ProjectSettings.asset)
+        if ($LASTEXITCODE -ne 0 -or $bump -notmatch '^[0-9a-f]{40}$') { throw 'Cannot find the commit that set bundleVersion.' }
+        $patch = (& git -C $ci rev-list --count "$bump..$sha")
+        if ($LASTEXITCODE -ne 0 -or $patch -notmatch '^[0-9]+$') { throw 'Cannot count commits since the bundleVersion change.' }
+        $env:EAW_VERSION_PATCH = $patch
         & unity build $ci --target StandaloneWindows64 --editor-path $editor --output-path "$player\EmpireAtWar.exe" --log-file "$artifacts\Unity.log" --provenance-path "$artifacts\build-provenance.json" --args '-job-worker-count 4' --timeout $policy.BuildTimeoutSeconds --non-interactive
         if ($LASTEXITCODE -ne 0) { throw "Unity build failed: exit $LASTEXITCODE" }
         foreach ($required in @('EmpireAtWar.exe','UnityPlayer.dll','GameAssembly.dll','EmpireAtWar_Data\globalgamemanagers','EmpireAtWar_Data\il2cpp_data\Metadata\global-metadata.dat','EmpireAtWar_Data\StreamingAssets\aa\settings.json','EmpireAtWar_Data\StreamingAssets\build-info.json')) {
@@ -45,7 +51,7 @@ try {
         if (-not (Test-Path -LiteralPath "$artifacts\build-provenance.json")) { throw 'CLI provenance is missing.' }
         $buildInfo = Get-Content -LiteralPath "$player\EmpireAtWar_Data\StreamingAssets\build-info.json" -Raw | ConvertFrom-Json
         if ($buildInfo.commit -ne $sha -or $buildInfo.build -ne $env:BUILD_NUMBER) { throw 'Player build-info.json does not match this commit and build number.' }
-        if ($buildInfo.version -notmatch "^[0-9]+\.[0-9]+\.$($env:BUILD_NUMBER)(?:[-+]|$)") { throw "Player version '$($buildInfo.version)' does not have Jenkins patch $env:BUILD_NUMBER." }
+        if ($buildInfo.version -notmatch "^[0-9]+\.[0-9]+\.$patch(?:[-+]|$)") { throw "Player version '$($buildInfo.version)' does not have patch $patch." }
         Copy-Item -LiteralPath "$player\EmpireAtWar_Data\StreamingAssets\build-info.json" -Destination "$artifacts\build-info.json"
         @{LibraryGiB=(Get-DirectoryGiB "$ci\Library");PlayerGiB=(Get-DirectoryGiB $player);AddressablesBundles=$bundles.Count} | ConvertTo-Json | Set-Content -LiteralPath "$artifacts\output-sizes.json"
         @{Commit=$sha;Build=$env:BUILD_NUMBER;State='PlayerReady'} | ConvertTo-Json | Set-Content -LiteralPath "$env:WORKSPACE\archive-pending.json"
