@@ -6,6 +6,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal const float DEPLOYMENT_RETRY_INTERVAL = 1f;
         internal const float DEPLOYMENT_TIER_B_SECONDS = 4f;
         internal const float MAX_DEPLOYMENT_HOLD_SECONDS = 8f;
+        /// <summary>
+        /// After the opening, freed live capacity is kept this long for the strongest held ship that does not fit; then
+        /// the next fitting ship lands and the hold starts again. Battle 20261208_103424: ~4 landings a minute per AI
+        /// after minute 20 free a capital's room in 2–3 minutes, while held ships waited a median 5–10 minutes.
+        /// </summary>
+        internal const float STRONGEST_SHIP_HOLD_SECONDS = 180f;
         internal const float DEPLOYMENT_TIER_D_SECONDS = 12f;
         internal const float DEPLOYMENT_EMERGENCY_SECONDS = 15f;
         internal const float LONE_REINFORCEMENT_WAIT_SECONDS = 12f;

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Economy;
+using EmpireAtWar.Battle.Flow;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {
@@ -15,6 +16,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly HashSet<string> _externalPipelines = new HashSet<string>();
         private readonly Dictionary<string, float> _remainingTime = new Dictionary<string, float>();
         private readonly Dictionary<ShipUnitRequest, float> _blockedSeconds = new Dictionary<ShipUnitRequest, float>();
+        // Battle time each build was bought (or restored); read when it lands.
+        private readonly Dictionary<UnitRequest, float> _addedAt = new Dictionary<UnitRequest, float>();
 
         public int Count => _builds.Count;
         public IReadOnlyList<EnemyPendingBuild> Builds => _builds;
@@ -51,7 +54,18 @@ namespace EmpireAtWar.Battle.EnemyAi
                 PurchaseLimits.HasPipelineFor(_pipelineIds.Contains(requestId), _pipelineIds.Count);
         }
 
-        public void Add(UnitRequest request, float timeLeft) => _builds.Add(new EnemyPendingBuild(request, timeLeft));
+        public void Add(UnitRequest request, float timeLeft)
+        {
+            _builds.Add(new EnemyPendingBuild(request, timeLeft));
+            _addedAt.TryAdd(request, BattleClock.CurrentElapsed);
+        }
+
+        /// <summary>Battle seconds since <paramref name="request"/> was bought; 0 when it is not tracked.</summary>
+        public float GetSecondsSincePurchase(UnitRequest request) =>
+            _addedAt.TryGetValue(request, out float addedAt) ? Math.Max(0f, BattleClock.CurrentElapsed - addedAt) : 0f;
+
+        /// <summary>The unit landed, was refunded or was lost: its purchase time is no longer needed.</summary>
+        public void ForgetPurchase(UnitRequest request) => _addedAt.Remove(request);
 
         public void RetryShipDeployment(ShipUnitRequest request, float retryDelay)
         {
@@ -307,6 +321,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             _builds.Clear();
             _blockedSeconds.Clear();
+            _addedAt.Clear();
             _externalPipelines.Clear();
         }
     }

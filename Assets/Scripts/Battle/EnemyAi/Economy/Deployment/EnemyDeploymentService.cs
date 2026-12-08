@@ -59,6 +59,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         private Vector3? _dropPoint;
         /// <summary>The oldest completed unit waiting for live fleet capacity; freed slots are kept for it.</summary>
         private UnitRequest _capacityWaiter;
+        /// <summary>Battle time the current hold for <see cref="_capacityWaiter"/> started.</summary>
+        private float _capacityWaiterSince;
+        private bool _holdReported;
+        private bool _strongestFirst;
 
         internal EnemyDeploymentService(
             EnemyFactionModel model,
@@ -169,6 +173,18 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal int CompareHullSize(UnitRequest left, UnitRequest right) =>
             _shipSpawnPoints.GetHullRadius(((ShipUnitRequest)left).Key)
                 .CompareTo(_shipSpawnPoints.GetHullRadius(((ShipUnitRequest)right).Key));
+
+        // After the opening the strongest held ship lands first: the dearest, then the smaller hull.
+        internal int CompareStrength(UnitRequest left, UnitRequest right)
+        {
+            int price = right.FactionData.Price.CompareTo(left.FactionData.Price);
+            return price != 0 || left is not ShipUnitRequest || right is not ShipUnitRequest
+                ? price
+                : CompareHullSize(left, right);
+        }
+
+        /// <summary>This tick's landing order: strongest first after the opening, smallest first in the opening and a defense.</summary>
+        internal void SetLandingOrder(bool strongestFirst) => _strongestFirst = strongestFirst;
 
         internal void DeployDefenseWave(IReadOnlyList<UnitRequest> wave)
         {
@@ -313,6 +329,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             // A refunded or cancelled platform frees the spot it held.
             _enemyStructurePlacementService.TryReleasePlatformSpot(unitRequest, out _, out _);
+            _builds.ForgetPurchase(unitRequest);
             _unitLimitModel.Release(unitRequest);
         }
 
@@ -431,8 +448,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return false;
             }
 
-            _recorder.ShipLanded(ship, rally, landing, heldSeconds, _dropPoint.HasValue);
+            _recorder.ShipLanded(ship, rally, landing, heldSeconds, _dropPoint.HasValue,
+                _builds.GetSecondsSincePurchase(ship), _strongestFirst);
             _builds.ClearDeploymentBlock(ship);
+            _builds.ForgetPurchase(ship);
             Track(_shipFactory.Create(Owner, ship.Key, landing.Position), ship);
             _landing.RecordLanded(landing.Position);
             return true;
@@ -574,9 +593,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>
-        /// A reserve unit lands only into live fleet capacity. Freed capacity goes first-come to the oldest unit that
-        /// waits for it (an Executor after the next losses): others land meanwhile only when both fit. A station defense
-        /// skips that order, never the cap. G4: outside a station defense or a losing fight only the field share of the
+        /// A reserve unit lands only into live fleet capacity. Freed capacity is kept for the unit that waits for it: in
+        /// the opening the oldest one (an Executor after the next losses); after the opening the strongest held ship, for
+        /// at most <see cref="EnemyDeploymentRules.STRONGEST_SHIP_HOLD_SECONDS"/>, then the next fitting ship lands and
+        /// the hold starts again. Others land meanwhile only when both fit. A station defense (and after the opening a
+        /// fleet emergency) skips the wait, never the cap. G4: outside a station defense or a losing fight only the field share of the
         /// cap is fielded; a flagship may use the room above it.
         /// </summary>
         private bool CanDeployByCapacity(UnitRequest request, bool defendHome)
@@ -585,9 +606,17 @@ namespace EmpireAtWar.Battle.EnemyAi
                 request.FactionData.UnitCapacity, defendHome || _aiState.IsFightingUnequal);
             int live = _unitLimitModel.DeployedUnitCapacity;
             int capacity = request.FactionData.UnitCapacity;
+            float now = BattleClock.CurrentElapsed;
             if (live + capacity > max)
             {
-                _capacityWaiter ??= request;
+                if (_capacityWaiter == null ||
+                    _strongestFirst && request != _capacityWaiter && CompareStrength(request, _capacityWaiter) < 0)
+                {
+                    _capacityWaiter = request;
+                    _capacityWaiterSince = now;
+                    _holdReported = false;
+                }
+
                 return false;
             }
             if (_capacityWaiter == request)
@@ -595,8 +624,33 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _capacityWaiter = null;
                 return true;
             }
-            return _capacityWaiter == null || defendHome ||
-                   live + capacity + _capacityWaiter.FactionData.UnitCapacity <= max;
+            if (_capacityWaiter == null || defendHome ||
+                live + capacity + _capacityWaiter.FactionData.UnitCapacity <= max)
+            {
+                return true;
+            }
+            if (!_strongestFirst)
+            {
+                return false;
+            }
+            // The hold for the strongest ship is bounded: after it the next fitting ship lands and the hold restarts.
+            if (_aiState.TryGetFleetEmergency(out _, out _))
+            {
+                return true;
+            }
+            if (now < _capacityWaiterSince || now - _capacityWaiterSince >= EnemyDeploymentRules.STRONGEST_SHIP_HOLD_SECONDS)
+            {
+                _capacityWaiterSince = now;
+                _holdReported = false;
+                return true;
+            }
+            if (!_holdReported)
+            {
+                _recorder.LandingHeldForStronger(request, _capacityWaiter, max - live, now - _capacityWaiterSince);
+                _holdReported = true;
+            }
+
+            return false;
         }
 
         private void Track(IEntity ship, ShipUnitRequest unitRequest)

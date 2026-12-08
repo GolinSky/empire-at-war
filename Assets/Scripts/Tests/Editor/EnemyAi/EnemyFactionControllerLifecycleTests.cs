@@ -9,6 +9,7 @@ using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Entities.Squadrons;
+using EmpireAtWar.Battle.Flow;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -738,6 +739,124 @@ namespace EmpireAtWar.Tests.Editor
             {
                 UnityEngine.Object.DestroyImmediate(shipObject);
                 UnityEngine.Object.DestroyImmediate(data);
+            }
+        }
+
+        // User 2026-12-08 (battle 20261208_103424): after the opening the strongest held ship lands first.
+        [Test]
+        public void ReserveShips_AfterTheOpening_StrongestHeldShipLandsFirst()
+        {
+            var data = ScriptableObject.CreateInstance<ReinforcementData>();
+            try
+            {
+                SetBackingField(data, nameof(ReinforcementData.MaxUnitCapacity), 10);
+                var limits = new EnemyUnitLimitModel();
+                var factory = new TrackingShipFactory();
+                EnemyProductionService controller = CreateLandingProduction(new LandingAiState(), data, limits, factory);
+                controller.Purchase(new ShipUnitRequest(CreatePricedShipData(4, 10), ShipType.Recusant));
+                controller.Advance(1f);
+
+                var cheap = new ShipUnitRequest(CreatePricedShipData(4, 100), ShipType.Munificent);
+                var dear = new ShipUnitRequest(CreatePricedShipData(6, 1000), ShipType.Venator);
+                controller.Purchase(cheap);
+                controller.Purchase(dear);
+                controller.Advance(1f);
+
+                Assert.That(factory.Created, Is.EqualTo(new[] { ShipType.Recusant, ShipType.Venator }),
+                    "The dearer ship takes the free capacity although the cheaper one was bought first.");
+                Assert.That(controller.PendingBuilds.Select(build => build.Request), Is.EquivalentTo(new[] { cheap }));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(data);
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ReserveShips_SmallerShipsWaitForTheStrongestDuringTheHold_AndLandAfterIt(bool fleetEmergency)
+        {
+            var data = ScriptableObject.CreateInstance<ReinforcementData>();
+            new BattleClock(null);
+            try
+            {
+                SetBackingField(data, nameof(ReinforcementData.MaxUnitCapacity), 10);
+                var limits = new EnemyUnitLimitModel();
+                var factory = new TrackingShipFactory();
+                EnemyProductionService controller = CreateLandingProduction(
+                    new LandingAiState { FleetEmergency = fleetEmergency }, data, limits, factory);
+                controller.Purchase(new ShipUnitRequest(CreatePricedShipData(8, 10), ShipType.Recusant));
+                controller.Advance(1f);
+
+                var dear = new ShipUnitRequest(CreatePricedShipData(6, 1000), ShipType.Venator);
+                var small = new ShipUnitRequest(CreatePricedShipData(2, 100), ShipType.Munificent);
+                controller.Purchase(dear);
+                controller.Purchase(small);
+                controller.Advance(1f);
+
+                Assert.That(factory.Created.Contains(ShipType.Munificent), Is.EqualTo(fleetEmergency),
+                    "The small ship fits but waits while the hold keeps the room for the stronger ship; a fleet emergency lands it.");
+                if (fleetEmergency)
+                {
+                    return;
+                }
+
+                new BattleClock(null).Restore(EnemyDeploymentRules.STRONGEST_SHIP_HOLD_SECONDS);
+                controller.Advance(1f);
+
+                Assert.That(factory.Created, Is.EqualTo(new[] { ShipType.Recusant, ShipType.Munificent }),
+                    "After the hold the next ship that fits lands.");
+                Assert.That(controller.PendingBuilds.Select(build => build.Request), Is.EquivalentTo(new[] { dear }));
+                Assert.That(limits.DeployedUnitCapacity, Is.LessThanOrEqualTo(10));
+            }
+            finally
+            {
+                new BattleClock(null);
+                UnityEngine.Object.DestroyImmediate(data);
+            }
+        }
+
+        private EnemyProductionService CreateLandingProduction(IEnemyAiStateProvider aiState, ReinforcementData data,
+            EnemyUnitLimitModel limits, TrackingShipFactory factory) =>
+            CreateProduction(aiState: aiState, model: new EnemyFactionModel(null, null),
+                shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
+                economyProvider: new TrackingEconomyProvider(), wallet: new TrackingWallet(),
+                shipSpawnPoints: new BlockedShipSpawnPoints { IsBlocked = false },
+                unitLimitModel: limits, reinforcementData: data,
+                enemyStructurePlacementService: new UnavailableStructurePlacement(),
+                productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
+                squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
+                playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
+                secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance,
+                economyModel: null);
+
+        private static FactionData CreatePricedShipData(int unitCapacity, int price)
+        {
+            FactionData faction = CreateShipData(unitCapacity);
+            SetBackingField(faction, nameof(FactionData.Price), price);
+            return faction;
+        }
+
+        /// <summary>Past the opening (ships fielded, an outer zone held), fielding the whole cap.</summary>
+        private sealed class LandingAiState : IEnemyAiStateProvider
+        {
+            public bool FleetEmergency { get; set; }
+            public EnemyStrategicState CurrentState => EnemyStrategicState.Hold;
+            public int ActiveShipCount => EnemyDeploymentRules.MINIMUM_REINFORCEMENT_WAVE;
+            public bool IsFightingUnequal => true;
+
+            public bool TryGetReinforcementRally(out Vector3 rally, out bool defendHome)
+            {
+                rally = default;
+                defendHome = false;
+                return false;
+            }
+
+            public bool TryGetFleetEmergency(out float timeToLossSeconds, out Vector3 point)
+            {
+                timeToLossSeconds = FleetEmergency ? 1f : float.PositiveInfinity;
+                point = default;
+                return FleetEmergency;
             }
         }
 

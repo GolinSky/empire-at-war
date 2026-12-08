@@ -41,6 +41,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly SecondStationLevelModel _secondStation;
         private readonly EnemyDeploymentService _deployment;
         private readonly Comparison<UnitRequest> _smallestShipFirst;
+        private readonly Comparison<UnitRequest> _strongestShipFirst;
         // Cached: a method group passed every tick allocates a new delegate each time.
         private readonly Action<UnitRequest> _executeBuild;
         private readonly Action<IReadOnlyList<UnitRequest>> _deployDefenseWave;
@@ -87,6 +88,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 miningFacilityFactory, defendPlatformFactory, stationFactory, research, unitLimitModel,
                 reinforcementData, owner, aiState, profiles, secondStation, forwardAnchors);
             _smallestShipFirst = _deployment.CompareHullSize;
+            _strongestShipFirst = _deployment.CompareStrength;
             _executeBuild = _deployment.Execute;
             _deployDefenseWave = _deployment.DeployDefenseWave;
             _owner = owner;
@@ -422,13 +424,17 @@ namespace EmpireAtWar.Battle.EnemyAi
             int minimumGroup = EnemyDeploymentRules.GetMinimumGroup(holdReserve, landingOpeningFleet, defendHome);
             bool allowLoneUnit = assault || !defendHome &&
                                  _unitLimitModel.CurrentUnitCapacity >= _reinforcementData.MaxUnitCapacity;
+            // After the opening the strongest held ship lands first; the opening and a home defense land the smallest
+            // first, so every ship that fits lands.
+            bool strongestFirst = !landingOpeningFleet && !defendHome;
+            _deployment.SetLandingOrder(strongestFirst);
             _deployment.BeginDeploymentTick(CollectShipsReadyBy(deltaTime));
             _builds.Advance(deltaTime, _executeBuild, minimumGroup,
                 EnemyDeploymentRules.GetGroupWaitSeconds(allowLoneUnit),
                 batchDeploymentRetries: defendHome,
                 deployWave: defendHome && holdReserve ? _deployDefenseWave : null,
                 maxBlockedHoldSeconds: EnemyDeploymentRules.MAX_DEPLOYMENT_HOLD_SECONDS,
-                shipDeployOrder: _smallestShipFirst);
+                shipDeployOrder: strongestFirst ? _strongestShipFirst : _smallestShipFirst);
             Model.HeldShips = _builds.CountHeldShips();
             Model.ReserveReadyCapacity = _builds.CountReadyCombatCapacity();
             Model.HeldAssaultCapitals = Model.CurrentLevel >= 4 ? CountHeldAssaultCapitals() : 0;

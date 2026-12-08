@@ -41,8 +41,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 FormattableString.Invariant(
                     $"unit={ship.Id};homeDefense={rally.DefendHome};rally={rally.Point};tier={landing.Tier};heldSeconds={heldSeconds:F1}"));
 
+        /// <param name="sincePurchase">Battle seconds from the purchase to this landing.</param>
+        /// <param name="strongestFirst">The reserve landed strongest first (after the opening), else smallest first.</param>
         internal void ShipLanded(ShipUnitRequest ship, EnemyShipRally rally, EnemyShipLanding landing, float heldSeconds,
-            bool hasDropPoint)
+            bool hasDropPoint, float sincePurchase, bool strongestFirst)
         {
             if (landing.Emergency)
             {
@@ -58,8 +60,13 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             Record("deployment",
                 FormattableString.Invariant(
-                    $"unit={ship.Id};homeDefense={rally.DefendHome};rally={rally.Point};spawn={landing.Position};tier={landing.Tier};anchor={landing.Anchor};anchorContested={landing.AnchorContested};heldSeconds={heldSeconds:F1};plannedWave={rally.PlannedWave};drop={hasDropPoint}"));
+                    $"unit={ship.Id};homeDefense={rally.DefendHome};rally={rally.Point};spawn={landing.Position};tier={landing.Tier};anchor={landing.Anchor};anchorContested={landing.AnchorContested};heldSeconds={heldSeconds:F1};plannedWave={rally.PlannedWave};drop={hasDropPoint};sincePurchase={sincePurchase:F1};order={(strongestFirst ? "strongest" : "smallest")}"));
         }
+
+        /// <summary>A unit that fits the free live capacity waits: the capacity is kept for a stronger held ship.</summary>
+        internal void LandingHeldForStronger(UnitRequest held, UnitRequest waitedFor, int freeCapacity, float holdSeconds) =>
+            Record("landingHeldForStronger", FormattableString.Invariant(
+                $"unit={held.Id};waitingFor={waitedFor.Id};freeCapacity={freeCapacity};neededCapacity={waitedFor.FactionData.UnitCapacity};holdSeconds={holdSeconds:F1}"));
 
         internal void SquadronLaunched(UnitRequest request) =>
             Record("deployment",
