@@ -872,12 +872,11 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         // D4 (user 2026-12-08): a pick outside the fleet plan (a fleet emergency here, nothing arrives in time for the
-        // counter pick) skips a ship whose job holds 1.5 × its target and buys the next candidate; under the limit, or
-        // with every candidate over it, the old choice stands. The balance pick prefers the Munificent (Line): the
-        // Recusant (Anchor) is worth a hundredth per credit.
+        // counter pick) skips a ship whose job holds 1.5 × its target and buys the next candidate; under the limit the
+        // old choice stands. Every job at the limit: FallbackPick_EveryJobAtItsLimit_BuysNoShip_UntilAShipIsLost. The
+        // balance pick prefers the Munificent (Line): the Recusant (Anchor) is worth a hundredth per credit.
         [TestCase(2, 0, ShipType.Munificent, TestName = "FallbackPick_JobBelowItsLimit_KeepsTheBalanceChoice")]
         [TestCase(3, 0, ShipType.Recusant, TestName = "FallbackPick_JobAtItsLimit_BuysTheNextCandidate")]
-        [TestCase(3, 2, ShipType.Munificent, TestName = "FallbackPick_EveryJobAtItsLimit_KeepsTheBalanceChoice")]
         public void FallbackPick_RespectsTheFleetPlanJobLimit(int lineOwned, int anchorOwned, ShipType expected)
         {
             ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
@@ -896,6 +895,45 @@ namespace EmpireAtWar.Tests.Editor
 
                 Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Select(ship => ship.Key).FirstOrDefault(),
                     Is.EqualTo(expected), PurchaseIds(purchases));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        // D4 (user 2026-12-08, battle 20261208_141800): with every ship job at 1.5 × its target the fallback buys no
+        // ship and keeps the money (the old exemption bought the full job anyway); one lost ship opens its job again.
+        [Test]
+        public void FallbackPick_EveryJobAtItsLimit_BuysNoShip_UntilAShipIsLost()
+        {
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                var limits = new EnemyUnitLimitModel();
+                EnemyFleetPlanModel fleetPlan = JobLimitFleetPlan(definition, factionModel, limits, reinforcementData,
+                    3, 2);
+                var held = new RecordingPurchaseProcessor { IsUpgradingStation = true };
+
+                RunOneEvaluation(definition, factionModel, limits, reinforcementData, 50000f, held,
+                    new StructurePlacementServiceStub(), new OperationalProductionAccess(), JobLimitCatalog(definition),
+                    new StateProviderStub { FleetEmergency = true }, fleetPlan);
+
+                Assert.That(held.Purchases.OfType<ShipUnitRequest>(), Is.Empty, PurchaseIds(held));
+
+                FactionData line = definition.Ships[ShipType.Munificent];
+                limits.Release(UnitLimitKey.For<ShipUnitRequest>(ShipType.Munificent.ToString()), line.UnitCapacity);
+                var resumed = new RecordingPurchaseProcessor { IsUpgradingStation = true };
+
+                RunOneEvaluation(definition, factionModel, limits, reinforcementData, 50000f, resumed,
+                    new StructurePlacementServiceStub(), new OperationalProductionAccess(), JobLimitCatalog(definition),
+                    new StateProviderStub { FleetEmergency = true }, fleetPlan);
+
+                Assert.That(resumed.Purchases.OfType<ShipUnitRequest>().Select(ship => ship.Key).FirstOrDefault(),
+                    Is.EqualTo(ShipType.Munificent), PurchaseIds(resumed));
             }
             finally
             {

@@ -284,10 +284,12 @@ namespace EmpireAtWar.Battle.EnemyAi
                                        _wings.TrySelectSquadron(shipCount, out squadron, needsCaptureWings) &&
                                        _rules.IsAffordable(squadron.Value);
             // Under station pressure money buys what can fight now; saving for a capital loses the station.
+            bool balanceTried = !critical && !usePlan && !hasPick && !hasSquadronFallback && canOrderShips;
             bool hasShip = hasDefenseShip ||
-                           !critical && !usePlan && !hasPick && !hasSquadronFallback && canOrderShips &&
-                           _ships.TrySelectShip(shipCount, _capacityBlocked, out ship, requireAffordable: buyNow,
-                               respectJobTargets: true);
+                           balanceTried && _ships.TrySelectShip(shipCount, _capacityBlocked, out ship,
+                               requireAffordable: buyNow, respectJobTargets: true);
+            // D4: every ship job at its limit → no ship this tick; the money stays for the next wave's targets.
+            _recorder.RecordShipBuyHeld(balanceTried && !hasShip && _ships.AllShipJobsFull);
             // F4: with nothing that arrives in time, the quickest paid ship still defends the falling station.
             if (critical && !hasPick && !hasShip && !hasSquadronFallback && canOrderShips &&
                 _ships.TrySelectShip(shipCount, _capacityBlocked, out ship, requireAffordable: true,

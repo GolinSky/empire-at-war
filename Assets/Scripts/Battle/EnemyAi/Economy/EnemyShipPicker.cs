@@ -100,6 +100,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal List<ProductionCandidate> Candidates => _candidates;
         internal List<UnitTypeId> CandidateIds => _candidateIds;
         internal List<FactionData> CandidateData => _candidateData;
+        /// <summary>
+        /// The last <see cref="TrySelectShip"/> call with job targets found ships, but every one over its job limit, so
+        /// it selected none.
+        /// </summary>
+        internal bool AllShipJobsFull { get; private set; }
 
         /// <summary>
         /// Money optional satellites leave alone for the fleet (P6, user 2026-11-23). A choice that fits the free
@@ -189,11 +194,18 @@ namespace EmpireAtWar.Battle.EnemyAi
             selectedId = _candidateIds[index];
             selectedData = _candidateData[index];
             // D4: outside the fleet plan a ship whose job is over its limit gives way to the best other candidate; with
-            // none left the old choice stands, so the AI never stops buying. A critical station buys what arrives in time.
-            if (respectJobTargets && !_stationPressure.IsStationCritical && IsJobFull(selectedId) &&
-                RemoveJobFullCandidates() && _counterModel.TrySelect(_ownForce, _hostileForce, _candidates,
-                    out int openIndex, _economyModel.Money, _reinforcementData.MaxUnitCapacity, emergency, timeToLoss))
+            // none left there is no counter pick (the balance pick decides next). A critical station buys what arrives
+            // in time.
+            if (respectJobTargets && !_stationPressure.IsStationCritical && IsJobFull(selectedId))
             {
+                if (!RemoveJobFullCandidates() || !_counterModel.TrySelect(_ownForce, _hostileForce, _candidates,
+                        out int openIndex, _economyModel.Money, _reinforcementData.MaxUnitCapacity, emergency, timeToLoss))
+                {
+                    selectedId = default;
+                    selectedData = null;
+                    return false;
+                }
+
                 selectedId = _candidateIds[openIndex];
                 selectedData = _candidateData[openIndex];
             }
@@ -256,7 +268,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <param name="capacityBlocked">The owner's last evaluation hit the unit cap (W34 b); read, never written.</param>
         /// <param name="respectJobTargets">
         /// A pick outside the fleet plan (D4): a ship whose job is full (<see cref="EnemyFleetPlanModel.IsFallbackJobFull"/>)
-        /// gives way to the best other ship; with none left the old choice stands. Ignored while the station is critical.
+        /// gives way to the best other ship; with none left nothing is selected (<see cref="AllShipJobsFull"/>). Ignored
+        /// while the station is critical.
         /// </param>
         internal bool TrySelectShip(
             int shipCount,
@@ -267,6 +280,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool allowLateDefender = false,
             bool respectJobTargets = false)
         {
+            if (respectJobTargets)
+            {
+                AllShipJobsFull = false;
+            }
+
             bool found = SelectShip(shipCount, capacityBlocked, out selected, requireAffordable, capitalOnly,
                 allowLateDefender, false);
             if (!found || !respectJobTargets || _stationPressure.IsStationCritical ||
@@ -275,13 +293,16 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return found;
             }
 
-            if (SelectShip(shipCount, capacityBlocked, out KeyValuePair<ShipType, FactionData> open,
-                    requireAffordable, capitalOnly, allowLateDefender, true))
+            if (SelectShip(shipCount, capacityBlocked, out selected, requireAffordable, capitalOnly, allowLateDefender,
+                    true))
             {
-                selected = open;
+                return true;
             }
 
-            return true;
+            // D4 (user 2026-12-08): every candidate's job is at its limit → no ship; the money waits for the next
+            // wave's targets, platforms and research (battle 20261208_141800: 103 full-job buys under the old exemption).
+            AllShipJobsFull = true;
+            return false;
         }
 
         private bool SelectShip(

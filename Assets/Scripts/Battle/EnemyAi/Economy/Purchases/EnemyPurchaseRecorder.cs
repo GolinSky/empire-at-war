@@ -22,6 +22,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private string _savingUnit = "";
         private float _savingSince = -1f;
         private string _lastCapSpend;
+        private bool _shipBuyHeld;
 
         internal EnemyPurchaseRecorder(
             IEnemyPurchaseProcessor purchaseProcessor,
@@ -97,6 +98,21 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "fittingShip",
                 FormattableString.Invariant(
                     $"unit={unit};cost={cost};savingFor={savedFor};savingCost={savingCost};money={_economyModel.Money:F1}"));
+
+        /// <summary>
+        /// D4: one <c>shipBuyHeld</c> row when the fallback pick starts holding the money because every ship job is at
+        /// its limit; the next row comes only after a tick that was not held.
+        /// </summary>
+        internal void RecordShipBuyHeld(bool held)
+        {
+            if (held && !_shipBuyHeld)
+            {
+                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "shipBuyHeld",
+                    FormattableString.Invariant($"reason=allJobsFull;money={_economyModel.Money:F0}"));
+            }
+
+            _shipBuyHeld = held;
+        }
 
         /// <summary>The station is about to fall and no combat unit can be bought.</summary>
         internal void RecordCriticalWait() =>
