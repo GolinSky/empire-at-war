@@ -37,7 +37,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// A ship picked outside the fleet plan (counter, balance, fitting, capital and surplus picks) is skipped while
         /// its job holds this share of its target; a job with target 0 takes one ship (user 2026-12-08, D4).
         /// </summary>
-        public const float FALLBACK_JOB_FILL_LIMIT = 1.5f;
+        public const float JOB_FILL_LIMIT = 1.5f;
 
         private static readonly FleetJob[] _jobs = (FleetJob[])Enum.GetValues(typeof(FleetJob));
         private static readonly FleetJobGrade[] _grades = (FleetJobGrade[])Enum.GetValues(typeof(FleetJobGrade));
@@ -143,7 +143,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// After <see cref="Evaluate"/>: the ship's first own job (<see cref="FleetJobExtensions.TryGetFirstJob"/>) holds
-        /// at least <see cref="FALLBACK_JOB_FILL_LIMIT"/> × its target, owned counted as the plan counts them; at least
+        /// at least <see cref="JOB_FILL_LIMIT"/> × its target, owned counted as the plan counts them; at least
         /// one for a job with target 0. Units the job list does not name and wing jobs are never full.
         /// </summary>
         public bool IsFallbackJobFull(UnitTypeId unit, out FleetJob job, out int filled, out int target)
@@ -159,7 +159,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             job = first.Job;
             filled = GetFilled(job);
             target = GetTarget(job);
-            return filled >= Math.Max(1f, target * FALLBACK_JOB_FILL_LIMIT);
+            return filled >= Math.Max(1f, target * JOB_FILL_LIMIT);
         }
 
         /// <summary>Wings the current wave wants: bomber and fighter jobs together.</summary>
