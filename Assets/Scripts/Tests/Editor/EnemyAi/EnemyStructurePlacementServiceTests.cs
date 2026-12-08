@@ -583,6 +583,41 @@ namespace EmpireAtWar.Tests.Editor
                 "The open zone is the platform target.");
         }
 
+        // Battle 20261208_103424: at the unit cap the same free spot was sold to two to five platforms in a row.
+        [Test]
+        public void DefensePosition_ABoughtPlatformHoldsItsSpotUntilReleased()
+        {
+            _map.SetBounds(-1000f, 1000f);
+            _baseAccess.Base.IsDestroyed = true;
+            Vector3 relay = new Vector3(400f, 0f, 0f);
+            AddZone(TestPlayers.Enemy, relay);
+            SettleHeldZones();
+            Assert.That(_enemyStructurePlacementService.TryGetDefensePosition(false, out Vector3 spot), Is.True);
+            var bought = new DefendPlatformUnitRequest(new FactionData(), DefendPlatformType.Xq6);
+
+            _enemyStructurePlacementService.HoldPlatformSpot(bought, spot, false);
+
+            Assert.That(_enemyStructurePlacementService.TryGetDefensePosition(false, out _), Is.False,
+                "The relay's one platform spot is held by the bought platform.");
+            Assert.That(_enemyStructurePlacementService.TryReleasePlatformSpot(bought, out Vector3 held, out _), Is.True);
+            Assert.That(held, Is.EqualTo(spot));
+            Assert.That(_enemyStructurePlacementService.TryGetDefensePosition(false, out _), Is.True);
+        }
+
+        [Test]
+        public void RepairPlatformPosition_ABoughtRepairerCoversItsPlatform()
+        {
+            _map.SetBounds(-1000f, 1000f);
+            AddPlatform(new Vector3(400f, 0f, 0f));
+            Assert.That(_enemyStructurePlacementService.TryGetRepairPlatformPosition(out Vector3 spot), Is.True);
+
+            _enemyStructurePlacementService.HoldPlatformSpot(
+                new DefendPlatformUnitRequest(new FactionData(), DefendPlatformType.Xq6Repair), spot, true);
+
+            Assert.That(_enemyStructurePlacementService.TryGetRepairPlatformPosition(out _), Is.False,
+                "A second repairer is not bought for the same platform.");
+        }
+
         /// <summary>Lets the service see the held zones now, then moves the battle clock past the hold time.</summary>
         private void SettleHeldZones()
         {

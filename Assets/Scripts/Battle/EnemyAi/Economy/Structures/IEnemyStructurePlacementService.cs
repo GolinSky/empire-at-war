@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Economy;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.EnemyAi
@@ -58,6 +59,23 @@ namespace EmpireAtWar.Battle.EnemyAi
         void RecordPlacement(string request, Vector3 position);
 
         void RecordDeferred(string request, float refund);
+
+        /// <summary>
+        /// A bought platform holds the spot found for it at purchase: it counts as a platform there (a
+        /// <paramref name="repair"/> platform covers the armed platform beside it) until it is placed or released, so the
+        /// purchase gate cannot sell one free spot twice.
+        /// </summary>
+        void HoldPlatformSpot(UnitRequest request, Vector3 position, bool repair)
+        {
+        }
+
+        /// <summary>Ends the hold of <paramref name="request"/>; false when it held no spot.</summary>
+        bool TryReleasePlatformSpot(UnitRequest request, out Vector3 position, out bool repair)
+        {
+            position = default;
+            repair = false;
+            return false;
+        }
 
         void RecordStationBuilt(Vector3 position);
 

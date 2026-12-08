@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Flow;
@@ -36,10 +37,16 @@ namespace EmpireAtWar.Battle.EnemyAi
         // Battle time each zone became own; polled at every defense search (production evaluates at least every second).
         private readonly Dictionary<ReinforcementZone, float> _zoneHeldSince =
             new Dictionary<ReinforcementZone, float>();
+        // Platforms bought and not placed yet: each holds the spot found at purchase, so one free spot is sold once.
+        private readonly Dictionary<UnitRequest, (Vector3 Position, bool Repair)> _claims =
+            new Dictionary<UnitRequest, (Vector3, bool)>();
+        private readonly float _repairClaimReach;
 
+        /// <param name="repairClaimReach">How far a held repair spot lies from the armed platform it was bought to cover.</param>
         internal EnemyPlatformQuota(PlayerSlot owner, IReinforcementZoneSource zoneSource, AiWorldSnapshot world,
-            EnemyFactionModel factionModel, IPlayerRelations relations)
+            EnemyFactionModel factionModel, IPlayerRelations relations, float repairClaimReach)
         {
+            _repairClaimReach = repairClaimReach;
             _owner = owner;
             _zoneSource = zoneSource;
             _world = world;
@@ -109,8 +116,30 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
             }
 
+            foreach ((Vector3 position, bool repair) in _claims.Values)
+            {
+                if (!repair && Vector2.Distance(center, new Vector2(position.x, position.z)) <= reach)
+                {
+                    count++;
+                }
+            }
+
             return count;
         }
+
+        /// <summary>A bought platform holds <paramref name="position"/> until it is placed or released.</summary>
+        internal void HoldSpot(UnitRequest request, Vector3 position, bool repair) =>
+            _claims[request] = (position, repair);
+
+        internal bool TryReleaseSpot(UnitRequest request, out Vector3 position, out bool repair)
+        {
+            bool held = _claims.Remove(request, out var claim);
+            position = claim.Position;
+            repair = claim.Repair;
+            return held;
+        }
+
+        internal void ClearSpots() => _claims.Clear();
 
         internal bool IsOwnArmedPlatform(AiWorldSnapshot.Entry structure) =>
             structure.Owner == _owner.Id &&
@@ -124,6 +153,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (structure.Owner == _owner.Id && structure.Entity.TryGetFacade(out IRepairSourceFacade repairer) &&
                     EnemyZoneGeometry.PlanarDistanceSquared(repairer.Position, position) <= repairer.Profile.Radius * repairer.Profile.Radius)
+                {
+                    return true;
+                }
+            }
+
+            foreach ((Vector3 spot, bool repair) in _claims.Values)
+            {
+                if (repair && EnemyZoneGeometry.PlanarDistanceSquared(spot, position) <= _repairClaimReach * _repairClaimReach)
                 {
                     return true;
                 }

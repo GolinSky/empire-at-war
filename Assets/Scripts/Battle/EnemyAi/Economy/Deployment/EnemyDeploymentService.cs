@@ -311,6 +311,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _capacityWaiter = null;
             }
 
+            // A refunded or cancelled platform frees the spot it held.
+            _enemyStructurePlacementService.TryReleasePlatformSpot(unitRequest, out _, out _);
             _unitLimitModel.Release(unitRequest);
         }
 
@@ -648,37 +650,15 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>
-        /// A repair platform stands beside an uncovered armed platform.
-        /// Another platform uses the flags it was bought with (a restored build: extra platforms allowed, as before W50);
-        /// a miner the structure search. No point → the paid build stays queued and retries (W69).
+        /// Places a finished structure at <see cref="TryFindStructurePosition"/>. No point → the paid build stays queued,
+        /// keeps its held spot and retries (W69).
         /// </summary>
         private bool TryGetStructurePosition(UnitRequest request, out Vector3 position)
         {
-            bool found;
-            // G5.4: an ally-siege platform goes behind the besieged allied station; once the siege is over it is placed
-            // as an ordinary platform.
-            if (request is DefendPlatformUnitRequest siegePlatform && _allySiegeBuilds.Remove(request) &&
-                _enemyStructurePlacementService.TryGetAllySiegePlatformPosition(
-                    EnemyRepairPlatformRule.IsRepairPlatform(siegePlatform.Key), out position))
-            {
-                found = true;
-            }
-            else if (request is DefendPlatformUnitRequest platform && EnemyRepairPlatformRule.IsRepairPlatform(platform.Key))
-            {
-                found = _enemyStructurePlacementService.TryGetRepairPlatformPosition(out position);
-            }
-            else if (request is DefendPlatformUnitRequest)
-            {
-                (bool allowExtra, bool firstOnly) = _defenseFlags.TryGetValue(request, out var flags) ? flags : (true, false);
-                found = _enemyStructurePlacementService.TryGetDefensePosition(allowExtra, firstOnly,
-                    EnemyPlatformTier.IsBig(request.FactionData), out position);
-            }
-            else
-            {
-                found = _enemyStructurePlacementService.TryGetPosition(out position);
-            }
-
-            if (found)
+            // The platform's own held spot must not count against itself; it is held again while it waits.
+            bool held = _enemyStructurePlacementService.TryReleasePlatformSpot(request, out Vector3 heldAt,
+                out bool heldRepair);
+            if (TryFindStructurePosition(request, true, out position))
             {
                 _enemyStructurePlacementService.RecordPlacement(request.Id, position);
                 return true;
@@ -694,9 +674,58 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return false;
             }
 
+            if (held)
+            {
+                _enemyStructurePlacementService.HoldPlatformSpot(request, heldAt, heldRepair);
+            }
+
             _enemyStructurePlacementService.RecordDeferred(request.Id, 0f);
             _builds.RetryStructurePlacement(request, EnemyDeploymentRules.STRUCTURE_PLACEMENT_RETRY_SECONDS);
             return false;
+        }
+
+        /// <summary>
+        /// A paid platform holds the spot its placement would take now (<see cref="TryFindStructurePosition"/>), so later
+        /// purchases count it; nothing is held when no spot is free.
+        /// </summary>
+        internal void HoldPlatformSpot(UnitRequest request)
+        {
+            if (request is DefendPlatformUnitRequest platform && TryFindStructurePosition(request, false, out Vector3 position))
+            {
+                _enemyStructurePlacementService.HoldPlatformSpot(request, position,
+                    EnemyRepairPlatformRule.IsRepairPlatform(platform.Key));
+            }
+        }
+
+        /// <summary>
+        /// The structure's point: an ally-siege platform behind the besieged allied station (once the siege is over it is
+        /// placed as an ordinary platform), a repair platform beside an uncovered armed platform, another platform with
+        /// the flags it was bought with (a restored build: extra platforms allowed, as before W50), a miner the structure
+        /// search. <paramref name="placing"/> consumes the ally-siege mark.
+        /// </summary>
+        private bool TryFindStructurePosition(UnitRequest request, bool placing, out Vector3 position)
+        {
+            if (request is DefendPlatformUnitRequest siegePlatform &&
+                (placing ? _allySiegeBuilds.Remove(request) : _allySiegeBuilds.Contains(request)) &&
+                _enemyStructurePlacementService.TryGetAllySiegePlatformPosition(
+                    EnemyRepairPlatformRule.IsRepairPlatform(siegePlatform.Key), out position))
+            {
+                return true;
+            }
+
+            if (request is DefendPlatformUnitRequest platform && EnemyRepairPlatformRule.IsRepairPlatform(platform.Key))
+            {
+                return _enemyStructurePlacementService.TryGetRepairPlatformPosition(out position);
+            }
+
+            if (request is DefendPlatformUnitRequest)
+            {
+                (bool allowExtra, bool firstOnly) = _defenseFlags.TryGetValue(request, out var flags) ? flags : (true, false);
+                return _enemyStructurePlacementService.TryGetDefensePosition(allowExtra, firstOnly,
+                    EnemyPlatformTier.IsBig(request.FactionData), out position);
+            }
+
+            return _enemyStructurePlacementService.TryGetPosition(out position);
         }
     }
 }

@@ -248,7 +248,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (!_builds.Builds.Any(build => build.Request == unitRequest))
             {
                 _deployment.ForgetDefenseFlags(unitRequest);
+                return;
             }
+
+            _deployment.HoldPlatformSpot(unitRequest);
         }
 
         public void PurchaseAllySiegePlatform(UnitRequest unitRequest)
@@ -258,7 +261,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (!_builds.Builds.Any(build => build.Request == unitRequest))
             {
                 _deployment.ForgetAllySiegeBuild(unitRequest);
+                return;
             }
+
+            _deployment.HoldPlatformSpot(unitRequest);
         }
 
         public void Tick()

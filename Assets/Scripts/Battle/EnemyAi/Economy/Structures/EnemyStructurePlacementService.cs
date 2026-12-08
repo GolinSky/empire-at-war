@@ -124,7 +124,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             float placementRadius = Mathf.Max(structureClearance.Radius, stationReach.magnitude);
             _search = new EnemyPlacementSearch(owner, mapModel, _threats, placementRadius);
             _losses = new EnemyPlacementLosses(placementRadius, GetStationRadius());
-            _quota = new EnemyPlatformQuota(owner, zoneSource, world, factionModel, relations);
+            _quota = new EnemyPlatformQuota(owner, zoneSource, world, factionModel, relations, GetRingReach(0f));
             _closedPlaces = new EnemyClosedPlatformPlaces(owner, _search, mapModel, hazards, areas,
                 structureClearance.Radius);
             _acceptPlacement = IsPlaceable;
@@ -697,6 +697,12 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "placementDeferred",
                 FormattableString.Invariant($"request={request};reason={(_recovery.IsActive ? _recovery.DeferredReason : "noSafeCandidate")};refund={refund:F1}"));
 
+        public void HoldPlatformSpot(UnitRequest request, Vector3 position, bool repair) =>
+            _quota.HoldSpot(request, position, repair);
+
+        public bool TryReleasePlatformSpot(UnitRequest request, out Vector3 position, out bool repair) =>
+            _quota.TryReleaseSpot(request, out position, out repair);
+
         public void RecordStationBuilt(Vector3 position)
         {
             InvalidateSearches();
@@ -716,6 +722,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _losses.Clear();
             _quota.ClearZoneHolds();
             _closedPlaces.Clear();
+            _quota.ClearSpots();
             _trackedBase = null;
         }
 
