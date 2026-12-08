@@ -79,7 +79,7 @@ Rules for every step: [[Rules/ENEMY_AI_CHANGE_RULES]]. Structure: [[Review/Refac
 - Why `UsesFleetPlan` stays false (`015149`, Empire Player2, verified by elimination 2026-12-08): level 2 done by min ~3 (fleetPlan rows min 2–4), yet min 4–8.5 has 8 fleetPlan rows and 0 counter-selection rows while ~32 ships were bought. Purchases say `critical=False`; `wingAssignment` shows 28–41 wings (capture target = eligible zones + 1) → not capture wings; open jobs exist (Anchor 0/1) → the cause is `TryGetFleetEmergency`. Counter under emergency finds nothing that arrives in time → balance `TrySelectShip`.
   - `EnemyFleetLossWatch`: the fastest-dying group of any kind (one zone ship is enough) sets the emergency for the whole economy while `LocalTimeToLossSeconds < FleetEmergencySeconds`. Designed behaviour ("a dying fleet keeps its own path"), not a one-line bug → left; no telemetry row records it (open: add a field if it matters).
   - Level 1 (min 0–2.4) is the intended opening.
-- Fixed (D4, `bce605aaa`): outside the plan a ship whose first own job holds `EnemyFleetPlanModel.FALLBACK_JOB_FILL_LIMIT` (1.5) × its target is skipped; target 0 → one ship. Exempt: critical station, wings, heroes; no other candidate → old choice. Row `fallbackJobFull` (unit, job, owned, target) once per change of unit. Purchase rows carry `path=` (`02401a6a3`).
+- Fixed (D4, `bce605aaa`): outside the plan a ship whose first own job holds `EnemyFleetPlanModel.FALLBACK_JOB_FILL_LIMIT` (1.5) × its target is skipped; target 0 → one ship. Exempt: critical station, wings, heroes; no other candidate → old choice. Run 4 (`6af4667cd`, `a6f2fe7c6`): constant now `JOB_FILL_LIMIT`; no other candidate → no ship (money kept); the plan's own pick obeys it too. Row `fallbackJobFull` (unit, job, owned, target) once per change of unit. Purchase rows carry `path=` (`02401a6a3`).
 
 | Caller | When | Job limit | Why |
 |---|---|---|---|
@@ -153,6 +153,29 @@ Rules for every step: [[Rules/ENEMY_AI_CHANGE_RULES]]. Structure: [[Review/Refac
 - Run 3 verification 2026-12-08: `unity recompile` 0 errors after every code commit. Tests (TestResults.xml): `EnemyAi` 1113/1113, `DependencyDirectionTests` 4/4, `Economy` 153/153, `Composition` 50/50; `python -m unittest test_fleet_report` 10/10. Rename `ReinforcementPreviewFactory.GetEnemyFacing` → `GetLandingFacing` (`2d41ffc21`, 4 refs = grep).
 - [ ] Before/after on a new battle (user): `fleet_report.py` → paths, `fallbackJobFull`, have/want by min 10–30.
 
+## Spectator check 2026-12-08 (battle 20261208_141800)
+- 4 Hard AIs, Empire P0+P2 vs Rebellion P1+P3, 30 battle min. Tool: `fleet_report.py 20261208_141800`.
+- Platforms: pass — 0 `placementDeferred`.
+- Reserve and landing: Empire pass; Rebellion stuck at 480 from min 10 with 80k–134k unspent (anchors/carriers that cannot land, live 116–120/120).
+- Strong ships: pass — first Quality anchors at min 16.7–19.6; Cheap grade 0–2 of 10–15 ships at min 30.
+- Dreadnought: fail — no Executor (Empire picked and saved for it, 45 + 23 `fleetPlan` rows fits=True, never banked > ~20k; tier flipped Rich ↔ Medium); ViscountPrototype bought twice, not landed.
+- Fallback: fail — A: 221 `fallbackJobFull` rows, 103 followed within 1 s by a buy of the same unit (78 path=fallback), the "old choice still buys" exemption (e.g. P1 min 12.2 MonCalCruiser 9/6); B: plan picks full jobs at `FULL_JOB_NEED` (Anchor 14/6, 16/6, 21/3; min 20 P1 Anchor 22/6, P3 15/6).
+- Spawn facing: pass — worst 0.6° over 353 landings, 62 flank landings.
+- Nebula zone: pass.
+- Health: no game errors; `objectiveSwitch` up to 25 rows/s; `battle_gates.py` early switches fail for every AI.
+- Saved-for money (P3 ViscountPrototype): 11 `fittingShip` buys at min 22.8–31.2, each needed money ≥ Viscount + fitting price (56k–138k banked) → they took purchase room, not the saving; every one was a full-job unit (`fallbackJobFull` same second) → refused by the run 4 rule. Nothing else found eating the saving (research 8k/18k with 100k+ banked).
+- Fleet emergency (F5): `EnemyFleetLossWatch` sets it when any group (one zone ship is enough) has local time-to-destroy < `fleetEmergencySeconds` (data 30/45/60/75 s by difficulty) and the cycle saw no station pressure; re-evaluated each decision cycle with no hold (rule 8 gap) → can be on for most of a busy battle. Behaviour unchanged; purchase rows now show it.
+
+### Run 4 changes (2026-12-08)
+- `c4a3c527c` telemetry: main purchase row ends with `planOff=level1|critical|captureWings|noJobs|emergency|none` (`EnemyFleetPlanPicker.GetPlanOffReason`, replaces `UsesFleetPlan`); `groupRoster` label of a ship the job list does not name → `unlisted` (Devastator, InterdictorStarDestroyer).
+- `70bdf3629` rename only: `FALLBACK_JOB_FILL_LIMIT` → `EnemyFleetPlanModel.JOB_FILL_LIMIT` (3 refs = grep).
+- `6af4667cd` fallback: with every candidate over the limit the counter and balance picks select nothing (fitting, level-4 capital, surplus go through the same `TrySelectShip`) → no ship, money kept; row `shipBuyHeld` (`reason=allJobsFull;money`) once per held stretch. `fallbackJobFull` unchanged (no `bought=`: no exempt path can buy the refused unit in that tick).
+- `a6f2fe7c6` plan: `GetNeed` = 0 at the limit (shared `IsAtFillLimit`); below it a full job keeps `FULL_JOB_NEED`.
+- Exempt: critical-station defenders (P1 + F4 late defender), wings, heroes, patrol wing, parallel interceptor; target-0 job → one ship.
+- No stall: the wave = min over offered template jobs of filled ÷ count + 1, so the job that sets it is always below its target → it has a deficit need (ship job) or is a wing job the plan buys into its gap. Its fill advances the wave, targets grow, limits rise. Jobs with nothing offered do not hold the wave. `TrySelectNextWave` (money ≥ ½ bill, nothing of this wave queueable) picks against next-wave targets/limits. A lost ship lowers filled below the limit → buying resumes. Only remaining hold: the purchase cap (480) itself.
+- Tests: new `FallbackPick_EveryJobAtItsLimit_BuysNoShip_UntilAShipIsLost`, `FullJob_BelowTheFillLimit_KeepsItsSmallNeed`, `FullJob_AtTheFillLimit_IsNotPickedByThePlan`; removed case `FallbackPick_EveryJobAtItsLimit_KeepsTheBalanceChoice` (contract changed by D4); `FleetJobLabel_IsTheFirstOwnJobOfTheFactionJobList` expects `unlisted`.
+- Verification: `unity recompile` 0 errors after each commit. Tests (TestResults.xml read): `EnemyAi` 1115/1115, `DependencyDirectionTests` 4/4, `Economy` 153/153, `Balance` 79/79. `battle_gates.py` before/after needs the next battle.
+
 ## Edge Cases
 - SuperHeavy capacity 50 of 120 live: it lands only when 50 are free → D3 landing order must hold the slot for it, not fill it with small ships.
 - Bigger Rich bill → an AI between the old and new bill drops to Medium → D2.
@@ -171,6 +194,7 @@ Rules for every step: [[Rules/ENEMY_AI_CHANGE_RULES]]. Structure: [[Review/Refac
 - Each run ends with `EnemyAi` + `DependencyDirectionTests` and the categories of the code it touched.
 
 ## Progress
+- 2026-12-08 run 4: spectator battle `141800` checked (section above); one job limit for plan and fallback, all full → money kept, `planOff`/`shipBuyHeld`/`unlisted` telemetry (`c4a3c527c` `70bdf3629` `6af4667cd` `a6f2fe7c6`). Open: dreadnought never bought, fleet emergency without hold, `objectiveSwitch` churn; next user battle → `fleet_report.py` + `battle_gates.py`.
 - 2026-12-08 run 3: all code steps done (1–7). Open acceptance (user): play one skirmish vs Empire AI with a new Development build, then run `python Tools/BattleAudit/fleet_report.py <stamp>`: strong ships land by min 20–30, few `fallback` paths over full jobs, flank landings face the fight, no platform stuck. Plan closes after that battle.
 
 ## Verification
