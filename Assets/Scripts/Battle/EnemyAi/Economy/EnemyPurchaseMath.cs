@@ -8,9 +8,10 @@ namespace EmpireAtWar.Battle.EnemyAi
     {
         /// <summary>
         /// Like a human, the AI may buy past the fleet cap into a held reserve, up to this many fleets beyond it
-        /// (user 2026-11-26); reserve units deploy only into live capacity.
+        /// (user 2026-11-26); reserve units deploy only into live capacity. User 2026-12-08: three fleets (purchase limit
+        /// 4 × the live cap, 480 at 120).
         /// </summary>
-        public const int RESERVE_FLEETS = 1;
+        public const int RESERVE_FLEETS = 3;
 
         /// <summary>
         /// The human purchase limit (<c>ProductionModel.IsUnitLimitReached</c>): a ship or squadron type has none
